@@ -20,7 +20,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -239,7 +238,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -380,7 +378,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "warhammer_adamantium",
@@ -397,9 +394,12 @@
    "wrap_plated"
   ],
   "cb53813e096b": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "slung_shield_buckler_plain",
+   "under_thieves",
    "waist_sash"
   ]
  },
@@ -413,7 +413,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -622,7 +621,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -699,24 +697,29 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "8475f7f25435": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "staff",
+   "under_thieves",
    "waist_sash"
   ]
  },
  "attack_sword": {
   "e61effc2884e": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sword_mithril",
+   "under_thieves",
    "waist_sash"
   ],
   "fbd776ce262a": [
@@ -728,7 +731,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -957,7 +959,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -1079,7 +1080,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
@@ -1137,7 +1137,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -1366,7 +1365,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -1499,26 +1497,31 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "shield_round_silver",
    "sword_mithril",
+   "under_thieves",
    "waist_sash"
   ]
  },
  "bow": {
   "4b0e95192224": [
+   "boots_brotherhood",
    "bow_short_ebony",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "slung_shield_buckler_plain",
+   "under_thieves",
    "waist_sash"
   ],
   "5ed550f99b77": [
@@ -1530,7 +1533,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -1765,7 +1767,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -1895,7 +1896,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
@@ -1904,8 +1904,11 @@
  },
  "braceready": {
   "45b69af8335c": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
+   "under_thieves",
    "waist_sash"
   ],
   "f58e4a2583ed": [
@@ -1917,7 +1920,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2126,7 +2128,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -2223,7 +2224,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
@@ -2232,11 +2232,14 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
+   "under_thieves",
    "waist_sash"
   ],
   "cdc212493a0a": [
@@ -2248,7 +2251,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2457,7 +2459,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -2673,7 +2674,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
@@ -2682,8 +2682,11 @@
  },
  "braceshot": {
   "09ac727a4bf1": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
+   "under_thieves",
    "waist_sash"
   ],
   "ef9403cf45c8": [
@@ -2695,7 +2698,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2904,7 +2906,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -3001,7 +3002,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
@@ -3018,7 +3018,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -3227,7 +3226,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -3324,24 +3322,29 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "885aa121e547": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
+   "under_thieves",
    "waist_sash"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "staff",
    "sword_mithril",
+   "under_thieves",
    "waist_sash"
   ],
   "b3e62325d2dc": [
@@ -3364,7 +3367,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -3603,7 +3605,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -3732,7 +3733,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "warhammer_adamantium",
@@ -3759,7 +3759,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -3993,7 +3992,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -4061,16 +4059,18 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "8489418765b8": [
+   "boots_brotherhood",
    "bow_short_ebony",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
+   "under_thieves",
    "waist_sash"
   ]
  },
@@ -4117,11 +4117,14 @@
  },
  "cast": {
   "29446f8315d4": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
+   "under_thieves",
    "waist_sash"
   ],
   "3a14bdcde2af": [
@@ -4133,7 +4136,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -4342,7 +4344,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -4555,7 +4556,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
@@ -4625,7 +4625,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -4864,7 +4863,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -4993,7 +4991,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "warhammer_adamantium",
@@ -5010,10 +5007,13 @@
    "wrap_plated"
   ],
   "c12ecafe74cc": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "staff",
    "sword_mithril",
+   "under_thieves",
    "waist_sash"
   ]
  },
@@ -5027,7 +5027,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -5236,7 +5235,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -5447,18 +5445,20 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "d11249bc916c": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
+   "under_thieves",
    "waist_sash"
   ]
  },
@@ -5486,7 +5486,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -5744,7 +5743,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -6001,7 +5999,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "warhammer_adamantium",
@@ -6018,27 +6015,33 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mace_ebony_l",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
    "staff",
    "sword_mithril",
+   "under_thieves",
    "waist_sash"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mace_ebony_l",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
    "staff",
    "sword_mithril",
+   "under_thieves",
    "waist_sash"
   ],
   "dc5e78406fe3": [
@@ -6061,7 +6064,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -6319,7 +6321,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -6576,7 +6577,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "warhammer_adamantium",
@@ -6654,7 +6654,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -6918,7 +6917,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -7210,7 +7208,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "warhammer_adamantium",
@@ -7227,15 +7224,18 @@
    "wrap_plated"
   ],
   "cf86871f0b4a": [
+   "boots_brotherhood",
    "bow_short_ebony",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "shield_round_silver",
    "slung_shield_buckler_plain",
    "staff",
    "sword_mithril",
+   "under_thieves",
    "waist_sash"
   ]
  },
@@ -7282,15 +7282,18 @@
  },
  "fallen": {
   "9ef7a7f312f0": [
+   "boots_brotherhood",
    "bow_short_ebony",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "shield_round_silver",
    "slung_shield_buckler_plain",
    "staff",
    "sword_mithril",
+   "under_thieves",
    "waist_sash"
   ],
   "a805fe4435e4": [
@@ -7313,7 +7316,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -7577,7 +7579,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -7869,7 +7870,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "warhammer_adamantium",
@@ -7936,7 +7936,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -8165,7 +8164,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -8299,24 +8297,29 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "af84c8638649": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "shield_round_silver",
    "sword_mithril",
+   "under_thieves",
    "waist_sash"
   ]
  },
  "gunready": {
   "21f1433630e6": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
+   "under_thieves",
    "waist_sash"
   ],
   "515a39e48d95": [
@@ -8328,7 +8331,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -8537,7 +8539,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -8606,7 +8607,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
@@ -8615,8 +8615,11 @@
  },
  "gunreload": {
   "20c6b6b4d6f8": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
+   "under_thieves",
    "waist_sash"
   ],
   "6c15aa280ea9": [
@@ -8628,7 +8631,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -8837,7 +8839,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -8906,7 +8907,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
@@ -8923,7 +8923,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -9132,7 +9131,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -9320,18 +9318,20 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "f60ba0107871": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
+   "under_thieves",
    "waist_sash"
   ]
  },
@@ -9345,7 +9345,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -9554,7 +9553,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -9623,15 +9621,17 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
   "72d1b26b5cd3": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
+   "under_thieves",
    "waist_sash"
   ]
  },
@@ -9645,7 +9645,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -9854,7 +9853,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -9930,15 +9928,19 @@
    "wrap_plated"
   ],
   "582e054ad6dc": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "waist_sash"
   ]
  },
  "hang": {
   "0a596047685f": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
@@ -9953,7 +9955,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -10162,7 +10163,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -10423,8 +10423,10 @@
  },
  "horsegallop": {
   "312691a9d61e": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
@@ -10439,7 +10441,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -10653,7 +10654,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -10869,7 +10869,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -11083,7 +11082,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -11289,8 +11287,10 @@
    "wrap_plated"
   ],
   "203178d76e23": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
@@ -11307,7 +11307,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -11521,7 +11520,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -11727,8 +11725,10 @@
    "wrap_plated"
   ],
   "ab1365579849": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
@@ -11737,8 +11737,10 @@
  },
  "hurt": {
   "980b5b2ee452": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
@@ -11765,7 +11767,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -12004,7 +12005,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -12263,9 +12263,11 @@
  },
  "hurt_bow": {
   "2b3ab81cf6d4": [
+   "boots_brotherhood",
    "bow_short_ebony",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
    "waist_sash"
@@ -12279,7 +12281,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -12513,7 +12514,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -12664,8 +12664,10 @@
  },
  "hurt_staff": {
   "537db983e46c": [
+   "boots_brotherhood",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "staff",
    "waist_sash"
   ],
@@ -12678,7 +12680,6 @@
    "belt",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -12887,7 +12888,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -12975,6 +12975,7 @@
   "87e1f6bba91c": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
@@ -13240,7 +13241,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -13736,7 +13736,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -13888,6 +13887,7 @@
    "bow_short_ebony",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
    "waist_sash"
@@ -14112,7 +14112,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -14198,6 +14197,7 @@
   "8579bc792d24": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "staff",
    "waist_sash"
   ]
@@ -14522,7 +14522,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -14799,6 +14798,7 @@
    "hair_tied_plated_cloaked",
    "mace_ebony_l",
    "mage_loincloth_drape",
+   "pauldrons_knights",
    "sheath_bow_short_silver",
    "sheath_dagger_steel",
    "slung_shield_buckler_plain",
@@ -24195,6 +24195,10 @@
   "609d37c2adb9": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "sheath_bow_short_silver",
+   "sheath_dagger_steel",
+   "slung_shield_buckler_plain",
+   "sword_mithril",
    "waist_sash"
   ],
   "d773c7222f5d": [
@@ -24527,7 +24531,6 @@
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
-   "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
@@ -24577,7 +24580,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
@@ -24620,7 +24622,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -24669,7 +24670,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -24714,8 +24714,11 @@
  },
  "walk_bow": {
   "a3f4fbd6d31d": [
+   "bow_short_ebony",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "sheath_dagger_steel",
+   "slung_shield_buckler_plain",
    "waist_sash"
   ],
   "ff0ce5f749a3": [
@@ -24757,7 +24760,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -25013,7 +25015,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet_gilded_l",
@@ -25042,7 +25043,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -25117,6 +25117,7 @@
   "3fd93f1d2e62": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "staff",
    "waist_sash"
   ],
   "63302d6fd213": [
@@ -25377,7 +25378,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -25426,6 +25426,8 @@
   "0ab63d1e110b": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "staff",
+   "sword_mithril",
    "waist_sash"
   ],
   "39c1917ff8dc": [
@@ -25766,7 +25768,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -25790,7 +25791,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -25875,7 +25875,6 @@
    "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
-   "bow_short_ebony",
    "bow_short_elven",
    "bow_short_iron",
    "bow_short_mithril",
@@ -26155,6 +26154,7 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
+   "bow_short_ebony",
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
@@ -26164,6 +26164,9 @@
   "6a030c12be43": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "sheath_bow_short_silver",
+   "sheath_dagger_steel",
+   "slung_shield_buckler_plain",
    "waist_sash"
   ],
   "6b9e8aff8e6a": [
@@ -26436,7 +26439,6 @@
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
-   "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
@@ -26477,7 +26479,6 @@
    "sheath_dagger_mithril",
    "sheath_dagger_orcish",
    "sheath_dagger_silver",
-   "sheath_dagger_steel",
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
@@ -26516,7 +26517,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
