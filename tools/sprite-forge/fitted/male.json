@@ -1443,7 +1443,6 @@
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
-   "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
@@ -1510,7 +1509,8 @@
    "cuirass_elven",
    "face_elven",
    "greaves_elven",
-   "pauldrons_fighters"
+   "pauldrons_fighters",
+   "shield_tower_plain"
   ]
  },
  "bow": {
@@ -7102,7 +7102,6 @@
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
-   "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
@@ -7236,7 +7235,8 @@
    "cuirass_elven",
    "face_elven",
    "greaves_elven",
-   "pauldrons_fighters"
+   "pauldrons_fighters",
+   "shield_tower_plain"
   ]
  },
  "drink": {
@@ -7285,7 +7285,8 @@
    "cuirass_elven",
    "face_elven",
    "greaves_elven",
-   "pauldrons_fighters"
+   "pauldrons_fighters",
+   "shield_tower_plain"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7755,7 +7756,6 @@
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
-   "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
@@ -8242,7 +8242,6 @@
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
-   "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
@@ -8310,7 +8309,8 @@
    "cuirass_elven",
    "face_elven",
    "greaves_elven",
-   "pauldrons_fighters"
+   "pauldrons_fighters",
+   "shield_tower_plain"
   ]
  },
  "gunready": {
@@ -15652,7 +15652,6 @@
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
-   "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
@@ -15720,7 +15719,8 @@
    "cuirass_elven",
    "face_elven",
    "greaves_elven",
-   "pauldrons_fighters"
+   "pauldrons_fighters",
+   "shield_tower_plain"
   ]
  },
  "parry": {
@@ -20109,7 +20109,6 @@
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
-   "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
@@ -20254,7 +20253,8 @@
    "cuirass_elven",
    "face_elven",
    "greaves_elven",
-   "pauldrons_fighters"
+   "pauldrons_fighters",
+   "shield_tower_plain"
   ]
  },
  "serve": {
@@ -20716,7 +20716,8 @@
    "cuirass_elven",
    "face_elven",
    "greaves_elven",
-   "pauldrons_fighters"
+   "pauldrons_fighters",
+   "shield_tower_plain"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -21033,7 +21034,6 @@
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
-   "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",

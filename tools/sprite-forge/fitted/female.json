@@ -4,6 +4,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "fb4cc0536e57": [
@@ -205,7 +206,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -588,7 +588,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -721,6 +720,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ]
  },
@@ -729,6 +729,8 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
+   "mace_ebony",
    "pauldrons_leather"
   ],
   "eeef87aae44e": [
@@ -919,7 +921,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -947,7 +948,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -1154,6 +1154,8 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
+   "mace_ebony",
    "pauldrons_leather"
   ],
   "c65eb128e9c3": [
@@ -1344,7 +1346,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -1372,7 +1373,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -1546,6 +1546,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "f2103e76977f": [
@@ -1753,7 +1754,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -1941,6 +1941,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "cac0799deecd": [
@@ -2121,7 +2122,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -2275,7 +2275,9 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "pauldrons_leather",
+   "sheath_axe"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2455,7 +2457,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -2542,7 +2543,6 @@
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -2731,6 +2731,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "e87747f68c34": [
@@ -2911,7 +2912,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -3065,6 +3065,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "9c667722981c": [
@@ -3245,7 +3246,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -3604,7 +3604,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -3632,7 +3631,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -3810,6 +3808,8 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
+   "mace_ebony",
    "pauldrons_leather"
   ]
  },
@@ -3818,6 +3818,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "e2e189d5420a": [
@@ -4024,7 +4025,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -4368,7 +4368,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -4450,7 +4449,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -4639,7 +4637,9 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "pauldrons_leather",
+   "sheath_axe"
   ]
  },
  "charm": {
@@ -4693,6 +4693,8 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
+   "mace_ebony",
    "pauldrons_leather"
   ],
   "9bffab3d669e": [
@@ -4904,7 +4906,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -4932,7 +4933,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -5112,7 +5112,9 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "pauldrons_leather",
+   "sheath_axe"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5292,7 +5294,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -5374,7 +5375,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -5781,7 +5781,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -5812,7 +5811,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -5895,7 +5893,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -6128,7 +6125,10 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "mace_ebony",
+   "pauldrons_leather",
+   "sheath_axe"
   ]
  },
  "crouch_walk": {
@@ -6351,7 +6351,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -6382,7 +6381,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -6465,7 +6463,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -6698,7 +6695,10 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "mace_ebony",
+   "pauldrons_leather",
+   "sheath_axe"
   ]
  },
  "dance": {
@@ -6750,7 +6750,10 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "mace_ebony",
+   "pauldrons_leather",
+   "sheath_axe"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -6987,7 +6990,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -7015,7 +7017,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -7094,7 +7095,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -7638,7 +7638,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -7666,7 +7665,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -7745,7 +7743,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -8011,7 +8008,10 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "mace_ebony",
+   "pauldrons_leather",
+   "sheath_axe"
   ]
  },
  "gesture": {
@@ -8247,7 +8247,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -8275,7 +8274,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -8448,6 +8446,8 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
+   "mace_ebony",
    "pauldrons_leather"
   ]
  },
@@ -8630,7 +8630,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -8754,6 +8753,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ]
  },
@@ -8762,6 +8762,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "d7d804a18aaa": [
@@ -8942,7 +8943,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -9068,7 +9068,9 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "pauldrons_leather",
+   "sheath_axe"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9248,7 +9250,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -9318,7 +9319,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -9496,6 +9496,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "b4bc1bf069fc": [
@@ -9676,7 +9677,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -9802,6 +9802,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "7730b84702aa": [
@@ -9982,7 +9983,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -10108,7 +10108,9 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "pauldrons_leather",
+   "sheath_axe"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10288,7 +10290,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -10370,7 +10371,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -10778,7 +10778,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -10853,7 +10852,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -11040,7 +11038,9 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "pauldrons_leather",
+   "sheath_axe"
   ]
  },
  "horseidle": {
@@ -11222,7 +11222,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -11297,7 +11296,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -11484,7 +11482,9 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "pauldrons_leather",
+   "sheath_axe"
   ]
  },
  "horsewalk": {
@@ -11492,7 +11492,9 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "pauldrons_leather",
+   "sheath_axe"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11672,7 +11674,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -11747,7 +11748,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -11936,7 +11936,10 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "mace_ebony",
+   "pauldrons_leather",
+   "sheath_axe"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12147,7 +12150,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -12175,7 +12177,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -12254,7 +12255,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -12668,7 +12668,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -12867,6 +12866,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ]
  },
@@ -13049,7 +13049,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -13182,6 +13181,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ]
  },
@@ -13395,7 +13395,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -13423,7 +13422,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -13500,7 +13498,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -13709,7 +13706,10 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "mace_ebony",
+   "pauldrons_leather",
+   "sheath_axe"
   ]
  },
  "idle_bow": {
@@ -13917,7 +13917,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -14116,6 +14115,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ]
  },
@@ -14124,6 +14124,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "977d439dfd97": [
@@ -14304,7 +14305,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -14484,7 +14484,10 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "mace_ebony",
+   "pauldrons_leather",
+   "sheath_axe"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14705,7 +14708,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -14736,7 +14738,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -14819,7 +14820,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -15146,7 +15146,9 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "pauldrons_leather",
+   "sheath_axe"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15326,7 +15328,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -15408,7 +15409,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -15597,6 +15597,8 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
+   "mace_ebony",
    "pauldrons_leather"
   ],
   "e1e8732c8dda": [
@@ -15787,7 +15789,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -15815,7 +15816,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -16195,7 +16195,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -16223,7 +16222,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -16401,6 +16399,8 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
+   "mace_ebony",
    "pauldrons_leather"
   ]
  },
@@ -16609,7 +16609,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -16732,6 +16731,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ]
  },
@@ -16740,6 +16740,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "620a57d3ed74": [
@@ -16920,7 +16921,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -17296,7 +17296,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -17496,6 +17495,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ]
  },
@@ -17504,7 +17504,9 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "pauldrons_leather",
+   "sheath_axe"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17684,7 +17686,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -17769,7 +17770,6 @@
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -17958,6 +17958,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "6fc7b2d3b303": [
@@ -18138,7 +18139,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -18514,7 +18514,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -18714,6 +18713,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ]
  },
@@ -18722,6 +18722,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "d00923ffaee3": [
@@ -18903,7 +18904,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -19027,6 +19027,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "4d8a17a2fee4": [
@@ -19207,7 +19208,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -19506,7 +19506,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -19629,6 +19628,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ]
  },
@@ -19811,7 +19811,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -19934,6 +19933,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ]
  },
@@ -20201,7 +20201,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -20232,7 +20231,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -20315,7 +20313,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -20592,7 +20589,10 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "mace_ebony",
+   "pauldrons_leather",
+   "sheath_axe"
   ]
  },
  "serve": {
@@ -20777,7 +20777,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -20859,7 +20858,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -21046,7 +21044,9 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "pauldrons_leather",
+   "sheath_axe"
   ]
  },
  "sit": {
@@ -21060,6 +21060,8 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
+   "mace_ebony",
    "pauldrons_leather"
   ],
   "ce6e7024c6a1": [
@@ -21250,7 +21252,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -21278,7 +21279,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -21704,7 +21704,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -21732,7 +21731,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -21810,7 +21808,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -22033,7 +22030,10 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "mace_ebony",
+   "pauldrons_leather",
+   "sheath_axe"
   ]
  },
  "sweep": {
@@ -22086,6 +22086,8 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
+   "mace_ebony",
    "pauldrons_leather"
   ],
   "c0f7abf9d6f9": [
@@ -22297,7 +22299,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -22325,7 +22326,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -22710,7 +22710,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -22738,7 +22737,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -22922,6 +22920,8 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
+   "mace_ebony",
    "pauldrons_leather"
   ]
  },
@@ -23124,7 +23124,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -23155,7 +23154,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -23327,6 +23325,8 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
+   "mace_ebony",
    "pauldrons_leather"
   ]
  },
@@ -23335,6 +23335,8 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
+   "mace_ebony",
    "pauldrons_leather"
   ],
   "44a40a4d1720": [
@@ -23535,7 +23537,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -23566,7 +23567,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -23934,7 +23934,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -23965,7 +23964,6 @@
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
-   "mace_ebony",
    "mace_ebony_l",
    "mace_elven",
    "mace_elven_l",
@@ -24137,6 +24135,8 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
+   "mace_ebony",
    "pauldrons_leather"
   ]
  },
@@ -24145,7 +24145,9 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "pauldrons_leather",
+   "sheath_axe"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24325,7 +24327,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -24407,7 +24408,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -24801,7 +24801,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -24829,7 +24828,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -24906,7 +24904,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -25115,7 +25112,10 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "mace_ebony",
+   "pauldrons_leather",
+   "sheath_axe"
   ]
  },
  "walk_bow": {
@@ -25323,7 +25323,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -25522,6 +25521,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ]
  },
@@ -25530,6 +25530,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "eb540caaaabf": [
@@ -25710,7 +25711,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -26050,7 +26050,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -26078,7 +26077,6 @@
    "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
-   "mace_ebony",
    "mace_elven",
    "mace_iron",
    "mace_mithril",
@@ -26256,6 +26254,8 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
+   "mace_ebony",
    "pauldrons_leather"
   ]
  },
@@ -26264,6 +26264,7 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
+   "helm_mages",
    "pauldrons_leather"
   ],
   "e03bfbaabf09": [
@@ -26470,7 +26471,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -26775,7 +26775,6 @@
    "helm_iron",
    "helm_knights",
    "helm_leather",
-   "helm_mages",
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
@@ -26845,7 +26844,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -27019,7 +27017,9 @@
    "boots_leather",
    "face_knights",
    "greaves_knights",
-   "pauldrons_leather"
+   "helm_mages",
+   "pauldrons_leather",
+   "sheath_axe"
   ]
  }
 }
