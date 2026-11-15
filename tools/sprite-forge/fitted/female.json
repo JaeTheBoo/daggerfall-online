@@ -3495,7 +3495,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -3811,11 +3810,13 @@
    "wrap_plated"
   ],
   "f659c465e880": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "e2e189d5420a": [
@@ -3922,7 +3923,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -4270,7 +4270,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -4641,6 +4640,7 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
