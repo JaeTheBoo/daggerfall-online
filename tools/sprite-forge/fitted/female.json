@@ -18731,6 +18731,7 @@
   "72e8db036753": [
    "boots_adamantium",
    "day_gown",
+   "helm",
    "helm_chain"
   ],
   "d00923ffaee3": [
@@ -18900,7 +18901,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_daedric",
@@ -20779,7 +20779,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -21057,7 +21056,8 @@
   ],
   "f7d58f0aff03": [
    "boots_adamantium",
-   "day_gown"
+   "day_gown",
+   "helm_chain"
   ]
  },
  "sit": {
