@@ -16749,6 +16749,11 @@
   "tr": "5697f6d99db5",
   "by": "claude-in-session"
  },
+ "guild.act.notMember": {
+  "en": "213b30d5cd0e",
+  "tr": "eb57205bda2c",
+  "by": "claude-in-session"
+ },
  "guild.act.notTaken": {
   "en": "141474d977a9",
   "tr": "360cd95a9cd6",
@@ -45637,6 +45642,11 @@
  "yard.noHull": {
   "en": "51fb3002a272",
   "tr": "266c14b4b716",
+  "by": "claude-in-session"
+ },
+ "yard.refit.done": {
+  "en": "14ba958be6dd",
+  "tr": "f355d5c90a2c",
   "by": "claude-in-session"
  },
  "yard.refitAll": {
