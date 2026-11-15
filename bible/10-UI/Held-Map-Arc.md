@@ -9,10 +9,10 @@ window carries the town and dungeon sheets (`10-UI/Enhanced-Maps-Arc.md`). The c
 
 **The window** (`src/ui/heldMap.js`, opened on the enhanced skin by `src/ui/travel/travelMapDoor.js`). The sprite
 (`SPRITE`) fills a stage at the sprite's own aspect, bottom-anchored, up to `HELD_MAP_HEIGHT` of the screen. The ink
-canvas lies on `PAPER`, the measured sheet. The picture is the first-person forge's: our own hands holding the sheet, on
-the painting's grid and at its size (`src/ui/heldMapForge.js`, `07-Rendering/First-Person-Forge.md`). The sheet alone
-lies under the ink and our hands' hold over it, mostly still, now and then one hand stirring on the paper. Mac's
-painting stands in until both pictures land; its thumbs, which rest on the sheet, are keyed back over the ink from
+canvas lies on `PAPER`, the measured sheet. The picture is the first-person forge's: our own hands holding the sheet, in
+the gauntlets worn, on the painting's grid (`src/ui/heldMapForge.js`, `07-Rendering/First-Person-Forge.md`). The
+sheet alone lies under the ink and our hands' hold over it, mostly still, now and then one hand stirring on the paper.
+Mac's painting stands in until both pictures land; its thumbs, which rest on the sheet, are keyed back over the ink from
 `THUMB_ZONES`. Drag pans, the wheel zooms toward the cursor, arrows and +/- do the same, and `clampView` keeps the map
 on the paper (`SCALE_MAX` 14). The sheet rises and lowers over 0.3 s. Travel is the host's own journey; there is no
 flight.

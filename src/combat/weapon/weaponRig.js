@@ -123,6 +123,7 @@ import { localizedText, t } from '../../systems/textManager.js';   // L10N3d: DF
 import { HANDS_MODE, twoHanded, runHandsWanted, runHandsKept, runPhaseOfBob, MIRROR_UV, otherHand, guardStep } from '../twoHands/handsLaw.js';   // TWO-HANDS: how the hands are held, and when they run
 import { spellHandOf, tellSpellHand, castPending, drawSpellHand, guardDrop } from '../twoHands/spellHand.js';   // SPELL-HAND: a spell in the free hand beside a one-handed weapon
 import { stepTechnique, claimShot, techniqueFlying, TECHNIQUE_ACTION, SIGNATURE_ACTION } from '../techniques.js';
+import { tellHeldMapHands } from '../../ui/heldMapForge.js';   // the held map's hands in the gauntlets worn
 import { touchHeld } from '../../ui/touch/touchHeld.js';   // AUDIT TECH-FEEDBACK II F6: the Martial technique's touch button   // TECH1: the technique key - every host's rig steps the one runner
 import '../../systems/martialPowers.js';   // MARTIAL3/4 (bible/05-Combat/Martial-Specialisations.md): what the martial paths and the weapons past 100 DO - registered at import, so every host's rig (exterior.js, world.js, worldModes.js' interiors, dungeonContext.js' dungeons) has them
 import { techniqueHands } from '../technique/techniqueFx.js';   // TECH-FX: a technique's push of the first-person layer
@@ -1972,6 +1973,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
       bindGlobals();   // AUDIT 68 S09-rig-globals-last-built: and the pose probe, the shield hook, the popup
       syncWorn();   // AUDIT 17e F17: the rig owns the worn-weapon bind
       askHeld();   // WEAPON-GLOW1: the classic hand's element, once a frame
+      tellHeldMapHands({ armour: fistArmourOf(entity?.equip?.slots), palette });   // what the hands holding a map wear
       // SPELL-HAND (combat/twoHands/spellHand.js): the spell in the free hand beside the weapon, read once a frame off the
       // hands just synced - and told to the cast's doors (scenes/hostMagic.js: the swing button is the weapon's, a cast
       // pressed mid-blow waits); its two guards eased on the same law as a pair's

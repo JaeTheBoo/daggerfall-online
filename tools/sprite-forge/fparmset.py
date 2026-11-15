@@ -49,18 +49,16 @@ def armed(material):
     return part, fparm.mats(outfit) + fparmour.EXTRA
 
 
-def dress(weapon, material):
-    """Put `material`'s set on `weapon`'s climbing arm: its part and materials, plate and mail read as metal, and its
-    grade laid over whatever the spec loads (fparmour.wear's). Gives back what to restore."""
+def wear_look(material):
+    """`material`'s set's materials beside the palette's, plate and mail read as metal, and its grade laid over whatever
+    a spec loads (fparmour.wear's). Gives back what to restore."""
     import fpmetals
-    part, mats = armed(material)
-    saved = (fpmodel.WEAPONS[weapon], fpmodel.palette, dict(fpforge.CLASSES), fpforge.load)
-    fpmodel.WEAPONS[weapon] = {**saved[0], 'parts': {'arm': part}, 'mats': mats}
-    fpmodel.palette = fparmour.dressed(saved[1], material)
+    saved = (fpmodel.palette, dict(fpforge.CLASSES), fpforge.load)
+    fpmodel.palette = fparmour.dressed(saved[0], material)
     fpforge.CLASSES.update(fparmour.ARMOUR_CLASSES)
     own = fparmour.style(material).get('grade', {})
     fists = json.load(open(os.path.join(SPECS, 'WEAPON10-grade.json')))
-    load = saved[3]
+    load = saved[2]
 
     def graded(path):   # plate and mail onto the metal band, a guild's leather sleeve as the fists' leggings, its own
         spec = load(path)   # grade over all
@@ -73,16 +71,30 @@ def dress(weapon, material):
         return spec
     fpforge.load = graded
     fpstage.set_lights = fpmetals.SET_LIGHTS   # a daedric seam's glow hooks the lights; each set starts from the scene's
-    return weapon, saved
+    return saved
 
 
-def undress(dressed):
+def unwear_look(saved):
     import fpmetals
-    weapon, (part, palette, classes, load) = dressed
-    fpmodel.WEAPONS[weapon], fpmodel.palette, fpforge.load = part, palette, load
+    fpmodel.palette, classes, fpforge.load = saved
     fpstage.set_lights = fpmetals.SET_LIGHTS
     fpforge.CLASSES.clear()
     fpforge.CLASSES.update(classes)
+
+
+def dress(weapon, material):
+    """Put `material`'s set on `weapon`'s climbing arm: its part and materials, and the set's look (`wear_look`). Gives
+    back what to restore."""
+    part, mats = armed(material)
+    saved = fpmodel.WEAPONS[weapon]
+    fpmodel.WEAPONS[weapon] = {**saved, 'parts': {'arm': part}, 'mats': mats}
+    return weapon, saved, wear_look(material)
+
+
+def undress(dressed):
+    weapon, part, look = dressed
+    fpmodel.WEAPONS[weapon] = part
+    unwear_look(look)
 
 
 def render(spec_path, out, material, samples=64, records=None):

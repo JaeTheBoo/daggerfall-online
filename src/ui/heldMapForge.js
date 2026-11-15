@@ -3,15 +3,22 @@
 // sheet alone paints the stage under the ink; the hands are drawn over the ink, still most of the time, now and then
 // one of them stirring - a thumb shifting on the paper, the fingers re-gripping. The painting stands in until both
 // have landed, and for good if either will not load, with the forge's art off, or over the player's own painting.
+// The hands wear the gauntlets worn: a set's hold, snapped to the player's palette and dyed as the fists' gauntlets
+// are, else the bare hold, never a mix.
 import { APP_ROOT } from '../systems/appRoot.js';
 import { forgeArtOn } from '../systems/studioArt/studioArt.js';
 import { playerPictureUrl, HELD_MAP_PICTURE } from '../systems/replacements/playerPictures.js';
+import { snapForgeFrame } from '../combat/forgeFrames.js';
+import { frameToColor32 } from '../combat/fpsWeapon.js';
+import { fistRecordLook } from '../combat/fistArmour.js';
 
 const at = (name) => new URL(`art/${name}`, APP_ROOT ?? globalThis.document?.baseURI ?? 'https://invalid.invalid/').href;
 /** The sheet alone, at the painting's size. */
 export const HELD_MAP_SHEET_URL = at('held-map-forge-sheet.png');
 /** The hands' frames side by side, each on the painting's grid. */
 export const HELD_MAP_HANDS_URL = at('held-map-forge-hands.png');
+/** The hold in an armour set's gauntlets (tools/sprite-forge/fpheld.py `--sets`; fistArmour.js armourSetOf's names). */
+export const heldMapHandsUrl = (set = null) => (set ? at(`held-map-forge-hands-${set}.png`) : HELD_MAP_HANDS_URL);
 /** The painting's texels are this many of its pixels: a frame is drawn this many times its size. */
 export const HELD_GRID = 6;
 /** A hands' frame's width on the grid: the painting's width over the grid. */
@@ -31,23 +38,75 @@ export const HOLD_REST = Object.freeze([6, 14]);
  */
 export const heldMapForgeOn = ({ on = forgeArtOn, own = () => !!playerPictureUrl(HELD_MAP_PICTURE) } = {}) => on() && !own();
 
+/** What the hands holding the map wear, told once a frame by the weapon rig, which holds the player and the palette:
+ *  the gauntlets (fistArmour.js fistArmourOf) and the player's palette. One player, one pair of hands. */
+let worn = { armour: null, palette: null };
+/** @param {{ armour?: any, palette?: any }} [hands] */
+export function tellHeldMapHands({ armour = null, palette = null } = {}) {
+  worn = { armour, palette };
+}
+/** The hands' look as the loader takes it: the gauntlets' set and dye (fistRecordLook) and the palette to dye in;
+ *  nothing to wear without either. @param {{ armour?: any, palette?: any }} [hands] */
+export function heldMapHandsLook({ armour, palette } = worn) {
+  const look = armour && palette ? fistRecordLook(armour, 0) : null;   // a punch's record: the gauntlets'
+  return look ? { look, palette } : {};
+}
+
+/** A set's hold, its texels snapped to the player's palette and dyed by the gauntlets (`dye`, null none), as the fists'
+ *  gauntlets are: RGBA, clear where the hold is. @param {{ width: number, height: number, data: any }} pic */
+export function dyedPixels(pic, palette, dye) {
+  const { colors } = frameToColor32(snapForgeFrame(/** @type {any} */ (pic), palette), palette, dye);
+  return new Uint8ClampedArray(colors.buffer);
+}
+
+/** A set's hold drawn dyed on a canvas of its own (an <img> in, a <canvas> out), or null with no 2D context to read it
+ *  or a picture it may not read. @param {any} strip @param {any} palette @param {number | null} dye
+ *  @param {() => any} [make] a new canvas */
+export function dyedStrip(strip, palette, dye, make = () => globalThis.document?.createElement?.('canvas')) {
+  const width = strip.naturalWidth || strip.width || 0, height = strip.naturalHeight || strip.height || 0;
+  const canvas = width && height ? make() : null;
+  const ctx = canvas?.getContext?.('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  canvas.width = width;
+  canvas.height = height;
+  try {
+    ctx.drawImage(strip, 0, 0);
+    const pixels = ctx.getImageData(0, 0, width, height);
+    pixels.data.set(dyedPixels({ width, height, data: pixels.data }, palette, dye));
+    ctx.putImageData(pixels, 0, 0);
+  } catch {
+    return null;
+  }
+  return canvas;
+}
+
 /**
  * Load both forged pictures and call `wear(sheet, hands)` once both have landed - never if either fails, so the
- * painting stays. Gives back the two loaders.
+ * painting stays. In gauntlets (`look`, heldMapHandsLook's) the hands are the set's hold, dyed (`paint`); where it will
+ * not load or cannot be dyed, the bare hold. Gives back the two loaders.
  * @param {(sheet: any, hands: any) => void} wear
  * @param {() => any} [make] a new image loader (an <img>)
+ * @param {{ look?: any, palette?: any, paint?: (strip: any, palette: any, dye: number | null) => any }} [hands]
  */
-export function loadForgedHeldMap(wear, make = () => globalThis.document?.createElement?.('img')) {
-  const urls = [HELD_MAP_SHEET_URL, HELD_MAP_HANDS_URL];
-  const pics = urls.map(() => make());
+export function loadForgedHeldMap(wear, make = () => globalThis.document?.createElement?.('img'), { look = null, palette = null, paint = dyedStrip } = {}) {
+  const pics = [make(), make()];
   if (pics.some((picture) => !picture)) return pics;
-  let landed = 0, failed = false;
-  pics.forEach((picture, i) => {
-    picture.alt = '';
-    picture.onload = () => { if (++landed === pics.length && !failed) wear(pics[0], pics[1]); };   // before the source
-    picture.onerror = () => { failed = true; };
-    picture.src = urls[i];
-  });
+  const [sheet, hands] = pics;
+  let set = look?.set && palette ? look.set : null;
+  let landed = 0, failed = false, strip = null;
+  const done = () => { if (++landed === pics.length && !failed) wear(sheet, strip); };
+  const bare = () => { set = null; hands.src = HELD_MAP_HANDS_URL; };   // the set's will not do: the bare hold, whole
+  sheet.alt = hands.alt = '';
+  sheet.onload = done;   // each handler before its source
+  sheet.onerror = () => { failed = true; };
+  hands.onload = () => {
+    strip = set ? paint(hands, palette, look.dye ?? null) : hands;
+    if (strip) done();
+    else bare();
+  };
+  hands.onerror = () => { if (set) bare(); else failed = true; };
+  sheet.src = HELD_MAP_SHEET_URL;
+  hands.src = heldMapHandsUrl(set);
   return pics;
 }
 

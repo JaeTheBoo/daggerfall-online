@@ -231,7 +231,7 @@ import { STAR_VIOLET_CSS } from './starfall/starMapMark.js';   // STAR6: a falle
 import { STAR_CARD_TEXT } from '../systems/starfall/starWords.js';   // STAR6: its legend's word
 import { readFissureMarksIn, fissureMarksKey, FISSURE_BRASS_CSS, fissureLegendText } from './fissureMapMark.js';   // STOREFRONT: the season's Brass Fissures
 import { capturePointer } from './pointerCapture.js';   // RPT1026-CLIENT: a pad's synthetic pointer is refused a capture, never thrown
-import { loadForgedHeldMap, ForgedHands, heldMapForgeOn } from './heldMapForge.js';   // our own hands holding the sheet, over the painting once landed
+import { loadForgedHeldMap, ForgedHands, heldMapForgeOn, heldMapHandsLook } from './heldMapForge.js';   // our own hands holding the sheet, over the painting once landed
 import { buttonLabel } from './teleportPopUp.js';   // a caller's own words on the teleport box's buttons
 import { playerPictureUrl, HELD_MAP_PICTURE } from '../systems/replacements/playerPictures.js';
 
@@ -3767,7 +3767,9 @@ export class HeldMapWindow {
     sprite.src = playerPictureUrl(HELD_MAP_PICTURE) ?? HELD_MAP_URL;   // the player's own painting (the Replacements pane)
     // the forge's own hands holding the sheet replace the painting once both pictures land: the sheet alone under the
     // ink, the hands' hold over it a frame at a time, so the thumbs on the paper need no colour key
-    // only with the forge's art on, and the player's own painting (the Replacements pane) outranks them
+    // only with the forge's art on, and the player's own painting (the Replacements pane) outranks them. The hands wear
+    // the gauntlets worn (`deps.hands`, else as the rig last told them: heldMapForge.js tellHeldMapHands)
+    const worn = heldMapHandsLook(this.deps.hands?.());
     const forged = heldMapForgeOn() ? loadForgedHeldMap((picture, strip) => {
       if (this.done) return;
       this._forged = true;
@@ -3776,7 +3778,7 @@ export class HeldMapWindow {
       this._forgedHands = new ForgedHands(strip, hands, picture.naturalWidth || SPRITE.w, picture.naturalHeight || SPRITE.h);
       this._thumbBoxes = this._forgedHands.boxes(THUMB_ZONES, thumbBox);
       this._inkAgain();
-    }) : null;
+    }, undefined, worn) : null;
 
     const top = el('div', 'hmtop');
     const label = el('div', 'hmlabel', '');

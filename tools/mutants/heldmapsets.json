@@ -1,0 +1,47 @@
+[
+  {
+    "name": "HELDSETS-gauntlets-unread",
+    "file": "src/ui/heldMapForge.js",
+    "old": "  const look = armour && palette ? fistRecordLook(armour, 0) : null;",
+    "new": "  const look = null;",
+    "tests": [
+      "test/ui/heldmapforge.test.js"
+    ]
+  },
+  {
+    "name": "HELDSETS-no-bare-fallback",
+    "file": "src/ui/heldMapForge.js",
+    "old": "  hands.onerror = () => { if (set) bare(); else failed = true; };",
+    "new": "  hands.onerror = () => { failed = true; };",
+    "tests": [
+      "test/ui/heldmapforge.test.js"
+    ]
+  },
+  {
+    "name": "HELDSETS-set-undyed",
+    "file": "src/ui/heldMapForge.js",
+    "old": "    strip = set ? paint(hands, palette, look.dye ?? null) : hands;",
+    "new": "    strip = hands;",
+    "tests": [
+      "test/ui/heldmapforge.test.js"
+    ]
+  },
+  {
+    "name": "HELDSETS-dye-dropped",
+    "file": "src/ui/heldMapForge.js",
+    "old": "palette), palette, dye);\n  return new Uint8ClampedArray(colors.buffer);",
+    "new": "palette), palette, null);\n  return new Uint8ClampedArray(colors.buffer);",
+    "tests": [
+      "test/ui/heldmapforge.test.js"
+    ]
+  },
+  {
+    "name": "HELDSETS-rig-never-tells",
+    "file": "src/combat/weapon/weaponRig.js",
+    "old": "      tellHeldMapHands({ armour: fistArmourOf(entity?.equip?.slots), palette });",
+    "new": "",
+    "tests": [
+      "test/ui/heldmapforge.test.js"
+    ]
+  }
+]

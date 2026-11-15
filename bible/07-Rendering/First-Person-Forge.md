@@ -1175,6 +1175,12 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   `ForgedHands`), texels hard: at rest a while (`HOLD_REST`, never the same twice), then one hand's stir once at
   `HOLD_FPS`. The thumbs' boxes are read over every frame, so the ink keeps clear of a thumb wherever it goes. The
   painting stands in until both have landed, and for good if either will not load.
+- **The held map in armour.** `fpheld.py --sets all` renders the hold again in each armour set's gauntlets
+  (`held-map-forge-hands-<Set>.png`): the same poses, both arms in the set's outfit and plate (`fparmset.py`). The
+  window asks the gauntlets worn as it opens: the rig tells them once a frame, with the player's palette
+  (`heldMapForge.js` `tellHeldMapHands`, `heldMapHandsLook`). A set's hold is snapped to that palette and dyed as the
+  fists' gauntlets are, on a canvas of its own (`dyedStrip`). Where it will not load or cannot be dyed, the bare hold
+  is worn whole, as painted.
 - **The held map without the forge.** With the DFO Online art off, or over the player's own painting, the painting
   alone is drawn (`heldMapForgeOn`).
 - **The tools' frames.** `fptools.py --out public/art/tools` writes `<tool>/<state>-<frame>.png`, the screen drawn
@@ -1319,9 +1325,11 @@ python -I tools/sprite-forge/fpfit.py --spec tools/sprite-forge/specs/HELDMAP.js
 python -I tools/sprite-forge/fpfit.py --spec tools/sprite-forge/specs/HELDMAP.json --ref /tmp/ref-HELD.json --light
 python -I tools/sprite-forge/fpcolour.py --spec tools/sprite-forge/specs/HELDMAP.json --ref /tmp/ref-HELD.json
 python -I tools/sprite-forge/fpheld.py --out public/art
+python -I tools/sprite-forge/fpheld.py --out public/art --sets all
 ```
 
-The held map's hold and its sheet's folds are written, not fitted: render the pictures again after changing them.
+The held map's hold and its sheet's folds are written, not fitted: render the pictures again after changing them. The
+sets' holds take about 80 seconds a set.
 
 The ride's frames are rendered from the Courser and the rider's seat. Only their grade is fitted, from the riding
 picture's measure (outside the repo):
@@ -1675,11 +1683,13 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
 - `test/combat/castforge.test.js` - the casting frames against their catalogue and spec, the loader taking them all or
   none, and both draws wearing their layers; every set's arm, the loader taking it or the bare garments for every
   record, and the dye on the set's layer alone
-- `tools/sprite-forge/fpheld.py` (the held map's sheet and grip, its pictures) and `heldClasses.mjs` (the painting
-  read); `src/ui/heldMapForge.js` - the held map's pictures, their loader and the hold (`ForgedHands`);
+- `tools/sprite-forge/fpheld.py` (the held map's sheet and grip, its pictures, a set's hold) and `heldClasses.mjs`
+  (the painting read); `src/ui/heldMapForge.js` - the held map's pictures, their loader, a set's dye and the hold
+  (`ForgedHands`);
   `test/ui/heldmapforge.test.js` - the spec against the painting, its classes, the sheet under `PAPER` with no hand
   on it, every frame's thumbs in `THUMB_ZONES`, a stir moving its hand a little, the loader, the hold resting and
-  stirring once at `HOLD_FPS`, and the tables; `test/ui/heldmap.test.js` (FORGED HANDS) - the window wearing them over the painting
+  stirring once at `HOLD_FPS`, and the tables; every set's hold, the loader taking it dyed or the bare hold whole;
+  `test/ui/heldmap.test.js` (FORGED HANDS) - the window wearing them over the painting
 - `tools/sprite-forge/fptorch.py` (the torch, the arm closed on a handle), `fpshield.py` (the shields),
   `fpheldfit.py` (their fit to the mods' pictures), `fpheldforge.py` (their layers), `fpleft.py` (the left hand's
   frames), and the tables beside `specs/TORCH.json` and `specs/SHIELD.json`; `src/combat/heldForge.js` - the held
@@ -1787,10 +1797,7 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
 - The casting hands take Daggerfall's place, not its claw: they overlap its outline by 0.68 a record. Left to itself
   the fitter closes the hand to a mitten and stands the forearm upright, so the hand and the elbow are held.
   Daggerfall's glove runs to the screen's foot; ours is the climbing hands' short one, so every hand wears one arm.
-- The elements' light follows Daggerfall's run by eye; only its colours are read from the archives. Armour is a garment
-  more for the casting hands too (`loadCastForgeArt` takes an outfit), but nothing worn passes one yet.
-- The climbing hands wear one outfit, the linen sleeve and the leather glove. Armour is a garment more (`fparm.py`
-  `GARMENTS`), and their `wear` takes it, but nothing worn calls it yet.
+- The elements' light follows Daggerfall's run by eye; only its colours are read from the archives.
 - The armour sets' frames are not fitted to a reference: Daggerfall's fists wear no armour. They take the fists' fitted
   poses and lights as they are. A plate gauntlet's palm is leather, which shows on its open side.
 - The running arms are posed by hand, not fitted: Daggerfall has none. Only bare hands run; a weapon in hand is held
@@ -1810,5 +1817,3 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
 - The held map's outline overlaps the painting's by 0.94 at its grid. Our arms are slimmer than the painting's gauntlets
   and wear their linen sleeves where its gloves run to the foot: the hands are ours, as every forged hand is.
 - The held map's sheet has folds and wrinkles where the painting has thin orange veins: paper, not the painting's.
-- The held map's hands wear one outfit, the leather glove over the linen sleeve. Armour is a garment more (`fparm.py`
-  `GARMENTS`), but nothing worn dresses them yet.

@@ -21,8 +21,13 @@ import { readPng } from '../../tools/pngIO.mjs';
 import { heldClasses } from '../../tools/sprite-forge/heldClasses.mjs';
 import {
   HELD_MAP_SHEET_URL, HELD_MAP_HANDS_URL, HELD_GRID, HAND_FRAME_W, HOLD_FPS, HOLD_CLIPS, HOLD_REST, loadForgedHeldMap,
-  ForgedHands, heldMapForgeOn,
+  ForgedHands, heldMapForgeOn, heldMapHandsUrl, heldMapHandsLook, tellHeldMapHands, dyedPixels, dyedStrip,
 } from '../../src/ui/heldMapForge.js';
+import { RUN_SETS } from '../../src/combat/runForge.js';
+import { fistRecordLook } from '../../src/combat/fistArmour.js';
+import { snapForgeFrame } from '../../src/combat/forgeFrames.js';
+import { frameToColor32 } from '../../src/combat/fpsWeapon.js';
+import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 import { setPref } from '../../src/systems/uiPrefs.js';
 import { SPRITE, PAPER, THUMB_ZONES } from '../../src/ui/heldMap.js';
 
@@ -229,4 +234,120 @@ test('HELD6: the tables - the sheet held square to the eye, each joint in bounds
   for (const k of ['hand', 'arm_r', 'cuff', 'thumb', 'fingers']) assert.ok(!(k in shape), `the hands' ${k} is the climbing hands'`);
   const grade = json('HELDMAP-grade.json');
   assert.ok(grade.parchment && !grade.linen && !grade.gauntlet, 'the parchment graded onto the painting, the hands in their own colours');
+});
+
+// ---- the hands in the gauntlets worn (tools/sprite-forge/fpheld.py --sets)
+
+const iron = { hand: 'Iron', foot: null, handMaterial: ARMOR_MATERIAL.Iron, footMaterial: null };
+const rgbAt = (i) => (i < 64 ? [i * 3, i * 2, i] : [i, i, i]);
+const palette = { getRed: (i) => rgbAt(i)[0], getGreen: (i) => rgbAt(i)[1], getBlue: (i) => rgbAt(i)[2], get: (i) => ({ r: rgbAt(i)[0], g: rgbAt(i)[1], b: rgbAt(i)[2] }) };
+
+test('HELD-SETS every set the fists wear holds the sheet: its hold the bare one\'s size, its texels hard, each frame\'s thumbs on the paper', () => {
+  assert.equal(heldMapHandsUrl(null), HELD_MAP_HANDS_URL);
+  assert.ok(heldMapHandsUrl('Iron').endsWith('art/held-map-forge-hands-Iron.png'));
+  const [px0, py0, px1, py1] = box(PAPER);
+  for (const set of RUN_SETS) {
+    const worn = png(`held-map-forge-hands-${set}.png`);
+    assert.deepEqual([worn.width, worn.height], [strip.width, strip.height], set);
+    for (let i = 3; i < worn.data.length; i += 4) assert.ok(worn.data[i] === 0 || worn.data[i] === 255, `${set}: alpha ${worn.data[i]}`);
+    for (let k = 0; k < HOLD_FRAMES; k++) {
+      for (const z of THUMB_ZONES) {
+        const [x0, y0, x1, y1] = box(z);
+        let thumb = 0;
+        for (let y = Math.max(y0, py0); y < Math.min(y1, py1); y += HELD_GRID) {
+          for (let x = Math.max(x0, px0); x < Math.min(x1, px1); x += HELD_GRID) {
+            thumb += alpha(worn, k * HAND_FRAME_W + Math.floor(x / HELD_GRID), Math.floor(y / HELD_GRID)) ? 1 : 0;
+          }
+        }
+        assert.ok(thumb > 5, `${set} frame ${k}: the ${z.side} thumb on the paper in its zone (${thumb} texels)`);
+      }
+    }
+  }
+});
+
+test('HELD-SETS the hands\' look: the gauntlets the rig told, with a palette to dye them in; else nothing to wear', () => {
+  const look = fistRecordLook(iron, 0);
+  assert.deepEqual(heldMapHandsLook({ armour: iron, palette }), { look, palette });
+  assert.deepEqual(heldMapHandsLook({ armour: iron, palette: null }), {}, 'no palette: the bare hold');
+  assert.deepEqual(heldMapHandsLook({ armour: { hand: null, foot: 'Iron', handMaterial: null, footMaterial: ARMOR_MATERIAL.Iron }, palette }), {}, 'boots alone');
+  tellHeldMapHands({ armour: iron, palette });
+  try {
+    assert.deepEqual(heldMapHandsLook(), { look, palette }, 'as the rig last told');
+  } finally {
+    tellHeldMapHands();
+  }
+  assert.deepEqual(heldMapHandsLook(), {}, 'told nothing worn');
+  const map = readFileSync(join(root, 'src/ui/heldMap.js'), 'utf8');
+  assert.match(map, /const worn = heldMapHandsLook\(this\.deps\.hands\?\.\(\)\);/, 'the window reads them as it builds');
+  assert.match(map, /this\._inkAgain\(\);\n\s*\}, undefined, worn\) : null;/, 'and hands them to the loader');
+  const rig = readFileSync(join(root, 'src/combat/weapon/weaponRig.js'), 'utf8');
+  assert.match(rig, /tellHeldMapHands\(\{ armour: fistArmourOf\(entity\?\.equip\?\.slots\), palette \}\);/, 'the rig tells them once a frame');
+});
+
+/** Image loaders that record what they were asked, and the frames a test lands or fails by hand. */
+const loaders = () => {
+  const made = [];
+  const make = () => {
+    const p = { asked: [], width: 3, height: 1 };
+    let src;
+    Object.defineProperty(p, 'src', { get: () => src, set: (x) => { src = x; p.asked.push(x); } });
+    made.push(p);
+    return p;
+  };
+  return { made, make };
+};
+
+test('HELD-SETS the loader wears the set\'s hold dyed, else the bare hold whole: a set that will not load or cannot be dyed, or no palette', () => {
+  const look = fistRecordLook(iron, 0);
+  const painted = [];
+  const paint = (img, pal, dye) => { painted.push([img, pal, dye]); return { canvas: true, img }; };
+  let { make } = loaders();
+  const worn = [];
+  const [a, b] = loadForgedHeldMap((...pics) => worn.push(pics), make, { look, palette, paint });
+  assert.equal(b.src, heldMapHandsUrl('Iron'), 'the set\'s hold asked');
+  b.onload();
+  a.onload();
+  assert.deepEqual(painted, [[b, palette, look.dye]], 'dyed by the gauntlets');
+  assert.deepEqual(worn, [[a, { canvas: true, img: b }]], 'the dyed hold worn');
+  ({ make } = loaders());
+  const gone = [];
+  const [c, d] = loadForgedHeldMap((...pics) => gone.push(pics), make, { look, palette, paint });
+  d.onerror();
+  assert.deepEqual(d.asked, [heldMapHandsUrl('Iron'), HELD_MAP_HANDS_URL], 'the set\'s will not load: the bare hold asked');
+  d.onload();
+  c.onload();
+  assert.deepEqual(gone, [[c, d]], 'the bare hold worn as it is, never dyed');
+  ({ make } = loaders());
+  const blind = [];
+  const [e, f] = loadForgedHeldMap((...pics) => blind.push(pics), make, { look, palette, paint: () => null });
+  f.onload();
+  assert.equal(f.src, HELD_MAP_HANDS_URL, 'no 2D context to dye in: the bare hold');
+  f.onload();
+  e.onload();
+  assert.deepEqual(blind, [[e, f]]);
+  ({ make } = loaders());
+  const [, h] = loadForgedHeldMap(() => {}, make, { look, palette: null, paint });
+  assert.equal(h.src, HELD_MAP_HANDS_URL, 'no palette: the bare hold from the first');
+  ({ make } = loaders());
+  const [, j] = loadForgedHeldMap(() => {}, make);
+  assert.equal(j.src, HELD_MAP_HANDS_URL, 'no gauntlets: the bare hold');
+});
+
+test('HELD-SETS only the set\'s hold is snapped and dyed, as the fists\' gauntlets are', () => {
+  const look = fistRecordLook(iron, 0);
+  const worn = png('held-map-forge-hands-Iron.png');
+  const pic = { width: HAND_FRAME_W, height: worn.height, data: new Uint8ClampedArray(HAND_FRAME_W * worn.height * 4) };
+  for (let y = 0; y < worn.height; y++) pic.data.set(worn.data.subarray(y * worn.width * 4, (y * worn.width + HAND_FRAME_W) * 4), y * HAND_FRAME_W * 4);
+  const want = new Uint8ClampedArray(frameToColor32(snapForgeFrame(pic, palette), palette, look.dye).colors.buffer);
+  assert.deepEqual(dyedPixels(pic, palette, look.dye), want, 'the gauntlets\' dye');
+  assert.notDeepEqual(dyedPixels(pic, palette, look.dye), dyedPixels(pic, palette, null), 'and the dye shows');
+  // the canvas round trip: drawn, read, dyed and written back
+  const ctx = { data: null, drawImage: (img) => { ctx.data = new Uint8ClampedArray(img.data); },
+    getImageData: () => ({ data: ctx.data }), putImageData: (px) => { ctx.out = px.data; } };
+  const canvas = dyedStrip(pic, palette, look.dye, () => ({ getContext: () => ctx }));
+  assert.deepEqual([canvas.width, canvas.height], [pic.width, pic.height]);
+  assert.deepEqual(ctx.out, want);
+  assert.equal(dyedStrip(pic, palette, look.dye, () => ({ getContext: () => null })), null, 'no 2D context: none');
+  const tainted = { ...ctx, getImageData: () => { throw new Error('tainted'); } };
+  assert.equal(dyedStrip(pic, palette, look.dye, () => ({ getContext: () => tainted })), null, 'a picture it may not read: none');
 });
