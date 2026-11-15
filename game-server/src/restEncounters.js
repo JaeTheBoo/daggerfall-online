@@ -80,7 +80,7 @@ const sameFoe = (/** @type {any} */ carried, /** @type {any} */ ask) => {
   if ((carried.rec?.ally === true) !== (ask.ally === true)) return false;
   // a revenant is its record's alone: another record's ask, or a plain foe's, is another foe
   if ((street?.revenant?.id ?? null) !== (ask.revenant?.id ?? null)) return false;
-  const special = (street?.leader ?? 0) === (ask.leader ?? 0) && !!street?.boss === !!ask.boss;
+  const special = (street?.leader ?? 0) === (ask.leader ?? 0) && !!street?.boss === !!ask.boss && (street?.side ?? null) === (ask.side ?? null);
   return special && (street?.eliteFoe === true) === (ask.elite === true) && (street?.champion ?? null) === (ask.champion ?? null);
 };
 
@@ -410,9 +410,10 @@ export class RestEncounters {
     const place = this.room.level?.location;
     const dungeon = led && named == null && !this.room.led && !place?.building && Number.isInteger(place?.mapTableData?.dungeonType) ? seatScaleOf(seat) : null;
     if (!led) record.encounter = true;
-    // A raid's leader, the season's Colossus and a staff event's mini boss are marks too, worn by the same rule.
-    const special = { leader: ask.leader ?? 0, boss: ask.boss ?? null, ownDrop: ask.ownDrop === true };
-    if (ask.elite || ask.champion != null || ask.traits || wilds || dungeon || ask.boss) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon, ...special };
+    // A raid's leader, the season's Colossus, a staff event's mini boss and a spawner's side are marks too, worn by
+    // the same rule.
+    const special = { leader: ask.leader ?? 0, boss: ask.boss ?? null, ownDrop: ask.ownDrop === true, side: ask.side ?? null };
+    if (ask.elite || ask.champion != null || ask.traits || ask.side != null || wilds || dungeon || ask.boss) record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon, ...special };
     // an ally wears no mark and no scaling: its side, and the level its maker named (heldBlows.js)
     if (ask.ally) allyRecord(record, ask);
     // A revenant's terms are a mark too, worn over the rest; a class foe of it is built its rank's levels higher (foes.js _build).

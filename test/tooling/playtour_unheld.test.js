@@ -2,6 +2,7 @@
 // that carries a boss trait, as a hold's captain does where no elite stands, is stood by the server wearing it, and
 // a fighter's swings on it are the server's rolls: no number is told, so nothing is refused, and it falls. A
 // dungeon's plain foe its page stood at a level of its own, as a revenant's band stands, is held at that level.
+// An orc a spawner set on the undead's side, as a treasure's guards stand, strikes a plain orc by the server's roll.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CELL, CELL_HOME, HOLD } from '../../tools/lib/playStage.mjs';
@@ -41,6 +42,29 @@ ${story(stage, bot)}`);
   assert.ok(await untilFell(stage, band, 3000), `the warrior fell
 ${story(stage, bot)}`);
   assert.equal(theirs.by, stage.seat(bot));
+  assert.deepEqual(told(stage), []);
+  honest(t, stage);
+});
+
+test('play tour: under GS_DECLARED=refuse an orc its spawner set on the undead’s side is held on that side, and its blows at a plain orc are the server’s rolls', { skip, timeout: 240_000 }, async (t) => {
+  const stage = await staged(t, { declared: 'refuse' });
+  const bot = await stage.enter({ name: NAMES.fighter, room: CELL, character: { kind: 'fighter', health: 2000 }, home: CELL_HOME });
+  const here = bot.at();
+  const orc = await heldFoe(stage, bot, { m: ORC, at: [here[0] + 6, here[1], here[2]], leads: 'stay', asks: false });
+  // the index of 'Undead' among the teams (enemyTargets.js MOBILE_TEAMS)
+  const guard = await heldFoe(stage, bot, { m: ORC, at: [here[0] + 6.8, here[1], here[2]], leads: 'stay', asks: false, marks: { sd: 13 } });
+  assert.equal(stage.serverFoe(CELL, guard.key).entity.team, 'Undead');
+  const theirs = stage.serverFoe(CELL, orc.key);
+  theirs.entity.maxHealth = theirs.entity.health = 40;
+  bot.brain = (b, now) => {
+    if (now - (b.guardAt ?? -Infinity) < 1200) return;
+    b.guardAt = now;
+    b._say({ t: 'swing', i: guard.i, at: orc.i }, now);
+  };
+  assert.ok(await untilFell(stage, orc, 2400), `the orc fell to the guard
+${story(stage, bot)}`);
+  bot.brain = null;
+  assert.ok(bot.heardLog.some((h) => h.f.t === 'maul' && h.f.i === guard.i && h.f.d > 0), 'the server rolled the guard’s blows');
   assert.deepEqual(told(stage), []);
   honest(t, stage);
 });

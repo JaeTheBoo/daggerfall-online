@@ -281,6 +281,10 @@ export const GS_STAND_SPECIES_MAX = 0xffff;
 /** The highest champion's trait and the highest mask of an elite's traits an ask names. The server's own rules
  *  (systems/champions.js, systems/bossTraits.js) drop a trait they do not know. */
 export const GS_STAND_MARK_MAX = 0xffff;
+/** How many sides an ask may name a foe on (`sd`), by their index among the teams (enemyTargets.js MOBILE_TEAMS),
+ *  and the index of the players' ally's, which only an ally's ask names (`al`). */
+export const GS_STAND_SIDES = 22;
+export const GS_STAND_SIDE_ALLY = 1;
 /** The most health an ask names for a staff event's mini boss: the most its page stands one on. */
 export const GS_STAND_BOSS_HP_MAX = 1_000_000;
 /**
@@ -333,6 +337,10 @@ export function readGsStand(/** @type {any} */ frame) {
   // elite's, a champion's, a leader's, a boss's or a revenant's mark. The server holds it near its asker's own.
   if (frame.lv != null && !(count(frame.lv) && frame.lv >= 1 && frame.lv <= FOE_LEVEL_MAX && [frame.z, frame.cp, frame.rl, frame.sb, frame.rv].every((v) => v == null))) return null;
   if (frame.lv != null) Object.assign(marks, { level: frame.lv });
+  // `sd` the side a spawner or a quest set its foe on, a team that is not its kind's own: never the players' ally's.
+  // It changes whom the foe fights, never what it is worth.
+  if (frame.sd != null && !(count(frame.sd) && frame.sd < GS_STAND_SIDES && frame.sd !== GS_STAND_SIDE_ALLY)) return null;
+  if (frame.sd != null) Object.assign(marks, { side: frame.sd });
   const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
   return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: frame.ld === 1, ...marks, ...(frame.q === 1 ? { quest: true } : {}), ...(frame.wl === 1 ? { wild: true } : {}), ...(frame.cy === 1 ? { carry: true } : {}) };
 }
@@ -347,6 +355,8 @@ const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl
  */
 function readGsStandAlly(/** @type {any} */ frame) {
   if (frame.al !== 1 || frame.ld !== 1 || NOT_AN_ALLYS.some((mark) => frame[mark] != null)) return null;
+  // an ally's side is its asker's, so it names no other
+  if (frame.sd != null) return null;
   if (frame.q != null && frame.q !== 1) return null;
   if (frame.lv != null && !(count(frame.lv) && frame.lv >= 1 && frame.lv <= FOE_LEVEL_MAX)) return null;
   const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';

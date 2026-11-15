@@ -125,7 +125,9 @@ test('gs led: a foe of the page’s own is the server’s to hold where its kind
   assert.equal(ledEligible(plain()), true);
   // not this page's to ask for, or not standing: its kind may still be one the server holds
   for (const mark of [{ puppet: 'bob-0002' }, { dead: true }]) assert.deepEqual([ledEligible({ ...plain(), ...mark }), ledKind({ ...plain(), ...mark })], [false, true], JSON.stringify(mark));
-  for (const mark of [{ companion: 2 }, { defender: true }]) assert.deepEqual([ledEligible({ ...plain(), ...mark }), ledKind({ ...plain(), ...mark })], [false, false], JSON.stringify(mark));
+  assert.deepEqual([ledEligible({ ...plain(), companion: 2 }), ledKind({ ...plain(), companion: 2 })], [false, false]);
+  // a defender off the player's side is the watch again, held as one; on it, an ally
+  assert.deepEqual([ledEligible({ ...plain(), defender: true }), ledMarks({ ...plain(), defender: true }), ledMarks({ ...plain(), defender: true, entity: { team: 'PlayerAlly' } })], [true, {}, { al: 1 }]);
   // a quest's foe, an elite with the trait it drew, a champion: held, and named in the ask
   assert.deepEqual([ledEligible({ ...plain(), isQuestFoe: true }), ledMarks({ ...plain(), isQuestFoe: true })], [true, { q: 1 }]);
   assert.deepEqual([ledEligible({ ...plain(), _questMarker: true }), ledMarks({ ...plain(), _questMarker: true })], [true, { q: 1 }]);
@@ -133,7 +135,7 @@ test('gs led: a foe of the page’s own is the server’s to hold where its kind
   assert.deepEqual([ledEligible({ ...plain(), entity: { champion: 'stalwart' } }), ledMarks({ ...plain(), entity: { champion: 'stalwart' } })], [true, { cp: 1 }]);
   assert.deepEqual(ledMarks(plain()), {});
   // a kind whose terms no ask names yet stays the page's own
-  for (const mark of [{ team: 'Undead' }, { revenant: { id: 1 } }, { zoneGiant: 0 }, { wildGiant: true }, { raidLeader: true }, { eliteFoe: true, revenant: {}, raidLeader: {} }, { bout: {} }, { eliteFoe: true, bout: {}, staffBoss: {} }, { staffBoss: true }, { villainHunter: true }, { champion: 'stalwart', bossTraits: ['warded'] }])
+  for (const mark of [{ team: 'Nobody' }, { revenant: { id: 1 } }, { zoneGiant: 0 }, { wildGiant: true }, { raidLeader: true }, { eliteFoe: true, revenant: {}, raidLeader: {} }, { bout: {} }, { eliteFoe: true, bout: {}, staffBoss: {} }, { staffBoss: true }, { villainHunter: true }, { champion: 'stalwart', bossTraits: ['warded'] }])
     assert.equal(ledEligible({ ...plain(), entity: mark }), false, JSON.stringify(mark));
   // a raid's leader, the season's Colossus and a hunter's mark are elites the ask names as leaders
   const crowned = (more = {}, foe = {}) => ({ ...plain(), ...foe, entity: { eliteFoe: true, bossTraits: ['warded', 'frostproof'], raidLeader: { name: 'the leader' }, ...more } });
@@ -144,6 +146,8 @@ test('gs led: a foe of the page’s own is the server’s to hold where its kind
   const boss = (maxHealth) => ({ ...plain(), entity: { eliteFoe: true, staffBoss: { size: 2 }, maxHealth } });
   assert.deepEqual([ledEligible(boss(900)), ledMarks(boss(900)), ledMarks(boss(40_000))], [true, { sb: 1 }, { sb: 1 }]);
   assert.equal(ledEligible({ ...plain(), entity: { bossTraits: [] } }), true);
+  // a side a spawner or a quest set is named by its index among the teams
+  assert.deepEqual([ledEligible({ ...plain(), mobileType: 7, entity: { team: 'Undead' } }), ledMarks({ ...plain(), mobileType: 7, entity: { team: 'Undead' } }), ledMarks({ ...plain(), mobileType: 7, entity: { team: 'Orcs' } })], [true, { sd: 13 }, {}]);
   // a dungeon's plain stand at a level its page named is held at it; an elite or a champion at one stays the page's
   assert.deepEqual([ledEligible({ ...plain(), src: { level: 7 } }), ledMarks({ ...plain(), src: { level: 7 } }), ledMarks({ ...plain(), src: { level: 7.6 } })], [true, { lv: 7 }, { lv: 8 }]);
   assert.deepEqual([ledEligible({ ...plain(), src: { level: 7 }, entity: { eliteFoe: true } }), ledEligible({ ...plain(), src: { level: 7 }, entity: { champion: 'stalwart' } })], [false, false]);

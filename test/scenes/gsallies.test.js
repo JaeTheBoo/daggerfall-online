@@ -142,8 +142,8 @@ test('gs allies: a foe on its player’s side is the server’s to hold where it
   for (const more of others) assert.deepEqual([allyKind(ally(more)), ledKind(ally(more)), ledEligible(ally(more))], [false, false, false], JSON.stringify(more));
   for (const foe of [{ companion: 'crew:1' }, { _loose: 3 }]) assert.deepEqual([allyKind(ally({}, foe)), ledKind(ally({}, foe))], [false, false], JSON.stringify(foe));
   assert.equal(ledKind(ally({ bossTraits: [] })), true);
-  // a foe on no player's side is judged as it was
-  assert.deepEqual([ledKind({ ...ally(), entity: { team: 'Undead' } }), ledKind({ ...ally(), entity: {} })], [false, true]);
+  // a foe on no player's side is judged as any foe: a spawner's side is named, a team no ask names stays the page's
+  assert.deepEqual([ledKind({ ...ally(), entity: { team: 'Undead' } }), ledKind({ ...ally(), entity: {} }), ledKind({ ...ally(), entity: { team: 'Nobody' } })], [true, true, false]);
   // its marks: `al` alone, the level its pool built it at, and a quest's
   assert.deepEqual([allyMarks(ally()), ledMarks(ally())], [{ al: 1 }, { al: 1 }]);
   assert.deepEqual(ledMarks(ally({}, { builtLevel: 9 })), { al: 1, lv: 9 });

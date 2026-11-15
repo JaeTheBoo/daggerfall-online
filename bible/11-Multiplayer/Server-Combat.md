@@ -1525,8 +1525,9 @@ The cast is paid for then, once. In a dungeon the server flies the missile itsel
 **Which foes.** `ledKind`: an encounter's own foe, a quest's foe or a watchman, plain or standing as an elite or a
 champion, and a plain foe with boss traits, such as a hold's captain where no elite stands. A raid's leader, the
 season's Colossus, a hunter's mark and a staff event's mini boss are held too: each is an elite underneath. So is an
-ally: a summon, a raid's refugee, a road fight's ally and a town's defender (An ally). A revenant stood from its
-record on the street or in a building is held (A revenant).
+ally: a summon, a raid's refugee, a road fight's ally and a town's defender (An ally). A defender turned back by a
+crime is held as the watch. So is a foe a spawner or a quest set on a side that is not its kind's own (A side). A
+revenant stood from its record on the street or in a building is held (A revenant).
 
 **Which foes stay the page's.** A giant of the zone, a bout's fighter, a villain's hunter and a companion are each
 the page's own, as they always were: no ask names their terms. So is a dungeon's own ally, and an elite or a
@@ -1546,6 +1547,13 @@ band or a diver, is asked for with `lv`. The server builds its copy at that leve
 `NAMED_FOE_LEVELS_BELOW` under its asker's level and its asker's own (`src/systems/dungeon/foeMarks.js`
 `namedFoeLevelOf`), and with no scaling, as the page's own build takes none. So a page's word makes no foe stronger,
 nor more than two levels weaker. A diver stood far from its player's level is built nearer it.
+
+**A side.** A foe a spawner or a quest set on a side that is not its kind's own, such as a treasure's undead guards
+(`exteriorFoes.js` `spawnFoe`'s team) or a quest's turned foe, is asked for with `sd`: the side's index among the
+teams (`enemyTargets.js` `MOBILE_TEAMS`), never the players' ally's, which is `al`'s. The server's copy stands on
+it, its team alone, as the page's own SetEnemyTeam sets it (`wearStreetMarks`). A side changes whom a held foe
+fights, so a held foe's blow at another of its kind lands (`heldBlows.js` `heldSwingAt`). It changes nothing a foe
+is worth, and no grant is asked for it.
 
 **An ally.** A foe on its player's side (`src/scenes/gsAllies.js` `isAlly`, `allyKind`) is asked for with `al`
 (`allyMarks`). The server builds it with no elite's or champion's mark and no scaling
@@ -2200,6 +2208,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   `test/tooling/playtour_powers.test.js` plays a quake, thorns, the Cleave and Spite under `refuse`.
 - `test/server/gameserver_plaintraits.test.js` - a plain foe and a mini boss stood with the traits their ask names.
   `test/server/gameserver_namedlevel.test.js` - a dungeon's foe built at the level its ask names, near its asker's.
+  `test/server/gameserver_sides.test.js` - a foe stood on the side its ask names, never the players' ally's.
   `test/tooling/playtour_unheld.test.js` plays each foe the server holds now that it once left to its page.
 - `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn
   item, a saved entry held to what the record casts on itself, and a curse held to its own table.
@@ -2557,7 +2566,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   set off: the Warden's Nova, a martial path's rider, a revenant's art, and a loot follow-up or Ruhn's Cleave off a
   blow the page resolved. Each is told, and refused under `refuse`. So is a blow or a spell by a foe the
   server does not hold on one it holds: an ally that is also an elite or a champion, a dungeon's own ally, a
-  revenant that took its name as it stood, a foe of a side a spawner set, a champion with boss traits.
+  revenant that took its name as it stood, a champion with boss traits.
 - **What a blow the server rolled does not carry.** A set's strike state (Constrict's coils, Bound in Silk's
   strands, the Discipline's return) and a technique's rider on a blow that landed (`martialLanded`). The page keeps
   them for its own blows alone.

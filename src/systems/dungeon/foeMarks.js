@@ -8,6 +8,7 @@ import { applyProgressionScaling } from '../../characters/enemy/enemyEntity.js';
 import { scaleSuperFoe } from '../../world/superDungeon/sdDungeon.js';
 import { ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE } from '../../world/spawnedDungeons.js';
 import { standRevenant } from '../revenant/revenantSheet.js';
+import { MOBILE_TEAMS } from '../../characters/enemy/enemyTargets.js';
 
 /**
  * Puts a layout record's marks on the foe just built from it, before its loot is rolled, since the loot reads them.
@@ -74,8 +75,9 @@ export const allyLevelOf = (/** @type {number|null|undefined} */ named, /** @typ
  * (`e.traits`, a mask, which a foe that is no elite may carry too, at an elite's most), else `e.champion` a
  * champion's trait; `e.scaling` the wilderness's, null on a location's ground. `e.leader` 1 crowns a raid's leader
  * and 2 the season's Colossus, on an elite alone; `e.boss` is a staff event's mini boss, never under its kind's own
- * health; `e.revenant` a revenant's terms. No loot is laid on here.
- * @param {any} entity @param {{ eliteFoe?: boolean, traits?: number, champion?: number|null, scaling?: any, leader?: number, boss?: { hp: number }|null, revenant?: any }} e
+ * health; `e.revenant` a revenant's terms; `e.side` the side a spawner or a quest set, by its index among the teams,
+ * its team alone, as the page's own SetEnemyTeam sets it. No loot is laid on here.
+ * @param {any} entity @param {{ eliteFoe?: boolean, traits?: number, champion?: number|null, scaling?: any, leader?: number, boss?: { hp: number }|null, revenant?: any, side?: number|null }} e
  */
 export function wearStreetMarks(entity, e) {
   // the page named the mark, so the elite's level floor is not asked again: a kind that never stands as one is refused
@@ -89,4 +91,5 @@ export function wearStreetMarks(entity, e) {
   if (!elite) applyChampion(entity, e?.champion);
   if (e?.boss && entity) promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });
   if (e?.revenant && entity) standRevenant(entity, e.revenant);
+  if (entity && Number.isInteger(e?.side) && MOBILE_TEAMS[e.side] && MOBILE_TEAMS[e.side] !== 'PlayerAlly') entity.team = MOBILE_TEAMS[e.side];
 }
