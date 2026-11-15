@@ -149,8 +149,8 @@
   {
     "name": "SET-MARK-told-from-afar",
     "file": "src/scenes/gsMarkTell.js",
-    "old": "      const here = a?.insideDungeon === true && Array.isArray(a.local) && p && Math.hypot(a.local[0] - p[0], a.local[1] - p[1], a.local[2] - p[2]) <= MARK_HERE_M;",
-    "new": "      const here = a?.insideDungeon === true && Array.isArray(a.local) && !!p;",
+    "old": "  if (a.insideDungeon === true) return Array.isArray(a.local) && Math.hypot(a.local[0] - p[0], a.local[1] - p[1], a.local[2] - p[2]) <= MARK_HERE_M;",
+    "new": "  if (a.insideDungeon === true) return Array.isArray(a.local);",
     "tests": [
       "test/server/settings_mark.test.js"
     ]
@@ -167,8 +167,8 @@
   {
     "name": "SET-MARK-lost-send",
     "file": "src/scenes/gsMarkTell.js",
-    "old": "      if (here && !send({ t: 'mark' })) return;",
-    "new": "      if (here) send({ t: 'mark' });",
+    "old": "      if (here(a, motor?.pos, toWorld) && !send({ t: 'mark' })) return;",
+    "new": "      if (here(a, motor?.pos, toWorld)) send({ t: 'mark' });",
     "tests": [
       "test/server/settings_mark.test.js"
     ]

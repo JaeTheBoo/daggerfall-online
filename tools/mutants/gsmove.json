@@ -29,8 +29,8 @@
   {
     "name": "GSMOVE-a-cells-body-past-any-pace",
     "file": "game-server/src/fieldBody.js",
-    "old": "    const k = far > most ? most / far : 1;\n",
-    "new": "    const k = 1;\n",
+    "old": "      k = far > most ? most / far : 1;\n",
+    "new": "      k = 1;\n",
     "tests": [
       "test/tooling/playtour_move.test.js"
     ]
@@ -157,8 +157,8 @@
   {
     "name": "GSMOVE-a-cells-placement-never-asked",
     "file": "game-server/src/fieldBody.js",
-    "old": "    const placed = !this.anchored || (b.anchor && this._caused(b, far, at));\n",
-    "new": "    const placed = !this.anchored || b.anchor;\n",
+    "old": "      const placed = !this.anchored || (b.anchor && (!long || !!cause || this._uncaused(b, far)));\n",
+    "new": "      const placed = !this.anchored || b.anchor;\n",
     "tests": [
       "test/server/gameserver_placecause.test.js",
       "test/tooling/playtour_move.test.js"
@@ -177,8 +177,8 @@
   {
     "name": "GSMOVE-a-cells-short-placement-asked",
     "file": "game-server/src/fieldBody.js",
-    "old": "    if (far <= FIELD_PLACE_M || !this.causes) return true;\n",
-    "new": "    if (!this.causes) return true;\n",
+    "old": "    const long = this.anchored && b.anchor && far > FIELD_PLACE_M;\n",
+    "new": "    const long = this.anchored && b.anchor;\n",
     "tests": [
       "test/server/gameserver_placecause.test.js",
       "test/tooling/playtour_move.test.js"

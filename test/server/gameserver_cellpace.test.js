@@ -98,6 +98,16 @@ test('cell pace: under own a walk is taken whole, a motor three times its pace i
   still.t += 2000;
   still.step(still.t);
   assert.ok(run(still, mps, 1).short < 0.5);
+  // a page whose frames say a second went by each tick is held to the seconds the clock let go
+  const liar = body({ sheet });
+  let p = liar.told.pos.slice();
+  for (let k = 0; k < 40; k++) {
+    liar.t += TICK_S * 1000;
+    p = [p[0] + mps, p[1], p[2]];
+    liar.push({ frames: [[1, 0, 0, 1, 0, 0]], pos: p.slice(), at: liar.t });
+    liar.step(liar.t);
+  }
+  assert.ok(liar.motor.pos[0] - IN_PX[0] < mps * 3 + STEP_SLACK_M, `held to the clock: ${liar.motor.pos[0] - IN_PX[0]}`);
 });
 
 test('cell pace: a journey the server let go counts its pace, and none past it; the log law moves as journey and says what own would hold', () => {
