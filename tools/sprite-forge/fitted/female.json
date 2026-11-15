@@ -1,7 +1,9 @@
 {
  "attack_axe": {
   "721ec7148ab1": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -104,7 +106,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -173,7 +174,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -498,7 +498,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -557,7 +556,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -719,14 +717,18 @@
    "wrap_plated"
   ],
   "94050953c0b3": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -828,7 +830,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -887,7 +888,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -1151,7 +1151,9 @@
  },
  "block": {
   "4bc4bf9eb9a9": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -1253,7 +1255,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -1312,7 +1313,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -1543,7 +1543,9 @@
  },
  "bow": {
   "7ee6c56825c3": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -1662,7 +1664,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -1721,7 +1722,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -1938,7 +1938,9 @@
  },
  "braceready": {
   "a5323fbaadd4": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -2030,7 +2032,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -2089,7 +2090,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -2272,7 +2272,9 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -2364,7 +2366,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -2423,7 +2424,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -2728,7 +2728,9 @@
  },
  "braceshot": {
   "34ea586bcbed": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -2820,7 +2822,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -2879,7 +2880,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -3062,7 +3062,9 @@
  },
  "bracewalk": {
   "595256e52960": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -3154,7 +3156,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -3213,7 +3214,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -3504,7 +3504,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -3573,7 +3572,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -3808,14 +3806,18 @@
    "wrap_plated"
   ],
   "f659c465e880": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -3933,7 +3935,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -3992,7 +3993,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -4278,7 +4278,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -4337,7 +4336,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -4637,7 +4635,9 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -4690,7 +4690,9 @@
  },
  "chop": {
   "22c3e1a03739": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -4803,7 +4805,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -4872,7 +4873,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -5109,7 +5109,9 @@
  },
  "climb": {
   "7853f773f540": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -5201,7 +5203,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -5260,7 +5261,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -5681,7 +5681,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -5750,7 +5749,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -6126,7 +6124,9 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -6251,7 +6251,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -6320,7 +6319,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -6696,7 +6694,9 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -6747,7 +6747,9 @@
  },
  "death": {
   "ae38a231f726": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -6886,7 +6888,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -6955,7 +6956,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -7538,7 +7538,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -7607,7 +7606,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -8009,7 +8007,9 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -8157,7 +8157,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -8216,7 +8215,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -8446,7 +8444,9 @@
    "wrap_plated"
   ],
   "48698fee878d": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -8540,7 +8540,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -8599,7 +8598,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -8752,14 +8750,18 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -8851,7 +8853,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -8910,7 +8911,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -9065,7 +9065,9 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -9157,7 +9159,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -9216,7 +9217,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -9493,7 +9493,9 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -9585,7 +9587,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -9644,7 +9645,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -9799,7 +9799,9 @@
  },
  "gunwalk": {
   "590a085e4006": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -9891,7 +9893,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -9950,7 +9951,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -10105,7 +10105,9 @@
  },
  "hang": {
   "8c1599982389": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -10197,7 +10199,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -10256,7 +10257,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -10688,7 +10688,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -10747,7 +10746,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -11038,7 +11036,9 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -11132,7 +11132,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -11191,7 +11190,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -11482,14 +11480,18 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
  },
  "horsewalk": {
   "70b676917710": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -11581,7 +11583,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -11640,7 +11641,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -11933,7 +11933,9 @@
  },
  "hurt": {
   "d70800b47753": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -12046,7 +12048,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -12115,7 +12116,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -12578,7 +12578,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -12637,7 +12636,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -12865,7 +12863,9 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -12959,7 +12959,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -13018,7 +13017,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -13180,7 +13178,9 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -13295,7 +13295,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -13364,7 +13363,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -13707,7 +13705,9 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -13827,7 +13827,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -13886,7 +13885,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -14114,14 +14112,18 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -14213,7 +14215,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -14272,7 +14273,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -14481,7 +14481,9 @@
  },
  "jump": {
   "30c6916ff8c9": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -14604,7 +14606,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -14673,7 +14674,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -15143,7 +15143,9 @@
  },
  "mantle": {
   "550cfaf8ba65": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -15235,7 +15237,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -15294,7 +15295,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -15594,7 +15594,9 @@
  },
  "march": {
   "85f67ae39cb3": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -15696,7 +15698,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -15755,7 +15756,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -16095,7 +16095,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -16164,7 +16163,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -16399,7 +16397,9 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -16519,7 +16519,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -16578,7 +16577,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -16730,14 +16728,18 @@
    "wrap_plated"
   ],
   "4a8723633048": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -16829,7 +16831,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -16888,7 +16889,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -17206,7 +17206,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -17265,7 +17264,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -17494,14 +17492,18 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -17593,7 +17595,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -17652,7 +17653,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -17955,7 +17955,9 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -18047,7 +18049,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -18106,7 +18107,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -18424,7 +18424,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -18483,7 +18482,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -18712,14 +18710,18 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
  },
  "play_flute": {
   "72e8db036753": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -18811,7 +18813,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -18871,7 +18872,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -19024,7 +19024,9 @@
  },
  "play_lute": {
   "24e817ffc740": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -19116,7 +19118,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -19175,7 +19176,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -19416,7 +19416,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -19475,7 +19474,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -19627,7 +19625,9 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -19721,7 +19721,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -19780,7 +19779,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -19932,7 +19930,9 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -20101,7 +20101,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -20170,7 +20169,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -20590,7 +20588,9 @@
    "wrap_plated"
   ],
   "b804342195f0": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -20687,7 +20687,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -20746,7 +20745,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -21044,7 +21042,9 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -21057,7 +21057,9 @@
  },
  "slash": {
   "33462e2b6e62": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -21159,7 +21161,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -21218,7 +21219,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -21604,7 +21604,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -21673,7 +21672,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -22031,7 +22029,9 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -22083,7 +22083,9 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -22196,7 +22198,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -22265,7 +22266,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -22610,7 +22610,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -22679,7 +22678,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -22920,7 +22918,9 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -23034,7 +23034,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -23093,7 +23092,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -23325,14 +23323,18 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -23444,7 +23446,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -23503,7 +23504,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -23844,7 +23844,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -23903,7 +23902,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -24135,14 +24133,18 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
  },
  "vault": {
   "91eb88113a05": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -24234,7 +24236,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -24293,7 +24294,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -24701,7 +24701,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -24770,7 +24769,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -25113,7 +25111,9 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
@@ -25233,7 +25233,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -25292,7 +25291,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -25520,14 +25518,18 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -25619,7 +25621,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -25678,7 +25679,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -25950,7 +25950,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -26019,7 +26018,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -26254,14 +26252,18 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ],
@@ -26379,7 +26381,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -26438,7 +26439,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -26685,7 +26685,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -26744,7 +26743,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -27017,7 +27015,9 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
+   "face_fighters",
    "formal_cloak_plated",
+   "greaves_orcish",
    "hair_short_plated_cloaked",
    "long_skirt_slit"
   ]
