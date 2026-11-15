@@ -56,7 +56,6 @@
    "belt",
    "boots",
    "casual_dress",
-   "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
    "evening_gown",
@@ -75,7 +74,9 @@
    "tall_boots",
    "vest"
   ],
-  "f7f758153b4d": []
+  "f7f758153b4d": [
+   "casual_dress_drape"
+  ]
  },
  "dance": {
   "23d19b81e568": [
