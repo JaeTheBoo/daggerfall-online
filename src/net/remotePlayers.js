@@ -77,10 +77,10 @@ import { raceGenderPain3Sound, CLASSIC_PLAYER_DEATH_SOUND } from '../systems/pla
 import { SEAT_HIP_DROP } from '../player/seatPose.js';   // CARDS2c: a seated sprite sinks by the seat's own drop
 import { RACES } from '../systems/races.js'; import { PeerClimbSounds, peerBodyYaw, peerMoving } from './peer/peerClimb.js';   // CLIMB5: a peer on the wall faces it, takes no stride, and is heard climbing
 import { peerHeard } from './peer/peerFx.js';   // EG-ZH: every peer sound through the place's scope (Elite-Gates.md section 26)
-import { PeerGatherSounds, peerGatherSwing, peerKneeling } from './peer/peerGather.js';
-import { createPeerForge } from './peer/peerForge.js';   // PEER-ACTS: a peer gathering is seen at it and heard
-import { createPeerDressings, peerPerson } from './peer/peerDress.js';
-import { peerDressHow } from './peer/peerBodies.js';   // a fallen player and a class sprite hold their hands as the walker does   // a class sprite in the forge's dress of the peer's kit
+import { PeerGatherSounds, peerGatherSwing, peerKneeling } from './peer/peerGather.js';   // PEER-ACTS: a peer gathering is seen at it and heard
+import { createPeerForge } from './peer/peerForge.js';   // a class sprite the forge drew: its weapon's glow and its body's points
+import { createPeerDressings, peerPerson } from './peer/peerDress.js';   // a class sprite in the forge's dress of the peer's kit
+import { peerDressHow } from './peer/peerBodies.js';   // a fallen player and a class sprite hold their hands as the walker does
 
 // ── PCORPSE1: THE FALLEN ──────────────────────────────────────────
 //
@@ -118,7 +118,7 @@ export function ownArtDrawsBody(look) {
   return ownArtCovers(archive) || (!!corpse && ownArtDraws(corpse.archive, corpse.record));
 }
 /** The corpse row for a look: its class sprite's own body lying fallen where the studio forged it (forgeMoves.js), else
- *  the class's classic corpse (classBodyOf). @param {any} look @param {any[]} [worn] */
+ *  the class's classic corpse (classBodyOf). @param {any} look @param {ReadonlyArray<any>} [worn] */
 export function corpseTextureFor(look, worn = studioPaints()) {
   const { archive, corpse } = classBodyOf(look);
   if (archive != null && hasForgeMove(archive, 'fallen', worn) && !ownArtDrawsBody(look))

@@ -11,6 +11,7 @@ import { registerAttackResolutionListener } from '../../combat/formulas.js';
 import { vendorTextureStandIn } from '../../systems/textureReplacement.js';
 import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
 import { ownArtCovers } from '../../systems/studioArt/forgeYields.js';
+import { onForgeRecycled } from '../../systems/studioArt/forgeRecycle.js';
 import LOOKS from '../../systems/studioArt/forgeLooks.json' with { type: 'json' };
 
 /** Each own move's frames (tools/sprite-forge/poses.py OWN) and its pace, frames a second. */
@@ -67,6 +68,7 @@ const nowMs = () => globalThis.performance?.now?.() ?? Date.now();
 const _mobileOf = new WeakMap();
 /** @type {Map<number, any>} each own archive's stand-in, read once */
 const _standIns = new Map();
+onForgeRecycled((archive) => _standIns.delete(archive));   // a dressed look's own archive given to another look is measured again
 
 /** An own archive's pictures, once measured: their sizes stand in for a TextureFile's. @param {number} archive */
 function ownTexture(archive) {

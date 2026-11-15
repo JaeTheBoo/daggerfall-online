@@ -5,7 +5,9 @@ import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { personRecord } from '../../../src/player/eyeOfTheBeholder/eotbDressed.js';
-import { playerDressPerson, createDressState, lookShown, FLINCH_S } from '../../../src/player/eyeOfTheBeholder/eotbDressState.js';
+import { playerDressPerson, createDressState, lookShown, flinches, FLINCH_S } from '../../../src/player/eyeOfTheBeholder/eotbDressState.js';
+import { readFileSync } from 'node:fs';
+import { setPref } from '../../../src/systems/uiPrefs.js';
 import { personDressLook, personMove } from '../../../src/systems/studioArt/forgePersonLook.js';
 import { gunLook } from '../../../src/systems/studioArt/forgeGuns.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
@@ -102,6 +104,21 @@ test('EDM6: a blow is the health falling while alive; the flinch shows the Death
   s.step({ health: 30 });
   s.step({ health: 35 });
   assert.equal(s.shown(shown, true), shown, 'healed: no blow');
+});
+
+test('EDM6b: the flinch is the forge\'s: a dressed look flinches, a class skin only while the forge\'s art is on - off, the body draws as it always did (mutant: the class skin ungated)', () => {
+  assert.equal(flinches(true, false, false), true, 'the dress');
+  assert.equal(flinches(false, true, true), true, 'a class skin, the art on');
+  assert.equal(flinches(false, true, false), false, 'a class skin, the art off');
+  assert.equal(flinches(false, false, true), false, 'Daggerfall\'s own sprite');
+  try {
+    setPref('forgeArt', false);
+    assert.equal(flinches(false, true), false, 'the switch read');
+    setPref('forgeArt', true);
+    assert.equal(flinches(false, true), true);
+  } finally { setPref('forgeArt', true); }
+  const body = readFileSync(new URL('../../../src/player/eyeOfTheBeholder/eotbBody.js', import.meta.url), 'utf8');
+  assert.match(body, /const drawnShown = \(\) => dressState\.shown\(shown, [^\n]*flinches\(inDress\(\), classSkinOf\(cfg\.onFoot\) != null\)\);/, 'the body asks it');
 });
 
 test('EDM7: another player is dressed as they hold their hands, walking or fallen: a pair as the hand that struck last, else the hand in use', async () => {

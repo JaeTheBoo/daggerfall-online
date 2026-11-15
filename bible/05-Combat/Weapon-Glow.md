@@ -45,7 +45,8 @@ players see a glowing weapon on a Morrowind body as its owner does. It is a Sett
   Morrowind body reads it and glows by the viewer's switch. A foe's kit carries no glow.
 - **A forge-drawn class sprite.** A peer seen as a class sprite the sprite forge drew glows round its weapon alone.
   Each composed frame marks the pixels its weapon in hand wins (`composeFrame`'s `held`), and the texture door's build
-  keeps that mask (`src/systems/studioArt/forgeHeld.js`). `src/net/peer/peerForge.js` uploads the masked pixels beside
+  keeps that mask (`src/systems/studioArt/forgeHeld.js`), composed again if it was let go while the frame is still drawn.
+  `src/net/peer/peerForge.js` uploads the masked pixels beside
   the frame (`#w`, `#wm` mirrored) and outlines them on the sprite's quad. A sheathed, gathering or concealed peer
   glows not, nor a frame not built yet.
 

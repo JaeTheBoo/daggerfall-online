@@ -49,6 +49,7 @@ import { decorBaseModelKey, decorBaseFlatKey } from '../net/decorLaw.js';   // B
 import { mountMachineryChild } from '../world/windmills.js';
 import { collectInteriorPeople } from '../characters/interiorPeople.js';
 import { drawnFlat } from '../characters/nudeFlats.js';   // NUDE-FLATS: Show Nudity off draws a nude figure's clothed stand-in
+import { standingFactionsReady } from '../systems/studioArt/forgePeopleIds.js';
 import { trs } from '../world/mat4.js';
 import { buildRaceCharacter, raceOfArchive } from '../characters/raceCharacter.js';
 import { createCharacterRig, deriveClassicRamps } from '../characters/engineRig.js';
@@ -605,6 +606,7 @@ export async function buildInteriorContext(deps, dfBlock, blockIndex, recordInde
   // making it look anything up. A host that does not pass it (the
   // standalone ?interior route) gets C1's behaviour: everyone stands.
   const visible = opts.peopleVisible ?? true;
+  await standingFactionsReady();   // a person dressed in the forge's art is dressed by their faction
   const people = collectInteriorPeople(recordData).map((pn) => {
     const [x, y, z] = parentPt(pn.x, pn.y, pn.z);
     // RR2: a mod's SetMaterial over the person's billboard (Roleplay &

@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { layerPath, composeFrame, forgeLookEntries, heldLayerOf, recordCanvas } from '../../../src/systems/studioArt/forgeLayers.js';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
-import { keepHeld, heldKept, clearHeld, heldKey, HELD_KEPT } from '../../../src/systems/studioArt/forgeHeld.js';
+import { keepHeld, heldKept, heldMade, clearHeld, heldKey, heldBytes, setFrameMaker, HELD_BYTES } from '../../../src/systems/studioArt/forgeHeld.js';
+import { keepDepth, depthKept, clearDepth, DEPTH_BYTES } from '../../../src/systems/studioArt/forgeDepth.js';
 import { FORGE_MOVES_ARCHIVE } from '../../../src/systems/studioArt/forgeMoves.js';
 import { createPeerForge, cardRight, HELD_MIRROR_SUFFIX } from '../../../src/net/peer/peerForge.js';
 import { HELD_SUFFIX } from '../../../src/player/eyeOfTheBeholder/eotbGlow.js';
@@ -51,7 +52,7 @@ test('FG2: the layer in hand is the bow in the bow\'s frames, a staff where the 
   assert.equal(heldLayerOf({ body: 'male', weapon: 'sword', staff: 'staff_oak' }, 'idle', looks), 'staff_oak');
 });
 
-test('FG3: the store keeps a frame\'s weapon by its archive, record and frame; a mask not the picture\'s size is not kept; the oldest goes first', () => {
+test('FG3: the store keeps a frame\'s weapon by its archive, record and frame; a mask not the picture\'s size is not kept; past its bytes the least recently read goes first', () => {
   clearHeld();
   const m = Uint8Array.from([0, 1, 1, 0]);
   keepHeld(488, 2, 3, m, 2, 2);
@@ -61,14 +62,43 @@ test('FG3: the store keeps a frame\'s weapon by its archive, record and frame; a
   keepHeld(488, 9, 0, new Uint8Array(3), 2, 2);
   assert.equal(heldKept(488, 9, 0), null, 'the wrong size');
   assert.equal(heldKey(488, 2, 3), '488_2#3', 'the renderer\'s texture key');
-  for (let i = 0; i < HELD_KEPT; i++) keepHeld(1, i, 0, m, 2, 2);
-  assert.equal(heldKept(488, 2, 3), null, 'the oldest let go');
-  assert.ok(heldKept(1, HELD_KEPT - 1, 0));
-  keepHeld(1, 0, 0, m, 2, 2);   // kept again: the newest
-  keepHeld(2, 0, 0, m, 2, 2);
-  assert.ok(heldKept(1, 0, 0), 'a frame kept again is not the oldest');
-  assert.equal(heldKept(1, 1, 0), null);
+  const quarter = HELD_BYTES / 4, big = () => new Uint8Array(quarter);   // four of these fill the store
+  for (let record = 0; record < 3; record++) keepHeld(1, record, 0, big(), quarter, 1);
+  assert.ok(heldKept(488, 2, 3), 'read: kept longest');
+  keepHeld(1, 3, 0, big(), quarter, 1);
+  assert.equal(heldKept(1, 0, 0), null, 'the least recently read let go');
+  assert.ok(heldKept(488, 2, 3), 'a frame read after it stays, though kept first');
+  assert.ok(heldKept(1, 3, 0) && heldBytes() <= HELD_BYTES, 'within its bytes');
+  keepHeld(1, 1, 0, m, 2, 2);   // kept again: its old bytes go
+  assert.equal(heldBytes(), 2 * quarter + 2 * m.length);
   clearHeld();
+  assert.equal(heldBytes(), 0);
+});
+
+test('FG3b: a frame read and not kept - its weapon or its depth - is composed again by its archive\'s maker, once a while; the depth store keeps its bytes as the weapon\'s does', async () => {
+  clearHeld();
+  clearDepth();
+  const m = Uint8Array.from([0, 1, 1, 0]);
+  let asked = 0;
+  setFrameMaker(7, (record, frame) => {
+    asked++;
+    if (record === 9) return;   // a frame that makes nothing
+    keepHeld(7, record, frame, m, 2, 2);
+    keepDepth(7, record, frame, Uint8Array.from([1, 2, 3, 4]), 2, 2);
+  });
+  assert.equal(heldKept(7, 1, 2), null, 'not kept: asked of its maker');
+  assert.equal((await heldMade(7, 1, 2)).held, m, 'composed again');
+  assert.equal(asked, 1, 'once');
+  assert.equal(depthKept(7, 1, 2)?.depth.length, 4, 'the depth came with it');
+  assert.equal(await heldMade(7, 9, 0), null, 'made nothing');
+  assert.equal(depthKept(7, 9, 0), null);
+  await heldMade(7, 9, 0);
+  assert.equal(asked, 2, 'asked a moment ago: not again, by either store');
+  assert.equal(await heldMade(8, 0, 0), null, 'an archive with no maker: none');
+  setFrameMaker(7, null);
+  assert.equal(DEPTH_BYTES, HELD_BYTES);
+  clearHeld();
+  clearDepth();
 });
 
 test('FG4: a frame the texture door builds keeps its weapon under its own archive, record and frame - the class archive\'s and the forge\'s own', async () => {
@@ -80,6 +110,12 @@ test('FG4: a frame the texture door builds keeps its weapon under its own archiv
   assert.ok(heldKept(488, 0, 1));
   const own = heldKept(FORGE_MOVES_ARCHIVE + 488, 0, 0);
   assert.deepEqual([own.width, own.height], [4, 3], 'the forge\'s own record: the cell');
+  clearHeld();
+  // a frame still drawn whose weapon was let go is built again for it, by its archive's own entries
+  assert.deepEqual([...(await heldMade(488, 0, 0)).held], [0, 0, 0, 0, 0, 1, 0, 0, 1], 'made again');
+  assert.ok(await heldMade(FORGE_MOVES_ARCHIVE + 488, 0, 0), 'the forge\'s own too');
+  setFrameMaker(488, null);
+  setFrameMaker(FORGE_MOVES_ARCHIVE + 488, null);
   clearHeld();
 });
 

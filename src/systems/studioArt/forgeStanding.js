@@ -23,6 +23,7 @@ import { forgeRaceOf } from './forgeRaces.js';
 import { ownArtDraws } from './forgeYields.js';
 import { FACES, forgeHairOf, hairCloaked, hairCovered, hairHung } from './forgeHair.js';
 import { RACES } from '../races.js';
+import { forgeRecycles, forgeRecycled, forgeShownNow, emptyFrames } from './forgeRecycle.js';
 
 const { Blue, Grey, Red, DarkBrown, Purple, LightBrown, White, Aquamarine, Yellow, Green } = DYE_COLORS;
 const HELM = 107, CUIRASS = 102, GAUNTLETS = 103, GREAVES = 104, PAULDRONS = 105, BOOTS = 108;
@@ -222,30 +223,64 @@ export function standingWhole(look, listed, looks = LOOKS) {
 
 /** @type {Map<string, number>} each look's archive, by its key */
 const _taken = new Map();
+/** Each archive's look key and when it was last asked, the least recently asked first. @type {Map<number, { key: string, at: number }>} */
+const _asked = new Map();
+/** Each archive's frames as registered, the old looks' it has drawn among them. @type {Map<number, number>} */
+const _framesOf = new Map();
+let _registrations = 0;
+/** How long since a look was last asked before its archive may be given to another, ms: a place being built asks its
+ *  people's looks before it puts their pictures up. */
+export const STANDING_IDLE_MS = 30_000;
 const lookKey = (/** @type {any} */ look) => JSON.stringify([look.body, look.race, look.gear, Object.entries(look.dyes).sort(),
   look.weapon, look.anim, look.frames, look.keys, look.hair ?? null]);
+const nowMs = () => globalThis.performance?.now?.() ?? Date.now();
 
 /**
  * A look's archive: registered with the texture door the first time it is asked (its record 0, every frame its record
- * has, facing ahead, composed when first drawn), the same archive after. Null where the studio's strips are not
- * installed, the look is not whole, or every archive is taken.
+ * has, facing ahead, composed when first drawn), the same archive after. Its pictures go to the GPU and leave the CPU,
+ * as a dressed look's do. Every archive taken, the one least recently asked that has no picture on the GPU is given to
+ * it (forgeRecycle.js). Null where the studio's strips are not installed, the look is not whole, or none can be given.
  * @param {any} look @param {{ strips: { listed: Set<string>, strip: (path: string) => Promise<any> } | null,
- *   register: (entries: any[]) => number, looks?: any }} io
+ *   register: (entries: any[]) => number, looks?: any, now?: number }} io
  */
-export function standingArchive(look, { strips, register, looks = LOOKS }) {
+export function standingArchive(look, { strips, register, looks = LOOKS, now = nowMs() }) {
   const key = lookKey(look);
   const known = _taken.get(key);
-  if (known != null) return known;
-  if (!strips || FORGE_PEOPLE_ARCHIVE + _taken.size > FORGE_PEOPLE_LAST || !standingWhole(look, strips.listed, looks)) return null;
-  const archive = FORGE_PEOPLE_ARCHIVE + _taken.size;
+  if (known != null) {
+    _asked.delete(known);
+    _asked.set(known, { key, at: now });
+    return known;
+  }
+  if (!strips || !standingWhole(look, strips.listed, looks)) return null;
+  const archive = FORGE_PEOPLE_ARCHIVE + _taken.size <= FORGE_PEOPLE_LAST ? FORGE_PEOPLE_ARCHIVE + _taken.size : recycled(now);
+  if (archive == null) return null;
   const { cell, root } = lookCell(look, look.anim, looks);
-  const fileName = `studio:${LAYER_DIR}/${look.body}#people-${archive}`;
+  const fileName = `studio:${LAYER_DIR}/${look.body}#people-${archive}.${++_registrations}`;   // a source of its own each time
   const entries = Array.from({ length: look.frames }, (_, frame) => ({ archive, record: 0, frame, studio: true, standIn: true,
-    fileName, build: async () => ({ ...(await composeFrame(look, look.anim, 0, look.keys?.[frame] ?? frame, cell, root, strips.strip, looks)),
+    readOnly: true, fileName, build: async () => ({ ...(await composeFrame(look, look.anim, 0, look.keys?.[frame] ?? frame, cell, root, strips.strip, looks)),
       scale: FORGE_MOVES_SCALE }) }));
-  register(entries);
+  const was = _framesOf.get(archive) ?? 0;
+  register([...entries, ...emptyFrames(archive, 0, look.frames, was, fileName)]);
   _taken.set(key, archive);
+  _asked.set(archive, { key, at: now });
+  _framesOf.set(archive, Math.max(was, look.frames));
   return archive;
+}
+
+/** The archive least recently asked, not asked for a while and with no picture on the GPU, let go for another look;
+ *  null where none is. @param {number} now */
+function recycled(now) {
+  if (!forgeRecycles()) return null;
+  const shown = forgeShownNow() ?? new Set();
+  for (const [archive, asked] of _asked) {
+    if (now - asked.at < STANDING_IDLE_MS) break;   // the rest were asked later still
+    if (shown.has(archive)) continue;
+    _taken.delete(asked.key);
+    _asked.delete(archive);
+    forgeRecycled(archive);
+    return archive;
+  }
+  return null;
 }
 
 /**
@@ -265,4 +300,6 @@ export const standingDoor = (studio, looks = LOOKS) => (/** @type {any} */ who, 
 /** Forget every look's archive (tests, and a studio installed again). */
 export function _resetStanding() {
   _taken.clear();
+  _asked.clear();
+  _framesOf.clear();
 }

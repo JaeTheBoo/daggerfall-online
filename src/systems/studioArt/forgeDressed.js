@@ -14,12 +14,13 @@ import { forgeCrossbowLayerOf, forgeCrossbowDye } from './forgeCrossbows.js';
 import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
 import { forgeHairOf, hairCovered, hairHung, hairCloaked } from './forgeHair.js';
 import { shortSwordLayer } from './forgeShortSwords.js';
-import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, lookAs, ownOnRecord, LAYER_DIR, AT_REST, HORSE_LAYER, TORCH_LAYER, SPARK_LAYER } from './forgeLayers.js';
+import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, lookAs, ownOnRecord, frameMaker, LAYER_DIR, AT_REST, HORSE_LAYER, TORCH_LAYER, SPARK_LAYER } from './forgeLayers.js';
 import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES, FORGE_MOVES_SCALE, isDressedArchive } from './forgeMoves.js';
 import { forgeGunLayerOf, forgeGunHoldOf, gunLook, offAnims } from './forgeGuns.js';
 import { addForgeArchive } from './forgePoints.js';
 import { releaseVendorArchive } from '../textureReplacement.js';
 import { isBodyMove, bodyMovePlays, bodyMoveDrawn } from './forgeBodyMoves.js';
+import { forgeRecycles, forgeRecycled, emptyFrames } from './forgeRecycle.js';
 
 /** The kinds held as a blade: drawn as the sword is, swung as the sword swings. */
 const BLADES = new Set(['dagger', 'sword', 'greatsword']);
@@ -157,6 +158,8 @@ export function dressedWhole(look, listed, looks = LOOKS) {
 
 /** @type {Map<string, number>} each dressed look's archive, by its key */
 const dressed = new Map();
+/** Each dressed archive's look key, the least recently asked first. @type {Map<number, string>} */
+const keyOf = new Map();
 /** The dressed archives whose pictures were let go (forgetDressed), each registered afresh when its look is asked. */
 const forgotten = new Set();
 let registrations = 0;
@@ -175,27 +178,72 @@ export const dressedKey = (look) => JSON.stringify([look.base, look.race ?? '', 
 /**
  * A dressed look's archive: registered with the texture door the first time the look is asked (its records' frames
  * and its own moves', composed when first drawn), the same archive after. Null where the studio's strips are not
- * installed, the look is not whole, or every archive is taken. A look forgotten is registered again, so its frames are
- * composed together again, under its own archive.
+ * installed, the look is not whole, or every archive is taken and none can be given to it (recycledFor). A look
+ * forgotten is registered again, so its frames are composed together again, under its own archive.
  * @param {any} look @param {{ strips: { listed: Set<string>, strip: (path: string) => Promise<any> } | null,
  *   register: (entries: any[]) => number, looks?: any }} io
  */
 export function dressedArchive(look, { strips, register, looks = LOOKS }) {
   const key = dressedKey(look);
   const known = dressed.get(key);
+  if (known != null) {   // asked: the last to be given away
+    keyOf.delete(known);
+    keyOf.set(known, key);
+  }
   if (known != null && !forgotten.has(known)) return known;
   if (!strips) return known ?? null;
-  if (known == null && (dressed.size >= DRESSED_KEPT || !dressedWhole(look, strips.listed, looks))) return null;
-  const archive = known ?? DRESSED_ARCHIVE + 2 * dressed.size;
+  if (known == null && !dressedWhole(look, strips.listed, looks)) return null;
+  const old = known == null && dressed.size >= DRESSED_KEPT ? recycledFor(look) : null;
+  const archive = known ?? old?.archive ?? (dressed.size < DRESSED_KEPT ? DRESSED_ARCHIVE + 2 * dressed.size : null);
+  if (archive == null) return null;
   forgotten.delete(archive);
-  register(dressedEntries(look, archive, strips.strip, looks));
+  const entries = dressedEntries(look, archive, strips.strip, looks);
+  if (old) entries.push(...leftOver(old.look, look, archive));
+  register(entries);
   if (known == null) {
     addForgeArchive(archive, look, false);
     addForgeArchive(archive + 1, look, true);
     dressed.set(key, archive);
+    keyOf.set(archive, key);
     dressedLooks.set(archive, look);
   }
   return archive;
+}
+
+/**
+ * An archive every block of which is taken, given to `look`: the least recently asked that no person and no foe holds,
+ * a forgotten one first, with as many records and own moves as `look` (the stand-in an archive is first read with keeps
+ * its record count). Everything keyed by it is let go (forgeRecycle.js). Null where none can be given.
+ * @param {any} look @returns {{ archive: number, look: any } | null}
+ */
+function recycledFor(look) {
+  if (!forgeRecycles()) return null;
+  const fits = (/** @type {number} */ archive) => {
+    const was = dressedLooks.get(archive);
+    return !!was && was.records.length === look.records.length && was.own.length === look.own.length &&
+      !wornByPeople(archive) && !foesHold(archive);
+  };
+  let archive = null;
+  for (const at of keyOf.keys()) if (forgotten.has(at) && fits(at)) { archive = at; break; }
+  if (archive == null) for (const at of keyOf.keys()) if (fits(at)) { archive = at; break; }
+  if (archive == null) return null;
+  const was = dressedLooks.get(archive);
+  dressed.delete(/** @type {string} */ (keyOf.get(archive)));
+  keyOf.delete(archive);
+  dressedLooks.delete(archive);
+  forgotten.delete(archive);
+  forgeRecycled(archive);
+  forgeRecycled(archive + 1);
+  return { archive, look: was };
+}
+
+/** The frames `was` registered at `archive` and its own moves' that `look` has not: answered with nothing. */
+function leftOver(/** @type {any} */ was, /** @type {any} */ look, /** @type {number} */ archive) {
+  const fileName = `studio:${LAYER_DIR}/${look.body}#dressed-${archive}.${registrations}`;
+  return [
+    ...was.records.flatMap((/** @type {any} */ rec, /** @type {number} */ record) => emptyFrames(archive, record, look.records[record]?.frames ?? 0, rec.frames, fileName)),
+    ...was.own.flatMap((/** @type {any} */ rec, /** @type {number} */ record) => emptyFrames(archive + 1, record, look.own[record]?.frames ?? 0, rec.frames, fileName)),
+  ];
 }
 
 /** A dressed look's texture-door entries: its records at `archive`, its own moves beside it, each frame rebuilt by its
@@ -205,12 +253,12 @@ function dressedEntries(/** @type {any} */ look, /** @type {number} */ archive, 
   const fileName = `studio:${LAYER_DIR}/${look.body}#dressed-${archive}.${++registrations}`;   // a source of its own each time
   /** @type {any[]} */
   const entries = [];
-  const group = composeGroup(), ownGroup = composeGroup();
+  const group = composeGroup(), ownGroup = composeGroup(), made = frameMaker(archive), ownMade = frameMaker(own);
   look.records.forEach((/** @type {any} */ rec, /** @type {number} */ record) => {
     for (let frame = 0; frame < rec.frames; frame++) {
       const key = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
       entries.push({ archive, record, frame, studio: true, standIn: true, readOnly: true, fileName,
-        build: group.add(rec.anim, async () => ({ ...(await buildKeptHeld(archive, record, frame, composeRecord(look, look.base, record, rec, key, strip, looks))), scale: FORGE_MOVES_SCALE })) });
+        build: made(record, frame, group.add(rec.anim, async () => ({ ...(await buildKeptHeld(archive, record, frame, composeRecord(look, look.base, record, rec, key, strip, looks))), scale: FORGE_MOVES_SCALE }))) });
     }
   });
   look.own.forEach((/** @type {any} */ rec, /** @type {number} */ record) => {
@@ -222,7 +270,7 @@ function dressedEntries(/** @type {any} */ look, /** @type {number} */ archive, 
       const pic = () => (onRecord ? composeRecord(stacked, look.base, /** @type {number} */ (rec.record), onRecord, rec.keys?.[frame] ?? frame, strip, looks)
         : composeFrame(stacked, rec.anim, rec.view, frame, /** @type {any} */ (cell), /** @type {any} */ (root), strip, looks).then((picture) => laidOnGround(rec.anim, picture)));
       entries.push({ archive: own, record, frame, studio: true, standIn: true, readOnly: true, fileName,
-        build: ownGroup.add(batch, async () => ({ ...(await buildKeptHeld(own, record, frame, pic())), scale: FORGE_MOVES_SCALE })) });
+        build: ownMade(record, frame, ownGroup.add(batch, async () => ({ ...(await buildKeptHeld(own, record, frame, pic())), scale: FORGE_MOVES_SCALE }))) });
     }
   });
   return entries;
@@ -234,7 +282,7 @@ function dressedEntries(/** @type {any} */ look, /** @type {number} */ archive, 
  * @param {number} archive @param {(archive: number) => number} release the texture door's (releaseVendorArchive)
  */
 export function forgetDressed(archive, release) {
-  if (!isDressedArchive(archive) || forgotten.has(archive) || ![...dressed.values()].includes(archive)) return 0;
+  if (!isDressedArchive(archive) || forgotten.has(archive) || !keyOf.has(archive)) return 0;
   forgotten.add(archive);
   return release(archive) + release(archive + 1);
 }
@@ -268,4 +316,4 @@ export function holdDressed(holder, archives = [], release = releaseVendorArchiv
 }
 
 /** Forget every dressed look (tests). */
-export function _resetDressed() { dressed.clear(); dressedLooks.clear(); forgotten.clear(); PEOPLE.clear(); }
+export function _resetDressed() { dressed.clear(); keyOf.clear(); dressedLooks.clear(); forgotten.clear(); PEOPLE.clear(); }

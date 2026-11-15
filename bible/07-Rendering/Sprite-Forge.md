@@ -347,8 +347,12 @@ Each frame of a class record is moved up or down its canvas so the bare body's s
 frame. Daggerfall draws a frame as it was stored, its bottom at the foe's feet (DFU `MobileUnit`); the forge's frames
 are rendered, so it stands them there itself. The soles are the lowest row the depth strip names a foot (`solesOf`).
 A beast's tail that hangs toward the eye under them lies under the ground, and is cut. Every layer moves with the
-body, and so do the body's points (`forgePoints.js`). The death and the fallen are laid by `laidOnGround` instead. The
-tool measures each frame so moved, at every body a look may wear.
+body, and so do the body's points (`forgePoints.js`). The tool measures each frame so moved, at every body a look may
+wear.
+
+The death and the fallen are laid by `laidOnGround` instead, the body moved down to the canvas's bottom row. The
+weapon's mask, the spark's and the depth move down with the picture, and the kept depth says how far (`gap`), so the
+points move too.
 
 The picture carries how much bigger than its record it is (`quad`, through the texture door to the upload). The
 renderer draws the billboard that much bigger and casts its shadow that big (`renderer.js` `_quadArt`, `drawnQuad`). A
@@ -362,11 +366,18 @@ A composed frame also marks the pixels its weapon in hand wins (`composeFrame`'s
 layer), and the texture door's build keeps that mask by archive, record and frame (`forgeHeld.js`). It keeps the
 drawn texel's depth at each pixel too, a byte a pixel along the forge eye's line from the feet (`forgeDepth.js`), so
 what a peer wears stands before or behind its painted body (Aura-Armory). The weapon glow
-outlines it on a peer drawn as the class sprite (Weapon-Glow). The forge also writes where each of the Aura Armory's
+outlines it on a peer drawn as the class sprite (Weapon-Glow). Each store holds 32 MB, about two thousand frames:
+every frame of a few looks at once. A read keeps a frame longest, and the least recently read goes first. A frame read
+and not kept is composed again by its archive's maker (`forgeHeld.js` `remakeMasks`, filed by `forgeLayers.js`
+`frameMaker`), so a frame still drawn gets its masks back.
+
+The forge also writes where each of the Aura Armory's
 seventeen points stands in every frame it draws (`tools/sprite-forge/forgepoints.py`). It poses each frame as the
 layers do, projects the rig's joints, and marks a point hidden where the bare body lies 9 cm nearer the eye. Each
 body's table (`src/systems/studioArt/forgePoints-<body>.json`) is read lazily by `forgePoints.js`, so the armory and
-the cape stand on the picture as drawn (Aura-Armory).
+the cape stand on the picture as drawn (Aura-Armory). A class archive is the forge's picture only while the forge's art
+is on and no picture of the player's own or a mod's draws it (`forgePoints.js` `isForgeArchive`). Otherwise it has no
+points, and nothing is placed on Daggerfall's picture by them. A dressed look's archive is always the forge's.
 
 Each bow a metal is a layer of its own on both bodies (`bow_long_iron` .. `bow_short_daedric`, `layers.py`
 `BOW_LAYERS`), drawn in the bow's frames, at rest and in the fall. A look that draws a bow is composed again with each
@@ -462,7 +473,12 @@ A person's pose is their picture's: Daggerfall's words for it name a smith, a be
 Everyone else stands, a mage with a staff, and a knight or a fighter always stands armed. Each distinct look is a
 picture of its own, from archive 61000, taken the first time it is drawn once the studio holds every strip of it
 (`standingArchive`). `drawnFlat` stands a placed person in it where a room, a dungeon or a town lists them. The
-Princes and anyone of no mortal faction keep Daggerfall's picture. `peopleLooks.mjs` also lists, by body, each layer's
+Princes and anyone of no mortal faction keep Daggerfall's picture.
+
+There are 512 such archives. With every one taken, the one asked least recently, not asked for 30 seconds
+(`STANDING_IDLE_MS`) and with no picture on the GPU, is given to the new look (`src/systems/studioArt/forgeRecycle.js`).
+A person's role is read from the faction table, so a town's or a room's builder waits for it before it dresses its
+people: until it is read, at most 4 seconds and only the first time (`forgePeopleIds.js` `standingFactionsReady`). `peopleLooks.mjs` also lists, by body, each layer's
 poses that some rule can ask for (`specs/people-worn.json`), so a render draws only those.
 
 A dressed look (`src/systems/studioArt/forgeDressed.js`) draws the same
@@ -480,6 +496,13 @@ Each distinct look gets an archive pair when first asked (`dressedArchive`): its
 (`forgeMoves.js` `DRESSED_ARCHIVE`), the forge's own moves at the odd one beside it. Its frames are composed when first
 drawn, as the class looks' are. A look is used only when every layer it draws is listed in every animation it plays
 (`dressedWhole`); until then the character keeps its class look.
+
+There are 4096 pairs (`DRESSED_KEPT`). With every one taken, a pair is given to the new look: a forgotten one first,
+else the one asked least recently that no person and no foe holds, with as many records and own moves
+(`forgeDressed.js` `recycledFor`). A block gives an archive away only while the world's renderer is set to let its
+old pictures go (`forgeRecycle.js` `setForgeGpu`, set where my own sprite is attached). Everything keyed by the archive
+goes first: its masks, its depth, its points, a peer's glow mask and its pictures on the GPU. Frames the old look had
+past the new one's are registered as nothing, so no old frame shows under the new look.
 
 A class foe is dressed at its spawn (`characters/enemy/foeWeapon.js` `wieldForgedWeapon`, which every foe host
 already calls): its rolled pieces as rolled, and its class's own clothes in every slot they leave empty
@@ -550,7 +573,7 @@ The tables map to them (`eotbDressed.js` `personRecord`): Idle and Move, and
 a spell readied, wear the weapon while it is put away (a low ready stance plays them drawn too); the cast is the
 player's own (`cast`, below) where the body draws it, else the class's spell; Death is the death once dead, run at its own pace to the body lying (`FORGE_DEATH_FPS`), else a flinch for a
 quarter of a second, the hurt (a block behind a shield). My own sprite flinches as another player's does, in a class
-skin too: a blow is the health falling (`eotbDressState.js`). A gun's reload plays over its ready and its walk while it runs: mine at
+skin too while the forge's art is on (`flinches`): a blow is the health falling (`eotbDressState.js`). A gun's reload plays over its ready and its walk while it runs: mine at
 the rig's share, a peer's from its shot's end at the gun's own law (`peerRiders.js` `walkerReload`). The body's moves
 lie over these where the look draws them (below).
 
@@ -616,7 +639,9 @@ A registration moves the texture tiers' epoch of the archives it adds to, and of
 so a scene asks no other archive again when a foe's look is registered.
 
 An archive's frames are composed together, an animation at a time, so each strip is decoded once an archive
-(`forgeLayers.js` `composeGroup`). The forge's archives compose one at a time (`setForgeLanes`). Two at once, each with
+(`forgeLayers.js` `composeGroup`). A strip that will not load is not kept, and the next frame that needs it asks again
+(`forgeStripsOf`). A frame that stacks a listed strip that would not load fails whole, so the texture door keeps none
+of it and builds it again when it is asked again. The forge's archives compose one at a time (`setForgeLanes`). Two at once, each with
 strips of its own, changed a hall's metal under a tenth faster and held 100 MB more.
 
 ## The wardrobe and the armour sets in layers

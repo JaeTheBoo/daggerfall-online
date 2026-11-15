@@ -28,7 +28,7 @@ import {
 } from '../../../src/systems/textureReplacement.js';
 import {
   studioFile, studioEntries, studioUrl, installStudioArt, paintedReplacement, wearPainted, studioLanded, studioWorn,
-  _resetStudioArt, STUDIO_INDEX,
+  forgeWeaponPicture, forgeHeldPicture, forgeLayerPicture, forgeLanternPicture, _resetStudioArt, STUDIO_INDEX,
 } from '../../../src/systems/studioArt/studioArt.js';
 import { LAST_CLASSIC_TEXTURE_ARCHIVE } from '../../../src/formats/textureFile.js';
 import { registerGalleonArt, _resetGalleonArt, GALLEON_ARCHIVE, TEX as GALLEON_TEX } from '../../../src/world/ships/galleonArt.js';
@@ -161,6 +161,25 @@ test('STUDIO1 D3: the install reads the listing once, registers every picture, d
     assert.equal(await installStudioArt({ fetch: broken.fetch, decode }), 1, 'a picture that will not decode is registered...');
     await studioLanded();
     assert.equal(paintedReplacement(WAGON_ARCHIVE, 3), null, '...and the painted one is worn');
+  } finally { reset(); }
+});
+
+test('STUDIO1 D3b: the people\'s rules that will not load (a chunk a deploy replaced) are a read that failed: the install answers 0, nothing is registered, no picture door rejects, and the next boot asks again', async () => {
+  reset();
+  try {
+    const files = { 'trashBattery/38181_1-0--cart-side.png': picture(8, 8, [90, 20, 20]) };
+    const s = served(files);
+    const stale = async () => { throw new Error('Failed to fetch dynamically imported module'); };
+    const first = installStudioArt({ fetch: s.fetch, decode, standing: stale });
+    assert.equal(await first, 0, 'answered, never rejected');
+    assert.deepEqual(studioWorn(), [], 'nothing registered from it');
+    assert.equal(hasTextureReplacement(WAGON_ARCHIVE, 1), false);
+    for (const ask of [forgeWeaponPicture('WEAPON04.CIF', 1, 2), forgeHeldPicture(112359, 0, 2, 'Torch'),
+      forgeLayerPicture('WEAPON04.CIF', 1, 2, 'hand'), forgeLanternPicture()]) assert.equal(await ask, null, 'never throws');
+    const again = installStudioArt({ fetch: s.fetch, decode });
+    assert.notEqual(again, first, 'asked again');
+    assert.equal(await again, 1);
+    assert.deepEqual(studioWorn().map((e) => e.key), ['38181_1-0']);
   } finally { reset(); }
 });
 

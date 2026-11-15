@@ -29,6 +29,7 @@ import { DOOR_TYPE, GLOBAL_SCALE } from '../world/meshReader.js';
 import { isHouseSign } from '../world/houseSigns.js';   // HOUSE-SIGN: a shop's sign at a house's door does not stand
 import { doorCornersOf, doorNormalOf } from './hallBanners.js';
 import { drawnFlat } from '../characters/nudeFlats.js';
+import { standingFactionsReady } from '../systems/studioArt/forgePeopleIds.js';
 import { ecoOrigin } from '../world/ecotone.js';
 import { festivalBannerAnchors, festivalLanternsOf } from './seatFestival.js';
 import { flatBatchAabb, localAabb, transformedAabb } from '../render/frustum.js';
@@ -1403,6 +1404,7 @@ export function createPixelBuild(host) {
     // the scene, so this is a coalesced wait. The list rides the pixel,
     // so destroyPixel takes it away with everything else.
     await pipeline.loadFlats();
+    await standingFactionsReady();   // a person dressed in the forge's art is dressed by their faction
     const pixelNpcs = [];
     for (const flat of pixelNpcFlats) {
       // NUDE-FLATS: the picture (and so the box) is the clothed stand-in's

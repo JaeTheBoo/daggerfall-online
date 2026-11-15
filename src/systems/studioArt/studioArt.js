@@ -232,6 +232,8 @@ let _generation = 0;
 let _worn = [];
 /** The records the forge's looks compose (forgeLayers.js), each `{ archive, record, frame }`. */
 let _composed = [];
+/** studioPaints' list, made once each time _worn or _composed changes: every forged foe reads it every frame. @type {ReadonlyArray<any> | null} */
+let _paints = null;
 /** The archives the studio composes pictures for. @type {Set<number>} */
 let _composedArchives = new Set();
 /** The forge's first-person frames the listing names, by key (forgeCifFile's). @type {Map<string, NonNullable<ReturnType<typeof forgeCifFile>>>} */
@@ -262,16 +264,19 @@ let _bytes = async () => null;
 
 /**
  * Once: the studio's listing read and every picture in it on the texture door. Answers how many registered, once they
- * are - the boot waits for that alone (scenes/shared.js ensureAudio), and an archive's first load waits for it too, a
- * bounded while (STUDIO_HOLD_MS). The pictures of the port's own archives (past TEXTURE.511) are then decoded a few at a
- * time (PRELOAD_CONCURRENCY), for the doors that paint without an archive load (`wearPainted`, which also takes a
- * picture that lands after it painted). No listing served (a page off a plain static server) is 0, and the game as it
- * was; a listing that would not read is 0 and asked again at the next boot. Never throws: art is never what stops a boot.
- * @param {{ fetch?: (url: string) => Promise<any>, root?: string, decode?: (bytes: Uint8Array) => Promise<any> }} [io]
+ * are - the boot waits for that alone (scenes/shared.js ensureAudio), and an archive's first load a bounded while
+ * (STUDIO_HOLD_MS). The port's own archives' pictures (past TEXTURE.511) are then decoded a few at a time, for the
+ * doors that paint without an archive load (`wearPainted`). No listing served is 0, the game as it was; a listing, or
+ * the people's rules (`standing`, forgeStanding.js), that would not read is 0, asked again next boot. Never throws.
+ * @param {{ fetch?: (url: string) => Promise<any>, root?: string, decode?: (bytes: Uint8Array) => Promise<any>,
+ *   standing?: () => Promise<any> }} [io]
  */
 export function installStudioArt(io = {}) {
   if (_install) return _install;
-  const asked = register(io).then((n) => {
+  const asked = register(io).catch((e) => {   // never a rejected install: every picture door waits on it
+    console.warn('[studio] the studio would not install:', e?.message ?? e);
+    return null;
+  }).then((n) => {
     if (n !== null) return n;
     if (_install === asked) _install = null;   // a read that failed is no answer: the next boot asks again
     return 0;
@@ -280,9 +285,9 @@ export function installStudioArt(io = {}) {
   holdTextureTiers(asked, STUDIO_HOLD_MS);
   return asked;
 }
-/** The registration: its count, or null when the listing would not read (a network that failed). */
-async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, decode = decodePng }) {
-  let files;
+/** The registration: its count, or null when the listing or the people's rules would not read (a network that failed). */
+async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, decode = decodePng, standing = () => import('./forgeStanding.js') }) {
+  let files, rules;
   try {
     const r = await fetch(studioUrl(STUDIO_INDEX, root));
     if (!r?.ok) return 0;
@@ -290,10 +295,15 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
     files = listing?.files;
     if (listing?.layers) files = [...(Array.isArray(files) ? files : []), ...forgeLayersListed(listing.layers)];   // the forge's strips, by the index's names
     if (!forgeArtOn() && Array.isArray(files)) files = files.filter((path) => !isForgeCharacterArt(path));
+    // each placed person's rules, read here so their imports never sit under this module's; a chunk that will not load
+    // (one a deploy has replaced) is a read that failed, before anything is registered
+    rules = await standing();
   } catch { return null; }
+  _standing = rules;
   // a monster keeps Daggerfall's own sprite unless the forge's monster pictures are switched on (forgeMonsters.js)
   const monsters = forgeMonstersWorn();
   _worn = studioEntries(files).filter((e) => monsters || !isForgeRender(e.path) || !isMonsterArchive(e.archive));
+  _paints = null;
   _decode = decode;
   const bytes = async (path) => { const r = await fetch(studioUrl(path, root)); return r?.ok ? new Uint8Array(await r.arrayBuffer()) : null; };
   _bytes = bytes;
@@ -326,10 +336,10 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
   // the forge's looks: a class archive's records composed from the bodies' and the gear's layers (forgeLayers.js)
   _forgeStrips = forgeStripsOf(files, { bytes, decode });   // a dressed look composes from the same strips (forgeDressed.js)
   const composed = forgeLookEntries(files, { bytes, decode }, undefined, _forgeStrips);
-  // each placed person, by rule: read when the studio installs, so the rules' imports never sit under this module's
-  _standing = await import('./forgeStanding.js');
-  setForgePeopleDoor(_standing.standingDoor({ strips: _forgeStrips, register: addVendorTextures }));
+  // each placed person, by rule, where the listing holds strips to draw them from
+  setForgePeopleDoor(_forgeStrips.listed.size ? _standing.standingDoor({ strips: _forgeStrips, register: addVendorTextures }) : null);
   _composed = composed.map(({ archive, record, frame }) => ({ archive, record, frame }));
+  _paints = null;
   _composedArchives = new Set(_composed.map((e) => e.archive));
   holdDollSets(_worn.filter((e) => isForgeDollPath(e.path)));
   const n = addVendorTextures([...composed, ...dollDyeEntries(_worn).map((e) => ({
@@ -385,7 +395,7 @@ export async function studioLanded() {
 export const studioWorn = () => _worn;
 /** Every picture the studio paints, its listing's and the ones it composes from the forge's layers: each `{ archive,
  *  record, frame }`. */
-export const studioPaints = () => [..._worn, ..._composed];
+export const studioPaints = () => (_paints ??= Object.freeze([..._worn, ..._composed]));
 /** Whether the studio composes archive `archive`'s pictures from the forge's layers (a forged bow's or staff's: forgeBows.js, forgeStaffs.js). */
 export const studioComposes = (archive) => _composedArchives.has(archive);
 /** The forge's layer strips as the install listed them (forgeLayers.js forgeStripsOf), or null before it. */
@@ -556,7 +566,7 @@ export async function forgeWearPicture(file, record, frame, metal = null, { exac
 
 /** Test seam: not installed. */
 export function _resetStudioArt() {
-  _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _composedArchives = new Set(); _slots.clear();
+  _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _paints = null; _composedArchives = new Set(); _slots.clear();
   _forgeCif = new Map(); _cifPictures = new Map(); _forgeBows = new Map(); _bowPictures = new Map(); _forgeLayers = new Map();
   _forgeStrips = null; setForgePeopleDoor(null); _standing?._resetStanding();
   _forgeHeld = new Map(); _heldPictures = new Map(); _forgeWear = new Map(); _lantern = null;

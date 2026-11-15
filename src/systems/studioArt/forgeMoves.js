@@ -48,14 +48,36 @@ export function forgeMovesScale(archive) {
   return isForgeMovesArchive(archive) ? FORGE_MOVES_SCALE : null;
 }
 
-/** Whether `worn` (the studio's pictures - studioArt.js studioWorn) holds the forge's `move` for class archive
+/** Each list of pictures asked of, its records by archive: the studio's holds tens of thousands, and every forged foe
+ *  asks it every frame. Read again when a list's length moves (a test's list grown in place).
+ *  @type {WeakMap<ReadonlyArray<any>, { n: number, records: Map<number, Set<number>> }>} */
+const _byArchive = new WeakMap();
+
+/** Whether `worn` holds a picture of `archive` `record`, any frame. @param {ReadonlyArray<{archive: number, record: number}> | null | undefined} worn
+ *  @param {number} archive @param {number} record */
+export function wornHas(worn, archive, record) {
+  if (!worn) return false;
+  let held = _byArchive.get(worn);
+  if (!held || held.n !== worn.length) {
+    const records = new Map();
+    for (const e of worn) {
+      let of = records.get(e.archive);
+      if (!of) records.set(e.archive, (of = new Set()));
+      of.add(e.record);
+    }
+    _byArchive.set(worn, (held = { n: worn.length, records }));
+  }
+  return !!held.records.get(archive)?.has(record);
+}
+
+/** Whether `worn` (the studio's pictures - studioArt.js studioPaints) holds the forge's `move` for class archive
  *  `archive`: its front view's first frame. A dressed look always does.
  *  @param {number} archive @param {string} move @param {ReadonlyArray<{archive: number, record: number}>} worn */
 export function hasForgeMove(archive, move, worn) {
   const own = forgeMovesArchive(archive);
   if (own == null || !Object.hasOwn(FORGE_MOVES, move)) return false;
   if (isDressedArchive(archive)) return true;   // a dressed look is made only whole, its own moves with it
-  return (worn ?? []).some((e) => e.archive === own && e.record === FORGE_MOVES[move]);
+  return wornHas(worn, own, FORGE_MOVES[move]);
 }
 
 /** The view MobileUnit's `orientation` (0 the front, 4 the back) is drawn from: the nearest of the five, and whether it

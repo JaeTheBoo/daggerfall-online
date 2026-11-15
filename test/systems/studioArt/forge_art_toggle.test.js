@@ -84,3 +84,37 @@ test('FORGE-ART: switched off, the install wears none of the forge\'s weapon fra
     _resetStudioArt();
   }
 });
+
+test('FORGE-ART: a class archive is the forge\'s picture only with the art on and none of the player\'s own art or a mod\'s over it, so no aura piece or cape is placed by the forge\'s points on Daggerfall\'s picture; a dressed look\'s archive is always the forge\'s (mutants: the switch or the cover unread)', async () => {
+  const { isForgeArchive, forgeFramePoints, forgePointsTable, addForgeArchive } = await import('../../../src/systems/studioArt/forgePoints.js');
+  const { forgeMovesArchive, DRESSED_ARCHIVE } = await import('../../../src/systems/studioArt/forgeMoves.js');
+  const { setPlayerReplacements } = await import('../../../src/systems/textureReplacement.js');
+  const { _resetForgeYields } = await import('../../../src/systems/studioArt/forgeYields.js');
+  const LOOKS = (await import('../../../src/systems/studioArt/forgeLooks.json', { with: { type: 'json' } })).default;
+  const MALE = (await import('../../../src/systems/studioArt/forgePoints-male.json', { with: { type: 'json' } })).default;
+  forgePointsTable('male', () => MALE);
+  await new Promise((r) => setTimeout(r, 0));
+  const base = Number(Object.entries(LOOKS.looks).find(([, look]) => look.body === 'male')[0]);
+  const points = () => forgeFramePoints(base, 0, 0, 0.8);
+  try {
+    assert.equal(isForgeArchive(base), true, 'on: the forge draws it');
+    assert.equal(isForgeArchive(forgeMovesArchive(base)), true, 'and its own moves');
+    assert.ok(points(), 'its points');
+    setPref('forgeArt', false);
+    assert.equal(isForgeArchive(base), false, 'off: Daggerfall\'s picture');
+    assert.equal(isForgeArchive(forgeMovesArchive(base)), false);
+    assert.equal(points(), null, 'no points on Daggerfall\'s picture');
+    const dressed = DRESSED_ARCHIVE + 2 * 4000;
+    addForgeArchive(dressed, LOOKS.looks[base], false);
+    assert.equal(isForgeArchive(dressed), true, 'a dressed look is the forge\'s whatever the switch');
+    setPref('forgeArt', true);
+    setPlayerReplacements([{ archive: base, record: 3, frame: 0, stamp: 1, load: async () => new Uint8Array(1) }]);
+    _resetForgeYields();
+    assert.equal(isForgeArchive(base), false, 'the player\'s own art over it: theirs');
+    assert.equal(points(), null);
+  } finally {
+    setPref('forgeArt', true);
+    setPlayerReplacements([]);
+    _resetForgeYields();
+  }
+});

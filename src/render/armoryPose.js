@@ -724,6 +724,10 @@ export function poseFromForge(/** @type {any} */ src, /** @type {any} */ out) {
   return true;
 }
 
+/** poseFromForgeBody's scratch: a body point, and a point laid on the ray - filled each call, never kept. */
+const _forgeB = [0, 0, 0],
+  _forgeRayPoint = [0, 0, 0];
+
 /** THE BODY OFF A FORGE FRAME'S OWN POINTS, AS IT STOOD: each point where the forge posed it (forgeBody.js
  *  forgeBodyPoint: its eye's tilt and its view's turn undone, a mirrored picture's sides swapped), a rig's pose and no
  *  card's, written into `out` - or false without points. Worn at the card's feet and turned by `yaw`, the yaw its card
@@ -751,14 +755,14 @@ export function poseFromForgeBody(
     offsetZ = right[2] * across;
   const feetX = cosYaw * offsetX - sinYaw * offsetZ,
     feetZ = sinYaw * offsetX + cosYaw * offsetZ;
-  const b = [0, 0, 0];
-  POSE_POINTS.forEach((n, k) => {
+  const b = _forgeB;
+  for (let k = 0; k < POSE_POINTS.length; k++) {
     forgeBodyPoint(src, k, POSE_MIRROR[k], b);
-    const i = POSE_AT[n];
+    const i = POSE_AT[POSE_POINTS[k]];
     out.pts[i] = b[0] + feetX;
     out.pts[i + 1] = b[1];
     out.pts[i + 2] = b[2] + feetZ;
-  });
+  }
   const chest = POSE_AT.chest / 3,
     surface = paintedLie(src, chest);
   let back = 0;
@@ -774,7 +778,7 @@ export function poseFromForgeBody(
   }
   if (rays) {
     const fwd = cardForward(right, rays.feet, rays.eye, b);
-    const point = [0, 0, 0];
+    const point = _forgeRayPoint;
     for (let i = 0; i < POSE_POINTS.length * 3; i += 3) {
       point[0] = out.pts[i];
       point[1] = out.pts[i + 1];

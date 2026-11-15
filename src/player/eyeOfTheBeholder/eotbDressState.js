@@ -7,6 +7,7 @@ import { layeredGenderOf } from './layeredArmor.js';
 import { dressLead } from '../../systems/studioArt/forgePersonLook.js';
 import { spriteMoveOf } from './eotbMoves.js';
 import { torchInHand } from '../../systems/playerTorch.js';
+import { forgeArtOn } from '../../systems/studioArt/studioArt.js';
 
 /** How long a blow shows the flinch, seconds: as long as another player's (scenes/world.js PEER_FLINCH_S). */
 export const FLINCH_S = 0.25;
@@ -28,6 +29,11 @@ export function playerDressPerson(entity, slots, last, choice) {
     slots, lead, paired,
     ...(riding ? { mounted: true, coat: last.horseLook ?? 0 } : torchInHand(entity) ? { torch: true } : {}) };
 }
+
+/** Whether the sprite drawn flinches when struck: the forge's dress, or a class skin (whose Death is the hurt) while the
+ *  forge's art is on. With the art off a class skin draws as it always has, with no flinch.
+ *  @param {boolean} dressed @param {boolean} classSkin */
+export const flinches = (dressed, classSkin, artOn = forgeArtOn()) => dressed || (classSkin && artOn);
 
 /** A composed look the sprite may draw this frame: none of mine in a beast's form, and no saddle look on a dragon (a
  *  dragon's rider is the dragon's art), whatever an earlier ride left composed.

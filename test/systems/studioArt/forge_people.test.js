@@ -8,7 +8,8 @@ import { readFileSync } from 'node:fs';
 import LOOKS from '../../../src/systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { setStandingFactions, standingKind, standingLook, standingArchive, standingDoor, standingHairOf, _resetStanding, POSE_FRAMES }
   from '../../../src/systems/studioArt/forgeStanding.js';
-import { FORGE_PEOPLE_ARCHIVE, isForgePeopleArchive, setForgePeopleDoor } from '../../../src/systems/studioArt/forgePeopleIds.js';
+import { FORGE_PEOPLE_ARCHIVE, isForgePeopleArchive, setForgePeopleDoor, standingFactionsReady, _resetFactionsWait }
+  from '../../../src/systems/studioArt/forgePeopleIds.js';
 import { layerPath, layersOf } from '../../../src/systems/studioArt/forgeLayers.js';
 import { drawnFlat } from '../../../src/characters/nudeFlats.js';
 import { setFolkPlace, folkOfRegion } from '../../../src/characters/provinceFolk.js';
@@ -187,4 +188,34 @@ test('FPE7: each pose\'s frames are its strip\'s, so a record spread over them n
   const rider = standingLook({ role: 'commoner', female: false, race: 'breton', seed: 1 }, [4, 'ride']);
   assert.equal(rider.anim, 'horseidle');
   assert.deepEqual(rider.keys, [0, 0, 0, 0], 'four frames of the record, each the one picture');
+});
+
+test('FPE8: a place\'s people wait for the faction table while the studio dresses them - until it is read, or a bounded while the first time only - so the first place built is not Daggerfall\'s flats for good', async () => {
+  _resetFactionsWait();
+  setStandingFactions(null);
+  try {
+    assert.equal(standingFactionsReady(), null, 'no studio door: nothing to wait for');
+    setForgePeopleDoor(() => null);
+    const waiting = standingFactionsReady(60_000);
+    assert.ok(waiting instanceof Promise, 'the table not read: wait');
+    assert.equal(standingFactionsReady(60_000), waiting, 'one wait for every place');
+    setStandingFactions(FACTIONS);
+    await waiting;
+    assert.equal(standingFactionsReady(), null, 'read: nothing to wait for');
+    _resetFactionsWait();
+    setStandingFactions(null);
+    const t0 = Date.now();
+    await standingFactionsReady(20);
+    assert.ok(Date.now() - t0 < 5000, 'a table that never comes costs a bounded while');
+    assert.equal(standingFactionsReady(20), null, 'and only the first time');
+    for (const host of ['../../../src/scenes/pixelBuild.js', '../../../src/scenes/interiorContext.js']) {
+      const text = readFileSync(new URL(host, import.meta.url), 'utf8');
+      const wait = text.indexOf('await standingFactionsReady();'), dressed = text.indexOf('drawnFlat(', wait);
+      assert.ok(wait > 0 && dressed > wait && text.slice(wait, dressed).split('\n').length < 25, `${host}: the wait right before its people are dressed`);
+    }
+  } finally {
+    setForgePeopleDoor(null);
+    setStandingFactions(null);
+    _resetFactionsWait();
+  }
 });

@@ -17,9 +17,38 @@ let _factions = null;
 /** The faction table (FACTION.TXT's rows by id), once read. @param {Map<number, any> | null} dict */
 export function setStandingFactions(dict) {
   _factions = dict ?? null;
+  if (_factions) _landed?.();
 }
 /** The faction table, or null before it is read. */
 export const standingFactions = () => _factions;
+
+/** How long a place's people wait for the faction table, ms, once: the boot reads it beside the first place. */
+export const FACTIONS_WAIT_MS = 4000;
+/** @type {Promise<void> | null} */
+let _waiting = null;
+/** @type {(() => void) | null} */
+let _landed = null;
+let _waited = false;
+/**
+ * What a place's builder awaits before it dresses its people (drawnFlat is asked once a place): the faction table, while
+ * the studio dresses people and the table is not read, at most FACTIONS_WAIT_MS and only the first time. Null where
+ * there is nothing to wait for.
+ */
+export function standingFactionsReady(atMost = FACTIONS_WAIT_MS) {
+  if (_factions || !_door || _waited) return null;
+  _waiting ??= new Promise((resolve) => {
+    const timer = setTimeout(resolve, atMost);
+    _landed = () => { clearTimeout(timer); resolve(undefined); };
+  }).then(() => { _waited = true; _landed = null; });
+  return _waiting;
+}
+
+/** Test seam: the faction table's wait not yet taken. */
+export function _resetFactionsWait() {
+  _waiting = null;
+  _landed = null;
+  _waited = false;
+}
 
 /** @typedef {(who: any, archive: number, record: number, drawn: [number, number]) => ([number, number] | null)} PeopleDoor */
 /** @type {PeopleDoor | null} */

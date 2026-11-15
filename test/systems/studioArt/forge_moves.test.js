@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { writePng, readPng } from '../../../tools/pngIO.mjs';
 import {
   FORGE_MOVES_ARCHIVE, FORGE_MOVES, FORGE_DEATH_FPS, FORGE_MOVES_SCALE, forgeMovesArchive, forgeMovesScale,
-  hasForgeMove, forgeMoveView,
+  hasForgeMove, forgeMoveView, wornHas,
 } from '../../../src/systems/studioArt/forgeMoves.js';
 import { pseudoArchiveOwner } from '../../../src/world/eliteGates/pseudoArchives.js';
 import { corpseFlatOf, corpseTextureOf, mintCorpseMarker, FRESH_FALL_MS } from '../../../src/scenes/corpseMarker.js';
@@ -29,7 +29,7 @@ import {
   clearVendorTextures, clearTextureReplacements, preloadTextureArchive, setBundleTextures, setTextureDeriveContext,
   vendorTextureStandIn,
 } from '../../../src/systems/textureReplacement.js';
-import { installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, studioWorn } from '../../../src/systems/studioArt/studioArt.js';
+import { installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, studioWorn, studioPaints } from '../../../src/systems/studioArt/studioArt.js';
 import { MobileUnit } from '../../../src/characters/mobile/mobileUnit.js';
 import { ENEMY_BASICS } from '../../../src/characters/enemy/enemyBasics.js';
 import { TextureFile } from '../../../src/formats/textureFile.js';
@@ -67,6 +67,18 @@ test('FM2: the forge\'s own archives are a registered block past TEXTURE.511; ea
   assert.equal(hasForgeMove(482, 'death', wornFor(482, [1])), false, 'its front view\'s record is what says it');
   assert.equal(hasForgeMove(482, 'death', wornFor(488, [0])), false, 'another archive\'s');
   assert.equal(hasForgeMove(482, 'dance', wornFor(482, [0])), false, 'no such animation');
+});
+
+test('FM2b: a list of pictures is asked by archive and record, read once; a list grown in place is read again', () => {
+  const worn = wornFor(482, [0]);
+  assert.equal(hasForgeMove(482, 'death', worn), true);
+  assert.equal(hasForgeMove(482, 'parry', worn), false);
+  worn.push(...wornFor(482, [FORGE_MOVES.parry]));
+  assert.equal(hasForgeMove(482, 'parry', worn), true, 'grown: read again');
+  assert.equal(wornHas(worn, FORGE_MOVES_ARCHIVE + 482, 0), true);
+  assert.equal(wornHas(worn, 482, 0), false, 'the class archive is not its own moves');
+  assert.equal(wornHas(null, 482, 0), false);
+  assert.equal(hasForgeMove(482, 'death', undefined), false);
 });
 
 test('FM3: a forged foe drawn alive a moment ago falls from the view it was seen in; one laid down later lies fallen; any other lies as its classic corpse', () => {
@@ -128,9 +140,17 @@ test('FM5: the studio gives the forge\'s own pictures the class records\' scale,
       if (files.some((p) => url === studioUrl(p))) return new Response(Uint8Array.from(png), { status: 200 });
       return new Response('not here', { status: 404 });
     };
+    const before = studioPaints();
+    assert.equal(before.length, 0, 'nothing listed yet');
     assert.equal(await installStudioArt({ fetch, decode: async (b) => readPng(b) }), 3);
     assert.equal(hasForgeMove(482, 'death', studioWorn()), true);
     assert.equal(hasForgeMove(482, 'fallen', studioWorn()), true);
+    // every forged foe asks it every frame: one list until the studio's pictures change, never written
+    const paints = studioPaints();
+    assert.notEqual(paints, before, 'the install made it again');
+    assert.equal(studioPaints(), paints, 'the same list each ask');
+    assert.ok(Object.isFrozen(paints));
+    assert.equal(hasForgeMove(482, 'death', paints), true);
     await preloadTextureArchive(39482, { decode: async (b) => readPng(b) });
     const t = vendorTextureStandIn(39482);
     assert.equal(t.recordCount, 6);

@@ -78,11 +78,13 @@ import { createBackShieldArt, backShieldSeen, BACK_SHIELD } from './eotbBackShie
 import { ammoCountFor } from '../../systems/inventory.js';   // QUIVER: arrows in it, with no rig to say
 import { ghostSelfVeil } from '../../systems/toybox/toyboxGhost.js';   // the toybox's ghost: my own body drawn see-through
 import { createDressing, composeDressed } from '../../systems/studioArt/forgePeople.js';   // the forge's dress of my own kit
-import { createDressState, playerDressPerson, lookShown } from './eotbDressState.js';   // and what it shows: the weapon worn, a death, a reload, a flinch
+import { createDressState, playerDressPerson, lookShown, flinches } from './eotbDressState.js';   // and what it shows: the weapon worn, a death, a reload, a flinch
 import { classSkinOf } from '../classSkins.js';
 import { holdDressed } from '../../systems/studioArt/forgeDressed.js';
 import { dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
 import { isForgeArchive, forgeFramePoints } from '../../systems/studioArt/forgePoints.js';   // where the body stands in a forge picture
+import { setForgeGpu, rendererForgeGpu } from '../../systems/studioArt/forgeRecycle.js';
+import { FORGE_PEOPLE_ARCHIVE } from '../../systems/studioArt/forgePeopleIds.js';
 import { dressedSpriteArchive } from './eotbDressed.js';
 import { bodyMoveLift } from './eotbMoves.js';   // where a body move's picture stands
 
@@ -536,8 +538,8 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     return { dressSheathed: !!last.sheathed, dressDead: died || !!last.died, dressDeadFor: dressNow.deadFor, dressReload: dressNow.reload,
       dressMove: dressNow.move?.anim ?? null, dressMoveAt: dressNow.move?.at ?? null, dressCast: dressNow.cast };
   };
-  /** The frame drawn: a moment's flinch when struck, where the sprite drawn has a hurt (the dress, a class skin). */
-  const drawnShown = () => dressState.shown(shown, !died && !last.died && !last.riding && !last.transformed && (inDress() || classSkinOf(cfg.onFoot) != null));
+  /** The frame drawn: a moment's flinch when struck, where the sprite drawn has a hurt (the dress, a class skin with the art on). */
+  const drawnShown = () => dressState.shown(shown, !died && !last.died && !last.riding && !last.transformed && flinches(inDress(), classSkinOf(cfg.onFoot) != null));
   /** The dressed archive whose pictures are up, so a look left behind lets its textures and pixels go once the sprite
    *  after it is up (a new look, or the skin with the art off). */
   let dressUp = null;
@@ -1099,6 +1101,8 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       clipSwing = null;   // AUDIT PRE-MERGE 0929 S1: another rig's blows count from its own start - its first is always new
       renderer = r || null;
       reload();
+      // the world's renderer: a forge archive given to another look lets its old pictures go from it
+      setForgeGpu(renderer ? rendererForgeGpu(renderer, FORGE_PEOPLE_ARCHIVE) : null);
       if (renderer) {
         preload();
         setEotbBodyReady(() => this.ready());

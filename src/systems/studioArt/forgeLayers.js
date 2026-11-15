@@ -14,7 +14,7 @@ import { FORGE_STAFF_LAYERS, forgeStaffArchive, forgeStaffDye } from './forgeSta
 import { FORGE_CROSSBOW_LAYERS, forgeCrossbowArchive, forgeCrossbowDye } from './forgeCrossbows.js';
 import { raceSkinOf } from './forgeRaces.js';
 import { hairRampOf } from './forgeHair.js';
-import { keepHeld } from './forgeHeld.js';   // each built frame's weapon, for the weapon glow
+import { keepHeld, setFrameMaker } from './forgeHeld.js';   // each built frame's weapon, for the weapon glow
 import { CROSSBOW_RUN } from './forgeGuns.js';
 import { ownArtCovers } from './forgeYields.js';   // the player's own art and a mod's outrank the forge's
 import { keepDepth, forgeDepthByte } from './forgeDepth.js';   // and its body's depth, for what is worn on it
@@ -488,7 +488,8 @@ async function liftOf(look, rec, key, strip, looks) {
 /**
  * A death or fallen frame moved down its canvas until its lowest opaque row is the last: its cell keeps rows under the
  * root for a body falling toward the eye, so the picture otherwise floats over the floor the marker stands it on.
- * Other animations pass unchanged. @param {string} anim @param {any} pic
+ * Its weapon, its spark and its depth move with it, and `gap` says how far, for the points the forge wrote of the cell
+ * (forgePoints.js). Other animations pass unchanged. @param {string} anim @param {any} pic
  */
 export function laidOnGround(anim, pic) {
   if (!LAID.has(anim) || !pic?.data) return pic;
@@ -499,7 +500,12 @@ export function laidOnGround(anim, pic) {
   if (!gap) return pic;
   data.copyWithin(gap * width * 4, 0, (height - gap) * width * 4);
   data.fill(0, 0, gap * width * 4);
-  if (pic.held) { pic.held.copyWithin(gap * width, 0, (height - gap) * width); pic.held.fill(0, 0, gap * width); }
+  for (const mask of [pic.held, pic.light, pic.depth]) {   // a byte a pixel each, top row first
+    if (!mask) continue;
+    mask.copyWithin(gap * width, 0, (height - gap) * width);
+    mask.fill(0, 0, gap * width);
+  }
+  pic.gap = gap;
   return pic;
 }
 
@@ -524,17 +530,19 @@ const stripsKept = () => STRIPS_KEPT * lanes;
 /**
  * One archive's frames composed together, an animation at a time, when the first is asked: each strip is decoded once
  * an archive, and only one animation's strips are held. `add(anim, run)` names a frame and answers its `build`; a frame
- * asked again after it was handed over is composed again on its own.
+ * asked again after it was handed over is composed again on its own. A frame that failed hands over its failure.
  */
 export function composeGroup() {
   /** @type {{ anim: string, run: () => Promise<any>, taken: boolean }[]} */
   const jobs = [];
   /** @type {Promise<any[]> | null} */
   let all = null;
+  /** @type {any[]} each frame's failure, handed over in its place */
+  const failed = [];
   const start = () => (all ??= inLane(async () => {
     const out = new Array(jobs.length).fill(null);
     for (const anim of new Set(jobs.map((job) => job.anim))) {   // an animation's frames side by side: they share its strips
-      await Promise.all(jobs.map(async (job, at) => { if (job.anim === anim) out[at] = await job.run().catch(() => null); }));
+      await Promise.all(jobs.map(async (job, at) => { if (job.anim === anim) out[at] = await job.run().catch((e) => { failed[at] = e; return null; }); }));
     }
     return out;
   }));
@@ -545,24 +553,41 @@ export function composeGroup() {
       return () => start().then((out) => {
         if (jobs[at].taken) return jobs[at].run();
         jobs[at].taken = true;
-        const pic = out[at];
-        out[at] = null;
+        const pic = out[at], error = failed[at];
+        out[at] = failed[at] = null;
+        if (error) throw error;   // the door keeps nothing of it, and asks again
         return pic;
       });
     },
   };
 }
 
+/**
+ * An archive's frames' builds, by record and frame, handed to forgeHeld.js as the archive's maker: a frame still drawn
+ * whose masks were let go is built again for them. Answers `made(record, frame, build)`, which files a build and
+ * answers it. @param {number} archive
+ */
+export function frameMaker(archive) {
+  /** @type {Array<Array<() => Promise<any>>>} */
+  const builds = [];
+  setFrameMaker(archive, (record, frame) => builds[record]?.[frame]?.() ?? null);
+  return (/** @type {number} */ record, /** @type {number} */ frame, /** @type {() => Promise<any>} */ build) => {
+    (builds[record] ??= [])[frame] = build;
+    return build;
+  };
+}
+
 export async function buildKeptHeld(archive, record, frame, pending) {
   const pic = await pending;
   if (pic?.held) keepHeld(archive, record, frame, pic.held, pic.width, pic.height, pic.light);
-  if (pic?.depth) keepDepth(archive, record, frame, pic.depth, pic.width, pic.height);   // and its body's depth
+  if (pic?.depth) keepDepth(archive, record, frame, pic.depth, pic.width, pic.height, pic.gap ?? 0);   // and its body's depth
   return pic;
 }
 
 /**
- * The studio's layer strips: `listed` the strips its listing names, `strip(path)` one decoded, the last few kept (a
- * look's frames are composed one after another from the same strips). Shared by the class looks and the dressed ones.
+ * The studio's layer strips: `listed` the strips its listing names, `strip(path)` one decoded, the last few kept, shared
+ * by the class looks and the dressed ones. A strip not listed is null; a listed one that will not load rejects, so the
+ * frame that stacks it fails whole and the texture door builds it again when it is asked again.
  * @param {ReadonlyArray<string>} files the studio's listing
  * @param {{ bytes: (path: string) => Promise<Uint8Array | null>, decode: (bytes: Uint8Array) => Promise<any> }} reader
  * @returns {{ listed: Set<string>, strip: (path: string) => Promise<any> }}
@@ -571,9 +596,16 @@ export function forgeStripsOf(files, reader, looks = LOOKS) {
   const listed = new Set((files ?? []).filter((file) => forgeLayerFile(file, looks)));
   const kept = new Map();
   const strip = (/** @type {string} */ path) => {
+    if (!listed.has(path)) return Promise.resolve(null);   // never shipped: nothing to fetch
     if (!kept.has(path)) {
       if (kept.size >= stripsKept()) kept.delete(kept.keys().next().value);
-      kept.set(path, reader.bytes(path).then((b) => (b ? reader.decode(b) : null)).catch(() => null));
+      const asked = Promise.resolve().then(() => reader.bytes(path)).then((b) => (b ? reader.decode(b) : null)).then((pic) => {
+        if (!pic) throw new Error(`${path} would not load`);
+        return pic;
+      });
+      // a strip that would not load is asked again by the next frame that needs it: a blip costs no frame for good
+      asked.catch(() => { if (kept.get(path) === asked) kept.delete(path); });
+      kept.set(path, asked);
     }
     return kept.get(path);
   };
@@ -600,12 +632,13 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
     // the class archive's own records: a mod's picture of one answers in its place (`yields`), and none is drawn where
     // the player's own art or a mod draws any of the archive (forgeYields.js), so the class never wears half of each
     const kept = () => !ownArtCovers(archive);
+    const made = frameMaker(archive);
     look.records.forEach((rec, record) => {
       for (let frame = 0; frame < rec.frames; frame++) {
         const key = rec.keys?.[frame] ?? frame;
         out.push({
           archive, record, frame, studio: true, readOnly: true, fileName, yields: true, gate: kept,
-          build: group.add(rec.anim, () => buildKeptHeld(archive, record, frame, composeRecord(look, archive, record, rec, key, strip, looks))),
+          build: made(record, frame, group.add(rec.anim, () => buildKeptHeld(archive, record, frame, composeRecord(look, archive, record, rec, key, strip, looks)))),
         });
       }
     });
@@ -615,25 +648,25 @@ export function forgeLookEntries(files, reader, looks = LOOKS, strips = forgeStr
         const at = kind.archive(archive, layer), anim = kind.anim(look);
         if (at == null || !listed.has(layerPath(look.body, layer, anim)) || !listed.has(layerPath(look.body, layer, anim, true))) continue;
         const held = { ...look, [kind.key]: layer, dyes: { ...(look.dyes ?? {}), [layer]: kind.dye(layer) } };
-        const heldGroup = composeGroup();
+        const heldGroup = composeGroup(), heldMade = frameMaker(at);
         look.records.forEach((rec, record) => {
           for (let frame = 0; frame < rec.frames; frame++) {
             const keyed = rec.keys?.[frame] ?? frame;   // the class record's keyed frame, as the class archive plays it
             out.push({
               archive: at, record, frame, studio: true, standIn: true, readOnly: true, fileName: `${fileName}:${layer}`,
-              build: heldGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(at, record, frame, composeRecord(held, archive, record, rec, keyed, strip, looks))), scale: FORGE_MOVES_SCALE })),
+              build: heldMade(record, frame, heldGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(at, record, frame, composeRecord(held, archive, record, rec, keyed, strip, looks))), scale: FORGE_MOVES_SCALE }))),
             });
           }
         });
       }
     }
-    const own = forgeMovesArchive(archive), ownGroup = composeGroup();
+    const own = forgeMovesArchive(archive), ownGroup = composeGroup(), ownMade = frameMaker(own);
     look.own.forEach((rec, record) => {
       const { cell, root } = lookCell(look, rec.anim, looks);
       for (let frame = 0; frame < rec.frames; frame++) {
         out.push({
           archive: own, record, frame, studio: true, standIn: true, readOnly: true, fileName,
-          build: ownGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks).then((pic) => laidOnGround(rec.anim, pic)))), scale: FORGE_MOVES_SCALE })),
+          build: ownMade(record, frame, ownGroup.add(rec.anim, async () => ({ ...(await buildKeptHeld(own, record, frame, composeFrame(look, rec.anim, rec.view, frame, cell, root, strip, looks).then((pic) => laidOnGround(rec.anim, pic)))), scale: FORGE_MOVES_SCALE }))),
         });
       }
     });

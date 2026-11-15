@@ -98,7 +98,7 @@ export const FRESH_FALL_MS = 1500;
  * player last saw it in), one the game lays down later (a save's, a stream's) lies fallen. Any other foe lies as its
  * classic corpse (corpseTextureOf), and so does one whose class archive or corpse the player's own art or a mod draws
  * (forgeYields.js). The loot window's icon and a mod's corpse prefab keep the classic picture.
- * @param {any} foe @param {number} [now] the clock MobileUnit stamps its drive with @param {any[]} [worn] what the studio paints
+ * @param {any} foe @param {number} [now] the clock MobileUnit stamps its drive with @param {ReadonlyArray<any>} [worn] what the studio paints
  */
 export function corpseFlatOf(foe, now = globalThis.performance?.now?.() ?? Date.now(), worn = studioPaints()) {
   const archive = dressedLookArchive(foe?.batch?.archive) ?? foe?.mobileArchive ?? foe?.archive; // dressed, it falls in its dress (from an own move too)

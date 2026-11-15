@@ -10,6 +10,7 @@ import { heldKept } from '../../systems/studioArt/forgeHeld.js';
 import { peerWeaponGlow, createSpriteGlow, setSpriteGlow, heldGlowPx, heldGlowRecord, HELD_SUFFIX } from '../../player/eyeOfTheBeholder/eotbGlow.js';
 import { peerWeaponOf } from './peerBodies.js';
 import { gatherActOf } from './peerGather.js';
+import { onForgeRecycled } from '../../systems/studioArt/forgeRecycle.js';
 
 /** The record suffix of a mirrored frame's weapon picture: the glow's quad has no mirror, so its mask is mirrored. */
 export const HELD_MIRROR_SUFFIX = '#wm';
@@ -39,6 +40,8 @@ export function createPeerForge(renderer) {
   /** @type {Map<string, any>} each frame's weapon pixels, mirrored or not (heldGlowPx's), once */
   const masks = new Map();
   let opaque = new Uint32Array(0), tick = 0;
+  // an archive given to another look: its old frames' masks are not the new look's
+  const stopRecycled = onForgeRecycled((archive) => { for (const key of [...masks.keys()]) if (key.startsWith(`${archive}_`)) masks.delete(key); });
 
   /** A frame's weapon as the glow outlines it - its pixels, mirrored where it draws mirrored - or null with none. */
   function maskOf(/** @type {number} */ archive, /** @type {number} */ record, /** @type {number} */ frame, /** @type {boolean} */ flip) {
@@ -91,6 +94,6 @@ export function createPeerForge(renderer) {
       const own = peers.get(id);
       return own?.pose && own.tick === tick ? { src: own.pose, at: own.at } : null;
     },
-    destroy() { glows.length = 0; peers.clear(); masks.clear(); },
+    destroy() { glows.length = 0; peers.clear(); masks.clear(); stopRecycled(); },
   };
 }

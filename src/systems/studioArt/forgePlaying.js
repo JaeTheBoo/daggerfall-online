@@ -4,7 +4,7 @@
 // archive's. Five records an instrument, one a view, front to back, in the instruments' order; four frames each. A look
 // plays an instrument only where every piece it wears is drawn in that animation, so nobody plays half dressed.
 import { INSTRUMENT_KINDS } from '../instruments/instrumentIds.js';
-import { forgeView } from './forgeMoves.js';
+import { forgeView, wornHas } from './forgeMoves.js';
 
 /** The base of the playing archives: class archive `a`'s is this plus `a`. A literal, for the registry's sweep. */
 export const FORGE_PLAYING_ARCHIVE = 60416;
@@ -51,5 +51,5 @@ export function lookPlays(/** @type {any} */ look, /** @type {string} */ anim, /
 export function hasForgePlaying(/** @type {number} */ archive, /** @type {string} */ kind, worn) {
   const own = forgePlayingArchive(archive);
   const at = forgePlayingView(kind, 0);
-  return own != null && at != null && (worn ?? []).some((e) => e.archive === own && e.record === at.record);
+  return own != null && at != null && wornHas(worn, own, at.record);
 }

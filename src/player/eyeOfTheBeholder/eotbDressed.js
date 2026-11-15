@@ -8,7 +8,7 @@
 import LOOKS from '../../systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { CLASS_TABLE_BASE, classRecord, classFrame } from '../classSkins.js';
 import { preloadTextureRecord } from '../../systems/textureReplacement.js';
-import { heldKept } from '../../systems/studioArt/forgeHeld.js';
+import { heldMade } from '../../systems/studioArt/forgeHeld.js';
 import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
 import { personMove, RIDE_MOVES } from '../../systems/studioArt/forgePersonLook.js';
 import { GUN_MOVES } from '../../systems/studioArt/forgeGuns.js';
@@ -130,7 +130,7 @@ export async function decodeDressedSprite(key, read = preloadTextureRecord) {
   const [archive, record, frame, element] = key.slice(PREFIX.length).split(':').map(Number);
   const pic = await read(archive, record, frame);
   if (!pic) throw new Error(`${key}: not composed`);
-  const kept = heldKept(archive, record, frame);
+  const kept = await heldMade(archive, record, frame);   // a frame whose masks were let go is composed again for them
   const fits = kept && kept.width === pic.width && kept.height === pic.height;
   const bytes = fits && kept.light ? dyeCastLight(pic, kept.light, element) : pic.colors;
   const colors = bytes.byteOffset % 4 === 0 ? new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4) : new Uint32Array(bytes.slice().buffer);

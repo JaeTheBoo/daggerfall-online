@@ -48,6 +48,8 @@ wears them from the account card and the profile's character slots, and sees the
   orientations. Its chest's face stands on the painted chest. Where the picture shows the back, the Eternal Sigil's
   back stands on the painted back. It is posed again at the draw, under that frame's camera. With no face read yet, it
   stands on the card (`poseFromForge`).
+- **Daggerfall's picture.** A class sprite stands on the forge's points only while the forge's art is on and no picture
+  of the player's own or a mod's draws its archive (`forgePoints.js` `isForgeArchive`). Otherwise it is a card.
 - **What a forge picture hides.** Each composed frame keeps how deep its body stands at each pixel
   (`src/systems/studioArt/forgeDepth.js`). Every armory and aura fragment on a forge-drawn peer is laid on the card
   along the eye's line. It is drawn only where the body there stands no more than 9 cm nearer the eye

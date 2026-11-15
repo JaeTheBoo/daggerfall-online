@@ -7,6 +7,9 @@ import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { forgeMovesArchive } from './forgeMoves.js';
 import { lookCell, recordCanvas, recordLift, lookAs, ownOnRecord } from './forgeLayers.js';
 import { depthKept } from './forgeDepth.js';
+import { ownArtCovers } from './forgeYields.js';
+import { onForgeRecycled } from './forgeRecycle.js';
+import { forgeArtOn } from './studioArt.js';
 import { LOCAL_BUILD } from '../../localBuild.js';
 
 /** The rest pose's crown over the feet (m): a body's size is its standing crown's over it (armoryPose.js REST_POINTS). */
@@ -37,32 +40,38 @@ export function forgePointsTable(body, read = readTable) {
   return null;
 }
 
-/** @type {Map<number, { look: any, own: boolean, base: number }>} each archive the forge draws: its look, whether its
- *  own moves, and the class archive whose records it plays */
+/** @type {Map<number, { look: any, own: boolean, base: number, dressed: boolean }>} each archive the forge may draw: its
+ *  look, whether its own moves, the class archive whose records it plays, and whether a dressed look's */
 const ARCHIVES = new Map();
 for (const [num, look] of Object.entries(LOOKS.looks ?? {})) {
-  ARCHIVES.set(Number(num), { look, own: false, base: Number(num) });
-  ARCHIVES.set(forgeMovesArchive(Number(num)), { look, own: true, base: Number(num) });
+  ARCHIVES.set(Number(num), { look, own: false, base: Number(num), dressed: false });
+  ARCHIVES.set(/** @type {number} */ (forgeMovesArchive(Number(num))), { look, own: true, base: Number(num), dressed: false });
 }
 
 /** A dressed look's archive (forgeDressed.js): its records, or `own` its forge moves, posed as that look's body is.
  *  @param {number} archive @param {any} look @param {boolean} own */
 export function addForgeArchive(archive, look, own) {
-  ARCHIVES.set(archive, { look, own, base: look.base });
+  ARCHIVES.set(archive, { look, own, base: look.base, dressed: true });
+  framesOf.delete(archive);   // a look given this archive anew: its frames are posed afresh
 }
 
-/** Whether the forge draws an archive's pictures (a class archive's or its own). @param {number} archive */
-export const isForgeArchive = (archive) => ARCHIVES.has(archive);
+/** Whether the forge draws an archive now. A class archive is Daggerfall's picture with the art off, and a mod's or
+ *  the player's own where one draws it (forgeYields.js); a dressed look is only ever the forge's.
+ *  @param {{ base: number, dressed: boolean } | undefined} at */
+const drawnNow = (at) => !!at && (at.dressed || (forgeArtOn() && !ownArtCovers(at.base)));
+
+/** Whether the forge draws an archive's pictures now (a class archive's or its own, a dressed look's). @param {number} archive */
+export const isForgeArchive = (archive) => drawnNow(ARCHIVES.get(archive));
 
 /** A forge frame's points: `pts` four numbers a point (across and down the picture, its depth, 1 hidden), `w` by `h`
  *  the picture, `mpp` its metres a pixel (`metresWide` over `w`), `flip` as drawn, `scale` its crown over the rest
  *  pose's, `view` the forge's view, `rootX` and `rootY` its painted feet, `depth` its body's depth (forgeDepth.js, null
- *  until built) - or null with none drawn or its table unread. The frame's own answer, refilled each call: a keeper
- *  copies it. @param {number} archive @param {number} record @param {number} frame @param {number} metresWide
- *  @param {boolean} flip */
+ *  until built; a laid frame's points move down with its picture once it is) - or null with none drawn or its table
+ *  unread. The frame's own answer, refilled each call: a keeper copies it. @param {number} archive @param {number} record
+ *  @param {number} frame @param {number} metresWide @param {boolean} flip */
 export function forgeFramePoints(archive, record, frame, metresWide, flip = false, looks = LOOKS, read = readTable) {
   const at = ARCHIVES.get(archive);
-  if (!at) return null;
+  if (!at || !drawnNow(at)) return null;
   let frames = framesOf.get(archive);
   if (!frames) framesOf.set(archive, (frames = new Map()));
   const slot = record * 256 + frame;
@@ -78,12 +87,21 @@ export function forgeFramePoints(archive, record, frame, metresWide, flip = fals
   answer.mpp = mpp;
   answer.flip = !!flip;
   answer.scale = got.standPx > 0 ? (got.standPx * mpp) / REST_CROWN_M : 1;
-  answer.depth = depthKept(archive, record, frame);   // the body's depth at each pixel, once the frame is built
+  const depth = depthKept(archive, record, frame);   // the body's depth at each pixel, once the frame is built
+  answer.depth = depth;
+  // a laid frame moved down its canvas (forgeLayers.js laidOnGround): its points move with it, once its depth says how far
+  const gap = depth ? depth.gap ?? 0 : got.gap;
+  if (gap !== got.gap) {
+    for (let i = 1; i < answer.pts.length; i += 4) answer.pts[i] += gap - got.gap;
+    answer.rootY += gap - got.gap;
+    got.gap = gap;
+  }
   return answer;
 }
 
 /** @type {Map<number, Map<number, any>>} each archive's frames' points as the picture lays them, once worked out */
 const framesOf = new Map();
+onForgeRecycled((archive) => framesOf.delete(archive));   // an archive given to another look is posed afresh
 
 /** A frame's points laid on its picture (its canvas's pixels), its picture's size and its body's standing crown (px). */
 function framePoints(/** @type {any} */ at, /** @type {number} */ record, /** @type {number} */ frame, /** @type {any} */ looks, /** @type {any} */ read) {
@@ -111,6 +129,6 @@ function framePoints(/** @type {any} */ at, /** @type {number} */ record, /** @t
   });
   const stand = table.anims.idle?.views?.[0]?.[0], crown = Math.max(0, table.points?.indexOf('crown') ?? 1);
   const standPx = stand ? table.anims.idle.root[1] - stand[crown][1] : 0;
-  return { w: width, standPx, settled: known != null,
+  return { w: width, standPx, settled: known != null, gap: 0,
     out: { pts, w: width, h: height, mpp: 0, flip: false, scale: 1, view: rec.view ?? 0, rootX: root[0], rootY: root[1] + lift, depth: null } };   // the painted feet, lifted with the soles
 }

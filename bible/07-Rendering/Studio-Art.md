@@ -37,7 +37,11 @@ mod.
 - `installStudioArt` runs once from `src/scenes/shared.js` `ensureAudio`. It registers every picture on the texture
   door's vendor tier. An archive's first load waits for that registration at most `STUDIO_HOLD_MS` (3 s), so a slow
   network costs the art, never the world. Pictures of archives past TEXTURE.511 are decoded up front for the painted
-  doors; Daggerfall's own records decode with their archive's load. No listing served means the game as it was.
+  doors; Daggerfall's own records decode with their archive's load. No listing served means the game as it was. The
+  install never rejects: a listing, or the placed people's rules (`forgeStanding.js`), that will not read answers 0
+  and is asked again at the next boot.
+- `studioPaints` is one frozen list, made again only when the install changes what the studio paints: every forged
+  foe asks it every frame (`forgeMoves.js` `hasForgeMove` reads it by archive and record).
 
 ### Where it stands
 
