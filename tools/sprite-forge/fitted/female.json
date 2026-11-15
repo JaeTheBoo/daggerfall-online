@@ -20844,7 +20844,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -21055,6 +21054,7 @@
   ],
   "f7d58f0aff03": [
    "leggings",
+   "plain_robes_drape",
    "sheath_bow_short_iron",
    "slung_shield_buckler_silver",
    "slung_shield_tower_daedric"
@@ -21068,7 +21068,8 @@
  },
  "slash": {
   "33462e2b6e62": [
-   "leggings"
+   "leggings",
+   "plain_robes_drape"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21324,7 +21325,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -21487,7 +21487,6 @@
    "long_skirt_drape",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priestess_robes",
@@ -21503,7 +21502,9 @@
    "tights",
    "vest"
   ],
-  "e60b2ecd8366": []
+  "e60b2ecd8366": [
+   "plain_robes_drape"
+  ]
  },
  "spell": {
   "59b9623459b2": [
@@ -21782,7 +21783,6 @@
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -22042,6 +22042,7 @@
   "a3b92f7534b9": [
    "flail_dwarven",
    "leggings",
+   "plain_robes_drape",
    "sheath_bow_short_iron",
    "slung_shield_buckler_silver",
    "slung_shield_tower_daedric"
@@ -22075,7 +22076,6 @@
    "long_skirt_drape",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priestess_robes",
@@ -22090,12 +22090,15 @@
    "tights",
    "vest"
   ],
-  "935fcebc7e47": []
+  "935fcebc7e47": [
+   "plain_robes_drape"
+  ]
  },
  "swing2h": {
   "b9a8a6eb15aa": [
    "flail_dwarven",
-   "leggings"
+   "leggings",
+   "plain_robes_drape"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22373,7 +22376,6 @@
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -22788,7 +22790,6 @@
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -22933,7 +22934,8 @@
   ],
   "c8137b46c1c6": [
    "flail_dwarven",
-   "leggings"
+   "leggings",
+   "plain_robes_drape"
   ]
  },
  "twinguard": {
@@ -23211,7 +23213,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -23338,12 +23339,14 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
-   "leggings"
+   "leggings",
+   "plain_robes_drape"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
-   "leggings"
+   "leggings",
+   "plain_robes_drape"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23619,7 +23622,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -24021,7 +24023,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -24148,12 +24149,14 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
-   "leggings"
+   "leggings",
+   "plain_robes_drape"
   ]
  },
  "vault": {
   "91eb88113a05": [
    "leggings",
+   "plain_robes_drape",
    "sheath_bow_short_iron",
    "slung_shield_buckler_silver",
    "slung_shield_tower_daedric"
@@ -24392,7 +24395,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -24877,7 +24879,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
@@ -25124,6 +25125,7 @@
   "f0aaa5871baf": [
    "flail_dwarven",
    "leggings",
+   "plain_robes_drape",
    "sheath_bow_short_iron",
    "slung_shield_buckler_silver",
    "slung_shield_tower_daedric"

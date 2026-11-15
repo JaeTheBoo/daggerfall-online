@@ -182,7 +182,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -398,6 +397,7 @@
    "wrap_plated"
   ],
   "cb53813e096b": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "warhammer_daedric"
@@ -565,7 +565,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -708,12 +707,14 @@
    "wrap_plated"
   ],
   "8475f7f25435": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated"
   ]
  },
  "attack_sword": {
   "e61effc2884e": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sword_dwarven"
@@ -889,7 +890,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -1299,7 +1299,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -1507,6 +1506,7 @@
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "shield_buckler_silver",
@@ -1516,6 +1516,7 @@
  "bow": {
   "4b0e95192224": [
    "bow_short_adamantium",
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated"
   ],
@@ -1706,7 +1707,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -1904,6 +1904,7 @@
  },
  "braceready": {
   "45b69af8335c": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated"
   ],
@@ -2068,7 +2069,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -2232,6 +2232,7 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_bow_short_steel",
@@ -2398,7 +2399,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -2682,6 +2682,7 @@
  },
  "braceshot": {
   "09ac727a4bf1": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated"
   ],
@@ -2846,7 +2847,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -3170,7 +3170,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -3332,12 +3331,14 @@
    "wrap_plated"
   ],
   "885aa121e547": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sword_dwarven",
@@ -3535,7 +3536,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -3936,7 +3936,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -4070,6 +4069,7 @@
   ],
   "8489418765b8": [
    "bow_short_adamantium",
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated"
   ]
@@ -4117,6 +4117,7 @@
  },
  "cast": {
   "29446f8315d4": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_bow_short_steel",
@@ -4283,7 +4284,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -4797,7 +4797,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -5011,6 +5010,7 @@
    "wrap_plated"
   ],
   "c12ecafe74cc": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sword_dwarven",
@@ -5179,7 +5179,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -5456,6 +5455,7 @@
    "wrap_plated"
   ],
   "d11249bc916c": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_bow_short_steel",
@@ -5668,7 +5668,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -6020,6 +6019,7 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
+   "hair_tied_plated",
    "mace_adamantium_l",
    "mage_loincloth",
    "mage_robes_plated",
@@ -6031,6 +6031,7 @@
  },
  "crouch_walk": {
   "904ebb38b668": [
+   "hair_tied_plated",
    "mace_adamantium_l",
    "mage_loincloth",
    "mage_robes_plated",
@@ -6241,7 +6242,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -6851,7 +6851,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -7230,6 +7229,7 @@
   ],
   "cf86871f0b4a": [
    "bow_short_adamantium",
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_bow_short_steel",
@@ -7283,6 +7283,7 @@
  "fallen": {
   "9ef7a7f312f0": [
    "bow_short_adamantium",
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_bow_short_steel",
@@ -7508,7 +7509,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -8098,7 +8098,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -8307,6 +8306,7 @@
    "wrap_plated"
   ],
   "af84c8638649": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "shield_buckler_silver",
@@ -8315,6 +8315,7 @@
  },
  "gunready": {
   "21f1433630e6": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated"
   ],
@@ -8479,7 +8480,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -8615,6 +8615,7 @@
  },
  "gunreload": {
   "20c6b6b4d6f8": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated"
   ],
@@ -8779,7 +8780,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -9075,7 +9075,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -9329,6 +9328,7 @@
    "wrap_plated"
   ],
   "f60ba0107871": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_bow_short_steel",
@@ -9497,7 +9497,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -9631,6 +9630,7 @@
    "wrap_plated"
   ],
   "72d1b26b5cd3": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated"
   ]
@@ -9797,7 +9797,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -9931,12 +9930,14 @@
    "wrap_plated"
   ],
   "582e054ad6dc": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated"
   ]
  },
  "hang": {
   "0a596047685f": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_bow_short_steel",
@@ -10103,7 +10104,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -10423,6 +10423,7 @@
  },
  "horsegallop": {
   "312691a9d61e": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_bow_short_steel",
@@ -10589,7 +10590,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -11021,7 +11021,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -11291,6 +11290,7 @@
    "wrap_plated"
   ],
   "203178d76e23": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_bow_short_steel",
@@ -11459,7 +11459,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -11729,6 +11728,7 @@
    "wrap_plated"
   ],
   "ab1365579849": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_bow_short_steel",
@@ -11737,6 +11737,7 @@
  },
  "hurt": {
   "980b5b2ee452": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_bow_short_steel",
@@ -11936,7 +11937,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -12264,6 +12264,7 @@
  "hurt_bow": {
   "2b3ab81cf6d4": [
    "bow_short_adamantium",
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_greatsword"
@@ -12454,7 +12455,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -12664,6 +12664,7 @@
  },
  "hurt_staff": {
   "537db983e46c": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated"
   ],
@@ -12828,7 +12829,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -12973,6 +12973,7 @@
  },
  "idle": {
   "87e1f6bba91c": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_bow_short_steel",
@@ -13172,7 +13173,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -13679,7 +13679,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -13888,6 +13887,7 @@
   ],
   "ce2e2d8384a1": [
    "bow_short_adamantium",
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_greatsword"
@@ -14055,7 +14055,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -14198,6 +14197,7 @@
    "wrap_plated"
   ],
   "8579bc792d24": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated"
   ]
@@ -14446,7 +14446,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -14798,6 +14797,7 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
+   "hair_tied_plated",
    "mace_adamantium_l",
    "mage_loincloth",
    "mage_robes_plated",
@@ -15053,7 +15053,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -15330,6 +15329,7 @@
    "wrap_plated"
   ],
   "69c8e4d03a68": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sheath_bow_short_steel",
@@ -15508,7 +15508,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -15717,6 +15716,7 @@
    "wrap_plated"
   ],
   "a6cc1b050d80": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "shield_buckler_silver",
@@ -15725,6 +15725,7 @@
  },
  "parry": {
   "2de141161334": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated",
    "sword_dwarven",
@@ -15922,7 +15923,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -16139,6 +16139,7 @@
  "parry_bow": {
   "b3c4e9347098": [
    "bow_short_adamantium",
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated"
   ],
@@ -16328,7 +16329,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
@@ -16463,6 +16463,7 @@
  },
  "pistolready": {
   "1d545656b352": [
+   "hair_tied_plated",
    "mage_loincloth",
    "mage_robes_plated"
   ],
@@ -16627,7 +16628,6 @@
    "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
