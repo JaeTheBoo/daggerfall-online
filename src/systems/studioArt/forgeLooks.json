@@ -66181,23 +66181,23 @@
      },
      "horseidle": {
       "cell": [
-       73,
+       69,
        108
       ],
       "frames": 1,
       "root": [
-       38,
+       34,
        159
       ]
      },
      "horsewalk": {
       "cell": [
-       69,
+       78,
        110
       ],
       "frames": 8,
       "root": [
-       34,
+       43,
        160
       ]
      },
@@ -200222,17 +200222,6 @@
      }
     },
     "sheath_crossbow_elven": {
-     "bracerun": {
-      "cell": [
-       91,
-       104
-      ],
-      "frames": 4,
-      "root": [
-       45,
-       98
-      ]
-     },
      "crouch_idle": {
       "cell": [
        87,
@@ -200258,7 +200247,7 @@
      "death": {
       "cell": [
        225,
-       126
+       123
       ],
       "frames": 6,
       "root": [
@@ -200269,23 +200258,12 @@
      "fallen": {
       "cell": [
        225,
-       57
+       54
       ],
       "frames": 1,
       "root": [
        112,
        34
-      ]
-     },
-     "gunrun": {
-      "cell": [
-       91,
-       104
-      ],
-      "frames": 4,
-      "root": [
-       45,
-       98
       ]
      },
      "pistolrun": {
@@ -210367,7 +210345,7 @@
      "death": {
       "cell": [
        225,
-       121
+       119
       ],
       "frames": 6,
       "root": [
@@ -210378,7 +210356,7 @@
      "fallen": {
       "cell": [
        225,
-       51
+       49
       ],
       "frames": 1,
       "root": [
@@ -237874,10 +237852,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "mace_silver_l": [
      "twinguard",
@@ -242627,13 +242605,15 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -242642,12 +242622,10 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "sheath_crossbow_elven_buckler": [
      "walk",
@@ -242845,6 +242823,11 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "gunrun",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -242853,12 +242836,7 @@
      "climb",
      "mantle",
      "vault",
-     "run",
-     "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "cast"
     ],
     "sheath_crossbow_iron_tower": [
      "walk",
@@ -244916,12 +244894,12 @@
      "run"
     ],
     "shield_tower_mithril": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen",
      "run"
     ],
     "shield_tower_orcish": [
@@ -246725,23 +246703,25 @@
     ],
     "slung_shield_round_adamantium": [
      "walk",
+     "attack_axe",
      "hurt",
      "idle",
+     "bow",
      "spell",
      "death",
      "fallen",
      "horseidle",
      "horsewalk",
      "horsegallop",
-     "attack_axe",
-     "bow",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -246750,12 +246730,10 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_round_daedric": [
      "walk",
