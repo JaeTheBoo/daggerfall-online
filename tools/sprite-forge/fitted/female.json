@@ -4236,7 +4236,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -4641,6 +4640,7 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
@@ -4693,6 +4693,7 @@
  },
  "chop": {
   "22c3e1a03739": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "9bffab3d669e": [
@@ -4750,7 +4751,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -5112,6 +5112,7 @@
  },
  "climb": {
   "7853f773f540": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "7f7faf5aac49": [
@@ -5158,7 +5159,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -5620,7 +5620,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -6131,6 +6130,7 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
@@ -6190,7 +6190,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -6701,6 +6700,7 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
@@ -10651,7 +10651,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -11047,6 +11046,7 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
@@ -11095,7 +11095,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -11491,11 +11490,13 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
  "horsewalk": {
   "70b676917710": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "a1f4af4ebaba": [
@@ -11542,7 +11543,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -11940,6 +11940,7 @@
  },
  "hurt": {
   "d70800b47753": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "dbe018189fec": [
@@ -11997,7 +11998,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -12535,7 +12535,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -12874,6 +12873,7 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
@@ -12922,7 +12922,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -13189,6 +13188,7 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
@@ -13248,7 +13248,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -13716,6 +13715,7 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
