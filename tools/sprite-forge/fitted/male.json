@@ -19033,7 +19033,6 @@
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
-   "boots_daedric",
    "boots_dwarven",
    "boots_ebony",
    "boots_elven",
@@ -19314,6 +19313,7 @@
    "wrap_plated"
   ],
   "ef27fd77abbb": [
+   "boots_daedric",
    "casual_cloak_drape",
    "coif",
    "plain_robes_drape",

@@ -17519,7 +17519,8 @@
    "fancy_armbands",
    "helm_brotherhood",
    "sheath_crossbow_dwarven_tower",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "under_mithril"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17952,7 +17953,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -17968,6 +17968,7 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
@@ -18027,7 +18028,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
