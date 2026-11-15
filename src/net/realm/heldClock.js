@@ -16,6 +16,7 @@ import { pieceBookOf } from './pieceBookShape.js';
 import { proofBookOf } from './proofBook.js';
 import { practiceOf } from './practicePace.js';
 import { lawBookOf } from './lawBook.js';
+import { RAID_KEY_RE } from '../raid/raidLaw.js';
 
 /** Held minutes for each real minute held: the realm's pace (wire.js ONLINE_MINUTES_PER_MS). */
 export const HELD_MINUTES_PER_REAL_MINUTE = 12;
@@ -113,6 +114,8 @@ const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type
 const mark = (/** @type {unknown} */ v, /** @type {number} */ most) =>
   v === null || (count(v) && /** @type {number} */ (v) <= most);
 
+/** The raids a clock keeps the regard given of: the town cell tells a cleanse once, and a tell heard again gives none. */
+export const RAIDS_HELD = 16;
 /** A clock at its start: none held, no marks. @returns {Held} */
 export const newHeld = () => ({ minutes: 0, seconds: 0, raise: null, train: null, night: null });
 
@@ -181,6 +184,9 @@ function sequencesOf(o) {
   if (count(o.ts) && /** @type {number} */ (o.ts) > 0) out.ts = /** @type {number} */ (o.ts);
   // the last of the account service's own regard lines the save took (server/src/homeRoll.js)
   if (count(o.rg) && /** @type {number} */ (o.rg) > 0) /** @type {any} */ (out).rg = /** @type {number} */ (o.rg);
+  // the raids whose regard the home gave, so a cleanse told again gives none (server/src/raidRegard.js)
+  const rd = Array.isArray(o.rd) ? o.rd.filter((k) => typeof k === 'string' && RAID_KEY_RE.test(k)).slice(-RAIDS_HELD) : [];
+  if (rd.length) /** @type {any} */ (out).rd = rd;
   if (Array.isArray(o.ro) && o.ro.length === SKILL_COUNT && o.ro.every(count))
     out.ro = [.../** @type {number[]} */ (o.ro)];
   const at = o.at && typeof o.at === 'object' && !Array.isArray(o.at) ? Object.entries(o.at) : [];

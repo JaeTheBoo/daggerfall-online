@@ -52,7 +52,7 @@ import {
 } from '../../src/net/realm/homeChange.js';
 import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
 import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
-import { raidRegionOfKey, RAIDS_KEPT } from './raidRegard.js';
+import { raidRegionOfKey, raidsGiven, clockRaided } from './raidRegard.js';
 import { rollTell } from './homeRoll.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { enchantShareOf } from './homeEnchant.js';
@@ -587,8 +587,6 @@ export class Character {
     this.stolen = [];
     /** @type {Map<string, string>} the arrivals answered `wait` after their proof held, by ask, each with its print (homeProofs.js) */
     this.proofWaits = new Map();
-    /** @type {string[]} the raids whose cleanse the relay told and the judge gave, newest last (raidRegard.js) */
-    this.raided = [];
     /** Whether this home has logged a rise of wear yet: each is counted, the first is said. */
     this.wearSaid = false;
     /** @type {{ text: string | null, firm: string | null, mps: { foot: number, ride: number, jump?: number } | null, at: number, busy: boolean, wanted: number, firmAt: number, again?: boolean }} the character's own top speeds, the save and the sky they were read off, the last ask of the judge, the last time a room wanted them and the last read of the sky */
@@ -3064,12 +3062,12 @@ export class Character {
       const h = this.held;
       if (!h || h.lent || h.dead || h.going || typeof h.save !== 'string') return { ok: false, why: 'held' };
       if (!groupHeld('guilds')) return { ok: true, page: true };
-      if (this.raided.includes(key)) return { ok: true, again: true };
+      if (raidsGiven(h).includes(key)) return { ok: true, again: true };
       const stood = await questStanding(this.env, h.id, h.save, { rd: raidRegionOfKey(key) });
       if (this.held !== h) return { ok: false, why: 'held' };
       if (!stood) return { ok: false, why: 'regard' };
       h.save = stood;
-      this.raided = [...this.raided, key].slice(-RAIDS_KEPT);
+      h.heldClock = clockRaided(h.heldClock, key);
       h.dirty = true;
       h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       await this._keepLight();

@@ -440,7 +440,7 @@ import { GS_KIN_PATH, GS_KIN_ASKS_MAX } from '../../src/net/gsKinLaw.js';
 import { charHomeDoor, gsEvDoor, gsRecDoor } from './characterHome.js';   // a realm character's home, behind CHAR_HOME; and the game server's doors to it
 import { tellSeat, tellCell, tellFall, seatSaid } from './homeSeats.js';   // a realm character's home hears where it sits, the road's cell too, and its falls
 import { watchStep } from './stepWatch.js';   // and how fast it moves, counted
-import { tellRaidRegard } from './raidRegard.js';   // and the raids it helped cleanse, so the home gives their regard
+import { tellRaidRegard, raidRegardOwed } from './raidRegard.js';   // and the raids it helped cleanse, so the home gives their regard
 import { ownModeRefusal } from '../../src/net/realm/ownedFields.js';   // the homes' modes, a setting the hub takes
 import { GS_EV_PATH } from '../../src/net/gsEvLaw.js';
 import { eventKillsInternal, EVENT_KILLS_INTERNAL } from './eventKills.js';   // a world event's kills, told by the game server
@@ -10772,6 +10772,7 @@ export class Room {
     else this._send(ws, JSON.stringify({ t: 'raid', ...raidLedgerState(led) }));
     const r = led.cl && typeof a.sub === 'string' ? led.rc?.[a.sub] : null;
     if (r) this._send(ws, JSON.stringify({ t: 'raid', k: 'rc', r }));
+    raidRegardOwed(this, led);   // and each earner's home still owed the cleanse's regard, told again (raidRegard.js)
   }
   /** A raid word to everyone hello'd in the cell. */
   _raidFan(o) {
