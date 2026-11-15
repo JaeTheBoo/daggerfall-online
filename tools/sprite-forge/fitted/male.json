@@ -20273,7 +20273,10 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
+   "casual_cloak_drape",
    "coif",
+   "plain_robes_drape",
+   "plain_robes_hooded",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_steel_l",
    "slung_shield_kite_mithril"
@@ -20307,7 +20310,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -20507,8 +20509,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -20724,7 +20724,10 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "casual_cloak_drape",
    "coif",
+   "plain_robes_drape",
+   "plain_robes_hooded",
    "scabbard_dagger_ebony",
    "shield_kite_ebony"
   ],
@@ -20757,7 +20760,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -20977,8 +20979,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -21131,8 +21131,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "plain_robes",
-   "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
@@ -21149,7 +21147,10 @@
    "tall_boots",
    "vest"
   ],
-  "8b66a6f39ab9": []
+  "8b66a6f39ab9": [
+   "plain_robes_drape",
+   "plain_robes_hooded"
+  ]
  },
  "spell": {
   "b4ae8d3437d1": [
@@ -22962,7 +22963,10 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "casual_cloak_drape",
    "coif",
+   "plain_robes_drape",
+   "plain_robes_hooded",
    "scabbard_dagger_ebony",
    "sheath_dagger_steel_l"
   ],
@@ -22995,7 +22999,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -23235,8 +23238,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -23361,7 +23362,10 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "casual_cloak_drape",
    "coif",
+   "plain_robes_drape",
+   "plain_robes_hooded",
    "scabbard_dagger_ebony",
    "sheath_dagger_steel_l"
   ],
@@ -23394,7 +23398,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -23634,8 +23637,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -23760,7 +23761,10 @@
  },
  "vault": {
   "29441398ea80": [
+   "casual_cloak_drape",
    "coif",
+   "plain_robes_drape",
+   "plain_robes_hooded",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_steel_l",
    "slung_shield_kite_mithril"
@@ -23794,7 +23798,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -23994,8 +23997,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -24205,7 +24206,10 @@
  },
  "walk": {
   "609d37c2adb9": [
+   "casual_cloak_drape",
    "coif",
+   "plain_robes_drape",
+   "plain_robes_hooded",
    "scabbard_dagger_ebony",
    "sheath_crossbow_mithril_tower",
    "sheath_dagger_steel_l",
@@ -24251,7 +24255,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -24481,8 +24484,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -26174,7 +26175,10 @@
  },
  "xbowrun": {
   "6a030c12be43": [
+   "casual_cloak_drape",
    "coif",
+   "plain_robes_drape",
+   "plain_robes_hooded",
    "sheath_crossbow_mithril_tower",
    "slung_shield_kite_mithril"
   ],
@@ -26207,7 +26211,6 @@
    "bracers",
    "brassiere",
    "breeches",
-   "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
@@ -26413,8 +26416,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
-   "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",

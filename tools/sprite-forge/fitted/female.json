@@ -10111,7 +10111,9 @@
  },
  "hang": {
   "8c1599982389": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "sheath_crossbow_dwarven_tower",
    "slung_shield_round_iron"
   ],
@@ -10134,7 +10136,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -10216,7 +10217,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -10562,12 +10562,12 @@
  },
  "hold": {
   "80579ff5850c": [
+   "boots_laced",
    "face_hooded"
   ],
   "b2e42ffc1286": [
    "belt",
    "boots",
-   "boots_laced",
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
@@ -10626,7 +10626,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -10708,7 +10707,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -11045,7 +11043,9 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "sheath_crossbow_dwarven_tower",
    "slung_shield_round_iron"
   ]
@@ -11070,7 +11070,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -11152,7 +11151,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -11489,14 +11487,18 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "sheath_crossbow_dwarven_tower",
    "slung_shield_round_iron"
   ]
  },
  "horsewalk": {
   "70b676917710": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "sheath_crossbow_dwarven_tower",
    "slung_shield_round_iron"
   ],
@@ -11519,7 +11521,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -11601,7 +11602,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -11940,7 +11940,9 @@
  },
  "hurt": {
   "d70800b47753": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven",
    "sheath_crossbow_dwarven_tower",
    "slung_shield_round_iron"
@@ -11975,7 +11977,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -12067,7 +12068,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -12490,7 +12490,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -12597,7 +12596,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -12872,8 +12870,10 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
+   "boots_laced",
    "bow_short_iron",
    "face_hooded",
+   "fancy_armbands",
    "slung_shield_round_iron"
   ]
  },
@@ -12897,7 +12897,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -12979,7 +12978,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -13189,7 +13187,9 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
-   "face_hooded"
+   "boots_laced",
+   "face_hooded",
+   "fancy_armbands"
   ]
  },
  "idle": {
@@ -13223,7 +13223,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -13315,7 +13314,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -13713,7 +13711,9 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven",
    "sheath_crossbow_dwarven_tower",
    "slung_shield_round_iron"
@@ -13739,7 +13739,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -13846,7 +13845,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -14121,14 +14119,18 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
+   "boots_laced",
    "bow_short_iron",
    "face_hooded",
+   "fancy_armbands",
    "slung_shield_round_iron"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
-   "face_hooded"
+   "boots_laced",
+   "face_hooded",
+   "fancy_armbands"
   ],
   "977d439dfd97": [
    "anticlere_surcoat",
@@ -14149,7 +14151,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -14231,7 +14232,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -14445,7 +14445,6 @@
   "cc757378217a": [
    "belt",
    "boots",
-   "boots_laced",
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
@@ -14484,12 +14483,15 @@
    "vest"
   ],
   "dbfe10da5e71": [
+   "boots_laced",
    "face_hooded"
   ]
  },
  "jump": {
   "30c6916ff8c9": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven",
    "sheath_crossbow_dwarven_tower",
    "slung_shield_round_iron",
@@ -14525,7 +14527,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -14627,7 +14628,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -15061,7 +15061,6 @@
   "e72cb15ce9af": [
    "belt",
    "boots",
-   "boots_laced",
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
@@ -15099,17 +15098,18 @@
    "vest"
   ],
   "fac77681811a": [
+   "boots_laced",
    "face_hooded"
   ]
  },
  "lean_cane": {
   "0bbe3e9b965e": [
+   "boots_laced",
    "face_hooded"
   ],
   "be63c05ff1ac": [
    "belt",
    "boots",
-   "boots_laced",
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
@@ -15153,7 +15153,9 @@
  },
  "mantle": {
   "550cfaf8ba65": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "sheath_crossbow_dwarven_tower",
    "slung_shield_round_iron"
   ],
@@ -15176,7 +15178,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -15258,7 +15259,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -15604,7 +15604,9 @@
  },
  "march": {
   "85f67ae39cb3": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven",
    "shield_buckler_plain"
   ],
@@ -15627,7 +15629,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -15719,7 +15720,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -16026,7 +16026,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -16118,7 +16117,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -16410,7 +16408,9 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven"
   ]
  },
@@ -16434,7 +16434,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -16541,7 +16540,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -16741,13 +16739,17 @@
    "wrap_plated"
   ],
   "4a8723633048": [
+   "boots_laced",
    "bow_short_iron",
-   "face_hooded"
+   "face_hooded",
+   "fancy_armbands"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "slung_shield_round_iron"
   ],
   "620a57d3ed74": [
@@ -16769,7 +16771,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -16851,7 +16852,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -17147,7 +17147,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -17229,7 +17228,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -17505,13 +17503,17 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "slung_shield_round_iron"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "sheath_crossbow_dwarven_tower",
    "slung_shield_round_iron"
   ],
@@ -17534,7 +17536,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -17616,7 +17617,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -17965,7 +17965,9 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "slung_shield_round_iron"
   ],
   "6fc7b2d3b303": [
@@ -17987,7 +17989,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -18069,7 +18070,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -18365,7 +18365,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -18447,7 +18446,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -18723,13 +18721,17 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "slung_shield_round_iron"
   ]
  },
  "play_flute": {
   "72e8db036753": [
-   "face_hooded"
+   "boots_laced",
+   "face_hooded",
+   "fancy_armbands"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -18750,7 +18752,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -18832,7 +18833,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flute",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -19034,7 +19034,9 @@
  },
  "play_lute": {
   "24e817ffc740": [
-   "face_hooded"
+   "boots_laced",
+   "face_hooded",
+   "fancy_armbands"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19055,7 +19057,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -19137,7 +19138,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -19357,7 +19357,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -19439,7 +19438,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -19639,7 +19637,9 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
-   "face_hooded"
+   "boots_laced",
+   "face_hooded",
+   "fancy_armbands"
   ]
  },
  "play_tambourine": {
@@ -19662,7 +19662,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -19744,7 +19743,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -19944,17 +19942,19 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
-   "face_hooded"
+   "boots_laced",
+   "face_hooded",
+   "fancy_armbands"
   ]
  },
  "pray": {
   "af52b9f9d4a6": [
+   "boots_laced",
    "face_hooded"
   ],
   "b736f6dae3b8": [
    "belt",
    "boots",
-   "boots_laced",
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
@@ -20023,7 +20023,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -20125,7 +20124,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -20598,7 +20596,9 @@
    "wrap_plated"
   ],
   "b804342195f0": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven",
    "sheath_crossbow_dwarven_tower",
    "shield_buckler_plain",
@@ -20629,7 +20629,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -20711,7 +20710,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -21055,7 +21053,9 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "sheath_crossbow_dwarven_tower",
    "slung_shield_round_iron"
   ]
@@ -21068,7 +21068,9 @@
  },
  "slash": {
   "33462e2b6e62": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven",
    "shield_buckler_plain"
   ],
@@ -21091,7 +21093,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -21183,7 +21184,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -21463,7 +21463,6 @@
   "49d6770d2b70": [
    "belt",
    "boots",
-   "boots_laced",
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
@@ -21503,6 +21502,7 @@
    "vest"
   ],
   "e60b2ecd8366": [
+   "boots_laced",
    "face_hooded"
   ]
  },
@@ -21537,7 +21537,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -21629,7 +21628,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -22042,7 +22040,9 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven",
    "sheath_crossbow_dwarven_tower",
    "slung_shield_round_iron"
@@ -22052,7 +22052,6 @@
   "0d1be6835250": [
    "belt",
    "boots",
-   "boots_laced",
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
@@ -22091,12 +22090,15 @@
    "vest"
   ],
   "935fcebc7e47": [
+   "boots_laced",
    "face_hooded"
   ]
  },
  "swing2h": {
   "b9a8a6eb15aa": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven"
   ],
   "c0f7abf9d6f9": [
@@ -22129,7 +22131,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -22221,7 +22222,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -22544,7 +22544,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -22636,7 +22635,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -22934,7 +22932,9 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven"
   ]
  },
@@ -22958,7 +22958,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -23060,7 +23059,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -23338,14 +23336,18 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven",
    "sword_mithril_l"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven",
    "sword_mithril_l"
   ],
@@ -23368,7 +23370,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -23470,7 +23471,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -23768,7 +23768,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -23870,7 +23869,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -24148,14 +24146,18 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven",
    "sword_mithril_l"
   ]
  },
  "vault": {
   "91eb88113a05": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "sheath_crossbow_dwarven_tower",
    "slung_shield_round_iron"
   ],
@@ -24178,7 +24180,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -24260,7 +24261,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -24635,7 +24635,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -24727,7 +24726,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
    "flail_dwarven",
@@ -25125,7 +25123,9 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
+   "boots_laced",
    "face_hooded",
+   "fancy_armbands",
    "mace_elven",
    "sheath_crossbow_dwarven_tower",
    "slung_shield_round_iron"
@@ -25151,7 +25151,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -25258,7 +25257,6 @@
    "face_silver",
    "face_steel",
    "face_thieves",
-   "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -25533,8 +25531,10 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
+   "boots_laced",
    "bow_short_iron",
    "face_hooded",
+   "fancy_armbands",
    "slung_shield_round_iron"
   ]
  },
