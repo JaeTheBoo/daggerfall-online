@@ -11744,15 +11744,17 @@
  },
  "hurt": {
   "980b5b2ee452": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
+   "plain_robes",
    "scabbard_dagger_adamantium",
    "sheath_crossbow_dwarven_tower",
    "sheath_sword_l",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -12021,7 +12023,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -12264,20 +12265,21 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "hurt_bow": {
   "2b3ab81cf6d4": [
+   "anticlere_surcoat_drape",
    "bow_short_daedric",
    "cuffed_boots",
+   "plain_robes",
    "sheath_sword_l",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -12528,7 +12530,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -12665,17 +12666,18 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "hurt_staff": {
   "537db983e46c": [
-   "cuffed_boots"
+   "anticlere_surcoat_drape",
+   "cuffed_boots",
+   "plain_robes",
+   "wrap_plated"
   ],
   "61c35fddce1a": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -12901,7 +12903,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -12974,21 +12975,22 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "idle": {
   "87e1f6bba91c": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
+   "plain_robes",
    "scabbard_dagger_adamantium",
    "sheath_crossbow_dwarven_tower",
    "sheath_sword_l",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -13255,7 +13257,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -13495,14 +13496,12 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "idle_bow": {
   "4459a1a4b1b9": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -13753,7 +13752,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -13890,20 +13888,21 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
   "ce2e2d8384a1": [
+   "anticlere_surcoat_drape",
    "bow_short_daedric",
    "cuffed_boots",
+   "plain_robes",
    "sheath_sword_l",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ]
  },
  "idle_staff": {
   "06312ab90066": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -14129,7 +14128,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -14202,17 +14200,18 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
   "8579bc792d24": [
-   "cuffed_boots"
+   "anticlere_surcoat_drape",
+   "cuffed_boots",
+   "plain_robes",
+   "wrap_plated"
   ]
  },
  "juggle": {
   "277f1971f6cc": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -14230,7 +14229,6 @@
    "hair_shoulder_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -14248,12 +14246,14 @@
    "tall_boots",
    "vest"
   ],
-  "7f57338682b3": []
+  "7f57338682b3": [
+   "anticlere_surcoat_drape",
+   "plain_robes"
+  ]
  },
  "jump": {
   "9f690b1c6519": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -14539,7 +14539,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -14802,22 +14801,23 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
   "d5223caf139a": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
    "mace_daedric_l",
+   "plain_robes",
    "scabbard_dagger_adamantium",
    "sheath_crossbow_dwarven_tower",
    "sheath_sword_l",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ]
  },
  "kneel": {
   "1ca64fe531f0": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -14835,7 +14835,6 @@
    "hair_shoulder_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -14852,12 +14851,14 @@
    "tall_boots",
    "vest"
   ],
-  "e02e21c88558": []
+  "e02e21c88558": [
+   "anticlere_surcoat_drape",
+   "plain_robes"
+  ]
  },
  "lean_cane": {
   "3ca5d14c49c5": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -14875,7 +14876,6 @@
    "hair_shoulder_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -14893,7 +14893,10 @@
    "tall_boots",
    "vest"
   ],
-  "92ffdc9dbdb5": []
+  "92ffdc9dbdb5": [
+   "anticlere_surcoat_drape",
+   "plain_robes"
+  ]
  },
  "lie": {
   "4207dd18a41a": []
@@ -14901,7 +14904,6 @@
  "mantle": {
   "087e42b7556c": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -15127,7 +15129,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -15333,20 +15334,21 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
   "69c8e4d03a68": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
+   "plain_robes",
    "sheath_crossbow_dwarven_tower",
    "sheath_sword_l",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ]
  },
  "march": {
   "304b3cc1907f": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -15592,7 +15594,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -15721,24 +15722,28 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
   "a6cc1b050d80": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
+   "plain_robes",
    "scabbard_dagger_adamantium",
-   "shield_tower_silver"
+   "shield_tower_silver",
+   "wrap_plated"
   ]
  },
  "parry": {
   "2de141161334": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
+   "plain_robes",
    "scabbard_dagger_adamantium",
-   "sheath_sword_l"
+   "sheath_sword_l",
+   "wrap_plated"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -16007,7 +16012,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -16139,18 +16143,19 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "parry_bow": {
   "b3c4e9347098": [
+   "anticlere_surcoat_drape",
    "bow_short_daedric",
-   "cuffed_boots"
+   "cuffed_boots",
+   "plain_robes",
+   "wrap_plated"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -16401,7 +16406,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -16464,19 +16468,20 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "pistolready": {
   "1d545656b352": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
+   "plain_robes",
    "sheath_sword_l",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -16704,7 +16709,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -16840,19 +16844,20 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "pistolreload": {
   "6d0472c32d03": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
+   "plain_robes",
    "sheath_sword_l",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -17080,7 +17085,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -17216,14 +17220,12 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "pistolrun": {
   "02a96a42c8e5": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -17451,7 +17453,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -17658,20 +17659,21 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
   "c20c7171abef": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
+   "plain_robes",
    "sheath_crossbow_dwarven_tower",
    "sheath_sword_l",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ]
  },
  "pistolshot": {
   "5992f291949f": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -17899,7 +17901,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -18035,24 +18036,28 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
   "76f53b9b1836": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
+   "plain_robes",
    "sheath_sword_l",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
+   "plain_robes",
    "sheath_sword_l",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -18280,7 +18285,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -18416,17 +18420,18 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "play_flute": {
   "038105065a7c": [
-   "cuffed_boots"
+   "anticlere_surcoat_drape",
+   "cuffed_boots",
+   "plain_robes",
+   "wrap_plated"
   ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -18653,7 +18658,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -18715,14 +18719,12 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "play_lute": {
   "94256228bb88": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -18949,7 +18951,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -19011,17 +19012,18 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
   "be984b07b23c": [
-   "cuffed_boots"
+   "anticlere_surcoat_drape",
+   "cuffed_boots",
+   "plain_robes",
+   "wrap_plated"
   ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -19247,7 +19249,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -19310,17 +19311,18 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
   "ef27fd77abbb": [
-   "cuffed_boots"
+   "anticlere_surcoat_drape",
+   "cuffed_boots",
+   "plain_robes",
+   "wrap_plated"
   ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -19546,7 +19548,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -19609,17 +19610,18 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
   "d6e9bcf6edb6": [
-   "cuffed_boots"
+   "anticlere_surcoat_drape",
+   "cuffed_boots",
+   "plain_robes",
+   "wrap_plated"
   ]
  },
  "pray": {
   "69b0d2b953e7": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -19637,7 +19639,6 @@
    "hair_shoulder_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -19654,12 +19655,14 @@
    "tall_boots",
    "vest"
   ],
-  "69e74149d5ac": []
+  "69e74149d5ac": [
+   "anticlere_surcoat_drape",
+   "plain_robes"
+  ]
  },
  "run": {
   "4bbb666f31da": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -19945,7 +19948,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -20251,17 +20253,19 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
   "4bc9bdd78e84": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
    "mace_daedric_l",
+   "plain_robes",
    "scabbard_dagger_adamantium",
    "sheath_crossbow_dwarven_tower",
    "sheath_sword_l",
    "shield_tower_silver",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ]
  },
  "serve": {
@@ -20269,14 +20273,16 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
+   "plain_robes",
    "sheath_crossbow_dwarven_tower",
    "sheath_sword_l",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -20502,7 +20508,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -20708,8 +20713,7 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "sit": {
@@ -20720,13 +20724,15 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
+   "plain_robes",
    "scabbard_dagger_adamantium",
-   "shield_tower_silver"
+   "shield_tower_silver",
+   "wrap_plated"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -20972,7 +20978,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -21101,14 +21106,12 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "smith": {
   "0632d9195de9": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -21126,7 +21129,6 @@
    "hair_shoulder_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -21145,12 +21147,14 @@
    "tall_boots",
    "vest"
   ],
-  "8b66a6f39ab9": []
+  "8b66a6f39ab9": [
+   "anticlere_surcoat_drape",
+   "plain_robes"
+  ]
  },
  "spell": {
   "b4ae8d3437d1": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -21419,7 +21423,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -21672,21 +21675,22 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
   "c318dd7d1e8c": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
+   "plain_robes",
    "scabbard_dagger_adamantium",
    "sheath_crossbow_dwarven_tower",
    "sheath_sword_l",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ]
  },
  "sweep": {
   "475507c2b3ca": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "belt",
    "boots",
    "boots_laced",
@@ -21704,7 +21708,6 @@
    "hair_shoulder_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -21722,7 +21725,10 @@
    "tall_boots",
    "vest"
   ],
-  "f6c1057c71b3": []
+  "f6c1057c71b3": [
+   "anticlere_surcoat_drape",
+   "plain_robes"
+  ]
  },
  "swing2h": {
   "89df409f8c6f": [
