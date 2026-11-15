@@ -18417,7 +18417,8 @@
   "038105065a7c": [
    "gauntlets_knights",
    "kimono_drape",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_brotherhood"
   ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
@@ -18689,7 +18690,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -18983,7 +18983,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19008,7 +19007,8 @@
   "be984b07b23c": [
    "gauntlets_knights",
    "kimono_drape",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_brotherhood"
   ]
  },
  "play_recorder": {
@@ -19282,7 +19282,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19307,7 +19306,8 @@
   "ef27fd77abbb": [
    "gauntlets_knights",
    "kimono_drape",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "under_brotherhood"
   ]
  },
  "play_tambourine": {
@@ -19580,7 +19580,6 @@
    "toga_drape",
    "toga_plated",
    "under_adamantium",
-   "under_brotherhood",
    "under_chain",
    "under_daedric",
    "under_dwarven",
@@ -19606,7 +19605,8 @@
    "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
-   "tambourine"
+   "tambourine",
+   "under_brotherhood"
   ]
  },
  "pray": {
@@ -22951,6 +22951,7 @@
  "twinmarch": {
   "45ef831691d3": [
    "dagger_orcish_l",
+   "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
    "scabbard_dagger_dwarven",
@@ -23104,7 +23105,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -23350,6 +23350,7 @@
  "twinslash": {
   "2b811a952727": [
    "dagger_orcish_l",
+   "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
    "scabbard_dagger_dwarven",
@@ -23503,7 +23504,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -23748,6 +23748,7 @@
  },
  "vault": {
   "29441398ea80": [
+   "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
    "sheath_crossbow_silver_tower",
@@ -23882,7 +23883,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
@@ -24194,6 +24194,7 @@
  "walk": {
   "609d37c2adb9": [
    "axe_daedric",
+   "gauntlets_knights",
    "kimono_drape",
    "mage_loincloth_plated",
    "scabbard_dagger_dwarven",
@@ -24359,7 +24360,6 @@
    "gauntlets_elven",
    "gauntlets_fighters",
    "gauntlets_iron",
-   "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
    "gauntlets_mithril",
