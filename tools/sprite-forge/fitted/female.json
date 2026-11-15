@@ -2727,7 +2727,10 @@
   ]
  },
  "braceshot": {
-  "34ea586bcbed": [],
+  "34ea586bcbed": [
+   "formal_cloak_plated_skirted",
+   "khajiit_suit"
+  ],
   "e87747f68c34": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2838,7 +2841,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -2916,7 +2918,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -3060,7 +3061,10 @@
   ]
  },
  "bracewalk": {
-  "595256e52960": [],
+  "595256e52960": [
+   "formal_cloak_plated_skirted",
+   "khajiit_suit"
+  ],
   "9c667722981c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3171,7 +3175,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -3249,7 +3252,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -3534,7 +3536,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -3612,7 +3613,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -3808,10 +3808,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f659c465e880": []
+  "f659c465e880": [
+   "formal_cloak_plated_skirted",
+   "khajiit_suit"
+  ]
  },
  "breathe_bow": {
-  "d6666a1ae54d": [],
+  "d6666a1ae54d": [
+   "formal_cloak_plated_skirted",
+   "khajiit_suit"
+  ],
   "e2e189d5420a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3948,7 +3954,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -4026,7 +4031,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -10701,7 +10705,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -10784,7 +10787,6 @@
    "horse_dawnfire",
    "horse_spectral",
    "horse_warhorse",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -11031,7 +11033,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f0f8e07691": []
+  "c7f0f8e07691": [
+   "formal_cloak_plated_skirted",
+   "khajiit_suit"
+  ]
  },
  "horseidle": {
   "1666cee2b5a8": [
@@ -11144,7 +11149,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -11227,7 +11231,6 @@
    "horse_dawnfire",
    "horse_spectral",
    "horse_warhorse",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -11474,7 +11477,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fbcaae78a7c": []
+  "4fbcaae78a7c": [
+   "formal_cloak_plated_skirted",
+   "khajiit_suit"
+  ]
  },
  "horsewalk": {
   "70b676917710": [],
@@ -17938,7 +17944,10 @@
   ]
  },
  "pistolshot": {
-  "05e53c1fd1c9": [],
+  "05e53c1fd1c9": [
+   "formal_cloak_plated_skirted",
+   "khajiit_suit"
+  ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18049,7 +18058,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -18127,7 +18135,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -18429,7 +18436,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -18507,7 +18513,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -18697,10 +18702,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bf0647f3b1d7": []
+  "bf0647f3b1d7": [
+   "formal_cloak_plated_skirted",
+   "khajiit_suit"
+  ]
  },
  "play_flute": {
-  "72e8db036753": [],
+  "72e8db036753": [
+   "formal_cloak_plated_skirted",
+   "khajiit_suit"
+  ],
   "d00923ffaee3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18812,7 +18823,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -18890,7 +18900,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -23309,7 +23318,10 @@
   ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "formal_cloak_plated_skirted",
+   "khajiit_suit"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23440,7 +23452,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -23518,7 +23529,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -23843,7 +23853,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -23921,7 +23930,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
@@ -24114,10 +24122,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "formal_cloak_plated_skirted",
+   "khajiit_suit"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "formal_cloak_plated_skirted",
+   "khajiit_suit"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24228,7 +24242,6 @@
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
-   "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -24306,7 +24319,6 @@
    "helm_steel",
    "helm_thieves",
    "hood",
-   "khajiit_suit",
    "kimono",
    "kimono_drape",
    "kimono_plated",
