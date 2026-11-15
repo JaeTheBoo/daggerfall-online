@@ -16841,7 +16841,10 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "bracers",
+   "slung_shield_kite_elven"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16868,7 +16871,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -17151,7 +17153,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -17242,7 +17243,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -17508,7 +17508,6 @@
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
@@ -17597,7 +17596,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -17660,7 +17658,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c20c7171abef": []
+  "c20c7171abef": [
+   "bracers",
+   "sheath_crossbow_elven_tower",
+   "slung_shield_kite_elven"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
@@ -17689,7 +17691,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -17972,7 +17973,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -18035,10 +18035,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "76f53b9b1836": []
+  "76f53b9b1836": [
+   "bracers",
+   "slung_shield_kite_elven"
+  ]
  },
  "pistolwalk": {
-  "35fb4c6f8696": [],
+  "35fb4c6f8696": [
+   "bracers",
+   "slung_shield_kite_elven"
+  ],
   "6f6e6797252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18065,7 +18071,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -18348,7 +18353,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -18413,7 +18417,9 @@
   ]
  },
  "play_flute": {
-  "038105065a7c": [],
+  "038105065a7c": [
+   "bracers"
+  ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18440,7 +18446,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -18737,7 +18742,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -19006,7 +19010,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "be984b07b23c": []
+  "be984b07b23c": [
+   "bracers"
+  ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
@@ -19035,7 +19041,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -19304,7 +19309,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "bracers"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
@@ -19333,7 +19340,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -19602,7 +19608,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d6e9bcf6edb6": []
+  "d6e9bcf6edb6": [
+   "bracers"
+  ]
  },
  "pray": {
   "69b0d2b953e7": [
@@ -19682,7 +19690,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -19901,7 +19908,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -19965,7 +19971,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -20007,7 +20012,6 @@
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
@@ -20087,7 +20091,6 @@
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
-   "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
    "shield_round_daedric",
@@ -20140,7 +20143,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -20249,13 +20251,24 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "bracers",
+   "mace_orcish_l",
+   "scabbard_dagger_mithril",
+   "sheath_crossbow_elven_tower",
+   "shield_kite_silver",
+   "slung_shield_kite_elven"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
  },
  "shimmy": {
-  "7b84cc294ea3": [],
+  "7b84cc294ea3": [
+   "bracers",
+   "sheath_crossbow_elven_tower",
+   "slung_shield_kite_elven"
+  ],
   "fe96252c9358": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20282,7 +20295,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -20545,7 +20557,6 @@
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
@@ -20634,7 +20645,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -20705,7 +20715,11 @@
   "35d72cf3ec45": []
  },
  "slash": {
-  "0cbd10c22e0a": [],
+  "0cbd10c22e0a": [
+   "bracers",
+   "scabbard_dagger_mithril",
+   "shield_kite_silver"
+  ],
   "4486ad844a02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20732,7 +20746,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -20978,7 +20991,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
    "scabbard_dagger_iron",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
@@ -21004,7 +21016,6 @@
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
-   "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
    "shield_round_daedric",
@@ -21170,7 +21181,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -21435,7 +21445,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -21477,7 +21486,6 @@
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
-   "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
@@ -21566,7 +21574,6 @@
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
-   "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
@@ -21665,7 +21672,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "bracers",
+   "scabbard_dagger_mithril",
+   "sheath_crossbow_elven_tower",
+   "slung_shield_kite_elven"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21709,7 +21721,10 @@
   "f6c1057c71b3": []
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "bracers",
+   "scabbard_dagger_mithril"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21747,7 +21762,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -22011,7 +22025,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -22121,7 +22134,10 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "bracers",
+   "scabbard_dagger_mithril"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22159,7 +22175,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -22423,7 +22438,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -22539,7 +22553,11 @@
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "bracers",
+   "mace_orcish_l",
+   "scabbard_dagger_mithril"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22566,7 +22584,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -22775,7 +22792,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -22838,7 +22854,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -22937,7 +22952,11 @@
   ]
  },
  "twinmarch": {
-  "45ef831691d3": [],
+  "45ef831691d3": [
+   "bracers",
+   "mace_orcish_l",
+   "scabbard_dagger_mithril"
+  ],
   "cc2846b302b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22964,7 +22983,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -23173,7 +23191,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -23236,7 +23253,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
@@ -23335,7 +23351,11 @@
   ]
  },
  "twinslash": {
-  "2b811a952727": [],
+  "2b811a952727": [
+   "bracers",
+   "mace_orcish_l",
+   "scabbard_dagger_mithril"
+  ],
   "7e0401a6f902": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23362,7 +23382,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bracers",
    "brassiere",
    "breeches",
    "casual_cloak_drape",
@@ -23571,7 +23590,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -23634,7 +23652,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
