@@ -11,6 +11,13 @@ import { pickpocket } from '../../src/systems/talk/talk.js';
 import { PICKPOCKET_DISTANCE } from '../../src/player/activate.js';
 import { PICKPOCKET_REACH_M, seatDeed, pickPocket } from '../../game-server/src/seatDeeds.js';
 import { SKILLS } from '../../src/systems/skills.js';
+import { existsSync } from 'node:fs';
+import { loadGameFiles, fieldLevel } from '../../game-server/src/levels.js';
+
+const ARENA2 = process.env.ARENA2_PATH;
+const filesSkip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
+/** A front door the game's files hold: Stifylir's Guard's one building (region 44), in its street world:12,27. */
+const DOOR = '44:Stifylir_s_Guard:16777216';
 
 /** A class foe: a thief's mark (enemyBasics.js, 128 and up are classes). */
 const BARD = 129;
@@ -73,9 +80,9 @@ test('deed door: unserved, nothing goes up; served, a pocket waits for the serve
   }
 });
 
-test('the server\'s deeds: each act counted once in its unit, a front door in the street alone, a held foe\'s pocket a class foe\'s within reach, rolled on the game\'s dice (mutants: each once dropped; the street not read; a monster\'s pocket; the reach; the gold\'s roll)', () => {
+test('the server\'s deeds: each act counted once in its unit, a front door in the street alone, a held foe\'s pocket a class foe\'s within reach, rolled on the game\'s dice (mutants: each once dropped; the street not read; a monster\'s pocket; the reach; the gold\'s roll)', { skip: filesSkip }, () => {
   let dice = [0];
-  const room = { foes: { rolls: () => dice.shift() ?? 0, rest: new Map(), foes: [] }, level: { field: true }, picks: new Map() };
+  const room = { foes: { rolls: () => dice.shift() ?? 0, rest: new Map(), foes: [] }, level: /** @type {any} */ (fieldLevel(loadGameFiles(/** @type {string} */ (ARENA2)), 'world:12,27')), picks: new Map() };
   const sent = [];
   const seat = { account: 'a', ci: 'c', shadow: { motor: { pos: [0, 0, 0] } }, sheet: { skills: Array(35).fill(40), level: 5, items: [] }, sheetFrom: 'stock', events: { declined: new Set(), held: new Map() }, send: (/** @type {any} */ f) => sent.push(f) };
   const held = (/** @type {number} */ s) => seat.events.held.get(s)?.n ?? 0;
@@ -85,11 +92,12 @@ test('the server\'s deeds: each act counted once in its unit, a front door in th
   deed({ k: 'tk', m: 's1', c: 1, o: 2 });
   deed({ k: 'pl', c: 9, o: 2 });
   deed({ k: 'pl', c: 9, o: 2 });
-  deed({ k: 'dr', m: 'd1', sn: 0 });
-  deed({ k: 'dr', m: 'd1', sn: 0 });
+  deed({ k: 'dr', m: DOOR, sn: 0 });
+  deed({ k: 'dr', m: DOOR, sn: 0 });
   assert.deepEqual([held(SKILLS.Etiquette), held(SKILLS.Streetwise), held(SKILLS.Lockpicking)], [1, 2, 1]);
-  room.level = { field: false };
-  deed({ k: 'dr', m: 'd2', sn: 0 });
+  // a door its street holds, The Silver Badger Hostel's, told from no street
+  room.level = { ...room.level, field: false };
+  deed({ k: 'dr', m: '44:The_Silver_Badger_Hostel:16777216', sn: 0 });
   assert.equal(held(SKILLS.Lockpicking), 1, 'a front door is the street\'s');
   // a person: tried once; its roll the game's (Dice100 under the chance, past FailedRoll(33), Random.Range(0,6)+1)
   dice = [0, 0.99, 0.5];

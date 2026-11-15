@@ -25,6 +25,7 @@ import { Collider } from '../../src/player/collider.js';
 import { interiorLevel } from './interiors.js';
 import { loadPlace, PLACES_DIR } from './places.js';
 import { searchableKind, searchLockValue } from '../../src/systems/searchables.js';
+import { noteStreetFiles } from './frontDoors.js';
 
 /** A block's water level that means no water. */
 const DRY = 10000;
@@ -38,6 +39,7 @@ const DUNGEON_KEY = /^dungeon:m(\d+)/;
 export function fieldLevel(files, roomKey) {
   const header = { locationId: 0, unknown2: 0 };
   const location = { field: true, regionIndex: 0, mapTableData: {}, dungeon: { recordElement: { header } } };
+  noteStreetFiles(files);
   return { field: true, foesKey: roomKey, roomKey, collider: new Collider(), actions: null, waterSurfaceYAt: null, dungeon: { blocks: [] }, location, bytes: files.bytes, arena2: files.arena2 ?? null, maps: files.maps ?? null };
 }
 

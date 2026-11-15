@@ -120,7 +120,8 @@ record's Pickpocket and level, as `PlayerActivate.Pickpocket` rolls it, then DFU
 that roll, and nothing when none comes (`src/systems/deedDoor.js`). A person is tried once. A held class foe's purse
 is the server's whole: the foe, its reach and its level. A question's tone counts Etiquette or Streetwise once a tone
 a conversation, a Not Guilty plea once a court, and a front door's lock Lockpicking once a door, with its snapped
-picks. The person, the court and the door are the page's word, as a `sneak` frame's foe is.
+picks. A door must be one the game's files hold in that street (`game-server/src/frontDoors.js`). The person, the
+conversation and the court are the page's word, as a `sneak` frame's foe is: talk and a plea count once a mark.
 
 **Thefts the stock judges.** Under `skills:server` a theft at a counter or from a stranger's cupboard goes to the
 home as a `steal` frame (`src/net/realm/theftLaw.js`, `server/src/homeTheft.js`). The stock judges it on the

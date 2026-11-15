@@ -47,8 +47,10 @@ test('play tour, deeds: a thief\'s pockets are the server\'s roll, and Pickpocke
   // a plea of Not Guilty by debate, told twice for one court
   send({ k: 'pl', c: 9, o: 0 });
   send({ k: 'pl', c: 9, o: 0 });
-  // a front door picked in the street, then the same door again
-  send({ k: 'dr', m: '12:3456', sn: 0 });
+  // a front door picked in the street, then the same door again, and one the game's files do not hold in this street
+  send({ k: 'dr', m: '44:Stifylir_s_Guard:16777216', sn: 0 });
+  send({ k: 'dr', m: '44:Stifylir_s_Guard:16777216', sn: 0 });
+  send({ k: 'dr', m: '44:Stifylir_s_Guard:65536', sn: 0 });
   send({ k: 'dr', m: '12:3456', sn: 0 });
   // a held foe's purse, within reach; a monster's has none
   const here = thief.at();
