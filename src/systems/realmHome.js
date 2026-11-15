@@ -730,10 +730,11 @@ export function createHomeSession({
     return want > 0 && landedN >= want && !lost && !!link;
   }
 
-  /** A `did` as the act's answer: `{ ok: true, set }` or `{ ok: false, why }`; a station's fee carries its voucher (`v`).
+  /** A `did` as the act's answer: `{ ok: true, set }` or `{ ok: false, why }`; a station's fee carries its voucher (`v`),
+   *  a craft the pieces it moved (`pc`).
    *  @param {any} f */
   const didAnswer = (f) => (f.ok === true
-    ? { ok: true, set: f.set && typeof f.set === 'object' && !Array.isArray(f.set) ? f.set : {}, ...(f.own && typeof f.own === 'object' ? { own: f.own } : {}), ...(typeof f.v === 'string' ? { v: f.v } : {}) }
+    ? { ok: true, set: f.set && typeof f.set === 'object' && !Array.isArray(f.set) ? f.set : {}, ...(f.own && typeof f.own === 'object' ? { own: f.own } : {}), ...(typeof f.v === 'string' ? { v: f.v } : {}), ...(f.pc && typeof f.pc === 'object' ? { pc: f.pc } : {}) }
     : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' });
 
   /**

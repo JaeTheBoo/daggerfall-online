@@ -668,6 +668,52 @@ with the answer. A coven names its prince from the same seed and writes no draw.
 **A newborn's services** (`birthMakeup.js` `serviceBirthRefusal`). A first save holds no coven's draw, no rooms and an
 empty book. The refusals are `summon`, `rooms` and `book`, under `realm-birth`.
 
+## Crafts
+
+**The acts** (`src/systems/item/itemActs.js`). Where acts go through a home, the crafts the page once rolled are
+money acts. The Reforge's hone, reforge, imbue and gem extraction, a temple's curse lift and the Item Maker's enchant
+need a seat in a building. A gem set or shattered out, a salvage, a fletching, the classic potion maker's mix that
+makes a potion and a raw food cooked at a fire need none. The home adds its seed `r`. Each rule is the craft's own
+function, run by the judge on the home's copy of the character and rolled on that seed, so no page knows the roll
+ahead.
+
+| Act | Arguments |
+| --- | --- |
+| `hone`, `reforge` | `u`, the piece by its id; `x`, the line |
+| `imbue`, `curseLift` | `u` |
+| `gemSet` | `u`; `g`, the gem; `x`, the socket, or none for the first that fits |
+| `gemUnset`, `gemExtract` | `u`; `x` |
+| `salvage` | `u`, the pieces by their ids, 1 to 16 |
+| `fletch` | `t`, the wood's template; `w`, its list: `i` the pack, `w` the cart, `b` the Materials Bag |
+| `enchant` | `u`, the piece, or `k`, a stack's key; `e`, the picks, each `[effect, setting, list]`; `nm`, a new name; `d`, the rank's share off; `m`, the page's classic minute |
+| `potionMix` | `c`, the cauldron's units, each `[template, group]`, 1 to 8 |
+| `cook` | `t`, `g` and `s`, the raw food's template, group and stage; `w`, `i` or `b` |
+
+**The answer's pieces** (`src/net/realm/craftBook.js`). The judge reads the character's lists before and after the
+rule and answers what moved as `pc`: the single pieces gone (`x`), the ones changed (`b`, whole), the ones made (`n`),
+and each stacking kind's count moved in a list (`s`, with the record that rose). The home lays it on the save it holds
+at once (`server/src/homeCrafts.js` `craftOnSave`). Each new piece goes in under an id the home mints, and a made
+piece must pass the item law. The home lets go of any arrival or change it recorded for those pieces before. A piece
+or a count the answer names that the save no longer holds lays nothing, and the act answers `again`. The `did`
+carries `pc` as laid, and the page lays the same answer. So the next frame and checkpoint find the result held.
+
+**The enchant** takes the window's picks again as its pickers take them (`enchantPicked`). Each must be offered by its
+list's picker over the piece's kept rows and the picks before it, and a bound soul brings its forced rows from a gem
+the pack holds. The price and the piece's room are the window's (`enchantDecision`). The rank's share off is the
+page's word, held to the ladder's values (10, 15, 20 and 25), since the home holds no professions. The page takes the
+piece off the paperdoll, as DFU's enchant does.
+
+**The page** (`src/systems/item/craftAsk.js`). The Reforge's window, the pack's gem and salvage presses, the Item
+Maker, the potion maker and the camp's cooking list ask the realm when acts go through a home. Each asks the craft's
+own refusal first, on what the page holds. They reach the asks through a leaf that the home's host sets
+(`src/systems/item/craftDoor.js`), so loading a window never loads the acts' graph. Offline each runs the craft's own
+function, as before. A mix that no recipe answers spends its units on the page, since a fall is free. A station's brew
+is the account service's.
+
+**Not yet acts.** A soul trapped in a gem, an item a Create Item spell makes and a Codex imprint are still the page's.
+Under `claims` `on` the home puts them back: a filled gem is a change of power, and a conjured piece arrives from
+nothing.
+
 ## The judge
 
 The game server judges the acts a realm page asks of its home (`src/net/realm/actKinds.js`, the table above). The home
@@ -1533,6 +1579,7 @@ stays off.
 - `src/systems/bankActs.js` - the bank's and the ship's act rules. `server/src/homeSeats.js` - the seats and falls the
   relay tells a home. `src/net/realm/homeChange.js` - gold as coin and paper (`countGold`, `placeChange`).
 - `test/server/charhome_changes.test.js` - the home's gold changes, money acts by id and the seat check.
+- `test/server/homecrafts.test.js` - the crafts as acts under `claims` `on`: each honest craft kept, each cheat refused, and the windows asking the realm.
   `test/systems/bankacts.test.js` - each bank kind through the judge with no `location`, the cap, the due date, the
   garnish and the call-in. Mutants: `tools/mutants/homechanges.json`, `tools/mutants/bankacts.json`.
 - `src/systems/serviceActs.js` - the summoning's, the donation's and the room's rules. `src/net/realm/rewardBook.js` -

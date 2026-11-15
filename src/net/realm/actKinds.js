@@ -105,6 +105,33 @@ const money = (keys, ok, frame = BANK_FRAME_MAX) =>
 /** A money act the home works out itself: it changes no server field, and only its gold moves.
  *  @param {(a: any) => boolean} ok @param {number} [frame] */
 const homeWorked = (ok, frame = BANK_FRAME_MAX) => Object.freeze({ ...money([], ok, frame), home: true });
+/** A piece's id as the home writes it. @param {unknown} v */
+const uidOk = (v) => typeof v === 'string' && PIECE_UID_RE.test(v);
+/** A gem's id as the sockets name it (loot/gemGrades.js ALL_GEM_IDS), which the rule looks up. @param {unknown} v */
+const gemWord = (v) => typeof v === 'string' && /^[a-z]{1,12}(-[a-z]{1,12})?$/.test(v);
+/** The most lines a piece carries and the most sockets it has, past any the ladder rolls. */
+const CRAFT_LINES_MOST = 15;
+const CRAFT_SOCKETS_MOST = 7;
+/** A socket a press names, or none for the first that fits. @param {unknown} v */
+const socketOk = (v) => v === undefined || whole(v, 0, CRAFT_SOCKETS_MOST);
+/** A craft the page once rolled (systems/item/itemActs.js): a money act on the home's seed `r`, whose pieces move in
+ *  its answer (net/realm/craftBook.js). @param {(a: any) => boolean} ok */
+const craft = (ok) => money([], (a) => seedOk(a?.r) && ok(a), ACT_FRAME_MAX);
+/** An enchant's piece: a single by its id, or one of a stack by the stack's key (pieceBook.js stackKeyOf). @param {any} a */
+const enchantPiece = (a) => (a?.k === undefined ? uidOk(a?.u) : a.u === undefined && typeof a.k === 'string' && /^[0-9a-z]{1,16}$/.test(a.k));
+/** An enchant's picks as the Item Maker took them: `[effect, setting, list]`, list 0 the powers and 1 the side effects,
+ *  no more than the item holds (enchanting.js MAX_ENCHANTMENTS and the one it keeps past it). @param {unknown} v */
+const enchantPicks = (v) =>
+  Array.isArray(v) && v.length >= 1 && v.length <= 11 &&
+  v.every((e) => Array.isArray(e) && e.length === 3 && typeof e[0] === 'string' && /^[A-Za-z]{1,32}$/.test(e[0]) && whole(e[1], -1, 999) && (e[2] === 0 || e[2] === 1));
+/** The name the maker gives a piece (itemMakerWindow.js MAX_ITEM_NAME), with no control letters. @param {unknown} v */
+const makerName = (v) => v === undefined || (typeof v === 'string' && /^[^\u0000-\u001f\u007f]{1,31}$/.test(v));
+/** An enchanter's share off the gold, as the ranks give it (net/alchemyLaw.js enchantDiscountPct). @param {unknown} v */
+const enchantShare = (v) => v === undefined || v === 10 || v === 15 || v === 20 || v === 25;
+/** A cauldron as the potion maker walks it: `[template, group]` a unit, no more than it holds (potions.js CAULDRON_CAPACITY). @param {unknown} v */
+const cauldronOk = (v) =>
+  Array.isArray(v) && v.length >= 1 && v.length <= 8 &&
+  v.every((e) => Array.isArray(e) && e.length === 2 && whole(e[0], 0, 0xffff) && typeof e[1] === 'string' && /^[A-Za-z0-9]{1,32}$/.test(e[1]));
 /** A room whose decor the record pays back: a deed's house or the ship's cabin, a boat's cabin or the caravan
  *  (sceneCache.js interiorSceneName, sailingCabin.js cabinSceneName, caravanRoom.js CARAVAN_SCENE_NAME). */
 export const DECOR_ROOM_RE =
@@ -328,7 +355,27 @@ export const ACT_KINDS = Object.freeze({
     ok: (/** @type {any} */ a) =>
       whole(a?.f, 0, 100_000) && (a.c === undefined || whole(a.c, 0, 9)) && (a.w === 0 || a.w === 1) && (a.o === undefined || whole(a.o, 0, 200)),
   }),
+  // the crafts the page once rolled: `u` the piece by its id (a salvage's pieces), `x` a line or a socket, `g` a gem,
+  // `t` and `w` a fletching's wood by its template and the list it lies in
+  hone: craft((a) => uidOk(a?.u) && whole(a.x, 0, CRAFT_LINES_MOST)),
+  reforge: craft((a) => uidOk(a?.u) && whole(a.x, 0, CRAFT_LINES_MOST)),
+  imbue: craft((a) => uidOk(a?.u)),
+  gemSet: craft((a) => uidOk(a?.u) && gemWord(a.g) && socketOk(a.x)),
+  gemUnset: craft((a) => uidOk(a?.u) && socketOk(a.x)),
+  gemExtract: craft((a) => uidOk(a?.u) && socketOk(a.x)),
+  curseLift: craft((a) => uidOk(a?.u)),
+  salvage: craft((a) => pieceIds(a?.u)),
+  fletch: craft((a) => whole(a?.t, 0, 0xffff) && (a.w === 'i' || a.w === 'w' || a.w === 'b')),
+  // the Item Maker's enchant: the piece, the picks, a new name, the rank's share off and the page's classic minute
+  enchant: craft((a) => enchantPiece(a) && enchantPicks(a.e) && makerName(a.nm) && enchantShare(a.d) && (a.m === undefined || whole(a.m, 0, 2 ** 40))),
+  // the classic potion maker's mix, its cauldron; a raw food cooked at a fire, by its template, group, stage and list
+  potionMix: craft((a) => cauldronOk(a?.c)),
+  cook: craft((a) => whole(a?.t, 0, 0xffff) && typeof a.g === 'string' && /^[A-Za-z0-9]{1,32}$/.test(a.g) && whole(a.s, 0, 9) && (a.w === 'i' || a.w === 'b')),
 });
+/** The crafts: their pieces move in the judge's answer (`pc`), which the home lays on its save at once. */
+export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant', 'potionMix', 'cook']);
+/** Whether act `k` is a craft. @param {string} k */
+export const craftKind = (k) => CRAFT_KINDS.includes(k);
 /** The money acts: their gold goes by the home's numbered change, each asked once by its id. */
 export const MONEY_KINDS = Object.freeze(Object.keys(ACT_KINDS).filter((k) => ACT_KINDS[k].gold === true));
 /** Whether act `k` moves gold. @param {string} k */
@@ -362,6 +409,13 @@ export const SEAT_OF = Object.freeze({
   guildJoin: 'building',
   guildReview: 'building',
   rentRoom: 'building',
+  // the Reforge's paid works are the Mages Guild's, and a curse is lifted at a temple
+  hone: 'building',
+  reforge: 'building',
+  imbue: 'building',
+  gemExtract: 'building',
+  curseLift: 'building',
+  enchant: 'building',
 });
 /** The acts whose seat the home checks. */
 export const SEATED_KINDS = Object.freeze(Object.keys(SEAT_OF));

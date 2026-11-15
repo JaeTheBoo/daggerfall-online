@@ -26,10 +26,11 @@ import { heldWaitMs } from './heldWaits.js';
 import { ownMinutes } from './worldTick.js';
 import { stationFeeRefusal } from './stationFeeActs.js';
 import { toldWhile } from './gainGate.js';
+import { CRAFT_REFUSALS } from './item/itemActs.js';
 
 /** @typedef {{ ok: boolean, text: string, why?: string | null, half?: any, v?: string }} ActAnswer */
-/** A money act's page half, handed the home's gold change (null for none).
- *  @typedef {((gold: { c?: number, p?: number } | null) => any) | null} ActHalf */
+/** A money act's page half, handed the home's gold change (null for none) and the home's whole answer (a craft's
+ *  pieces, `pc`). @typedef {((gold: { c?: number, p?: number } | null, r?: any) => any) | null} ActHalf */
 
 /** Why a raise would be refused now: no character yet, or a gate shut on the page's clock. One the held clock shuts is
  *  still asked: the home keeps its uses for the next raise. */
@@ -88,6 +89,8 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     guildReview: () => null,
     // the yard asked its own price and checked the purse already
     wagonMend: () => null,
+    // a craft's door asked the craft's own refusal before it asked the realm (item/craftAsk.js)
+    ...CRAFT_REFUSALS,
   })
 );
 
@@ -213,7 +216,7 @@ function lined(entity, k, a, r, half) {
   if (placed) tried(`${k}'s gold`, () => placeChange(entity, against(g)));
   const before = countGold(entity);
   // the home's change is the act's gold: what the page's half writes is put back below, and is never claimed
-  const mine = tried(`${k}'s rule`, () => toldWhile(() => (half ? half(g) : runActRule(entity, k, a))));
+  const mine = tried(`${k}'s rule`, () => toldWhile(() => (half ? half(g, r) : runActRule(entity, k, a))));
   const moved = countGold(entity);
   const fix = { c: (placed ? (g.c ?? 0) : 0) - (moved.c - before.c), p: (placed ? (g.p ?? 0) : 0) - (moved.p - before.p) };
   if (fix.c || fix.p) tried(`${k}'s gold`, () => placeChange(entity, { ...(fix.c ? { c: fix.c } : {}), ...(fix.p ? { p: fix.p } : {}) }));

@@ -143,7 +143,9 @@ an outline, or both, by the Resource highlights setting.
 ## Rules
 
 - **Online only; DFU's makers untouched** (Mac). The potion maker, spellmaker and item maker stay Daggerfall's; offline
-  play earns nothing toward a profession.
+  play earns nothing toward a profession. Where acts go through a home, the item maker's enchant and the potion
+  maker's classic mix are realm acts, run by the judge as the windows run them (`11-Multiplayer/Server-Character.md`,
+  Crafts).
 - **Daggerfall's items first** (Mac). A material or product is DFU's own template wherever DFU has one; new templates
   only in the reserved range 600-699, registered by `src/systems/professions/profTemplates.js`. The tools are
   Foraging's; the Skinning Knife (603) is the one tool added.

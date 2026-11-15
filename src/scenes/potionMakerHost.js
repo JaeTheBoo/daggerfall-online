@@ -35,6 +35,7 @@ import { potionById, brewSpends } from '../net/alchemyLaw.js';
 import { INGREDIENT_KEYS, ingredientKeys, PLANT_GROUPS, professionName } from '../net/professionLaw.js';
 import { potionMakerDoor } from '../ui/professions/profPages.js';
 import { t } from '../systems/textManager.js';
+import { craftDoorPresses } from '../systems/item/craftDoor.js';
 
 /** The words a classic mix says online - why it earned nothing (L10N4: read when said). */
 export const POTION_DOOR_WORDS = Object.freeze({
@@ -167,6 +168,23 @@ export function potionMakerHooks({ player, surface = () => {}, icons, onClose, d
           : { classic: true, word: POTION_DOOR_WORDS.rank(potion.name, potion.rank) };
       if (!stored && fee > totalGoldAmount(player)) return { classic: true, word: POTION_DOOR_WORDS.fee(fee) };
       return { wait: POTION_DOOR_WORDS.brewing(), answer: d.brew(potion.id, keys) };
+    },
+    /**
+     * The classic mix asked of the realm where acts go through a home (systems/item/craftAsk.js): the window's door
+     * shape, `{ wait, answer }`, its answer `{ ok, text }` with `word` (why it earned nothing) on the yes. Null where the
+     * mix is the page's own. @param {any[]} cauldron @param {string} [word]
+     */
+    mixAsk: (cauldron, word = '') => {
+      const realm = craftDoorPresses({ payer: () => player, mix: null });
+      if (!realm.mix) return null;
+      const asked = realm.mix(cauldron);
+      return {
+        wait: asked.wait,
+        answer: asked.answer.then((/** @type {any} */ r) => {
+          if (r.ok) surface();
+          return r.ok ? { ok: true, text: word } : { ok: false, text: r.text };
+        }),
+      };
     },
     /** AUDIT 26 F201: MakePotionService (:670-686) scans pack AND wagon for any ingredient (BAG1: and the bag) - and at an
      *  alchemy station, POTION-DOOR, the Stores' ingredients count as well. */
