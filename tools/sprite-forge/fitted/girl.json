@@ -271,7 +271,9 @@
   "d1ca70b71e73": []
  },
  "lean_cane": {
-  "20adeb7c9862": [],
+  "20adeb7c9862": [
+   "prop_cane"
+  ],
   "ad16db56202e": [
    "belt",
    "boots",
@@ -287,7 +289,6 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_cane",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",

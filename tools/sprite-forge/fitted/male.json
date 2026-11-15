@@ -25850,7 +25850,6 @@
  },
  "warcry_bow": {
   "44733f87586c": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -25990,7 +25989,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -26163,26 +26161,30 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
    "wrap_plated"
   ],
   "b763902ca1ec": [
+   "anticlere_surcoat",
    "bow_short_orcish",
    "bracers",
    "face_leather",
-   "gauntlets_daedric"
+   "formal_tunic_drape",
+   "gauntlets_daedric",
+   "wrap_drape"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "anticlere_surcoat",
    "bracers",
    "face_leather",
+   "formal_tunic_drape",
    "gauntlets_daedric",
    "sheath_crossbow_elven_tower",
-   "slung_shield_kite_elven"
+   "slung_shield_kite_elven",
+   "wrap_drape"
   ],
   "6b9e8aff8e6a": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
@@ -26303,7 +26305,6 @@
    "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
-   "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
@@ -26595,7 +26596,6 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
    "wrap_plated"
   ]
  }
