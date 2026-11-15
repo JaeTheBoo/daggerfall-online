@@ -179,6 +179,7 @@ test('cell pace: a long placement stands on a cause: the far pixel of a journey 
   const p = new PlaceCauses({ level: { roomKey: CELL, field: true }, room: CELL });
   p.journeyTo(PX, 0);
   assert.equal(p.of([PX[0] * M - JOURNEY_EDGE_M - 1, 0, there[2]], 0, 1), null, 'past its edge');
+  assert.equal(p.of([PX[0] * M - 400, 0, there[2]], 0, 1), null, 'nor in the next pixel');
   assert.equal(p.of(there, 0, JOURNEY_LAND_MS + 1), null, 'past its while');
   assert.equal(p.of(there, 0, 1), 'journey');
   assert.equal(p.of(there, 0, 2), null, 'once');
