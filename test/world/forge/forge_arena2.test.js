@@ -1,4 +1,4 @@
-// The Forge on the game's own dungeons: a crypt's, a cave's and a castle's squares laid in Forge blocks, read by the
+// The Forge on the game's own dungeons: six dungeons of five types laid in Forge blocks, read by the
 // layout and the collider the host builds, every marker on a floor, the way in on its own floor with a way out beside it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,10 +23,13 @@ test('Forge dungeons on ARENA2: laid by the host\'s own layout, every marker on 
   for (const [region, name] of [
     ['Daggerfall', 'Castle Necromoghan'],
     ['Daggerfall', 'Privateer\'s Hold'],
-    ['Wayrest', 'Castle Wayrest'],
+    ['Daggerfall', 'Alabywyr\'s Gaol'],
+    ['Daggerfall', 'Chrystyna Cultus'],
+    ['Daggerfall', 'Yagrugoth'],
+    ['Wayrest', 'Woodborne Hall'],
   ]) {
     const loc = data.maps.getLocationByName(region, name);
-    if (!loc?.hasDungeon) continue;
+    assert.ok(loc?.hasDungeon, `${region}/${name}: a dungeon`);
     const forged = forgeLocation(loc);
     const out = layoutDungeon(forged, data.blocks, getModel);
     assert.ok(out.blocks.length >= 1 && out.blocks.every((b) => isForgeName(b.name)), `${name}: Forge blocks`);
