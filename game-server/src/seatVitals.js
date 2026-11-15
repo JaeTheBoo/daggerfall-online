@@ -24,7 +24,7 @@ import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { ALLY_RANGE_REACH } from '../../src/systems/allyCast.js';
 import { take } from './bucket.js';
 import { guardBookOf, guardState, struck, allow, shieldRaised, wardRaised } from './seatGuards.js';
-import { tellDeath } from './seatEvents.js';
+import { tellDeath, tellRaised } from './seatEvents.js';
 import { isPrivateersHold } from '../../src/systems/startDungeon.js';
 import { PRIVATEERS_HOLD_MAP_ID } from '../../src/world/dungeon/dungeonTextures.js';
 import { takeVitals } from './vitalsCarry.js';
@@ -452,6 +452,8 @@ export class RoomVitals {
     L.hp = L.joinCap = respawnHealth(L.max);
     L.rose++;
     this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose where it fell, at ${L.hp} health, ${why}`);
+    // the Resurrect spares the death's toll: the home gives it back on the server's own word that it raised
+    if (this.enforce && why === 'raised') tellRaised(seat);
   }
 
   /** A dead count whose seat joined again and whose page stands: alive at half its maximum, as a respawn leaves it. */
@@ -492,8 +494,15 @@ export class RoomVitals {
     const L = seat.vitals;
     if (!L || L.unrisenAt == null || L.toldAgain || nowMs - L.unrisenAt < VIT_UNRISEN_MS) return;
     L.toldAgain = true;
+    if (this.refuseRise) this._diedAgain(L, seat);
     if (this.refuseRise) return void seat.send?.({ t: 'vit', w: this._word(L, 0), d: 1 });
     if (L.stayedN++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} stayed after it rose where it fell with no Resurrect heard: GS_RISE=refuse would have called it dead again`);
+  }
+
+  /** A rise refused is a fresh death: counted, and its home takes the death's toll again. */
+  _diedAgain(L, seat) {
+    L.deaths++;
+    tellDeath(seat);
   }
 
   /**

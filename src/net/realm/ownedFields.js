@@ -25,8 +25,9 @@ export const OWN_MODES = Object.freeze(['page', 'measure', 'server']);
 export const OWN_SERVER_GROUPS = Object.freeze(['skills']);
 /** The events the game server sends: a loot take, skill uses it saw, a kill it credited, a death it called, and who
  *  plays the character (ownSeats.js). A worn set it judged (`wear`) moves no value of the copy: its home lays it on the
- *  save it holds (server/src/characterHome.js). */
-export const OWN_EVENT_KINDS = Object.freeze(['loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS, 'wear']);
+ *  save it holds (server/src/characterHome.js). A dead seat raised by a Resurrect it heard (`raised`) gets back what
+ *  its death took (deathToll.js). */
+export const OWN_EVENT_KINDS = Object.freeze(['loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS, 'wear', 'raised']);
 /** The most differences one comparison lists in a group; past it the group says how many more. */
 export const OWN_DIFF_MAX = 64;
 /**

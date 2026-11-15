@@ -30,6 +30,7 @@ import { placePieces } from '../net/realm/pieceBook.js';
 import { tellHeldWaits, forgetHeldWaits } from '../systems/heldWaits.js';
 import { openCurseBookDoor } from '../systems/spell/curseBookAsk.js';
 import { placeChange } from '../net/realm/homeChange.js';
+import { setDeathHome, deathHomeLeft, deathChangeTold } from '../systems/deathPenalty.js';
 import { setPracticeHome } from '../systems/practiceDoor.js';
 import { askLessons } from '../systems/trainAct.js';
 
@@ -139,6 +140,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
     setStockHome(null);
     setPracticeHome(false);
     openCurseBookDoor(null);
+    setDeathHome(null);
     const base = joinBases.get(o?.lease) ?? null;
     joinBases.delete(o?.lease);
     let leaving = false;
@@ -163,6 +165,8 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
     // gold the home's change moved is no payment of the page's (gainGate.js goldRead)
     goldPlaced((Number.isSafeInteger(ch?.c) ? ch.c : 0) + (Number.isSafeInteger(ch?.p) ? ch.p : 0));
     if ((ch?.x || ch?.b) && placePieces(entity, ch)) packTold();
+    // a death's toll the home took, or a Resurrect's give-back: the page says the home's word (deathPenalty.js)
+    deathChangeTold(ch);
   };
   setActHome(s, entity);
   setGainHome(s, entity);
@@ -175,9 +179,11 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   setQuestHome(boot.claims === 'on' || boot.claims === 'log' ? s : null, boot.qs);
   // a home that holds no rules stocks nothing: the page rolls its shelves as it always did (stockLists.js)
   setStockHome(boot.claims === 'on' || boot.claims === 'log' ? s : null, entity);
+  // a home that holds the rules takes a death's toll off the purse it holds, and the page takes none of its own
+  setDeathHome(boot.claims === 'on' || boot.claims === 'log' ? s : null);
   // the watch and the gate end with their session, once its last save has gone
   const left = s.leave;
-  s.leave = (/** @type {any} */ a) => Promise.resolve(left.call(s, a)).finally(() => { gainLeft(s); packLeft(s); sheetLeft(s); portalLeft(s); questLeft(s); stockLeft(s); });
+  s.leave = (/** @type {any} */ a) => Promise.resolve(left.call(s, a)).finally(() => { gainLeft(s); packLeft(s); sheetLeft(s); portalLeft(s); questLeft(s); stockLeft(s); deathHomeLeft(s); });
   setPracticeHome(true);
   // a quest's lesson the last session could not take is asked of this one
   askLessons(entity, true);
