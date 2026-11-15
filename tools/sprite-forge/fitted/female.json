@@ -18701,7 +18701,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -18714,7 +18713,8 @@
    "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ]
  },
  "play_flute": {
