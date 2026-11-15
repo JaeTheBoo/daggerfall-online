@@ -3,7 +3,7 @@
 // told as a numbered change, the producers' sequences ride the save across a checkout, and the uses heard while no
 // character is held wait for the next checkout. The home's object state and its sockets are fakes of the runtime's
 // calls, as in charhome_events.test.js.
-import { test } from 'node:test';
+import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../../server-account/src/index.js';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
@@ -791,6 +791,15 @@ test("home law: a page of the law before paid sessions, spells, services, journe
   assert.ok(home.held, 'checked out for the page of this law');
 });
 
+/** Charing's bank and a bank of region 64, as the relay names their rooms, and the judge's reading of each. */
+const BANK = 'interior:m4326545.66833';
+const BANK_64 = 'interior:m4326545.1';
+const bankPlaces = (/** @type {string} */ room) =>
+  room === BANK || room === BANK_64
+    ? { room, kind: /** @type {const} */ ('interior'), regionIndex: room === BANK ? 17 : 64, mapPixel: null, mapId: null, building: { type: 3, quality: 10, factionId: null } }
+    : null;
+afterEach(() => setActPlaces(null));
+
 test('home gold: the boot is asked once a checkout, and marks the deeds crossed once (mutants: ask the boot twice)', async () => {
   const { player, hello, judge } = await stood({ judged: true });
   const a = await player('Aldric');
@@ -830,9 +839,12 @@ test("home gold: a loot's coin heard after a let-go waits, and the next checkout
 });
 
 test('home gold: a deposit is judged, numbered and placed once; a checkpoint queued before its answer and a restart after keep the vault right (mutants: skip the re-apply)', async () => {
-  const { S, player, hello, ck, judge, act, homes } = await stood({ judged: true });
+  const { S, player, hello, ck, judge, act, homes, seat } = await stood({ judged: true });
   const a = await player('Aldric');
   const { home, ws, state } = await hello(a);
+  // an account's acts stand at a bank of its region: the relay seats the character in one, and the judge reads it
+  setActPlaces(bankPlaces);
+  await seat(home, a, BANK_64);
   const base = goldOf(ws.ready());
   const tn = ws.all('ready')[0].tn;
   const page = freshSave({ name: 'Aldric', characterId: a.character, goldPieces: base });
@@ -858,9 +870,12 @@ test('home gold: a deposit is judged, numbered and placed once; a checkpoint que
 });
 
 test("home gold: a checkpoint and a lend while an act's judge runs: the checkpoint is answered, never busy, and the lend waits for the act's write (mutants: answer busy to a checkpoint; clear acting before the write)", async () => {
-  const { player, hello, ck, judge, act } = await stood({ judged: true });
+  const { player, hello, ck, judge, act, seat } = await stood({ judged: true });
   const a = await player('Aldric');
   const { home, ws } = await hello(a);
+  // an account's acts stand at a bank of its region: the relay seats the character in one, and the judge reads it
+  setActPlaces(bankPlaces);
+  await seat(home, a, BANK);
   const base = goldOf(ws.ready());
   const tn = ws.all('ready')[0].tn;
   let release = () => {};
@@ -885,9 +900,12 @@ test("home gold: a checkpoint and a lend while an act's judge runs: the checkpoi
 });
 
 test('home gold: a paid act asked again by its id is answered from what the home kept, and runs once', async () => {
-  const { player, hello, ck, judge, act } = await stood({ judged: true });
+  const { player, hello, ck, judge, act, seat } = await stood({ judged: true });
   const a = await player('Aldric');
   const { home, ws } = await hello(a);
+  // an account's acts stand at a bank of its region: the relay seats the character in one, and the judge reads it
+  setActPlaces(bankPlaces);
+  await seat(home, a, BANK);
   const base = goldOf(ws.ready());
   const tn = ws.all('ready')[0].tn;
   await ck(home, ws, 1, freshSave({ name: 'Aldric', characterId: a.character, goldPieces: base }), tn);
@@ -906,9 +924,12 @@ test('home gold: a paid act asked again by its id is answered from what the home
 });
 
 test('home gold: a checkpoint that spends the coin while the judge runs leaves the act short, and the page is asked to ask again', async () => {
-  const { player, hello, ck, judge, act } = await stood({ judged: true });
+  const { player, hello, ck, judge, act, seat } = await stood({ judged: true });
   const a = await player('Aldric');
   const { home, ws } = await hello(a);
+  // an account's acts stand at a bank of its region: the relay seats the character in one, and the judge reads it
+  setActPlaces(bankPlaces);
+  await seat(home, a, BANK);
   const base = goldOf(ws.ready());
   const tn = ws.all('ready')[0].tn;
   let release = () => {};
