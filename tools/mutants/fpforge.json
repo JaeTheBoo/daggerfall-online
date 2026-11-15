@@ -57,8 +57,8 @@
   {
     "name": "FPFORGE-unlisted",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    const e =\n      studioFile(path) ??\n      forgeCifFile(path) ??\n      forgeCifLayerFile(path) ??\n      forgeLayerFile(path)",
-    "new": "    const e =\n      studioFile(path) ??\n      forgeLayerFile(path)",
+    "old": "  const entry =\n    studioFile(path) ??\n    forgeCifFile(path) ??\n    forgeCifLayerFile(path) ??\n    forgeLayerFile(path)",
+    "new": "  const entry =\n    studioFile(path) ??\n    forgeLayerFile(path)",
     "tests": [
       "test/combat/forge_firstperson.test.js"
     ]

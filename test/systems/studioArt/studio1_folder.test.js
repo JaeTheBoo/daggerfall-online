@@ -8,12 +8,14 @@
 //       the studio's limits, a slot painted twice, a stray file in the studio's own folder - each refused and said;
 //       with no roster, nothing is served
 //   F3  a PNG's size off its header
-//   F4  the plugin: the build writes the listing beside the pictures, the dev server answers it fresh at its path and
-//       passes every other ask on; each problem said
+//   F4  the plugin: the build writes the listing beside the pictures, the dev server answers the listing it keeps at its
+//       path, makes it again when a picture is dropped in, and passes every other ask on; each problem said once
 //   F5  the check decodes every picture whole, and notes a picture whose shape is not its slot's
 //   F6  the slots: every model the port paints itself, each slot's key read back off its template's name, its picture
 //       its size, every paint of every wagon a slot of its own; each `painted` model's host paints through wearPainted
 //       (studioArt.js) and each `vendor` one stands on the texture door
+//   F7  the kept listing, read many pictures at once, is the listing exactly, and stays so as a picture is changed,
+//       broken or taken away
 //
 // The trees and pictures are the test's own: no game data (Port-Doctrine).
 import { test } from 'node:test';
@@ -24,7 +26,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writePng } from '../../../tools/pngIO.mjs';
 import {
-  studioListing, studioArtIndex, studioIndexJson, pngSize, STUDIO_TREE, STUDIO_INDEX_PATH, STUDIO_MAX_SIDE, STUDIO_MAX_BYTES,
+  studioListing, studioListingKept, studioArtIndex, studioIndexJson, pngSize, STUDIO_TREE, STUDIO_INDEX_PATH, STUDIO_MAX_SIDE, STUDIO_MAX_BYTES,
 } from '../../../scripts/studioArtIndex.mjs';
 import { checkStudio } from '../../../tools/studioArt.mjs';
 import { studioFile, STUDIO_DIR, STUDIO_INDEX } from '../../../src/systems/studioArt/studioArt.js';
@@ -109,8 +111,9 @@ test('STUDIO1 F3: a PNG\'s size off its header, and nothing off bytes that are n
   assert.equal(pngSize(null), null);
 });
 
-test('STUDIO1 F4: the plugin - the build writes the listing beside the pictures, the dev server answers it fresh at its path and passes every other ask on', () => {
+test('STUDIO1 F4: the plugin - the build writes the listing beside the pictures, the dev server answers the listing it keeps, makes it again when a picture is dropped in, and passes every other ask on', async () => {
   const root = tree({ 'Redclaw/38181_1-0.png': png(4, 4), 'Redclaw/oops.png': png(4, 4) });
+  let close = () => {};
   try {
     const plugin = studioArtIndex(root);
     const emitted = [], warned = [];
@@ -119,25 +122,40 @@ test('STUDIO1 F4: the plugin - the build writes the listing beside the pictures,
     assert.deepEqual(JSON.parse(emitted[0].source), { studio: 1, files: ['Redclaw/38181_1-0.png'] });
     assert.equal(warned.length, 1);
     assert.match(warned[0], /^\[studio\] Redclaw\/oops\.png:/);
-    let use;
+    let use, changed;
     const logged = [];
-    plugin.configureServer({ middlewares: { use: (fn) => { use = fn; } }, config: { logger: { warn: (w) => logged.push(w) } } });
+    plugin.configureServer({
+      middlewares: { use: (fn) => { use = fn; } },
+      config: { logger: { warn: (w) => logged.push(w) } },
+      watcher: { on: (event, fn) => { if (event === 'all') changed = fn; } },
+      httpServer: { once: (event, fn) => { if (event === 'close') close = fn; } },
+    });
     assert.equal(STUDIO_INDEX_PATH, '/art/studio/index.json');
-    const ask = (url) => {
-      const res = { headers: {}, body: null, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } };
-      let passed = false;
-      use({ url }, res, () => { passed = true; });
-      return { res, passed };
-    };
-    writeFileSync(join(root, STUDIO_TREE, 'Redclaw/38181_2-0.png'), png(4, 4));   // dropped in while the server runs
-    const a = ask('/art/studio/index.json?t=1');
+    const ask = (url) => new Promise((done) => {
+      const res = { headers: {}, body: null, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; done({ res, passed: false }); } };
+      use({ url }, res, () => done({ res, passed: true }));
+    });
+    const a = await ask('/art/studio/index.json?t=1');
     assert.equal(a.passed, false);
-    assert.deepEqual(JSON.parse(a.res.body).files, ['Redclaw/38181_1-0.png', 'Redclaw/38181_2-0.png'], 'fresh at every ask');
+    assert.deepEqual(JSON.parse(a.res.body).files, ['Redclaw/38181_1-0.png'], 'the first listing, waited for');
     assert.equal(a.res.headers['Content-Type'], 'application/json');
     assert.equal(a.res.headers['Cache-Control'], 'no-store');
-    assert.equal(logged.length, 1, 'the problem said in the log');
-    for (const other of ['/art/studio/Redclaw/38181_1-0.png', '/play/index.html', '/art/studio/index.jsonx']) assert.equal(ask(other).passed, true, other);
-  } finally { rmSync(root, { recursive: true, force: true }); }
+    const dropped = join(root, STUDIO_TREE, 'Redclaw/38181_2-0.png');
+    writeFileSync(dropped, png(4, 4));   // dropped in while the server runs
+    changed('add', dropped);
+    let files = [];
+    for (let i = 0; i < 100 && files.length < 2; i++) {
+      files = JSON.parse((await ask('/art/studio/index.json')).res.body).files;
+      if (files.length < 2) await new Promise((r) => setTimeout(r, 50));
+    }
+    assert.deepEqual(files, ['Redclaw/38181_1-0.png', 'Redclaw/38181_2-0.png'], 'worn on a later load');
+    assert.equal(logged.length, 1, 'the problem said in the log, once');
+    assert.match(logged[0], /^\[studio\] Redclaw\/oops\.png:/);
+    for (const other of ['/art/studio/Redclaw/38181_1-0.png', '/play/index.html', '/art/studio/index.jsonx']) assert.equal((await ask(other)).passed, true, other);
+  } finally {
+    close();
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test('STUDIO1 F5: the check decodes every picture whole, and notes a picture whose shape is not its slot\'s', async () => {
@@ -191,4 +209,35 @@ test('STUDIO1 F6: the slots - every model the port paints itself, each key read 
     else assert.match(src(STANDS[set.id][0]), STANDS[set.id][1], `${set.id}: on the texture door's vendor tier, where the studio outranks it`);
   }
   assert.deepEqual(STUDIO_SETS.map((s) => s.id).sort(), [...Object.keys(DOORS), ...Object.keys(STANDS)].sort(), 'every set has its door');
+});
+
+test('STUDIO1 F7: the kept listing, read many pictures at once, is the listing exactly, and stays so as a picture is changed, broken or taken away', async () => {
+  const root = tree({
+    'trashBattery/wagons/38181_1-0--cart-side.png': png(64, 64),
+    'trashBattery/38181_11-0.png': png(2048, 1024),
+    'trashBattery/wip.psd': 'layers',
+    'trashBattery/cart.png': png(4, 4),
+    'stranger/38181_2-0.png': png(4, 4),
+    'Redclaw/38181_1-0.png': png(4, 4),
+    'Redclaw/38181_3-0.png': header(STUDIO_MAX_SIDE + 1, 64),
+    'Redclaw/38181_4-0.png': 'not a picture',
+    'Redclaw/38181_5-0.png': Buffer.concat([png(4, 4), Buffer.alloc(STUDIO_MAX_BYTES)]),
+    'Redclaw/38181_6-0.png': header(0, 64),
+    'stray.png': png(4, 4),
+  });
+  try {
+    const kept = new Map();
+    assert.deepEqual(await studioListingKept(root, kept), studioListing(root), 'the same files, problems and roster, in the same order');
+    assert.equal(kept.size, 7, 'every picture its name lets in, read once and kept');
+    const unchanged = kept.get('trashBattery/38181_11-0.png');
+    const dir = join(root, STUDIO_TREE);
+    writeFileSync(join(dir, 'Redclaw/38181_1-0.png'), 'broken now');
+    writeFileSync(join(dir, 'Redclaw/38181_4-0.png'), png(8, 8));
+    rmSync(join(dir, 'Redclaw/38181_6-0.png'));
+    const again = await studioListingKept(root, kept);
+    assert.deepEqual(again, studioListing(root), 'what changed is read again');
+    assert.ok(again.files.includes('Redclaw/38181_4-0.png') && !again.files.includes('Redclaw/38181_1-0.png'), 'the mended picture is worn, the broken one is not');
+    assert.equal(kept.get('trashBattery/38181_11-0.png'), unchanged, 'a picture unchanged since is not read again');
+    assert.ok(!kept.has('Redclaw/38181_6-0.png'), 'a picture taken away is not kept');
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });

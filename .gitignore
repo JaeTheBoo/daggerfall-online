@@ -6,6 +6,9 @@ dist/
 dist-gun/
 dist-pistol/
 .DS_Store
+# a machine's own settings for the dev server (ARENA2_PATH), read by vite.config.js
+.env.local
+.env.*.local
 
 # Original game data - freeware but not redistributable. NEVER commit.
 ARENA2/

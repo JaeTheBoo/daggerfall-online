@@ -67,7 +67,7 @@ test('CLIP: every forged first-person picture holds all its weapon draws: no edg
       const p = readPng(bytes), at = pngOffset(bytes);
       assert.ok(at, `${name}: its place written in`);
       const box = pngBox(bytes);
-      const [left, top, right] = moved(spec, r) ? ROOM.map((v) => v || 0) : [0, 0, 0];
+      const [left, top, right] = recordOf(spec, r)?.room ?? (moved(spec, r) ? ROOM.map((v) => v || 0) : [0, 0, 0]);   // a record's own room first
       const [atLeft, atTop] = [left ? -left : 0, top ? -top : 0];   // the room's edges past the screen (never -0)
       const edge = { left: at.x, top: at.y, right: at.x + p.width, foot: at.y + p.height };
       assert.equal(edge.foot, H, `${name}: on the screen's foot`);

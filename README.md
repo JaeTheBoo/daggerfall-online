@@ -55,7 +55,7 @@ they are fixed.
 
 Node 20.19+ or 22.12+ (Vite 8's floor; CI runs 22).
 
-- `npm run dev` - Vite dev server
+- `npm run dev` - Vite dev server (ARENA2 from `ARENA2_PATH` or a gitignored `.env.local`; `bible/Home.md`, Dev server)
 - `npm test` - Node test runner
 - `npm run build` - production build
 - `npm run lint` - eslint over `src/` (no-undef, no-dupe-keys, ...)

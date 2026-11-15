@@ -113,8 +113,8 @@
   {
     "name": "STUDIO1-a-stranger-worn",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    if (!folders.has(artist)) {",
-    "new": "    if (false) {",
+    "old": "  if (!folders.has(artist)) {",
+    "new": "  if (false) {",
     "tests": [
       "test/systems/studioArt/studio1_folder.test.js"
     ]
@@ -122,8 +122,8 @@
   {
     "name": "STUDIO1-any-file-worn",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    if (!/\\.png$/i.test(path)) {",
-    "new": "    if (false) {",
+    "old": "  if (!/\\.png$/i.test(path)) {",
+    "new": "  if (false) {",
     "tests": [
       "test/systems/studioArt/studio1_folder.test.js"
     ]
@@ -131,7 +131,7 @@
   {
     "name": "STUDIO1-a-slot-painted-twice",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    if (keys.has(e.key)) {",
+    "old": "    if (keys.has(key)) {",
     "new": "    if (false) {",
     "tests": [
       "test/systems/studioArt/studio1_folder.test.js"
@@ -140,8 +140,8 @@
   {
     "name": "STUDIO1-no-side-limit",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE || size.height > STUDIO_MAX_SIDE) {",
-    "new": "    if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE * 2 || size.height > STUDIO_MAX_SIDE) {",
+    "old": "  if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE || size.height > STUDIO_MAX_SIDE)",
+    "new": "  if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE * 2 || size.height > STUDIO_MAX_SIDE)",
     "tests": [
       "test/systems/studioArt/studio1_folder.test.js"
     ]
@@ -149,8 +149,8 @@
   {
     "name": "STUDIO1-no-byte-limit",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    if (bytes > STUDIO_MAX_BYTES) {",
-    "new": "    if (false) {",
+    "old": "  if (bytes > STUDIO_MAX_BYTES)\n",
+    "new": "  if (false)\n",
     "tests": [
       "test/systems/studioArt/studio1_folder.test.js"
     ]
@@ -158,8 +158,8 @@
   {
     "name": "STUDIO1-a-stray-file-unsaid",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "      if (path !== STUDIO_ROSTER && path !== STUDIO_README)",
-    "new": "      if (false)",
+    "old": "    if (path === STUDIO_ROSTER || path === STUDIO_README) return null;",
+    "new": "    if (true) return null;",
     "tests": [
       "test/systems/studioArt/studio1_folder.test.js"
     ]
@@ -806,8 +806,8 @@
   {
     "name": "STUDIO1-segments-unread",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    if (path.split('/').some((n) => !STUDIO_NAME.test(n) || STUDIO_RESERVED.test(n))) {",
-    "new": "    if (false) {",
+    "old": "  if (path.split('/').some((n) => !STUDIO_NAME.test(n) || STUDIO_RESERVED.test(n))) {",
+    "new": "  if (false) {",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]
@@ -815,8 +815,8 @@
   {
     "name": "STUDIO1-a-link-worn",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    if (link) {",
-    "new": "    if (false) {",
+    "old": "  if (link) {",
+    "new": "  if (false) {",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]
@@ -878,8 +878,8 @@
   {
     "name": "STUDIO1-max-bytes-ge",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    if (bytes > STUDIO_MAX_BYTES) {",
-    "new": "    if (bytes >= STUDIO_MAX_BYTES) {",
+    "old": "  if (bytes > STUDIO_MAX_BYTES)\n",
+    "new": "  if (bytes >= STUDIO_MAX_BYTES)\n",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]
@@ -887,8 +887,8 @@
   {
     "name": "STUDIO1-png-ext-case",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    if (!/\\.png$/i.test(path)) {",
-    "new": "    if (!/\\.png$/.test(path)) {",
+    "old": "  if (!/\\.png$/i.test(path)) {",
+    "new": "  if (!/\\.png$/.test(path)) {",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]
@@ -896,8 +896,8 @@
   {
     "name": "STUDIO1-height-zero-ok",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE || size.height > STUDIO_MAX_SIDE) {",
-    "new": "    if (!size.width || size.width > STUDIO_MAX_SIDE || size.height > STUDIO_MAX_SIDE) {",
+    "old": "  if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE || size.height > STUDIO_MAX_SIDE)",
+    "new": "  if (!size.width || size.width > STUDIO_MAX_SIDE || size.height > STUDIO_MAX_SIDE)",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]
@@ -905,8 +905,8 @@
   {
     "name": "STUDIO1-height-unbounded",
     "file": "scripts/studioArtIndex.mjs",
-    "old": "    if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE || size.height > STUDIO_MAX_SIDE) {",
-    "new": "    if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE) {",
+    "old": "  if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE || size.height > STUDIO_MAX_SIDE)",
+    "new": "  if (!size.width || !size.height || size.width > STUDIO_MAX_SIDE)",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]
@@ -950,8 +950,8 @@
   {
     "name": "STUDIO1-plugin-unwired",
     "file": "vite.config.js",
-    "old": "  plugins: [forgeWebp(), arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), artIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait()],",
-    "new": "  plugins: [forgeWebp(), arena2DevServer(), buildTagMeta(), landingHtml(), artIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait()],",
+    "old": "  plugins: [forgeWebp(), arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), artIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), devGlobUrls(), noImportedTopLevelAwait()],",
+    "new": "  plugins: [forgeWebp(), arena2DevServer(), buildTagMeta(), landingHtml(), artIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), devGlobUrls(), noImportedTopLevelAwait()],",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]

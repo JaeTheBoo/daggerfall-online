@@ -256,7 +256,12 @@ export async function loadPistoletArt(
     unionBox: { x: 0, y: 0, w: union.w * scale, h: union.h * scale },
     native: { w: union.w, h: union.h }, // AUDIT PISTOLET B4: the textures' own size - the glow's field is laid in it, not in design pixels
     muzzle,
-    pose: { widthPct: anchorW / 320, raise: place.raise, offset: place.offset, designScale: !!forged }, // AUDIT PISTOLET B5: the offset too - a tuned one moves the game, not only the lab
+    pose: {
+      widthPct: anchorW / 320,
+      raise: place.raise,
+      offset: place.offset,
+      ...(forged ? { designScale: true } : {}),
+    }, // AUDIT PISTOLET B5: the offset too - a tuned one moves the game, not only the lab
     // the carry at a run is the forge's alone: never over the player's own strip, nor with the forge's art off
     sprint: forged
       ? await loadGunSprint(renderer, 'pistolet', {
