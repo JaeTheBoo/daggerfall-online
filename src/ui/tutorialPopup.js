@@ -64,7 +64,7 @@ export const WATCH_MS = 1000;
 /** The caption under the enhanced panel. */
 export const TUTORIAL_HINT = 'click or press any key';
 
-export const TUTORIAL_STYLE_ID = 'dfo-tutorial-style';
+export const TUTORIAL_STYLE_ID = 'daggerfall-online-tutorial-style';
 const TUTORIAL_CSS = `
 .notice-row.tut-title { color: rgb(243,239,44); font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase;
   text-shadow: 2px 2px 0 rgb(93,77,12); }

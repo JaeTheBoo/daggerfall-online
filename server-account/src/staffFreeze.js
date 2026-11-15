@@ -1,6 +1,6 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
-// STAFF-PANEL5-FREEZE (2026-10-22; design doc "DFO Staff Panel: design", Freeze player, and its weak spots) - FREEZE PLAYER
+// STAFF-PANEL5-FREEZE (2026-10-22; design doc "Daggerfall Online Staff Panel: design", Freeze player, and its weak spots) - FREEZE PLAYER
 // AND THE STAFF CHAT, the account service's half.
 //
 // A FREEZE IS A SANCTION OF ITS OWN, beside the mute and the ban: an Admin's

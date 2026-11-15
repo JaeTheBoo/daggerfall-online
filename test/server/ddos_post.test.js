@@ -21,7 +21,7 @@ test('Attack apology: `ddos` gives 500 Aurum and no armory piece; the letter nam
 test('Attack apology: migration 0211 is the tool\'s own statement, to every registered account', () => {
   const mig = src('server-account/migrations/0211_ddos_apology.sql');
   assert.ok(mig.trimEnd().endsWith(ddosPostSql()), 'the tool\'s statement, as it prints it');
-  assert.deepEqual([DDOS_POST.batch, DDOS_POST.gift, DDOS_POST.sender], ['ddos-apology', 'ddos', 'The DFO Team']);
+  assert.deepEqual([DDOS_POST.batch, DDOS_POST.gift, DDOS_POST.sender], ['ddos-apology', 'ddos', 'The Daggerfall Online Team']);
   assert.match(DDOS_POST.body, /500 Aurum is on your account now/);
   assert.doesNotMatch(ddosPostSql(), /handle_lc IN/, 'no account left out');
 });
@@ -47,5 +47,5 @@ test('Attack apology over the accounts that stand, after the two earlier apologi
   assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM server_post WHERE batch = 'ddos-apology'").get().n, 3, 'a letter each, once');
   const box = (await (await s.fetch('https://accounts.invalid/v1/post/box', { headers: { authorization: `Bearer ${a.secret}` } })).json()).post ?? [];
   const letter = box.find((p) => p.subject === DDOS_POST.subject);
-  assert.deepEqual([letter?.gift, letter?.item, letter?.from], ['ddos', null, 'The DFO Team'], JSON.stringify(box));
+  assert.deepEqual([letter?.gift, letter?.item, letter?.from], ['ddos', null, 'The Daggerfall Online Team'], JSON.stringify(box));
 });

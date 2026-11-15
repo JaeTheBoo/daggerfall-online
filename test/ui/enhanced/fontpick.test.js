@@ -1,5 +1,5 @@
 // FONT-PICK (FIELD BUGS 2026-10-13, a player on Gentoo Linux with the Niri compositor under Wayland: "the font selector is
-// a bit buggy on my setup as it has no scrolling ability ... I have 376 fonts recognized by DFO") - pinned. The installed
+// a bit buggy on my setup as it has no scrolling ability ... I have 376 fonts recognized by Daggerfall Online") - pinned. The installed
 // font's list was the browser's own <datalist> popup, a surface the system draws outside the page: it ran off the screen
 // and took no wheel there. It is the page's own list now - under the field, a fixed height that scrolls, filtered by what
 // is typed, each name in its own face, picked by a click or Enter.

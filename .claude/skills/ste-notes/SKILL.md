@@ -1,6 +1,6 @@
 ---
 name: ste-notes
-description: Write or check a pull request's player-facing patch notes for DFO Online. Use when opening or editing a PR description, or when asked for patch notes, release notes or a Discord post about a change.
+description: Write or check a pull request's player-facing patch notes for Daggerfall Online. Use when opening or editing a PR description, or when asked for patch notes, release notes or a Discord post about a change.
 ---
 
 # Patch notes

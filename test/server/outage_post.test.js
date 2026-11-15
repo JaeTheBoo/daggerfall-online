@@ -21,7 +21,7 @@ test('Server issues apology: `outage` gives 200 Aurum and no armory piece; the l
 test('Server issues apology: migration 0210 is the tool\'s own statement, to every registered account', () => {
   const mig = src('server-account/migrations/0210_server_issues_apology.sql');
   assert.ok(mig.trimEnd().endsWith(outagePostSql()), 'the tool\'s statement, as it prints it');
-  assert.deepEqual([OUTAGE_POST.batch, OUTAGE_POST.gift, OUTAGE_POST.sender], ['server-issues-apology', 'outage', 'The DFO Team']);
+  assert.deepEqual([OUTAGE_POST.batch, OUTAGE_POST.gift, OUTAGE_POST.sender], ['server-issues-apology', 'outage', 'The Daggerfall Online Team']);
   assert.match(OUTAGE_POST.body, /200 Aurum is on your account now/);
   assert.doesNotMatch(outagePostSql(), /handle_lc IN/, 'no account left out');
 });
@@ -46,5 +46,5 @@ test('Server issues apology over the accounts that stand, after the maintenance 
   assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM server_post WHERE batch = 'server-issues-apology'").get().n, 3, 'a letter each, once');
   const box = (await (await s.fetch('https://accounts.invalid/v1/post/box', { headers: { authorization: `Bearer ${a.secret}` } })).json()).post ?? [];
   const letter = box.find((p) => p.subject === OUTAGE_POST.subject);
-  assert.deepEqual([letter?.gift, letter?.item, letter?.from], ['outage', null, 'The DFO Team'], JSON.stringify(box));
+  assert.deepEqual([letter?.gift, letter?.item, letter?.from], ['outage', null, 'The Daggerfall Online Team'], JSON.stringify(box));
 });

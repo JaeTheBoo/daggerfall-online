@@ -70,7 +70,7 @@ export const HOURS_FIRST_RECORD =
  *  0188 (`--migration tamriel`) sends it with the deploy; its words and record are FROZEN here, as HOURS_FIRST's. */
 export const TAMRIEL_POST = Object.freeze({
   batch: 'tamriel-portal-stones',
-  sender: 'DFO Team',
+  sender: 'Daggerfall Online Team',
   subject: 'Thank you, and something for the road',
   body: [
     'Thank you for playing, and for sticking with us.',
@@ -81,7 +81,7 @@ export const TAMRIEL_POST = Object.freeze({
     '',
     "We're really glad you're here. See you out there.",
     '',
-    '- DFO Team',
+    '- Daggerfall Online Team',
   ].join('\n'),
 });
 /** TAMRIEL-POST: the stones' record as 0188 sends it - `portalStones(10)` that day (systems/gate/gateSpoils.js), frozen. */
@@ -95,7 +95,7 @@ export const TAMRIEL_POST_RECORD =
 export const THANKS_POST = Object.freeze({
   batch: 'thanks-aurum-spurs',
   gift: 'thanks',
-  sender: 'The DFO Team',
+  sender: 'The Daggerfall Online Team',
   subject: 'Thank you, from all of us',
   body: [
     'Through the good times and the bad, thank you for staying with us. None of this would be possible without your support.',
@@ -105,7 +105,7 @@ export const THANKS_POST = Object.freeze({
     "Let's continue our journey, together.",
     '',
     'With love,',
-    'The DFO Team',
+    'The Daggerfall Online Team',
   ].join('\n'),
 });
 
@@ -114,7 +114,7 @@ export const THANKS_POST = Object.freeze({
 export const MAINTENANCE_POST = Object.freeze({
   batch: 'maintenance-apology',
   gift: 'maintenance',
-  sender: 'The DFO Team',
+  sender: 'The Daggerfall Online Team',
   subject: 'Sorry for the downtime',
   body: [
     "We're sorry for the maintenance and for the time it kept you out of the game. We know how frustrating it is to sit down to play and not be able to get in.",
@@ -124,7 +124,7 @@ export const MAINTENANCE_POST = Object.freeze({
     'Thank you for your patience, and for sticking with us.',
     '',
     'With love,',
-    'The DFO Team',
+    'The Daggerfall Online Team',
   ].join('\n'),
 });
 /** One account's extra 1000 Aurum on top of the apology's 500, with its own letter. Frozen, as the apology is. */
@@ -132,7 +132,7 @@ export const MAINTENANCE_PLUS_POST = Object.freeze({
   batch: 'maintenance-apology-plus',
   gift: 'maintenanceplus',
   handles: 'MarioTheShiba',
-  sender: 'The DFO Team',
+  sender: 'The Daggerfall Online Team',
   subject: 'A little extra, with thanks',
   body: [
     'On top of the 500 Aurum from our maintenance apology, an extra 1,000 Aurum is on your account now - 1,500 in all.',
@@ -140,7 +140,7 @@ export const MAINTENANCE_PLUS_POST = Object.freeze({
     'Thank you for everything you do for the game.',
     '',
     'With love,',
-    'The DFO Team',
+    'The Daggerfall Online Team',
   ].join('\n'),
 });
 
@@ -149,7 +149,7 @@ export const MAINTENANCE_PLUS_POST = Object.freeze({
 export const OUTAGE_POST = Object.freeze({
   batch: 'server-issues-apology',
   gift: 'outage',
-  sender: 'The DFO Team',
+  sender: 'The Daggerfall Online Team',
   subject: 'Sorry for the server issues',
   body: [
     "We're sorry for the recent server issues. We know they got in the way of your time in the game.",
@@ -159,7 +159,7 @@ export const OUTAGE_POST = Object.freeze({
     'Thank you for your patience while we work on it.',
     '',
     'With love,',
-    'The DFO Team',
+    'The Daggerfall Online Team',
   ].join('\n'),
 });
 
@@ -168,7 +168,7 @@ export const OUTAGE_POST = Object.freeze({
 export const DDOS_POST = Object.freeze({
   batch: 'ddos-apology',
   gift: 'ddos',
-  sender: 'The DFO Team',
+  sender: 'The Daggerfall Online Team',
   subject: 'Sorry for the attack on our servers',
   body: [
     'Our servers were hit by a DDoS attack. We know it kept many of you from playing, and we are sorry.',
@@ -178,7 +178,7 @@ export const DDOS_POST = Object.freeze({
     'Thank you for sticking with us through it.',
     '',
     'With love,',
-    'The DFO Team',
+    'The Daggerfall Online Team',
   ].join('\n'),
 });
 

@@ -1,4 +1,4 @@
-// STAFF-PANEL5-FOLLOW (2026-10-22, design doc "DFO Staff Panel: design", Invisible follow, In game: the staff view; the
+// STAFF-PANEL5-FOLLOW (2026-10-22, design doc "Daggerfall Online Staff Panel: design", Invisible follow, In game: the staff view; the
 // weak spots "No camera looks through the player's eyes yet" and "The panel must not lean on game internals") - THE GAME'S
 // HALF: the where note's pace on the session, the hub's `fol` door, the staff hook (net/staffHook.js) and its window
 // door, the host's follow (scenes/staffFollowHost.js), and a /tp answered from a note (net/staffTeleport.js notePlace,

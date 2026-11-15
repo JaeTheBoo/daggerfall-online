@@ -236,7 +236,7 @@ export function damageShieldPool(entity, dmg) {
  */
 let _damageVeto = null;
 const _staff = { god: false, fly: false, noclip: false };   // STAFF1: the staff's switches (setStaffPowers, below) - declared above their readers (BOOT-TDZ)
-/** STAFF-PANEL5-FREEZE (net/staffChat.js; design doc "DFO Staff Panel: design", Freeze player): STAFF FROZE THIS PLAYER until
+/** STAFF-PANEL5-FREEZE (net/staffChat.js; design doc "Daggerfall Online Staff Panel: design", Freeze player): STAFF FROZE THIS PLAYER until
  *  then (epoch seconds) - the relay's word, never saved. While it stands the motor is held as paralysis holds it (every
  *  host's paralysis gate ORs `staffFrozen()`) and no blow is delivered (the veto's door below): "the player can only
  *  look around". Only this screen's - the relay and the account service hold a game that ignores it. */
