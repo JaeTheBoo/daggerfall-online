@@ -86,7 +86,7 @@ test('the dungeon host wires the engine at its doors: built after the api, frame
   assert.match(dc, /delve: delve\.snapshot\(\), engine: dungeonEngine\.snapshot\(\) \}/);
   assert.match(dc, /const otherLayout = extras\.locationKey === _locationKey && \(needsStartWarp\(extras\.smallerDungeonsState, dfLocation\) \|\| !dungeonEngine\.agrees\(extras\.world\?\.engine\?\.print\)\);/);
   assert.match(dc, /if \(extras\.locationKey === _locationKey && !otherLayout\) dungeonEngine\.restore\(extras\.world\?\.engine\);/);
-  assert.match(dc, /hudText\.add\(dungeonEngine\.movedText\(needsStartWarp\(extras\.smallerDungeonsState, dfLocation\)\)\);/);
+  assert.match(dc, /hudText\.add\(dungeonEngine\.movedText\(sizeWarp\(extras\.smallerDungeonsState, dfLocation\)\)\);/, 'the size\'s words for a size\'s warp alone');
   assert.match(dc, /w\.engine = dungeonEngine\.memory\(\);/);
   assert.match(dc, /typeof shared\.world !== 'object' \|\| !dungeonEngine\.agrees\(shared\.world\.engine\?\.print\)\) return false;/);
   assert.match(dc, /dungeonEngine\.applyMemory\(shared\.world\.engine\);\n\s+applyCampMemory\(/);

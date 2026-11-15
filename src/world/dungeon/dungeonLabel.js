@@ -47,7 +47,8 @@ export function dungeonSizeClass(built) {
 /** The size class of the dungeon the room builds online for `loc` (the host's own question to the size law), or null. */
 export function dungeonSizeOnline(loc) {
   if (!loc?.hasDungeon || !loc.dungeon?.blocks?.length) return null;
-  return dungeonSizeClass(dungeonLocationFor(loc, { online: true }));
+  // its size by Daggerfall's own layout at that size: the Forge lays the same squares, its caps left off
+  return dungeonSizeClass(dungeonLocationFor(loc, { online: true, forge: false }));
 }
 
 /** The surfaces' answers, kept per location: a location object is the maps cache's own and its tier and online size

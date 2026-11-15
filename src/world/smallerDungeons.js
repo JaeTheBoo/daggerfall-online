@@ -33,6 +33,7 @@ import { seededFirst } from '../systems/wind/wind.js'; // SD-ONLINE: the port's 
 import { dungeonTier } from '../systems/dungeon/dungeonTier.js'; // AUDIT SD: a Hollow, by the one tier law
 import { curatedLocation, curatedSlot } from './dungeon/curatedSplice.js'; // DELVE II (AUDIT DLV5-6 H1): the curated block, in the location as built
 import { CURATED_RECORDS } from './dungeon/curatedRecords.js';
+import { forgeTakes, forgeLocation } from './forge/forgeDungeon.js'; // THE FORGE: every dungeon in blocks of DFO Online's own
 
 /** QuestSmallerDungeonsState (DaggerfallUnityEnums.cs:758-763) -
  *  NotSet, DISABLED, ENABLED, in that order. F-B3 (self-audit 2): the
@@ -82,6 +83,9 @@ export const MEDIUM_DUNGEONS_STATE = 3;
  *  (distinctInterior, below) - its own value past the online sizes' 4, never a quest's frozen size: the layout the
  *  stamp 3 named laid that block twice, so a save made in it stands at the start rather than in a block that moved. */
 export const MEDIUM_DISTINCT_STAMP = 5;
+/** THE FORGE: a forged build's save stamp - its classic stamp, this times the Forge's version past it - so a save made
+ *  in Daggerfall's layout, or another Forge's, stands at the start rather than in a block that is not there. */
+export const FORGE_STAMP = 16;
 /** The prefs key (the `medium-dungeons` Features row). */
 export const MEDIUM_DUNGEONS_PREF = 'mediumDungeons';
 /** The player's ask, on the enhanced skin. */
@@ -434,9 +438,15 @@ export const dungeonRoomSize = (dfLocation) => {
 export function smallerDungeonsStamp(dfLocation) {
   // DSIZE1: the build, at its own value - MEDIUM-DISTINCT: and a medium build whose interior block was taken again, at
   // its own, so a save made in the layout that laid it twice (3) is another layout's
-  if (isMediumDungeon(dfLocation))
-    return dfLocation.dungeon.distinct === true ? MEDIUM_DISTINCT_STAMP : MEDIUM_DUNGEONS_STATE;
-  return isSmallerDungeon(dfLocation) ? SMALLER_DUNGEONS_STATE.Enabled : SMALLER_DUNGEONS_STATE.Disabled;
+  const classic = isMediumDungeon(dfLocation)
+    ? dfLocation.dungeon.distinct === true
+      ? MEDIUM_DISTINCT_STAMP
+      : MEDIUM_DUNGEONS_STATE
+    : isSmallerDungeon(dfLocation)
+      ? SMALLER_DUNGEONS_STATE.Enabled
+      : SMALLER_DUNGEONS_STATE.Disabled;
+  const forge = dfLocation?.forge;
+  return Number.isInteger(forge) && forge > 0 ? FORGE_STAMP * forge + classic : classic;
 }
 
 /**
@@ -447,14 +457,26 @@ export function smallerDungeonsStamp(dfLocation) {
  * use the setting), never when the layouts agree.
  */
 export function needsStartWarp(savedState, dfLocation) {
-  if (!savedState) return false;
-  if (isMainStoryDungeon(dfLocation?.mapTableData?.mapId)) return false;
+  // THE FORGE: a forged build has a layout no older save knew - a save with no stamp, or a main-story dungeon's, made
+  // in Daggerfall's blocks stands at the start too
+  const forged = Number.isInteger(dfLocation?.forge) && dfLocation.forge > 0;
+  if (!savedState) return forged;
+  if (isMainStoryDungeon(dfLocation?.mapTableData?.mapId) && !forged) return false;
   // DSIZE1: three layouts, so the stamp is compared whole - a save made at one size and loaded at another of the three
   // (or at a value this build does not know) stands at the start; the two DFU values compare as they always did
   return savedState !== smallerDungeonsStamp(dfLocation);
 }
 
-/** The one door the hosts use: the location to BUILD, sized by the law. DSIZE1: at any of the three sizes. */
+/** THE FORGE: is a due warp the size's - the save and the build laid by one Forge, or both by none - rather than a new
+ *  layout's? The warp's words read it (scenes/dungeon/dungeonEngine.js movedText). */
+export function sizeWarp(savedState, dfLocation) {
+  if (!needsStartWarp(savedState, dfLocation)) return false;
+  const forgeOf = (stamp) => (Number.isInteger(stamp) ? Math.floor(stamp / FORGE_STAMP) : 0);
+  return forgeOf(savedState) === forgeOf(smallerDungeonsStamp(dfLocation));
+}
+
+/** The one door the hosts use: the location to BUILD, sized by the law (DSIZE1: at any of the three sizes) and laid in the
+ *  Forge's blocks where the Forge takes it. */
 export function dungeonLocationFor(dfLocation, deps = {}) {
   const size = dungeonSizeFor(dfLocation, deps);
   const built =
@@ -463,8 +485,11 @@ export function dungeonLocationFor(dfLocation, deps = {}) {
       : size === 'medium'
         ? generateMediumDungeon(dfLocation)
         : dfLocation;
-  // DELVE II (AUDIT DLV5-6 H1): and the curated block a game-made dungeon takes, after its size - the layout, the quests'
-  // markers and the room read this one list. The dungeon whole (an instance's, an online quest's) is its own blocks.
+  // THE FORGE: every dungeon it takes is laid in its blocks, after its size - the layout, the quests' markers and the
+  // room read this one list. `forge: false` asks for Daggerfall's own.
+  if (deps.forge !== false && forgeTakes(built)) return forgeLocation(built);
+  // DELVE II (AUDIT DLV5-6 H1): and the curated block a game-made dungeon takes, after its size. The dungeon whole (an
+  // instance's, an online quest's) is its own blocks.
   return deps.whole ? built : curatedLocation(built);
 }
 
@@ -482,6 +507,8 @@ export function builtSizeFor(dfLocation, deps = {}) {
 }
 /** DELVE II (AUDIT DLV5-6 M3): IS ITS PUBLIC ROOM, ONLINE, A LAYOUT OF ITS OWN - built smaller, or whole with a curated
  *  block (its own list's slot: a dungeon built whole lays the location's own blocks) - where a quest's things, laid whole,
- *  never stand (scenes/instanceDoor.js dungeonSite). Builds nothing. */
-export const relaidOnline = (dfLocation) =>
-  builtSizeFor(dfLocation, { online: true }) !== 'full' || curatedSlot(dfLocation, CURATED_RECORDS) != null;
+ *  never stand (scenes/instanceDoor.js dungeonSite). Builds nothing. `deps.forge` as dungeonLocationFor reads it: a
+ *  forged dungeon whole is the Forge's layout of the same squares, so only its size relays it. */
+export const relaidOnline = (dfLocation, deps = {}) =>
+  builtSizeFor(dfLocation, { online: true }) !== 'full' ||
+  (!(deps.forge !== false && forgeTakes(dfLocation)) && curatedSlot(dfLocation, CURATED_RECORDS) != null);

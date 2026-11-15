@@ -86,8 +86,8 @@
   {
     "name": "DSIZE1-the-save-stamped-full",
     "file": "src/world/smallerDungeons.js",
-    "old": "  if (isMediumDungeon(dfLocation))\n    return dfLocation.dungeon.distinct === true ? MEDIUM_DISTINCT_STAMP : MEDIUM_DUNGEONS_STATE;\n  return isSmallerDungeon(dfLocation) ? SMALLER_DUNGEONS_STATE.Enabled : SMALLER_DUNGEONS_STATE.Disabled;",
-    "new": "  return isSmallerDungeon(dfLocation) ? SMALLER_DUNGEONS_STATE.Enabled : SMALLER_DUNGEONS_STATE.Disabled;",
+    "old": "  const classic = isMediumDungeon(dfLocation)\n    ? dfLocation.dungeon.distinct === true\n      ? MEDIUM_DISTINCT_STAMP\n      : MEDIUM_DUNGEONS_STATE\n    : isSmallerDungeon(dfLocation)",
+    "new": "  const classic = isSmallerDungeon(dfLocation)",
     "tests": [
       "test/systems/quest/dsize1_mediumdungeons.test.js"
     ]

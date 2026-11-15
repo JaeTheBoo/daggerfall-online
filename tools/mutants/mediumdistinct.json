@@ -56,8 +56,8 @@
   {
     "name": "MD-the-stamp-unsplit",
     "file": "src/world/smallerDungeons.js",
-    "old": "  if (isMediumDungeon(dfLocation))\n    return dfLocation.dungeon.distinct === true ? MEDIUM_DISTINCT_STAMP : MEDIUM_DUNGEONS_STATE;",
-    "new": "  if (isMediumDungeon(dfLocation)) return MEDIUM_DUNGEONS_STATE;",
+    "old": "    ? dfLocation.dungeon.distinct === true\n      ? MEDIUM_DISTINCT_STAMP\n      : MEDIUM_DUNGEONS_STATE\n",
+    "new": "    ? MEDIUM_DUNGEONS_STATE\n",
     "tests": [
       "test/systems/quest/mediumdistinct.test.js"
     ]

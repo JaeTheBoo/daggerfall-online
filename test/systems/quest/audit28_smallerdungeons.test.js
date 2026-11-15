@@ -104,9 +104,9 @@ test('AUDIT 28 W4: UseSmallerDungeon - the gate order: dungeon, main story, the 
   // NotSet falls through to the setting (an old save's quest).
   assert.equal(useSmallerDungeon(loc(BIG), { questMachine: machine(SMALLER_DUNGEONS_STATE.NotSet), setting: true }), true);
   // The one door: sized when the law says so.
-  const sized = dungeonLocationFor(loc(BIG), { setting: true });
+  const sized = dungeonLocationFor(loc(BIG), { forge: false, setting: true });
   assert.equal(sized.dungeon.blocks.length, 5);
-  assert.equal(dungeonLocationFor(loc(BIG), { setting: false }).dungeon.blocks.length, BIG.length);
+  assert.equal(dungeonLocationFor(loc(BIG), { forge: false, setting: false }).dungeon.blocks.length, BIG.length);
   // The setting is the default source, read live.
   setValue('Experimental', 'SmallerDungeons', true);
   assert.equal(useSmallerDungeon(loc(BIG)), true);
@@ -188,7 +188,7 @@ test('AUDIT 28 F-B2: the quest layer\'s maps sizes getLocation/getLocationByName
   const wrapped = Object.create(proto, { getLocation: { value: () => 'sized' } });
   assert.equal(wrapped.getLocation(), 'sized');
   assert.equal(wrapped.getRegion(), 'r');
-  // And dungeonLocationFor(null) passes null through - getLocation can
+  // And dungeonLocationFor(null, { forge: false }) passes null through - getLocation can
   // answer null and the wrap must not throw on it.
-  assert.equal(dungeonLocationFor(null, { setting: true }), null);
+  assert.equal(dungeonLocationFor(null, { forge: false, setting: true }), null);
 });

@@ -47,8 +47,8 @@
   {
     "name": "FORGE-quest-after-foes",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "  [FORGE_MARK.questSpawn, FORGE_MARK.questSpawn, FORGE_MARK.questItem, FORGE_MARK.questItem].forEach((record, k) =>\n    markAt(record, pickAny(k, true)),\n  );\n  layout.rooms.forEach((area, k) => {",
-    "new": "  layout.rooms.forEach((area, k) => {",
+    "old": "  [FORGE_MARK.questSpawn, FORGE_MARK.questSpawn, FORGE_MARK.questItem, FORGE_MARK.questItem].forEach((record, k) =>\n    markAt(record, pickAny(k, true)),\n  );\n  const people = spec.people ?? [];",
+    "new": "  const people = spec.people ?? [];",
     "tests": [
       "test/world/forge/forge.test.js"
     ]
@@ -94,7 +94,7 @@
   {
     "name": "FORGE-dungeons-never-let-go",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "  while (_dungeons.size > FORGE_KEEP_DUNGEONS) release(_dungeons.keys().next().value);\n",
+    "old": "  while (_made.size > FORGE_KEEP_DUNGEONS) letGoMade(_made.keys().next().value);\n",
     "new": "",
     "tests": [
       "test/world/forge/forge.test.js"
@@ -103,7 +103,7 @@
   {
     "name": "FORGE-let-go-keeps-meshes",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "  for (const id of kept.models) unregisterCustomModel(id);\n",
+    "old": "  for (const id of models) unregisterCustomModel(id);\n",
     "new": "",
     "tests": [
       "test/world/forge/forge.test.js"
@@ -146,5 +146,265 @@
     "tests": [
       "test/world/forge/forge.test.js"
     ]
+  },
+  {
+    "name": "FORGE-DEFAULT-palace-forged",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "  if (TOWNS.has(loc.mapTableData?.locationType)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/world/forge/forge_default.test.js"
+    ],
+    "why": "a palace's court in Forge blocks"
+  },
+  {
+    "name": "FORGE-DEFAULT-made-level-forged",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "  return madeLevelOf(loc) == null && !isArenaFloor(loc) && !loc.arenaUndercroft;",
+    "new": "  return !isArenaFloor(loc) && !loc.arenaUndercroft;",
+    "tests": [
+      "test/world/forge/forge_default.test.js"
+    ],
+    "why": "the Hour, the Spire in Forge blocks"
+  },
+  {
+    "name": "FORGE-DEFAULT-arena-forged",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "  return madeLevelOf(loc) == null && !isArenaFloor(loc) && !loc.arenaUndercroft;",
+    "new": "  return madeLevelOf(loc) == null && !loc.arenaUndercroft;",
+    "tests": [
+      "test/world/forge/forge_default.test.js"
+    ],
+    "why": "the arena's floor in Forge blocks"
+  },
+  {
+    "name": "FORGE-DEFAULT-undercroft-forged",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "  return madeLevelOf(loc) == null && !isArenaFloor(loc) && !loc.arenaUndercroft;",
+    "new": "  return madeLevelOf(loc) == null && !isArenaFloor(loc);",
+    "tests": [
+      "test/world/forge/forge_default.test.js"
+    ],
+    "why": "the fighters' hall in Forge blocks"
+  },
+  {
+    "name": "FORGE-DEFAULT-caps-only-forged",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "  if (!loc?.hasDungeon || !(loc.dungeon?.blocks ?? []).some((b) => !isBorder(b.blockName))) return false;",
+    "new": "  if (!loc?.hasDungeon) return false;",
+    "tests": [
+      "test/world/forge/forge_default.test.js"
+    ],
+    "why": "a dungeon of caps alone forged into nothing"
+  },
+  {
+    "name": "FORGE-DEFAULT-off",
+    "file": "src/world/smallerDungeons.js",
+    "old": "  if (deps.forge !== false && forgeTakes(built)) return forgeLocation(built);\n",
+    "new": "",
+    "tests": [
+      "test/world/forge/forge_default.test.js"
+    ],
+    "why": "the world back on Daggerfall's blocks"
+  },
+  {
+    "name": "FORGE-DEFAULT-switch-deaf",
+    "file": "src/world/smallerDungeons.js",
+    "old": "  if (deps.forge !== false && forgeTakes(built)) return forgeLocation(built);",
+    "new": "  if (forgeTakes(built)) return forgeLocation(built);",
+    "tests": [
+      "test/world/forge/forge_default.test.js"
+    ],
+    "why": "`forge: false` unread"
+  },
+  {
+    "name": "FORGE-DEFAULT-stamp-blind",
+    "file": "src/world/smallerDungeons.js",
+    "old": "  return Number.isInteger(forge) && forge > 0 ? FORGE_STAMP * forge + classic : classic;",
+    "new": "  return classic;",
+    "tests": [
+      "test/world/forge/forge_default.test.js"
+    ],
+    "why": "a save in Daggerfall's layout loaded in place"
+  },
+  {
+    "name": "FORGE-DEFAULT-old-save-kept",
+    "file": "src/world/smallerDungeons.js",
+    "old": "  if (!savedState) return forged;",
+    "new": "  if (!savedState) return false;",
+    "tests": [
+      "test/world/forge/forge_default.test.js"
+    ],
+    "why": "a save from before any stamp loaded in place"
+  },
+  {
+    "name": "FORGE-DEFAULT-story-kept",
+    "file": "src/world/smallerDungeons.js",
+    "old": "  if (isMainStoryDungeon(dfLocation?.mapTableData?.mapId) && !forged) return false;",
+    "new": "  if (isMainStoryDungeon(dfLocation?.mapTableData?.mapId)) return false;",
+    "tests": [
+      "test/world/forge/forge_default.test.js"
+    ],
+    "why": "a main-story save in Daggerfall's blocks loaded in place"
+  },
+  {
+    "name": "FORGE-DEFAULT-size-words",
+    "file": "src/world/smallerDungeons.js",
+    "old": "  return forgeOf(savedState) === forgeOf(smallerDungeonsStamp(dfLocation));",
+    "new": "  return true;",
+    "tests": [
+      "test/world/forge/forge_default.test.js"
+    ],
+    "why": "the size's words for a new layout"
+  },
+  {
+    "name": "FORGE-DEFAULT-kit-unnamed",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "  return { ...loc, forge: FORGE_VERSION, kit: FORGE_VERSION, dungeon: { ...loc.dungeon, blocks } };",
+    "new": "  return { ...loc, forge: FORGE_VERSION, dungeon: { ...loc.dungeon, blocks } };",
+    "tests": [
+      "test/world/forge/forge_default.test.js"
+    ],
+    "why": "the plan's kit blind to the Forge"
+  },
+  {
+    "name": "FORGE-DEFAULT-label-forged",
+    "file": "src/world/dungeon/dungeonLabel.js",
+    "old": "  return dungeonSizeClass(dungeonLocationFor(loc, { online: true, forge: false }));",
+    "new": "  return dungeonSizeClass(dungeonLocationFor(loc, { online: true }));",
+    "tests": [
+      "test/world/forge/forge_default.test.js"
+    ],
+    "why": "the size word counting Forge blocks"
+  },
+  {
+    "name": "FORGE-DEFAULT-relaid-forged",
+    "file": "src/world/smallerDungeons.js",
+    "old": "  (!(deps.forge !== false && forgeTakes(dfLocation)) && curatedSlot(dfLocation, CURATED_RECORDS) != null);",
+    "new": "  curatedSlot(dfLocation, CURATED_RECORDS) != null;",
+    "tests": [
+      "test/world/dlv56_audit.test.js"
+    ],
+    "why": "a forged room called relaid for a curated block it never lays"
+  },
+  {
+    "name": "FORGE-DEFAULT-bench-classic",
+    "file": "src/scenes/delve/delveBench.js",
+    "old": "  const source = classic ? null : maps.getLocationByName(region, name);",
+    "new": "  const source = maps.getLocationByName(region, name);",
+    "tests": [
+      "test/world/dlv5_curated.test.js"
+    ],
+    "why": "`classic` unread on the bench"
+  },
+  {
+    "name": "FORGE-DEFAULT-bench-unforged",
+    "file": "src/scenes/delve/delveBench.js",
+    "old": "  return source && (params.has('forge') || forgeTakes(source)) ? { location: forgeLocation(source) } : null;",
+    "new": "  return source && params.has('forge') ? { location: forgeLocation(source) } : null;",
+    "tests": [
+      "test/world/dlv5_curated.test.js"
+    ],
+    "why": "the bench on Daggerfall's blocks"
+  },
+  {
+    "name": "FORGE-DEFAULT-bench-spawn-classic",
+    "file": "src/scenes/delve/delveBench.js",
+    "old": "    return { location: dungeonLocationFor(clone, { online: params.has('online'), forge: !classic }) };",
+    "new": "    return { location: dungeonLocationFor(clone, { online: params.has('online') }) };",
+    "tests": [
+      "test/world/dlv56_audit.test.js"
+    ],
+    "why": "`classic` unread on a spawn"
+  },
+  {
+    "name": "FORGE-DEFAULT-names-never-let-go",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "  while (_located.size > FORGE_KEEP_LOCATED) letGoLocated(_located.keys().next().value);\n",
+    "new": "",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "every name a session asked after kept"
+  },
+  {
+    "name": "FORGE-PEOPLE-left-behind",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  const people = spec.people ?? [];",
+    "new": "  const people = [];",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "Medora and Gortwog gone from their halls"
+  },
+  {
+    "name": "FORGE-PEOPLE-spec-empty",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "      people: forgePeopleOf(b.blockName),\n",
+    "new": "",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "the spec hands no block its people"
+  },
+  {
+    "name": "FORGE-PEOPLE-foes-in-court",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "    const foes = area.id === exit?.room || area === court ? 0 : Math.max(1, Math.round((area.w * area.d) / 10));",
+    "new": "    const foes = area.id === exit?.room ? 0 : Math.max(1, Math.round((area.w * area.d) / 10));",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "foes laid beside the people"
+  },
+  {
+    "name": "FORGE-PEOPLE-renamed",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "      position: p.seed,\n",
+    "new": "",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a person's name drawn anew"
+  },
+  {
+    "name": "FORGE-PEOPLE-in-the-floor",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "    flat(p.flat[0], p.flat[1], centre(found.cell[0], found.cell[1], found.area.storey, p.lift), {",
+    "new": "    flat(p.flat[0], p.flat[1], centre(found.cell[0], found.cell[1], found.area.storey, MARK_M), {",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a person at a marker's height, sunk or floating"
+  },
+  {
+    "name": "FORGE-PEOPLE-faction-lost",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "      factionOrMobileId: p.faction,\n",
+    "new": "",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "Medora no longer Medora"
+  },
+  {
+    "name": "FORGE-PEOPLE-court-smallest",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  return others.reduce((best, r) => (r.w * r.d > best.w * best.d ? r : best));",
+    "new": "  return others[0];",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "the court any room"
+  },
+  {
+    "name": "FORGE-PEOPLE-court-at-the-door",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  const others = layout.rooms.filter((r) => r.id !== exitRoom);",
+    "new": "  const others = layout.rooms;",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "the people in the way-in room"
   }
 ]

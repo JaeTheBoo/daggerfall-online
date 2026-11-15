@@ -9,6 +9,7 @@ import { curatedSlot, curatedLocation, curatedTakes, CURATED_CHANCE } from '../.
 import { curatedBlockOf, curatedBlockName, curatedRecordError, curatedAnchors } from '../../src/world/dungeon/curatedBlocks.js';
 import { CURATED_RECORDS } from '../../src/world/dungeon/curatedRecords.js';
 import { dungeonLocationFor, dungeonRoomSize, relaidOnline } from '../../src/world/smallerDungeons.js';
+import { isForgeName } from '../../src/world/forge/forgeDungeon.js';
 import { delveSitePlan, DSITE, DSITE_SMALL } from '../../src/world/dungeon/delveSites.js';
 import { dungeonFirePlan, DFIRE } from '../../src/world/dungeon/dungeonFires.js';
 import { dungeonItemMarkerCount } from '../../src/systems/quest/place.js';
@@ -21,7 +22,7 @@ import { DUNGEON_TYPES } from '../../src/formats/mapsFile.js';
 import { dungeonOf, seedFor } from '../scenes/delve/delveRig.mjs';
 import { inWard, DELVE_WARD_PAD_M } from '../../src/net/delve/delveLaw.js';
 
-const SIZES = { setting: false, medium: false, world: false };
+const SIZES = { setting: false, medium: false, world: false, forge: false }; // Daggerfall's own blocks: the curated slot is theirs
 const REC = Object.freeze({ id: 'test-hall', n: 7, base: 'N0000023.RDB', types: [DUNGEON_TYPES.Crypt], drop: [], add: [], anchors: [] });
 /** A game-made crypt: a start, interior blocks and borders, its id `mapId`. */
 const spawnOf = (mapId, o = {}) => ({
@@ -43,7 +44,7 @@ test('AUDIT DLV5-6 H1 THE QUESTS READ THE BLOCKS AS LAID: the location as built 
   const blocks = new Map([['N0000001.RDB', item(0)], ['N0000002.RDB', item(2)], ['N0000003.RDB', item(2)], [curatedBlockName(s.rec.n), item(5)]]);
   const getBlock = (n) => blocks.get(n) ?? null;
   assert.equal(dungeonItemMarkerCount(getBlock, dungeonLocationFor(loc, SIZES)), 2 + 5, 'the made block\'s five beside the kept block\'s two');
-  assert.equal(dungeonItemMarkerCount(getBlock, dungeonLocationFor(loc, { ...SIZES, whole: true })), 4, 'whole: its own two blocks');
+  assert.equal(dungeonItemMarkerCount(getBlock, dungeonLocationFor(loc, { forge: false, ...SIZES, whole: true })), 4, 'whole: its own two blocks');
 });
 
 test('AUDIT DLV5-6 H2 THE ANCHORS IN THE GAME\'S OWN PATH: the site law and the fire law read a laid curated block\'s anchors by their defaults (curatedAnchors over the shipped records) - the dungeon context passes none (mutants: either default emptied)', () => {
@@ -67,8 +68,9 @@ test('AUDIT DLV5-6 M3 A CURATED ROOM IS ITS OWN: the room\'s size word names the
   assert.ok(isWorldRoom(`dungeon:m${id}.c${n}`) && isWorldRoom(`dungeon:m${id}.m.c${n}`) && !isWorldRoom(`dungeon:m${id}.c${n}.m`) && !isWorldRoom(`dungeon:m${id}.c0`));
   assert.equal(notePlace({ px: 10, py: 10, in: 1, rk: `dungeon:m${id}.c${n}` })?.whole, false, 'a staff note into a curated room builds it as the world does');
   assert.equal(notePlace({ px: 10, py: 10, in: 1, rk: `dungeon:m${id}` })?.whole, true);
-  assert.equal(relaidOnline(spawnOf(id)), true);
-  assert.equal(relaidOnline({ ...spawnOf(id), spawned: false }), false, 'Daggerfall\'s own, whole: the quest\'s room');
+  assert.equal(relaidOnline(spawnOf(id), { forge: false }), true);
+  assert.equal(relaidOnline({ ...spawnOf(id), spawned: false }, { forge: false }), false, 'Daggerfall\'s own, whole: the quest\'s room');
+  assert.equal(relaidOnline(spawnOf(id)), false, 'the Forge lays it: the room and the dungeon whole one layout, no curated block');
   // the draw: a record joining the pool moves only the dungeons where it outweighs the one they had
   const A = { ...REC, id: 'a-hall', n: 11 }, B = { ...REC, id: 'b-hall', n: 12 };
   let moved = 0, kept = 0;
@@ -173,12 +175,14 @@ test('AUDIT DLV5-6 THE LAB\'S CHECK IS THE HOST\'S LAW: `landing` stands a ward 
   const maps = { getLocationByName: (r, n) => (n === tpl.name ? tpl : null) };
   assert.equal(benchLocation(new URLSearchParams('dungeon=Bedard Laboratory&spawn=10,20&elite'), maps, null).location.elite, true);
   assert.equal(benchLocation(new URLSearchParams('dungeon=Bedard Laboratory&spawn=10,20'), maps, null).location.elite, false);
-  // built as the world builds it: a pixel whose clone takes a curated block stands it in the bench too
+  // built as the world builds it: in the Forge's blocks; `classic`, a pixel whose clone takes a curated block stands it
   const crypt = { ...tpl, dungeon: { ...tpl.dungeon, blocks: [{ blockName: 'N0000001.RDB', isStartingBlock: true }, { blockName: 'N0000002.RDB' }, { blockName: 'N0000003.RDB' }, { blockName: 'B0000002.RDB' }] } };
   const cm = { getLocationByName: () => crypt };
-  const px = [...Array(300).keys()].find((x) => benchLocation(new URLSearchParams(`dungeon=x&spawn=${x},20`), cm, null).location.curated);
+  const forged = benchLocation(new URLSearchParams('dungeon=x&spawn=10,20'), cm, null).location;
+  assert.ok(forged.forge > 0 && forged.dungeon.blocks.every((b) => isForgeName(b.blockName)), 'the Forge\'s blocks');
+  const px = [...Array(300).keys()].find((x) => benchLocation(new URLSearchParams(`dungeon=x&spawn=${x},20&classic`), cm, null).location.curated);
   assert.ok(px !== undefined, 'some pixel\'s clone takes one');
-  assert.ok(benchLocation(new URLSearchParams(`dungeon=x&spawn=${px},20`), cm, null).location.dungeon.blocks.some((b) => /^NDLV/.test(b.blockName)));
+  assert.ok(benchLocation(new URLSearchParams(`dungeon=x&spawn=${px},20&classic`), cm, null).location.dungeon.blocks.some((b) => /^NDLV/.test(b.blockName)));
 });
 
 test('AUDIT DLV5-6 M5 THE LAB KEEPS WHAT IT OPENED: a shipped record\'s every type and its number (its export\'s default), the types read as a list, a record numbered 0 never exported (mutants: the first type alone; the number lost; the list unread; a 0 shipped)', async () => {

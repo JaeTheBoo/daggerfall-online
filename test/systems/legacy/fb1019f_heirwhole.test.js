@@ -33,6 +33,7 @@ import { hurtPlayer, setDeathListener } from '../../../src/characters/playerEnti
 import { planTake, applyTransfer } from '../../../src/systems/item/itemTransfer.js';
 import { isRemainsItem } from '../../../src/systems/legacy/heirloom.js';
 import { builtDungeonSize, dungeonRoomSize, dungeonLocationFor, onlineDungeonSize, dungeonSizeFor, builtSizeFor } from '../../../src/world/smallerDungeons.js';
+import { forgeLocation, isForgeName } from '../../../src/world/forge/forgeDungeon.js';
 import { createInstanceDoor, INSTANCE_TEXT, dungeonSite, siteBase } from '../../../src/scenes/instanceDoor.js';
 import { remainsWholeAt, remainsInstanceEpoch } from '../../../src/systems/instancePlaces.js';
 import { instanceRoomOf, instanceWord, instanceAdmission } from '../../../src/net/instanceRoom.js';
@@ -351,20 +352,22 @@ test('HEIR-WHOLE public-build remains keep their law: a death in the public room
   assert.deepEqual(remainsWholeAt(null, site), []);
 });
 
-test('HEIR-WHOLE a whole build of one dungeon is one layout, whoever builds it: Ann\'s instance, the heir\'s and the public room laid whole are Daggerfall\'s own blocks, drawn from nothing - the location\'s own, the same summary and key; a re-laid public room is seeded on its map id, the same every build, and another layout', () => {
+test('HEIR-WHOLE a whole build of one dungeon is one layout, whoever builds it: Ann\'s instance, the heir\'s and the public room laid whole are the Forge\'s laying of the location\'s own squares, drawn from nothing - the same blocks, summary and key; a re-laid public room is seeded on its map id, the same every build, and another layout', () => {
   const ann = buildOf(RUINS, ANN_ENTRY);
   const heir = buildOf(RUINS, { instance: { owner: HEIR, epoch: '01234567' }, whole: true });
   const pub = buildOf(RUINS, { instance: null, whole: true });
-  assert.equal(dungeonLocationFor(RUINS, { online: true, whole: true }), RUINS, 'the whole build is the location itself - no draw');
+  assert.equal(dungeonLocationFor(RUINS, { forge: false, online: true, whole: true }), RUINS, 'the whole build is the location itself - no draw');
+  const forged = forgeLocation(RUINS).dungeon.blocks;
+  assert.ok(forged.every((b) => isForgeName(b.blockName)));
   for (const b of [ann, heir, pub]) {
     assert.notEqual(b, RUINS, 'each build its own copy (OH-E)');
-    assert.deepEqual(b.dungeon.blocks, RUINS.dungeon.blocks, 'Daggerfall\'s own blocks, in place');
+    assert.deepEqual(b.dungeon.blocks, forged, 'the Forge\'s blocks on the location\'s own squares');
     assert.deepEqual([summaryOf(b), keyOf(b), builtDungeonSize(b)], [{ regionIndex: 23, locationIndex: 12 }, 'dungeon:8008', 'full']);
   }
   const m1 = buildOf(RUINS, PUBLIC), m2 = buildOf(RUINS, PUBLIC);
   assert.equal(builtDungeonSize(m1), 'medium');
   assert.deepEqual(m1.dungeon.blocks, m2.dungeon.blocks, 'the medium build: one layout every build');
-  assert.notDeepEqual(m1.dungeon.blocks, RUINS.dungeon.blocks, 'and another layout than the whole');
+  assert.notDeepEqual(m1.dungeon.blocks, forged, 'and another layout than the whole');
 });
 
 // ── AUDIT FB1019f B1: `relaid` IS THE SIZE BUILT ──────────────────────────────────────────────────────────────────────

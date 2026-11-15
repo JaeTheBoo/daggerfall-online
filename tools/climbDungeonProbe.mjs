@@ -17,6 +17,8 @@ import { MapsFile } from '../src/formats/mapsFile.js';
 import { BlocksFile } from '../src/formats/blocksFile.js';
 import { Arch3dFile } from '../src/formats/arch3dFile.js';
 import { dfMeshToModel } from '../src/world/meshReader.js';
+import { installWorldDataReplacement, bindWorldDataBlocks } from '../src/formats/worldData/worldDataReplacement.js';
+import { customModelFor } from '../src/world/customModels.js';
 import { layoutDungeon } from '../src/world/dungeon/dungeonLayout.js';
 import { Collider } from '../src/player/collider.js';
 import { multiply } from '../src/world/mat4.js';
@@ -63,8 +65,13 @@ export function loadData(arena2) {
     new Uint8Array(readFileSync(join(arena2, 'CLIMATE.PAK'))),
     new Uint8Array(readFileSync(join(arena2, 'POLITIC.PAK'))),
   );
+  // the world-data door the game opens at boot: a Forge block (world/forge/forgeDungeon.js) is read through it
+  installWorldDataReplacement();
+  bindWorldDataBlocks(blocks);
   const cache = new Map();
   const getModel = (id) => {
+    const custom = customModelFor(id); // a Forge block's mesh, as the host asks the registry before ARCH3D
+    if (custom) return custom;
     if (!cache.has(id))
       cache.set(
         id,

@@ -60,8 +60,8 @@ test('FT1: the departure, driven - online builds the room\'s size whatever the s
   setValue('Experimental', 'SmallerDungeons', 'True');
   try {
     const big = loc(BIG);
-    const offline = dungeonLocationFor(big);
-    const online = dungeonLocationFor(big, { online: true });
+    const offline = dungeonLocationFor(big, { forge: false });
+    const online = dungeonLocationFor(big, { forge: false, online: true });
     assert.equal(isSmallerDungeon(offline), true, 'the setting on: small');
     assert.equal(isSmallerDungeon(online), false, 'AUDIT WORLD34 B2: online, the whole dungeon');
     assert.equal(smallerDungeonsStamp(online), Disabled, 'the stamp records the full build, NOT the setting');
@@ -73,12 +73,12 @@ test('FT1: the departure, driven - online builds the room\'s size whatever the s
     // medium size, which it is at or under, so it stands whole online (above); a bigger one is laid medium, and its
     // stamp says the build
     const huge = loc([...BIG, 'W0000007.RDB', 'B0000008.RDB', 'B0000009.RDB']);
-    const onlineHuge = dungeonLocationFor(huge, { online: true });
+    const onlineHuge = dungeonLocationFor(huge, { forge: false, online: true });
     assert.equal(onlineDungeonSize(huge), 'medium', 'map 777\'s draw');
     assert.equal(builtDungeonSize(onlineHuge), onlineDungeonSize(huge), 'online, the world\'s size for it');
     assert.equal(isMediumDungeon(onlineHuge), true, '...over eight blocks: the medium build');
     assert.equal(smallerDungeonsStamp(onlineHuge), MEDIUM_DUNGEONS_STATE);
-    assert.equal(needsStartWarp(smallerDungeonsStamp(onlineHuge), dungeonLocationFor(huge)), true, 'a save made in it online, loaded offline at the small size, stands at the start');
+    assert.equal(needsStartWarp(smallerDungeonsStamp(onlineHuge), dungeonLocationFor(huge, { forge: false })), true, 'a save made in it online, loaded offline at the small size, stands at the start');
   } finally { resetToDefaults(); }
 });
 

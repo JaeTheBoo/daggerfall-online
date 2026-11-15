@@ -129,7 +129,7 @@ export async function bootDungeon(canvas, renderer, params, status) {
   const maps = new MapsFile();
   maps.load(mapsBytes, climateBytes, politicBytes);
 
-  const bench = benchLocation(params, maps, undefined, blocks);   // DELVE II (DLV5): a spawned dungeon (`?spawn=`) or the lab's block (`?dungeon=lab`)
+  const bench = benchLocation(params, maps, undefined, blocks);   // a spawn (`?spawn=`), the lab's block, or the dungeon in the Forge's blocks (`?classic`: Daggerfall's)
   const dfLocation = bench?.location ?? maps.getLocationByName(regionName, dungeonName);
   if (!dfLocation) throw new Error(`location not found: ${regionName}/${dungeonName}`);
 

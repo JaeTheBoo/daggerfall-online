@@ -135,7 +135,24 @@ dungeon draws it in its own textures. A block carries Daggerfall's markers on fl
 treasure, quest places, and in the way-in block the start, the entrance and an exit door. The four quest places come
 first, so foes never crowd them out. Every room carries a torch and its light, as do corridors, never in a passage out
 or over the exit door. Every block is checked as one walk before it is served, through the world-data door (a block
-family) and the model registry. Today the bench opens one: `?dungeon=<name>&region=<region>&forge`.
+family) and the model registry.
+
+The world lays every dungeon in the Forge's blocks, the main story's too (`src/world/smallerDungeons.js`
+`dungeonLocationFor`). Three kinds keep Daggerfall's blocks (`forgeTakes`): a town's palace, whose court stands in its
+blocks; a made level; and the arena's floor and undercroft. The Forge lays the squares the size law kept, so a smaller
+dungeon is smaller forged. A curated block stands only on Daggerfall's layout, which `forge: false` still builds. The
+size word online counts Daggerfall's blocks at that size.
+
+A source block's people come with it. Medora, Gortwog, Nulfaga, the King of Worms and his necromancers stand in their
+Forge block's greatest room, which no foe shares, with the faction, look and name Daggerfall gave them. They are
+measured once into `src/world/forge/forgePeople.js` by `tools/forgePeople.mjs`, so the game never reads BLOCKS.BSA for
+them. A figure in an action chain, such as the Mantellan Crux's riddles, is a puzzle's piece; the Forge lays no puzzle
+yet.
+
+A forged build's save stamp is its classic stamp plus 16 times the Forge's version, and the plan's kit is that
+version. A save made in Daggerfall's blocks, or before any stamp, loads at the start with the words for a changed
+dungeon. The bench (`dungeon.html`) lays a dungeon as the world does: `?classic` keeps Daggerfall's blocks, and
+`?forge` forges even a palace.
 
 ## The navmesh
 
@@ -153,6 +170,8 @@ DFU is the reference. Each departure is named here and in its law:
 - Lights take a hue: DFU's dungeon lights are all white at 0.8 (`RDBLayout.AddLight`).
 - The director's walks, kin and respawn hold, the heart, the landmarks, the dressing and the last fire are DFO Online's
   own. DFU's spawn band still sleeps far foes.
+- Every dungeon but a palace, a made level and the arena's is laid in the Forge's blocks: DFU lays Daggerfall's
+  (`RDBLayout.cs`).
 
 ## Code and tests
 
@@ -160,4 +179,6 @@ DFU is the reference. Each departure is named here and in its law:
 - `src/scenes/dungeon/` - the engine and its parts; `test/scenes/dungeon/engine.test.js`
 - `test/systems/dungeon/` - each part's law and part
 - `tools/dungeonParity.mjs`, `tools/dungeonDressingProbe.mjs` - the real-data censuses
-- `tools/mutants/dungeon_*.json` - the mutants
+- `src/world/forge/` - the Forge; `test/world/forge/forge.test.js`, `forge_default.test.js`, `forge_arena2.test.js`
+- `tools/forgePeople.mjs` - the people the Forge carries, measured
+- `tools/mutants/dungeon_*.json` - the mutants; `tools/mutants/forge.json`

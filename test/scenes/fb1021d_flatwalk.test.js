@@ -113,7 +113,7 @@ function walkUnder(world, from, target) {
 test('FLAT-WALK: Edworyan Laboratory as the online room builds it - every hanging root walked under from every clear bearing hears nothing and moves nobody, and a click on one still lands the body beside the start (mutants: the pass back on hasActionCollision, walkHears blind to flats)', { skip: SKIP }, (t) => {
   const data = loadData(ARENA2);
   const loc = data.maps.getLocationByName('Daggerfall', 'Edworyan Laboratory');
-  const world = build(data, dungeonLocationFor(loc, { online: true, setting: false, medium: false, world: false }));
+  const world = build(data, dungeonLocationFor(loc, { forge: false, online: true, setting: false, medium: false, world: false })); // Daggerfall's own blocks: the roots are theirs
   assert.equal(world.d.blocks.find((b) => b.isStartingBlock)?.name ?? world.d.blocks[0].name, 'N0000014.RDB', 'the online build starts in N0000014');
   const roots = world.roots.filter((r) => r.o.triggerFlag === TRIGGER_FLAGS.MultiTrigger && r.art.startsWith('213.'));
   assert.equal(roots.length, 6, `the six roots: ${roots.map((r) => `${r.block}#${r.o.positionKey} ${r.art}`).join(', ')}`);

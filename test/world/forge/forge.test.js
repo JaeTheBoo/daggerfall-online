@@ -19,7 +19,9 @@ import {
   forgeComponents,
 } from '../../../src/world/forge/forgeGrid.js';
 import { forgeMeshes, pillarCorners, FORGE_ROLE, FORGE_TILE_M, FORGE_STAIR_STEPS, PILLAR_HALF_M, DOORWAY_HALF_M, JAMB_DEPTH_M, LINTEL_M } from '../../../src/world/forge/forgeMesh.js';
-import { forgeBlockRecord, forgeDfBlock, soundLayout, FORGE_MARK, TORCH_FLAT, FORGE_EXIT_TEXTURE, DOOR } from '../../../src/world/forge/forgeBlock.js';
+import { forgeBlockRecord, forgeDfBlock, soundLayout, exitSpot, courtRoom, MARK_M, FORGE_MARK, TORCH_FLAT, FORGE_EXIT_TEXTURE, DOOR } from '../../../src/world/forge/forgeBlock.js';
+import { FORGE_PEOPLE, forgePeopleOf } from '../../../src/world/forge/forgePeople.js';
+import { isNpcFlat } from '../../../src/world/npcFlatArchives.js';
 import { layoutRdbBlock } from '../../../src/world/rdbLayout.js';
 import { transformPoint } from '../../../src/world/mat4.js';
 import { GLOBAL_SCALE } from '../../../src/world/meshReader.js';
@@ -33,6 +35,8 @@ import {
   FORGE_BLOCK_INDEX,
   FORGE_VERSION,
   FORGE_DOOR_MODEL,
+  FORGE_KEEP_LOCATED,
+  forgeTakes,
 } from '../../../src/world/forge/forgeDungeon.js';
 import { customModelFor } from '../../../src/world/customModels.js';
 import { DUNGEON_TYPES } from '../../../src/formats/mapsFile.js';
@@ -294,6 +298,45 @@ test('the block: its storeys\' models, Daggerfall\'s markers on quiet floor, tor
   assert.equal(forgeLayoutError(soundLayout({ seed: 5, storeys: 3 })), null);
 });
 
+test('a block\'s people stand in its greatest room but the way in\'s, at their lift over its floor, as Daggerfall gave them, and no foe stands there; a block of none is as it was', () => {
+  const people = forgePeopleOf('s0000205.rdb');
+  assert.equal(people.length, 7, 'read by its name in any case');
+  assert.deepEqual(forgePeopleOf('N0000001.RDB'), []);
+  const tower = location();
+  tower.dungeon.blocks[1] = { ...tower.dungeon.blocks[1], blockName: 'S0000180.RDB' };
+  assert.deepEqual(forgeDungeonSpec(tower).blocks.map((b) => b.people.map((p) => p.faction)), [[], [363], []], 'the spec hands each square its block\'s people');
+  assert.equal(Object.values(FORGE_PEOPLE).flat().length, 10);
+  const opts = { models: (s) => 100 + s, exitModel: 199 };
+  // 4 and 27: the way-in room is the block's greatest
+  for (const seed of [3, 4, 21, 27, 77, 400, 9001]) {
+    const spec = { seed, storeys: 2, openings: [{ side: 1, cell: 7, storey: 0 }], start: true };
+    assert.deepEqual(forgeBlockRecord({ ...spec, people: [] }, opts).rdbBlock, forgeBlockRecord(spec, opts).rdbBlock, 'none: as it was');
+    const rec = forgeBlockRecord({ ...spec, people }, opts), L = rec.layout, exitRoom = exitSpot(L).room;
+    const court = courtRoom(L, exitRoom);
+    assert.ok(L.rooms.length === 1 || court.id !== exitRoom, 'never the way in\'s while another room stands');
+    assert.ok(L.rooms.every((r) => r.id === exitRoom || r.w * r.d <= court.w * court.d), 'the greatest');
+    const flats = rec.rdbBlock.objectRootList[0].rdbObjects.filter((o) => o.type === RDB_RESOURCE_TYPES.Flat);
+    const roomAt = (o, lift) => {
+      const level = Math.round((lift - -o.yPos * GLOBAL_SCALE) / FORGE.storeyM);
+      const [cx, cz] = [Math.floor((o.xPos * GLOBAL_SCALE) / FORGE.cellM), Math.floor((o.zPos * GLOBAL_SCALE) / FORGE.cellM)];
+      return { level, id: L.room[level][at(cx, cz)], y: -o.yPos * GLOBAL_SCALE + level * FORGE.storeyM };
+    };
+    const stood = flats.filter((o) => isNpcFlat(o.resources.flatResource.textureArchive));
+    assert.equal(stood.length, people.length);
+    stood.forEach((o, k) => {
+      const f = o.resources.flatResource, p = people[k];
+      assert.deepEqual([f.textureArchive, f.textureRecord, f.flags, f.magnitude, f.soundIndex, f.factionOrMobileId, f.action, f.position, f.nextObjectOffset], [...p.flat, p.flags, p.magnitude, p.sound, p.faction, p.action, p.seed, 0]);
+      const where = roomAt(o, p.lift);
+      assert.ok(where.id >= 0, `seed ${seed}: person ${k} on a room's floor`);
+      assert.ok(Math.abs(where.y - p.lift) < 0.02, `seed ${seed}: person ${k} at its lift (${where.y})`);
+    });
+    assert.equal(roomAt(stood[0], people[0].lift).id, court.id, 'the first in the court');
+    const foes = flats.filter((o) => o.resources.flatResource.textureArchive === 199 && o.resources.flatResource.textureRecord === FORGE_MARK.foe);
+    assert.ok(foes.length > 0 || L.rooms.length <= 2);
+    assert.ok(foes.every((o) => roomAt(o, MARK_M).id !== court.id || roomAt(o, MARK_M).level !== court.storey), 'no foe in the court');
+  }
+});
+
 test('every block\'s population, over many specs: a way out in every way-in block, its markers on room floor, every room lit, no torch in a passage or over the door, four quest places', () => {
   const styles = [
     { ...DEFAULT_STYLE },
@@ -395,7 +438,7 @@ test('the dungeon: its caps gone, every two blocks side by side opening onto eac
   assert.deepEqual(forgeStyleOf(DUNGEON_TYPES.NaturalCave).sets[0], 120);
 });
 
-test('a name keeps every bit of its 31-bit hash, and a dungeon let go gives its meshes and blocks back', async () => {
+test('a name keeps every bit of its 31-bit hash; the third dungeon made lets the oldest\'s meshes and blocks go, its names kept; the names go after FORGE_KEEP_LOCATED more', async () => {
   for (const nameHash of [0, 1, 2 ** 31, 2 ** 32 - 1, 123456789]) {
     const name = forgeBlockName(nameHash);
     assert.ok(isForgeName(name));
@@ -403,17 +446,24 @@ test('a name keeps every bit of its 31-bit hash, and a dungeon let go gives its 
   }
   const { getDFBlockReplacementData } = await import('../../../src/formats/worldData/worldDataReplacement.js');
   const at = (mapId) => ({ ...location(), mapTableData: { mapId, dungeonType: 0 } });
-  const first = forgeLocation(at(7001));
-  const firstBlock = first.dungeon.blocks[0];
-  const firstModels = getDFBlockReplacementData(firstBlock.blockIndex, firstBlock.blockName).rdbBlock.modelReferenceList.map((ref) => ref.modelIdNum);
-  forgeLocation(at(7002));
-  assert.ok(getDFBlockReplacementData(firstBlock.blockIndex, firstBlock.blockName), 'the dungeon before is kept');
-  forgeLocation(at(7003));
-  assert.equal(getDFBlockReplacementData(firstBlock.blockIndex, firstBlock.blockName), null, 'the oldest let go');
-  assert.ok(firstModels.filter((id) => id !== FORGE_DOOR_MODEL).every((id) => customModelFor(id) == null), 'its meshes unregistered');
+  const read = (b) => getDFBlockReplacementData(b.blockIndex, b.blockName);
+  const modelsOf = (b) => read(b).rdbBlock.modelReferenceList.map((ref) => ref.modelIdNum).filter((id) => id !== FORGE_DOOR_MODEL);
+  const firstBlock = forgeLocation(at(7001)).dungeon.blocks[0];
+  const firstModels = modelsOf(firstBlock);
+  assert.ok(firstModels.length > 0 && firstModels.every((id) => customModelFor(id)));
+  read(forgeLocation(at(7002)).dungeon.blocks[0]);
+  assert.ok(firstModels.every((id) => customModelFor(id)), 'the dungeon before is kept');
+  read(forgeLocation(at(7003)).dungeon.blocks[0]);
+  assert.ok(firstModels.every((id) => customModelFor(id) == null), 'the oldest made: its meshes unregistered');
   assert.ok(customModelFor(FORGE_DOOR_MODEL), 'the shared door stays');
-  const again = forgeLocation(at(7001));
-  assert.ok(getDFBlockReplacementData(again.dungeon.blocks[0].blockIndex, again.dungeon.blocks[0].blockName), 'laid again, made again');
+  assert.deepEqual(modelsOf(firstBlock), firstModels, 'its name kept: read again, made again');
+  assert.ok(firstModels.every((id) => customModelFor(id)), 'and its meshes with it');
+  for (let k = 1; k <= FORGE_KEEP_LOCATED; k++) forgeLocation(at(8000 + k));
+  assert.equal(read(firstBlock), null, 'named by none of the last FORGE_KEEP_LOCATED: its names let go');
+  assert.ok(firstModels.every((id) => customModelFor(id) == null), 'and its meshes');
+  const again = forgeLocation(at(7001)).dungeon.blocks[0];
+  assert.deepEqual(again, firstBlock, 'laid again: the same name');
+  assert.ok(read(again), 'made again');
 });
 
 test('a family\'s block let go is made again at its next read', async () => {

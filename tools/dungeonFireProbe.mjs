@@ -35,6 +35,7 @@ import { TextureFile, texName } from '../src/formats/textureFile.js';
 import { classicBillboardSize } from '../src/world/rmbFlats.js';
 import { dfMeshToModel } from '../src/world/meshReader.js';
 import { patchSeams } from '../src/world/arch3dSeams.js';
+import { customModelFor } from '../src/world/customModels.js';
 import {
   colliderFireProbe,
   dungeonFirePlan,
@@ -52,6 +53,8 @@ import { isHearthFlat } from '../src/systems/survival/hearth.js';
 export function hostModelReader(arch) {
   const cache = new Map();
   return (id) => {
+    const custom = customModelFor(id); // a Forge block's mesh, as the host asks the registry before ARCH3D
+    if (custom) return custom;
     if (!cache.has(id)) {
       const index = arch.getRecordIndex(id);
       cache.set(

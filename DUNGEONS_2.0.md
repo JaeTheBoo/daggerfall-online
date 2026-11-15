@@ -59,14 +59,15 @@ Section 14's Kit is not built. Measured on the game's own blocks (`tools/kitProb
 Four generators were built and measured on that data: cell-by-cell collapse over learned adjacency, region refill,
 whole-rectangle transplant from other blocks, and a frame-keeping fill from joined chunks. None served valid blocks at
 a rate worth shipping; the last found none among the 93 normal blocks. A generator that never yields a valid block is
-not a feature, so game-made dungeons keep their blocks and their curated blocks. The plan's `kit` field stays in its
-schema, 0, for a future kit built on a different unit than Daggerfall's cells.
+not a feature. The Forge (section 17) builds blocks on a unit of its own instead, and the plan's `kit` field carries
+its version.
 
 ## 0.4 The decisions as taken
 
 D1 as written. D2 is moot while the Kit is deferred. D3, D4, D5, D6 and D10 yes, each on by default and each its own
 Features row. D7 needs no answer: nothing names model ids. D8 is 0, the Kit deferred. D9 yes: the census commits
-aggregate digests only. D11: DFU's offline rebuild is kept; the respawn hold applies where respawn applies.
+aggregate digests only. D11: DFU's offline rebuild is kept; the respawn hold applies where respawn applies. D12 yes,
+and wider than recommended: every dungeon is forged, the main story's too, with no Features row (section 17.4).
 
 ---
 
@@ -1045,6 +1046,7 @@ A Node test loads the compiler in two fresh module instances, with different cal
 | D9 | May the parity census's per-dungeon digests (16-hex hashes) be committed? | Yes; they are one-way digests, not data or renders | Kept local |
 | D10 | The Director's patrols and noise, forced on online | Yes; one simulation per room | Off until decided |
 | D11 | Offline persistence: keep DFU's rebuild on re-entry, or give offline the online respawn law | Keep DFU's offline (SCOPE1 keeps the reference where nothing is gained) | DFU's |
+| D12 | Does the Forge lay Daggerfall's own dungeons by default? | Game-made dungeons by default; Daggerfall's behind a Features row | Decided: every dungeon, the main story's too |
 
 ---
 
@@ -1171,26 +1173,32 @@ block falls back to its simplest form (one small room a storey, the edge contrac
 
 ## 17.4 Where it stands
 
-- **Game-made dungeons** (spawned, Elite, the lairs past the Bay, the zone halls): forged by default.
-- **Daggerfall's own dungeons:** a Features row, `dungeon-forge`, a room rule (forced the same for everyone online).
-  Its default is the owner's decision D11.
-- **Never:** main-story dungeons, made levels, the arena, the Abyss.
+- **Every dungeon** is forged, Daggerfall's own and the game's alike, the main story's and the Abyss's Hollows too
+  (decision D12). The world asks one door, `dungeonLocationFor`, so the layout, the quests and the room read one list.
+  There is no Features row: every client lays the same dungeon.
+- **Never:** a town's palace (its court stands in its blocks), a made level, and the arena's floor and undercroft
+  (`forgeTakes`). A curated block stands only on Daggerfall's layout, which `forge: false` still builds.
+- **People:** the ten people Daggerfall stood in forged blocks (Medora, Gortwog, Nulfaga, the King of Worms and his
+  necromancers) are measured into `forgePeople.js` and stand in their Forge block's greatest room. The Mantellan Crux's
+  riddle figures are action chains, a puzzle's pieces, and wait on set pieces.
 
 ## 17.5 Identity, saves and online
 
 - The plan's `kit` field carries the Forge version; the print covers the block names, so a save made on another
-  layout moves the player to the entrance, as a size change does.
-- The room key gains `.f<version>` beside `.c<n>` (`wire.js` `WORLD_ROOM`), so a Forge room never meets a classic one.
+  layout moves the player to the entrance, as a size change does. A forged save's stamp is its classic stamp plus
+  16 times the Forge's version (`FORGE_STAMP`); a save made in Daggerfall's blocks, the main story's included, or with
+  no stamp, stands at the start with the words for a changed dungeon.
+- The room key is unchanged: every client of a version forges, and a room's memory is applied only under its own
+  print, so a room laid by another layout is never read into this one.
 - Everything is computed on the player's machine from code: the repository holds the generator and its hand-written
   style tables, nothing derived from ARENA2.
 
 ## 17.6 As built
 
-Phases 1 to 3 stand, and phase 6 has begun: the grid law with rectangles, Ls and cave ellipses; stairs, pillars,
-doorway frames and doors; the block with its markers, torches and exit door; the dungeon laid on its source's squares, served
-through a block family and the model registry, and opened in the bench (`?dungeon=<name>&region=<region>&forge`).
-Phase 4's plan and print, and phase 5 (game-made dungeons by default, the Features row, the room tag), wait on
-decision D11 and the batched relay release. Water, levers and set pieces are phase 6's next.
+Phases 1 to 5 stand, and phase 6 has begun: the grid law with rectangles, Ls and cave ellipses; stairs, pillars,
+doorway frames and doors; the block with its markers, torches, people and exit door; the dungeon laid on its source's
+squares, served through a block family and the model registry. The world lays every dungeon so, and the bench does
+too (`?classic` keeps Daggerfall's blocks). Water, levers and set pieces are phase 6's next.
 
 ## 17.7 Phases
 
@@ -1198,6 +1206,6 @@ decision D11 and the batched relay release. Water, levers and set pieces are pha
 2. The mesh: walls, floors, ceilings, doorways, stairs, pillars, trims; the model family.
 3. The block: markers, lights, flats, doors, water; the block family; validation.
 4. The dungeon: the location as built, the plan and print, the bench (`?dungeon=forge`), screenshots.
-5. Game-made dungeons on by default; the Features row; the room tag and relay release.
+5. Every dungeon on by default (D12): the save stamp, the people, the bench.
 6. Variety: more room shapes, set pieces and type features, measured against the census.
 

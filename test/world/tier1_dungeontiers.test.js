@@ -71,7 +71,7 @@ test('TIER1: the size - the BUILT dungeon\'s, by its block count, as the room bu
   assert.equal(dungeonSizeOnline(loc(20, PRIVATEERS_HOLD)), 'large', 'the main story is never re-laid: its own size');
   assert.equal(dungeonSizeOnline({ hasDungeon: true, dungeon: {} }), null);
   // the same question the host asks the size law
-  for (const id of [SMALL_ID, MEDIUM_ID, LARGE_ID]) assert.equal(dungeonSizeOnline(loc(20, id)), dungeonSizeClass(dungeonLocationFor(loc(20, id), { online: true })));
+  for (const id of [SMALL_ID, MEDIUM_ID, LARGE_ID]) assert.equal(dungeonSizeOnline(loc(20, id)), dungeonSizeClass(dungeonLocationFor(loc(20, id), { forge: false, online: true })));
   // kept per location: the second ask is the first's answer, frozen
   const l = loc(20, MEDIUM_ID, { elite: true });
   const a = dungeonTierLabel(l);

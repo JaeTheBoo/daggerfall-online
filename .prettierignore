@@ -2467,6 +2467,7 @@
 !/src/world/forge/forgeDungeon.js
 !/src/world/forge/forgeGrid.js
 !/src/world/forge/forgeMesh.js
+!/src/world/forge/forgePeople.js
 !/src/world/gambitCloth.js
 !/src/world/gambitMotion.js
 !/src/world/gate/
@@ -2916,6 +2917,7 @@
 !/tools/foebar1Probe.mjs
 !/tools/foesFirstBench.mjs
 !/tools/font1Probe.mjs
+!/tools/forgePeople.mjs
 !/tools/format.mjs
 !/tools/fpProbe.mjs
 !/tools/fpsCounterProbe.mjs

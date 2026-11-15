@@ -132,9 +132,9 @@ test('DSIZE1: the size a dungeon is built at - the guards, the quest\'s frozen s
   assert.equal(useSmallerDungeon(big, { setting: false, questMachine: machine(SMALLER_DUNGEONS_STATE.Enabled) }), true);
   assert.equal(useSmallerDungeon(big, { setting: true, online: true }), false);
   // the one door
-  assert.equal(dungeonLocationFor(big, { setting: false, medium: true }).dungeon.blocks.length, 8);
-  assert.equal(dungeonLocationFor(big, { setting: true, medium: true }).dungeon.blocks.length, 5);
-  assert.equal(dungeonLocationFor(big, { setting: false, medium: false }), big);
+  assert.equal(dungeonLocationFor(big, { forge: false, setting: false, medium: true }).dungeon.blocks.length, 8);
+  assert.equal(dungeonLocationFor(big, { forge: false, setting: true, medium: true }).dungeon.blocks.length, 5);
+  assert.equal(dungeonLocationFor(big, { forge: false, setting: false, medium: false }), big);
 });
 
 test('DSIZE1: the quest\'s stamp, the save\'s stamp and the warp - three layouts, compared whole; online the stamp is the whole dungeon\'s (E4; INSTANCES - PIN MOVED)', () => {

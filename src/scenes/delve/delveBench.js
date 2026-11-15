@@ -1,11 +1,12 @@
 // @ts-check
 // DELVE II (DLV5, bible/03-World/Delve-II.md section 8): THE BENCH'S OWN PLACES (scenes/dungeon.js, `?dungeon=`).
 // `?spawn=px,py` with `?dungeon=<a dungeon's name>`: that dungeon cloned onto the pixel as the world clones a spawn
-// (world/spawnedDungeons.js; `?elite` an Elite one) and built as the world builds it (its size, its curated block - `?online`
-// the online world's), so its encounters stand as they will there. `?dungeon=lab`: the lab's draft (delve.html) - a
-// shipped record's (`?lab=<id>`), a kept one (`?draft=<id>`) or the open one - number 0, laid with four borders of a real
-// dungeon of its type round it. Null for any other ask.
-import { forgeLocation } from '../../world/forge/forgeDungeon.js';
+// (world/spawnedDungeons.js; `?elite` an Elite one) and built as the world builds it (its size and the Forge's blocks -
+// `?online` the online world's), so its encounters stand as they will there. `?dungeon=lab`: the lab's draft (delve.html) -
+// a shipped record's (`?lab=<id>`), a kept one (`?draft=<id>`) or the open one - number 0, laid with four borders of a
+// real dungeon of its type round it. Any other dungeon is laid in the Forge's blocks where the world lays it so. `?classic`
+// keeps Daggerfall's own blocks (and a spawn's curated block); `?forge` forges even a palace. Null for any other ask.
+import { forgeLocation, forgeTakes } from '../../world/forge/forgeDungeon.js';
 import { synthesizeDungeonLocation, WORLD_SALT } from '../../world/spawnedDungeons.js';
 import { dungeonLocationFor } from '../../world/smallerDungeons.js';
 import { dfMeshToModel } from '../../world/meshReader.js';
@@ -126,17 +127,15 @@ export function benchLocation(params, maps, storage = appStorage(), blocks = nul
     installCuratedBlocks([draft]);
     return { location: labLocation(draft, template), draft, spawn: labSpawn(params) };
   }
-  if (params.has('forge')) {
-    // the Forge's own blocks on a dungeon's squares (world/forge/forgeDungeon.js)
-    const source = maps.getLocationByName(region, name);
-    return source ? { location: forgeLocation(source) } : null;
-  }
+  const classic = params.has('classic');
   if (params.has('spawn')) {
     const [px, py] = String(params.get('spawn')).split(',').map(Number);
     const template = maps.getLocationByName(region, name);
     if (!template || !Number.isInteger(px) || !Number.isInteger(py)) return null;
     const clone = synthesizeDungeonLocation(template, { salt: WORLD_SALT, px, py, elite: params.has('elite') });
-    return { location: dungeonLocationFor(clone, { online: params.has('online') }) }; // AUDIT DLV5-6: built as the world builds it
+    return { location: dungeonLocationFor(clone, { online: params.has('online'), forge: !classic }) };
   }
-  return null;
+  // the dungeon on its own squares, in the Forge's blocks where the world lays it so (world/forge/forgeDungeon.js)
+  const source = classic ? null : maps.getLocationByName(region, name);
+  return source && (params.has('forge') || forgeTakes(source)) ? { location: forgeLocation(source) } : null;
 }

@@ -13,6 +13,7 @@ import {
   CURATED_POSITION_STEP, CURATED_ADD_POSITION, CURATED_MARKERS, CURATED_BLOCKS_MAX,
 } from '../../src/world/dungeon/curatedBlocks.js';
 import { checkedRecords, CURATED_RECORDS } from '../../src/world/dungeon/curatedRecords.js';
+import { isForgeName } from '../../src/world/forge/forgeDungeon.js';
 import { curatedSlot, spliceCurated, gameMade, CURATED_CHANCE } from '../../src/world/dungeon/curatedSplice.js';
 import { delveSitePlan, DSITE } from '../../src/world/dungeon/delveSites.js';
 import { layoutDungeon } from '../../src/world/dungeon/dungeonLayout.js';
@@ -181,15 +182,15 @@ test('DLV5 THE LAYOUT\'S ONE DEPARTURE: a game-made dungeon built (smallerDungeo
   const id = [...Array(400).keys()].map((k) => k + 1).find((k) => curatedSlot(spawnOf(k), CURATED_RECORDS));
   const loc = spawnOf(id);
   const want = curatedSlot(loc, CURATED_RECORDS);
-  const built = dungeonLocationFor(loc, { setting: false, medium: false, world: false });
+  const built = dungeonLocationFor(loc, { forge: false, setting: false, medium: false, world: false });
   assert.equal(built.dungeon.blocks[want.j].blockName, curatedBlockName(want.rec.n), 'the spawn built with its curated block');
   assert.equal(built.curated, want.rec.n, 'and its number, the room\'s tag');
   assert.equal(loc.dungeon.blocks.filter((b) => isCuratedName(b.blockName)).length, 0, 'the cached location untouched');
   const laidOut = layoutDungeon(built, blocksFile, () => null);
   assert.equal(laidOut.blocks[want.j].name, curatedBlockName(want.rec.n), 'laid as built');
-  const whole = dungeonLocationFor(loc, { setting: false, medium: false, world: false, whole: true });
+  const whole = dungeonLocationFor(loc, { forge: false, setting: false, medium: false, world: false, whole: true });
   assert.deepEqual([whole.dungeon.blocks.map((b) => b.blockName), whole.curated], [loc.dungeon.blocks.map((b) => b.blockName), undefined], 'the dungeon whole: its own blocks');
-  const real = layoutDungeon(dungeonLocationFor({ ...loc, spawned: false }, { setting: false, medium: false, world: false }), blocksFile, () => null);
+  const real = layoutDungeon(dungeonLocationFor({ ...loc, spawned: false }, { forge: false, setting: false, medium: false, world: false }), blocksFile, () => null);
   assert.deepEqual(real.blocks.map((b) => b.name), loc.dungeon.blocks.map((b) => b.blockName), 'a real dungeon: its own blocks');
 });
 
@@ -287,7 +288,7 @@ test('DLV5 THE LAB\'S LAW (delve.html): a draft is number 0; a thing put at my f
   assert.equal(curatedRecordsLive(), CURATED_RECORDS);
 });
 
-test('DLV5 THE BENCH\'S PLACES: `?spawn=px,py` the named dungeon cloned on that pixel as the world clones a spawn and built as the world builds it; `?dungeon=lab` the lab\'s draft - a shipped record\'s (its number kept), a kept one by its id, or the open one - registered as number 0 and laid, never as the start; a draft the law refuses, or a base the player\'s BLOCKS.BSA lacks, refused by name; any other ask the bench\'s own (AUDIT DLV5-6 M5, M6 - mutants: the pixel unread; the draft unregistered; the kept drafts unread by id)', async () => {
+test('DLV5 THE BENCH\'S PLACES: `?spawn=px,py` the named dungeon cloned on that pixel as the world clones a spawn and built as the world builds it; `?dungeon=lab` the lab\'s draft - a shipped record\'s (its number kept), a kept one by its id, or the open one - registered as number 0 and laid, never as the start; a draft the law refuses, or a base the player\'s BLOCKS.BSA lacks, refused by name; any other dungeon forged as the world lays it, `classic` the bench\'s own (AUDIT DLV5-6 M5, M6 - mutants: the pixel unread; the draft unregistered; the kept drafts unread by id)', async () => {
   const { benchLocation, readLabDraft } = await import('../../src/scenes/delve/delveBench.js');
   const { labKeep, labKept, LAB_DRAFTS_KEY, LAB_CURRENT_KEY } = await import('../../src/world/dungeon/curatedLab.js');
   const W = await import('../../src/formats/worldData/worldDataReplacement.js');
@@ -298,7 +299,9 @@ test('DLV5 THE BENCH\'S PLACES: `?spawn=px,py` the named dungeon cloned on that 
   const P = (q) => new URLSearchParams(q);
   const sp = benchLocation(P('dungeon=Bedard Laboratory&spawn=10,20'), maps, null);
   assert.deepEqual([sp.location.spawned, sp.location.mapTableData.mapId, sp.location.name], [true, spawnedMapId(WORLD_SALT, 10, 20), 'Bedard Laboratory (10,20)']);
-  assert.equal(benchLocation(P('dungeon=Bedard Laboratory'), maps, null), null, 'the bench\'s own');
+  assert.equal(benchLocation(P('dungeon=Bedard Laboratory&classic'), maps, null), null, 'the bench\'s own: Daggerfall\'s blocks');
+  assert.ok(benchLocation(P('dungeon=Bedard Laboratory'), maps, null).location.dungeon.blocks.every((b) => isForgeName(b.blockName)), 'else as the world lays it: forged');
+  assert.equal(benchLocation(P('dungeon=Nowhere'), maps, null), null, 'no such dungeon');
   W._resetWorldDataReplacement(); W.installWorldDataReplacement();
   const lab = benchLocation(P('dungeon=lab&lab=crypt-hall'), maps, null);
   assert.deepEqual([lab.draft.id, lab.draft.n, lab.draft.from, lab.location.dungeon.blocks[0].blockName, lab.location.dungeon.blocks[0].isStartingBlock], ['crypt-hall', 0, 1, curatedBlockName(0), false], 'its shipped number kept; never the start (no exit door of its base stands, as in the game)');

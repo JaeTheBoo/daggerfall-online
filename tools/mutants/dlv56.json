@@ -63,8 +63,8 @@
   {
     "name": "DLV56-M3-relaid-blind",
     "file": "src/world/smallerDungeons.js",
-    "old": "export const relaidOnline = (dfLocation) =>\n  builtSizeFor(dfLocation, { online: true }) !== 'full' || curatedSlot(dfLocation, CURATED_RECORDS) != null;",
-    "new": "export const relaidOnline = (dfLocation) => builtSizeFor(dfLocation, { online: true }) !== 'full';",
+    "old": "  (!(deps.forge !== false && forgeTakes(dfLocation)) && curatedSlot(dfLocation, CURATED_RECORDS) != null);",
+    "new": "  false;",
     "tests": [
       "test/world/dlv56_audit.test.js"
     ],
@@ -404,8 +404,8 @@
   {
     "name": "DLV56-BENCH-spawn-unbuilt",
     "file": "src/scenes/delve/delveBench.js",
-    "old": "    return { location: dungeonLocationFor(clone, { online: params.has('online') }) }; // AUDIT DLV5-6: built as the world builds it",
-    "new": "    return { location: clone }; // AUDIT DLV5-6: built as the world builds it",
+    "old": "    return { location: dungeonLocationFor(clone, { online: params.has('online'), forge: !classic }) };",
+    "new": "    return { location: clone };",
     "tests": [
       "test/world/dlv56_audit.test.js"
     ],

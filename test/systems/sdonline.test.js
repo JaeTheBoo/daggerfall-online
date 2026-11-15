@@ -140,20 +140,20 @@ test('SD-ONLINE: the room is the layout\'s - roomKeyFor mints `.m` and `.s` for 
 });
 
 test('SD-ONLINE: driven end to end - the online size law, the build and its room: each size its own room, a main-story keep and a dungeon no bigger than its size in the rooms they always had', () => {
-  const small = dungeonLocationFor(loc(20, SMALL_ID), { online: true, setting: false, medium: true });
+  const small = dungeonLocationFor(loc(20, SMALL_ID), { forge: false, online: true, setting: false, medium: true });
   assert.equal(small.dungeon.blocks.length, 5);
   assert.equal(room(small), `dungeon:m${SMALL_ID}.s`);
-  const medium = dungeonLocationFor(loc(20, MEDIUM_ID), { online: true, setting: true, medium: false });
+  const medium = dungeonLocationFor(loc(20, MEDIUM_ID), { forge: false, online: true, setting: true, medium: false });
   assert.equal(medium.dungeon.blocks.length, 8);
   assert.equal(room(medium), `dungeon:m${MEDIUM_ID}.m`);
-  const large = dungeonLocationFor(loc(20, LARGE_ID), { online: true, setting: true, medium: true });
+  const large = dungeonLocationFor(loc(20, LARGE_ID), { forge: false, online: true, setting: true, medium: true });
   assert.equal(large.dungeon.blocks.length, 20, 'large: the dungeon as MAPS.BSA has it');
   assert.equal(room(large), `dungeon:m${LARGE_ID}`, '...in the room an older page stands in too - the same layout');
   for (const l of [small, medium, large]) assert.equal(isWorldRoom(room(l)), true);
-  const keep = dungeonLocationFor(loc(20, PRIVATEERS_HOLD), { online: true });
+  const keep = dungeonLocationFor(loc(20, PRIVATEERS_HOLD), { forge: false, online: true });
   assert.equal(room(keep), `dungeon:m${PRIVATEERS_HOLD}`, 'the main story keeps its room and its memory');
-  assert.equal(room(dungeonLocationFor(loc(8, MEDIUM_ID), { online: true })), `dungeon:m${MEDIUM_ID}`, 'at or under its size: the whole dungeon, the old room');
-  assert.equal(room(dungeonLocationFor(loc(5, SMALL_ID), { online: true })), `dungeon:m${SMALL_ID}`);
+  assert.equal(room(dungeonLocationFor(loc(8, MEDIUM_ID), { forge: false, online: true })), `dungeon:m${MEDIUM_ID}`, 'at or under its size: the whole dungeon, the old room');
+  assert.equal(room(dungeonLocationFor(loc(5, SMALL_ID), { forge: false, online: true })), `dungeon:m${SMALL_ID}`);
 });
 
 test('SD-ONLINE: the hosts carry the size - the mode machine\'s identity reads the build, the world host hands it to roomKeyFor', () => {
@@ -220,7 +220,7 @@ test('SD-ONLINE against MAPS.BSA: every dungeon builds online at the world\'s si
     for (let l = 0; l < (region?.locationCount ?? 0); l++) {
       const location = maps.getLocation(r, l);
       if (!location?.hasDungeon) continue;
-      const out = dungeonLocationFor(location, { online: true });
+      const out = dungeonLocationFor(location, { forge: false, online: true });
       const size = builtDungeonSize(out);
       if (isMainStoryDungeon(location.mapTableData.mapId)) assert.equal(size, 'full', `${location.name}: the main story is whole`);
       built[size]++;

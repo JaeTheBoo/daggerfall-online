@@ -1,8 +1,9 @@
 // THE FORGE'S BLOCK: a block's layout (forgeGrid.js) and meshes (forgeMesh.js) made into the RDB block every reader
 // already knows (world/rdbLayout.js): its storeys' models, Daggerfall's markers (archive 199) on its floors, a torch and
 // its light along its walls, and in the way-in block an exit door of its own. Markers stand at a foe marker's height
-// over the floor and never on a cell that meets a corridor, so a doorway stays clear. Pure: the same spec, the same
-// block, the same model ids, on every client.
+// over the floor and never on a cell that meets a corridor, so a doorway stays clear. The people the source block
+// stood (forgePeople.js) stand in its greatest room, which no foe shares. Pure: the same spec, the same block, the
+// same model ids, on every client.
 import { RDB_RESOURCE_TYPES, BLOCK_TYPES, ROTATION_DIVISOR } from '../../formats/blocksFile.js';
 import { trs } from '../mat4.js';
 import { GLOBAL_SCALE, DOOR_TYPE } from '../meshReader.js';
@@ -227,10 +228,19 @@ export function exitSpot(block) {
   return null;
 }
 
+/** The room a block's people stand in: its greatest by its bounds but the way in's, the first of equals - the way in's
+ *  when it is the only one. */
+export function courtRoom(layout, exitRoom) {
+  const others = layout.rooms.filter((r) => r.id !== exitRoom);
+  if (!others.length) return layout.rooms[0] ?? null;
+  return others.reduce((best, r) => (r.w * r.d > best.w * best.d ? r : best));
+}
+
 /**
- * THE BLOCK. `spec`: the layout's (`seed`, `storeys`, `openings`, `style`) and `start` (the way-in block), `sets` and
- * `alt` (forgeMesh.js), `models(storey)` the model id each storey's mesh takes and `exitModel` the exit door's. Answers
- * `{ layout, models: [[id, model], ...], rdbBlock }` - the block's RDB record, its objects positioned from 1.
+ * THE BLOCK. `spec`: the layout's (`seed`, `storeys`, `openings`, `style`), `start` (the way-in block) and `people`
+ * (forgePeople.js); `sets` and `alt` (forgeMesh.js), `models(storey)` the model id each storey's mesh takes and
+ * `exitModel` the exit door's. Answers `{ layout, models: [[id, model], ...], rdbBlock }` - the block's RDB record, its
+ * objects positioned from 1.
  */
 export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, sets, alt } = {}) {
   const layout = soundLayout(spec);
@@ -323,9 +333,24 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
   [FORGE_MARK.questSpawn, FORGE_MARK.questSpawn, FORGE_MARK.questItem, FORGE_MARK.questItem].forEach((record, k) =>
     markAt(record, pickAny(k, true)),
   );
+  const people = spec.people ?? [];
+  const court = people.length ? courtRoom(layout, exit?.room) : null;
+  for (const p of people) {
+    const found = pickAny(layout.rooms.indexOf(court), true);
+    if (!found) continue;
+    flat(p.flat[0], p.flat[1], centre(found.cell[0], found.cell[1], found.area.storey, p.lift), {
+      flags: p.flags,
+      magnitude: p.magnitude,
+      soundIndex: p.sound,
+      factionOrMobileId: p.faction,
+      action: p.action,
+      position: p.seed,
+      nextObjectOffset: 0,
+    });
+  }
   layout.rooms.forEach((area, k) => {
     const level = area.storey;
-    const foes = area.id === exit?.room ? 0 : Math.max(1, Math.round((area.w * area.d) / 10));
+    const foes = area.id === exit?.room || area === court ? 0 : Math.max(1, Math.round((area.w * area.d) / 10));
     for (let i = 0; i < foes; i++) {
       const cell = pick(level, area.id);
       if (cell) flat(199, FORGE_MARK.foe, centre(cell[0], cell[1], level, MARK_M));

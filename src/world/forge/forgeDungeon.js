@@ -1,16 +1,20 @@
-// THE FORGE'S DUNGEON: a dungeon laid in blocks of DFO Online's own (forgeBlock.js) on the squares its source dungeon's
-// interior blocks stood on. Its border caps go - a Forge block closes its own outer edges - and every two blocks side by
-// side share an edge contract: one or two doorways, each a cell along the edge and a storey both blocks have. Each block
-// is served by name through the world-data door (a block family), and its meshes through the model registry; the names,
-// ids and seeds are a pure function of the dungeon's own identity, so every client lays the same dungeon.
+// THE FORGE'S DUNGEON: every dungeon is laid in blocks of DFO Online's own (forgeBlock.js) on the squares its source
+// dungeon's interior blocks stood on - but a palace, a made level and the arena's own, whose blocks hold their people.
+// Its border caps go - a Forge block closes its own outer edges - and every two blocks side by side share an edge
+// contract: one or two doorways, each a cell along the edge and a storey both blocks have. Each block is served by name
+// through the world-data door (a block family), and its meshes through the model registry; the names, ids and seeds are
+// a pure function of the dungeon's own identity, so every client lays the same dungeon.
 import { registerPortBlockFamily, forgetPortBlock } from '../../formats/worldData/worldDataReplacement.js';
 import { registerCustomModel, unregisterCustomModel } from '../customModels.js';
 import { fnv1a } from '../../formats/fnv1a.js';
 import { utf8 } from '../dungeon/plan/sha256.js';
 import { laneRandom } from '../dungeon/plan/seedLanes.js';
-import { DUNGEON_TYPES } from '../../formats/mapsFile.js';
+import { DUNGEON_TYPES, LOCATION_TYPES } from '../../formats/mapsFile.js';
+import { madeLevelOf } from '../../systems/madeLevel.js';
+import { isArenaFloor } from '../arena/arenaFloor.js';
 import { FORGE, DEFAULT_STYLE, OPPOSITE } from './forgeGrid.js';
 import { forgeBlockRecord, forgeDfBlock, doorModel } from './forgeBlock.js';
+import { forgePeopleOf } from './forgePeople.js';
 
 /** The Forge's version: a change to what it lays is a new version, so a save or a room of the old one is told apart. */
 export const FORGE_VERSION = 1;
@@ -21,9 +25,25 @@ export const FORGE_MODEL_WINDOW = 4096;
 export const FORGE_POSITION = 2 ** 40;
 /** The one door model every Forge block's doors stand (one mesh, not one a block), under the model window's range. */
 export const FORGE_DOOR_MODEL = FORGE_MODEL_BASE - 1;
-/** The dungeons whose blocks and meshes are kept: the one stood in and the one before it. An older one's are let go -
- *  its meshes unregistered, its blocks forgotten - and made again if it is laid again. */
+/** The dungeons whose made blocks and meshes are kept: the one stood in and the one before it. An older one's meshes are
+ *  unregistered and its made blocks forgotten, made again if it is laid again. */
 export const FORGE_KEEP_DUNGEONS = 2;
+/** The dungeons whose block names are kept, for the quests that ask after many: an older one's are forgotten too, and
+ *  named again when it is laid again. */
+export const FORGE_KEEP_LOCATED = 64;
+
+/** The town types: a town's dungeon is its palace, whose court stands in its own blocks. */
+const TOWNS = new Set([LOCATION_TYPES.TownCity, LOCATION_TYPES.TownHamlet, LOCATION_TYPES.TownVillage]);
+/**
+ * Does the Forge lay this dungeon? Every dungeon, the main story's too, but a town's palace, a made level (the Burning
+ * Court, the Hour, the Spire, the ketch), the arena's floor and its undercroft (world/arena/arenaCity.js
+ * isArenaUndercroft's flag): their own blocks stand their people, their fights and their ways.
+ */
+export function forgeTakes(loc) {
+  if (!loc?.hasDungeon || !(loc.dungeon?.blocks ?? []).some((b) => !isBorder(b.blockName))) return false;
+  if (TOWNS.has(loc.mapTableData?.locationType)) return false;
+  return madeLevelOf(loc) == null && !isArenaFloor(loc) && !loc.arenaUndercroft;
+}
 
 /** Each type's look and rooms: its main archive and its second, how many rooms a storey, their size, height and
  *  shape, and the share of its doorways a door stands in. */
@@ -79,6 +99,7 @@ export function forgeDungeonSpec(loc) {
       x: b.x,
       z: b.z,
       start: !!b.isStartingBlock,
+      people: forgePeopleOf(b.blockName),
       seed: seedOf(`forge:block:${key}:${i}`),
       storeys: b.isStartingBlock ? rng.int(1, 2) : rng.int(1, FORGE.maxStoreys),
       openings: [],
@@ -112,8 +133,17 @@ export function forgeDungeonSpec(loc) {
 
 const _entries = new Map(); // name -> { key, spec, index, position, modelBase }
 const _names = new Map(); // index -> name
-const _dungeons = new Map(); // key -> { names, models }, the latest laid last
+const _located = new Map(); // key -> its block names, the latest laid last
+const _made = new Map(); // key -> the model ids its made blocks registered, the latest made last
 let _installed = false;
+
+/** Moves a key to the end of an LRU, with `fresh()` its value when it is new; answers the value. */
+function touch(lru, key, fresh) {
+  const value = lru.get(key) ?? fresh();
+  lru.delete(key);
+  lru.set(key, value);
+  return value;
+}
 
 /** The block a name stands for, made when first read: its meshes registered under its ids, then its record. */
 function makeBlock(name) {
@@ -127,22 +157,31 @@ function makeBlock(name) {
     sets: { room: (id) => (id % 3 === 2 ? second : main), corridor: main },
     alt: (id) => id % 2 === 1,
   });
-  const kept = _dungeons.get(entry.key);
+  const models = touch(_made, entry.key, () => new Set());
   for (const [id, model] of rec.models) {
     if (id === FORGE_DOOR_MODEL) continue;
     registerCustomModel(id, () => model);
-    kept?.models.add(id);
+    models.add(id);
   }
+  while (_made.size > FORGE_KEEP_DUNGEONS) letGoMade(_made.keys().next().value);
   return forgeDfBlock(name, entry.index, entry.position, rec.rdbBlock);
 }
 
-/** Lets a dungeon go: its meshes unregistered, and its blocks forgotten where no later dungeon took their names. */
-function release(key) {
-  const kept = _dungeons.get(key);
-  if (!kept) return;
-  _dungeons.delete(key);
-  for (const id of kept.models) unregisterCustomModel(id);
-  for (const name of kept.names) {
+/** A dungeon's made blocks and meshes let go: its meshes unregistered, its made blocks forgotten (its names kept). */
+function letGoMade(key) {
+  const models = _made.get(key);
+  if (!models) return;
+  _made.delete(key);
+  for (const id of models) unregisterCustomModel(id);
+  for (const name of _located.get(key) ?? []) if (_entries.get(name)?.key === key) forgetPortBlock(name);
+}
+
+/** A dungeon let go whole: its made blocks and meshes, and its names where no later dungeon took them. */
+function letGoLocated(key) {
+  letGoMade(key);
+  const names = _located.get(key);
+  _located.delete(key);
+  for (const name of names ?? []) {
     const entry = _entries.get(name);
     if (entry?.key !== key) continue;
     _entries.delete(name);
@@ -172,15 +211,14 @@ export const isForgeName = (name) => /^NF[0-9A-Z]{6}\.RDB$/.test(String(name ?? 
 
 /**
  * THE LOCATION AS THE FORGE LAYS IT: the source's interior squares, each a Forge block by name, the way-in block kept;
- * no border cap. Registers each block's spec so the world-data door can make it. Pure but for that registry.
+ * no border cap. Registers each block's spec so the world-data door can make it. Pure but for that registry. The world
+ * lays every dungeon forgeTakes takes through it (world/smallerDungeons.js dungeonLocationFor).
  */
 export function forgeLocation(loc) {
   installForge();
   const spec = forgeDungeonSpec(loc);
-  const kept = _dungeons.get(spec.key) ?? { names: new Set(), models: new Set() };
-  _dungeons.delete(spec.key);
-  _dungeons.set(spec.key, kept);
-  while (_dungeons.size > FORGE_KEEP_DUNGEONS) release(_dungeons.keys().next().value);
+  const names = touch(_located, spec.key, () => new Set());
+  while (_located.size > FORGE_KEEP_LOCATED) letGoLocated(_located.keys().next().value);
   const window = (spec.hash % Math.floor((2 ** 31 - FORGE_MODEL_BASE) / FORGE_MODEL_WINDOW)) * FORGE_MODEL_WINDOW;
   const blocks = spec.blocks.map((b, i) => {
     const nameHash = seedOf(`forge:name:${spec.key}:${i}`);
@@ -197,8 +235,9 @@ export function forgeLocation(loc) {
     if (_entries.has(name) && _entries.get(name).key !== spec.key) forgetPortBlock(name);
     _entries.set(name, entry);
     _names.set(index, name);
-    kept.names.add(name);
+    names.add(name);
     return { x: b.x, z: b.z, blockNumber: index, blockIndex: index, blockName: name, isStartingBlock: b.start };
   });
-  return { ...loc, forge: FORGE_VERSION, dungeon: { ...loc.dungeon, blocks } };
+  // the plan's kit is the Forge's version (world/dungeon/plan/dungeonPlan.js): a save or a room of another is told apart
+  return { ...loc, forge: FORGE_VERSION, kit: FORGE_VERSION, dungeon: { ...loc.dungeon, blocks } };
 }
