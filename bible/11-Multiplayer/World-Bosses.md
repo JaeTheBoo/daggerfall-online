@@ -37,6 +37,12 @@ veil of fire (`src/ui/gate/gateVeil.js`).
 the gate (`src/net/gate/gateRite.js`). Breaking it pays each helper an extra Deadlands Ember when the breach closes, and
 a chest stands in their circle.
 
+**The rite's kills** (`server/src/riteKills.js`). Each of the faithful the page stands carries its circle's tag
+(`riteKillTag`), and the game server tells each kill to the circle's cell. Under the relay setting `eventKills` at
+`server`, the Summoner's kill (his kind) breaks the rite and the hub is told; the rest are counted by career, and once
+every one of the day's faithful has fallen the cage opens (`foldRiteKill`). A word then says only who struck
+(`riteWordUnderServer`). Under `log` the words break the rite, and the server's falls are counted beside them.
+
 **The court.** A dungeon location made in code (`src/world/gate/gateArena.js` `gateArenaLocation`): a disc of black
 flagstones over a sea of fire under the Deadlands sky (`src/render/deadlands.js`), on one shared clock. Rest, saving,
 travel, the automap and Mark are refused, and companions wait outside. Its room is `gate:<n>`, never a world room, so
@@ -121,6 +127,7 @@ Daggerfall's own Daedra Lord sprite at three times its size, and his sounds are 
 - `test/world/gate/wb2_gate.test.js`, `test/systems/gate/wb10a_gate_score.test.js` - the gate in the world, the score
 - `test/net/gate/gatecourts.test.js`, `test/net/gate/courtwatch.test.js` - courts and watchers
 - `test/net/gate/wb11_gate_host.test.js`, `test/net/gate/wb12d_rite_law.test.js` - his host, the rite
+- `server/src/riteKills.js`, `test/server/settings_ritekills.test.js` - the game server's kills of the faithful
 - `test/net/gate/auditwb_relay.test.js`, `test/net/gate/auditwb_spoils.test.js` - the relay's fight, the spoils
 
 ## Open

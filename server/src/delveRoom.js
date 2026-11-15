@@ -37,6 +37,8 @@ import {
   WEIGHT,
 } from '../../src/net/delve/delveLaw.js';
 import { instanceOwnerOf } from '../../src/net/instanceRoom.js';
+import { delveWordUnderServer } from '../../src/net/delve/delveLaw.js';
+import { eventKillsMode } from './eventKillsMode.js';
 
 /** A word that moves nothing but its speaker's moment is written at most this often (the Starfall's STAR_SAVE_MS). */
 export const DELVE_SAVE_MS = 5_000;
@@ -191,6 +193,8 @@ export async function delveFrame(room, ws, a, m, now) {
     return;
   }
   const dv = await delveOf(room);
+  // where the game server's kills are credited, a word's deaths and its captain's fall are the kills' (delveKills.js)
+  const killsServer = m.k === 'w' && (await eventKillsMode(room.env, now)) === 'server';
   if (m.k === 'pl') {
     await takePlan(room, dv, ws, m, now);
     return;
@@ -260,6 +264,7 @@ export async function delveFrame(room, ws, a, m, now) {
     const ctx = { party, inWard: here && (m.k !== 'w' || m.iw === 1), nowMs: now };
     let out = [];
     if (m.k === 'w') {
+      if (killsServer) m = delveWordUnderServer(m, led);
       // THE LEVEL: the token's bounds it (the Ketch's AUDIT SD II L7 M2), and a word may say it lower - a mentor's (5.2)
       const lv = Number.isSafeInteger(a.cl) && a.cl >= 1 ? Math.min(m.lv, a.cl) : m.lv;
       out = foldDelveWord(
@@ -361,3 +366,6 @@ export async function forgetDelve(room) {
   const dead = [...m.keys()];
   for (let i = 0; i < dead.length; i += 128) await room.state.storage.delete(dead.slice(i, i + 128));
 }
+
+// the game server's kills of a site's foes fold through the same ledger, end and settle as a word (delveKills.js)
+export { delveOf, recOf, settle, endAttempt };

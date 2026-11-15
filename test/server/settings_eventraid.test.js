@@ -114,7 +114,7 @@ test('settings, event kills: a town raid under the server’s count is cleansed 
   await fell(1, { m: ORC });
   await until(() => down === 0 && homes.length >= 1);
   for (let n = 2; n < raid.tg; n++) await fell(n, { m: ORC });
-  await fell(raid.tg, { m: LEADER, z: 1, rl: 1 });
+  await fell(raid.tg, { m: LEADER, z: 1, rl: 1, bt: 0 });
   await until(() => !!ledger()?.cl);
   assert.equal(ledger().n, raid.tg, 'every raider counted once, the first one too, which the cell missed and was sent again');
   assert.equal(ledger().a.acctA.n, raid.tg, 'each of them Ann’s');

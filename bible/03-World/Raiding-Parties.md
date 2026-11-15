@@ -37,6 +37,9 @@ board, the held map and in the streets of towns across Tamriel.
   of the party's own kind (`raidPartyKind`), by the Standard's every third where the kind is `defend`; it counts for
   its killer, and strikes the killer and each player the server saw strike it. A word says only who is here. Under
   `log` the words credit and the kills are counted beside them.
+- **A kill before the ledger.** A kill told before any player's word from the town has made the raid's ledger is kept
+  in the cell (`raidKeptFold`) and counted when the first word makes it; one kept longer than `RAID_KILLS_KEPT_MS` is
+  no kill of the raid.
 - **Rewards.** The account service pays Renown for a receipt once a raid and account, at most 6 a game day
   (`server-account/src/raids.js`, `src/net/raid/raidClaims.js`). The client rolls the town's thanks off the receipt's
   seed (`src/systems/raidSpoils.js` `rollRaidSpoils`): gold by level, one known piece Magic or better, and a quarter of

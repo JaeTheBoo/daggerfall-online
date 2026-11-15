@@ -68,7 +68,9 @@ test('settings, event hold: a raider struck down before the server holds it stan
   assert.equal(S.host.door.held(f), true);
   S.fell(f);
   assert.ok(S.sent.some((fr) => fr.t === 'hit' && fr.i === 41), 'held: the blow is told to the server, whose copy dies of it and is counted');
-  assert.equal(f.dead, true, 'and the page keeps it alive no longer');
+  assert.equal(f.dead, false, 'the page lands nothing of its own on a held foe');
+  S.host.foes({ x: [{ i: 41, h: 0, d: 1 }] });
+  assert.equal(f.dead, true, 'and the server’s record of the death is kept from it no longer');
 });
 
 test('settings, event hold: a raider retagged after its hold is kept again in the gap while it is asked for anew', async (t) => {

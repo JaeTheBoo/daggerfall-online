@@ -354,5 +354,338 @@
     "tests": [
       "test/server/settings_cheatplaces.test.js"
     ]
+  },
+  {
+    "name": "SETTINGS3-raid-kept-never-folded",
+    "file": "server/src/index.js",
+    "old": "    await raidKeptFold(this, led, now);",
+    "new": "    void raidKeptFold;",
+    "tests": [
+      "test/server/settings_raidkept.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-raid-kept-past-its-while-counted",
+    "file": "server/src/raidKills.js",
+    "old": "if (now - told >= RAID_KILLS_KEPT_MS || mode === ",
+    "new": "if (mode === ",
+    "tests": [
+      "test/server/settings_raidkept.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-raid-kept-under-log-uncounted",
+    "file": "server/src/raidKills.js",
+    "old": "logDeath(led);\n  }\n  return credited;",
+    "new": "void 0;\n  }\n  return credited;",
+    "tests": [
+      "test/server/settings_raidkept.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-star-kill-unfolded",
+    "file": "server/src/starKills.js",
+    "old": "      const moved = foldStarKill(led, kill, t.w, chief, now);",
+    "new": "      const moved = false;",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-star-kill-of-any-wave",
+    "file": "src/net/starfall/starfallLaw.js",
+    "old": "led.p === P_WAVE && w === led.w && led.kn < led.wz",
+    "new": "led.p === P_WAVE && led.kn < led.wz",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-star-word-deaths-counted",
+    "file": "src/net/starfall/starfallLaw.js",
+    "old": "({ ...w, kn: 0, mf: led?.sm === 1 ? 1 : 0 })",
+    "new": "({ ...w, mf: led?.sm === 1 ? 1 : 0 })",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-star-word-unread-by-mode",
+    "file": "server/src/index.js",
+    "old": "    if ((await eventKillsMode(this.env, now)) === 'server') m = starWordUnderServer(m, led);",
+    "new": "    void starWordUnderServer;",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-star-master-fall-not-kept",
+    "file": "src/net/starfall/starfallLaw.js",
+    "old": "  if (chief && led.p === P_MASTER && led.sm !== 1) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-star-kind-unknown",
+    "file": "src/net/eventKillLaw.js",
+    "old": "  if (STAR_KILL_TAG_RE.test(tag)) return 'star';\n",
+    "new": "",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-event-tag-unread",
+    "file": "src/scenes/gsEventTag.js",
+    "old": "(eventTagOk(f?.eventTag) ? f.eventTag : eventTagOk(f?.raidKey)",
+    "new": "(eventTagOk(f?.raidKey)",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-event-chief-unnamed",
+    "file": "src/scenes/gsEventTag.js",
+    "old": "...(f.eventChief === true ? { er: 1 } : {})",
+    "new": "...{}",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-rite-kill-unfolded",
+    "file": "server/src/riteKills.js",
+    "old": "      const moved = foldRiteKill(c, kill.t, t.d, now);",
+    "new": "      const moved = false;",
+    "tests": [
+      "test/server/settings_ritekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-rite-any-kill-breaks",
+    "file": "src/net/gate/gateRite.js",
+    "old": "  if (career === RITE_SUMMONER_CAREER && !c.f) {",
+    "new": "  if (!c.f) {",
+    "tests": [
+      "test/server/settings_ritekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-rite-cage-on-the-summoner-alone",
+    "file": "src/net/gate/gateRite.js",
+    "old": "  if (!c.cl && riteRosterFell(day, c.sl ?? {}, c.f)) {",
+    "new": "  if (!c.cl && c.f) {",
+    "tests": [
+      "test/server/settings_ritekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-rite-hub-untold",
+    "file": "server/src/riteKills.js",
+    "old": "      if (moved) await room._riteTellHub(now);",
+    "new": "      void moved;",
+    "tests": [
+      "test/server/settings_ritekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-rite-word-unread-by-mode",
+    "file": "server/src/index.js",
+    "old": "    if ((await eventKillsMode(this.env, now)) === 'server') m = riteWordUnderServer(m);   // who fell",
+    "new": "    void riteWordUnderServer;   // who fell",
+    "tests": [
+      "test/server/settings_ritekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-rite-faithful-untagged",
+    "file": "src/scenes/riteHost.js",
+    "old": "    f.eventTag = riteKillTag(C.day, C.px, C.py);",
+    "new": "    void riteKillTag;",
+    "tests": [
+      "test/server/settings_ritekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-kill-unfolded",
+    "file": "server/src/delveKills.js",
+    "old": "      const { ev, moved } = foldDelveKill(led, t.w, chief, now);",
+    "new": "      const { ev, moved } = { ev: [], moved: false };",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-kill-of-any-wave",
+    "file": "src/net/delve/delveLaw.js",
+    "old": "  if (!chief && led.p === DP.wave && w === led.w && led.kn < led.wz) {",
+    "new": "  if (!chief && led.p === DP.wave && led.kn < led.wz) {",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-word-captain-counted",
+    "file": "src/net/delve/delveLaw.js",
+    "old": "({ ...w, kn: 0, cf: led?.sc === 1 ? 1 : 0 })",
+    "new": "({ ...w, kn: 0 })",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-word-unread-by-mode",
+    "file": "server/src/delveRoom.js",
+    "old": "      if (killsServer) m = delveWordUnderServer(m, led);",
+    "new": "      void killsServer;",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-kills-not-routed",
+    "file": "server/src/eventKills.js",
+    "old": "    const place = kill ? delvePlaceOf(ev.q, kill.e) : null;",
+    "new": "    const place = null;",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-layer-unread",
+    "file": "server/src/delveKills.js",
+    "old": "  return layerName(q, t.ly);",
+    "new": "  return q;",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-foe-untagged",
+    "file": "src/scenes/delve/delveHold.js",
+    "old": "    if (tag) f.eventTag = tag;",
+    "new": "    void tag;",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-captain-unnamed",
+    "file": "src/scenes/delve/delveHold.js",
+    "old": "    if (tag && stamp.cap) f.eventChief = true;\n",
+    "new": "",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-captain-fall-not-kept",
+    "file": "src/net/delve/delveLaw.js",
+    "old": "  if (chief && led.p === DP.captain && led.sc !== 1) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-any-kind-proved",
+    "file": "server/src/colossusKills.js",
+    "old": "kill.t !== MAUL_COLOSSUS_KIND || ",
+    "new": "",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-kill-again-proved-again",
+    "file": "server/src/colossusKills.js",
+    "old": " || !eventKillFresh(heard, producer, kill)) continue;",
+    "new": ") continue;",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-proof-to-every-socket",
+    "file": "server/src/colossusKills.js",
+    "old": "if (b?.sub === s) room._send(ws, said);",
+    "new": "if (b) room._send(ws, said);",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-proof-of-another-ask",
+    "file": "server-account/src/seasonClaim.js",
+    "old": " && v.claims.n === body.rid ? null",
+    "new": " ? null",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-proof-of-another-account",
+    "file": "server-account/src/seasonClaim.js",
+    "old": "v.ok && v.claims.s === player.id && ",
+    "new": "v.ok && ",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-unproved-paid",
+    "file": "server-account/src/index.js",
+    "old": "        if (unproved) return json({ error: unproved }, 403, origin);",
+    "new": "        void unproved;",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-answered-ask-needs-proof",
+    "file": "server-account/src/seasonClaim.js",
+    "old": "  if (kept) return null;\n  const v =",
+    "new": "  const v =",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-colossus-untagged",
+    "file": "src/scenes/seasonHost.js",
+    "old": "    fo.eventTag = colossusKillTag(F.f.px, F.f.py);",
+    "new": "    void colossusKillTag;",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-asked-with-a-new-id",
+    "file": "src/scenes/seasonHost.js",
+    "old": "void claimMaul(c.n, proof)",
+    "new": "void claimMaul(undefined, proof)",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-door-drops-the-proof",
+    "file": "src/net/accountClient.js",
+    "old": "{ rid, ...(proof ? { proof } : {}) }",
+    "new": "{ rid }",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-colossus-kind-unknown",
+    "file": "src/net/eventKillLaw.js",
+    "old": "  if (COLOSSUS_KILL_TAG_RE.test(tag)) return 'colossus';\n",
+    "new": "",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
   }
 ]

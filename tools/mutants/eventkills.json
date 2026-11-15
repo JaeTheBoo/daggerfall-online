@@ -199,8 +199,8 @@
   {
     "name": "EVENTS-the-raid-logs-count-takes-a-foe-of-no-party",
     "file": "server/src/raidKills.js",
-    "old": "else if (eventTally(led).n < led.tg && raidPartyKind(led.ty, kill.t)) logDeath(led);",
-    "new": "else if (eventTally(led).n < led.tg) logDeath(led);",
+    "old": "        else if (eventTally(led).n < led.tg && raidPartyKind(led.ty, kill.t)) logDeath(led);",
+    "new": "        else if (eventTally(led).n < led.tg) logDeath(led);",
     "tests": [
       "test/server/raidkills_relay.test.js"
     ]
@@ -208,8 +208,8 @@
   {
     "name": "EVENTS-the-raid-logs-count-past-the-target",
     "file": "server/src/raidKills.js",
-    "old": "else if (eventTally(led).n < led.tg && raidPartyKind",
-    "new": "else if (raidPartyKind",
+    "old": "        else if (eventTally(led).n < led.tg && raidPartyKind",
+    "new": "        else if (raidPartyKind",
     "tests": [
       "test/server/raidkills_relay.test.js"
     ]

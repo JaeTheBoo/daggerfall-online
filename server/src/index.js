@@ -443,6 +443,9 @@ import { GS_EV_PATH } from '../../src/net/gsEvLaw.js';
 import { eventKillsInternal, EVENT_KILLS_INTERNAL } from './eventKills.js';   // a world event's kills, told by the game server
 import { eventKillsMode } from './eventKillsMode.js';
 import { raidKillsCompared } from './raidKills.js';
+import { raidKeptFold } from './raidKills.js';   // a raid's kills the game server told before its ledger was made
+import { starWordUnderServer } from '../../src/net/starfall/starfallLaw.js';   // a star's word under the server's count
+import { riteWordUnderServer } from '../../src/net/gate/gateRite.js';   // a rite's word under the server's count
 import { CHAR_HOME_PREFIX, GS_REC_PATH } from '../../src/net/realm/charHome.js';
 export { Character, VaultLine } from './characterHome.js';
 
@@ -10738,6 +10741,7 @@ export class Room {
       if (!(await this._raidMakeRoom(now, acct))) return;   // AUDIT RAID R3: no place for it now
       led = newRaidLedger(m, now, acct);
       this._raidKeep(id, led);
+      await raidKeptFold(this, led, now);   // the kills told before it was made are its own
     }
     const struckBefore = led.a[acct]?.s === 1;
     // where the game server's kills are credited, a word says who is here and no death (server/src/raidKills.js)
@@ -10822,6 +10826,7 @@ export class Room {
     if (a.ly) return;   // the place's circle alone
     if (!a.pose || !riteNear(m.d, m.px, m.py, a.pose.x, a.pose.z)) return;   // not at its circle
     if (typeof a.sub !== 'string' || !a.sub) return;
+    if ((await eventKillsMode(this.env, now)) === 'server') m = riteWordUnderServer(m);   // who fell is the game server's kills' (riteKills.js)
     const led = await this._riteLedgerOf(m.d);
     if (!led) return;   // an older day's word
     const k = `${m.px},${m.py}`;
@@ -11196,6 +11201,8 @@ export class Room {
       led = newStarLedger(m, now, acct);
       this._stars.set(id, led);
     }
+    // where the game server's kills are credited, a word says no wave's deaths, and the master fell only where the server saw it (starKills.js)
+    if ((await eventKillsMode(this.env, now)) === 'server') m = starWordUnderServer(m, led);
     const moved = foldStarWord(led, acct, a.name ?? '', { ...m, lv: starLevelBound(m.lv, a.cl) }, here, now);
     if (led.p === P_HELD && !led.said) { await this._starHold(led, now); return; }   // held: said once its receipts are minted - a word that lands mid-mint is said nothing until then
     if (fresh || moved || (!starOver(led) && now - (this._starSavedAt.get(id) ?? 0) >= STAR_SAVE_MS)) await this._starSave(led, now);

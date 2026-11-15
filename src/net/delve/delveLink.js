@@ -8,9 +8,12 @@
 let wire = null;
 /** @type {((w: any) => void) | null} */
 let hearer = null;
+/** The session the wire is, for the layer of the room it stands in. @type {any} */
+let session = null;
 
 /** The session's doors wired: answers the hearing for its `onDelve`. @param {any} online the net/online.js session */
 export function wireDelve(online) {
+  session = online;
   wire = { send: (w) => !!online?.sendDelve?.(w), ready: () => !!online?.delveReady?.() };
   return (w) => hearer?.(w);
 }
@@ -29,3 +32,6 @@ export function attachDelveHearer(fn) {
 export function _setDelveWireForTests(w) {
   wire = w;
 }
+
+/** The layer of the room the session stands in: a Delve's foe names it, so its kill reaches that layer's ledger. */
+export const delveLayer = () => (Number.isInteger(session?.layer) && session.layer > 0 ? session.layer : 0);

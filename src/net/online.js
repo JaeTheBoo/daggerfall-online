@@ -89,6 +89,7 @@ export const HUB_FIND_ASK_MS = 1500;
 /** CHAT-FIND-HUB: a query that still stands in the box is asked again once its answer is this old (who is online moves). */
 export const HUB_FIND_FRESH_MS = 15_000;
 import { isLayered, LAYERS_MAX } from './wire.js';   // SCALE5d: a crowded place's layers
+import { hearMaulProof } from './maulProof.js';   // a Colossus's fall, proved for the Maul's claim
 import { instanceRoomOf, relaySupportsInstances, relaySupportsGuildInstances } from './instanceRoom.js';   // INSTANCES: a place's instance room (bible/11-Multiplayer/Instances.md)
 import { layoutRoomKey } from '../world/interior/interiorShared.js';   // WD3 (AUDIT WD3 B3): an interior's room is its layout's
 import { tabStorage } from '../systems/appStorage.js';   // the tab's own storage - the seam, never the browser's own (a PIN)
@@ -4053,6 +4054,9 @@ export class OnlineSession {
       // projected by the wire's own law; from any other room it is dropped (scenes/delve/delveHost.js decides what it means)
       const r = validDelveOut(m);
       if (r && isWorldRoom(room)) this._deliver('delve', () => this.onDelve?.(r, room));
+    } else if (m.t === 'maul') {
+      // the fissure's cell's proof that the game server saw this account strike a fallen Colossus (net/maulProof.js)
+      if (isCellRoom(room)) this._deliver('maul', () => hearMaulProof(m));
     } else if (m.t === 'star') {
       // STAR3: a star's cell's word (its ledger, its hold, my receipt - on any cell socket I hold, my own cell's or a halo's)
       // or the hub's (a hold anywhere, my receipt, the night's held stars at my hello), projected by the wire's own law; a
