@@ -32,6 +32,7 @@ import { GS_FOES_MS } from '../../src/net/gsWire.js';
 import { inflictPoison } from '../../src/systems/poisons.js';
 import { ledMoved, ledSwing, ledReaches, ledDeclared, ledClock } from './ledFoes.js';
 import { heldSwingAt, heldAlly } from './heldBlows.js';
+import { heldAllies, huntsAlly } from './allyHunt.js';
 import { bodySees, swingNear } from './sight.js';
 
 // Ticks are stamped by the clock, so one can land a hair under GS_FOES_MS after the last send. Without
@@ -79,6 +80,7 @@ import { senseBag } from './seatSenses.js';
 import { unveil } from './seatConceal.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
 import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire } from './ledRevenant.js';
+import { revenantNamed } from './ledRevenant.js';
 import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
 import { armHeldReflect } from './heldReflect.js';
 import { heldCastAt } from './heldCasts.js';
@@ -407,6 +409,8 @@ export class RoomFoes {
     if (!this.foes.length && !this.rest.size) return;
     this._respawn(nowMs);
     const minute = realmMinute(this.wallMs());
+    // the held allies a foe whose brain runs here hunts as well as the seats (allyHunt.js)
+    const allies = this.rest.size ? heldAllies(this) : [];
     for (const f of this.rest.size ? [...this.foes, ...this.rest.values()] : this.foes) {
       if (f.dead) continue;
       // A wrath come due turns on the traits' clock, struck or not, as on the client that steps its own foes.
@@ -420,6 +424,7 @@ export class RoomFoes {
         ledClock(this, f, nowMs, this.heldSwings);
         continue;
       }
+      if (huntsAlly(this, f, bodies, allies, dt, nowMs)) continue;
       const body = bodies.length && !f.chained ? this._targetOf(f, bodies, nowMs) : null;
       f.target = body?.seat ?? null;
       if (f.scope !== f.target) this._unscope(f);
@@ -736,6 +741,8 @@ export class RoomFoes {
   swing(seat, swing, nowMs = this.nowMs) {
     // a swing that names a held foe is one foe's blow at another, and never a blow at its seat
     if (swing.at != null) return heldSwingAt(this, seat, swing, nowMs);
+    // and one that names a foe of the server's own is a held ally's blow at it
+    if (swing.fo != null) return heldSwingAt(this, seat, swing, nowMs);
     return ledSwing(this, seat, swing, nowMs);
   }
 
@@ -756,6 +763,13 @@ export class RoomFoes {
   /** A seat's word of what its held revenant did at no health (ledRevenant.js). A word refused is counted on the seat. */
   fate(seat, fate, nowMs = this.nowMs) {
     const taken = revenantFate(this.rest.get(fate.i), seat, fate, nowMs);
+    if (!taken) this._seat(seat, nowMs).refused++;
+    return taken;
+  }
+
+  /** A seat's word that its held foe took a revenant's name as it stood (ledRevenant.js). A word refused is counted on the seat. */
+  named(seat, named, nowMs = this.nowMs) {
+    const taken = revenantNamed(this.rest.get(named.i), seat, named.revenant, this.loot.clock());
     if (!taken) this._seat(seat, nowMs).refused++;
     return taken;
   }

@@ -7,7 +7,7 @@ import { applyChampion } from '../champions.js';
 import { applyProgressionScaling } from '../../characters/enemy/enemyEntity.js';
 import { scaleSuperFoe } from '../../world/superDungeon/sdDungeon.js';
 import { ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE } from '../../world/spawnedDungeons.js';
-import { standRevenant } from '../revenant/revenantSheet.js';
+import { standRevenant, stampRevenant } from '../revenant/revenantSheet.js';
 import { MOBILE_TEAMS } from '../../characters/enemy/enemyTargets.js';
 
 /**
@@ -88,6 +88,7 @@ export function wearStreetMarks(entity, e) {
   applyProgressionScaling(entity, e?.scaling ?? null);
   if (!elite) applyChampion(entity, e?.champion);
   if (e?.boss && entity) promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });
-  if (e?.revenant && entity) standRevenant(entity, e.revenant);
+  // a body that took the name as it stood wears the name's stamp alone, on its kind's own sheet
+  if (e?.revenant && entity) (e.revenant.named === true ? stampRevenant : standRevenant)(entity, e.revenant);
   if (entity && Number.isInteger(e?.side) && MOBILE_TEAMS[e.side] && MOBILE_TEAMS[e.side] !== 'PlayerAlly') entity.team = MOBILE_TEAMS[e.side];
 }

@@ -29,8 +29,8 @@
  {
   "name": "ALLIES-a-body-is-struck",
   "file": "game-server/src/heldBlows.js",
-  "old": "  if (!t?.led || t.dead || t === f ||",
-  "new": "  if (!t?.led || t === f ||",
+  "old": "  if (!t || t.dead || t === f || !strikes(f, t, on, shaft)) return null;",
+  "new": "  if (!t || t === f || !strikes(f, t, on, shaft)) return null;",
   "tests": [
    "test/server/gameserver_heldallies.test.js"
   ]
@@ -38,8 +38,8 @@
  {
   "name": "ALLIES-a-shaft-meets-its-own-archer",
   "file": "game-server/src/heldBlows.js",
-  "old": "  if (!t?.led || t.dead || t === f ||",
-  "new": "  if (!t?.led || t.dead ||",
+  "old": "  if (!t || t.dead || t === f || !strikes(f, t, on, shaft)) return null;",
+  "new": "  if (!t || t.dead || !strikes(f, t, on, shaft)) return null;",
   "tests": [
    "test/server/gameserver_heldallies.test.js"
   ]
@@ -47,8 +47,8 @@
  {
   "name": "ALLIES-one-side-fights-itself",
   "file": "game-server/src/heldBlows.js",
-  "old": "(!shaft && heldSide(t) === heldSide(f))) return null;",
-  "new": "false) return null;",
+  "old": ": t.led && (shaft || heldSide(t) !== heldSide(f)));",
+  "new": ": t.led);",
   "tests": [
    "test/server/gameserver_heldallies.test.js"
   ]
@@ -56,8 +56,8 @@
  {
   "name": "ALLIES-a-stray-shaft-is-refused",
   "file": "game-server/src/heldBlows.js",
-  "old": "(!shaft && heldSide(t) === heldSide(f))) return null;",
-  "new": "(heldSide(t) === heldSide(f))) return null;",
+  "old": ": t.led && (shaft || heldSide(t) !== heldSide(f)));",
+  "new": ": t.led && heldSide(t) !== heldSide(f));",
   "tests": [
    "test/server/gameserver_heldallies.test.js"
   ]
@@ -254,8 +254,8 @@
  {
   "name": "ALLIES-a-target-not-held-is-struck",
   "file": "game-server/src/heldBlows.js",
-  "old": "  if (!t?.led || t.dead || t === f ||",
-  "new": "  if (!t || t.dead || t === f ||",
+  "old": ": t.led && (shaft || heldSide(t) !== heldSide(f)));",
+  "new": ": shaft || heldSide(t) !== heldSide(f));",
   "tests": [
    "test/server/gameserver_heldallies.test.js"
   ]
@@ -461,8 +461,8 @@
  {
   "name": "ALLIES-any-shaft-word-read",
   "file": "src/net/gsWire.js",
-  "old": "  if (frame.sh != null && frame.sh !== 1) return null;\n",
-  "new": "",
+  "old": "  if (!encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;\n  if (frame.sh != null && frame.sh !== 1) return null;\n",
+  "new": "  if (!encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;\n",
   "tests": [
    "test/server/gameserver_heldallies.test.js"
   ]
@@ -470,8 +470,8 @@
  {
   "name": "ALLIES-a-shaft-read-as-a-blade",
   "file": "src/net/gsWire.js",
-  "old": "...(frame.sh === 1 ? { shaft: /** @type {true} */ (true) } : {}) };",
-  "new": "};",
+  "old": "{ i: frame.i, at: frame.at, ...(frame.sh === 1 ? { shaft: /** @type {true} */ (true) } : {}) };",
+  "new": "{ i: frame.i, at: frame.at };",
   "tests": [
    "test/server/gameserver_heldallies.test.js"
   ]
@@ -488,8 +488,8 @@
  {
   "name": "ALLIES-a-mauls-damage-unbounded",
   "file": "src/net/gsWire.js",
-  "old": "d: Math.min(GS_HIT_DMG_MAX, frame.d), far: frame.far === 1 };",
-  "new": "d: frame.d, far: frame.far === 1 };",
+  "old": "{ i: frame.i, at: frame.at, d: Math.min(GS_HIT_DMG_MAX, frame.d), far: frame.far === 1 };",
+  "new": "{ i: frame.i, at: frame.at, d: frame.d, far: frame.far === 1 };",
   "tests": [
    "test/server/gameserver_heldallies.test.js"
   ]
@@ -506,8 +506,8 @@
  {
   "name": "ALLIES-a-far-maul-read-as-a-hit",
   "file": "src/net/gsWire.js",
-  "old": "d: Math.min(GS_HIT_DMG_MAX, frame.d), far: frame.far === 1 };",
-  "new": "d: Math.min(GS_HIT_DMG_MAX, frame.d), far: false };",
+  "old": "{ i: frame.i, at: frame.at, d: Math.min(GS_HIT_DMG_MAX, frame.d), far: frame.far === 1 };",
+  "new": "{ i: frame.i, at: frame.at, d: Math.min(GS_HIT_DMG_MAX, frame.d), far: false };",
   "tests": [
    "test/server/gameserver_heldallies.test.js"
   ]
@@ -614,8 +614,8 @@
  {
   "name": "ALLIES-a-companion-asked-as-an-ally",
   "file": "src/scenes/gsAllies.js",
-  "old": "  if (f.companion != null || f._loose != null) return false;",
-  "new": "  if (f._loose != null) return false;",
+  "old": "  if (f.companion != null) return false;",
+  "new": "  if (f.companion != null && f.puppet) return false;",
   "tests": [
    "test/scenes/gsallies.test.js"
   ]
@@ -623,8 +623,8 @@
  {
   "name": "ALLIES-a-dungeons-ally-asked",
   "file": "src/scenes/gsAllies.js",
-  "old": "  if (f.companion != null || f._loose != null) return false;",
-  "new": "  if (f.companion != null) return false;",
+  "old": "  if (f.companion != null) return false;",
+  "new": "  if (f.companion != null || f._loose != null) return false;",
   "tests": [
    "test/scenes/gsallies.test.js"
   ]
@@ -785,8 +785,8 @@
  {
   "name": "ALLIES-a-frame-that-never-left-is-the-pages-roll",
   "file": "src/scenes/gsMaulHost.js",
-  "old": "      send({ t: 'swing', i: f._gs, at: target._gs, ...(shaft ? { sh: 1 } : {}) });\n      return true;",
-  "new": "      return send({ t: 'swing', i: f._gs, at: target._gs, ...(shaft ? { sh: 1 } : {}) });",
+  "old": "      send({ t: 'swing', i: f._gs, ...struck, ...(shaft ? { sh: 1 } : {}) });\n      return true;",
+  "new": "      return send({ t: 'swing', i: f._gs, ...struck, ...(shaft ? { sh: 1 } : {}) });",
   "tests": [
    "test/scenes/gsallies.test.js"
   ]
@@ -794,8 +794,8 @@
  {
   "name": "ALLIES-a-shaft-asked-as-a-blade",
   "file": "src/scenes/gsMaulHost.js",
-  "old": "at: target._gs, ...(shaft ? { sh: 1 } : {}) });",
-  "new": "at: target._gs });",
+  "old": "...struck, ...(shaft ? { sh: 1 } : {}) });",
+  "new": "...struck });",
   "tests": [
    "test/scenes/gsallies.test.js"
   ]
@@ -839,7 +839,7 @@
  {
   "name": "ALLIES-an-asks-terms-kept-for-two-verdicts",
   "file": "src/scenes/gsMaulHost.js",
-  "old": "      if (maul) asked.delete(keyOf(maul.i, maul.at));\n",
+  "old": "      if (key) asked.delete(key);\n",
   "new": "",
   "tests": [
    "test/scenes/gsallies.test.js"
@@ -893,7 +893,7 @@
  {
   "name": "ALLIES-the-blood-on-no-stage",
   "file": "src/scenes/gsMaulHost.js",
-  "old": "          hitEffects: kept?.hitEffects ?? null,\n",
+  "old": "          hitEffects: kept?.hitEffects ?? mine?._gsPool?.hitEffects ?? null,\n",
   "new": "",
   "tests": [
    "test/scenes/gsallies.test.js"

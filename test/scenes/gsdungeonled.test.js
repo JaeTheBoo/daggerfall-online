@@ -12,7 +12,7 @@ import { servedSwings, _resetServedSwings } from '../../src/scenes/gsBlowHost.js
 import { gsRollsFoe, gsLandsShaft } from '../../src/scenes/foeShaft.js';
 import { serverHoldsFoesIn, setStoodRoom, ledHeld } from '../../src/systems/ledDoor.js';
 import { setActHome } from '../../src/systems/realmActs.js';
-import { GS_FOE_OWNER, GS_TOLD_WHY } from '../../src/net/gsWire.js';
+import { GS_FOE_OWNER, GS_TOLD_WHY, readGsStand } from '../../src/net/gsWire.js';
 import { toldPower } from '../../src/scenes/gsToldHost.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
@@ -34,7 +34,7 @@ const weaponOver = (reach) => ({
 
 /** A dungeon's page with the game server's socket: its foes, its two doors as spies, the held-foe host and the
  *  module that wires them. The damage door takes health as the dungeon's does, and tells the module as it does. */
-function dungeon(t, foes, { mode = 'dungeon' } = {}) {
+function dungeon(t, foes, { mode = 'dungeon', roomFoes = [] } = {}) {
   const sent = [];
   const lane = { key: ROOM, bases: new Map(), bonus: new Map(), uids: new Map(), whys: new Map(), refusedText: () => null };
   const clock = { now: 0 };
@@ -63,6 +63,7 @@ function dungeon(t, foes, { mode = 'dungeon' } = {}) {
       if (f.entity.health <= 0) f.dead = f.corpse = true;
     },
     (f, feet, how) => blows.push([foes.indexOf(f), feet, how]),
+    (f) => roomFoes.includes(f),
   );
   const step = () => {
     led.step(FEET);
@@ -73,7 +74,7 @@ function dungeon(t, foes, { mode = 'dungeon' } = {}) {
   return { sent, lane, clock, modes, host, led, hits, blows, step, last };
 }
 
-test('gs dungeon led: the server is asked to hold the dungeon’s loose stands and its quest’s foes by their number on its own lane, and none of the layout’s, a party member’s, an ally, a bout’s fighter or an elite stood at a level the page named', (t) => {
+test('gs dungeon led: the server is asked to hold the dungeon’s loose stands, its quest’s foes and its own ally by their number on its own lane, and none of the layout’s, a party member’s, a bout’s fighter or an elite stood at a level the page named', (t) => {
   const layout = foe({ _loose: undefined });
   const loose = foe({ _loose: true });
   const quests = foe({ _loose: false, questBehaviour: { questUID: 7 } });
@@ -94,8 +95,9 @@ test('gs dungeon led: the server is asked to hold the dungeon’s loose stands a
     { t: 'stand', n: dungeonLedNumber(1), m: 0, p: [5, 0, 9], y: 0, g: 0, ld: 1 },
     { t: 'stand', n: dungeonLedNumber(2), m: 0, p: [5, 0, 9], y: 0, g: 0, ld: 1, q: 1 },
     { t: 'stand', n: dungeonLedNumber(3), m: 0, p: [5, 0, 9], y: 0, g: 0, ld: 1, lv: 9 },
+    { t: 'stand', n: dungeonLedNumber(4), m: 0, p: [5, 0, 9], y: 0, g: 0, ld: 1, al: 1 },
   ]);
-  assert.deepEqual([loose._ownSeq, quests._ownSeq, levelled._ownSeq, crowned._ownSeq ?? null], [1, 2, 3, null], 'numbered on the dungeon’s own lane as they are asked for');
+  assert.deepEqual([loose._ownSeq, quests._ownSeq, levelled._ownSeq, crowned._ownSeq ?? null, ally._ownSeq], [1, 2, 3, null, 4], 'numbered on the dungeon’s own lane as they are asked for');
   // the answer: held by the server's number, and never named as a room's encounter
   assert.equal(D.host.stood({ t: 'stood', n: dungeonLedNumber(1), i: 5 }), true);
   assert.deepEqual([D.led.held(loose), ledHeld(loose), loose._gs, loose._encId ?? null, D.led.held(quests), D.led.held(layout)], [true, true, 5, null, false, false]);
@@ -114,6 +116,37 @@ test('gs dungeon led: the server is asked to hold the dungeon’s loose stands a
   assert.equal(serverHoldsFoesIn(ROOM), false);
   D.host.welcome(false, ROOM);
   assert.equal(serverHoldsFoesIn(ROOM), false);
+});
+
+test('gs dungeon led: a revenant the dungeon stood at its rank’s level is asked for by its terms and no level, and its fall is the server’s word through the dungeon’s own door; a levelled stand that takes the name is told it once held', (t) => {
+  const revStood = { id: 'rv-hold', rank: 2, wrath: 0, wounds: [], learned: [], weak: null, dread: false };
+  const stood = foe({ _loose: true, src: { level: 16 }, entity: { health: 20, maxHealth: 20, items: [], revenant: { id: 'rv-hold', rank: 2, learned: [], weak: null }, revStood } });
+  const killer = foe({ _loose: true, src: { level: 9 } });
+  const named = foe({ _loose: true, src: { level: 7 }, entity: { health: 20, maxHealth: 20, items: [], revenant: { id: 'rv-low', rank: 1, learned: [], weak: null } } });
+  const D = dungeon(t, [stood, killer, named]);
+  D.host.welcome(true, ROOM);
+  D.step();
+  const stands = D.sent.filter((f) => f.t === 'stand');
+  assert.deepEqual(stands, [
+    { t: 'stand', n: dungeonLedNumber(1), m: 0, p: [5, 0, 9], y: 0, g: 0, ld: 1, rv: { id: 'rv-hold', rk: 2 } },
+    { t: 'stand', n: dungeonLedNumber(2), m: 0, p: [5, 0, 9], y: 0, g: 0, ld: 1, lv: 9 },
+    { t: 'stand', n: dungeonLedNumber(3), m: 0, p: [5, 0, 9], y: 0, g: 0, ld: 1, lv: 7 },
+  ]);
+  assert.ok(stands.every((f) => readGsStand(f)), 'the wire reads each: a name taken at a level of the page’s is told once held');
+  D.host.stood({ t: 'stood', n: dungeonLedNumber(1), i: 5 });
+  D.host.stood({ t: 'stood', n: dungeonLedNumber(2), i: 6 });
+  D.host.foes({ x: [{ i: 5, ld: 1, an: dungeonLedNumber(1), ao: ME, h: 30, k: 30, d: 0, sn: 0 }, { i: 6, ld: 1, an: dungeonLedNumber(2), ao: ME, h: 30, k: 30, d: 0 }] });
+  // the server's verdict leaves it its last health, and the server's word that it is down lands it through the door
+  D.host.blow({ t: 'blow', i: 5, xs: 1, d: 99999, q: 3 });
+  assert.deepEqual([stood.entity.health, stood.dead], [1, false]);
+  D.host.foes({ x: [{ i: 5, h: 0, d: 0, dn: 1, sn: 0 }] });
+  assert.deepEqual(D.hits.at(-1), [0, 1, { fromPlayer: false, bypassShield: true, whole: false }, false]);
+  // the levelled stand takes a name as it stands: asked for at its level, it is told the name now it is held
+  killer.entity.revenant = { id: 'rv-new', rank: 1, learned: [], weak: null };
+  D.step();
+  D.step();
+  assert.deepEqual(D.sent.filter((f) => f.t === 'named'), [{ t: 'named', i: 6, rv: { id: 'rv-new', rk: 1, nm: 1 } }]);
+  assert.equal(D.sent.some((f) => f.t === 'gone' && f.i === 6), false);
 });
 
 test('gs dungeon led: the health of a held stand is the server’s - taken whole as it is first held, never raised after, its death the server’s word - and a party member’s is its owner’s stream’s', (t) => {
@@ -249,11 +282,56 @@ test('gs dungeon led: a held stand’s body takes the server’s list and its wi
   assert.deepEqual([levelled.entity.items.length, layout.entity.items.length], [1, 1]);
 });
 
+test('gs dungeon led: a dungeon’s own ally is held, and its blow at a foe is the server’s: a held stand by `at`, a foe of the server’s own by `fo`, as a hit names it; the server’s word of a blow between the two plays here', (t) => {
+  const layout = foe({ _loose: undefined });
+  const enc = foe({ _loose: undefined, _encId: 41 });
+  const sur = foe({ _loose: undefined, _surI: 900 });
+  const ally = foe({ _loose: true, entity: { health: 20, maxHealth: 20, items: [], team: 'PlayerAlly' } });
+  const stand = foe({ _loose: true });
+  const D = dungeon(t, [layout, enc, sur, ally, stand], { roomFoes: [layout, enc, sur] });
+  D.host.welcome(true, ROOM);
+  D.step();
+  assert.deepEqual(D.sent.filter((f) => f.t === 'stand').map((f) => [f.n, f.al ?? null]), [[dungeonLedNumber(1), 1], [dungeonLedNumber(2), null]], 'the ally is asked for as one');
+  D.host.stood({ t: 'stood', n: dungeonLedNumber(1), i: 5 });
+  D.host.stood({ t: 'stood', n: dungeonLedNumber(2), i: 6 });
+  D.led.step(FEET);
+  assert.deepEqual([D.led.held(ally), D.led.held(stand), D.led.held(layout)], [true, true, false]);
+  assert.deepEqual([D.led.pool.serverFoe(layout), D.led.pool.serverFoe(enc), D.led.pool.serverFoe(sur), D.led.pool.serverFoe(stand)], [{ i: 0, xs: false }, { i: 41, xs: true }, { i: 900, xs: false }, null]);
+  assert.deepEqual([D.led.pool.serverFoeAt(0, false), D.led.pool.serverFoeAt(41, true), D.led.pool.serverFoeAt(900, false), D.led.pool.serverFoeAt(3, false), D.led.pool.serverFoeAt(0, true), D.led.pool.serverFoeAt(1, false)], [layout, enc, sur, null, null, null]);
+  D.sent.length = 0;
+  assert.deepEqual([D.led.maul(ally, stand), D.led.maul(ally, layout), D.led.maul(ally, enc), D.led.maul(ally, sur, { weapon: null, dir: [1, 0, 0] })], [true, true, true, true]);
+  // a foe of its own side, a target that is no foe of the room's, and a dead one: the page's own roll
+  enc.dead = true;
+  assert.deepEqual([D.led.maul(stand, layout), D.led.maul(ally, foe({ _loose: undefined })), D.led.maul(ally, enc)], [false, false, false]);
+  enc.dead = false;
+  assert.deepEqual(D.sent.filter((f) => f.t === 'swing'), [
+    { t: 'swing', i: 5, at: 6 },
+    { t: 'swing', i: 5, fo: 0 },
+    { t: 'swing', i: 5, fo: 41, xs: 1 },
+    { t: 'swing', i: 5, fo: 900, sh: 1 },
+  ]);
+  // the verdicts: the server's own foe takes its health from the stream, my ally the server's number
+  const health = layout.entity.health;
+  assert.equal(D.host.maul({ t: 'maul', i: 5, fo: 0, d: 4 }), true);
+  assert.equal(layout.entity.health, health);
+  assert.equal(D.host.maul({ t: 'maul', fo: 41, xs: 1, at: 5, d: 3 }), true, 'a foe of the server’s own struck my ally');
+  assert.deepEqual([ally.entity.health, D.hits.at(-1).slice(0, 2)], [17, [3, 3]], 'landed through its pool’s door');
+  assert.deepEqual([D.host.maul({ t: 'maul', fo: 7, at: 5, d: 3 }), D.host.maul({ t: 'maul', fo: 41, xs: 1, at: 6, d: 3 }), ally.entity.health], [false, true, 17], 'no foe under that number; another held foe struck');
+  assert.equal(D.sent.filter((f) => f.t === 'told').length, 0, 'nothing of it is told');
+  // with no server every blow is the page's again
+  D.host.stop();
+  D.led.step(FEET);
+  assert.deepEqual([D.led.maul(ally, layout), D.led.pool.serverFoe(layout)], [false, null]);
+});
+
 test('gs dungeon led by source: the dungeon wires each of its own doors to the module, and the shadow host gives both hosts a frame', () => {
   const D = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
   const S = readFileSync(new URL('../../src/scenes/gsShadowHost.js', import.meta.url), 'utf8');
   for (const line of [
-    'const _dled = createDungeonLed(foes, (f) => (f._ownSeq ??= ++_ownSeq), damageFoe, resolveFoeMelee);',
+    'const _dled = createDungeonLed(foes, (f) => (f._ownSeq ??= ++_ownSeq), damageFoe, resolveFoeMelee, isRoomFoe, hitEffects);',
+    // a held foe's blow or shaft at a foe is asked of the server before the page rolls one
+    'if (!vsPlayer && (_dled?.maul(f, f.ai.target) || resolveFoeMeleeVsFoe(f))) return;',
+    'if (m.shooterFoe && foeDeps && !_dled?.maul(m.shooterFoe, af, m)) {',
     '_dled.step(lastPlayerFeet);',
     '(gsLandsShaft(f, _foesFrom, isRoomFoe) ? servedShaftHit : playerArrowHitFoe)(m, f, {',
     'damage = _dled?.kept(foe, damage, kind, striker, fromPlayer, peer, round) ?? damage;',

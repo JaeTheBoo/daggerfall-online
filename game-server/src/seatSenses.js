@@ -144,6 +144,24 @@ function hears(/** @type {any} */ f, /** @type {any} */ body, /** @type {number}
 /** What a foe's brain keeps of the seat it hunts, and what it keeps of a seat it has not hunted yet. */
 const MIND = Object.freeze(['detected', 'hasEncounteredPlayer', '_lastStealthMinute', 'wouldBeSpawned']);
 const FRESH = Object.freeze([false, false, -1, false]);
+
+/**
+ * The brain's memory of held ally `a` loaded for a step that hunts it (allyHunt.js), the memory it held put by:
+ * an ally it turns to is one it has yet to detect, and a seat it turns back to is as it left it.
+ * @param {any} f @param {any} a
+ */
+export function mindOnAlly(f, a) {
+  if (f.mindOf === a) return;
+  const ai = f.ai;
+  const was = f.mindOf != null ? f.sense?.get(f.mindOf) : null;
+  if (was) was.mind = MIND.map((k) => ai[k]);
+  let st = (f.sense ??= new Map()).get(a);
+  if (!st) f.sense.set(a, (st = { band: false, det: false, min: null }));
+  const now = st.mind ?? FRESH;
+  MIND.forEach((k, j) => (ai[k] = now[j]));
+  f.mindOf = a;
+}
+
 /** Each seat's senses for one step, so the foes of a room read them once. @type {WeakMap<object, any>} */
 const bags = new WeakMap();
 

@@ -55,13 +55,13 @@ newest 12 slain; older ones become tombstones (at most 200) so an older save nev
 the wire (`src/net/wire.js` `validFoeRecord`, at most 64 characters). Another player's revenants are puppets, hidden
 with their owner when the crowd setting leaves that player undrawn.
 
-**Who rolls its fight.** Where the game server holds foes, a revenant stood from its record on the street or in a
-building is the server's to roll: its health, each blow on it and each blow it lands
-(`11-Multiplayer/Server-Combat.md`, A revenant). The server wears its sheet by the rule its page's stand calls
-(`src/systems/revenant/revenantSheet.js`). It never dies there. The server says when it has no health left, and
-the page then plays the last stand, the tearing away or the kneel as it always does. The record, the choice, the
-pile and the trophy stay the page's. A lair's revenant, a foe that takes the name as it stands and a sworn one are
-the page's own throughout.
+**Who rolls its fight.** Where the game server holds foes, a revenant is the server's to roll: its health, each
+blow on it and each blow it lands (`11-Multiplayer/Server-Combat.md`, A revenant). That is one stood from its
+record on the street, in a building or in a dungeon, a lair's among them, and a foe that takes the name as it
+stands. The server wears its sheet by the rule its page's stand calls (`src/systems/revenant/revenantSheet.js`).
+It never dies there. The server says when it has no health left, and the page then plays the last stand, the
+tearing away or the kneel as it always does. The record, the choice, the pile and the trophy stay the page's. A
+sworn one is the page's own throughout.
 
 ## Rules
 

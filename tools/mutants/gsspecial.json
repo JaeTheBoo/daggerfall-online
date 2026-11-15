@@ -461,8 +461,8 @@
   {
     "name": "SPECIAL-a-feuds-foe-keeps-its-plain-copy",
     "file": "src/scenes/gsLedHost.js",
-    "old": "const outgrown = (f) => f._gsOwn === true && !f.dead && (!ledKind(f) || markKey(f) !== f._gsMarks);",
-    "new": "const outgrown = (f) => f._gsOwn === true && !f.dead && markKey(f) !== f._gsMarks;",
+    "old": "(!ledKind(f) || markKey(f) !== f._gsMarks || (f._gsRevId",
+    "new": "(markKey(f) !== f._gsMarks || (f._gsRevId",
     "tests": [
       "test/scenes/gsled.test.js"
     ]

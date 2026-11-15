@@ -8,6 +8,7 @@ import { RoomFoes } from '../../game-server/src/foes.js';
 import { ASKED_PER_WINDOW, ASKED_STANDING_MAX } from '../../game-server/src/restEncounters.js';
 import { parkLed, bodyStays, takeCarried, putCarried, LED_CARRY_MAX, LED_CARRY_MS, LED_UNHEARD_MS } from '../../game-server/src/ledCarry.js';
 import { openSeatEvents } from '../../game-server/src/seatEvents.js';
+import { MOBILE_TEAMS } from '../../src/characters/enemy/enemyTargets.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const files = ARENA2 ? loadGameFiles(ARENA2) : null;
@@ -314,6 +315,28 @@ test('led carry: a carried leader, hunter’s mark or mini boss stands again onl
   const third = await roomAt();
   const plain = await third.askStand(seatAt(spot, store), ask(7, spot), 1000).stood;
   assert.deepEqual([plain.entity.health === plain.entity.maxHealth, plain.entity.staffBoss], [true, undefined]);
+});
+
+test('led carry: a carried foe on a spawner’s side stands again only for an ask that names that side', { skip: !files }, async () => {
+  const UNDEAD = MOBILE_TEAMS.indexOf('Undead');
+  const HUMAN = MOBILE_TEAMS.indexOf('Human');
+  const spot = [...HERE];
+  /** A foe stood on the undead's side, hurt and carried out, and what an ask in the next room stands under its number. */
+  const carriedThen = async (more) => {
+    const store = new Map();
+    const first = await roomAt();
+    const sided = await first.askStand(seatAt(spot, store), ask(9, spot, { side: UNDEAD }), 1000).stood;
+    sided.entity.health = 3;
+    assert.equal(first.ledLeft(seatAt(spot, store), true), 1);
+    const next = await roomAt();
+    return (await next.askStand(seatAt(spot, store), ask(9, spot, more), 1000).stood).entity;
+  };
+  const again = await carriedThen({ side: UNDEAD });
+  assert.deepEqual([again.health, again.team], [3, 'Undead'], 'the same side finds it, at the health it had');
+  for (const more of [{}, { side: HUMAN }]) {
+    const other = await carriedThen(more);
+    assert.equal(other.health, other.maxHealth, `an ask on ${more.side == null ? 'its kind’s own side' : 'another side'} is another foe: it stands whole`);
+  }
 });
 
 test('led carry: a foe felled just before its seat left stays dead for an ask that calls it standing, and an older body stays carried while a new foe stands', { skip: !files }, async () => {

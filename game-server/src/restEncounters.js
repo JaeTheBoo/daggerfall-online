@@ -7,7 +7,7 @@
 import { wildsTermsOf } from './wilds.js';
 import { seatScaleOf } from './seatChallenge.js';
 import { takeCarried, putCarried } from './ledCarry.js';
-import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
+import { ENEMY_BASICS, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
 import { chooseRandomEnemy, SPAWNER_ARMS } from '../../src/systems/encounters.js';
 import { encounterTable } from '../../src/characters/encounterTableDoor.js';
 import { restAskDue, encounterSpotIn, SHARED_FOES_MAX } from '../../src/systems/dungeon/roomEncounters.js';
@@ -416,7 +416,9 @@ export class RestEncounters {
     // In a dungeon a led foe is one its page stood loose: its page's build scales it by the place and by its
     // player (foes.js _build), so the server's copy takes its asker's terms.
     const place = this.room.level?.location;
-    const dungeon = led && named == null && !this.room.led && !place?.building && Number.isInteger(place?.mapTableData?.dungeonType) ? seatScaleOf(seat) : null;
+    // a class foe its page stood as a revenant there is built at its rank's level, and its page scales it no more
+    const ranked = !!ask.revenant && ask.revenant.named !== true && isClassEnemyId(ask.t);
+    const dungeon = led && named == null && !ranked && !this.room.led && !place?.building && Number.isInteger(place?.mapTableData?.dungeonType) ? seatScaleOf(seat) : null;
     if (!led) record.encounter = true;
     // A raid's leader, the season's Colossus, a staff event's mini boss and a spawner's side are marks too, worn by
     // the same rule.

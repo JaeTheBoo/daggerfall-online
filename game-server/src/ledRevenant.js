@@ -6,7 +6,7 @@
 // or for its page to take it away (`gone`). No body is ever laid for it here.
 import { isNight } from '../../src/world/worldClock.js';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
-import { serveRevenantRules, askTerms, standsMost, standHealth, REVENANT_RANK_MOST } from '../../src/systems/revenant/revenantSheet.js';
+import { serveRevenantRules, askTerms, standsMost, standHealth, stampRevenant, REVENANT_RANK_MOST } from '../../src/systems/revenant/revenantSheet.js';
 import { LAST_STAND_ROAR, PHASE_TWO } from '../../src/systems/revenant/revenantFeud.js';
 
 /** The `fate` frame's words: a last stand, and a kneel. */
@@ -22,10 +22,28 @@ serveRevenantRules({ isDay: () => !nightAt(Date.now()) });
 
 /**
  * The terms a held revenant's record is built with (`street.revenant`), from its page's ask and the server's own
- * sky. The ask's terms are its page's word, each held to its bound.
+ * sky. The ask's terms are its page's word, each held to its bound. `named`: a body that took the name as it stood,
+ * which wears only the name's stamp (revenantSheet.js stampRevenant).
  * @param {any} ask the ask's own terms (gsWire.js readGsStand `revenant`) @param {number} mobileType @param {number} wallMs
  */
-export const streetRevenant = (ask, mobileType, wallMs) => ({ ...askTerms(ask, mobileType), night: nightAt(wallMs) });
+export const streetRevenant = (ask, mobileType, wallMs) => ({ ...askTerms(ask, mobileType), night: nightAt(wallMs), ...(ask?.named === true ? { named: true } : {}) });
+
+/**
+ * Its asker's word that its held foe took a revenant's name as it stood (gsWire.js readGsNamed). The copy keeps its
+ * health and its kind's sheet, wears the name's stamp, and from now on goes down at no health, as its page's own
+ * body does. Its record carries the name over a room's edge. Taken once, from the asker, for a live led foe with
+ * no name yet and no mark a revenant never wears. Answers whether it was taken.
+ * @param {any} f @param {any} seat @param {any} said the frame's terms @param {number} wallMs
+ */
+export function revenantNamed(f, seat, said, wallMs) {
+  if (!f || f.dead || f.rev || f.led !== true || f.asker !== (seat.account ?? seat)) return false;
+  if (f.entity.raidLeader || f.entity.staffBoss) return false;
+  const terms = streetRevenant({ ...said, named: true }, f.t, wallMs);
+  stampRevenant(f.entity, terms);
+  f.rev = heldRevenant(terms);
+  if (f.rec) f.rec.street = { ...(f.rec.street ?? {}), revenant: terms };
+  return true;
+}
 
 /** What the server keeps of a held revenant beside its sheet: its last stands so far, whether it is down and by
  *  whose kill, its roar's end, and whether phase two's blows are on it. */
