@@ -97092,7 +97092,7 @@
     "toga_plated": {
      "bracerun": {
       "cell": [
-       95,
+       96,
        105
       ],
       "frames": 4,
@@ -97103,23 +97103,23 @@
      },
      "breathe": {
       "cell": [
-       58,
+       56,
        114
       ],
       "frames": 4,
       "root": [
-       29,
+       28,
        110
       ]
      },
      "breathe_bow": {
       "cell": [
-       58,
+       56,
        114
       ],
       "frames": 4,
       "root": [
-       29,
+       28,
        110
       ]
      },
@@ -97136,12 +97136,12 @@
      },
      "crouch_idle": {
       "cell": [
-       86,
+       85,
        72
       ],
       "frames": 1,
       "root": [
-       44,
+       43,
        66
       ]
      },
@@ -97158,7 +97158,7 @@
      },
      "gunrun": {
       "cell": [
-       95,
+       96,
        105
       ],
       "frames": 4,
@@ -97169,40 +97169,40 @@
      },
      "horsegallop": {
       "cell": [
-       75,
+       72,
        113
       ],
       "frames": 8,
       "root": [
-       40,
+       37,
        156
       ]
      },
      "horseidle": {
       "cell": [
-       72,
+       71,
        104
       ],
       "frames": 1,
       "root": [
-       37,
+       36,
        155
       ]
      },
      "horsewalk": {
       "cell": [
-       76,
+       73,
        106
       ],
       "frames": 8,
       "root": [
-       41,
+       38,
        156
       ]
      },
      "pistolrun": {
       "cell": [
-       95,
+       96,
        105
       ],
       "frames": 4,
@@ -97213,7 +97213,7 @@
      },
      "run": {
       "cell": [
-       96,
+       97,
        105
       ],
       "frames": 4,
@@ -97224,7 +97224,7 @@
      },
      "xbowrun": {
       "cell": [
-       95,
+       96,
        105
       ],
       "frames": 4,
@@ -125791,26 +125791,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -125819,12 +125818,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "top": [
      "walk",

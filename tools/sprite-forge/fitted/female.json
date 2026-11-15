@@ -1,6 +1,8 @@
 {
  "attack_axe": {
-  "721ec7148ab1": [],
+  "721ec7148ab1": [
+   "toga_plated"
+  ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -373,7 +375,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -696,7 +697,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -720,10 +720,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "94050953c0b3": []
+  "94050953c0b3": [
+   "toga_plated"
+  ]
  },
  "attack_sword": {
-  "bd396df9966b": [],
+  "bd396df9966b": [
+   "toga_plated"
+  ],
   "eeef87aae44e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1076,7 +1080,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -1147,7 +1150,9 @@
   ]
  },
  "block": {
-  "4bc4bf9eb9a9": [],
+  "4bc4bf9eb9a9": [
+   "toga_plated"
+  ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1512,7 +1517,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -1538,7 +1542,9 @@
   ]
  },
  "bow": {
-  "7ee6c56825c3": [],
+  "7ee6c56825c3": [
+   "toga_plated"
+  ],
   "f2103e76977f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1906,7 +1912,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -1932,7 +1937,9 @@
   ]
  },
  "braceready": {
-  "a5323fbaadd4": [],
+  "a5323fbaadd4": [
+   "toga_plated"
+  ],
   "cac0799deecd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2239,7 +2246,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -2265,7 +2271,9 @@
   ]
  },
  "bracerun": {
-  "d86bc5c5894d": [],
+  "d86bc5c5894d": [
+   "toga_plated"
+  ],
   "ee813d5095cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2694,7 +2702,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -2720,7 +2727,9 @@
   ]
  },
  "braceshot": {
-  "34ea586bcbed": [],
+  "34ea586bcbed": [
+   "toga_plated"
+  ],
   "e87747f68c34": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3027,7 +3036,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -3053,7 +3061,9 @@
   ]
  },
  "bracewalk": {
-  "595256e52960": [],
+  "595256e52960": [
+   "toga_plated"
+  ],
   "9c667722981c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3360,7 +3370,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -3767,7 +3776,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -3801,10 +3809,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f659c465e880": []
+  "f659c465e880": [
+   "toga_plated"
+  ]
  },
  "breathe_bow": {
-  "d6666a1ae54d": [],
+  "d6666a1ae54d": [
+   "toga_plated"
+  ],
   "e2e189d5420a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4108,7 +4120,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -4603,7 +4614,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -4628,7 +4638,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d374dc3b2496": []
+  "d374dc3b2496": [
+   "toga_plated"
+  ]
  },
  "charm": {
   "36530c59e27e": [
@@ -4677,7 +4689,9 @@
   "f2ceb88f3f6b": []
  },
  "chop": {
-  "22c3e1a03739": [],
+  "22c3e1a03739": [
+   "toga_plated"
+  ],
   "9bffab3d669e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5059,7 +5073,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -5095,7 +5108,9 @@
   ]
  },
  "climb": {
-  "7853f773f540": [],
+  "7853f773f540": [
+   "toga_plated"
+  ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5519,7 +5534,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -6079,7 +6093,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -6114,7 +6127,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c9cd1cb3fa1": []
+  "9c9cd1cb3fa1": [
+   "toga_plated"
+  ]
  },
  "crouch_walk": {
   "a3820ae6be25": [
@@ -6648,7 +6663,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -6683,7 +6697,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fcdcfc6301cf": []
+  "fcdcfc6301cf": [
+   "toga_plated"
+  ]
  },
  "dance": {
   "194280081d0e": [],
@@ -6730,7 +6746,9 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "toga_plated"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7305,7 +7323,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -7960,7 +7977,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -7994,7 +8010,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "toga_plated"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
@@ -8405,7 +8423,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -8430,7 +8447,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "48698fee878d": []
+  "48698fee878d": [
+   "toga_plated"
+  ]
  },
  "gunready": {
   "0338ce357503": [
@@ -8711,7 +8730,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -8735,10 +8753,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "73fe240fde53": []
+  "73fe240fde53": [
+   "toga_plated"
+  ]
  },
  "gunreload": {
-  "7f7c811c7bc3": [],
+  "7f7c811c7bc3": [
+   "toga_plated"
+  ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9017,7 +9039,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -9043,7 +9064,9 @@
   ]
  },
  "gunrun": {
-  "7cbaf511a6cb": [],
+  "7cbaf511a6cb": [
+   "toga_plated"
+  ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9444,7 +9467,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -9470,7 +9492,9 @@
   ]
  },
  "gunshot": {
-  "07c57a8cc3cd": [],
+  "07c57a8cc3cd": [
+   "toga_plated"
+  ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9749,7 +9773,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -9775,7 +9798,9 @@
   ]
  },
  "gunwalk": {
-  "590a085e4006": [],
+  "590a085e4006": [
+   "toga_plated"
+  ],
   "7730b84702aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10054,7 +10079,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -10080,7 +10104,9 @@
   ]
  },
  "hang": {
-  "8c1599982389": [],
+  "8c1599982389": [
+   "toga_plated"
+  ],
   "965fdb90a374": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10504,7 +10530,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -10991,7 +11016,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -11015,7 +11039,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f0f8e07691": []
+  "c7f0f8e07691": [
+   "toga_plated"
+  ]
  },
  "horseidle": {
   "1666cee2b5a8": [
@@ -11434,7 +11460,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -11458,10 +11483,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fbcaae78a7c": []
+  "4fbcaae78a7c": [
+   "toga_plated"
+  ]
  },
  "horsewalk": {
-  "70b676917710": [],
+  "70b676917710": [
+   "toga_plated"
+  ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11878,7 +11907,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -11904,7 +11932,9 @@
   ]
  },
  "hurt": {
-  "d70800b47753": [],
+  "d70800b47753": [
+   "toga_plated"
+  ],
   "dbe018189fec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12398,7 +12428,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -12813,7 +12842,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -12838,7 +12866,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fd438e367f5": []
+  "4fd438e367f5": [
+   "toga_plated"
+  ]
  },
  "hurt_staff": {
   "4615f7e769f2": [
@@ -13128,7 +13158,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -13152,7 +13181,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ecf0ee16e9ab": []
+  "ecf0ee16e9ab": [
+   "toga_plated"
+  ]
  },
  "idle": {
   "81c782c62fea": [
@@ -13644,7 +13675,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -13678,7 +13708,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a218c694ec9c": []
+  "a218c694ec9c": [
+   "toga_plated"
+  ]
  },
  "idle_bow": {
   "1cfb45cffc0f": [
@@ -14059,7 +14091,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -14084,10 +14115,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6f3eb095c020": []
+  "6f3eb095c020": [
+   "toga_plated"
+  ]
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "toga_plated"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14375,7 +14410,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -14446,7 +14480,9 @@
   "dbfe10da5e71": []
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "toga_plated"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14978,7 +15014,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -15107,7 +15142,9 @@
   "138b8d4a9a80": []
  },
  "mantle": {
-  "550cfaf8ba65": [],
+  "550cfaf8ba65": [
+   "toga_plated"
+  ],
   "a803ad28321b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15531,7 +15568,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -15557,7 +15593,9 @@
   ]
  },
  "march": {
-  "85f67ae39cb3": [],
+  "85f67ae39cb3": [
+   "toga_plated"
+  ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15922,7 +15960,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -16330,7 +16367,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -16364,7 +16400,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d76b7acb77d0": []
+  "d76b7acb77d0": [
+   "toga_plated"
+  ]
  },
  "parry_bow": {
   "3d48d4252cc3": [
@@ -16670,7 +16708,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -16694,10 +16731,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4a8723633048": []
+  "4a8723633048": [
+   "toga_plated"
+  ]
  },
  "pistolready": {
-  "1aeb5b199b81": [],
+  "1aeb5b199b81": [
+   "toga_plated"
+  ],
   "620a57d3ed74": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17052,7 +17093,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -17432,7 +17472,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -17456,10 +17495,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe5ddaddaca8": []
+  "fe5ddaddaca8": [
+   "toga_plated"
+  ]
  },
  "pistolrun": {
-  "bb446894e200": [],
+  "bb446894e200": [
+   "toga_plated"
+  ],
   "c8cb06555b83": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17886,7 +17929,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -17912,7 +17954,9 @@
   ]
  },
  "pistolshot": {
-  "05e53c1fd1c9": [],
+  "05e53c1fd1c9": [
+   "toga_plated"
+  ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18267,7 +18311,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -18647,7 +18690,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -18671,10 +18713,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bf0647f3b1d7": []
+  "bf0647f3b1d7": [
+   "toga_plated"
+  ]
  },
  "play_flute": {
-  "72e8db036753": [],
+  "72e8db036753": [
+   "toga_plated"
+  ],
   "d00923ffaee3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18952,7 +18998,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -18978,7 +19023,9 @@
   ]
  },
  "play_lute": {
-  "24e817ffc740": [],
+  "24e817ffc740": [
+   "toga_plated"
+  ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19256,7 +19303,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -19559,7 +19605,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -19583,7 +19628,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bb5e40e65380": []
+  "bb5e40e65380": [
+   "toga_plated"
+  ]
  },
  "play_tambourine": {
   "0a409ea0181d": [
@@ -19863,7 +19910,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -19887,7 +19933,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f651f34257c8": []
+  "f651f34257c8": [
+   "toga_plated"
+  ]
  },
  "pray": {
   "af52b9f9d4a6": [],
@@ -20509,7 +20557,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -20544,7 +20591,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "toga_plated"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -20973,7 +21022,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -20997,7 +21045,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "toga_plated"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -21006,7 +21056,9 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "toga_plated"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21371,7 +21423,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -21948,7 +21999,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -21982,7 +22032,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "toga_plated"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22030,7 +22082,9 @@
   "935fcebc7e47": []
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "toga_plated"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22412,7 +22466,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -22835,7 +22888,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -22869,7 +22921,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "toga_plated"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -23249,7 +23303,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -23273,10 +23326,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "toga_plated"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "toga_plated"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23654,7 +23711,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -24057,7 +24113,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -24081,10 +24136,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "toga_plated"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "toga_plated"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24508,7 +24567,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -25023,7 +25081,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -25057,7 +25114,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "toga_plated"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25438,7 +25497,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "torch_l",
    "under_adamantium",
@@ -25463,10 +25521,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "toga_plated"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "toga_plated"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25754,7 +25816,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -26161,7 +26222,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -26195,10 +26255,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "toga_plated"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "toga_plated"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26502,7 +26566,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -26932,7 +26995,6 @@
    "tights",
    "toga",
    "toga_drape",
-   "toga_plated",
    "top",
    "under_adamantium",
    "under_brotherhood",
@@ -26956,6 +27018,8 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "toga_plated"
+  ]
  }
 }
