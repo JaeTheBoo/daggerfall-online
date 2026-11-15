@@ -11377,7 +11377,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -11411,7 +11410,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -11506,7 +11504,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -11739,7 +11736,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ab1365579849": []
+  "ab1365579849": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape",
+   "long_skirt_plated"
+  ]
  },
  "hurt": {
   "980b5b2ee452": [],
