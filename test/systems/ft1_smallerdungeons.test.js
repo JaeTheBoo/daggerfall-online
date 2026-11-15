@@ -101,9 +101,10 @@ test('FT1: needsStartWarp - the truth table (SerializablePlayer.cs:462-472)', ()
   assert.equal(needsStartWarp(Disabled, story), false);
 });
 
-test('FT1: the dungeon host stamps and warps through the two exports, and holds no enum literal of its own', () => {
+test('FT1: the dungeon host stamps and warps through the exports, and holds no enum literal of its own', () => {
   const ctx = read('src/scenes/dungeonContext.js');
-  assert.match(ctx, /import \{ smallerDungeonsStamp, needsStartWarp \} from '\.\.\/world\/smallerDungeons\.js';/);
+  assert.match(ctx, /import \{ smallerDungeonsStamp, needsStartWarp, sizeWarp \} from '\.\.\/world\/smallerDungeons\.js';/);
+  assert.match(ctx, /dungeonEngine\.movedText\(sizeWarp\(extras\.smallerDungeonsState, dfLocation\)\)/, 'the warp\'s words: the size\'s for a size\'s warp');
   assert.match(ctx, /smallerDungeonsState: smallerDungeonsStamp\(dfLocation\),/, 'the stamp');
   // AUDIT DELVE E2 (PIN MOVED): the law read once, before the world record, which a load at another size leaves unapplied
   assert.match(ctx, /const otherLayout = extras\.locationKey === _locationKey && \(needsStartWarp\(extras\.smallerDungeonsState, dfLocation\) \|\| !dungeonEngine\.agrees\(extras\.world\?\.engine\?\.print\)\);/, 'the warp\'s law');
