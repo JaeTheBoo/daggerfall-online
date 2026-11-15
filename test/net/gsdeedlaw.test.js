@@ -84,7 +84,9 @@ test('the server\'s deeds: each act counted once in its unit, a front door in th
   let dice = [0];
   const room = { foes: { rolls: () => dice.shift() ?? 0, rest: new Map(), foes: [] }, level: /** @type {any} */ (fieldLevel(loadGameFiles(/** @type {string} */ (ARENA2)), 'world:12,27')), picks: new Map() };
   const sent = [];
-  const seat = { account: 'a', ci: 'c', shadow: { motor: { pos: [0, 0, 0] } }, sheet: { skills: Array(35).fill(40), level: 5, items: [] }, sheetFrom: 'stock', events: { declined: new Set(), held: new Map() }, send: (/** @type {any} */ f) => sent.push(f) };
+  /** @type {any[]} */
+  const fed = [];
+  const seat = { account: 'a', ci: 'c', shadow: { motor: { pos: [0, 0, 0] } }, sheet: { skills: Array(35).fill(40), level: 5, items: [] }, sheetFrom: 'stock', events: { declined: new Set(), held: new Map(), onEvent: (/** @type {any} */ ev) => fed.push(ev) }, send: (/** @type {any} */ f) => sent.push(f) };
   const held = (/** @type {number} */ s) => seat.events.held.get(s)?.n ?? 0;
   const deed = (/** @type {any} */ f) => seatDeed(room, seat, /** @type {any} */ (readGsDeed({ t: 'deed', ...f })));
   deed({ k: 'tk', m: 's1', c: 1, o: 0 });
@@ -104,12 +106,14 @@ test('the server\'s deeds: each act counted once in its unit, a front door in th
   deed({ k: 'pp', q: 1, m: 'p1' });
   deed({ k: 'pp', q: 2, m: 'p1' });
   assert.deepEqual(sent.map((f) => [f.q, f.ok, f.g, f.no]), [[1, 1, 4, undefined], [2, 0, 0, 1]]);
+  assert.deepEqual(fed, [{ ci: 'c', k: 'loot', gold: 4 }], "the coin goes to the character's home as loot, once");
   // a held foe: a monster has no pocket, a class foe out of reach is no attempt, one within reach is tried once
   const foe = (/** @type {number} */ t, /** @type {number} */ x) => ({ t, ai: { feet: [x, 0, 0] }, entity: { level: 5 } });
   room.foes.rest.set(1, foe(0, 1)).set(2, foe(BARD, 6)).set(3, foe(BARD, 2));
   dice = [0, 0];
   const asked = [1, 2, 3, 3].map((i) => pickPocket(room, seat, { i, xs: true }));
   assert.deepEqual(asked, [null, null, { ok: true, g: 0 }, null]);
+  assert.equal(fed.length, 1, 'a pocket with nothing in it pays nothing');
   assert.equal(held(SKILLS.Pickpocket), 2, 'the person\'s and the foe\'s');
   // a dungeon's layout foe by its place, as the server holds it
   room.foes.foes = [foe(0, 1), foe(BARD, 1)];
@@ -134,7 +138,7 @@ test('a held class foe\'s pocket, served, is asked of the server by the room\'s 
     deedHeard({ t: 'deed', k: 'pp', q: sent.at(-1).q, ok: 1, g: 2 });
     await new Promise((r) => setImmediate(r));
     assert.equal(said.length, 1);
-    assert.equal(player.goldPieces, 2, 'the server\'s gold, and none of the page\'s');
+    assert.equal(player.goldPieces, 0, "the server's gold comes through the character's home, and none of the page's");
     // a layout foe of a served dungeon, by the place the dungeon foes host names
     const laid = { entity: { isClass: true, level: 3 }, ai: { isHostile: true } };
     setDeedLayout((f) => (f === laid ? 7 : null));
@@ -171,6 +175,11 @@ test('the page\'s pocket shows the server\'s roll exactly, and rolls nothing of 
   };
   const gold = pickpocket(player, { rolls: dice, told: { ok: true, g: 3 } });
   assert.deepEqual([gold.success, gold.gold], [true, 3]);
+  assert.equal(player.goldPieces, 0, "the server's coin comes through the character's home, not the page");
+  const seq = [0, 0.99, 0.5];
+  const mine = { ...player, goldPieces: 0, skills: Array(35).fill(100) };
+  const own = pickpocket(mine, { rolls: () => seq.shift() ?? 0 });
+  assert.deepEqual([own.gold, mine.goldPieces], [4, 4], 'where no server rolls, the page rolls its own and keeps it');
   const nothing = pickpocket(player, { rolls: dice, told: { ok: true, g: 0 }, nothingText: () => 'none' });
   assert.deepEqual([nothing.success, nothing.gold, nothing.message], [true, 0, 'none']);
   const caught = pickpocket({ ...player, crimeCommitted: 0 }, { rolls: dice, told: { ok: false, g: 0 } });

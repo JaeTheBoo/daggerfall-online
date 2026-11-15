@@ -68,7 +68,7 @@ import { serviceUses } from './homeSkills.js';
 import { yardUses } from './homeSkills.js';
 import { holdGroups, groupHeld, groupsSaid } from '../../src/net/realm/heldGroups.js';
 import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
-import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals } from './homeTheft.js';
+import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals, picksUnjudged } from './homeTheft.js';
 import { theftFrameOk } from '../../src/net/realm/theftLaw.js';
 import { sheetFrameOk, sheetApplied, wornApplied } from '../../src/net/realm/sheetSlice.js';
 import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
@@ -1361,9 +1361,14 @@ export class Character {
       // them, refused, or paid and counted where the home only watches
       const unsold = groupHeld('fleet') ? m.cs.filter((/** @type {any} */ c) => c.k === 'trade') : [];
       if (unsold.length && mode === 'on') m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== 'trade');
+      // and where it judges a pocket, its coin is the game server's loot: a pick the page claims is refused, or counted
+      const unpicked = picksUnjudged(m.cs);
+      if (unpicked.length && mode === 'on') m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== 'pick');
       const w = claimsWorked(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs.filter((/** @type {any} */ c) => c.k !== 'pile'), { level, log: mode === 'log', waited: this.saleWaits });
       if (unsold.length && mode === 'on') for (const c of unsold) w.rs.push({ i: c.i, c: 0, why: 'kind' });
       if (unsold.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'trade-held' : 'log-trade-held');
+      if (unpicked.length && mode === 'on') for (const c of unpicked) w.rs.push({ i: c.i, c: 0, why: 'kind' });
+      if (unpicked.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'pick-held' : 'log-pick-held');
       // a sale that waits for its sold pieces: the page asks again, and where the home only watches the next ask is paid
       if (this.saleWaits.size > 512) this.saleWaits.clear();
       for (const r of w.rs) if (r.why === 'wait') this.saleWaits.add(r.i);

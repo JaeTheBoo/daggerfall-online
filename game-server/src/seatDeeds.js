@@ -104,6 +104,8 @@ export function seatDeed(room, seat, d, nowMs = performance.now()) {
   if (d.k === 'pp') {
     const r = pickPocket(room, seat, d, nowMs);
     seat.send?.({ t: 'deed', k: 'pp', q: d.q, ok: r?.ok ? 1 : 0, g: r?.g ?? 0, ...(r ? {} : { no: 1 }) });
+    // the coin pinched reaches the character's home as the rooms' loot does, once: the page adds none of its own
+    if (r?.ok && r.g > 0) seat.events.onEvent({ ci: seat.ci, k: 'loot', gold: r.g });
     return r;
   }
   const marks = deedsOf(room, seat);

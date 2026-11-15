@@ -117,8 +117,12 @@ marked `used`: the home lets it go for nowhere and gives Medical once for each i
 **The acts the page sees the other side of.** In a room the game server runs, the page sends a `deed` frame
 (`src/net/gsDeedLaw.js`, `game-server/src/seatDeeds.js`). A pocket waits for the server's roll: the chance on the
 record's Pickpocket and level, as `PlayerActivate.Pickpocket` rolls it, then DFU's gold or nothing. The page shows
-that roll, and nothing when none comes (`src/systems/deedDoor.js`). A person is tried once. A held class foe's purse
-is the server's whole: the foe, its reach and its level. A question's tone counts Etiquette or Streetwise once a tone
+that roll, and nothing when none comes (`src/systems/deedDoor.js`). The coin goes to the character's home as the
+rooms' loot does, and the page adds none. Where the server counts every skill, the home pays a `pick` gold claim
+nothing under claims `on` (`picksUnjudged`). A person is tried once. A held class foe's purse
+is the server's whole: the foe, its reach and its level.
+
+A question's tone counts Etiquette or Streetwise once a tone
 a conversation, a Not Guilty plea once a court, and a front door's lock Lockpicking once a door, with its snapped
 picks. A door must be one the game's files hold in that street (`game-server/src/frontDoors.js`). The person, the
 conversation and the court are the page's word, as a `sneak` frame's foe is: talk and a plea count once a mark.
