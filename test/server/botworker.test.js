@@ -390,6 +390,7 @@ test('dispatch: the snapshot follows roles, channels, members and the bot leavin
     await d.dispatch('CHANNEL_CREATE', { guild_id: GUILD, id: '900000000000000041', name: 'news', type: 5 });
     await d.dispatch('CHANNEL_CREATE', { guild_id: GUILD, id: '900000000000000042', name: 'a thread', type: 11 });
     await d.dispatch('GUILD_MEMBER_ADD', { guild_id: GUILD, user: { id: '5' } });
+    await d.flush();   // the Gateway's alarm writes the counts that moved
     await d.dispatch('GUILD_DELETE', { id: GUILD, unavailable: true });
     const fresh = createDispatcher({ db: bot.db, now: () => Date.now() });
     await fresh.dispatch('GUILD_ROLE_DELETE', { guild_id: GUILD, role_id: MOD_ROLE });
@@ -402,6 +403,26 @@ test('dispatch: the snapshot follows roles, channels, members and the bot leavin
     assert.equal(row.present, 1, 'an outage is not the bot leaving');
     await fresh.dispatch('GUILD_DELETE', { id: GUILD });
     assert.equal(bot.db._raw.prepare('SELECT present FROM guild_snapshot').get().present, 0);
+  } finally {
+    bot.restore();
+  }
+});
+
+test('dispatch: a join or a leave moves the count in memory, written at most once a minute and by the alarm\'s flush', async () => {
+  const bot = await standBot();
+  try {
+    const clock = { now: Date.now() };
+    const d = createDispatcher({ db: bot.db, now: () => clock.now });
+    await d.dispatch('GUILD_CREATE', guildCreate());
+    const stored = () => bot.db._raw.prepare('SELECT member_count FROM guild_snapshot').get().member_count;
+    for (let i = 0; i < 5; i++) await d.dispatch('GUILD_MEMBER_ADD', { guild_id: GUILD, user: { id: String(100 + i) } });
+    assert.equal(stored(), 3, 'five joins within the minute wrote nothing');
+    assert.equal((await d.snapshot(GUILD)).memberCount, 8, 'the count in memory is current');
+    await d.flush();
+    assert.equal(stored(), 8);
+    clock.now += 61_000;
+    await d.dispatch('GUILD_MEMBER_REMOVE', { guild_id: GUILD, user: { id: '100' } });
+    assert.equal(stored(), 7, 'a minute on, the next change is written at once');
   } finally {
     bot.restore();
   }

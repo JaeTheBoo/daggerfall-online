@@ -1,6 +1,5 @@
-# The DFO bot: one Discord application for the community and the game. bible/11-Multiplayer/Discord-Bot.md says how
-# it works. The deploy (.github/workflows/bot-deploy.yml) creates the database, runs the migrations, deploys, puts the
-# secrets and points Discord at this Worker.
+# The DFO bot: one Discord application for the community and the game. The deploy (.github/workflows/bot-deploy.yml)
+# creates the database, runs the migrations, deploys, puts the secrets and points Discord at this Worker.
 name = "daggerfall-bot"
 main = "src/botWorker.js"
 compatibility_date = "2026-09-01"

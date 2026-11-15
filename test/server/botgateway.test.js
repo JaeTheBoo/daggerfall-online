@@ -13,6 +13,7 @@ import {
   reconnectDelay,
 } from '../../server-bot/src/botGatewayLaw.js';
 import { BEAT_EARLY, CLOSE_RESUME, DISPATCH_HOLD_MS, GatewayCore, HELLO_WAIT_MS } from '../../server-bot/src/botGatewayCore.js';
+import { MEMORY_KEEP_MS, pruneMemory } from '../../server-bot/src/botKit.js';
 
 test('gateway law: the bot asks for members and message content, and never presences', () => {
   assert.ok(BOT_INTENTS & INTENT.GUILD_MEMBERS);
@@ -350,4 +351,16 @@ test('gateway core: events are handled one after another in Discord\'s order, th
   } finally {
     globalThis.setTimeout = realSetTimeout;
   }
+});
+
+test('gateway object: its memory lets go of the members no window holds any more', () => {
+  const memory = new Map([
+    ['levels:g:old', 1_000],
+    ['levels:g:new', 900_000],
+    ['automod:g:old', [{ at: 1_000, words: 'a' }]],
+    ['automod:g:new', [{ at: 1_000, words: 'a' }, { at: 950_000, words: 'b' }]],
+  ]);
+  pruneMemory(memory, 1_000_000, MEMORY_KEEP_MS);
+  assert.deepEqual([...memory.keys()].sort(), ['automod:g:new', 'levels:g:new']);
+  assert.ok(MEMORY_KEEP_MS >= 600_000 + 60_000, 'past the longest level cooldown and flood window');
 });

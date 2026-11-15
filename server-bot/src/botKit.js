@@ -151,6 +151,24 @@ export function topPosition(roles, memberRoles) {
   return Math.max(0, ...memberRoles.map((id) => position.get(id) ?? 0));
 }
 
+/** How long the Gateway object's memory keeps a key no one has touched: past every window a module holds there (a
+ *  level cooldown at most ten minutes, a flood window at most a minute). */
+export const MEMORY_KEEP_MS = 15 * 60_000;
+
+/**
+ * Let go of the keys the Gateway object's memory holds past their use, so it does not grow with every member who ever
+ * posted. A key's age is its newest time: a number, or the newest `at` of a list.
+ * @param {Map<string, any>} memory @param {number} nowMs @param {number} [keepMs]
+ */
+export function pruneMemory(memory, nowMs, keepMs = MEMORY_KEEP_MS) {
+  for (const [key, held] of memory) {
+    const newest = Array.isArray(held)
+      ? Math.max(0, ...held.map((entry) => Number(entry?.at) || 0))
+      : Number(held) || 0;
+    if (nowMs - newest > keepMs) memory.delete(key);
+  }
+}
+
 /** @type {Map<string, string>} */
 const botIds = new Map();
 /** The bot's own user id, asked once an isolate. @param {import('./botRest.js').Rest} rest @param {string} token */

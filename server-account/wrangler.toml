@@ -51,7 +51,7 @@ workers_dev = true
 
 # The journal's Activity: the book Discord opens inside itself, served from journal/ as static files beside the
 # service. A path that names a file there is answered without the Worker; every other path, /v1/ included, runs it.
-# Discord reaches it through one URL mapping, `/` to this Worker's host (bible/11-Multiplayer/Discord-PDA.md).
+# Discord reaches it through one URL mapping, `/` to this Worker's host.
 [assets]
 directory = "./journal"
 

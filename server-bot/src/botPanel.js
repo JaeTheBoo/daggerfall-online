@@ -112,14 +112,21 @@ export async function panelRoute(ctx, request, url) {
   return fail('route', 404, ctx.cors);
 }
 
+/** How many servers the panel asks Discord about at once when it lists a person's servers. */
+const ASK_AT_ONCE = 5;
+
 /** @param {PanelCtx} ctx @param {PanelUser} user */
 async function me(ctx, user) {
   const guilds = [];
-  for (const snap of await presentGuilds(ctx.db)) {
-    const level = await levelIn(ctx, snap, user.id);
-    if (level !== 'down' && atLeast(level, 'viewer')) {
-      guilds.push({ id: snap.guildId, name: snap.name, icon: snap.icon, level });
-    }
+  const snaps = await presentGuilds(ctx.db);
+  for (let at = 0; at < snaps.length; at += ASK_AT_ONCE) {
+    const batch = snaps.slice(at, at + ASK_AT_ONCE);
+    const levels = await Promise.all(batch.map((snap) => levelIn(ctx, snap, user.id)));
+    batch.forEach((snap, i) => {
+      const level = levels[i];
+      if (level !== 'down' && atLeast(level, 'viewer'))
+        guilds.push({ id: snap.guildId, name: snap.name, icon: snap.icon, level });
+    });
   }
   return json({ user, owner: ownersOf(ctx.env).includes(user.id), guilds }, 200, ctx.cors);
 }
@@ -127,9 +134,10 @@ async function me(ctx, user) {
 /** @param {PanelCtx} ctx @param {import('./botStore.js').Snapshot} snap @param {Level} level */
 async function overview(ctx, snap, level) {
   const modules = [];
-  for (const mod of BOT_MODULES) {
-    if (!atLeast(level, mod.view)) continue;
-    const config = await readConfig(ctx.db, snap.guildId, mod.id);
+  const shown = BOT_MODULES.filter((mod) => atLeast(level, mod.view));
+  const configs = await Promise.all(shown.map((mod) => readConfig(ctx.db, snap.guildId, mod.id)));
+  for (const [i, mod] of shown.entries()) {
+    const config = configs[i];
     modules.push({
       id: mod.id,
       title: mod.title,

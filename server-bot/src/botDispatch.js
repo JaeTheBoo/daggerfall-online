@@ -17,6 +17,10 @@ const THREADS = new Set([10, 11, 12]);
 /** How long a module's settings are trusted without a save from the panel, ms. */
 export const CONFIG_TTL_MS = 5 * 60_000;
 
+/** How often a server's member count alone is written: joins and leaves change it in memory, and it is written at most
+ *  this often (and by the Gateway's alarm, flush), never once a join. */
+export const COUNT_WRITE_MS = 60_000;
+
 /**
  * @typedef {{ db: any, now: () => number, log?: (line: string) => void, cache?: import('./botCache.js').Cache }} DispatchDeps
  * @typedef {(type: string, data: any) => Promise<void> | void} Handler
@@ -42,11 +46,24 @@ export function createDispatcher(deps, handlers = {}) {
     return stored;
   }
 
+  /** When each server's snapshot was last written, ms, and the servers whose count has moved since. */
+  const written = new Map();
+  const dirty = new Set();
+
   /** @param {import('./botStore.js').Snapshot} snap */
   async function save(snap) {
     snap.updatedAt = nowS();
     snaps.set(snap.guildId, snap);
+    written.set(snap.guildId, deps.now());
+    dirty.delete(snap.guildId);
     await writeSnapshot(deps.db, snap);
+  }
+
+  /** A change to the member count alone: kept in memory, written at most once a COUNT_WRITE_MS. @param {import('./botStore.js').Snapshot} snap */
+  async function saveCount(snap) {
+    snaps.set(snap.guildId, snap);
+    if (deps.now() - (written.get(snap.guildId) ?? 0) >= COUNT_WRITE_MS) await save(snap);
+    else dirty.add(snap.guildId);
   }
 
   /** @type {Record<string, (d: any) => Promise<void>>} */
@@ -122,7 +139,7 @@ export function createDispatcher(deps, handlers = {}) {
       const snap = await snapshotFor(String(data?.guild_id));
       if (!snap) return;
       snap.memberCount++;
-      await save(snap);
+      await saveCount(snap);
     },
     async GUILD_MEMBER_UPDATE(data) {
       if (!data?.user?.id) return;
@@ -137,7 +154,7 @@ export function createDispatcher(deps, handlers = {}) {
       const snap = await snapshotFor(String(data?.guild_id));
       if (!snap) return;
       snap.memberCount = Math.max(0, snap.memberCount - 1);
-      await save(snap);
+      await saveCount(snap);
     },
     async VOICE_STATE_UPDATE(data) {
       if (!data?.guild_id || !data.user_id) return;
@@ -185,6 +202,14 @@ export function createDispatcher(deps, handlers = {}) {
   };
 
   return {
+    /** Write the counts that moved since their last write. */
+    async flush() {
+      for (const id of [...dirty]) {
+        const snap = snaps.get(id);
+        if (snap) await save(snap);
+        else dirty.delete(id);
+      }
+    },
     /** @param {string} type @param {any} data */
     async dispatch(type, data) {
       try {

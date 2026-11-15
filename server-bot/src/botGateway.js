@@ -7,6 +7,7 @@ import { createDispatcher } from './botDispatch.js';
 import { createRest } from './botRest.js';
 import { createCache } from './botCache.js';
 import { moduleHandlers } from './botRegistry.js';
+import { pruneMemory } from './botKit.js';
 
 /** The one instance's name. */
 export const GATEWAY_NAME = 'main';
@@ -49,6 +50,7 @@ export class BotGateway {
       cache: this.cache,
       memory: new Map(),
     };
+    this.memory = botCtx.memory;
     this.dispatcher.use(moduleHandlers(botCtx));
     this.core = new GatewayCore({
       token: String(env.DISCORD_BOT_TOKEN ?? ''),
@@ -100,6 +102,10 @@ export class BotGateway {
 
   async alarm() {
     await this.core.alarm();
+    // the member counts that moved since their last write go down with the heartbeat, and the memory lets go of the
+    // members no window holds any more
+    await this.dispatcher.flush().catch((e) => console.warn(`[bot] the counts were not written: ${e?.message ?? e}`));
+    pruneMemory(this.memory, Date.now());
   }
 }
 

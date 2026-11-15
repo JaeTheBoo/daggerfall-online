@@ -12,7 +12,9 @@ the database, deploys, puts the secrets and points Discord at the bot. Change th
   OAuth2 client secret (`DISCORD_CLIENT_SECRET`) and the sign-in's redirect URL.
 - New behaviour goes in its own module that `src/botWorker.js` or `src/botDispatch.js` wires. Keep `botWorker.js` a
   router.
-- Every call to Discord goes through `src/botRest.js`. Every bot answer pings no one unless a module's setting says so.
+- Every call the bot makes to Discord with its own token goes through `src/botRest.js`. The sign-in's OAuth calls
+  (`src/botAuth.js`) are the person's, with their code and token, and go to Discord directly. Every bot answer pings no
+  one unless a module's setting says so.
 - The panel's level for a person comes from their Discord permissions (`src/bot/botAccessLaw.js`); never grant more.
 - LOOT-GATE applies to every post: no levels, factors or chances from `src/systems/loot/lootLevelGate.js`.
 - Tests: `test/server/bot*.test.js`, `test/bot/`, `test/panel/`; the rig is `test/botRig.mjs`.

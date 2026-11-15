@@ -1,7 +1,7 @@
 # The DFO bot stands itself up: its database, its Worker and Gateway, its secrets, and Discord pointed at it.
-# bible/11-Multiplayer/Discord-Bot.md says what the bot is. Two things stay a person's: inviting the bot to a server
-# with its role, and copying the application's OAuth2 client secret into DISCORD_CLIENT_SECRET (Discord gives it out
-# in the Developer Portal alone). The deploy's summary says when either is missing.
+# Two things stay a person's: inviting the bot to a server with its role, and copying the application's OAuth2 client
+# secret into DISCORD_CLIENT_SECRET (Discord gives it out in the Developer Portal alone). The deploy's summary says when
+# either is missing.
 name: Bot deploy
 
 on:
