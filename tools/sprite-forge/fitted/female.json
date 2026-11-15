@@ -2001,7 +2001,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -2140,7 +2139,6 @@
    "pauldrons_mithril",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -2218,7 +2216,6 @@
    "under_leather",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -2233,6 +2230,7 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
+   "face_argonian",
    "formal_cloak_plated_skirted",
    "formal_eodoric_plated",
    "hair_braid_plated",
@@ -2245,6 +2243,7 @@
    "pauldrons_fighters",
    "pauldrons_leather",
    "pauldrons_orcish",
+   "pauldrons_thieves",
    "plain_robes_hooded",
    "plain_robes_hooded_plated",
    "priestess_robes_plated",
@@ -2256,7 +2255,8 @@
    "under_daedric",
    "under_ebony",
    "under_iron",
-   "under_mages"
+   "under_mages",
+   "under_silver"
   ]
  },
  "bracerun": {
@@ -3053,6 +3053,7 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
+   "face_argonian",
    "formal_cloak_plated_skirted",
    "formal_eodoric_plated",
    "hair_braid_plated",
@@ -3065,6 +3066,7 @@
    "pauldrons_fighters",
    "pauldrons_leather",
    "pauldrons_orcish",
+   "pauldrons_thieves",
    "plain_robes_hooded",
    "plain_robes_hooded_plated",
    "priestess_robes_plated",
@@ -3076,7 +3078,8 @@
    "under_daedric",
    "under_ebony",
    "under_iron",
-   "under_mages"
+   "under_mages",
+   "under_silver"
   ],
   "b8582e595b97": [
    "anticlere_surcoat",
@@ -3153,7 +3156,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -3292,7 +3294,6 @@
    "pauldrons_mithril",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -3370,7 +3371,6 @@
    "under_leather",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -16729,7 +16729,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -16868,7 +16867,6 @@
    "pauldrons_mithril",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -16990,7 +16988,6 @@
    "under_leather",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -17005,6 +17002,7 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
+   "face_argonian",
    "formal_cloak_plated_skirted",
    "formal_eodoric_plated",
    "hair_braid_plated",
@@ -17017,6 +17015,7 @@
    "pauldrons_fighters",
    "pauldrons_leather",
    "pauldrons_orcish",
+   "pauldrons_thieves",
    "plain_robes_hooded",
    "plain_robes_hooded_plated",
    "priestess_robes_plated",
@@ -17032,7 +17031,8 @@
    "under_daedric",
    "under_ebony",
    "under_iron",
-   "under_mages"
+   "under_mages",
+   "under_silver"
   ]
  },
  "pistolreload": {
@@ -18323,7 +18323,6 @@
    "evening_gown_plated",
    "face",
    "face_adamantium",
-   "face_argonian",
    "face_brotherhood",
    "face_chain",
    "face_daedric",
@@ -18462,7 +18461,6 @@
    "pauldrons_mithril",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -18584,7 +18582,6 @@
    "under_leather",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -18599,6 +18596,7 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
+   "face_argonian",
    "formal_cloak_plated_skirted",
    "formal_eodoric_plated",
    "hair_braid_plated",
@@ -18611,6 +18609,7 @@
    "pauldrons_fighters",
    "pauldrons_leather",
    "pauldrons_orcish",
+   "pauldrons_thieves",
    "plain_robes_hooded",
    "plain_robes_hooded_plated",
    "priestess_robes_plated",
@@ -18626,7 +18625,8 @@
    "under_daedric",
    "under_ebony",
    "under_iron",
-   "under_mages"
+   "under_mages",
+   "under_silver"
   ]
  },
  "play_flute": {
@@ -26464,6 +26464,7 @@
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
+   "face_argonian",
    "formal_cloak_plated_skirted",
    "formal_eodoric_plated",
    "hair_braid_plated",
@@ -26476,6 +26477,7 @@
    "pauldrons_fighters",
    "pauldrons_leather",
    "pauldrons_orcish",
+   "pauldrons_thieves",
    "plain_robes_hooded",
    "plain_robes_hooded_plated",
    "priestess_robes_plated",
@@ -26495,7 +26497,8 @@
    "under_daedric",
    "under_ebony",
    "under_iron",
-   "under_mages"
+   "under_mages",
+   "under_silver"
   ]
  }
 }
