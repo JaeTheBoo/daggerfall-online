@@ -528,5 +528,144 @@
       "test/tooling/playtour_spoils.test.js"
     ],
     "note": "A piece mailed must not also come to the pack."
+  },
+  {
+    "name": "PARTY-1-a-mate-beside-is-told-nothing",
+    "file": "game-server/src/seatEvents.js",
+    "old": "      if (killBeside(seat, feet, killer, f)) seat.events.onEvent({ ci: seat.ci, k: 'beside', t, l, ...markOf(seat, f) });",
+    "new": "      if (killBeside(seat, feet, killer, f) && false) seat.events.onEvent({ ci: seat.ci, k: 'beside', t, l, ...markOf(seat, f) });",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js",
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A mate who stood in the fight and struck none of it is paid nothing for the party's bounty: the page paid every holder."
+  },
+  {
+    "name": "PARTY-2-the-reach-is-not-asked",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  return Math.hypot(feet[0] - at[0], feet[2] - at[2]) <= KILL_BESIDE_M;",
+    "new": "  return true;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js",
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A mate anywhere in the cell, far from the fight, would claim the party's bounty."
+  },
+  {
+    "name": "PARTY-3-the-killers-word-alone",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  if (!killer?.account || !seat?.account || !killer.events?.kin?.has(seat.account) || !seat.events?.kin?.has(killer.account)) return false;",
+    "new": "  if (!killer?.account || !seat?.account || !killer.events?.kin?.has(seat.account)) return false;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js",
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A seat the relay never said shares the killer's party, on the killer's side's word alone, would claim the kill."
+  },
+  {
+    "name": "PARTY-4-the-mates-word-alone",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  if (!killer?.account || !seat?.account || !killer.events?.kin?.has(seat.account) || !seat.events?.kin?.has(killer.account)) return false;",
+    "new": "  if (!killer?.account || !seat?.account || !seat.events?.kin?.has(killer.account)) return false;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ],
+    "note": "A seat whose own party names the killer, where the killer's does not name it, would claim the kill."
+  },
+  {
+    "name": "PARTY-5-a-felled-foe-of-no-blow",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  if (!killer?.account || !seat?.account || !killer.events?.kin?.has(seat.account) || !seat.events?.kin?.has(killer.account)) return false;",
+    "new": "  if (!seat?.account || !killer.events?.kin?.has(seat.account) || !seat.events?.kin?.has(killer.account)) return false;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ],
+    "note": "A foe no seat's blow felled has no killer whose party a mate stood in."
+  },
+  {
+    "name": "MARK-4-no-mark-on-an-assist",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    seat.events.onEvent({ ci: seat.ci, k: 'kill', t, l, as: 1, ...markOf(seat, f), ...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}) });",
+    "new": "    seat.events.onEvent({ ci: seat.ci, k: 'kill', t, l, as: 1, ...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}) });",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js",
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A holder who struck its own mark and saw a mate fell it is paid nothing: the page paid the mark when its own copy fell."
+  },
+  {
+    "name": "MARK-5-no-mark-beside",
+    "file": "game-server/src/seatEvents.js",
+    "old": "      if (killBeside(seat, feet, killer, f)) seat.events.onEvent({ ci: seat.ci, k: 'beside', t, l, ...markOf(seat, f) });",
+    "new": "      if (killBeside(seat, feet, killer, f)) seat.events.onEvent({ ci: seat.ci, k: 'beside', t, l });",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js",
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A holder standing by while a mate fells its own mark is paid nothing."
+  },
+  {
+    "name": "MARK-6-another-holders-mark-pays",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  return mark && f.asker !== undefined && f.asker === (seat?.account ?? seat) ? { hm: 1 } : {};",
+    "new": "  return mark ? { hm: 1 } : {};",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js",
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A mark stood for another holder would pay whoever felled it or stood by: one copy paying the week's mark to many."
+  },
+  {
+    "name": "PARTY-6-the-feed-drops-beside",
+    "file": "game-server/src/homeFeed.js",
+    "old": "    else if (ev.k === 'beside') Object.assign(rec, { t: ev.t, l: ev.l, ...(ev.hm === 1 ? { hm: 1 } : {}) });",
+    "new": "    else if (ev.k === 'beside') Object.assign(rec, {});",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js",
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "The game server's word of a mate's kill never reaches the home."
+  },
+  {
+    "name": "MARK-7-the-feed-drops-a-marks-beside",
+    "file": "game-server/src/homeFeed.js",
+    "old": "    else if (ev.k === 'beside') Object.assign(rec, { t: ev.t, l: ev.l, ...(ev.hm === 1 ? { hm: 1 } : {}) });",
+    "new": "    else if (ev.k === 'beside') Object.assign(rec, { t: ev.t, l: ev.l });",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js",
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "A holder's own mark felled by a mate reaches the home as no mark."
+  },
+  {
+    "name": "PARTY-7-the-home-does-not-hear-beside",
+    "file": "server/src/characterHome.js",
+    "old": "          if (ev.k === 'beside') heard.push(ev);",
+    "new": "          if (ev.k === 'beside') void ev;",
+    "tests": [
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "The home keeps no row of a mate's kill, so the mate's bounty is kept unanswered all session."
+  },
+  {
+    "name": "PARTY-8-a-beside-of-any-shape",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "  if (ev.k === 'beside') return whole(ev.t) && whole(ev.l) && (ev.hm === undefined || ev.hm === 1);",
+    "new": "  if (ev.k === 'beside') return true;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ],
+    "note": "An event of a mate's kill with a forged kind, level or mark flag is applied."
+  },
+  {
+    "name": "PARTY-9-beside-is-no-event",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "...SEAT_EVENT_KINDS, 'wear', 'raised', 'beside']);",
+    "new": "...SEAT_EVENT_KINDS, 'wear', 'raised']);",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js",
+      "test/tooling/playtour_spoils.test.js"
+    ],
+    "note": "The door and the feed refuse every mate's kill."
   }
 ]

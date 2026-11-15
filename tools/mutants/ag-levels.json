@@ -105,8 +105,8 @@
   {
     "name": "LV-renown-assist-killer",
     "file": "game-server/src/seatEvents.js",
-    "old": "    if (seat === killer || !seat?.events || !strikers.includes(seat.account)) continue;",
-    "new": "    if (!seat?.events || !strikers.includes(seat.account)) continue;",
+    "old": "    if (seat === killer || !seat?.events) continue;",
+    "new": "    if (!seat?.events) continue;",
     "tests": [
       "test/server/gameserver_killrenown.test.js"
     ]
@@ -114,8 +114,8 @@
   {
     "name": "LV-renown-assist-old",
     "file": "game-server/src/seatEvents.js",
-    "old": "    if (seat === killer || !seat?.events || !strikers.includes(seat.account)) continue;",
-    "new": "    if (seat === killer || !seat?.events) continue;",
+    "old": "    if (!strikers.includes(seat.account)) {",
+    "new": "    if (!seat.account) {",
     "tests": [
       "test/server/gameserver_killrenown.test.js"
     ]

@@ -52,8 +52,9 @@ const heldWord = (w) => {
 /** The events the game server sends: a loot take, skill uses it saw, a kill it credited, a death it called, and who
  *  plays the character (ownSeats.js). A worn set it judged (`wear`) moves no value of the copy: its home lays it on the
  *  save it holds (server/src/characterHome.js). A dead seat raised by a Resurrect it heard (`raised`) gets back what
- *  its death took (deathToll.js). */
-export const OWN_EVENT_KINDS = Object.freeze(['crime', 'loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS, 'wear', 'raised']);
+ *  its death took (deathToll.js). A mate's kill the seat stood in the fight of (`beside`) moves none either: it earns
+ *  the bounty and the mark it holds (server/src/homeEarned.js). */
+export const OWN_EVENT_KINDS = Object.freeze(['crime', 'loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS, 'wear', 'raised', 'beside']);
 /** The most differences one comparison lists in a group; past it the group says how many more. */
 export const OWN_DIFF_MAX = 64;
 /**
@@ -205,6 +206,8 @@ export function ownEventValid(ev) {
   // and a worn Tribute's gold on it, a whole number past 0 (game-server/src/seatTribute.js)
   if (ev.k === 'kill' && ev.tg !== undefined && !(Number.isSafeInteger(ev.tg) && ev.tg > 0)) return false;
   if (ev.k === 'kill' && !killRenownOk(ev)) return false;
+  // a mate's kill the seat stood in the fight of: its kind, its level, and whether it was the seat's own mark
+  if (ev.k === 'beside') return whole(ev.t) && whole(ev.l) && (ev.hm === undefined || ev.hm === 1);
   if (ev.k === 'kill') return whole(ev.t) && whole(ev.l) && eventKillFieldsOk(ev);
   if (SEAT_EVENT_KINDS.includes(ev.k)) return seatEventValid(ev);
   // the set the seat wears now, by its pieces' ids, and the seat that wore it

@@ -1643,6 +1643,14 @@ and which kills earn it (`game-server/src/earnedRolls.js`). It spends them and b
 the mark's week (`server/src/homeEarned.js`, Bounty-Boards.md). Under `on` an ask no kill earned yet is kept, in
 memory, and answered when a kill that earns it is told. Under `log` it is refused, counted, and the page pays its own.
 
+**A party's kills.** The game server tells one event a seat for each foe that falls. The killer is told its kill; each
+other seat whose blow struck it lately is told an assist (`as`); a mate of the killer who struck none of it is told
+`beside` (`game-server/src/seatEvents.js` `killBeside`). A seat is a mate when the relay's party word names each to
+the other at the kill, its body is in the cell that felled the foe, and it stands within `KILL_BESIDE_M` (300 m, the
+reach a cell shows another's foe). All three make kill rows, so every holder of a bounty who fought or stood in the
+fight earns it, as the page paid every holder. `beside` pays no Renown and moves no count. The mark's flag (`hm`)
+rides any of them only for the seat the mark was stood for, whoever felled it.
+
 **A floor's leftovers.** What a gate's court or an Hour's floor still holds as the player leaves goes to the Lost
 and Found through the home (`lost` frame, `server/src/homeLost.js`). The page sends the floor's receipt with the
 pieces. The home checks the receipt (`sign`, `acct`), that the floor is the receipt's own (`day`), and that each
