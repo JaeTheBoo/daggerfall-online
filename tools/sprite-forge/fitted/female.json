@@ -6750,7 +6750,14 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "bow_short_iron",
+   "face_hooded",
+   "mace_elven",
+   "sheath_crossbow_dwarven_tower",
+   "shield_buckler_plain",
+   "slung_shield_round_iron"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6804,7 +6811,6 @@
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
-   "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
    "bow_short_silver",
@@ -6887,7 +6893,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -7018,7 +7023,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -7122,7 +7126,6 @@
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
-   "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
@@ -7195,7 +7198,6 @@
    "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
-   "shield_buckler_plain",
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
@@ -7272,7 +7274,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -7361,7 +7362,9 @@
   ]
  },
  "drink": {
-  "c2b3569358ad": [],
+  "c2b3569358ad": [
+   "face_hooded"
+  ],
   "cfb1951fe70d": [
    "belt",
    "boots",
@@ -7373,7 +7376,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "face_hooded",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -7459,7 +7461,6 @@
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
-   "bow_short_iron",
    "bow_short_mithril",
    "bow_short_orcish",
    "bow_short_silver",
@@ -7542,7 +7543,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -7673,7 +7673,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -7777,7 +7776,6 @@
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
-   "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
@@ -7850,7 +7848,6 @@
    "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
-   "shield_buckler_plain",
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
@@ -7927,7 +7924,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -8014,7 +8010,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "bow_short_iron",
+   "face_hooded",
+   "mace_elven",
+   "sheath_crossbow_dwarven_tower",
+   "shield_buckler_plain",
+   "slung_shield_round_iron"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
@@ -8028,7 +8031,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "face_hooded",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
@@ -8058,7 +8060,9 @@
    "tights",
    "vest"
   ],
-  "a7dd9e873ceb": []
+  "a7dd9e873ceb": [
+   "face_hooded"
+  ]
  },
  "guard": {
   "3392db89e4ae": [
@@ -8160,7 +8164,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -8281,7 +8284,6 @@
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
-   "mace_elven",
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
@@ -8352,7 +8354,6 @@
    "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
-   "shield_buckler_plain",
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
@@ -8450,7 +8451,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "48698fee878d": []
+  "48698fee878d": [
+   "face_hooded",
+   "mace_elven",
+   "shield_buckler_plain"
+  ]
  },
  "gunready": {
   "0338ce357503": [
@@ -8542,7 +8547,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -8755,10 +8759,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "73fe240fde53": []
+  "73fe240fde53": [
+   "face_hooded"
+  ]
  },
  "gunreload": {
-  "7f7c811c7bc3": [],
+  "7f7c811c7bc3": [
+   "face_hooded"
+  ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8848,7 +8856,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -9063,7 +9070,11 @@
   ]
  },
  "gunrun": {
-  "7cbaf511a6cb": [],
+  "7cbaf511a6cb": [
+   "face_hooded",
+   "sheath_crossbow_dwarven_tower",
+   "slung_shield_round_iron"
+  ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9153,7 +9164,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -9341,7 +9351,6 @@
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
-   "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
@@ -9434,7 +9443,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -9490,7 +9498,9 @@
   ]
  },
  "gunshot": {
-  "07c57a8cc3cd": [],
+  "07c57a8cc3cd": [
+   "face_hooded"
+  ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9580,7 +9590,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -9795,7 +9804,9 @@
   ]
  },
  "gunwalk": {
-  "590a085e4006": [],
+  "590a085e4006": [
+   "face_hooded"
+  ],
   "7730b84702aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9885,7 +9896,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -10100,7 +10110,11 @@
   ]
  },
  "hang": {
-  "8c1599982389": [],
+  "8c1599982389": [
+   "face_hooded",
+   "sheath_crossbow_dwarven_tower",
+   "slung_shield_round_iron"
+  ],
   "965fdb90a374": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10190,7 +10204,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -10390,7 +10403,6 @@
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
-   "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
@@ -10496,7 +10508,6 @@
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
-   "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
@@ -10550,7 +10561,9 @@
   ]
  },
  "hold": {
-  "80579ff5850c": [],
+  "80579ff5850c": [
+   "face_hooded"
+  ],
   "b2e42ffc1286": [
    "belt",
    "boots",
@@ -10562,7 +10575,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "face_hooded",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
