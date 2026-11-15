@@ -190146,21 +190146,10 @@
      }
     },
     "pauldrons_mages": {
-     "crouch_idle": {
-      "cell": [
-       87,
-       70
-      ],
-      "frames": 1,
-      "root": [
-       43,
-       64
-      ]
-     },
      "death": {
       "cell": [
        225,
-       118
+       117
       ],
       "frames": 6,
       "root": [
@@ -190171,7 +190160,7 @@
      "fallen": {
       "cell": [
        225,
-       46
+       45
       ],
       "frames": 1,
       "root": [
