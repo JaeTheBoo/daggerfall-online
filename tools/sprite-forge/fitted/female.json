@@ -4689,7 +4689,10 @@
   "f2ceb88f3f6b": []
  },
  "chop": {
-  "22c3e1a03739": [],
+  "22c3e1a03739": [
+   "casual_cloak_short_skirted",
+   "eodoric"
+  ],
   "9bffab3d669e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4741,7 +4744,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -4784,7 +4786,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -5107,7 +5108,10 @@
   ]
  },
  "climb": {
-  "7853f773f540": [],
+  "7853f773f540": [
+   "casual_cloak_short_skirted",
+   "eodoric"
+  ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5148,7 +5152,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -5181,7 +5184,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -5611,7 +5613,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -5664,7 +5665,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -6126,7 +6126,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c9cd1cb3fa1": []
+  "9c9cd1cb3fa1": [
+   "casual_cloak_short_skirted",
+   "eodoric"
+  ]
  },
  "crouch_walk": {
   "a3820ae6be25": [
@@ -6180,7 +6183,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -6233,7 +6235,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -6695,7 +6696,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fcdcfc6301cf": []
+  "fcdcfc6301cf": [
+   "casual_cloak_short_skirted",
+   "eodoric"
+  ]
  },
  "dance": {
   "194280081d0e": [],
@@ -11928,7 +11932,10 @@
   ]
  },
  "hurt": {
-  "d70800b47753": [],
+  "d70800b47753": [
+   "casual_cloak_short_skirted",
+   "eodoric"
+  ],
   "dbe018189fec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11980,7 +11987,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -12023,7 +12029,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -12519,7 +12524,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -12558,7 +12562,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -12862,7 +12865,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fd438e367f5": []
+  "4fd438e367f5": [
+   "casual_cloak_short_skirted",
+   "eodoric"
+  ]
  },
  "hurt_staff": {
   "4615f7e769f2": [
@@ -12905,7 +12911,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -12938,7 +12943,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -13176,7 +13180,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ecf0ee16e9ab": []
+  "ecf0ee16e9ab": [
+   "casual_cloak_short_skirted",
+   "eodoric"
+  ]
  },
  "idle": {
   "81c782c62fea": [
@@ -13230,7 +13237,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -13273,7 +13279,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -13702,7 +13707,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a218c694ec9c": []
+  "a218c694ec9c": [
+   "casual_cloak_short_skirted",
+   "eodoric"
+  ]
  },
  "idle_bow": {
   "1cfb45cffc0f": [
@@ -25518,7 +25526,10 @@
   ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "casual_cloak_short_skirted",
+   "eodoric"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25559,7 +25570,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -25592,7 +25602,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -25883,7 +25892,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -25926,7 +25934,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -26247,10 +26254,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "casual_cloak_short_skirted",
+   "eodoric"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "casual_cloak_short_skirted",
+   "eodoric"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26311,7 +26324,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -26350,7 +26362,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -26620,7 +26631,6 @@
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
-   "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
@@ -26659,7 +26669,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
-   "eodoric",
    "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
@@ -27008,6 +27017,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "casual_cloak_short_skirted",
+   "eodoric"
+  ]
  }
 }
