@@ -19559,6 +19559,16 @@
   "tr": "13ba2ac252a0",
   "by": "claude-in-session"
  },
+ "law.sentence.away": {
+  "en": "d97c751e6a93",
+  "tr": "8ef3f36cd768",
+  "by": "claude-in-session"
+ },
+ "law.sentence.banishedAway": {
+  "en": "11e70763f43f",
+  "tr": "8ef7ea8ff8c8",
+  "by": "claude-in-session"
+ },
  "legacy.choice.bloodlineOnline.final": {
   "en": "23686618d5ae",
   "tr": "da522d6def49",

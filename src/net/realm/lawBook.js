@@ -3,7 +3,8 @@
 // (`law:server`, ownedFields.js OWN_HELD_GROUPS). A crime the server saw is kept with the seat it was done at: a theft
 // its stock caught, a pocket its room saw fail, a blow on a watchman it holds. The court's acts (systems/courtActs.js)
 // try only a crime kept here, or a name the home holds below the watch's line, and the trial they open is kept here
-// until its plea. It rides the held clock as `lb` (heldClock.js).
+// until its plea, or until the character leaves its place and the home passes sentence. It rides the held clock as
+// `lb` (heldClock.js).
 import { CRIMES } from '../../systems/crimes.js';
 import { REGION_NAMES } from '../../formats/mapsTables.js';
 
@@ -132,6 +133,18 @@ export function lawCleared(book) {
   for (const k of ['c', 's', 'w', 't']) delete kept[k];
   return kept;
 }
+
+/** `book` with its crime and its chase cleared and its open trial kept: what leaving the place leaves, as a trial is
+ *  answered only by its court. @param {LawBook | null} book @returns {LawBook} */
+export function lawLeft(book) {
+  const kept = /** @type {any} */ ({ ...(lawBookOf(book) ?? {}) });
+  for (const k of ['c', 's', 'w']) delete kept[k];
+  return kept;
+}
+
+/** Whether a seat told at `room` takes the character out of the place its open trial sits in (its seat `t.s`).
+ *  @param {LawBook | null} book @param {string} room */
+export const lawTrialLeaves = (book, room) => !!book?.t && seatPlaceOf(room) !== seatPlaceOf(book.t.s);
 
 /** `book` with trial `t` open, and the courts counted. @param {LawBook | null} book @param {LawTrial} t @returns {LawBook} */
 export function lawTrialOpen(book, t) {

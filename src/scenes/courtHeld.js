@@ -12,6 +12,10 @@ import { TEXT_COURT_START, TEXT_HOW_CONVINCE, TEXT_FREE_TO_GO, TEXT_FOUND_GUILTY
 import { tallySkill, SKILLS } from '../systems/skills.js';
 import { tellDeed } from '../systems/deedDoor.js';
 import { fillVitalSigns } from '../systems/statMods.js';
+import { banish, grantGrace, sentenceMends } from '../systems/standing.js';
+import { ownMinutes, trustedWorldMinutes } from '../systems/worldTick.js';
+import { popupMessage } from '../systems/notify.js';
+import { t } from '../systems/textManager.js';
 
 /** Whether the court is the home's now. */
 export const courtHeld = () => groupHeld('law') && actThroughHome();
@@ -90,6 +94,30 @@ function banishedHeld(d, result, court, bu) {
   d.finish(result, court);
   const r = d.entity.regionConditions?.[d.region()];
   if (r && Number.isSafeInteger(bu)) r.banishedUntil = bu;
+}
+
+/**
+ * A sentence the home passed while the character was away from its trial (server/src/homeSentence.js): the court's
+ * exit as a plea of guilty gives it on the page's own stores (the People's half, the grace, a banishment's term, the
+ * refill), and its words. The fine and the legal standing land as the home tells them, not here. Answers whether it
+ * was a record the page reads. @param {any} entity @param {any} f @param {(line: string) => unknown} [say]
+ */
+export function heldSentenceTold(entity, f, say = popupMessage) {
+  const cr = f?.cr;
+  if (!cr || !OUTCOMES.includes(cr.o) || !whole(cr.f) || !whole(cr.d) || !whole(cr.rg) || !whole(cr.c)) return false;
+  const court = { crime: cr.c, regionIndex: cr.rg, factor: 1, fine: cr.f, daysInPrison: cr.d };
+  if (cr.o === 'prison') raiseRepForSentence(entity, court);
+  if (cr.o === 'prison' || cr.o === 'released') sentenceMends(entity, cr.rg, { from: Number.isSafeInteger(cr.fr) ? cr.fr : null, ownNow: ownMinutes() });
+  const r = entity.regionConditions?.[cr.rg];
+  if (cr.o === 'banished' && banish(entity, cr.rg, trustedWorldMinutes()) && r && Number.isSafeInteger(cr.bu)) r.banishedUntil = cr.bu;
+  if (cr.o !== 'executed') {
+    grantGrace(entity, cr.rg, ownMinutes());
+    fillVitalSigns(entity);
+  }
+  say(cr.o === 'banished'
+    ? t('law.sentence.banishedAway', 'You left before your plea. The court found you guilty and banished you from the region.')
+    : t('law.sentence.away', 'You left before your plea. The court found you guilty: a fine of {fine, number} gold and {days, number} days.', { fine: cr.f, days: cr.d }));
+  return true;
 }
 
 /** Plea `p` asked once, and its verdict shown on the arrest flow's exits. @param {CourtDoors} d @param {any} court @param {number} p */

@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { framesOf, partsReader, HOME_CLOSE, HOME_PART_CHARS, HOME_LEND_MS, CHAR_HOME_PREFIX } from '../../src/net/realm/charHome.js';
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';
+import { holdGroups } from '../../src/net/realm/heldGroups.js';
 import {
   readUnsent, keepUnsent, packUnsent, claimUnsent, ownsUnsent, REALM_UNSENT_GRACE_MS, REALM_UNSENT_PACK_OVER, REALM_HELD_FIELD, realmSaveWithHeld, readStranded,
   realmStrandedText, realmRefusalText, createRealmSession as tabSession, sweepUnsent, REALM_RESTORED_TEXT,
@@ -2540,6 +2541,18 @@ test("the world's session places each change the home tells on the player as the
   home.last().say({ t: 'own', n: 1, u: { 21: 3 } });
   home.last().say({ t: 'own', n: 2, d: { 21: -1 } });
   assert.equal(entity.skillUses[21], 4);
+  await s.leave();
+});
+
+test('a sentence the home passed while its page was away lands on the player: the court\'s exit, then the home\'s standing (mutants: the sentence not heard)', async (t) => {
+  const home = fakeHome();
+  const boot = await openRealmBoot({ io: ioOf(fakeAccount()), id: ID }, { params: new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`), WS: home.WS });
+  const entity = { skills: [], skillUses: [], masteredSkills: [], _online: true, health: 1, maxHealth: 30, legalRep: { 5: -20 }, regionConditions: { 5: { severePunishmentFlags: 0, banishedUntil: null } } };
+  const s = createRealmSession({ io: null, id: ID, lease: boot.lease, seq: boot.seq, gzip: boot.gzip, onLost: () => {} }, { entity });
+  holdGroups(['law']);
+  t.after(() => holdGroups([]));
+  home.last().say({ t: 'sentenced', cr: { o: 'banished', f: 0, d: 0, m: 240, rg: 5, bu: 77_777, c: 6, fr: -20 }, set: { legalRep: { 5: -26 } } });
+  assert.deepEqual([entity.regionConditions[5].banishedUntil, entity.legalRep[5], entity.health], [77_777, -26, 30]);
   await s.leave();
 });
 

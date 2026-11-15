@@ -396,5 +396,104 @@
     "tests": [
       "test/systems/lawheld.test.js"
     ]
+  },
+  {
+    "name": "COURT-trial-cleared-on-leaving",
+    "file": "src/net/realm/lawBook.js",
+    "old": "  for (const k of ['c', 's', 'w']) delete kept[k];\n",
+    "new": "  for (const k of ['c', 's', 'w', 't']) delete kept[k];\n",
+    "tests": [
+      "test/server/homesentence.test.js"
+    ]
+  },
+  {
+    "name": "COURT-sentence-not-asked",
+    "file": "server/src/characterHome.js",
+    "old": "      if (lawSentenceDue(this.held, room, on)) void this._serial(() => lawSentenced(this, this.held)).catch((err) => console.warn('law: the sentence failed', err));\n",
+    "new": "",
+    "tests": [
+      "test/server/homesentence.test.js"
+    ]
+  },
+  {
+    "name": "COURT-sentence-in-its-town",
+    "file": "src/net/realm/lawBook.js",
+    "old": "export const lawTrialLeaves = (book, room) => !!book?.t && seatPlaceOf(room) !== seatPlaceOf(book.t.s);\n",
+    "new": "export const lawTrialLeaves = (book, room) => !!book?.t;\n",
+    "tests": [
+      "test/server/homesentence.test.js"
+    ]
+  },
+  {
+    "name": "COURT-sentence-not-kept",
+    "file": "server/src/homeSentence.js",
+    "old": "  next.held = lawKept(h, 'plea', r.cr, r.tr);\n",
+    "new": "  next.held = h.heldClock;\n",
+    "tests": [
+      "test/server/homesentence.test.js"
+    ]
+  },
+  {
+    "name": "COURT-sentence-not-told",
+    "file": "server/src/homeSentence.js",
+    "old": "  home._tell({ t: 'sentenced', cr: { ...r.cr, c: t.c, fr: t.fr }, set });\n",
+    "new": "",
+    "tests": [
+      "test/server/homesentence.test.js"
+    ]
+  },
+  {
+    "name": "COURT-sentence-not-at-its-seat",
+    "file": "server/src/homeSentence.js",
+    "old": "{ ts: 0, at: t.s, law: lawOf(h) }",
+    "new": "{ ts: 0, at: null, law: lawOf(h) }",
+    "tests": [
+      "test/server/homesentence.test.js"
+    ]
+  },
+  {
+    "name": "COURT-sentence-region-not-told",
+    "file": "src/systems/courtActs.js",
+    "old": "m: days * 1440 + COURT_RELEASE_MINUTES, rg: court.regionIndex }",
+    "new": "m: days * 1440 + COURT_RELEASE_MINUTES }",
+    "tests": [
+      "test/server/homesentence.test.js"
+    ]
+  },
+  {
+    "name": "COURT-sentence-not-heard",
+    "file": "src/systems/realmHome.js",
+    "old": "      try { session.onSentenced?.(f); } catch (e) { console.warn('[realm] the sentence handler failed', e); }\n",
+    "new": "",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ]
+  },
+  {
+    "name": "COURT-sentence-exit-not-given",
+    "file": "src/scenes/courtHeld.js",
+    "old": "  if (cr.o === 'prison') raiseRepForSentence(entity, court);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/courtheld.test.js"
+    ]
+  },
+  {
+    "name": "COURT-sentence-no-grace",
+    "file": "src/scenes/courtHeld.js",
+    "old": "    grantGrace(entity, cr.rg, ownMinutes());\n",
+    "new": "",
+    "tests": [
+      "test/scenes/courtheld.test.js"
+    ]
+  },
+  {
+    "name": "COURT-sentence-no-refill",
+    "file": "src/scenes/courtHeld.js",
+    "old": "    fillVitalSigns(entity);\n  }\n  say(",
+    "new": "  }\n  say(",
+    "tests": [
+      "test/scenes/courtheld.test.js"
+    ]
   }
 ]

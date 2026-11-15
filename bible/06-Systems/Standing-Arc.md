@@ -52,6 +52,7 @@ region's temple costs `PARDON_BASE_PRICE` (2,500), one step more each later pard
 court's rolls, the fine and the days are the server's (`11-Multiplayer/Server-Character.md`, The law held). So are
 the watch's fine and warning, the temple's penance and pardon, a banishment's term and the weekly drift. The windows
 look the same. A crime the server did not see is not tried: the trial ends at once and the page's crime is dropped.
+A character who leaves the town before the plea is sentenced as a plea of guilty would sentence them.
 The court charges no curfew's double. The stolen goods' confiscation is still the page's.
 
 **The law you can see.** The enhanced Standing page lists every region whose law knows the player, worst first, with

@@ -3,10 +3,11 @@
 // server saw, kept with the seat the character sat in, and the court's acts (src/systems/courtActs.js) asked on them.
 // A theft the stock caught is the home's own sight; a pocket that failed and a blow on a watchman are the game
 // server's (`crime` events). A crime clears as its page's does: at a release, on a journey, and once the character sits
-// down out of the place it was done in. The court's words in an act are the home's alone: the page's are dropped.
+// down out of the place it was done in; an open trial does not, and is sentenced (homeSentence.js). The court's words
+// in an act are the home's alone: the page's are dropped.
 import { groupHeld } from '../../src/net/realm/heldGroups.js';
 import { heldOf, newHeld, heldJourneyed } from '../../src/net/realm/heldClock.js';
-import { lawBookOf, lawCrimeSeen, lawSeatLeaves, lawCleared, lawTrialOpen, lawTrialOf, lawCrimeOk, LAW_MAPS, lawDrift } from '../../src/net/realm/lawBook.js';
+import { lawBookOf, lawCrimeSeen, lawSeatLeaves, lawCleared, lawLeft, lawTrialOpen, lawTrialOf, lawCrimeOk, LAW_MAPS, lawDrift } from '../../src/net/realm/lawBook.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { CRIMES } from '../../src/systems/crimes.js';
 import { seatFor } from './homeSeats.js';
@@ -53,19 +54,21 @@ export function lawEventsKept(h, evs) {
   return moved;
 }
 
-/** A seat told at `room`: a crime done elsewhere clears, as its page's does on leaving the place. Answers whether it did. @param {any} h @param {string} room @param {boolean} on */
+/** A seat told at `room`: a crime done elsewhere clears, as its page's does on leaving the place; an open trial stays
+ *  for the home's sentence (homeSentence.js). Answers whether the crime cleared. @param {any} h @param {string} room @param {boolean} on */
 export function lawSeated(h, room, on) {
   const book = lawOf(h);
   if (!on || !book || !lawSeatLeaves(book, room)) return false;
-  lawSet(h, lawCleared(book));
+  lawSet(h, lawLeft(book));
   return true;
 }
 
-/** A journey kept: the crime clears, as its page's does at a fast travel's arrival. Answers whether it did. @param {any} h */
+/** A journey kept: the crime clears, as its page's does at a fast travel's arrival; an open trial stays for the
+ *  sentence the next seat out of its place brings. Answers whether the crime cleared. @param {any} h */
 export function lawJourneyed(h) {
   const book = lawOf(h);
   if (!book?.c) return false;
-  lawSet(h, lawCleared(book));
+  lawSet(h, lawLeft(book));
   return true;
 }
 

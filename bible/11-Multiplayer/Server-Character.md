@@ -1735,6 +1735,17 @@ puts the days and the release's four hours on the held clock. Every exit but an 
 judge's gift `fill`, `game-server/src/judgedGifts.js` `judgedFill`). The page's courtroom asks both and shows the
 answer (`src/scenes/courtHeld.js`). A refusal ends the trial with nothing done, and the page's crime with it.
 
+**A trial left.** Leaving the trial's town does not end the trial. When the character sits down out of the trial's
+place, the home passes sentence itself (`server/src/homeSentence.js`): the judge runs a plea of guilty at the trial's
+own seat, on the home's book, seed and save. The fine comes from the home's purse, the days and four hours go on the
+held clock, the standing moves as the plea moves it, and the release refills the live seat. It happens once; a plea
+after it finds no trial. The page is told the record (`sentenced`) and gives the court's exit on its own stores: the
+People's half, the grace, a banishment's term, the refill (`courtHeld.js` `heldSentenceTold`). The page's own clock
+does not serve the days.
+
+**A trial kept.** A relay stop or a reload keeps the trial: back in the town, the watch takes the character to the
+same trial, where any plea may still be made.
+
 **The law outside the court.** The book also keeps, by region, a banishment's end, the pardons and penances paid
 and the watch's warnings (`bn`, `pd`, `pn`, `wr`), and the world's minute the drift was last paid to (`dm`). The
 court's banishment ends on the world's calendar. The watch's fine, a temple's penance and its pardon are money acts
