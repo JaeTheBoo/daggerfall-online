@@ -184402,12 +184402,12 @@
      },
      "jump": {
       "cell": [
-       169,
+       163,
        114
       ],
       "frames": 3,
       "root": [
-       84,
+       82,
        111
       ]
      },
@@ -188793,12 +188793,12 @@
      },
      "climb": {
       "cell": [
-       67,
+       66,
        140
       ],
       "frames": 4,
       "root": [
-       36,
+       35,
        138
       ]
      },
@@ -199399,7 +199399,7 @@
      "death": {
       "cell": [
        225,
-       125
+       128
       ],
       "frames": 6,
       "root": [
@@ -199410,7 +199410,7 @@
      "fallen": {
       "cell": [
        225,
-       48
+       51
       ],
       "frames": 1,
       "root": [
@@ -199431,7 +199431,7 @@
      },
      "hang": {
       "cell": [
-       56,
+       58,
        140
       ],
       "frames": 1,
@@ -199498,12 +199498,12 @@
      "mantle": {
       "cell": [
        106,
-       129
+       130
       ],
       "frames": 4,
       "root": [
        53,
-       119
+       120
       ]
      },
      "pistolrun": {
@@ -216476,13 +216476,13 @@
      },
      "jump": {
       "cell": [
-       203,
-       133
+       191,
+       114
       ],
       "frames": 3,
       "root": [
-       101,
-       130
+       95,
+       111
       ]
      },
      "march": {
@@ -221106,13 +221106,13 @@
      },
      "jump": {
       "cell": [
-       197,
-       135
+       186,
+       114
       ],
       "frames": 3,
       "root": [
-       98,
-       132
+       93,
+       111
       ]
      },
      "parry": {
@@ -242465,14 +242465,19 @@
     ],
     "sheath_bow_short_steel": [
      "walk",
-     "idle",
      "hurt",
+     "idle",
      "spell",
      "death",
      "fallen",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "gunrun",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -242481,12 +242486,7 @@
      "climb",
      "mantle",
      "vault",
-     "run",
-     "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "cast"
     ],
     "sheath_crossbow_dwarven": [
      "walk",
@@ -244036,14 +244036,19 @@
     ],
     "sheath_greatsword": [
      "walk",
-     "idle",
      "hurt",
+     "idle",
      "spell",
      "death",
      "fallen",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "gunrun",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -244052,15 +244057,10 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
      "walk_bow",
      "idle_bow",
-     "hurt_bow",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "hurt_bow"
     ],
     "sheath_pistolet": [
      "walk",
@@ -244657,12 +244657,12 @@
      "run"
     ],
     "shield_buckler_silver": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen",
      "run"
     ],
     "shield_buckler_steel": [
@@ -248208,10 +248208,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "sword_dwarven_l": [
      "twinguard",
@@ -250271,10 +250271,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "warhammer_dwarven": [
      "walk",
