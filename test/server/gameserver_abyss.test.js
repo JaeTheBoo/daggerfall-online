@@ -263,6 +263,13 @@ test('abyss: every kind of the deep stands on the server, and the pass leaves a 
   const records = [{ mobileType: 9999, loadID: 5, blockIndex: 0 }, { mobileType: MOBILE_TYPES.FireAtronach, loadID: 6, blockIndex: 0 }];
   drownFoes(records, [392, 338]);
   assert.deepEqual([records[0].mobileType, records[0].abyssGone, records[1].abyssGone], [9999, undefined, true]);
+  // nor does such a record count to the quota: the foes the server stands take the page's quota alone
+  const rats = () => [0, 1, 2].map((k) => ({ mobileType: MOBILE_TYPES.Rat, loadID: 100 + k, blockIndex: 0, fixed: false }));
+  const mixed = [...Array.from({ length: 10 }, (_, k) => ({ mobileType: 9999, loadID: 200 + k, blockIndex: 0 })), ...rats()];
+  drownFoes(mixed, [392, 338]);
+  assert.deepEqual(mixed.slice(0, 10).map((e) => e.mobileType), Array(10).fill(9999));
+  const page = pagePass(rats().map((e) => ({ mobileType: e.mobileType, entity: { health: 1 }, dead: false, src: e })), [392, 338]);
+  assert.deepEqual(mixed.slice(10).map((e) => [e.mobileType, !!e.abyssGone]), page, 'the rats as the page leaves them');
 });
 
 test('abyss: a container\'s base takes the abyss\'s upgrade, the very list its page\'s listeners roll', { skip: !files, timeout: 300_000 }, async () => {
@@ -318,4 +325,8 @@ test('abyss: the fires go out with any hearth\'s flame, a layout brazier\'s or a
   const { clone } = pageRoom(pit);
   const dry = new RoomFoes({ level: dungeonLevel(files, roomKeyFor({ mode: 'dungeon', mapId: clone.mapTableData.mapId, size: dungeonRoomSize(dungeonLocationFor(clone, { online: true })) })) });
   assert.ok(dry.rest._fires().length > 0, 'its template\'s room has fires');
+  // the abyss takes them, not its water: an abyss its flood leaves dry, a template with no start, has none either
+  dry.level.abyss = foes.level.abyss;
+  dry.rest.fires = null;
+  assert.deepEqual(dry.rest._fires(), [], 'no fire in a dry abyss');
 });
