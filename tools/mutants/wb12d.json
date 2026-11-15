@@ -2468,8 +2468,8 @@
   {
     "name": "AUDIT-WB12d-T-relay-guest-sub-unasked",
     "file": "server/src/index.js",
-    "old": "    if (typeof a.sub !== 'string' || !a.sub) return;\n    const led = await this._riteLedgerOf(m.d);",
-    "new": "    const led = await this._riteLedgerOf(m.d);",
+    "old": "    if (typeof a.sub !== 'string' || !a.sub) return;\n    if ((await eventKillsMode(this.env, now)) === 'server') m = riteWordUnderServer(m);",
+    "new": "    if ((await eventKillsMode(this.env, now)) === 'server') m = riteWordUnderServer(m);",
     "tests": [
       "test/net/gate/wb12d_rite_relay.test.js",
       "test/net/gate/wb12d_rite_law.test.js",

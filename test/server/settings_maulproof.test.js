@@ -7,7 +7,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fakeRooms } from '../fakeRoom.mjs';
-import { standService } from '../accountDb.mjs';
+import { standService, sessionStorageOf } from '../accountDb.mjs';
+import { accountSeasonMaul, SESSION_KEY } from '../../src/net/accountClient.js';
 import { tellEventKills } from '../../server/src/eventKills.js';
 import { eventKillsForget } from '../../server/src/eventKillsMode.js';
 import { mintMaulProof, verifyMaulProof, readMaulProof, hearMaulProof, colossusKillTag, MAUL_COLOSSUS_KIND } from '../../src/net/maulProof.js';
@@ -94,6 +95,9 @@ test('settings, Maul proof: under the service’s EVENT_KILLS=server a Maul is p
   const day = Math.floor(IN_HEART / 86_400_000);
   assert.deepEqual(await ask(me, { rid: rid(1), proof: await proof(me, rid(1)) }), { status: 200, body: { ok: true, day } }, 'its own proof pays');
   assert.deepEqual(await ask(me, { rid: rid(1) }), { status: 200, body: { ok: true, day } }, 'its answer lost: asked again by its id, a yes again');
+  const chisel = await s.seated('Chisel');
+  const door = accountSeasonMaul({ fetch: (u, i) => s.fetch(String(u).replace(/^.*?\/v1\//, 'https://accounts.invalid/v1/'), i), storage: sessionStorageOf(SESSION_KEY, chisel) });
+  assert.equal((await door.claim(rid(4), await proof(chisel, rid(4)))).ok, true, 'the page’s door carries the proof');
   const plain = await standService();
   const her = await plain.seated('Tongs');
   assert.equal((await plain.call('/v1/season/maul', { rid: rid(3) }, her.secret)).status, 200, 'unset, the service pays as it always did');

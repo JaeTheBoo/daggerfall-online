@@ -13,10 +13,11 @@ import { eventKillsForget } from '../../server/src/eventKillsMode.js';
 import { DELVE_KIND_NAMES, DP, HOLD_WAVES, HOLD_GATHER_MS, HOLD_BREATH_MS, HOLD_CAPTAIN_MIN_MS, HOLD_WAVE_MAX_MS, delvePlanHash, delveKillTag } from '../../src/net/delve/delveLaw.js';
 import { starClearFloorMs } from '../../src/net/starfall/starfallLaw.js';
 import { EVENT_ROLE_PACK, EVENT_ROLE_NAMED } from '../../src/net/eventKillLaw.js';
-import { validDelveIn, validDelveOut } from '../../src/net/wire.js';
+import { validDelveIn, validDelveOut, worldRoom } from '../../src/net/wire.js';
 import { dungeonOf, seedFor, run } from '../scenes/delve/delveRig.mjs';
 import { _setDelveWireForTests, wireDelve } from '../../src/net/delve/delveLink.js';
 import { _resetForTests } from '../../src/systems/uiPrefs.js';
+import { delvePlaceOf, isDelvePlace } from '../../server/src/delveKills.js';
 
 const KEY = 'dungeon:m7';
 const HOLD = { i: 0, kind: 'hold', x: 10, y: 0, z: 20, r: 4, vault: [13.4, 0, 20] };
@@ -96,6 +97,14 @@ test('settings, delve kills: a captain the server saw fall before it stood its f
   assert.deepEqual([seen(A).p, led().sc], [DP.captain, 1], 'too soon to win: its fall is kept');
   await beat(HOLD_CAPTAIN_MIN_MS + 1_000);
   assert.equal(seen(A).p, DP.won, 'won past the floor, whatever the word says of the captain');
+});
+
+test('settings, delve kills: the door calls the dungeon’s room in the layer its foe’s tag names, and no other kill’s', () => {
+  assert.equal(delvePlaceOf(KEY, delveKillTag(PLAN.h, 0, 1, 0)), KEY);
+  assert.equal(delvePlaceOf(KEY, delveKillTag(PLAN.h, 0, 1, 2)), `${KEY}#2`);
+  assert.equal(delvePlaceOf(worldRoom(100, 200), delveKillTag(PLAN.h, 0, 1, 0)), null, 'a cell is no dungeon');
+  assert.equal(delvePlaceOf(KEY, 'st.1.0.1.1.1'), null, 'a star’s kill is a cell’s');
+  assert.deepEqual([isDelvePlace(`${KEY}#2`), isDelvePlace(KEY), isDelvePlace(worldRoom(100, 200))], [true, true, false]);
 });
 
 test('settings, delve kills: under log the machine’s word counts and the server’s kills are counted beside it', async (t) => {
