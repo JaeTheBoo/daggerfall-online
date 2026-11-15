@@ -4,7 +4,7 @@
 // A missile flies on the room's flight core (spellFlight.js), which hands each landing back here (`landAt`, `foeLandAt`).
 import { calculateCastCost, castSchool } from '../../src/systems/spellcost.js';
 import { applySpell, isSpellReflectionEffect, isComprehendLanguages, rollDuration, chanceValue } from '../../src/systems/effects.js';
-import { isCreateItem } from '../../src/systems/effects.js';
+import { isCreateItem, isIdentifyEffect } from '../../src/systems/effects.js';
 import { tellSpellLanded, schoolMult } from '../../src/systems/spell/spellPower.js';
 import { dice100 } from '../../src/combat/formulas.js';
 import { near } from '../../src/systems/loot/lootPowers.js';
@@ -318,6 +318,8 @@ export class RoomSpells {
     for (const e of spell.effects ?? []) {
       // a Create Item the server saw land is one piece its seat may pick, for the rounds its page's picker reads
       if (e && isCreateItem(e)) (s.conj ??= []).push(Math.max(0, rollDuration(e, level) - 1));
+      // and an Identify one pass over the pieces its page stages, at the chance the cast froze
+      if (e && isIdentifyEffect(e)) (s.idfy ??= []).push(chanceValue(e, level));
       if (e && isComprehendLanguages(e)) this._tongue(seat, s, e, level, nowMs);
       if (!e || !isSpellReflectionEffect(e)) continue;
       const rounds = rollDuration(e, level);
@@ -334,6 +336,12 @@ export class RoomSpells {
   conjureTaken(seat) {
     const conj = this.seats.get(casterKeyOf(seat))?.conj;
     return conj?.length ? conj.shift() : null;
+  }
+
+  /** One Identify the seat cast and has not used yet (`_self`), taken: its chance, or null for none. @param {any} seat */
+  identifyTaken(seat) {
+    const idfy = this.seats.get(casterKeyOf(seat))?.idfy;
+    return idfy?.length ? idfy.shift() : null;
   }
 
   /**

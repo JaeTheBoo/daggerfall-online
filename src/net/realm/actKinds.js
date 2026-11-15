@@ -405,6 +405,9 @@ export const ACT_KINDS = Object.freeze({
 export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant', 'potionMix', 'cook', 'imprint', 'cardPackBuy', 'cardPackOpen']);
 /** Whether act `k` is a craft. @param {string} k */
 export const craftKind = (k) => CRAFT_KINDS.includes(k);
+/** Whether act `k`'s answer carries the pieces it moved: a craft's, and a counter's identification, whose pieces are
+ *  known after it (tradeActs.js). @param {string} k */
+export const piecesAnswered = (k) => craftKind(k) || k === 'identify';
 /** The money acts: their gold goes by the home's numbered change, each asked once by its id. */
 export const MONEY_KINDS = Object.freeze(Object.keys(ACT_KINDS).filter((k) => ACT_KINDS[k].gold === true));
 /** Whether act `k` moves gold. @param {string} k */

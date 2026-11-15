@@ -80,6 +80,8 @@ function serviceRule(k, entity, a) {
   if (a.g < serviceFloor(k, pieces, quality, place?.regionIndex ?? 0, shopMinutes())) return no(cheapText());
   if (totalGoldAmount(entity) < a.g) return no(poorText());
   if (a.g > 0) deductGold(entity, a.g);
+  // what an identification buys is the pieces known, laid by the home with the answer (craftBook.js craftMoved)
+  if (k === 'identify') for (const it of pieces) it.isIdentified = true;
   return DONE;
 }
 

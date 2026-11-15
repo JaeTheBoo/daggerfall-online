@@ -1322,6 +1322,13 @@ nothing. The home mints the piece as the picker mints it (`createTempItem`), at 
 of its own. It tells the piece as a numbered change that adds it, and the page lays it and says it. Where no game
 server runs the room, or the home holds no rules, the page mints the piece itself.
 
+**Identify.** A self cast of Identify that lands on the server owes its seat one pass, at the chance the cast froze
+(`RoomSpells.identifyTaken`). The trade window sends the staged pieces' ids as an `id` deed
+(`src/systems/identifyAsk.js` `identifyCast`), which spends the pass and rolls each piece on the room's dice. The seat's
+home hears an `idfy` event naming the pieces and the ones the roll took. It marks those known on the save it holds,
+tells them as a numbered change, and says the tally (`served`), which the page shows. A deed with nothing owed does
+nothing. Where no game server runs the room, or the home holds no rules, the page rolls the pass itself.
+
 **The client.** `src/scenes/gsMagicHost.js` is wired by `gsShadowHost.js`, so no host grows. While the server runs
 the room's foes, it opens `src/systems/servedCasts.js` to the cast engine (`src/scenes/hostMagic.js`):
 

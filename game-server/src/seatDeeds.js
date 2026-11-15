@@ -143,6 +143,16 @@ export function seatDeed(room, seat, d, nowMs = performance.now()) {
     seat.events.onEvent({ ci: seat.ci, k: 'conj', x: d.x, r });
     return undefined;
   }
+  // an Identify's pass, for a cast the server saw land: each staged piece rolled on the room's dice, and the home lays
+  // the flag on the ones the roll took (server/src/homeServedPieces.js)
+  if (d.k === 'id') {
+    const chance = room.foes.spells?.identifyTaken?.(seat) ?? null;
+    if (chance == null) return decline(seat, 'an identification with no Identify cast');
+    const rolls = room.foes.rolls ?? Math.random;
+    const y = (d.u ?? []).filter(() => dice100(chance, rolls()));
+    seat.events.onEvent({ ci: seat.ci, k: 'idfy', u: d.u, y });
+    return undefined;
+  }
   if (d.k === 'tg') {
     const r = heldTongue(room, seat, d, nowMs);
     seat.send?.({ t: 'deed', k: 'tg', q: d.q, ok: r?.calmed ? 1 : 0, ...(r ? { s: r.lang } : { no: 1 }) });

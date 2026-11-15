@@ -11,6 +11,9 @@ import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { holdAllSkills } from '../../src/net/realm/saveOwners.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
+import { createRegularMagicItem } from '../../src/systems/loot/loot.js';
+import { setItemFields, mintCondition } from '../../src/systems/item/itemTemplates.js';
+import { fakeMagicTemplates, seeded } from '../honestItems.mjs';
 import { serviceFloor } from '../../src/systems/tradeActs.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { snapshotPlayer } from '../../src/systems/save/save.js';
@@ -31,6 +34,8 @@ const settle = async () => {
 };
 /** The uses of slot `i` each numbered change told the page. */
 const told = (/** @type {any} */ X, /** @type {number} */ i) => X.ws.all('own').reduce((n, /** @type {any} */ f) => n + (f.u?.[i] ?? 0), 0);
+/** A regular magic item as the world mints it, unknown, under id `n` (honestItems.mjs): the law holds it lawful. */
+const magic = (/** @type {number} */ n) => Object.assign(mintCondition(setItemFields(createRegularMagicItem(fakeMagicTemplates(), 10, 'male', seeded(n)))), { isIdentified: false, uid: U(n) });
 const sword = (/** @type {number} */ n, /** @type {object} */ more = {}) => ({ group: 'Weapons', templateIndex: WEAPONS.Longsword, material: 6, value: 20_000, currentCondition: 40, maxCondition: 100, stackCount: 1, uid: U(n), ...more });
 
 /** A home under `mode`, holding `items`, its character seated in the shop, the real judge behind it. */
@@ -56,7 +61,8 @@ async function homeIn(/** @type {string | undefined} */ mode, items = /** @type 
 
 test('a repair and an identification: the save\'s own pieces, a price over the judge\'s floor, the gold the home\'s, Mercantile once a deal (mutants: the pieces not read; the floor not read; the gold not taken; the use not given; a later part\'s use)', { skip }, async (t) => {
   t.after(() => holdAllSkills(false));
-  const ring = sword(5, { currentCondition: 100, enchantments: [{ type: 0, param: 0 }], isIdentified: false });
+  // a piece the counter identifies is a lawful one, which the home lays known with the judge's answer
+  const ring = magic(5);
   const X = await homeIn('skills:server', [sword(1), sword(2, { currentCondition: 100 }), ring]);
   const gold = () => X.kept().goldPieces;
   const floor = serviceFloor('repair', [sword(1)], 1, 0, 0);
@@ -80,6 +86,7 @@ test('a repair and an identification: the save\'s own pieces, a price over the j
   const part = await X.ask('identify', { u: [U(5)], g: 400, x: 1 });
   assert.equal(part?.ok, true, JSON.stringify(part));
   assert.equal(gold(), 9_100);
+  assert.equal(X.kept().items.find((/** @type {any} */ it) => it.uid === U(5))?.isIdentified, true, 'and the piece is known at the home');
   assert.equal(told(X, MERC), 1, 'a later part earns none');
 });
 

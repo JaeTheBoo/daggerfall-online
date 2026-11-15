@@ -759,6 +759,13 @@ a gem the page fills itself is a change of power, and a piece it conjures itself
 back. A numbered change may add a piece (`m`), which the page lays (`src/net/realm/servedPieceLaw.js`
 `servedPiecesAdded`).
 
+**Known pieces.** Whether a piece is known (`isIdentified`) is the home's where it holds the rules and every skill
+(`claims` `on`, `skills:server`). A counter's paid identification is an act the judge runs, and its answer carries the
+pieces known (`tradeActs.js`, `actKinds.js` `piecesAnswered`). An Identify spell's pass is rolled by the game server
+(Server-Combat's Identify). A checkpoint whose piece is known where the save's copy is not is the page's own word: the
+piece is known no more, told as a numbered change (`server/src/homeIdentified.js`). Under `log` it is only counted. A
+piece the save does not hold yet is the arrival law's.
+
 ## The judge
 
 The game server judges the acts a realm page asks of its home (`src/net/realm/actKinds.js`, the table above). The home
@@ -1246,7 +1253,7 @@ round tells nothing: it is never given back.
 **What is no power.** A piece's print leaves out its wear, where it is worn, the player's marks, whether the
 player has identified it (`isIdentified`), how it is worn (`variant`: a hood up or down) and the mark of a quest
 foe's clone (`questClone`). A page changes those with no word, and a home that holds the rules puts nothing
-back. Wear is the one exception: it has a rule of its own.
+back. Wear and a piece known have rules of their own (Known pieces, above).
 
 **Wear.** A piece's wear (`currentCondition`: a blade's edge, a torch's burn, a camp kit's nights) is the
 home's. The pack watch reads it every `PACK_POWER_EVERY` reads and tells what moved as `ws`, a piece's id and

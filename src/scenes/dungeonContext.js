@@ -195,6 +195,7 @@ import { worldMinutes, skyMinutes, ownMinutes, setOwnMinutes, advanceOwnMinutes,
 import { ListPickerWindow, listPickerArtLoaded, preloadListPickerArt } from '../ui/listPicker.js';   // X11b: the Create Item picker
 import { createItemLabels, lastCreateItemIndex, setLastCreateItemIndex } from '../systems/createItem.js';   // X11b
 import { conjurePicked } from '../systems/createItemAsk.js';   // a pick the game server's cast owes: the home mints it
+import { identifyCast } from '../systems/identifyAsk.js';   // the pass the game server's cast owes: it rolls, the home lays it
 import {
   missileArchive, MISSILE_SPEED, ARROW_FLIGHT_SPEED, missileReach,   // ROAD-H tail: the reach along the normalised direction; BAL-ARCHERY: a shaft's speed
   MISSILE_LIFESPAN_S, sweepFrom,   // AUDIT WALL-SHAFT W1
@@ -204,7 +205,7 @@ import { silenceBlocksCast, attemptSoulTrap, peerSoulTrapOf, SOUL_TRAP_TEXT, dis
 import { soulLeftToHome } from '../systems/soulHome.js';   // a held foe's soul: the home fills the gem, where it holds the rules
 import { preloadTradeArt } from '../ui/native/nativeTrade.js';   // DR1: X7's Identify window - the SPELL's, castable underground
 import { createTradeWindow, tradeDoorReady } from '../ui/tradeDoor.js';   // the enhanced/native fork, same law as ui/inventoryDoor.js
-import { identifySpellPass, identifiedTallyText, notEnoughSpellPointsText } from '../systems/tradeModes.js';   // DR1: DoModeAction's spell arm (:954-995)
+import { identifiedTallyText, notEnoughSpellPointsText } from '../systems/tradeModes.js';   // DR1: DoModeAction's spell arm (:954-995)
 import { isEquipped } from '../systems/equip.js';   // DR1: FilterLocalItems' `!item.IsEquipped` (:693); PARTY-LOOT: a claimed piece taken back off
 import { totalGoldAmount } from '../systems/court.js';   // DR1: the trade screen's gold strip - AUDIT 58: PlayerEntity.GetGoldAmount (:1313-1316), coins PLUS letters
 import { isAzurasStarEquipped, registerFoeDoor } from '../systems/artifactEffects.js';   // V3: the Star's kill capture; AUDIT PSCALE1 DOORS-2: Namira's reflection through this pool's door
@@ -3432,12 +3433,11 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
           surfacePlayer();
           return false;
         }
-        const pass = identifySpellPass(staged, chance, Math.random);
-        for (const it of pass.identified) it.isIdentified = true;
+        const pass = identifyCast(staged, chance);
         if (pass.spendMagicka) {
           playerEntity.magicka = Math.max(0, (playerEntity.magicka ?? 0) - cost);
         }
-        hudText.add(identifiedTallyText(pass.successCount, pass.total));
+        if (pass.said) hudText.add(identifiedTallyText(pass.successCount, pass.total));
         surfacePlayer();
         return true;
       },

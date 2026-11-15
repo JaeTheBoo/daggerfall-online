@@ -273,7 +273,7 @@ test('audit26 F067: the identify SPELL refuses on magicka and never reaches the 
 
   // the refusal, and it comes BEFORE any identifying
   const gate = commit.indexOf('if (identifySpell.cost > (playerEntity.magicka ?? 0)) {');
-  const pass = commit.indexOf('identifySpellPass(staged');
+  const pass = commit.indexOf('identifyCast(staged');
   assert.ok(gate > 0, 'the magicka refusal exists');
   assert.ok(pass > gate, 'and it is tested before the pass runs');
   // MOVED at AUDIT 39 F144: the refusal now answers FALSE. DFU returns

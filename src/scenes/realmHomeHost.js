@@ -41,6 +41,7 @@ import { setHomeClaims } from '../systems/homeClaims.js';
 import { askLessons } from '../systems/trainAct.js';
 import { setSoulHome, soulTold } from '../systems/soulHome.js';
 import { conjureTold } from '../systems/createItemAsk.js';
+import { identifyTold } from '../systems/identifyAsk.js';
 import { servedPiecesAdded } from '../net/realm/servedPieceLaw.js';
 
 /** The page's switch: `?charhome=1` on the boot's address boots through the home first. The beta's page sets it
@@ -205,7 +206,7 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   setHomeClaims(s, boot.claims);
   // a home that holds the rules fills the gem a held foe's soul goes to, and the page says its word (soulHome.js)
   setSoulHome(boot.claims === 'on' || boot.claims === 'log');
-  s.onServed = (/** @type {any} */ f) => { soulTold(f) || conjureTold(f, entity); };
+  s.onServed = (/** @type {any} */ f) => { soulTold(f) || conjureTold(f, entity) || identifyTold(f); };
   // the watch and the gate end with their session, once its last save has gone
   const left = s.leave;
   s.leave = (/** @type {any} */ a) => Promise.resolve(left.call(s, a)).finally(() => { gainLeft(s); packLeft(s); sheetLeft(s); portalLeft(s); questLeft(s); stockLeft(s); deathHomeLeft(s); });

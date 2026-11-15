@@ -72,6 +72,7 @@ import { questGoldDue } from './homeQuestGold.js';
 import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsTribute } from './homeSpoils.js';
 import { spoilKillsTold } from './homeEarned.js';
 import { servedPiecesLaid, servedPiecesCaught } from './homeServedPieces.js';
+import { identifiedHeld } from './homeIdentified.js';
 import { SERVED_PIECE_KINDS } from '../../src/net/realm/servedPieceLaw.js';
 import { lostAsked } from './homeLost.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
@@ -2296,6 +2297,9 @@ export class Character {
     else this.stoneSaid = null;
     const packed = heldSave ? this._packed(h, paged, heldSave, mode, m.n) : null;
     if (packed) caught.moved = true;
+    // a piece known with no identification the server judged or rolled is known no more (homeIdentified.js)
+    const unknown = heldSave ? identifiedHeld(this, h, paged, heldSave, mode) : null;
+    if (unknown) caught.moved = true;
     this._anchorSeen(h, paged);
     const fields = caught.uses ? { ...this._fieldsOf(h), skillUses: caught.uses } : this._fieldsOf(h);
     const nightWas = heldOf(h.heldClock)?.night;
@@ -2323,11 +2327,12 @@ export class Character {
     h.stuck = null;
     await this._keep(true);
     // a copy stored before its save would say a use is in the save that is not; one left behind reads right (_load)
-    if (measured || cut || packed?.cut) await this._keepOwn();
+    if (measured || cut || packed?.cut || unknown) await this._keepOwn();
     const told = Object.keys(merged.told).length ? { set: merged.told } : {};
     this._tellOne(ws, { t: 'ckd', n: m.n, ...told, ...(caught.own ? { own: caught.own } : {}), ...this._told(h) });
     if (cut) this._tell({ t: 'own', ...cut });
     if (packed?.cut) this._tell({ t: 'own', ...packed.cut });
+    if (unknown) this._tell({ t: 'own', ...unknown });
     if (rested) this._tell({ t: 'own', ...rested });
     if (rested) await this._keepOwn();
     // a room is judging this character's steps: its pace is read again off the save that just came

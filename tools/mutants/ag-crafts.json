@@ -556,5 +556,151 @@
     "tests": [
       "test/server/homeconjured.test.js"
     ]
+  },
+  {
+    "name": "CRAFTS5-idfy-owed",
+    "file": "game-server/src/spells.js",
+    "old": "      if (e && isIdentifyEffect(e)) (s.idfy ??= []).push(chanceValue(e, level));",
+    "new": "",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-spent",
+    "file": "game-server/src/spells.js",
+    "old": "    return idfy?.length ? idfy.shift() : null;",
+    "new": "    return idfy?.length ? idfy[0] : null;",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-no-cast",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "    if (chance == null) return decline(seat, 'an identification with no Identify cast');",
+    "new": "",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-roll",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "    const y = (d.u ?? []).filter(() => dice100(chance, rolls()));",
+    "new": "    const y = [...(d.u ?? [])];",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-subset",
+    "file": "src/net/realm/servedPieceLaw.js",
+    "old": "  if (ev.k === 'idfy') return uids(ev.u) && Array.isArray(ev.y) && ev.y.every((u) => ev.u.includes(u)) && new Set(ev.y).size === ev.y.length;",
+    "new": "  if (ev.k === 'idfy') return uids(ev.u) && Array.isArray(ev.y) && new Set(ev.y).size === ev.y.length;",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-laid",
+    "file": "server/src/homeServedPieces.js",
+    "old": "        it.isIdentified = true;\n        if (!b.some((x) => x.uid === uid)) b.push(JSON.parse(JSON.stringify(it)));",
+    "new": "        if (!b.some((x) => x.uid === uid)) b.push(JSON.parse(JSON.stringify(it)));",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-took",
+    "file": "server/src/homeServedPieces.js",
+    "old": "      else if (ev.y.includes(uid)) {",
+    "new": "      else if (ev.u.includes(uid)) {",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-tally",
+    "file": "server/src/homeServedPieces.js",
+    "old": "  for (const { s, n } of known.tallies) home._tell({ t: 'served', w: 'idfy', s, n });",
+    "new": "",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-put-back",
+    "file": "server/src/homeIdentified.js",
+    "old": "  for (const it of known) it.isIdentified = false;",
+    "new": "",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-held-by-save",
+    "file": "server/src/homeIdentified.js",
+    "old": "      if (h && !itemIsIdentified(h) && itemIsIdentified(it)) out.push(it);",
+    "new": "      if (h && itemIsIdentified(it) && false) out.push(it);",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-wired",
+    "file": "server/src/characterHome.js",
+    "old": "    const unknown = heldSave ? identifiedHeld(this, h, paged, heldSave, mode) : null;",
+    "new": "    const unknown = null;",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-fee-flag",
+    "file": "src/systems/tradeActs.js",
+    "old": "  if (k === 'identify') for (const it of pieces) it.isIdentified = true;",
+    "new": "",
+    "tests": [
+      "test/server/homeidentified.test.js",
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-fee-answer",
+    "file": "src/net/realm/actKinds.js",
+    "old": "export const piecesAnswered = (k) => craftKind(k) || k === 'identify';",
+    "new": "export const piecesAnswered = (k) => craftKind(k);",
+    "tests": [
+      "test/server/homeidentified.test.js",
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-page-tells",
+    "file": "src/systems/identifyAsk.js",
+    "old": "  if (identifyServed(list)) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-page-says",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "soulTold(f) || conjureTold(f, entity) || identifyTold(f);",
+    "new": "soulTold(f) || conjureTold(f, entity);",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-deed-bound",
+    "file": "src/net/gsDeedLaw.js",
+    "old": "const uidsOk = (u) => Array.isArray(u) && u.length >= 1 && u.length <= DEED_IDENTIFY_MOST && new Set(u).size === u.length && u.every((x) => typeof x === 'string' && UID.test(x));",
+    "new": "const uidsOk = (u) => Array.isArray(u) && u.length >= 1 && u.every((x) => typeof x === 'string' && UID.test(x));",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
   }
 ]
