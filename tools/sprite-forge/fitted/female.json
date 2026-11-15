@@ -1,6 +1,12 @@
 {
  "attack_axe": {
-  "721ec7148ab1": [],
+  "721ec7148ab1": [
+   "axe_iron",
+   "sheath_crossbow_steel",
+   "sheath_dagger_dwarven_l",
+   "slung_shield_tower_dwarven",
+   "top"
+  ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12,7 +18,6 @@
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
-   "axe_iron",
    "axe_mithril",
    "axe_orcish",
    "axe_silver",
@@ -290,10 +295,8 @@
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
-   "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -353,7 +356,6 @@
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
-   "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
@@ -374,7 +376,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -697,7 +698,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -720,10 +720,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "94050953c0b3": []
+  "94050953c0b3": [
+   "top"
+  ]
  },
  "attack_sword": {
-  "bd396df9966b": [],
+  "bd396df9966b": [
+   "mace_daedric",
+   "sheath_crossbow_steel",
+   "sheath_dagger_dwarven_l",
+   "top"
+  ],
   "eeef87aae44e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -941,7 +948,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
-   "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
@@ -1025,10 +1031,8 @@
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
-   "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -1077,7 +1081,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -1147,7 +1150,11 @@
   ]
  },
  "block": {
-  "4bc4bf9eb9a9": [],
+  "4bc4bf9eb9a9": [
+   "mace_daedric",
+   "shield_kite_elven",
+   "top"
+  ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1365,7 +1372,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
-   "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
@@ -1446,7 +1452,6 @@
    "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
-   "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
@@ -1513,7 +1518,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -1538,7 +1542,13 @@
   ]
  },
  "bow": {
-  "7ee6c56825c3": [],
+  "7ee6c56825c3": [
+   "crossbow_iron",
+   "sheath_crossbow_steel",
+   "sheath_dagger_dwarven_l",
+   "slung_shield_tower_dwarven",
+   "top"
+  ],
   "f2103e76977f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1611,7 +1621,6 @@
    "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -1823,10 +1832,8 @@
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
-   "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -1886,7 +1893,6 @@
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
-   "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
@@ -1907,7 +1913,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -1932,7 +1937,10 @@
   ]
  },
  "braceready": {
-  "a5323fbaadd4": [],
+  "a5323fbaadd4": [
+   "sheath_dagger_dwarven_l",
+   "top"
+  ],
   "cac0799deecd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2203,7 +2211,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -2240,7 +2247,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -2265,7 +2271,14 @@
   ]
  },
  "bracerun": {
-  "d86bc5c5894d": [],
+  "d86bc5c5894d": [
+   "sheath_crossbow_steel",
+   "sheath_dagger_adamantium",
+   "sheath_dagger_dwarven_l",
+   "sheath_staff_silver",
+   "slung_shield_tower_dwarven",
+   "top"
+  ],
   "ee813d5095cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2581,17 +2594,14 @@
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
-   "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
-   "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
@@ -2619,7 +2629,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -2674,7 +2683,6 @@
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
    "slung_shield_tower_daedric",
-   "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
@@ -2695,7 +2703,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
