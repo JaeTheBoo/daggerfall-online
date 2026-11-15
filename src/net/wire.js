@@ -202,6 +202,7 @@ import { HUB_SHARD_ROOMS, isHubShard, HUB_FIND_Q_MAX, REGION_SHARD_ROOMS } from 
 // fast travel, no sentence, no ?tod, no ?timescale.
 
 import { wrapAngle } from '../world/mat4.js';   // ONCRASH1: the port's one angle wrap. The relay re-exports this module (server/src/relay.js), so this reaches the worker too - mat4.js imports nothing itself.
+import { TITHE_RECEIPT_MAX } from './gate/titheReceipt.js';   // a Tithe-Imp's tithe receipt's bound on the wire
 import { TITLES, GLYPHS, GLYPHS_MAX, AURAS, ICONS, titleClaimed, seatTitleClaimOk, renownIssuable } from './identityToken.js';   // ACC3: the badge vocabulary, closed - `badged` writes it and `readBadge` checks it back   // RENOWN1: and the level's bound, `badged` and `readRenown` alike
 import { nameAllowed, maskText, textCaught } from './nameFilter.js';   // NAME-F2: the filter runs INSIDE sanitizeName, so the relay carries it; TEXT-F1: and a player's words are starred inside sanitizeChat and wordsLine, the same way - nameFilter.js imports nothing, same as mat4.js above, so the worker's graph stays flat
 import { validRollSpec, validRoll, rollDice, ROLL_DICE_MAX, ROLL_SIDES_MAX, ROLL_MOD_MAX } from './dice.js';   // DICE1: the dice's law - one home for both ends (dice.js imports nothing, so the worker's graph stays flat)
@@ -5797,7 +5798,7 @@ export function validGateOut(m) {
     case 'kr': return gateHalf(m.b) && gateHp(m.h) && gateMs(m.at) ? { k: 'kr', b: m.b, h: m.h, at: m.at } : null;
     case 'rj': return gateMs(m.at) ? { k: 'rj', at: m.at } : null;
     // WB14e: A TITHE-IMP'S TITHE - its seed (32 bits of the relay's own), to the account that struck it
-    case 'tithe': return Number.isSafeInteger(m.c) && m.c >= 0 && m.c <= 0xffffffff && gateMs(m.at) ? { k: 'tithe', c: m.c, at: m.at } : null;
+    case 'tithe': return Number.isSafeInteger(m.c) && m.c >= 0 && m.c <= 0xffffffff && gateMs(m.at) ? { k: 'tithe', c: m.c, at: m.at, ...(typeof m.r === 'string' && m.r.length > 0 && m.r.length <= TITHE_RECEIPT_MAX ? { r: m.r } : {}) } : null;   // `r`: the relay's receipt of it, for the home to roll
     // WB14f: THE CAPTIVE freed (the last gaoler down), and the Reckoning his ward takes (its attack's number)
     case 'cpf': return gateMs(m.at) ? { k: 'cpf', at: m.at } : null;
     case 'cpw': return Number.isSafeInteger(m.i) && m.i >= 1 && gateMs(m.at) ? { k: 'cpw', i: m.i, at: m.at } : null;

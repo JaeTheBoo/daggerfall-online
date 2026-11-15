@@ -5,7 +5,7 @@
 /** The kind the game server rolls spoils by, beside its acts (game-server/src/spoilRolls.js). */
 export const SPOIL_ROLL_KIND = 'spoilroll';
 /** The pools whose receipts a home rolls. */
-export const SPOIL_POOLS = Object.freeze(['gate', 'raid', 'staff', 'dragon', 'serpent', 'ketch', 'sd', 'star', 'bounty', 'mark', 'eg']);
+export const SPOIL_POOLS = Object.freeze(['gate', 'raid', 'staff', 'dragon', 'serpent', 'ketch', 'sd', 'star', 'bounty', 'mark', 'eg', 'tithe']);
 /** The pools whose word is the game server's own kills, not a relay's receipt: a board's bounty, a hunter's mark. */
 export const SPOIL_EARNED = Object.freeze(['bounty', 'mark']);
 /** The longest receipt a frame carries (the Elite Breach's, the longest, is 640). */

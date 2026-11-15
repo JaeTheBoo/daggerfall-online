@@ -2,7 +2,7 @@
 // A receipt's spoils rolled on a judge's thread (src/net/realm/spoilBook.js): the pool's own roll, the one the page
 // used to make itself, on the receipt's seed at the level the character's home holds and with the terms the receipt
 // signs. The home has verified the receipt; this only rolls. What it answers is what the page shows and the home pays.
-import { gateSpoilsList } from '../../src/systems/gate/gateSpoils.js';
+import { gateSpoilsList, titheList } from '../../src/systems/gate/gateSpoils.js';
 import { raidSpoilsList } from '../../src/systems/raidSpoils.js';
 import { staffSpoilsList } from '../../src/systems/staffEventSpoils.js';
 import { dragonSpoilsList } from '../../src/systems/dragon/dragonSpoils.js';
@@ -37,6 +37,7 @@ const ROLLS = {
   serpent: { ok: (t) => EARNED.includes(t.x), roll: (seed, lv, t) => serpentSpoilsList(seed, lv, t.x) },
   ketch: { ok: () => true, roll: (seed, lv) => ketchSpoilsList(seed, lv) },
   sd: { ok: () => true, roll: (seed, lv) => sdSpoilsList(seed, lv) },
+  tithe: { ok: () => true, roll: (seed, lv) => titheList(seed, lv) },
   star: { ok: (t) => starOk(t.n, t.k), roll: (seed, lv, t) => starSpoilsList(seed, lv, t.n, t.k) },
   eg: { ok: (t) => egTermsOk(t), roll: (seed, lv, t) => (t.q === 'x' ? egReliquaryList(seed, lv, t.rl) : egSpoilsList(seed, lv, t.w, { lord: t.lk, pity: t.pi, goldOnly: t.go === 1, embers: t.em })) },
 };

@@ -667,5 +667,145 @@
       "test/tooling/playtour_spoils.test.js"
     ],
     "note": "The door and the feed refuse every mate's kill."
+  },
+  {
+    "name": "EG-1-the-claims-seed-not-read",
+    "file": "server/src/homeEgSpoils.js",
+    "old": "return { seed: egSpoilsSeed(c.c, row.nonce), cap,",
+    "new": "return { seed: c.c >>> 0, cap,",
+    "tests": [
+      "test/tooling/playtour_spoils_eg.test.js"
+    ],
+    "note": "A Redoubt's spoils roll on the receipt's own seed, which the page knows, instead of the seed the account service's claim drew: the page can roll them ahead and pick its fights."
+  },
+  {
+    "name": "EG-2-a-rehearsal-pays",
+    "file": "server/src/homeEgSpoils.js",
+    "old": "  if (c?.rh === 1) return { no: 'rehearsal' };",
+    "new": "  if (false) return { no: 'rehearsal' };",
+    "tests": [
+      "test/tooling/playtour_spoils_eg.test.js"
+    ],
+    "note": "A Rehearsal, which pays no spoils, rolls a Redoubt's spoils at the home."
+  },
+  {
+    "name": "EG-3-the-weeks-pay-not-read",
+    "file": "server/src/homeEgSpoils.js",
+    "old": "go: row.paid ? 0 : 1,",
+    "new": "go: 0,",
+    "tests": [
+      "test/tooling/playtour_spoils_eg.test.js"
+    ],
+    "note": "A Redoubt the week paid already rolls its pieces again in every breach."
+  },
+  {
+    "name": "EG-4-the-roll-ignores-gold-alone",
+    "file": "game-server/src/spoilRolls.js",
+    "old": "goldOnly: t.go === 1,",
+    "new": "goldOnly: false,",
+    "tests": [
+      "test/tooling/playtour_spoils_eg.test.js"
+    ],
+    "note": "The judge rolls a week-paid Redoubt's pieces although the home asked its gold alone."
+  },
+  {
+    "name": "EG-5-a-redoubt-has-no-floor-key",
+    "file": "src/systems/spoilHome.js",
+    "old": "? `eg:${c.b}:${c.w}` : null),",
+    "new": "? null : null),",
+    "tests": [
+      "test/tooling/playtour_spoils_eg.test.js"
+    ],
+    "note": "The page keeps no receipt for a Redoubt's floor, so its leftovers never reach the Lost and Found through the home."
+  },
+  {
+    "name": "EG-6-another-redoubts-floor-posted",
+    "file": "server/src/homeLost.js",
+    "old": "    if (m.p === 'eg' && !egFloorOf(v.claims, m.day)) return refused('day');",
+    "new": "    if (false) return refused('day');",
+    "tests": [
+      "test/tooling/playtour_spoils_eg.test.js"
+    ],
+    "note": "A receipt's pieces are posted under another Redoubt's floor."
+  },
+  {
+    "name": "MARK-CARRY-1-the-carried-mark-loses-its-flag",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  const mark = f?.hunt === 1 || f?.rec?.street?.ownDrop === true;",
+    "new": "  const mark = f?.hunt === 1;",
+    "tests": [
+      "test/server/gameserver_markcarry.test.js"
+    ],
+    "note": "A hunter's mark carried over a cell's edge is stood again from its record, not a new ask: its fall there tells its holder no mark, and the mark's purse is lost."
+  },
+  {
+    "name": "TITHE-1-the-word-goes-unreceipted",
+    "file": "server/src/gateTithe.js",
+    "old": "      return { ...fr, r: await mintTitheReceipt(",
+    "new": "      return { ...fr, r0: await mintTitheReceipt(",
+    "tests": [
+      "test/tooling/playtour_spoils_tithe.test.js"
+    ],
+    "note": "The tithe word carries no receipt: under claims on the home rolls nothing and the honest catcher's tithe is lost."
+  },
+  {
+    "name": "TITHE-2-the-court-rolls-its-own",
+    "file": "src/scenes/gate/gateCourt.js",
+    "old": "    const roll = spoilsNow('tithe', T.r ?? '', () =>",
+    "new": "    const roll = spoilsNow('tithe', '', () =>",
+    "tests": [
+      "test/tooling/playtour_spoils_tithe.test.js"
+    ],
+    "note": "The court rolls the tithe itself at the page's level; under claims on its gem and gold are refused."
+  },
+  {
+    "name": "TITHE-3-the-tithe-is-no-pool",
+    "file": "src/net/realm/spoilBookShape.js",
+    "old": "'mark', 'eg', 'tithe']);",
+    "new": "'mark', 'eg']);",
+    "tests": [
+      "test/tooling/playtour_spoils_tithe.test.js"
+    ],
+    "note": "The home refuses every tithe receipt's shape."
+  },
+  {
+    "name": "TITHE-4-the-wire-drops-the-receipt",
+    "file": "src/net/wire.js",
+    "old": "...(typeof m.r === 'string' && m.r.length > 0 && m.r.length <= TITHE_RECEIPT_MAX ? { r: m.r } : {})",
+    "new": "...({})",
+    "tests": [
+      "test/tooling/playtour_spoils_tithe.test.js"
+    ],
+    "note": "The page's wire reader drops the receipt from the tithe word, so the court has none to hand its home."
+  },
+  {
+    "name": "TITHE-5-anothers-level-signed",
+    "file": "server/src/gateTithe.js",
+    "old": "    const lv = f?.players?.[fr.to]?.lv;",
+    "new": "    const lv = Object.values(f?.players ?? {})[0]?.lv;",
+    "tests": [
+      "test/tooling/playtour_spoils_tithe.test.js"
+    ],
+    "note": "A tithe receipt signs the first fighter's level for every catcher, so a low character's tithe could roll at a high one's level."
+  },
+  {
+    "name": "TITHE-6-the-judge-rolls-the-pages-level",
+    "file": "game-server/src/spoilRolls.js",
+    "old": "  tithe: { ok: () => true, roll: (seed, lv) => titheList(seed, lv) },",
+    "new": "  tithe: { ok: () => true, roll: (seed) => titheList(seed, 30) },",
+    "tests": [
+      "test/tooling/playtour_spoils_tithe.test.js"
+    ],
+    "note": "The tithe is rolled at a level the home did not hold."
+  },
+  {
+    "name": "TITHE-7-the-tithe-verifier-reads-a-kills",
+    "file": "server/src/homeSpoils.js",
+    "old": "  tithe: verifyTitheReceipt,",
+    "new": "  tithe: verifyReceipt,",
+    "tests": [
+      "test/tooling/playtour_spoils_tithe.test.js"
+    ],
+    "note": "The home reads a tithe with a kill receipt's verifier: the relay's tithe receipt is refused."
   }
 ]

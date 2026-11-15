@@ -21,6 +21,7 @@ import { verifyKetchReceipt } from '../../src/net/ketch/ketchReceipt.js';
 import { verifySdReceipt } from '../../src/net/superDungeon/sdReceipt.js';
 import { verifyStarReceipt } from '../../src/net/starfall/starReceipt.js';
 import { verifyEgReceipt } from '../../src/net/eliteGates/egReceipt.js';
+import { verifyTitheReceipt } from '../../src/net/gate/titheReceipt.js';
 import { judgeOn } from './homeActs.js';
 import { earnedAsked } from './homeEarned.js';
 import { egTermsOf } from './homeEgSpoils.js';
@@ -36,6 +37,7 @@ const VERIFIERS = Object.freeze({
   sd: verifySdReceipt,
   star: verifyStarReceipt,
   eg: verifyEgReceipt,
+  tithe: verifyTitheReceipt,
 });
 /** The same, for the Lost and Found's door (homeLost.js). */
 export const SPOIL_VERIFIERS = VERIFIERS;

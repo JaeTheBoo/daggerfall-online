@@ -22,7 +22,7 @@ import { ATTACKS, nearestCourt, COURTS, WALKS, WALKWAY, hostAt, planOf, SUNDER_P
  *   md: ReadonlyArray<string>|null, fed: {ns: ReadonlyArray<string>, at: number}|null,
  *   xa: ReadonlyArray<number|null>, cx: {i: number, m: number, c: number[][], broke: ReadonlyArray<{c: number, n: string, at: number}>}|null,
  *   stunUntil: number, stunAt: number, rk: number, lg: GateHost|null, openUntil?: number, pt?: ReadonlyArray<string>|null,
- *   vg?: number[]|null, vgw?: {e: number, s: number, w: number, at: number}|null, sd?: GateSunder|null, tithe?: {c: number, at: number}|null, cp?: GateCaptive|null}} GateState   (WB14c: the Vanguard's stage, and its last word; WB14d: the halves; WB14e: my tithe; WB14f: the Captive)
+ *   vg?: number[]|null, vgw?: {e: number, s: number, w: number, at: number}|null, sd?: GateSunder|null, tithe?: {c: number, at: number, r?: string}|null, cp?: GateCaptive|null}} GateState   (WB14c: the Vanguard's stage, and its last word; WB14d: the halves; WB14e: my tithe; WB14f: the Captive)
  * @typedef {{at: number, n: number, f: number, w: number, s: number}} GateCaptive
  *   WB14f: THE CAPTIVE as this screen holds it (net/gate/gateBrain.js newCaptive) - when his gaolers rose and how many, when he
  *   went free, the number of the Reckoning his ward takes, and when it landed on it (each 0 until it comes).
@@ -462,7 +462,7 @@ export function foldGate(s, g, now, place = bossAt) {
       };
     }
     case 'tithe':
-      return { ...s, tithe: { c: g.c, at: g.at }, heardAt: now }; // WB14e: a Tithe-Imp I struck was caught - its tithe mine
+      return { ...s, tithe: { c: g.c, at: g.at, ...(typeof g.r === 'string' ? { r: g.r } : {}) }, heardAt: now }; // WB14e: a Tithe-Imp I struck was caught - its tithe mine
     // WB14f: THE CAPTIVE freed, and the Reckoning his ward takes - each on the Captive this screen holds
     case 'cpf':
       return s.cp ? { ...s, cp: { ...s.cp, f: s.cp.f || g.at }, heardAt: now } : s;
