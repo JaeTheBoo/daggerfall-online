@@ -6793,7 +6793,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -7058,7 +7057,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -7074,7 +7072,6 @@
    "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
-   "shield_buckler_steel",
    "shield_kite_adamantium",
    "shield_kite_daedric",
    "shield_kite_dwarven",
@@ -7238,9 +7235,12 @@
   "cf86871f0b4a": [
    "dwynnen_surcoat",
    "face_knights",
+   "flail_iron",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver",
+   "shield_buckler_steel"
   ]
  },
  "drink": {
@@ -7289,9 +7289,12 @@
   "9ef7a7f312f0": [
    "dwynnen_surcoat",
    "face_knights",
+   "flail_iron",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver",
+   "shield_buckler_steel"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7448,7 +7451,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -7713,7 +7715,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -7729,7 +7730,6 @@
    "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
-   "shield_buckler_steel",
    "shield_kite_adamantium",
    "shield_kite_daedric",
    "shield_kite_dwarven",
@@ -8216,7 +8216,6 @@
    "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
-   "shield_buckler_steel",
    "shield_kite_adamantium",
    "shield_kite_daedric",
    "shield_kite_dwarven",
@@ -8287,7 +8286,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -8316,7 +8314,9 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "shield_buckler_steel",
+   "torch_l"
   ]
  },
  "gunready": {
@@ -9234,7 +9234,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_thunderlock",
@@ -9338,7 +9337,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver"
   ]
  },
  "gunshot": {
@@ -9947,7 +9947,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10287,7 +10288,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -10434,7 +10434,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10767,7 +10768,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -11198,7 +11198,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -11301,7 +11300,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver"
   ]
  },
  "horsewalk": {
@@ -11636,7 +11636,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -11739,16 +11738,20 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
    "dwynnen_surcoat",
    "face_knights",
+   "flail_iron",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver",
+   "torch_l"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -11879,7 +11882,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -12144,7 +12146,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -12233,7 +12234,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -12274,7 +12274,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "torch_l"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12644,7 +12645,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -12982,9 +12982,11 @@
   "87e1f6bba91c": [
    "dwynnen_surcoat",
    "face_knights",
+   "flail_iron",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13115,7 +13117,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -13378,7 +13379,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -13868,7 +13868,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -13897,7 +13896,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "torch_l"
   ]
  },
  "idle_staff": {
@@ -14391,7 +14391,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -14505,7 +14504,6 @@
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
-   "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
@@ -14663,7 +14661,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -14773,7 +14770,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -14810,9 +14806,13 @@
   "d5223caf139a": [
    "dwynnen_surcoat",
    "face_knights",
+   "flail_iron",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "mace_silver_l",
+   "sheath_staff_silver",
+   "torch_l"
   ]
  },
  "kneel": {
@@ -15240,7 +15240,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -15343,7 +15342,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver"
   ]
  },
  "march": {
@@ -15630,7 +15630,6 @@
    "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
-   "shield_buckler_steel",
    "shield_kite_adamantium",
    "shield_kite_daedric",
    "shield_kite_dwarven",
@@ -15701,7 +15700,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -15730,13 +15728,16 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "shield_buckler_steel",
+   "torch_l"
   ]
  },
  "parry": {
   "2de141161334": [
    "dwynnen_surcoat",
    "face_knights",
+   "flail_iron",
    "formal_cloak_drape",
    "gauntlets_chain",
    "long_skirt_plated"
@@ -15870,7 +15871,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -17565,7 +17565,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -17668,7 +17667,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver"
   ]
  },
  "pistolshot": {
@@ -19800,7 +19800,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -19914,7 +19913,6 @@
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
-   "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
@@ -20072,7 +20070,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -20088,7 +20085,6 @@
    "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
-   "shield_buckler_steel",
    "shield_kite_adamantium",
    "shield_kite_daedric",
    "shield_kite_dwarven",
@@ -20226,7 +20222,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -20263,9 +20258,14 @@
   "4bc9bdd78e84": [
    "dwynnen_surcoat",
    "face_knights",
+   "flail_iron",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "mace_silver_l",
+   "sheath_staff_silver",
+   "shield_buckler_steel",
+   "torch_l"
   ]
  },
  "serve": {
@@ -20277,7 +20277,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20617,7 +20618,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -20728,7 +20728,9 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "shield_buckler_steel",
+   "torch_l"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -21013,7 +21015,6 @@
    "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
-   "shield_buckler_steel",
    "shield_kite_adamantium",
    "shield_kite_daedric",
    "shield_kite_dwarven",
@@ -21084,7 +21085,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -21282,7 +21282,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -21546,7 +21545,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -21683,9 +21681,11 @@
   "c318dd7d1e8c": [
    "dwynnen_surcoat",
    "face_knights",
+   "flail_iron",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver"
   ]
  },
  "sweep": {
@@ -21734,6 +21734,7 @@
   "89df409f8c6f": [
    "dwynnen_surcoat",
    "face_knights",
+   "flail_iron",
    "formal_cloak_drape",
    "gauntlets_chain",
    "long_skirt_plated"
@@ -21867,7 +21868,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -22147,6 +22147,7 @@
   "88277e6e9dec": [
    "dwynnen_surcoat",
    "face_knights",
+   "flail_iron",
    "formal_cloak_drape",
    "gauntlets_chain",
    "long_skirt_plated"
@@ -22280,7 +22281,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -22568,7 +22568,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "mace_silver_l"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22802,7 +22803,6 @@
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
-   "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
@@ -22967,7 +22967,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "mace_silver_l"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23201,7 +23202,6 @@
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
-   "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
@@ -23366,7 +23366,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "mace_silver_l"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23600,7 +23601,6 @@
    "mace_orcish",
    "mace_orcish_l",
    "mace_silver",
-   "mace_silver_l",
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
@@ -23765,7 +23765,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24105,7 +24106,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -24208,9 +24208,11 @@
   "609d37c2adb9": [
    "dwynnen_surcoat",
    "face_knights",
+   "flail_iron",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24341,7 +24343,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -24604,7 +24605,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
@@ -24731,7 +24731,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "torch_l"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -25101,7 +25102,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "torch_l",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -25439,6 +25439,7 @@
   "0ab63d1e110b": [
    "dwynnen_surcoat",
    "face_knights",
+   "flail_iron",
    "formal_cloak_drape",
    "gauntlets_chain",
    "long_skirt_plated"
@@ -25572,7 +25573,6 @@
    "flail_dwarven",
    "flail_ebony",
    "flail_elven",
-   "flail_iron",
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
@@ -26179,7 +26179,8 @@
    "face_knights",
    "formal_cloak_drape",
    "gauntlets_chain",
-   "long_skirt_plated"
+   "long_skirt_plated",
+   "sheath_staff_silver"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26501,7 +26502,6 @@
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
-   "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_thunderlock",
