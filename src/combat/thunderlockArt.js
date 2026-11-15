@@ -239,7 +239,7 @@ export async function loadThunderlockArt(renderer, { fetch: fetchStrip = null, d
     native: { w: union.w, h: union.h },   // the glow's field is laid in the textures' own texels (AUDIT PISTOLET B4's law)
     // FIELD-GUN17: where the barrel ends, as fractions of the UNION box
     muzzle,
-    pose: { widthPct: place.widthPct, raise: place.raise, offset: place.offset, designScale: !!forged },
+    pose: { widthPct: place.widthPct, raise: place.raise, offset: place.offset, ...(forged ? { designScale: true } : {}) },
     // the carry at a run is the forge's alone: never over the player's own strip, nor with the forge's art off
     sprint: forged
       ? await loadGunSprint(renderer, 'thunderlock', { gilded, tint: magic ? thunderlockShimmer : null, key: keyed, hand, handDye,

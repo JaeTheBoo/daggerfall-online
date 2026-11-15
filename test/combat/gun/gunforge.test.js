@@ -112,11 +112,11 @@ test('GUNFORGE7 the forge\'s art off, the guns are the owner\'s strips at the ow
   const ask = (...a) => { asked.push(a.join('_')); return null; };
   const off = keys();
   const rifle = await loadThunderlockArt(off.renderer, { ...io, ask, forge: false });
-  assert.deepEqual(rifle.pose, { widthPct: 0.44, raise: -11, offset: 0.085, designScale: false }, 'the owner\'s strip keeps its own shape');
+  assert.deepEqual(rifle.pose, { widthPct: 0.44, raise: -11, offset: 0.085 }, 'the owner\'s strip keeps its own shape');
   assert.deepEqual(rifle.native, { w: 160, h: 98 });
   assert.equal(rifle.sprint, null);
   const pistol = await loadPistoletArt(off.renderer, { ...io, ask, forge: false });
-  assert.deepEqual([pistol.pose.raise, pistol.pose.offset, pistol.pose.designScale], [PISTOLET_FEEL.raise, PISTOLET_FEEL.offset, false]);
+  assert.deepEqual([pistol.pose.raise, pistol.pose.offset, pistol.pose.designScale], [PISTOLET_FEEL.raise, PISTOLET_FEEL.offset, undefined]);
   assert.equal(pistol.sprint, null);
   assert.deepEqual(asked, [], 'the forge\'s layers never asked');
   const on = keys();
