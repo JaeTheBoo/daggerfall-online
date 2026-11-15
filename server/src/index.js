@@ -204,6 +204,7 @@ import { dungeonToDeck } from '../../src/net/ketch/ketchDeck.js';   // KETCH: a 
 import { instanceOwnerOf } from '../../src/net/instanceRoom.js';
 import { sdCopyRight, sdNewcomerWord, sdAcctTell, sdAcctInternal, SD_INTERNAL_ACCT, sdSeatsInternal, SD_INTERNAL_SEATS, sdOpenDoor, SD_OPEN_PATH } from './sdCopy.js';   // SD-PARTY: a party's own Hour - its door, one life and one win a Hollow   // KETCH: a captain's digest, INSTANCES' own
 import { validKetchIn, ketchRelayGate, KT_BRAIN_MIN, KT_VOYAGE_KEY, KT_RC_PREFIX, ketchReceiptKey, KT_INTERNAL_RC, KT_TELL_RETRY_MS, validKtRcTell } from '../../src/net/wire.js';   // KETCH: its words, their bucket, its brain's number, its record's key; AUDIT KETCH L1-2: the hub's keeping of its receipts
+import { arenaQueueShut, arenaSessionsShut } from './arenaPvp.js';
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, mayRelayCfg, relayCfgValue } from '../../src/net/relayCfg.js';   // SCALE5b: the relay's settings, at run time
 import { leaseKeyOf, mintLease, readLease, leaseRoom, LEASE_FRAME_MIN_MS, LEASE_OLD_REASON } from '../../src/net/roomLease.js';   // LEASE1: the hub's word on every socket, in every room
 /** LEASE1 (the fourth review of the PR): a frame of a build that hands on no lease asks the hub's door at most this often -
@@ -6069,6 +6070,7 @@ export class Room {
     const sub = a.sub;
     const inOffer = H.offers.find((f) => f.a.sub === sub || f.b.sub === sub) ?? null;
     if (m.k === 'q') {
+      if (arenaQueueShut(this)) { this._arenaSend(ws, { k: 'qx', m: 'pvp shut' }); return; }
       if (!a.lk) { this._arenaSend(ws, { k: 'qx', m: 'guest' }); return; }
       if (inOffer) { this._arenaSend(ws, { k: 'of', o: inOffer.o, vs: this._bill(inOffer.a.sub === sub ? inOffer.b : inOffer.a), until: inOffer.until, ...this._casualWord(inOffer.a) }); return; }
       if (!H.q.some((x) => x.sub === sub)) {
@@ -6151,6 +6153,7 @@ export class Room {
     // the queue holds only accounts with a socket in the hall (a tab closed without a word is out)
     H.q = H.q.filter((e) => this._arenaSocketsOf(e.sub).length);
     const apart = (x, y) => H.apart.some((p) => (p[0] === x && p[1] === y) || (p[0] === y && p[1] === x));
+    if (arenaQueueShut(this)) for (const e of H.q.splice(0)) this._arenaTell(e.sub, { k: 'qx', m: 'pvp shut' });
     for (const [a, b] of pairQueue(H.q, now, apart)) {
       H.q = H.q.filter((x) => x.sub !== a.sub && x.sub !== b.sub);
       const f = { o: arenaId(), a, b, until: now + MATCH_ACCEPT_MS, ya: false, yb: false };
@@ -6549,6 +6552,7 @@ export class Room {
     const standing = !!st && !boutFinished(st);
     if (!this._sessionJoinBy) this._sessionJoinBy = new Map();   // AUDIT PRE-MERGE 1003b R1: a member's join budget, by account
     if (m.a === 'open' || m.a === 'join') {
+      if (arenaSessionsShut(this)) { no('pvp shut'); return; }
       if (m.a === 'open' && !S) {
         if (!a.lk) { no('host guest'); return; }   // the host is a registered account
         S = this._session = openSession({ code: arenaPrivateCodeOf(a.key), host: { sub, name: a.name, title: a.title ?? null, banner: m.bn ?? null }, now });

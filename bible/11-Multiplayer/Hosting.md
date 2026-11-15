@@ -172,6 +172,9 @@ developer's `/relay ownMode` at the hub stands over it with no restart. `vault-s
 to the account service's config (`betaConfigs.mjs`), which reads the skills' mode from it as the homes do. A
 `/relay` word does not reach the service, so the skills' mode is switched by the deploy alone.
 
+**The arena's bouts between players.** `ARENA_PVP` on the relay (`arenaPvp`): `queue` shuts the hall's matchmaking,
+`closed` that and private sessions; unset, every bout runs. The ladder and the exhibitions are not touched.
+
 **The world events' kills.** One `EVENT_KILLS` in the deploy reaches both machines: `beta-stack.sh` writes it into
 `relay.env` and `vault-stack.sh` into the account service's config. Each keeps it for the runs that name none, and
 `page` stands until one is named. At `server` the relay signs each striker of a fallen Brass Colossus a proof, and
