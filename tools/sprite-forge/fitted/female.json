@@ -1,6 +1,11 @@
 {
  "attack_axe": {
-  "721ec7148ab1": [],
+  "721ec7148ab1": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -125,7 +130,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -229,8 +233,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -307,7 +309,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -512,7 +513,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -616,8 +616,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -663,7 +661,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -720,10 +717,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "94050953c0b3": []
+  "94050953c0b3": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "attack_sword": {
-  "bd396df9966b": [],
+  "bd396df9966b": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "eeef87aae44e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -791,7 +799,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -837,7 +844,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -951,8 +957,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -1042,7 +1046,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -1147,7 +1150,13 @@
   ]
  },
  "block": {
-  "4bc4bf9eb9a9": [],
+  "4bc4bf9eb9a9": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1215,7 +1224,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -1261,7 +1269,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -1375,8 +1382,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -1478,7 +1483,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -1538,7 +1542,12 @@
   ]
  },
  "bow": {
-  "7ee6c56825c3": [],
+  "7ee6c56825c3": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "f2103e76977f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1669,7 +1678,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -1773,8 +1781,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -1840,7 +1846,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -1932,7 +1937,12 @@
   ]
  },
  "braceready": {
-  "a5323fbaadd4": [],
+  "a5323fbaadd4": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "cac0799deecd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2036,7 +2046,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -2140,8 +2149,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -2217,7 +2224,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -2265,7 +2271,12 @@
   ]
  },
  "bracerun": {
-  "d86bc5c5894d": [],
+  "d86bc5c5894d": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "ee813d5095cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2369,7 +2380,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -2473,8 +2483,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -2628,7 +2636,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -2720,7 +2727,12 @@
   ]
  },
  "braceshot": {
-  "34ea586bcbed": [],
+  "34ea586bcbed": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "e87747f68c34": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2824,7 +2836,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -2928,8 +2939,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -3005,7 +3014,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -3053,7 +3061,12 @@
   ]
  },
  "bracewalk": {
-  "595256e52960": [],
+  "595256e52960": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "9c667722981c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3157,7 +3170,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -3261,8 +3273,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -3338,7 +3348,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -3464,7 +3473,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -3520,7 +3528,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -3634,8 +3641,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -3720,7 +3725,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -3801,10 +3805,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f659c465e880": []
+  "f659c465e880": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "breathe_bow": {
-  "d6666a1ae54d": [],
+  "d6666a1ae54d": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "e2e189d5420a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3934,7 +3949,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -4038,8 +4052,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -4086,7 +4098,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -4282,7 +4293,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -4386,8 +4396,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -4536,7 +4544,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -4628,7 +4635,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d374dc3b2496": []
+  "d374dc3b2496": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "charm": {
   "36530c59e27e": [
@@ -4677,7 +4689,13 @@
   "f2ceb88f3f6b": []
  },
  "chop": {
-  "22c3e1a03739": [],
+  "22c3e1a03739": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "9bffab3d669e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4756,7 +4774,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -4812,7 +4829,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -4926,8 +4942,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -5012,7 +5026,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -5095,7 +5108,12 @@
   ]
  },
  "climb": {
-  "7853f773f540": [],
+  "7853f773f540": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5199,7 +5217,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -5303,8 +5320,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -5453,7 +5468,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -5626,7 +5640,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -5692,7 +5705,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -5816,8 +5828,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -5978,7 +5988,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -6114,7 +6123,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c9cd1cb3fa1": []
+  "9c9cd1cb3fa1": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "crouch_walk": {
   "a3820ae6be25": [
@@ -6195,7 +6210,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -6261,7 +6275,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -6385,8 +6398,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -6547,7 +6558,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -6683,7 +6693,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fcdcfc6301cf": []
+  "fcdcfc6301cf": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "dance": {
   "194280081d0e": [],
@@ -6730,7 +6746,13 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6835,7 +6857,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -6891,7 +6912,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -7005,8 +7025,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -7214,7 +7232,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -7490,7 +7507,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -7546,7 +7562,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -7660,8 +7675,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -7869,7 +7882,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -7994,7 +8006,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
@@ -8108,7 +8126,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -8154,7 +8171,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -8268,8 +8284,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -8371,7 +8385,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -8430,7 +8443,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "48698fee878d": []
+  "48698fee878d": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "gunready": {
   "0338ce357503": [
@@ -8536,7 +8555,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -8640,8 +8658,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -8687,7 +8703,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -8735,10 +8750,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "73fe240fde53": []
+  "73fe240fde53": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "gunreload": {
-  "7f7c811c7bc3": [],
+  "7f7c811c7bc3": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8842,7 +8867,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -8946,8 +8970,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -8993,7 +9015,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -9043,7 +9064,12 @@
   ]
  },
  "gunrun": {
-  "7cbaf511a6cb": [],
+  "7cbaf511a6cb": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9147,7 +9173,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -9251,8 +9276,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -9376,7 +9399,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -9470,7 +9492,12 @@
   ]
  },
  "gunshot": {
-  "07c57a8cc3cd": [],
+  "07c57a8cc3cd": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9574,7 +9601,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -9678,8 +9704,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -9725,7 +9749,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -9775,7 +9798,12 @@
   ]
  },
  "gunwalk": {
-  "590a085e4006": [],
+  "590a085e4006": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "7730b84702aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9879,7 +9907,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -9983,8 +10010,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -10030,7 +10055,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -10080,7 +10104,12 @@
   ]
  },
  "hang": {
-  "8c1599982389": [],
+  "8c1599982389": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "965fdb90a374": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10184,7 +10213,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -10288,8 +10316,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -10438,7 +10464,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -10678,7 +10703,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -10787,8 +10811,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -10925,7 +10947,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -11015,7 +11036,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f0f8e07691": []
+  "c7f0f8e07691": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "horseidle": {
   "1666cee2b5a8": [
@@ -11121,7 +11147,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -11230,8 +11255,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -11368,7 +11391,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -11458,10 +11480,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fbcaae78a7c": []
+  "4fbcaae78a7c": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "horsewalk": {
-  "70b676917710": [],
+  "70b676917710": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11565,7 +11597,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -11674,8 +11705,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -11812,7 +11841,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -11904,7 +11932,13 @@
   ]
  },
  "hurt": {
-  "d70800b47753": [],
+  "d70800b47753": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "dbe018189fec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11983,7 +12017,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -12039,7 +12072,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -12153,8 +12185,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -12318,7 +12348,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -12564,7 +12593,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -12668,8 +12696,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -12747,7 +12773,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -12838,7 +12863,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fd438e367f5": []
+  "4fd438e367f5": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "hurt_staff": {
   "4615f7e769f2": [
@@ -12944,7 +12974,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -13048,8 +13077,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -13095,7 +13122,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -13152,7 +13178,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ecf0ee16e9ab": []
+  "ecf0ee16e9ab": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "idle": {
   "81c782c62fea": [
@@ -13233,7 +13264,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -13289,7 +13319,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -13403,8 +13432,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -13566,7 +13593,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -13678,7 +13704,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a218c694ec9c": []
+  "a218c694ec9c": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "idle_bow": {
   "1cfb45cffc0f": [
@@ -13810,7 +13842,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -13914,8 +13945,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -13993,7 +14022,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -14084,10 +14112,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6f3eb095c020": []
+  "6f3eb095c020": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14191,7 +14229,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -14295,8 +14332,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -14342,7 +14377,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -14446,7 +14480,13 @@
   "dbfe10da5e71": []
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14525,7 +14565,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -14591,7 +14630,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -14715,8 +14753,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -14877,7 +14913,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -15107,7 +15142,12 @@
   "138b8d4a9a80": []
  },
  "mantle": {
-  "550cfaf8ba65": [],
+  "550cfaf8ba65": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "a803ad28321b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15211,7 +15251,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -15315,8 +15354,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -15465,7 +15502,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -15557,7 +15593,13 @@
   ]
  },
  "march": {
-  "85f67ae39cb3": [],
+  "85f67ae39cb3": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15625,7 +15667,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -15671,7 +15712,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -15785,8 +15825,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -15888,7 +15926,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -16027,7 +16064,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -16083,7 +16119,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -16197,8 +16232,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -16283,7 +16316,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -16364,7 +16396,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d76b7acb77d0": []
+  "d76b7acb77d0": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "parry_bow": {
   "3d48d4252cc3": [
@@ -16496,7 +16534,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -16600,8 +16637,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -16648,7 +16683,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -16694,10 +16728,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4a8723633048": []
+  "4a8723633048": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "pistolready": {
-  "1aeb5b199b81": [],
+  "1aeb5b199b81": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "620a57d3ed74": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16801,7 +16845,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -16905,8 +16948,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -16986,7 +17027,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -17181,7 +17221,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -17285,8 +17324,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -17366,7 +17403,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -17456,10 +17492,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe5ddaddaca8": []
+  "fe5ddaddaca8": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "pistolrun": {
-  "bb446894e200": [],
+  "bb446894e200": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "c8cb06555b83": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17563,7 +17609,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -17667,8 +17712,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -17820,7 +17863,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -17912,7 +17954,12 @@
   ]
  },
  "pistolshot": {
-  "05e53c1fd1c9": [],
+  "05e53c1fd1c9": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18016,7 +18063,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -18120,8 +18166,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -18201,7 +18245,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -18396,7 +18439,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -18500,8 +18542,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -18581,7 +18621,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -18671,10 +18710,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bf0647f3b1d7": []
+  "bf0647f3b1d7": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "play_flute": {
-  "72e8db036753": [],
+  "72e8db036753": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "d00923ffaee3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18779,7 +18828,6 @@
    "face_thieves",
    "fancy_armbands",
    "flute",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -18883,8 +18931,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -18930,7 +18976,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -18978,7 +19023,12 @@
   ]
  },
  "play_lute": {
-  "24e817ffc740": [],
+  "24e817ffc740": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19082,7 +19132,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -19187,8 +19236,6 @@
    "long_skirt_slit_plated",
    "lute",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -19234,7 +19281,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -19385,7 +19431,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -19489,8 +19534,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -19537,7 +19580,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -19583,7 +19625,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bb5e40e65380": []
+  "bb5e40e65380": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "play_tambourine": {
   "0a409ea0181d": [
@@ -19689,7 +19736,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -19793,8 +19839,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -19840,7 +19884,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -19887,7 +19930,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f651f34257c8": []
+  "f651f34257c8": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "pray": {
   "af52b9f9d4a6": [],
@@ -20012,7 +20060,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -20078,7 +20125,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -20202,8 +20248,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -20408,7 +20452,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -20544,7 +20587,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -20653,7 +20702,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -20757,8 +20805,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -20907,7 +20953,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -20997,7 +21042,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -21006,7 +21056,13 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21074,7 +21130,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -21120,7 +21175,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -21234,8 +21288,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -21337,7 +21389,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -21522,7 +21573,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -21578,7 +21628,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -21692,8 +21741,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -21856,7 +21903,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -21982,7 +22028,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22030,7 +22082,13 @@
   "935fcebc7e47": []
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22109,7 +22167,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -22165,7 +22222,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -22279,8 +22335,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -22365,7 +22419,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -22526,7 +22579,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -22582,7 +22634,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -22696,8 +22747,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -22788,7 +22837,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -22869,7 +22917,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -22939,7 +22993,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -22995,7 +23048,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -23119,8 +23171,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -23203,7 +23253,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -23273,10 +23322,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23344,7 +23405,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -23400,7 +23460,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -23524,8 +23583,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -23608,7 +23665,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -23747,7 +23803,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
@@ -23803,7 +23858,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -23927,8 +23981,6 @@
    "mace_steel",
    "mace_steel_l",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -24011,7 +24063,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -24081,10 +24132,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24188,7 +24250,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -24292,8 +24353,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -24442,7 +24501,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -24612,7 +24670,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -24668,7 +24725,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -24782,8 +24838,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -24945,7 +24999,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -25057,7 +25110,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25189,7 +25248,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -25293,8 +25351,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -25372,7 +25428,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -25463,10 +25518,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25570,7 +25635,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -25674,8 +25738,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -25721,7 +25783,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -25858,7 +25919,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
@@ -25914,7 +25974,6 @@
    "flail_orcish",
    "flail_silver",
    "flail_steel",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -26028,8 +26087,6 @@
    "mace_silver",
    "mace_steel",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -26114,7 +26171,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -26195,10 +26251,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "dagger_adamantium",
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26328,7 +26395,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -26432,8 +26498,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -26480,7 +26544,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -26637,7 +26700,6 @@
    "face_steel",
    "face_thieves",
    "fancy_armbands",
-   "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
@@ -26741,8 +26803,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
-   "mage_gloves",
-   "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
@@ -26866,7 +26926,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -26956,6 +27015,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "formal_brassiere",
+   "mage_gloves",
+   "mage_loincloth",
+   "shirt_long_v"
+  ]
  }
 }
