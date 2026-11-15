@@ -1,9 +1,11 @@
 {
  "attack_axe": {
   "721ec7148ab1": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -75,7 +77,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -390,7 +391,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -469,7 +469,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -710,7 +709,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -719,16 +717,20 @@
    "wrap_plated"
   ],
   "94050953c0b3": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -789,7 +791,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -1095,7 +1096,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
@@ -1151,9 +1151,11 @@
  },
  "block": {
   "4bc4bf9eb9a9": [
+   "cuirass_knights",
    "formal_tunic_drape",
    "priest_robes",
-   "short_skirt_drape"
+   "short_skirt_drape",
+   "under_silver"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1214,7 +1216,6 @@
    "cuirass_elven",
    "cuirass_fighters",
    "cuirass_iron",
-   "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
    "cuirass_mithril",
@@ -1532,7 +1533,6 @@
    "under_mages",
    "under_mithril",
    "under_orcish",
-   "under_silver",
    "under_steel",
    "under_thieves",
    "vest",
