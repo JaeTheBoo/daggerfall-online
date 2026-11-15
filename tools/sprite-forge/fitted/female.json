@@ -2,6 +2,8 @@
  "attack_axe": {
   "721ec7148ab1": [
    "hood",
+   "long_skirt_drape",
+   "mage_loincloth_plated",
    "slung_shield_buckler_plain",
    "slung_shield_tower_adamantium",
    "warhammer_silver"
@@ -227,7 +229,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -236,7 +237,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -3626,7 +3626,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -3645,7 +3644,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -3810,13 +3808,17 @@
   ],
   "f659c465e880": [
    "hood",
+   "long_skirt_drape",
+   "mage_loincloth_plated",
    "warhammer_silver"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
    "bow_long_elven",
-   "hood"
+   "hood",
+   "long_skirt_drape",
+   "mage_loincloth_plated"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -4043,7 +4045,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -4052,7 +4053,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -4145,7 +4145,9 @@
   ]
  },
  "carry": {
-  "1ac93e583748": [],
+  "1ac93e583748": [
+   "long_skirt_drape"
+  ],
   "2e2d3136d68f": [
    "belt",
    "boots",
@@ -4170,7 +4172,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "long_skirt",
-   "long_skirt_drape",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -6749,6 +6750,8 @@
   "ae38a231f726": [
    "bow_long_elven",
    "hood",
+   "long_skirt_drape",
+   "mage_loincloth_plated",
    "sheath_bow_long_ebony",
    "sheath_dagger_orcish",
    "slung_shield_buckler_plain",
@@ -7011,7 +7014,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -7030,7 +7032,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -7358,7 +7359,9 @@
   ]
  },
  "drink": {
-  "c2b3569358ad": [],
+  "c2b3569358ad": [
+   "long_skirt_drape"
+  ],
   "cfb1951fe70d": [
    "belt",
    "boots",
@@ -7383,7 +7386,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "long_skirt",
-   "long_skirt_drape",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -7659,7 +7661,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -7678,7 +7679,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -8007,6 +8007,8 @@
   "b5cf31265077": [
    "bow_long_elven",
    "hood",
+   "long_skirt_drape",
+   "mage_loincloth_plated",
    "sheath_bow_long_ebony",
    "sheath_dagger_orcish",
    "slung_shield_buckler_plain",
@@ -8039,7 +8041,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "long_skirt",
-   "long_skirt_drape",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -8056,7 +8057,9 @@
    "tights",
    "vest"
   ],
-  "a7dd9e873ceb": []
+  "a7dd9e873ceb": [
+   "long_skirt_drape"
+  ]
  },
  "guard": {
   "3392db89e4ae": [
@@ -8269,7 +8272,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -8288,7 +8290,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -8448,7 +8449,9 @@
    "wrap_plated"
   ],
   "48698fee878d": [
-   "hood"
+   "hood",
+   "long_skirt_drape",
+   "mage_loincloth_plated"
   ]
  },
  "gunready": {
@@ -8652,7 +8655,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -8661,7 +8663,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -8754,7 +8755,9 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
-   "hood"
+   "hood",
+   "long_skirt_drape",
+   "mage_loincloth_plated"
   ]
  },
  "gunreload": {
