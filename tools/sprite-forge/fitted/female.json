@@ -4696,7 +4696,8 @@
    "evening_gown_plated",
    "hair_long",
    "staff_iron",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -5093,7 +5094,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -5115,7 +5115,8 @@
    "evening_gown_plated",
    "hair_long",
    "sheath_crossbow_elven",
-   "sheath_thunderlock_gilded"
+   "sheath_thunderlock_gilded",
+   "under_thieves"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5554,7 +5555,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -6109,7 +6109,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -6131,7 +6130,8 @@
    "sheath_crossbow_elven",
    "sheath_thunderlock_gilded",
    "staff_iron",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ]
  },
  "crouch_walk": {
@@ -6679,7 +6679,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -6701,7 +6700,8 @@
    "sheath_crossbow_elven",
    "sheath_thunderlock_gilded",
    "staff_iron",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ]
  },
  "dance": {
@@ -6757,7 +6757,8 @@
    "sheath_thunderlock_gilded",
    "shield_round_orcish",
    "staff_iron",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -7344,7 +7345,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -7993,7 +7993,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -8016,7 +8015,8 @@
    "sheath_thunderlock_gilded",
    "shield_round_orcish",
    "staff_iron",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ]
  },
  "gesture": {
@@ -8444,7 +8444,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -8454,7 +8453,8 @@
    "evening_gown_plated",
    "hair_long",
    "shield_round_orcish",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ]
  },
  "gunready": {
@@ -8752,7 +8752,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -8760,13 +8759,15 @@
   ],
   "73fe240fde53": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "under_thieves"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "under_thieves"
   ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
@@ -9062,7 +9063,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -9074,7 +9074,8 @@
    "evening_gown_plated",
    "hair_long",
    "sheath_crossbow_elven",
-   "sheath_thunderlock_gilded"
+   "sheath_thunderlock_gilded",
+   "under_thieves"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9490,7 +9491,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -9500,7 +9500,8 @@
  "gunshot": {
   "07c57a8cc3cd": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "under_thieves"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9796,7 +9797,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -9806,7 +9806,8 @@
  "gunwalk": {
   "590a085e4006": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "under_thieves"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -10102,7 +10103,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -10114,7 +10114,8 @@
    "evening_gown_plated",
    "hair_long",
    "sheath_crossbow_elven",
-   "sheath_thunderlock_gilded"
+   "sheath_thunderlock_gilded",
+   "under_thieves"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10553,7 +10554,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -11037,7 +11037,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -11047,7 +11046,8 @@
    "evening_gown_plated",
    "hair_long",
    "sheath_crossbow_elven",
-   "sheath_thunderlock_gilded"
+   "sheath_thunderlock_gilded",
+   "under_thieves"
   ]
  },
  "horseidle": {
@@ -11481,7 +11481,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -11491,7 +11490,8 @@
    "evening_gown_plated",
    "hair_long",
    "sheath_crossbow_elven",
-   "sheath_thunderlock_gilded"
+   "sheath_thunderlock_gilded",
+   "under_thieves"
   ]
  },
  "horsewalk": {
@@ -11499,7 +11499,8 @@
    "evening_gown_plated",
    "hair_long",
    "sheath_crossbow_elven",
-   "sheath_thunderlock_gilded"
+   "sheath_thunderlock_gilded",
+   "under_thieves"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11931,7 +11932,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -11944,7 +11944,8 @@
    "hair_long",
    "sheath_crossbow_elven",
    "sheath_thunderlock_gilded",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12453,7 +12454,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -12865,7 +12865,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -12874,7 +12873,8 @@
   "4fd438e367f5": [
    "evening_gown_plated",
    "hair_long",
-   "sheath_crossbow_elven"
+   "sheath_crossbow_elven",
+   "under_thieves"
   ]
  },
  "hurt_staff": {
@@ -13180,7 +13180,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -13189,7 +13188,8 @@
   "ecf0ee16e9ab": [
    "evening_gown_plated",
    "hair_long",
-   "staff_iron"
+   "staff_iron",
+   "under_thieves"
   ]
  },
  "idle": {
@@ -13695,7 +13695,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -13716,7 +13715,8 @@
    "hair_long",
    "sheath_crossbow_elven",
    "sheath_thunderlock_gilded",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ]
  },
  "idle_bow": {
@@ -14114,7 +14114,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -14123,14 +14122,16 @@
   "6f3eb095c020": [
    "evening_gown_plated",
    "hair_long",
-   "sheath_crossbow_elven"
+   "sheath_crossbow_elven",
+   "under_thieves"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
    "evening_gown_plated",
    "hair_long",
-   "staff_iron"
+   "staff_iron",
+   "under_thieves"
   ],
   "977d439dfd97": [
    "anticlere_surcoat",
@@ -14434,7 +14435,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -14494,7 +14494,8 @@
    "sheath_crossbow_elven",
    "sheath_thunderlock_gilded",
    "staff_iron",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -15040,7 +15041,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -15156,7 +15156,8 @@
    "evening_gown_plated",
    "hair_long",
    "sheath_crossbow_elven",
-   "sheath_thunderlock_gilded"
+   "sheath_thunderlock_gilded",
+   "under_thieves"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15595,7 +15596,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -15607,7 +15607,8 @@
    "evening_gown_plated",
    "hair_long",
    "shield_round_orcish",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
@@ -15988,7 +15989,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -16391,7 +16391,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -16411,7 +16410,8 @@
    "evening_gown_plated",
    "hair_long",
    "staff_iron",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ]
  },
  "parry_bow": {
@@ -16734,7 +16734,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -16742,14 +16741,16 @@
   ],
   "4a8723633048": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "under_thieves"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
    "evening_gown_plated",
    "hair_long",
-   "sheath_crossbow_elven"
+   "sheath_crossbow_elven",
+   "under_thieves"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -17120,7 +17121,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -17497,7 +17497,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -17506,7 +17505,8 @@
   "fe5ddaddaca8": [
    "evening_gown_plated",
    "hair_long",
-   "sheath_crossbow_elven"
+   "sheath_crossbow_elven",
+   "under_thieves"
   ]
  },
  "pistolrun": {
@@ -17514,7 +17514,8 @@
    "evening_gown_plated",
    "hair_long",
    "sheath_crossbow_elven",
-   "sheath_thunderlock_gilded"
+   "sheath_thunderlock_gilded",
+   "under_thieves"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17956,7 +17957,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -17967,7 +17967,8 @@
   "05e53c1fd1c9": [
    "evening_gown_plated",
    "hair_long",
-   "sheath_crossbow_elven"
+   "sheath_crossbow_elven",
+   "under_thieves"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18338,7 +18339,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -18715,7 +18715,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -18724,13 +18723,15 @@
   "bf0647f3b1d7": [
    "evening_gown_plated",
    "hair_long",
-   "sheath_crossbow_elven"
+   "sheath_crossbow_elven",
+   "under_thieves"
   ]
  },
  "play_flute": {
   "72e8db036753": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "under_thieves"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -19025,7 +19026,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -19035,7 +19035,8 @@
  "play_lute": {
   "24e817ffc740": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "under_thieves"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19330,7 +19331,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -19631,7 +19631,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -19639,7 +19638,8 @@
   ],
   "bb5e40e65380": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "under_thieves"
   ]
  },
  "play_tambourine": {
@@ -19936,7 +19936,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -19944,7 +19943,8 @@
   ],
   "f651f34257c8": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "under_thieves"
   ]
  },
  "pray": {
@@ -20580,7 +20580,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -20603,7 +20602,8 @@
    "sheath_thunderlock_gilded",
    "shield_round_orcish",
    "staff_iron",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ]
  },
  "serve": {
@@ -21047,7 +21047,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -21057,7 +21056,8 @@
    "evening_gown_plated",
    "hair_long",
    "sheath_crossbow_elven",
-   "sheath_thunderlock_gilded"
+   "sheath_thunderlock_gilded",
+   "under_thieves"
   ]
  },
  "sit": {
@@ -21071,7 +21071,8 @@
    "evening_gown_plated",
    "hair_long",
    "shield_round_orcish",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21452,7 +21453,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -22023,7 +22023,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -22045,7 +22044,8 @@
    "sheath_crossbow_elven",
    "sheath_thunderlock_gilded",
    "staff_iron",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ]
  },
  "sweep": {
@@ -22099,7 +22099,8 @@
    "evening_gown_plated",
    "hair_long",
    "staff_iron",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22496,7 +22497,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -22914,7 +22914,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -22935,7 +22934,8 @@
    "hair_long",
    "sheath_crossbow_elven",
    "staff_iron",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ]
  },
  "twinguard": {
@@ -23331,7 +23331,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -23340,14 +23339,16 @@
   "df0773cc99f5": [
    "evening_gown_plated",
    "hair_long",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
    "evening_gown_plated",
    "hair_long",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23741,7 +23742,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -24141,7 +24141,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -24150,7 +24149,8 @@
   "ea21ae12d7ba": [
    "evening_gown_plated",
    "hair_long",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ]
  },
  "vault": {
@@ -24158,7 +24158,8 @@
    "evening_gown_plated",
    "hair_long",
    "sheath_crossbow_elven",
-   "sheath_thunderlock_gilded"
+   "sheath_thunderlock_gilded",
+   "under_thieves"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24597,7 +24598,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -25107,7 +25107,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -25128,7 +25127,8 @@
    "hair_long",
    "sheath_crossbow_elven",
    "sheath_thunderlock_gilded",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ]
  },
  "walk_bow": {
@@ -25526,7 +25526,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -25535,14 +25534,16 @@
   "e61815c64dc6": [
    "evening_gown_plated",
    "hair_long",
-   "sheath_crossbow_elven"
+   "sheath_crossbow_elven",
+   "under_thieves"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
    "evening_gown_plated",
    "hair_long",
-   "staff_iron"
+   "staff_iron",
+   "under_thieves"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25846,7 +25847,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -26249,7 +26249,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "warhammer_adamantium",
@@ -26269,13 +26268,15 @@
    "evening_gown_plated",
    "hair_long",
    "staff_iron",
-   "sword_steel"
+   "sword_steel",
+   "under_thieves"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "under_thieves"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26596,7 +26597,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -27022,7 +27022,6 @@
    "under_orcish",
    "under_silver",
    "under_steel",
-   "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
@@ -27032,7 +27031,8 @@
    "evening_gown_plated",
    "hair_long",
    "sheath_crossbow_elven",
-   "sheath_thunderlock_gilded"
+   "sheath_thunderlock_gilded",
+   "under_thieves"
   ]
  }
 }
