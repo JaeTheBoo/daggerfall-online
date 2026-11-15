@@ -89,14 +89,15 @@ test('skills:server: a counter theft the stock rolls gives Pickpocket caught or 
 test('skills:server: a cupboard theft is what the character took off it, judged once; unseen it gives Pickpocket, seen none (mutants: a seen theft earning; judged twice)', async (t) => {
   t.after(() => holdAllSkills(false));
   const A = await homeIn('skills:server');
+  // a cupboard whose roll today holds a single piece and one more: the stock rolls anew each day
   let at = -1;
   let cupboard = [];
-  for (let i = 0; i < 6 && !cupboard.length; i++) {
+  for (let i = 0; i < 24 && !(cupboard.length >= 2 && cupboard.some((/** @type {any} */ it) => !stacks(it))); i++) {
     cupboard = await listOf(A, { k: 'house', i, bt: BUILDING_TYPES.House1 }, 10 + i);
     at = i;
   }
-  assert.ok(cupboard.length, 'a stranger\'s cupboard holds something');
-  const piece = cupboard[0];
+  assert.ok(cupboard.length >= 2 && cupboard.some((/** @type {any} */ it) => !stacks(it)), "a stranger's cupboard holds a single piece and one more");
+  const piece = cupboard.find((/** @type {any} */ it) => !stacks(it));
   const ask = { ...stockAskOf(piece), at: `house:${at}` };
   // a piece still in the cupboard is no theft yet
   assert.equal((await steal(A, 20, 'house', [ask])).why, 'untaken');
@@ -108,8 +109,7 @@ test('skills:server: a cupboard theft is what the character took off it, judged 
   assert.equal((await steal(A, 23, 'house', [ask])).why, 'untaken');
   assert.equal(told(A), 1);
   // seen: no use
-  const second = cupboard.find((/** @type {any} */ it, /** @type {number} */ i) => i > 0);
-  if (!second) return;
+  const second = cupboard.find((/** @type {any} */ it) => it !== piece);
   await A.send({ t: 'pack', q: 24, as: [{ i: U(24), k: 'find', it: second, ...(stacks(second) ? { n: second.stackCount ?? 1 } : {}), at: `house:${at}` }] });
   const seen = await steal(A, 25, 'house', [{ ...stockAskOf(second), at: `house:${at}` }], 0);
   assert.deepEqual([seen.ok, seen.caught, told(A)], [true, true, 1]);
