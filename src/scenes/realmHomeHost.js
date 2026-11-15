@@ -35,6 +35,7 @@ import { tellHeldWaits, forgetHeldWaits } from '../systems/heldWaits.js';
 import { openCurseBookDoor } from '../systems/spell/curseBookAsk.js';
 import { placeChange } from '../net/realm/homeChange.js';
 import { setDeathHome, deathHomeLeft, deathChangeTold } from '../systems/deathPenalty.js';
+import { heldSentenceTold } from './courtHeld.js';
 import { setPracticeHome } from '../systems/practiceDoor.js';
 import { setHomeClaims } from '../systems/homeClaims.js';
 import { askLessons } from '../systems/trainAct.js';
@@ -160,6 +161,8 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   const s = boot.home({ onLost: o.onLost });
   s.onServerFields = (/** @type {Record<string, unknown>} */ set) => { applyServerFields(entity, set); };
   s.onHeldWaits = (/** @type {unknown} */ w) => { tellHeldWaits(w); };
+  // a sentence the home passed on a trial the page left: the court's exit on the page's stores, then the home's standing
+  s.onSentenced = (/** @type {any} */ f) => { if (heldSentenceTold(entity, f) && f.set && typeof f.set === 'object') applyServerFields(entity, f.set); };
   // what the home did to the save, placed as the home placed it
   s.onChange = (/** @type {any} */ ch) => { placeChange(entity, ch); };
   // the waits the boot's ready told, counted from now: the load only makes the page wait longer than the home

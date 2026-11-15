@@ -85,6 +85,7 @@ import { holdGroups, groupHeld, groupsSaid } from '../../src/net/realm/heldGroup
 import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals, picksUnjudged } from './homeTheft.js';
 import { lawOf, lawKind, lawCaught, lawEventsKept, lawSeated, lawJourneyed, lawKept, lawDrifted } from './homeLaw.js';
+import { lawSentenceDue, lawSentenced } from './homeSentence.js';
 import { theftFrameOk } from '../../src/net/realm/theftLaw.js';
 import { sheetFrameOk, sheetApplied, wornApplied } from '../../src/net/realm/sheetSlice.js';
 import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
@@ -2702,6 +2703,8 @@ export class Character {
       await this._keepOwn();
       // a crime done elsewhere clears once the character sits down out of its place (homeLaw.js)
       if (lawSeated(this.held, room, on)) await this._keep();
+      // a trial open in the place left is sentenced by the home, as the court sentences a plea of guilty (homeSentence.js)
+      if (lawSentenceDue(this.held, room, on)) void this._serial(() => lawSentenced(this, this.held)).catch((err) => console.warn('law: the sentence failed', err));
       // an open quest's steps: another building, or a dungeon, sat in since it was taken (questBook.js questSeated)
       const book = on ? questBookHeld(this.held) : null;
       const seated = book ? questSeated(book, room) : null;

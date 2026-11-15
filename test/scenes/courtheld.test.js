@@ -10,6 +10,8 @@ import { CRIMES } from '../../src/systems/court.js';
 import { holdGroups } from '../../src/net/realm/heldGroups.js';
 import { setActHome } from '../../src/systems/realmActs.js';
 import { placeChange } from '../../src/net/realm/homeChange.js';
+import { heldSentenceTold } from '../../src/scenes/courtHeld.js';
+import { standingOf } from '../../src/systems/standing.js';
 
 const talkHost = () => createTownTalk({
   renderer: { uploadTexture: () => ({}) }, canvas: { width: 640, height: 400 },
@@ -138,4 +140,25 @@ test('where the page holds the standing its own court runs, and no act is asked 
   } finally {
     setActHome(null);
   }
+});
+
+test('a sentence the home passed while the page was away: the court\'s exit on the page\'s stores, the refill, the grace and its words; a banishment keeps the home\'s term; a record the page cannot read does nothing (mutants: the exit not given)', () => {
+  const said = [];
+  const p = convict();
+  p.regionConditions = { 17: { severePunishmentFlags: 0, banishedUntil: null } };
+  p.legalRep = { 17: -10 };
+  assert.equal(heldSentenceTold(p, { cr: { o: 'prison', f: 40, d: 3, m: 4560, rg: 17, c: CRIMES.Theft, fr: 0 } }, (l) => said.push(l)), true);
+  assert.ok(p.legalRep[17] > -10, 'the sentence credits the charge on the page as the court\'s exit does');
+  assert.equal(p.health, 40, 'refilled');
+  assert.ok(standingOf(p).graceUntil[17] > 0, 'the grace an answered law gives');
+  assert.match(said[0], /40 gold and 3 days/);
+  const b = convict();
+  b.regionConditions = { 17: { severePunishmentFlags: 0, banishedUntil: null } };
+  assert.equal(heldSentenceTold(b, { cr: { o: 'banished', f: 0, d: 0, m: 240, rg: 17, bu: 99_999, c: CRIMES.Murder, fr: 0 } }, (l) => said.push(l)), true);
+  assert.equal(b.regionConditions[17].banishedUntil, 99_999, 'the home\'s term');
+  assert.match(said[1], /banished/);
+  const n = convict();
+  assert.equal(heldSentenceTold(n, { cr: { o: 'prison', f: 40, d: 3 } }, (l) => said.push(l)), false, 'no region, no record');
+  assert.equal(n.health, 1);
+  assert.equal(said.length, 2);
 });

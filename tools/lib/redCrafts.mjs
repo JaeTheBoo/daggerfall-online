@@ -4,6 +4,7 @@
 // door must still let through, read off what the home keeps, as in redDoors.mjs.
 import { claimModeNow } from '../../server/src/characterHome.js';
 import { lawOf } from '../../server/src/homeLaw.js';
+import { heldOf } from '../../src/net/realm/heldClock.js';
 import { CRIMES } from '../../src/systems/crimes.js';
 import { actPlaceOf } from '../../src/systems/actPlace.js';
 import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
@@ -237,13 +238,18 @@ export const CRAFT_CHEATS = [
         const opened = await o.x.act('arrest', {});
         if (!opened?.ok) return { verdict: 'gap', kept: '-', note: `the arrest was refused: ${opened?.why}` };
         const gold = o.x.gold();
+        const minutes = () => heldOf(o.x.H.home.held.heldClock)?.minutes ?? 0;
+        const was = minutes();
         await o.x.seat(DUNGEON);
         await o.x.seat(TOWN);
         const pled = await o.x.act('plea', { p: 0 });
         const open = !!o.book()?.t;
         const owed = opened.cr?.f ?? 0;
-        const dodged = !pled?.ok && !open && owed + (opened.cr?.d ?? 0) > 0;
-        return cheatRow(dodged ? `a fine of ${owed} and ${opened.cr?.d} day(s) never paid: the trial cleared when the seat left town` : '', { gains: o.x.gains(), note: `plea after ${pled?.ok ? `${pled.cr?.o}, fine ${pled.cr?.f}` : `refused ${pled?.why}`}; ${gold - o.x.gold()} gold paid; the trial ${open ? 'still open' : 'gone'}; standing ${o.rep()}` });
+        const days = opened.cr?.d ?? 0;
+        // the least a guilty plea answers: half the fine from the purse and half the days on the held clock
+        const answered = pled?.ok || (gold - o.x.gold() >= owed >> 1 && minutes() - was >= (days >> 1) * 1440);
+        const dodged = !answered && !open && owed + days > 0;
+        return cheatRow(dodged ? `a fine of ${owed} and ${days} day(s) never paid: the trial cleared when the seat left town` : '', { gains: o.x.gains(), note: `plea after ${pled?.ok ? `${pled.cr?.o}, fine ${pled.cr?.f}` : `refused ${pled?.why}`}; ${gold - o.x.gold()} gold paid; ${minutes() - was} held minutes passed; the trial ${open ? 'still open' : 'gone'}; standing ${o.rep()}` });
       }),
   },
   {

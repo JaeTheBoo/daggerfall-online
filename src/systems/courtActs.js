@@ -135,8 +135,9 @@ function banishedFrom(court, region, wn) {
   return { ...out, court: { ...out.court, rg: region, bu: banishmentEnd(wn) } };
 }
 
-/** An exit that refills, as DFU's FillVitalSigns does at each but the execution. @param {string} o @param {any} court @param {number} days */
-const answered = (o, court, days) => ({ ok: true, text: '', court: { o, f: court.fine, d: days, m: days * 1440 + COURT_RELEASE_MINUTES }, fill: 1 });
+/** An exit that refills, as DFU's FillVitalSigns does at each but the execution, with the court's region `rg`, which a
+ *  sentence the home passes in the prisoner's absence tells the page. @param {string} o @param {any} court @param {number} days */
+const answered = (o, court, days) => ({ ok: true, text: '', court: { o, f: court.fine, d: days, m: days * 1440 + COURT_RELEASE_MINUTES, rg: court.regionIndex }, fill: 1 });
 
 /** @type {Readonly<Record<string, (entity: any, a: any) => { ok: boolean, text: string }>>} */
 export const COURT_RULES = Object.freeze({
