@@ -836,11 +836,13 @@ laid (`LAYOUT_ROOM_MODS`). The town is read under those packs alone (`setLayoutP
 pours where the classic block beneath it has none. A tag of no pack is typed nowhere.
 
 **Under all.** A rise of magicka or fatigue past the credit is cut, gathered to `VIT_CUT_MIN`, in a `vit` frame with
-`cm` or `cf` (`_poolsHeld`). The page lowers the pool by it, never below 0, so it shows the server’s count. A report
+`cm` or `cf` (`_poolsHeld`). The page lowers its pool by it to show the server’s count. A report
 made before the page applied a cut is counted with the cut off it. A pool’s most is the record’s (`poolMaxOf`), and
 a page’s shown maximum passes it by `VIT_PVE.maxSlack` at most, said once. A rise the credit cannot pay is checked
 for a rest, as health’s is, so a rest with health full is paid too (`_rested`, once a report). Each rested minute is a
-magic round its page runs, so a rest also credits the sky’s heal and the record’s round gifts for its minutes.
+magic round its page runs, so a rest also credits the sky’s heal and the record’s round gifts for its minutes. A
+pool no report names starts at the record’s most (`_poolFromRecord`): a page silent on its magicka casts only what
+that pays for.
 
 **The band.** Under `all` the server also counts the fatigue a body’s motion costs, by DFU `PlayerEntity.cs`: each
 game minute’s loss and a jump’s. Each step the shadow replays (`seatEvents.js` `tallyMotion`, `poolDue.js`) owes the

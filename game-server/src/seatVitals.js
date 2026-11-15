@@ -999,15 +999,29 @@ export class RoomVitals {
   }
 
   /**
-   * Whether the count holds a cost the server is about to take: what it counts and the credit not yet claimed. A
-   * count that has heard no report affords anything, and so does every count where the server only measures.
+   * Whether the count holds a cost the server is about to take: what it counts and the credit not yet claimed. Where
+   * the server only measures, every count affords anything; under enforce so does one that has heard no report, and
+   * under all that one is first counted from the record's most (_poolFromRecord).
    */
   affords(seat, which, n, nowMs = this.room.nowMs) {
     if (!this.enforce || !(n > 0)) return true;
-    const P = this.ledger(seat, nowMs)[which];
+    const L = this.ledger(seat, nowMs);
+    const P = L[which];
+    // where the pools are the server's, one no report named is counted from the record's most, as health starts full:
+    // a page that never says its magicka casts no more than its record's pool pays for
+    if (!P.heard && this.cutPools) this._poolFromRecord(L, P, which, seat, nowMs);
     if (!P.heard) return true;
     this._poolAccrue(P, which, nowMs);
     return n <= P.v + P.credit + this._prepaid(P, nowMs);
+  }
+
+  /** Pool `which` heard at the record's most, with the first credit a report gives it; a seat with no record's most
+   *  stays unheard. */
+  _poolFromRecord(L, P, which, seat, nowMs) {
+    const most = poolMaxOf(seat, which);
+    if (!most) return;
+    Object.assign(P, { heard: true, max: most, v: most, credit: most * this.bankShare, at: nowMs });
+    P.round = this._poolBook(L, seat).round[which];
   }
 
   /** What the page's reports showed spent in the moments before now: the payment of the cast it is about to tell. */

@@ -2366,5 +2366,35 @@
     "tests": [
       "test/server/gameserver_actjudge.test.js"
     ]
+  },
+  {
+    "name": "MAG-unsaid-free",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (!P.heard && this.cutPools) this._poolFromRecord(L, P, which, seat, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_magickaheld_stage.test.js"
+    ]
+  },
+  {
+    "name": "MAG-record-most",
+    "file": "game-server/src/seatVitals.js",
+    "old": "{ heard: true, max: most, v: most, credit: most * this.bankShare, at: nowMs }",
+    "new": "{ heard: true, max: most * 10, v: most * 10, credit: most * this.bankShare, at: nowMs }",
+    "tests": [
+      "test/server/gameserver_magickaheld_stage.test.js"
+    ]
+  },
+  {
+    "name": "MAG-unsaid-enforce",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (!P.heard && this.cutPools) this._poolFromRecord(",
+    "new": "    if (!P.heard) this._poolFromRecord(",
+    "tests": [
+      "test/server/gameserver_vitals.test.js",
+      "test/server/gameserver_pools.test.js",
+      "test/server/gameserver_spells.test.js",
+      "test/server/gameserver_vitbank.test.js"
+    ]
   }
 ]
