@@ -48092,17 +48092,6 @@
        110
       ]
      },
-     "walk_staff": {
-      "cell": [
-       89,
-       118
-      ],
-      "frames": 4,
-      "root": [
-       44,
-       112
-      ]
-     },
      "xbowrun": {
       "cell": [
        89,
@@ -115279,9 +115268,6 @@
      "xbowrun"
     ],
     "mage_robes_drape": [
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
      "walk",
      "attack_axe",
      "attack_sword",
@@ -115312,23 +115298,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -115337,12 +115325,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "mage_robes_plated": [
      "horseidle",
@@ -148084,7 +148073,7 @@
      "jump": {
       "cell": [
        115,
-       115
+       118
       ],
       "frames": 3,
       "root": [
