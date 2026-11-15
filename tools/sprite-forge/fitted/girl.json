@@ -222,7 +222,9 @@
   ]
  },
  "juggle": {
-  "6d0459318771": [],
+  "6d0459318771": [
+   "prop_balls"
+  ],
   "e883e6dab0ce": [
    "belt",
    "boots",
@@ -238,7 +240,6 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_balls",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
