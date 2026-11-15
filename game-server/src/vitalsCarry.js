@@ -118,7 +118,7 @@ function goOn(/** @type {any} */ vitals, /** @type {any} */ seat, /** @type {any
   }
   L.joinCap = L.max;
   // the credit lapses and refills over the time between as the room's own does over its seconds (seatVitals.js _accrue)
-  const bank = L.max * VIT_PVE.bank;
+  const bank = L.max * (vitals.bankShare ?? VIT_PVE.bank);
   let credit = Number(v.credit) || 0;
   if (wallMs - (v.creditAt ?? -Infinity) > PVP_VITALS.creditMs) credit = Math.min(credit, bank);
   if (credit < bank) credit = Math.min(bank, credit + (away / 1000) * ((VIT_PVE.hpRegen * L.max) / VITAL_WHOLE));
@@ -204,12 +204,12 @@ function layerMoved(/** @type {any} */ seat, /** @type {any} */ L, /** @type {an
   if (P.heard && most && P.max > 0 && (sheet.renownMp ?? 0) !== (v.lm ?? 0)) [P.v, P.max] = [Math.min(most, Math.max(P.v, keepFraction(P.v, P.max, most))), most];
 }
 
-/** The count rested in full, as a cautious journey's arrival and a first room count it. */
-function restedFull(/** @type {any} */ L) {
+/** The count rested in full, as a cautious journey's arrival and a first room count it, its bank at the room's share. */
+function restedFull(/** @type {any} */ L, share = VIT_PVE.bank) {
   if (L.dead) return;
   L.hp = L.joinCap = L.max;
-  L.credit = Math.max(L.credit, L.max * VIT_PVE.bank);
-  for (const P of [L.m, L.f]) if (P.heard) [P.v, P.credit] = [P.max, Math.max(P.credit, P.max * VIT_PVE.bank)];
+  L.credit = Math.max(L.credit, L.max * share);
+  for (const P of [L.m, L.f]) if (P.heard) [P.v, P.credit] = [P.max, Math.max(P.credit, P.max * share)];
 }
 
 /**
@@ -231,10 +231,10 @@ export function takeVitals(/** @type {any} */ vitals, /** @type {any} */ seat, /
   holdsArrive(vitals, seat, holds, wallMs, nowMs);
   timedArrive(vitals, seat, L, timed, wallMs, nowMs);
   if (!v || !Number.isFinite(v.at)) {
-    if (trip?.cautious) restedFull(L);
+    if (trip?.cautious) restedFull(L, vitals.bankShare);
     return false;
   }
   goOn(vitals, seat, L, v, timed, Math.max(0, wallMs - v.at), wallMs, nowMs);
-  if (trip?.cautious) restedFull(L);
+  if (trip?.cautious) restedFull(L, vitals.bankShare);
   return true;
 }

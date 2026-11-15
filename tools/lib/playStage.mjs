@@ -268,11 +268,11 @@ class Link {
  * the process as the server reads them when a scenario names neither; under `grantMode` the stage holds the relay's key
  * and signs each marked foe a bot stands, as its relay would. GS_PLACES the server reads from the process itself.
  * With `memory` (a folder) the server keeps its rooms there (roomMemory.js), and `startAt` is where the stage's clock
- * begins, so a stage opened after another on the same folder goes on from its time. `vitals` is GS_VITALS. With
- * `build` (GS_BUILD) the server seats only a page of that build, as a bot says its own in its hello (`bot.build`).
- * @param {{ arena2: string, heldSwings?: string, foeSpells?: string, declared?: string, seed?: number, files?: any, passKey?: string|null, memory?: string|null, startAt?: number, rise?: string, build?: string|null, grantMode?: string, vitals?: string }} opts
+ * begins, so a stage opened after another on the same folder goes on from its time. `vitals` is GS_VITALS, `bank`
+ * GS_VIT_BANK. With `build` (GS_BUILD) the server seats only a page of that build (`bot.build`).
+ * @param {{ arena2: string, heldSwings?: string, foeSpells?: string, declared?: string, seed?: number, files?: any, passKey?: string|null, memory?: string|null, startAt?: number, rise?: string, build?: string|null, grantMode?: string, vitals?: string, bank?: string }} opts
  */
-export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'server', declared = 'log', seed = 7, files = loadGameFiles(arena2), passKey = null, memory = null, startAt = 100_000, rise = process.env.GS_RISE || 'log', grantMode = process.env.GS_GRANTS || 'off', vitals = 'enforce', build = null }) {
+export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'server', declared = 'log', seed = 7, files = loadGameFiles(arena2), passKey = null, memory = null, startAt = 100_000, rise = process.env.GS_RISE || 'log', grantMode = process.env.GS_GRANTS || 'off', vitals = 'enforce', bank = 'on', build = null }) {
   const signer = grantMode === 'off' ? null : grantSigner();
   // with the relay's key the server names a seat only by the relay's pass, as the realm's does: the stage seals
   // one for each bot it enters as named, and a bot entered with `named: false` shows none and is named nobody
@@ -300,7 +300,7 @@ export async function openStage({ arena2, heldSwings = 'server', foeSpells = 'se
   // a seat its home asks to read its record again (seatReread.js) reads the save the stage holds for it now
   seatOf.reread = async (/** @type {string} */ ci) => (ci && saves.has(ci) ? wearSky(await recordOf(ci), firms.get(ci) ?? null) : null);
   const placeOf = createLevelSource(arena2, ROOT, { reach: 'all', loaded: files });
-  const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, clock: () => clock.now, placeOf, seatOf, log, workers: 0, setup: { reach: 'all', declared, ...(memory ? { memory } : {}) }, wall: () => WALL_MS + clock.now, reportMs: Infinity, enforce: true, foes: true, vitals, foeSpells, heldSwings, rise, spawnGrants: signer ? { mode: grantMode, key: signer.pub } : null, passKey, onGrant: (g) => grants.push(g), onEvent: (ev) => events.push(ev), build });
+  const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, clock: () => clock.now, placeOf, seatOf, log, workers: 0, setup: { reach: 'all', declared, ...(memory ? { memory } : {}) }, wall: () => WALL_MS + clock.now, reportMs: Infinity, enforce: true, foes: true, vitals, bank, foeSpells, heldSwings, rise, spawnGrants: signer ? { mode: grantMode, key: signer.pub } : null, passKey, onGrant: (g) => grants.push(g), onEvent: (ev) => events.push(ev), build });
   // the stage steps the rooms itself, on its own clock: the server's own timer finds nothing to step
   gs.rooms.step = () => {};
   // what a dropped room keeps lasts by the wall clock, which on a stage is the stage's own

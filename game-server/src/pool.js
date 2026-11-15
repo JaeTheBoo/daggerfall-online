@@ -13,6 +13,7 @@ import { carryKeyOf, CARRIES_MAX } from './seatEvents.js';
 import { prepareRoomMemory } from './roomMemory.js';
 import { readCarries, writeCarries } from './carryMemory.js';
 import { journeyed } from './journeyCarry.js';
+import { giftWaits, giftKnown } from './giftCarry.js';
 
 /**
  * The kinds of a main-to-worker entry: a seat's join, one of its frames, its leave, its measured round trip, its
@@ -148,6 +149,8 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     s.slot.carried.set(id, key);
     // a journey noted while a worker held the carries goes with them now, for the join to take (vitalsCarry.js)
     if (c.trip) [c.data, c.trip] = [{ ...(c.data ?? {}), trip: c.trip }, null];
+    // and a gift kept while no seat of it was live (giftCarry.js)
+    if (c.gifts) [c.data, c.gifts] = [{ ...(c.data ?? {}), gifts: [...(c.data?.gifts ?? []), ...c.gifts] }, null];
     enqueue(s.slot, JOIN, id, { ...joinOf(s.slot, h), carry: c.data });
     for (let i = 0; i < h.then.length; i += 2) enqueue(s.slot, h.then[i], id, h.then[i + 1]);
   };
@@ -285,6 +288,13 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     /** A journey the judge let go for realm character `ci`: noted on its carries for its next join (vitalsCarry.js journeyed). */
     journeyed(ci, trip) {
       for (const [key, c] of carries) if (key.endsWith(`\n${ci}`)) journeyed(c, trip);
+    },
+    /** A gift the judge gave realm character `ci` while no seat of it was live: kept on its carries for its next join
+     *  (giftCarry.js). Answers whether it was. @param {string} ci @param {any} gift */
+    gifted(ci, gift) {
+      let kept = false;
+      for (const [key, c] of carries) if (key.endsWith(`\n${ci}`) && !giftKnown(c.data, gift?.id)) kept = giftWaits(c, gift) || kept;
+      return kept;
     },
     /** @param {{ ws: any, room: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number, cl?: number, wa?: [number, 0|1] }, hello: { tok: string, stats?: any, id?: string, sheet?:any, vt?: number } }} seat */
     join({ ws, room, who, hello }) {

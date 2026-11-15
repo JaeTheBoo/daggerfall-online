@@ -13,7 +13,7 @@ import { createBankAccounts } from '../../src/systems/banking.js';
 import { REALM_EMPIRE_ACCOUNT } from '../../src/net/realm/realmGoldLaw.js';
 import { SERVER_FIELDS, PAGE_FIELDS, CLIENT_FIELDS, ownerOf } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS, BOOT_KIND, JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_BODY_MAX, goldKind } from '../../src/net/realm/actKinds.js';
-import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
+import { judgeSetup, judgeBody, giftIdOf } from '../../game-server/src/actVerdict.js';
 import { levelHealthGain } from '../../src/systems/levelUpAct.js';
 import { LEVELING_CLASSIC, LEVELING_VIRTUE } from '../../src/systems/oblivionLeveling.js';
 import { onlineLevelFor } from '../../src/systems/levelClimb.js';
@@ -611,8 +611,9 @@ test("act judge: a session is asked in its hall: the seat's building is the hall
 
 test('act judge: a session answers the hours it spent beside its answer, for the rooms - a lesson and a hall’s three, none on a refusal or another act (mutants: the gift unsaid)', async () => {
   const fresh = skillSave({}, { timeOfLastSkillTraining: 0 });
-  assert.deepEqual(act('lesson', { k: AR, r: SEED }, fresh).gift, { minutes: 180 }, 'TrainPc’s three hours');
-  assert.deepEqual(act('train', { g: 'Akatosh', k: AR, r: SEED }, fresh).gift, { minutes: 180 }, 'a hall’s session');
+  // each named by the session's seed, so an ask again is the same gift (giftCarry.js)
+  assert.deepEqual(act('lesson', { k: AR, r: SEED }, fresh).gift, { minutes: 180, id: giftIdOf({ r: SEED }) }, 'TrainPc’s three hours');
+  assert.deepEqual(act('train', { g: 'Akatosh', k: AR, r: SEED }, fresh).gift, { minutes: 180, id: giftIdOf({ r: SEED }) }, 'a hall’s session');
   assert.equal(act('lesson', { k: AR }, fresh).gift, undefined, 'a lesson refused spends none');
   assert.equal(act('train', { g: 'Akatosh', k: AR, r: SEED }, skillSave({}, { timeOfLastSkillTraining: NOW - 10 })).gift, undefined, 'nor a session too soon');
   assert.equal(act('raise', {}, fresh).gift, undefined);

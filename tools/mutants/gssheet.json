@@ -143,7 +143,7 @@
   {
     "name": "GSSHEET-2-the-sky-regeneration-is-not-credited",
     "file": "game-server/src/seatVitals.js",
-    "old": "    if (sky > 0) this._credit(L, (s * L.max * sky) / ROUND_MS, nowMs);",
+    "old": "    if (sky > 0) this._credit(L, this._lack(L, (s * L.max * sky) / ROUND_MS), nowMs);",
     "new": "    void sky;",
     "tests": [
       "test/server/gameserver_sky.test.js"

@@ -627,6 +627,12 @@ thousandth of it a second. That is 0.1 health a second at 100 health and 0.3 at 
 250 s. A client that ignores every blow dies about one blow after an honest one with no guards would. One that claims
 every guard its record has dies about when an honest one of that record would.
 
+**No bank.** `GS_VIT_BANK` says whether a count keeps the bank (`BANK_MODES`): `on`, the default, keeps it; `off`
+keeps none, for health, magicka and fatigue. With no bank the credit holds only what a cause the server knows gave. A
+count joins with none, and a round's heal (Regenerate, the sky) pays no more than the count lacks, as the page's
+rounds stop at full. A page that writes its own count back up after a loss is cut to what an honest twin keeps. Any
+other value stops the server's start (`bankFromEnv`).
+
 **Gifts.** A heal or a Shield a seat gives a party mate is credited to the mate's count. A gift under the crosshair
 comes in the cast's `a`. A release whose touch, area or missile reached mates sends one `gift` frame,
 `{ t: 'gift', n, as }`: the release's number and the mates' relay ids, at most `GS_GIFT_MATES_MAX`. The server keeps a
@@ -643,6 +649,7 @@ id is found by no gift, and its heal is then a rise with no cause.
 
 **Potions.** A declared health potion pays `potionHealAt` at the signed level. The potions the record holds and the
 ones the room granted (Loot) pay at once. Past them, one each `PVP_VITALS.potionMs` pays, and the first is logged.
+With no bank, none past them pays, and the record read again adds the potions it gained since, as a purchase.
 
 **A rest.** A rise the credit cannot pay is checked for a rest since the last report. No hostile foe or rest
 encounter may stand within `RESTING_DISTANCE`, and no blow may have come. It pays DFU's rested hour
@@ -709,8 +716,14 @@ answer (`actVerdict.js` `sessionMinutes`), and hands them to the character’s l
 regeneration, a career’s Regenerate Health, a Regenerate still running and the record’s round gifts
 (`judgedGifts.js` `judgedGift`). A hall’s page spends the hours after the answer, so the credit pays its rise. TrainPc
 raises them at once, so its report can come first and be cut. A gift then gives back what the count cut in the
-`VIT_DUE_MS` before it, never more than the gift, and sends the page a `gain` (`notePast`). A character with no live
-seat hears no gift.
+`VIT_DUE_MS` before it, never more than the gift, and sends the page a `gain` (`notePast`).
+
+**A gift with no seat.** The judge names each gift by its session's seed (`giftIdOf`), so a page that asks again
+after a lost answer is answered with the same gift. A gift that finds no live seat waits on the character's carries
+(`giftCarry.js` `giftWaits`, the main thread's `gifted`). The count takes it at its next join: the hours' rounds raise
+it as they raised the page, which ran them meanwhile, never past its most (`judgedGifts.js` `takeGifts`). Each gift is
+taken once, live or kept (`giftTaken`). A character the server keeps no carries of takes none, as its next count
+starts full.
 
 **A layer that moved.** The count carries the maximum it stood under and the online layer’s share of it. Where the
 next room’s sheet wears another layer (a Renown level, the sky’s stars, the level’s floor), health and magicka keep
@@ -813,14 +826,23 @@ this server lays out, so its building’s room has no walls (`interiors.js` `ope
 as its page stands the town: `game-server/src/madeBuildings.js` `madeBuildingType` asks the page’s own place host
 (`tamrielPlacesHost.js`) for the town, on the page’s composed maps and heights, and reads the type off the block at
 the key’s grid cell. A room source stands the continent in its thread before it builds such a room
-(`levels.js` `createLevelSource`, `madeTownRoom`). A capital’s building and a town pack’s layout are not typed.
+(`levels.js` `createLevelSource`, `madeTownRoom`). A block is read only up to its record count.
+
+**A capital and a pack.** A capital’s slice is found by its place id, on its town’s classic rows
+(`tamrielCapitals.js` `capitalBase`, `cityBlockNames`). A block of the Imperial City’s own fabric is typed as the
+page’s census types it (`imperialFabricBuildings.js` `fabricCellBuildings`). A capital’s port block that the game’s
+files do not hold, a wall or a garden, is no building. A key’s tag above its 24 bits names the town packs its page
+laid (`LAYOUT_ROOM_MODS`). The town is read under those packs alone (`setLayoutPinOracle`), so a pack’s tavern
+pours where the classic block beneath it has none. A tag of no pack is typed nowhere.
 
 **Under all.** A rise of magicka or fatigue past the credit is cut, gathered to `VIT_CUT_MIN`, in a `vit` frame with
-`cm` or `cf` (`_poolsHeld`). The page lowers the pool by it, never below 0, so it shows the server’s count. A report
+`cm` or `cf` (`_poolsHeld`). The page lowers its pool by it to show the server’s count. A report
 made before the page applied a cut is counted with the cut off it. A pool’s most is the record’s (`poolMaxOf`), and
 a page’s shown maximum passes it by `VIT_PVE.maxSlack` at most, said once. A rise the credit cannot pay is checked
 for a rest, as health’s is, so a rest with health full is paid too (`_rested`, once a report). Each rested minute is a
-magic round its page runs, so a rest also credits the sky’s heal and the record’s round gifts for its minutes.
+magic round its page runs, so a rest also credits the sky’s heal and the record’s round gifts for its minutes. A
+pool no report names starts at the record’s most (`_poolFromRecord`): a page silent on its magicka casts only what
+that pays for.
 
 **The band.** Under `all` the server also counts the fatigue a body’s motion costs, by DFU `PlayerEntity.cs`: each
 game minute’s loss and a jump’s. Each step the shadow replays (`seatEvents.js` `tallyMotion`, `poolDue.js`) owes the
@@ -2626,7 +2648,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   service into a room that counts under `all`, in the Bay and past it.
 - `test/server/gameserver_madebuildings.test.js` - a room source types a made town’s building, standing the continent.
 - `game-server/src/judgedGifts.js` - `judgedGift`: a session’s hours as rounds on its seat’s count, and a cut its late
-  answer gives back; `game-server/src/seatWords.js` - the main thread’s word for a seat: a gift or a Renown level.
+  answer gives back; `takeGifts`, the gifts kept for a join; `game-server/src/giftCarry.js` - a gift kept on the
+  carries, and the gifts taken; `game-server/src/seatWords.js` - the main thread’s word for a seat: a gift or a Renown level.
 - `game-server/src/seatRenown.js`, `src/net/gsRenownUp.js` - a Renown order read on the main thread, and the page’s
   half that sends it.
 - `test/server/gameserver_judgedgifts.test.js` - TrainPc’s hours cut and given back, a hall’s paid, the gift’s bounds,

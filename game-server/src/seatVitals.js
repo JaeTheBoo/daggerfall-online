@@ -35,7 +35,7 @@ import { WEAR_REREAD_MS, WEAR_WAIT_MS } from './seatWear.js';
 import { ARTIFACTS, hasArtifactSubtype, isWearingArtifact } from '../../src/systems/artifactEffects.js';
 import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { placeGift } from './placeUses.js';
-import { notePast } from './judgedGifts.js';
+import { notePast, takeGifts } from './judgedGifts.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -61,6 +61,10 @@ export const VIT_RAISE_MS = 15_000;
 export const START_MAP_ID = PRIVATEERS_HOLD_MAP_ID;
 /** GS_RISE: `log` lets every rise stand and says its reason; `refuse` keeps a count dead whose rise has none (_unheard). */
 export const RISE_MODES = Object.freeze(['log', 'refuse']);
+/** GS_VIT_BANK: `on` keeps a quarter of each count's most as a credit that pays any rise and refills at a steady rate;
+ *  `off` keeps none, so the credit holds only what a cause the server knows gave, and a round's heal never more than
+ *  the count lacks, as its page's rounds stop at full. */
+export const BANK_MODES = Object.freeze(['on', 'off']);
 /** The reason of a rise nothing the server knows explains (riseWord). */
 export const RISE_UNHEARD = 'no Resurrect heard';
 /** How long such a rise waits before its seat is called dead again: a Resurrect's cast comes on another socket. */
@@ -136,9 +140,12 @@ function potionsOf(sheet) {
 }
 
 export class RoomVitals {
-  /** @param {any} room the RoomFoes whose seats these are. @param {{ mode?: string, rise?: string }} [opts] GS_VITALS (measure or enforce) and GS_RISE (log or refuse) */
-  constructor(room, { mode = VITALS_MODES[0], rise = RISE_MODES[0] } = {}) {
+  /** @param {any} room the RoomFoes whose seats these are. @param {{ mode?: string, rise?: string, bank?: string }} [opts] GS_VITALS (measure or enforce), GS_RISE (log or refuse) and GS_VIT_BANK (on or off) */
+  constructor(room, { mode = VITALS_MODES[0], rise = RISE_MODES[0], bank = BANK_MODES[0] } = {}) {
     this.room = room;
+    /** The share of a count's most its bank holds, and whether a round's heal is held to what the count lacks. */
+    this.bankShare = bank === 'off' ? 0 : VIT_PVE.bank;
+    this.lacking = bank === 'off';
     this.enforce = mode === 'enforce';
     /** Whether a rise with no reason is refused: only where the count's deaths are the server's to call. */
     this.refuseRise = this.enforce && rise === 'refuse';
@@ -226,13 +233,15 @@ export class RoomVitals {
     L.max = L.cap = this._max(L, seat);
     if (!known) {
       L.hp = L.joinCap = L.max;
-      L.credit = L.max * VIT_PVE.bank;
+      L.credit = L.max * this.bankShare;
     } else if (L.dead) {
       // it may still lie dead on its page: its first report says, and until then it is the same death
       L.rejoined = true;
     } else this._restFor(L, seat, nowMs - L.heardMs, nowMs);
     // the count its character carried from the room it left goes on here, whatever this room remembered (vitalsCarry.js)
     takeVitals(this, seat, L, nowMs);
+    // and the sessions it was judged with no seat to hear them, once (judgedGifts.js)
+    takeGifts(this, seat, L, nowMs);
     // its body's steps owe their fatigue to this room's count, from nothing owed (exerted)
     poolRooms.set(seat, this);
     [L.f.dues, L.f.x, L.f.fell] = [[], exertion(), 0];
@@ -260,7 +269,7 @@ export class RoomVitals {
         claimsPast: 0, claimsPastN: 0, savesDenied: 0, unrisenAt: null, toldAgain: false, unheard: 0, stayedN: 0,
       };
       L.max = L.cap = L.joinCap = L.hp = this._max(L, seat);
-      L.credit = L.max * VIT_PVE.bank;
+      L.credit = L.max * this.bankShare;
       this.ledgers.set(key, L);
     }
     seat.vitals = L;
@@ -301,17 +310,22 @@ export class RoomVitals {
     const from = L.at;
     const s = Math.max(0, nowMs - from) / 1000;
     L.at = Math.max(L.at, nowMs);
-    const bank = L.max * VIT_PVE.bank;
+    const bank = L.max * this.bankShare;
     if (nowMs - L.creditAt > PVP_VITALS.creditMs) L.credit = Math.min(L.credit, bank);
     if (L.credit < bank) L.credit = Math.min(bank, L.credit + (s * VIT_PVE.hpRegen * L.max) / VITAL_WHOLE);
     const rs = Math.max(0, Math.min(nowMs, L.regenTo) - from) / 1000;
-    if (rs > 0) this._credit(L, rs * L.regenPerS, nowMs);
+    if (rs > 0) this._credit(L, this._lack(L, rs * L.regenPerS), nowMs);
     // the sky's regeneration, tenths of a per cent of the maximum a magic round, as the page's round heals it
     const sky = s > 0 && L.seat ? (this._book(L, L.seat).sky?.regen ?? 0) : 0;
-    if (sky > 0) this._credit(L, (s * L.max * sky) / ROUND_MS, nowMs);
+    if (sky > 0) this._credit(L, this._lack(L, (s * L.max * sky) / ROUND_MS), nowMs);
     // the record's other round heals (poolCount.js), never past what the count lacks, as its page's rounds stop at full
     const rh = L.seat ? roundGift(this._poolBook(L, L.seat).round.h, L.hp, L.max, s) : 0;
     if (rh > 0) L.credit = Math.min(L.credit + rh, Math.max(L.credit, L.max - L.hp));
+  }
+
+  /** A round's heal of `n`, held to what the count lacks past its credit where no bank is kept (BANK_MODES). */
+  _lack(L, n) {
+    return this.lacking ? Math.min(n, Math.max(0, L.max - L.hp - L.credit)) : n;
   }
 
   _credit(L, n, nowMs) {
@@ -747,12 +761,21 @@ export class RoomVitals {
 
   /**
    * A declared potion (pvpVitals.js DECLARE). A health potion credits Heal True's most at the seat's level. The
-   * potions the record holds and the room granted are free; past them, one in PVP_VITALS.potionMs, each logged.
+   * potions the record holds and the room granted are free; past them, one in PVP_VITALS.potionMs, each logged. With
+   * no bank (BANK_MODES) none past them is, and a record read again holds the potions it gained since (a purchase).
    */
   _declare(L, seat, u, nowMs) {
     L.potions ??= potionsOf(seat.sheet);
+    if (this.lacking && L.potionSheet && L.potionSheet !== seat.sheet) L.potions += Math.max(0, potionsOf(seat.sheet) - potionsOf(L.potionSheet));
+    L.potionSheet = seat.sheet;
     if (++L.drunk > L.potions) {
-      if (L.drunk === L.potions + 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} drank past the ${L.potions} potions its record holds`);
+      if (!L.potionPast) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} drank past the ${L.potions} potions its record holds`);
+      L.potionPast = true;
+      // a drink of none it holds spends none of those it gains
+      if (this.lacking) {
+        L.drunk -= 1;
+        return;
+      }
       if (nowMs - L.potionAt < PVP_VITALS.potionMs) return;
     }
     L.potionAt = nowMs;
@@ -979,15 +1002,29 @@ export class RoomVitals {
   }
 
   /**
-   * Whether the count holds a cost the server is about to take: what it counts and the credit not yet claimed. A
-   * count that has heard no report affords anything, and so does every count where the server only measures.
+   * Whether the count holds a cost the server is about to take: what it counts and the credit not yet claimed. Where
+   * the server only measures, every count affords anything; under enforce so does one that has heard no report, and
+   * under all that one is first counted from the record's most (_poolFromRecord).
    */
   affords(seat, which, n, nowMs = this.room.nowMs) {
     if (!this.enforce || !(n > 0)) return true;
-    const P = this.ledger(seat, nowMs)[which];
+    const L = this.ledger(seat, nowMs);
+    const P = L[which];
+    // where the pools are the server's, one no report named is counted from the record's most, as health starts full:
+    // a page that never says its magicka casts no more than its record's pool pays for
+    if (!P.heard && this.cutPools) this._poolFromRecord(L, P, which, seat, nowMs);
     if (!P.heard) return true;
     this._poolAccrue(P, which, nowMs);
     return n <= P.v + P.credit + this._prepaid(P, nowMs);
+  }
+
+  /** Pool `which` heard at the record's most, with the first credit a report gives it; a seat with no record's most
+   *  stays unheard. */
+  _poolFromRecord(L, P, which, seat, nowMs) {
+    const most = poolMaxOf(seat, which);
+    if (!most) return;
+    Object.assign(P, { heard: true, max: most, v: most, credit: most * this.bankShare, at: nowMs });
+    P.round = this._poolBook(L, seat).round[which];
   }
 
   /** What the page's reports showed spent in the moments before now: the payment of the cast it is about to tell. */
@@ -1035,7 +1072,7 @@ export class RoomVitals {
   _poolAccrue(P, which, nowMs) {
     const s = Math.max(0, nowMs - P.at) / 1000;
     P.at = Math.max(P.at, nowMs);
-    const bank = P.max * VIT_PVE.bank;
+    const bank = P.max * this.bankShare;
     if (nowMs - P.creditAt > PVP_VITALS.creditMs) P.credit = Math.min(P.credit, bank);
     const rate = which === 'm' ? VIT_PVE.mpRegen : VIT_PVE.fpRegen;
     if (P.credit < bank) P.credit = Math.min(bank, P.credit + (s * rate * P.max) / VITAL_WHOLE);
@@ -1065,7 +1102,7 @@ export class RoomVitals {
       this._poolAccrue(P, which, nowMs);
       if (first) {
         P.heard = true;
-        P.credit = max * VIT_PVE.bank;
+        P.credit = max * this.bankShare;
       } else if (v > P.v) {
         const paid = Math.min(v - P.v, P.credit);
         P.credit -= paid;
@@ -1108,7 +1145,7 @@ export class RoomVitals {
       const want = v - unseen - (P.owed ?? 0);
       if (!P.heard) {
         P.heard = true;
-        P.credit = P.max * VIT_PVE.bank;
+        P.credit = P.max * this.bankShare;
         P.v = Math.max(0, Math.min(want, P.max));
       } else if (want > P.v) {
         const rise = want - P.v;

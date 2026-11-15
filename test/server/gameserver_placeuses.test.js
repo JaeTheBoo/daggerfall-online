@@ -215,7 +215,7 @@ test('places: past the Bay a made town’s temple heals its own and its tavern p
   assert.ok(inn, 'a country town’s tavern');
   assert.equal(madeBuildingType(files, `interior:m${countryPlaceId(123456)}.65792`), null, 'a town no page stands there');
   const [, id, raw] = /^interior:m(\d+)\.(\d+)$/.exec(temple) ?? [];
-  assert.equal(madeBuildingType(files, `interior:m${id}.${0x1000000 + Number(raw)}`), null, 'nor a town pack’s layout');
+  assert.equal(madeBuildingType(files, `interior:m${id}.${0x10000000 + Number(raw)}`), null, 'nor a tag of no town pack');
   const healed = await served(temple, arkayOwn());
   healed.report(1000);
   healed.entity.health = 10;

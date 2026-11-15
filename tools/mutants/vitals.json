@@ -350,7 +350,7 @@
   {
     "name": "VITALS-cautious-journey-not-rested",
     "file": "game-server/src/vitalsCarry.js",
-    "old": "  goOn(vitals, seat, L, v, timed, Math.max(0, wallMs - v.at), wallMs, nowMs);\n  if (trip?.cautious) restedFull(L);\n",
+    "old": "  goOn(vitals, seat, L, v, timed, Math.max(0, wallMs - v.at), wallMs, nowMs);\n  if (trip?.cautious) restedFull(L, vitals.bankShare);\n",
     "new": "  goOn(vitals, seat, L, v, timed, Math.max(0, wallMs - v.at), wallMs, nowMs);\n",
     "tests": [
       "test/server/gameserver_vitalscarry.test.js"
@@ -1480,11 +1480,12 @@
   {
     "name": "MADE-pack-layout-read",
     "file": "game-server/src/madeBuildings.js",
-    "old": "  if (!m || Math.floor(raw / TAG_UNIT) !== 0) return null;",
-    "new": "  if (!m) return null;",
+    "old": "const packsOf = (tag) => LAYOUT_ROOM_MODS.filter((_, i) => tag & (1 << i));",
+    "new": "const packsOf = (tag) => [];",
     "tests": [
       "test/server/gameserver_placeuses.test.js",
-      "test/server/gameserver_madebuildings.test.js"
+      "test/server/gameserver_madebuildings.test.js",
+      "test/server/gameserver_madecapitals.test.js"
     ]
   },
   {
@@ -1500,7 +1501,7 @@
   {
     "name": "MADE-any-room-made",
     "file": "game-server/src/madeBuildings.js",
-    "old": "  return !!m && (isCountryPlaceId(Number(m[1])) || isArenaPlaceId(Number(m[1])));",
+    "old": "  return !!m && (isCountryPlaceId(Number(m[1])) || isArenaPlaceId(Number(m[1])) || isCapitalPlaceId(Number(m[1])));",
     "new": "  return !!m;",
     "tests": [
       "test/server/gameserver_placeuses.test.js",
@@ -1709,8 +1710,8 @@
   {
     "name": "GIFT-regenerate-runs-on",
     "file": "game-server/src/judgedGifts.js",
-    "old": "  if (running > 0) L.regenTo = Math.max(nowMs, L.regenTo - away);\n",
-    "new": "",
+    "old": "\n  if (running > 0) L.regenTo = Math.max(nowMs, L.regenTo - away);\n",
+    "new": "\n",
     "tests": [
       "test/server/gameserver_judgedgifts.test.js"
     ]
@@ -1811,7 +1812,7 @@
   {
     "name": "GS-judged-unwired",
     "file": "game-server/src/gameServer.js",
-    "old": "=> characters.word(ci, { k: 'gift', ...gift }),",
+    "old": "=> characters.word(ci, { k: 'gift', ...gift }) || holder.gifted?.(ci, gift) === true,",
     "new": "=> false,",
     "tests": [
       "test/server/gameserver_judgedgifts.test.js"
@@ -2031,6 +2032,369 @@
     "new": "return o ? { order: o.order, lv: o.lv } : null;",
     "tests": [
       "test/scenes/gsrenown_host.test.js"
+    ]
+  },
+  {
+    "name": "BANK-share-always",
+    "file": "game-server/src/seatVitals.js",
+    "old": "this.bankShare = bank === 'off' ? 0 : VIT_PVE.bank;",
+    "new": "this.bankShare = VIT_PVE.bank;",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-lack-none",
+    "file": "game-server/src/seatVitals.js",
+    "old": "return this.lacking ? Math.min(n, Math.max(0, L.max - L.hp - L.credit)) : n;",
+    "new": "return n;",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-join-credit",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      L.hp = L.joinCap = L.max;\n      L.credit = L.max * this.bankShare;",
+    "new": "      L.hp = L.joinCap = L.max;\n      L.credit = L.max * VIT_PVE.bank;",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-pool-share",
+    "file": "game-server/src/seatVitals.js",
+    "old": "const bank = P.max * this.bankShare;",
+    "new": "const bank = P.max * VIT_PVE.bank;",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-potion-free",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      if (this.lacking) {\n        L.drunk -= 1;\n        return;\n      }",
+    "new": "      if (this.lacking) {\n        return;\n      }",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-potion-interval",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      if (this.lacking) {\n        L.drunk -= 1;\n        return;\n      }",
+    "new": "      if (false) {\n        L.drunk -= 1;\n        return;\n      }",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-potion-reread",
+    "file": "game-server/src/seatVitals.js",
+    "old": "if (this.lacking && L.potionSheet && L.potionSheet !== seat.sheet) L.potions +=",
+    "new": "if (false && L.potionSheet && L.potionSheet !== seat.sheet) L.potions +=",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-carry-share",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "const bank = L.max * (vitals.bankShare ?? VIT_PVE.bank);",
+    "new": "const bank = L.max * VIT_PVE.bank;",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-env-off",
+    "file": "game-server/src/gameServer.js",
+    "old": "  if (raw == null || raw === '') return 'on';\n  if (!BANK_MODES.includes(raw)) throw new Error(`GS_VIT_BANK",
+    "new": "  if (raw == null || raw === '' || raw === 'off') return 'on';\n  if (!BANK_MODES.includes(raw)) throw new Error(`GS_VIT_BANK",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-thread-local",
+    "file": "game-server/src/gameServer.js",
+    "old": "seatOf, log, clock, bank, enforce, foes,",
+    "new": "seatOf, log, clock, enforce, foes,",
+    "tests": [
+      "test/server/gameserver_vitbank_stage.test.js"
+    ]
+  },
+  {
+    "name": "BANK-thread-seat",
+    "file": "game-server/src/seats.js",
+    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise, bank });",
+    "new": "kept: room.kept, vitals, foeSpells, heldSwings, rise });",
+    "tests": [
+      "test/server/gameserver_vitbank_stage.test.js"
+    ]
+  },
+  {
+    "name": "BANK-thread-foes",
+    "file": "game-server/src/foes.js",
+    "old": "new RoomVitals(this, { mode: vitals, rise, bank });",
+    "new": "new RoomVitals(this, { mode: vitals, rise });",
+    "tests": [
+      "test/server/gameserver_vitbank_stage.test.js"
+    ]
+  },
+  {
+    "name": "MADE-capital-unread",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  if (isCapitalPlaceId(id)) {\n    const p = capitalPixelOf(id);",
+    "new": "  if (false) {\n    const p = capitalPixelOf(id);",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-capital-slice",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "return c?.k === k && capitalSliceOrdinal(cap, c.s) === so;",
+    "new": "return c?.k === k && c.s === so;",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-capital-rows",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "const _capitalBase = capitalBase(rows, isMainStoryDungeon);",
+    "new": "const _capitalBase = null;",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-fabric-unread",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "const f = own.kind === 'own' ? fabricCellBuildings(own.r, own.c)[record] : null;",
+    "new": "const f = null;",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-record-count",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "const b = record < (fh?.numBlockDataRecords ?? 0) ? fh.buildingDataList?.[record] : null;",
+    "new": "const b = fh?.buildingDataList?.[record];",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-tag-bound",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "if (!m || tag >= 1 << LAYOUT_ROOM_MODS.length) return null;",
+    "new": "if (!m) return null;",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-pack-unpinned",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  setLayoutPinOracle(() => pin);\n  try {",
+    "new": "  void pin;\n  try {",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-packs-unopened",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  if (vendors.length) openTownPacks(files);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-kept-unwired",
+    "file": "game-server/src/gameServer.js",
+    "old": "characters.word(ci, { k: 'gift', ...gift }) || holder.gifted?.(ci, gift) === true,",
+    "new": "characters.word(ci, { k: 'gift', ...gift }),",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-local-unkept",
+    "file": "game-server/src/gameServer.js",
+    "old": "      for (const [key, c] of rooms.carries) if (key.endsWith(`\\n${ci}`)) kept = giftWaits(c, gift) || kept;",
+    "new": "      void giftWaits;",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-pool-unkept",
+    "file": "game-server/src/pool.js",
+    "old": "    if (c.gifts) [c.data, c.gifts] = [{ ...(c.data ?? {}), gifts: [...(c.data?.gifts ?? []), ...c.gifts] }, null];\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-pool-known",
+    "file": "game-server/src/pool.js",
+    "old": " && !giftKnown(c.data, gift?.id)) kept = giftWaits(c, gift) || kept;",
+    "new": ") kept = giftWaits(c, gift) || kept;",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-join-untaken",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    takeGifts(this, seat, L, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-live-twice",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  if (giftKnown(carry, gift?.id)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-live-unmarked",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  if (L.dead) return false;\n  giftTaken(carry, gift?.id);\n",
+    "new": "  if (L.dead) return false;\n",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-kept-twice",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "if (typeof g?.id !== 'string' || (carry.giftsTaken ?? []).includes(g.id) || !Number.isSafeInteger(minutes)",
+    "new": "if (typeof g?.id !== 'string' || !Number.isSafeInteger(minutes)",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-kept-unmarked",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "    giftTaken(carry, g.id);\n    if (L.dead) continue;\n",
+    "new": "    if (L.dead) continue;\n",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-kept-dead-takes",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "    giftTaken(carry, g.id);\n    if (L.dead) continue;\n",
+    "new": "    giftTaken(carry, g.id);\n",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-kept-past-most",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "    L.hp = Math.min(L.max, L.hp + regenAway(vitals, L, seat, null, away, nowMs)",
+    "new": "    L.hp = (L.hp + regenAway(vitals, L, seat, null, away, nowMs)",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-carry-out",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    gifts: c.gifts?.length ? c.gifts : undefined,\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-carry-in",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  c.giftsTaken = Array.isArray(d.giftsTaken) ? d.giftsTaken : null;\n",
+    "new": "  c.giftsTaken = null;\n",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-waits-bound",
+    "file": "game-server/src/giftCarry.js",
+    "old": "  carry.gifts = [...(carry.gifts ?? []), { minutes, id: gift.id }].slice(-GIFTS_WAITING_MAX);",
+    "new": "  carry.gifts = [...(carry.gifts ?? []), { minutes, id: gift.id }];",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-no-id-kept",
+    "file": "game-server/src/giftCarry.js",
+    "old": "  if (!carry || typeof gift?.id !== 'string' || !Number.isSafeInteger(minutes)",
+    "new": "  if (!carry || !Number.isSafeInteger(minutes)",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-id-seed-shown",
+    "file": "game-server/src/actVerdict.js",
+    "old": "createHash('sha256').update(`gift:${a.r}`).digest('hex').slice(0, 24)",
+    "new": "a.r.slice(0, 24)",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-id-unsaid",
+    "file": "game-server/src/actVerdict.js",
+    "old": "{ gift: { minutes, ...(named ? { id: named } : {}) } }",
+    "new": "{ gift: { minutes } }",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "MAG-unsaid-free",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (!P.heard && this.cutPools) this._poolFromRecord(L, P, which, seat, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_magickaheld_stage.test.js"
+    ]
+  },
+  {
+    "name": "MAG-record-most",
+    "file": "game-server/src/seatVitals.js",
+    "old": "{ heard: true, max: most, v: most, credit: most * this.bankShare, at: nowMs }",
+    "new": "{ heard: true, max: most * 10, v: most * 10, credit: most * this.bankShare, at: nowMs }",
+    "tests": [
+      "test/server/gameserver_magickaheld_stage.test.js"
+    ]
+  },
+  {
+    "name": "MAG-unsaid-enforce",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (!P.heard && this.cutPools) this._poolFromRecord(",
+    "new": "    if (!P.heard) this._poolFromRecord(",
+    "tests": [
+      "test/server/gameserver_vitals.test.js",
+      "test/server/gameserver_pools.test.js",
+      "test/server/gameserver_spells.test.js",
+      "test/server/gameserver_vitbank.test.js"
     ]
   }
 ]

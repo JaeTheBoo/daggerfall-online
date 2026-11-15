@@ -133,6 +133,9 @@ export function carryOut(/** @type {any} */ c, origin = performance.timeOrigin) 
     trip: c.trip ?? undefined,
     // a journey the server lets count (seatTrip.js), on the wall clock
     walk: c.walk ? { r: c.walk.r, until: moved(c.walk.until, origin) } : undefined,
+    // the gifts kept for its next join and the ones it took (giftCarry.js): plain data already
+    gifts: c.gifts?.length ? c.gifts : undefined,
+    giftsTaken: c.giftsTaken?.length ? c.giftsTaken : undefined,
     tally: { skillUseFrac: t.skillUseFrac ? [...t.skillUseFrac] : undefined, _pupilFrac: t._pupilFrac ? [...t._pupilFrac] : undefined, _skillChallenge: ch ? { tier: ch.tier, at: moved(ch.at, origin) } : undefined, _skillSpam: spamMoved(t._skillSpam, origin) },
   };
 }
@@ -155,6 +158,8 @@ export function carryIn(/** @type {any} */ d, origin = performance.timeOrigin) {
   c.timed = d.timed && typeof d.timed === 'object' ? d.timed : null;
   c.trip = d.trip && typeof d.trip === 'object' ? d.trip : null;
   c.walk = Number.isInteger(d.walk?.r) && Number.isFinite(d.walk?.until) ? { r: d.walk.r, until: moved(d.walk.until, -origin) } : null;
+  c.gifts = Array.isArray(d.gifts) ? d.gifts : null;
+  c.giftsTaken = Array.isArray(d.giftsTaken) ? d.giftsTaken : null;
   const t = d.tally ?? {};
   if (t.skillUseFrac) c.tally.skillUseFrac = [...t.skillUseFrac];
   if (t._pupilFrac) c.tally._pupilFrac = [...t._pupilFrac];

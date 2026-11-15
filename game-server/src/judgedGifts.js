@@ -10,6 +10,7 @@ import { roundGift, ROUND_S } from './poolCount.js';
 import { regenAway } from './vitalsCarry.js';
 import { VIT_DUE_MS } from './seatVitals.js';
 import { GS_GAIN_MAX } from '../../src/net/gsWire.js';
+import { giftKnown, giftTaken } from './giftCarry.js';
 
 const ROUND_MS = ROUND_S * 1000;
 
@@ -69,8 +70,12 @@ export function judgedGift(vitals, seat, gift, nowMs = vitals.room.nowMs) {
   if (gift?.fill === 1) return judgedFill(vitals, seat, nowMs);
   const minutes = gift?.minutes;
   if (!seat || seat.unserved || !Number.isSafeInteger(minutes) || /** @type {number} */ (minutes) <= 0) return false;
+  // a session's gift its character took already, kept or live, is not taken again (giftCarry.js)
+  const carry = seat.events?.carry ?? null;
+  if (giftKnown(carry, gift?.id)) return false;
   const L = vitals.ledger(seat, nowMs);
   if (L.dead) return false;
+  giftTaken(carry, gift?.id);
   vitals._accrue(L, nowMs);
   const was = { h: L.credit, m: L.m.credit, f: L.f.credit };
   const away = /** @type {number} */ (minutes) * ROUND_MS;
@@ -117,4 +122,36 @@ export function judgedFill(vitals, seat, nowMs = vitals.room.nowMs) {
   L.lethal = 0;
   for (const P of [L.m, L.f]) if (P.heard) [P.v, P.credit, P.owed] = [P.max, Math.max(P.credit, P.max), 0];
   return true;
+}
+
+/**
+ * The gifts its character was judged while it held no live seat (giftCarry.js giftWaits), taken by its count `L` at
+ * its join, each once: the hours' rounds raise the count as they raised its page, which ran them then, never past its
+ * most. A dead count takes none, and each is spent either way. Answers how many raised it.
+ * @param {any} vitals the room's RoomVitals @param {any} seat @param {any} L @param {number} nowMs
+ */
+export function takeGifts(vitals, seat, L, nowMs) {
+  const carry = seat?.events?.carry;
+  const gifts = Array.isArray(carry?.gifts) ? carry.gifts : [];
+  if (!gifts.length) return 0;
+  carry.gifts = null;
+  let n = 0;
+  for (const g of gifts) {
+    const minutes = g?.minutes;
+    if (typeof g?.id !== 'string' || (carry.giftsTaken ?? []).includes(g.id) || !Number.isSafeInteger(minutes) || minutes <= 0) continue;
+    giftTaken(carry, g.id);
+    if (L.dead) continue;
+    const away = minutes * ROUND_MS;
+    const s = minutes * ROUND_S;
+    const book = vitals._poolBook(L, seat);
+    const running = L.regenTo > nowMs ? (Math.min(L.regenTo - nowMs, away) / 1000) * (L.regenPerS || 0) : 0;
+    if (running > 0) L.regenTo = Math.max(nowMs, L.regenTo - away);
+    L.hp = Math.min(L.max, L.hp + regenAway(vitals, L, seat, null, away, nowMs) + running + roundGift(book.round.h, L.hp, L.max, s));
+    for (const which of /** @type {const} */ (['m', 'f'])) {
+      const P = L[which];
+      if (P.heard) P.v = Math.min(P.max, P.v + roundGift(book.round[which], P.v, P.max, s));
+    }
+    n++;
+  }
+  return n;
 }
