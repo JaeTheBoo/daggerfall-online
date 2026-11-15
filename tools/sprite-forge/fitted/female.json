@@ -3,6 +3,8 @@
   "721ec7148ab1": [
    "plain_robes_hooded",
    "priestess_robes_drape",
+   "sheath_dagger_orcish_l",
+   "slung_shield_buckler_adamantium",
    "straps_disc"
   ],
   "fb4cc0536e57": [
@@ -300,7 +302,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
-   "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
@@ -320,7 +321,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -22095,7 +22095,11 @@
   ]
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "plain_robes_hooded",
+   "priestess_robes_drape",
+   "straps_disc"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22375,7 +22379,6 @@
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -22383,7 +22386,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -22457,7 +22459,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -22792,7 +22793,6 @@
    "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
@@ -22800,7 +22800,6 @@
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
-   "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -22880,7 +22879,6 @@
    "strapless_dress_plated",
    "straps",
    "straps_cross",
-   "straps_disc",
    "sword",
    "sword_adamantium",
    "sword_daedric",
@@ -22934,7 +22932,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "plain_robes_hooded",
+   "priestess_robes_drape",
+   "straps_disc"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [

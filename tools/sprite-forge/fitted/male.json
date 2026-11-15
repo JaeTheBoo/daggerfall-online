@@ -16850,7 +16850,10 @@
  "pistolreload": {
   "6d0472c32d03": [
    "cuirass",
-   "slung_shield_kite_iron"
+   "eodoric_plated",
+   "shirt_long_v",
+   "slung_shield_kite_iron",
+   "tall_boots"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -16928,7 +16931,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -17134,7 +17136,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -17194,7 +17195,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -17300,7 +17300,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -17577,7 +17576,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -17637,7 +17635,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -17667,8 +17664,11 @@
   ],
   "c20c7171abef": [
    "cuirass",
+   "eodoric_plated",
    "sheath_crossbow_mithril_round",
-   "slung_shield_kite_iron"
+   "shirt_long_v",
+   "slung_shield_kite_iron",
+   "tall_boots"
   ]
  },
  "pistolshot": {
