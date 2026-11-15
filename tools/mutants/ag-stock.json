@@ -1,0 +1,175 @@
+[
+  {
+    "name": "STOCK-prize-kind-unknown",
+    "file": "src/net/realm/claimBook.js",
+    "old": "prize: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },",
+    "new": "prizeX: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },",
+    "tests": [
+      "test/server/seaprize_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-cache-any-sum",
+    "file": "src/net/realm/claimBook.js",
+    "old": "cache: { cap: (lv, claim) => cacheGoldOf(claim?.key, lv),",
+    "new": "cache: { cap: (lv) => 100_000 + 50_000 * lv,",
+    "tests": [
+      "test/server/seaprize_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-cache-twice",
+    "file": "src/net/realm/claimBook.js",
+    "old": "cacheGoldOf(claim?.key, lv), life: 0,",
+    "new": "cacheGoldOf(claim?.key, lv), life: null,",
+    "tests": [
+      "test/server/seaprize_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-prizes-word-empty",
+    "file": "src/net/realm/stockBook.js",
+    "old": "prizes: ['prize', 'cache']",
+    "new": "prizes: []",
+    "tests": [
+      "test/server/seaprize_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-prize-coin-unmarked",
+    "file": "src/systems/prizeOrigin.js",
+    "old": "it.group === 'Currency') prizes.add(it);",
+    "new": "it.group === 'Currency') void it;",
+    "tests": [
+      "test/server/seaprize_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-helm-gold-in-hold",
+    "file": "src/systems/naval/navalTransfer.js",
+    "old": "if (isGoldPieces(item)) addGoldPieces(entity, item.stackCount ?? 1, coinTaken(item));",
+    "new": "if (false) addGoldPieces(entity, item.stackCount ?? 1, coinTaken(item));",
+    "tests": [
+      "test/server/seaprize_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-cache-credit-keyless",
+    "file": "src/scenes/harbourOffice.js",
+    "old": "deps.credit?.(g, { kind: 'cache', key: `${CHART_SITE}${c.seed >>> 0}` });",
+    "new": "deps.credit?.(g, 'cache');",
+    "tests": [
+      "test/server/seaprize_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-prize-ship-sale-sea",
+    "file": "src/scenes/yardHeld.js",
+    "old": "const kind = prizeShip(rec) ? PRIZE_COIN_KIND : 'sea';",
+    "new": "const kind = 'sea';",
+    "tests": [
+      "test/server/seaprize_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-prize-ship-kind-sea",
+    "file": "src/scenes/yardHeld.js",
+    "old": "(prizeShip(fleetShip(/** @type {any} */ (uid))) ? PRIZE_COIN_KIND : 'sea')",
+    "new": "('sea')",
+    "tests": [
+      "test/server/seaprize_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-crew-sold-past-record",
+    "file": "src/systems/yardActs.js",
+    "old": "if (!s || yardCrewOf(s) < a.n) return refused(unknown());",
+    "new": "if (!s) return refused(unknown());",
+    "tests": [
+      "test/server/seasales_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-crew-most-unread",
+    "file": "src/systems/yardActs.js",
+    "old": "crew ? Math.min(high.buy, crewPayMost(0)) : high.buy",
+    "new": "high.buy",
+    "tests": [
+      "test/server/seasales_played.test.js"
+    ],
+    "equivalent": true,
+    "why": "Kept to match the page's crewRowOf. At the judge's extremes a man's most is 26 at any port or day, under the cap of 29, so the cap never binds."
+  },
+  {
+    "name": "STOCK-crew-whole-unread",
+    "file": "src/systems/yardActs.js",
+    "old": "/** @type {number} */ (s.c) : hullCrew(s?.h ?? 0)",
+    "new": "/** @type {number} */ (s.c) : 0",
+    "tests": [
+      "test/server/seasales_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-crew-past-whole",
+    "file": "src/systems/yardActs.js",
+    "old": "c: Math.min(hullCrew(x.h), Math.max(0, yardCrewOf(x) + n))",
+    "new": "c: Math.max(0, yardCrewOf(x) + n)",
+    "tests": [
+      "test/server/seasales_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-crew-more-than-whole",
+    "file": "src/systems/yardActs.js",
+    "old": "if (a.n > hullCrew(s.h)) return refused(CREW_TRADE_TEXT.full);",
+    "new": "if (false) return refused(CREW_TRADE_TEXT.full);",
+    "tests": [
+      "test/server/seasales_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-isle-port-unread",
+    "file": "src/systems/yardActs.js",
+    "old": "if (isle?.kind === 'port' && isle.px === p.x && isle.py === p.y) return {",
+    "new": "if (false) return {",
+    "tests": [
+      "test/server/seasales_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-office-crew-sold-unasked",
+    "file": "src/scenes/harbourOffice.js",
+    "old": "if (held > 0) return yardCrewSell(",
+    "new": "if (false) return yardCrewSell(",
+    "tests": [
+      "test/server/seasales_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-office-crew-rest-trade",
+    "file": "src/scenes/harbourOffice.js",
+    "old": "if (men > held) deps.credit?.((men - held) * r.buy, seaKindOf(uid));",
+    "new": "if (men > held) deps.credit?.((men - held) * r.buy, 'trade');",
+    "tests": [
+      "test/server/seasales_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-office-crew-bought-unasked",
+    "file": "src/scenes/harbourOffice.js",
+    "old": "if (yardRecorded(uid)) return yardCrewBuy(",
+    "new": "if (false) return yardCrewBuy(",
+    "tests": [
+      "test/server/seasales_played.test.js"
+    ]
+  },
+  {
+    "name": "STOCK-office-isle-goods-off-acts",
+    "file": "src/scenes/harbourOffice.js",
+    "old": "if (yardHeld()) return yardCargoBuy(",
+    "new": "if (yardHeld() && !port.ether) return yardCargoBuy(",
+    "tests": [
+      "test/server/seasales_played.test.js"
+    ]
+  }
+]
