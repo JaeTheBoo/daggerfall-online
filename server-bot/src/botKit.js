@@ -3,6 +3,7 @@
 // a template, durations, and the checks a moderation act needs. A module that acts through another (auto-mod's
 // warning is a moderation case) calls that module's exported function, so the act is the same wherever it starts.
 
+import { avatarUrl, escapeText, serverIconUrl } from '../../src/bot/messageLaw.js';
 import { readConfig } from './botStore.js';
 
 export const TYPE = Object.freeze({ PING: 1, COMMAND: 2, COMPONENT: 3, AUTOCOMPLETE: 4, MODAL: 5 });
@@ -84,8 +85,21 @@ export function emojiOf(text) {
 /** `#8a5a2b` as Discord's colour number, or the bot's own. @param {string} hex */
 export const colorOf = (hex) => (/^#[0-9a-fA-F]{6}$/.test(hex) ? parseInt(hex.slice(1), 16) : 0x8a5a2b);
 
-/** Markdown in someone's words shown as they typed it. @param {string} text */
-export const escapeText = (text) => String(text).replace(/([\\*_~`|>#[\]()-])/g, '\\$1');
+export { escapeText };
+
+/**
+ * The placeholder values a message about one member fills in, as plain text: the message law escapes them.
+ * @param {import('./botStore.js').Snapshot | null} snap @param {any} user
+ * @returns {Record<string, string>}
+ */
+export const memberVars = (snap, user) => ({
+  user: `<@${user?.id}>`,
+  name: String(user?.global_name || user?.username || user?.id || 'Member'),
+  server: snap?.name || 'the server',
+  count: (snap?.memberCount ?? 0).toLocaleString('en'),
+  avatar: avatarUrl(user),
+  server_icon: serverIconUrl(snap?.guildId, snap?.icon),
+});
 
 /**
  * Fill `{name}` slots in a module's template with the values given. Unknown slots stay as written, so a typo shows.

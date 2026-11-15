@@ -1,0 +1,145 @@
+[
+  {
+    "name": "EMB-1-a-link-is-sent-without-https",
+    "file": "src/bot/messageLaw.js",
+    "old": "  return /^https:\\/\\/\\S+$/.test(filled) && filled.length <= LIMITS.url ? filled : '';",
+    "new": "  return filled.length <= LIMITS.url ? filled : '';",
+    "tests": [
+      "test/bot/messagelaw.test.js"
+    ],
+    "note": "Discord refuses the whole message for one bad link, so a typo in a thumbnail would silence a welcome."
+  },
+  {
+    "name": "EMB-2-a-name-is-read-as-markdown",
+    "file": "src/bot/messageLaw.js",
+    "old": "    Object.entries(vars).map(([key, value]) => [key, AS_IS.has(key) ? String(value) : escapeText(value)]),",
+    "new": "    Object.entries(vars).map(([key, value]) => [key, String(value)]),",
+    "tests": [
+      "test/bot/messagelaw.test.js",
+      "test/server/botcommunity.test.js"
+    ],
+    "note": "A member who names themselves with stars or underscores would set the server's welcome in bold."
+  },
+  {
+    "name": "EMB-3-a-mention-is-escaped-into-text",
+    "file": "src/bot/messageLaw.js",
+    "old": "    Object.entries(vars).map(([key, value]) => [key, AS_IS.has(key) ? String(value) : escapeText(value)]),",
+    "new": "    Object.entries(vars).map(([key, value]) => [key, escapeText(value)]),",
+    "tests": [
+      "test/bot/messagelaw.test.js"
+    ],
+    "note": "Escaping a mention or a link breaks it: the welcome would show <@id> as text and lose its avatar."
+  },
+  {
+    "name": "EMB-4-the-6000-is-not-held",
+    "file": "src/bot/messageLaw.js",
+    "old": "    if (!cut) continue;\n    embeds[i].description = description.slice(0, description.length - cut);",
+    "new": "    if (!cut) continue;\n    embeds[i].description = description;",
+    "tests": [
+      "test/bot/messagelaw.test.js"
+    ],
+    "note": "Past 6000 characters Discord refuses every embed of the message."
+  },
+  {
+    "name": "EMB-5-an-empty-embed-is-sent",
+    "file": "src/bot/messageLaw.js",
+    "old": "  return shown ? embed : null;",
+    "new": "  return embed;",
+    "tests": [
+      "test/bot/messagelaw.test.js"
+    ],
+    "note": "An embed with only a colour is refused by Discord, and the message with it."
+  },
+  {
+    "name": "EMB-6-the-author-is-escaped",
+    "file": "src/bot/messageLaw.js",
+    "old": "  const plain = (/** @type {unknown} */ text, /** @type {number} */ max) => fillSlots(text, vars).slice(0, max);",
+    "new": "  const plain = (/** @type {unknown} */ text, /** @type {number} */ max) => fillSlots(text, marked).slice(0, max);",
+    "tests": [
+      "test/bot/messagelaw.test.js",
+      "test/server/botcommunity.test.js"
+    ],
+    "note": "Discord shows an author and a footer as typed, so an escape there shows its backslashes."
+  },
+  {
+    "name": "EMB-7-a-save-past-6000-is-taken",
+    "file": "src/bot/botConfigLaw.js",
+    "old": "      if (!lenient && messageSize(message) > LIMITS.total)",
+    "new": "      if (false)",
+    "tests": [
+      "test/bot/messagelaw.test.js",
+      "test/panel/panel.test.js"
+    ],
+    "note": "The bot would cut a saved message without a word; the panel names the part to shorten instead."
+  },
+  {
+    "name": "EMB-8-old-words-are-lost",
+    "file": "src/bot/botConfigLaw.js",
+    "old": "      const held = lenient && typeof value === 'string' ? wordsMessage(value) : value;",
+    "new": "      const held = value;",
+    "tests": [
+      "test/bot/messagelaw.test.js"
+    ],
+    "note": "A server's welcome saved as words before embeds would read back as the default."
+  },
+  {
+    "name": "EMB-9-an-announcement-posts-once",
+    "file": "server-bot/src/botAnnounce.js",
+    "old": "  for (const channel of channels) if (await postTo(ctx.rest, channel, message)) posted++;",
+    "new": "  for (const channel of channels.slice(0, 1)) if (await postTo(ctx.rest, channel, message)) posted++;",
+    "tests": [
+      "test/server/botcommunity.test.js"
+    ],
+    "note": "The owner asked for one announcement in many channels."
+  },
+  {
+    "name": "EMB-10-a-channel-twice-posts-twice",
+    "file": "server-bot/src/botAnnounce.js",
+    "old": "export const channelsOf = (item) => [...new Set((Array.isArray(item.channels) ? item.channels : []).filter(Boolean))];",
+    "new": "export const channelsOf = (item) => (Array.isArray(item.channels) ? item.channels : []).filter(Boolean);",
+    "tests": [
+      "test/server/botcommunity.test.js"
+    ],
+    "note": "A channel picked twice would get the announcement twice."
+  },
+  {
+    "name": "EMB-11-a-mention-alone-is-sent",
+    "file": "server-bot/src/botAnnounce.js",
+    "old": "  if (payloadEmpty(payload)) return null;",
+    "new": "",
+    "tests": [
+      "test/server/botcommunity.test.js"
+    ],
+    "note": "An empty announcement set to mention everyone would ping the whole server for nothing."
+  },
+  {
+    "name": "EMB-12-an-empty-welcome-is-posted",
+    "file": "server-bot/src/botWelcome.js",
+    "old": "  if (payloadEmpty(payload)) return null;",
+    "new": "",
+    "tests": [
+      "test/server/botcommunity.test.js"
+    ],
+    "note": "Discord refuses a message with nothing in it, and the test act would claim it posted."
+  },
+  {
+    "name": "EMB-13-a-birthday-pings-twice-named",
+    "file": "server-bot/src/botBirthdays.js",
+    "old": "        if (ping && !payload.content?.includes(mention))",
+    "new": "        if (!payload.content?.includes(mention))",
+    "tests": [
+      "test/server/botengagement.test.js"
+    ],
+    "note": "With the setting off, the member must not be named in the words at all."
+  },
+  {
+    "name": "EMB-14-the-preview-shows-the-escapes",
+    "file": "src/panel/panelMessage.js",
+    "old": "    else into.append(match[24]);",
+    "new": "    else into.append(match[0]);",
+    "tests": [
+      "test/panel/panel.test.js"
+    ],
+    "note": "The preview must show a name as Discord does, not the backslashes the bot sends to keep it plain."
+  }
+]

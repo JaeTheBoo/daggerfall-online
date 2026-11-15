@@ -2,21 +2,17 @@
 // A module's settings drawn as a form from its schema, and read back into a value the bot will check against the same
 // schema. Every word that came from Discord (a channel's or a role's name) is set as text, never as markup.
 
-/**
- * @param {string} tag @param {Record<string, string>} [attrs] @param {Array<Node | string>} [children]
- * @returns {HTMLElement}
- */
-export function element(tag, attrs = {}, children = []) {
-  const node = document.createElement(tag);
-  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
-  for (const child of children) node.append(child);
-  return node;
-}
+import { element } from './panelDom.js';
+import { bindMessage } from './panelMessage.js';
+
+export { element };
 
 let fieldCount = 0;
 /** @typedef {{ id: string, name: string, type: number, parentId: string | null, position: number }} Channel */
 /** @typedef {{ id: string, name: string, color: number, position: number, managed: boolean }} Role */
-/** @typedef {{ channels: Channel[], roles: Role[], disabled: boolean }} FormContext */
+/** What a message's preview shows of the server and the person: its name and icon, its members, and who is signed in.
+ * @typedef {{ guildName?: string, guildIcon?: string, memberCount?: number, me?: { name: string, avatar: string } }} PreviewContext
+ * @typedef {{ channels: Channel[], roles: Role[], disabled: boolean, preview?: PreviewContext }} FormContext */
 /** @typedef {{ el: HTMLElement, read: () => any, mark: (path: string, message: string) => boolean }} Bound */
 const nextId = () => `f${++fieldCount}`;
 /** @typedef {import('../bot/botConfigLaw.js').Field} Field */
@@ -137,6 +133,8 @@ export function bindField(field, value, ctx, path) {
     }
     case 'list':
       return bindList(field, Array.isArray(value) ? value : [], ctx, path, note);
+    case 'message':
+      return bindMessage(field, value, ctx, path);
     default:
       return wrap(element('p', {}, ['This setting cannot be shown.']), () => value);
   }

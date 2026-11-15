@@ -5,6 +5,7 @@
 import { BOT_MODULES, moduleOf } from '../bot/botModules.js';
 import { createPanelApi } from './panelApi.js';
 import { bindForm, element } from './panelForm.js';
+import { avatarUrl, serverIconUrl } from '../bot/messageLaw.js';
 import { moduleParts } from './panelParts.js';
 import { pageHas, pageParam } from '../systems/pageQuery.js';
 
@@ -219,10 +220,21 @@ async function modulePage(guildId, moduleId) {
   if (!answer.ok) return failPage(answer);
   const saved = answer.body;
   const disabled = !saved.canEdit;
+  const guild = overview.body.guild ?? {};
   const form = bindForm(mod.schema, saved.config, {
     channels: overview.body.channels,
     roles: overview.body.roles,
     disabled,
+    // what a message's preview fills its placeholders with: this server and the person signed in
+    preview: {
+      guildName: guild.name,
+      guildIcon: serverIconUrl(guild.id, guild.icon),
+      memberCount: guild.memberCount,
+      me: {
+        name: me?.user?.globalName || me?.user?.username || 'Member',
+        avatar: avatarUrl(me?.user),
+      },
+    },
   });
   const status = element('p', { class: 'status', role: 'status' });
   const enabled = /** @type {HTMLInputElement} */ (element('input', { id: 'module-on', type: 'checkbox' }));

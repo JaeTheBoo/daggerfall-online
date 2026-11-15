@@ -2,6 +2,7 @@
 // The community modules' shapes: welcome, levels, role menus, tags and announcements.
 
 import { CHANNEL_KIND } from './botConfigLaw.js';
+import { messageField } from './messageLaw.js';
 
 /** @type {import('./botConfigLaw.js').TextField} */
 const KEY = {
@@ -29,7 +30,10 @@ const roles = (label, max) => ({
   default: [],
   of: { type: 'role', label: 'Role', default: '' },
 });
-const SLOTS = 'You can use {user}, {name}, {server} and {count}.';
+/** The placeholders a message about one member may use. */
+const MEMBER_SLOTS = ['user', 'name', 'server', 'count', 'avatar', 'server_icon'];
+/** How many channels one announcement is posted in at most. */
+export const ANNOUNCE_CHANNELS_MAX = 10;
 
 /** @type {import('./botModules.js').BotModule} */
 export const WELCOME_SHAPE = {
@@ -41,32 +45,14 @@ export const WELCOME_SHAPE = {
   edit: 'manager',
   schema: {
     joinChannel: text('Welcome channel'),
-    joinMessage: {
-      type: 'text',
-      label: 'Welcome message',
-      help: SLOTS,
-      multiline: true,
-      max: 1500,
-      default: 'Welcome {user} to {server}! You are member {count}.',
-    },
+    joinMessage: messageField('Welcome message', {
+      vars: MEMBER_SLOTS,
+      content: 'Welcome {user} to {server}! You are member {count}.',
+    }),
     joinPing: { type: 'bool', label: 'Mention the new member', default: true },
-    dmMessage: {
-      type: 'text',
-      label: 'Direct message to new members',
-      help: `Empty sends none. ${SLOTS}`,
-      multiline: true,
-      max: 1500,
-      default: '',
-    },
+    dmMessage: messageField('Direct message to new members', { help: 'Empty sends none.', vars: MEMBER_SLOTS }),
     leaveChannel: text('Goodbye channel'),
-    leaveMessage: {
-      type: 'text',
-      label: 'Goodbye message',
-      help: SLOTS,
-      multiline: true,
-      max: 1500,
-      default: '{name} left the server.',
-    },
+    leaveMessage: messageField('Goodbye message', { vars: MEMBER_SLOTS, content: '{name} left the server.' }),
     joinRoles: roles('Roles for new members', 10),
     botRoles: roles('Roles for new bots', 10),
     delayMinutes: {
@@ -136,13 +122,10 @@ export const LEVELS_SHAPE = {
     },
     announceChannel: text('Level-up channel'),
     levelUpPing: { type: 'bool', label: 'Mention the member in the post', default: true },
-    levelMessage: {
-      type: 'text',
-      label: 'Level-up message',
-      help: 'You can use {user}, {name} and {level}.',
-      max: 500,
-      default: '{user} reached level {level}!',
-    },
+    levelMessage: messageField('Level-up message', {
+      vars: ['user', 'name', 'level', 'server', 'avatar'],
+      content: '{user} reached level {level}!',
+    }),
     rewards: {
       type: 'list',
       label: 'Role rewards',
@@ -310,15 +293,7 @@ export const TAGS_SHAPE = {
         label: 'Tag',
         fields: {
           name: KEY,
-          reply: {
-            type: 'text',
-            label: 'Answer',
-            help: 'You can use {user}, {name} and {server}.',
-            multiline: true,
-            max: 2000,
-            default: '',
-          },
-          asCard: { type: 'bool', label: 'Show as a card', default: false },
+          reply: messageField('Answer', { vars: ['user', 'name', 'server', 'avatar', 'server_icon'] }),
           roles: roles('Only these roles may use it (empty: everyone)', 10),
         },
       },
@@ -345,26 +320,15 @@ export const ANNOUNCE_SHAPE = {
         label: 'Announcement',
         fields: {
           name: KEY,
-          channel: text('Channel'),
-          content: { type: 'text', label: 'Message', multiline: true, max: 2000, default: '' },
-          title: { type: 'text', label: 'Card title', help: 'Empty: no card.', max: 256, default: '' },
-          body: { type: 'text', label: 'Card words', multiline: true, max: 4000, default: '' },
-          color: {
-            type: 'text',
-            label: 'Card colour',
-            max: 7,
-            default: '#8a5a2b',
-            pattern: '#[0-9a-fA-F]{6}',
-            patternHelp: 'Use a # and six hex digits.',
+          channels: {
+            type: 'list',
+            label: 'Channels',
+            help: 'It is posted in each of them.',
+            max: ANNOUNCE_CHANNELS_MAX,
+            default: [],
+            of: text('Channel'),
           },
-          image: {
-            type: 'text',
-            label: 'Card picture (https link)',
-            max: 500,
-            default: '',
-            pattern: 'https://\\S+',
-            patternHelp: 'An https link.',
-          },
+          message: messageField('Message', { vars: ['server', 'server_icon'] }),
           ping: {
             type: 'enum',
             label: 'Mention',

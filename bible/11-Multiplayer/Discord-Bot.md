@@ -82,7 +82,7 @@ level can be raised and is given back when the clock ends it. Accounts younger t
 or kicked. The panel starts and ends raid mode.
 
 **Welcome** (`server-bot/src/botWelcome.js`). A message when a member joins, mentioning only them; a direct message;
-a goodbye; and roles for new members and for new bots. Roles wait for a set delay, or until a member passes Discord's
+a goodbye; and roles for new members and for new bots. A message left empty is not sent. Roles wait for a set delay, or until a member passes Discord's
 rules screening, since Discord refuses roles to a member still pending (`welcome_pending`); the clock gives them.
 
 **Levels** (`server-bot/src/botLevels.js`). Experience for one message a cooldown, a random amount in a set range,
@@ -102,11 +102,12 @@ number with take-back, one at a time, or kept once given. Publishing posts a men
 (`rolemenu_posts`). The bot gives or takes only the roles a menu offers.
 
 **Tags** (`server-bot/src/botTags.js`). Saved answers called up with the prefix in chat or with `/tag`, whose names
-Discord offers as they are typed; a tag can be kept to some roles.
+Discord offers as they are typed; a tag can be kept to some roles. A tag with an empty answer posts nothing.
 
-**Announcements** (`server-bot/src/botAnnounce.js`). Messages and cards sent from the panel now, or once, hourly,
-daily or weekly at a time in UTC. Each is sent once a time it falls due (`announce_sent`); a missed minute is caught up,
-but one more than a quarter hour late is skipped. It mentions only the role or everyone its settings name.
+**Announcements** (`server-bot/src/botAnnounce.js`). A message posted in each of up to ten channels, from the panel
+now, or once, hourly, daily or weekly at a time in UTC. Each is sent once a time it falls due (`announce_sent`); a
+missed minute is caught up, but one more than a quarter hour late is skipped. It mentions only the role or everyone its
+settings name, put before its words. Send now says how many of its channels took it.
 
 **Giveaways** (`server-bot/src/botGiveaways.js`). `/giveaway start | end | reroll`, or the panel: a card with an Enter
 button (pressed again to leave), an optional role required to enter, ended by the clock or by hand. Winners are drawn
@@ -127,9 +128,9 @@ the member, the staff roles and the bot, up to a set number open a member. `/tic
 The member or staff close it: its messages go to the log channel as a file, then the channel is deleted.
 
 **Birthdays** (`server-bot/src/botBirthdays.js`). `/birthday set | remove`. On the day, at the set hour in UTC, the bot
-wishes the member well, mentioning only them where the setting says so, and gives the day's role, taken back the next
-day. 29 February is kept on
-the 28th in other years.
+wishes the member well and gives the day's role, taken back the next day. Where the setting says so, the member is
+mentioned before the words, since a mention inside an embed pings no one. 29 February is kept on the 28th in other
+years.
 
 **Voice rooms** (`server-bot/src/botTempVoice.js`). Joining the hub channel makes the member a voice room they manage
 and moves them in; the room is deleted when the Gateway's cache shows it empty (`temp_voice`). A room no one could be
@@ -173,6 +174,21 @@ it: the server's own and givable, and below the highest role of a person who hol
 one of that server's own (`snap.channels`); any other is refused. Every saved config is also read back through
 `channelsWithin` with the server's channels, so no setting, whenever it was saved, makes the bot post in or rename
 another server's channel.
+
+**Messages** (`src/bot/messageLaw.js`, `src/panel/panelMessage.js`). Every message the bot posts for a server is a
+message setting: words and up to ten embeds, each with Discord's parts (colour, author, title and link, description,
+thumbnail, image, up to 25 fields, footer, time). The welcome, goodbye and direct message, tags, level-ups, birthdays
+and announcements all use it. Placeholders such as `{user}`, `{name}`, `{server}` and `{avatar}` are filled when it
+is sent; an unknown one stays as typed, so a typo shows.
+
+`messagePayload` builds what Discord is sent, and the bot and the panel both call it. It holds Discord's limits: 2000
+characters of words, 6000 across the embeds (the last descriptions are cut first), and no empty embed or field. A link
+is sent only when it is https once filled. A name's markdown is escaped where Discord reads markdown, and left as
+typed in the author and footer. A setting saved as words alone reads back as a message of those words.
+
+The panel draws a message setting as a composer beside a live preview. The preview is drawn from `messagePayload`
+with this server's name and the signed-in person's name and avatar, so what it shows is what is sent. Placeholder
+buttons put a placeholder where the person was typing. A save past 6000 characters is refused at the part it names.
 
 **Tables and acts** (`src/panel/panelParts.js`). A module's tables page with the bot's own cursor; its acts are forms
 drawn from their inputs' shape and checked by the bot against it. An act needs both its panel level and the Discord
@@ -231,6 +247,8 @@ Daggerfall Unity has no Discord bot and no online service; none of this is a DFU
 - `server-bot/src/botLink.js`, `server-bot/migrations/0006_link.sql`, `server-account/src/discordOauth.js` - linking an
   account by Discord's sign-in; `test/server/botlink.test.js`
 - `src/bot/` - the law both ends read, and each module's shape; `test/bot/botlaw.test.js`
+- `src/bot/messageLaw.js`, `src/panel/panelMessage.js` - messages, embeds and the composer's preview;
+  `test/bot/messagelaw.test.js`, `test/panel/panel.test.js`
 - `server-bot/src/botKit.js`, `server-bot/src/botRegistry.js`, `server-bot/src/botCache.js` - the modules' context, their
   list and the Gateway's cache
 - `server-bot/src/botModeration.js`, `server-bot/migrations/0002_moderation.sql` - moderation;

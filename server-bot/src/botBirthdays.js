@@ -2,7 +2,8 @@
 // Birthdays: members set the day; on it, at the settings' hour in UTC, the bot wishes them well and gives the day's
 // role, which it takes back the day after. A birthday on 29 February is kept on the 28th in other years.
 
-import { embed, escapeText, fillTemplate, optionOf, postTo, privateReply, subcommandOf } from './botKit.js';
+import { messagePayload, payloadEmpty } from '../../src/bot/messageLaw.js';
+import { memberVars, optionOf, postTo, privateReply, subcommandOf } from './botKit.js';
 
 const DAYS_IN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 /** @param {number} year */
@@ -86,16 +87,14 @@ async function minute(ctx) {
         const member = await ctx.rest.get(`/guilds/${guildId}/members/${userId}`);
         if (!member.ok) continue;
         const user = member.json?.user ?? { id: userId };
-        const words = fillTemplate(config.message, {
-          user: `<@${userId}>`,
-          name: escapeText(String(user.global_name || user.username || userId)),
-        });
+        const payload = messagePayload(config.message, memberVars(await ctx.snapshot(guildId), user), ctx.now());
+        // a mention inside an embed pings no one, so the member is named in the words when it is not there already
         const ping = config.pingMember !== false;
-        await postTo(ctx.rest, config.channel, {
-          embeds: [embed({ description: words.slice(0, 2000), color: 0xd9a33c })],
-          allowed_mentions: { users: ping ? [userId] : [] },
-          ...(ping ? { content: `<@${userId}>` } : {}),
-        });
+        const mention = `<@${userId}>`;
+        if (ping && !payload.content?.includes(mention))
+          payload.content = `${mention} ${payload.content ?? ''}`.trim().slice(0, 2000);
+        if (!payloadEmpty(payload))
+          await postTo(ctx.rest, config.channel, { ...payload, allowed_mentions: { users: ping ? [userId] : [] } });
         if (config.role)
           await ctx.rest.put(`/guilds/${guildId}/members/${userId}/roles/${config.role}`, undefined, {
             reason: 'Birthday',

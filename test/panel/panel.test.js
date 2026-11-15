@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 
 import { DEFAULT_BOT_SERVICE, BOT_SERVICE_KEY, TOKEN_KEY, createPanelApi } from '../../src/panel/panelApi.js';
 import { bindForm } from '../../src/panel/panelForm.js';
-import { validate } from '../../src/bot/botConfigLaw.js';
+import { defaults, validate } from '../../src/bot/botConfigLaw.js';
+import { blankEmbed } from '../../src/bot/messageLaw.js';
 import { moduleOf } from '../../src/bot/botModules.js';
 import { PANEL_PATH, transformPanel } from '../../scripts/landingHtml.mjs';
 import { ENHANCED_TOKENS } from '../../src/ui/enhanced/enhancedStyle.js';
@@ -19,6 +20,9 @@ class FakeEl {
     this.checked = false;
     this.disabled = false;
     this.textOwn = '';
+    this.style = {};
+    const classes = new Set();
+    this.classList = { toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)), contains: (name) => classes.has(name) };
   }
   setAttribute(name, value) {
     this.attrs[name] = String(value);
@@ -42,6 +46,17 @@ class FakeEl {
   }
   click() {
     for (const fn of this.listeners.click ?? []) fn();
+  }
+  dispatchEvent(event) {
+    for (const fn of this.listeners[event.type] ?? []) fn(event);
+  }
+  focus() {
+    this.dispatchEvent({ type: 'focus' });
+  }
+  /** Type into a box as a person would: its value, then its input event. */
+  type(text) {
+    this.value = text;
+    this.dispatchEvent({ type: 'input' });
   }
   get textContent() {
     return this.textOwn + this.children.map((c) => c.textContent).join('');
@@ -70,12 +85,13 @@ class FakeEl {
 }
 
 function withDocument(fn) {
-  const before = globalThis.document;
+  const before = [globalThis.document, globalThis.window];
   globalThis.document = { createElement: (tag) => new FakeEl(tag) };
+  globalThis.window = { Event: class { constructor(type) { this.type = type; } } };
   try {
     return fn();
   } finally {
-    globalThis.document = before;
+    [globalThis.document, globalThis.window] = before;
   }
 }
 
@@ -143,6 +159,85 @@ test('panel form: a list stops at its bound; a viewer\'s form is read-only; a mi
     assert.ok(kept, 'a saved channel that is gone still shows, so a save does not drop it unseen');
     const view = bindForm(core.schema, saved, { ...CTX, disabled: true });
     assert.ok(view.el.findAll((n) => ['INPUT', 'SELECT', 'BUTTON'].includes(n.tagName)).every((n) => n.disabled));
+  }));
+
+const WELCOME = moduleOf('welcome');
+const PREVIEW = { ...CTX, preview: { guildName: 'DFO_Online', memberCount: 1287, me: { name: 'dark_elf', avatar: '' } } };
+/** The box a composer label names. */
+const boxFor = (root, label, nth = 0) => {
+  const named = root.findAll((n) => n.tagName === 'LABEL' && n.children[0]?.textOwn === label)[nth];
+  return root.find((n) => (n.tagName === 'INPUT' || n.tagName === 'TEXTAREA') && n.attrs.id === named?.attrs.for);
+};
+const buttonNamed = (root, label) => root.findAll((n) => n.tagName === 'BUTTON' && n.textContent === label);
+const previewText = (root, cls) => root.querySelectorAll(`.${cls}`).map((n) => n.textContent);
+
+test('panel composer: a message reads back as saved and passes the bot\'s check; the preview is what the bot would post', () =>
+  withDocument(() => {
+    const welcome = { ...defaults(WELCOME.schema), joinMessage: { content: 'Hi {user}, welcome to {server}!', embeds: [blankEmbed({ title: '{name} joined', description: 'Member **{count}**', fields: [{ name: 'Rules', value: 'Be kind', inline: true }] })] } };
+    const form = bindForm(WELCOME.schema, welcome, PREVIEW);
+    assert.deepEqual(form.read(), welcome);
+    assert.equal(validate(WELCOME.schema, form.read()).ok, true);
+    const [joinPreview] = form.el.querySelectorAll('.preview');
+    assert.deepEqual(previewText(joinPreview, 'dmsg-content'), ['Hi @dark_elf, welcome to DFO_Online!'], 'the mention as Discord draws it; the escape the bot adds is read, not shown');
+    assert.deepEqual(previewText(joinPreview, 'dembed-title'), ['dark_elf joined']);
+    assert.equal(joinPreview.find((n) => n.tagName === 'STRONG')?.textContent, '1,287', 'bold drawn as bold');
+    assert.deepEqual(previewText(joinPreview, 'dembed-field-name'), ['Rules']);
+    assert.equal(joinPreview.querySelectorAll('.dembed')[0].style.borderLeftColor, '#8a5a2b');
+  }));
+
+test('panel composer: typing redraws the preview; embeds and fields are added, moved, copied and removed to Discord\'s bounds', () =>
+  withDocument(() => {
+    const form = bindForm(WELCOME.schema, defaults(WELCOME.schema), PREVIEW);
+    const [joinPreview] = form.el.querySelectorAll('.preview');
+    boxFor(form.el, 'Message').type('Hello');
+    assert.deepEqual(previewText(joinPreview, 'dmsg-content'), ['Hello']);
+    buttonNamed(form.el, 'Add embed')[0].click();
+    boxFor(form.el, 'Title').type('First');
+    buttonNamed(form.el, 'Add field')[0].click();
+    boxFor(form.el, 'Field 1 value').type('A value');
+    assert.deepEqual(form.read().joinMessage.embeds[0].fields, [{ name: '', value: 'A value', inline: true }]);
+    assert.deepEqual(previewText(joinPreview, 'dembed-field-name'), ['\u200b'], 'an empty name is sent as Discord needs it');
+    buttonNamed(form.el, 'Copy')[0].click();
+    boxFor(form.el, 'Title', 1).type('Second');
+    assert.deepEqual(form.read().joinMessage.embeds.map((e) => e.title), ['First', 'Second']);
+    buttonNamed(form.el, 'Move up')[1].click();
+    assert.deepEqual(form.read().joinMessage.embeds.map((e) => e.title), ['Second', 'First']);
+    assert.deepEqual(previewText(joinPreview, 'dembed-title'), ['Second', 'First']);
+    buttonNamed(form.el, 'Remove embed')[0].click();
+    assert.deepEqual(form.read().joinMessage.embeds.map((e) => e.title), ['First']);
+    for (let i = 0; i < 9; i++) buttonNamed(form.el, 'Add embed')[0].click();
+    assert.equal(form.read().joinMessage.embeds.length, 10);
+    assert.equal(buttonNamed(form.el, 'Add embed')[0].disabled, true, 'ten embeds is Discord\'s bound');
+    assert.ok(buttonNamed(form.el, 'Copy').every((b) => b.disabled));
+    assert.equal(validate(WELCOME.schema, form.read()).ok, true);
+  }));
+
+test('panel composer: a placeholder goes where the person typed; the total warns past 6000; the bot\'s refusal lands on its part', () =>
+  withDocument(() => {
+    const form = bindForm(WELCOME.schema, defaults(WELCOME.schema), PREVIEW);
+    const words = boxFor(form.el, 'Message');
+    words.type('Hi ');
+    words.selectionStart = words.selectionEnd = 3;
+    words.focus();
+    buttonNamed(form.el, '{name}')[0].click();
+    assert.equal(form.read().joinMessage.content, 'Hi {name}');
+    buttonNamed(form.el, 'Add embed')[0].click();
+    buttonNamed(form.el, 'Add embed')[0].click();
+    boxFor(form.el, 'Description').type('x'.repeat(4000));
+    boxFor(form.el, 'Description', 1).type('y'.repeat(2500));
+    const total = form.el.find((n) => n.tagName === 'P' && /^Embeds: /.test(n.textContent));
+    assert.equal(total.textContent, 'Embeds: 6,500 of 6,000 characters.');
+    assert.equal(total.classList.contains('over'), true);
+    assert.equal(validate(WELCOME.schema, form.read()).ok, false);
+    boxFor(form.el, 'Image (large, below)').type('http://plain');
+    const refused = validate(WELCOME.schema, { ...form.read(), joinMessage: { ...form.read().joinMessage, embeds: form.read().joinMessage.embeds.map((e) => ({ ...e, description: '' })) } });
+    assert.deepEqual(refused.ok ? [] : refused.errors.map((e) => e.path), ['joinMessage.embeds[0].image']);
+    assert.deepEqual(form.mark(refused.errors), [], 'every refusal found its box');
+    const image = boxFor(form.el, 'Image (large, below)');
+    const noteOf = form.el.find((n) => n.children.includes(image)).children.find((n) => n.attrs.class === 'field-error');
+    assert.match(noteOf.textContent, /https/);
+    const view = bindForm(WELCOME.schema, defaults(WELCOME.schema), { ...PREVIEW, disabled: true });
+    assert.ok(view.el.findAll((n) => ['INPUT', 'TEXTAREA', 'BUTTON'].includes(n.tagName)).every((n) => n.disabled), 'a viewer reads only');
   }));
 
 /** A storage and a fetch for the API client. */

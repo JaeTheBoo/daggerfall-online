@@ -2,17 +2,8 @@
 // Tags: saved answers called up with the prefix in chat (!rules) or with /tag, whose name list Discord fills in as the
 // member types. A tag can be kept to some roles.
 
-import {
-  REPLY,
-  colorOf,
-  embed,
-  escapeText,
-  fillTemplate,
-  optionOf,
-  postTo,
-  privateReply,
-  publicReply,
-} from './botKit.js';
+import { messagePayload, payloadEmpty } from '../../src/bot/messageLaw.js';
+import { REPLY, memberVars, optionOf, postTo, privateReply, publicReply } from './botKit.js';
 
 /** @param {any} config @param {string} name */
 const tagNamed = (config, name) =>
@@ -21,15 +12,11 @@ const tagNamed = (config, name) =>
 const allowed = (tag, roles) =>
   !(tag.roles ?? []).filter(Boolean).length || roles.some((role) => tag.roles.includes(role));
 
-/** The message a tag answers with. @param {any} tag @param {any} user @param {string} server @param {string} accent */
-export function tagMessage(tag, user, server, accent) {
-  const words = fillTemplate(tag.reply, {
-    user: `<@${user.id}>`,
-    name: escapeText(String(user.global_name || user.username || user.id)),
-    server: escapeText(server),
-  }).slice(0, 2000);
-  return tag.asCard ? { embeds: [embed({ description: words, color: colorOf(accent) })] } : { content: words };
-}
+/**
+ * The message a tag answers with, for the member who called it.
+ * @param {any} tag @param {any} user @param {import('./botStore.js').Snapshot | null} snap @param {number} nowMs
+ */
+export const tagMessage = (tag, user, snap, nowMs) => messagePayload(tag.reply, memberVars(snap, user), nowMs);
 
 /** @type {import('./botRegistry.js').ServerModule['events']} */
 const events = {
@@ -40,10 +27,10 @@ const events = {
     const name = content.slice(config.prefix.length).split(/\s/)[0] ?? '';
     const tag = name && tagNamed(config, name);
     if (!tag || !allowed(tag, (data.member.roles ?? []).map(String))) return;
-    const snap = await ctx.snapshot(String(data.guild_id));
-    const core = await ctx.config(String(data.guild_id), 'core');
+    const payload = tagMessage(tag, data.author, await ctx.snapshot(String(data.guild_id)), ctx.now());
+    if (payloadEmpty(payload)) return;
     await postTo(ctx.rest, String(data.channel_id), {
-      ...tagMessage(tag, data.author, snap?.name ?? '', core?.config?.accent ?? ''),
+      ...payload,
       message_reference: { message_id: String(data.id), fail_if_not_exists: false },
     });
   },
@@ -64,8 +51,8 @@ async function onCommand(ctx, interaction, config) {
   if (!allowed(tag, (interaction.member?.roles ?? []).map(String)))
     return privateReply('Your roles cannot use that tag.');
   const snap = await ctx.snapshot(String(interaction.guild_id));
-  const core = await ctx.config(String(interaction.guild_id), 'core');
-  return publicReply(tagMessage(tag, interaction.member?.user ?? {}, snap?.name ?? '', core?.config?.accent ?? ''));
+  const payload = tagMessage(tag, interaction.member?.user ?? {}, snap, ctx.now());
+  return payloadEmpty(payload) ? privateReply('That tag has no answer yet.') : publicReply(payload);
 }
 
 /** @type {import('./botRegistry.js').ServerModule} */

@@ -1,0 +1,280 @@
+// @ts-check
+// A message the bot posts for a server: words and up to ten embeds, each with Discord's own parts. Read by both
+// sides: the bot builds what it posts from it, and the panel draws the same thing as its live preview, so what a
+// manager sees is what Discord is sent.
+
+/** Discord's limits for a message and its embeds (the description held to the settings' own text bound). */
+export const LIMITS = Object.freeze({
+  content: 2000,
+  embeds: 10,
+  title: 256,
+  description: 4000,
+  fields: 25,
+  fieldName: 256,
+  fieldValue: 1024,
+  footer: 2048,
+  author: 256,
+  url: 500,
+  total: 6000,
+});
+
+/** A link setting: an https address, or a placeholder the bot fills with one. */
+const LINK = '(https://\\S+|\\{avatar\\}|\\{server_icon\\})';
+/** @param {string} label @returns {import('./botConfigLaw.js').TextField} */
+const link = (label) => ({
+  type: 'text',
+  label,
+  max: LIMITS.url,
+  default: '',
+  pattern: LINK,
+  patternHelp: 'An https link, {avatar} or {server_icon}.',
+});
+/** @param {string} label @param {number} max @param {boolean} [multiline] @returns {import('./botConfigLaw.js').TextField} */
+const words = (label, max, multiline = false) => ({
+  type: 'text',
+  label,
+  max,
+  default: '',
+  ...(multiline ? { multiline } : {}),
+});
+
+/** One embed's parts, as the settings hold them. @type {import('./botConfigLaw.js').Schema} */
+export const EMBED_SCHEMA = Object.freeze({
+  color: {
+    type: 'text',
+    label: 'Colour',
+    max: 7,
+    default: '#8a5a2b',
+    pattern: '#[0-9a-fA-F]{6}',
+    patternHelp: 'Use a # and six hex digits.',
+  },
+  authorName: words('Author', LIMITS.author),
+  authorUrl: link('Author link'),
+  authorIcon: link('Author icon'),
+  title: words('Title', LIMITS.title),
+  url: link('Title link'),
+  description: words('Description', LIMITS.description, true),
+  thumbnail: link('Thumbnail'),
+  image: link('Image'),
+  fields: {
+    type: 'list',
+    label: 'Fields',
+    max: LIMITS.fields,
+    default: [],
+    of: {
+      type: 'group',
+      label: 'Field',
+      fields: {
+        name: words('Name', LIMITS.fieldName),
+        value: words('Value', LIMITS.fieldValue, true),
+        inline: { type: 'bool', label: 'Beside the one before', default: true },
+      },
+    },
+  },
+  footer: words('Footer', LIMITS.footer),
+  footerIcon: link('Footer icon'),
+  timestamp: { type: 'bool', label: 'Show the time it was sent', default: false },
+});
+
+/** A whole message: its words and its embeds. @type {import('./botConfigLaw.js').Schema} */
+export const MESSAGE_SCHEMA = Object.freeze({
+  content: words('Message', LIMITS.content, true),
+  embeds: {
+    type: 'list',
+    label: 'Embeds',
+    max: LIMITS.embeds,
+    default: [],
+    of: { type: 'group', label: 'Embed', fields: EMBED_SCHEMA },
+  },
+});
+
+/** An embed with every part at its default, and the parts given. @param {Record<string, any>} [parts] */
+export const blankEmbed = (parts = {}) => ({
+  ...Object.fromEntries(
+    Object.entries(EMBED_SCHEMA).map(([key, field]) => [key, structuredClone(/** @type {any} */ (field).default)]),
+  ),
+  ...parts,
+});
+
+/**
+ * A message setting for a module's shape: its label, the placeholders its words may use, and what it starts as.
+ * @param {string} label
+ * @param {{ help?: string, vars?: string[], content?: string, embeds?: Record<string, any>[] }} [opts]
+ * @returns {import('./botConfigLaw.js').MessageField}
+ */
+export const messageField = (label, { help, vars = [], content = '', embeds = [] } = {}) => ({
+  type: 'message',
+  label,
+  ...(help ? { help } : {}),
+  vars,
+  default: { content, embeds: embeds.map((parts) => blankEmbed(parts)) },
+});
+
+/** The placeholder values the panel's preview shows, where the bot fills real ones. */
+export const SAMPLE_VARS = Object.freeze({
+  user: '@Member',
+  name: 'Member',
+  server: 'Your server',
+  count: '1,287',
+  level: '5',
+  avatar: '',
+  server_icon: '',
+});
+
+/** Markdown in someone's words shown as they typed it. @param {unknown} text */
+export const escapeText = (text) => String(text).replace(/([\\*_~`|>#[\]()-])/g, '\\$1');
+
+/** The placeholders that hold a mention or a link, filled as they are. */
+const AS_IS = new Set(['user', 'avatar', 'server_icon']);
+
+/**
+ * A user's avatar address, or the default Discord draws for them.
+ * @param {{ id?: unknown, avatar?: unknown, discriminator?: unknown } | null | undefined} user
+ */
+export function avatarUrl(user) {
+  const id = String(user?.id ?? '');
+  if (!/^\d{5,25}$/.test(id)) return '';
+  if (user?.avatar) return `https://cdn.discordapp.com/avatars/${id}/${user.avatar}.png?size=256`;
+  const legacy = Number(user?.discriminator);
+  const index = legacy > 0 ? legacy % 5 : Number((BigInt(id) >> 22n) % 6n);
+  return `https://cdn.discordapp.com/embed/avatars/${index}.png`;
+}
+
+/** A server's icon address, or none. @param {unknown} guildId @param {unknown} icon */
+export const serverIconUrl = (guildId, icon) =>
+  /^\d{5,25}$/.test(String(guildId ?? '')) && icon
+    ? `https://cdn.discordapp.com/icons/${guildId}/${icon}.png?size=256`
+    : '';
+
+/** Fill `{name}` placeholders; an unknown one stays as written, so a typo shows. @param {unknown} text @param {Record<string, string>} vars */
+export const fillSlots = (text, vars) =>
+  String(text ?? '').replace(/\{([a-z_.]+)\}/g, (whole, key) => (Object.hasOwn(vars, key) ? String(vars[key]) : whole));
+
+/** A link once filled, if it is an https address; anything else is left out. @param {unknown} text @param {Record<string, string>} vars */
+const linkOf = (text, vars) => {
+  const filled = fillSlots(text, vars).trim();
+  return /^https:\/\/\S+$/.test(filled) && filled.length <= LIMITS.url ? filled : '';
+};
+
+/** `#rrggbb` as Discord's number. @param {unknown} hex */
+export const colorNumber = (hex) =>
+  /^#[0-9a-fA-F]{6}$/.test(String(hex)) ? parseInt(String(hex).slice(1), 16) : 0x8a5a2b;
+
+/** The characters of an embed Discord counts toward its 6000. @param {any} embed */
+const counted = (embed) =>
+  (embed.title?.length ?? 0) +
+  (embed.description?.length ?? 0) +
+  (embed.author?.name?.length ?? 0) +
+  (embed.footer?.text?.length ?? 0) +
+  (embed.fields ?? []).reduce(
+    (/** @type {number} */ n, /** @type {any} */ field) => n + field.name.length + field.value.length,
+    0,
+  );
+
+/** The characters a saved message's embeds hold toward Discord's 6000, before placeholders are filled. @param {any} message */
+export const messageSize = (message) =>
+  (message?.embeds ?? []).reduce(
+    (/** @type {number} */ n, /** @type {any} */ e) =>
+      n +
+      String(e.title ?? '').length +
+      String(e.description ?? '').length +
+      String(e.authorName ?? '').length +
+      String(e.footer ?? '').length +
+      (e.fields ?? []).reduce(
+        (/** @type {number} */ sum, /** @type {any} */ field) =>
+          sum + String(field.name ?? '').length + String(field.value ?? '').length,
+        0,
+      ),
+    0,
+  );
+
+/**
+ * One embed as Discord takes it, or null when it would be empty (Discord refuses an empty embed). `marked` fills
+ * the parts Discord reads markdown in; the author and footer, which it shows as typed, take `vars` as they are.
+ * @param {any} saved @param {Record<string, string>} vars @param {Record<string, string>} marked @param {number} nowMs
+ */
+function embedOf(saved, vars, marked, nowMs) {
+  const fill = (/** @type {unknown} */ text, /** @type {number} */ max) => fillSlots(text, marked).slice(0, max);
+  const plain = (/** @type {unknown} */ text, /** @type {number} */ max) => fillSlots(text, vars).slice(0, max);
+  /** @type {Record<string, any>} */
+  const embed = { color: colorNumber(saved.color) };
+  const authorName = plain(saved.authorName, LIMITS.author).trim();
+  if (authorName) {
+    embed.author = { name: authorName };
+    const url = linkOf(saved.authorUrl, vars);
+    const icon = linkOf(saved.authorIcon, vars);
+    if (url) embed.author.url = url;
+    if (icon) embed.author.icon_url = icon;
+  }
+  const title = fill(saved.title, LIMITS.title).trim();
+  if (title) {
+    embed.title = title;
+    const url = linkOf(saved.url, vars);
+    if (url) embed.url = url;
+  }
+  const description = fill(saved.description, LIMITS.description).trim();
+  if (description) embed.description = description;
+  const thumbnail = linkOf(saved.thumbnail, vars);
+  if (thumbnail) embed.thumbnail = { url: thumbnail };
+  const image = linkOf(saved.image, vars);
+  if (image) embed.image = { url: image };
+  // Discord refuses a field with no name or no value: an empty one is a zero-width space, and a field with neither goes
+  const fields = (Array.isArray(saved.fields) ? saved.fields : [])
+    .slice(0, LIMITS.fields)
+    .map((/** @type {any} */ field) => ({
+      name: fill(field.name, LIMITS.fieldName).trim(),
+      value: fill(field.value, LIMITS.fieldValue).trim(),
+      inline: field.inline !== false,
+    }))
+    .filter((field) => field.name || field.value)
+    .map((field) => ({ name: field.name || '​', value: field.value || '​', inline: field.inline }));
+  if (fields.length) embed.fields = fields;
+  const footer = plain(saved.footer, LIMITS.footer).trim();
+  if (footer) {
+    embed.footer = { text: footer };
+    const icon = linkOf(saved.footerIcon, vars);
+    if (icon) embed.footer.icon_url = icon;
+  }
+  if (saved.timestamp === true) embed.timestamp = new Date(nowMs).toISOString();
+  const shown = ['author', 'title', 'description', 'thumbnail', 'image', 'fields', 'footer'].some((k) => k in embed);
+  return shown ? embed : null;
+}
+
+/**
+ * What Discord is sent for a saved message: its words and its embeds, every placeholder filled, every link checked,
+ * and every one of Discord's limits held (the 6000 across the embeds by cutting the last descriptions first).
+ * `vars` are plain values; a name's markdown is escaped where Discord would read it. `content` is absent when there
+ * are no words; `embeds` is empty when there are none.
+ * @param {any} message @param {Record<string, string>} [vars] @param {number} [nowMs]
+ * @returns {{ content?: string, embeds: any[] }}
+ */
+export function messagePayload(message, vars = {}, nowMs = Date.now()) {
+  /** @type {Record<string, string>} */
+  const marked = Object.fromEntries(
+    Object.entries(vars).map(([key, value]) => [key, AS_IS.has(key) ? String(value) : escapeText(value)]),
+  );
+  const content = fillSlots(message?.content, marked).slice(0, LIMITS.content).trim();
+  const embeds = (Array.isArray(message?.embeds) ? message.embeds : [])
+    .slice(0, LIMITS.embeds)
+    .map((/** @type {any} */ saved) => embedOf(saved, vars, marked, nowMs))
+    .filter(Boolean);
+  let over = embeds.reduce((n, e) => n + counted(e), 0) - LIMITS.total;
+  for (let i = embeds.length - 1; over > 0 && i >= 0; i--) {
+    const description = embeds[i].description ?? '';
+    const cut = Math.min(description.length, over);
+    if (!cut) continue;
+    embeds[i].description = description.slice(0, description.length - cut);
+    if (!embeds[i].description) delete embeds[i].description;
+    over -= cut;
+  }
+  return { ...(content ? { content } : {}), embeds };
+}
+
+/** Whether a built message posts nothing: Discord refuses a message with no words and no embeds. @param {{ content?: string, embeds: any[] }} payload */
+export const payloadEmpty = (payload) => !payload.content && payload.embeds.length === 0;
+
+/** Whether a saved message would post anything at all. @param {any} message @param {Record<string, string>} [vars] */
+export const messageEmpty = (message, vars = {}) => payloadEmpty(messagePayload(message, vars, 0));
+
+/** A message of words alone, as a setting saved before embeds is read. @param {string} content */
+export const wordsMessage = (content) => ({ content, embeds: [] });

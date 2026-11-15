@@ -2,20 +2,18 @@
 // Welcome: a message when a member joins, a direct message, a goodbye, and roles on joining. Roles wait for a set
 // delay, or for a member to pass Discord's rules screening, since Discord refuses roles to a member still pending.
 
-import { directMessage, escapeText, fillTemplate, postTo } from './botKit.js';
+import { messagePayload, payloadEmpty } from '../../src/bot/messageLaw.js';
+import { directMessage, memberVars, postTo } from './botKit.js';
 
 /** The welcome rows the clock gives roles for, at most, a tick. */
 export const GIVES_A_TICK = 50;
 
-/** The slots a template can use, for this member. @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {any} user */
-async function slotsFor(ctx, guildId, user) {
-  const snap = await ctx.snapshot(guildId);
-  return {
-    user: `<@${user.id}>`,
-    name: escapeText(String(user.global_name || user.username || user.id)),
-    server: escapeText(snap?.name ?? 'the server'),
-    count: snap?.memberCount ?? 0,
-  };
+/**
+ * One of the welcome's messages as Discord is sent it, for this member.
+ * @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {any} user @param {any} message
+ */
+async function built(ctx, guildId, user, message) {
+  return messagePayload(message, memberVars(await ctx.snapshot(guildId), user), ctx.now());
 }
 
 /** Give a member each of the roles. @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {string} userId @param {string[]} roleIds */
@@ -28,15 +26,17 @@ export async function giveRoles(ctx, guildId, userId, roleIds) {
 /** @param {any} config @param {any} user */
 const rolesFor = (config, user) => (user?.bot ? config.botRoles : config.joinRoles) ?? [];
 
-/** Post the welcome for one member. @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {any} user @param {any} config */
+/**
+ * Post the welcome for one member. Answers what Discord made of it, or null when nothing was posted.
+ * @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {any} user @param {any} config
+ */
 async function welcome(ctx, guildId, user, config) {
-  const slots = await slotsFor(ctx, guildId, user);
-  if (config.joinMessage) {
-    await postTo(ctx.rest, config.joinChannel, {
-      content: fillTemplate(config.joinMessage, slots).slice(0, 2000),
-      allowed_mentions: config.joinPing ? { users: [String(user.id)] } : { parse: [] },
-    });
-  }
+  const payload = await built(ctx, guildId, user, config.joinMessage);
+  if (payloadEmpty(payload)) return null;
+  return postTo(ctx.rest, config.joinChannel, {
+    ...payload,
+    allowed_mentions: config.joinPing ? { users: [String(user.id)] } : { parse: [] },
+  });
 }
 
 /** @type {import('./botRegistry.js').ServerModule['events']} */
@@ -45,10 +45,9 @@ const events = {
     const guildId = String(data.guild_id);
     const user = data.user;
     await welcome(ctx, guildId, user, config);
-    if (config.dmMessage && !user.bot) {
-      await directMessage(ctx.rest, String(user.id), {
-        content: fillTemplate(config.dmMessage, await slotsFor(ctx, guildId, user)).slice(0, 2000),
-      });
+    if (!user.bot) {
+      const payload = await built(ctx, guildId, user, config.dmMessage);
+      if (!payloadEmpty(payload)) await directMessage(ctx.rest, String(user.id), payload);
     }
     const roles = rolesFor(config, user);
     if (!roles.length) return;
@@ -89,11 +88,8 @@ const events = {
       .prepare('DELETE FROM welcome_pending WHERE guild_id = ? AND user_id = ?')
       .bind(guildId, String(data.user.id))
       .run();
-    if (config.leaveMessage) {
-      await postTo(ctx.rest, config.leaveChannel, {
-        content: fillTemplate(config.leaveMessage, await slotsFor(ctx, guildId, data.user)).slice(0, 2000),
-      });
-    }
+    const payload = await built(ctx, guildId, data.user, config.leaveMessage);
+    if (!payloadEmpty(payload)) await postTo(ctx.rest, config.leaveChannel, payload);
   },
 };
 
@@ -125,8 +121,13 @@ export const welcomeModule = {
   actions: {
     async test(ctx, guildId, input, actor, config) {
       if (!config.joinChannel) return { ok: false, message: 'Choose a welcome channel first.' };
-      await welcome(ctx, guildId, { id: actor.id, username: actor.name }, { ...config, joinPing: false });
-      return { ok: true, message: 'A test welcome was posted.' };
+      const user = { id: actor.id, global_name: actor.name, avatar: actor.avatar ?? null };
+      if (payloadEmpty(await built(ctx, guildId, user, config.joinMessage)))
+        return { ok: false, message: 'The welcome message is empty.' };
+      const posted = await welcome(ctx, guildId, user, { ...config, joinPing: false });
+      return posted
+        ? { ok: true, message: 'A test welcome was posted.' }
+        : { ok: false, message: 'The bot could not post in that channel.' };
     },
   },
 };

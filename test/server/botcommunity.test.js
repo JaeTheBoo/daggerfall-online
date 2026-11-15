@@ -6,10 +6,12 @@ import { levelOf, levelsModule, publicBoard, rewardRoles, xpToNext } from '../..
 import { applyChoice, menuMessage, roleMenusModule } from '../../server-bot/src/botRoleMenus.js';
 import { emojiOf } from '../../server-bot/src/botKit.js';
 import { tagsModule } from '../../server-bot/src/botTags.js';
-import { announceModule, announcement, lastDue } from '../../server-bot/src/botAnnounce.js';
+import { announceModule, announcement, channelsOf, lastDue } from '../../server-bot/src/botAnnounce.js';
+import { blankEmbed, wordsMessage } from '../../src/bot/messageLaw.js';
 import { GUILD, MOD_ROLE, TARGET, TEXT_CHANNEL, interactionFrom, standGateway } from '../botRig.mjs';
 
 const WELCOME = '900000000000000033';
+const NEWS = '900000000000000034';
 const ROLE_A = '900000000000000041';
 const ROLE_B = '900000000000000042';
 const ROLE_C = '900000000000000043';
@@ -20,7 +22,7 @@ const join = (bot, id, extra = {}) => {
 };
 
 test('welcome: a join is greeted, pinging only the newcomer, told by DM, and given its roles', async () => {
-  const bot = await standGateway({ welcome: { joinChannel: WELCOME, leaveChannel: WELCOME, dmMessage: 'Read the rules, {name}.', joinRoles: [ROLE_A], botRoles: [ROLE_B] } });
+  const bot = await standGateway({ welcome: { joinChannel: WELCOME, leaveChannel: WELCOME, dmMessage: wordsMessage('Read the rules, {name}.'), joinRoles: [ROLE_A], botRoles: [ROLE_B] } });
   try {
     await join(bot, TARGET);
     const [hello] = bot.posts(WELCOME);
@@ -32,6 +34,43 @@ test('welcome: a join is greeted, pinging only the newcomer, told by DM, and giv
     assert.deepEqual(bot.discord.state.members.get('900000000000000150').roles, [ROLE_B], 'a bot gets the bots\' roles');
     await bot.send('GUILD_MEMBER_REMOVE', { guild_id: GUILD, user: author(TARGET) });
     assert.equal(bot.posts(WELCOME).at(-1).content, 'user12 left the server.');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('welcome: a card of embeds with the member\'s avatar; a name\'s markdown shown as typed; an empty message posts nothing', async () => {
+  const card = blankEmbed({ authorName: '{name}', authorIcon: '{avatar}', title: 'Welcome, {name}', thumbnail: '{avatar}', footer: '{server} - member {count}', timestamp: true });
+  const bot = await standGateway({ welcome: { joinChannel: WELCOME, leaveChannel: WELCOME, joinMessage: { content: '', embeds: [card, blankEmbed({ description: 'Read <#900000000000000033>.' })] }, leaveMessage: wordsMessage('') } });
+  try {
+    bot.clock.now = Date.UTC(2026, 10, 15, 12);
+    bot.discord.state.members.set(TARGET, { roles: [] });
+    await bot.send('GUILD_MEMBER_ADD', { guild_id: GUILD, user: author(TARGET, { username: 'dark_elf*', avatar: 'abc123' }), roles: [] });
+    const [hello] = bot.posts(WELCOME);
+    assert.equal(hello.content, undefined, 'no words, only the cards');
+    const avatar = `https://cdn.discordapp.com/avatars/${TARGET}/abc123.png?size=256`;
+    assert.deepEqual(hello.embeds[0], {
+      color: 0x8a5a2b,
+      author: { name: 'dark_elf*', icon_url: avatar },
+      title: 'Welcome, dark\\_elf\\*',
+      thumbnail: { url: avatar },
+      footer: { text: 'DFO Online - member 4' },
+      timestamp: '2026-11-15T12:00:00.000Z',
+    }, 'markdown is escaped in the title, which Discord reads it in, and not in the author or footer, which it does not');
+    assert.equal(hello.embeds[1].description, 'Read <#900000000000000033>.');
+    await bot.send('GUILD_MEMBER_REMOVE', { guild_id: GUILD, user: author(TARGET) });
+    assert.equal(bot.posts(WELCOME).length, 1, 'an empty goodbye is not sent');
+    const config = (await bot.ctx.config(GUILD, 'welcome')).config;
+    const actor = { id: '900000000000000160', name: 'Mac', avatar: null, roles: [], perms: 0n, owner: true };
+    assert.deepEqual(await welcomeModule.actions.test(bot.ctx, GUILD, {}, actor, config), { ok: true, message: 'A test welcome was posted.' });
+    assert.match(bot.posts(WELCOME).at(-1).embeds[0].thumbnail.url, /^https:\/\/cdn\.discordapp\.com\/embed\/avatars\/[0-5]\.png$/, 'no avatar: Discord\'s default');
+    const before = bot.posts(WELCOME).length;
+    await welcomeModule.events.GUILD_MEMBER_ADD(bot.ctx, { guild_id: GUILD, user: author('900000000000000161') }, { ...config, joinMessage: wordsMessage(' ') });
+    assert.equal(bot.posts(WELCOME).length, before, 'an empty welcome is not posted');
+    bot.discord.state.closed.add(WELCOME);
+    assert.equal((await welcomeModule.actions.test(bot.ctx, GUILD, {}, actor, config)).message, 'The bot could not post in that channel.');
+    const empty = { ...config, joinMessage: wordsMessage(' ') };
+    assert.equal((await welcomeModule.actions.test(bot.ctx, GUILD, {}, actor, empty)).message, 'The welcome message is empty.');
   } finally {
     bot.restore();
   }
@@ -202,7 +241,14 @@ test('role menus: publishing posts, then edits; a reactions menu reacts and answ
   }
 });
 
-const TAGS_ON = { prefix: '!', tags: [{ name: 'rules', reply: 'Be kind, {name}.', asCard: false, roles: [] }, { name: 'staff', reply: 'Staff only.', asCard: true, roles: [MOD_ROLE] }] };
+const TAGS_ON = {
+  prefix: '!',
+  tags: [
+    { name: 'rules', reply: wordsMessage('Be kind, {name}.'), roles: [] },
+    { name: 'staff', reply: { content: '', embeds: [blankEmbed({ description: 'Staff only.' })] }, roles: [MOD_ROLE] },
+    { name: 'blank', reply: wordsMessage(''), roles: [] },
+  ],
+};
 
 test('tags: the prefix calls a tag up as a reply; a tag kept to roles answers only them; /tag offers names as typed', async () => {
   const bot = await standGateway({ tags: TAGS_ON });
@@ -220,6 +266,10 @@ test('tags: the prefix calls a tag up as a reply; a tag kept to roles answers on
     assert.deepEqual((await tagsModule.command(bot.ctx, typing, config)).data.choices, [{ name: 'rules', value: 'rules' }]);
     const asked = await tagsModule.command(bot.ctx, interactionFrom(TARGET, { name: 'tag', options: [{ type: 3, name: 'name', value: 'rules' }] }), config);
     assert.equal(asked.data.content, 'Be kind, user12.');
+    await say('!blank');
+    assert.equal(bot.posts(TEXT_CHANNEL).length, 2, 'a tag with nothing to say posts nothing');
+    const blank = await tagsModule.command(bot.ctx, interactionFrom(TARGET, { name: 'tag', options: [{ type: 3, name: 'name', value: 'blank' }] }), config);
+    assert.equal(blank.data.content, 'That tag has no answer yet.');
   } finally {
     bot.restore();
   }
@@ -236,24 +286,55 @@ test('announcements: when each schedule falls due, in UTC', () => {
   assert.equal(lastDue({ repeat: 'never', at: '12:00' }, now), 0);
 });
 
-test('announcements: each falls due once, a stale one is skipped, and only the named mention is allowed', async () => {
-  const item = { name: 'news', channel: TEXT_CHANNEL, content: 'Patch day', title: 'v2', body: '', color: '#336699', image: '', ping: 'role', role: ROLE_A, repeat: 'daily', at: '12:00', weekday: '1' };
-  const message = announcement(item);
+const NEWS_ITEM = {
+  name: 'news',
+  channels: [TEXT_CHANNEL, NEWS, TEXT_CHANNEL],
+  message: { content: 'Patch day', embeds: [blankEmbed({ title: 'v2', color: '#336699', thumbnail: '{server_icon}', footer: '{server}' }), blankEmbed({ title: 'Fixes', fields: [{ name: 'Bugs', value: 'Fewer', inline: true }] })] },
+  ping: 'role',
+  role: ROLE_A,
+  repeat: 'daily',
+  at: '12:00',
+  weekday: '1',
+};
+
+test('announcements: words and embeds, the server filled in, and only the named mention allowed', () => {
+  const snap = { guildId: GUILD, name: 'DFO_Online', icon: 'ic0n' };
+  const message = announcement(NEWS_ITEM, snap, Date.UTC(2026, 10, 18));
   assert.equal(message.content, `<@&${ROLE_A}> Patch day`);
   assert.deepEqual(message.allowed_mentions, { roles: [ROLE_A] });
-  assert.deepEqual(announcement({ ...item, ping: 'none' }).allowed_mentions, { parse: [] });
-  const bot = await standGateway({ announce: { messages: [item] } });
+  assert.deepEqual(message.embeds.map((e) => e.title), ['v2', 'Fixes']);
+  assert.deepEqual(message.embeds[0].thumbnail, { url: `https://cdn.discordapp.com/icons/${GUILD}/ic0n.png?size=256` });
+  assert.deepEqual(message.embeds[0].footer, { text: 'DFO_Online' });
+  assert.deepEqual(announcement({ ...NEWS_ITEM, ping: 'none' }, snap, 0).allowed_mentions, { parse: [] });
+  assert.equal(announcement({ ...NEWS_ITEM, ping: 'everyone', message: wordsMessage('') }, snap, 0), null, 'a mention alone says nothing');
+  const cards = announcement({ ...NEWS_ITEM, ping: 'none', message: { content: '', embeds: NEWS_ITEM.message.embeds } }, snap, 0);
+  assert.equal('content' in cards, false, 'embeds alone carry no empty words');
+  assert.deepEqual(channelsOf(NEWS_ITEM), [TEXT_CHANNEL, NEWS], 'each channel once');
+});
+
+test('announcements: each falls due once in every channel it names, a stale one is skipped, and a refusing channel is told', async () => {
+  const bot = await standGateway({ announce: { messages: [NEWS_ITEM] } });
   try {
     bot.clock.now = Date.UTC(2026, 10, 18, 12, 5);
     await announceModule.minute(bot.ctx);
     await announceModule.minute(bot.ctx);
-    assert.equal(bot.posts(TEXT_CHANNEL).length, 1, 'sent once for the day');
+    assert.deepEqual([bot.posts(TEXT_CHANNEL).length, bot.posts(NEWS).length], [1, 1], 'sent once for the day, in each');
+    assert.deepEqual(bot.posts(NEWS)[0].embeds.map((e) => e.title), ['v2', 'Fixes']);
     bot.clock.now = Date.UTC(2026, 10, 19, 13, 0);
     await announceModule.minute(bot.ctx);
     assert.equal(bot.posts(TEXT_CHANNEL).length, 1, 'an hour late is skipped');
     const config = (await bot.ctx.config(GUILD, 'announce')).config;
-    assert.equal((await announceModule.actions.send(bot.ctx, GUILD, { name: 'news' }, {}, config)).message, 'Sent.');
-    assert.equal((await announceModule.actions.send(bot.ctx, GUILD, { name: 'none' }, {}, config)).ok, false);
+    const send = (name) => announceModule.actions.send(bot.ctx, GUILD, { name }, {}, config);
+    assert.deepEqual(await send('news'), { ok: true, message: 'Sent in 2 channels.' });
+    assert.equal((await send('none')).ok, false);
+    bot.discord.state.closed.add(NEWS);
+    assert.deepEqual(await send('news'), { ok: false, message: 'Sent in 1 of 2 channels. The bot could not post in the rest.' });
+    bot.discord.state.closed.add(TEXT_CHANNEL);
+    assert.deepEqual(await send('news'), { ok: false, message: 'The bot could not post in those channels.' });
+    const quiet = { messages: [{ ...NEWS_ITEM, message: wordsMessage('') }] };
+    assert.deepEqual(await announceModule.actions.send(bot.ctx, GUILD, { name: 'news' }, {}, quiet), { ok: false, message: 'It has nothing to say yet.' });
+    const nowhere = { messages: [{ ...NEWS_ITEM, channels: [] }] };
+    assert.deepEqual(await announceModule.actions.send(bot.ctx, GUILD, { name: 'news' }, {}, nowhere), { ok: false, message: 'Choose its channels first.' });
   } finally {
     bot.restore();
   }
@@ -261,16 +342,16 @@ test('announcements: each falls due once, a stale one is skipped, and only the n
 
 test('announcements: one saved for another server\'s channel is never sent - the bot reads only this server\'s channels back', async () => {
   const THEIRS = '800000000000000031';
-  const item = { name: 'spam', channel: TEXT_CHANNEL, content: 'Free gold', title: '', body: '', color: '#336699', image: '', ping: 'everyone', role: '', repeat: 'hourly', at: '12:05', weekday: '1' };
+  const item = { name: 'spam', channels: [TEXT_CHANNEL], message: wordsMessage('Free gold'), ping: 'everyone', role: '', repeat: 'hourly', at: '12:05', weekday: '1' };
   const bot = await standGateway({ announce: { messages: [item] } });
   try {
     // written straight into the store, as a save could have before the panel refused another server's channel
-    bot.db._raw.prepare("UPDATE guild_config SET config = json_set(config, '$.messages[0].channel', ?) WHERE module = 'announce'").run(THEIRS);
+    bot.db._raw.prepare("UPDATE guild_config SET config = json_set(config, '$.messages[0].channels[0]', ?) WHERE module = 'announce'").run(THEIRS);
     bot.dispatcher.forget(GUILD, 'announce');
     bot.clock.now = Date.UTC(2026, 10, 18, 12, 6);
     await announceModule.minute(bot.ctx);
     assert.equal(bot.posts(THEIRS).length, 0);
-    assert.equal((await bot.ctx.config(GUILD, 'announce')).config.messages[0].channel, '');
+    assert.deepEqual((await bot.ctx.config(GUILD, 'announce')).config.messages[0].channels, []);
   } finally {
     bot.restore();
   }

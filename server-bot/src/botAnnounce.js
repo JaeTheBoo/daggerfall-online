@@ -1,32 +1,27 @@
 // @ts-check
-// Announcements: messages and cards sent from the panel now, or on a schedule in UTC. Each scheduled one is sent once
-// for each time it falls due; a missed minute is caught up on the next, but a time more than a quarter hour gone is
-// skipped, so turning the module on never floods a channel with the past.
+// Announcements: a message with up to ten embeds, posted in each of its channels from the panel now, or on a schedule
+// in UTC. Each scheduled one is sent once for each time it falls due; a missed minute is caught up on the next, but a
+// time more than a quarter hour gone is skipped, so turning the module on never floods a channel with the past.
 
-import { colorOf, embed, postTo } from './botKit.js';
+import { messagePayload, payloadEmpty, serverIconUrl } from '../../src/bot/messageLaw.js';
+import { postTo } from './botKit.js';
 
 /** How late a scheduled announcement may still go out. */
 export const LATE_MAX_MS = 15 * 60_000;
 
-/** The message an announcement is sent as, with only the mention it names. @param {any} item */
-export function announcement(item) {
+/**
+ * The message an announcement is sent as, with only the mention it names, or null when it says nothing.
+ * @param {any} item @param {import('./botStore.js').Snapshot | null} snap @param {number} nowMs
+ */
+export function announcement(item, snap, nowMs) {
+  const vars = { server: snap?.name || 'the server', server_icon: serverIconUrl(snap?.guildId, snap?.icon) };
+  const payload = messagePayload(item.message, vars, nowMs);
+  if (payloadEmpty(payload)) return null;
   const ping = item.ping === 'everyone' ? '@everyone ' : item.ping === 'role' && item.role ? `<@&${item.role}> ` : '';
-  const card =
-    item.title || item.body || item.image
-      ? [
-          {
-            ...embed({
-              title: item.title || undefined,
-              description: item.body || undefined,
-              color: colorOf(item.color),
-            }),
-            ...(item.image ? { image: { url: item.image } } : {}),
-          },
-        ]
-      : [];
+  const content = `${ping}${payload.content ?? ''}`.trim().slice(0, 2000);
   return {
-    content: `${ping}${item.content ?? ''}`.trim().slice(0, 2000) || undefined,
-    embeds: card,
+    ...(content ? { content } : {}),
+    embeds: payload.embeds,
     allowed_mentions:
       item.ping === 'everyone'
         ? { parse: ['everyone'] }
@@ -34,6 +29,19 @@ export function announcement(item) {
           ? { roles: [item.role] }
           : { parse: [] },
   };
+}
+
+/** The channels an announcement is posted in, each once. @param {any} item @returns {string[]} */
+export const channelsOf = (item) => [...new Set((Array.isArray(item.channels) ? item.channels : []).filter(Boolean))];
+
+/**
+ * Post an announcement in each of its channels. Answers how many took it.
+ * @param {import('./botKit.js').BotCtx} ctx @param {string[]} channels @param {any} message
+ */
+async function postAll(ctx, channels, message) {
+  let posted = 0;
+  for (const channel of channels) if (await postTo(ctx.rest, channel, message)) posted++;
+  return posted;
 }
 
 /**
@@ -80,9 +88,12 @@ async function minute(ctx) {
   for (const row of servers.results ?? []) {
     const guildId = String(row.guild_id);
     const found = await ctx.config(guildId, 'announce');
+    const snap = await ctx.snapshot(guildId);
     for (const item of found?.config?.messages ?? []) {
       const due = lastDue(item, now);
-      if (!due || now - due > LATE_MAX_MS || !item.channel) continue;
+      const channels = channelsOf(item);
+      const message = announcement(item, snap, now);
+      if (!due || now - due > LATE_MAX_MS || !channels.length || !message) continue;
       const sent = await ctx.db
         .prepare('SELECT sent_at FROM announce_sent WHERE guild_id = ? AND name = ?')
         .bind(guildId, item.name)
@@ -92,7 +103,7 @@ async function minute(ctx) {
         .prepare('INSERT OR REPLACE INTO announce_sent (guild_id, name, sent_at) VALUES (?, ?, ?)')
         .bind(guildId, item.name, Math.floor(now / 1000))
         .run();
-      await postTo(ctx.rest, item.channel, announcement(item));
+      await postAll(ctx, channels, message);
     }
   }
 }
@@ -105,12 +116,19 @@ export const announceModule = {
     async send(ctx, guildId, input, actor, config) {
       const item = (config.messages ?? []).find((/** @type {any} */ candidate) => candidate.name === input.name);
       if (!item) return { ok: false, message: `There is no announcement named ${input.name}. Save it first.` };
-      if (!item.channel) return { ok: false, message: 'Choose its channel first.' };
-      if (!item.content && !item.title && !item.body) return { ok: false, message: 'It has nothing to say yet.' };
-      const posted = await postTo(ctx.rest, item.channel, announcement(item));
+      const channels = channelsOf(item);
+      if (!channels.length) return { ok: false, message: 'Choose its channels first.' };
+      const message = announcement(item, await ctx.snapshot(guildId), ctx.now());
+      if (!message) return { ok: false, message: 'It has nothing to say yet.' };
+      const posted = await postAll(ctx, channels, message);
+      if (posted === channels.length)
+        return { ok: true, message: channels.length > 1 ? `Sent in ${posted} channels.` : 'Sent.' };
       return posted
-        ? { ok: true, message: 'Sent.' }
-        : { ok: false, message: 'The bot could not post in that channel.' };
+        ? {
+            ok: false,
+            message: `Sent in ${posted} of ${channels.length} channels. The bot could not post in the rest.`,
+          }
+        : { ok: false, message: 'The bot could not post in those channels.' };
     },
   },
 };

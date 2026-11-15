@@ -64,12 +64,57 @@
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--iron); overflow-wrap: anywhere; }
     th { color: var(--brass); font-weight: 400; }
+    /* A message setting: the composer beside its live preview, one above the other where the window is narrow. */
+    .field.message { gap: 8px; }
+    .composer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .composer-editor { display: grid; gap: 12px; min-width: 0; }
+    .composer-preview { position: sticky; top: 12px; min-width: 0; display: grid; gap: 6px; }
+    .composer-embed { border: 2px solid var(--iron); padding: 8px 12px; display: grid; gap: 10px; }
+    .composer-embed > summary { cursor: pointer; color: var(--brass); overflow-wrap: anywhere; }
+    .composer-fields { display: grid; gap: 10px; }
+    .composer-field { display: grid; gap: 6px; border-top: 1px solid var(--iron); padding-top: 8px; }
+    .composer-slots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .field.inline-check { display: flex; align-items: center; gap: 8px; }
+    .field .count { float: right; }
+    .field-help.over, .count.over { color: #e8a598; }
+    input[type='color'] { width: 64px; height: 36px; padding: 2px; }
+    /* The preview, in Discord's own dark colours, so a card looks as it will in the channel. */
+    .preview { background: #313338; color: #dbdee1; border-radius: 4px; padding: 14px 16px; font: 15px/1.375 system-ui, 'Noto Sans', sans-serif; -webkit-font-smoothing: auto; overflow: hidden; }
+    .dmsg { display: flex; gap: 14px; }
+    .dmsg-avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--brass); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+    .dmsg-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
+    .dmsg-head { display: flex; align-items: baseline; gap: 6px; }
+    .dmsg-name { color: #f2f3f5; font-weight: 600; }
+    .dmsg-tag { background: #5865f2; color: #fff; font-size: 10px; font-weight: 600; padding: 1px 4px; border-radius: 3px; }
+    .dmsg-time { color: #949ba4; font-size: 12px; }
+    .dmsg-content { overflow-wrap: anywhere; }
+    .dmsg-empty { color: #949ba4; font-style: italic; margin: 0; }
+    .preview a { color: #00a8fc; text-decoration: none; }
+    .preview code { background: #1e1f22; padding: 0 3px; border-radius: 3px; font-family: monospace; font-size: 85%; }
+    .dmention { background: rgba(88, 101, 242, 0.3); color: #c9cdfb; border-radius: 3px; padding: 0 2px; }
+    .dembed { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; max-width: 520px; margin-top: 6px; background: #2b2d31; border-left: 4px solid var(--brass); border-radius: 4px; padding: 8px 16px 16px 12px; }
+    .dembed-main { display: grid; gap: 8px; min-width: 0; padding-top: 8px; }
+    .dembed-author { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #f2f3f5; }
+    .dembed-author a { color: #f2f3f5; }
+    .dembed-author-icon { width: 24px; height: 24px; border-radius: 50%; }
+    .dembed-title { font-weight: 600; color: #f2f3f5; overflow-wrap: anywhere; }
+    .dembed-description { font-size: 14px; overflow-wrap: anywhere; }
+    .dembed-fields { display: grid; gap: 8px; }
+    .dembed-row { display: flex; gap: 8px; }
+    .dembed-field { flex: 1; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+    .dembed-field-name { font-weight: 600; color: #f2f3f5; margin-bottom: 2px; }
+    .dembed-image { max-width: 100%; border-radius: 4px; }
+    .dembed-thumbnail { width: 80px; height: 80px; object-fit: contain; border-radius: 4px; margin-top: 8px; }
+    .dembed-footer { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #949ba4; }
+    .dembed-footer-icon { width: 20px; height: 20px; border-radius: 50%; }
+    @media (max-width: 860px) { .composer { grid-template-columns: 1fr; } .composer-preview { position: static; order: -1; } }
     @media (max-width: 560px) {
       main > section { padding: 0 12px 14px; }
       main > section > h2 { margin: 0 -12px 12px; padding: 10px 12px; }
       .list-row { grid-template-columns: 1fr; }
       .bar .who { order: 3; flex-basis: 100%; }
       table { font-size: 13px; }
+      .dembed-thumbnail { width: 56px; height: 56px; }
     }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>

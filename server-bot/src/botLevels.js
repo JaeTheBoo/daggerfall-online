@@ -4,16 +4,8 @@
 // the one before. A member earns from one message a cooldown, held in the Gateway object's memory so most messages
 // cost no database read at all.
 
-import {
-  embed,
-  escapeText,
-  fillTemplate,
-  directMessage,
-  optionOf,
-  postTo,
-  privateReply,
-  publicReply,
-} from './botKit.js';
+import { messagePayload, payloadEmpty } from '../../src/bot/messageLaw.js';
+import { embed, escapeText, directMessage, memberVars, optionOf, postTo, privateReply, publicReply } from './botKit.js';
 
 /** The most minutes one stay in voice can earn: a member who idles all night earns a night's cap, not a fortune. */
 export const VOICE_CAP_MIN = 360;
@@ -94,18 +86,16 @@ export async function award(ctx, guildId, user, amount, config, how = {}) {
   for (const role of take)
     await ctx.rest.del(`/guilds/${guildId}/members/${user.id}/roles/${role}`, { reason: `Level ${reached}` });
   if (reached > told && !how.quiet) {
-    const words = fillTemplate(config.levelMessage ?? '', {
-      user: `<@${user.id}>`,
-      name: escapeText(name),
-      level: reached,
-    }).slice(0, 2000);
+    const vars = { ...memberVars(await ctx.snapshot(guildId), user), name, level: String(reached) };
+    const payload = messagePayload(config.levelMessage, vars, ctx.now());
     // the member is pinged only where the server's setting says so
     const mentions = { users: config.levelUpPing === false ? [] : [String(user.id)] };
-    if (config.announce === 'dm') await directMessage(ctx.rest, String(user.id), { content: words });
+    if (payloadEmpty(payload)) return row;
+    if (config.announce === 'dm') await directMessage(ctx.rest, String(user.id), payload);
     else if (config.announce === 'channel')
-      await postTo(ctx.rest, config.announceChannel, { content: words, allowed_mentions: mentions });
+      await postTo(ctx.rest, config.announceChannel, { ...payload, allowed_mentions: mentions });
     else if (config.announce === 'same' && how.channelId)
-      await postTo(ctx.rest, how.channelId, { content: words, allowed_mentions: mentions });
+      await postTo(ctx.rest, how.channelId, { ...payload, allowed_mentions: mentions });
   }
   return row;
 }

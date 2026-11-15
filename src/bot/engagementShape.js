@@ -3,6 +3,7 @@
 // stat channels and feeds.
 
 import { CHANNEL_KIND } from './botConfigLaw.js';
+import { messageField } from './messageLaw.js';
 
 /** @param {string} label @param {string} [help] @returns {import('./botConfigLaw.js').ChannelField} */
 const text = (label, help) => ({
@@ -204,13 +205,11 @@ export const BIRTHDAYS_SHAPE = {
   edit: 'manager',
   schema: {
     channel: text('Birthday channel'),
-    message: {
-      type: 'text',
-      label: 'Message',
-      help: 'You can use {user} and {name}.',
-      max: 500,
-      default: 'Happy birthday, {user}!',
-    },
+    message: messageField('Message', {
+      help: 'The member is mentioned before it when Mention the member is on.',
+      vars: ['user', 'name', 'server', 'avatar'],
+      embeds: [{ color: '#d9a33c', description: 'Happy birthday, {user}!' }],
+    }),
     role: { type: 'role', label: 'Role for the day', default: '' },
     hour: { type: 'int', label: 'Hour to wish them (UTC)', min: 0, max: 23, default: 9 },
     pingMember: { type: 'bool', label: 'Mention the member', default: true },

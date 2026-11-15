@@ -3,6 +3,8 @@
 // draws its forms from it. One description per field means a setting cannot be valid in the panel and refused by the
 // bot, or the other way round.
 
+import { LIMITS, MESSAGE_SCHEMA, messageSize, wordsMessage } from './messageLaw.js';
+
 /** Discord's channel types a picker may offer. */
 export const CHANNEL_KIND = Object.freeze({ TEXT: 0, VOICE: 2, CATEGORY: 4, ANNOUNCEMENT: 5, STAGE: 13, FORUM: 15 });
 /**
@@ -19,9 +21,10 @@ const SNOWFLAKE = /^\d{17,20}$/;
  * @typedef {FieldBase & { type: 'enum', values: ReadonlyArray<{ value: string, label: string }>, default: string }} EnumField
  * @typedef {FieldBase & { type: 'list', of: Field, max: number, default: any[] }} ListField
  * @typedef {FieldBase & { type: 'group', fields: Record<string, Field> }} GroupField
+ * @typedef {FieldBase & { type: 'message', vars: string[], default: { content: string, embeds: any[] } }} MessageField
  */
 export const TEXT_HARD_MAX = 4000;
-/** @typedef {BoolField | IntField | TextField | ChannelField | RoleField | EnumField | ListField | GroupField} Field */
+/** @typedef {BoolField | IntField | TextField | ChannelField | RoleField | EnumField | ListField | GroupField | MessageField} Field */
 /** @typedef {Record<string, Field>} Schema */
 /** @typedef {{ path: string, message: string }} FieldError */
 /** The most characters a text setting, and entries a list setting, may hold, whatever its own bound says. */
@@ -30,7 +33,7 @@ export const LIST_HARD_MAX = 250;
 /** @param {Field} field @returns {any} */
 export function fieldDefault(field) {
   if (field.type === 'group') return defaults(field.fields);
-  if (field.type === 'list') return structuredClone(field.default);
+  if (field.type === 'list' || field.type === 'message') return structuredClone(field.default);
   return field.default;
 }
 
@@ -126,6 +129,15 @@ function checkField(field, value, path, errors, lenient = false) {
     }
     case 'group':
       return checkGroup(field.fields, value, path, errors, lenient);
+    case 'message': {
+      // words and up to ten embeds, each part to Discord's own bound, and the embeds together to its 6000; a
+      // setting saved as words alone reads back as a message of those words
+      const held = lenient && typeof value === 'string' ? wordsMessage(value) : value;
+      const message = checkGroup(MESSAGE_SCHEMA, held, path, errors, lenient);
+      if (!lenient && messageSize(message) > LIMITS.total)
+        return bad(`The embeds hold at most ${LIMITS.total} characters together.`);
+      return message;
+    }
     default:
       return bad('Unknown setting.');
   }

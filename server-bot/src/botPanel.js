@@ -285,6 +285,7 @@ async function moduleAction(ctx, request, snap, mod, actionId, level, user) {
   const actor = {
     id: user.id,
     name: user.globalName || user.username,
+    avatar: user.avatar,
     roles: Array.isArray(roles) ? roles : [],
     perms,
     owner,

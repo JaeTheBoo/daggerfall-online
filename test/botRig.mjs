@@ -234,6 +234,8 @@ export function guildDiscord() {
     messages: new Map(),
     deleted: [],
     calls: [],
+    // channels the bot may not post in, as Discord answers a missing permission
+    closed: new Set(),
   };
   const ok = (json, status = 200) => new Response(json === undefined ? null : JSON.stringify(json), { status, headers: { 'content-type': 'application/json' } });
   const gone = (code) => ok({ code, message: 'Unknown' }, 404);
@@ -269,6 +271,7 @@ export function guildDiscord() {
     ['GET', /^\/guilds\/\d+\/bans$/, () => ok([...state.bans.keys()].map((id) => ({ user: { id, username: `user${id.slice(-2)}` }, reason: 'r' })))],
     ['POST', /^\/users\/@me\/channels$/, (m, body) => ok({ id: `dm${body.recipient_id}` })],
     ['POST', /^\/channels\/([\w]+)\/messages$/, (m, body) => {
+      if (state.closed.has(m[1])) return ok({ code: 50013, message: 'Missing Permissions' }, 403);
       const message = { id: String(9_000_000 + state.posts.length), channel: m[1], ...body };
       if (m[1].startsWith('dm')) state.dms.push({ to: m[1].slice(2), ...body });
       else state.posts.push(message);

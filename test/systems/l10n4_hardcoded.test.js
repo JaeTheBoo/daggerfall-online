@@ -878,15 +878,17 @@ const HARDCODED = {
   'src/bot/antiraidShape.js': 18,
   'src/bot/botAccessLaw.js': 4,   // why a role cannot be named in the settings, said on the panel
   'src/bot/automodShape.js': 29,
-  'src/bot/botConfigLaw.js': 12,
+  'src/bot/botConfigLaw.js': 13,
   'src/bot/botModules.js': 12,
-  'src/bot/communityShape.js': 81,
+  'src/bot/communityShape.js': 71,
   'src/bot/engagementShape.js': 68,
   'src/bot/logsShape.js': 7,
+  'src/bot/messageLaw.js': 9,     // an embed's part names, drawn on the panel from the shared shape
   'src/bot/moderationShape.js': 23,
   'src/panel/panelApi.js': 1,
   'src/panel/panelForm.js': 1,
   'src/panel/panelMain.js': 32,
+  'src/panel/panelMessage.js': 16, // the composer's buttons and the preview's own words
   'src/panel/panelParts.js': 4,
   'src/net/rankLaw.js': 2,   // the Discord ranks' titles, proper names, worn in the journal's cards in Discord
 };

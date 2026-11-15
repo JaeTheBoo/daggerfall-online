@@ -52,7 +52,7 @@ export const SERVER_MODULES = Object.freeze(
   ]),
 );
 /** @typedef {import('./botKit.js').BotCtx} BotCtx */
-/** @typedef {{ id: string, name: string, roles: string[], perms: bigint, owner: boolean }} Actor */
+/** @typedef {{ id: string, name: string, avatar?: string | null, roles: string[], perms: bigint, owner: boolean }} Actor */
 /** @typedef {(ctx: BotCtx, data: any, config: any) => Promise<void>} EventHandler */
 /** @typedef {(ctx: BotCtx, interaction: any, config: any) => Promise<any>} CommandHandler */
 /** @typedef {(ctx: BotCtx, interaction: any, words: string[], config: any) => Promise<any>} ComponentHandler */
