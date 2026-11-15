@@ -22,9 +22,11 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "cf89edbe3e57": []
  },
  "carry": {
+  "2dc4edbf171b": [],
   "8ea4f30c913a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -73,9 +75,11 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "aecef836c306": []
  },
  "dance": {
+  "8d87344deebf": [],
   "e5c6097301a4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -100,6 +104,7 @@
   ]
  },
  "drink": {
+  "47b6b2fbb84b": [],
   "8824c5e32b0f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -125,6 +130,7 @@
   ]
  },
  "gesture": {
+  "729b9a78dfff": [],
   "a0eadf1dc1d2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -149,6 +155,7 @@
   ]
  },
  "hold": {
+  "030125077d8f": [],
   "d2310aebe29d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -195,7 +202,8 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "245f4093af8a": []
  },
  "idle": {
   "2ebd5dcf473a": [
@@ -219,9 +227,11 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "4c88b8677342": []
  },
  "juggle": {
+  "63155174ca89": [],
   "860e9e814112": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -247,6 +257,7 @@
   ]
  },
  "kneel": {
+  "acfa2b1f0d94": [],
   "bc949476b59d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -271,6 +282,7 @@
   ]
  },
  "lean_cane": {
+  "897a4e75f67e": [],
   "8c2b02d273dd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -296,6 +308,7 @@
   ]
  },
  "play_flute": {
+  "3f4b5e2a6bdc": [],
   "b1145a71f92d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -321,6 +334,7 @@
   ]
  },
  "play_lute": {
+  "a44a9b3495c7": [],
   "b21cad542174": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -368,7 +382,8 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "e9f985599761": []
  },
  "play_tambourine": {
   "77cbd218dd2b": [
@@ -393,9 +408,11 @@
    "tall_boots",
    "tambourine",
    "vest"
-  ]
+  ],
+  "ac88417ad751": []
  },
  "pray": {
+  "eaf963158c12": [],
   "eff51717e86f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -420,6 +437,7 @@
   ]
  },
  "smith": {
+  "5324727179ce": [],
   "70d295fd64fb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -468,6 +486,7 @@
    "short_tunic_drape",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "3bd4ecf371ce": []
  }
 }

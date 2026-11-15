@@ -1,5 +1,6 @@
 {
  "beg": {
+  "5812304518e0": [],
   "ac8443142020": [
    "belt",
    "boots",
@@ -24,6 +25,7 @@
   ]
  },
  "carry": {
+  "2895cbfc5eb8": [],
   "375d8f25cfdf": [
    "belt",
    "boots",
@@ -70,7 +72,8 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "f7f758153b4d": []
  },
  "dance": {
   "23d19b81e568": [
@@ -93,7 +96,8 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "6a7d6c063f34": []
  },
  "drink": {
   "74796929f91c": [
@@ -117,9 +121,11 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "d8974a9ed18d": []
  },
  "gesture": {
+  "0b5e785ec06e": [],
   "9f56877b1e00": [
    "belt",
    "boots",
@@ -164,7 +170,8 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "7e98457dc3e2": []
  },
  "horseidle": {
   "21a5f84194f7": [
@@ -187,9 +194,11 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "33f06b1d6b87": []
  },
  "idle": {
+  "b5840a7f5769": [],
   "f2945f03f29a": [
    "belt",
    "boots",
@@ -213,6 +222,7 @@
   ]
  },
  "juggle": {
+  "6d0459318771": [],
   "e883e6dab0ce": [
    "belt",
    "boots",
@@ -257,9 +267,11 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "d1ca70b71e73": []
  },
  "lean_cane": {
+  "20adeb7c9862": [],
   "ad16db56202e": [
    "belt",
    "boots",
@@ -284,6 +296,7 @@
   ]
  },
  "play_flute": {
+  "97cfd87a3208": [],
   "9ac4a3374880": [
    "belt",
    "boots",
@@ -308,6 +321,7 @@
   ]
  },
  "play_lute": {
+  "4394cbfbf1eb": [],
   "84a2467bb699": [
    "belt",
    "boots",
@@ -353,7 +367,8 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "ea37923ffff4": []
  },
  "play_tambourine": {
   "e2f90de0b3db": [
@@ -377,7 +392,8 @@
    "tall_boots",
    "tambourine",
    "vest"
-  ]
+  ],
+  "f6f8b8934f0c": []
  },
  "pray": {
   "7e2b2b949d64": [
@@ -400,9 +416,11 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "c3481ed17786": []
  },
  "smith": {
+  "11ccb656b93d": [],
   "35447f30898a": [
    "belt",
    "boots",
@@ -449,6 +467,7 @@
    "shoes",
    "tall_boots",
    "vest"
-  ]
+  ],
+  "29b8727c5238": []
  }
 }
