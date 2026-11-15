@@ -264,7 +264,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -400,7 +399,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cb53813e096b": []
+  "cb53813e096b": [
+   "reversible_tunic_plated"
+  ]
  },
  "attack_staff": {
   "13b184045a97": [
@@ -646,7 +647,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -708,10 +708,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8475f7f25435": []
+  "8475f7f25435": [
+   "reversible_tunic_plated"
+  ]
  },
  "attack_sword": {
-  "e61effc2884e": [],
+  "e61effc2884e": [
+   "reversible_tunic_plated"
+  ],
   "fbd776ce262a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -976,7 +980,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -1388,7 +1391,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -1507,10 +1509,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a5001c3ffbd0": []
+  "a5001c3ffbd0": [
+   "reversible_tunic_plated"
+  ]
  },
  "bow": {
-  "4b0e95192224": [],
+  "4b0e95192224": [
+   "reversible_tunic_plated"
+  ],
   "5ed550f99b77": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1782,7 +1788,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "sheath_crossbow_dwarven",
@@ -1898,7 +1903,9 @@
   ]
  },
  "braceready": {
-  "45b69af8335c": [],
+  "45b69af8335c": [
+   "reversible_tunic_plated"
+  ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2146,7 +2153,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -2225,7 +2231,9 @@
   ]
  },
  "bracerun": {
-  "57a236e1cfc3": [],
+  "57a236e1cfc3": [
+   "reversible_tunic_plated"
+  ],
   "cdc212493a0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2474,7 +2482,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -2674,7 +2681,9 @@
   ]
  },
  "braceshot": {
-  "09ac727a4bf1": [],
+  "09ac727a4bf1": [
+   "reversible_tunic_plated"
+  ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2922,7 +2931,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -3248,7 +3256,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -3325,10 +3332,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "885aa121e547": []
+  "885aa121e547": [
+   "reversible_tunic_plated"
+  ]
  },
  "breathe": {
-  "4ca54fa9870f": [],
+  "4ca54fa9870f": [
+   "reversible_tunic_plated"
+  ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3615,7 +3626,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -4010,7 +4020,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -4061,7 +4070,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8489418765b8": []
+  "8489418765b8": [
+   "reversible_tunic_plated"
+  ]
  },
  "carry": {
   "147ad2406b1c": [
@@ -4105,7 +4116,9 @@
   "4466782b9d0a": []
  },
  "cast": {
-  "29446f8315d4": [],
+  "29446f8315d4": [
+   "reversible_tunic_plated"
+  ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4350,7 +4363,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -4879,7 +4891,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -5002,7 +5013,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c12ecafe74cc": []
+  "c12ecafe74cc": [
+   "reversible_tunic_plated"
+  ]
  },
  "climb": {
   "062f152f4ddc": [
@@ -5249,7 +5262,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -5446,7 +5458,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d11249bc916c": []
+  "d11249bc916c": [
+   "reversible_tunic_plated"
+  ]
  },
  "crouch": {
   "d81d788f0c27": []
@@ -5757,7 +5771,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -6012,10 +6025,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5088905a12a6": []
+  "5088905a12a6": [
+   "reversible_tunic_plated"
+  ]
  },
  "crouch_walk": {
-  "904ebb38b668": [],
+  "904ebb38b668": [
+   "reversible_tunic_plated"
+  ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6321,7 +6338,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -6931,7 +6947,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -7220,7 +7235,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "reversible_tunic_plated"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7264,7 +7281,9 @@
   "43badc39eaa8": []
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "reversible_tunic_plated"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7578,7 +7597,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -8172,7 +8190,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -8292,10 +8309,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "af84c8638649": []
+  "af84c8638649": [
+   "reversible_tunic_plated"
+  ]
  },
  "gunready": {
-  "21f1433630e6": [],
+  "21f1433630e6": [
+   "reversible_tunic_plated"
+  ],
   "515a39e48d95": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8539,7 +8560,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -8594,7 +8614,9 @@
   ]
  },
  "gunreload": {
-  "20c6b6b4d6f8": [],
+  "20c6b6b4d6f8": [
+   "reversible_tunic_plated"
+  ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8838,7 +8860,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -9137,7 +9158,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "sheath_axe",
@@ -9311,7 +9331,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f60ba0107871": []
+  "f60ba0107871": [
+   "reversible_tunic_plated"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
@@ -9557,7 +9579,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -9610,7 +9631,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "72d1b26b5cd3": []
+  "72d1b26b5cd3": [
+   "reversible_tunic_plated"
+  ]
  },
  "gunwalk": {
   "52383aa33faf": [
@@ -9856,7 +9879,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -9909,10 +9931,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "582e054ad6dc": []
+  "582e054ad6dc": [
+   "reversible_tunic_plated"
+  ]
  },
  "hang": {
-  "0a596047685f": [],
+  "0a596047685f": [
+   "reversible_tunic_plated"
+  ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10157,7 +10183,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -10397,7 +10422,9 @@
   "a01e5dba24d1": []
  },
  "horsegallop": {
-  "312691a9d61e": [],
+  "312691a9d61e": [
+   "reversible_tunic_plated"
+  ],
   "634ab4339d1b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10647,7 +10674,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "sheath_axe",
@@ -11083,7 +11109,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "sheath_axe",
@@ -11268,7 +11293,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "203178d76e23": []
+  "203178d76e23": [
+   "reversible_tunic_plated"
+  ]
  },
  "horsewalk": {
   "09c2fffc0d1f": [
@@ -11520,7 +11547,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "sheath_axe",
@@ -11705,10 +11731,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ab1365579849": []
+  "ab1365579849": [
+   "reversible_tunic_plated"
+  ]
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "reversible_tunic_plated"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11996,7 +12026,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -12233,7 +12262,9 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "reversible_tunic_plated"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12504,7 +12535,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "sheath_crossbow_dwarven",
@@ -12633,7 +12663,9 @@
   ]
  },
  "hurt_staff": {
-  "537db983e46c": [],
+  "537db983e46c": [
+   "reversible_tunic_plated"
+  ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12877,7 +12909,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -12941,7 +12972,9 @@
   ]
  },
  "idle": {
-  "87e1f6bba91c": [],
+  "87e1f6bba91c": [
+   "reversible_tunic_plated"
+  ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13227,7 +13260,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -13731,7 +13763,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "sheath_crossbow_dwarven",
@@ -13858,7 +13889,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "reversible_tunic_plated"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -14104,7 +14137,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -14166,7 +14198,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "reversible_tunic_plated"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
@@ -14515,7 +14549,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -14770,7 +14803,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "reversible_tunic_plated"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -15101,7 +15136,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -15298,7 +15332,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "reversible_tunic_plated"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -15564,7 +15600,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -15684,10 +15719,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "reversible_tunic_plated"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "reversible_tunic_plated"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15974,7 +16013,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -16099,7 +16137,9 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "reversible_tunic_plated"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16370,7 +16410,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -16423,7 +16462,9 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "reversible_tunic_plated"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16669,7 +16710,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -16798,7 +16838,9 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "reversible_tunic_plated"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17044,7 +17086,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -17419,7 +17460,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -17617,7 +17657,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c20c7171abef": []
+  "c20c7171abef": [
+   "reversible_tunic_plated"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
@@ -17865,7 +17907,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -17992,10 +18033,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "76f53b9b1836": []
+  "76f53b9b1836": [
+   "reversible_tunic_plated"
+  ]
  },
  "pistolwalk": {
-  "35fb4c6f8696": [],
+  "35fb4c6f8696": [
+   "reversible_tunic_plated"
+  ],
   "6f6e6797252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18241,7 +18286,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -18370,7 +18414,9 @@
   ]
  },
  "play_flute": {
-  "038105065a7c": [],
+  "038105065a7c": [
+   "reversible_tunic_plated"
+  ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18615,7 +18661,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -18912,7 +18957,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -18963,7 +19007,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "be984b07b23c": []
+  "be984b07b23c": [
+   "reversible_tunic_plated"
+  ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
@@ -19210,7 +19256,6 @@
    "recorder",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -19261,7 +19306,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "reversible_tunic_plated"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
@@ -19507,7 +19554,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "shirt_long_deep",
@@ -19559,7 +19605,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d6e9bcf6edb6": []
+  "d6e9bcf6edb6": [
+   "reversible_tunic_plated"
+  ]
  },
  "pray": {
   "69b0d2b953e7": [
@@ -19907,7 +19955,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -20206,13 +20253,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "reversible_tunic_plated"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
  },
  "shimmy": {
-  "7b84cc294ea3": [],
+  "7b84cc294ea3": [
+   "reversible_tunic_plated"
+  ],
   "fe96252c9358": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20457,7 +20508,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
@@ -20662,7 +20712,9 @@
   "35d72cf3ec45": []
  },
  "slash": {
-  "0cbd10c22e0a": [],
+  "0cbd10c22e0a": [
+   "reversible_tunic_plated"
+  ],
   "4486ad844a02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20926,7 +20978,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -21377,7 +21428,6 @@
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -21622,7 +21672,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "reversible_tunic_plated"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21666,7 +21718,9 @@
   "f6c1057c71b3": []
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "reversible_tunic_plated"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21953,7 +22007,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -22078,7 +22131,9 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "reversible_tunic_plated"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22365,7 +22420,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -22496,7 +22550,9 @@
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "reversible_tunic_plated"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22780,7 +22836,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
@@ -22894,7 +22949,9 @@
   ]
  },
  "twinmarch": {
-  "45ef831691d3": [],
+  "45ef831691d3": [
+   "reversible_tunic_plated"
+  ],
   "cc2846b302b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23178,7 +23235,6 @@
    "priestess_robes_plated",
    "reversible_tunic",
    "reversible_tunic_drape",
-   "reversible_tunic_plated",
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",

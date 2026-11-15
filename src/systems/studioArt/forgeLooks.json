@@ -193923,47 +193923,25 @@
      }
     },
     "reversible_tunic_plated": {
-     "breathe": {
-      "cell": [
-       56,
-       112
-      ],
-      "frames": 4,
-      "root": [
-       28,
-       108
-      ]
-     },
-     "horsegallop": {
-      "cell": [
-       73,
-       113
-      ],
-      "frames": 8,
-      "root": [
-       37,
-       156
-      ]
-     },
      "horseidle": {
       "cell": [
-       71,
+       70,
        104
       ],
       "frames": 1,
       "root": [
-       36,
+       35,
        155
       ]
      },
      "horsewalk": {
       "cell": [
-       71,
+       70,
        105
       ],
       "frames": 8,
       "root": [
-       36,
+       35,
        156
       ]
      }
@@ -241021,26 +240999,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -241049,12 +241026,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "sandals": [
      "walk",
