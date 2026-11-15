@@ -1,0 +1,62 @@
+[
+  {
+    "name": "PROPS-unregistered",
+    "file": "src/world/props/propForge.js",
+    "old": "    if (PROP_ROLES[/** @type {keyof typeof PROP_ROLES} */ (id)])",
+    "new": "    if (id < 0)",
+    "tests": [
+      "test/world/props/props.test.js"
+    ],
+    "why": "the classic models stand, the forged ones never asked for"
+  },
+  {
+    "name": "PROPS-seat-anywhere",
+    "file": "src/world/props/propForge.js",
+    "old": "      seatTop = fit.y0 + clamp(PROP_SEAT_M, fit.H * 0.3, fit.H * 0.6),",
+    "new": "      seatTop = fit.y0 + fit.H * 0.6,",
+    "tests": [
+      "test/world/props/props.test.js"
+    ],
+    "why": "a chair sat in the air or the floor"
+  },
+  {
+    "name": "PROPS-four-doors-never",
+    "file": "src/world/props/propForge.js",
+    "old": "    const doors = fit.L > 2.4 ? 4 : 2,",
+    "new": "    const doors = 2,",
+    "tests": [
+      "test/world/props/props.test.js"
+    ],
+    "why": "a wide wardrobe two broad doors"
+  },
+  {
+    "name": "PROPS-long-table-sags",
+    "file": "src/world/props/propForge.js",
+    "old": "    const along =\n      fit.L > 2.6\n        ? [fit.x0 + inset, (fit.x0 + fit.x1 - leg) / 2, fit.x1 - inset - leg]\n        : [fit.x0 + inset, fit.x1 - inset - leg];",
+    "new": "    const along = [fit.x0 + inset, fit.x1 - inset - leg];",
+    "tests": [
+      "test/world/props/props.test.js"
+    ],
+    "why": "a four-metre table on four legs"
+  },
+  {
+    "name": "PROPS-pictures-unworn",
+    "file": "src/world/props/propForge.js",
+    "old": "  FAMILIES[role](add, frame(measure), /** @type {any} */ (measure.looks.length ? measure.looks : [PROP_WOOD]));",
+    "new": "  FAMILIES[role](add, frame(measure), /** @type {any} */ ([PROP_WOOD]));",
+    "tests": [
+      "test/world/props/props.test.js"
+    ],
+    "why": "every piece one plank"
+  },
+  {
+    "name": "PROPS-uv-unscaled",
+    "file": "src/world/props/propForge.js",
+    "old": "    return [(across * PROP_TEXELS_M) / wide, (-upward * PROP_TEXELS_M) / tall];",
+    "new": "    return [across, -upward];",
+    "tests": [
+      "test/world/props/props.test.js"
+    ],
+    "why": "pictures laid at a texel a metre"
+  }
+]

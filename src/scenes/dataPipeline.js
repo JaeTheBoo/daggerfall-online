@@ -21,6 +21,7 @@ import { classicRecordRgba } from '../formats/derivedTexture.js';   // WD2: a mo
 import { setDfLookPalette } from '../world/dfLook.js';   // DF-LOOK: the port's own painted pictures in this palette's colours
 import { customModelBuilt, customAliasFor, aliasSubMeshes, customModelNeeds } from '../world/customModels.js';   // DS1: models no ARCH3D carries; WD3: a classic model with its pictures swapped
 import { registerChestModels } from '../world/chestModel.js';   // CHEST3D: the owner's chest over ARCH3D's three, on the model door
+import { registerPropModels } from '../world/props/propForge.js';   // the Prop Forge's furniture over ARCH3D's, on the same door
 import { dyeToken, changeDyeBitmap } from '../characters/dyes.js';   // DW3: the per-dye UI variant; DYE-ICON: and the classic arm's ChangeDye
 import { ROTOR, MACHINERY, MACHINERY_MODEL_ID, MACHINERY_CHILDREN, PLANK_GEAR, ROLLER } from '../world/windmillMesh.js';   // WM2b/WM2d/WM4b: the vendored mill and its machinery, uploaded like any other model
 import { skinnedBody } from '../world/windmills.js';   // WM2e: its walls and roof follow the climate
@@ -37,6 +38,7 @@ export { LAST_CLASSIC_TEXTURE_ARCHIVE };   // DS1's, kept here for its importers
 
 export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes }) {
   registerChestModels();   // CHEST3D: before any chest is asked for
+  registerPropModels();   // before any piece is asked for
   const textureFiles = new Map();
   const texturePromises = new Map();
   // WL1 (render/windowLight.js): which pictures may hold glass, asked before they are up - a mesh measures its windows at
@@ -474,15 +476,21 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
   /** WD3: an alias's mesh - its classic model's geometry and UVs (sized by the classic pictures, which a swapped
    *  picture keeps), the swap laid on, then an ordinary model under the alias's own id. No classic model, no mesh. */
   async function buildAliasMesh(modelIdNum, alias) {
-    const index = arch.getRecordIndex(alias.model);
-    if (index === -1) { gpuMeshes.set(modelIdNum, null); return null; }
-    const dfMesh = patchSeams(alias.model, arch.getMesh(index));
-    for (const sm of dfMesh.subMeshes) await getTexture(sm.textureArchive);
-    const classic = dfMeshToModel(dfMesh, getTextureSize);
+    // a piece the Prop Forge stands (world/props/propForge.js) is the alias's base too, the swap laid on it
+    const classic = (await customModelBuilt(alias.model, { classicModel: classicModelOf })) ?? (await classicAliasBase(alias.model));
+    if (!classic) { gpuMeshes.set(modelIdNum, null); return null; }
     const model = { ...classic, subMeshes: aliasSubMeshes(classic.subMeshes, alias.remap) };
     const gpu = await uploadModel(modelIdNum, model);
     cpuModels.set(modelIdNum, { modelIdNum, positions: model.positions, indices: model.indices, subMeshes: model.subMeshes, doors: model.doors, normals: model.normals, uvs: model.uvs });
     return gpu;
+  }
+  /** An alias's classic base: its ARCH3D model, seams patched, its pictures up - or null where the archive has none. */
+  async function classicAliasBase(id) {
+    const index = arch.getRecordIndex(id);
+    if (index === -1) return null;
+    const dfMesh = patchSeams(id, arch.getMesh(index));
+    for (const sm of dfMesh.subMeshes) await getTexture(sm.textureArchive);
+    return dfMeshToModel(dfMesh, getTextureSize);
   }
   /** WM2b: THE WINDMILL ROTOR, uploaded once per scene.
    *

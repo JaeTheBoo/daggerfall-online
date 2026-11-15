@@ -2560,6 +2560,10 @@
 !/src/world/prefabColliders.js
 !/src/world/prefabNode.js
 !/src/world/propBodies.js
+!/src/world/props/
+/src/world/props/*
+!/src/world/props/propForge.js
+!/src/world/props/propTable.js
 !/src/world/puddleDry.js
 !/src/world/puddleMask.js
 !/src/world/quat.js
@@ -3137,6 +3141,7 @@
 !/tools/profReticleProbe.mjs
 !/tools/profileProbe.mjs
 !/tools/profileSlotsProbe.mjs
+!/tools/propBoxes.mjs
 !/tools/protoRenderGate.mjs
 !/tools/qlCheck.mjs
 !/tools/qlFormat.mjs

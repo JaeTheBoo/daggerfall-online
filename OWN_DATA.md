@@ -3,7 +3,7 @@
 ## Leaving ARENA2: the plan
 
 **Project:** DFO Online
-**Status:** Phase 1 (the dungeons) stands in the world; phase 2 (props by role) is next.
+**Status:** Phase 1 (the dungeons) stands in the world; phase 2 (props by role) is under way.
 **Measured on:** the freeware ARENA2 (`tools/fetch-data.sh`), with the game's own readers.
 **Label:** OWN1.
 
@@ -74,9 +74,10 @@ census of its part (section 5) is zero.
 1. **Dungeons.** Done in the world: the Forge lays every dungeon Daggerfall's blocks laid, its cast carried (the
    palaces' courts and guards, the capitals' castles, the undercroft) and its riddles asked again at a vault. Left:
    the RDB blocks the classic path (`forge: false`), the curated blocks and the readers' corpus gates still read.
-2. **Props by role.** The Prop Forge's families in the order of placements: beds, tables, chairs, benches, shelves,
-   barrels, crates, chests, candles, bookcases, cupboards, wardrobes. Each id names its family in a hand-written
-   table and its box; the classic model is no longer read where a family stands.
+2. **Props by role.** Begun: the Prop Forge (`bible/03-World/Props.md`) stands thirteen families over the interior
+   kit's 37 pieces, 28.5% of interior placements. Next, by placements: the shelves, barrels, candles and the rest of
+   the 41xxx pieces, each id naming its family in a hand-written table and its box. Where a family stands, the classic
+   model is no longer read.
 3. **Rooms and towns.** Building interiors and town blocks from the Forge: rooms on the block's footprint, the doors
    where the quests and the map put them, the buildings' shells and their walls. Then no RMB block is read.
 4. **Pictures.** Materials by role, made in code (stone, wood, plaster, earth, metal), and the licensed packs the owner
