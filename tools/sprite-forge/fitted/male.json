@@ -173,7 +173,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -399,6 +398,7 @@
   "cb53813e096b": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "slung_shield_round_daedric"
   ]
@@ -556,7 +556,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -709,6 +708,7 @@
   "8475f7f25435": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ]
  },
@@ -716,6 +716,7 @@
   "e61effc2884e": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril"
   ],
@@ -881,7 +882,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -1101,7 +1101,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_tied",
@@ -1125,7 +1124,8 @@
    "vest"
   ],
   "8ff50b7fa01e": [
-   "belt"
+   "belt",
+   "hair_crop"
   ]
  },
  "block": {
@@ -1291,7 +1291,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -1510,6 +1509,7 @@
   "a5001c3ffbd0": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril"
   ]
@@ -1519,6 +1519,7 @@
    "belt",
    "bow_long_steel",
    "face",
+   "hair_crop",
    "kimono_plated",
    "slung_shield_round_daedric"
   ],
@@ -1700,7 +1701,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -1907,6 +1907,7 @@
   "45b69af8335c": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ],
   "f58e4a2583ed": [
@@ -2061,7 +2062,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -2235,6 +2235,7 @@
   "57a236e1cfc3": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric"
@@ -2391,7 +2392,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -2685,6 +2685,7 @@
   "09ac727a4bf1": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ],
   "ef9403cf45c8": [
@@ -2839,7 +2840,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -3162,7 +3162,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -3334,6 +3333,7 @@
   "885aa121e547": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ]
  },
@@ -3341,6 +3341,7 @@
   "4ca54fa9870f": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril"
   ],
@@ -3527,7 +3528,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -3928,7 +3928,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -4072,6 +4071,7 @@
    "belt",
    "bow_long_steel",
    "face",
+   "hair_crop",
    "kimono_plated"
   ]
  },
@@ -4090,7 +4090,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_tied",
@@ -4114,13 +4113,15 @@
    "vest"
   ],
   "4466782b9d0a": [
-   "belt"
+   "belt",
+   "hair_crop"
   ]
  },
  "cast": {
   "29446f8315d4": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric"
@@ -4277,7 +4278,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -4580,7 +4580,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_tied",
@@ -4604,7 +4603,8 @@
    "vest"
   ],
   "485d00b8dbc1": [
-   "belt"
+   "belt",
+   "hair_crop"
   ]
  },
  "chop": {
@@ -4791,7 +4791,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -5016,6 +5015,7 @@
   "c12ecafe74cc": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril"
   ]
@@ -5173,7 +5173,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -5460,6 +5459,7 @@
   "d11249bc916c": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric"
@@ -5662,7 +5662,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -6025,6 +6024,7 @@
   "5088905a12a6": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril",
    "sheath_crossbow_elven_round",
@@ -6036,6 +6036,7 @@
   "904ebb38b668": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril",
    "sheath_crossbow_elven_round",
@@ -6235,7 +6236,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -6598,7 +6598,8 @@
  },
  "dance": {
   "98a6aa422765": [
-   "belt"
+   "belt",
+   "hair_crop"
   ],
   "b873871fa881": [
    "anticlere_surcoat",
@@ -6614,7 +6615,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_tied",
@@ -6846,7 +6846,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -7237,6 +7236,7 @@
    "belt",
    "bow_long_steel",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril",
    "sheath_crossbow_elven_round",
@@ -7258,7 +7258,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_tied",
@@ -7282,7 +7281,8 @@
    "vest"
   ],
   "43badc39eaa8": [
-   "belt"
+   "belt",
+   "hair_crop"
   ]
  },
  "fallen": {
@@ -7290,6 +7290,7 @@
    "belt",
    "bow_long_steel",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril",
    "sheath_crossbow_elven_round",
@@ -7503,7 +7504,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -7893,7 +7893,8 @@
  },
  "gesture": {
   "2a1fa555c906": [
-   "belt"
+   "belt",
+   "hair_crop"
   ],
   "2c9e0580f507": [
    "anticlere_surcoat",
@@ -7909,7 +7910,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_tied",
@@ -8095,7 +8095,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -8315,6 +8314,7 @@
   "af84c8638649": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril"
   ]
@@ -8323,6 +8323,7 @@
   "21f1433630e6": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ],
   "515a39e48d95": [
@@ -8477,7 +8478,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -8623,6 +8623,7 @@
   "20c6b6b4d6f8": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ],
   "6c15aa280ea9": [
@@ -8777,7 +8778,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -9072,7 +9072,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -9336,6 +9335,7 @@
   "f60ba0107871": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric"
@@ -9494,7 +9494,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -9638,6 +9637,7 @@
   "72d1b26b5cd3": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ]
  },
@@ -9794,7 +9794,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -9938,6 +9937,7 @@
   "582e054ad6dc": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ]
  },
@@ -9945,6 +9945,7 @@
   "0a596047685f": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric"
@@ -10101,7 +10102,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -10401,7 +10401,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_tied",
@@ -10425,13 +10424,15 @@
    "vest"
   ],
   "a01e5dba24d1": [
-   "belt"
+   "belt",
+   "hair_crop"
   ]
  },
  "horsegallop": {
   "312691a9d61e": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric"
@@ -10588,7 +10589,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -11019,7 +11019,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -11299,6 +11298,7 @@
   "203178d76e23": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric"
@@ -11457,7 +11457,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -11737,6 +11736,7 @@
   "ab1365579849": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric"
@@ -11746,6 +11746,7 @@
   "980b5b2ee452": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril",
    "sheath_crossbow_elven_round",
@@ -11934,7 +11935,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -12273,6 +12273,7 @@
    "belt",
    "bow_long_steel",
    "face",
+   "hair_crop",
    "kimono_plated",
    "slung_shield_round_daedric"
   ],
@@ -12453,7 +12454,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -12673,6 +12673,7 @@
   "537db983e46c": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ],
   "61c35fddce1a": [
@@ -12827,7 +12828,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -12982,6 +12982,7 @@
   "87e1f6bba91c": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril",
    "sheath_crossbow_elven_round",
@@ -13170,7 +13171,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -13677,7 +13677,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -13896,6 +13895,7 @@
    "belt",
    "bow_long_steel",
    "face",
+   "hair_crop",
    "kimono_plated",
    "slung_shield_round_daedric"
   ]
@@ -14053,7 +14053,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -14206,6 +14205,7 @@
   "8579bc792d24": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ]
  },
@@ -14224,7 +14224,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_tied",
@@ -14248,7 +14247,8 @@
    "vest"
   ],
   "7f57338682b3": [
-   "belt"
+   "belt",
+   "hair_crop"
   ]
  },
  "jump": {
@@ -14445,7 +14445,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -14808,6 +14807,7 @@
   "d5223caf139a": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril",
    "sheath_crossbow_elven_round",
@@ -14830,7 +14830,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_tied",
@@ -14853,7 +14852,8 @@
    "vest"
   ],
   "e02e21c88558": [
-   "belt"
+   "belt",
+   "hair_crop"
   ]
  },
  "lean_cane": {
@@ -14871,7 +14871,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_tied",
@@ -14895,7 +14894,8 @@
    "vest"
   ],
   "92ffdc9dbdb5": [
-   "belt"
+   "belt",
+   "hair_crop"
   ]
  },
  "lie": {
@@ -15054,7 +15054,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -15341,6 +15340,7 @@
   "69c8e4d03a68": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric"
@@ -15509,7 +15509,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -15729,6 +15728,7 @@
   "a6cc1b050d80": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril"
   ]
@@ -15737,6 +15737,7 @@
   "2de141161334": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril"
   ],
@@ -15923,7 +15924,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -16151,6 +16151,7 @@
    "belt",
    "bow_long_steel",
    "face",
+   "hair_crop",
    "kimono_plated"
   ],
   "e4f9708fad49": [
@@ -16330,7 +16331,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -16475,6 +16475,7 @@
   "1d545656b352": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "slung_shield_round_daedric"
   ],
@@ -16630,7 +16631,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -16851,6 +16851,7 @@
   "6d0472c32d03": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "slung_shield_round_daedric"
   ],
@@ -17006,7 +17007,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -17376,7 +17376,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -17666,6 +17665,7 @@
   "c20c7171abef": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric"
@@ -17824,7 +17824,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -18043,6 +18042,7 @@
   "76f53b9b1836": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "slung_shield_round_daedric"
   ]
@@ -18051,6 +18051,7 @@
   "35fb4c6f8696": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "slung_shield_round_daedric"
   ],
@@ -18206,7 +18207,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -18427,6 +18427,7 @@
   "038105065a7c": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ],
   "2ff3d22635b2": [
@@ -18582,7 +18583,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -18875,7 +18875,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -19018,6 +19017,7 @@
   "be984b07b23c": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ]
  },
@@ -19174,7 +19174,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -19317,6 +19316,7 @@
   "ef27fd77abbb": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ]
  },
@@ -19473,7 +19473,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -19616,6 +19615,7 @@
   "d6e9bcf6edb6": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ]
  },
@@ -19634,7 +19634,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_tied",
@@ -19657,7 +19656,8 @@
    "vest"
   ],
   "69e74149d5ac": [
-   "belt"
+   "belt",
+   "hair_crop"
   ]
  },
  "run": {
@@ -19854,7 +19854,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -20261,6 +20260,7 @@
   "4bc9bdd78e84": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril",
    "sheath_crossbow_elven_round",
@@ -20275,6 +20275,7 @@
   "7b84cc294ea3": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric"
@@ -20431,7 +20432,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -20726,6 +20726,7 @@
   "0cbd10c22e0a": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril"
   ],
@@ -20891,7 +20892,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -21124,7 +21124,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_tied",
@@ -21149,7 +21148,8 @@
    "vest"
   ],
   "8b66a6f39ab9": [
-   "belt"
+   "belt",
+   "hair_crop"
   ]
  },
  "spell": {
@@ -21336,7 +21336,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -21682,6 +21681,7 @@
   "c318dd7d1e8c": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril",
    "sheath_crossbow_elven_round",
@@ -21703,7 +21703,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_tied",
@@ -21727,13 +21726,15 @@
    "vest"
   ],
   "f6c1057c71b3": [
-   "belt"
+   "belt",
+   "hair_crop"
   ]
  },
  "swing2h": {
   "89df409f8c6f": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril"
   ],
@@ -21920,7 +21921,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -22147,6 +22147,7 @@
   "88277e6e9dec": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril"
   ],
@@ -22333,7 +22334,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -22566,6 +22566,7 @@
   "6af05c73da28": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril",
    "sword_iron_l"
@@ -22742,7 +22743,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -22965,6 +22965,7 @@
   "45ef831691d3": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril",
    "sword_iron_l"
@@ -23141,7 +23142,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -23364,6 +23364,7 @@
   "2b811a952727": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril",
    "sword_iron_l"
@@ -23540,7 +23541,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -23763,6 +23763,7 @@
   "29441398ea80": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric"
@@ -23919,7 +23920,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -24208,6 +24208,7 @@
   "609d37c2adb9": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril",
    "sheath_crossbow_elven_round",
@@ -24396,7 +24397,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -24730,6 +24730,7 @@
    "belt",
    "bow_long_steel",
    "face",
+   "hair_crop",
    "kimono_plated",
    "slung_shield_round_daedric"
   ],
@@ -24910,7 +24911,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -25130,6 +25130,7 @@
   "3fd93f1d2e62": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated"
   ],
   "63302d6fd213": [
@@ -25284,7 +25285,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -25439,6 +25439,7 @@
   "0ab63d1e110b": [
    "belt",
    "face",
+   "hair_crop",
    "kimono_plated",
    "mace_mithril"
   ],
@@ -25625,7 +25626,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -26027,7 +26027,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
@@ -26170,12 +26169,14 @@
   ],
   "b763902ca1ec": [
    "bow_long_steel",
-   "face"
+   "face",
+   "hair_crop"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
    "face",
+   "hair_crop",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric"
   ],
@@ -26338,7 +26339,6 @@
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
-   "hair_crop",
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
