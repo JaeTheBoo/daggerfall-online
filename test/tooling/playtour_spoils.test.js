@@ -706,9 +706,13 @@ test("a Tribute played under claims on: the game server says what a worn Tribute
   assert.equal(P.H.home.held.flags?.['deed-left'], 2);
   // a forged Tribute: not a whole number, or below one; and one on a kill the seat struck no blow of
   for (const tg of [60.5, 0, -60, '60']) await kills(P, 7, 1, { l: 12, tg });
-  await kills(P, 7, 1, { l: 12, tg: 60, nb: 1 });
+  // `nb` rides only on a tagged foe's kill (eventKillLaw.js)
+  const tagged = { l: 12, tg: 60, e: 's.ab12cd34ef', r: 0, q: 'world:12,27', a: 'acctA', h: 40, w: [] };
+  await kills(P, 7, 1, { ...tagged, nb: 1 });
   assert.equal(P.purse(), had + 60, 'none of them paid');
   assert.equal(spoilBookHeld(P.H.home.held)?.tp, undefined, 'under on nothing is kept for a claim');
+  await kills(P, 7, 1, tagged);
+  assert.equal(P.purse(), had + 120, 'the same tagged kill, the seat\'s own blow, pays');
   after();
   // under log: the page's claim is paid out of what the kills told, and with none told it is paid whole and counted,
   // never asked to wait
