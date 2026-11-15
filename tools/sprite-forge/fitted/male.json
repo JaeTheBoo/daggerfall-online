@@ -20219,7 +20219,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -20254,6 +20253,7 @@
    "sheath_bow_long_steel",
    "shield_buckler_plain",
    "slung_shield_tower_elven",
+   "under_ebony",
    "warhammer_dwarven"
   ]
  },
@@ -20266,7 +20266,8 @@
    "formal_cloak_hooded_plated_skirted",
    "pauldrons_orcish",
    "sheath_bow_long_steel",
-   "slung_shield_tower_elven"
+   "slung_shield_tower_elven",
+   "under_ebony"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20686,7 +20687,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -25426,6 +25426,7 @@
   "0ab63d1e110b": [
    "eodoric",
    "formal_cloak_hooded_plated_skirted",
+   "pauldrons_orcish",
    "warhammer_dwarven"
   ],
   "39c1917ff8dc": [
@@ -25691,7 +25692,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -26083,7 +26083,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
@@ -26157,7 +26156,8 @@
   "b763902ca1ec": [
    "crossbow_silver",
    "eodoric",
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "pauldrons_orcish"
   ]
  },
  "xbowrun": {

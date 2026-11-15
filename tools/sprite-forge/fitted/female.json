@@ -26264,6 +26264,7 @@
    "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "short_skirt_plated"
   ],
   "e03bfbaabf09": [
@@ -26514,7 +26515,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -26819,7 +26819,6 @@
    "pauldrons_elven",
    "pauldrons_fighters",
    "pauldrons_iron",
-   "pauldrons_knights",
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
@@ -27017,6 +27016,7 @@
    "face_silver",
    "formal_tunic_plated",
    "open_tunic",
+   "pauldrons_knights",
    "sheath_bow_long_iron",
    "short_skirt_plated",
    "slung_shield_round_daedric"
