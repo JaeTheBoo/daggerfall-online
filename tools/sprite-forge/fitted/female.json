@@ -5107,7 +5107,11 @@
   ]
  },
  "climb": {
-  "7853f773f540": [],
+  "7853f773f540": [
+   "scabbard_dagger_iron_l",
+   "sheath_staff_adamantium",
+   "slung_shield_round_mithril"
+  ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5365,7 +5369,6 @@
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
-   "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
@@ -5448,7 +5451,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -5504,7 +5506,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -11482,7 +11483,10 @@
   ]
  },
  "horsewalk": {
-  "70b676917710": [],
+  "70b676917710": [
+   "sheath_staff_adamantium",
+   "slung_shield_round_mithril"
+  ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11816,7 +11820,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -11872,7 +11875,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -11925,7 +11927,13 @@
   ]
  },
  "hurt": {
-  "d70800b47753": [],
+  "d70800b47753": [
+   "axe_dwarven",
+   "scabbard_dagger_iron",
+   "scabbard_dagger_iron_l",
+   "sheath_staff_adamantium",
+   "slung_shield_round_mithril"
+  ],
   "dbe018189fec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11934,7 +11942,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -12231,8 +12238,6 @@
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
-   "scabbard_dagger_iron",
-   "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
@@ -12322,7 +12327,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -12378,7 +12382,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -12525,7 +12528,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -12807,7 +12809,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -12859,7 +12860,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fd438e367f5": []
+  "4fd438e367f5": [
+   "crossbow_dwarven",
+   "slung_shield_round_mithril"
+  ]
  },
  "hurt_staff": {
   "4615f7e769f2": [
@@ -13184,7 +13188,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -13479,8 +13482,6 @@
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
-   "scabbard_dagger_iron",
-   "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
@@ -13570,7 +13571,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -13626,7 +13626,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -13699,7 +13698,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a218c694ec9c": []
+  "a218c694ec9c": [
+   "axe_dwarven",
+   "scabbard_dagger_iron",
+   "scabbard_dagger_iron_l",
+   "sheath_staff_adamantium",
+   "slung_shield_round_mithril"
+  ]
  },
  "idle_bow": {
   "1cfb45cffc0f": [
@@ -19974,7 +19979,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -20214,7 +20218,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
-   "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
    "mace_dwarven",
@@ -20289,8 +20292,6 @@
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
-   "scabbard_dagger_iron",
-   "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
@@ -20379,7 +20380,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -20406,7 +20406,6 @@
    "shield_buckler_steel",
    "shield_kite_adamantium",
    "shield_kite_daedric",
-   "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
    "shield_kite_iron",
@@ -20479,7 +20478,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -20576,7 +20574,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "axe_dwarven",
+   "mace_adamantium_l",
+   "scabbard_dagger_iron",
+   "scabbard_dagger_iron_l",
+   "sheath_staff_adamantium",
+   "shield_kite_dwarven",
+   "slung_shield_round_mithril"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -20839,7 +20845,6 @@
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
-   "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
@@ -20922,7 +20927,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -20978,7 +20982,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -21029,7 +21032,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "scabbard_dagger_iron_l",
+   "sheath_staff_adamantium",
+   "slung_shield_round_mithril"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -24582,7 +24589,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -24877,8 +24883,6 @@
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
-   "scabbard_dagger_iron",
-   "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
@@ -24968,7 +24972,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -25024,7 +25027,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -25097,7 +25099,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "axe_dwarven",
+   "scabbard_dagger_iron",
+   "scabbard_dagger_iron_l",
+   "sheath_staff_adamantium",
+   "slung_shield_round_mithril"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25169,7 +25177,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -25451,7 +25458,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -25503,7 +25509,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "crossbow_dwarven",
+   "slung_shield_round_mithril"
+  ]
  },
  "walk_staff": {
   "6474815df1d7": [],
@@ -25828,7 +25837,6 @@
    "axe",
    "axe_adamantium",
    "axe_daedric",
-   "axe_dwarven",
    "axe_ebony",
    "axe_elven",
    "axe_iron",
@@ -26124,8 +26132,6 @@
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
    "scabbard_dagger_elven_l",
-   "scabbard_dagger_iron",
-   "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
@@ -26235,10 +26241,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "axe_dwarven",
+   "scabbard_dagger_iron",
+   "scabbard_dagger_iron_l"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "crossbow_dwarven"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26308,7 +26320,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -26617,7 +26628,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
@@ -26890,7 +26900,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -26945,7 +26954,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -26996,6 +27004,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "crossbow_dwarven",
+   "sheath_staff_adamantium",
+   "slung_shield_round_mithril"
+  ]
  }
 }
