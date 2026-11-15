@@ -152,7 +152,8 @@ const regard = { [KYNARETH]: 100, [MAGES]: 100, [COVEN]: 100, [GLENMORIL_WITCHES
 test('the shapes: the three kinds are money acts with their fields and seats; the book, the summoning\'s fields and the rooms are the server\'s (mutants: a kind unshaped; a field left the page\'s)', () => {
   const ok = (/** @type {string} */ k, /** @type {any} */ a) => actValid({ k, a: { ...a, i: MONEY_ID } });
   assert.deepEqual(ACT_KINDS.summon.keys, ['daedraSummonDay', 'daedraSummonIndex', 'rewardBook']);
-  assert.deepEqual(ACT_KINDS.donate.keys, ['rewardBook']);
+  // and a donation's favour, where the server holds the guilds (guildActs.js)
+  assert.deepEqual(ACT_KINDS.donate.keys, ['rewardBook', 'factionRep']);
   assert.deepEqual(ACT_KINDS.rentRoom.keys, ['rentedRooms', 'rewardBook']);
   for (const k of ['summon', 'donate', 'rentRoom']) assert.equal(goldKind(k), true, k);
   assert.deepEqual([SEAT_OF.summon, SEAT_OF.donate, SEAT_OF.rentRoom], ['indoors', 'building', 'building']);

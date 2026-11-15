@@ -44,7 +44,7 @@ test('quest home: a quest taken is told with what its gold was minted by, and th
   // its end
   questOver(quest);
   await settle();
-  assert.deepEqual(s.said[2], { k: 'end', s: 'M0B00Y16' });
+  assert.deepEqual(s.said[2], { k: 'end', s: 'M0B00Y16', ok: 0 });
   // a session that left, a seed that is none, no home: nothing is told, and a quest mints on its own dice
   questLeft({});
   assert.equal(_questRollNext(), 9);

@@ -301,7 +301,22 @@ function baseCalculateNewRank(entity, guild, store) {
  *  caller; a mutation run caught it, because that lets the port hold a
  *  state DFU never has - a keyed membership sitting at rank -1, which
  *  hasJoined would answer true for. */
+/** Where the server holds the guilds, a review is asked of it as well (guildHeld.js). @type {((guild: any, ctx: any, memberships: any) => void) | null} */
+let _reviewAsk = null;
+/** @param {unknown} fn */
+export function setGuildReviewAsk(fn) { _reviewAsk = typeof fn === 'function' ? /** @type {any} */ (fn) : null; }
+/** The judged act's own review (guildActs.js), which asks nothing more. @param {Parameters<typeof updateRank>} args */
+export function updateRankJudged(...args) {
+  const ask = _reviewAsk;
+  _reviewAsk = null;
+  try {
+    return updateRank(...args);
+  } finally {
+    _reviewAsk = ask;
+  }
+}
 export function updateRank(memberships, guild, entity, store, now, ctx = null) {
+  _reviewAsk?.(guild, ctx, memberships);
   const m = membershipOf(memberships, guild);
   if (!m) return null;
   const today = daySinceZero(now);

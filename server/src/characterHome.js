@@ -56,7 +56,9 @@ import { roundsLaid } from './homeRounds.js';
 import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { arrivalsLaid } from './homeArrivals.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
+import { questStanding } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
+import { questTakeFaction } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
 import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
@@ -2745,6 +2747,11 @@ export class Character {
         await this._arm();
       };
       if (m.k === 'end') {
+        // a success's regard is the judge's where the server holds the guilds (homeQuests.js questStanding)
+        const won = m.ok === 1 && groupHeld('guilds') ? questTakeFaction(book, m.s) : 0;
+        const stood = won ? await questStanding(this.env, h.id, h.save, won) : null;
+        if (this.held !== h) return;
+        if (stood) h.save = stood;
         await kept(questEnded(book, m.s));
         return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n });
       }
@@ -2766,7 +2773,7 @@ export class Character {
       if (this.held !== h) return;
       if (!minted) return no('judge', { n: book.n });
       const seconds = (heldOf(h.heldClock) ?? newHeld()).seconds;
-      const next = questTaken(book, { s: m.s, n: m.n, at: seconds, gold: minted.gold, prints: questPrints(minted.items) });
+      const next = questTaken(book, { s: m.s, n: m.n, at: seconds, gold: minted.gold, prints: questPrints(minted.items), f: m.f });
       await kept(next);
       console.log(`quests: ${h.id} ${mode} took ${m.s} on roll ${m.n}: gold ${JSON.stringify(minted.gold)}, pieces ${Object.keys(minted.items).length}`);
       this._tellOne(ws, { t: 'quested', q, ok: true, n: next.n, gold: minted.gold, items: minted.items });

@@ -1,10 +1,15 @@
 // @ts-check
-// A guild's walk-in join where the server holds the guilds (`ownMode` `guilds:server`, net/realm/heldGroups.js): the
-// judge asks Daggerfall's own test of the save the home holds (guilds.js isEligibleToJoin: the reputation and the
-// guild's skills) and writes the membership at rank 0, as the hall's Join does. The two guilds joined by invitation
-// have no walk-in join. The reputation store is built on the judge from the game's FACTION.TXT. Pure but for that.
-import { guildOfFaction, isEligibleToJoin, activeMemberships, membershipsFor, hasJoinedGroup, joinGuildJudged, INVITATION_ONLY } from './guild/guilds.js';
-import { ensureFactionRep } from './faction/factionRep.js';
+// A guild's join and its rank review where the server holds the guilds (`ownMode` `guilds:server`, net/realm/
+// heldGroups.js), judged on the save the home holds and its own clock. The join asks Daggerfall's own test (guilds.js
+// isEligibleToJoin) and writes rank 0; the two guilds joined by invitation have none. The review is the hall's own
+// (updateRank), under the online seats' ceiling: ranks 8 and 9 are a chapter's, never a review's. The reputation store
+// is built on the judge from the game's FACTION.TXT. Pure but for that.
+import { guildOfFaction, isEligibleToJoin, activeMemberships, membershipsFor, hasJoinedGroup, joinGuildJudged, INVITATION_ONLY, membershipOf, updateRankJudged } from './guild/guilds.js';
+import { ensureFactionRep, changeReputation } from './faction/factionRep.js';
+import { QUEST_SUCCESS_REP } from './quest/questRepute.js';
+import { donationFavour } from './guild/guildServiceActions.js';
+import { DIVINES } from './guild/guildFactions.js';
+import { ROLL_BOOK_RANK_MAX } from '../net/npcChapterLaw.js';
 import { dateFromClassicMinutes } from './gameDate.js';
 import { t } from './textManager.js';
 
@@ -17,6 +22,10 @@ export function setGuildFactions(dict) {
 
 const refused = (/** @type {string} */ text) => ({ ok: false, text });
 const notTaken = () => t('guild.act.notTaken', 'The guild will not take you now.');
+const notMember = () => t('guild.act.notMember', 'You are not a member of this guild.');
+/** The character's own date as the home's save holds its clock (save.js restore: `lastGameMinutes`). @param {any} entity */
+const ownDate = (entity) => dateFromClassicMinutes(Number.isFinite(entity.lastGameMinutes) ? Math.floor(entity.lastGameMinutes) : 0);
+const vampireOf = (/** @type {any} */ entity) => !!(entity.racialOverride && !entity.racialOverride.ended && entity.racialOverride.racial === 'vampirism');
 
 /** The acts' rules (realmActRules.js). */
 export const GUILD_RULES = Object.freeze({
@@ -29,10 +38,39 @@ export const GUILD_RULES = Object.freeze({
     const store = ensureFactionRep(entity, factionDict);
     if (!store || !isEligibleToJoin(entity, guild, store)) return refused(notTaken());
     activeMemberships(entity);
-    const vampire = !!(entity.racialOverride && !entity.racialOverride.ended && entity.racialOverride.racial === 'vampirism');
-    const memberships = membershipsFor(entity.guildMemberships, vampire);
+    const memberships = membershipsFor(entity.guildMemberships, vampireOf(entity));
     if (hasJoinedGroup(memberships, guild.guildGroup)) return refused(notTaken());
-    joinGuildJudged(memberships, guild, dateFromClassicMinutes(Number(entity.classicMinutes) || 0), store);
+    joinGuildJudged(memberships, guild, ownDate(entity), store);
+    return { ok: true, text: '' };
+  },
+  /** The rank review of faction `f`'s guild at its hall: `c` the ceiling the page reads, never past the book's own,
+   *  `w` 1 where a promotion waits no 28 days (the Roll's pace holds it), `o` what the Roll still owes the guild, which
+   *  only renews a probation (guilds.js updateRank). */
+  guildReview: (/** @type {any} */ entity, /** @type {any} */ a) => {
+    if (!factionDict) return { ok: true, text: '' };
+    const guild = guildOfFaction(a.f, null, factionDict);
+    const store = guild ? ensureFactionRep(entity, factionDict) : null;
+    if (!guild || !store) return refused(notMember());
+    activeMemberships(entity);
+    const memberships = membershipsFor(entity.guildMemberships, vampireOf(entity));
+    if (!membershipOf(memberships, guild)) return refused(notMember());
+    const rankCeiling = Number.isSafeInteger(a.c) ? Math.min(a.c, ROLL_BOOK_RANK_MAX) : ROLL_BOOK_RANK_MAX;
+    updateRankJudged(memberships, guild, entity, store, ownDate(entity), { rankCeiling, promoteWhenEarned: a.w === 1, owed: Number.isSafeInteger(a.o) ? a.o : 0 });
     return { ok: true, text: '' };
   },
 });
+
+/** A quest's success at its end, the home's own ask (actKinds.js STANDING_KIND): Daggerfall's regard to the questor's
+ *  faction `f`, through its allies and its tree (quest.js). Answers whether the store moved by it. */
+export function questStood(/** @type {any} */ entity, /** @type {unknown} */ f) {
+  const store = factionDict && Number.isSafeInteger(f) && /** @type {number} */ (f) > 0 ? ensureFactionRep(entity, factionDict) : null;
+  return !!store && changeReputation(store, /** @type {number} */ (f), QUEST_SUCCESS_REP, true) !== false;
+}
+
+/** A donation's favour on the judge, the same roll the page reads (serviceActs.js donate): divine `v`'s regard may
+ *  rise by one where the judge holds the faction book. The page's own run leaves it to the page. */
+export function donatedFavour(/** @type {any} */ entity, /** @type {unknown} */ v, /** @type {number} */ amount, /** @type {number} */ roll) {
+  if (!factionDict || !Object.values(DIVINES).includes(/** @type {any} */ (v))) return;
+  const store = ensureFactionRep(entity, factionDict);
+  if (store) donationFavour(store, /** @type {number} */ (v), amount, roll);
+}

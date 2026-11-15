@@ -11,6 +11,8 @@
 import { TextDecoder } from 'node:util';
 import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS, BOOT_KIND, actValid, goldKind } from '../../src/net/realm/actKinds.js';
+import { STANDING_KIND } from '../../src/net/realm/actKinds.js';
+import { questStood } from '../../src/systems/guildActs.js';
 import { countGold } from '../../src/net/realm/homeChange.js';
 import { forgiveLoans, foldEmpireAccounts, callInEmpireDebt, settleOverdueLoan, calculateMaxBankLoan, hasLoan } from '../../src/systems/banking.js';
 import { accountsOf, bankPurseOf } from '../../src/systems/bankActs.js';
@@ -183,6 +185,8 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   const k = kindOf(m.k);
   const id = idOf(m.id);
   const boot = m.k === BOOT_KIND;
+  // a regard the home heard, which no page asks
+  if (m.k === STANDING_KIND) return asOnlinePage(() => stood(m, id, spellsByIndex));
   if (!boot && !actValid({ k: m.k, a: m.a })) return { status: 400, body: SHAPE, k, id };
   // a book read without the records would lose its stock spells' places
   if (!boot && !spellsByIndex && ACT_KINDS[m.k].keys.includes('spells')) return { status: 503, body: NO_FILES, k, id };
@@ -256,5 +260,22 @@ function judged(m, k, id, boot, spellsByIndex) {
     return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}), ...hm }, k, id, ...trip };
   } catch (e) {
     return { status: 500, body: FAILED, k, id, note: e?.name ?? 'Error' };
+  }
+}
+
+/** The regard a home heard (actKinds.js STANDING_KIND), on the save it holds: its faction store after. @param {any} m @param {string} id @param {Map<number, any>|null} spellsByIndex */
+function stood(m, id, spellsByIndex) {
+  let entity = null;
+  try {
+    entity = restoredSheet({ ...m.save, v: SAVE_VERSION }, spellsByIndex);
+  } catch {
+    entity = null;
+  }
+  if (!entity) return { status: 400, body: UNREAD, k: STANDING_KIND, id };
+  try {
+    if (!questStood(entity, m.a?.q)) return { status: 200, body: { ok: false, why: 'standing' }, k: STANDING_KIND, id, refused: true };
+    return { status: 200, body: { ok: true, set: actSet(snapshotPlayer(entity, {}), ['factionRep']) }, k: STANDING_KIND, id };
+  } catch (e) {
+    return { status: 500, body: FAILED, k: STANDING_KIND, id, note: e?.name ?? 'Error' };
   }
 }
