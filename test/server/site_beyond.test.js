@@ -6,7 +6,7 @@ import { standService } from '../accountDb.mjs';
 import { standStaff } from '../staffRig.mjs';
 import { SITE_HALLS_PATH, SITE_CHARACTER_PATH, SITE_CARD_PATH, PUBLIC_CHARS_PATH, GIFT_PATH, PUSH_PATH, SITE_CONFIG_PATH, APPEAL_PATH } from '../../src/net/sitePaths.js';
 import {
-  siteHalls, publicCharacter, shareCardSvg, publicRace, publicClass, PUBLIC_RACES, PUBLIC_CLASSES, HALL_SEASONS, CHAR_ID_RE, CHAR_KEPT_S, _resetSiteHallsForTests,
+  siteHalls, publicCharacter, shareCardSvg, publicRace, publicClass, PUBLIC_RACES, PUBLIC_CLASSES, HALL_SEASONS, HALLS_KEPT_S, CHAR_ID_RE, CHAR_KEPT_S, _resetSiteHallsForTests,
 } from '../../server-account/src/siteHalls.js';
 import { RACES } from '../../src/systems/races.js';
 import { readFileSync } from 'node:fs';
@@ -14,7 +14,8 @@ import { giftCodeOf, giftsOn, GIFT_AURUM_MAX, GIFT_TRIES_MAX, GIFT_ROUTES } from
 import {
   encryptPush, vapidToken, sendPush, pushOn, pushEndpointOk, pushAppealsStep, pushToAccount, PUSH_SUBS_MAX, PUSH_HOSTS, VAPID_TOKEN_S, PUSH_FAILS_MAX, PUSH_A_STEP,
 } from '../../server-account/src/webPush.js';
-import { keptRead, keptSlot, KEPT_RETRY_S } from '../../server-account/src/siteKept.js';
+import { keptRead, keptSlot, KEPT_RETRY_S, KEPT_FLIGHT_S, KEPT_STALE_S } from '../../server-account/src/siteKept.js';
+import worker from '../../server-account/src/index.js';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
 
 const { subtle } = globalThis.crypto;
@@ -217,10 +218,98 @@ test('KEPT a public read is asked once however many ask together, and a failed r
   }
   // the database fails once the halls' window has run out: the page stays up on what was held
   stood.env.DB = { prepare: () => { throw new Error('D1_ERROR'); }, batch: async () => { throw new Error('D1_ERROR'); } };
-  const late = { db: stood.env.DB, nowS: nowS() + 3600 };
+  const late = { db: stood.env.DB, nowS: nowS() + HALLS_KEPT_S + 30 };
   assert.deepEqual((await siteHalls(late)).arena, [{ season: 1, name: 'Crowded' }]);
   assert.equal((await publicCharacter(late, id)).name, 'Seen by Many');
+  // and not for ever: ten minutes past its own time, a source that still fails is answered as the failure it is
+  const tooLate = { db: stood.env.DB, nowS: nowS() + HALLS_KEPT_S + KEPT_STALE_S + 5 };
+  await assert.rejects(siteHalls(tooLate), /D1_ERROR/);
+  await assert.rejects(publicCharacter(tooLate, id), /D1_ERROR/);
   stood.env.DB = real;
+});
+
+test('KEPT a read that never ends holds no later caller, a late answer undoes no newer one, and an answer held is not handed out for ever', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const settled = (work) => Promise.race([work.then((body) => body, (err) => err), new Promise((go) => setTimeout(go, 20, 'waiting'))]);
+  // a read cut off with its request never settles: a caller inside its ten seconds waits on it, a later one begins anew
+  const slot = keptSlot();
+  let reads = 0;
+  const hung = () => {
+    reads += 1;
+    return new Promise(() => {});
+  };
+  const good = async () => ({ n: (reads += 1) });
+  const first = keptRead(slot, 100, 60, hung);
+  assert.equal(await settled(keptRead(slot, 100 + KEPT_FLIGHT_S - 1, 60, good)), 'waiting', 'inside the wait, the read begun is the one waited on');
+  assert.equal(reads, 1);
+  assert.deepEqual(await settled(keptRead(slot, 100 + KEPT_FLIGHT_S, 60, good)), { n: 2 }, 'past it, a caller begins a read of its own');
+  assert.deepEqual(await keptRead(slot, 100_000, 60, good), { n: 3 }, 'and the slot is never held by the read that hangs');
+  assert.equal(await settled(first), 'waiting');
+  // with an older answer held, the same: a hung refresh does not hold the page
+  const page = keptSlot();
+  await keptRead(page, 0, 60, async () => 'old');
+  keptRead(page, 100, 60, hung);
+  assert.equal(await settled(keptRead(page, 100 + KEPT_FLIGHT_S, 60, async () => 'new')), 'new');
+
+  // a read another outran: when it ends it clears nothing of the newer read's, which is still the one waited on
+  const raced = keptSlot();
+  const gates = {};
+  const gated = (name) => () => new Promise((go, fail) => (gates[name] = { go, fail }));
+  const slow = keptRead(raced, 100, 60, gated('slow'));
+  const newer = keptRead(raced, 100 + KEPT_FLIGHT_S, 60, gated('newer'));
+  await new Promise((go) => setTimeout(go, 5));
+  gates.slow.fail(new Error('cut off at last'));
+  await assert.rejects(slow, /cut off/);
+  let third = 0;
+  const joined = keptRead(raced, 100 + KEPT_FLIGHT_S + 1, 60, async () => (third += 1));
+  gates.newer.go('the newer answer');
+  assert.deepEqual([await newer, await joined, third], ['the newer answer', 'the newer answer', 0]);
+  // and an answer read earlier never replaces one read later
+  const older = keptSlot();
+  const behind = keptRead(older, 100, 60, gated('behind'));
+  await keptRead(older, 100 + KEPT_FLIGHT_S, 60, async () => 'ahead');
+  gates.behind.go('behind');
+  assert.equal(await behind, 'behind', 'its own callers are answered');
+  assert.equal(await keptRead(older, 100 + KEPT_FLIGHT_S + 1, 60, async () => 'unread'), 'ahead');
+
+  // a source that keeps failing: the answer held is handed out until ten minutes past its own time, and no longer
+  const held = keptSlot();
+  await keptRead(held, 0, 60, async () => 'the body of second 0');
+  let tries = 0;
+  const down = async () => {
+    tries += 1;
+    throw new Error('still down');
+  };
+  for (let at = 60; at < 60 + KEPT_STALE_S; at += 5) assert.equal(await keptRead(held, at, 60, down), 'the body of second 0', `second ${at}`);
+  assert.equal(tries, KEPT_STALE_S / KEPT_RETRY_S, 'the source tried once each retry');
+  await assert.rejects(keptRead(held, 60 + KEPT_STALE_S, 60, down), /still down/, 'past it, the failure is the answer');
+  await assert.rejects(keptRead(held, 60 + KEPT_STALE_S + 1, 60, down), /still down/);
+  assert.equal(await keptRead(held, 60 + KEPT_STALE_S + 2, 60, async () => 'back'), 'back', 'and a read that answers is kept as ever');
+
+  // the Worker's own wait is handed each read begun, and only that: one that fails is no failure of the Worker's
+  const waits = [];
+  const later = (work) => waits.push(work);
+  const waited = keptSlot();
+  const both = [keptRead(waited, 0, 60, async () => 'x', later), keptRead(waited, 0, 60, async () => 'y', later)];
+  assert.deepEqual([await both[0], await both[1], waits.length], ['x', 'x', 1]);
+  await assert.rejects(keptRead(keptSlot(), 0, 60, down, later), /still down/);
+  assert.deepEqual([waits.length, await waits[1]], [2, undefined]);
+
+  // through the Worker: each public read is handed to the request's own wait, so it outlives the request that began it
+  const stood = await standService({ SITE_FEEDS: 'on' });
+  _resetSiteHallsForTests();
+  const who = await stood.registered('Waited');
+  const id = `r${'6'.repeat(20)}`;
+  character(stood.env.DB._raw, who.id, id, 'Read to the End');
+  await stood.call(PUBLIC_CHARS_PATH, { character: id, open: true }, who.secret);
+  for (const path of [SITE_HALLS_PATH, `${SITE_CHARACTER_PATH}?id=${id}`, '/v1/site/news', '/v1/site/status']) {
+    const handed = [];
+    const res = await worker.fetch(new Request(`${BASE}${path}`, { headers: { 'cf-connecting-ip': '203.0.113.9' } }), stood.env, { waitUntil: (work) => handed.push(work) });
+    assert.deepEqual([res.status, handed.length], [200, 1], path);
+    await handed[0];
+    const again = await worker.fetch(new Request(`${BASE}${path}`, { headers: { 'cf-connecting-ip': '203.0.113.9' } }), stood.env, { waitUntil: (work) => handed.push(work) });
+    assert.deepEqual([again.status, handed.length], [200, 1], `${path}: kept, no read is begun`);
+  }
 });
 
 test('CHARACTER a page says nothing a player typed that nobody has read', async () => {

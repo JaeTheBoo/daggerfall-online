@@ -132,8 +132,9 @@ export async function siteStatus({ db, nowS }, env) {
 
 /**
  * THE FEEDS' DOOR: `GET /v1/site/news` and `GET /v1/site/status`. Answers `{ body, maxAge }`, or
- * `{ error, status }`.
- * @param {{ db: any, nowS: number }} ctx @param {any} env @param {string} path @param {{ method: string, address: string }} req
+ * `{ error, status }`. `ctx.later`, where the Worker hands one in, lets a read end after the request that began it.
+ * @param {{ db: any, nowS: number, later?: (work: Promise<any>) => void }} ctx @param {any} env @param {string} path
+ * @param {{ method: string, address: string }} req
  */
 export async function siteFeedDoor(ctx, env, path, { method, address }) {
   if (method !== 'GET') return { error: 'method', status: 405 };
@@ -141,7 +142,8 @@ export async function siteFeedDoor(ctx, env, path, { method, address }) {
   if (overAccountRate(`site:${addressBlock(address)}`, ctx.nowS, SITE_READS_MAX, 60)) return { error: 'rate', status: 429 };
   const slot = path === SITE_NEWS_PATH ? 'news' : 'status';
   const maxAge = slot === 'news' ? SITE_NEWS_KEPT_S : SITE_STATUS_KEPT_S;
-  const body = await keptRead(kept[slot], ctx.nowS, maxAge, () => (slot === 'news' ? siteNews(ctx.db) : siteStatus(ctx, env)));
+  const read = () => (slot === 'news' ? siteNews(ctx.db) : siteStatus(ctx, env));
+  const body = await keptRead(kept[slot], ctx.nowS, maxAge, read, ctx.later);
   return { body, maxAge };
 }
 

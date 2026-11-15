@@ -45,10 +45,11 @@ const named = (/** @type {any} */ answer) => (answer?.results ?? []).map((/** @t
 
 /**
  * The halls: each season's champion of the Arena, of Iliac Hand and of the King's Gambit, and the Elite Gates'
- * champions by bracket. @param {{ db: any, nowS: number }} ctx
+ * champions by bracket. `later`, where the Worker hands one in, lets the read end after the request that began it.
+ * @param {{ db: any, nowS: number, later?: (work: Promise<any>) => void }} ctx
  */
-export function siteHalls({ db, nowS }) {
-  return keptRead(halls, nowS, HALLS_KEPT_S, async () => {
+export function siteHalls({ db, nowS, later }) {
+  const read = async () => {
     const [arena, hand, gambit, gates] = await db.batch([
       champions(db, 'arena_champions', 'player'),
       champions(db, 'iliac_champions', 'player'),
@@ -61,7 +62,8 @@ export function siteHalls({ db, nowS }) {
       gambit: named(gambit),
       gates: (gates?.results ?? []).map((/** @type {any} */ row) => ({ season: row.season, bracket: row.bracket, name: row.handle || row.guest_name ? displayName(row) : null })),
     };
-  });
+  };
+  return keptRead(halls, nowS, HALLS_KEPT_S, read, later);
 }
 
 const text = (/** @type {unknown} */ value, /** @type {number} */ most) => (typeof value === 'string' && value ? value.slice(0, most) : null);
@@ -90,10 +92,11 @@ function pageOf(/** @type {any} */ row) {
 /**
  * A character's public page, or null where its owner has not turned it on (or it is no character). What it says:
  * the name, level, race and class the character's own record says, and its guild's name and tag. An account that is
- * banned shows no page while its ban stands: the read answers as for a page that is off.
- * @param {{ db: any, nowS: number }} ctx @param {unknown} id
+ * banned, or that staff hold frozen, shows no page while the ban or the freeze stands: the read answers as for a
+ * page that is off. `later` is the Worker's own wait, as the halls take it.
+ * @param {{ db: any, nowS: number, later?: (work: Promise<any>) => void }} ctx @param {unknown} id
  */
-export async function publicCharacter({ db, nowS }, id) {
+export async function publicCharacter({ db, nowS, later }, id) {
   if (typeof id !== 'string' || !CHAR_ID_RE.test(id)) return null;
   let slot = chars.get(id);
   if (!slot) {
@@ -102,18 +105,20 @@ export async function publicCharacter({ db, nowS }, id) {
     chars.set(id, slot);
   }
   // "no page" is an answer too, and is kept as one: asking after a page that is off costs one read a window
-  return keptRead(slot, nowS, CHAR_KEPT_S, async () => {
+  const read = async () => {
     const row = await db
       .prepare(
         `SELECT c.id, c.name, c.summary, c.dead_at, c.created_at, g.name AS guild, g.tag FROM site_public_chars s
          JOIN realm_characters c ON c.id = s.char_id AND c.player = s.player_id
          JOIN players p ON p.id = s.player_id AND (p.banned_until IS NULL OR p.banned_until <= ?2)
+           AND (p.frozen_until IS NULL OR p.frozen_until <= ?2)
          LEFT JOIN guild_members m ON m.player = c.player AND m.char_id = c.id LEFT JOIN guilds g ON g.id = m.guild_id WHERE s.char_id = ?1`,
       )
       .bind(id, nowS)
       .first();
     return pageOf(row);
-  });
+  };
+  return keptRead(slot, nowS, CHAR_KEPT_S, read, later);
 }
 
 /**
