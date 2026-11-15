@@ -5,7 +5,7 @@
 // marks of the last night, raise and training, each producer's last sequence (`at`), the last change numbered (`tn`),
 // the changes told and not yet held (`tl`, homeChange.js), the motion pace (`pr`, practicePace.js), the sessions judged
 // (`ts`), which seed each roll, a refused raise's uses (`ro`), passed on first, the money acts kept by id (`ma`), each
-// run once, the crossing (`dx`), station fees (`sv`), the last journey (`jv`), the claim, piece, leap, quest and proof books.
+// run once, the crossing (`dx`), station fees (`sv`), the last journey (`jv`), the claim, piece, leap, quest, proof and law books.
 import { toldOf } from './homeChange.js';
 import { claimBookOf } from './claimBook.js';
 import { leapBookOf } from './leapLaw.js';
@@ -13,6 +13,7 @@ import { questBookOf } from './questBook.js';
 import { pieceBookOf } from './pieceBookShape.js';
 import { proofBookOf } from './proofBook.js';
 import { practiceOf } from './practicePace.js';
+import { lawBookOf } from './lawBook.js';
 
 /** Held minutes for each real minute held: the realm's pace (wire.js ONLINE_MINUTES_PER_MS). */
 export const HELD_MINUTES_PER_REAL_MINUTE = 12;
@@ -150,6 +151,9 @@ function sequencesOf(o) {
   if (qb) /** @type {any} */ (out).qb = qb;
   const pv = proofBookOf(o.pv);
   if (pv) /** @type {any} */ (out).pv = pv;
+  // the crimes the server saw and the trial open, where it holds the legal standing (lawBook.js)
+  const lb = lawBookOf(o.lb);
+  if (lb) /** @type {any} */ (out).lb = lb;
   const ma = Array.isArray(o.ma) ? o.ma.filter(keptAct).slice(-KEPT_ACTS_MAX) : [];
   if (ma.length) out.ma = ma.map((/** @type {any} */ e) => ({ i: e.i, ...(e.c ? { c: { ...e.c } } : {}) }));
   const sv = Array.isArray(o.sv) ? o.sv.filter(stationKept).slice(-STATION_KEPT_MAX) : [];

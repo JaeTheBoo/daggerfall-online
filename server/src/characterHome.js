@@ -76,6 +76,7 @@ import { killRenownOf } from '../../src/net/realm/killRenown.js';
 import { holdGroups, groupHeld, groupsSaid } from '../../src/net/realm/heldGroups.js';
 import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals } from './homeTheft.js';
+import { lawOf, lawKind, lawCaught, lawEventsKept, lawSeated, lawJourneyed, lawKept } from './homeLaw.js';
 import { theftFrameOk } from '../../src/net/realm/theftLaw.js';
 import { sheetFrameOk, sheetApplied, wornApplied } from '../../src/net/realm/sheetSlice.js';
 import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
@@ -1314,6 +1315,8 @@ export class Character {
       if (m.k === 'shop' && !out.caught) this.stolen = stolenKept(this.stolen, m.ps, Date.now());
       const credited = judgedCredit(this, h, theftUses(m.k, out.caught));
       this._tellOne(ws, { t: 'stole', q, ok: true, caught: out.caught });
+      // a theft the stock caught is a crime the home saw, where it holds the legal standing (homeLaw.js)
+      if (lawCaught(h, out.caught)) await this._keep();
       if (credited) this._tell({ t: 'own', ...credited });
       if (credited) await this._keepOwn();
     });
@@ -1954,6 +1957,8 @@ export class Character {
         h.dirty = true;
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
+      // a crime the game server saw goes in the law book (homeLaw.js)
+      if (lawEventsKept(h, fresh)) await this._keep();
       if (wear) this._wornLaid(h, wear.worn);
       o.pc += c;
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
@@ -2408,6 +2413,7 @@ export class Character {
         at,
         book: this._fieldsOf(h).rewardBook,
         rode,
+        law: lawOf(h),
       });
       this.acting = { n, m: mark, at };
       this.actDone = new Promise((resolve) => {
@@ -2475,6 +2481,9 @@ export class Character {
         if (homeKind(m.k) && gold) next.held = h.heldClock = m.k === 'journeyBack' ? heldJourneyBack(next.held) : stationKeptMark(h.heldClock, m.k, m.a, m.a.i, gold);
         // where the journey ends is kept, so the landing there is one the home knows
         if (m.k === 'journey') next.held = h.heldClock = clockJourneyed(next.held ?? h.heldClock, job.a?.to, Date.now());
+        // a journey clears the crime, and a court's act opens its trial or releases (homeLaw.js)
+        if (m.k === 'journey' && lawJourneyed(h)) next.held = h.heldClock;
+        if (lawKind(m.k)) next.held = lawKept(h, m.k, r.cr, r.tr);
         h.save = JSON.stringify(next);
         this.fields = { text: h.save, fields: serverFieldsOf(next) };
         this._sheetSet(h.save, next);
@@ -2487,6 +2496,7 @@ export class Character {
         h.stuck = null;
         const told = { set, ...(own ? { own } : {}), ...('v' in r && r.v ? { v: r.v } : {}) };
         if (crafted.pc) Object.assign(told, { pc: crafted.pc });
+        if ('cr' in r && r.cr) Object.assign(told, { cr: r.cr });
         // the last act kept for a page, said again when it asks whether the home kept it (_last); kept with the record
         if (mark) h.did = { n, m: mark, ...id, ...told };
         await this._keep(true);
@@ -2614,6 +2624,8 @@ export class Character {
       const cells = rooms.filter(cellSeatOk).slice(-SEAT_CELLS_MAX);
       o.rooms = rooms.filter((/** @type {string} */ r) => !cellSeatOk(r) || cells.includes(r)).slice(-SEAT_ROOMS_MAX);
       await this._keepOwn();
+      // a crime done elsewhere clears once the character sits down out of its place (homeLaw.js)
+      if (lawSeated(this.held, room, on)) await this._keep();
       return { ok: true };
     });
   }

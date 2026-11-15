@@ -4,7 +4,8 @@
 // runMagicRoundsFor). The sky's regeneration, a career's Regenerate Health, a Regenerate still running and the record's
 // round gifts run through them, credited as a rest's rounds are (seatVitals.js _restFor). A page that ran its rounds
 // before the answer came (TrainPc raises its hours at once) was cut for a rise the gift pays: what the count cut in the
-// VIT_DUE_MS before it is given back, never more than the gift, and the page is sent it as a `gain`.
+// VIT_DUE_MS before it is given back, never more than the gift, and the page is sent it as a `gain`. A court's exit
+// fills the count whole instead (`fill`).
 import { roundGift, ROUND_S } from './poolCount.js';
 import { regenAway } from './vitalsCarry.js';
 import { VIT_DUE_MS } from './seatVitals.js';
@@ -65,6 +66,7 @@ function payBack(P, given, nowMs, at) {
  * @param {any} vitals the room's RoomVitals @param {any} seat @param {{ minutes?: unknown }} gift @param {number} [nowMs]
  */
 export function judgedGift(vitals, seat, gift, nowMs = vitals.room.nowMs) {
+  if (gift?.fill === 1) return judgedFill(vitals, seat, nowMs);
   const minutes = gift?.minutes;
   if (!seat || seat.unserved || !Number.isSafeInteger(minutes) || /** @type {number} */ (minutes) <= 0) return false;
   const L = vitals.ledger(seat, nowMs);
@@ -92,5 +94,27 @@ export function judgedGift(vitals, seat, gift, nowMs = vitals.room.nowMs) {
     if (n > 0) frame[which] = n;
   }
   if (Object.keys(frame).length > 1) seat.send?.(frame);
+  return true;
+}
+
+/**
+ * A court's exit (src/systems/courtActs.js `fill`): its page fills health, magicka and fatigue as DFU's FillVitalSigns
+ * does, so the count is full at once and its next rise is paid whole, as a staff heal fills it (seatVitals.js
+ * staffWord). A dead seat, or one the room counts nothing of, takes nothing. @param {any} vitals @param {any} seat
+ * @param {number} nowMs
+ */
+export function judgedFill(vitals, seat, nowMs = vitals.room.nowMs) {
+  if (!seat || seat.unserved) return false;
+  const L = vitals.ledger(seat, nowMs);
+  if (!L || L.dead) return false;
+  vitals._accrue(L, nowMs);
+  L.max = vitals._max(L, seat);
+  L.hp = L.max;
+  L.owed = 0;
+  L.credit = Math.max(L.credit, L.max);
+  L.creditAt = nowMs;
+  if (L.lethal) vitals.pending.delete(L);
+  L.lethal = 0;
+  for (const P of [L.m, L.f]) if (P.heard) [P.v, P.credit, P.owed] = [P.max, Math.max(P.credit, P.max), 0];
   return true;
 }

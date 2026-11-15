@@ -282,11 +282,17 @@ function judged(m, k, id, boot, spellsByIndex) {
     // and a session's hours, whose rounds its character's seat is given beside the answer (actJudge.js onGift)
     const minutes = sessionMinutes(m.k, m.a);
     const gift = minutes > 0 ? { gift: { minutes } } : {};
-    return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}), ...hm, ...(pc ? { pc } : {}) }, k, id, ...trip, ...gift };
+    // a court's record for its page and its trial for the home, and the refill its exits give the live seat (courtActs.js)
+    const court = courtAnswer(r);
+    if (r.fill === 1) gift.gift = { ...gift.gift, fill: 1 };
+    return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}), ...hm, ...(pc ? { pc } : {}), ...court }, k, id, ...trip, ...gift };
   } catch (e) {
     return { status: 500, body: FAILED, k, id, note: e?.name ?? 'Error' };
   }
 }
+
+/** A court act's record (`cr`) and trial (`tr`) as its answer carries them, or nothing. @param {any} r */
+const courtAnswer = (r) => ({ ...(r.court && typeof r.court === 'object' ? { cr: r.court } : {}), ...(r.trial && typeof r.trial === 'object' ? { tr: r.trial } : {}) });
 
 /** The regard a home heard (actKinds.js STANDING_KIND), on the save it holds: its faction store after. @param {any} m @param {string} id @param {Map<number, any>|null} spellsByIndex */
 function stood(m, id, spellsByIndex) {

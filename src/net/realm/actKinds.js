@@ -10,6 +10,7 @@ import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 import { worldPixelOk } from '../wire.js';
 import { STATION_SIG_RE, WORK_ID_RE, stationOk } from '../stationLaw.js';
 import { PIECE_UID_RE } from './pieceBookShape.js';
+import { lawCrimeOk, lawSeatOk, lawTrialOf } from './lawBook.js';
 
 /** A skill's slot in the save. @param {unknown} v */
 const skillSlot = (v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0 && /** @type {number} */ (v) < 35;
@@ -170,6 +171,18 @@ const ROOM_DAYS_MOST = 350;
 const mapIdOk = (v) => whole(v, -(2 ** 31), 2 ** 32 - 1) && v !== 0;
 /** A seed the home wrote, or none on the page's own frame. @param {unknown} v */
 const seedOk = (v) => v === undefined || sessionSeed(v);
+
+/** The court's words the home writes on an act where it holds the legal standing (systems/courtActs.js): `lh` 1, the
+ *  crime kept `c` and its seat `cs`, `w` 1 for a watchman fallen, the trial `t`, the seed `r`; and the page's `v` 1
+ *  when the character yielded. @param {any} a */
+const lawSaid = (a) =>
+  (a.lh === undefined || a.lh === 1) &&
+  (a.c === undefined || lawCrimeOk(a.c)) &&
+  (a.cs === undefined || lawSeatOk(a.cs)) &&
+  (a.w === undefined || a.w === 1) &&
+  (a.v === undefined || a.v === 1) &&
+  (a.t === undefined || !!lawTrialOf(a.t)) &&
+  seedOk(a.r);
 
 /**
  * Each act: `keys` the server fields its rule may change, `ok` whether its arguments have the right shape, and
@@ -371,6 +384,10 @@ export const ACT_KINDS = Object.freeze({
   // the classic potion maker's mix, its cauldron; a raw food cooked at a fire, by its template, group, stage and list
   potionMix: craft((a) => cauldronOk(a?.c)),
   cook: craft((a) => whole(a?.t, 0, 0xffff) && typeof a.g === 'string' && /^[A-Za-z0-9]{1,32}$/.test(a.g) && whole(a.s, 0, 9) && (a.w === 'i' || a.w === 'b')),
+  // the court where the server holds the legal standing (systems/courtActs.js): the arrest, and the plea `p` (0 guilty,
+  // 1 debate, 2 lie); the rest is the home's word
+  arrest: money(['legalRep'], (a) => lawSaid(a), ACT_FRAME_MAX),
+  plea: money(['legalRep'], (a) => (a?.p === 0 || a?.p === 1 || a?.p === 2) && lawSaid(a), ACT_FRAME_MAX),
 });
 /** The crafts: their pieces move in the judge's answer (`pc`), which the home lays on its save at once. */
 export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant', 'potionMix', 'cook']);
@@ -408,6 +425,8 @@ export const SEAT_OF = Object.freeze({
   cargoSell: 'any',
   guildJoin: 'building',
   guildReview: 'building',
+  arrest: 'town',
+  plea: 'town',
   rentRoom: 'building',
   // the Reforge's paid works are the Mages Guild's, and a curse is lifted at a temple
   hone: 'building',

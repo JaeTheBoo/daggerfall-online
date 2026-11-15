@@ -28,7 +28,7 @@ import { stationFeeRefusal } from './stationFeeActs.js';
 import { toldWhile } from './gainGate.js';
 import { CRAFT_REFUSALS } from './item/itemActs.js';
 
-/** @typedef {{ ok: boolean, text: string, why?: string | null, half?: any, v?: string }} ActAnswer */
+/** @typedef {{ ok: boolean, text: string, why?: string | null, half?: any, v?: string, cr?: any }} ActAnswer */
 /** A money act's page half, handed the home's gold change (null for none) and the home's whole answer (a craft's
  *  pieces, `pc`). @typedef {((gold: { c?: number, p?: number } | null, r?: any) => any) | null} ActHalf */
 
@@ -91,6 +91,9 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     wagonMend: () => null,
     // a craft's door asked the craft's own refusal before it asked the realm (item/craftAsk.js)
     ...CRAFT_REFUSALS,
+    // the court's: the home says whether there is a crime or a trial to answer (courtHeld.js shows its refusal)
+    arrest: () => null,
+    plea: () => null,
   })
 );
 
@@ -227,7 +230,8 @@ function lined(entity, k, a, r, half) {
   });
   const text = half ? '' : mine?.ok ? mine.text : null;
   const v = typeof r.v === 'string' ? { v: r.v } : {};   // a station's voucher, which its work carries
-  return { ok: true, text: landed && text != null ? text : partlyText(), ...(half ? { half: mine } : {}), ...v };
+  const cr = r.cr && typeof r.cr === 'object' ? { cr: r.cr } : {};   // a court's record, which its courtroom shows
+  return { ok: true, text: landed && text != null ? text : partlyText(), ...(half ? { half: mine } : {}), ...v, ...cr };
 }
 
 /**
