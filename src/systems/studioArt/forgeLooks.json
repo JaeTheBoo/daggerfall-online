@@ -69498,12 +69498,12 @@
      },
      "bracerun": {
       "cell": [
-       100,
+       98,
        111
       ],
       "frames": 4,
       "root": [
-       45,
+       44,
        105
       ]
      },
@@ -69562,25 +69562,14 @@
        113
       ]
      },
-     "chop": {
-      "cell": [
-       80,
-       125
-      ],
-      "frames": 6,
-      "root": [
-       39,
-       121
-      ]
-     },
      "climb": {
       "cell": [
-       66,
+       65,
        138
       ],
       "frames": 4,
       "root": [
-       35,
+       34,
        136
       ]
      },
@@ -69663,12 +69652,12 @@
      },
      "gunrun": {
       "cell": [
-       100,
+       98,
        111
       ],
       "frames": 4,
       "root": [
-       45,
+       44,
        105
       ]
      },
@@ -69707,23 +69696,23 @@
      },
      "horseidle": {
       "cell": [
-       69,
+       70,
        108
       ],
       "frames": 1,
       "root": [
-       34,
+       35,
        159
       ]
      },
      "horsewalk": {
       "cell": [
-       70,
+       74,
        110
       ],
       "frames": 8,
       "root": [
-       35,
+       39,
        160
       ]
      },
@@ -69774,7 +69763,7 @@
      "jump": {
       "cell": [
        113,
-       123
+       126
       ],
       "frames": 3,
       "root": [
@@ -69850,12 +69839,12 @@
      },
      "pistolrun": {
       "cell": [
-       100,
+       98,
        111
       ],
       "frames": 4,
       "root": [
-       45,
+       44,
        105
       ]
      },
@@ -69927,7 +69916,7 @@
      },
      "run": {
       "cell": [
-       100,
+       99,
        111
       ],
       "frames": 4,
@@ -69993,7 +69982,7 @@
      },
      "twinslash": {
       "cell": [
-       76,
+       75,
        117
       ],
       "frames": 6,
@@ -70070,12 +70059,12 @@
      },
      "xbowrun": {
       "cell": [
-       100,
+       98,
        111
       ],
       "frames": 4,
       "root": [
-       45,
+       44,
        105
       ]
      }
@@ -117144,26 +117133,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -117172,12 +117160,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "plain_robes_plated": [
      "walk",
