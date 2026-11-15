@@ -198,7 +198,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -400,6 +399,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -581,7 +581,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -709,6 +708,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -717,7 +717,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
@@ -906,7 +908,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -1002,7 +1003,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -1315,7 +1315,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -1400,7 +1399,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
-   "scabbard_greatsword",
    "scabbard_sword",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
@@ -1418,7 +1416,6 @@
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
-   "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
@@ -1510,7 +1507,10 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword",
+   "shield_kite_iron"
   ]
  },
  "bow": {
@@ -1518,6 +1518,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "5ed550f99b77": [
@@ -1724,7 +1725,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -1907,6 +1907,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "f58e4a2583ed": [
@@ -2086,7 +2087,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -2235,6 +2235,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "cdc212493a0a": [
@@ -2414,7 +2415,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -2685,6 +2685,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "ef9403cf45c8": [
@@ -2864,7 +2865,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -3186,7 +3186,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -3333,6 +3332,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -3341,7 +3341,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3551,7 +3553,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -3648,7 +3649,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -3953,7 +3953,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -4071,6 +4070,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -4120,6 +4120,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "3a14bdcde2af": [
@@ -4299,7 +4300,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -4813,7 +4813,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -4910,7 +4909,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -5014,7 +5012,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ]
  },
  "climb": {
@@ -5195,7 +5195,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -5459,6 +5458,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -5684,7 +5684,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -5790,7 +5789,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -6026,7 +6024,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ]
  },
  "crouch_walk": {
@@ -6034,7 +6034,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6254,7 +6256,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -6360,7 +6361,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -6868,7 +6868,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -6966,7 +6965,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
@@ -7077,7 +7075,6 @@
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
-   "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
@@ -7236,7 +7233,10 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword",
+   "shield_kite_iron"
   ]
  },
  "drink": {
@@ -7285,7 +7285,10 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword",
+   "shield_kite_iron"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7521,7 +7524,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -7619,7 +7621,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
@@ -7730,7 +7731,6 @@
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
-   "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
@@ -8114,7 +8114,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -8199,7 +8198,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
-   "scabbard_greatsword",
    "scabbard_sword",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
@@ -8217,7 +8215,6 @@
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
-   "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
@@ -8310,7 +8307,10 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword",
+   "shield_kite_iron"
   ]
  },
  "gunready": {
@@ -8318,6 +8318,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "515a39e48d95": [
@@ -8497,7 +8498,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -8618,6 +8618,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "6c15aa280ea9": [
@@ -8797,7 +8798,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -9091,7 +9091,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -9332,6 +9331,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -9513,7 +9513,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -9632,6 +9631,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -9813,7 +9813,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -9932,6 +9931,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -9940,6 +9940,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "e9e9b4cd5faa": [
@@ -10119,7 +10120,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -10426,6 +10426,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "634ab4339d1b": [
@@ -10605,7 +10606,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "horse",
@@ -11037,7 +11037,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "horse",
@@ -11294,6 +11293,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -11475,7 +11475,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "horse",
@@ -11732,6 +11731,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -11740,7 +11740,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -11950,7 +11952,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -12048,7 +12049,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
@@ -12266,6 +12266,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "a29acd541ab9": [
@@ -12471,7 +12472,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -12667,6 +12667,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "61c35fddce1a": [
@@ -12846,7 +12847,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -12976,7 +12976,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13186,7 +13188,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -13282,7 +13283,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
@@ -13696,7 +13696,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -13890,6 +13889,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -14071,7 +14071,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -14199,6 +14198,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -14462,7 +14462,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -14568,7 +14567,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -14804,7 +14802,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ]
  },
  "kneel": {
@@ -15069,7 +15069,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -15333,6 +15332,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -15524,7 +15524,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -15609,7 +15608,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
-   "scabbard_greatsword",
    "scabbard_sword",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
@@ -15627,7 +15625,6 @@
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
-   "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
@@ -15720,7 +15717,10 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword",
+   "shield_kite_iron"
   ]
  },
  "parry": {
@@ -15728,7 +15728,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -15938,7 +15940,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -16035,7 +16036,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -16141,6 +16141,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "e4f9708fad49": [
@@ -16346,7 +16347,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -16466,6 +16466,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "d7c339c87dec": [
@@ -16645,7 +16646,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -16842,6 +16842,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "a15e4f0a9d69": [
@@ -17021,7 +17022,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -17391,7 +17391,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -17658,6 +17657,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -17839,7 +17839,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -18034,6 +18033,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -18042,6 +18042,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "6f6e6797252a": [
@@ -18221,7 +18222,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -18418,6 +18418,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "2ff3d22635b2": [
@@ -18598,7 +18599,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -18890,7 +18890,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -19008,6 +19007,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -19189,7 +19189,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -19307,6 +19306,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -19488,7 +19488,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -19606,6 +19605,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -19868,7 +19868,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -19974,7 +19973,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -20084,7 +20082,6 @@
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
-   "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
@@ -20254,7 +20251,10 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword",
+   "shield_kite_iron"
   ]
  },
  "serve": {
@@ -20265,6 +20265,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "fe96252c9358": [
@@ -20444,7 +20445,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -20716,7 +20716,10 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword",
+   "shield_kite_iron"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -20905,7 +20908,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -20990,7 +20992,6 @@
    "scabbard_dagger_orcish",
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
-   "scabbard_greatsword",
    "scabbard_sword",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
@@ -21008,7 +21009,6 @@
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
-   "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
@@ -21349,7 +21349,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -21447,7 +21446,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -21673,7 +21671,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ]
  },
  "sweep": {
@@ -21722,7 +21722,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -21932,7 +21934,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -22029,7 +22030,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -22135,7 +22135,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22345,7 +22347,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -22442,7 +22443,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -22554,7 +22554,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22753,7 +22755,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -22858,7 +22859,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -22953,7 +22953,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23152,7 +23154,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -23257,7 +23258,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -23352,7 +23352,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23551,7 +23553,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -23656,7 +23657,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -23751,6 +23751,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "57237f5e90d4": [
@@ -23930,7 +23931,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -24196,7 +24196,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24406,7 +24408,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -24502,7 +24503,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
@@ -24717,6 +24717,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "ff0ce5f749a3": [
@@ -24922,7 +24923,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -25118,6 +25118,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "63302d6fd213": [
@@ -25297,7 +25298,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -25427,7 +25427,9 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
-   "pauldrons_silver"
+   "helm_steel",
+   "pauldrons_silver",
+   "scabbard_greatsword"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25637,7 +25639,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -25734,7 +25735,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
-   "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
@@ -26039,7 +26039,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",
@@ -26157,6 +26156,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ]
  },
@@ -26165,6 +26165,7 @@
    "boots_silver",
    "face_orcish",
    "greaves_orcish",
+   "helm_steel",
    "pauldrons_silver"
   ],
   "6b9e8aff8e6a": [
@@ -26350,7 +26351,6 @@
    "helm_mithril",
    "helm_orcish",
    "helm_silver",
-   "helm_steel",
    "helm_thieves",
    "hood",
    "khajiit_suit",

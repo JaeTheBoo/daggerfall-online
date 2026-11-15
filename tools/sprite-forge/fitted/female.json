@@ -2275,6 +2275,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ],
   "ee813d5095cc": [
@@ -2591,7 +2592,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -4499,7 +4499,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -4639,6 +4638,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ]
  },
@@ -5112,6 +5112,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ],
   "7f7faf5aac49": [
@@ -5423,7 +5424,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -5944,7 +5944,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -6128,6 +6127,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ]
  },
@@ -6514,7 +6514,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -6698,6 +6697,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ]
  },
@@ -6750,6 +6750,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ],
   "d23254f981fe": [
@@ -7143,7 +7144,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -7794,7 +7794,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -8011,6 +8010,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ]
  },
@@ -9068,6 +9068,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ],
   "dae74c99e4c9": [
@@ -9367,7 +9368,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -10108,6 +10108,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ],
   "965fdb90a374": [
@@ -10419,7 +10420,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -10902,7 +10902,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -11040,6 +11039,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ]
  },
@@ -11346,7 +11346,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -11484,6 +11483,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ]
  },
@@ -11492,6 +11492,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ],
   "a1f4af4ebaba": [
@@ -11796,7 +11797,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -11936,6 +11936,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ],
   "dbe018189fec": [
@@ -12303,7 +12304,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -13549,7 +13549,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -13709,6 +13708,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ]
  },
@@ -14484,6 +14484,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ],
   "c4804f800aa5": [
@@ -14868,7 +14869,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -15146,6 +15146,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ],
   "a803ad28321b": [
@@ -15457,7 +15458,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -17504,6 +17504,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ],
   "c8cb06555b83": [
@@ -17818,7 +17819,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -20364,7 +20364,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -20592,6 +20591,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ]
  },
@@ -20908,7 +20908,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -21046,6 +21045,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ]
  },
@@ -21859,7 +21859,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -22033,6 +22032,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ]
  },
@@ -24145,6 +24145,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ],
   "b5d1f95a1dd8": [
@@ -24456,7 +24457,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -24955,7 +24955,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -25115,6 +25114,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ]
  },
@@ -26894,7 +26894,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -27019,6 +27018,7 @@
    "cuirass_thieves",
    "gauntlets_steel",
    "greaves_thieves",
+   "sheath_crossbow_steel_kite",
    "under_steel"
   ]
  }
