@@ -824,5 +824,50 @@
     "tests": [
       "test/tooling/playpools.test.js"
     ]
+  },
+  {
+    "name": "POOLS-no-windstrike",
+    "file": "game-server/src/poolCount.js",
+    "old": "      f: martial === 'windrunner' ? M.windstrike.fatigue * k : 0,\n",
+    "new": "      f: 0,\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BAND-no-athleticism",
+    "file": "game-server/src/poolCount.js",
+    "old": "(hasSpecialAbility(sheet?.career, SPECIAL_ABILITY.Athleticism) ? 0.8 : 1)",
+    "new": "1",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BAND-no-long-road",
+    "file": "game-server/src/poolCount.js",
+    "old": "Math.min(WARDROBE_FATIGUE_MOST, sum('longroad', 'fatigue'))",
+    "new": "0",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-owed-cut-counted-twice",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      const want = v - unseen - (P.owed ?? 0);\n",
+    "new": "      const want = v - unseen;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-later-journey-drops-the-rest",
+    "file": "game-server/src/journeyCarry.js",
+    "old": "cautious: trip.cautious === true || carry.trip?.cautious === true",
+    "new": "cautious: trip.cautious === true",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
   }
 ]

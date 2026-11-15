@@ -263,6 +263,8 @@ test('vitals carry: a journey’s minutes pass on the carried count at its next 
   // and the note crosses threads with the carries
   journeyed(c, { minutes: 5, cautious: true });
   assert.deepEqual(carryIn(structuredClone(carryOut(c, 3)), 8).trip, { min: 5, cautious: true });
+  journeyed(c, { minutes: 3, cautious: false });
+  assert.deepEqual(c.trip, { min: 8, cautious: true }, 'a reckless journey after a cautious one leaves its rest standing');
 });
 
 test('vitals carry: the judge tells the rooms of a journey it let go, with its minutes and whether it rested at inns', async () => {

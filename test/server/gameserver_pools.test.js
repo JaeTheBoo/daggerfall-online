@@ -19,7 +19,7 @@ import { createCharacter } from '../../src/systems/chargen.js';
 import { buildCustomCareer } from '../../src/systems/customClass.js';
 import { choosePath, PATH_NUMBERS } from '../../src/systems/arcanePaths.js';
 import { chooseMartialPath, MARTIAL_NUMBERS } from '../../src/systems/martialPaths.js';
-import { legendaryById, applyRarity } from '../../src/systems/loot/lootRarity.js';
+import { legendaryById, applyRarity, GARMENT_RECORD_GROUP } from '../../src/systems/loot/lootRarity.js';
 import { lootRound } from '../../src/systems/loot/lootPowers.js';
 import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
@@ -41,6 +41,7 @@ import { stepDue, exertion, exerted, poolRooms } from '../../game-server/src/poo
 import { WARDROBE_FATIGUE_MOST } from '../../game-server/src/poolCount.js';
 import { WARDROBE_FATIGUE_MOST as PAGE_WARDROBE_MOST } from '../../src/scenes/shared.js';
 import { DISH_STAMINA_DIVISOR } from '../../src/systems/cookItems.js';
+import { SPECIAL_ABILITY } from '../../src/systems/rest/rest.js';
 import { tallyMotion } from '../../game-server/src/seatEvents.js';
 import { VIT_DUE_MS } from '../../game-server/src/seatVitals.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
@@ -57,7 +58,9 @@ const lcg = (seed) => () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff), 
 function legendary(id) {
   const rec = legendaryById(id);
   const t = rec.templates[0];
-  const base = rec.group === 'Weapons' ? createWeapon(t, 3, () => 0.5) : mintCondition({ group: rec.group, templateIndex: t, name: 'X', flags: 0 });
+  // a garment's record names no one group: a man's piece is the men's clothing's
+  const group = rec.group === GARMENT_RECORD_GROUP ? 'MensClothing' : rec.group;
+  const base = rec.group === 'Weapons' ? createWeapon(t, 3, () => 0.5) : mintCondition({ group, templateIndex: t, name: 'X', flags: 0 });
   return Object.assign(applyRarity(base, 'legendary', lcg(1), [rec]), { isIdentified: true });
 }
 /** The online page's mods, worked out as the page works them. */
@@ -144,6 +147,13 @@ test('pools: the book reads each gift from what the server holds of the record: 
   const b2 = poolBookOf(other.sheet);
   assert.deepEqual([b2.kill.f, b2.blow.m, b2.round.h.pct, b2.round.h.low], [M.tireless.fatigue, 3, 1, 2], "Tireless, the Arcane Conduit's three magicka a blow, Hist-Sap's regeneration");
   assert.deepEqual(b2.cross, [{ below: A.absolution.below, heal: A.absolution.heal }], "and Absolution's heal under its line");
+  // Windstrike's fatigue a foe struck, and the least the band charges: the Long Road's quarter off, Athleticism's fifth
+  const wind = await hero({ martial: 'windrunner', master: [Archery, HandToHand], gear: ['pilgrims-sandals'] });
+  const b3 = poolBookOf(wind.sheet);
+  assert.deepEqual([b3.press.path, b3.press.foes, b3.press.f], ['windrunner', M.windstrike.foes, M.windstrike.fatigue], 'Windstrike’s fatigue a foe, to its count');
+  assert.equal(b3.loss, (1 / DISH_STAMINA_DIVISOR) * (1 - 25 / 100), 'the Long Road tires a quarter slower');
+  const career = { ...wind.sheet.career, abilityFlagsAndSpellPointsBitfield: (wind.sheet.career?.abilityFlagsAndSpellPointsBitfield ?? 0) | SPECIAL_ABILITY.Athleticism };
+  assert.ok(Math.abs(poolBookOf({ ...wind.sheet, career }).loss - (0.8 / DISH_STAMINA_DIVISOR) * 0.75) < 1e-12, 'and Athleticism a fifth slower again');
 });
 
 test('pools: a round gives its share a second, more under half; a line crossed gives its heal once; a share rounds up', () => {
@@ -242,7 +252,9 @@ test('pools: under all a page\'s shown maximum passes the record\'s by the slack
   seat.vitals.m.credit = 0;
   vitals.report(seat, { n: 3, w: over.w, h: 100, m: 50 + VIT_CUT_MIN / 2, mm: 100, ...base }, 300);
   assert.equal(sent.filter((f) => f.cm).length, 1, 'half the least cut waits');
-  vitals.report(seat, { n: 4, w: over.w, h: 100, m: 50 + VIT_CUT_MIN * 2, mm: 100, ...base }, 400);
+  vitals.report(seat, { n: 4, w: over.w, h: 100, m: 50 + VIT_CUT_MIN / 2, mm: 100, ...base }, 350);
+  assert.equal(sent.filter((f) => f.cm).length, 1, 'and the same word again owes it once, not twice');
+  vitals.report(seat, { n: 5, w: over.w, h: 100, m: 50 + VIT_CUT_MIN * 2, mm: 100, ...base }, 400);
   const late = sent.filter((f) => f.cm).slice(1);
   assert.ok(late.length === 1 && late[0].cm >= VIT_CUT_MIN, `and goes with the next: ${JSON.stringify(late)}`);
 });
