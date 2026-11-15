@@ -25092,7 +25092,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -25128,7 +25127,8 @@
    "sheath_crossbow_iron_kite",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven"
   ]
  },
  "walk_bow": {
