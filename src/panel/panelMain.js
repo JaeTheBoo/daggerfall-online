@@ -6,6 +6,7 @@ import { BOT_MODULES, moduleOf } from '../bot/botModules.js';
 import { createPanelApi } from './panelApi.js';
 import { bindForm, element } from './panelForm.js';
 import { moduleParts } from './panelParts.js';
+import { pageHas, pageParam } from '../systems/pageQuery.js';
 
 /** The words for a sign-in that came back with an error. */
 const SIGN_IN_ERRORS = Object.freeze({
@@ -354,28 +355,29 @@ async function leaderboardPage(guildId) {
 }
 
 async function route() {
-  const params = new URLSearchParams(location.hash.slice(1));
-  const ticket = params.get('ticket');
+  // the sign-in comes back in the fragment, which never reaches a server: read as a query of its own
+  const fragment = location.hash.slice(1);
+  const ticket = pageParam('ticket', fragment);
   if (ticket) {
     window.history.replaceState(null, '', location.pathname);
     const done = await api.exchange(ticket);
     if (!done.ok) return signInPage('ticket');
     return route();
   }
-  const board = params.get('lb') ?? '';
+  const board = pageParam('lb', fragment) ?? '';
   if (/^\d{5,25}$/.test(board)) return leaderboardPage(board);
-  const error = params.get('error');
+  const error = pageParam('error', fragment);
   if (error) {
     window.history.replaceState(null, '', location.pathname);
     return signInPage(error);
   }
   if (!api.signedIn()) return signInPage();
   if (!(await loadMe())) return;
-  const guildId = params.get('g') ?? '';
+  const guildId = pageParam('g', fragment) ?? '';
   if (!/^\d{5,25}$/.test(guildId)) return serversPage();
-  const moduleId = params.get('m');
+  const moduleId = pageParam('m', fragment);
   if (moduleId) return modulePage(guildId, moduleId);
-  if (params.has('audit')) return auditPage(guildId);
+  if (pageHas('audit', fragment)) return auditPage(guildId);
   return overviewPage(guildId);
 }
 
