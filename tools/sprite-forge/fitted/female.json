@@ -23336,6 +23336,9 @@
    "formal_eodoric_plated",
    "helm_knights",
    "loincloth_long",
+   "mace_orcish_l",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "44a40a4d1720": [
@@ -23575,7 +23578,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -23633,8 +23635,6 @@
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -23973,7 +23973,6 @@
    "mace_mithril",
    "mace_mithril_l",
    "mace_orcish",
-   "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
@@ -24031,8 +24030,6 @@
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -24137,6 +24134,9 @@
    "formal_eodoric_plated",
    "helm_knights",
    "loincloth_long",
+   "mace_orcish_l",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
@@ -24146,7 +24146,10 @@
    "formal_eodoric_plated",
    "helm_knights",
    "loincloth_long",
-   "short_tunic_plated"
+   "scabbard_dagger_elven_l",
+   "sheath_staff_orcish",
+   "short_tunic_plated",
+   "slung_shield_round_ebony"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24400,7 +24403,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -24491,7 +24493,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -24536,7 +24537,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -24598,7 +24598,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
-   "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
@@ -24889,8 +24888,6 @@
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -24989,7 +24986,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -25034,7 +25030,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -25111,11 +25106,16 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
+   "axe_adamantium",
    "boots_silver",
    "formal_eodoric_plated",
    "helm_knights",
    "loincloth_long",
-   "short_tunic_plated"
+   "scabbard_dagger_elven",
+   "scabbard_dagger_elven_l",
+   "sheath_staff_orcish",
+   "short_tunic_plated",
+   "slung_shield_round_ebony"
   ]
  },
  "walk_bow": {
@@ -25462,7 +25462,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -25522,7 +25521,8 @@
    "formal_eodoric_plated",
    "helm_knights",
    "loincloth_long",
-   "short_tunic_plated"
+   "short_tunic_plated",
+   "slung_shield_round_ebony"
   ]
  },
  "walk_staff": {
@@ -25847,7 +25847,6 @@
    "anticlere_surcoat_plated",
    "armbands",
    "axe",
-   "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
@@ -26139,8 +26138,6 @@
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -26252,10 +26249,13 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
+   "axe_adamantium",
    "boots_silver",
    "formal_eodoric_plated",
    "helm_knights",
    "loincloth_long",
+   "scabbard_dagger_elven",
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
@@ -26916,7 +26916,6 @@
    "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
-   "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
@@ -26960,7 +26959,6 @@
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
-   "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
@@ -27019,7 +27017,9 @@
    "formal_eodoric_plated",
    "helm_knights",
    "loincloth_long",
-   "short_tunic_plated"
+   "sheath_staff_orcish",
+   "short_tunic_plated",
+   "slung_shield_round_ebony"
   ]
  }
 }
