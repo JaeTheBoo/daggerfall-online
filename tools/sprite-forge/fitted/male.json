@@ -21722,6 +21722,7 @@
    "eodoric",
    "formal_cloak_hooded_plated_skirted",
    "pauldrons_orcish",
+   "under_ebony",
    "warhammer_dwarven"
   ],
   "b5b68534b7ec": [
@@ -22102,7 +22103,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -22135,6 +22135,7 @@
    "eodoric",
    "formal_cloak_hooded_plated_skirted",
    "pauldrons_orcish",
+   "under_ebony",
    "warhammer_dwarven"
   ],
   "f78fd1d6d011": [
@@ -22521,7 +22522,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -22554,7 +22554,8 @@
    "dagger_dwarven_l",
    "eodoric",
    "formal_cloak_hooded_plated_skirted",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "under_ebony"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22929,7 +22930,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -22953,7 +22953,8 @@
    "dagger_dwarven_l",
    "eodoric",
    "formal_cloak_hooded_plated_skirted",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "under_ebony"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23328,7 +23329,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -23352,7 +23352,8 @@
    "dagger_dwarven_l",
    "eodoric",
    "formal_cloak_hooded_plated_skirted",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "under_ebony"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23727,7 +23728,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -23752,7 +23752,8 @@
    "formal_cloak_hooded_plated_skirted",
    "pauldrons_orcish",
    "sheath_bow_long_steel",
-   "slung_shield_tower_elven"
+   "slung_shield_tower_elven",
+   "under_ebony"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24172,7 +24173,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -24198,6 +24198,7 @@
    "pauldrons_orcish",
    "sheath_bow_long_steel",
    "slung_shield_tower_elven",
+   "under_ebony",
    "warhammer_dwarven"
   ],
   "d773c7222f5d": [
@@ -24684,7 +24685,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -24718,7 +24718,8 @@
    "eodoric",
    "formal_cloak_hooded_plated_skirted",
    "pauldrons_orcish",
-   "slung_shield_tower_elven"
+   "slung_shield_tower_elven",
+   "under_ebony"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -25094,7 +25095,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -25117,7 +25117,8 @@
   "3fd93f1d2e62": [
    "eodoric",
    "formal_cloak_hooded_plated_skirted",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "under_ebony"
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
@@ -25403,7 +25404,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -25427,6 +25427,7 @@
    "eodoric",
    "formal_cloak_hooded_plated_skirted",
    "pauldrons_orcish",
+   "under_ebony",
    "warhammer_dwarven"
   ],
   "39c1917ff8dc": [
@@ -25807,7 +25808,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -26135,7 +26135,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -26157,7 +26156,8 @@
    "crossbow_silver",
    "eodoric",
    "formal_cloak_hooded_plated_skirted",
-   "pauldrons_orcish"
+   "pauldrons_orcish",
+   "under_ebony"
   ]
  },
  "xbowrun": {
@@ -26167,7 +26167,8 @@
    "formal_cloak_hooded_plated_skirted",
    "pauldrons_orcish",
    "sheath_bow_long_steel",
-   "slung_shield_tower_elven"
+   "slung_shield_tower_elven",
+   "under_ebony"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26567,7 +26568,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
