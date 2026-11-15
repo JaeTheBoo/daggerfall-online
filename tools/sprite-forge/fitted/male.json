@@ -3338,9 +3338,11 @@
  },
  "breathe": {
   "4ca54fa9870f": [
+   "casual_cloak_short_plated",
    "dagger_steel",
    "sheath_dagger_daedric_l",
-   "staff_mithril"
+   "staff_mithril",
+   "straps"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3390,7 +3392,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -3693,7 +3694,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "sword",

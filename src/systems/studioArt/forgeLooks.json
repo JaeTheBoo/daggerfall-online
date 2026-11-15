@@ -146830,12 +146830,12 @@
     "casual_cloak_short_plated": {
      "breathe": {
       "cell": [
-       63,
+       56,
        112
       ],
       "frames": 4,
       "root": [
-       30,
+       27,
        108
       ]
      },
