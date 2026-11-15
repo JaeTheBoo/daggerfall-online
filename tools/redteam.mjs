@@ -31,6 +31,8 @@ export async function campaign({ arena2, part = 'all', only = null, said = () =>
     all.push(...[...GOODS_HONEST.map((s) => ({ ...s, side: 'honest' })), ...GOODS_CHEATS.map((s) => ({ ...s, side: 'cheat' })), ...EVENT_SCENARIOS].filter((s) => !only || only.test(s.id)));
     const { CRAFT_SCENARIOS } = await import('./lib/redCrafts.mjs');
     all.push(...CRAFT_SCENARIOS.filter((s) => !only || only.test(s.id)));
+    const { LEDGER_SCENARIOS } = await import('./lib/redLedgers.mjs');
+    all.push(...LEDGER_SCENARIOS.filter((s) => !only || only.test(s.id)));
     // one account service registers some sixty accounts at the most, so each dozen scenarios gets a realm of its own
     for (let k = 0; k < all.length; k += DOORS_A_REALM) {
       const realm = await openRealm({ arena2 });
