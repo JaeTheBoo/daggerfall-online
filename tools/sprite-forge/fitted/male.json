@@ -101,7 +101,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -397,6 +396,7 @@
    "breeches",
    "casual_cloak_hooded_drape",
    "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "slung_shield_round_plain",
@@ -494,7 +494,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -708,6 +707,7 @@
    "breeches",
    "casual_cloak_hooded_drape",
    "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "under_knights"
   ]
@@ -718,6 +718,7 @@
    "casual_cloak_hooded_drape",
    "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "under_knights"
@@ -821,7 +822,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -1228,7 +1228,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -1510,6 +1509,7 @@
    "casual_cloak_hooded_drape",
    "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "under_knights"
   ]
@@ -1520,6 +1520,7 @@
    "breeches",
    "casual_cloak_hooded_drape",
    "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "slung_shield_round_plain",
    "under_knights"
@@ -1640,7 +1641,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -1908,6 +1908,7 @@
    "breeches",
    "casual_cloak_hooded_drape",
    "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "under_knights"
@@ -2002,7 +2003,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -2236,10 +2236,12 @@
    "breeches",
    "casual_cloak_hooded_drape",
    "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2331,7 +2333,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -2666,7 +2667,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -2685,8 +2685,11 @@
   "09ac727a4bf1": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_knights"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2740,7 +2743,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -2779,7 +2781,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -2994,7 +2995,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -3062,7 +3062,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -3101,7 +3100,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -3316,7 +3314,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -3333,18 +3330,24 @@
   "885aa121e547": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_knights"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3409,7 +3412,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -3457,7 +3459,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -3725,7 +3726,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -3828,7 +3828,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -3867,7 +3866,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -4054,7 +4052,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -4072,7 +4069,10 @@
    "bow_long_ebony",
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "cuirass_chain",
+   "face_hooded_khajiit",
+   "long_skirt_drape",
+   "under_knights"
   ]
  },
  "carry": {
@@ -4121,10 +4121,13 @@
   "29446f8315d4": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4178,7 +4181,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -4217,7 +4219,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -4549,7 +4550,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -4671,7 +4671,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -4719,7 +4718,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -4987,7 +4985,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -5014,10 +5011,13 @@
   "c12ecafe74cc": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ]
  },
  "climb": {
@@ -5073,7 +5073,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -5112,7 +5111,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -5442,7 +5440,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -5459,10 +5456,13 @@
   "d11249bc916c": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ]
  },
  "crouch": {
@@ -5532,7 +5532,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -5590,7 +5589,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -5997,7 +5995,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -6024,24 +6021,30 @@
   "5088905a12a6": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
    "slung_shield_round_plain",
-   "sword_adamantium_l"
+   "sword_adamantium_l",
+   "under_knights"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
    "slung_shield_round_plain",
-   "sword_adamantium_l"
+   "sword_adamantium_l",
+   "under_knights"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6106,7 +6109,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -6164,7 +6166,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -6571,7 +6572,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -6726,7 +6726,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -6774,7 +6773,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -7207,7 +7205,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -7235,12 +7232,15 @@
    "bow_long_ebony",
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
    "slung_shield_round_plain",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ]
  },
  "drink": {
@@ -7290,12 +7290,15 @@
    "bow_long_ebony",
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
    "slung_shield_round_plain",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7385,7 +7388,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -7433,7 +7435,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -7866,7 +7867,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -7985,7 +7985,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -8033,7 +8032,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -8298,7 +8296,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -8315,16 +8312,22 @@
   "af84c8638649": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
-   "long_skirt_drape"
+   "face_hooded_khajiit",
+   "long_skirt_drape",
+   "under_knights"
   ]
  },
  "gunready": {
   "21f1433630e6": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ],
   "515a39e48d95": [
    "anticlere_surcoat",
@@ -8378,7 +8381,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -8417,7 +8419,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -8604,7 +8605,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -8623,8 +8623,11 @@
   "20c6b6b4d6f8": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
@@ -8678,7 +8681,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -8717,7 +8719,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -8904,7 +8905,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -8972,7 +8972,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -9011,7 +9010,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -9318,7 +9316,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -9335,10 +9332,13 @@
   "f60ba0107871": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "sheath_thunderlock",
    "slung_shield_round_plain",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ]
  },
  "gunshot": {
@@ -9394,7 +9394,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -9433,7 +9432,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -9620,7 +9618,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -9637,8 +9634,11 @@
   "72d1b26b5cd3": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ]
  },
  "gunwalk": {
@@ -9694,7 +9694,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -9733,7 +9732,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -9920,7 +9918,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -9937,18 +9934,24 @@
   "582e054ad6dc": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ]
  },
  "hang": {
   "0a596047685f": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10002,7 +10005,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -10041,7 +10043,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -10371,7 +10372,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -10432,9 +10432,12 @@
   "312691a9d61e": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "sheath_thunderlock",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10488,7 +10491,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -10527,7 +10529,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -10851,7 +10852,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -10919,7 +10919,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -10958,7 +10957,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -11282,7 +11280,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -11299,9 +11296,12 @@
   "203178d76e23": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "sheath_thunderlock",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ]
  },
  "horsewalk": {
@@ -11357,7 +11357,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -11396,7 +11395,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -11720,7 +11718,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -11737,21 +11734,27 @@
   "ab1365579849": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "sheath_thunderlock",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
    "slung_shield_round_plain",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -11816,7 +11819,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -11864,7 +11866,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -12243,7 +12244,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -12273,8 +12273,11 @@
    "bow_long_ebony",
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12353,7 +12356,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -12392,7 +12394,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -12654,7 +12655,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -12673,7 +12673,10 @@
   "537db983e46c": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "cuirass_chain",
+   "face_hooded_khajiit",
+   "long_skirt_drape",
+   "under_knights"
   ],
   "61c35fddce1a": [
    "anticlere_surcoat",
@@ -12727,7 +12730,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -12766,7 +12768,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -12963,7 +12964,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -12982,11 +12982,14 @@
   "87e1f6bba91c": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13051,7 +13054,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -13099,7 +13101,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -13474,7 +13475,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -13577,7 +13577,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -13616,7 +13615,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -13878,7 +13876,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -13896,8 +13893,11 @@
    "bow_long_ebony",
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ]
  },
  "idle_staff": {
@@ -13953,7 +13953,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -13992,7 +13991,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -14189,7 +14187,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -14206,7 +14203,10 @@
   "8579bc792d24": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "cuirass_chain",
+   "face_hooded_khajiit",
+   "long_skirt_drape",
+   "under_knights"
   ]
  },
  "juggle": {
@@ -14315,7 +14315,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -14373,7 +14372,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -14780,7 +14778,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -14807,12 +14804,15 @@
   "d5223caf139a": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
    "slung_shield_round_plain",
-   "sword_adamantium_l"
+   "sword_adamantium_l",
+   "under_knights"
   ]
  },
  "kneel": {
@@ -14954,7 +14954,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -14993,7 +14992,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -15323,7 +15321,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -15340,10 +15337,13 @@
   "69c8e4d03a68": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ]
  },
  "march": {
@@ -15399,7 +15399,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -15447,7 +15446,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -15712,7 +15710,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -15729,18 +15726,24 @@
   "a6cc1b050d80": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
-   "long_skirt_drape"
+   "face_hooded_khajiit",
+   "long_skirt_drape",
+   "under_knights"
   ]
  },
  "parry": {
   "2de141161334": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -15805,7 +15808,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -15853,7 +15855,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -16121,7 +16122,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -16151,7 +16151,10 @@
    "bow_long_ebony",
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "cuirass_chain",
+   "face_hooded_khajiit",
+   "long_skirt_drape",
+   "under_knights"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
@@ -16230,7 +16233,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -16269,7 +16271,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -16456,7 +16457,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -16475,9 +16475,12 @@
   "1d545656b352": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16531,7 +16534,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -16570,7 +16572,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -16832,7 +16833,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -16851,9 +16851,12 @@
   "6d0472c32d03": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -16907,7 +16910,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -16946,7 +16948,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -17208,7 +17209,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -17276,7 +17276,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -17315,7 +17314,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -17648,7 +17646,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -17665,10 +17662,13 @@
   "c20c7171abef": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ]
  },
  "pistolshot": {
@@ -17724,7 +17724,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -17763,7 +17762,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -18025,7 +18023,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -18042,18 +18039,24 @@
   "76f53b9b1836": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18107,7 +18110,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -18146,7 +18148,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -18408,7 +18409,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -18427,7 +18427,10 @@
   "038105065a7c": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "cuirass_chain",
+   "face_hooded_khajiit",
+   "long_skirt_drape",
+   "under_knights"
   ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
@@ -18481,7 +18484,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -18520,7 +18522,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -18707,7 +18708,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -18775,7 +18775,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -18814,7 +18813,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -19001,7 +18999,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -19018,7 +19015,10 @@
   "be984b07b23c": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "cuirass_chain",
+   "face_hooded_khajiit",
+   "long_skirt_drape",
+   "under_knights"
   ]
  },
  "play_recorder": {
@@ -19074,7 +19074,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -19113,7 +19112,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -19300,7 +19298,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -19317,7 +19314,10 @@
   "ef27fd77abbb": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "cuirass_chain",
+   "face_hooded_khajiit",
+   "long_skirt_drape",
+   "under_knights"
   ]
  },
  "play_tambourine": {
@@ -19373,7 +19373,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -19412,7 +19411,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -19599,7 +19597,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -19616,7 +19613,10 @@
   "d6e9bcf6edb6": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "cuirass_chain",
+   "face_hooded_khajiit",
+   "long_skirt_drape",
+   "under_knights"
   ]
  },
  "pray": {
@@ -19724,7 +19724,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -19782,7 +19781,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -20233,7 +20231,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -20260,12 +20257,15 @@
   "4bc9bdd78e84": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
    "slung_shield_round_plain",
-   "sword_adamantium_l"
+   "sword_adamantium_l",
+   "under_knights"
   ]
  },
  "serve": {
@@ -20275,10 +20275,13 @@
   "7b84cc294ea3": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20332,7 +20335,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -20371,7 +20373,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -20701,7 +20702,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -20726,8 +20726,11 @@
   "0cbd10c22e0a": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
-   "long_skirt_drape"
+   "face_hooded_khajiit",
+   "long_skirt_drape",
+   "under_knights"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -20781,7 +20784,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -20829,7 +20831,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -21094,7 +21095,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -21216,7 +21216,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -21264,7 +21263,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -21653,7 +21651,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -21680,12 +21677,15 @@
   "c318dd7d1e8c": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
    "slung_shield_round_plain",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ]
  },
  "sweep": {
@@ -21734,10 +21734,13 @@
   "89df409f8c6f": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -21802,7 +21805,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -21850,7 +21852,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -22118,7 +22119,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -22147,10 +22147,13 @@
   "88277e6e9dec": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22215,7 +22218,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -22263,7 +22265,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -22537,7 +22538,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -22566,10 +22566,13 @@
   "6af05c73da28": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
-   "sword_adamantium_l"
+   "sword_adamantium_l",
+   "under_knights"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22623,7 +22626,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -22681,7 +22683,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -22946,7 +22947,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -22965,10 +22965,13 @@
   "45ef831691d3": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
-   "sword_adamantium_l"
+   "sword_adamantium_l",
+   "under_knights"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23022,7 +23025,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -23080,7 +23082,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -23345,7 +23346,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -23364,10 +23364,13 @@
   "2b811a952727": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
-   "sword_adamantium_l"
+   "sword_adamantium_l",
+   "under_knights"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23421,7 +23424,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -23479,7 +23481,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -23744,7 +23745,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -23763,10 +23763,13 @@
   "29441398ea80": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -23820,7 +23823,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -23859,7 +23861,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -24189,7 +24190,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -24208,11 +24208,14 @@
   "609d37c2adb9": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
    "sheath_thunderlock",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24277,7 +24280,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -24325,7 +24327,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -24700,7 +24701,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -24730,8 +24730,11 @@
    "bow_long_ebony",
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -24810,7 +24813,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -24849,7 +24851,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -25111,7 +25112,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -25130,7 +25130,10 @@
   "3fd93f1d2e62": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "cuirass_chain",
+   "face_hooded_khajiit",
+   "long_skirt_drape",
+   "under_knights"
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
@@ -25184,7 +25187,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -25223,7 +25225,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -25420,7 +25421,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -25439,10 +25439,13 @@
   "0ab63d1e110b": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "scabbard_pistolet_l",
-   "thunderlock_gilded"
+   "thunderlock_gilded",
+   "under_knights"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25507,7 +25510,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -25555,7 +25557,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -25823,7 +25824,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -25926,7 +25926,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -25965,7 +25964,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -26152,7 +26150,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -26170,16 +26167,22 @@
    "bow_long_ebony",
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "cuirass_chain",
+   "face_hooded_khajiit",
+   "long_skirt_drape",
+   "under_knights"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
+   "face_hooded_khajiit",
    "long_skirt_drape",
    "sheath_thunderlock",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26239,7 +26242,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -26278,7 +26280,6 @@
    "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
-   "face_hooded_khajiit",
    "face_iron",
    "face_khajiit",
    "face_knights",
@@ -26584,7 +26585,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
