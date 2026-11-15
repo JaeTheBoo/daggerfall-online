@@ -10432,7 +10432,9 @@
   "312691a9d61e": [
    "casual_pants",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "sheath_pistolet_gilded",
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10757,7 +10759,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -10788,7 +10789,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -11190,7 +11190,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -11221,7 +11220,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -11301,7 +11299,9 @@
   "203178d76e23": [
    "casual_pants",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "sheath_pistolet_gilded",
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric"
   ]
  },
  "horsewalk": {
@@ -11628,7 +11628,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -11659,7 +11658,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -11739,14 +11737,21 @@
   "ab1365579849": [
    "casual_pants",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "sheath_pistolet_gilded",
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
    "casual_pants",
+   "dagger_elven",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric",
+   "thunderlock"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -11831,7 +11836,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -12039,7 +12043,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -12134,7 +12137,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -12165,7 +12167,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -12227,7 +12228,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -12270,9 +12270,11 @@
  },
  "hurt_bow": {
   "2b3ab81cf6d4": [
+   "bow_long_adamantium",
    "casual_pants",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12300,7 +12302,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
    "bow_long_ebony",
@@ -12590,7 +12591,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -12981,8 +12981,12 @@
  "idle": {
   "87e1f6bba91c": [
    "casual_pants",
+   "dagger_elven",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13067,7 +13071,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -13273,7 +13276,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -13368,7 +13370,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -13399,7 +13400,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -13526,7 +13526,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
    "bow_long_ebony",
@@ -13816,7 +13815,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -13895,9 +13893,11 @@
    "wrap_plated"
   ],
   "ce2e2d8384a1": [
+   "bow_long_adamantium",
    "casual_pants",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric"
   ]
  },
  "idle_staff": {
@@ -14339,7 +14339,6 @@
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
-   "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
@@ -14561,7 +14560,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -14655,7 +14653,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -14686,7 +14683,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -14761,7 +14757,6 @@
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
-   "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
@@ -14811,8 +14806,13 @@
   ],
   "d5223caf139a": [
    "casual_pants",
+   "dagger_elven",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric",
+   "sword_mithril_l"
   ]
  },
  "kneel": {
@@ -15148,7 +15148,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -15232,7 +15231,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -15263,7 +15261,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -15343,7 +15340,10 @@
   "69c8e4d03a68": [
    "casual_pants",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric"
   ]
  },
  "march": {
@@ -15419,7 +15419,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -15729,6 +15728,7 @@
   ],
   "a6cc1b050d80": [
    "casual_pants",
+   "dagger_elven",
    "hair_tied_cloaked",
    "short_skirt_plated"
   ]
@@ -15736,8 +15736,11 @@
  "parry": {
   "2de141161334": [
    "casual_pants",
+   "dagger_elven",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
+   "thunderlock"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -15822,7 +15825,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -16029,7 +16031,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -16106,7 +16107,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -16148,6 +16148,7 @@
  },
  "parry_bow": {
   "b3c4e9347098": [
+   "bow_long_adamantium",
    "casual_pants",
    "hair_tied_cloaked",
    "short_skirt_plated"
@@ -16178,7 +16179,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
    "bow_long_ebony",
@@ -16475,7 +16475,9 @@
   "1d545656b352": [
    "casual_pants",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16724,7 +16726,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -16769,7 +16770,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -16851,7 +16851,9 @@
   "6d0472c32d03": [
    "casual_pants",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -17100,7 +17102,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -17145,7 +17146,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -17472,7 +17472,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -17557,7 +17556,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -17588,7 +17586,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -17668,7 +17665,10 @@
   "c20c7171abef": [
    "casual_pants",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric"
   ]
  },
  "pistolshot": {
@@ -17919,7 +17919,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -17964,7 +17963,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -18044,14 +18042,18 @@
   "76f53b9b1836": [
    "casual_pants",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
    "casual_pants",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "scabbard_dagger_daedric_l",
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18300,7 +18302,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -18345,7 +18346,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -19748,7 +19748,6 @@
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
-   "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
@@ -19970,7 +19969,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -20064,7 +20062,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -20139,7 +20136,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -20214,7 +20210,6 @@
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
-   "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
@@ -20264,8 +20259,13 @@
   ],
   "4bc9bdd78e84": [
    "casual_pants",
+   "dagger_elven",
    "hair_tied_cloaked",
-   "short_skirt_plated"
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "short_skirt_plated",
+   "slung_shield_buckler_daedric",
+   "sword_mithril_l"
   ]
  },
  "serve": {
@@ -20273,7 +20273,10 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
-   "hair_tied_cloaked"
+   "hair_tied_cloaked",
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "slung_shield_buckler_daedric"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20522,7 +20525,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -20606,7 +20608,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -20638,7 +20639,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -20724,6 +20724,7 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "dagger_elven",
    "hair_tied_cloaked"
   ],
   "4486ad844a02": [
@@ -20799,7 +20800,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -21237,7 +21237,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -21445,7 +21444,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -21539,7 +21537,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -21571,7 +21568,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -21645,7 +21641,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -21685,7 +21680,12 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
-   "hair_tied_cloaked"
+   "dagger_elven",
+   "hair_tied_cloaked",
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "slung_shield_buckler_daedric",
+   "thunderlock"
   ]
  },
  "sweep": {
@@ -21732,7 +21732,10 @@
  },
  "swing2h": {
   "89df409f8c6f": [
-   "hair_tied_cloaked"
+   "dagger_elven",
+   "hair_tied_cloaked",
+   "scabbard_dagger_daedric_l",
+   "thunderlock"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -21818,7 +21821,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -22025,7 +22027,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -22103,7 +22104,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -22145,7 +22145,10 @@
  },
  "thrust": {
   "88277e6e9dec": [
-   "hair_tied_cloaked"
+   "dagger_elven",
+   "hair_tied_cloaked",
+   "scabbard_dagger_daedric_l",
+   "thunderlock"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22231,7 +22234,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -22438,7 +22440,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -22522,7 +22523,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -22564,7 +22564,10 @@
  },
  "twinguard": {
   "6af05c73da28": [
-   "hair_tied_cloaked"
+   "dagger_elven",
+   "hair_tied_cloaked",
+   "scabbard_dagger_daedric_l",
+   "sword_mithril_l"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22643,7 +22646,6 @@
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
-   "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
@@ -22854,7 +22856,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -22923,7 +22924,6 @@
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
-   "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
@@ -22963,7 +22963,10 @@
  },
  "twinmarch": {
   "45ef831691d3": [
-   "hair_tied_cloaked"
+   "dagger_elven",
+   "hair_tied_cloaked",
+   "scabbard_dagger_daedric_l",
+   "sword_mithril_l"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23042,7 +23045,6 @@
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
-   "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
@@ -23253,7 +23255,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -23322,7 +23323,6 @@
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
-   "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
@@ -23362,7 +23362,10 @@
  },
  "twinslash": {
   "2b811a952727": [
-   "hair_tied_cloaked"
+   "dagger_elven",
+   "hair_tied_cloaked",
+   "scabbard_dagger_daedric_l",
+   "sword_mithril_l"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23441,7 +23444,6 @@
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
-   "dagger_elven",
    "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
@@ -23652,7 +23654,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -23721,7 +23722,6 @@
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
-   "sword_mithril_l",
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
@@ -23761,7 +23761,10 @@
  },
  "vault": {
   "29441398ea80": [
-   "hair_tied_cloaked"
+   "hair_tied_cloaked",
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "slung_shield_buckler_daedric"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24010,7 +24013,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -24094,7 +24096,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -24126,7 +24127,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -24206,7 +24206,11 @@
  },
  "walk": {
   "609d37c2adb9": [
-   "hair_tied_cloaked"
+   "dagger_elven",
+   "hair_tied_cloaked",
+   "scabbard_dagger_daedric_l",
+   "sheath_pistolet_gilded",
+   "slung_shield_buckler_daedric"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24292,7 +24296,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -24498,7 +24501,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -24593,7 +24595,6 @@
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -24625,7 +24626,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -24727,7 +24727,9 @@
  },
  "walk_bow": {
   "a3f4fbd6d31d": [
-   "hair_tied_cloaked"
+   "bow_long_adamantium",
+   "hair_tied_cloaked",
+   "slung_shield_buckler_daedric"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -24755,7 +24757,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
    "bow_long_ebony",
@@ -25047,7 +25048,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -25437,7 +25437,10 @@
  },
  "warcry": {
   "0ab63d1e110b": [
-   "hair_tied_cloaked"
+   "dagger_elven",
+   "hair_tied_cloaked",
+   "scabbard_dagger_daedric_l",
+   "thunderlock"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25523,7 +25526,6 @@
    "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
-   "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
@@ -25730,7 +25732,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -25808,7 +25809,6 @@
    "sword_silver",
    "sword_steel",
    "tall_boots",
-   "thunderlock",
    "thunderlock_gilded",
    "tights",
    "toga",
@@ -25875,7 +25875,6 @@
    "boots_silver",
    "boots_steel",
    "boots_thieves",
-   "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
    "bow_long_ebony",
@@ -26170,12 +26169,15 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
+   "bow_long_adamantium",
    "hair_tied_cloaked"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
-   "hair_tied_cloaked"
+   "hair_tied_cloaked",
+   "sheath_pistolet_gilded",
+   "slung_shield_buckler_daedric"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26492,7 +26494,6 @@
    "sheath_dagger_steel",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
@@ -26521,7 +26522,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
