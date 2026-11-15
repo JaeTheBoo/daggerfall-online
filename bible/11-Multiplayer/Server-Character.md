@@ -403,6 +403,24 @@ in is one letter at the front of the pack, and paper out draws the pack's letter
 and folds into the save at the next checkpoint, as a use does. Coin heard while no character is held waits with the
 late uses, and the next checkout places it once. An event writes no save.
 
+**A death's toll.** Where the home holds the rules (claims `log` or `on`), a `death` event takes a tenth of the
+purse the home holds, rounded down, at once (`characterHome.js` `_deathToll`, `src/net/realm/deathToll.js`). That
+purse is the save's coin with the coin that waits, less the gold paid out that the save does not show yet
+(`heldPurse`). The toll goes to the page as `own { n, c, dl }`, `dl` the gold it took, the copy keeps it as gold
+paid out (`pd`), and the copy is stored at once. A second death pays a tenth of what is left. A Casual character
+pays nothing, and with claims `off` the home takes nothing. Coin piles and letters of credit are never taken.
+
+**A Resurrect's give-back.** A `raised` event gives the last death's toll back once, as `own { n, c, dr }`, as a
+Resurrect spares the gold offline. The log says each toll and give-back: `deaths: <id> died, took N gold` or
+`deaths: <id> raised, given back N gold`.
+
+**The page's side of a death.** Under a home that holds the rules the page takes no toll of its own
+(`src/systems/deathPenalty.js` `setDeathHome`, set by `realmHomeHost.js`). Its death screen shows what the home
+told it took, 0 until it tells (`deathLossShown`), and its respawn takes nothing. A toll told within
+`DEATH_TOLL_LATE_MS` after the respawn is said in a line, and a give-back is said as the Resurrect's own line. A
+death the server did not hear tells no toll, so it costs nothing. Under no home, or claims `off`, the page takes
+its own tenth at the respawn, as offline.
+
 **A checkpoint's `ca`.** A checkpoint says the last change the page applied. The home places each change told after it
 in the checkpoint's save, as the page will place it, so a change that crosses a queued checkpoint is never lost and
 never taken twice. The home tells a change again until a checkpoint's `ca` says the page holds it.
@@ -702,7 +720,8 @@ uses its referees counted, and the pupil state it verified.
 | `leave { n }` | when a seat that joined leaves, after its last uses | that seat plays it no more |
 | `pupil { pl, ml }` | from the relay, when it answers the game server's ask for the seat with a state the home did not take last | the seat's owed level and its mentor's, 0 for none (Mentor mode) |
 | `kill { t, l }` | at once | a foe the seat is credited with: its kind and its level |
-| `death` | at once | the seat's count calls its death, under `GS_VITALS=enforce` only |
+| `death` | at once | the seat's count calls its death, or under `GS_RISE=refuse` calls a refused rise dead again, under `GS_VITALS=enforce` only (A death's toll) |
+| `raised` | at once | a dead count rises by a Resurrect the server heard, under `GS_VITALS=enforce` only |
 
 **One seat a character.** The main thread keeps one seat for each realm character, whatever room or worker holds it
 (`game-server/src/rooms.js` `CharacterSeats`). A hello for a character that holds a seat makes that seat leave at
@@ -1508,6 +1527,11 @@ server's count of every slot (The skills the server keeps). The measure is read 
   never answers the close, and reads no frame after.
 - `test/server/gameserver_seatevents.test.js` - each use a seat counts, the send's beat, a kill and a death, a real
   replay's run and jump, the events from a room worker, the credit, the carries and the held uses.
+- `test/server/deathtoll.test.js` - a death's toll: the deaths and rises the server tells, the home's toll on its
+  own copy under each claims mode, a second death, a Resurrect's give-back once, a Casual character, a stored toll
+  across a restart, and the page's real host over a real home: its screen shows the home's toll and its respawn takes
+  none. `test/tooling/playtour_deathtoll.test.js` - bots on a real server die twice, and a rise refused under
+  `GS_RISE=refuse` is a death that pays again. Mutants: `tools/mutants/deathtoll.json`.
 - `test/server/gameserver_carries.test.js` - the carries on the wall clock, a worker's take and hand-back, a left
   seat that holds none, a join that waits for them, a stuck or lost worker, and a reseat across two real workers.
 - `game-server/src/stockKeep.js` - `openStockKeep`: the places' stock on disk, a file a sky day.
@@ -1590,7 +1614,8 @@ server's count of every slot (The skills the server keeps). The measure is read 
   minute for each seat, where the page asks it each frame while its foe detects its player.
 - **A kill** is counted only, unless the Renown is the server's (The skills the server keeps, Renown). Then its
   foe's level goes to the vault, and the account service prices it.
-- **A death** goes only under `GS_VITALS=enforce`. Under `measure` the page's word stands.
+- **A death** goes only under `GS_VITALS=enforce`. Under `measure` the page's word stands, and where the home holds
+  the rules a death costs no gold, since no toll is told.
 - **Events do not hasten a commit.** A home commits on the page's checkpoints, as `Character-Home.md` says.
 - **The Oghma Infinium** is read once by a character while items are the page's word (`oghmaRead`), so a forged book
   gives its points once (Mac). DFU has no such limit.

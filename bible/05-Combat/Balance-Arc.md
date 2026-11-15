@@ -23,7 +23,8 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
 - **Offline defaults.** Elites stand offline wherever the loot ladder stands (`elitesAllowed`,
   `src/systems/eliteFoes.js`) and compound with the place. The Enhanced AI (`enhanced-ai`, pref `enhancedAI`) is on by
   default and forced on online. A death that respawns, online or offline, takes a tenth of the gold carried, rounded
-  down (`deathGoldLoss`, `src/systems/deathPenalty.js`); a death with no rise takes nothing (Mac).
+  down (`deathGoldLoss`, `src/net/realm/deathToll.js`); a death with no rise takes nothing (Mac). Online the
+  character's home takes it where it holds the rules (`Server-Character.md`, A death's toll).
 - **The hero's threat** (`HERO_THREAT`, `heroThreat`, `heroThreatOf` in `src/systems/heroThreat.js`). Each level past
   10, to 30, a foe's blows land x1.07 and its health x1.04; each Renown past 15, to 50, x1.01 and x1.005, compounding.
   It answers three quarters of the hero's measured growth, mostly in the blow. It stands while the loot ladder does; a

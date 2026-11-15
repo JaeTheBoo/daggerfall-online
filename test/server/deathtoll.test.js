@@ -190,8 +190,12 @@ test('the home: a Resurrect the server heard gives the last death\'s toll back, 
   await A.home._events(P, [{ s: 4, ci, k: 'death' }, { s: 5, ci, k: 'death' }, { s: 6, ci, k: 'raised' }]);
   assert.deepEqual(tolled(A.ws).slice(2).map(({ n: _n, ...ch }) => ch), [{ c: -10, dl: 10 }, { c: -9, dl: 9 }, { c: 9, dr: 9 }], 'the last death\'s alone');
   assert.equal(A.home._goldHeld(A.home.held), 90);
+  // a feed whose mark does not ask the copy stored: a death's toll is stored all the same
+  await A.home._events(P, [{ s: 7, ci, k: 'loot', gold: 1 }], ['', 6, 0]);
+  await A.home._events(P, [{ s: 8, ci, k: 'death' }], [A.home.held.owned.life, 7, 0]);
+  assert.equal(A.home._goldHeld(A.home.held), 82);
   const { home } = await A.restart();
-  assert.equal(home._goldHeld(home.held), 90, 'the toll was stored with the copy');
+  assert.equal(home._goldHeld(home.held), 82, 'the toll was stored with the copy');
   const C = await standHome('on', { legacyChoice: 'none' });
   await C.home._events(P, [{ s: 1, ci: C.a.character, k: 'death' }, { s: 2, ci: C.a.character, k: 'raised' }]);
   assert.deepEqual([tolled(C.ws), C.home._goldHeld(C.home.held)], [[], 100]);
@@ -321,13 +325,17 @@ test('the page over its home: the purse is the home\'s count, the death screen s
   // a second death pays again: here the screen goes up first, and the home's word fills it when it comes
   const again = new DeathScreen({ eyeHeight: 1.6, capsuleHeight: 1.8, entity, online: true });
   assert.equal(again.goldLoss, 0, 'nothing said before the home speaks');
+  assert.equal(again.goldLossLine, '');
   await told('death');
   assert.deepEqual([entity.goldPieces, again.goldLoss], [81, 9]);
+  assert.match(again.goldLossLine, /9/, 'its line drawn again for the word that came');
   assert.equal(applyDeathPenalty(entity), 9);
   assert.equal(entity.goldPieces, 81);
   const ck = await s.checkpoint(JSON.stringify({ ...freshSave({ name: 'Aldric' }), goldPieces: entity.goldPieces }));
   assert.equal(ck.ok, true, JSON.stringify(ck));
   assert.deepEqual(said, [], 'every word was the screen\'s and the respawn\'s');
+  await s.leave({ keepalive: true });
+  assert.equal(deathHomeHeld(), false, "the session's end lets its home go");
 });
 
 test('the page over its home: a death the server did not hear costs nothing; a toll that comes after its respawn is said as it comes; a Resurrect\'s give-back is said', async (t) => {
@@ -390,6 +398,20 @@ test('the page alone: a toll is held for the screen, and one past the late wait 
     assert.equal(me.goldPieces, 50, 'the page never moves the purse itself');
     deathChangeTold({ n: 4, c: 7 }, say);
     assert.deepEqual(said, [], 'a change that is no toll says nothing');
+    // a rescue the home never gave back: the toll stays taken, and the next respawn says nothing of it
+    deathChangeTold({ n: 5, c: -4, dl: 4 }, say);
+    stateDeathLoss(null);
+    assert.equal(applyDeathPenalty(me), 0);
+    // a session with no home in its boot holds no purse, whatever came before it
+    hostSession({ io: null, id: 'r0123456789abcdef0123', lease: 'b'.repeat(32), seq: 1, later: () => () => {}, watchHidden: () => {} });
+    assert.equal(deathHomeHeld(), false);
+    // what a screen stated under a home is spent by its respawn: a later respawn with no home reads its own purse
+    setDeathHome('h');
+    stateDeathLoss(33);
+    applyDeathPenalty(me);
+    setDeathHome(null);
+    const purse = { goldPieces: 50 };
+    assert.deepEqual([applyDeathPenalty(purse), purse.goldPieces], [5, 45]);
   } finally {
     setDeathHome(null);
   }
