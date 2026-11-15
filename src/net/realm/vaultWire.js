@@ -22,6 +22,8 @@ export const VAULT_LOST_PATH = '/v1/vault/lost';
 export const VAULT_ENCHANT_PATH = '/v1/vault/enchant';
 /** What the service kept of an Elite Breach claim, which a home rolls the spoils by (server-account/src/egServed.js). */
 export const VAULT_EG_PATH = '/v1/vault/eg';
+/** An heir's estate as the line's record holds it for the character a home holds (server-account/src/estateServed.js). */
+export const VAULT_ESTATE_PATH = '/v1/vault/estate';
 export const VAULT_PATHS = Object.freeze([VAULT_CHECKOUT_PATH, VAULT_COMMIT_PATH, VAULT_RELEASE_PATH, VAULT_PEEK_PATH, VAULT_RENOWN_PATH, VAULT_ROLL_PATH, VAULT_LOST_PATH]);
 
 /** The homes' door, as the account service's HOME_DOOR sets it where homes run. `refuse`, the default, refuses what

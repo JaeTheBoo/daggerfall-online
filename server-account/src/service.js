@@ -29,6 +29,7 @@ import { VAULT_PATHS } from '../../src/net/realm/vaultWire.js'; // the relay's c
 import { VAULT_LOST_PATH } from '../../src/net/realm/vaultWire.js'; // and a floor's leftovers they proved
 import { VAULT_ENCHANT_PATH } from '../../src/net/realm/vaultWire.js'; // and the guild share an enchant is priced with
 import { VAULT_EG_PATH } from '../../src/net/realm/vaultWire.js'; // and an Elite Breach claim's rows its spoils roll by
+import { VAULT_ESTATE_PATH } from '../../src/net/realm/vaultWire.js'; // and an heir's estate
 import { VAULT_FALL_PATH } from './fallSnap.js'; // and the door a home files a fall's snapshot at
 
 /** Bumped with every change to this Worker's law, and answered by
@@ -460,6 +461,7 @@ export const ROUTES = new Set([
   VAULT_LOST_PATH,
   VAULT_ENCHANT_PATH,
   VAULT_EG_PATH,
+  VAULT_ESTATE_PATH,
   '/v1/auth/guest',
   '/v1/auth/token',
   '/v1/auth/session',

@@ -29,8 +29,8 @@
   {
     "name": "AGC-4-a-start-pays-twenty-thousand",
     "file": "src/net/realm/claimBook.js",
-    "old": "export const START_GOLD_MOST = 1_600;",
-    "new": "export const START_GOLD_MOST = 20_000;",
+    "old": "  start: { cap: () => 0, life: 0, lone: true, soft: true },",
+    "new": "  start: { cap: () => 20_000, life: 0, lone: true, soft: true },",
     "tests": [
       "test/server/claims_birth.test.js"
     ]
@@ -357,6 +357,150 @@
     "new": "",
     "tests": [
       "test/server/claims_bank.test.js"
+    ]
+  },
+  {
+    "name": "AGC-40-the-gift-prover-unheard",
+    "file": "server/src/homeProofs.js",
+    "old": "  gift: giftProver,\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_gifts.test.js"
+    ]
+  },
+  {
+    "name": "AGC-41-a-gift-given-unowed",
+    "file": "server/src/homeGifts.js",
+    "old": "  if (!name || !owedOf(at.book).includes(name)) return { no: 'gift' };",
+    "new": "  if (!name) return { no: 'gift' };",
+    "tests": [
+      "test/server/claims_gifts.test.js"
+    ]
+  },
+  {
+    "name": "AGC-42-the-stones-count-the-pages",
+    "file": "src/net/realm/giftBook.js",
+    "old": "  if (name === 'stones') return t === GIFT_TEMPLATES.stones ? { id: 'gift:stones', n: GIFT_STONES } : null;",
+    "new": "  if (name === 'stones') return t === GIFT_TEMPLATES.stones ? { id: 'gift:stones' } : null;",
+    "tests": [
+      "test/server/claims_gifts.test.js"
+    ]
+  },
+  {
+    "name": "AGC-43-gifts-never-stamped-at-checkout",
+    "file": "server/src/characterHome.js",
+    "old": "    this.held.heldClock = giftsStamped(this.held.heldClock, booted);\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_gifts.test.js"
+    ]
+  },
+  {
+    "name": "AGC-44-the-estate-prover-unheard",
+    "file": "server/src/homeProofs.js",
+    "old": "  estate: estateProver,\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_estate.test.js"
+    ]
+  },
+  {
+    "name": "AGC-45-the-whole-estate-paid-past-the-book",
+    "file": "server/src/homeEstate.js",
+    "old": "  return { id: `estate:${e}`, c: e - base, b: { e } };",
+    "new": "  return { id: `estate:${e}`, c: e, b: { e } };",
+    "tests": [
+      "test/server/claims_estate.test.js"
+    ]
+  },
+  {
+    "name": "AGC-46-the-birth-estate-never-stamped",
+    "file": "server/src/characterHome.js",
+    "old": "    if (claimModeNow(this.env) !== 'off') this.held.heldClock = await estateStamped(this.env, this.held);\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_estate.test.js"
+    ]
+  },
+  {
+    "name": "AGC-47-a-quest-piece-early-is-never-kept",
+    "file": "server/src/characterHome.js",
+    "old": "      const keptIn = log ? new Map() : questPiecesKeptIn(h, m.as ?? [], quested.waits);",
+    "new": "      const keptIn = new Map();",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-48-a-kept-pieces-print-unchecked",
+    "file": "src/net/realm/questKeptPieces.js",
+    "old": "!(take.p ?? []).some(([sym, p]) => sym === k.sym && p === printOf(it))",
+    "new": "!(take.p ?? []).some(([sym]) => sym === k.sym)",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-49-a-piece-asked-twice-two-ids",
+    "file": "src/net/realm/questKeptPieces.js",
+    "old": "  if (was) return { book: b, uid: /** @type {string} */ (was[1].uid) };\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-50-a-kept-piece-laid-before-its-steps",
+    "file": "src/net/realm/questKeptPieces.js",
+    "old": "    const ready = (take.kq ?? []).filter(([sym]) => questStepsDone(take, sym, rooms));",
+    "new": "    const ready = (take.kq ?? []).filter(() => true);",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-51-a-kept-piece-never-laid",
+    "file": "server/src/homeQuestGold.js",
+    "old": "  await questPiecesLaid(home, h, mode);\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-52-the-take-drops-its-kept-pieces",
+    "file": "src/net/realm/questBook.js",
+    "old": "    ...(keptPiecesOf(o.kq).length ? { kq: keptPiecesOf(o.kq) } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-53-a-kill-beside-is-no-quest-kill",
+    "file": "server/src/characterHome.js",
+    "old": "          if (ev.k === 'beside' && Number.isSafeInteger(ev.t)) killed.push(ev.t);\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js"
+    ]
+  },
+  {
+    "name": "AGC-54-a-laid-change-is-no-change",
+    "file": "src/net/realm/homeChange.js",
+    "old": "    (ch.a === undefined || piecesPart(ch.a, (it) => record(it) && idOk(it.uid))) &&",
+    "new": "    ch.a === undefined &&",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-55-the-page-never-places-a-laid-piece",
+    "file": "src/net/realm/questKeptPieces.js",
+    "old": "    else target.items.push({ ...it });",
+    "new": "    else void it;",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
     ]
   }
 ]

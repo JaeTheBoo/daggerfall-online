@@ -69,6 +69,9 @@ import { craftOnSave, craftBooked } from './homeCrafts.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals, questKillsSeen } from './homeQuests.js';
 import { questStanding, questEndAsk, questLineAsk } from './homeQuests.js';
 import { questGoldDue } from './homeQuestGold.js';
+import { questPiecesKeptIn } from './homeQuestPieces.js';
+import { giftsStamped } from './homeGifts.js';
+import { estateStamped } from './homeEstate.js';
 import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsTribute } from './homeSpoils.js';
 import { spoilKillsTold } from './homeEarned.js';
 import { lostAsked } from './homeLost.js';
@@ -1156,6 +1159,8 @@ export class Character {
       // a quest's piece is proved by its take (questBook.js): the piece the judge minted for it, once
       const quested = questArrivals(questBookHeld(h), m.as ?? [], { rooms: h.owned.rooms ?? [], log });
       if (quested.proved.size) h.heldClock = clockQuested(h.heldClock, quested.book);
+      // a quest's piece packed before its steps is kept on its take under the id answered (homeQuestPieces.js)
+      const keptIn = log ? new Map() : questPiecesKeptIn(h, m.as ?? [], quested.waits);
       // a counter's pieces the stock judged stolen arrive for nothing, once each (homeTheft.js)
       this.stolen = stolenArrivals(this.stolen, m.as ?? [], quested, Date.now());
       for (const [k, n] of Object.entries(quested.room)) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + n } });
@@ -1206,6 +1211,10 @@ export class Character {
         if (nay && nay !== 'wait') spoke.push(`${a.k} ${nay}`);
         if (nay) {
           rs.push({ i: a.i, no: nay });
+          continue;
+        }
+        if (keptIn.has(a.i)) {
+          rs.push({ i: a.i, uid: keptIn.get(a.i) });
           continue;
         }
         if (waits.has(a.i)) {
@@ -1337,6 +1346,7 @@ export class Character {
       if (moved) await this._arm();
       if (laid && !moved) await this._arm();
       if (takenIn && !moved && !laid) await this._arm();
+      if (keptIn.size && !moved && !laid && !takenIn) await this._arm();
     });
   }
 
@@ -1687,6 +1697,10 @@ export class Character {
         heldAt: null,
         heldTo: null,
       };
+      // the load gifts the checked-out save has not had are owed from here (homeGifts.js)
+      this.held.heldClock = giftsStamped(this.held.heldClock, booted);
+      // and the estate its line holds for it, which its first save was paid (homeEstate.js)
+      if (claimModeNow(this.env) !== 'off') this.held.heldClock = await estateStamped(this.env, this.held);
       // the uses heard while no character was held go in before the page reads the save
       const late = await this._takeLate(this.held);
       if (late) this._fold(this.held);
@@ -2024,6 +2038,8 @@ export class Character {
           if (ev.k === 'kill' && ev.nb !== 1) parties.push(killRenownOf(ev)?.p ?? 1);
           if (ev.k === 'kill' && ev.nb !== 1) regions.push(killRenownOf(ev)?.g ?? -1);
           if (ev.k === 'kill' && ev.nb !== 1 && Number.isSafeInteger(ev.t)) killed.push(ev.t);
+          // a mate's kill the seat stood beside is a quest's step too: a shared quest's foe falls to whoever strikes it
+          if (ev.k === 'beside' && Number.isSafeInteger(ev.t)) killed.push(ev.t);
           // a death the server called costs the purse the home holds at once, and a raise it heard gives that back
           if (ev.k === 'death' || ev.k === 'raised') tolls.push(this._deathToll(h, o, ev.k, c));
         }

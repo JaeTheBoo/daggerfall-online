@@ -54,6 +54,7 @@ import { pickHeirloom, markHeirloom, mintRemainsItem, isRemainsItem, isHeirloom,
 import { SKILL_NAMES } from '../systems/skills.js';
 import { syncHouses, householdOf, residentOf, familyResOf, kinGreeting, setFamilyHome, familyHome, sameHouse, deedsDue, houseKeyOf } from '../systems/legacy/household.js';
 import { goldStack } from '../systems/inventory.js';
+import { gainTold } from '../systems/gainGate.js';   // an estate paid in play is claimed of the character's home (server/src/homeEstate.js)
 import {
   topicsFor, topicLabel, topicQuestion, court, propose, betrothalOf, wed, childStep, childLine, spouseOf, childrenTogether,
   splitName, dayOf as courtDayOf, MARRIAGE_TEXT, TOPIC, wedPlayer, unionSpouse, playerSpouseLost, residentInHouse, forgetCourtship, warmCourtship, deedDoneOn,
@@ -431,6 +432,8 @@ export function createLegacyHost(deps) {
     p.bequestPaid = (p.bequest ?? []).length;
     touch(family);
     if (due) { deps.payEstate?.(due); deps.say(LEGACY_TEXT.estate(due)); }
+    // the home pays it on the estate its line holds: a birth's is the first save's, with no home to ask
+    if (due) gainTold(deps.entity, due, { kind: 'estate' });
     if (pieces.length) {
       // ITEM-WALK B (2026-10-07): A BEQUEST IS REPAIRED AS IT IS PAID. It reaches its heir from the line's record, by no
       // load - at the heir's birth, or on their first days played - and that record may be the device's copy, never the

@@ -75,8 +75,8 @@ export function questKeyParts(key) {
 /**
  * A take: script `s`, roll `n`, held second `at`, gold `g` (symbol, minted, paid), pieces not yet packed `p` (symbol,
  * print, count), foe kinds `fo`, regard lines given `r`; of its play, each reward's steps `st`, the kinds slain `kt`,
- * its seat `tr`, `sb` and `sd` once sat in another building or a dungeon, gold claims kept for its steps `kc`. The book: seed `sd`, next roll `n`, takes `t`, ended keys `dn`, `ad`.
- * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number, fo?: number[], st?: Record<string, string[][]>, kt?: number[], tr?: string, sb?: 1, sd?: 1, r?: [string, number, number][], kc?: [string, string, number][] }} Take
+ * its seat `tr`, `sb` and `sd` once sat in another building or a dungeon, gold claims kept for its steps `kc`, pieces kept for them `kq`. The book: seed `sd`, next roll `n`, takes `t`, ended keys `dn`, `ad`.
+ * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number, fo?: number[], st?: Record<string, string[][]>, kt?: number[], tr?: string, sb?: 1, sd?: 1, r?: [string, number, number][], kc?: [string, string, number][], kq?: [string, any][] }} Take
  * @typedef {{ sd?: string, n?: number, ad?: 1, t?: Take[], dn?: string[] }} QuestBook
  */
 /** @param {unknown} v @returns {Take | null} */
@@ -119,8 +119,16 @@ function takeOf(v) {
     // each script line of regard the server gave, by its person and amount, and how many times
     ...(r.length ? { r: r.map((e) => /** @type {[string, number, number]} */ ([e[0], e[1], e[2]])) } : {}),
     ...(keptOf(o.kc).length ? { kc: keptOf(o.kc) } : {}),
+    ...(keptPiecesOf(o.kq).length ? { kq: keptPiecesOf(o.kq) } : {}),
   };
 }
+/** `v` as the pieces a take keeps for its steps (questKeptPieces.js): symbol, the piece under the id it was answered.
+ *  @param {unknown} v @returns {[string, any][]} */
+const keptPiecesOf = (v) =>
+  (Array.isArray(v) ? v : [])
+    .filter((e) => Array.isArray(e) && e.length === 2 && NAME_RE.test(e[0]) && record(e[1]) && KEPT_ID_RE.test(e[1].uid) && typeof e[1].questKey === 'string')
+    .slice(0, QUEST_ITEMS_MAX)
+    .map((e) => /** @type {[string, any]} */ ([e[0], e[1]]));
 /** `v` as the gold claims a take keeps for its steps (questKept.js): id, reward, coin. @param {unknown} v @returns {[string, string, number][]} */
 const keptOf = (v) =>
   (Array.isArray(v) ? v : [])

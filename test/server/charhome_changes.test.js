@@ -741,7 +741,8 @@ test('home folds: with nothing waiting and the clock as the save holds it, a fol
   const parse = JSON.parse;
   let n = 0;
   JSON.parse = (...args) => {
-    n++;
+    // the save read, not a held book's own copy (proofBook.js)
+    if (args[0] === home.held.save) n++;
     return parse(...args);
   };
   try {

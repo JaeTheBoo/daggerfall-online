@@ -11,11 +11,13 @@ import { proofBookOf, proofVerdict, proverBookOf } from '../../src/net/realm/pro
 import { claimKept, flagsWith } from '../../src/net/realm/claimBook.js';
 import { stacks, stackKeyOf, countOf, pieceBookOf, printOf } from '../../src/net/realm/pieceBook.js';
 import { madeProver } from './homeMade.js';
+import { giftProver } from './homeGifts.js';
+import { estateProver } from './homeEstate.js';
 
 /**
  * What a prover is given: `rooms` the newest last, `save` read once, `book` its own (a word's `b` replaces it).
  * @typedef {{ env: any, id: string, account: string | null, level: number, seconds: number, rooms: string[],
- *   mode: 'log' | 'on', save: () => any, book: unknown }} ProofAt
+ *   mode: 'log' | 'on', save: () => any, book: any, lease?: unknown, epoch?: unknown }} ProofAt
  * @typedef {(at: ProofAt, ...asked: any[]) => unknown} ProverFn
  * @typedef {{ gold?: ProverFn, piece?: ProverFn, power?: ProverFn }} Prover
  */
@@ -23,6 +25,8 @@ import { madeProver } from './homeMade.js';
 /** @type {Readonly<Record<string, Prover>>} the proved kinds, one line each: the kind's name and its prover */
 export const PROVERS = Object.freeze({
   made: madeProver,
+  gift: giftProver,
+  estate: estateProver,
 });
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -53,6 +57,9 @@ export function proofAtOf(h, env, mode, level, parse) {
     env,
     id: h.id,
     account: typeof h.player === 'string' ? h.player : null,
+    // the checkout's own, for a prover that asks the account service under it
+    lease: h.lease,
+    epoch: h.epoch,
     level,
     seconds: clock.seconds,
     rooms: Array.isArray(h.owned?.rooms) ? [...h.owned.rooms] : [],

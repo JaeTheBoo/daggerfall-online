@@ -31,6 +31,7 @@ import { setSpoilHome, spoilLeft } from '../systems/spoilHome.js';
 import { lootTributeTold } from '../systems/loot/lootPowers.js';
 import { setStockHome, stockLeft } from '../systems/stockLists.js';
 import { placePieces } from '../net/realm/pieceBook.js';
+import { piecesLaidIn } from '../net/realm/questKeptPieces.js';
 import { tellHeldWaits, forgetHeldWaits } from '../systems/heldWaits.js';
 import { openCurseBookDoor } from '../systems/spell/curseBookAsk.js';
 import { placeChange } from '../net/realm/homeChange.js';
@@ -174,6 +175,8 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
     // gold the home's change moved is no payment of the page's (gainGate.js goldRead)
     goldPlaced((Number.isSafeInteger(ch?.c) ? ch.c : 0) + (Number.isSafeInteger(ch?.p) ? ch.p : 0));
     if ((ch?.x || ch?.b) && placePieces(entity, ch)) packTold();
+    // a quest's piece the home kept for its steps, laid now they are on its record
+    if (ch?.a && piecesLaidIn(entity, ch)) packTold();
     // a death's toll the home took, or a Resurrect's give-back: the page says the home's word (deathPenalty.js)
     deathChangeTold(ch);
     // a kill's Tribute the home paid: the page says the home's word (lootPowers.js)

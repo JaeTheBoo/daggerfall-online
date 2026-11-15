@@ -7,6 +7,7 @@ import { claimsWorked } from '../../src/net/realm/claimBook.js';
 import { GOLD_CHANGE_MOST } from '../../src/net/realm/homeChange.js';
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 import { questClaimsDue } from '../../src/net/realm/questKept.js';
+import { questPiecesLaid } from './homeQuestPieces.js';
 
 /**
  * The kept quest claims of held character `h` whose steps are on its record, paid, stored and told. Only where the
@@ -14,6 +15,8 @@ import { questClaimsDue } from '../../src/net/realm/questKept.js';
  * @param {any} home the Character @param {any} h @param {string} mode the home's claims
  */
 export async function questGoldDue(home, h, mode) {
+  // a kept piece is laid first: a reward's steps may ask for it packed
+  await questPiecesLaid(home, h, mode);
   const o = h?.owned;
   if (mode !== 'on' || !o || h.dead || typeof h.save !== 'string') return 0;
   const held = /** @type {any} */ (heldOf(h.heldClock) ?? newHeld());
