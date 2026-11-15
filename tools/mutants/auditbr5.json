@@ -32,8 +32,8 @@
   {
     "name": "AUDITBR5-the-alias-copies-nothing",
     "file": "scripts/desktopRelease.mjs",
-    "old": "    for (const [from, to] of ALIAS_COPIES) copyFileSync(join(a, from), join(a, to));\n    console.log(`${ALIAS_COPIES.length} downloads copied under their older names`);",
-    "new": "    console.log(`${ALIAS_COPIES.length} downloads copied under their older names`);",
+    "old": "        linkSync(join(a, from), join(a, to));\n      } catch {\n        copyFileSync(join(a, from), join(a, to));\n      }",
+    "new": "        void from;\n      } catch {\n        void to;\n      }",
     "tests": [
       "test/tooling/rel4_release.test.js"
     ],
