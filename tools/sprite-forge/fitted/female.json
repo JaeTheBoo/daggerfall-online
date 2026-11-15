@@ -2271,7 +2271,10 @@
   ]
  },
  "bracerun": {
-  "d86bc5c5894d": [],
+  "d86bc5c5894d": [
+   "formal_cloak_hooded_plated",
+   "short_tunic"
+  ],
   "ee813d5095cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2378,7 +2381,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -2642,7 +2644,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -2726,7 +2727,10 @@
   ]
  },
  "braceshot": {
-  "34ea586bcbed": [],
+  "34ea586bcbed": [
+   "formal_cloak_hooded_plated",
+   "short_tunic"
+  ],
   "e87747f68c34": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2833,7 +2837,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -3019,7 +3022,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -10094,7 +10096,10 @@
   ]
  },
  "hang": {
-  "8c1599982389": [],
+  "8c1599982389": [
+   "formal_cloak_hooded_plated",
+   "short_tunic"
+  ],
   "965fdb90a374": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10201,7 +10206,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -10460,7 +10464,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -17482,7 +17485,10 @@
   ]
  },
  "pistolrun": {
-  "bb446894e200": [],
+  "bb446894e200": [
+   "formal_cloak_hooded_plated",
+   "short_tunic"
+  ],
   "c8cb06555b83": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17589,7 +17595,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -17851,7 +17856,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -17935,7 +17939,10 @@
   ]
  },
  "pistolshot": {
-  "05e53c1fd1c9": [],
+  "05e53c1fd1c9": [
+   "formal_cloak_hooded_plated",
+   "short_tunic"
+  ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18042,7 +18049,6 @@
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
-   "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
@@ -18232,7 +18238,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
