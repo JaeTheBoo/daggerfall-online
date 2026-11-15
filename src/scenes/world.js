@@ -4511,7 +4511,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   let _ohGpsName = null;   // {key, name, mapId}
   ohAbyss = oceanHoles ? createOceanHolesAbyss({
     settings: () => oceanHoles.settings,
-    maps: { get regionCount() { return maps.regionCount; }, locationCount: (r) => maps.getRegion(r)?.locationCount ?? 0, location: (r, i) => maps.getLocation(r, i) },
+    maps: { get regionCount() { return maps.regionCount; }, locationCount: (r) => maps.getRegion(r)?.locationCount ?? 0, baseLocationCount: (r) => maps.baseLocationCount(r), location: (r, i) => maps.getLocation(r, i) },
     siteLinks: (siteType, mapId) => questBridge?.machine?.getSiteLinks(siteType, mapId) ?? [],   // QuestMachine.GetSiteLinks
     isMainStoryDungeon,
     gps: {

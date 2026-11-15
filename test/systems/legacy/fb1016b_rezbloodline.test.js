@@ -59,9 +59,14 @@ const mem = () => { const m = new Map(); return { get length() { return m.size; 
 // ── one clock for the page and the realm: the wall, moved on by the pins (the service reads Date.now) ──────────────────
 const realNow = Date.now;
 let skew = 0;
-Date.now = () => realNow() + skew;
+// a case that leaves a window one second stops the real clock while it runs (`hush`), so the settles' timers, slow on
+// some machines, cannot spend that second; `unhush` lets it run on from where it stood
+let hushedAt = null;
+Date.now = () => (hushedAt ?? realNow()) + skew;
 test.after(() => { Date.now = realNow; });
 const later = (ms) => { skew += ms; };
+const hush = () => { hushedAt = realNow(); };
+const unhush = () => { skew += hushedAt - realNow(); hushedAt = null; };
 
 // ── world.js's own statements (test/systems/auditrealm2_client.test.js's harness) ─────────────────────────────────────────────
 const S = rd('src/scenes/world.js');
@@ -629,6 +634,7 @@ test('REZ-BLOODLINE the window closes at the first of the reset, its end, a body
     if (k) await new Promise((go) => { held[k].push(go); });
     return fetchSt(url, init);
   };
+  hush();
   st.die();
   await settle();
   later(2500);   // the tombstone (and the line beside it) lands late
@@ -647,6 +653,7 @@ test('REZ-BLOODLINE the window closes at the first of the reset, its end, a body
   assert.equal(st.frame(), true, 'she rises on it');
   await settle();
   assert.equal(st.row().dead_at, null, 'nothing closed under it');
+  unhush();
   // a load while the realm answers: the yes is the death's - the save loaded plays her on
   const ld = await party();
   const saved = modSaveRecords();

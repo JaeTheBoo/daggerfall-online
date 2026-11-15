@@ -71,7 +71,8 @@ test('play rise, refuse: a bot that falls in an ordinary dungeon and rises where
   assert.equal(calledDead(bot).length, 1, 'once a death');
   await stage.drop(bot);
   await stage.tick(2);
-  assert.match(said(stage, 'left: Una')[0], /1 deaths, 1 rises refused/);
+  // the rise refused is a death of its own, its toll taken again (seatVitals.js _diedAgain)
+  assert.match(said(stage, 'left: Una')[0], /2 deaths, 1 rises refused/);
   // it walks back in at its respawn's half: the count is alive again, as for any seat that joins again
   await stage.tick(58);
   const start = bot.level.dungeon.startMarker;

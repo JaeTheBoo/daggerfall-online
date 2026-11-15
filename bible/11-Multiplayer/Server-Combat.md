@@ -66,6 +66,20 @@ on the world-data door by the page's own rule (`registerCastleBlocks`). The cast
 border blocks' foes fight. Its climate only picks the page's textures, which the server does not draw. The other
 dungeons the port makes keep their seat (Open).
 
+**The arena's undercroft.** The fighters' hall under the colosseum is the stair's own record under Daggerfall city
+(`undercroftAt`), laid whole. The server stands the page's own list (`undercroftFoes`,
+`src/world/arena/arenaUndercroft.js`): the hall's chained beasts first, then the keep's foes at the markers past
+the hall's reach. A chained beast hunts nobody. A blow on it wakes nobody, and the yield floor holds it at 1, so it
+leaves no body. The undercroft has no champions. The Imperial City's arena shares the room. The record's blocks,
+type and ids are the undercroft's own, so the foes are the same under either city. A practice bout in the training
+pit stays its page's own (Open).
+
+**An Ocean Hole's abyss.** The abyss is the world's template for its pit, cloned under the abyss's name
+(`abyssAt`), laid out at the size the template draws, renamed and flooded (`levels.js` `drownAbyss`). Its foes are
+the page's by index: drawn by the dry layout's water, the flame foes destroyed for good, some swapped for the deep's
+kinds and the aquatic quota kept (`game-server/src/abyssFoes.js`). A rest's roll there passes the same verdict, the
+fires go out, and each container's list takes the abyss's loot upgrade (`game-server/src/abyssLoot.js`).
+
 **The mods.** Every online client installs Daggerfall Enemy Expansion at its boot, and the online lane forces it
 on with Meaner Monsters, so MUDEX loads beside it. `game-server/src/mods.js` `installRoomMods` makes the same
 install at the lane's switches, once a thread, when a room's foes are first made. The roster and a rest's roll
@@ -430,6 +444,8 @@ from `src/systems/dungeon/roomEncounters.js`, the one module both sides import:
 - **The asker.** Fewer than `ASKER_STANDING_MAX` (2) of the account's own are held. A rest breaks at its first
   encounter, so an honest player has one standing, and a second lets one who ran from it rest again.
 - **The gap.** One ask a `REST_ASK_GAP_MS` for each account (`restAskDue`). A refused ask spends no gap.
+- **The fighters' hall.** In the arena's undercroft, no ask is taken in the hall's reach (`undercroftHallNear`),
+  where the page asks for none.
 
 A refused ask is counted for the seat's leave line, as a refused blow is, and logged once a gap.
 
@@ -633,6 +649,11 @@ encounter may stand within `RESTING_DISTANCE`, and no blow may have come. It pay
 (`healthRecoveryRate`) for each `REST_WAIT_PER_HOUR`, with `VIT_PVE.restSlack`. A seat with no carries that joins
 again within `VITALS_MEMORY_MS` goes on from the room's count, with a rest's worth for the time it was away.
 
+**The pit's healers.** A practice bout in the arena's undercroft is its page's own, and its healers make the fighter
+whole at its end. So a seat in the training pit's ring (`inPitRing`, with `PIT_RING_SLACK_M`) is credited whole:
+health, magicka and fatigue. It needs no hostile foe within `RESTING_DISTANCE` and no blow since the last report, as
+a rest does. A chained beast is no foe near.
+
 **A cut.** Under `enforce` a rise past the credit is cut, and so is what a claim past the record kept. Cuts gather
 until they reach `VIT_CUT_MIN`, so the bar does not flicker. The server sends `{ t: 'vit', w, c }`, and the client
 takes `c` off its health, never below 1. A shown maximum past the server's is logged once. A rise may reach it, up to
@@ -681,10 +702,28 @@ the count as magic rounds, as the page’s tick walks them on arrival: what ling
 the way’s regeneration is the trip’s. A cautious journey rests at inns, so the arrival is counted full, as its page
 heals it (DFU `DaggerfallTravelPopUp`).
 
+**A session’s hours.** A hall’s training session spends three hours on its character’s clock, an intensive one four
+days more, and a quest’s lesson TrainPc’s three hours (DFU `TrainPc.cs`). The judge answers those minutes beside its
+answer (`actVerdict.js` `sessionMinutes`), and hands them to the character’s live seat (`actJudge.js` `onGift`,
+`seatWords.js`). The seat’s count is credited their magic rounds, as its page’s tick runs them: the sky’s
+regeneration, a career’s Regenerate Health, a Regenerate still running and the record’s round gifts
+(`judgedGifts.js` `judgedGift`). A hall’s page spends the hours after the answer, so the credit pays its rise. TrainPc
+raises them at once, so its report can come first and be cut. A gift then gives back what the count cut in the
+`VIT_DUE_MS` before it, never more than the gift, and sends the page a `gain` (`notePast`). A character with no live
+seat hears no gift.
+
 **A layer that moved.** The count carries the maximum it stood under and the online layer’s share of it. Where the
 next room’s sheet wears another layer (a Renown level, the sky’s stars, the level’s floor), health and magicka keep
 their fraction of the new maximum, as the page’s `setRenownLayer` keeps them (`vitalsCarry.js` `layerMoved`). They
-only rise by it, never past the new maximum. A layer that moves inside a room waits for the next join.
+only rise by it, never past the new maximum.
+
+**A Renown level inside a room.** The account service signs a Renown level that rises while its player is in a room,
+and its page carries the order to the game server too, once a socket and a level (`src/net/gsRenownUp.js`). The main
+thread holds the identity key, so it reads that one frame after the hello (`seatRenown.js` `renownHearer`). It
+believes an order signed for the seat’s own account whose level rises, and hands the level to the seat’s thread
+(`seatWords.js` `renowned`). The seat stands at it, its record wears the new layer, its books are read again, and its
+count keeps health and magicka at their fraction of the new maximums. Every other frame goes to the seat’s thread
+unread. The sky’s stars and the level’s floor moving inside a room still wait for the next join.
 
 **A rise where it fell.** The starting dungeon's respawn, an ally's raising and a respawn in the open country
 leave the character in the room, so its seat never joins again. Its client says so: a player whose health comes
@@ -762,11 +801,19 @@ holds it the credit stands. One still unheld after `WEAR_WAIT_MS` is logged once
 credit and then cut (`_usedWaits`, run each tick).
 
 **A building’s service.** The page names in its report each service that filled its pools at once (`pl`,
-`src/net/gsPlaceUses.js`): a temple’s free heal for its own (`onPushEffects`) and a tavern’s drink
-(`tavernRefresh`). The server credits it only where the room’s classic block makes it that building
-(`game-server/src/placeUses.js` `buildingTypeOf`). A heal fills the health of a record ranked at or past its
-divine’s healing rank (`templeHeals`). A drink gives the strongest pour’s magicka and fatigue, and the record’s
+`src/net/gsPlaceUses.js`): a temple’s free heal for its own and a Mages Guild’s recharge (`onPushEffects`), and a
+tavern’s drink (`tavernRefresh`). The server credits it only where the room’s block makes it that building
+(`game-server/src/placeUses.js` `buildingTypeOf`, `buildingFactionOf`). A heal fills the health of a record ranked
+at or past its divine’s healing rank (`templeHeals`). A recharge fills the magicka of a member whose career cannot
+regenerate it, in the guild’s own hall (`guildRecharges`, DFU `MagesGuild.FreeMagickaRecharge`). A drink gives the strongest pour’s magicka and fatigue, and the record’s
 rounds for its quarter hour. Any other is logged once and pays nothing.
+
+**A building past the Bay.** A town the port made past the Bay, an Arena place’s or a country place’s, has no block
+this server lays out, so its building’s room has no walls (`interiors.js` `openBuilding`). Its type is still read
+as its page stands the town: `game-server/src/madeBuildings.js` `madeBuildingType` asks the page’s own place host
+(`tamrielPlacesHost.js`) for the town, on the page’s composed maps and heights, and reads the type off the block at
+the key’s grid cell. A room source stands the continent in its thread before it builds such a room
+(`levels.js` `createLevelSource`, `madeTownRoom`). A capital’s building and a town pack’s layout are not typed.
 
 **Under all.** A rise of magicka or fatigue past the credit is cut, gathered to `VIT_CUT_MIN`, in a `vit` frame with
 `cm` or `cf` (`_poolsHeld`). The page lowers the pool by it, never below 0, so it shows the server’s count. A report
@@ -2108,7 +2155,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. A foe's spell carries `rf` where the server rolled the player's Spell Reflection: 1 it reflects, 0 it does not. `w` the word of the seat's count the blow changed, and `ev` the seed its door rolls on, for a seat that reports. |
 | `harm` with `sv` | down | a foe's spell the server landed itself: `dmg` the health it took, and `sv`: `o` its word, bits of `GS_SPELL_WORD` (saved, resisted, absorbed, reflected, chance failed, held); `m` and `f` the magicka and fatigue it took; `fx` what lingers on the seat now, each `[code, rounds]` by `GS_LINGER`. It carries no `rf`, and `w` and `ev` when it took health. |
 | `fx` | down | a round the server ran on what a foe's spell left on the seat: `l` what lingers now, as `sv.fx`; `f`, `m` and `dmg` the fatigue, magicka and health the round took, with `w` and `ev` for the health. An empty `l` ends every marker. |
-| `vit` `pl` | up | on a `vit` report: the building’s services used since the last report that filled the pools at once, at most `DECLARES_PER_REPORT`: 1 a temple’s free heal, 2 a tavern’s drink. A malformed list makes the report malformed. |
+| `vit` `pl` | up | on a `vit` report: the building’s services used since the last report that filled the pools at once, at most `DECLARES_PER_REPORT`: 1 a temple’s free heal, 2 a tavern’s drink, 3 a Mages Guild’s recharge. A malformed list makes the report malformed. |
 | `vit` `p` | up | on a `vit` report: the recipe of each bottle the player drank since its last report, at most `DECLARES_PER_REPORT`, each a potion recipe's key and never 0. A malformed list makes the report malformed. |
 | `vit` | up | the player’s vitals: `n` the report’s number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. `it` the templates of the tonics, candle kneels and forage foods used since, as many at most. `g` the door’s claims, at most `GS_VIT_CLAIMS_MAX`, each `[w, code, n]`: the blow’s word, a registry (1 to 5) or a step of `GS_DOOR_STEP`, and the points kept, or the registry an evasion or a save names. |
 | `vit` | down | the count’s word `w`, with `c` the health cut off the player, or `d` 1: the server called this player dead. Under `GS_VITALS=all`, `cm` and `cf` cut magicka and fatigue. |
@@ -2204,18 +2251,23 @@ the Ring of Namira, and the Shield Widget with the part `bp` names.
 layout foes to the server (`server/src/gsDungeons.js` `gsRunsLayout`), but only in a room the server builds. That
 is a room keyed `dungeon:m<id>` whose tag names the size the online world draws for the id: no tag for the whole
 dungeon, `.m` for medium, `.s` for small. The draw is the client's own (`src/world/dungeonSizeDraw.js`
-`onlineSizeOfId`). The id's low 20 bits are under 500,000, its lane is at most `MAPS_LANE_MAX` and not in
-`PORT_LANES`, and it is not in `PORT_DUNGEON_IDS`, which holds the arena's undercroft.
+`onlineSizeOfId`). The id's low 20 bits are under 500,000, and its lane is at most `MAPS_LANE_MAX`.
 
-Three kinds of dungeon the port makes are the server's too (`src/net/madeDungeonIds.js`). A Bay spawn's id is the
+Six kinds of dungeon the port makes are the server's too (`src/net/madeDungeonIds.js`). A Bay spawn's id is the
 spawns' lane over a Bay pixel's id. A spawn past the Bay's is in the world's spawn lane, with the bit no Bay pixel's
 id carries (`isSpawnWorldId`). A lair's is the lairs' lane, that bit and its cell (`lairCellOfId`). A spawn's or a lair's room with a curated block's tag (`.c<n>`) is its drawn build, the server's
 at any size tag. Its room without that tag is its whole build, which the server builds at the same size
 (`levels.js` `dungeonLevel`). A capital's castle is its centre's id, the capitals' lane, 0x80000 and the capital's
 ordinal. A castle is laid whole, so its one room has no tag, and a guild's instance of it is its whole room too.
+The arena's undercroft is `UNDERCROFT_ID`, also laid whole.
 
-Every other room keeps its seat as before. That includes a building, the abyss, a sea vault, a place past the Bay
-that is no spawn or lair, and the undercroft. It also includes the whole room of a dungeon drawn smaller, where a lapsed
+An Ocean Hole's abyss is the mod's own lane over its
+pit's Bay pixel id, or the world's abyss lane with the bit no Bay pixel's id carries (`isAbyssId`). It takes its
+template's size, which the relay cannot read, so its room at any size tag is the server's, but never with a block's
+tag. The server builds the one size the template draws.
+
+Every other room keeps its seat as before. That includes a building, a sea vault and a place past the
+Bay that is no spawn or lair. It also includes the whole room of a dungeon drawn smaller, where a lapsed
 instance or a guest's quest place stands, as the server never builds it. A dungeon too small to shrink, or kept
 whole by a guard, is built whole under a smaller draw, and the relay cannot tell it from those. Of MAPS.BSA's
 4,232 dungeons, 3,095 are the server's. The other 1,137, built whole under a smaller draw, keep their seat. In a server dungeon:
@@ -2551,7 +2603,14 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `src/net/gsPlaceUses.js`, `game-server/src/placeUses.js` - the services of a building a report names, and what each
   gives there.
 - `test/server/gameserver_placeuses.test.js` - a temple’s heal and a tavern’s drink, played through the page’s own
-  service into a room that counts under `all`.
+  service into a room that counts under `all`, in the Bay and past it.
+- `test/server/gameserver_madebuildings.test.js` - a room source types a made town’s building, standing the continent.
+- `game-server/src/judgedGifts.js` - `judgedGift`: a session’s hours as rounds on its seat’s count, and a cut its late
+  answer gives back; `game-server/src/seatWords.js` - the main thread’s word for a seat: a gift or a Renown level.
+- `game-server/src/seatRenown.js`, `src/net/gsRenownUp.js` - a Renown order read on the main thread, and the page’s
+  half that sends it.
+- `test/server/gameserver_judgedgifts.test.js` - TrainPc’s hours cut and given back, a hall’s paid, the gift’s bounds,
+  and a Renown level signed mid-room, over a real socket too.
 - `test/server/gameserver_pools.test.js`, `test/tooling/playpools.test.js` - the gifts, the items, the cuts under
   `all`, and the band’s dues, played by a bot that runs.
 - `game-server/src/seatGuards.js` - what a record's powers keep off a blow: each claim held to its bound.
@@ -2662,8 +2721,13 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `test/server/gameserver_lairs.test.js` - a lair's id and its lane; the server's maps and heights as the page's
   boot composes them, the world host's order pinned; the server's lair as the page's place host stands it, cell for
   cell, by its id, and built at either reach; the level source waiting for the continent.
+- `test/server/gameserver_undercroft.test.js` - the undercroft's id and its one room; the server's record and the
+  page's list by index; a chained beast held at 1, waking nobody; no rest in the hall's reach; the pit's healers.
+- `test/server/gameserver_abyss.test.js` - an abyss's pit, its online template and the relay's ids; the server's
+  room as the page's, flooded; the page's foe pass by index; a destroyed foe never rises; a rest's roll, the fires
+  and each container's list as the page's.
 - `test/tooling/playtour_made.test.js` - a fighter and a mage in an Elite spawn, in a spawn past the Bay, in a lair
-  past the Bay and in Solitude's castle: the server's blows, grants and skill uses, a told number and a take asked twice.
+  past the Bay, in Solitude's castle and in the arena's undercroft: the server's blows, grants and skill uses, a told number and a take asked twice.
 - `test/server/gameserver_mixedroom.test.js` - the relay with the switch off and on: the seat, the frame, the blow,
   the memory and the rooms that keep their seat; the rooms' keys; a walk of MAPS.BSA, where each room the relay
   leaves to the server is the one it builds; the address; the session's `gsAt`; the shadow host on the relay's
@@ -2982,9 +3046,12 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   client's copy heals by half of the scaled blow, but the server's health is the one streamed.
 - **A Super dungeon.** The server builds a MAPS.BSA dungeon's roster and a spawn's, Elite ones among them, but
   never a Super one.
-- **The other dungeons the port makes.** The abyss and the undercroft keep their seat: the server cannot build
-  them yet. Their fights, loot and skill uses are
-  their page's word. Sea vaults and isle ruins are the open zone's.
+- **The other dungeons the port makes.** Sea vaults and isle ruins are the open zone's.
+- **The abyss after its build.** The server keeps the aquatic quota at the build alone, where its page's mod turns
+  a living foe when a rest's spawn raises it. A swapped foe's gender is drawn again on each side.
+- **A practice bout in the undercroft.** The sparring fighter is its page's own loose stand, never asked of the
+  server, so its blows and the bout are the page's. The healers' heal is paid in the pit's ring on the page's word,
+  so a page that lies is made whole there too.
 - **A heal the server cannot see.** A power's heal past what the record gives, a companion's heal and a healer
   with no game server are not told to the server. Nor is an item's heal the cast bank refuses (`CAST_BANK`), such
   as a third use of a heal wand inside a cast's recovery. Their rise is paid only from the credit, so under

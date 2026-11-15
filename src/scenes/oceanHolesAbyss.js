@@ -34,15 +34,15 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import {
-  tryFindTemplate, cloneDungeon, buildDungeonName, buildGpsDungeonName, getAbyssMapId, getMidpointColor, getScaledSliderValue,
-  abyssWaterLevel, isFlameEnemy, tryPickUnderwaterEnemy, isEligibleUnderwaterReplacement, enemyHash, enemyRow, isDungeonLightFixture,
-  MINIMUM_AQUATIC_ENEMY_FRACTION, ABYSS_FOG_COLOR, ABYSS_AMBIENT_LIGHT, ABYSS_FOG_BLEND_AT_MIDPOINT, ABYSS_FOG_DENSITY_AT_MIDPOINT,
-  ABYSS_MAGIC_LIGHT_SCALE, MAX_FLOOR_WAIT_FRAMES, PIT_RESTORE_GRACE_FRAMES, MOBILE_BEHAVIOUR,
+  tryFindTemplate, onlineAbyssTemplate, cloneDungeon, buildDungeonName, buildGpsDungeonName, getAbyssMapId, getMidpointColor, getScaledSliderValue,
+  abyssWaterLevel, isEligibleUnderwaterReplacement, abyssEnemyVerdict, ensureAbyssAquaticQuota, ABYSS_DESTROY, isDungeonLightFixture,
+  ABYSS_FOG_COLOR, ABYSS_AMBIENT_LIGHT, ABYSS_FOG_BLEND_AT_MIDPOINT, ABYSS_FOG_DENSITY_AT_MIDPOINT,
+  ABYSS_MAGIC_LIGHT_SCALE, MAX_FLOOR_WAIT_FRAMES, PIT_RESTORE_GRACE_FRAMES,
 } from '../world/oceanHoles.js';
+import { isOnlinePage } from '../systems/online/onlineLane.js';
 import { worldCoordToMapPixel } from '../formats/mapsFile.js';
 import { NO_WATER_LEVEL } from '../world/deepWater/deepWaterSwim.js';
 import { colorLerp } from '../systems/mathf.js';
-import { MOBILE_TYPES } from '../characters/mobile/mobileTypes.js';
 import { SITE_TYPES } from '../systems/quest/place.js';   // TryFindTemplate's GetSiteLinks(SiteTypes.Dungeon, mapId)
 
 const f32 = Math.fround;
@@ -85,7 +85,7 @@ export function matchesRecallAnchor(binding, anchor) {
 /**
  * @param {object} deps
  * @param {() => {dungeonVisualIntensity: number, dungeonVisualDarkness: number}} deps.settings
- * @param {object} deps.maps - {regionCount, locationCount(r), location(r, i)}: MapsFile for TryFindTemplate
+ * @param {object} deps.maps - {regionCount, locationCount(r), baseLocationCount(r), location(r, i)}: MapsFile for TryFindTemplate
  * @param {(siteType: number, mapId: number) => object[]} deps.siteLinks - QuestMachine.GetSiteLinks
  * @param {(mapId: number) => boolean} deps.isMainStoryDungeon
  * @param {object} deps.gps - {worldX(), worldZ(), currentMapPixel(), currentLocation()}
@@ -99,11 +99,11 @@ export function matchesRecallAnchor(binding, anchor) {
  * @param {() => boolean} deps.terrainReady - the stream settled where the teleport put it (!IsInit, !IsRepositioningPlayer)
  * @param {(text: string, seconds: number) => void} deps.hud
  * @param {() => number[]} deps.roster - UnderwaterEnemySpawner.GetEnemyRoster
- * @param {() => number} deps.nowSeconds - Time.time
+ * @param {() => number} deps.nowSeconds - Time.time @param {() => boolean} [deps.online] - whether the abyss is a shared room
  */
 export function createOceanHolesAbyss(deps) {
   const { settings, maps, siteLinks, isMainStoryDungeon, gps, teleportToWorld, renameGps, player, modes, pitEntrance, oceanSurfaceY,
-    pitPlacement, terrainReady, hud, roster, nowSeconds, waitFrame = () => new Promise((r) => requestAnimationFrame(() => r())) } = deps;
+    pitPlacement, terrainReady, hud, roster, nowSeconds, online = isOnlinePage, waitFrame = () => new Promise((r) => requestAnimationFrame(() => r())) } = deps;
   let data = newAbyssSaveData();
   let buildingAbyss = false;
   let entryPending = false;
@@ -222,46 +222,18 @@ export function createOceanHolesAbyss(deps) {
   /** ProcessAbyssEnemy: a flame enemy destroyed; otherwise, with replacement allowed, maybe made one of the deep's. */
   function processAbyssEnemy(d, foe, allowReplacement, aquaticOnly = false) {
     if (!foe || !foe.entity || foe.dead) return;
-    const type = foe.mobileType;
-    if (isFlameEnemy(type)) { d.destroyFoe(foe); return; }
-    if (!allowReplacement) return;
-    const row = enemyRow(type);
-    const flag = foe.isClass && type >= 128 && type <= 146;   // the mod's own range (AUDIT DEX C4): a custom class - Daggerfall Enemy Expansion's 384-398 - is a monster to it
-    const flag2 = flag ? (row?.behaviour === MOBILE_BEHAVIOUR.General || row?.behaviour === MOBILE_BEHAVIOUR.Guard) : row?.behaviour === MOBILE_BEHAVIOUR.General;
-    if (!foe.loadID || foe.questSpawn || !foe.demo || (!aquaticOnly && underwaterEnemyTypes().includes(type))
-      || (aquaticOnly && row?.behaviour === MOBILE_BEHAVIOUR.Aquatic) || type === MOBILE_TYPES.DaedraSeducer || !flag2 || row?.noShadow || row?.glowColor) return;
-    const num = enemyHash(data.PitMapX, data.PitMapY, foe.loadID);
-    if (!aquaticOnly && !flag && num % 3 !== 0) return;
-    const hash = aquaticOnly || flag ? num : Math.floor(num / 3);
-    const pick = tryPickUnderwaterEnemy(hash, flag && !aquaticOnly, aquaticOnly, underwaterEnemyTypes());
-    if (pick == null) return;
-    d.replaceFoe(foe, pick, { wasHumanoid: flag });   // ApplyEnemySettings(type, reaction, Unspecified, spawn distance, allied) + AlignToGround
+    const v = abyssEnemyVerdict(foe, data.PitMapX, data.PitMapY, underwaterEnemyTypes(), { allowReplacement, aquaticOnly });
+    if (v === ABYSS_DESTROY) d.destroyFoe(foe);
+    else if (v) d.replaceFoe(foe, v.type, { wasHumanoid: v.wasHumanoid });   // ApplyEnemySettings(type, reaction, Unspecified, spawn distance, allied) + AlignToGround
   }
   function processAbyssEnemies(d, allowReplacement) {
     for (const foe of d.foes()) processAbyssEnemy(d, foe, allowReplacement);
     ensureAquaticEnemyQuota(d);
   }
-  /**
-   * EnsureAquaticEnemyQuota: 30% of the living, non-flame enemies aquatic
-   * (rounded up) - first from those not made from a humanoid, then from
-   * those that were, each made one of the deep's aquatic kinds.
-   */
+  /** EnsureAquaticEnemyQuota, over the dungeon's living enemies in the hierarchy's order. */
   function ensureAquaticEnemyQuota(d) {
     if (!d) return;
-    const alive = () => d.foes().filter((f) => f.entity && !f.dead && (f.entity.health ?? 0) > 0 && !isFlameEnemy(f.mobileType));
-    let num = 0, num2 = 0;
-    for (const f of alive()) { num++; if (enemyRow(f.mobileType)?.behaviour === MOBILE_BEHAVIOUR.Aquatic) num2++; }
-    const num3 = Math.ceil(f32(num * MINIMUM_AQUATIC_ENEMY_FRACTION));
-    for (let j = 0; j < 2 && num2 < num3; j++) {
-      for (const f of d.foes()) {
-        if (num2 >= num3) break;
-        if (!f.entity || f.dead || (f.entity.health ?? 0) <= 0 || isFlameEnemy(f.mobileType) || enemyRow(f.mobileType)?.behaviour === MOBILE_BEHAVIOUR.Aquatic) continue;
-        const wasHumanoid = !!f.abyssWasHumanoid;
-        if ((j === 0 && wasHumanoid) || (j === 1 && !wasHumanoid)) continue;
-        processAbyssEnemy(d, f, true, true);
-        if (enemyRow(f.retypedTo ?? f.mobileType)?.behaviour === MOBILE_BEHAVIOUR.Aquatic) num2++;
-      }
-    }
+    ensureAbyssAquaticQuota(() => d.foes(), data.PitMapX, data.PitMapY, underwaterEnemyTypes(), (f, v) => d.replaceFoe(f, v.type, { wasHumanoid: v.wasHumanoid }));
   }
 
   /** PrepareAbyssDungeon: flooded, renamed (the GPS too), its borrowed quest resources and its light fixtures gone, its enemies processed. */
@@ -281,7 +253,8 @@ export function createOceanHolesAbyss(deps) {
   async function tryEnterPit(mapPixelX, mapPixelY) {
     if (transitioning || entryPending || data.Active) return false;
     if (player.isInside() || !player.isSwimming()) return false;
-    const found = tryFindTemplate(mapPixelX, mapPixelY, maps, siteLinkCount, isMainStoryDungeon);
+    // online the abyss is one room for all who dive there, so its template is the world's, not one player's quests'
+    const found = online() ? onlineAbyssTemplate(mapPixelX, mapPixelY, maps) : tryFindTemplate(mapPixelX, mapPixelY, maps, siteLinkCount, isMainStoryDungeon);
     if (!found) { hud('The darkness below refuses to open.', 3); return false; }
     const { template, savePosition } = found;
     const dungeonName = buildDungeonName(mapPixelX, mapPixelY);

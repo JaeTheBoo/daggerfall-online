@@ -24,7 +24,7 @@ import { layoutDungeon, isDungeonExitDoor } from '../world/dungeon/dungeonLayout
 import { isGateArena } from '../world/gate/gateArena.js';   // EG-H2: the court's refusals are the made level's law's (systems/madeLevel.js)
 import { isArenaFloor } from '../world/arena/arenaFloor.js';
 import { isArenaUndercroft } from '../world/arena/arenaCity.js';   // ARENA-FIX 4: the fighters' hall
-import { undercroftPopulation, chainTag, deepFoesOf, undercroftHallNear } from '../world/arena/arenaUndercroft.js';   // ARENA2: the arena floor's instance - what the sand will not allow
+import { undercroftPopulation, chainTag, undercroftFoes, undercroftHallNear } from '../world/arena/arenaUndercroft.js';   // ARENA2: the arena floor's instance - what the sand will not allow
 import { ARENA_TEXT } from '../systems/arena/arenaText.js';   // WB3b: the Burning Court - what the Deadlands will not allow
 import { dungeonFirePlan, colliderFireProbe, inFireWard, DUNGEON_FIRE_FLAT, fireLayoutInputs, isPalaceLayout } from '../world/dungeon/dungeonFires.js';   // REST3: the dungeon's own campfires
 import { standDungeonFlora } from '../world/dungeon/dungeonFlora.js';   // the seabed under a flooded block's water
@@ -373,7 +373,7 @@ import { takeOwed } from '../systems/playerDoor.js';   // FIELD BUGS 2026-10-12g
 import { createRoomLoot } from './roomLootHost.js';   // HOST-SPLIT
 import { createSearchRoom } from './searchRoom.js';   // GRAVE-PARTY: whose a searched object's word is - the searcher's party's, never a stranger's
 import { monsterVolume } from '../systems/monsterVolume.js';   // MONSTER-VOL: a monster's pain cry rides the Audio tab's Monster Volume
-import { isAbyssMapId } from '../world/oceanHoles.js';   // PITS-WORLD: an Ocean Hole's abyss, the Bay's or one past it - never a hall's or an Abyss Dungeon's id
+import { isAbyssMapId, boundsTopY } from '../world/oceanHoles.js';   // PITS-WORLD: an Ocean Hole's abyss, the Bay's or one past it - never a hall's or an Abyss Dungeon's id
 import { dungeonIdentity } from './dungeonIdentity.js';   // AUDIT TAMRIEL-WIDE C3: the professions' name for a dungeon, past the Bay too
 import { standAurumCache } from './aurumCacheHost.js';   // AURUM-CACHES: today's Aurum coffer, where this dungeon holds one
 import { bowShotAim, bowShotExtra } from '../ui/bowBloomRing.js';   // BOW-BLOOM: the player's bow shot inside its circle; BOW-FAST: its stacks
@@ -433,26 +433,6 @@ const showsText = (pn) => pn?.action?.actionFlag === ACTION_FLAGS.ShowText || pn
  *  (AUDIT WATER-NEXT m6 retired WATER_OPACITY, the 0.94 this once
  *  agreed with by taste, not by law). */
 export const DUNGEON_WATER_COLOR = Object.freeze([1, 1, 1, 0.82]);
-
-/**
- * OH-D: Renderer.bounds.max.y of one placed model - the mesh's own local
- * box (Mesh.bounds, the vertices' extent), its eight corners through the
- * placement matrix, the highest (a MeshRenderer's world bounds are the
- * transformed box's, not the transformed vertices').
- */
-export function boundsTopY(positions, m) {
-  let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
-  for (let i = 0; i + 2 < positions.length; i += 3) {
-    const x = positions[i], y = positions[i + 1], z = positions[i + 2];
-    if (x < x0) x0 = x; if (x > x1) x1 = x;
-    if (y < y0) y0 = y; if (y > y1) y1 = y;
-    if (z < z0) z0 = z; if (z > z1) z1 = z;
-  }
-  if (!(x1 >= x0)) return -Infinity;
-  let top = -Infinity;
-  for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) top = Math.max(top, m[1] * x + m[5] * y + m[9] * z + m[13]);
-  return top;
-}
 
 /**
  * AUDIT PRE-MERGE 1003 W4: THE TABLE A LEVEL'S MODEL IS DRAWN BY. The level's own texture table (`remap`) is laid into its
@@ -1195,8 +1175,6 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // The extras are pulled back from walls by a ray through this dungeon's own collider (every
   // peer has the same geometry, so every peer builds the same list - the foe frame's index law).
   // The ray starts at chest height so a step or a floor seam does not read as a wall.
-  // ARENA-FIX 4: the hall stands no random foe - only the beast tier's chained beasts, passive at their markers (the undercroft is the city's own keep, never an elite spawn); UNDERCROFT-DEEP: past the hall's reach the keep's own foes stand again (below)
-  const _hallBeasts = _undercroftHall ? _undercroftHall.beasts.map((b, i) => ({ x: b.x, y: b.y, z: b.z, mobileType: b.mobileType, fixed: true, reaction: 'passive', gender: 'unspecified', spawnDistanceType: 0, loadID: 0x55430100 + i, blockIndex: -1, arenaChained: i })) : null;
   /** @type {number[][] | null} LW6b: the dungeon's resting places, sounded once (restingSpots) */
   let _restingSpots = null;
   const enemies = dfLocation?.elite || _superTier   // SD4a: a Super dungeon stands the Elite's three at every marker
@@ -1205,7 +1183,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // the clearance and the floor under a copy, the rays the game server places its copies by
       ...eliteCopyRays(collider),
     })
-    : (_hallBeasts ? [..._hallBeasts, ...deepFoesOf(_layoutEnemies, _undercroftHall.deep)] : _layoutEnemies);   // UNDERCROFT-DEEP: and the deep cellars' foes, past the hall's reach
+    : (_undercroftHall ? undercroftFoes(_undercroftHall, _layoutEnemies) : _layoutEnemies);   // the hall's chained beasts, never a random foe, and past its reach the keep's own (the game server's list too)
   if (_superTier) for (const e of enemies) e.superTier = true;   // SD4a: each record says so - its own scale and loot (wearDungeonMarks, eliteLootOpts), on every client alike
   if (!_undercroftHall) markDungeonChampions(enemies, dfLocation.dungeon.recordElement.header.locationId);   // ARENA-FIX 4: no champion among the chained beasts   // LOOT7: the layout's champions, a hash of the place and the marker - every client the same, no wire word
   // ELITE FOES: an Elite Dungeon holds 3 or 4 champions among its foes - a pure pick over the list every client builds,
@@ -3964,8 +3942,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
    *  PLAYER's level and gender, the pile trio, the rarity roll at the dungeon's tier). */
   // PARTY-LOOT: every term of the roll is an argument - the player's own by default (offline, DFU's: the PLAYER's level
   // and gender, their Luck, their Renown, their finders, Math.random), the room's for a room's shared base (roomPileBase)
-  function rollPileItems({ rolls = Math.random, level = effectiveLevel(playerEntity), gender = playerEntity.gender, luck = liveStat(playerEntity, 'luck'), quarters = undefined, find = undefined } = {}) {
-    return rollPileLoot(_lootPlace, { rolls, level, gender, luck, quarters, find });
+  function rollPileItems({ rolls = Math.random, level = effectiveLevel(playerEntity), gender = playerEntity.gender, luck = liveStat(playerEntity, 'luck'), quarters = undefined, find = undefined, roller = undefined } = {}) {
+    return rollPileLoot(_lootPlace, { rolls, level, gender, luck, quarters, find, roller });
   }
   for (const { marker: m, pos, isFixed, stopKey } of lootPileMarkers(dungeon.blocks)) {
     // PARTY-LOOT: online, the picture a random pile wears is the room's too - drawn off its place in the room (every

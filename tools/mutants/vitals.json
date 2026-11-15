@@ -1377,8 +1377,8 @@
   {
     "name": "PLACE-drink-no-magicka",
     "file": "game-server/src/seatVitals.js",
-    "old": "    this._poolCredit(L.m, gift.m + roundGift(",
-    "new": "    this._poolCredit(L.m, roundGift(",
+    "old": "(gift.mFull ? L.m.max : 0) + gift.m + roundGift(",
+    "new": "(gift.mFull ? L.m.max : 0) + roundGift(",
     "tests": [
       "test/server/gameserver_placeuses.test.js"
     ]
@@ -1435,6 +1435,602 @@
     "new": ": isWearingArtifact(seat.sheet, ARTIFACTS.MaceOfMolagBal));",
     "tests": [
       "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "MADE-room-untyped",
+    "file": "game-server/src/interiors.js",
+    "old": "  const made = madeBuilding(files, roomKey);\n",
+    "new": "  const made = null;\n",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "MADE-type-unread",
+    "file": "game-server/src/placeUses.js",
+    "old": "?.buildingType ?? level?.buildingType;",
+    "new": "?.buildingType;",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "MADE-arena-unread",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  if (isArenaPlaceId(id)) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "MADE-country-unread",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  if (isCountryPlaceId(id)) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "MADE-pack-layout-read",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  if (!m || Math.floor(raw / TAG_UNIT) !== 0) return null;",
+    "new": "  if (!m) return null;",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "MADE-continent-not-stood",
+    "file": "game-server/src/levels.js",
+    "old": "    if (!dungeon && madeTownRoom(roomKey)) return tamrielReady(files).then(() => interiorLevel(files, roomKey, root, undefined, foes));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "MADE-any-room-made",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  return !!m && (isCountryPlaceId(Number(m[1])) || isArenaPlaceId(Number(m[1])));",
+    "new": "  return !!m;",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "MADE-no-files-read",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  if (!tamrielInstalled() || !files?.bytes || !files.blocks) return null;",
+    "new": "  if (!tamrielInstalled()) return null;",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "RECHARGE-page-reads-no-field",
+    "file": "src/systems/guild/guildServices.js",
+    "old": "isMember(m) && hasSpecialAbility(entity?.career, SPECIAL_ABILITY.NoRegenSpellPoints);",
+    "new": "isMember(m) && !!entity?.career?.noRegenSpellPoints;",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "RECHARGE-not-said",
+    "file": "src/systems/guild/guildServiceFlow.js",
+    "old": "    placeUsed(GS_VIT_PLACES.recharge);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "RECHARGE-in-any-building",
+    "file": "game-server/src/placeUses.js",
+    "old": "type === BUILDING_TYPES.GuildHall && buildingFactionOf(level) === GUILD_FACTION_IDS.MagesGuild && guildRecharges(sheet)",
+    "new": "guildRecharges(sheet)",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "RECHARGE-in-any-hall",
+    "file": "game-server/src/placeUses.js",
+    "old": " && buildingFactionOf(level) === GUILD_FACTION_IDS.MagesGuild && guildRecharges(sheet)",
+    "new": " && guildRecharges(sheet)",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "RECHARGE-any-career",
+    "file": "game-server/src/placeUses.js",
+    "old": "  if (!sheet || !hasSpecialAbility(sheet.career, SPECIAL_ABILITY.NoRegenSpellPoints)) return false;",
+    "new": "  if (!sheet) return false;",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "RECHARGE-any-guild",
+    "file": "game-server/src/placeUses.js",
+    "old": "m?.guild === 'MagesGuild' && isMember(m)",
+    "new": "isMember(m)",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "RECHARGE-not-filled",
+    "file": "game-server/src/seatVitals.js",
+    "old": "(gift.mFull ? L.m.max : 0) + gift.m",
+    "new": "gift.m",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "MADE-faction-unread",
+    "file": "game-server/src/placeUses.js",
+    "old": "?.factionId ?? level?.buildingFaction;",
+    "new": "?.factionId;",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "MADE-faction-not-carried",
+    "file": "game-server/src/interiors.js",
+    "old": "buildingFaction: made?.factionId ?? null, ",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-health-not-credited",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  vitals._credit(L, regenAway(vitals, L, seat, null, away, nowMs) + running + roundGift(book.round.h, L.hp, L.max, s), nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-magicka-not-credited",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  vitals._poolCredit(L.m, roundGift(book.round.m, L.m.v, L.m.max, s), nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-fatigue-not-credited",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  vitals._poolCredit(L.f, roundGift(book.round.f, L.f.v, L.f.max, s), nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-health-not-given-back",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  if (vitals.enforce) {\n",
+    "new": "  if (false) {\n",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-pools-not-given-back",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "for (const which of vitals.cutPools ? ",
+    "new": "for (const which of false ? ",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-gain-not-sent",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  if (Object.keys(frame).length > 1) seat.send?.(frame);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-back-past-the-gift",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "Math.min(recentPast(P, nowMs), given, P.credit,",
+    "new": "Math.min(recentPast(P, nowMs), P.credit,",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-back-any-time",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "if (nowMs - pasts[k] <= VIT_DUE_MS) n += pasts[k + 1];",
+    "new": "n += pasts[k + 1];",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-dead-takes",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  if (L.dead) return false;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-any-minutes",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "seat.unserved || !Number.isSafeInteger(minutes) || ",
+    "new": "seat.unserved || ",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-unserved-takes",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "if (!seat || seat.unserved || ",
+    "new": "if (!seat || ",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-regenerate-runs-on",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  if (running > 0) L.regenTo = Math.max(nowMs, L.regenTo - away);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-past-not-pruned",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  while (pasts.length && nowMs - pasts[0] > VIT_DUE_MS) pasts.splice(0, 2);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-nothing-noted-kept",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  if (!(n > 0)) return;\n  const pasts",
+    "new": "  const pasts",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-health-past-unnoted",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    notePast(L, this.room.nowMs, n);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-pool-past-unnoted",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    notePast(P, this.room.nowMs, n);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "SESSION-lesson-spends-none",
+    "file": "game-server/src/actVerdict.js",
+    "old": "  if (k === 'lesson') return TRAINING_HOURS * 60;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js",
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "SESSION-hall-spends-none",
+    "file": "game-server/src/actVerdict.js",
+    "old": "  if (k === 'train') return TRAINING_HOURS * 60 +",
+    "new": "  if (false) return TRAINING_HOURS * 60 +",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js",
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "SESSION-no-intensive-days",
+    "file": "game-server/src/actVerdict.js",
+    "old": "(a?.x === 1 ? RR_INTENSIVE_DAYS * 24 * 60 : 0)",
+    "new": "0",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js",
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "SESSION-gift-unsaid",
+    "file": "game-server/src/actVerdict.js",
+    "old": "k, id, ...trip, ...gift };",
+    "new": "k, id, ...trip };",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "JUDGE-gift-unheard",
+    "file": "game-server/src/actJudge.js",
+    "old": "        if (a.body?.ok && a.gift && typeof a.id === 'string' && onGift) onGift(a.id, a.gift);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "JUDGE-gift-on-refusal",
+    "file": "game-server/src/actJudge.js",
+    "old": "if (a.body?.ok && a.gift && ",
+    "new": "if (a.gift && ",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "GS-judged-unwired",
+    "file": "game-server/src/gameServer.js",
+    "old": "=> characters.word(ci, { k: 'gift', ...gift }),",
+    "new": "=> false,",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GS-seat-hears-no-word",
+    "file": "game-server/src/gameServer.js",
+    "old": "() => seat?.pupilLost?.(), (w) => seat?.word?.(w));",
+    "new": "() => seat?.pupilLost?.());",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GS-renown-unread",
+    "file": "game-server/src/gameServer.js",
+    "old": "        if (seat && renown?.(text)) return undefined;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "GS-one-thread-no-word",
+    "file": "game-server/src/gameServer.js",
+    "old": ", word: (/** @type {any} */ w) => seatWord(rooms, seat, w) };",
+    "new": " };",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "SEATS-word-dropped",
+    "file": "game-server/src/rooms.js",
+    "old": "    held(word);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "SEATS-word-not-kept",
+    "file": "game-server/src/rooms.js",
+    "old": "this.held.set(ci, { ws, leave, reread, pupilLost, word });",
+    "new": "this.held.set(ci, { ws, leave, reread, pupilLost });",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "POOL-word-unposted",
+    "file": "game-server/src/pool.js",
+    "old": "          if (sockets.has(id)) post(WORD, word);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "WORKER-word-unread",
+    "file": "game-server/src/roomWorker.js",
+    "old": "      else if (kind === WORD) seatWord(rooms, seats.get(id), q[i + 2]);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "WORDS-left-seat-hears",
+    "file": "game-server/src/seatWords.js",
+    "old": "if (!seat || seat.left || !word",
+    "new": "if (!seat || !word",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "WORDS-any-kind",
+    "file": "game-server/src/seatWords.js",
+    "old": "|| !SEAT_WORDS.includes(word.k)) return false;",
+    "new": ") return false;",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "RENOWN-any-level",
+    "file": "game-server/src/seatWords.js",
+    "old": "if (!Number.isSafeInteger(lv) || /** @type {number} */ (lv) <= (seat.renown ?? 0)) return false;",
+    "new": "if (!Number.isSafeInteger(lv)) return false;",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "RENOWN-layer-unworn",
+    "file": "game-server/src/seatWords.js",
+    "old": "  seat.renown = lv;\n  wearLayer(seat);\n",
+    "new": "  seat.renown = lv;\n",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "RENOWN-books-kept",
+    "file": "game-server/src/seatWords.js",
+    "old": "  L.book = L.pbook = null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "RENOWN-health-not-kept",
+    "file": "game-server/src/seatWords.js",
+    "old": "  if (!L.dead && L.max > 0 && max > L.max) L.hp = ",
+    "new": "  if (false) L.hp = ",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "RENOWN-max-unmoved",
+    "file": "game-server/src/seatWords.js",
+    "old": "  L.max = max;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "HEAR-any-frame",
+    "file": "game-server/src/seatRenown.js",
+    "old": "    if (!text.startsWith(RENOWN_HEAD)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "HEAR-any-account",
+    "file": "game-server/src/seatRenown.js",
+    "old": "if (!c || c.s !== who?.s || !(c.lv > lv)) return;",
+    "new": "if (!c || !(c.lv > lv)) return;",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "HEAR-any-level",
+    "file": "game-server/src/seatRenown.js",
+    "old": "if (!c || c.s !== who?.s || !(c.lv > lv)) return;",
+    "new": "if (!c || c.s !== who?.s) return;",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "HEAR-unsigned",
+    "file": "game-server/src/seatRenown.js",
+    "old": "const c = r.ok ? r.claims : null;",
+    "new": "const c = r.claims ?? JSON.parse(Buffer.from(m.order.split('.')[1] ?? '', 'base64url').toString() || 'null');",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "HEAR-level-not-kept",
+    "file": "game-server/src/seatRenown.js",
+    "old": "        lv = c.lv;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "PAGE-renown-unsent",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "    if (open) renownUp.pump(session()?.heldRenown?.() ?? null, send);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsrenown_host.test.js"
+    ]
+  },
+  {
+    "name": "PAGE-renown-not-again",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "          renownUp.welcome();\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsrenown_host.test.js"
+    ]
+  },
+  {
+    "name": "PAGE-renown-every-frame",
+    "file": "src/net/gsRenownUp.js",
+    "old": "      told = lv;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "PAGE-renown-lower",
+    "file": "src/net/gsRenownUp.js",
+    "old": "|| lv <= told) return false;",
+    "new": ") return false;",
+    "tests": [
+      "test/server/gameserver_judgedgifts.test.js"
+    ]
+  },
+  {
+    "name": "PAGE-held-forever",
+    "file": "src/net/online.js",
+    "old": "return o && now < o.until ? { order: o.order, lv: o.lv } : null;",
+    "new": "return o ? { order: o.order, lv: o.lv } : null;",
+    "tests": [
+      "test/scenes/gsrenown_host.test.js"
     ]
   }
 ]

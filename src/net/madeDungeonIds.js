@@ -57,9 +57,31 @@ export function capitalOfCastleId(id) {
   return k >= 0 && k < CASTLE_CAPITALS ? k : null;
 }
 
-/** Whether the game server builds the dungeon of map id `id` though MAPS.BSA has no row for it. @param {number} id */
-export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null;
+/** The arena's undercroft, the fighters' hall under the colosseum: an id MAPS.BSA could hold, with no row
+ *  (world/arena/arenaCity.js UNDERCROFT_MAP_ID). */
+export const UNDERCROFT_ID = 211207;
 
-/** Whether such a dungeon is laid whole whatever size the world draws for its id: a castle never shrinks
- *  (world/smallerDungeons.js dungeonSizeFor). @param {number} id */
-export const madeDungeonWhole = (id) => capitalOfCastleId(id) != null;
+/** An Ocean Hole's abyss in the Bay: the mod's own lane over its pit's Bay pixel id (world/oceanHoles.js getAbyssMapId). */
+export const ABYSS_BAY_LANE = 0x600;
+/** An abyss past the Bay: the world's abyss lane, 512 steps of the id's high 12 bits, over the pit's key with the bit no
+ *  Bay pixel's id carries (world/worldWide/worldLanes.js ABYSS_WORLD_LANE, worldLaneMapId). */
+export const ABYSS_WORLD_STEPS = Object.freeze([0x600, 0x800]);
+
+/** Whether `id` is an Ocean Hole's abyss's, in the Bay or past it (world/oceanHoles.js isAbyssMapId). @param {number} id */
+export const isAbyssId = (id) => {
+  if (!Number.isSafeInteger(id) || id <= 0 || id > 0xffffffff) return false;
+  const step = Math.floor(id / LANE);
+  const low = id % LANE;
+  return (step === ABYSS_BAY_LANE && low < BAY_PIXEL_IDS) || (low >= WORLD_FLAG && step >= ABYSS_WORLD_STEPS[0] && step < ABYSS_WORLD_STEPS[1]);
+};
+
+/** Whether the game server builds the dungeon of map id `id` though MAPS.BSA has no row for it. @param {number} id */
+export const madeDungeonId = (id) => isSpawnBayId(id) || isSpawnWorldId(id) || lairCellOfId(id) != null || capitalOfCastleId(id) != null || id === UNDERCROFT_ID || isAbyssId(id);
+
+/** Whether such a dungeon is laid whole whatever size the world draws for its id: a castle and the undercroft never
+ *  shrink (world/smallerDungeons.js dungeonSizeFor). @param {number} id */
+export const madeDungeonWhole = (id) => capitalOfCastleId(id) != null || id === UNDERCROFT_ID;
+
+/** Whether such a dungeon is laid at the size the world draws for another dungeon's id, which only the maps can tell:
+ *  an abyss borrows a MAPS.BSA dungeon at that dungeon's size (world/oceanHoles.js onlineAbyssTemplate). @param {number} id */
+export const madeDungeonBorrowed = (id) => isAbyssId(id);

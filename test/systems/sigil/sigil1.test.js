@@ -217,7 +217,8 @@ test('SIGIL1 the drink and the words: the weapon in my hand drinks the Renown XP
 test('SIGIL1 the item field: a sigil rides a won item across the wire as a copy, and a forged one is no item at all (mutants: the field undeclared)', () => {
   assert.deepEqual(validItemField('sigil', { power: 5, party: 2, xp: 10 }), { power: 5, party: 2, xp: 10 });
   assert.equal(validItemField('sigil', { power: 50, party: 2, xp: 10 }), undefined);
-  const sword = { templateIndex: 120, group: 'Weapons', name: 'Longsword', material: 0, value: 1, rarity: 'magic', affixes: [], sigil: { power: 5, party: 2, xp: 10 } };
+  // a Magic piece as a producer mints it: one line in its band (the item law loads with the realm's acts)
+  const sword = { templateIndex: 120, group: 'Weapons', name: 'Longsword', material: 0, value: 1, rarity: 'magic', affixes: [{ id: 'damage', value: 8 }], sigil: { power: 5, party: 2, xp: 10 } };
   const got = validLootItem(sword);
   assert.deepEqual(got.sigil, { power: 5, party: 2, xp: 10 });
   assert.notEqual(got.sigil, sword.sigil, 'a copy, never the sender\'s record');
@@ -355,7 +356,7 @@ test('SIGIL1 the hosts: the session is online from the boot\'s first line and my
   assert.match(D, /if \(r\.d === 1 && !f\.dead && !\(roomLootOn\(\) && roomCanonOfFoe\(f\) != null\)\) \{ rollCorpseKit\(f\.entity, \{ luck: liveStat\(playerEntity, 'luck'\) \}\); addCorpseFood\(f\.entity, \{ luck: liveStat\(playerEntity, 'luck'\) \}\); stampWonWeapons\(f\.entity\.items, f\._fightN \?\? 1\); dropFoeCard\(f\.entity\); capFoeLoot\(f\.entity\); \}/, 'a joiner\'s copy of the body, at the host\'s count');
   assert.match(D, /if \(wire && sf\.dead && !f\.dead && sf\.items == null && !\(roomLootOn\(\) && roomCanonOfFoe\(f\) != null\)\) \{ rollCorpseKit\(f\.entity, \{ luck: liveStat\(playerEntity, 'luck'\) \}\); addCorpseFood\(f\.entity, \{ luck: liveStat\(playerEntity, 'luck'\) \}\); stampWonWeapons\(f\.entity\.items, 1\); dropFoeCard\(f\.entity\); capFoeLoot\(f\.entity\); \}/, 'a body the room\'s memory hands an arrival');
   // On the roll's own dice: a room's base its seeded ones
-  assert.match(D, /function rollPileItems\(\{[^\n]*\) \{\s*return rollPileLoot\(_lootPlace, \{ rolls, level, gender, luck, quarters, find \}\);/, 'every pile, at the build and the hour\'s respawn');
+  assert.match(D, /function rollPileItems\(\{[^\n]*\) \{\s*return rollPileLoot\(_lootPlace, \{ rolls, level, gender, luck, quarters, find, roller \}\);/, 'every pile, at the build and the hour\'s respawn');
   assert.match(strip(read('src/scenes/roomBaseRoll.js')), /export function rollPileLoot\([^\n]*\) \{[\s\S]{0,1200}?rollLootRarity\([^;]*;\s*stampWonWeapons\(items, 1, \{ rolls \}\);\s*return items;/, 'through the one pile roll');
   assert.match(D, /if \(r\.d !== 1\) f\._fightN = r\.n \?\? 1;/, 'a joiner reads the count off live records alone');
   assert.match(strip(read('src/scenes/exteriorFoes.js')), /if \(r\.d !== 1\) f\._fightN = r\.n \?\? 1;/, 'and an outdoor reader');

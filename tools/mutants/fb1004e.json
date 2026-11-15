@@ -531,9 +531,9 @@
   },
   {
     "name": "UNDERCROFTDEEP-the-deep-stands-nobody",
-    "file": "src/scenes/dungeonContext.js",
-    "old": ": (_hallBeasts ? [..._hallBeasts, ...deepFoesOf(_layoutEnemies, _undercroftHall.deep)] : _layoutEnemies);",
-    "new": ": (_hallBeasts ?? _layoutEnemies);",
+    "file": "src/world/arena/arenaUndercroft.js",
+    "old": "  return [...beasts, ...deepFoesOf(layoutEnemies, hall.deep)];",
+    "new": "  return beasts;",
     "tests": [
       "test/systems/arena/arena_fix.test.js"
     ],

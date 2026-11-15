@@ -71,9 +71,10 @@ export function eliteLootOptions(/** @type {any} */ record, /** @type {LootPlace
  * One treasure pile's roll at the dungeon's tier. Every term is the caller's: a player's own offline, the room's
  * for a room's base.
  * @param {LootPlace} place
- * @param {{ rolls: () => number, level: number, gender: string, luck: number, quarters?: number, find?: number }} terms
+ * @param {{ rolls: () => number, level: number, gender: string, luck: number, quarters?: number, find?: number, roller?: any }} terms
+ * `roller` is who the pile's listeners roll for, a room's base its room's roller: none, the player's own.
  */
-export function rollPileLoot(place, { rolls, level, gender, luck, quarters = undefined, find = undefined }) {
+export function rollPileLoot(place, { rolls, level, gender, luck, quarters = undefined, find = undefined, roller = undefined }) {
   const type = place.location.mapTableData.dungeonType;
   const scale = place.superTier
     ? { itemChanceScale: SUPER_LOOT_DROP_MULT }
@@ -81,7 +82,7 @@ export function rollPileLoot(place, { rolls, level, gender, luck, quarters = und
       ? { itemChanceScale: ELITE_LOOT_DROP_MULT }
       : {};
   const items = generateItems(place.lootKey, { level, gender }, rolls, scale);
-  addPileLootExtras(items, place.lootKey, rolls, { locationIndex: type, luck, level, where: 'dungeon', quarters });
+  addPileLootExtras(items, place.lootKey, rolls, { locationIndex: type, luck, level, where: 'dungeon', quarters, roller });
   const quality = place.superTier ? SUPER_LOOT_QUALITY_MULT : place.elite ? ELITE_LOOT_QUALITY_MULT : 1;
   const source = { ...pileSource(dungeonRarityTier(type)), qualityMult: quality, family: dungeonFamily(type) };
   rollLootRarity(items, source, { luck, rolls, find, level });
@@ -110,7 +111,7 @@ export function lootPileMarkers(blocks) {
 
 /** A pile's base: its roll on the room's terms, the open zone's share on the same dice, then the deep's. */
 function pileBase(place, pile, terms, rolls, gender) {
-  const pileTerms = { rolls, level: terms.lv, gender, luck: ROOM_BASE_LUCK, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND };
+  const pileTerms = { rolls, level: terms.lv, gender, luck: ROOM_BASE_LUCK, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND, roller: roomRoller(terms.lv, gender) };
   const roll = () => (place.rollPile ? place.rollPile(pileTerms) : rollPileLoot(place, pileTerms));
   const items = roll();
   if (place.wild) wildPileMore(items, roll, place.ring, rolls);
