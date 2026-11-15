@@ -99,3 +99,29 @@ test('sign-in elsewhere: a session the account page wrote is taken up on the foc
   assert.equal(flow.account.handle, 'Avel');
   assert.equal(await flow.pickUp(), false, 'signed in, there is nothing to take up');
 });
+
+test('sign-in elsewhere: signed in, a sign-out or another account on the account page is read again here; a rewrite of the same session is not', async () => {
+  const store = storage();
+  const asked = [];
+  const fetch = async (url, init) => {
+    asked.push(url);
+    const signedIn = String(init?.headers?.authorization ?? '').endsWith('sec');
+    const body = signedIn ? { account: { id: 'acct-aaaaaaaaaaaa', name: 'Avel', kind: 'linked', handle: 'Avel' }, devices: [] } : { error: 'auth' };
+    return { ok: signedIn, status: signedIn ? 200 : 401, headers: { get: () => null }, json: async () => body };
+  };
+  const old = JSON.stringify({ id: 'acct-aaaaaaaaaaaa', name: 'Avel', kind: 'linked', sessionId: 's', secret: 'sec' });
+  store.setItem(SESSION_KEY, old);
+  const flow = AccountFlow({ io: { fetch }, storage: store });
+  const doc = fakeDoc();
+  accountCard(doc, flow);
+  await flow.start();
+  assert.equal(flow.stage, 'in');
+  const reads = asked.length;
+  doc.defaultView.fire('storage', { key: SESSION_KEY, oldValue: old, newValue: JSON.stringify({ ...JSON.parse(old), aura: 'x' }) });
+  await settle();
+  assert.equal(asked.length, reads, 'the same session rewritten asks nothing');
+  store.removeItem(SESSION_KEY);
+  doc.defaultView.fire('storage', { key: SESSION_KEY, oldValue: old, newValue: null });
+  for (let i = 0; i < 5 && flow.stage !== 'out'; i++) await settle();
+  assert.equal(flow.stage, 'out', 'signed out there, signed out here');
+});

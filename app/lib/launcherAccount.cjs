@@ -41,7 +41,10 @@ const WORDS = Object.freeze({
   'password-empty': 'Type your password.',
   'discord-needs-account': 'Linking Discord needs a username and a password.',
   'discord-sign-in-off': 'Discord sign-in is not ready yet. Link it from the account card in the game.',
+  guest: 'Signing in here leaves this PC\'s guest account behind. Press Sign in again to go on.',
 });
+/** Said beside the form while a guest account is on this PC. */
+const GUEST_NOTE = 'This PC has a guest account. Give it a username in the game first to keep it.';
 const wordsOf = (error) => WORDS[error] ?? WORDS.server;
 
 /** The stored session, when it is one the game wrote: its secret is all a call needs. */
@@ -55,11 +58,12 @@ function storedSession(storage) {
   }
 }
 
-/** The service the game talks to: its own override, as the game reads it, or the default. */
+/** The service the game talks to: its own override exactly as the game reads it (net/accountClient.js serviceBase), or
+ *  the default. */
 function serviceOf(storage) {
   try {
     const set = storage.getItem(SERVICE_KEY);
-    return typeof set === 'string' && /^https:\/\/\S+$/.test(set) ? set.replace(/\/+$/, '') : DEFAULT_ACCOUNT_SERVICE;
+    return typeof set === 'string' && /^https:\/\/\S+$/.test(set) ? set : DEFAULT_ACCOUNT_SERVICE;
   } catch {
     return DEFAULT_ACCOUNT_SERVICE;
   }
@@ -73,8 +77,12 @@ function serviceOf(storage) {
  */
 function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () => {}, sleep }) {
   const pause = sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
-  /** `out`, `checking` or `in`; `busy` while a press is out; the Discord row as the account read says it. */
-  const state = { status: 'out', busy: false, name: '', discord: null, error: '', note: '', linkOpened: false };
+  /** `out`, `checking` or `in`; `busy` while a press is out; the Discord row as the account read says it; `guest`
+   *  while the PC holds a guest's session, which a sign-in would leave behind. */
+  const state = { status: 'out', busy: false, name: '', discord: null, error: '', note: '', linkOpened: false, guest: false };
+  let guestWarned = false;
+  /** Moves on every sign-in and sign-out: a read that began before one is not let to undo it. */
+  let epoch = 0;
   const changed = () => {
     try {
       onChange();
@@ -131,9 +139,11 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
 
   /** Read the account the stored session names. No session is signed out; a refused one is forgotten. */
   async function check() {
+    const asked = epoch;
     const session = storedSession(storage);
     if (!session) {
       if (state.status !== 'out') signedOut();
+      state.guest = false;
       changed();
       return;
     }
@@ -141,11 +151,14 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
     state.name ||= String(session.name ?? '');
     changed();
     const read = await call('/v1/account', null, session.secret);
+    if (asked !== epoch) return;
+    state.guest = false;
     if (read.ok) {
       const account = read.data?.account ?? {};
       if (account.kind !== 'linked') {
-        // A guest row from an unfinished account: the website finishes it, the launcher signs in to a whole one.
+        // A guest: the game gives it a username. The launcher signs in to a whole account, and says what that leaves.
         signedOut();
+        state.guest = true;
       } else {
         state.status = 'in';
         state.name = String(account.handle ?? account.name ?? session.name ?? '');
@@ -170,7 +183,12 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
     const secret = typeof password === 'string' ? password.slice(0, PASSWORD_MAX) : '';
     state.error = !name ? WORDS['handle-empty'] : !secret ? WORDS['password-empty'] : '';
     state.note = '';
+    if (!state.error && state.guest && !guestWarned) {
+      guestWarned = true;
+      state.error = WORDS.guest;
+    }
     if (state.error) return changed();
+    epoch++;
     state.busy = true;
     changed();
     try {
@@ -185,6 +203,8 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
         return;
       }
       storage.setItem(SESSION_KEY, JSON.stringify({ id, name: shown, kind, sessionId, secret: key }));
+      state.guest = false;
+      guestWarned = false;
       state.status = 'in';
       state.name = String(shown ?? name);
       await check();
@@ -200,6 +220,7 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
   async function signOut() {
     if (state.busy) return;
     const session = storedSession(storage);
+    epoch++;
     state.busy = true;
     changed();
     try {
@@ -251,7 +272,7 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
       busy: state.busy,
       name: state.name,
       error: state.error,
-      note: state.note,
+      note: state.note || (state.status === 'out' && state.guest ? GUEST_NOTE : ''),
       discord: discord
         ? { linked: !!discord.linked, name: discord.linked ? String(discord.name ?? '') : '', canLink: !!discord.canLink && !!discord.signIn }
         : null,

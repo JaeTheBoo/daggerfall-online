@@ -14,7 +14,7 @@ import {
   recoveryCodesText,
 } from '../ui/accountFlow.js';
 import { accountTag, STAGE_ACTS, STAGE_COPY } from '../ui/accountStages.js';
-import { discordRow } from '../ui/enhanced/discordRow.js';
+import { DISCORD_WATCH_MS, discordRow } from '../ui/enhanced/discordRow.js';
 import { serviceBase } from '../net/accountClient.js';
 import { appStorage } from '../systems/appStorage.js';
 import { t } from '../systems/textManager.js';
@@ -332,6 +332,15 @@ export async function startAccountPage(doc = document, win = /** @type {any} */ 
   win.addEventListener?.('hashchange', () => {
     if (!flow.account && !flow.busy && flow.stage !== 'code') flow.go(landingStage(win.location.hash));
   });
+  // back from Discord's sign-in in another tab, or with a code typed in Discord: the account is read again, so the
+  // link shows - on the focus, and now and then while a code lives
+  const reread = () => {
+    if (flow.stage === 'in' && !flow.busy && (flow.discordSignIn || flow.discordCode)) flow.refresh();
+  };
+  win.addEventListener?.('focus', reread);
+  win.setInterval?.(() => {
+    if (Number(flow.discordCode?.expiresAt) * 1000 > Date.now()) reread();
+  }, DISCORD_WATCH_MS);
   // the game in another tab signed out, or in: the page follows
   win.addEventListener?.('storage', (/** @type {StorageEvent} */ e) => {
     if (e.key === 'dagger.account.session' && !flow.busy && flow.stage !== 'code') flow.start();

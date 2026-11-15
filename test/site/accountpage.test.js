@@ -57,15 +57,16 @@ const inputs = (app) => app.all.filter((n) => n.tag === 'input');
 async function openPage(service, hash = '', storage = memory()) {
   const { doc, app } = fakeDoc();
   const listeners = {};
+  const asked = [];
   const win = {
     location: { hash },
-    fetch: (url, init) => service.fetch(url, init),
+    fetch: (url, init) => (asked.push(String(url)), service.fetch(url, init)),
     addEventListener: (type, f) => { (listeners[type] ??= []).push(f); },
   };
   const flow = await startAccountPage(doc, win, storage);
   current = flow;
   await settle();
-  return { doc, app, flow, storage, fire: (type, ev) => { for (const f of listeners[type] ?? []) f(ev); } };
+  return { doc, app, flow, storage, asked, fire: (type, ev) => { for (const f of listeners[type] ?? []) f(ev); } };
 }
 
 test('account page: the address names the stage a signed-out visit opens on, and Back always leads to signing in', () => {
@@ -171,4 +172,21 @@ test('account page: a redraw keeps the player\'s place in the field they are typ
   assert.notEqual(again, password, 'drawn anew');
   assert.equal(doc.activeElement, again, 'the focus comes back to the same field');
   assert.deepEqual(again.caret, [3, 5], 'and the caret where it was');
+});
+
+test('account page: back from Discord\'s sign-in, the page reads the account again so the link shows', async () => {
+  const service = await standService({ BOT_URL: 'https://bot.test' });
+  const avel = await service.registered('Avel');
+  const storage = memory();
+  storage.setItem('dagger.account.session', JSON.stringify({ id: avel.id, name: 'Avel', kind: 'linked', sessionId: 's', secret: avel.secret }));
+  const page = await openPage(service, '', storage);
+  const reads = () => page.asked.filter((url) => url.endsWith('/v1/account')).length;
+  const before = reads();
+  page.fire('focus');
+  await settle();
+  assert.equal(reads(), before, 'nothing pending: a focus asks nothing');
+  assert.equal(await page.flow.askDiscordSignIn(), true);
+  page.fire('focus');
+  await settle();
+  assert.equal(reads(), before + 1, 'a sign-in pending: read again on the focus');
 });

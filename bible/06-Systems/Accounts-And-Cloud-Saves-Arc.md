@@ -50,7 +50,8 @@ session in the game's own Prefs. On the web, the account page (`account/index.ht
 the game's own account flow on the game's origin, so the session it keeps is the one `/play/` reads; its words are the
 card's (`src/ui/accountStages.js`). Signed out, the game's card says where to sign in and opens that page
 (`src/ui/enhanced/signInElsewhere.js`). It takes up a session made there when the window has the focus back, or at once
-from another tab. A guest gives its account a username from its profile.
+from another tab; signed in, it reads the account again when another tab signs out or in as someone else. A guest gives
+its account a username from its profile.
 
 **The Online pane.** Online play needs a token, which a guest also holds under its generated name. The pane is the
 account's realm characters as tiles, with one card above them only while nobody is signed in.

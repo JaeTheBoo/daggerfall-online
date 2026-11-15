@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { standService } from '../accountDb.mjs';
-import { DEFAULT_ACCOUNT_SERVICE, SERVICE_KEY, SESSION_KEY, storedSession } from '../../src/net/accountClient.js';
+import { DEFAULT_ACCOUNT_SERVICE, SERVICE_KEY, SESSION_KEY, serviceBase, storedSession } from '../../src/net/accountClient.js';
 
 const require = createRequire(import.meta.url);
 const launcherAccount = require('../../app/lib/launcherAccount.cjs');
@@ -151,5 +151,58 @@ test('launcher account: the sign-in line is waited out; a service that does not 
     assert.ok(storedSession(storage));
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('launcher account: a guest on this PC is named before a sign-in leaves it behind, and the first press only warns', async () => {
+  const stand = await standLauncher();
+  try {
+    await stand.service.registered('Avel');
+    const guest = await stand.service.guest();
+    const storage = createFileStorage(stand.root);
+    storage.setItem(SESSION_KEY, JSON.stringify({ id: guest.id, name: guest.name, kind: 'guest', sessionId: guest.sessionId, secret: guest.secret }));
+    await stand.account.check();
+    assert.equal(stand.account.view().status, 'out');
+    assert.match(stand.account.view().note, /guest account/);
+    await stand.account.signIn('Avel', 'a good long one');
+    assert.match(stand.account.view().error, /leaves this PC's guest account behind/);
+    assert.equal(storedSession(createFileStorage(stand.root)).secret, guest.secret, 'the guest is still here');
+    await stand.account.signIn('Avel', 'a good long one');
+    assert.equal(stand.account.view().status, 'in', 'the second press goes on');
+  } finally {
+    stand.done();
+  }
+});
+
+test('launcher account: a read that began before a sign-out does not sign the launcher back in', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'launcher-account-'));
+  try {
+    const storage = createFileStorage(root);
+    storage.setItem(SESSION_KEY, JSON.stringify({ id: 'a', name: 'Avel', kind: 'linked', sessionId: 's', secret: 'sec' }));
+    let answerRead = null;
+    const answer = (status, body) => ({ ok: status < 300, status, json: async () => body });
+    const account = launcherAccount.createLauncherAccount({
+      storage,
+      fetchFn: (url) => (url.endsWith('/v1/account') ? new Promise((resolve) => { answerRead = () => resolve(answer(200, { account: { kind: 'linked', handle: 'Avel' } })); }) : Promise.resolve(answer(200, { ok: true }))),
+      openExternal: () => {},
+    });
+    const reading = account.check();
+    await account.signOut();
+    answerRead();
+    await reading;
+    assert.equal(account.view().status, 'out');
+    assert.equal(storedSession(storage), null);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('launcher account: the service address is read exactly as the game reads it', () => {
+  const store = (value) => ({ getItem: () => value });
+  assert.equal(launcherAccount.serviceOf(store('https://test.example/')), 'https://test.example/');
+  assert.equal(launcherAccount.serviceOf(store('http://plain.example')), DEFAULT_ACCOUNT_SERVICE);
+  assert.equal(launcherAccount.serviceOf(store(null)), DEFAULT_ACCOUNT_SERVICE);
+  for (const value of ['https://test.example/', 'https://test.example', 'http://plain.example', '', null, 'https://a b']) {
+    assert.equal(launcherAccount.serviceOf(store(value)), serviceBase(store(value)), `the game's own answer for ${value}`);
   }
 });

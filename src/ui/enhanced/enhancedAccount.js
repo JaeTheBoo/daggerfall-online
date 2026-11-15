@@ -427,8 +427,14 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       if (flow.stage === 'out' && typeof flow.pickUp === 'function') Promise.resolve(flow.pickUp()).catch(() => {});   // signed in on the account page
     };
     win.addEventListener('focus', onFocus);
-    // the account page in another tab writes the session this page reads: taken up as it lands
-    const onStorage = (/** @type {any} */ e) => { if (root.isConnected && e?.key === 'dagger.account.session') onFocus(); };
+    // the account page in another tab writes the session this page reads: a sign-in there is taken up as it lands,
+    // and a sign-out or another account there is read again here, so the card never shows an account it does not act as
+    const secretIn = (/** @type {any} */ raw) => { try { return JSON.parse(raw ?? 'null')?.secret ?? null; } catch { return null; } };
+    const onStorage = (/** @type {any} */ e) => {
+      if (!root.isConnected || e?.key !== 'dagger.account.session') return;
+      if (flow.stage !== 'out' && flow.stage !== 'code' && !flow.busy && secretIn(e.oldValue) !== secretIn(e.newValue)) Promise.resolve(flow.start()).catch(() => {});
+      else onFocus();
+    };
     win.addEventListener('storage', onStorage);
     // A Discord code is typed on another screen, often another device: while one lives, the card asks now and then.
     const watch = typeof win.setInterval === 'function'

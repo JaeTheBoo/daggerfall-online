@@ -178,7 +178,8 @@ GitHub's notes included, reaches the page as text.
   (`app/lib/launcherAccount.cjs`) and keeps the session where the game reads it (`dagger.account.session` in Prefs), so
   the game starts signed in. The page holds no session and empties the password field once it is used. Signed in, the
   window says who, links Discord through Discord's own sign-in in the browser, and signs out. The account is read again
-  when the window has the focus back. Tab stays inside whatever window is open.
+  when the window has the focus back. A guest's session on the PC is named beside the form, and the first Sign in only
+  warns that it would be left behind. Tab stays inside whatever window is open.
 - **`--play`** goes straight into the game (`runDirect`), for game managers and Steam shortcuts. With no game files, or
   a saved folder that is not whole, the launcher opens instead.
 - **A controller** drives it: `app/launcher/pad.js` runs the game's own `src/ui/menu/menuPad.js` over the page.
