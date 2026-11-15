@@ -25422,7 +25422,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
-   "sheath_greatsword",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword",
@@ -25522,7 +25521,8 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
-   "plain_robes_plated"
+   "plain_robes_plated",
+   "sheath_greatsword"
   ]
  },
  "walk_staff": {
@@ -26909,7 +26909,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_silver",
    "sheath_dagger_steel",
-   "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_staff_adamantium",
@@ -27019,7 +27018,8 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
-   "plain_robes_plated"
+   "plain_robes_plated",
+   "sheath_greatsword"
   ]
  }
 }
