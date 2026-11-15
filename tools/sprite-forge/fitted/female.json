@@ -22097,7 +22097,9 @@
  "swing2h": {
   "b9a8a6eb15aa": [
    "hair_tails_cloaked",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "staff_ebony",
+   "sword_orcish"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22446,7 +22448,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -22467,7 +22468,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -22867,7 +22867,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -22888,7 +22887,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -22935,7 +22933,9 @@
   ],
   "c8137b46c1c6": [
    "hair_tails_cloaked",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "staff_ebony",
+   "sword_orcish"
   ]
  },
  "twinguard": {
@@ -23298,10 +23298,8 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
-   "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
@@ -23340,13 +23338,17 @@
   ],
   "df0773cc99f5": [
    "hair_tails_cloaked",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "sword_l",
+   "sword_orcish"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
    "hair_tails_cloaked",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "sword_l",
+   "sword_orcish"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23707,10 +23709,8 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
-   "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
@@ -24108,10 +24108,8 @@
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
-   "sword_l",
    "sword_mithril",
    "sword_mithril_l",
-   "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
@@ -24150,13 +24148,16 @@
   ],
   "ea21ae12d7ba": [
    "hair_tails_cloaked",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "sword_l",
+   "sword_orcish"
   ]
  },
  "vault": {
   "91eb88113a05": [
    "hair_tails_cloaked",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "sheath_crossbow_iron_round"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24454,7 +24455,6 @@
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
-   "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
@@ -24955,7 +24955,6 @@
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
-   "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
@@ -25083,7 +25082,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -25128,7 +25126,9 @@
   ],
   "f0aaa5871baf": [
    "hair_tails_cloaked",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "sheath_crossbow_iron_round",
+   "sword_orcish"
   ]
  },
  "walk_bow": {
@@ -25541,7 +25541,8 @@
  "walk_staff": {
   "6474815df1d7": [
    "hair_tails_cloaked",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "staff_ebony"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25810,7 +25811,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -26201,7 +26201,6 @@
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
-   "staff_ebony",
    "staff_elven",
    "staff_iron",
    "staff_mithril",
@@ -26222,7 +26221,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -26269,7 +26267,9 @@
   ],
   "cc97d6d9a937": [
    "hair_tails_cloaked",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "staff_ebony",
+   "sword_orcish"
   ]
  },
  "warcry_bow": {
@@ -26894,7 +26894,6 @@
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
-   "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
@@ -27032,7 +27031,8 @@
   ],
   "f8e80bbf79ef": [
    "hair_tails_cloaked",
-   "mage_robes_plated"
+   "mage_robes_plated",
+   "sheath_crossbow_iron_round"
   ]
  }
 }
