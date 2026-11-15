@@ -2272,7 +2272,9 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2547,7 +2549,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -2628,7 +2629,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -4458,7 +4458,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -4539,7 +4538,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -4639,7 +4637,9 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ]
  },
  "charm": {
@@ -5109,7 +5109,9 @@
  },
  "climb": {
   "7853f773f540": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5379,7 +5381,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -5460,7 +5461,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -5903,7 +5903,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -5984,7 +5983,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -6128,7 +6126,9 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ]
  },
  "crouch_walk": {
@@ -6473,7 +6473,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -6554,7 +6553,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -6698,7 +6696,9 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ]
  },
  "dance": {
@@ -6747,7 +6747,9 @@
  },
  "death": {
   "ae38a231f726": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -7099,7 +7101,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -7180,7 +7181,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -7753,7 +7753,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -7834,7 +7833,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -8011,7 +8009,9 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ]
  },
  "gesture": {
@@ -9065,7 +9065,9 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9323,7 +9325,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -9392,7 +9393,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -10105,7 +10105,9 @@
  },
  "hang": {
   "8c1599982389": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10375,7 +10377,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -10456,7 +10457,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -10861,7 +10861,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -10942,7 +10941,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -11040,7 +11038,9 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ]
  },
  "horseidle": {
@@ -11305,7 +11305,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -11386,7 +11385,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -11484,12 +11482,16 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ]
  },
  "horsewalk": {
   "70b676917710": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11752,7 +11754,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -11833,7 +11834,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -11933,7 +11933,9 @@
  },
  "hurt": {
   "d70800b47753": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12259,7 +12261,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -12340,7 +12341,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -12770,7 +12770,6 @@
    "sheath_greatsword",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -12867,7 +12866,8 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_sword"
   ]
  },
  "hurt_staff": {
@@ -13508,7 +13508,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -13589,7 +13588,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -13709,7 +13707,9 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ]
  },
  "idle_bow": {
@@ -14019,7 +14019,6 @@
    "sheath_greatsword",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -14116,7 +14115,8 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_sword"
   ]
  },
  "idle_staff": {
@@ -14481,7 +14481,9 @@
  },
  "jump": {
   "30c6916ff8c9": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14824,7 +14826,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -14905,7 +14906,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -15143,7 +15143,9 @@
  },
  "mantle": {
   "550cfaf8ba65": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15413,7 +15415,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -15494,7 +15495,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -17501,7 +17501,9 @@
  },
  "pistolrun": {
   "bb446894e200": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17774,7 +17776,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -17855,7 +17856,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -20323,7 +20323,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -20404,7 +20403,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -20592,7 +20590,9 @@
    "wrap_plated"
   ],
   "b804342195f0": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ]
  },
  "serve": {
@@ -20867,7 +20867,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -20948,7 +20947,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -21046,7 +21044,9 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ]
  },
  "sit": {
@@ -21818,7 +21818,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -21899,7 +21898,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -22033,7 +22031,9 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ]
  },
  "sweep": {
@@ -24142,7 +24142,9 @@
  },
  "vault": {
   "91eb88113a05": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24412,7 +24414,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -24493,7 +24494,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -24914,7 +24914,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -24995,7 +24994,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
@@ -25115,7 +25113,9 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ]
  },
  "walk_bow": {
@@ -25425,7 +25425,6 @@
    "sheath_greatsword",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -25522,7 +25521,8 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_sword"
   ]
  },
  "walk_staff": {
@@ -26853,7 +26853,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -26922,7 +26921,6 @@
    "sheath_staff_orcish",
    "sheath_staff_silver",
    "sheath_staff_steel",
-   "sheath_sword",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -27019,7 +27017,9 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "sheath_bow_long_elven",
+   "sheath_sword"
   ]
  }
 }
