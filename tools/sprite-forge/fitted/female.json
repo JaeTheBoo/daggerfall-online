@@ -3,9 +3,12 @@
   "721ec7148ab1": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -99,9 +102,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -376,7 +377,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -491,9 +491,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -696,7 +694,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -721,16 +718,22 @@
   "94050953c0b3": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "mace_steel",
    "sheath_pistolet_gilded_l",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -823,9 +826,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -1081,7 +1082,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -1154,8 +1154,11 @@
   "4bc4bf9eb9a9": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "mace_steel",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1248,9 +1251,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -1519,7 +1520,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -1547,9 +1547,12 @@
    "bow_long_orcish",
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1658,9 +1661,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -1914,7 +1915,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -1941,8 +1941,11 @@
   "a5323fbaadd4": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "sheath_pistolet_gilded_l",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "cac0799deecd": [
    "anticlere_surcoat",
@@ -2025,9 +2028,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -2248,7 +2249,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -2275,10 +2275,13 @@
   "d86bc5c5894d": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "sheath_crossbow_silver_tower",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2361,9 +2364,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -2704,7 +2705,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -2731,8 +2731,11 @@
   "34ea586bcbed": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "sheath_pistolet_gilded_l",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -2815,9 +2818,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -3038,7 +3039,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -3065,8 +3065,11 @@
   "595256e52960": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "sheath_pistolet_gilded_l",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3149,9 +3152,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -3372,7 +3373,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -3498,9 +3498,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -3774,7 +3772,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -3809,9 +3806,12 @@
   "f659c465e880": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "mace_steel",
    "sheath_pistolet_gilded_l",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "breathe_bow": {
@@ -3819,7 +3819,10 @@
    "bow_long_orcish",
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -3927,9 +3930,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -4122,7 +4123,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -4273,9 +4273,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -4613,7 +4611,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -4638,10 +4635,13 @@
   "d374dc3b2496": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "sheath_crossbow_silver_tower",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "charm": {
@@ -4695,9 +4695,12 @@
   "22c3e1a03739": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "mace_steel",
    "sheath_pistolet_gilded_l",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -4801,9 +4804,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -5077,7 +5078,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -5114,10 +5114,13 @@
   "7853f773f540": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "sheath_crossbow_silver_tower",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5200,9 +5203,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -5538,7 +5539,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -5677,9 +5677,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -6092,7 +6090,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -6127,11 +6124,14 @@
   "9c9cd1cb3fa1": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "mace_steel",
    "sheath_crossbow_silver_tower",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "crouch_walk": {
@@ -6247,9 +6247,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -6662,7 +6660,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -6697,11 +6694,14 @@
   "fcdcfc6301cf": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "mace_steel",
    "sheath_crossbow_silver_tower",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "dance": {
@@ -6754,11 +6754,14 @@
    "bow_long_orcish",
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "mace_steel",
    "sheath_crossbow_silver_tower",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -6887,9 +6890,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -7328,7 +7329,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -7535,9 +7535,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -7976,7 +7974,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -8012,11 +8009,14 @@
    "bow_long_orcish",
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "mace_steel",
    "sheath_crossbow_silver_tower",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "gesture": {
@@ -8156,9 +8156,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -8428,7 +8426,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -8453,8 +8450,11 @@
   "48698fee878d": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "mace_steel",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "gunready": {
@@ -8539,9 +8539,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -8735,7 +8733,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -8760,14 +8757,20 @@
   "73fe240fde53": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
@@ -8850,9 +8853,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -9046,7 +9047,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -9073,9 +9073,12 @@
   "7cbaf511a6cb": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "sheath_crossbow_silver_tower",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9158,9 +9161,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -9474,7 +9475,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -9501,7 +9501,10 @@
   "07c57a8cc3cd": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9584,9 +9587,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -9780,7 +9781,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -9807,7 +9807,10 @@
   "590a085e4006": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -9890,9 +9893,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -10086,7 +10087,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -10113,10 +10113,13 @@
   "8c1599982389": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "sheath_crossbow_silver_tower",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10199,9 +10202,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -10537,7 +10538,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -10688,9 +10688,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -11019,7 +11017,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -11044,10 +11041,13 @@
   "c7f0f8e07691": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "sheath_crossbow_silver_tower",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "horseidle": {
@@ -11132,9 +11132,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -11463,7 +11461,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -11488,20 +11485,26 @@
   "4fbcaae78a7c": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "sheath_crossbow_silver_tower",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "horsewalk": {
   "70b676917710": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "sheath_crossbow_silver_tower",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11584,9 +11587,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -11915,7 +11916,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -11942,11 +11942,14 @@
   "d70800b47753": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "mace_steel",
    "sheath_crossbow_silver_tower",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12050,9 +12053,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -12437,7 +12438,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -12577,9 +12577,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -12846,7 +12844,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -12872,9 +12869,12 @@
    "bow_long_orcish",
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "hurt_staff": {
@@ -12959,9 +12959,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -13164,7 +13162,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -13189,7 +13186,10 @@
   "ecf0ee16e9ab": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "idle": {
@@ -13295,9 +13295,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -13677,7 +13675,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -13712,11 +13709,14 @@
   "a218c694ec9c": [
    "casual_dress",
    "champion_straps",
+   "face_chain",
+   "face_dwarven",
    "mace_steel",
    "sheath_crossbow_silver_tower",
    "sheath_pistolet_gilded_l",
    "slung_shield_buckler_daedric",
-   "tall_boots"
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "idle_bow": {
@@ -13754,7 +13754,6 @@
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
-   "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
@@ -13827,9 +13826,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -14023,7 +14020,6 @@
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword",
    "sheath_sword_l",
@@ -14042,7 +14038,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -14098,7 +14093,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -14121,16 +14115,25 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
+   "bow_long_orcish",
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ],
   "977d439dfd97": [
    "anticlere_surcoat",
@@ -14213,9 +14216,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -14418,7 +14419,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -14491,7 +14491,14 @@
   "30c6916ff8c9": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "mace_steel",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14605,9 +14612,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -14756,7 +14761,6 @@
    "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
-   "mace_steel",
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
@@ -14873,7 +14877,6 @@
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
-   "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
@@ -14902,7 +14905,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -14933,7 +14935,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -15024,7 +15025,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -15155,7 +15155,13 @@
   "550cfaf8ba65": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15238,9 +15244,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -15464,7 +15468,6 @@
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
-   "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
@@ -15493,7 +15496,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -15524,7 +15526,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -15579,7 +15580,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -15606,7 +15606,11 @@
   "85f67ae39cb3": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "mace_steel",
+   "tall_boots",
+   "under_adamantium"
   ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
@@ -15699,9 +15703,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -15831,7 +15833,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -15972,7 +15973,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -16098,9 +16098,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -16240,7 +16238,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -16322,7 +16319,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -16376,7 +16372,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -16411,7 +16406,12 @@
   "d76b7acb77d0": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "mace_steel",
+   "sheath_pistolet_gilded_l",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "parry_bow": {
@@ -16449,7 +16449,6 @@
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
-   "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
@@ -16522,9 +16521,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -16717,7 +16714,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -16740,16 +16736,25 @@
    "wrap_plated"
   ],
   "4a8723633048": [
+   "bow_long_orcish",
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -16832,9 +16837,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -17031,7 +17034,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -17049,7 +17051,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -17104,7 +17105,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -17209,9 +17209,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -17408,7 +17406,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -17426,7 +17423,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -17481,7 +17477,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -17506,14 +17501,25 @@
   "fe5ddaddaca8": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17596,9 +17602,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -17825,7 +17829,6 @@
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
-   "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
@@ -17854,7 +17857,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -17885,7 +17887,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -17940,7 +17941,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -17967,7 +17967,12 @@
   "05e53c1fd1c9": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18050,9 +18055,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -18249,7 +18252,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -18267,7 +18269,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -18322,7 +18323,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -18427,9 +18427,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -18626,7 +18624,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -18644,7 +18641,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -18699,7 +18695,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -18724,14 +18719,22 @@
   "bf0647f3b1d7": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "play_flute": {
   "72e8db036753": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -18814,9 +18817,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -19009,7 +19010,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19036,7 +19036,10 @@
   "24e817ffc740": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19119,9 +19122,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -19314,7 +19315,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19419,9 +19419,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -19614,7 +19612,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19639,7 +19636,10 @@
   "bb5e40e65380": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "play_tambourine": {
@@ -19724,9 +19724,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -19919,7 +19917,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -19944,7 +19941,10 @@
   "f651f34257c8": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "pray": {
@@ -20105,9 +20105,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -20256,7 +20254,6 @@
    "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
-   "mace_steel",
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
@@ -20373,7 +20370,6 @@
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
-   "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
@@ -20402,7 +20398,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -20477,7 +20472,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -20568,7 +20562,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -20603,7 +20596,14 @@
   "b804342195f0": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "mace_steel",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "serve": {
@@ -20691,9 +20691,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -20917,7 +20915,6 @@
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
-   "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
@@ -20946,7 +20943,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -20977,7 +20973,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -21032,7 +21027,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -21057,7 +21051,13 @@
   "f7d58f0aff03": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "sit": {
@@ -21070,7 +21070,11 @@
   "33462e2b6e62": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "mace_steel",
+   "tall_boots",
+   "under_adamantium"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21163,9 +21167,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -21295,7 +21297,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -21436,7 +21437,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -21609,9 +21609,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -21751,7 +21749,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -21869,7 +21866,6 @@
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
-   "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
@@ -21898,7 +21894,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -21929,7 +21924,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -22010,7 +22004,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -22045,7 +22038,14 @@
   "a3b92f7534b9": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "mace_steel",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "sweep": {
@@ -22098,7 +22098,12 @@
   "b9a8a6eb15aa": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "mace_steel",
+   "sheath_pistolet_gilded_l",
+   "tall_boots",
+   "under_adamantium"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22202,9 +22207,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -22344,7 +22347,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -22426,7 +22428,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -22480,7 +22481,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -22616,9 +22616,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -22758,7 +22756,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -22846,7 +22843,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -22900,7 +22896,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -22935,7 +22930,12 @@
   "c8137b46c1c6": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "mace_steel",
+   "sheath_pistolet_gilded_l",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "twinguard": {
@@ -23040,9 +23040,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -23181,7 +23179,6 @@
    "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
-   "mace_steel",
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
@@ -23262,7 +23259,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -23315,7 +23311,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -23340,14 +23335,24 @@
   "df0773cc99f5": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "mace_steel",
+   "sheath_pistolet_gilded_l",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "mace_steel",
+   "sheath_pistolet_gilded_l",
+   "tall_boots",
+   "under_adamantium"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23450,9 +23455,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -23591,7 +23594,6 @@
    "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
-   "mace_steel",
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
@@ -23672,7 +23674,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -23725,7 +23726,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -23850,9 +23850,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -23991,7 +23989,6 @@
    "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
-   "mace_steel",
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
@@ -24072,7 +24069,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -24125,7 +24121,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -24150,14 +24145,25 @@
   "ea21ae12d7ba": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "mace_steel",
+   "sheath_pistolet_gilded_l",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "vault": {
   "91eb88113a05": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24240,9 +24246,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -24466,7 +24470,6 @@
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
-   "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
@@ -24495,7 +24498,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -24526,7 +24528,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -24581,7 +24582,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -24707,9 +24707,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -24849,7 +24847,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -24966,7 +24963,6 @@
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
-   "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
@@ -24995,7 +24991,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -25026,7 +25021,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -25093,7 +25087,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -25128,7 +25121,14 @@
   "f0aaa5871baf": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "mace_steel",
+   "sheath_crossbow_silver_tower",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "walk_bow": {
@@ -25166,7 +25166,6 @@
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
-   "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
@@ -25239,9 +25238,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -25435,7 +25432,6 @@
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword",
    "sheath_sword_l",
@@ -25454,7 +25450,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -25510,7 +25505,6 @@
    "toga_plated",
    "top",
    "torch_l",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -25533,16 +25527,25 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
+   "bow_long_orcish",
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "sheath_pistolet_gilded_l",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25625,9 +25628,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -25830,7 +25831,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -25956,9 +25956,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -26098,7 +26096,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -26180,7 +26177,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
-   "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
@@ -26234,7 +26230,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -26269,14 +26264,23 @@
   "cc97d6d9a937": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "mace_steel",
+   "sheath_pistolet_gilded_l",
+   "tall_boots",
+   "under_adamantium"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
+   "bow_long_orcish",
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "tall_boots",
+   "under_adamantium"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26312,7 +26316,6 @@
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
-   "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
@@ -26385,9 +26388,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -26580,7 +26581,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -26691,9 +26691,7 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
-   "face_dwarven",
    "face_ebony",
    "face_elven",
    "face_fighters",
@@ -26905,7 +26903,6 @@
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
-   "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
@@ -26952,7 +26949,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
-   "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
@@ -27007,7 +27003,6 @@
    "toga_drape",
    "toga_plated",
    "top",
-   "under_adamantium",
    "under_brotherhood",
    "under_chain",
    "under_daedric",
@@ -27032,7 +27027,12 @@
   "f8e80bbf79ef": [
    "casual_dress",
    "champion_straps",
-   "tall_boots"
+   "face_chain",
+   "face_dwarven",
+   "sheath_crossbow_silver_tower",
+   "slung_shield_buckler_daedric",
+   "tall_boots",
+   "under_adamantium"
   ]
  }
 }
