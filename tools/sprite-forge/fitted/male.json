@@ -24716,6 +24716,7 @@
   "a3f4fbd6d31d": [
    "casual_cloak_plated_skirted",
    "greaves_mages",
+   "helm_dwarven",
    "pauldrons",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_iron",
@@ -24914,7 +24915,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -25116,6 +25116,8 @@
  "walk_staff": {
   "3fd93f1d2e62": [
    "casual_cloak_plated_skirted",
+   "greaves_mages",
+   "helm_dwarven",
    "pauldrons",
    "staff_iron"
   ],
@@ -25266,7 +25268,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -25287,7 +25288,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -25425,6 +25425,8 @@
  "warcry": {
   "0ab63d1e110b": [
    "casual_cloak_plated_skirted",
+   "greaves_mages",
+   "helm_dwarven",
    "pauldrons",
    "sheath_dagger_dwarven_l",
    "staff_iron",
@@ -25608,7 +25610,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -25629,7 +25630,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -26009,7 +26009,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -26030,7 +26029,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
@@ -26157,12 +26155,16 @@
   ],
   "b763902ca1ec": [
    "casual_cloak_plated_skirted",
+   "greaves_mages",
+   "helm_dwarven",
    "pauldrons"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
    "casual_cloak_plated_skirted",
+   "greaves_mages",
+   "helm_dwarven",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_iron",
@@ -26321,7 +26323,6 @@
    "greaves_iron",
    "greaves_knights",
    "greaves_leather",
-   "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
@@ -26342,7 +26343,6 @@
    "helm_chain",
    "helm_daedric",
    "helm_dark",
-   "helm_dwarven",
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
