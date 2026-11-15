@@ -1401,7 +1401,7 @@ is the log: the page's skills still stand, the copy counts the game server's use
 each place where the two counts part is logged as `skills u<slot>` or `skills v<slot>`. `skills:server` keeps the
 server's count of every slot (The skills the server keeps). The measure is read before `server` is set.
 
-**The held groups.** `fleet:server` and `guilds:server` (`OWN_HELD_GROUPS`, `src/net/realm/heldGroups.js`) hold a
+**The held groups.** `fleet:server`, `guilds:server` and `curses:server` (`OWN_HELD_GROUPS`, `src/net/realm/heldGroups.js`) hold a
 system whole, with no count in the copy, and are off by default. The home tells the page which it holds (`hg`). Under
 `fleet` the yard and the exchange go by acts (`src/systems/yardActs.js`). A ship
 bought by `shipyardBuy` gets her number from the home and enters the home's record (`yardShips`, with her value and
@@ -1418,6 +1418,15 @@ the home's save and clock (`src/systems/guildActs.js`). `guildJoin` runs Daggerf
 its end (`standing`, the home's own ask), and a donation's favour is rolled on the home's seed. A script's own regard
 lines, a questline's outcome, a hall writ's credit and a raid's reward still move only on the page, so the group
 stays off.
+
+**The curses held.** Under `curses:server` the curses' entries in the effects are the server's
+(`src/net/realm/curseBook.js`). A werewolf's, a wereboar's or a vampire's hit in a served room rolls its infection on
+the game server, at the page's own chance (`game-server/src/curseCatch.js`). The `harm` frame says it (`cu`), and the
+`curse` event has the home lay it on its save, caught at the held minute. A checkpoint takes the page's effects with
+the home's curses laid over them: a curse the home does not hold is dropped, and one it holds stays, with the page's
+view of its dream and its shape. `curseTurn` turns a lycanthropy after four days on the held clock, and `curseLift` is
+the temple's Heal Curse at its price (`src/systems/curseActs.js`). The page still rolls its own catch and turns by
+itself, so the group stays off.
 
 ## The switches
 

@@ -78,7 +78,8 @@ placed where DFU places one. Transport (`transport.js`) is DFU's horse, cart and
 
 **Curses.** Vampirism (`vampirism.js`) and lycanthropy (`lycanthropy.js`) are DFU's: the infection's three days
 (`infection.js`), the racial override, passive specials (`passiveSpecials.js`), sunlight, the transformed form's laws,
-the curse quests and their cures; a vampire may travel by day with a hood up.
+the curse quests and their cures; a vampire may travel by day with a hood up. Online the server can hold the curses
+(`curses:server`, `src/systems/curseActs.js`): see Server-Character.
 
 **Artifacts and Daedra.** DFU's artifact payloads (`artifactEffects.js`) and Daedra summoning on their holy days, with
 the summoning videos (`daedraSummoning.js`).

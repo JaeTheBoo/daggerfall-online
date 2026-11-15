@@ -208,6 +208,19 @@ export const ACT_KINDS = Object.freeze({
       (a.o === undefined || a.o === 0 || a.o === 1),
   }),
   curseSpells: Object.freeze({ keys: Object.freeze(['spells']), ok: () => true }),
+  // a curse's turn and the temple's rite (curseBook.js): the turn's held minute `h` and `hc`, 1 while the home holds
+  // the curses, are the home's; the rite's quality `q` and region `g` are read only where no seat names the temple
+  curseTurn: Object.freeze({
+    keys: Object.freeze(['activeEffects', 'racialOverridePending', 'spells']),
+    ok: (a) => (a?.h === undefined || whole(a.h, 0, Number.MAX_SAFE_INTEGER)) && (a.hc === undefined || a.hc === 1),
+  }),
+  curseLift: money(
+    ['activeEffects', 'racialOverridePending', 'spells'],
+    (a) =>
+      (a.q === undefined || whole(a.q, 0, 20)) &&
+      (a.g === undefined || whole(a.g, 0, 70)) &&
+      (a.hc === undefined || a.hc === 1),
+  ),
   // the raise and a session read the uses, so each waits for the save made for it. A raise's owed uses `o`, a session's
   // seed `r` and its mentor's level `u` are the home's: the page's own are written over
   raise: Object.freeze({
@@ -359,6 +372,7 @@ export const SEAT_OF = Object.freeze({
   guildJoin: 'building',
   guildReview: 'building',
   rentRoom: 'building',
+  curseLift: 'building',
 });
 /** The acts whose seat the home checks. */
 export const SEATED_KINDS = Object.freeze(Object.keys(SEAT_OF));

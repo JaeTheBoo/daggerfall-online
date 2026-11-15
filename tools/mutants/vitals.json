@@ -1692,8 +1692,8 @@
   {
     "name": "GIFT-any-minutes",
     "file": "game-server/src/judgedGifts.js",
-    "old": "seat.unserved || !Number.isSafeInteger(minutes) || ",
-    "new": "seat.unserved || ",
+    "old": "seat.unserved || !giftGives(gift)) return false;",
+    "new": "seat.unserved) return false;",
     "tests": [
       "test/server/gameserver_judgedgifts.test.js"
     ]
@@ -2280,8 +2280,8 @@
   {
     "name": "GIFT-kept-twice",
     "file": "game-server/src/judgedGifts.js",
-    "old": "if (typeof g?.id !== 'string' || (carry.giftsTaken ?? []).includes(g.id) || !Number.isSafeInteger(minutes)",
-    "new": "if (typeof g?.id !== 'string' || !Number.isSafeInteger(minutes)",
+    "old": "if (typeof g?.id !== 'string' || (carry.giftsTaken ?? []).includes(g.id) || !giftGives(g)) continue;",
+    "new": "if (typeof g?.id !== 'string' || !giftGives(g)) continue;",
     "tests": [
       "test/server/gameserver_giftcarry.test.js"
     ]
@@ -2334,8 +2334,8 @@
   {
     "name": "GIFT-waits-bound",
     "file": "game-server/src/giftCarry.js",
-    "old": "  carry.gifts = [...(carry.gifts ?? []), { minutes, id: gift.id }].slice(-GIFTS_WAITING_MAX);",
-    "new": "  carry.gifts = [...(carry.gifts ?? []), { minutes, id: gift.id }];",
+    "old": "id: gift.id }].slice(-GIFTS_WAITING_MAX);",
+    "new": "id: gift.id }];",
     "tests": [
       "test/server/gameserver_giftcarry.test.js"
     ]
@@ -2343,8 +2343,8 @@
   {
     "name": "GIFT-no-id-kept",
     "file": "game-server/src/giftCarry.js",
-    "old": "  if (!carry || typeof gift?.id !== 'string' || !Number.isSafeInteger(minutes)",
-    "new": "  if (!carry || !Number.isSafeInteger(minutes)",
+    "old": "  if (!carry || typeof gift?.id !== 'string' || !giftGives(gift)",
+    "new": "  if (!carry || !giftGives(gift)",
     "tests": [
       "test/server/gameserver_giftcarry.test.js"
     ]
@@ -2395,6 +2395,233 @@
       "test/server/gameserver_pools.test.js",
       "test/server/gameserver_spells.test.js",
       "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-event-unlaid",
+    "file": "server/src/characterHome.js",
+    "old": "          if (ev.k === 'curse') curses.push(ev);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_curses.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-lay-unheld",
+    "file": "server/src/characterHome.js",
+    "old": "const cursed = curses.length && groupHeld('curses') ?",
+    "new": "const cursed = curses.length ?",
+    "tests": [
+      "test/server/charhome_curses.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-merge-whole",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "    else if (key === 'activeEffects' && HELD_PAGE.has(key)) take = cursesOver(page, have);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_curses.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-page-curse-kept",
+    "file": "src/net/realm/curseBook.js",
+    "old": "    if (!isCurseEntry(p)) out.push(p);",
+    "new": "    if (!isCurseEntry(p) || !held.has(nameOf(p))) out.push(p);",
+    "tests": [
+      "test/server/charhome_curses.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-own-word-dropped",
+    "file": "src/net/realm/curseBook.js",
+    "old": "        if (Object.hasOwn(h, k)) shown[k] = h[k];",
+    "new": "        if (Object.hasOwn(h, k)) shown[k] = shown[k] ?? h[k];",
+    "tests": [
+      "test/server/charhome_curses.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-own-ended-kept",
+    "file": "src/net/realm/curseBook.js",
+    "old": "        else delete shown[k];\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_curses.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-held-unshown",
+    "file": "src/net/realm/curseBook.js",
+    "old": "  out.push(...held.values());\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_curses.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-level-gate",
+    "file": "src/net/realm/curseBook.js",
+    "old": "!((save.level ?? 0) >= 2)",
+    "new": "!((save.level ?? 0) >= 1)",
+    "tests": [
+      "test/server/charhome_curses.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-strain-gate",
+    "file": "src/net/realm/curseBook.js",
+    "old": "(were(key) && were(a.infection))",
+    "new": "false",
+    "tests": [
+      "test/server/charhome_curses.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-turn-days",
+    "file": "src/systems/curseActs.js",
+    "old": "  if (a.h - inf.hm < CURSE_TURN_HELD_MINUTES) return refused();\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_curses.test.js",
+      "test/server/gameserver_cursecatch.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-turn-rule-hc",
+    "file": "src/systems/curseActs.js",
+    "old": "if (a?.hc !== 1 || !inf ||",
+    "new": "if (!inf ||",
+    "tests": [
+      "test/server/charhome_curses.test.js",
+      "test/server/gameserver_cursecatch.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-turn-page-minute",
+    "file": "server/src/homeActs.js",
+    "old": "  if (k === 'curseTurn') own.h = minutes;\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_curses.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-turn-home-hc",
+    "file": "server/src/homeActs.js",
+    "old": "    if (heldPageField('activeEffects')) own.hc = 1;",
+    "new": "    own.hc = 1;",
+    "tests": [
+      "test/server/charhome_curses.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-fill-hc",
+    "file": "game-server/src/curseCatch.js",
+    "old": "  if (a?.hc !== 1) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_cursecatch.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-fill-unsaid",
+    "file": "game-server/src/actVerdict.js",
+    "old": ": fill ? { gift: fill } : {};",
+    "new": ": {};",
+    "tests": [
+      "test/server/gameserver_cursecatch.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-fill-name-act",
+    "file": "game-server/src/curseCatch.js",
+    "old": "name(`turn:${before.inf.key}:${before.inf.hm}`)",
+    "new": "name('turn')",
+    "tests": [
+      "test/server/gameserver_cursecatch.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-beast-unread",
+    "file": "game-server/src/curseCatch.js",
+    "old": "beast: k === 'curseLift' && !!liveLycanthropy(entity)",
+    "new": "beast: false",
+    "tests": [
+      "test/server/gameserver_cursecatch.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-catch-chance",
+    "file": "game-server/src/curseCatch.js",
+    "old": "rolls() * 100 <= SPECIAL_INFECTION_CHANCE ?",
+    "new": "rolls() * 100 <= SPECIAL_INFECTION_CHANCE * 2 ?",
+    "tests": [
+      "test/server/gameserver_cursecatch.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-catch-unrolled",
+    "file": "game-server/src/foes.js",
+    "old": "const cu = hits.length ? curseCaught(f, this.rolls) : null;",
+    "new": "const cu = null;",
+    "tests": [
+      "test/server/gameserver_cursecatch.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-catch-untold",
+    "file": "game-server/src/foes.js",
+    "old": "      if (cu) tellCurse(seat, cu);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_cursecatch.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-frame-unsaid",
+    "file": "game-server/src/foes.js",
+    "old": "      if (cu) harm.cu = cu;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_cursecatch.test.js"
+    ]
+  },
+  {
+    "name": "CURSE-setter-whole",
+    "file": "src/systems/heldFieldSetters.js",
+    "old": "structuredClone(cursesOver(entity.activeEffects, v))",
+    "new": "structuredClone(v)",
+    "tests": [
+      "test/server/charhome_curses.test.js"
+    ]
+  },
+  {
+    "name": "FILL-uncredited",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  if (fill.includes('h')) vitals._credit(L, L.max - L.hp, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_cursecatch.test.js"
+    ]
+  },
+  {
+    "name": "FILL-kept-unfilled",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "    if (fill.includes('h')) L.hp = L.max;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_cursecatch.test.js"
+    ]
+  },
+  {
+    "name": "FILL-waits-unkept",
+    "file": "game-server/src/giftCarry.js",
+    "old": "...(fill ? { fill } : {}), id: gift.id }",
+    "new": "id: gift.id }",
+    "tests": [
+      "test/server/gameserver_cursecatch.test.js"
     ]
   }
 ]

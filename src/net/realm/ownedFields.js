@@ -13,6 +13,7 @@ import { countGold } from './homeChange.js';
 import { eventKillFieldsOk } from '../eventKillLaw.js';
 import { wornListOk } from './sheetSlice.js';
 import { seatNonceOk } from './ownSeats.js';
+import { CURSE_INFECTIONS } from './curseBook.js';
 
 /** The copy's shape; a stored copy of another is read again from the record. */
 export const OWN_V = 2;
@@ -32,6 +33,8 @@ export const OWN_SERVER_GROUPS = Object.freeze(['skills']);
 export const OWN_HELD_GROUPS = Object.freeze({
   fleet: Object.freeze(['yardShips', 'yardCargo']),
   guilds: Object.freeze(['guildMemberships', 'factionRep']),
+  // the curses: of the effects only the curses' entries are the server's (curseBook.js cursesOver)
+  curses: Object.freeze(['activeEffects', 'racialOverridePending']),
 });
 /** The held groups the relay's setting names `server`, in OWN_HELD_GROUPS' order. @param {unknown} text @returns {string[]} */
 export function heldGroupsOf(text) {
@@ -48,8 +51,9 @@ const heldWord = (w) => {
 /** The events the game server sends: a loot take, skill uses it saw, a kill it credited, a death it called, and who
  *  plays the character (ownSeats.js). A worn set it judged (`wear`) moves no value of the copy: its home lays it on the
  *  save it holds (server/src/characterHome.js). A dead seat raised by a Resurrect it heard (`raised`) gets back what
- *  its death took (deathToll.js). */
-export const OWN_EVENT_KINDS = Object.freeze(['loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS, 'wear', 'raised']);
+ *  its death took (deathToll.js). An infection a foe's blow gave (`curse`) its home lays on its save while it holds
+ *  the curses (curseBook.js). */
+export const OWN_EVENT_KINDS = Object.freeze(['loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS, 'wear', 'raised', 'curse']);
 /** The most differences one comparison lists in a group; past it the group says how many more. */
 export const OWN_DIFF_MAX = 64;
 /**
@@ -200,6 +204,8 @@ export function ownEventValid(ev) {
   if (SEAT_EVENT_KINDS.includes(ev.k)) return seatEventValid(ev);
   // the set the seat wears now, by its pieces' ids, and the seat that wore it
   if (ev.k === 'wear') return wornListOk(ev.worn) && seatNonceOk(ev.n);
+  // an infection a foe's blow gave the character (`i`), and the region it was caught in (`r`, -1 for none)
+  if (ev.k === 'curse') return CURSE_INFECTIONS.includes(ev.i) && Number.isSafeInteger(ev.r) && ev.r >= -1 && ev.r <= 70;
   return true;
 }
 

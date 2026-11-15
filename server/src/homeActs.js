@@ -4,6 +4,7 @@
 // and the home keeps only the ones the act may change. A relay with no judge refuses every act and boots nothing.
 import { ACTS_PER_MINUTE, ACT_MARK_RE, JUDGE_WAIT_MS, JUDGE_KEY_HEADER, JUDGE_PATH, JOURNEY_MINUTES_MOST, actValid, actSetOf, actFrameMax } from '../../src/net/realm/actKinds.js';
 import { GOLD_CHANGE_MOST } from '../../src/net/realm/homeChange.js';
+import { heldPageField } from '../../src/net/realm/saveOwners.js';
 
 /** Whether the relay can reach a judge: its binding (or address) and its key. @param {any} env */
 export const judgeOn = (env) =>
@@ -102,7 +103,7 @@ const shipNumberNow = () => Date.now() * 1000 + Math.floor(Math.random() * 1000)
 /**
  * Act `k`'s arguments as the judge reads them: the page's, with the home's word where only the home may speak. A raise
  * carries the uses the held clock refused (`o`), a session its mentor's level (`u`) and seed, a borrow the held minutes
- * (`m`) and sky (`c`), a room the held minutes (`h`), a placed act its seat (`at`), a journey the hub's free ride (`rp`).
+ * (`m`) and sky (`c`), a room and a curse's turn the held minutes (`h`), a placed act its seat (`at`), a journey the hub's free ride (`rp`).
  * A service's seed counts its kept asks in the save's `rewardBook`, so each paid ask rolls anew.
  * @param {any} env @param {string} id @param {string} k @param {any} a
  * @param {{ ts: number, owed?: number[] | null, mentor?: number, minutes?: number, sky?: number, at?: string | null, book?: any, rode?: boolean }} home
@@ -116,6 +117,12 @@ export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minu
     own.c = sky;
   }
   if (k === 'rentRoom') own.h = minutes;
+  // a curse turns on the held clock's days, never the page's, and only the home says it holds the curses (curseBook.js)
+  if (k === 'curseTurn') own.h = minutes;
+  if (k === 'curseTurn' || k === 'curseLift') {
+    delete own.hc;
+    if (heldPageField('activeEffects')) own.hc = 1;
+  }
   // a wagon rider rides free on the hub's word alone (journeyRide.js), never the page's
   if (k === 'journey') {
     delete own.rp;

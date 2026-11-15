@@ -438,6 +438,12 @@ export function tellDeath(/** @type {any} */ seat) {
   if (e) e.onEvent({ ci: seat.ci, k: 'death' });
 }
 
+/** A foe's blow gave the seat infection `i` (curseCatch.js): its home lays it on the save it holds. */
+export function tellCurse(/** @type {any} */ seat, /** @type {string} */ i) {
+  const e = seat?.events;
+  if (e) e.onEvent({ ci: seat.ci, k: 'curse', i, r: -1 });
+}
+
 /** The dead seat rose by a Resurrect the server heard: its home gives back what the death took. */
 export function tellRaised(/** @type {any} */ seat) {
   const e = seat?.events;

@@ -21,6 +21,7 @@ import { asOnlinePage, stockReady } from './lootRolls.js';
 import { stockRolledBody } from './stockRolls.js';
 import { STOCK_ROLL_KIND } from '../../src/net/realm/stockBook.js';
 import { runActRule } from '../../src/systems/realmActRules.js';
+import { curseFillOf, curseBefore } from './curseCatch.js';
 import { snapshotPlayer, SAVE_VERSION } from '../../src/systems/save/save.js';
 import { crossLeveling, crossDeeds } from '../../src/systems/realmCustoms.js';
 import { usesVirtueLeveling, levelBarProgress, LEVELUP_TOTAL } from '../../src/systems/oblivionLeveling.js';
@@ -272,6 +273,7 @@ function judged(m, k, id, boot, spellsByIndex) {
       return { status: 200, body: { ok: true, set: bootSet(entity, spellsByIndex), ...(Object.keys(own).length ? { own } : {}), report }, k, id };
     }
     if (typeof m.id === 'string' && m.id) entity.characterId = m.id;
+    const cursed = curseBefore(m.k, entity);
     const r = runActRule(entity, m.k, m.a);
     if (!r.ok) return { status: 200, body: { ok: false, why: r.text }, k, id, refused: true };
     const own = goldKind(m.k) ? goldMove(before, countGold(entity)) : {};
@@ -283,7 +285,9 @@ function judged(m, k, id, boot, spellsByIndex) {
     // and a session's hours, whose rounds its character's seat is given beside the answer (actJudge.js onGift)
     const minutes = sessionMinutes(m.k, m.a);
     const named = giftIdOf(m.a);
-    const gift = minutes > 0 ? { gift: { minutes, ...(named ? { id: named } : {}) } } : {};
+    // or a curse's turn's or a lifted curse's pools filled (curseCatch.js)
+    const fill = curseFillOf(m.k, m.a, cursed);
+    const gift = minutes > 0 ? { gift: { minutes, ...(named ? { id: named } : {}) } } : fill ? { gift: fill } : {};
     return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}), ...hm }, k, id, ...trip, ...gift };
   } catch (e) {
     return { status: 500, body: FAILED, k, id, note: e?.name ?? 'Error' };

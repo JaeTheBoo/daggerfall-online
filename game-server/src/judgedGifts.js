@@ -9,7 +9,7 @@ import { roundGift, ROUND_S } from './poolCount.js';
 import { regenAway } from './vitalsCarry.js';
 import { VIT_DUE_MS } from './seatVitals.js';
 import { GS_GAIN_MAX } from '../../src/net/gsWire.js';
-import { giftKnown, giftTaken } from './giftCarry.js';
+import { giftKnown, giftTaken, fillOf, giftGives } from './giftCarry.js';
 
 const ROUND_MS = ROUND_S * 1000;
 
@@ -61,13 +61,14 @@ function payBack(P, given, nowMs, at) {
 }
 
 /**
- * Credits `seat`'s count in room `vitals` the gift `gift` a judged act gave its character: `minutes` of magic rounds.
- * Answers whether a count took it: one dead, or a seat the room counts none of, takes nothing.
- * @param {any} vitals the room's RoomVitals @param {any} seat @param {{ minutes?: unknown }} gift @param {number} [nowMs]
+ * Credits `seat`'s count in room `vitals` the gift `gift` a judged act gave its character: `minutes` of magic rounds,
+ * and each pool `fill` names filled whole, as a curse's turn or a lifted curse fills its page's. Answers whether a
+ * count took it: one dead, or a seat the room counts none of, takes nothing.
+ * @param {any} vitals the room's RoomVitals @param {any} seat @param {{ minutes?: unknown, fill?: unknown }} gift @param {number} [nowMs]
  */
 export function judgedGift(vitals, seat, gift, nowMs = vitals.room.nowMs) {
-  const minutes = gift?.minutes;
-  if (!seat || seat.unserved || !Number.isSafeInteger(minutes) || /** @type {number} */ (minutes) <= 0) return false;
+  const minutes = Number.isSafeInteger(gift?.minutes) ? /** @type {number} */ (gift.minutes) : 0;
+  if (!seat || seat.unserved || !giftGives(gift)) return false;
   // a session's gift its character took already, kept or live, is not taken again (giftCarry.js)
   const carry = seat.events?.carry ?? null;
   if (giftKnown(carry, gift?.id)) return false;
@@ -85,6 +86,9 @@ export function judgedGift(vitals, seat, gift, nowMs = vitals.room.nowMs) {
   vitals._credit(L, regenAway(vitals, L, seat, null, away, nowMs) + running + roundGift(book.round.h, L.hp, L.max, s), nowMs);
   vitals._poolCredit(L.m, roundGift(book.round.m, L.m.v, L.m.max, s), nowMs);
   vitals._poolCredit(L.f, roundGift(book.round.f, L.f.v, L.f.max, s), nowMs);
+  const fill = fillOf(gift);
+  if (fill.includes('h')) vitals._credit(L, L.max - L.hp, nowMs);
+  for (const which of /** @type {const} */ (['m', 'f'])) if (fill.includes(which) && L[which].heard) vitals._poolCredit(L[which], L[which].max - L[which].v, nowMs);
   /** @type {Record<string, any>} */
   const frame = { t: 'gain' };
   if (vitals.enforce) {
@@ -103,7 +107,7 @@ export function judgedGift(vitals, seat, gift, nowMs = vitals.room.nowMs) {
 /**
  * The gifts its character was judged while it held no live seat (giftCarry.js giftWaits), taken by its count `L` at
  * its join, each once: the hours' rounds raise the count as they raised its page, which ran them then, never past its
- * most. A dead count takes none, and each is spent either way. Answers how many raised it.
+ * most, and a fill fills its pools. A dead count takes none, and each is spent either way. Answers how many raised it.
  * @param {any} vitals the room's RoomVitals @param {any} seat @param {any} L @param {number} nowMs
  */
 export function takeGifts(vitals, seat, L, nowMs) {
@@ -113,10 +117,13 @@ export function takeGifts(vitals, seat, L, nowMs) {
   carry.gifts = null;
   let n = 0;
   for (const g of gifts) {
-    const minutes = g?.minutes;
-    if (typeof g?.id !== 'string' || (carry.giftsTaken ?? []).includes(g.id) || !Number.isSafeInteger(minutes) || minutes <= 0) continue;
+    const minutes = Number.isSafeInteger(g?.minutes) ? g.minutes : 0;
+    if (typeof g?.id !== 'string' || (carry.giftsTaken ?? []).includes(g.id) || !giftGives(g)) continue;
     giftTaken(carry, g.id);
     if (L.dead) continue;
+    const fill = fillOf(g);
+    if (fill.includes('h')) L.hp = L.max;
+    for (const which of /** @type {const} */ (['m', 'f'])) if (fill.includes(which) && L[which].heard) L[which].v = L[which].max;
     const away = minutes * ROUND_MS;
     const s = minutes * ROUND_S;
     const book = vitals._poolBook(L, seat);

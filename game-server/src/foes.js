@@ -68,7 +68,8 @@ import { traitWire, traitWireKey } from '../../src/scenes/foeTraitsHost.js';
 import { rollAtSeat } from './seatRolls.js';
 import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
-import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
+import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge, tellCurse } from './seatEvents.js';
+import { curseCaught } from './curseCatch.js';
 import { swingFloorOf } from './seatHands.js';
 import { handWeapon } from './seatHand.js';
 import { seatSwing } from './seatSwing.js';
@@ -520,6 +521,10 @@ export class RoomFoes {
       noteChallenge(seat, f, nowMs, this);
       harm.dmg = blowScaled(f.ai, partyFoeHits(Math.max(0, rolled), foeFighters(f, nowMs), seat));
       if (hits.length) harm.mh = hits;
+      // a werebeast's or a vampire's hit rolls its curse here, for the character's home to hold (curseCatch.js)
+      const cu = hits.length ? curseCaught(f, this.rolls) : null;
+      if (cu) harm.cu = cu;
+      if (cu) tellCurse(seat, cu);
       this.vitals.harm(seat, f, harm.dmg, nowMs, harm);
       seatThorns(this, seat, f, harm, nowMs);
     }

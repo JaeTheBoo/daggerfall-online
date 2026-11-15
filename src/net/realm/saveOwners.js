@@ -12,6 +12,7 @@ import { sharedClassicMinutes } from '../wire.js';
 import { heldOf, newHeld, nightHeldOpen, heldNight } from './heldClock.js';
 import { rewardBookOk } from './rewardBook.js';
 import { guildRepsOver } from './guildReps.js';
+import { cursesOver } from './curseBook.js';
 
 /**
  * How a server field moves at a checkpoint: `act` by an act alone, `once` from unset to set, `rises` only up, `clock`
@@ -570,6 +571,8 @@ export function mergeServerFields(fields, save, { now = Date.now(), held = null 
     else if (rule === 'falls' && fallsWithin(have, page)) take = page;
     // a held faction store is the page's but for the guilds' regard (guildReps.js)
     else if (key === 'factionRep' && HELD_PAGE.has(key)) take = guildRepsOver(page, have);
+    // and held effects are the page's but for the curses (curseBook.js)
+    else if (key === 'activeEffects' && HELD_PAGE.has(key)) take = cursesOver(page, have);
     if (take === page) continue;
     put(key, take);
     // a clock floored is the page's own minute

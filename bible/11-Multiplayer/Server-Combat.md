@@ -723,7 +723,8 @@ after a lost answer is answered with the same gift. A gift that finds no live se
 (`giftCarry.js` `giftWaits`, the main thread's `gifted`). The count takes it at its next join: the hours' rounds raise
 it as they raised the page, which ran them meanwhile, never past its most (`judgedGifts.js` `takeGifts`). Each gift is
 taken once, live or kept (`giftTaken`). A character the server keeps no carries of takes none, as its next count
-starts full.
+starts full. A curse's turn fills all three pools and a werebeast's lifted curse fills health (`curseCatch.js`
+`curseFillOf`): its gift says which (`fill`), named by the infection or the act, so the refill is paid once.
 
 **A layer that moved.** The count carries the maximum it stood under and the online layer’s share of it. Where the
 next room’s sheet wears another layer (a Renown level, the sky’s stars, the level’s floor), health and magicka keep

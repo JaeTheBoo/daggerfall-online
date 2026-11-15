@@ -67,6 +67,7 @@ import { bandageUsed, bandageUses } from './homeSkills.js';
 import { serviceUses } from './homeSkills.js';
 import { yardUses } from './homeSkills.js';
 import { holdGroups, groupHeld, groupsSaid } from '../../src/net/realm/heldGroups.js';
+import { cursesOnText } from '../../src/net/realm/curseBook.js';
 import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals } from './homeTheft.js';
 import { theftFrameOk } from '../../src/net/realm/theftLaw.js';
@@ -1874,6 +1875,8 @@ export class Character {
       let wear = null;
       /** @type {any[]} each death's toll and each Resurrect's give-back, a change of its own */
       const tolls = [];
+      /** @type {any[]} the infections foes' blows gave, laid on the save once the batch is in */
+      const curses = [];
       this._readNow(h);
       for (const ev of fresh) {
         // a use from a seat that no longer reads the record, a join, a leave and a pupil state move no value
@@ -1890,11 +1893,18 @@ export class Character {
           if (ev.k === 'kill' && ev.nb !== 1) kills.push(ev.l);
           // a death the server called costs the purse the home holds at once, and a raise it heard gives that back
           if (ev.k === 'death' || ev.k === 'raised') tolls.push(this._deathToll(h, o, ev.k, c));
+          if (ev.k === 'curse') curses.push(ev);
         }
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
       if (fresh.length) o.at[producer] = fresh[fresh.length - 1].s;
       if (wear) this._wornLaid(h, wear.worn);
+      // the infections foes' blows gave, laid on the save while the home's word holds the curses (curseBook.js)
+      if (curses.length) ownModesNow(this.env);
+      const cursed = curses.length && groupHeld('curses') ? cursesOnText(h.save, curses, this._heldNow(h).clock.minutes) : null;
+      if (cursed) [h.save, h.dirty, h.due] = [cursed, true, h.due ?? Date.now() + HOME_FLUSH_LATER_MS];
+      if (cursed) this._sheetSet(h.save, parsed(h.save));
+      if (cursed) console.log(`curses: ${h.id} laid from ${curses.map((ev) => ev.i).join(', ')}`);
       o.pc += c;
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
       const told = Object.keys(ch).length ? this._change(o, ch) : null;
