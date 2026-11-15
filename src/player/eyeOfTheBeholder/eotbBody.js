@@ -670,9 +670,10 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     if (frame > n - 1) frame = n - 1;
     if (frame < 0) frame = 0;
     let mirror = stateFor(table, orientation)?.mirror ?? false;
-    if (mirrorFlips(cfg.attackStrings, table, orientation, mirrorCount)) mirror = !mirror;
+    const stringFlip = mirrorFlips(cfg.attackStrings, table, orientation, mirrorCount);
+    if (stringFlip) mirror = !mirror;
     if (FP && (cfg.visibility === 1 || cfg.visibility === 2) && last.riding) mirror = !mirror;
-    shown = { table, orientation, frame, mirror, flip: mirror !== (stateFor(table, orientation)?.mirror ?? false) };
+    shown = { table, orientation, frame, mirror, flip: mirror !== (stateFor(table, orientation)?.mirror ?? false), stringFlip };
     frameCurrent = frame;
     lastOrientation = orientation;
   }
@@ -1214,7 +1215,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       const flipView = FP && cfg.visibility === 2;
       const lk = lookNow();
       const at = drawnShown();
-      const s = spriteFor(at.table, at.orientation, at.frame, lk, { flip: at.flip !== flipView });   // The live form's archive (112381 the wereboar)
+      const s = spriteFor(at.table, at.orientation, at.frame, lk, { flip: at.flip !== flipView, stringFlip: !!at.stringFlip });   // The live form's archive (112381 the wereboar)
       // Under the travel view the sprite is drawn `face.grow` times its size (player/travelCamera.js tvOwnGrow) - a
       // party's icon from the Overworld's height, not a speck; whole steps, the batch made again at each
       const grow = face && face.grow > 1 ? face.grow : 1;

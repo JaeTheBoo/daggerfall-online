@@ -549,6 +549,13 @@ hand, for my sprite and for the others' (`dressLead`), from what the wire sends:
 last, between blows too (`ah`, the rig's `pairLast`), the right before its first blow; else the hand H leads with
 (`lh`). A bare fist holds nothing and jabs (`thrust`).
 
+The forge draws five views, and the game mirrors three of them for the other side, so a mirrored picture shows a
+left-handed body. A person's worn records seen from a mirrored view are drawn from a twin record of their own
+(`src/systems/studioArt/forgeMirror.js`). The twin wears each hip piece at the other hip (a sword's, a dagger's or a
+Pistolet's `_l`), so the mirror lays it back at its own hip. A record with anything in hand, a torch, or a piece with
+no twin (the quiver, a weapon on the back) keeps the plain mirror. The dress never takes Beholder's Mirror string
+after a swing (`eotbSprite.js` `spriteFor`): that flip turns the mod's own art alone.
+
 A one-handed blade with a shield plays the guard, the march and the slash, and blocks when struck. A one-handed blade
 or a mace alone cuts with the same slash, the free fist up; a claymore or a dai-katana keeps the class's two-handed
 swing (`ONE_HAND_MOVES`). Two blades held as a pair play the twin
@@ -2023,6 +2030,8 @@ and place and nothing it holds is cut. Every size the game reads for play stays 
   first sight of the player and its idle call for.
 - A body seen from one of the three mirrored sides falls as the nearest view draws it, unmirrored: the corpse's
   billboard has no flip.
+- From the three mirrored sides a weapon, a shield or a torch in hand shows in the other fist: the forge draws no
+  views past the back. A foe's and a townsperson's worn pieces have no twins.
 - The keyed poses are typed by hand. `mocap.py` carries a captured walk, chop or sword cut onto the body, but no
   key is seeded from a capture yet.
 - The body has no cloth folds, and no sculpted detail finer than its muscles' blocks: what is finer is painted.

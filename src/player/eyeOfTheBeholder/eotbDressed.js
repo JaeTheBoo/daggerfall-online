@@ -14,6 +14,7 @@ import { personMove, RIDE_MOVES } from '../../systems/studioArt/forgePersonLook.
 import { GUN_MOVES } from '../../systems/studioArt/forgeGuns.js';
 import { FORGE_DEATH_FPS, dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
 import { isBodyMove, bodyMoveHeld } from '../../systems/studioArt/forgeBodyMoves.js';
+import { mirrorTwinOf } from '../../systems/studioArt/forgeMirror.js';
 import { castLightRamp, castLightRgb } from '../../combat/castLight.js';
 import { dfLook } from '../../world/dfLook.js';
 
@@ -104,16 +105,18 @@ export function personRecord(look, table, view, state = {}) {
  * @param {number} archive @param {number} base @param {boolean} mirror @param {DressState} [state]
  */
 export function dressedSprite(table, view, frame, tableFrames, archive, base, mirror, state = {}) {
-  const own = personRecord(dressedLookOf(archive), table, view, state);
+  const look = dressedLookOf(archive);
+  const own = personRecord(look, table, view, state);
   if (own) {
     const spans = Math.max(1, tableFrames | 0), n = Math.max(1, own.frames);
     const shown = own.at != null ? Math.min(n - 1, Math.floor(Math.max(0, own.at) * n)) : Math.floor((Math.min(Math.max(frame | 0, 0), spans - 1) * n) / spans);
     const element = own.anim === 'spell' && castLightRamp(state.cast) ? state.cast : null;   // the cast's, in its hands
-    return { archive: archive + 1, record: own.record, frame: shown, mirror,
-      key: `${PREFIX}${archive + 1}:${own.record}:${shown}${element == null ? '' : `:${element}`}`,
-      rec: `${own.record}-${shown}${mirror ? 'm' : ''}${element == null ? '' : `!${element}`}`, view, ...(isBodyMove(own.anim) ? { move: own.anim } : {}) };
+    const record = mirror ? mirrorTwinOf(look, own.record) : own.record;   // a mirrored view: its twin, where it has one
+    return { archive: archive + 1, record, frame: shown, mirror,
+      key: `${PREFIX}${archive + 1}:${record}:${shown}${element == null ? '' : `:${element}`}`,
+      rec: `${record}-${shown}${mirror ? 'm' : ''}${element == null ? '' : `!${element}`}`, view, ...(isBodyMove(own.anim) ? { move: own.anim } : {}) };
   }
-  if (dressedLookOf(archive)?.mounted) return null;   // a rider's look plays the mounted tables alone
+  if (look?.mounted) return null;   // a rider's look plays the mounted tables alone
   const record = dressedRecord(table, view, base);
   if (record == null) return null;
   const at = classFrame(/** @type {any} */ (SKINS.get(base)), record, frame, tableFrames);
