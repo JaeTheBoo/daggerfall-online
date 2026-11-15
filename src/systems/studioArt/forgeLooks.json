@@ -195032,28 +195032,6 @@
        112,
        34
       ]
-     },
-     "gunrun": {
-      "cell": [
-       91,
-       104
-      ],
-      "frames": 4,
-      "root": [
-       45,
-       98
-      ]
-     },
-     "xbowrun": {
-      "cell": [
-       91,
-       104
-      ],
-      "frames": 4,
-      "root": [
-       45,
-       98
-      ]
      }
     },
     "sheath_bow_long_adamantium": {
@@ -212704,13 +212682,13 @@
      },
      "walk_staff": {
       "cell": [
-       92,
-       151
+       93,
+       148
       ],
       "frames": 4,
       "root": [
-       46,
-       145
+       47,
+       142
       ]
      },
      "warcry": {
