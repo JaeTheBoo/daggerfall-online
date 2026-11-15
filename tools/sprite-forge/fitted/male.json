@@ -15159,7 +15159,6 @@
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
-   "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
@@ -15290,7 +15289,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
@@ -15333,7 +15331,9 @@
   ],
   "69c8e4d03a68": [
    "eodoric",
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "sheath_bow_long_steel",
+   "slung_shield_tower_elven"
   ]
  },
  "march": {
@@ -15621,7 +15621,6 @@
    "shield_buckler_iron",
    "shield_buckler_mithril",
    "shield_buckler_orcish",
-   "shield_buckler_plain",
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
@@ -15720,13 +15719,15 @@
   ],
   "a6cc1b050d80": [
    "eodoric",
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "shield_buckler_plain"
   ]
  },
  "parry": {
   "2de141161334": [
    "eodoric",
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "warhammer_dwarven"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -16124,7 +16125,6 @@
    "war_belt",
    "warhammer_adamantium",
    "warhammer_daedric",
-   "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
@@ -16138,6 +16138,7 @@
  },
  "parry_bow": {
   "b3c4e9347098": [
+   "crossbow_silver",
    "eodoric",
    "formal_cloak_hooded_plated_skirted"
   ],
@@ -16215,7 +16216,6 @@
    "crossbow_elven",
    "crossbow_iron",
    "crossbow_mithril",
-   "crossbow_silver",
    "crossbow_steel",
    "cuffed_boots",
    "cuirass",
@@ -16464,7 +16464,8 @@
  "pistolready": {
   "1d545656b352": [
    "eodoric",
-   "formal_cloak_hooded_plated_skirted"
+   "formal_cloak_hooded_plated_skirted",
+   "slung_shield_tower_elven"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16795,7 +16796,6 @@
    "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
-   "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
