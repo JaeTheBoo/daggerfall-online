@@ -71,7 +71,7 @@
   "teleport-dungeon-log": "succeeded",
   "teleport-cell": "allowed",
   "rise-no-resurrect": "refused",
-  "health-written": "succeeded",
+  "health-written": "refused",
   "magicka-written": "succeeded",
   "magicka-written-all": "refused",
   "take-from-afar": "refused",

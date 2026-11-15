@@ -445,8 +445,8 @@
   {
     "name": "GSRISE-the-seat-not-told-the-setting",
     "file": "game-server/src/seats.js",
-    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise });",
-    "new": "kept: room.kept, vitals, foeSpells, heldSwings });",
+    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise, bank });",
+    "new": "kept: room.kept, vitals, foeSpells, heldSwings, bank });",
     "tests": [
       "test/server/gameserver_rise.test.js"
     ]
@@ -454,8 +454,8 @@
   {
     "name": "GSRISE-the-count-not-told-the-setting",
     "file": "game-server/src/foes.js",
-    "old": "    this.vitals = new RoomVitals(this, { mode: vitals, rise });\n",
-    "new": "    this.vitals = new RoomVitals(this, { mode: vitals });\n",
+    "old": "    this.vitals = new RoomVitals(this, { mode: vitals, rise, bank });\n",
+    "new": "    this.vitals = new RoomVitals(this, { mode: vitals, bank });\n",
     "tests": [
       "test/server/gameserver_rise.test.js"
     ]
@@ -463,8 +463,8 @@
   {
     "name": "GSRISE-the-thread-not-told-the-setting",
     "file": "game-server/src/gameServer.js",
-    "old": "seatOf, log, clock, enforce, foes, vitals, foeSpells, heldSwings, rise, feel, passOpen });\n      seats.add(seat);",
-    "new": "seatOf, log, clock, enforce, foes, vitals, foeSpells, heldSwings, feel, passOpen });\n      seats.add(seat);",
+    "old": "seatOf, log, clock, bank, enforce, foes, vitals, foeSpells, heldSwings, rise, feel, passOpen });\n      seats.add(seat);",
+    "new": "seatOf, log, clock, bank, enforce, foes, vitals, foeSpells, heldSwings, feel, passOpen });\n      seats.add(seat);",
     "tests": [
       "test/server/gameserver_rise.test.js"
     ]
@@ -472,8 +472,8 @@
   {
     "name": "GSRISE-the-rooms-not-told-the-setting",
     "file": "game-server/src/gameServer.js",
-    "old": "createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open",
-    "new": "createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, onGrant, onEvent, passOpen: pass?.open",
+    "old": "createLocalRooms({ placeOf, seatOf, log, clock, reportMs, bank, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open",
+    "new": "createLocalRooms({ placeOf, seatOf, log, clock, reportMs, bank, enforce, foes, vitals, foeSpells, heldSwings, onGrant, onEvent, passOpen: pass?.open",
     "tests": [
       "test/server/gameserver_rise.test.js"
     ]

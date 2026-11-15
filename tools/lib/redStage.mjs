@@ -22,8 +22,9 @@ const CRUX = 'dungeon:m1001';
 const CASTERS = Object.freeze([285, 264, 27, 288]);
 const PASS_KEY = 'a7'.repeat(32);
 /** Every server switch a PTR could run on: the health count enforced, a told number refused, a rise with no Resurrect
- *  refused, a marked foe on its grant, the page gate, the relay's pass. The swing clock stays in log, as settled. */
-export const PTR_STAGE = Object.freeze({ heldSwings: 'log', foeSpells: 'server', declared: 'refuse', rise: 'refuse', grantMode: 'on', vitals: 'enforce', passKey: PASS_KEY, build: BUILD_TAG });
+ *  refused, no health bank no cause filled, a marked foe on its grant, the page gate, the relay's pass. The swing clock
+ *  stays in log, as settled. */
+export const PTR_STAGE = Object.freeze({ heldSwings: 'log', foeSpells: 'server', declared: 'refuse', rise: 'refuse', bank: 'off', grantMode: 'on', vitals: 'enforce', passKey: PASS_KEY, build: BUILD_TAG });
 
 let files = /** @type {any} */ (null);
 /** A stage as the PTR would run it, and a realm of homes beside it. Closed by `done()`. */

@@ -27,7 +27,7 @@ import { grantFeedFromEnv } from './grantFeed.js';
 import { charactersFromEnv } from './live/characterHost.js';
 import { homeFeedFromEnv, lootEventOf } from './homeFeed.js';
 import { rereadSeat } from './seatReread.js';
-import { VITALS_MODES, RISE_MODES } from './seatVitals.js';
+import { VITALS_MODES, RISE_MODES, BANK_MODES } from './seatVitals.js';
 import { FOE_SPELL_MODES } from './seatMagic.js';
 import { HELD_SWING_MODES } from './ledFoes.js';
 import { DECLARED_MODES, setDeclared } from './ledFoes.js';
@@ -57,7 +57,7 @@ export const CLOSE_BAD_ROOM = 4003;
 const { subtle } = globalThis.crypto;
 
 /** Every room on this thread, one tick for all, as `join` hands seats to it. */
-function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, spawnGrants, onGrant, onEvent, passOpen, kin = null, memoryDir = null, wall = Date.now }) {
+function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, bank = 'on', spawnGrants, onGrant, onEvent, passOpen, kin = null, memoryDir = null, wall = Date.now }) {
   // the rooms' memory on disk (roomMemory.js), as one worker's: read before any join
   const memory = memoryDir ? openRoomMemory({ dir: memoryDir, gen: prepareRoomMemory(memoryDir, { count: 1, slotOf: () => 0, now: wall, log }), index: 0, clock: wall, log }) : null;
   const rooms = new RoomTable({ placeOf, log, onGrant, onEvent, kin, memory });
@@ -81,7 +81,7 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
         ws.send(text);
       };
       const conn = { send, close: (code, why) => ws.close(code, why), open: () => ws.readyState === ws.OPEN };
-      seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, spawnGrants, seatOf, log, clock, enforce, foes, vitals, foeSpells, heldSwings, rise, feel, passOpen });
+      seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, spawnGrants, seatOf, log, clock, bank, enforce, foes, vitals, foeSpells, heldSwings, rise, feel, passOpen });
       seats.add(seat);
       const leave = () => {
         seats.delete(seat);
@@ -110,13 +110,13 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
  * (GS_FOES: the server runs each dungeon's foes, foes.js). `vitals` counts health and `rise` judges a rise in place
  * (seatVitals.js). `onGrant` takes each loot grant and `onEvent` each use, kill and death, here. Lines every `reportMs`.
  */
-export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', spawnGrants = null, onGrant = null, onEvent = null, passKey = null, live = null, wall = Date.now, build = null }) {
+export async function createGameServer({ port = DEFAULT_PORT, host = undefined, publicKey, nowMs = Date.now, clock = () => performance.now(), placeOf = (key) => loadPlace(PLACES_DIR, key), seatOf = null, log = console.log, workers = 0, setup = {}, reportMs = REPORT_MS, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', bank = 'on', spawnGrants = null, onGrant = null, onEvent = null, passKey = null, live = null, wall = Date.now, build = null }) {
   // `passKey` is GS_PASS_KEY, the relay's: with it a seat takes its relay id only from the relay's pass, and a token
   // opens one seat (seatPass.js).
   const pass = await seatPassOf(passKey);
   // GS_DECLARED rides the setup to each room worker, and is this thread's for the rooms it keeps itself
   setDeclared(setup.declared);
-  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, rise, passKey: pass ? passKey : null, spawnGrants }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open ?? null, spawnGrants, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null, memoryDir: setup.memory ?? null, wall });
+  const holder = workers > 0 ? createRoomPool({ count: workers, setup: { ...setup, enforce, foes, vitals, foeSpells, heldSwings, rise, passKey: pass ? passKey : null, spawnGrants, bank }, log, reportMs, onGrant, onEvent }) : createLocalRooms({ placeOf, seatOf, log, clock, reportMs, bank, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent, passOpen: pass?.open ?? null, spawnGrants, kin: onEvent ? await kinAskerOf({ url: setup.homeUrl, secret: pass ? passKey : null, log }) : null, memoryDir: setup.memory ?? null, wall });
   const http = createServer((req, res) => {
     // this machine's own ask after its room workers (health.js); the world's is answered as any other path
     if (healthAsked(req)) return answerHealth(holder, res, build);
@@ -293,6 +293,13 @@ export function riseFromEnv(raw) {
   return raw;
 }
 
+/** GS_VIT_BANK as whether a count keeps a bank no cause filled (seatVitals.js BANK_MODES), `on` when it is unset; another value stops the start. */
+export function bankFromEnv(raw) {
+  if (raw == null || raw === '') return 'on';
+  if (!BANK_MODES.includes(raw)) throw new Error(`GS_VIT_BANK must be one of ${BANK_MODES.join(', ')}: ${raw}`);
+  return raw;
+}
+
 /** What the start line says of the foes: how health is counted, who lands a foe's spell, a held foe's swings, and a rise with no reason. */
 export const foesWord = ({ vitals, foeSpells, heldSwings, rise }) =>
   `, running dungeon foes, health ${vitals === 'enforce' ? 'enforced' : 'measured'}${foeSpells === 'server' ? ", landing foes' spells" : ''}${heldSwings === 'page' ? '' : `, held foes' swings ${heldSwings === 'server' ? 'clocked' : 'logged'}`}, rises with no reason ${rise === 'refuse' ? 'refused' : 'logged'}`;
@@ -312,6 +319,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const foeSpells = foeSpellsFromEnv(process.env.GS_FOE_SPELLS);
   const heldSwings = heldSwingsFromEnv(process.env.GS_HELD_SWINGS);
   const rise = riseFromEnv(process.env.GS_RISE);
+  const bank = bankFromEnv(process.env.GS_VIT_BANK);
   setup.declared = declaredFromEnv(process.env.GS_DECLARED);
   // GS_MEMORY=on: the rooms' dead and loot, the carries and the stock are kept on disk under GS_FEED_DIR, so a restart
   // forgets none (roomMemory.js, carryMemory.js, stockKeep.js)
@@ -342,7 +350,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const live = await charactersFromEnv(process.env);
   hearRejections(process, faultLines(console.log));
   const pageBuild = pageBuildOf(process.env.GS_BUILD);
-  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, spawnGrants, workers, setup, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent: homes.on ? homes.push : null, passKey, live, build: pageBuild });
+  const gs = await createGameServer({ port: Number(process.env.GS_PORT) || DEFAULT_PORT, host: process.env.GS_HOST || undefined, publicKey, ...local, spawnGrants, workers, setup, bank, enforce, foes, vitals, foeSpells, heldSwings, rise, onGrant, onEvent: homes.on ? homes.push : null, passKey, live, build: pageBuild });
   asked.reread = gs.reread;
   asked.pupilLost = gs.pupilLost;
   trips.journeyed = gs.journeyed;

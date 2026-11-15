@@ -23,7 +23,7 @@ import { budgetedLog } from './logBudget.js';
 import { setDeclared } from './ledFoes.js';
 import { openRoomMemory } from './roomMemory.js';
 
-const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', spawnGrants = null, grants = false, events = false, emptyKeepMs, reportMs, passKey = null, reach = 'bay' } = workerData;
+const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', bank = 'on', spawnGrants = null, grants = false, events = false, emptyKeepMs, reportMs, passKey = null, reach = 'bay' } = workerData;
 // GS_DECLARED, as the game server's setup hands it on: this worker's for the rooms it keeps
 setDeclared(workerData.declared);
 const clock = () => performance.now();
@@ -129,7 +129,7 @@ function join(id, { room, who, hello, kept = null, carry = undefined }) {
     open: () => !closed && seats.has(id),
   };
   try {
-    seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, spawnGrants, enforce, foes, vitals, foeSpells, heldSwings, rise, feel, passOpen: pass?.open ?? null });
+    seat = seatPlayer({ rooms, conn, roomKey: room, who, hello, seatOf, log, clock, spawnGrants, bank, enforce, foes, vitals, foeSpells, heldSwings, rise, feel, passOpen: pass?.open ?? null });
   } catch (e) {
     // A join that threw seats nobody: its socket is closed, and what the room took of it goes, so the room can empty.
     const taken = rooms.get(room)?.players.get(who.s);

@@ -840,7 +840,7 @@
   {
     "name": "GSVIT-bank-empty-at-start",
     "file": "game-server/src/seatVitals.js",
-    "old": "      L.hp = L.joinCap = L.max;\n      L.credit = L.max * VIT_PVE.bank;",
+    "old": "      L.hp = L.joinCap = L.max;\n      L.credit = L.max * this.bankShare;",
     "new": "      L.hp = L.joinCap = L.max;\n      L.credit = 0;",
     "tests": [
       "test/server/gameserver_guards.test.js"

@@ -627,6 +627,12 @@ thousandth of it a second. That is 0.1 health a second at 100 health and 0.3 at 
 250 s. A client that ignores every blow dies about one blow after an honest one with no guards would. One that claims
 every guard its record has dies about when an honest one of that record would.
 
+**No bank.** `GS_VIT_BANK` says whether a count keeps the bank (`BANK_MODES`): `on`, the default, keeps it; `off`
+keeps none, for health, magicka and fatigue. With no bank the credit holds only what a cause the server knows gave. A
+count joins with none, and a round's heal (Regenerate, the sky) pays no more than the count lacks, as the page's
+rounds stop at full. A page that writes its own count back up after a loss is cut to what an honest twin keeps. Any
+other value stops the server's start (`bankFromEnv`).
+
 **Gifts.** A heal or a Shield a seat gives a party mate is credited to the mate's count. A gift under the crosshair
 comes in the cast's `a`. A release whose touch, area or missile reached mates sends one `gift` frame,
 `{ t: 'gift', n, as }`: the release's number and the mates' relay ids, at most `GS_GIFT_MATES_MAX`. The server keeps a
@@ -643,6 +649,7 @@ id is found by no gift, and its heal is then a rise with no cause.
 
 **Potions.** A declared health potion pays `potionHealAt` at the signed level. The potions the record holds and the
 ones the room granted (Loot) pay at once. Past them, one each `PVP_VITALS.potionMs` pays, and the first is logged.
+With no bank, none past them pays, and the record read again adds the potions it gained since, as a purchase.
 
 **A rest.** A rise the credit cannot pay is checked for a rest since the last report. No hostile foe or rest
 encounter may stand within `RESTING_DISTANCE`, and no blow may have come. It pays DFU's rested hour

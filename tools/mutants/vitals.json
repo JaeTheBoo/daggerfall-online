@@ -350,7 +350,7 @@
   {
     "name": "VITALS-cautious-journey-not-rested",
     "file": "game-server/src/vitalsCarry.js",
-    "old": "  goOn(vitals, seat, L, v, timed, Math.max(0, wallMs - v.at), wallMs, nowMs);\n  if (trip?.cautious) restedFull(L);\n",
+    "old": "  goOn(vitals, seat, L, v, timed, Math.max(0, wallMs - v.at), wallMs, nowMs);\n  if (trip?.cautious) restedFull(L, vitals.bankShare);\n",
     "new": "  goOn(vitals, seat, L, v, timed, Math.max(0, wallMs - v.at), wallMs, nowMs);\n",
     "tests": [
       "test/server/gameserver_vitalscarry.test.js"
@@ -2031,6 +2031,114 @@
     "new": "return o ? { order: o.order, lv: o.lv } : null;",
     "tests": [
       "test/scenes/gsrenown_host.test.js"
+    ]
+  },
+  {
+    "name": "BANK-share-always",
+    "file": "game-server/src/seatVitals.js",
+    "old": "this.bankShare = bank === 'off' ? 0 : VIT_PVE.bank;",
+    "new": "this.bankShare = VIT_PVE.bank;",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-lack-none",
+    "file": "game-server/src/seatVitals.js",
+    "old": "return this.lacking ? Math.min(n, Math.max(0, L.max - L.hp - L.credit)) : n;",
+    "new": "return n;",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-join-credit",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      L.hp = L.joinCap = L.max;\n      L.credit = L.max * this.bankShare;",
+    "new": "      L.hp = L.joinCap = L.max;\n      L.credit = L.max * VIT_PVE.bank;",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-pool-share",
+    "file": "game-server/src/seatVitals.js",
+    "old": "const bank = P.max * this.bankShare;",
+    "new": "const bank = P.max * VIT_PVE.bank;",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-potion-free",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      if (this.lacking) {\n        L.drunk -= 1;\n        return;\n      }",
+    "new": "      if (this.lacking) {\n        return;\n      }",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-potion-interval",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      if (this.lacking) {\n        L.drunk -= 1;\n        return;\n      }",
+    "new": "      if (false) {\n        L.drunk -= 1;\n        return;\n      }",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-potion-reread",
+    "file": "game-server/src/seatVitals.js",
+    "old": "if (this.lacking && L.potionSheet && L.potionSheet !== seat.sheet) L.potions +=",
+    "new": "if (false && L.potionSheet && L.potionSheet !== seat.sheet) L.potions +=",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-carry-share",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "const bank = L.max * (vitals.bankShare ?? VIT_PVE.bank);",
+    "new": "const bank = L.max * VIT_PVE.bank;",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-env-off",
+    "file": "game-server/src/gameServer.js",
+    "old": "  if (raw == null || raw === '') return 'on';\n  if (!BANK_MODES.includes(raw)) throw new Error(`GS_VIT_BANK",
+    "new": "  if (raw == null || raw === '' || raw === 'off') return 'on';\n  if (!BANK_MODES.includes(raw)) throw new Error(`GS_VIT_BANK",
+    "tests": [
+      "test/server/gameserver_vitbank.test.js"
+    ]
+  },
+  {
+    "name": "BANK-thread-local",
+    "file": "game-server/src/gameServer.js",
+    "old": "seatOf, log, clock, bank, enforce, foes,",
+    "new": "seatOf, log, clock, enforce, foes,",
+    "tests": [
+      "test/server/gameserver_vitbank_stage.test.js"
+    ]
+  },
+  {
+    "name": "BANK-thread-seat",
+    "file": "game-server/src/seats.js",
+    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise, bank });",
+    "new": "kept: room.kept, vitals, foeSpells, heldSwings, rise });",
+    "tests": [
+      "test/server/gameserver_vitbank_stage.test.js"
+    ]
+  },
+  {
+    "name": "BANK-thread-foes",
+    "file": "game-server/src/foes.js",
+    "old": "new RoomVitals(this, { mode: vitals, rise, bank });",
+    "new": "new RoomVitals(this, { mode: vitals, rise });",
+    "tests": [
+      "test/server/gameserver_vitbank_stage.test.js"
     ]
   }
 ]
