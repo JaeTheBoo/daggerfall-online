@@ -47,7 +47,8 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   that fit, which made him squat, and a slim man: a narrower chest and waist, slimmer arms and legs, and shoulders
   that slope a little from his neck over a low trapezius (`anatomy.py` `TORSO`). His torso is about 8% slimmer and
   his limbs about 10% than that fit. Her legs are slimmed to `leg_r` 1.05, and her hips narrowed by about 20% row by
-  row (`torso_pw`), the waist eased, so waist and hip run in one line.
+  row (`torso_pw`), the waist eased, so waist and hip run in one line. Her seat is drawn in from behind alone, the
+  torso's lowest rows (`torso_pb`) and the thighs' tops (`leg_pb`) about a third flatter there, her front left as it is.
 - **The bare body's skin.** Its grade maps the skin's light share for share onto the archer's own skin colour at
   that share (`ramp`), so every tone is one of Daggerfall's. It does so a view at a time (`skin@3`), as Daggerfall's
   skin is darker seen from behind.
@@ -1521,7 +1522,7 @@ The moves (`tools/sprite-forge/gunplay.py` `GUNPLAY`) are keyed in body space, t
   shot (`braceshot`, 6), the right fired and then the left, the chest turning to each.
 - **The sprints** (4 each, `RUNS`): the captured run with each held as it is at the ready, the hold riding the chest
   (`_on_chest`): the Thunderlock at port arms (`gunrun`), a Pistolet up by the right shoulder with the left arm pumping
-  (`pistolrun`), a brace up by both shoulders (`bracerun`). A crossbow has its own (`xbowrun`, `XPORT`): its stock
+  (`pistolrun`), a brace up by both shoulders and held out clear of the body (`bracerun`, `RUN_HIGH`). A crossbow has its own (`xbowrun`, `XPORT`): its stock
   through the right fist behind the lock, its butt by the right hip, its prod up by the left shoulder over the left
   fist (the gear's `xbow`).
 
