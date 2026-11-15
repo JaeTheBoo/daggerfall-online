@@ -123,7 +123,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -322,7 +321,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -400,7 +398,9 @@
   ],
   "cb53813e096b": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "flail_silver",
+   "formal_cloak_skirted",
+   "slung_shield_kite_daedric"
   ]
  },
  "attack_staff": {
@@ -1516,7 +1516,8 @@
  "bow": {
   "4b0e95192224": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "slung_shield_kite_daedric"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1835,7 +1836,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -2233,7 +2233,9 @@
  "bracerun": {
   "57a236e1cfc3": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2573,7 +2575,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -2613,7 +2614,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -3339,6 +3339,7 @@
  "breathe": {
   "4ca54fa9870f": [
    "champion_straps",
+   "flail_silver",
    "formal_cloak_skirted"
   ],
   "b3e62325d2dc": [
@@ -3474,7 +3475,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -4118,7 +4118,9 @@
  "cast": {
   "29446f8315d4": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4453,7 +4455,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -4493,7 +4494,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -4738,7 +4738,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -5014,6 +5013,7 @@
   ],
   "c12ecafe74cc": [
    "champion_straps",
+   "flail_silver",
    "formal_cloak_skirted"
   ]
  },
@@ -5351,7 +5351,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -5391,7 +5390,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -5459,7 +5457,9 @@
   ],
   "d11249bc916c": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ]
  },
  "crouch": {
@@ -5609,7 +5609,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -5872,7 +5871,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -5912,7 +5910,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -5980,7 +5977,6 @@
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
-   "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
@@ -6026,13 +6022,21 @@
   ],
   "5088905a12a6": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "flail_silver",
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric",
+   "sword_orcish_short_l"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "flail_silver",
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric",
+   "sword_orcish_short_l"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6177,7 +6181,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -6440,7 +6443,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -6480,7 +6482,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -6548,7 +6549,6 @@
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
-   "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
@@ -6793,7 +6793,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -7049,7 +7048,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -7133,7 +7131,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -7236,7 +7233,10 @@
   ],
   "cf86871f0b4a": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "flail_silver",
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ]
  },
  "drink": {
@@ -7283,7 +7283,10 @@
  "fallen": {
   "9ef7a7f312f0": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "flail_silver",
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7444,7 +7447,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -7700,7 +7702,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -7784,7 +7785,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -9223,7 +9223,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -9262,7 +9261,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -9332,7 +9330,9 @@
   ],
   "f60ba0107871": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ]
  },
  "gunshot": {
@@ -9938,7 +9938,9 @@
  "hang": {
   "0a596047685f": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10273,7 +10275,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -10313,7 +10314,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -10424,7 +10424,9 @@
  "horsegallop": {
   "312691a9d61e": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10752,7 +10754,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -10792,7 +10793,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -11186,7 +11186,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -11226,7 +11225,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -11294,7 +11292,9 @@
   ],
   "203178d76e23": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ]
  },
  "horsewalk": {
@@ -11624,7 +11624,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -11664,7 +11663,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -11732,13 +11730,18 @@
   ],
   "ab1365579849": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "flail_silver",
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -11873,7 +11876,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -12129,7 +12131,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -12169,7 +12170,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -12264,7 +12264,8 @@
  "hurt_bow": {
   "2b3ab81cf6d4": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "slung_shield_kite_daedric"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12594,7 +12595,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -12974,7 +12974,10 @@
  "idle": {
   "87e1f6bba91c": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "flail_silver",
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13109,7 +13112,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -13363,7 +13365,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -13403,7 +13404,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -13821,7 +13821,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -13890,7 +13889,8 @@
   ],
   "ce2e2d8384a1": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "slung_shield_kite_daedric"
   ]
  },
  "idle_staff": {
@@ -14387,7 +14387,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -14650,7 +14649,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -14690,7 +14688,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -14758,7 +14755,6 @@
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
-   "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
@@ -14804,7 +14800,11 @@
   ],
   "d5223caf139a": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "flail_silver",
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric",
+   "sword_orcish_short_l"
   ]
  },
  "kneel": {
@@ -15225,7 +15225,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -15265,7 +15264,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -15333,7 +15331,9 @@
   ],
   "69c8e4d03a68": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ]
  },
  "march": {
@@ -15726,6 +15726,7 @@
  "parry": {
   "2de141161334": [
    "champion_straps",
+   "flail_silver",
    "formal_cloak_skirted"
   ],
   "ced8e4b3d297": [
@@ -15861,7 +15862,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -16464,7 +16464,8 @@
  "pistolready": {
   "1d545656b352": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "slung_shield_kite_daedric"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16770,7 +16771,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -16840,7 +16840,8 @@
  "pistolreload": {
   "6d0472c32d03": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "slung_shield_kite_daedric"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -17146,7 +17147,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -17550,7 +17550,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -17590,7 +17589,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -17658,7 +17656,9 @@
   ],
   "c20c7171abef": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ]
  },
  "pistolshot": {
@@ -17966,7 +17966,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -18034,13 +18033,15 @@
   ],
   "76f53b9b1836": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "slung_shield_kite_daedric"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "slung_shield_kite_daedric"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18346,7 +18347,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -19793,7 +19793,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -20056,7 +20055,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -20140,7 +20138,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -20208,7 +20205,6 @@
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
-   "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
@@ -20254,7 +20250,11 @@
   ],
   "4bc9bdd78e84": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "flail_silver",
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric",
+   "sword_orcish_short_l"
   ]
  },
  "serve": {
@@ -20263,7 +20263,9 @@
  "shimmy": {
   "7b84cc294ea3": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20598,7 +20600,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -20638,7 +20639,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -21274,7 +21274,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -21529,7 +21528,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -21569,7 +21567,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -21673,7 +21670,10 @@
   ],
   "c318dd7d1e8c": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "flail_silver",
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ]
  },
  "sweep": {
@@ -21720,6 +21720,7 @@
  "swing2h": {
   "89df409f8c6f": [
    "champion_straps",
+   "flail_silver",
    "formal_cloak_skirted"
   ],
   "b5b68534b7ec": [
@@ -21855,7 +21856,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -22133,6 +22133,7 @@
  "thrust": {
   "88277e6e9dec": [
    "champion_straps",
+   "flail_silver",
    "formal_cloak_skirted"
   ],
   "f78fd1d6d011": [
@@ -22268,7 +22269,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -22552,7 +22552,8 @@
  "twinguard": {
   "6af05c73da28": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sword_orcish_short_l"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22914,7 +22915,6 @@
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
-   "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
@@ -22951,7 +22951,8 @@
  "twinmarch": {
   "45ef831691d3": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sword_orcish_short_l"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23313,7 +23314,6 @@
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
-   "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
@@ -23350,7 +23350,8 @@
  "twinslash": {
   "2b811a952727": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sword_orcish_short_l"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23712,7 +23713,6 @@
    "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
-   "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
@@ -23749,7 +23749,9 @@
  "vault": {
   "29441398ea80": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24084,7 +24086,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -24124,7 +24125,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -24194,7 +24194,10 @@
  "walk": {
   "609d37c2adb9": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "flail_silver",
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24329,7 +24332,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -24583,7 +24585,6 @@
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -24623,7 +24624,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -24715,7 +24715,8 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "slung_shield_kite_daedric"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -25045,7 +25046,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
@@ -25425,6 +25425,7 @@
  "warcry": {
   "0ab63d1e110b": [
    "champion_straps",
+   "flail_silver",
    "formal_cloak_skirted"
   ],
   "39c1917ff8dc": [
@@ -25560,7 +25561,6 @@
    "flail_iron",
    "flail_mithril",
    "flail_orcish",
-   "flail_silver",
    "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -26163,7 +26163,9 @@
  "xbowrun": {
   "6a030c12be43": [
    "champion_straps",
-   "formal_cloak_skirted"
+   "formal_cloak_skirted",
+   "sheath_staff_adamantium",
+   "slung_shield_kite_daedric"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26480,7 +26482,6 @@
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
-   "sheath_staff_adamantium",
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
@@ -26519,7 +26520,6 @@
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
-   "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
