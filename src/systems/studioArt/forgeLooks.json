@@ -19196,23 +19196,23 @@
     "casual_cloak_short_plated_skirted": {
      "breathe": {
       "cell": [
-       56,
-       114
-      ],
-      "frames": 4,
-      "root": [
-       28,
-       110
-      ]
-     },
-     "breathe_bow": {
-      "cell": [
-       56,
+       59,
        114
       ],
       "frames": 4,
       "root": [
        27,
+       110
+      ]
+     },
+     "breathe_bow": {
+      "cell": [
+       60,
+       114
+      ],
+      "frames": 4,
+      "root": [
+       28,
        110
       ]
      },
