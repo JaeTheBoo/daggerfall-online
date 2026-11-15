@@ -87,6 +87,7 @@ import { killRenownOf } from '../../src/net/realm/killRenown.js';
 import { holdGroups, groupHeld, groupsSaid } from '../../src/net/realm/heldGroups.js';
 import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals, picksUnjudged } from './homeTheft.js';
+import { pocketAsked } from './homePocket.js';
 import { lawOf, lawKind, lawCaught, lawEventsKept, lawSeated, lawJourneyed, lawKept, lawDrifted } from './homeLaw.js';
 import { lawSentenceDue, lawSentenced } from './homeSentence.js';
 import { theftFrameOk } from '../../src/net/realm/theftLaw.js';
@@ -1584,6 +1585,7 @@ export class Character {
     if (m.t === 'lost') return lostAsked(this, ws, m, claimModeNow(this.env));
     if (m.t === 'roll') return this._roll(ws, m);
     if (m.t === 'steal') return this._steal(ws, m);
+    if (m.t === 'pocket') return pocketAsked(this, ws, m);
     // behind a hello, which writes back the attachment it read before its checkout
     if (m.t === 'own') return this._serial(async () => this._ownAsked(ws, m));
     return this._serial(async () => {

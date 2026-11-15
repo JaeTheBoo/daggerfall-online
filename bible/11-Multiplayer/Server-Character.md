@@ -122,6 +122,13 @@ rooms' loot does, and the page adds none. Where the server counts every skill, t
 nothing under claims `on` (`picksUnjudged`). A person is tried once. A held class foe's purse
 is the server's whole: the foe, its reach and its level.
 
+**A pocket the home rolls.** Under `skills:server` the page rolls no pocket of its own. Where the game server rolls
+none (its socket not open, a room it does not run, a foe it does not hold), the page sends the home a `pocket` frame:
+its mark for the person or the foe, and a foe's level (`src/net/realm/pocketLaw.js`, `server/src/homePocket.js`). The
+home tallies Pickpocket, rolls on the save's Pickpocket and level as `PlayerActivate.Pickpocket` does, and pays the
+coin into the copy. A person's failed pocket is Pickpocketing where the home holds the law. A mark is tried once
+while the home holds the character. The page shows the answer, and nothing when none comes (`src/systems/pocketHome.js`).
+
 A question's tone counts Etiquette or Streetwise once a tone
 a conversation, a Not Guilty plea once a court, and a front door's lock Lockpicking once a door, with its snapped
 picks. A door must be one the game's files hold in that street (`game-server/src/frontDoors.js`). The person, the
