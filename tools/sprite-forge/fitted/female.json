@@ -22095,7 +22095,11 @@
   ]
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "sash",
+   "shoes",
+   "tights"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22389,7 +22393,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -22435,7 +22438,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -22474,7 +22476,6 @@
    "thigh_plates",
    "thunderlock",
    "thunderlock_gilded",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -22806,7 +22807,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -22858,7 +22858,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -22897,7 +22896,6 @@
    "thigh_plates",
    "thunderlock",
    "thunderlock_gilded",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -22934,7 +22932,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "sash",
+   "shoes",
+   "tights"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -23227,7 +23229,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -23273,7 +23274,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -23311,7 +23311,6 @@
    "sword_steel_l",
    "tall_boots",
    "thigh_plates",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -23338,10 +23337,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "sash",
+   "shoes",
+   "tights"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "sash",
+   "shoes",
+   "tights"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23632,7 +23639,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -23678,7 +23684,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -23716,7 +23721,6 @@
    "sword_steel_l",
    "tall_boots",
    "thigh_plates",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -24035,7 +24039,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -24081,7 +24084,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -24119,7 +24121,6 @@
    "sword_steel_l",
    "tall_boots",
    "thigh_plates",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -24146,10 +24147,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "sash",
+   "shoes",
+   "tights"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "sash",
+   "shoes",
+   "tights"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24401,7 +24410,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
@@ -24512,7 +24520,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -24570,7 +24577,6 @@
    "straps_disc",
    "tall_boots",
    "thigh_plates",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -24891,7 +24897,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -25015,7 +25020,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -25085,7 +25089,6 @@
    "sword_steel",
    "tall_boots",
    "thigh_plates",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -25122,7 +25125,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "sash",
+   "shoes",
+   "tights"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25402,7 +25409,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
@@ -25442,7 +25448,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -25500,7 +25505,6 @@
    "straps_disc",
    "tall_boots",
    "thigh_plates",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -25528,10 +25532,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "sash",
+   "shoes",
+   "tights"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "sash",
+   "shoes",
+   "tights"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25782,7 +25794,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -25791,7 +25802,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -25816,7 +25826,6 @@
    "straps_disc",
    "tall_boots",
    "thigh_plates",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -26138,7 +26147,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
@@ -26184,7 +26192,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -26223,7 +26230,6 @@
    "thigh_plates",
    "thunderlock",
    "thunderlock_gilded",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -26260,10 +26266,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "sash",
+   "shoes",
+   "tights"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "sash",
+   "shoes",
+   "tights"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26541,7 +26555,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -26550,7 +26563,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -26564,7 +26576,6 @@
    "straps_disc",
    "tall_boots",
    "thigh_plates",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -26850,7 +26861,6 @@
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
-   "sash",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -26936,7 +26946,6 @@
    "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -26994,7 +27003,6 @@
    "straps_disc",
    "tall_boots",
    "thigh_plates",
-   "tights",
    "toga",
    "toga_drape",
    "toga_plated",
@@ -27021,6 +27029,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "sash",
+   "shoes",
+   "tights"
+  ]
  }
 }
