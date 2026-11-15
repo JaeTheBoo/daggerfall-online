@@ -4693,6 +4693,7 @@
  },
  "chop": {
   "22c3e1a03739": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "9bffab3d669e": [
@@ -4794,7 +4795,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -5112,6 +5112,7 @@
  },
  "climb": {
   "7853f773f540": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "7f7faf5aac49": [
@@ -5192,7 +5193,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -5674,7 +5674,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -6131,6 +6130,7 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
@@ -6244,7 +6244,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -6701,6 +6700,7 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
