@@ -17,6 +17,7 @@ import { seededRolls } from '../../src/systems/seededRolls.js';
 import { setActHome } from '../../src/systems/realmActs.js';
 import { setDeathHome } from '../../src/systems/deathPenalty.js';
 import { setHomeClaims } from '../../src/systems/homeClaims.js';
+import { CARD_PACK_RULES } from '../../src/systems/card/cardPackActs.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -61,6 +62,20 @@ test('card packs under a home\'s claims log: the page buys as before, its answer
   const p = buyPackAsked({ items: [], goldPieces: 500 }, { quality: 10 });
   assert.equal(typeof (/** @type {any} */ (p).then), 'function', 'a promise of the realm\'s answer');
   assert.deepEqual(asked, ['cardPackBuy']);
+});
+
+test('card packs, the opening\'s rule: no seed of the home\'s, no opening; one seed draws one five, another seed others (mutants: the opening the page\'s draw)', () => {
+  const held = () => ({ items: [mintCardPack()] });
+  const e = held();
+  assert.equal(CARD_PACK_RULES.cardPackOpen(e, { w: 'i' }).ok, false, 'a page with no seed draws nothing');
+  assert.deepEqual([packs(e.items), cards(e.items)], [1, 0]);
+  const drawn = (/** @type {string} */ r) => {
+    const x = held();
+    assert.equal(CARD_PACK_RULES.cardPackOpen(x, { w: 'i', r }).ok, true);
+    return x.items.map((it) => it.card).sort().join();
+  };
+  assert.equal(drawn('a'.repeat(64)), drawn('a'.repeat(64)), 'the seed decides the cards');
+  assert.notEqual(drawn('a'.repeat(64)), drawn('b'.repeat(64)));
 });
 
 test('card packs played under claims on: a pack bought at a tavern and opened on the home\'s seed are the home\'s, and kept with their five cards (mutants: the packs no realm act; the opening the page\'s draw)', { skip }, async (t) => {
