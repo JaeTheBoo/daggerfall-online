@@ -4,7 +4,7 @@
 // action chain: a figure that shows a riddle or opens a way is a puzzle's piece, which the Forge does not lay.
 //
 //   ARENA2_PATH=... node tools/forgePeople.mjs     prints the table's module
-import { pathToFileURL } from 'node:url';
+import { isMain } from './lib/isMain.mjs';
 import { loadData } from './climbDungeonProbe.mjs';
 import { hostFlatSize } from './dungeonFireProbe.mjs';
 import { RDB_RESOURCE_TYPES } from '../src/formats/blocksFile.js';
@@ -63,7 +63,7 @@ export function measureForgePeople(arena2) {
   );
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isMain(import.meta.url)) {
   const arena2 = process.env.ARENA2_PATH;
   if (!arena2) throw new Error('set ARENA2_PATH');
   const table = measureForgePeople(arena2);
