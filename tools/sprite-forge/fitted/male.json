@@ -1440,7 +1440,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
@@ -1507,7 +1506,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a5001c3ffbd0": []
+  "a5001c3ffbd0": [
+   "shield_tower_elven"
+  ]
  },
  "bow": {
   "4b0e95192224": [],
@@ -7086,7 +7087,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
@@ -7220,7 +7220,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "shield_tower_elven"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7264,7 +7266,9 @@
   "43badc39eaa8": []
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "shield_tower_elven"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7733,7 +7737,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
@@ -8224,7 +8227,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
@@ -8292,7 +8294,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "af84c8638649": []
+  "af84c8638649": [
+   "shield_tower_elven"
+  ]
  },
  "gunready": {
   "21f1433630e6": [],
@@ -15616,7 +15620,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
@@ -15684,7 +15687,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "shield_tower_elven"
+  ]
  },
  "parry": {
   "2de141161334": [],
@@ -20061,7 +20066,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
@@ -20206,7 +20210,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "shield_tower_elven"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
@@ -20662,7 +20668,9 @@
   "35d72cf3ec45": []
  },
  "slash": {
-  "0cbd10c22e0a": [],
+  "0cbd10c22e0a": [
+   "shield_tower_elven"
+  ],
   "4486ad844a02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20978,7 +20986,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",
