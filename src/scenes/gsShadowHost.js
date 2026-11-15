@@ -38,6 +38,7 @@ import { pageOutdated } from '../ui/updateScreen.js';
 import { deedMarkOf } from '../net/gsDeedLaw.js';
 import { setGsPullSay } from './gsStaffPull.js';
 import { createMarkTell } from './gsMarkTell.js';
+import { createTripTell } from './gsTripTell.js';
 import { createGsRenownUp } from '../net/gsRenownUp.js';
 
 export const SEND_MS = 50;
@@ -167,7 +168,9 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   // a staff member's pull goes up on this socket before its ask to the relay (gsStaffPull.js)
   setGsPullSay(send);
   // a Recall's anchor laid in a dungeon is told on it too, so the Recall back is a cause the server knows
-  const marks = createMarkTell({ entity, motor });
+  const marks = createMarkTell({ entity, motor, toWorld });
+  // and a journey's pace, which the server counts for a cell's body only while the journey it let go runs (gsTripTell.js)
+  const trips = createTripTell({ now });
   // a Renown level signed while the player stands in the room goes up on it too, so its seat stands at it (gsRenownUp.js)
   const renownUp = createGsRenownUp();
   const foes = createGsFoesHost(session, modes, { send, log });
@@ -287,6 +290,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           vitals.welcome(frame.foes === true && frame.vt === 1);
           magic.welcome();
           renownUp.welcome();
+          trips.welcome();
           bodyAt = null;
           led.welcome(frame.foes === true, room);
           wear.welcome();
@@ -389,6 +393,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     if (open) wear.pump();
     if (open) feel?.pump(send);
     if (open) marks.pump(send);
+    if (open) trips.pump(send);
     const frame = open ? frameNow() : null;
     if (!frame) {
       frames = [];

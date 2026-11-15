@@ -271,6 +271,11 @@ a later run keeps it. With none there, `page`.
 only when named. With none there, `log`. The folder of saved place files a room falls back on is
 `GS_PLACE_FILES`, never this word.
 
+`GS_CELL_PACE` says what holds the body of a cell: `journey`, the default, a journey's top pace whether one runs
+or not; `log`, the same, and the log says what `own` would hold; or `own`, the character's own pace, a journey's
+pace only while one the server let go runs (`Server-Combat.md`, A cell under its own pace). The script writes it
+the same way: as `dfo`, only when named. With none there, `journey`.
+
 `GS_RISE` says what a dead player's rise in place meets when the game server knows no reason for it: `log` or
 `refuse` (`Server-Combat.md`, A rise with no reason). The script writes it the same way. With none there, `log`.
 `GS_DECLARED` says what a number a page tells on a held foe meets: `log` or `refuse` (`Server-Combat.md`, What a

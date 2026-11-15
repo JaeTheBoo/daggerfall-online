@@ -1,11 +1,13 @@
 // Why a body stands where a placement put it, by what the server itself knows (shadow.js). A page places its body
 // where the game does: at a room's way in or a quest's marker, on a building's bed or ladder, at a dungeon teleporter's
-// far end; back where the body stood before in the room (a step back, a Recall to an anchor laid here, a load's fall);
-// where the character's save says it stood or laid its anchor, or where the body stood when its page said it laid
-// one; or by a staff member's word. A placement with a cause stands at once, however many come; one with none is a
-// warp.
+// far end, in the far pixel of a journey the judge let go, at a respawn's temple or town; back where the body stood
+// before in the room (a step back, a Recall to an anchor laid here, a load's fall); where the character's save says it
+// stood or laid its anchor, or where the body stood when its page said it laid one; or by a staff member's word. A
+// placement with a cause stands at once, however many come; one with none is a warp.
 import { ACTION_FLAGS } from '../../src/world/rdbLayout.js';
 import { INTERIOR_MARKER } from '../../src/world/interior/interiorLayout.js';
+import { PIXEL_UNITS } from '../../src/net/wire.js';
+import { STEP_UNITS_PER_M } from '../../src/net/realm/stepLaw.js';
 
 /** The laws a placement is judged by (GS_PLACES): `log` lets one with no cause spend a few banked jumps and says it;
  *  `on` flags each one, and under enforce puts the body back. */
@@ -33,6 +35,10 @@ export const STOOD_MAX = 512;
 export const STOOD_ROOMS = 8;
 /** How long a placement the server itself ordered (a rise, a staff pull) waits for the body to land. */
 export const GRANT_MS = 10_000;
+/** How long a journey the judge let go explains a landing in its far pixel, and how far past the pixel's edge one
+ *  may land: a fast journey's arrival stands at one of the place's start markers. */
+export const JOURNEY_LAND_MS = 120_000;
+export const JOURNEY_EDGE_M = 50;
 /** The editor markers a dungeon places a body at: the enter, the start and a quest's spawn (rdbLayout.js, place.js). */
 const DUNGEON_MARKS = new Set([8, 10, 11]);
 /** The markers a building places a body at: a door's landing, a bed and either end of a ladder. */
@@ -122,6 +128,13 @@ export class PlaceCauses {
     this.staff = staff;
     /** @type {{ at: number[], until: number }[]} */
     this.grants = [];
+    /** Whether the seat's count lies dead or rose within GRANT_MS at a time (seats.js sets it): a respawn lands at
+     *  its temple or town, which may stand in the same cell. */
+    /** @type {((nowMs: number) => boolean) | null} */
+    this.fallen = null;
+    /** The far pixel of a journey the judge let go, in the room's frame, while it explains a landing. */
+    /** @type {{ x: number[], z: number[], until: number } | null} */
+    this.journey = null;
     // the anchor its page said it laid, kept with the character for the room it was laid in (mark)
     this.carry = carry;
     this.roomKey = room ?? level?.roomKey ?? '';
@@ -150,6 +163,20 @@ export class PlaceCauses {
   }
 
   /**
+   * The judge let the character go on a journey to map pixel `to` at `nowMs`: in a cell of the open country, a
+   * landing in that pixel within JOURNEY_LAND_MS is the journey's end. Answers whether the room took it.
+   * @param {unknown} to @param {number} nowMs
+   */
+  journeyTo(to, nowMs) {
+    if (!this.level?.field || !Array.isArray(to) || !to.every(Number.isSafeInteger)) return false;
+    const m = PIXEL_UNITS / STEP_UNITS_PER_M;
+    const [px, py] = /** @type {number[]} */ (to);
+    // a cell's frame is the world's metres, its z running against the map's rows (wire.js mapPixelOfWire)
+    this.journey = { x: [px * m - JOURNEY_EDGE_M, (px + 1) * m + JOURNEY_EDGE_M], z: [(499 - py) * m - JOURNEY_EDGE_M, (500 - py) * m + JOURNEY_EDGE_M], until: nowMs + JOURNEY_LAND_MS };
+    return true;
+  }
+
+  /**
    * Why the body may stand at `at`, `run` metres from where it landed, or null for no reason the server knows.
    * @param {ArrayLike<number>} at @param {number} run @param {number} nowMs @returns {string | null}
    */
@@ -163,6 +190,12 @@ export class PlaceCauses {
       return 'ordered';
     }
     if (this.spots.some((p) => landsOn(p, at, near))) return 'room';
+    if (this.fallen?.(nowMs) === true) return 'rise';
+    const j = this.journey;
+    if (j && j.until >= nowMs && at[0] >= j.x[0] && at[0] <= j.x[1] && at[2] >= j.z[0] && at[2] <= j.z[1]) {
+      this.journey = null;
+      return 'journey';
+    }
     if (this.feet && landsOn(this.feet, at, PLACE_LOAD_M + run)) return 'save';
     if (this.anchor && landsOn(this.anchor, at, near)) return 'anchor';
     const mark = this.carry?.mark;

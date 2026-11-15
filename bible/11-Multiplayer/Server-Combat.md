@@ -1416,10 +1416,11 @@ quest markers, each teleporter's far end; a building's door landings, beds and l
 there before (kept in the character's carries), the feet and the anchor its save names, a placement the server
 ordered, or a staff seat. A jump with a cause stands, however many come.
 
-**A Recall's anchor.** A page that lays an anchor in a dungeon says so (`mark`, `src/scenes/gsMarkTell.js`), once,
-and only for one laid where its body stands. The server keeps the place where it believes the body stood then,
-with the character, for that room (`PlaceCauses` `mark`). A Recall back lands on it however many rooms the
-character went through between, past the places it stood, which a long trip lets go. The page names no place.
+**A Recall's anchor.** A page that lays an anchor in a dungeon or in the open country says so (`mark`,
+`src/scenes/gsMarkTell.js`), once, and only for one laid where its body stands. The server keeps the place where
+it believes the body stood then, with the character, for that room (`PlaceCauses` `mark`). A Recall back lands on
+it however many rooms the character went through between, past the places it stood, which a long trip lets go.
+The page names no place.
 
 **A staff pull.** An Admin's or the Shadow Fang's page names the player it brings on its own game server socket
 (`pull`, `src/scenes/gsStaffPull.js`) before it asks the relay. The server reads who may pull from the seat's
@@ -2012,13 +2013,28 @@ or it would stand a second puppet of each.
 building, and a cast on the caster alone goes up. A server whose reach stops short closes the knock
 (`CLOSE_ROOM_SHUT`), and the page knocks at no cell again until it reloads.
 
-The body is where the page says (`fieldBody.js`), no faster than its character's own pace allows (`fieldMps`):
-the relay's ceilings for the seat's sheet (`stepCeilings`) at the fastest carrier, since a batch does not say
-which, times the most a journey's pace counts for in a cell (`paceCapOf`). So a journey at x100 is believed whole,
-and the server puts no body back there. A placement past `FIELD_PLACE_M` after the first word asks the same causes
-as a dungeon's (A placement's cause): a cell holds no spots, so a place the body stood, an order and a staff seat
-explain one. One with none is said in the log and stands under `GS_PLACES=log`; under `on` it is held to the pace
-as any batch.
+The body is where the page says (`fieldBody.js`), no faster than a pace allows. `GS_CELL_PACE` names the law
+(`cellPace.js` `CELL_PACE_LAWS`). Under `journey`, the default, the pace is the relay's ceilings for the seat's
+sheet (`stepCeilings`) at the fastest carrier, times the most a journey's pace counts for in a cell (`paceCapOf`),
+whether a journey runs or not (`fieldMps`). So a journey at x100 is believed whole, and so is a page as fast with
+none. Under `log` the body moves the same, and the log says each `FIELD_SAY_MS` what `own` would hold. A
+placement past `FIELD_PLACE_M` after the first word asks a dungeon's causes (A placement's cause): a place the
+body stood, an order, a staff seat, an anchor, a respawn and a journey's far pixel. One with none is said in the
+log and stands under `GS_PLACES=log`; under `on` it is held to the pace as any batch.
+
+**A cell under its own pace.** Under `own` the body goes no faster than its character's own pace
+(`ownCeiling`): its run at the relay's headroom, its gallop where its record holds a horse or a cart, a flight's
+where it holds a dragon, a ship or a boat. A time bank like a dungeon's replay holds the seconds its frames
+spend. A fall costs nothing, and a rise costs as the relay's law counts one (`stepOver`). A journey's pace
+counts only while one the server let go runs (`seatTrip.js`). A step past the pace stands where another seat's
+body carried it (`_carried`): a wagon's rider beside its driver, near it at both ends of the step. Any other is
+held to the pace and catches up at it. A staff seat is held by the `journey` law.
+
+**A journey's pace.** The page says the pace its clock runs at (`trip`, `src/scenes/gsTripTell.js`): at once
+when it rises, again each `TRIP_SAY_MS`, and 1 the moment it ends. The seat counts it in a cell, for a count
+alive and no spell holds, up to the room's most, for `TRIP_HOLD_MS` past each word. A swing, a shot, a cast or a
+take ends it, and so does a death. It goes with its character over a cell's edge. A journey the judge let go
+names its far pixel (`journeyTo`), and a landing there within `JOURNEY_LAND_MS` is its end, once.
 
 **A held foe's body.** The server mints a body for each held foe whose death it called (`loot.js` `fell`). In a
 room with no floor the body lies where the page led the foe. Every page that stands the foe shows the server's

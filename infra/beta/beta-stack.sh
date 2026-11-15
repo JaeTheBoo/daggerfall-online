@@ -80,6 +80,11 @@ case "$GS_MEMORY" in '' | off | on) ;; *) echo "GS_MEMORY is off or on, not $GS_
 # log, as it was (it stands, and the log says so), or on. Left unset, the game server's file keeps what it holds.
 GS_PLACES=${GS_PLACES:-}
 case "$GS_PLACES" in '' | log | on) ;; *) echo "GS_PLACES is log or on, not $GS_PLACES"; exit 1 ;; esac
+# How a cell's body is held (game-server/src/cellPace.js): journey, as it was (to a journey's top pace), log (as it
+# was, and the log says what own would hold), or own (the character's own pace, a journey's only while one stands).
+# Left unset, the game server's file keeps what it holds; with none there, journey.
+GS_CELL_PACE=${GS_CELL_PACE:-}
+case "$GS_CELL_PACE" in '' | journey | log | own) ;; *) echo "GS_CELL_PACE is journey, log or own, not $GS_CELL_PACE"; exit 1 ;; esac
 # Whether the game server seats a page of the build it runs alone (game-server/src/pageGate.js): on names this
 # checkout's commit in GS_BUILD, again on every run while it is on, and off takes the name out, so a page of any build
 # is seated. Left unset, the game server's file keeps what it holds; with none there, off.
@@ -207,6 +212,10 @@ fi
 # GS_PLACES is the game server's alone to read, written as dfo only when the caller names it
 if [ -n "$GS_PLACES" ]; then
   sudo -u dfo -H env GS_PLACES="$GS_PLACES" bash -euo pipefail -c 'sed -i "/^GS_PLACES=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_PLACES=%s\n" "$GS_PLACES" >> /srv/dfo/beta/secrets/gs.env'
+fi
+# GS_CELL_PACE is the game server's alone to read, written the same way
+if [ -n "$GS_CELL_PACE" ]; then
+  sudo -u dfo -H env GS_CELL_PACE="$GS_CELL_PACE" bash -euo pipefail -c 'sed -i "/^GS_CELL_PACE=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_CELL_PACE=%s\n" "$GS_CELL_PACE" >> /srv/dfo/beta/secrets/gs.env'
 fi
 # GS_BUILD is the game server's alone to read: the commit it runs, said as dfo, which owns the checkout
 sudo -u dfo -H env PAGE_GATE="$PAGE_GATE" bash -euo pipefail -c 'f=/srv/dfo/beta/secrets/gs.env; on=$PAGE_GATE; if [ -z "$on" ]; then if grep -q "^GS_BUILD=" "$f"; then on=on; else on=off; fi; fi; sed -i "/^GS_BUILD=/d" "$f"; if [ "$on" = on ]; then printf "GS_BUILD=%s\n" "$(git -C /srv/dfo/app rev-parse HEAD)" >> "$f"; fi'

@@ -231,7 +231,11 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     /** Character `ci`'s home holds no pupil state, so its seat has the relay tell it again (seatKin.js). */
     pupilLost: (/** @type {string} */ ci) => characters.pupilLost(ci),
     /** The judge let character `ci` go on a journey: its next join in the open world takes the trip (journeyCarry.js). */
-    journeyed: (/** @type {string} */ ci, /** @type {{ minutes: number, cautious: boolean }} */ trip) => holder.journeyed?.(ci, trip),
+    journeyed: (/** @type {string} */ ci, /** @type {{ minutes: number, cautious: boolean, to?: number[] }} */ trip) => {
+      holder.journeyed?.(ci, trip);
+      // and its live seat's landing at the far end, where the journey stays in its cell, is a cause (placeCause.js)
+      if (Array.isArray(trip?.to)) characters.word(ci, { k: 'journey', to: trip.to });
+    },
     /** The judge gave character `ci` a session's hours: its live seat's count takes their rounds (judgedGifts.js). */
     judged: (/** @type {string} */ ci, /** @type {{ minutes: number }} */ gift) => characters.word(ci, { k: 'gift', ...gift }),
     close: async () => {

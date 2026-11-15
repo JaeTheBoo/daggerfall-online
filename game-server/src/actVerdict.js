@@ -277,8 +277,9 @@ function judged(m, k, id, boot, spellsByIndex) {
     const set = actSet(snapshotPlayer(entity, {}), ACT_KINDS[m.k].keys);
     // a journey's minutes, which the home puts on the held clock
     const hm = m.k === 'journey' && Number.isSafeInteger(r.minutes) ? { hm: r.minutes } : {};
-    // and the journey the rooms hear of beside the answer: its minutes, and whether it rested at inns (actJudge.js)
-    const trip = hm.hm !== undefined ? { trip: { minutes: hm.hm, cautious: m.a?.sp === 1 } } : {};
+    // and the journey the rooms hear of beside the answer: its minutes, whether it rested at inns, and the pixel it
+    // goes to, where its live seat's landing has a cause (actJudge.js)
+    const trip = hm.hm !== undefined ? { trip: { minutes: hm.hm, cautious: m.a?.sp === 1, ...(Array.isArray(m.a?.to) ? { to: [m.a.to[0], m.a.to[1]] } : {}) } } : {};
     // and a session's hours, whose rounds its character's seat is given beside the answer (actJudge.js onGift)
     const minutes = sessionMinutes(m.k, m.a);
     const gift = minutes > 0 ? { gift: { minutes } } : {};

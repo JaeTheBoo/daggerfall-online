@@ -462,6 +462,8 @@ export class RoomVitals {
     L.max = L.cap = this._max(L, seat);
     L.hp = L.joinCap = respawnHealth(L.max);
     L.rose++;
+    // when, for a respawn's landing in its cell (placeCause.js fallen)
+    L.roseMs = nowMs;
     this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose where it fell, at ${L.hp} health, ${why}`);
     // the Resurrect spares the death's toll: the home gives it back on the server's own word that it raised
     if (this.enforce && why === 'raised') tellRaised(seat);
@@ -473,6 +475,7 @@ export class RoomVitals {
     L.heard = false;
     L.hp = L.joinCap = respawnHealth(L.max);
     L.rose++;
+    L.roseMs = this.room.nowMs;
     this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} joined again after its death, at ${L.hp} health`);
   }
 

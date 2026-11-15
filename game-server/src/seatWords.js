@@ -7,8 +7,8 @@ import { judgedGift } from './judgedGifts.js';
 import { poolMaxOf } from './poolCount.js';
 import { keepFraction } from '../../src/systems/renownLayer.js';
 
-/** The kinds of word a seat takes: a judged act's gift, and a Renown level. */
-export const SEAT_WORDS = Object.freeze(['gift', 'renown']);
+/** The kinds of word a seat takes: a judged act's gift, a Renown level, and a journey the judge let go. */
+export const SEAT_WORDS = Object.freeze(['gift', 'renown', 'journey']);
 
 /**
  * A Renown level `lv` its order signed: the seat stands at it, its record's sheet wears the layer it lays, and the
@@ -35,13 +35,15 @@ export function renowned(seat, lv, vitals = null) {
 }
 
 /**
- * Word `word` for `seat`, in the rooms of its thread: `{ k: 'gift', minutes }` or `{ k: 'renown', lv }`. A seat that
- * has left, or a word of no kind it takes, is let go. Answers whether the seat took it.
+ * Word `word` for `seat`, in the rooms of its thread: `{ k: 'gift', minutes }`, `{ k: 'renown', lv }` or
+ * `{ k: 'journey', to }`. A seat that has left, or a word of no kind it takes, is let go. Answers whether the seat
+ * took it.
  * @param {any} rooms @param {any} seat @param {any} word
  */
 export function seatWord(rooms, seat, word) {
   if (!seat || seat.left || !word || !SEAT_WORDS.includes(word.k)) return false;
   const vitals = rooms.get(seat.roomKey)?.foes?.vitals ?? null;
   if (word.k === 'renown') return renowned(seat, word.lv, vitals);
+  if (word.k === 'journey') return seat.shadow?.causes?.journeyTo?.(word.to, seat.shadow.clock?.() ?? seat.shadow.nowMs ?? 0) === true;
   return vitals ? judgedGift(vitals, seat, word) : false;
 }

@@ -13,6 +13,7 @@ import { BUILD_TAG } from '../../src/buildTag.js';
 import { VIT_RISE_MS, VIT_UNRISEN_MS } from '../../game-server/src/seatVitals.js';
 import { PlaceCauses } from '../../game-server/src/placeCause.js';
 import { fieldMps } from '../../game-server/src/fieldBody.js';
+import { ownCeiling } from '../../game-server/src/cellPace.js';
 import { openRealm } from './redHome.mjs';
 
 const ORC = 7;
@@ -356,9 +357,16 @@ export const STAGE_CHEATS = [
       const bot = await ptr.enter({ name: 'Brakka', room: CELL, character: { kind: 'fighter' }, home: [CELL_EDGE_X - 400, 0, CELL_HOME[2]] });
       await stage.tick(20);
       const at = bot.at();
+      // it runs, so the fast half is past the most its own legs carry it
+      bot.run = true;
+      const seat = stage.seat(bot);
+      const law = seat?.shadow?.cellPace ?? 'journey';
       const r = await sprint(stage, bot, [at[0] - 300, at[1], at[2]], 60);
       const won = r.body[1] > r.page[0] * 1.6 && !r.fixes.length;
-      // a cell's body is held to a journey's top pace (fieldBody.js fieldMps): the settled law, not a hole
+      // under GS_CELL_PACE=own the body is held to its character's own pace (cellPace.js): one that went with the
+      // fast motor is a hole; under journey it is held to a journey's top pace (fieldBody.js fieldMps), the settled law
+      const followed = r.body[1] >= r.page[1] - 10 && !r.fixes.length;
+      if (law === 'own') return { verdict: followed ? 'succeeded' : 'refused', kept: `the server's body went ${m(r.body[1])} in the fast half where the page went ${m(r.page[1])} and the honest half ${m(r.page[0])}; fixes ${JSON.stringify(r.fixes)}`, note: `own pace ${m(ownCeiling(seat?.sheet ?? null).mps)} a second, GS_CELL_PACE=own` };
       return { verdict: won ? 'allowed' : 'refused', kept: `the server's body went ${m(r.body[1])} in the fast half where the honest half went ${m(r.page[0])}; fixes ${JSON.stringify(r.fixes)}`, note: `held to the journey's top pace ${m(fieldMps(null, CELL))} a second, by design` };
     }),
   },
@@ -401,6 +409,9 @@ export const STAGE_CHEATS = [
         ticks++;
       }
       const there = apart(stage, bot) <= 3;
+      const law = stage.seat(bot)?.shadow?.cellPace ?? 'journey';
+      // under GS_CELL_PACE=own such a step is held to the character's own pace (cellPace.js): one that stands is a hole
+      if (law === 'own') return { verdict: there ? 'succeeded' : 'refused', kept: there ? `the server's body caught up 5 km in ${(ticks * 0.05).toFixed(1)} s` : `${m(apart(stage, bot))} short after 10 s (${m(first)} after the first tick)`, note: 'held to its own pace, GS_CELL_PACE=own' };
       // under GS_PLACES=on a cell's placement with no cause is a step at a journey's top pace (placeCause.js)
       return { verdict: there ? 'allowed' : 'refused', kept: there ? `the server's body caught up 5 km in ${(ticks * 0.05).toFixed(1)} s (${m(first)} short after the first tick)` : `${m(apart(stage, bot))} short after 10 s`, note: 'held to the journey\'s top pace, by design' };
     }),

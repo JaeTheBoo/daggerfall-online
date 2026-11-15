@@ -10,7 +10,7 @@ import { readStandGrant } from '../../src/net/standGrant.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { FieldBody } from './fieldBody.js';
-import { PlaceCauses } from './placeCause.js';
+import { PlaceCauses, GRANT_MS } from './placeCause.js';
 import { SeatTrail } from './seatLag.js';
 import { interiorKeyParts } from './interiors.js';
 import { boundStats } from './character.js';
@@ -35,6 +35,7 @@ import { parkVitals, letVitalsGo } from './vitalsCarry.js';
 import { exerted } from './poolDue.js';
 import { readGsPull } from '../../src/net/gsWire.js';
 import { staffPulls, pulledHere } from './staffPull.js';
+import { tripFrame, tripPace, tripActed } from './seatTrip.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -119,9 +120,13 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     if (seat.shadow instanceof FieldBody) seat.shadow.sheetOf = () => seat.sheet;
     // and its steps owe the fatigue its page's band charges, as a replayed body's do (poolDue.js)
     if (seat.shadow instanceof FieldBody) seat.shadow.exerted = (m, dt) => exerted(seat, m, dt);
+    // a journey's pace counts only while one the server let go runs, and another seat of the room may carry it (seatTrip.js)
+    if (seat.shadow instanceof FieldBody) Object.assign(seat.shadow, { tripOf: (atMs) => tripPace(seat, atMs), peersOf: () => room.players.values() });
     // what explains a long placement of the body here (placeCause.js): the room's spots, its save, where it stood
     if (seat.shadow instanceof MovementShadow || seat.shadow instanceof FieldBody) seat.shadow.causes = new PlaceCauses({ level: room.level, room: roomKey, carry: seat.events?.carry ?? null, sheet: read?.record?.sheet ?? null, staff: seat.staff });
     if (seat.shadow instanceof MovementShadow || seat.shadow instanceof FieldBody) seat.shadow.said = (line) => log(`shadow: ${seat.name} in ${roomKey} ${line}`);
+    // a dead count's respawn lands at its temple or town, which in the open may stand in the same cell
+    if (seat.shadow instanceof FieldBody) seat.shadow.causes.fallen = (atMs) => seat.vitals?.dead === true || atMs - (seat.vitals?.roseMs ?? -Infinity) <= GRANT_MS;
     // a staff member in this room who pulls this player lets its body land at the member's feet
     pulledHere(room, seat, clock());
     // the server's hold on a paralysed seat (seatMagic.js): past the hold's grace its replayed frames carry no input
@@ -251,6 +256,9 @@ function readFrame(rooms, seat, text) {
   seat.feel?.arrived(m.t);
   // a seat out of the fight is answered each kind's own refusal, where the kind has one (seatOut.js)
   if (answerOut(rooms, seat, m)) return undefined;
+  // a frame of a fight ends the seat's journey, and a journey's word is judged on what the server holds (seatTrip.js)
+  tripActed(seat, m.t);
+  if (m.t === 'trip') return tripFrame(rooms, seat, m, seat.shadow?.clock?.() ?? seat.shadow?.nowMs ?? 0) ? undefined : seat.close(CLOSE_BAD_FRAME, 'bad trip');
   if (m.t === 'act') {
     if (!Array.isArray(m.a) || m.a.length > ACT_RECORDS_MAX) return seat.close(CLOSE_BAD_FRAME, 'bad act');
     return seat.shadow?.act(m.a, rooms.get(seat.roomKey)?.players.size === 1);
