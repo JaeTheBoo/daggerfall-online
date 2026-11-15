@@ -4,7 +4,6 @@
 // players' own allies pay nothing. The home pays what this says (server/src/homeSpoils.js).
 import { wornPowers } from '../../src/systems/loot/lootPowers.js';
 import { KNIGHT_CITY_WATCH } from '../../src/characters/mobile/mobileTypes.js';
-import { KILL_TRIBUTE_MOST } from '../../src/net/realm/ownedFields.js';
 import { asOnlinePage } from './lootRolls.js';
 
 /** Each sheet's Tribute a level, worked out once a sheet. @type {WeakMap<object, number>} */
@@ -27,5 +26,5 @@ export function tributeOf(sheet) {
 export function tributeOnKill(seat, f, l) {
   if (f?.t === KNIGHT_CITY_WATCH || f?.entity?.team === 'PlayerAlly' || f?.entity?.mobileTeam === 'PlayerAlly') return 0;
   const g = Math.floor(tributeOf(seat?.sheet) * Math.max(1, l));
-  return Number.isSafeInteger(g) && g > 0 ? Math.min(g, KILL_TRIBUTE_MOST) : 0;
+  return Number.isSafeInteger(g) && g > 0 ? g : 0;
 }

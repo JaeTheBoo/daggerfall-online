@@ -3,16 +3,17 @@
 // hands its home the relay's receipt, and shows the list the home answers, which the game server rolled at the level
 // the home holds. The pieces and the gold then arrive and are claimed as any others, and the home proves them by
 // that roll. A receipt the home refuses gives nothing. With no home that holds the rules, the page rolls its own.
-import { SPOIL_POOLS, SPOIL_TRIES } from '../net/realm/spoilBook.js';
+import { SPOIL_POOLS } from '../net/realm/spoilBook.js';
 import { LOST_FINAL } from '../net/lostLaw.js';
 
-/** How many times a receipt is asked when no answer came, and the first wait between. */
-export { SPOIL_TRIES };
+/** The first wait before a receipt is asked again when no answer came, and the longest: it is asked while the
+ *  session lasts, so a lost answer never costs what was earned. */
 export const SPOIL_RETRY_MS = 2_000;
+export const SPOIL_RETRY_MOST_MS = 60_000;
 /** The answers no later try changes: the receipt or the reward is refused, or the home holds no rules for spoils. */
 const FINAL = ['sign', 'acct', 'spent', 'shape', 'off', 'hello', 'earned', 'lapsed', 'level', 'terms'];
 
-/** @type {{ session: any } | null} the home's session spoils are asked through */
+/** @type {{ session: any, claims: string } | null} the home's session spoils are asked through, and its claims */
 let home = null;
 /** @type {Map<string, { roll?: (() => any[]) | null, asking?: Promise<any> }>} a receipt's answer, by its text */
 const answers = new Map();
@@ -36,11 +37,15 @@ const waitMs = (/** @type {number} */ ms) => new Promise((done) => {
   t?.unref?.();
 });
 
-/** The home's session spoils are asked through, or null for none. @param {any} session */
-export function setSpoilHome(session) {
-  home = session && typeof session.spoil === 'function' ? { session } : null;
+/** The home's session spoils are asked through, or null for none, and the home's claims. @param {any} session @param {unknown} [claims] */
+export function setSpoilHome(session, claims = 'log') {
+  home = session && typeof session.spoil === 'function' ? { session, claims: claims === 'on' ? 'on' : 'log' } : null;
   answers.clear();
 }
+/** Whether the home pays a kill's Tribute itself (server/src/characterHome.js), so the page adds none of its own. */
+export const tributeServed = () => home?.claims === 'on';
+/** The Tribute a change the home told paid, for the page to say: its `tg`, or 0. @param {any} ch */
+export const tributeOfChange = (ch) => (Number.isSafeInteger(ch?.tg) && ch.tg > 0 && ch.c >= ch.tg ? ch.tg : 0);
 /** `session` has left: spoils are the page's own again. @param {any} session */
 export function spoilLeft(session) {
   if (home?.session === session) setSpoilHome(null);
@@ -89,11 +94,13 @@ export function spoilsNow(pool, receipt, local, page = {}) {
 /** @param {{ session: any }} h @param {string} pool @param {string} receipt @param {() => any[]} local @param {{ hd?: number, w?: Record<string, number> }} page */
 async function ask(h, pool, receipt, local, page) {
   let wait = SPOIL_RETRY_MS;
-  for (let n = 0; n < SPOIL_TRIES && home === h; n++) {
+  // asked again only where no answer came or the home could not judge yet: a home keeps a reward whose kill it has
+  // not heard, and answers it when the kill comes
+  while (home === h) {
     /** @type {any} */
     let r = null;
     try {
-      r = await h.session.spoil({ p: pool, r: receipt, n, ...(page.hd === 1 ? { hd: 1 } : {}), ...(page.w ? { w: page.w } : {}) });
+      r = await h.session.spoil({ p: pool, r: receipt, ...(page.hd === 1 ? { hd: 1 } : {}), ...(page.w ? { w: page.w } : {}) });
     } catch {
       r = null;
     }
@@ -105,7 +112,7 @@ async function ask(h, pool, receipt, local, page) {
     if (r?.why === 'off') return local;
     if (FINAL.includes(r?.why)) return null;
     await waitMs(wait);
-    wait *= 2;
+    wait = Math.min(wait * 2, SPOIL_RETRY_MOST_MS);
   }
   return null;
 }

@@ -203,46 +203,32 @@ export function spoilsArrived(h, arrivals, held, book, arrived, stocked) {
  */
 export const ROLLED_KINDS = Object.freeze(['spoil', 'bounty', 'contract', 'deed']);
 
-/** The claims each held character's last gain frame left to wait for their gold, by id. @type {WeakMap<object, string[]>} */
-const waiting = new WeakMap();
-/** The ids of Tribute claims that waited once, so a home that only watches pays them when asked again. */
-const waited = new Set();
-const WAITED_MOST = 512;
-
 /**
- * A gain frame's claims with each claim of a rolled kind held to the coin its key's slot has left, spent now. A deed's
- * claim with no key is a Tribute's, held to the gold the game server told the kills' Tributes paid. Gold the home
- * never rolled has no slot, so nothing is left of it. Under `on` a claim asks no more than is left; under `log` it
- * stands, and what `on` would have cut is counted (`log-` and the kind, `-left`). A Tribute told nothing yet waits
- * (`spoilsWaiting`): under `log` once. The claim book then pays the rest.
+ * A gain frame's claims with each claim of a rolled kind held to the coin its key's slot has left, spent now. Gold the
+ * home never rolled has no slot, so nothing is left of it. A deed's claim with no key is a Tribute's: under `on` the
+ * home paid it on the kill (spoilsTribute), so nothing is left of a claim; under `log` it is held to the gold the game
+ * server told the kills' Tributes paid. Under `on` a claim asks no more than is left; under `log` it stands, and what
+ * `on` would have cut is counted (`log-` and the kind, `-left`). The claim book then pays the rest.
  * @param {any} h @param {any[]} cs @param {string} mode the home's claims, `on` or `log`
  */
 export function spoilsClaimed(h, cs, mode) {
-  waiting.delete(h);
   if (!cs.some((c) => ROLLED_KINDS.includes(c?.k))) return cs;
   let sb = spoilBookHeld(h);
-  /** @type {string[]} */
-  const waits = [];
-  const out = cs.flatMap((c) => {
-    if (!ROLLED_KINDS.includes(c?.k)) return [c];
+  const out = cs.map((c) => {
+    if (!ROLLED_KINDS.includes(c?.k)) return c;
     const tribute = c.k === 'deed' && c.key === undefined;
-    const got = tribute ? spoilTributeAsked(sb, c.c) : spoilGoldAsked(sb, c.key);
+    const got = tribute ? (mode === 'on' ? { book: sb, left: 0 } : spoilTributeAsked(sb, c.c)) : spoilGoldAsked(sb, c.key);
     sb = got.book;
-    if (!(c.c > got.left)) return [c];
-    // a kill's Tribute told after its claim: asked again, it is paid then
-    if (tribute && got.left === 0 && (mode === 'on' || !waited.has(c.i))) {
-      waits.push(c.i);
-      if (waited.size > WAITED_MOST) waited.clear();
-      waited.add(c.i);
-      return [];
-    }
+    if (!(c.c > got.left)) return c;
     h.flags = flagsWith(h.flags, mode === 'on' ? `${c.k}-left` : `log-${c.k}-left`);
-    return [mode === 'on' ? { ...c, c: got.left } : c];
+    return mode === 'on' ? { ...c, c: got.left } : c;
   });
   spoilBookSet(h, sb);
-  if (waits.length) waiting.set(h, waits);
   return out;
 }
 
-/** The ids of the claims the last gain frame of held character `h` left to wait: each answered `wait`, paid nothing yet. @param {any} h */
-export const spoilsWaiting = (h) => waiting.get(h) ?? [];
+/**
+ * The Tribute a batch's kill pays, which the home pays on the kill under `on`: the gold the game server said the seat's
+ * worn Tributes pay, a whole number past 0, or 0. @param {any} ev a kill event @param {string} mode the home's claims
+ */
+export const spoilsTribute = (ev, mode) => (mode === 'on' && ev?.k === 'kill' && ev.nb !== 1 && Number.isSafeInteger(ev.tg) && ev.tg > 0 ? ev.tg : 0);

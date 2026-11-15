@@ -29,6 +29,7 @@ import { seatWeekOf, seasonOf, seasonZeroOf } from '../../src/net/townSeatLaw.js
 import { setStockFiles } from './stockPlaces.js';
 import { yardCapitalsSetup } from './yardCapitals.js';
 import { setGuildFactions } from '../../src/systems/guildActs.js';
+import { earnedGround } from './earnedRolls.js';
 
 const PLACE_KEY = /^(town|interior|dungeon):(?:m(\d{1,10})|(\d{1,2})\.[a-z0-9-]{1,64})/;
 const CELL_KEY = /^world:(-?\d{1,3}),(-?\d{1,3})$/;
@@ -187,6 +188,8 @@ export function judgePlacesSetup({ arena2 = null, env = process.env } = {}) {
   const t0 = performance.now();
   const heap0 = process.memoryUsage().heapUsed;
   const files = judgePlaceFiles(arena2);
+  // a board's beasts are the land's own wild about its town, read off these maps (earnedRolls.js)
+  earnedGround(files, arena2);
   composeMaps(files.maps);
   const places = createJudgePlaces(files);
   setActPlaces(places.placeOf);

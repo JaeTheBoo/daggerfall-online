@@ -1523,15 +1523,19 @@ home rolled, by its key (`ROLLED_KINDS`). Under `log` such a claim is paid whole
 `-left`. Under `on` a claim of these kinds that no roll holds is paid nothing.
 
 **A Tribute.** The game server says what the seat's worn Tributes pay on each kill it credits (`tg`,
-`game-server/src/seatTribute.js`), and the home adds it to the book (`tp`). A `deed` claim with no key is paid out of
-it. One that finds nothing told yet answers `wait`, and the page asks again. Under `log` it waits once, then is paid
-whole and counted.
+`game-server/src/seatTribute.js`), a whole number past 0. Under `on` the home pays it on the kill, with the batch's
+coin, and tells it in the change (`tg`), and the page says "Tribute: N gold." and adds none of its own. A `deed`
+claim with no key is then paid nothing. A kill told while the home holds no character keeps its Tribute for the next
+checkout. Under `log` the home keeps the told gold in the book (`tp`) and the page claims it: a claim is paid out of
+`tp`, and one that finds none is paid whole and counted. Nothing waits.
 
 **Earned rewards.** A board's bounty and a hunter's mark have no receipt (`SPOIL_EARNED`). The home keeps the kills
-the game server tells it in the book (`k`, at most `SPOIL_KILLS_MAX`, six hours each). The judge decides from the
-board's own law what the named id is worth and which kills earn it (`game-server/src/earnedRolls.js`). It spends
-them and books the roll by the notice slot or the mark's week (`server/src/homeEarned.js`, Bounty-Boards.md). No
-kill yet answers `wait`, and the page asks again; its last try is refused `earned`.
+the game server tells it in the book (`k`, `src/net/realm/spoilKills.js`): only kills of beasts a board posts, one row
+for a kind's kills on one game day. A row goes once no posting it could earn may still be claimed, once its mark's
+week and the next have turned, or once spent. The judge decides from the board's own law what the named id is worth
+and which kills earn it (`game-server/src/earnedRolls.js`). It spends them and books the roll by the notice slot or
+the mark's week (`server/src/homeEarned.js`, Bounty-Boards.md). Under `on` an ask no kill earned yet is kept, in
+memory, and answered when a kill that earns it is told. Under `log` it is refused, counted, and the page pays its own.
 
 **A floor's leftovers.** What a gate's court or an Hour's floor still holds as the player leaves goes to the Lost
 and Found through the home (`lost` frame, `server/src/homeLost.js`). The page sends the floor's receipt with the
@@ -1544,7 +1548,8 @@ kept from an earlier sitting are not the home's: with `LOST_SPOILS=home` their p
 **Refusals.** A forged, expired or unsigned receipt is `sign`. Another account's is `acct`, and one spent is
 `spent`. Under `on` the page then shows nothing, never its own roll. Under `log` the home counts the refusal as
 `log-spoil-` and its name, and answers `off`. A home with no receipt key or no judge answers `off`, and the page
-rolls its own. A receipt the home did not answer is asked again, four times at most.
+rolls its own. A receipt the home did not answer is asked again while the session lasts, the wait doubling from 2
+seconds to a minute.
 
 **What is not the home's yet.** One receipt is spent once a character, not once an account. A town's thanks count
 the town held as the page says (`hd`). Spoils kept for another character than the one standing are the page's roll.

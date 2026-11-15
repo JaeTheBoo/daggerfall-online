@@ -74,12 +74,14 @@ name; only the hunter is paid.
 
 **The server's word.** Where a character's home holds the rules (claims `log` or `on`), a bounty's or a mark's purse
 and piece are the home's (`server/src/homeEarned.js`). The home keeps the kills the game server tells it. The page
-names the bounty's id with its pack's size, beast and purse. The judge rebuilds the posting from the id
-(`game-server/src/earnedRolls.js`): the size must be the id's own, the purse is held to the posting's, and the level
-and the day must fit. A kill of that beast earns it and is spent. A mark needs a kill of the week's beast that the
-game server stood as the mark (`hm`). Each pays once: a bounty by its notice slot, a mark by its week. A kill told
-late is waited for. Under `on` a bounty no kill earned pays nothing; under `log` it is counted and the page pays its
-own.
+names the bounty's id with its pack's size and purse. The judge rebuilds the posting from the id over the land's own
+wild, read off its own maps as the page reads them (`game-server/src/earnedRolls.js`): the beast is the posting's, the
+size must be the id's own, the purse is held to the posting's, and the level and the day must fit.
+
+A kill of that beast from the day before the posting's on earns it and is spent. A mark needs a kill of the week's
+beast that the game server stood as the mark (`hm`), made in its week. Each pays once: a bounty by its notice slot, a mark by its
+week. Under `on` an ask whose kill the home has not heard is kept, and answered when the kill comes; a bounty no kill
+earned pays nothing. Under `log` it is counted and the page pays its own.
 
 **Trophies** (`src/net/trophyLaw.js` `TROPHY_TEMPLATE` 601). The beast's front frame on a dark wooden shield with a
 brass plate, hung in a home as its own mount (`src/scenes/decor/trophyArt.js`).

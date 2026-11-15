@@ -63,7 +63,7 @@ import { mendCaused, ringMended, ringWorn } from '../../src/net/realm/mendLaw.js
 import { craftOnSave, craftBooked } from './homeCrafts.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals, questKillsSeen } from './homeQuests.js';
 import { questStanding } from './homeQuests.js';
-import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsWaiting } from './homeSpoils.js';
+import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsTribute } from './homeSpoils.js';
 import { spoilKillsTold } from './homeEarned.js';
 import { lostAsked } from './homeLost.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
@@ -141,8 +141,8 @@ const OWN_KEY = 'home:own';
  *  checkout applies them. Every other key goes when the home empties. */
 const LATE_PREFIX = 'late:';
 const LATE_KEY = `${LATE_PREFIX}uses`;
-/** The events kept for a character the home does not hold: uses, and loot that grants coin. @param {any} ev */
-const lateKept = (ev) => ev.k === 'use' || (ev.k === 'loot' && ev.item == null && coinIn(ev.gold));
+/** The events kept for a character the home does not hold: uses, loot that grants coin, and a kill a Tribute paid on. @param {any} ev */
+const lateKept = (ev) => ev.k === 'use' || (ev.k === 'loot' && ev.item == null && coinIn(ev.gold)) || coinIn(spoilsTribute(ev, 'on'));
 /** The most late events a producer keeps, the newest, and the most producers. */
 const LATE_EVS_MAX = 256;
 const LATE_PRODUCERS_MAX = 16;
@@ -1418,7 +1418,6 @@ export class Character {
       const w = claimsWorked(pf.held, pf.flags, pf.left, { level, log: mode === 'log', waited: this.saleWaits });
       w.c += pf.c;
       w.rs.push(...pf.rs);
-      for (const i of spoilsWaiting(h)) w.rs.push({ i, c: 0, why: 'wait' });
       if (unsold.length && mode === 'on') for (const c of unsold) w.rs.push({ i: c.i, c: 0, why: 'kind' });
       if (unsold.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'trade-held' : 'log-trade-held');
       // a sale that waits for its sold pieces: the page asks again, and where the home only watches the next ask is paid
@@ -1720,7 +1719,9 @@ export class Character {
         if (seatEventTakes(o, ev)) {
           applyOwn(o.own, ev);
           if (ev.k === 'use') this._pendUses(h, o, ev, u);
-          else c += ev.gold;
+          else if (ev.k === 'loot') c += ev.gold;
+          // a kill's Tribute, paid as the batch would have paid it where the home holds the rules (homeSpoils.js)
+          else c += spoilsTribute(ev, claimModeNow(this.env));
         }
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
@@ -1928,6 +1929,8 @@ export class Character {
       const u = {};
       let c = 0;
       let pieces = 0;
+      /** the batch's coin its kills' Tributes paid, under `on` (homeSpoils.js spoilsTribute) */
+      let tg = 0;
       // the levels of the foes the game server credited this character with killing, for its Renown (homeSkills.js)
       const kills = [];
       /** @type {any[]} the kills a reward may be earned by (homeEarned.js) */
@@ -1950,6 +1953,9 @@ export class Character {
           if (ev.k === 'use') this._pendUses(h, o, ev, u);
           // loot's coin waits in the copy, as the uses do, until a fold writes it into the save
           if (ev.k === 'loot' && ev.item == null && coinIn(ev.gold) && coinIn(o.pc + c + ev.gold)) c += ev.gold;
+          // a kill's Tribute is the server's gold too, paid on the kill where the home holds the rules
+          const tribute = spoilsTribute(ev, claimModeNow(this.env));
+          if (coinIn(tribute) && coinIn(o.pc + c + tribute)) [c, tg] = [c + tribute, tg + tribute];
           // a piece the game server granted is one the home knows, before the page asks for it
           if (ev.k === 'loot' && ev.item != null && this._granted(h, ev.item)) pieces += 1;
           // a kill the seat struck no blow of pays no Renown, as its page counts it no kill (ownedFields.js)
@@ -1973,9 +1979,11 @@ export class Character {
       // a crime the game server saw goes in the law book (homeLaw.js)
       if (lawEventsKept(h, fresh)) await this._keep();
       if (wear) this._wornLaid(h, wear.worn);
-      spoilKillsTold(h, heard);
+      spoilKillsTold(this, h, heard, claimModeNow(this.env));
       o.pc += c;
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
+      // the page says what of the coin its Tributes paid
+      if (tg) Object.assign(ch, { tg });
       const told = Object.keys(ch).length ? this._change(o, ch) : null;
       const asked = !mark || mark[2] === 1 || Object.values(ownModesNow(this.env)).includes('measure');
       renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, parties);

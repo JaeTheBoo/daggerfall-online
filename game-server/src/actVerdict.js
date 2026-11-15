@@ -31,6 +31,7 @@ import { QUEST_ROLL_KIND } from '../../src/net/realm/questBook.js';
 import { questRolledBody } from './questRolls.js';
 import { SPOIL_ROLL_KIND } from '../../src/net/realm/spoilBook.js';
 import { spoilRolledBody } from './spoilRolls.js';
+import { earnedGroundReady } from './earnedRolls.js';
 import { MADE_ROLL_KIND } from '../../src/net/realm/madeGrant.js';
 import { madeMintedBody } from './madeMints.js';
 import { actPlaceOf } from '../../src/systems/actPlace.js';
@@ -144,6 +145,8 @@ export async function judgeSetup({ arena2 = null } = {}) {
   const spellsByIndex = (await magicFiles({ arena2 }))?.spellsByIndex ?? null;
   setShopSky(() => skyClassicMinutes(Date.now()));
   const places = judgePlacesSetup({ arena2 });
+  // the continent past the Bay, so a board there names the beasts the page's names (earnedRolls.js)
+  if (places) await earnedGroundReady();
   // a place's stock is rolled with the page's loot hooks and the books' prices (stockRolls.js)
   if (arena2) await stockReady({ arena2 });
   return { spellsByIndex, places };

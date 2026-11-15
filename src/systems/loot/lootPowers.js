@@ -90,6 +90,7 @@ import { registerAbsorptionChance } from '../absorption.js';
 import { registerMagicRoundHook, skyMinutes } from '../worldTick.js'; // TIME1: a moon power answers to the sky's night
 import { setsDueling } from '../sigil/sigilSets.js';
 import { addGoldPieces, addItem } from '../inventory.js';
+import { tributeServed, tributeOfChange } from '../spoilHome.js'; // a home's Tribute, paid on the server's kill
 import { createPellets } from '../thunderlock.js'; // GILDED1: the Hour Tolls gives a felling shot's pellet back
 import { isGunTemplate } from '../../characters/thunderlockIds.js'; // GUNS-UNFOUND: a gun's shot is a pellet, a bow's an arrow
 import { bowDamageArrow } from '../../combat/enemyEquipment.js'; // GUNS-UNFOUND: the Hourlock's bow gives its arrow back - the one arrow minter
@@ -234,6 +235,11 @@ let _say = (line) => {
 /** The host's voice for a power's line (the HUD's own door by default). */
 export function setLootPowersVoice({ say = null } = {}) {
   if (typeof say === 'function') _say = say;
+}
+/** A change the home told, said as the Tribute it paid on a kill, where it paid one (systems/spoilHome.js). @param {any} ch */
+export function lootTributeTold(ch) {
+  const g = tributeOfChange(ch);
+  if (g > 0) say(`Tribute: ${g} gold.`);
 }
 const say = (line) => {
   try {
@@ -717,6 +723,8 @@ export function lootKill(foe) {
         gainMana(me, (me.maxMagicka * p.pct) / 100);
         break;
       case 'tribute': {
+        // a home that holds the rules pays it on the game server's kill, and the page says what it told (lootTributeTold)
+        if (tributeServed()) break;
         const g = p.gold * Math.max(1, foe.level | 0);
         addGoldPieces(me, g, 'deed');
         say(`Tribute: ${g} gold.`);
