@@ -23747,7 +23747,10 @@
   ]
  },
  "vault": {
-  "29441398ea80": [],
+  "29441398ea80": [
+   "priestess_robes",
+   "strapless_dress_drape"
+  ],
   "57237f5e90d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23986,7 +23989,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -24156,7 +24158,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -24191,7 +24192,10 @@
   ]
  },
  "walk": {
-  "609d37c2adb9": [],
+  "609d37c2adb9": [
+   "priestess_robes",
+   "strapless_dress_drape"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24471,7 +24475,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -24654,7 +24657,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -24711,7 +24713,10 @@
   ]
  },
  "walk_bow": {
-  "a3f4fbd6d31d": [],
+  "a3f4fbd6d31d": [
+   "priestess_robes",
+   "strapless_dress_drape"
+  ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24976,7 +24981,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -25075,7 +25079,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -25111,7 +25114,10 @@
   ]
  },
  "walk_staff": {
-  "3fd93f1d2e62": [],
+  "3fd93f1d2e62": [
+   "priestess_robes",
+   "strapless_dress_drape"
+  ],
   "63302d6fd213": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25350,7 +25356,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -25384,7 +25389,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -25419,7 +25423,10 @@
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "priestess_robes",
+   "strapless_dress_drape"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25701,7 +25708,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -25772,7 +25778,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -26095,7 +26100,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -26119,7 +26123,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -26152,10 +26155,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "priestess_robes",
+   "strapless_dress_drape"
+  ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "priestess_robes",
+   "strapless_dress_drape"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26400,7 +26409,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -26545,7 +26553,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
