@@ -74,8 +74,8 @@
   {
     "name": "HEART-guardian-first-not-farthest",
     "file": "src/systems/dungeon/heartLaw.js",
-    "old": "  return end ? end.i : -1;",
-    "new": "  return marks.length ? marks[0].i : -1;",
+    "old": "  return end ? enemies.indexOf(end) : -1;",
+    "new": "  return marks.length ? enemies.indexOf(marks[0]) : -1;",
     "tests": [
       "test/systems/dungeon/heart.test.js"
     ]
@@ -100,11 +100,142 @@
   },
   {
     "name": "HEART-guards-a-copy",
+    "file": "src/world/superDungeon/sdDungeon.js",
+    "old": "filter((e) => !!e && !e.eliteCopy && Number.isFinite(e.x)",
+    "new": "filter((e) => !!e && Number.isFinite(e.x)",
+    "tests": [
+      "test/systems/dungeon/heart.test.js",
+      "test/world/superDungeon/sd4b_rift.test.js",
+      "test/world/sd22_reach.test.js"
+    ]
+  },
+  {
+    "name": "HEART-cap-guards",
     "file": "src/systems/dungeon/heartLaw.js",
-    "old": "const mayGuard = (e) => !!e && !e.allied && e.reaction !== 'passive' && !e.eliteCopy && !e.questSpawn;",
-    "new": "const mayGuard = (e) => !!e && !e.allied && e.reaction !== 'passive' && !e.questSpawn;",
+    "old": "  const marks = sdEndRecords((enemies ?? []).filter(mayGuard), blocks, floorOf);",
+    "new": "  const marks = sdEndRecords((enemies ?? []).filter(mayGuard), null, floorOf);",
     "tests": [
       "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-host-no-blocks-told",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "  return markHeartGuardian(enemies, startMarker, { allowed, eliteDungeon, key, blocks, floorOf, classLevel });",
+    "new": "  return markHeartGuardian(enemies, startMarker, { allowed, eliteDungeon, key, floorOf, classLevel });",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-guardian-under-the-floor",
+    "file": "src/systems/dungeon/heartLaw.js",
+    "old": "  if (!allowed || !(guard.eliteFoe || eliteRecordEligible(guard, classLevel))) return at;",
+    "new": "  if (!allowed) return at;",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-guardian-ignores-class-level",
+    "file": "src/systems/dungeon/heartLaw.js",
+    "old": "  if (!allowed || !(guard.eliteFoe || eliteRecordEligible(guard, classLevel))) return at;",
+    "new": "  if (!allowed || !(guard.eliteFoe || eliteRecordEligible(guard))) return at;",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-scans-every-frame",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "    if (clock - lookedAt < 1) return null;\n",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-keeps-the-old-body",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "    if (api.foes[guardAt]?.src?.heartGuardian) return api.foes[guardAt];",
+    "new": "    if (guardAt >= 0) return api.foes[guardAt] === undefined ? null : (api.foes._held ??= api.foes[guardAt]);",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-cache-at-marker-height",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "    const y = found ? (floorY(found.at) ?? guard.src.y) : null;",
+    "new": "    const y = found ? guard.src.y : null;",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-save-shares-the-list",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "    snapshot: () => (items || mine ? { items: items ? items.slice() : null, mine } : null),",
+    "new": "    snapshot: () => (items || mine ? { items, mine } : null),",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-load-shares-the-list",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "      items = Array.isArray(rec?.items) ? rec.items.slice() : null;",
+    "new": "      items = Array.isArray(rec?.items) ? rec.items : null;",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-save-forgets-winner",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "      mine = rec?.mine === true || items != null;",
+    "new": "      mine = items != null;",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-load-is-news",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "      wasDown = null;\n    },",
+    "new": "    },",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-plaque-promises",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "      : items == null && !mine\n        ? HEART_TEXT.wonBefore()\n        : items",
+    "new": "      : items",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "ENGINE-foreign-save-keeps-visit",
+    "file": "src/scenes/dungeon/dungeonEngine.js",
+    "old": "      for (const piece of live) piece.restore?.(ours ? (rec.parts?.[piece.name] ?? null) : null);",
+    "new": "      if (ours) for (const piece of live) piece.restore?.(rec.parts?.[piece.name] ?? null);",
+    "tests": [
+      "test/scenes/dungeon/engine.test.js"
+    ]
+  },
+  {
+    "name": "ELITE-record-rule-drops-champion",
+    "file": "src/systems/eliteFoes.js",
+    "old": "  e.champion == null &&\n  (isClassEnemyId",
+    "new": "  (isClassEnemyId",
+    "tests": [
+      "test/systems/dungeon/heart.test.js",
+      "test/systems/elitefloor_foetitle.test.js",
+      "test/systems/revenant_card.test.js",
+      "test/systems/bal_arc.test.js"
     ]
   },
   {

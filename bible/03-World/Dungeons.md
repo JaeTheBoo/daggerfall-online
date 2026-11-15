@@ -78,9 +78,14 @@ Delve encounter. Dressing has no body and no cover.
 
 ### The heart
 
-The layout foe farthest from the way in, across the floor plan, guards the dungeon's heart: an elite with its own trait
-(the dungeon's one elite, unless it is an Elite dungeon). Beside it stands a sealed cache. A player who saw the guardian
-stand for 10 s or more wins the cache when it falls: the Delve vault's own roll at their level. Emptied, the cache
+The dungeon's end guards its heart: the layout foe farthest from the way in, across the floor plan, by the end law the
+Rift and a revenant's lair use (`sdEndRecords`: an interior block's marker before a border cap's, the dry first). It is
+an elite with its own trait where the elite rules allow one: never a champion, never a kind under the elite floor. It
+is the dungeon's one elite, unless it is an Elite dungeon.
+
+A sealed cache stands on the floor beside the guardian. A player who
+saw the guardian stand for 10 s or more wins the cache when it falls: the Delve vault's own roll at their level. The
+save keeps the share and that it is theirs. A player who came later reads "won before" on the cache. Emptied, the cache
 carries them back to the entrance. When the guardian stands again, the heart is sealed again. Main-story dungeons, made
 levels, the arena, Abyss Hollows and palaces have no heart.
 

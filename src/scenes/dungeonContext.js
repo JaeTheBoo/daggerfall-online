@@ -120,7 +120,7 @@ import { createWeapon, bowDamageArrow } from '../combat/enemyEquipment.js';   //
 import { setDefaultEnchantCtx } from '../systems/enchantments.js';   // FS1 (wave D): this host mounts the enchant ctx too
 import { createEnchantCtx, standLooseFoe } from './hostEnchant.js';   // FS1 (wave D): the ONE ctx body + SD1's loose-foe placement
 import { playerArrowHitFoe } from '../combat/arrowFlight.js';   // AUDIT 39 (#64) wave D: the FOURTH host calls the shared player-arrow law rather than carrying a fourth body of it
-import { techniquePierces, shaftSequence, stickable, stickArrow, syncStuckArrowDraws, ARROW_MODEL_ID } from '../combat/arrowFlight.js';   // STUCK-ARROWS: a player's shaft that meets the walls stays there, a pile of this host's, drawn in dynamicDraws   // TECH1: a piercing technique shaft flies on (bible/05-Combat/Weapon-Techniques.md)
+import { techniquePierces, shaftSequence, stickable, stickArrow, syncStuckArrowDraws, ARROW_MODEL_ID, arrowMatrix } from '../combat/arrowFlight.js';   // STUCK-ARROWS: a player's shaft that meets the walls stays there, a pile of this host's, drawn in dynamicDraws   // TECH1: a piercing technique shaft flies on (bible/05-Combat/Weapon-Techniques.md)
 import {
   hasBowAttack, isBowWeapon, backstabChanceOf,
   tallySwingSkills, zeroDamageHitSound, SWING_FATIGUE_COST,
@@ -885,7 +885,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // AUDIT BAL (Balance-Arc.md section 10): offline, ELITE-FLOOR reads the level this dungeon's class foes are built at
   const _eliteOnline = isOnlinePage() || opts.selfId?.() != null;
   if (elitesAllowed({ onlinePage: isOnlinePage(), inRoom: opts.selfId?.() != null })) pickDungeonElites(enemies, dfLocation?.dungeon?.recordElement?.header?.locationId ?? dfLocation?.name ?? '', { elite: !!dfLocation?.elite, count: _superTier ? SUPER_ELITE_FOES : null, classLevel: _eliteOnline ? Infinity : (_superTier ? superFoeLevel(effectiveLevel(playerEntity)) : effectiveLevel(playerEntity)) });   // SD4a: a Super dungeon's six
-  markDungeonHeart(enemies, dfLocation, dungeon.blocks, dungeon.enterMarker ?? dungeon.startMarker ?? null, { allowed: elitesAllowed({ onlinePage: isOnlinePage(), inRoom: opts.selfId?.() != null }) });   // the heart's guardian: after the elite pick, before a foe is built
+  markDungeonHeart(enemies, dfLocation, dungeon.blocks, dungeon.enterMarker ?? dungeon.startMarker ?? null, { allowed: elitesAllowed({ onlinePage: isOnlinePage(), inRoom: opts.selfId?.() != null }), collider, classLevel: _eliteOnline ? Infinity : effectiveLevel(playerEntity) });   // the heart's guardian: after the elite pick, before a foe is built
   hearEliteFoesIn(dfLocation);   // QL11: an elite foe slain by my blow in an ELITE-tier dungeon - the condition the act's own module's (systems/questlines/qlEliteFoe.js; AUDIT QUESTLINES ACTS-8: HOST-SPLIT)
   // C8 E1 (?foes): CLASS enemies (mobileType > 43, human morphology)
   // spawn as canonical rigs instead of their C3 billboards - one rig
@@ -3657,13 +3657,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // on EVERY frame rather than one. Its sibling in arrowFlight.js
     // has had this check all along.
     if (!gpu || m.dead) return;
-    m.draw = { gpu, object: { matrix: arrowMatrix(m) } };
+    m.draw = { gpu, object: { matrix: arrowMatrix(m.pos, m.dir) } };
     dynamicDraws.push(m.draw);
-  }
-  function arrowMatrix(m) {
-    const yaw = Math.atan2(m.dir[0], m.dir[2]) * 180 / Math.PI;
-    const pitch = Math.asin(-Math.max(-1, Math.min(1, m.dir[1]))) * 180 / Math.PI;
-    return trs(m.pos[0], m.pos[1], m.pos[2], pitch, yaw, 0);
   }
   // M3: applySpellToPlayer / explodeAt / tallyCastSkills / the four
   // cast arms live in the ONE engine (scenes/hostMagic.js); the enemy
@@ -4507,7 +4502,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // whole picture; fetching 99800 beside it would draw a shaft
         // through the middle of the orb.
         if (!m.flatArchive) ensureArrowModel(m);
-        if (m.draw && m.draw.object) m.draw.object.matrix = arrowMatrix(m);
+        if (m.draw && m.draw.object) m.draw.object.matrix = arrowMatrix(m.pos, m.dir);
         // SPELLFX1: A PEER'S SHAFT, DRAWN - it stops on me or a foe and applies nothing (their game dealt it)
         if (m.visual) {
           if ((playerFeet && missileHitsCapsule(m.pos, playerFeet, playerHeight, PLAYER_BODY_RADIUS)) || foes.some((f) => !f.dead && missileHitsFoe(m.pos, f))) retireMissile(m);

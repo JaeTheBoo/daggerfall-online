@@ -205,7 +205,7 @@ test('the dungeon arrow never enters the draw list without a matrix', () => {
   const fn = src.match(/async function ensureArrowModel[\s\S]*?\n {2}}/)[0];
   // the CODE, not the comment that quotes the old shape
   const code = fn.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
-  assert.match(code, /matrix: arrowMatrix\(m\)/, 'the matrix is built at PUSH time, not left for the next pass');
+  assert.match(code, /matrix: arrowMatrix\(m\.pos, m\.dir\)/, 'the matrix is built at PUSH time, not left for the next pass');
   assert.ok(!/matrix: null/.test(code), 'no entry is ever pushed with a null matrix');
   // and a point-blank hit must not leave an ORPHAN: retireMissile has
   // already run its splice by the time the microtask lands, so it

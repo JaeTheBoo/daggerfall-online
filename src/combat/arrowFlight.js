@@ -6,8 +6,8 @@
 // direction, MISSILE_SPEED with the swept geometry raycast (the
 // sweep covers the whole step - raw dt cannot tunnel), the
 // MISSILE_LIFESPAN retire. Constants single-source from the S5
-// missile system (spellcast.js); the matrix law mirrors
-// dungeonContext's arrowMatrix verbatim.
+// missile system (spellcast.js); the matrix law (arrowMatrix) is the
+// one every host draws a flying arrow by.
 //
 // AUDIT 39 (#64) retires the premise this module was written on -
 // "out here there are no live targets yet". The X-slice/AR1 pools
@@ -187,7 +187,7 @@ export function shaftSequence(m, q) {
   return t.seq;
 }
 
-/** The oriented arrow transform (dungeonContext.arrowMatrix law). */
+/** The oriented arrow transform: at `pos`, its +Z along `dir`. */
 export function arrowMatrix(pos, dir) {
   const yaw = Math.atan2(dir[0], dir[2]) * 180 / Math.PI;
   const pitch = Math.asin(-Math.max(-1, Math.min(1, dir[1]))) * 180 / Math.PI;

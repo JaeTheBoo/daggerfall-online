@@ -75,11 +75,12 @@ export function createDungeonEngine(ctx, parts = []) {
     drawPass: (proj, view, eye) => each('drawPass', proj, view, eye),
     /** The save's record: each part's own, by name, and the print it was made under. */
     snapshot: () => ({ print, parts: named('snapshot') }),
-    /** A save's record, laid back only under its own print. */
+    /** A save's record, laid back only under its own print; a save with none for this dungeon (or another's) lays back
+     *  nothing, so each part forgets what this visit had before the load. */
     restore(rec) {
-      if (!rec || rec.print !== print) return false;
-      for (const piece of live) piece.restore?.(rec.parts?.[piece.name] ?? null);
-      return true;
+      const ours = !!rec && rec.print === print;
+      for (const piece of live) piece.restore?.(ours ? (rec.parts?.[piece.name] ?? null) : null);
+      return ours;
     },
     /** The room's memory: the shared half of each part, and the print. */
     memory: () => ({ print, parts: named('memory') }),

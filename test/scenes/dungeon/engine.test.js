@@ -65,13 +65,13 @@ test('the engine asks each part at each door, in order, and tears them down last
   assert.deepEqual(calls, [], 'a destroyed engine runs nothing');
 });
 
-test('a save\'s record and the room\'s memory land only under their own print', () => {
+test('a save\'s record and the room\'s memory land only under their own print; a save with none for this dungeon clears each part', () => {
   const calls = [];
   const e = createDungeonEngine({ location: location(), blocks: blocks() }, [recorder('a', calls)]);
   assert.equal(e.restore({ print: 'f'.repeat(64), parts: { a: 1 } }), false, 'another layout\'s save');
   assert.equal(e.applyMemory({ print: 'f'.repeat(64), parts: { a: 1 } }), false, 'another layout\'s memory');
   assert.equal(e.restore(null), false);
-  assert.deepEqual(calls, []);
+  assert.deepEqual(calls.splice(0), [['a', 'restore', null], ['a', 'restore', null]], 'each part told the save has nothing of its own');
   assert.equal(e.restore(e.snapshot()), true);
   assert.equal(e.applyMemory(e.memory()), true);
   assert.deepEqual(calls, [['a', 'restore', { saved: 'a' }], ['a', 'applyMemory', { shared: 'a' }]]);

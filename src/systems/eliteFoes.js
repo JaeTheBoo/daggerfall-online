@@ -173,6 +173,20 @@ export function eliteRng(seed) {
 }
 
 /**
+ * May this layout foe record stand as an elite? ELITE-FLOOR, the same on every client: never an ally or a passive foe,
+ * never a LOOT7 champion (systems/champions.js; its trait index, 0 a trait too - one or the other), and never a kind
+ * under the floor by its OWN level (a class foe's level is the party's, built per client, so the floor is the pick's
+ * here and promoteEliteFoe is told not to re-ask). `classLevel` the level this dungeon's class foes are built at:
+ * offline one client builds them, so a new character's level-1 Knight is no elite; online it stays Infinity.
+ */
+export const eliteRecordEligible = (e, classLevel = Infinity) =>
+  !!e &&
+  !e.allied &&
+  e.reaction !== 'passive' &&
+  e.champion == null &&
+  (isClassEnemyId(e.mobileType) ? classLevel : (ENEMY_BASICS[e.mobileType]?.level ?? 0)) >= ELITE_FOE_MIN_LEVEL;
+
+/**
  * THE DUNGEON'S PICK (normal dungeons: 0 or 1, see below): which records of the dungeon's (already expanded) foe list are elites - 3 or 4 of them,
  * never an ally or a passive foe, the same on every client (seeded by `key`, the dungeon's location id). Marks them
  * `eliteFoe: true` in place and answers how many. SD4a: `count` a number of the caller's own - a Super dungeon's
@@ -190,22 +204,9 @@ export function pickDungeonElites(enemies, key, { elite = true, count = null, cl
         ? 1
         : 0;
   const pool = [];
-  // ELITE-FLOOR, the same on every client: a kind under the floor by its OWN level never stands as one (a class foe's
-  // level is the party's, built per client, so the floor is the pick's here and promoteEliteFoe is told not to re-ask).
-  // AUDIT BAL (bible/05-Combat/Balance-Arc.md section 10): `classLevel` the level this dungeon's class foes are built
-  // at - offline one client builds them, so the host hands it and a new character's level-1 Knight is no elite; online
-  // it stays Infinity (each client builds its own, and the pick must be every client's)
-  const kindLevel = (t) => (isClassEnemyId(t) ? classLevel : (ENEMY_BASICS[t]?.level ?? 0));
   enemies.forEach((e, i) => {
-    if (
-      e &&
-      !e.allied &&
-      e.reaction !== 'passive' &&
-      e.champion == null &&
-      kindLevel(e.mobileType) >= ELITE_FOE_MIN_LEVEL
-    )
-      pool.push(i);
-  }); // never a LOOT7 champion (systems/champions.js; its trait index, 0 a trait too) - one or the other
+    if (eliteRecordEligible(e, classLevel)) pool.push(i);
+  });
   let n = 0;
   while (n < want && pool.length) {
     const at = Math.floor(rng() * pool.length);

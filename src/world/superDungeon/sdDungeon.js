@@ -117,7 +117,7 @@ export const SD_BORDER_BLOCK_RE = /^b/i;
 
 /**
  * The end's candidates, in the dungeon's frame ({ x, y, z }): the layout's enemy markers, each once (a list's Elite
- * copies left out). SD-REACH (2026-10-08, the Discord, of a Rift: "In a place with absolutely no connection to the other
+ * copies, and a null entry, left out). SD-REACH (2026-10-08, the Discord, of a Rift: "In a place with absolutely no connection to the other
  * blocks... was this done on purpose?"): NEVER A BLOCK'S START MARKERS - DFU reads them off the starting block alone
  * (FindMarkers), and a block's first carries its water level and castle flag (SetRDBResourceData), set down wherever its
  * maker put the data, pockets no walk reaches among them - and AN INTERIOR BLOCK'S FIRST: a border block (its name
@@ -129,31 +129,13 @@ export const SD_BORDER_BLOCK_RE = /^b/i;
  * never a runtime override - every client the same; DFU's no-water 10000 stands 250 m under every floor, as its own
  * UpdateFog reads it) is taken only when none of its kind is dry: a flooded block's marker stood the Rift, the Return
  * and the way back from the Hour at the bottom of the water.
- * @param {Array<{ x: number, y: number, z: number, eliteCopy?: boolean }> | null | undefined} enemies
+ * @param {Array<{ x: number, y: number, z: number, eliteCopy?: boolean } | null> | null | undefined} enemies
  * @param {Array<{ name?: string, originX?: number, originZ?: number, layout?: { startMarkers?: Array<{ x: number, y: number, z: number }>, waterLevel?: number } }> | null | undefined} blocks
  * @param {((m: { x: number, y: number, z: number }) => number) | null} [floorOf]
  */
 export function sdEndMarks(enemies, blocks, floorOf = null) {
-  const marks = [];
-  for (const e of enemies ?? [])
-    if (e && !e.eliteCopy && Number.isFinite(e.x) && Number.isFinite(e.z)) marks.push({ x: e.x, y: e.y, z: e.z });
-  const blockOf = (m) =>
-    (blocks ?? []).find((b) => {
-      const ox = b?.originX ?? 0,
-        oz = b?.originZ ?? 0;
-      return m.x >= ox && m.x < ox + RDB_SIDE && m.z >= oz && m.z < oz + RDB_SIDE;
-    });
-  const wet = (m) => {
-    const level = blockOf(m)?.layout?.waterLevel;
-    return level != null && (floorOf ? floorOf(m) : m.y) < -level * GLOBAL_SCALE;
-  };
-  const dryFirst = (list) => {
-    const dry = list.filter((m) => !wet(m));
-    return dry.length ? dry : list;
-  };
-  const inner = marks.filter((m) => !SD_BORDER_BLOCK_RE.test(blockOf(m)?.name ?? ''));
-  if (inner.length) return dryFirst(inner);
-  if (marks.length) return dryFirst(marks);
+  const records = sdEndRecords(enemies, blocks, floorOf);
+  if (records.length) return records.map((e) => ({ x: e.x, y: e.y, z: e.z }));
   const out = [];
   for (const b of blocks ?? []) {
     for (const m of b?.layout?.startMarkers ?? []) {
@@ -161,7 +143,40 @@ export function sdEndMarks(enemies, blocks, floorOf = null) {
         out.push({ x: m.x + (b.originX ?? 0), y: m.y, z: m.z + (b.originZ ?? 0) });
     }
   }
-  return dryFirst(out);
+  return dryFirst(out, blocks, floorOf);
+}
+
+/** The block whose square holds a point, or undefined. */
+const endBlockOf = (blocks, m) =>
+  (blocks ?? []).find((b) => {
+    const ox = b?.originX ?? 0,
+      oz = b?.originZ ?? 0;
+    return m.x >= ox && m.x < ox + RDB_SIDE && m.z >= oz && m.z < oz + RDB_SIDE;
+  });
+/** The dry of a list, or the whole list where none is: a mark is wet whose floor stands under its block's water. */
+function dryFirst(list, blocks, floorOf) {
+  const wet = (m) => {
+    const level = endBlockOf(blocks, m)?.layout?.waterLevel;
+    return level != null && (floorOf ? floorOf(m) : m.y) < -level * GLOBAL_SCALE;
+  };
+  const dry = list.filter((m) => !wet(m));
+  return dry.length ? dry : list;
+}
+
+/**
+ * The end's candidates among the layout's enemy records themselves (each the record, not a copy): sdEndMarks's law
+ * without its start-marker fallback - an interior block's first, then every one, the dry first. A heart's guardian is
+ * one of them (systems/dungeon/heartLaw.js).
+ * @template {{ x: number, y: number, z: number, eliteCopy?: boolean }} E
+ * @param {Array<E | null> | null | undefined} enemies
+ * @param {Parameters<typeof sdEndMarks>[1]} blocks
+ * @param {((m: { x: number, y: number, z: number }) => number) | null} [floorOf]
+ * @returns {E[]}
+ */
+export function sdEndRecords(enemies, blocks, floorOf = null) {
+  const records = (enemies ?? []).filter((e) => !!e && !e.eliteCopy && Number.isFinite(e.x) && Number.isFinite(e.z));
+  const inner = records.filter((m) => !SD_BORDER_BLOCK_RE.test(endBlockOf(blocks, m)?.name ?? ''));
+  return dryFirst(inner.length ? inner : records, blocks, floorOf);
 }
 
 /** The ring's size in a hall `headroom` metres high (floor to ceiling) whose nearest wall is `clear` metres off its axis:
