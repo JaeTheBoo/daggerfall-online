@@ -1603,8 +1603,18 @@ server's alone. In a dungeon the same holds for the page's loose stands (`gsDung
 `kept`).
 
 **What is still told.** The page still tells the damage of a fall, a quest's kill, a power's own blow of the
-player's (a follow-up, an arc, thorns, a set's: `toldPower`), and any blow, spell or round by a foe the server
+player's that no blow the server rolled set off (`toldPower`), and any blow, spell or round by a foe the server
 does not hold (Which foes).
+
+**A power on a blow the server rolled.** The loot's follow-ups ride a seat's swing or shaft the server rolled, as
+the page's strike listener hears its own blow (`game-server/src/seatPowers.js` `seatFollowUps`): Many Endings,
+Open Hand, Chain Lightning, Earthshaker, Dragonfire and Hammerfall. They run the page's own code
+(`lootPowers.js` `lootFollowUps`) on the seat's record, with the room as the door (`playerDoor.js`): its live foes
+but another seat's allies, its walls, and a hurt that lands as the seat's blow. Each number goes to the seat as
+`fu`, with the power's name, and the page shows it as its own follow-up (`gsShadowHost.js`
+`showServedFollowUp`). A foe's blow or shaft the server rolled and counted pays back the thorns the seat wears
+(`seatThorns`, `lootThorns`), never a foe's last point. The page marks such a blow (`servedPlayerBlow`) and pays
+no thorns for it.
 
 **Why a number is told.** The page names why it tells a number (`wy`, `src/net/gsWire.js` `GS_TOLD_WHY`, from the
 damage door's own word by `gsToldWhy`): a spell's later round, a party mate's relayed blow, another foe's or a
@@ -1860,8 +1870,8 @@ or spell can meet a held quest foe that stranger's page does not show.
 
 **A told number under each mode.** Under `GS_DECLARED=log` a number the page tells on a held foe is taken, capped
 and counted (`ledDeclared`). Under `refuse` only a fall the server saw and a quest's kill stand. So a number an
-honest page still tells is refused there: a power's own blow of the player's, and a blow or a spell of a foe the
-server does not hold.
+honest page still tells is refused there: a power's own blow set off by a blow the page resolved (a set's, a
+path's, a revenant's art, Spite, the Warden's Nova), and a blow or a spell of a foe the server does not hold.
 
 ## The wire
 
@@ -1878,6 +1888,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `files` | down | `gf`, the mark of the server's copy of each game file a dungeon is built from (`GS_MARKED_FILES`), each `[name, mark]`: the first sixteen hex digits of the file's SHA-256 (`fileMarksOf`). Sent after the welcome of a room built from the game's files. |
 | `gfx` | up | `f`, the marked files whose copy on the page is not the server's. The server logs it once a seat and refuses nothing. A malformed one closes the socket. |
 | `swing` `at` | up | on a `swing` frame: the held foe the swinger's blow is at, 1 to `FOE_SEQ_MAX` and never the swinger. `sh` 1 says the blow is a shaft that met it. A malformed one closes the socket with 4002 (`readGsSwing`). |
+| `fu` | down | a power's follow-up the server rolled on a blow it rolled, to its seat alone: `i` (and `xs`) the foe, `d` what it took, `w` the power's name, at most `GS_FOLLOW_UP_WORD_MAX` letters. The client shows it as its own follow-up and lands nothing (`readGsFollowUp`). |
 | `maul` | down | the verdict on a `swing` with `at`, to the seat that asked: `i` the swinger, `at` the struck foe, `d` the damage that reached its health (0 a miss) and `far` 1 for a blow that did not reach. The client leaves a malformed one unplayed (`readGsMaul`). |
 | `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. `sh` 1 for a shaft, or `sp` a spell's stock index under `GS_SPELL_INDEX_MAX`, never both. It carries no damage. The server reads it with `readGsAllyBlow`, and a malformed one closes the socket with 4002. |
 | `fcast` | up | a held foe's spell, from the page that leads it: `i` the caster, `sp` the spell's stock index, `on` the held foes its area met, each once, never `i`, at most `GS_FOE_CAST_ON_MAX`. `rf` 1 with no foes for a spell turned back off the player's Spell Reflection. A malformed one closes the socket with 4002 (`readGsFoeCast`). |
@@ -2169,6 +2180,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   a charge on foot, far off and twice. `test/scenes/gsfoecasts.test.js` - what the page sends of a blow or a spell
   between foes. `test/tooling/playtour_strict.test.js` plays each under `refuse`: a roster's crew hand, an unlisted
   companion under both modes, a held shaman's Fire Storm, a turned spell and a rider's charge.
+- `test/server/gameserver_seatpowers.test.js` - Earthshaker and Open Hand on a blow the server rolled, their reach,
+  and the thorns on a foe's blow it counted. `test/systems/servedpowers.test.js` - the page pays no thorns on a blow
+  the server rolled, and its strike's follow-ups are the server's function. `test/tooling/playtour_powers.test.js`
+  plays a quake and thorns under `refuse`.
 - `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn
   item, a saved entry held to what the record casts on itself, and a curse held to its own table.
 - `test/server/gameserver_savedward.test.js` - a saved Spell Reflection or Comprehend Languages held to the record's
@@ -2521,8 +2536,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 
 ## Open
 
-- **What `refuse` still refuses.** A power's own blow of the player's on a held foe (Many Endings, Open Hand, Chain
-  Lightning, Dragonfire, thorns, a set's) is told, and refused under `refuse`. So is a blow or a spell by a foe the
+- **What `refuse` still refuses.** A power's own blow of the player's on a held foe that no blow the server rolled
+  set off: a set's (Ruhn's Cleave, Spite, the Warden's Nova), a martial path's rider, a revenant's art, and a
+  loot follow-up off a blow the page resolved. Each is told, and refused under `refuse`. So is a blow or a spell by a foe the
   server does not hold on one it holds: an ally that is also an elite or a champion, a dungeon's own ally, a
   revenant that took its name as it stood, a foe of a side a spawner set, a foe with boss traits that is no elite.
 - **A knelt revenant.** A kneel lists its species as a companion for the rest of the seat's stay, sworn or not.

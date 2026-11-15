@@ -6,7 +6,8 @@
 // their blows at this player, and this client's blows on them go back (gsFoesHost.js), as do its casts, while their
 // spells at this player, and what its own Transfer gave back, come down (gsMagicHost.js). It counts this player's
 // health too (gsVitalsHost.js). A changed relay id or pass goes up as `id` (gsPassAsk.js), so foes name this player.
-import { encodeFrame, placeOfCollider, placeFileName, readFix, readGsLoot, pickFrameOf, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
+import { encodeFrame, placeOfCollider, placeFileName, readFix, readGsLoot, readGsFollowUp, pickFrameOf, IN_FRAMES_MAX, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../net/gsWire.js';
+import { showFollowUp } from '../ui/hitNumbers.js';
 import { onLockOpened } from '../systems/lockpick/lockpickHeard.js';
 import { isWorldRoom, isCellRoom, whoIdOf } from '../net/wire.js';
 import { STEP_UNITS_PER_M } from '../net/realm/stepLaw.js';
@@ -64,6 +65,11 @@ export function unmodelled(motor, held = null) {
 
 /** Whether the player's weapon is sheathed in the dungeon's hands, which a served room's language check reads. */
 export const sheathedHand = (/** @type {any} */ modes) => modes?.dungeonCtx?.weaponRig?.()?.playerWeapon?.sheathed === true;
+
+/** A power's follow-up the server rolled (gsWire.js readGsFollowUp), shown as the page's own: its number and its name. */
+export function showServedFollowUp(/** @type {{ d: number, w: string }|null} */ fu) {
+  if (fu) showFollowUp(fu.d, fu.w);
+}
 
 /**
  * Where the room's frame stands: a building is judged in its own frame, turned as it stands but at
@@ -272,6 +278,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
         }
         else if (frame.t === 'blow') led.blow(frame) || foes.blow(frame);
         else if (frame.t === 'maul') led.maul(frame);
+        // a power's follow-up the server rolled on a blow it rolled: its number, as the page's own shows one
+        else if (frame.t === 'fu') showServedFollowUp(readGsFollowUp(frame));
         else if (frame.t === 'files') void files.check(frame);
         else if (frame.t === 'harm') vitals.saw(frame, () => foes.harm(frame, magic.landing) || led.harm(frame));
         else if (frame.t === 'vit') vitals.apply(frame);

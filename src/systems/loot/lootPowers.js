@@ -374,18 +374,6 @@ export function lootStrike(attacker, target, damage, weapon, info = null) {
   const whole = info?.blow !== false;
   for (const { power: p } of blowPowers(attacker, held)) {
     switch (p.kind) {
-      case 'chain':
-        if (ranged(held)) arc(target, (damage * p.share) / 100, p.metres, p.name);
-        break;
-      case 'quake':
-        if (held && !ranged(held)) quake(target, (damage * p.share) / 100, p.metres, p.name);
-        break;
-      case 'echo':
-        if (_rand() * 100 < p.chance) again(target, damage, p.name);
-        break;
-      case 'fists':
-        if (!weapon) again(target, (damage * p.share) / 100, p.name);
-        break; // BAL7: for half (the record's share)
       case 'conduit':
         if (whole) gainMana(attacker, p.mana);
         break;
@@ -401,10 +389,6 @@ export function lootStrike(attacker, target, damage, weapon, info = null) {
           _lastToll = { foe: target, at: now, weapon: held };
         }
         break; // GILDED1
-      case 'dragonfire':
-        if (held && foeGroup(target) === p.group)
-          dragonfire(target, (damage * p.share) / 100, p.metres, p.group, p.name);
-        break; // GILDED2
       case 'undertow':
         if (held && whole)
           _undertow.set(target, {
@@ -413,9 +397,6 @@ export function lootStrike(attacker, target, damage, weapon, info = null) {
             at: now,
           });
         break; // GILDED2
-      case 'hammerfall':
-        if (ranged(held)) ring(target, (damage * p.share) / 100, p.metres, p.name);
-        break; // KETCH: Volendrung's Echo - the shot rings on
       case 'broadside':
         if (ranged(held)) _broadside.set(target, { by: held, pct: p.pct, until: now + p.seconds });
         break; // KETCH: the Ketchmaster's Word calls the mark
@@ -423,7 +404,41 @@ export function lootStrike(attacker, target, damage, weapon, info = null) {
         break;
     }
   }
+  lootFollowUps(attacker, target, damage, weapon, info);
   _struck.add(target); // First Blood: the foe's first landed blow was this one
+}
+
+/** The powers whose share of a landed blow lands again, on the struck foe or on its neighbours: Many Endings, Open
+ *  Hand, Chain Lightning, Earthshaker, Dragonfire and Hammerfall. They keep no memory of their own, so a game server
+ *  rolls them on a blow it rolled, from the seat's record, with its room as the door; the page rolls them on its own. */
+export function lootFollowUps(attacker, target, damage, weapon, info = null) {
+  if (!mine(attacker) || !(damage > 0) || !target || target.isPlayer || target.warded) return;
+  const held = weapon ?? info?.wraps ?? null;
+  for (const { power: p } of blowPowers(attacker, held)) {
+    switch (p.kind) {
+      case 'chain':
+        if (ranged(held)) arc(target, (damage * p.share) / 100, p.metres, p.name);
+        break;
+      case 'quake':
+        if (held && !ranged(held)) quake(target, (damage * p.share) / 100, p.metres, p.name);
+        break;
+      case 'echo':
+        if (_rand() * 100 < p.chance) again(target, damage, p.name);
+        break;
+      case 'fists':
+        if (!weapon) again(target, (damage * p.share) / 100, p.name);
+        break; // BAL7: for half (the record's share)
+      case 'dragonfire':
+        if (held && foeGroup(target) === p.group)
+          dragonfire(target, (damage * p.share) / 100, p.metres, p.group, p.name);
+        break; // GILDED2
+      case 'hammerfall':
+        if (ranged(held)) ring(target, (damage * p.share) / 100, p.metres, p.name);
+        break; // KETCH: Volendrung's Echo - the shot rings on
+      default:
+        break;
+    }
+  }
 }
 
 // ── LOOT5: a blow's reach past the one it struck ────────────────────
@@ -456,7 +471,7 @@ function again(target, damage, word) {
   const n = Math.max(1, Math.round(damage));
   if (!f?.dead) showFollowUp(n, word, target); // FIELD BUGS 2026-10-15e ROSE-SEEN: the HUD showed the first blow alone; FIELD BUGS 2026-10-20f LANDED-WORD: never a claim on a body whose room says what lands
   if (f) {
-    if (!f.dead) door.hurtFoe(f, n);
+    if (!f.dead) door.hurtFoe(f, n, word);
     return;
   }
   oweFoe(target, n); // FIELD BUGS 2026-10-12g OPEN-HAND: a body the relay runs (the gate's Warden) - its host's claim carries it
@@ -466,7 +481,7 @@ function again(target, damage, word) {
  *  rises, tagged `word` (the power's name), as again()'s follow-up does (ROSE-SEEN). `f` a living record of the door's. */
 function reachOn(door, f, n, word) {
   showFollowUp(n, word);
-  door.hurtFoe(f, n);
+  door.hurtFoe(f, n, word);
 }
 /** Chain Lightning: the nearest other foe within `metres` of the struck one takes `amount` as shock - its number risen. */
 function arc(target, amount, metres, word) {
@@ -522,7 +537,7 @@ function quake(target, amount, metres, word) {
 /** A FOE'S BLOW TOOK MY HEALTH (sigilSetPowers.js registerPlayerBlowLanded): the thorns I wear, summed under the cap,
  *  back to the foe that struck - through its own pool's door (systems/playerDoor.js), never its last point (BAL5: the
  *  kill is mine to take, never the thorns'). */
-export function lootLanded(entity, attacker, took) {
+export function lootLanded(entity, attacker, took, served = false) {
   if (!here(entity) || !(took > 0) || !attacker || attacker.isPlayer) return;
   // LOOT5: the powers a landed blow arms - Dawnward's charge, Bedrock's stack, the Hex on the foe that struck
   const now = _now();
@@ -533,6 +548,13 @@ export function lootLanded(entity, attacker, took) {
       _s.bedrockUntil = now + p.seconds;
     } else if (p.kind === 'hex') _hexed.set(attacker, now + p.seconds);
   }
+  // a blow a game server rolled is paid back there, from the same thorns
+  if (!served) lootThorns(entity, attacker);
+}
+/** The thorns `entity` wears, summed under the cap, back to the foe whose blow took its health - through the door,
+ *  never its last point. Rolled where the foe's blow was rolled: on the page, or on a game server from the record. */
+export function lootThorns(entity, attacker) {
+  if (!mine(entity) || !attacker || attacker.isPlayer) return;
   const n = Math.min(THORNS_CAP, wornSum(entity, 'thorns'));
   if (n <= 0) return;
   const door = playerDoor();

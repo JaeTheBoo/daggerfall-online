@@ -469,6 +469,20 @@ export function readGsBlow(/** @type {any} */ frame) {
   return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, sp: frame.sp ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
 }
 
+/** The longest power name a follow-up's number is told with. */
+export const GS_FOLLOW_UP_WORD_MAX = 40;
+
+/**
+ * A power's own blow of this player's that the server rolled on its foe `i` (`fu`): `d` what it took, shown as the
+ * page's own follow-up is, tagged with the power's name `w`. Null for anything malformed.
+ * @returns {{ i: number, d: number, w: string, xs?: true }|null}
+ */
+export function readGsFollowUp(/** @type {any} */ frame) {
+  if (!frame || !servedFoe(frame) || !(finite(frame.d) && frame.d > 0 && frame.d <= GS_HIT_DMG_MAX)) return null;
+  if (typeof frame.w !== 'string' || !frame.w || frame.w.length > GS_FOLLOW_UP_WORD_MAX) return null;
+  return { i: frame.i, d: frame.d, w: frame.w, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
+}
+
 /**
  * The server's word on this player's cast `n`, as the client takes it: `c` the magicka it took off its count for the
  * cast (0 for an item's, and for one refused), `m` its count after where it keeps one, and `no` a cast it refused,

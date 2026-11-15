@@ -31,6 +31,7 @@ import { CLAIM_MATERIAL_MOST } from './sheet.js';
 import { take } from './bucket.js';
 import { unveil } from './seatConceal.js';
 import { rollAsSeat, rollAtSeat } from './seatRolls.js';
+import { seatFollowUps, seatThorns } from './seatPowers.js';
 import { strikeCtx } from './itemSpells.js';
 import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge, decline } from './seatEvents.js';
 import { ACT_REACH_M } from './acts.js';
@@ -543,6 +544,7 @@ export class RoomShots {
         enchantCtx: strikes ? strikeCtx(room.spells, seat, foe) : null,
       }),
     );
+    seatFollowUps(room, seat, foe.entity, rolled, weapon, room.nowMs);
     const dmg = Math.max(0, bowFastDamage(shaft, technique ? scaleBlowDamage(rolled, blowMult(technique, foe)) : rolled));
     const health = foe.entity.health;
     this._seat(seat, room.nowMs).landed++;
@@ -612,6 +614,7 @@ export class RoomShots {
     harm.dmg = partyFoeHits(Math.max(0, rolled), foeFighters(foe, room.nowMs), seat);
     this._seat(seat, room.nowMs).kept++;
     room.vitals?.harm(seat, foe, harm.dmg, room.nowMs, harm);
+    seatThorns(room, seat, foe, harm, room.nowMs);
     seat.send?.(harm);
     return true;
   }

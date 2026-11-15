@@ -560,6 +560,10 @@ export function setStruck(attacker, target, damage) {
  *  blow withheld for good left its mark lying for the next hurt. A host keeps the mark (`heldPlayerBlow`) and marks it
  *  again as the blow lands (`remarkPlayerBlow`); a blow it withholds is the door's word "nothing"
  *  (playerEntity.js playerBlowCameToNothing). */
+/** The marked blow was rolled by a game server, which pays back what answers it there (lootPowers.js lootThorns). */
+export function servedPlayerBlow(attacker) {
+  if (_blow && _blow.attacker === attacker) _blow.served = true;
+}
 export const heldPlayerBlow = () => (_blow && _now() - _blow.at <= BLOW_WINDOW_S ? { attacker: _blow.attacker } : null);
 export function remarkPlayerBlow(b) {
   if (b?.attacker) _blow = { attacker: b.attacker, at: _now() };
@@ -699,8 +703,9 @@ function setDoorOpen(entity) {
  *  the hurt lands (the loot's ward, hex and evasion answer a foe's BLOW and nothing else), so the one law of what a blow
  *  is - the struck tail's mark, taken by the door as it opens - is this file's alone. */
 export const pendingPlayerBlow = () => (_pending ? { attacker: _pending.attacker } : null);
-/** LOOT4: A FOE'S BLOW LANDED - named listeners `fn(entity, attacker, took)`, told when the door's blow took health
- *  (the moment Spite answers), whatever set is worn: the loot's thorns, hexes and charges answer it. A name
+/** LOOT4: A FOE'S BLOW LANDED - named listeners `fn(entity, attacker, took, served)`, told when the door's blow took health
+ *  (the moment Spite answers), whatever set is worn: the loot's thorns, hexes and charges answer it. `served`: a game
+ *  server rolled the blow (servedPlayerBlow). A name
  *  re-registered replaces, `null` removes; one that throws is skipped. */
 const _landed = new Map();
 export function registerPlayerBlowLanded(name, fn) {
@@ -734,7 +739,7 @@ export function setHurt(entity, { before, after, saved = false }) {
   if (before - after > 0)
     for (const fn of _landed.values()) {
       try {
-        fn(entity, blow.attacker, before - after);
+        fn(entity, blow.attacker, before - after, blow.served === true);
       } catch {
         /* the loot is not the blow's problem */
       }

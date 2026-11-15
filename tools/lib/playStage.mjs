@@ -89,6 +89,7 @@ const PLAIN_LINES = [/^left: /, /^rooms \d+ ticks /, /^rest: .* asked for an enc
  * index a worn ring casts while held.
  * `wand` is a stock spell's index a wand in the pack casts when used, and `namira` a worn Ring of Namira.
  * `crew` names the species of the hands on a boat's roster of the record's, none of them ashore yet.
+ * `worn` are pieces the character wears besides its kind's kit: a weapon among them is the one in its hand.
  */
 export async function characterSave(arena2, { name, kind = null, level = 10, health = kind ? null : 300, skill = 70, magic = kind ? null : 100, spells = [], resurrect = false, kit = {} }) {
   const { spellsByIndex } = await magicFiles({ arena2 });
@@ -102,6 +103,7 @@ export async function characterSave(arena2, { name, kind = null, level = 10, hea
     }
     if (kit.wand != null) made.items.push(wandOf(kit.wand));
     if (kit.namira) equipItem(made, made.items[made.items.push(namiraRing()) - 1]);
+    for (const it of kit.worn ?? []) equipItem(made, made.items[made.items.push(structuredClone(it)) - 1]);
     return kindSaveOf(made, crewData(kit.crew));
   }
   const blank = { ...playerEntity };
