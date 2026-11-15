@@ -33995,13 +33995,13 @@
      },
      "jump": {
       "cell": [
-       166,
-       130
+       162,
+       116
       ],
       "frames": 3,
       "root": [
-       83,
-       127
+       81,
+       113
       ]
      },
      "run": {
@@ -107528,10 +107528,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "flute": [
      "play_flute",
@@ -124136,23 +124136,25 @@
     ],
     "slung_shield_tower_iron": [
      "walk",
+     "attack_axe",
      "hurt",
      "idle",
+     "bow",
      "spell",
      "death",
      "fallen",
      "horseidle",
      "horsewalk",
      "horsegallop",
-     "attack_axe",
-     "bow",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -124161,12 +124163,10 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_tower_mithril": [
      "walk",

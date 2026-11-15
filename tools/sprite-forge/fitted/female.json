@@ -1,6 +1,9 @@
 {
  "attack_axe": {
-  "721ec7148ab1": [],
+  "721ec7148ab1": [
+   "flail_steel",
+   "slung_shield_tower_iron"
+  ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -124,7 +127,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -356,7 +358,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -1102,7 +1103,9 @@
   ]
  },
  "beg": {
-  "0c5a2a4d71d6": [],
+  "0c5a2a4d71d6": [
+   "prop_bowl"
+  ],
   "c600a45f11ad": [
    "belt",
    "boots",
@@ -1135,7 +1138,6 @@
    "plain_robes_hooded_drape",
    "priestess_robes",
    "priestess_robes_drape",
-   "prop_bowl",
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
@@ -1538,7 +1540,10 @@
   ]
  },
  "bow": {
-  "7ee6c56825c3": [],
+  "7ee6c56825c3": [
+   "bow_short_daedric",
+   "slung_shield_tower_iron"
+  ],
   "f2103e76977f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1578,7 +1583,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -1889,7 +1893,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -2265,7 +2268,9 @@
   ]
  },
  "bracerun": {
-  "d86bc5c5894d": [],
+  "d86bc5c5894d": [
+   "slung_shield_tower_iron"
+  ],
   "ee813d5095cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2677,7 +2682,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -3519,7 +3523,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -3801,10 +3804,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f659c465e880": []
+  "f659c465e880": [
+   "flail_steel"
+  ]
  },
  "breathe_bow": {
-  "d6666a1ae54d": [],
+  "d6666a1ae54d": [
+   "bow_short_daedric"
+  ],
   "e2e189d5420a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3843,7 +3850,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -4585,13 +4591,11 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
-   "spark",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -4628,7 +4632,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d374dc3b2496": []
+  "d374dc3b2496": [
+   "slung_shield_tower_iron",
+   "spark"
+  ]
  },
  "charm": {
   "36530c59e27e": [
@@ -4677,7 +4684,9 @@
   "f2ceb88f3f6b": []
  },
  "chop": {
-  "22c3e1a03739": [],
+  "22c3e1a03739": [
+   "flail_steel"
+  ],
   "9bffab3d669e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4811,7 +4820,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -5095,7 +5103,9 @@
   ]
  },
  "climb": {
-  "7853f773f540": [],
+  "7853f773f540": [
+   "slung_shield_tower_iron"
+  ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5502,7 +5512,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -5691,7 +5700,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -6027,7 +6035,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -6114,7 +6121,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c9cd1cb3fa1": []
+  "9c9cd1cb3fa1": [
+   "flail_steel",
+   "slung_shield_tower_iron"
+  ]
  },
  "crouch_walk": {
   "a3820ae6be25": [
@@ -6260,7 +6270,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -6596,7 +6605,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -6683,7 +6691,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fcdcfc6301cf": []
+  "fcdcfc6301cf": [
+   "flail_steel",
+   "slung_shield_tower_iron"
+  ]
  },
  "dance": {
   "194280081d0e": [],
@@ -6730,7 +6741,11 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "bow_short_daedric",
+   "flail_steel",
+   "slung_shield_tower_iron"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6780,7 +6795,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -6890,7 +6904,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -7263,7 +7276,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -7435,7 +7447,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -7545,7 +7556,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -7918,7 +7928,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -7994,7 +8003,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "bow_short_daedric",
+   "flail_steel",
+   "slung_shield_tower_iron"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
@@ -9043,7 +9056,9 @@
   ]
  },
  "gunrun": {
-  "7cbaf511a6cb": [],
+  "7cbaf511a6cb": [
+   "slung_shield_tower_iron"
+  ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9425,7 +9440,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -10080,7 +10094,9 @@
   ]
  },
  "hang": {
-  "8c1599982389": [],
+  "8c1599982389": [
+   "slung_shield_tower_iron"
+  ],
   "965fdb90a374": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10487,7 +10503,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -10530,7 +10545,9 @@
   ]
  },
  "hold": {
-  "80579ff5850c": [],
+  "80579ff5850c": [
+   "prop_bowl"
+  ],
   "b2e42ffc1286": [
    "belt",
    "boots",
@@ -10563,7 +10580,6 @@
    "plain_robes_hooded_drape",
    "priestess_robes",
    "priestess_robes_drape",
-   "prop_bowl",
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
@@ -10974,7 +10990,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -11015,7 +11030,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f0f8e07691": []
+  "c7f0f8e07691": [
+   "slung_shield_tower_iron"
+  ]
  },
  "horseidle": {
   "1666cee2b5a8": [
@@ -11417,7 +11434,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -11458,10 +11474,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fbcaae78a7c": []
+  "4fbcaae78a7c": [
+   "slung_shield_tower_iron"
+  ]
  },
  "horsewalk": {
-  "70b676917710": [],
+  "70b676917710": [
+   "slung_shield_tower_iron"
+  ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11861,7 +11881,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -11904,7 +11923,10 @@
   ]
  },
  "hurt": {
-  "d70800b47753": [],
+  "d70800b47753": [
+   "flail_steel",
+   "slung_shield_tower_iron"
+  ],
   "dbe018189fec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12038,7 +12060,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -12367,7 +12388,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -12473,7 +12493,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -12796,7 +12815,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -12838,7 +12856,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fd438e367f5": []
+  "4fd438e367f5": [
+   "bow_short_daedric",
+   "slung_shield_tower_iron"
+  ]
  },
  "hurt_staff": {
   "4615f7e769f2": [
@@ -13288,7 +13309,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -13615,7 +13635,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -13678,7 +13697,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a218c694ec9c": []
+  "a218c694ec9c": [
+   "flail_steel",
+   "slung_shield_tower_iron"
+  ]
  },
  "idle_bow": {
   "1cfb45cffc0f": [
@@ -13719,7 +13741,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -14042,7 +14063,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -14084,7 +14104,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6f3eb095c020": []
+  "6f3eb095c020": [
+   "bow_short_daedric",
+   "slung_shield_tower_iron"
+  ]
  },
  "idle_staff": {
   "2414b0cc63ad": [],
@@ -14446,7 +14469,10 @@
   "dbfe10da5e71": []
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "flail_steel",
+   "slung_shield_tower_iron"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14590,7 +14616,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -14926,7 +14951,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -15107,7 +15131,9 @@
   "138b8d4a9a80": []
  },
  "mantle": {
-  "550cfaf8ba65": [],
+  "550cfaf8ba65": [
+   "slung_shield_tower_iron"
+  ],
   "a803ad28321b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15514,7 +15540,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -16082,7 +16107,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -16364,7 +16388,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d76b7acb77d0": []
+  "d76b7acb77d0": [
+   "flail_steel"
+  ]
  },
  "parry_bow": {
   "3d48d4252cc3": [
@@ -16405,7 +16431,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -16694,10 +16719,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4a8723633048": []
+  "4a8723633048": [
+   "bow_short_daedric"
+  ]
  },
  "pistolready": {
-  "1aeb5b199b81": [],
+  "1aeb5b199b81": [
+   "slung_shield_tower_iron"
+  ],
   "620a57d3ed74": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17035,7 +17064,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -17415,7 +17443,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -17456,10 +17483,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe5ddaddaca8": []
+  "fe5ddaddaca8": [
+   "slung_shield_tower_iron"
+  ]
  },
  "pistolrun": {
-  "bb446894e200": [],
+  "bb446894e200": [
+   "slung_shield_tower_iron"
+  ],
   "c8cb06555b83": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17869,7 +17900,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -17912,7 +17942,9 @@
   ]
  },
  "pistolshot": {
-  "05e53c1fd1c9": [],
+  "05e53c1fd1c9": [
+   "slung_shield_tower_iron"
+  ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18250,7 +18282,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -18630,7 +18661,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -18671,7 +18701,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bf0647f3b1d7": []
+  "bf0647f3b1d7": [
+   "slung_shield_tower_iron"
+  ]
  },
  "play_flute": {
   "72e8db036753": [],
@@ -20077,7 +20109,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -20457,7 +20488,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -20544,7 +20574,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "flail_steel",
+   "slung_shield_tower_iron"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -20956,7 +20989,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
@@ -20997,7 +21029,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "slung_shield_tower_iron"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -21577,7 +21611,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -21905,13 +21938,11 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
-   "spark",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -21982,7 +22013,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "flail_steel",
+   "slung_shield_tower_iron",
+   "spark"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22030,7 +22065,9 @@
   "935fcebc7e47": []
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "flail_steel"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22164,7 +22201,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -22581,7 +22617,6 @@
    "flail_mithril",
    "flail_orcish",
    "flail_silver",
-   "flail_steel",
    "formal_brassiere",
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
@@ -22869,7 +22904,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "flail_steel"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -24084,7 +24121,9 @@
   "ea21ae12d7ba": []
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "slung_shield_tower_iron"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24491,7 +24530,6 @@
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
-   "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
