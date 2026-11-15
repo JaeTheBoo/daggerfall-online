@@ -1522,7 +1522,8 @@
    "hair_crop",
    "kimono_plated",
    "pauldrons_leather",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1881,7 +1882,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -1909,7 +1909,8 @@
    "face",
    "hair_crop",
    "kimono_plated",
-   "pauldrons_leather"
+   "pauldrons_leather",
+   "under_chain"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -2209,7 +2210,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -2237,8 +2237,10 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2457,7 +2459,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -2659,7 +2660,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -2686,7 +2686,9 @@
    "belt",
    "face",
    "hair_crop",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_leather",
+   "under_chain"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2905,7 +2907,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -2987,7 +2988,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -3227,7 +3227,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -3309,7 +3308,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -3334,7 +3332,9 @@
    "belt",
    "face",
    "hair_crop",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_leather",
+   "under_chain"
   ]
  },
  "breathe": {
@@ -3343,7 +3343,9 @@
    "face",
    "hair_crop",
    "kimono_plated",
-   "mace_mithril"
+   "mace_mithril",
+   "pauldrons_leather",
+   "under_chain"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3602,7 +3604,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -3718,7 +3719,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -3993,7 +3993,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -4046,7 +4045,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -4072,7 +4070,9 @@
    "bow_long_steel",
    "face",
    "hair_crop",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_leather",
+   "under_chain"
   ]
  },
  "carry": {
@@ -4123,8 +4123,10 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4343,7 +4345,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -4542,7 +4543,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -4865,7 +4865,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -4981,7 +4980,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -5017,7 +5015,9 @@
    "face",
    "hair_crop",
    "kimono_plated",
-   "mace_mithril"
+   "mace_mithril",
+   "pauldrons_leather",
+   "under_chain"
   ]
  },
  "climb": {
@@ -5238,7 +5238,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -5435,7 +5434,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -5461,8 +5459,10 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ]
  },
  "crouch": {
@@ -5746,7 +5746,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -5990,7 +5989,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -6027,9 +6025,11 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric",
-   "sword_iron_l"
+   "sword_iron_l",
+   "under_chain"
   ]
  },
  "crouch_walk": {
@@ -6039,9 +6039,11 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric",
-   "sword_iron_l"
+   "sword_iron_l",
+   "under_chain"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6320,7 +6322,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -6564,7 +6565,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -6920,7 +6920,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -7201,7 +7200,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -7239,8 +7237,10 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ]
  },
  "drink": {
@@ -7293,8 +7293,10 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7578,7 +7580,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -7859,7 +7860,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -8169,7 +8169,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -8290,7 +8289,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -8316,7 +8314,9 @@
    "face",
    "hair_crop",
    "kimono_plated",
-   "mace_mithril"
+   "mace_mithril",
+   "pauldrons_leather",
+   "under_chain"
   ]
  },
  "gunready": {
@@ -8324,7 +8324,9 @@
    "belt",
    "face",
    "hair_crop",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_leather",
+   "under_chain"
   ],
   "515a39e48d95": [
    "anticlere_surcoat",
@@ -8543,7 +8545,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -8597,7 +8598,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -8624,7 +8624,9 @@
    "belt",
    "face",
    "hair_crop",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_leather",
+   "under_chain"
   ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
@@ -8843,7 +8845,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -8897,7 +8898,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -9137,7 +9137,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -9311,7 +9310,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -9337,8 +9335,10 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ]
  },
  "gunshot": {
@@ -9559,7 +9559,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -9613,7 +9612,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -9638,7 +9636,9 @@
    "belt",
    "face",
    "hair_crop",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_leather",
+   "under_chain"
   ]
  },
  "gunwalk": {
@@ -9859,7 +9859,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -9913,7 +9912,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -9938,7 +9936,9 @@
    "belt",
    "face",
    "hair_crop",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_leather",
+   "under_chain"
   ]
  },
  "hang": {
@@ -9947,8 +9947,10 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10167,7 +10169,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -10364,7 +10365,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -10434,8 +10434,10 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10659,7 +10661,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -10844,7 +10845,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -11089,7 +11089,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -11274,7 +11273,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -11300,8 +11298,10 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ]
  },
  "horsewalk": {
@@ -11527,7 +11527,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -11712,7 +11711,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -11738,8 +11736,10 @@
    "face",
    "hair_crop",
    "kimono_plated",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ]
  },
  "hurt": {
@@ -11749,8 +11749,10 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -12009,7 +12011,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -12236,7 +12237,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -12275,7 +12275,9 @@
    "face",
    "hair_crop",
    "kimono_plated",
-   "slung_shield_round_daedric"
+   "pauldrons_leather",
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12519,7 +12521,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -12647,7 +12648,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -12674,7 +12674,9 @@
    "belt",
    "face",
    "hair_crop",
-   "kimono_plated"
+   "kimono_plated",
+   "pauldrons_leather",
+   "under_chain"
   ],
   "61c35fddce1a": [
    "anticlere_surcoat",
@@ -12893,7 +12895,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -12956,7 +12957,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -12985,8 +12985,10 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
+   "pauldrons_leather",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13245,7 +13247,6 @@
    "pauldrons_fighters",
    "pauldrons_iron",
    "pauldrons_knights",
-   "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
@@ -13467,7 +13468,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -16853,7 +16853,8 @@
    "face",
    "hair_crop",
    "kimono_plated",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -17201,7 +17202,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -17641,7 +17641,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -17668,7 +17667,8 @@
    "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ]
  },
  "pistolshot": {
@@ -18018,7 +18018,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -18044,7 +18043,8 @@
    "face",
    "hair_crop",
    "kimono_plated",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ]
  },
  "pistolwalk": {
@@ -18053,7 +18053,8 @@
    "face",
    "hair_crop",
    "kimono_plated",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18401,7 +18402,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -18428,7 +18428,8 @@
    "belt",
    "face",
    "hair_crop",
-   "kimono_plated"
+   "kimono_plated",
+   "under_chain"
   ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
@@ -18700,7 +18701,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -18993,7 +18993,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -19018,7 +19017,8 @@
    "belt",
    "face",
    "hair_crop",
-   "kimono_plated"
+   "kimono_plated",
+   "under_chain"
   ]
  },
  "play_recorder": {
@@ -19292,7 +19292,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -19317,7 +19316,8 @@
    "belt",
    "face",
    "hair_crop",
-   "kimono_plated"
+   "kimono_plated",
+   "under_chain"
   ]
  },
  "play_tambourine": {
@@ -19591,7 +19591,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -19616,7 +19615,8 @@
    "belt",
    "face",
    "hair_crop",
-   "kimono_plated"
+   "kimono_plated",
+   "under_chain"
   ]
  },
  "pray": {
@@ -20226,7 +20226,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -20265,7 +20264,8 @@
    "mace_mithril",
    "sheath_crossbow_elven_round",
    "slung_shield_round_daedric",
-   "sword_iron_l"
+   "sword_iron_l",
+   "under_chain"
   ]
  },
  "serve": {
@@ -20278,7 +20278,8 @@
    "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20694,7 +20695,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -20728,7 +20728,8 @@
    "face",
    "hair_crop",
    "kimono_plated",
-   "mace_mithril"
+   "mace_mithril",
+   "under_chain"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -21087,7 +21088,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -21647,7 +21647,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -21685,7 +21684,8 @@
    "kimono_plated",
    "mace_mithril",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ]
  },
  "sweep": {
@@ -21736,7 +21736,8 @@
    "face",
    "hair_crop",
    "kimono_plated",
-   "mace_mithril"
+   "mace_mithril",
+   "under_chain"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -22111,7 +22112,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -22149,7 +22149,8 @@
    "face",
    "hair_crop",
    "kimono_plated",
-   "mace_mithril"
+   "mace_mithril",
+   "under_chain"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22530,7 +22531,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -22569,7 +22569,8 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
-   "sword_iron_l"
+   "sword_iron_l",
+   "under_chain"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22939,7 +22940,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -22968,7 +22968,8 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
-   "sword_iron_l"
+   "sword_iron_l",
+   "under_chain"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23338,7 +23339,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -23367,7 +23367,8 @@
    "hair_crop",
    "kimono_plated",
    "mace_mithril",
-   "sword_iron_l"
+   "sword_iron_l",
+   "under_chain"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23737,7 +23738,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -23766,7 +23766,8 @@
    "hair_crop",
    "kimono_plated",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24182,7 +24183,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -24212,7 +24212,8 @@
    "kimono_plated",
    "mace_mithril",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24693,7 +24694,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -24732,7 +24732,8 @@
    "face",
    "hair_crop",
    "kimono_plated",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -25104,7 +25105,6 @@
    "torch_l",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -25131,7 +25131,8 @@
    "belt",
    "face",
    "hair_crop",
-   "kimono_plated"
+   "kimono_plated",
+   "under_chain"
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
@@ -25413,7 +25414,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -25441,7 +25441,8 @@
    "face",
    "hair_crop",
    "kimono_plated",
-   "mace_mithril"
+   "mace_mithril",
+   "under_chain"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25816,7 +25817,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -26146,7 +26146,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
@@ -26170,7 +26169,8 @@
   "b763902ca1ec": [
    "bow_long_steel",
    "face",
-   "hair_crop"
+   "hair_crop",
+   "under_chain"
   ]
  },
  "xbowrun": {
@@ -26178,7 +26178,8 @@
    "face",
    "hair_crop",
    "sheath_crossbow_elven_round",
-   "slung_shield_round_daedric"
+   "slung_shield_round_daedric",
+   "under_chain"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26577,7 +26578,6 @@
    "toga_plated",
    "under_adamantium",
    "under_brotherhood",
-   "under_chain",
    "under_daedric",
    "under_dwarven",
    "under_ebony",
