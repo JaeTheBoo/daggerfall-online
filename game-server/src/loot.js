@@ -87,7 +87,7 @@ export const LOOT_SHED_KEPT_MS = 10 * 60_000;
 /** The fighters a body's sigils are rolled for, as the room's terms carry them. */
 const fightCount = (count) => Math.max(1, Math.min(8, Math.trunc(count) || 1));
 /** Whether a led foe is a watchman: his page asked for him in the watch's own numbers (systems/ledDoor.js). */
-const isWatchman = (foe) => foe.led === true && foe.askN > LED_NUMBERS;
+export const isWatchman = (foe) => foe.led === true && foe.askN > LED_NUMBERS;
 /** Whether a container is a seat's to hear of and take from: every seat's, or its one account's (`only`). */
 const boxIsFor = (box, seat) => box.only == null || box.only === (seat.account ?? seat);
 /** Whose a ledger's answers are: the seat's account and its realm character. A claim's id names nobody here. */

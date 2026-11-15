@@ -10,6 +10,7 @@ import { tallyUse, decline } from './seatEvents.js';
 import { picksOf, snapsOwed } from './seatPicks.js';
 import { frontDoorHeld } from './frontDoors.js';
 import { enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
+import { pocketCrime } from './seatCrimes.js';
 
 /**
  * A `deed` frame off the seat's socket, read (gsDeedLaw.js readGsDeed): one from a seat the server runs no foes for,
@@ -104,6 +105,8 @@ export function seatDeed(room, seat, d, nowMs = performance.now()) {
   if (d.k === 'pp') {
     const r = pickPocket(room, seat, d, nowMs);
     seat.send?.({ t: 'deed', k: 'pp', q: d.q, ok: r?.ok ? 1 : 0, g: r?.g ?? 0, ...(r ? {} : { no: 1 }) });
+    // a townsperson's pocket that failed is a crime its home keeps (seatCrimes.js)
+    pocketCrime(seat, d, r);
     return r;
   }
   const marks = deedsOf(room, seat);

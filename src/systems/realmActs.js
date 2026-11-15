@@ -27,7 +27,7 @@ import { ownMinutes } from './worldTick.js';
 import { stationFeeRefusal } from './stationFeeActs.js';
 import { toldWhile } from './gainGate.js';
 
-/** @typedef {{ ok: boolean, text: string, why?: string | null, half?: any, v?: string }} ActAnswer */
+/** @typedef {{ ok: boolean, text: string, why?: string | null, half?: any, v?: string, cr?: any }} ActAnswer */
 /** A money act's page half, handed the home's gold change (null for none).
  *  @typedef {((gold: { c?: number, p?: number } | null) => any) | null} ActHalf */
 
@@ -86,6 +86,9 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     // the hall's Join asked its own test already, and its review ran its own
     guildJoin: () => null,
     guildReview: () => null,
+    // the court's: the home says whether there is a crime or a trial to answer (courtHeld.js shows its refusal)
+    arrest: () => null,
+    plea: () => null,
   })
 );
 
@@ -222,7 +225,8 @@ function lined(entity, k, a, r, half) {
   });
   const text = half ? '' : mine?.ok ? mine.text : null;
   const v = typeof r.v === 'string' ? { v: r.v } : {};   // a station's voucher, which its work carries
-  return { ok: true, text: landed && text != null ? text : partlyText(), ...(half ? { half: mine } : {}), ...v };
+  const cr = r.cr && typeof r.cr === 'object' ? { cr: r.cr } : {};   // a court's record, which its courtroom shows
+  return { ok: true, text: landed && text != null ? text : partlyText(), ...(half ? { half: mine } : {}), ...v, ...cr };
 }
 
 /**

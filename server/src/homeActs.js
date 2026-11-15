@@ -4,6 +4,7 @@
 // and the home keeps only the ones the act may change. A relay with no judge refuses every act and boots nothing.
 import { ACTS_PER_MINUTE, ACT_MARK_RE, JUDGE_WAIT_MS, JUDGE_KEY_HEADER, JUDGE_PATH, JOURNEY_MINUTES_MOST, actValid, actSetOf, actFrameMax } from '../../src/net/realm/actKinds.js';
 import { GOLD_CHANGE_MOST } from '../../src/net/realm/homeChange.js';
+import { lawArgs, lawKind, lawAnswerOf } from './homeLaw.js';
 
 /** Whether the relay can reach a judge: its binding (or address) and its key. @param {any} env */
 export const judgeOn = (env) =>
@@ -52,7 +53,10 @@ export async function askJudge(env, id, k, a, text) {
       return { ok: false, why: 'judge' };
     const report = out.report && typeof out.report === 'object' && !Array.isArray(out.report) ? { report: out.report } : {};
     const hm = out.hm !== undefined ? { hm: out.hm } : {};
-    return { ok: true, set, ...(out.own ? { own: { ...(out.own.c ? { c: out.own.c } : {}), ...(out.own.p ? { p: out.own.p } : {}) } } : {}), ...hm, ...report };
+    // a court's act answers its record and its trial (homeLaw.js), or it is no answer
+    const court = lawKind(k) ? lawAnswerOf(out) : null;
+    if (lawKind(k) && !court) return { ok: false, why: 'judge' };
+    return { ok: true, set, ...(out.own ? { own: { ...(out.own.c ? { c: out.own.c } : {}), ...(out.own.p ? { p: out.own.p } : {}) } } : {}), ...hm, ...report, ...court };
   } catch {
     return { ok: false, why: 'judge' };
   }
@@ -67,7 +71,7 @@ export const actFrameOk = (raw, m) =>
   raw.length <= actFrameMax(m?.k) && Number.isSafeInteger(m?.n) && (m.m === undefined || (typeof m.m === 'string' && ACT_MARK_RE.test(m.m))) && actValid(m);
 
 /** The acts whose roll the home seeds: the judge rolls a session on the seed, never on anything the page sends. */
-const SEEDED = Object.freeze(['train', 'lesson', 'summon', 'donate', 'rentRoom']);
+const SEEDED = Object.freeze(['train', 'lesson', 'summon', 'donate', 'rentRoom', 'arrest', 'plea']);
 /** The service acts whose seed counts their own kept asks, by their count in `rewardBook` (serviceActs.js BOOK_COUNT). */
 const BOOK_SEEDED = Object.freeze({ summon: 's', donate: 'd', rentRoom: 'r' });
 /** Act `k`'s count in the book `book` (the save's `rewardBook`), 0 for none. @param {string} k @param {any} book */
@@ -107,10 +111,13 @@ const shipNumberNow = () => Date.now() * 1000 + Math.floor(Math.random() * 1000)
  * @param {any} env @param {string} id @param {string} k @param {any} a
  * @param {{ ts: number, owed?: number[] | null, mentor?: number, minutes?: number, sky?: number, at?: string | null, book?: any, rode?: boolean }} home
  */
-export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minutes = 0, sky = 0, at = null, book = null, rode = false }) {
+export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minutes = 0, sky = 0, at = null, book = null, rode = false, law = null }) {
   const own = { ...(a ?? {}) };
   delete own.at;
   if (typeof at === 'string') own.at = at;
+  // the court's words are the home's law book's, and each court rolls on its own count (homeLaw.js)
+  const courts = lawArgs(k, own, law);
+  if (lawKind(k)) return seededArgs(env, id, k, own, courts);
   if (k === 'borrow') {
     own.m = minutes;
     own.c = sky;

@@ -69,6 +69,7 @@ import { rollAtSeat } from './seatRolls.js';
 import { holdWindup, noteSeat, windupWire } from './windups.js';
 import { RoomVitals } from './seatVitals.js';
 import { tallySwing, tallyDodge, tellKill, tallyBackstab, seatBehind, noteChallenge } from './seatEvents.js';
+import { watchStruck } from './seatCrimes.js';
 import { swingFloorOf } from './seatHands.js';
 import { handWeapon } from './seatHand.js';
 import { seatSwing } from './seatSwing.js';
@@ -673,6 +674,8 @@ export class RoomFoes {
     f.entity.health = left > 0 || !f.chained ? Math.max(0, left) : 1;
     if (seat && !f.enc) this.hurt.add(f);
     if (seat) this.vitals.landed(seat, d, nowMs);
+    // a blow on a watchman is a crime the home keeps, and his death a murder (seatCrimes.js)
+    if (seat && d > 0) watchStruck(seat, f, f.entity.health <= 0 && !f.rev);
     // a weapon's blow, a bow's too: what the record's powers give back on one (seatVitals.js weaponLanded)
     if (seat && how.kind !== 'spell') this.vitals.weaponLanded(seat, nowMs, f, dmg, how);
     if (f.entity.health > 0) return d;
