@@ -84,7 +84,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -219,7 +218,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
@@ -309,7 +307,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -400,7 +397,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cb53813e096b": []
+  "cb53813e096b": [
+   "dwynnen_surcoat_drape",
+   "long_skirt_slit_drape",
+   "short_tunic"
+  ]
  },
  "attack_staff": {
   "13b184045a97": [
@@ -476,7 +477,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -601,7 +601,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
@@ -660,7 +659,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
@@ -708,7 +706,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8475f7f25435": []
+  "8475f7f25435": [
+   "dwynnen_surcoat_drape",
+   "long_skirt_slit_drape",
+   "short_tunic"
+  ]
  },
  "attack_sword": {
   "e61effc2884e": [],
@@ -3074,7 +3076,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -3199,7 +3200,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
@@ -3288,7 +3288,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -3325,10 +3324,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "885aa121e547": []
+  "885aa121e547": [
+   "dwynnen_surcoat_drape",
+   "long_skirt_slit_drape",
+   "short_tunic"
+  ]
  },
  "breathe": {
-  "4ca54fa9870f": [],
+  "4ca54fa9870f": [
+   "dwynnen_surcoat_drape",
+   "long_skirt_slit_drape",
+   "short_tunic"
+  ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3423,7 +3430,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -3558,7 +3564,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -3666,7 +3671,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
@@ -3839,7 +3843,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -3964,7 +3967,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
@@ -4024,7 +4026,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -4061,7 +4062,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8489418765b8": []
+  "8489418765b8": [
+   "dwynnen_surcoat_drape",
+   "long_skirt_slit_drape",
+   "short_tunic"
+  ]
  },
  "carry": {
   "147ad2406b1c": [
@@ -4074,7 +4079,6 @@
    "casual_cloak_hooded_drape",
    "casual_pants",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "face_hooded",
    "formal_cloak_drape",
    "formal_tunic",
@@ -4097,12 +4101,14 @@
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
-   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
   ],
-  "4466782b9d0a": []
+  "4466782b9d0a": [
+   "dwynnen_surcoat_drape",
+   "short_tunic"
+  ]
  },
  "cast": {
   "29446f8315d4": [],
@@ -6015,7 +6021,11 @@
   "5088905a12a6": []
  },
  "crouch_walk": {
-  "904ebb38b668": [],
+  "904ebb38b668": [
+   "dwynnen_surcoat_drape",
+   "long_skirt_slit_drape",
+   "short_tunic"
+  ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6120,7 +6130,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -6255,7 +6264,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
@@ -6449,7 +6457,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -6578,7 +6585,10 @@
   ]
  },
  "dance": {
-  "98a6aa422765": [],
+  "98a6aa422765": [
+   "dwynnen_surcoat_drape",
+   "short_tunic"
+  ],
   "b873871fa881": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6589,7 +6599,6 @@
    "casual_cloak_hooded_drape",
    "casual_pants",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "face_hooded",
    "formal_cloak_drape",
    "formal_tunic",
@@ -6611,7 +6620,6 @@
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
-   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
@@ -6738,7 +6746,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -6873,7 +6880,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_daedric",
@@ -7104,7 +7110,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -7220,7 +7225,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "dwynnen_surcoat_drape",
+   "long_skirt_slit_drape",
+   "short_tunic"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7233,7 +7242,6 @@
    "casual_cloak_hooded_drape",
    "casual_pants",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "face_hooded",
    "formal_cloak_drape",
    "formal_tunic",
@@ -7256,12 +7264,14 @@
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
-   "short_tunic",
    "short_tunic_drape",
    "tall_boots",
    "vest"
   ],
-  "43badc39eaa8": []
+  "43badc39eaa8": [
+   "dwynnen_surcoat_drape",
+   "short_tunic"
+  ]
  },
  "fallen": {
   "9ef7a7f312f0": [],
@@ -8966,7 +8976,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -9091,7 +9100,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
@@ -9228,7 +9236,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "slung_shield_buckler_adamantium",
@@ -9311,7 +9318,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f60ba0107871": []
+  "f60ba0107871": [
+   "dwynnen_surcoat_drape",
+   "long_skirt_slit_drape",
+   "short_tunic"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
@@ -9387,7 +9398,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -9512,7 +9522,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
@@ -9571,7 +9580,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -9610,7 +9618,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "72d1b26b5cd3": []
+  "72d1b26b5cd3": [
+   "dwynnen_surcoat_drape",
+   "long_skirt_slit_drape",
+   "short_tunic"
+  ]
  },
  "gunwalk": {
   "52383aa33faf": [
@@ -9686,7 +9698,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -9811,7 +9822,6 @@
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
-   "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
    "mage_gloves",
@@ -9870,7 +9880,6 @@
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
-   "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
@@ -9909,7 +9918,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "582e054ad6dc": []
+  "582e054ad6dc": [
+   "dwynnen_surcoat_drape",
+   "long_skirt_slit_drape",
+   "short_tunic"
+  ]
  },
  "hang": {
   "0a596047685f": [],
