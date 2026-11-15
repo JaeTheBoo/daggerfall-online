@@ -62098,13 +62098,13 @@
      },
      "jump": {
       "cell": [
-       166,
-       123
+       154,
+       116
       ],
       "frames": 3,
       "root": [
-       83,
-       120
+       77,
+       113
       ]
      },
      "march": {
@@ -114553,10 +114553,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "mace_adamantium_l": [
      "twinguard",

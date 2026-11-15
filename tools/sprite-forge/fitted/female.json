@@ -723,7 +723,9 @@
   "94050953c0b3": []
  },
  "attack_sword": {
-  "bd396df9966b": [],
+  "bd396df9966b": [
+   "mace_adamantium"
+  ],
   "eeef87aae44e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -940,7 +942,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -1147,7 +1148,9 @@
   ]
  },
  "block": {
-  "4bc4bf9eb9a9": [],
+  "4bc4bf9eb9a9": [
+   "mace_adamantium"
+  ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1364,7 +1367,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -3623,7 +3625,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -3763,7 +3764,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -3801,7 +3801,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f659c465e880": []
+  "f659c465e880": [
+   "mace_adamantium",
+   "thunderlock_gilded"
+  ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [],
@@ -4677,7 +4680,10 @@
   "f2ceb88f3f6b": []
  },
  "chop": {
-  "22c3e1a03739": [],
+  "22c3e1a03739": [
+   "mace_adamantium",
+   "thunderlock_gilded"
+  ],
   "9bffab3d669e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4915,7 +4921,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -5055,7 +5060,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -5795,7 +5799,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -6114,7 +6117,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c9cd1cb3fa1": []
+  "9c9cd1cb3fa1": [
+   "mace_adamantium"
+  ]
  },
  "crouch_walk": {
   "a3820ae6be25": [
@@ -6364,7 +6369,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -6683,7 +6687,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fcdcfc6301cf": []
+  "fcdcfc6301cf": [
+   "mace_adamantium"
+  ]
  },
  "dance": {
   "194280081d0e": [],
@@ -6730,7 +6736,10 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "mace_adamantium",
+   "thunderlock_gilded"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6994,7 +7003,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -7301,7 +7309,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -7649,7 +7656,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -7956,7 +7962,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -7994,7 +7999,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "mace_adamantium",
+   "thunderlock_gilded"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
@@ -8257,7 +8265,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -8430,7 +8437,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "48698fee878d": []
+  "48698fee878d": [
+   "mace_adamantium"
+  ]
  },
  "gunready": {
   "0338ce357503": [
@@ -8707,7 +8716,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -8735,10 +8743,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "73fe240fde53": []
+  "73fe240fde53": [
+   "thunderlock_gilded"
+  ]
  },
  "gunreload": {
-  "7f7c811c7bc3": [],
+  "7f7c811c7bc3": [
+   "thunderlock_gilded"
+  ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9013,7 +9025,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -9043,7 +9054,9 @@
   ]
  },
  "gunrun": {
-  "7cbaf511a6cb": [],
+  "7cbaf511a6cb": [
+   "thunderlock_gilded"
+  ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9440,7 +9453,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -9470,7 +9482,9 @@
   ]
  },
  "gunshot": {
-  "07c57a8cc3cd": [],
+  "07c57a8cc3cd": [
+   "thunderlock_gilded"
+  ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9745,7 +9759,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -9775,7 +9788,9 @@
   ]
  },
  "gunwalk": {
-  "590a085e4006": [],
+  "590a085e4006": [
+   "thunderlock_gilded"
+  ],
   "7730b84702aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10050,7 +10065,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -11904,7 +11918,10 @@
   ]
  },
  "hurt": {
-  "d70800b47753": [],
+  "d70800b47753": [
+   "mace_adamantium",
+   "thunderlock_gilded"
+  ],
   "dbe018189fec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12142,7 +12159,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -12394,7 +12410,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -13392,7 +13407,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -13678,7 +13692,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a218c694ec9c": []
+  "a218c694ec9c": [
+   "mace_adamantium"
+  ]
  },
  "idle_bow": {
   "1cfb45cffc0f": [
@@ -14446,7 +14462,9 @@
   "dbfe10da5e71": []
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "mace_adamantium"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14694,7 +14712,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -15557,7 +15574,9 @@
   ]
  },
  "march": {
-  "85f67ae39cb3": [],
+  "85f67ae39cb3": [
+   "mace_adamantium"
+  ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15774,7 +15793,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -16186,7 +16204,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -16326,7 +16343,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -16364,7 +16380,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d76b7acb77d0": []
+  "d76b7acb77d0": [
+   "mace_adamantium",
+   "thunderlock_gilded"
+  ]
  },
  "parry_bow": {
   "3d48d4252cc3": [
@@ -20181,7 +20200,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -20544,7 +20562,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "mace_adamantium"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -21006,7 +21026,9 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "mace_adamantium"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21223,7 +21245,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -21681,7 +21702,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -21944,7 +21964,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -21982,7 +22001,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "mace_adamantium",
+   "thunderlock_gilded"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22030,7 +22052,10 @@
   "935fcebc7e47": []
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "mace_adamantium",
+   "thunderlock_gilded"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22268,7 +22293,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -22408,7 +22432,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -22685,7 +22708,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -22831,7 +22853,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -22869,7 +22890,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "mace_adamantium",
+   "thunderlock_gilded"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -23098,7 +23122,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -23273,10 +23296,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "mace_adamantium"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "mace_adamantium"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23503,7 +23530,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -23906,7 +23932,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -24081,7 +24106,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "mace_adamantium"
+  ]
  },
  "vault": {
   "91eb88113a05": [],
@@ -24771,7 +24798,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -25057,7 +25083,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "mace_adamantium"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -26017,7 +26045,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -26157,7 +26184,6 @@
    "tall_boots",
    "thigh_plates",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -26195,7 +26221,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "mace_adamantium",
+   "thunderlock_gilded"
+  ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [],
