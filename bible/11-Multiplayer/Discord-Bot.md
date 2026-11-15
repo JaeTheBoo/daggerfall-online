@@ -101,6 +101,41 @@ Discord offers as they are typed; a tag can be kept to some roles.
 daily or weekly at a time in UTC. Each is sent once a time it falls due (`announce_sent`); a missed minute is caught up,
 but one more than a quarter hour late is skipped. It mentions only the role or everyone its settings name.
 
+**Giveaways** (`server-bot/src/botGiveaways.js`). `/giveaway start | end | reroll`, or the panel: a card with an Enter
+button (pressed again to leave), an optional role required to enter, ended by the clock or by hand. Winners are drawn
+with the platform's secure random source, each entry equally likely; a reroll leaves out the last winners where
+enough entered. Only the winners are mentioned.
+
+**Polls and suggestions** (`server-bot/src/botPolls.js`). `/poll` and the panel post Discord's own poll, two to ten
+answers. `/suggest` posts a card with two votes; staff (Manage Messages) press Take it or Decline, and the card shows
+who did. Nothing is stored: the card carries its state.
+
+**Starboard** (`server-bot/src/botStarboard.js`). A message with enough of the set emoji is shown again in the starboard
+channel with its count, edited as the count moves and taken down below the threshold (`starboard_posts`). The author's
+own star counts only where the settings say.
+
+**Tickets** (`server-bot/src/botTickets.js`). A posted button opens `ticket-<n>`, a channel hidden from everyone but
+the member, the staff roles and the bot, up to a set number open a member. `/ticket add | remove` changes who sees it.
+The member or staff close it: its messages go to the log channel as a file, then the channel is deleted.
+
+**Birthdays** (`server-bot/src/botBirthdays.js`). `/birthday set | remove`. On the day, at the set hour in UTC, the bot
+wishes the member well, mentioning only them, and gives the day's role, taken back the next day. 29 February is kept on
+the 28th in other years.
+
+**Voice rooms** (`server-bot/src/botTempVoice.js`). Joining the hub channel makes the member a voice room they manage
+and moves them in; the room is deleted when the Gateway's cache shows it empty (`temp_voice`).
+
+**Invites** (`server-bot/src/botInvites.js`). Each invite's use count is kept in the Gateway's cache; on a join the one
+whose count rose is the one used (`invite_joins`). `/invites` counts a member's; the panel lists the top inviters.
+
+**Stat channels** (`server-bot/src/botStats.js`). Channel names with live numbers (`{members}`, `{roles}`,
+`{channels}`), renamed every ten minutes and only when the name changed, within Discord's limit of two renames in ten
+minutes.
+
+**Feeds** (`server-bot/src/botSocials.js`). New YouTube videos and RSS or Atom posts, read every ten minutes. The first
+read only marks where a feed stands (`social_seen`); after that each new item is posted, oldest first, five at most a
+read, mentioning only the role it names.
+
 ## The panel
 
 **Sign-in** (`server-bot/src/botAuth.js`). Discord OAuth2 with PKCE and the `identify` scope alone. The bot reads who the
@@ -171,6 +206,11 @@ Daggerfall Unity has no Discord bot and no online service; none of this is a DFU
 - `server-bot/src/botWelcome.js`, `server-bot/src/botLevels.js`, `server-bot/src/botRoleMenus.js`,
   `server-bot/src/botTags.js`, `server-bot/src/botAnnounce.js`, `src/bot/communityShape.js`,
   `server-bot/migrations/0004_community.sql` - the community modules; `test/server/botcommunity.test.js`
+- `server-bot/src/botGiveaways.js`, `server-bot/src/botPolls.js`, `server-bot/src/botStarboard.js`,
+  `server-bot/src/botTickets.js`, `server-bot/src/botBirthdays.js`, `server-bot/src/botTempVoice.js`,
+  `server-bot/src/botInvites.js`, `server-bot/src/botStats.js`, `server-bot/src/botSocials.js`,
+  `src/bot/engagementShape.js`, `server-bot/migrations/0005_engagement.sql` - the engagement modules;
+  `test/server/botengagement.test.js`
 - `panel/index.html`, `src/panel/` - the panel; `test/panel/panel.test.js`
 - `.github/workflows/bot-deploy.yml`, `tools/botSetup.mjs` - the deploy; `test/server/botdeploy.test.js`
 - `test/botRig.mjs` - the rig: a D1, a fake Discord, signed interactions, the Gateway and the account service
@@ -180,4 +220,7 @@ Daggerfall Unity has no Discord bot and no online service; none of this is a DFU
 - The Privacy Policy does not yet name what the bot keeps: a signed-in person's Discord id, name and avatar, the audit
   log, moderation cases, and a week of messages' words where logs are on. Adding it re-dates the policy, which is the
   owner's call.
-- The modules to come: engagement, and the game's own features through the bot.
+- The game's own features through the bot are still to come.
+- Twitch alerts need a Twitch application's client id and secret; until the owner adds them, feeds cover YouTube and
+  RSS only.
+- Music is not offered: a Worker cannot carry Discord's voice connection.

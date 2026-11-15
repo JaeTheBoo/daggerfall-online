@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 
 import { welcomeModule } from '../../server-bot/src/botWelcome.js';
 import { levelOf, levelsModule, publicBoard, rewardRoles, xpToNext } from '../../server-bot/src/botLevels.js';
-import { applyChoice, emojiOf, menuMessage, roleMenusModule } from '../../server-bot/src/botRoleMenus.js';
+import { applyChoice, menuMessage, roleMenusModule } from '../../server-bot/src/botRoleMenus.js';
+import { emojiOf } from '../../server-bot/src/botKit.js';
 import { tagsModule } from '../../server-bot/src/botTags.js';
 import { announceModule, announcement, lastDue } from '../../server-bot/src/botAnnounce.js';
 import { GUILD, MOD_ROLE, TARGET, TEXT_CHANNEL, interactionFrom, standGateway } from '../botRig.mjs';

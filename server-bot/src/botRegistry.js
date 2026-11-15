@@ -11,6 +11,15 @@ import { levelsModule } from './botLevels.js';
 import { roleMenusModule } from './botRoleMenus.js';
 import { tagsModule } from './botTags.js';
 import { announceModule } from './botAnnounce.js';
+import { giveawaysModule } from './botGiveaways.js';
+import { pollsModule, suggestModule } from './botPolls.js';
+import { starboardModule } from './botStarboard.js';
+import { ticketsModule } from './botTickets.js';
+import { birthdaysModule } from './botBirthdays.js';
+import { tempVoiceModule } from './botTempVoice.js';
+import { invitesModule } from './botInvites.js';
+import { statsModule } from './botStats.js';
+import { socialsModule } from './botSocials.js';
 
 /**
  * A module's server side. Each part is optional. `events` run only in a server where the module is on, and get its
@@ -30,6 +39,16 @@ export const SERVER_MODULES = Object.freeze(
     roleMenusModule,
     tagsModule,
     announceModule,
+    giveawaysModule,
+    pollsModule,
+    starboardModule,
+    ticketsModule,
+    suggestModule,
+    birthdaysModule,
+    tempVoiceModule,
+    invitesModule,
+    statsModule,
+    socialsModule,
   ]),
 );
 /** @typedef {import('./botKit.js').BotCtx} BotCtx */

@@ -282,6 +282,15 @@ export function guildDiscord() {
       state.edits.push({ original: true, ...body });
       return ok({});
     }],
+    ['POST', /^\/guilds\/\d+\/channels$/, (m, body) => {
+      const id = String(800_000_000_000_000_000n + BigInt(state.channels.size));
+      state.channels.set(id, { id, ...body });
+      return ok({ id, ...body });
+    }],
+    ['DELETE', /^\/channels\/(\d+)$/, (m) => {
+      state.gone = [...(state.gone ?? []), m[1]];
+      return state.channels.delete(m[1]) ? ok({ id: m[1] }) : gone(10003);
+    }],
     ['GET', /^\/channels\/(\d+)$/, (m) => (state.channels.has(m[1]) ? ok(state.channels.get(m[1])) : gone(10003))],
     ['PATCH', /^\/channels\/(\d+)$/, (m, body) => {
       const channel = state.channels.get(m[1]);

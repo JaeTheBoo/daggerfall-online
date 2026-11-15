@@ -10,17 +10,12 @@ import {
   botUserId,
   colorOf,
   embed,
+  emojiOf,
   escapeText,
   postTo,
   privateReply,
 } from './botKit.js';
 
-/** A menu's emoji as Discord's component takes it: a custom one by id, a plain one by its character. @param {string} text */
-export function emojiOf(text) {
-  const custom = /^<(a?):(\w+):(\d+)>$/.exec(text.trim());
-  if (custom) return { id: custom[3], name: custom[2], animated: custom[1] === 'a' };
-  return text.trim() ? { name: text.trim() } : null;
-}
 /** The emoji as a reaction's address takes it. @param {{ id?: string, name: string }} emoji */
 const reactionKey = (emoji) => encodeURIComponent(emoji.id ? `${emoji.name}:${emoji.id}` : emoji.name);
 /** Whether a reaction is this option's. @param {any} reacted @param {string} text */

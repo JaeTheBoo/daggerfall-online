@@ -75,6 +75,12 @@ export function embed(card) {
   };
 }
 
+/** An emoji as Discord's components take it: a custom one by id, a plain one by its character. @param {string} text */
+export function emojiOf(text) {
+  const custom = /^<(a?):(\w+):(\d+)>$/.exec(text.trim());
+  if (custom) return { id: custom[3], name: custom[2], animated: custom[1] === 'a' };
+  return text.trim() ? { name: text.trim() } : null;
+}
 /** `#8a5a2b` as Discord's colour number, or the bot's own. @param {string} hex */
 export const colorOf = (hex) => (/^#[0-9a-fA-F]{6}$/.test(hex) ? parseInt(hex.slice(1), 16) : 0x8a5a2b);
 
