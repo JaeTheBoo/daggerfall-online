@@ -12262,7 +12262,11 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "bow_long_silver",
+   "hood",
+   "slung_shield_kite_plain"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12297,7 +12301,6 @@
    "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
-   "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
    "bow_short_daedric",
@@ -12471,7 +12474,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -12600,7 +12602,6 @@
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
-   "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
@@ -12662,7 +12663,9 @@
   ]
  },
  "hurt_staff": {
-  "537db983e46c": [],
+  "537db983e46c": [
+   "hood"
+  ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12845,7 +12848,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -12970,14 +12972,19 @@
   ]
  },
  "idle": {
-  "87e1f6bba91c": [],
+  "87e1f6bba91c": [
+   "axe",
+   "hood",
+   "mace_adamantium",
+   "sheath_crossbow_dwarven_round",
+   "slung_shield_kite_plain"
+  ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -13184,7 +13191,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -13202,7 +13208,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -13308,7 +13313,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -13407,7 +13411,6 @@
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
-   "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
@@ -13524,7 +13527,6 @@
    "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
-   "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
    "bow_short_daedric",
@@ -13698,7 +13700,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -13827,7 +13828,6 @@
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
-   "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
@@ -13887,7 +13887,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "bow_long_silver",
+   "hood",
+   "slung_shield_kite_plain"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -14072,7 +14076,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -14195,7 +14198,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "hood"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
@@ -14245,7 +14250,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -14462,7 +14466,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -14480,7 +14483,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
    "mace_daedric_l",
@@ -14595,7 +14597,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -14694,7 +14695,6 @@
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
-   "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
@@ -14759,7 +14759,6 @@
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
-   "sword_steel_l",
    "tall_boots",
    "tights",
    "toga",
@@ -14799,7 +14798,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "axe",
+   "hood",
+   "mace_adamantium",
+   "sheath_crossbow_dwarven_round",
+   "slung_shield_kite_plain",
+   "sword_steel_l"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -15068,7 +15074,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -15169,7 +15174,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -15268,7 +15272,6 @@
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
-   "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
@@ -15327,7 +15330,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "hood",
+   "sheath_crossbow_dwarven_round",
+   "slung_shield_kite_plain"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -15522,7 +15529,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -15540,7 +15546,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -15713,17 +15718,23 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "hood",
+   "mace_adamantium"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "axe",
+   "hood",
+   "mace_adamantium"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -15930,7 +15941,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -15948,7 +15958,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -16128,7 +16137,10 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "bow_long_silver",
+   "hood"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16163,7 +16175,6 @@
    "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
-   "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
    "bow_short_daedric",
@@ -16337,7 +16348,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -16452,7 +16462,10 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "hood",
+   "slung_shield_kite_plain"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16635,7 +16648,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -16766,7 +16778,6 @@
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
-   "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
@@ -16827,7 +16838,10 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "hood",
+   "slung_shield_kite_plain"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17010,7 +17024,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -17141,7 +17154,6 @@
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
-   "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
@@ -17384,7 +17396,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -17488,7 +17499,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -17587,7 +17597,6 @@
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
-   "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
@@ -17646,7 +17655,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c20c7171abef": []
+  "c20c7171abef": [
+   "hood",
+   "sheath_crossbow_dwarven_round",
+   "slung_shield_kite_plain"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
@@ -17831,7 +17844,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -17962,7 +17974,6 @@
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
-   "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
@@ -18021,10 +18032,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "76f53b9b1836": []
+  "76f53b9b1836": [
+   "hood",
+   "slung_shield_kite_plain"
+  ]
  },
  "pistolwalk": {
-  "35fb4c6f8696": [],
+  "35fb4c6f8696": [
+   "hood",
+   "slung_shield_kite_plain"
+  ],
   "6f6e6797252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18207,7 +18224,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -18338,7 +18354,6 @@
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
-   "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
