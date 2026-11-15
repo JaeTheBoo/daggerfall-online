@@ -24715,6 +24715,8 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "casual_dress_plated",
+   "sheath_crossbow_elven",
+   "slung_shield_round_adamantium",
    "strapless_dress"
   ],
   "ff0ce5f749a3": [
@@ -24990,7 +24992,6 @@
    "sandals",
    "sash",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -25056,7 +25057,6 @@
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
-   "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
@@ -25425,6 +25425,7 @@
  "warcry": {
   "0ab63d1e110b": [
    "casual_dress_plated",
+   "mace_silver",
    "strapless_dress"
   ],
   "39c1917ff8dc": [
@@ -25665,7 +25666,6 @@
    "mace_iron",
    "mace_mithril",
    "mace_orcish",
-   "mace_silver",
    "mace_steel",
    "mage_belt",
    "mage_gloves",
@@ -26163,6 +26163,9 @@
  "xbowrun": {
   "6a030c12be43": [
    "casual_dress_plated",
+   "sheath_crossbow_elven",
+   "sheath_crossbow_iron_round",
+   "slung_shield_round_adamantium",
    "strapless_dress"
   ],
   "6b9e8aff8e6a": [
@@ -26443,7 +26446,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -26451,7 +26453,6 @@
    "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
-   "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
@@ -26530,7 +26531,6 @@
    "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
-   "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
