@@ -2,8 +2,8 @@
   {
     "name": "PARTY-LOOT-pile-base-reads-the-players-luck",
     "file": "src/scenes/roomBaseRoll.js",
-    "old": "  const pileTerms = { rolls, level: terms.lv, gender, luck: ROOM_BASE_LUCK, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND };",
-    "new": "  const pileTerms = { rolls, level: terms.lv, gender, luck: undefined, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND };",
+    "old": "  const pileTerms = { rolls, level: terms.lv, gender, luck: ROOM_BASE_LUCK, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND, roller: roomRoller(terms.lv, gender) };",
+    "new": "  const pileTerms = { rolls, level: terms.lv, gender, luck: undefined, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND, roller: roomRoller(terms.lv, gender) };",
     "tests": [
       "test/systems/partyloot.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "PARTY-LOOT-pile-base-at-the-players-level",
     "file": "src/scenes/roomBaseRoll.js",
-    "old": "  const pileTerms = { rolls, level: terms.lv, gender, luck: ROOM_BASE_LUCK, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND };",
-    "new": "  const pileTerms = { rolls, level: undefined, gender, luck: ROOM_BASE_LUCK, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND };",
+    "old": "  const pileTerms = { rolls, level: terms.lv, gender, luck: ROOM_BASE_LUCK, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND, roller: roomRoller(terms.lv, gender) };",
+    "new": "  const pileTerms = { rolls, level: undefined, gender, luck: ROOM_BASE_LUCK, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND, roller: roomRoller(terms.lv, gender) };",
     "tests": [
       "test/systems/partyloot.test.js"
     ]

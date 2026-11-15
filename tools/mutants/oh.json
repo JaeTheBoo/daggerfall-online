@@ -740,9 +740,9 @@
   },
   {
     "name": "OH-E-bonus-wrong-column",
-    "file": "src/scenes/ohLootHost.js",
-    "old": "    addBonusMagicLoot(lootMatrix(key).MI, items, () => {",
-    "new": "    addBonusMagicLoot(lootMatrix(key).WP, items, () => {",
+    "file": "src/systems/loot/abyssLoot.js",
+    "old": "  addBonusMagicLoot(lootMatrix(key).MI, items, () => {",
+    "new": "  addBonusMagicLoot(lootMatrix(key).WP, items, () => {",
     "tests": [
       "test/scenes/oh_abyss.test.js"
     ]
@@ -951,8 +951,8 @@
   {
     "name": "OH-F-B3-pile-untagged",
     "file": "src/systems/loot/loot.js",
-    "old": "  if (lootTableKey !== '-')\n    raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, where, quarters });",
-    "new": "  if (lootTableKey !== '-') raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, quarters });",
+    "old": "  if (lootTableKey !== '-')\n    raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, where, quarters, roller });",
+    "new": "  if (lootTableKey !== '-') raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, quarters, roller });",
     "tests": [
       "test/scenes/oh_abyss.test.js",
       "test/systems/rri2_realism.test.js"

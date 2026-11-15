@@ -24,6 +24,7 @@ import { GS_LOOT_NUMBER_MAX } from '../../src/net/gsWire.js';
 import { EVENT_STANDING_MAX, EVENT_ASKS_PER_WINDOW, EVENT_ASKS_WINDOW_MS, EVENT_ROLE_CHIEF } from '../../src/net/eventKillLaw.js';
 import { streetRevenant, heldRevenant, revenantCarried } from './ledRevenant.js';
 import { undercroftHallNear } from '../../src/world/arena/arenaUndercroft.js';
+import { drownedSpawn, abyssFires } from './abyssFoes.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
 export const ASK_FEET_SLACK_M = 2;
@@ -108,6 +109,8 @@ export class RestEncounters {
     this.eventStandsAt = new Map();
     /** The dungeon's own campfires, laid out on the first ask. */
     this.fires = null;
+    /** How many rest encounters the room has rolled in an abyss, which numbers each as its page numbers a spawn. */
+    this.abyssSpawns = 0;
     /** Whether the cap has forgotten a body, which a client may still hold. */
     this.shed = false;
     this.stood = 0;
@@ -199,6 +202,8 @@ export class RestEncounters {
       cold: dungeonTier(location) === 'super',
     });
     this.fires = plan.doorFire ? [plan.doorFire, ...plan.fires] : plan.fires;
+    // an abyss takes its light fixtures, and the fires go with a hearth that burns in one
+    if (this.room.level.abyss) this.fires = abyssFires(dungeon.blocks, this.fires, plan.fires.length);
     return this.fires;
   }
 
@@ -458,7 +463,10 @@ export class RestEncounters {
     const level = Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(seat.level ?? this.room.playerLevel) || 1));
     const dungeonType = this.room.level.location?.mapTableData?.dungeonType;
     const t = chooseRandomEnemy({ ...this.room.place, dungeonType, playerLevel: level }, this.room.rolls);
-    return t === -1 || !ENEMY_BASICS[t] ? null : t;
+    if (t === -1 || !ENEMY_BASICS[t]) return null;
+    // an Ocean Hole's abyss destroys a flame foe it spawns and may make another one of the deep's, by its count of spawns
+    const abyss = this.room.level.abyss;
+    return abyss ? drownedSpawn(t, abyss.pit, ++this.abyssSpawns) : t;
   }
 
   /**

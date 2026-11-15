@@ -47,8 +47,9 @@ export class KeptRooms {
 export function keepRoom(foes) {
   if (!foes?.laidOut) return null;
   const wall = Math.trunc(foes.loot.clock());
+  // a foe an abyss destroyed is its build's own, dead again on every build, and has no hour to keep
   const dead = foes.foes
-    .filter((f) => f.dead)
+    .filter((f) => f.dead && !f.src?.abyssGone)
     .map((f) => [f.i, f.t, Number.isFinite(f.killedWall) ? f.killedWall : wall - Math.max(0, foes.nowMs - f.killedMs), [...f.ai.feet]]);
   // `w`: when it was kept, so a keep older than one the room's memory read is not taken over it (rooms.js offer)
   return { level: foes.playerLevel, until: wall + foes.respawnMs, w: wall, dead, boxes: foes.loot.keep() };

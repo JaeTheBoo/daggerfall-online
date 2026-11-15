@@ -41,6 +41,7 @@ import { LOOT_LIST_MAX } from '../../src/systems/loot/loot.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { pieceWealth } from '../../server-account/src/judge.js';
 import { asOnlinePage, lootReady } from './lootRolls.js';
+import { inAbyss } from './abyssLoot.js';
 import { stockSheet } from './character.js';
 import { isRealRound } from './shots.js';
 import { castsOnUse } from './itemSpells.js';
@@ -316,7 +317,8 @@ export class RoomLoot {
       const src = mark ? { ...foe.src, champion: mark.champion ?? undefined, eliteFoe: mark.elite } : foe.src;
       holder = { foe: { entity: foe.entity, mobileType: foe.t, src, eliteFoe: !!mark?.elite } };
     }
-    box.base = asOnlinePage(() => rollContainerBase(/** @type {any} */ (this.place), holder, name, box.terms));
+    // an Ocean Hole's abyss's lists take its upgrade, as its page's do
+    box.base = asOnlinePage(() => inAbyss(!!this.foes.level?.abyss, () => rollContainerBase(/** @type {any} */ (this.place), holder, name, box.terms)));
     this.rolled++;
     // a bare body's list is rolled as any other's, and every place of it is gone
     if (box.bare) box.base.items.forEach((_, p) => box.state.taken.add(p));

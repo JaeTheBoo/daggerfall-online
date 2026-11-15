@@ -99,8 +99,7 @@ export function matchesRecallAnchor(binding, anchor) {
  * @param {() => boolean} deps.terrainReady - the stream settled where the teleport put it (!IsInit, !IsRepositioningPlayer)
  * @param {(text: string, seconds: number) => void} deps.hud
  * @param {() => number[]} deps.roster - UnderwaterEnemySpawner.GetEnemyRoster
- * @param {() => number} deps.nowSeconds - Time.time
- * @param {() => boolean} [deps.online] - whether the page is online, where the abyss is a room every player shares
+ * @param {() => number} deps.nowSeconds - Time.time @param {() => boolean} [deps.online] - whether the abyss is a shared room
  */
 export function createOceanHolesAbyss(deps) {
   const { settings, maps, siteLinks, isMainStoryDungeon, gps, teleportToWorld, renameGps, player, modes, pitEntrance, oceanSurfaceY,

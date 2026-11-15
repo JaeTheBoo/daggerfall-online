@@ -3942,8 +3942,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
    *  PLAYER's level and gender, the pile trio, the rarity roll at the dungeon's tier). */
   // PARTY-LOOT: every term of the roll is an argument - the player's own by default (offline, DFU's: the PLAYER's level
   // and gender, their Luck, their Renown, their finders, Math.random), the room's for a room's shared base (roomPileBase)
-  function rollPileItems({ rolls = Math.random, level = effectiveLevel(playerEntity), gender = playerEntity.gender, luck = liveStat(playerEntity, 'luck'), quarters = undefined, find = undefined } = {}) {
-    return rollPileLoot(_lootPlace, { rolls, level, gender, luck, quarters, find });
+  function rollPileItems({ rolls = Math.random, level = effectiveLevel(playerEntity), gender = playerEntity.gender, luck = liveStat(playerEntity, 'luck'), quarters = undefined, find = undefined, roller = undefined } = {}) {
+    return rollPileLoot(_lootPlace, { rolls, level, gender, luck, quarters, find, roller });
   }
   for (const { marker: m, pos, isFixed, stopKey } of lootPileMarkers(dungeon.blocks)) {
     // PARTY-LOOT: online, the picture a random pile wears is the room's too - drawn off its place in the room (every

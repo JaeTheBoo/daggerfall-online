@@ -82,6 +82,7 @@ import { chargeAt } from './seatCharge.js';
 import { standElite } from './eliteStand.js';
 import { isArenaUndercroft } from '../../src/world/arena/arenaCity.js';
 import { undercroftPopulation, undercroftFoes } from '../../src/world/arena/arenaUndercroft.js';
+import { drownFoes } from './abyssFoes.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -205,7 +206,8 @@ export class RoomFoes {
   async _stand(playerLevel) {
     this.playerLevel = playerLevel;
     const { dungeon, location } = this.level;
-    const blocks = dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.layout.waterLevel, originX: b.originX, originZ: b.originZ }));
+    // an abyss's foes are drawn by the water its blocks were laid out with, before its flood
+    const blocks = dungeon.blocks.map((b) => ({ markers: b.layout.markers, waterLevel: b.laidWaterLevel ?? b.layout.waterLevel, originX: b.originX, originZ: b.originZ }));
     // A building has no blocks and lays out none: every foe in it is one a page asked for.
     const laid = blocks.length ? collectDungeonEnemies(blocks, { ...this.place, dungeonType: location.mapTableData.dungeonType, playerLevel, alternate: false }) : [];
     // the arena's undercroft stands its hall's chained beasts and, past the hall's reach, the layout's own foes
@@ -216,6 +218,8 @@ export class RoomFoes {
     this.spells.book = (await magicFiles({ arena2: this.level.arena2 ?? null, log: this.log }))?.spellsByIndex ?? null;
     // The marks are picked before the build, so each foe wears its own as it stands.
     this.loot.mark(list);
+    // an Ocean Hole's abyss destroys its flame foes and gives the deep some of the rest, after the marks as its page does
+    if (this.level.abyss) drownFoes(list, this.level.abyss.pit);
     const built = [];
     for (const e of list) {
       try {
@@ -227,6 +231,8 @@ export class RoomFoes {
       }
     }
     built.forEach((f, i) => (f.i = i));
+    // a destroyed foe is dead from the first, with no body, no killer and no hour to rise at, so no keep stamps it
+    for (const f of built) if (f.src.abyssGone) Object.assign(f, { dead: true, killedMs: -Infinity, killedBy: null }).entity.health = 0;
     if (this.kept) restoreDead(built, this.kept);
     this.foes = built;
     await this.loot.laidOut();

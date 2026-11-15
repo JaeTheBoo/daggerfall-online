@@ -59,7 +59,8 @@ test('made dungeons: a Bay spawn\'s id is the world\'s spawn lane over its pixel
     assert.deepEqual(spawnBayPixel(id), [px, py], `the id names its pixel ${px},${py}`);
   }
   const abyss = ((0x600 << 20) | 1234) >>> 0;
-  for (const id of [abyss, seaVaultRoomMapId(3, 4), 131233, 1548576, 0, -1, 1.5, 2 ** 40]) {
+  assert.deepEqual([madeDungeonId(abyss), spawnBayPixel(abyss)], [true, null], 'an abyss the port makes is no spawn');
+  for (const id of [seaVaultRoomMapId(3, 4), 131233, 1548576, 0, -1, 1.5, 2 ** 40]) {
     assert.equal(madeDungeonId(id), false, String(id));
     assert.equal(spawnBayPixel(id), null, String(id));
   }

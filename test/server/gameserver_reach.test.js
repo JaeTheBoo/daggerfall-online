@@ -81,8 +81,10 @@ test('reach: the relay leaves an instance\'s layout foes to the server only wher
   assert.equal(gsWholeRoom('dungeon:m211207'), true, 'the arena\'s undercroft, which the server builds whole');
   // a public room is the server's at any reach, as it was
   assert.equal(gsRunsLayout(on, `dungeon:m${MEDIUM_ID}.m`), true);
-  // the port's own dungeons are no MAPS.BSA dungeon, in an instance as in public
-  for (const base of ['dungeon:m1548576', `dungeon:m${0x600 * 0x100000 + 5}`, `dungeon:m${0x729 * 0x100000 + 5}`, 'dungeon:m700000'])
+  // a sea vault and an id past MAPS.BSA's lanes are no dungeon the server builds, in an instance as in public
+  for (const base of ['dungeon:m1548576', `dungeon:m${0x600 * 0x100000 + 500005}`, `dungeon:m${0x729 * 0x100000 + 5}`, 'dungeon:m700000'])
     assert.equal(gsInstanceRoom(inst(base)), false, base);
+  // an Ocean Hole's abyss is a dungeon the server builds, as every one the port makes
+  assert.equal(gsInstanceRoom(inst(`dungeon:m${0x600 * 0x100000 + 5}`)), true, 'the abyss');
   for (const none of [`interior:m9.2.i${OWNER}.${EPOCH}`, `dungeon:m${MEDIUM_ID}`, '', null]) assert.equal(gsInstanceRoom(none), false, String(none));
 });

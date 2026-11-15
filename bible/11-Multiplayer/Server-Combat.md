@@ -74,6 +74,12 @@ leaves no body. The undercroft has no champions. The Imperial City's arena share
 type and ids are the undercroft's own, so the foes are the same under either city. A practice bout in the training
 pit stays its page's own (Open).
 
+**An Ocean Hole's abyss.** The abyss is the world's template for its pit, cloned under the abyss's name
+(`abyssAt`), laid out at the size the template draws, renamed and flooded (`levels.js` `drownAbyss`). Its foes are
+the page's by index: drawn by the dry layout's water, the flame foes destroyed for good, some swapped for the deep's
+kinds and the aquatic quota kept (`game-server/src/abyssFoes.js`). A rest's roll there passes the same verdict, the
+fires go out, and each container's list takes the abyss's loot upgrade (`game-server/src/abyssLoot.js`).
+
 **The mods.** Every online client installs Daggerfall Enemy Expansion at its boot, and the online lane forces it
 on with Meaner Monsters, so MUDEX loads beside it. `game-server/src/mods.js` `installRoomMods` makes the same
 install at the lane's switches, once a thread, when a room's foes are first made. The roster and a rest's roll
@@ -2132,10 +2138,9 @@ the Ring of Namira, and the Shield Widget with the part `bp` names.
 layout foes to the server (`server/src/gsDungeons.js` `gsRunsLayout`), but only in a room the server builds. That
 is a room keyed `dungeon:m<id>` whose tag names the size the online world draws for the id: no tag for the whole
 dungeon, `.m` for medium, `.s` for small. The draw is the client's own (`src/world/dungeonSizeDraw.js`
-`onlineSizeOfId`). The id's low 20 bits are under 500,000, and its lane is at most `MAPS_LANE_MAX` and not in
-`PORT_LANES`.
+`onlineSizeOfId`). The id's low 20 bits are under 500,000, and its lane is at most `MAPS_LANE_MAX`.
 
-Four kinds of dungeon the port makes are the server's too (`src/net/madeDungeonIds.js`). A Bay spawn's id is the
+Six kinds of dungeon the port makes are the server's too (`src/net/madeDungeonIds.js`). A Bay spawn's id is the
 spawns' lane over a Bay pixel's id. A spawn past the Bay's is in the world's spawn lane, with the bit no Bay pixel's
 id carries (`isSpawnWorldId`). A lair's is the lairs' lane, that bit and its cell (`lairCellOfId`). A spawn's or a lair's room with a curated block's tag (`.c<n>`) is its drawn build, the server's
 at any size tag. Its room without that tag is its whole build, which the server builds at the same size
@@ -2143,7 +2148,12 @@ at any size tag. Its room without that tag is its whole build, which the server 
 ordinal. A castle is laid whole, so its one room has no tag, and a guild's instance of it is its whole room too.
 The arena's undercroft is `UNDERCROFT_ID`, also laid whole.
 
-Every other room keeps its seat as before. That includes a building, the abyss, a sea vault and a place past the
+An Ocean Hole's abyss is the mod's own lane over its
+pit's Bay pixel id, or the world's abyss lane with the bit no Bay pixel's id carries (`isAbyssId`). It takes its
+template's size, which the relay cannot read, so its room at any size tag is the server's, but never with a block's
+tag. The server builds the one size the template draws.
+
+Every other room keeps its seat as before. That includes a building, a sea vault and a place past the
 Bay that is no spawn or lair. It also includes the whole room of a dungeon drawn smaller, where a lapsed
 instance or a guest's quest place stands, as the server never builds it. A dungeon too small to shrink, or kept
 whole by a guard, is built whole under a smaller draw, and the relay cannot tell it from those. Of MAPS.BSA's
@@ -2573,6 +2583,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   cell, by its id, and built at either reach; the level source waiting for the continent.
 - `test/server/gameserver_undercroft.test.js` - the undercroft's id and its one room; the server's record and the
   page's list by index; a chained beast held at 1, waking nobody; no rest in the hall's reach; the pit's healers.
+- `test/server/gameserver_abyss.test.js` - an abyss's pit, its online template and the relay's ids; the server's
+  room as the page's, flooded; the page's foe pass by index; a destroyed foe never rises; a rest's roll, the fires
+  and each container's list as the page's.
 - `test/tooling/playtour_made.test.js` - a fighter and a mage in an Elite spawn, in a spawn past the Bay, in a lair
   past the Bay, in Solitude's castle and in the arena's undercroft: the server's blows, grants and skill uses, a told number and a take asked twice.
 - `test/server/gameserver_mixedroom.test.js` - the relay with the switch off and on: the seat, the frame, the blow,
@@ -2889,8 +2902,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   client's copy heals by half of the scaled blow, but the server's health is the one streamed.
 - **A Super dungeon.** The server builds a MAPS.BSA dungeon's roster and a spawn's, Elite ones among them, but
   never a Super one.
-- **The other dungeons the port makes.** The abyss keeps its seat: the server cannot build it yet. Its fights,
-  loot and skill uses are its page's word. Sea vaults and isle ruins are the open zone's.
+- **The other dungeons the port makes.** Sea vaults and isle ruins are the open zone's.
+- **The abyss after its build.** The server keeps the aquatic quota at the build alone, where its page's mod turns
+  a living foe when a rest's spawn raises it. A swapped foe's gender is drawn again on each side.
 - **A practice bout in the undercroft.** The sparring fighter is its page's own loose stand, never asked of the
   server, so its blows and the bout are the page's. The healers' heal is paid in the pit's ring on the page's word,
   so a page that lies is made whole there too.

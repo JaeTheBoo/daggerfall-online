@@ -761,13 +761,16 @@ test('OH-E the loot events: EnemyEntity.OnLootSpawned carries the table key, the
   assert.equal(t.length, 2);
   const ctx = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
   const pile = readFileSync(new URL('../../src/scenes/roomBaseRoll.js', import.meta.url), 'utf8');
-  assert.match(pile, /addPileLootExtras\(items, place\.lootKey, rolls, \{ locationIndex: type, luck, level, where: 'dungeon', quarters \}\);[^\n]*\n(?:\s*const [^\n]*\n)*\s*rollLootRarity\(/, 'the dungeon\'s pile: the trio and the event, then the port\'s rarity roll');
+  assert.match(pile, /addPileLootExtras\(items, place\.lootKey, rolls, \{ locationIndex: type, luck, level, where: 'dungeon', quarters, roller \}\);[^\n]*\n(?:\s*const [^\n]*\n)*\s*rollLootRarity\(/, 'the dungeon\'s pile: the trio and the event, then the port\'s rarity roll');
   const src = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
   const lootHost = readFileSync(new URL('../../src/scenes/ohLootHost.js', import.meta.url), 'utf8');   // PIN MOVED (HOST-SPLIT, EVENT-RULES): out of the world host whole
   const body = lootHost.slice(lootHost.indexOf('const ohUpgrade = '), lootHost.indexOf('return () => { offTable(); offEnemy(); };'));
   assert.ok(body.includes('ohAbyss.shouldUpgradeLoot()'), 'ShouldUpgradeLoot gates both');
-  assert.ok(body.includes('addBonusMagicLoot(lootMatrix(key).MI, items'), 'the key\'s MI column');
-  assert.ok(body.indexOf('addBonusMagicLoot(') < body.indexOf('upgradeLoot('), 'AddBonusMagicLoot, then UpgradeLoot over the whole of Items');
+  assert.ok(body.includes('upgradeAbyssLoot(key, items, worn, rolls, roller)'), 'the abyss\'s one upgrade');
+  // the upgrade the game server's rolls share
+  const upgrade = readFileSync(new URL('../../src/systems/loot/abyssLoot.js', import.meta.url), 'utf8');
+  assert.ok(upgrade.includes('addBonusMagicLoot(lootMatrix(key).MI, items'), 'the key\'s MI column');
+  assert.ok(upgrade.indexOf('addBonusMagicLoot(') < upgrade.indexOf('upgradeLoot('), 'AddBonusMagicLoot, then UpgradeLoot over the whole of Items');
   assert.match(body, /tableLootSpawned\.add\(\(e\) => ohUpgrade\(e\.key, e\.items, \[\], e\.where, e\.rolls \?\? Math\.random, e\.roller \?\? player\(\)\)\)/);   // PIN MOVED (PARTY-LOOT): the raiser's dice and roller (a room's base rolls on the room's)
   assert.match(body, /enemyLootSpawned\.add\(\(e\) => ohUpgrade\(e\.lootTableKey, e\.items, e\.worn, e\.where, e\.rolls \?\? Math\.random, e\.roller \?\? player\(\)\)\)/);
   // AUDIT OH-F B3: the dungeon's rolls alone take the upgrade - the street's foes and guards roll during the build

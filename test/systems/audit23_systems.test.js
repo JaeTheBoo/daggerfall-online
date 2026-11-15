@@ -160,7 +160,7 @@ test('AUDIT 23 characters-7 + items-1: the spawn bands and the pile gender ride 
   assert.equal((dc.match(/spawnDistanceType: e\.spawnDistanceType \?\? 0/g) ?? []).length, 2,
     'both foe constructions pass the marker band');
   // The player's level and gender are the roll's defaults; a room's base hands in the room's
-  assert.ok(dc.includes('function rollPileItems({ rolls = Math.random, level = effectiveLevel(playerEntity), gender = playerEntity.gender,') && dc.includes('return rollPileLoot(_lootPlace, { rolls, level, gender, luck, quarters, find });') && dc.includes('const items = onlineRoom() ? [] : rollPileItems();'), 'piles roll the player gender, through the one pile roll');
+  assert.ok(dc.includes('function rollPileItems({ rolls = Math.random, level = effectiveLevel(playerEntity), gender = playerEntity.gender,') && dc.includes('return rollPileLoot(_lootPlace, { rolls, level, gender, luck, quarters, find, roller });') && dc.includes('const items = onlineRoom() ? [] : rollPileItems();'), 'piles roll the player gender, through the one pile roll');
   assert.ok(src('src/scenes/roomBaseRoll.js').includes('const items = generateItems(place.lootKey, { level, gender }, rolls, scale);'), 'which hands the gender to the table');
   // AUDIT 62 F22: the STREET watch runs the exterior band, and it is
   // the mount that says so - EnemySenses.cs:267 reads

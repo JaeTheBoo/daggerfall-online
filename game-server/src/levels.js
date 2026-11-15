@@ -28,6 +28,7 @@ import { searchableKind, searchLockValue } from '../../src/systems/searchables.j
 import { noteStreetFiles } from './frontDoors.js';
 import { madeDungeonOf, pastTheBayRoom } from './madeDungeons.js';
 import { tamrielReady } from './serverTamriel.js';
+import { abyssWaterLevel, boundsTopY } from '../../src/world/oceanHoles.js';
 
 /** A block's water level that means no water. */
 const DRY = 10000;
@@ -115,7 +116,7 @@ export const boxLockOf = (p, bi, mapId) => (p.action ? 0 : searchLockValue(searc
  * (`bytes` and their folder `arena2`, for its foes, foes.js). Null when the key names no dungeon this server can build as the client does.
  * An instance's room is its place's public room, the dungeon whole (net/instanceRoom.js): built where `reach` holds `dungeons`.
  * So is the whole public room of a dungeon the world draws smaller: a quest's dungeon where no instance can be had.
- * A dungeon the port made on an id of its own is built as its page builds it (madeDungeons.js).
+ * A dungeon the port made on an id of its own is built as its page builds it (madeDungeons.js), an abyss flooded (drownAbyss).
  */
 export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch), { reach = 'bay' } = {}) {
   const match = DUNGEON_KEY.exec(roomKey);
@@ -124,7 +125,7 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch),
   if (instance && !gsReaches(reach, 'dungeons')) return null;
   const location = bayLocationOf(files.maps, Number(match[1])) ?? madeDungeonOf(files, Number(match[1]));
   if (!location?.hasDungeon) return null;
-  const keyOf = (sized) => roomKeyFor({ mode: 'dungeon', mapId: location.mapTableData.mapId, size: dungeonRoomSize(sized) });
+  const keyOf = (sized) => roomKeyFor({ mode: 'dungeon', mapId: location.abyss?.id ?? location.mapTableData.mapId, size: dungeonRoomSize(sized) });
   const want = instance?.base ?? roomKey;
   let built = dungeonLocationFor(location, { online: true, whole: !!instance });
   if (!instance && keyOf(built) !== want && gsReaches(reach, 'dungeons')) built = dungeonLocationFor(location, { online: true, whole: true });
@@ -137,12 +138,16 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch),
   const actions = new ActionSystem(collider);
   /** @type {Map<string, { lock: number, aabb: any }>} the locked chests and crates, by `block:position` */
   const boxes = new Map();
+  // an abyss is flooded a metre over its tallest model, every one its page stands counted, a hidden door's too
+  let top = -Infinity;
+  const measure = location.abyss ? (model, matrix) => (top = Math.max(top, boundsTopY(model.positions ?? [], matrix))) : () => {};
   for (const [bi, b] of dungeon.blocks.entries()) {
     const origin = trs(b.originX, 0, b.originZ, 0, 0, 0);
     for (const p of b.layout.placements) {
       const model = getModel(p.modelIdNum);
       if (!model.positions?.length) continue;
       const matrix = multiply(origin, p.matrix);
+      measure(model, matrix);
       const kind = p.action ? classifyPlacementAction(p.action.actionFlag, false) : null;
       if (kind === 'move' || kind === 'specialDoor') {
         const o = kind === 'move' ? actions.addAction(bi, p.position, model, matrix, p.action) : actions.addSpecialDoor(bi, p.position, model, matrix, p.action);
@@ -159,6 +164,7 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch),
     }
     for (const d of b.layout.actionDoors) {
       const model = getModel(d.modelIdNum);
+      if (model.positions?.length) measure(model, multiply(origin, d.matrix));
       if (d.disabled || !model.positions?.length) continue;
       const matrix = multiply(origin, d.matrix);
       const o = actions.addDoor(model, matrix, { ns: bi, positionKey: d.position, action: d.action, startingLockValue: d.startingLockValue, loadID: d.loadID });
@@ -168,12 +174,30 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch),
       }
     }
   }
+  if (location.abyss) built = drownAbyss(built, dungeon, top);
   const blockAt = (x, z) => dungeon.blocks.find((b) => x >= b.originX && x < b.originX + RDB_SIDE && z >= b.originZ && z < b.originZ + RDB_SIDE) ?? null;
   const waterSurfaceYAt = (x, z) => {
     const level = blockAt(x, z)?.layout.waterLevel;
     return level == null || level === DRY ? null : -level * GLOBAL_SCALE;
   };
-  return { roomKey, collider, actions, dungeon, waterSurfaceYAt, location: built, boxes, bytes: files.bytes, arena2: files.arena2 ?? null };
+  return { roomKey, collider, actions, dungeon, waterSurfaceYAt, location: built, boxes, bytes: files.bytes, arena2: files.arena2 ?? null, ...(location.abyss ? { abyss: location.abyss } : {}) };
+}
+
+/**
+ * An abyss laid out, as its page's OnSetDungeon leaves it (scenes/oceanHolesAbyss.js): every block's water at the
+ * flood's level and the location under the abyss's name and id. Each block keeps the level it was laid out at
+ * (`laidWaterLevel`), which its layout's foes were drawn by before the flood. A dungeon with no start marker stays dry.
+ * Answers the location renamed. @param {any} built @param {any} dungeon @param {number} top
+ */
+export function drownAbyss(built, dungeon, top) {
+  const renamed = { ...built, mapTableData: { ...built.mapTableData, mapId: built.abyss.id } };
+  if (!dungeon.startMarker) return renamed;
+  const level = abyssWaterLevel(dungeon.startMarker.y, top, 0);
+  for (const b of dungeon.blocks) {
+    b.laidWaterLevel = b.layout.waterLevel;
+    b.layout.waterLevel = level;
+  }
+  return { ...renamed, dungeon: { ...renamed.dungeon, blocks: renamed.dungeon.blocks.map((b) => ({ ...b, waterLevel: level })) } };
 }
 
 /**

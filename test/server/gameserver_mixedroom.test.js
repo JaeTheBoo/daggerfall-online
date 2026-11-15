@@ -22,7 +22,8 @@ import { loadGameFiles, dungeonLevel, bayLocationOf } from '../../game-server/sr
 import { createGameServer } from '../../game-server/src/gameServer.js';
 import { startGsShadowHost } from '../../src/scenes/gsShadowHost.js';
 import { gsAddressOf, GS_ADDRESS_MAX } from '../../src/net/gsAddress.js';
-import { gsDungeonRoom, gsRunsLayout, gsFoesAddress, layoutBlow, withoutLayout, memoryWithoutLayout, gsPassFor, MAPS_LANE_MAX, PORT_LANES } from '../../server/src/gsDungeons.js';
+import { gsDungeonRoom, gsRunsLayout, gsFoesAddress, layoutBlow, withoutLayout, memoryWithoutLayout, gsPassFor, MAPS_LANE_MAX } from '../../server/src/gsDungeons.js';
+import { SPAWN_BAY_LANE, ABYSS_BAY_LANE } from '../../src/net/madeDungeonIds.js';
 import { importGsPassKey, openGsPass, gsPassExpiry, GS_PASS_ASK_MS, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
 import { betaRelayToml, BETA_GS } from '../../infra/beta/betaConfigs.mjs';
 import { wranglerConfig } from '../../infra/relay/relayConfig.mjs';
@@ -127,14 +128,14 @@ test('mixed room: the server\'s rooms are public dungeons whose tag names the si
   assert.equal(onlineDungeonSize({ mapTableData: { mapId: 2484750 } }), 'medium', 'the client\'s size is the same draw');
   for (const key of [SERVED, MEDIUM, SMALL, `${MEDIUM}.c2`]) assert.equal(gsDungeonRoom(key), true, key);
   const instance = `${SERVED}.i0123456789abcdef.01234567`;
-  const abyss = ((PORT_LANES[1] << 20) | 1234) >>> 0;
+  const abyss = ((ABYSS_BAY_LANE << 20) | 1234) >>> 0;
   const pastLanes = (MAPS_LANE_MAX + 1) * 0x100000 + 1234;
-  for (const key of [instance, 'interior:m131233.4', 'world:3,12', 'town:m131233', 'dungeon:m0', 'dungeon:m99999999999', `dungeon:m${abyss}`,
+  for (const key of [instance, 'interior:m131233.4', 'world:3,12', 'town:m131233', 'dungeon:m0', 'dungeon:m99999999999', `dungeon:m${abyss}.c2`,
     `dungeon:m${seaVaultRoomMapId(3, 4)}`, `dungeon:m${pastLanes}`, null,
     WHOLE_OF_MEDIUM, 'dungeon:m6681069', `${SERVED}.m`, `${SERVED}.s`, 'dungeon:m2484750.s', CEMETERY,
     `${UNDERCROFT}.m`, `${UNDERCROFT}.s`]) assert.equal(gsDungeonRoom(key), false, String(key));
   assert.equal(gsDungeonRoom(UNDERCROFT), true, 'the undercroft\'s one room is the server\'s');
-  assert.equal(spawnedMapId(WORLD_SALT, 300, 200) >>> 20, PORT_LANES[0], 'the Bay\'s spawns\' lane is the first port lane');
+  assert.equal(spawnedMapId(WORLD_SALT, 300, 200) >>> 20, SPAWN_BAY_LANE, 'the Bay\'s spawns\' lane is their own');
   // a spawn on a Bay pixel is built as its page builds it (game-server/src/madeDungeons.js): its room at the size the
   // world draws is the server's, and so is a room with a curated block's tag, which only a spawn's drawn build takes
   const spawn = spawnedMapId(WORLD_SALT, 300, 200);
@@ -146,7 +147,9 @@ test('mixed room: the server\'s rooms are public dungeons whose tag names the si
   const world = spawnedMapId(WORLD_SALT, 2500, -1200);
   const worldTag = { full: '', medium: '.m', small: '.s' }[onlineSizeOfId(world)];
   assert.deepEqual([gsDungeonRoom(`dungeon:m${world}${worldTag}`), gsDungeonRoom(`dungeon:m${world}${worldTag}.c3`)], [true, true]);
-  assert.equal(isAbyssMapId(abyss), true, 'and the Bay\'s abyss the second');
+  assert.equal(isAbyssMapId(abyss), true, 'the Bay\'s abyss is in the mod\'s own lane');
+  // an abyss borrows its template's size, which the relay cannot read: its room at any size is the server's
+  assert.deepEqual(['', '.m', '.s'].map((t) => gsDungeonRoom(`dungeon:m${abyss}${t}`)), [true, true, true]);
   assert.equal(gsRunsLayout({}, SERVED), false, 'switch off: no room is the server\'s');
   assert.equal(gsRunsLayout(SWITCH, SERVED), true);
 });
