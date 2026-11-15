@@ -86,6 +86,15 @@ export function hallSeatRefusal(a) {
 }
 
 /**
+ * Whether the act's seat is a building the judge's files give no type (a pack-laid one, one past the Bay): no hall a
+ * session could be asked in, so a session there trains nothing. @param {any} a
+ */
+export const untypedSeat = (a) => {
+  const place = actPlaceOf(a);
+  return !!place && place.kind === 'interior' && !place.building;
+};
+
+/**
  * A session's price at hall `a.g` (`a.f` its band, `a.x` 1 for an intensive one), or null when the hall offers no
  * such session: DFU's price with the band, and Refined Training's where it is on (rrRealism.js). An intensive session
  * is offered only under it, and only on a skill four or more below training's cap. @param {any} entity @param {any} a
@@ -147,11 +156,12 @@ function owedPass(entity, owed, minutes) {
 
 /**
  * A hall's training session (`a.g` the hall, `a.k` the skill), on the home's roll: paid at its price (trainPrice), at
- * the hall the seat stands in and its chapter's band, then DFU's stamp and the tally.
+ * the hall the seat stands in, a building of a type the files name, and its chapter's band, then DFU's stamp and the
+ * tally.
  * @param {any} entity @param {any} a
  */
 export function trainRule(entity, a) {
-  if (!sessionSeed(a.r) || trainWhy(entity, a.g, a.k, minutesOf(entity)) || hallSeatRefusal(a)) return refused();
+  if (!sessionSeed(a.r) || trainWhy(entity, a.g, a.k, minutesOf(entity)) || hallSeatRefusal(a) || untypedSeat(a)) return refused();
   const band = chapterFactorRefusal(a, 'training', { hall: hallFactionOfKey(a.g) });
   if (band) return { ok: false, text: band };
   const price = trainPrice(entity, a);

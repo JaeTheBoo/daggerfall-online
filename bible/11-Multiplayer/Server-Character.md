@@ -1828,14 +1828,14 @@ so the group stays off.
   offered as the hall's window offers it. Its four days pass on the page's own clock. The held clock counts one
   session's three hours, so the twelve-hour gate opens as after any session.
 - **A temple trains for any divine.** A temple's building names a child faction of its divine, so the judge takes
-  any divine's key at a temple. A hall the game's files cannot name, such as a pack-laid interior, takes the page's
-  word for its hall.
+  any divine's key at a temple. A building the game's files give no type, such as a pack-laid interior, is no hall:
+  a session there trains nothing (`untypedSeat`).
 - **A building the game's files do not name takes the page's word.** Online the town packs lay out most towns, and
-  the judge reads no pack layout and no building past the Bay. There a room, a donation, a named summoning, a session
-  and a spell take the page's word for the building. A classic block gives the type alone: a named building's guild
-  and quality are the town's draw, which the judge does not make. So a summoning at any guild hall or temple names
-  its summoner, and a room is priced at the page's `q`. The judge reads the page's layouts when places move to the
-  server (phase 5).
+  the judge reads no pack layout and no building past the Bay. There a room, a donation, a named summoning and a spell
+  take the page's word for the building, and a session is refused. A classic block gives the type alone: a named
+  building's guild and quality are the town's draw, which the judge does not make. So a summoning at any guild hall
+  or temple names its summoner, and a room is priced at the page's `q`. The judge reads the page's layouts when
+  places move to the server (phase 5).
 - **A summoning reads a clear sky.** The judge's thread reads no weather yet, and the page's own run reads none
   either, so a prince who favours rain or thunder answers as under a clear sky.
 - **A pupil outside a served room** is vouched for by the relay room its page names. That room is the bound, so a
