@@ -4,9 +4,11 @@
    "axe_dwarven",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron_l",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -158,7 +160,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -384,7 +385,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -540,7 +540,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -704,7 +703,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -721,16 +719,20 @@
   "94050953c0b3": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
-   "toga"
+   "gauntlets_silver",
+   "toga",
+   "under_iron"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -872,7 +874,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -1089,7 +1090,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -1153,9 +1153,11 @@
   "4bc4bf9eb9a9": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron",
    "shield_kite_dwarven",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1297,7 +1299,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -1526,7 +1527,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -1546,8 +1546,10 @@
    "crossbow_dwarven",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1705,7 +1707,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -1921,7 +1922,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -1940,8 +1940,10 @@
   "a5323fbaadd4": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron_l",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "cac0799deecd": [
    "anticlere_surcoat",
@@ -2073,7 +2075,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -2255,7 +2256,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -2274,10 +2274,12 @@
   "d86bc5c5894d": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2409,7 +2411,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -2711,7 +2712,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -2730,8 +2730,10 @@
   "34ea586bcbed": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron_l",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -2863,7 +2865,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -3045,7 +3046,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -3064,8 +3064,10 @@
   "595256e52960": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron_l",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3197,7 +3199,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -3379,7 +3380,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -3555,7 +3555,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -3780,7 +3779,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -3808,9 +3806,11 @@
    "axe_dwarven",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "breathe_bow": {
@@ -3818,7 +3818,9 @@
    "crossbow_dwarven",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
-   "toga"
+   "gauntlets_silver",
+   "toga",
+   "under_iron"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -3975,7 +3977,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -4129,7 +4130,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -4320,7 +4320,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -4619,7 +4618,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -4636,10 +4634,12 @@
   "d374dc3b2496": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "charm": {
@@ -4693,9 +4693,11 @@
    "axe_dwarven",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -4857,7 +4859,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -5082,7 +5083,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -5111,10 +5111,12 @@
   "7853f773f540": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5246,7 +5248,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -5543,7 +5544,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -5732,7 +5732,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -6095,7 +6094,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -6123,12 +6121,14 @@
    "axe_dwarven",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "mace_adamantium_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "crouch_walk": {
@@ -6302,7 +6302,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -6665,7 +6664,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -6693,12 +6691,14 @@
    "axe_dwarven",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "mace_adamantium_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "dance": {
@@ -6751,12 +6751,14 @@
    "crossbow_dwarven",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "shield_kite_dwarven",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -6943,7 +6945,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -7332,7 +7333,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -7588,7 +7588,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -7977,7 +7976,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -8006,12 +8004,14 @@
    "crossbow_dwarven",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "shield_kite_dwarven",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "gesture": {
@@ -8199,7 +8199,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -8429,7 +8428,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -8446,9 +8444,11 @@
   "48698fee878d": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron",
    "shield_kite_dwarven",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "gunready": {
@@ -8582,7 +8582,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -8737,7 +8736,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -8754,14 +8752,18 @@
   "73fe240fde53": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
-   "toga"
+   "gauntlets_silver",
+   "toga",
+   "under_iron"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
-   "toga"
+   "gauntlets_silver",
+   "toga",
+   "under_iron"
   ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
@@ -8893,7 +8895,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -9048,7 +9049,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -9067,9 +9067,11 @@
   "7cbaf511a6cb": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9201,7 +9203,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -9476,7 +9477,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -9495,7 +9495,9 @@
   "07c57a8cc3cd": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
-   "toga"
+   "gauntlets_silver",
+   "toga",
+   "under_iron"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9627,7 +9629,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -9782,7 +9783,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -9801,7 +9801,9 @@
   "590a085e4006": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
-   "toga"
+   "gauntlets_silver",
+   "toga",
+   "under_iron"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -9933,7 +9935,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -10088,7 +10089,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -10107,10 +10107,12 @@
   "8c1599982389": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10242,7 +10244,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -10539,7 +10540,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -10730,7 +10730,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -11021,7 +11020,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -11038,9 +11036,11 @@
   "c7f0f8e07691": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "horseidle": {
@@ -11174,7 +11174,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -11465,7 +11464,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -11482,18 +11480,22 @@
   "4fbcaae78a7c": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "horsewalk": {
   "70b676917710": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11625,7 +11627,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -11916,7 +11917,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -11936,11 +11936,13 @@
    "axe_dwarven",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12102,7 +12104,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -12438,7 +12439,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -12619,7 +12619,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -12848,7 +12847,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -12866,8 +12864,10 @@
    "crossbow_dwarven",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "hurt_staff": {
@@ -13001,7 +13001,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -13165,7 +13164,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -13182,7 +13180,9 @@
   "ecf0ee16e9ab": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
-   "toga"
+   "gauntlets_silver",
+   "toga",
+   "under_iron"
   ]
  },
  "idle": {
@@ -13346,7 +13346,6 @@
    "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
-   "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
@@ -13677,7 +13676,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -13705,11 +13703,13 @@
    "axe_dwarven",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
+   "gauntlets_silver",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "idle_bow": {
@@ -14097,7 +14097,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -14116,14 +14115,16 @@
    "dwynnen_surcoat_plated",
    "eodoric_drape",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "977d439dfd97": [
    "anticlere_surcoat",
@@ -14419,7 +14420,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -14489,7 +14489,8 @@
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -15024,7 +15025,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -15148,7 +15148,8 @@
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15577,7 +15578,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -15598,7 +15598,8 @@
    "eodoric_drape",
    "scabbard_dagger_iron",
    "shield_kite_dwarven",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
@@ -15970,7 +15971,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -16371,7 +16371,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -16401,7 +16400,8 @@
    "eodoric_drape",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "parry_bow": {
@@ -16714,7 +16714,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -16732,7 +16731,8 @@
    "crossbow_dwarven",
    "dwynnen_surcoat_plated",
    "eodoric_drape",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "pistolready": {
@@ -16741,7 +16741,8 @@
    "eodoric_drape",
    "scabbard_dagger_iron_l",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -17102,7 +17103,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -17477,7 +17477,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -17496,7 +17495,8 @@
    "eodoric_drape",
    "scabbard_dagger_iron_l",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "pistolrun": {
@@ -17506,7 +17506,8 @@
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17938,7 +17939,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -17959,7 +17959,8 @@
    "eodoric_drape",
    "scabbard_dagger_iron_l",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18320,7 +18321,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -18695,7 +18695,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -18714,14 +18713,16 @@
    "eodoric_drape",
    "scabbard_dagger_iron_l",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "play_flute": {
   "72e8db036753": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -19007,7 +19008,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -19026,7 +19026,8 @@
   "24e817ffc740": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19312,7 +19313,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -19612,7 +19612,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -19629,7 +19628,8 @@
   "bb5e40e65380": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "play_tambourine": {
@@ -19917,7 +19917,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -19934,7 +19933,8 @@
   "f651f34257c8": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "pray": {
@@ -20558,7 +20558,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -20592,7 +20591,8 @@
    "sheath_staff_adamantium",
    "shield_kite_dwarven",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "serve": {
@@ -21026,7 +21026,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -21046,7 +21045,8 @@
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "sit": {
@@ -21061,7 +21061,8 @@
    "eodoric_drape",
    "scabbard_dagger_iron",
    "shield_kite_dwarven",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21433,7 +21434,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -22001,7 +22001,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -22033,7 +22032,8 @@
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "sweep": {
@@ -22088,7 +22088,8 @@
    "eodoric_drape",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22475,7 +22476,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -22892,7 +22892,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -22922,7 +22921,8 @@
    "eodoric_drape",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "twinguard": {
@@ -23307,7 +23307,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -23327,14 +23326,19 @@
    "mace_adamantium_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
    "mace_adamantium_l",
    "scabbard_dagger_iron",
-   "scabbard_dagger_iron_l"
+   "scabbard_dagger_iron_l",
+   "toga",
+   "under_iron"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23428,9 +23432,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -23708,7 +23710,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -23720,7 +23721,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -23828,9 +23828,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -24108,7 +24106,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -24120,7 +24117,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -24135,16 +24131,24 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
    "mace_adamantium_l",
    "scabbard_dagger_iron",
-   "scabbard_dagger_iron_l"
+   "scabbard_dagger_iron_l",
+   "toga",
+   "under_iron"
   ]
  },
  "vault": {
   "91eb88113a05": [
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "toga",
+   "under_iron"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24218,9 +24222,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -24564,7 +24566,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -24576,7 +24577,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -25083,7 +25083,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -25115,7 +25114,8 @@
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
    "slung_shield_round_mithril",
-   "toga"
+   "toga",
+   "under_iron"
   ]
  },
  "walk_bow": {
@@ -25216,9 +25216,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -25493,7 +25491,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -25506,7 +25503,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -25522,14 +25518,19 @@
   ],
   "e61815c64dc6": [
    "crossbow_dwarven",
-   "slung_shield_round_mithril"
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "slung_shield_round_mithril",
+   "toga",
+   "under_iron"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
    "dwynnen_surcoat_plated",
    "eodoric_drape",
-   "toga"
+   "toga",
+   "under_iron"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25825,7 +25826,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -25933,9 +25933,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -26217,7 +26215,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -26229,7 +26226,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -26255,13 +26251,21 @@
   ],
   "cc97d6d9a937": [
    "axe_dwarven",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
    "scabbard_dagger_iron",
-   "scabbard_dagger_iron_l"
+   "scabbard_dagger_iron_l",
+   "toga",
+   "under_iron"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
-   "crossbow_dwarven"
+   "crossbow_dwarven",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "toga",
+   "under_iron"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26360,9 +26364,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -26563,7 +26565,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -26575,7 +26576,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -26668,9 +26668,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -26990,7 +26988,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -27002,7 +26999,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -27018,8 +27014,12 @@
   ],
   "f8e80bbf79ef": [
    "crossbow_dwarven",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
    "sheath_staff_adamantium",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "toga",
+   "under_iron"
   ]
  }
 }
