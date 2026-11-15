@@ -56,8 +56,8 @@
   {
     "name": "GSVIT-measuring-cuts",
     "file": "game-server/src/seatVitals.js",
-    "old": "    if (!this.enforce) return;\n    L.owed += n;",
-    "new": "    L.owed += n;",
+    "old": "    if (!this.enforce) return;\n    // kept a while, for a judged act's gift",
+    "new": "    // kept a while, for a judged act's gift",
     "tests": [
       "test/server/gameserver_vitals.test.js"
     ]

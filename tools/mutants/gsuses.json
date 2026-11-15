@@ -3344,8 +3344,8 @@
   {
     "name": "GSUSES-characters-pupil-unkept",
     "file": "game-server/src/rooms.js",
-    "old": "    this.held.set(ci, { ws, leave, reread, pupilLost });",
-    "new": "    this.held.set(ci, { ws, leave, reread, pupilLost: null });",
+    "old": "    this.held.set(ci, { ws, leave, reread, pupilLost, word });",
+    "new": "    this.held.set(ci, { ws, leave, reread, pupilLost: null, word });",
     "tests": [
       "test/server/gameserver_reread.test.js"
     ]
