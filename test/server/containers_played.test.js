@@ -11,7 +11,7 @@ import { setStockHome, stockLeft, stockOriginOf, stockPile } from '../../src/sys
 import { setGainHome, gainLeft } from '../../src/systems/gainGate.js';
 import { applyTransfer, planTake } from '../../src/systems/item/itemTransfer.js';
 import { takeOneInto, isGoldPieces } from '../../src/systems/inventory.js';
-import { stacks, countOf } from '../../src/net/realm/pieceBook.js';
+import { stacks, countOf, printOf } from '../../src/net/realm/pieceBook.js';
 import { STOCK_PATH } from '../../src/net/realm/stockBook.js';
 import { createStock } from '../../game-server/src/stock.js';
 import { stockRolledBody } from '../../game-server/src/stockRolls.js';
@@ -21,6 +21,8 @@ import { loadGameFiles } from '../../game-server/src/levels.js';
 import { interiorLevel } from '../../game-server/src/interiors.js';
 import { stockPlaceOf } from '../../game-server/src/stockPlaces.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
+import { createWeapon } from '../../src/combat/enemyEquipment.js';
+import { WEAPONS } from '../../src/characters/weapons.js';
 import { STOCK_LEFT_MS } from '../../server/src/homeLeftRooms.js';
 import { standHome } from '../homeHarness.mjs';
 
@@ -106,6 +108,19 @@ const arrival = (/** @type {number} */ i, /** @type {any} */ it, at = stockOrigi
   ...(stacks(it) ? { n: countOf(it) } : {}),
 });
 const proved = (/** @type {any} */ r) => !r.no && (/^[0-9a-f]{16}$/.test(r.uid ?? '') || Number.isSafeInteger(r.most));
+/** A piece `list` holds one of: a stack, or a twin, is still there to give after one is taken. @param {any[]} list */
+const lonePiece = (list) => list.find((it) => !isGoldPieces(it) && !stacks(it) && list.filter((o) => printOf(o) === printOf(it)).length === 1);
+/** A character at the tavern whose own pile, rolled as asked `q`, passes `fit`: each character's pile is its own roll. */
+async function rolledAtTavern(/** @type {(list: any[]) => boolean} */ fit, /** @type {number} */ q) {
+  let A = null;
+  let list = [];
+  for (let tries = 0; tries < 12 && !(A && fit(list)); tries++) {
+    A = await seated('on', TAVERN);
+    await A.H.send({ t: 'roll', q, s: [{ k: 'treasure', i: 0, bt: BUILDING_TYPES.Tavern }] });
+    list = A.H.ws.last('rolled').ls[0] ?? [];
+  }
+  return { A: /** @type {any} */ (A), list };
+}
 
 test('a tavern\'s treasure pile: the files stand its marker, and the page shows the server\'s own roll for this character', { skip }, async () => {
   assert.deepEqual(stockPlaceOf(TAVERN), { shelves: 0, cupboards: 1, treasures: 1 }, 'the files hold one treasure marker (guard)');
@@ -134,15 +149,21 @@ test('a tavern\'s treasure pile: the files stand its marker, and the page shows 
 });
 
 test('a tavern\'s treasure pile: the honest take of a piece and of its coin is kept, and the cheats are refused', { skip }, async () => {
-  const A = await seated('on', TAVERN, { law: 'takes' });
-  setStockHome(A.session, A.entity, { later: (fn) => fn() });
+  // each character's pile is its own roll: a few characters, for one whose pile holds a lone piece and a coin
+  let A = null, pile = null, piece = null, gold = null;
+  for (let tries = 0; tries < 12 && !(piece && gold); tries++) {
+    if (A) stockLeft(A.session);
+    A = await seated('on', TAVERN, { law: 'takes' });
+    setStockHome(A.session, A.entity, { later: (fn) => fn() });
+    [pile] = seedInteriorTreasure({ markers: [[0, 0, 0]], building: { buildingType: BUILDING_TYPES.Tavern }, locationType: 0, pool: pool(), level: 5, gender: 'male' });
+    await settle();
+    piece = lonePiece(pile.items);
+    gold = pile.items.find(isGoldPieces);
+  }
+  A = /** @type {any} */ (A);
   setGainHome(A.session, A.entity, { later: (fn) => fn() });
   try {
-    const [pile] = seedInteriorTreasure({ markers: [[0, 0, 0]], building: { buildingType: BUILDING_TYPES.Tavern }, locationType: 0, pool: pool(), level: 5, gender: 'male' });
-    await settle();
-    const piece = pile.items.find((it) => !isGoldPieces(it));
-    const gold = pile.items.find(isGoldPieces);
-    assert.ok(piece && gold, 'a piece and a coin in the pile (guard)');
+    assert.ok(piece && gold, 'a lone piece and a coin in the pile (guard)');
     // the piece taken into the pack: the stock gives it up, once
     const got = (await A.packed([arrival(1, piece)])).rs[0];
     assert.ok(proved(got), JSON.stringify(got));
@@ -165,9 +186,10 @@ test('a tavern\'s treasure pile: the honest take of a piece and of its coin is k
     const bare = await A.gained([{ i: U(12), k: 'take', c: 500 }]);
     assert.deepEqual([bare.rs[0].c, bare.rs[0].why], [0, 'proof'], 'coin off no list under the law');
     assert.equal(A.coin(), before + n, 'nothing more paid');
-    // a piece no roll made, named as the pile's
-    const forged = { ...piece, name: 'Forged', value: 99999, templateIndex: (piece.templateIndex ?? 0) + 1 };
-    assert.equal((await A.packed([arrival(3, forged, 'treasure:0')])).rs[0].no, 'source');
+    // a lawful piece no roll made, named as the pile's: the stock's refusal, not the item law's
+    const forged = createWeapon(WEAPONS.Dagger, 0, () => 0.5);
+    assert.ok(!pile.items.some((o) => printOf(o) === printOf(forged)), 'a piece the pile does not hold (guard)');
+    assert.equal((await A.packed([arrival(3, forged, 'treasure:0')])).rs[0].no, 'source', 'a piece no roll made');
     // the same claim id asked again says what it paid, and pays no more
     const replay = await A.gained([{ ...A.claims[0] }]);
     assert.deepEqual([replay.rs[0].c, replay.rs[0].again, replay.rs[0].was], [0, true, n]);
@@ -179,10 +201,9 @@ test('a tavern\'s treasure pile: the honest take of a piece and of its coin is k
 });
 
 test('a tavern\'s treasure pile: a take from afar, a hall that stands none, and another\'s pile are refused', { skip }, async () => {
-  const A = await seated('on', TAVERN);
-  await A.H.send({ t: 'roll', q: 50, s: [{ k: 'treasure', i: 0, bt: BUILDING_TYPES.Tavern }] });
-  const list = A.H.ws.last('rolled').ls[0];
-  const piece = list.find((it) => !stacks(it));
+  const { A, list } = await rolledAtTavern((l) => !!lonePiece(l) && l.some(isGoldPieces), 50);
+  const piece = lonePiece(list);
+  assert.ok(piece, 'a lone piece and a coin in the pile (guard)');
   // he walks out to another building: a take made just before the door is still his, as a shelf's purchase is
   await A.H.home._seat(TAVERN, false);
   await A.H.home._seat(OTHER, true);
@@ -195,8 +216,7 @@ test('a tavern\'s treasure pile: a take from afar, a hall that stands none, and 
   await A.H.send({ t: 'roll', q: 51, s: [{ k: 'treasure', i: 0, bt: BUILDING_TYPES.Tavern }, { k: 'treasure', i: 0, bt: OTHER_TYPE }] });
   assert.deepEqual(A.H.ws.last('rolled').ls, [[], []], 'the files say this is a house');
   // a second character in the tavern cannot take the first one's pile
-  const B = await seated('on', TAVERN);
-  await B.H.send({ t: 'roll', q: 52, s: [{ k: 'treasure', i: 0, bt: BUILDING_TYPES.Tavern }] });
+  const { A: B } = await rolledAtTavern((l) => l.some(isGoldPieces) && !l.some((o) => printOf(o) === printOf(piece)), 52);
   assert.equal((await B.gained([{ i: U(22), k: 'stock', key: 'treasure:0', c: 1 }])).rs[0].c, 1, 'her own pile has its own coin');
   assert.equal((await B.packed([arrival(23, piece, 'treasure:0')])).rs[0].no, 'source', 'his piece is not in her pile');
 });
@@ -264,13 +284,18 @@ test('a rite\'s chest is one a day for each character, wherever the circle stand
   await B.H.send({ t: 'roll', q: 1, s: [{ k: 'rite', i: 0 }] });
   assert.deepEqual(B.H.ws.last('rolled').ls, [[]], 'asked anywhere: the newest seat is the tavern, and stands none');
   // a camp: each marker its own list, the same each time it is asked; a Bounty's doubles the matrix
-  await A.H.send({ t: 'roll', q: 62, s: [{ k: 'camp', i: 3 }, { k: 'camp', i: 3 }, { k: 'camp', i: 4 }] });
+  const marks = [3, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+  await A.H.send({ t: 'roll', q: 62, s: marks.map((i) => ({ k: 'camp', i })) });
   const camps = A.H.ws.last('rolled').ls;
-  assert.deepEqual(camps[0], camps[1]);
-  assert.notDeepEqual(camps[0], camps[2]);
-  const piece = camps[0].find((it) => !stacks(it));
-  assert.ok(piece, 'a piece in the camp (guard)');
-  assert.ok(proved((await A.packed([arrival(42, piece, 'camp:3')])).rs[0]), 'taken where the camp stands');
-  assert.equal((await A.packed([arrival(43, piece, 'camp:3')])).rs[0].no, 'source', 'and once');
-  assert.equal((await A.packed([arrival(44, piece, 'camp:4')])).rs[0].no, 'source', 'never off another camp\'s list');
+  assert.deepEqual(camps[0], camps[1], 'the same marker, the same list');
+  assert.ok(camps.slice(2).some((l) => JSON.stringify(l) !== JSON.stringify(camps[0])), 'another marker, another list');
+  // a piece one camp holds alone, and a camp that holds none like it
+  const k = camps.findIndex((l) => !!lonePiece(l));
+  assert.ok(k >= 0, 'a piece in a camp (guard)');
+  const piece = lonePiece(camps[k]);
+  const other = camps.findIndex((l, n) => marks[n] !== marks[k] && !l.some((o) => printOf(o) === printOf(piece)));
+  assert.ok(other >= 0, 'a camp without it (guard)');
+  assert.equal((await A.packed([arrival(44, piece, `camp:${marks[other]}`)])).rs[0].no, 'source', 'never off another camp\'s list');
+  assert.ok(proved((await A.packed([arrival(42, piece, `camp:${marks[k]}`)])).rs[0]), 'taken where the camp stands');
+  assert.equal((await A.packed([arrival(43, piece, `camp:${marks[k]}`)])).rs[0].no, 'source', 'and once');
 });
