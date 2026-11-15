@@ -427,9 +427,9 @@
  "vest_lean_cane": {"key":"a4818bf40af389b50df75910","cell":[[35,77],[17,76]]},
  "vest_play_flute": {"key":"b31e07195e1f98b35a6c96ad","cell":[[47,78],[23,77]]},
  "vest_play_lute": {"key":"4f54d89a32fcf5c75e1f8cea","cell":[[51,78],[25,77]]},
- "vest_play_recorder": {"key":"952333959674949aa8a4125e","cell":[[35,78],[17,77]]},
- "vest_play_tambourine": {"key":"75051f5660977db973f1963b","cell":[[43,79],[21,77]]},
- "vest_pray": {"key":"92c2fc7ab589bcd54766aa29","cell":[[31,78],[15,77]]},
- "vest_smith": {"key":"3c2e6122b3d4f063312a1fee","cell":[[43,77],[21,75]]},
- "vest_sweep": {"key":"c3d97e0215f8201f52b1c5a2","cell":[[35,77],[17,75]]}
+ "vest_play_recorder": {"key":"ff1d7820a261b02aa48682c2","cell":[[35,78],[17,77]]},
+ "vest_play_tambourine": {"key":"b0d39e73cd3ea62a4f061b4e","cell":[[43,79],[21,77]]},
+ "vest_pray": {"key":"dc0d703522e0c6a924541050","cell":[[31,78],[15,77]]},
+ "vest_smith": {"key":"a20b6cdc90f4591400dfa436","cell":[[43,77],[21,75]]},
+ "vest_sweep": {"key":"c9a37b10fae8888822b0567c","cell":[[35,77],[17,75]]}
 }

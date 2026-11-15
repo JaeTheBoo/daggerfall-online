@@ -381,7 +381,6 @@
    "boots",
    "boots_laced",
    "breeches",
-   "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
@@ -397,7 +396,9 @@
    "tall_boots",
    "vest"
   ],
-  "e9f985599761": []
+  "e9f985599761": [
+   "casual_pants"
+  ]
  },
  "play_tambourine": {
   "77cbd218dd2b": [
@@ -407,7 +408,6 @@
    "boots",
    "boots_laced",
    "breeches",
-   "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
@@ -423,10 +423,14 @@
    "tambourine",
    "vest"
   ],
-  "ac88417ad751": []
+  "ac88417ad751": [
+   "casual_pants"
+  ]
  },
  "pray": {
-  "eaf963158c12": [],
+  "eaf963158c12": [
+   "casual_pants"
+  ],
   "eff51717e86f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -434,7 +438,6 @@
    "boots",
    "boots_laced",
    "breeches",
-   "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
@@ -451,7 +454,9 @@
   ]
  },
  "smith": {
-  "5324727179ce": [],
+  "5324727179ce": [
+   "casual_pants"
+  ],
   "70d295fd64fb": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -459,7 +464,6 @@
    "boots",
    "boots_laced",
    "breeches",
-   "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
@@ -485,7 +489,6 @@
    "boots",
    "boots_laced",
    "breeches",
-   "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "formal_cloak_drape",
@@ -501,6 +504,8 @@
    "tall_boots",
    "vest"
   ],
-  "3bd4ecf371ce": []
+  "3bd4ecf371ce": [
+   "casual_pants"
+  ]
  }
 }
