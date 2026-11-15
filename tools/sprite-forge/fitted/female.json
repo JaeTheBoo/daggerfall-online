@@ -2,6 +2,7 @@
  "attack_axe": {
   "721ec7148ab1": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven"
   ],
@@ -116,7 +117,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -510,7 +510,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -720,6 +719,7 @@
   ],
   "94050953c0b3": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "staff_steel"
   ]
@@ -727,6 +727,7 @@
  "attack_sword": {
   "bd396df9966b": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sword_silver"
@@ -841,7 +842,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -1153,6 +1153,7 @@
  "block": {
   "4bc4bf9eb9a9": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "shield_kite_orcish",
    "sword_silver"
@@ -1267,7 +1268,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -1545,6 +1545,7 @@
  "bow": {
   "7ee6c56825c3": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven"
   ],
@@ -1675,7 +1676,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -1940,6 +1940,7 @@
  "braceready": {
   "a5323fbaadd4": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked"
   ],
   "cac0799deecd": [
@@ -2042,7 +2043,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -2274,6 +2274,7 @@
  "bracerun": {
   "d86bc5c5894d": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler"
@@ -2378,7 +2379,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -2730,6 +2730,7 @@
  "braceshot": {
   "34ea586bcbed": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked"
   ],
   "e87747f68c34": [
@@ -2832,7 +2833,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -3064,6 +3064,7 @@
  "bracewalk": {
   "595256e52960": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked"
   ],
   "9c667722981c": [
@@ -3166,7 +3167,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -3517,7 +3517,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -3809,6 +3808,7 @@
   ],
   "f659c465e880": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "staff_steel",
    "sword_silver"
@@ -3817,6 +3817,7 @@
  "breathe_bow": {
   "d6666a1ae54d": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked"
   ],
   "e2e189d5420a": [
@@ -3945,7 +3946,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -4292,7 +4292,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -4639,6 +4638,7 @@
   ],
   "d374dc3b2496": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler"
@@ -4694,6 +4694,7 @@
  "chop": {
   "22c3e1a03739": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "staff_steel",
    "sword_silver"
@@ -4819,7 +4820,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -5113,6 +5113,7 @@
  "climb": {
   "7853f773f540": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler"
@@ -5217,7 +5218,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -5696,7 +5696,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -6127,6 +6126,7 @@
   ],
   "9c9cd1cb3fa1": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler",
@@ -6266,7 +6266,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -6697,6 +6696,7 @@
   ],
   "fcdcfc6301cf": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler",
@@ -6752,6 +6752,7 @@
  "death": {
   "ae38a231f726": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler",
@@ -6906,7 +6907,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -7555,7 +7555,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -8011,6 +8010,7 @@
   ],
   "b5cf31265077": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler",
@@ -8175,7 +8175,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -8452,6 +8451,7 @@
   ],
   "48698fee878d": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "shield_kite_orcish",
    "sword_silver"
@@ -8558,7 +8558,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -8760,12 +8759,14 @@
   ],
   "73fe240fde53": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked"
   ],
   "d7d804a18aaa": [
@@ -8868,7 +8869,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -9072,6 +9072,7 @@
  "gunrun": {
   "7cbaf511a6cb": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler"
@@ -9176,7 +9177,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -9500,6 +9500,7 @@
  "gunshot": {
   "07c57a8cc3cd": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked"
   ],
   "b4bc1bf069fc": [
@@ -9602,7 +9603,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -9806,6 +9806,7 @@
  "gunwalk": {
   "590a085e4006": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked"
   ],
   "7730b84702aa": [
@@ -9908,7 +9909,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -10112,6 +10112,7 @@
  "hang": {
   "8c1599982389": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler"
@@ -10216,7 +10217,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -10707,7 +10707,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -11045,6 +11044,7 @@
   ],
   "c7f0f8e07691": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler"
@@ -11151,7 +11151,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -11489,6 +11488,7 @@
   ],
   "4fbcaae78a7c": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler"
@@ -11497,6 +11497,7 @@
  "horsewalk": {
   "70b676917710": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler"
@@ -11601,7 +11602,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -11941,6 +11941,7 @@
  "hurt": {
   "d70800b47753": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler",
@@ -12067,7 +12068,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -12597,7 +12597,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -12873,6 +12872,7 @@
   ],
   "4fd438e367f5": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven"
   ]
@@ -12978,7 +12978,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -13188,6 +13187,7 @@
   ],
   "ecf0ee16e9ab": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "staff_steel"
   ]
@@ -13314,7 +13314,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -13713,6 +13712,7 @@
   ],
   "a218c694ec9c": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler",
@@ -13846,7 +13846,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -14122,6 +14121,7 @@
   ],
   "6f3eb095c020": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven"
   ]
@@ -14129,6 +14129,7 @@
  "idle_staff": {
   "2414b0cc63ad": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "staff_steel"
   ],
@@ -14232,7 +14233,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -14490,6 +14490,7 @@
  "jump": {
   "30c6916ff8c9": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler",
@@ -14627,7 +14628,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -15154,6 +15154,7 @@
  "mantle": {
   "550cfaf8ba65": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler"
@@ -15258,7 +15259,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -15605,6 +15605,7 @@
  "march": {
   "85f67ae39cb3": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "shield_kite_orcish",
    "sword_silver"
@@ -15719,7 +15720,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -16117,7 +16117,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -16409,6 +16408,7 @@
   ],
   "d76b7acb77d0": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "staff_steel",
    "sword_silver"
@@ -16541,7 +16541,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -16742,12 +16741,14 @@
   ],
   "4a8723633048": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven"
   ],
@@ -16851,7 +16852,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -17228,7 +17228,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -17505,6 +17504,7 @@
   ],
   "fe5ddaddaca8": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven"
   ]
@@ -17512,6 +17512,7 @@
  "pistolrun": {
   "bb446894e200": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler"
@@ -17616,7 +17617,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -17966,6 +17966,7 @@
  "pistolshot": {
   "05e53c1fd1c9": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven"
   ],
@@ -18069,7 +18070,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -18446,7 +18446,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -18723,6 +18722,7 @@
   ],
   "bf0647f3b1d7": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven"
   ]
@@ -18730,6 +18730,7 @@
  "play_flute": {
   "72e8db036753": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked"
   ],
   "d00923ffaee3": [
@@ -18832,7 +18833,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flute",
    "formal_brassiere",
@@ -19035,6 +19035,7 @@
  "play_lute": {
   "24e817ffc740": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked"
   ],
   "4d8a17a2fee4": [
@@ -19137,7 +19138,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -19438,7 +19438,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -19639,6 +19638,7 @@
   ],
   "bb5e40e65380": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked"
   ]
  },
@@ -19743,7 +19743,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -19944,6 +19943,7 @@
   ],
   "f651f34257c8": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked"
   ]
  },
@@ -20124,7 +20124,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -20598,6 +20597,7 @@
   ],
   "b804342195f0": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler",
@@ -20710,7 +20710,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -21055,6 +21054,7 @@
   ],
   "f7d58f0aff03": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler"
@@ -21069,6 +21069,7 @@
  "slash": {
   "33462e2b6e62": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "shield_kite_orcish",
    "sword_silver"
@@ -21183,7 +21184,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -21628,7 +21628,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -22041,6 +22040,7 @@
   ],
   "a3b92f7534b9": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler",
@@ -22097,6 +22097,7 @@
  "swing2h": {
   "b9a8a6eb15aa": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "staff_steel",
    "sword_silver"
@@ -22222,7 +22223,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -22635,7 +22635,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -22932,6 +22931,7 @@
   ],
   "c8137b46c1c6": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "staff_steel",
@@ -23059,7 +23059,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -23339,6 +23338,7 @@
   ],
   "df0773cc99f5": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sword_silver"
   ]
@@ -23346,6 +23346,7 @@
  "twinmarch": {
   "0b7797388405": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sword_silver"
   ],
@@ -23469,7 +23470,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -23869,7 +23869,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -24149,6 +24148,7 @@
   ],
   "ea21ae12d7ba": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sword_silver"
   ]
@@ -24156,6 +24156,7 @@
  "vault": {
   "91eb88113a05": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler"
@@ -24260,7 +24261,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -24726,7 +24726,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -25125,6 +25124,7 @@
   ],
   "f0aaa5871baf": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler",
@@ -25258,7 +25258,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -25534,6 +25533,7 @@
   ],
   "e61815c64dc6": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven"
   ]
@@ -25541,6 +25541,7 @@
  "walk_staff": {
   "6474815df1d7": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "staff_steel"
   ],
@@ -25644,7 +25645,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -25975,7 +25975,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
@@ -26267,6 +26266,7 @@
   ],
   "cc97d6d9a937": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "staff_steel",
    "sword_silver"
@@ -26275,6 +26275,7 @@
  "warcry_bow": {
   "37e1f3f5a870": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked"
   ],
   "e03bfbaabf09": [
@@ -26403,7 +26404,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -26710,7 +26710,6 @@
    "face_orcish",
    "face_silver",
    "face_steel",
-   "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
@@ -27030,6 +27029,7 @@
   ],
   "f8e80bbf79ef": [
    "day_gown_plated",
+   "face_thieves",
    "hair_long_cloaked",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_iron_buckler"

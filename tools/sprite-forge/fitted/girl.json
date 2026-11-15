@@ -1,6 +1,8 @@
 {
  "beg": {
-  "5812304518e0": [],
+  "5812304518e0": [
+   "shoes"
+  ],
   "ac8443142020": [
    "belt",
    "boots",
@@ -19,13 +21,14 @@
    "prop_bowl",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ]
  },
  "carry": {
-  "2895cbfc5eb8": [],
+  "2895cbfc5eb8": [
+   "shoes"
+  ],
   "375d8f25cfdf": [
    "belt",
    "boots",
@@ -44,7 +47,6 @@
    "prop_yoke",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -69,11 +71,12 @@
    "prop_snake_basket",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ],
-  "f7f758153b4d": []
+  "f7f758153b4d": [
+   "shoes"
+  ]
  },
  "dance": {
   "23d19b81e568": [
@@ -93,11 +96,12 @@
    "peasant_blouse",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ],
-  "6a7d6c063f34": []
+  "6a7d6c063f34": [
+   "shoes"
+  ]
  },
  "drink": {
   "74796929f91c": [
@@ -118,14 +122,17 @@
    "prop_bottle",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ],
-  "d8974a9ed18d": []
+  "d8974a9ed18d": [
+   "shoes"
+  ]
  },
  "gesture": {
-  "0b5e785ec06e": [],
+  "0b5e785ec06e": [
+   "shoes"
+  ],
   "9f56877b1e00": [
    "belt",
    "boots",
@@ -143,7 +150,6 @@
    "peasant_blouse",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -167,11 +173,12 @@
    "prop_bowl",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ],
-  "7e98457dc3e2": []
+  "7e98457dc3e2": [
+   "shoes"
+  ]
  },
  "horseidle": {
   "21a5f84194f7": [
@@ -191,14 +198,17 @@
    "peasant_blouse",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ],
-  "33f06b1d6b87": []
+  "33f06b1d6b87": [
+   "shoes"
+  ]
  },
  "idle": {
-  "b5840a7f5769": [],
+  "b5840a7f5769": [
+   "shoes"
+  ],
   "f2945f03f29a": [
    "belt",
    "boots",
@@ -216,13 +226,14 @@
    "peasant_blouse",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ]
  },
  "juggle": {
-  "6d0459318771": [],
+  "6d0459318771": [
+   "shoes"
+  ],
   "e883e6dab0ce": [
    "belt",
    "boots",
@@ -241,7 +252,6 @@
    "prop_balls",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -264,14 +274,17 @@
    "peasant_blouse",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ],
-  "d1ca70b71e73": []
+  "d1ca70b71e73": [
+   "shoes"
+  ]
  },
  "lean_cane": {
-  "20adeb7c9862": [],
+  "20adeb7c9862": [
+   "shoes"
+  ],
   "ad16db56202e": [
    "belt",
    "boots",
@@ -290,13 +303,14 @@
    "prop_cane",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ]
  },
  "play_flute": {
-  "97cfd87a3208": [],
+  "97cfd87a3208": [
+   "shoes"
+  ],
   "9ac4a3374880": [
    "belt",
    "boots",
@@ -315,13 +329,14 @@
    "peasant_blouse",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ]
  },
  "play_lute": {
-  "4394cbfbf1eb": [],
+  "4394cbfbf1eb": [
+   "shoes"
+  ],
   "84a2467bb699": [
    "belt",
    "boots",
@@ -340,7 +355,6 @@
    "peasant_blouse",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -364,11 +378,12 @@
    "recorder",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ],
-  "ea37923ffff4": []
+  "ea37923ffff4": [
+   "shoes"
+  ]
  },
  "play_tambourine": {
   "e2f90de0b3db": [
@@ -388,12 +403,13 @@
    "peasant_blouse",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "tambourine",
    "vest"
   ],
-  "f6f8b8934f0c": []
+  "f6f8b8934f0c": [
+   "shoes"
+  ]
  },
  "pray": {
   "7e2b2b949d64": [
@@ -413,14 +429,17 @@
    "peasant_blouse",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ],
-  "c3481ed17786": []
+  "c3481ed17786": [
+   "shoes"
+  ]
  },
  "smith": {
-  "11ccb656b93d": [],
+  "11ccb656b93d": [
+   "shoes"
+  ],
   "35447f30898a": [
    "belt",
    "boots",
@@ -440,7 +459,6 @@
    "prop_hammer",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ]
@@ -464,10 +482,11 @@
    "prop_broom",
    "shirt_long_round",
    "shirt_short_round",
-   "shoes",
    "tall_boots",
    "vest"
   ],
-  "29b8727c5238": []
+  "29b8727c5238": [
+   "shoes"
+  ]
  }
 }
