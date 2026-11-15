@@ -87,3 +87,20 @@ test('quests, claims on: taken over and over, asked half again and ended with no
   assert.ok(paid.c > 0 && paid.c < 1_000_000, 'paid as minted, no more');
   assert.ok(Object.keys(H.home.held.flags ?? {}).includes('quest-steps'));
 });
+
+test('quests, claims on: no clock, only the steps: paid the moment the giant is slain and the questor is back in sight', async () => {
+  const { H, take, killed, claim, purse } = await stood();
+  const HALL = 'interior:m4326545.132107';
+  await H.home._seat(HALL, true);
+  const { n, gold } = await take();
+  // slain in a dungeon, and asked there: the gold is the questor's, so it is asked again
+  await H.home._seat(HALL, false);
+  await H.home._seat('dungeon:m187853213', true);
+  await killed(GIANT);
+  assert.equal((await claim(n, gold)).why, 'wait');
+  // back in the hall, at once and whole
+  await H.home._seat('dungeon:m187853213', false);
+  await H.home._seat(HALL, true);
+  assert.equal((await claim(n, gold)).c, gold);
+  assert.equal(purse(), 100 + gold);
+});

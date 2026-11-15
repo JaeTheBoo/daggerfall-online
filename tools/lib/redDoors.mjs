@@ -700,6 +700,9 @@ export const DOOR_HONEST = [
     async run(/** @type {any} */ realm) {
       const x = await realm.character({ gold: 2000 });
       const mate = await realm.character({ gold: 100 });
+      // a hand-over stands in a place: both stand in the room where it is put down
+      await x.seat(SHOP);
+      await mate.seat(SHOP);
       const it = blade(x);
       await x.pack({ of: [{ uid: it.uid }, { g: 300 }] });
       const before = mate.held();

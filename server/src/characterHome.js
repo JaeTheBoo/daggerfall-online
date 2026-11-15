@@ -56,7 +56,8 @@ import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
 import { roundsLaid } from './homeRounds.js';
 import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { arrivalsLaid } from './homeArrivals.js';
-import { claimsProved, packProved, proofAtOf } from './homeProofs.js';
+import { claimsProved, packProved, proofAtOf, proofsWaited } from './homeProofs.js';
+import { handPlaced, handPlaceRefused } from '../../src/net/realm/handPlace.js';
 import { handOverModeOf, handOverSaid, pileUnproved, goldTotalOf } from '../../src/net/realm/handOverLaw.js';
 import { madeWorn } from '../../src/net/realm/madeGrant.js';
 import { mendCaused, ringMended, ringWorn } from '../../src/net/realm/mendLaw.js';
@@ -64,7 +65,7 @@ import { craftOnSave, craftBooked } from './homeCrafts.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals, questKillsSeen } from './homeQuests.js';
 import { questStanding } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
-import { questTakeFaction, questStepsSeen, questBookOf } from '../../src/net/realm/questBook.js';
+import { questTakeFaction, questStepsDone, questBookOf, questSeated } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
 import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
@@ -566,6 +567,8 @@ export class Character {
     this.leftRooms = new Map();
     /** @type {any[]} a counter's pieces the stock judged stolen, waiting for the pack frame that carries them (homeTheft.js) */
     this.stolen = [];
+    /** @type {Map<string, string>} the arrivals answered `wait` after their proof held, by ask, each with its print (homeProofs.js) */
+    this.proofWaits = new Map();
     /** Whether this home has logged a rise of wear yet: each is counted, the first is said. */
     this.wearSaid = false;
     /** @type {{ text: string | null, firm: string | null, mps: { foot: number, ride: number, jump?: number } | null, at: number, busy: boolean, wanted: number, firmAt: number, again?: boolean }} the character's own top speeds, the save and the sky they were read off, the last ask of the judge, the last time a room wanted them and the last read of the sky */
@@ -963,6 +966,14 @@ export class Character {
       const banks = gate === 'off' ? 0 : goldTotalOf({ bankAccounts: parsed(h.save)?.bankAccounts });
       const why = gate === 'off' ? null : pileUnproved(h.heldClock, m, this._piecesOf(h).counts, this._goldHeld(h) + banks);
       if (handOverSaid(why, gate, h.id)) return { ok: false };
+      // a hand-over stands in a place: the taker's seat, its own home's word, where this character put it down
+      const mode = claimModeNow(this.env);
+      const away = handPlaceRefused((heldOf(h.heldClock) ?? newHeld()).hw, m.at);
+      if (away) {
+        console.log(`gains: ${h.id} ${mode} hand-over: ${away}`);
+        h.flags = flagsWith(h.flags, mode === 'on' ? `hand-${away}` : `log-hand-${away}`);
+        if (mode === 'on') return { ok: false };
+      }
       if (m.gold !== undefined) {
         const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
         const g = roomGiven(clock.cb ?? null, m.gold);
@@ -1101,23 +1112,23 @@ export class Character {
         if (stacks(a.it)) {
           const k = stackKeyOf(a.it);
           const need = (a.n ?? countOf(a.it)) - (held.counts.get(k) ?? 0) + (book?.on?.[k] ?? 0) - (book?.sk?.[k] ?? 0);
-          if (need > 0 && (await askHome(this.env, a.from, { t: 'give', key: k, n: need }))?.ok) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + need } });
+          if (need > 0 && (await askHome(this.env, a.from, { t: 'give', key: k, n: need, at: seatFor(h.owned.rooms ?? [], 'any') }))?.ok) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + need } });
         } else if (typeof a.it.uid === 'string' && PIECE_UID_RE.test(a.it.uid) && (!held.by.has(a.it.uid) || (book?.gv ?? []).includes(a.it.uid))) {
           // a piece this character gave away since its last save may come back from the one who has it now
-          if ((await askHome(this.env, a.from, { t: 'give', uid: a.it.uid, print: powerPrint(a.it) }))?.ok) granted.add(a.it.uid);
+          if ((await askHome(this.env, a.from, { t: 'give', uid: a.it.uid, print: powerPrint(a.it), at: seatFor(h.owned.rooms ?? [], 'any') }))?.ok) granted.add(a.it.uid);
         }
       }
       // an arrival or a change of a proved kind is its prover's word first (homeProofs.js)
       const lv = this._fieldsOf(h).level;
       const atOf = proofAtOf(h, this.env, mode, Number.isSafeInteger(lv) && lv >= 1 ? lv : 1, parsed);
-      const proofs = await packProved(heldOf(h.heldClock) ?? newHeld(), book, flags, m, (u) => held.by.get(u) ?? this.arrived.get(u), atOf, { log });
+      const proofs = await packProved(heldOf(h.heldClock) ?? newHeld(), book, flags, m, (u) => held.by.get(u) ?? this.arrived.get(u), atOf, { log, again: this.proofWaits });
       ({ book, flags } = proofs);
       h.heldClock = proofs.held;
       // what only a place's stock explains is asked of it, in one ask: a list gives a piece up once (homeStock.js).
       // The place is the building the character stands in, or the town whose yards stand in its streets
       const seat = seatFor(h.owned.rooms ?? [], 'town');
       // a quest's piece is proved by its take (questBook.js): the piece the judge minted for it, once
-      const quested = questArrivals(questBookHeld(h), m.as ?? [], { seconds: (heldOf(h.heldClock) ?? newHeld()).seconds, log });
+      const quested = questArrivals(questBookHeld(h), m.as ?? [], { rooms: h.owned.rooms ?? [], log });
       if (quested.proved.size) h.heldClock = clockQuested(h.heldClock, quested.book);
       // a counter's pieces the stock judged stolen arrive for nothing, once each (homeTheft.js)
       this.stolen = stolenArrivals(this.stolen, m.as ?? [], quested, Date.now());
@@ -1201,6 +1212,8 @@ export class Character {
         }
         rs.push({ i: a.i, ...(v.uid ? { uid: v.uid } : {}), ...(v.most !== undefined ? { most: v.most } : {}), ...(v.has ? { has: true } : {}), ...(v.no ? { no: v.no } : {}), ...(due ? { cost: due.cost } : {}) });
       }
+      // a proved arrival the home answered `wait` stays proved for the page's next ask of it
+      this.proofWaits = proofsWaited(this.proofWaits, proofs.spends, rs);
       const us = [];
       for (const u of m.us ?? []) {
         const mine = held.by.get(u.it.uid) ?? this.arrived.get(u.it.uid) ?? null;
@@ -1252,8 +1265,15 @@ export class Character {
       // every other arrival the home took is the save's at once too, as the home holds it (homeArrivals.js)
       const takenIn = arrivalsLaid(h.save, book, accepted, this.arrived);
       if (takenIn) ({ save: h.save, book } = takenIn);
-      const moved = !sameValue(flagsOf(h.flags), flags) || !sameValue(was, book) || offeredGold > 0 || soldWorth > 0 || bought > 0;
+      const moved = !sameValue(flagsOf(h.flags), flags) || !sameValue(was, book) || offeredGold > 0 || (m.of ?? []).length > 0 || soldWorth > 0 || bought > 0;
       this._pieceBookSet(h, book);
+      // where it was put down, for a taker's home to stand in (handPlace.js)
+      if ((m.of ?? []).length) {
+        const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
+        const hw = handPlaced(clock.hw, seatFor(h.owned.rooms ?? [], 'any'));
+        delete clock.hw;
+        h.heldClock = hw ? { ...clock, hw } : clock;
+      }
       if (offeredGold > 0) {
         const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
         h.heldClock = { ...clock, cb: goldOffered(clock.cb ?? null, offeredGold) };
@@ -1408,7 +1428,7 @@ export class Character {
       if (unsold.length && mode === 'on') m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== 'trade');
       // a claim of a proved kind is its prover's word first (homeProofs.js); the rest are the claim book's
       const pf = await claimsProved(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs.filter((/** @type {any} */ c) => c.k !== 'pile'), proofAtOf(h, this.env, mode, level, parsed), { log: mode === 'log' });
-      const w = claimsWorked(pf.held, pf.flags, pf.left, { level, log: mode === 'log', waited: this.saleWaits });
+      const w = claimsWorked(pf.held, pf.flags, pf.left, { level, log: mode === 'log', waited: this.saleWaits, rooms: o.rooms ?? [] });
       w.c += pf.c;
       w.rs.push(...pf.rs);
       if (unsold.length && mode === 'on') for (const c of unsold) w.rs.push({ i: c.i, c: 0, why: 'kind' });
@@ -1431,7 +1451,7 @@ export class Character {
           w.held = own.book ? { ...clock, cb: own.book } : clock;
         }
         const from = typeof c.key === 'string' && c.key !== h.id ? c.key : null;
-        const given = own?.ok === true || (!!from && (await askHome(this.env, from, { t: 'give', gold: c.c }))?.ok === true);
+        const given = own?.ok === true || (!!from && (await askHome(this.env, from, { t: 'give', gold: c.c, at: seatFor(h.owned.rooms ?? [], 'any') }))?.ok === true);
         if (given || mode === 'log') {
           w.c += c.c;
           w.held = { ...w.held, cb: claimKept(w.held.cb ?? null, c.i, c.c) };
@@ -2626,6 +2646,13 @@ export class Character {
       await this._keepOwn();
       // a crime done elsewhere clears once the character sits down out of its place (homeLaw.js)
       if (lawSeated(this.held, room, on)) await this._keep();
+      // an open quest's steps: another building, or a dungeon, sat in since it was taken (questBook.js questSeated)
+      const book = on ? questBookHeld(this.held) : null;
+      const seated = book ? questSeated(book, room) : null;
+      if (seated && seated !== book) {
+        this.held.heldClock = clockQuested(this.held.heldClock, seated);
+        await this._keepLight();
+      }
       return { ok: true };
     });
   }
@@ -2870,7 +2897,7 @@ export class Character {
         // a success's regard is the judge's where the server holds the guilds (homeQuests.js questStanding), for a
         // quest whose steps the server saw
         const take = (book.t ?? []).find((t) => t.s === m.s) ?? null;
-        const played = questStepsSeen(take, (heldOf(h.heldClock) ?? newHeld()).seconds) || mode === 'log';
+        const played = questStepsDone(take, '*', h.owned.rooms ?? []) || mode === 'log';
         const won = m.ok === 1 && groupHeld('guilds') && played ? questTakeFaction(book, m.s) : 0;
         const stood = won ? await questStanding(this.env, h.id, h.save, won) : null;
         if (this.held !== h) return;
@@ -2896,7 +2923,7 @@ export class Character {
       if (this.held !== h) return;
       if (!minted) return no('judge', { n: book.n });
       const seconds = (heldOf(h.heldClock) ?? newHeld()).seconds;
-      const next = questTaken(book, { s: m.s, n: m.n, at: seconds, gold: minted.gold, prints: questPrints(minted.items), f: m.f, foes: minted.foes });
+      const next = questTaken(book, { s: m.s, n: m.n, at: seconds, gold: minted.gold, prints: questPrints(minted.items), f: m.f, foes: minted.foes, steps: minted.steps, room: seatFor(h.owned.rooms ?? [], 'building') ?? seatFor(h.owned.rooms ?? [], 'any') });
       await kept(next);
       console.log(`quests: ${h.id} ${mode} took ${m.s} on roll ${m.n}: gold ${JSON.stringify(minted.gold)}, pieces ${Object.keys(minted.items).length}`);
       this._tellOne(ws, { t: 'quested', q, ok: true, n: next.n, gold: minted.gold, items: minted.items });

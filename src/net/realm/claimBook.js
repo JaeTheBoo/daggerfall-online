@@ -3,7 +3,7 @@
 // `_gain`). A source names itself by a kind and a key, and a key pays once while it lives. Each kind caps one gain,
 // and every gain shares a ceiling for an hour of held play. The book rides the held clock (heldClock.js `cb`), so it
 // goes where the save goes. Pure: the home, the page and the tests run it.
-import { questBookOf, questGoldLeft, questGoldPaid, questTakeOf, questStepsSeen } from './questBook.js';
+import { questBookOf, questGoldLeft, questGoldPaid, questTakeOf, questStepsDone, questKeyParts } from './questBook.js';
 import { proofValid } from './proofBook.js';
 
 /** The most claims one frame carries. */
@@ -325,9 +325,9 @@ export function flagsLess(flags, sent) {
  * (`c`), the room the soft kinds give the purse (`al`, already in the book), each claim's answer (`{ i, c }`, with
  * `why` or `again`), and `flags` with a count for each rule that spoke, `log-` and its name where it only watched.
  * @param {any} held @param {unknown} flags @param {{ i: string, k: string, key?: string, c: number }[]} claims
- * @param {{ level: number, log?: boolean, waited?: ReadonlySet<string> }} at @param {typeof CLAIM_KINDS} [kinds]
+ * @param {{ level: number, log?: boolean, waited?: ReadonlySet<string>, rooms?: readonly string[] }} at @param {typeof CLAIM_KINDS} [kinds]
  */
-export function claimsWorked(held, flags, claims, { level, log = false, waited = new Set() }, kinds = CLAIM_KINDS) {
+export function claimsWorked(held, flags, claims, { level, log = false, waited = new Set(), rooms = [] }, kinds = CLAIM_KINDS) {
   let book = claimBookOf(held?.cb);
   let quests = questBookOf(held?.qb);
   let out = flagsOf(flags);
@@ -335,9 +335,10 @@ export function claimsWorked(held, flags, claims, { level, log = false, waited =
   let al = 0;
   const rs = [];
   for (const asked of claims) {
-    // a quest's gold waits until the server saw its steps (questBook.js questStepsSeen); a claim paid before is answered
+    // a quest's gold is paid once the server holds the steps its script asks for it, the character seated in `rooms`
+    // (questBook.js questStepsDone): until then the page asks again; a claim paid before is answered
     const take = asked.k === 'quest' && !book?.ri?.some(([i]) => i === asked.i) ? questTakeOf(quests, asked.key) : null;
-    if (take && !questStepsSeen(take, held?.seconds ?? 0)) {
+    if (take && !questStepsDone(take, questKeyParts(asked.key)?.sym ?? '*', rooms)) {
       out = flagsWith(out, log ? 'log-quest-steps' : 'quest-steps');
       if (!log) {
         rs.push({ i: asked.i, c: 0, why: 'wait' });

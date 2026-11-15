@@ -14,6 +14,7 @@ import { questlineLines } from '../../src/systems/questlines/qlPatches.js';
 import { Quest } from '../../src/systems/quest/quest.js';
 import { Item, setQuestItemDice } from '../../src/systems/quest/item.js';
 import { Foe } from '../../src/systems/quest/foe.js';
+import { questSteps } from '../../src/systems/quest/questSteps.js';
 import { seededRolls } from '../../src/systems/seededRolls.js';
 import { isGoldPieces } from '../../src/systems/inventory.js';
 import {
@@ -121,15 +122,32 @@ export function questMinted(m, root = ROOT) {
   // the kinds of foe the script names: its steps, which the home holds its rewards to (questBook.js questStepsSeen)
   /** @type {Set<number>} */
   const foes = new Set();
+  /** @type {Record<string, number>} each Foe symbol's kind, @type {Record<string, 'd' | 'b'>} each Place's kind */
+  const foeKinds = {};
+  /** @type {Record<string, 'd' | 'b'>} */
+  const places = {};
+  let questor = null;
   const was = setQuestItemDice((_q, sym) => ({ rolls: seededRolls(questDiceName(m.sd, m.n, m.s, sym)), key: questKeyOf(m.s, m.n, sym) }));
   try {
     let qbn = false;
     for (const line of lines) {
       if (/^\s*qbn:/i.test(line)) qbn = true;
+      // where a step is taken and who a step is told by, as the steps read them (questSteps.js)
+      const decl = qbn ? /^\s*(place|person)\s+(_[\w.$-]+_)\s+(.*)$/i.exec(line) : null;
+      if (decl && /^place$/i.test(decl[1])) {
+        // a numbered dungeon is a dungeon of a kind; a random place may be either, so it is no step
+        if (/^(remote|local)\s+dungeon\d*\b/i.test(decl[3])) places[decl[2]] = 'd';
+        else if (/^(remote|local)\s+\w+/i.test(decl[3]) && !/\b(town|city|village|random)\b/i.test(decl[3])) places[decl[2]] = 'b';
+        continue;
+      }
+      if (decl && (/\bgroup\s+questor\b/i.test(decl[3]) || decl[2] === '_questgiver_')) questor ??= decl[2];
       if (qbn && /^\s*foe\s/i.test(line) && foes.size < QUEST_FOES_MAX) {
         try {
-          const t = new Foe(quest, line).foeType;
+          const foe = new Foe(quest, line);
+          const t = foe.foeType;
           if (Number.isSafeInteger(t) && t >= 0) foes.add(t);
+          const sym = foe.symbol?.original;
+          if (sym && Number.isSafeInteger(t) && t >= 0) foeKinds[sym] = t;
         } catch {
           // a foe the game cannot name
         }
@@ -150,7 +168,9 @@ export function questMinted(m, root = ROOT) {
   } finally {
     setQuestItemDice(was);
   }
-  return { gold, items, foes: [...foes] };
+  // each reward's steps: what the server must hold of the quest's play before it pays it
+  const steps = questSteps(lines, { foes: foeKinds, places, questor, rewards: [...Object.keys(gold), ...Object.keys(items)] });
+  return { gold, items, foes: [...foes], ...(steps ? { steps } : {}) };
 }
 
 /** The answer to a mint's body, as the judge answers an act: never a save. @param {any} m */

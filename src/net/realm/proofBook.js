@@ -110,12 +110,11 @@ export function proofWordOf(w) {
  */
 export function proofVerdict(pv, kind, word, { log, spent }) {
   const w = proofWordOf(word);
+  // a wait changes nothing, the prover's own book included: the same ask comes again and is judged afresh
+  if (w && 'no' in w && w.no === 'wait') return { pv: proofBookOf(pv), no: 'wait' };
   let book = 'b' in (w ?? {}) ? proverBookSet(pv, kind, /** @type {any} */ (w).b) : proofBookOf(pv);
   if (!w) return { pv: book, judge: true };
-  if ('no' in w)
-    return w.no === 'wait'
-      ? { pv: book, no: 'wait' }
-      : { pv: book, no: w.no, ...(log ? { judge: /** @type {true} */ (true) } : {}) };
+  if ('no' in w) return { pv: book, no: w.no, ...(log ? { judge: /** @type {true} */ (true) } : {}) };
   const h = keyOf(kind, w.id);
   if (spent.has(h) || proofSpentIn(book, kind, w.id))
     return { pv: book, no: 'spent', ...(log ? { judge: /** @type {true} */ (true) } : {}) };

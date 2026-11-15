@@ -20,6 +20,8 @@ export const BANK = 'interior:m4326545.66833';
 /** Charing's guild hall, where a quest giver stands. */
 const HALL = 'interior:m4326545.132107';
 const QUEST = 'M0B00Y16';
+/** The giant the quest names (MobileTypes.Giant). */
+const GIANT = 16;
 
 /** A bot welcomed into `room`, its home told it sits there as the relay tells it. Answers the bot and its home. */
 async function walkIn(/** @type {any} */ ptr, /** @type {string} */ room, /** @type {any} */ character, gold = 10_000, more = undefined) {
@@ -88,20 +90,41 @@ export const WALK_HONEST = [
     }),
   },
   {
-    id: 'quest-walk', slice: 'claims', what: "walks into Charing's guild hall, takes a Fighters Guild quest, claims its gold and its piece, and turns it in",
+    id: 'quest-walk', slice: 'claims', what: "takes a Fighters Guild quest in Charing's guild hall, slays its giant, and comes back for its gold and its piece",
     run: staged(async (ptr) => {
-      const { c } = await walkIn(ptr, HALL, { kind: 'fighter' }, 1000);
+      const { stage } = ptr;
+      const bot = await ptr.enter({ name: 'Brakka', room: CELL, character: { kind: 'fighter', health: 6000 }, home: CELL_HOME, gold: 1000 });
+      const c = ptr.homeOf(bot);
+      // the relay seats the character in the hall, where the questor stands
+      await c.seat(HALL);
       const before = c.held();
       const took = await c.quest({ k: 'take', s: QUEST, n: questBookHeld(c.H.home.held)?.n ?? 0, f: GUILDS.FightersGuild.factionId, rp: 1000 });
       if (!took?.ok) return { verdict: 'wrongly refused', kept: `the take was refused: ${took?.why}`, gains: c.gains() };
       const gold = took.gold?._gold_ ?? 0;
+      // the quest's giant, slain where the game server holds it, its kill told on to the home
+      await c.seat(HALL, false);
+      await c.seat(CELL);
+      const here = bot.at();
+      const giant = await heldFoe(stage, bot, { m: GIANT, at: [here[0] - 6, here[1], here[2]] });
+      const did = {};
+      bot.brain = PLAYS.fighter(() => giant.key, did);
+      const fell = await untilFell(stage, giant, 6000);
+      bot.brain = null;
+      await stage.tick(20);
+      if (!fell) return { verdict: 'gap', kept: '-', note: `the giant did not fall: ${JSON.stringify(did)}` };
+      await ptr.handOn(bot);
+      // back to the questor: the gold, the giant's piece, the turn-in
+      await c.seat(CELL, false);
+      await c.seat(HALL);
+      const items = c.held().items;
       await c.gain([{ k: 'quest', key: questKeyOf(QUEST, 0, '_gold_'), c: gold }]);
       const a = await c.pack({ as: [{ i: c.nextId(), k: 'quest', it: took.items._magic_ }] });
+      const uid = a?.rs?.[0]?.uid;
       const end = await c.quest({ k: 'end', s: QUEST, ok: 1 });
-      await c.checkpoint({ goldPieces: before.gold + gold, items: [...c.items().filter((/** @type {any} */ p) => p.uid !== a?.rs?.[0]?.uid), { ...took.items._magic_, uid: a?.rs?.[0]?.uid }] });
+      await c.checkpoint({ goldPieces: c.gold(), items: [...c.items().filter((/** @type {any} */ p) => p.uid !== uid), ...(uid ? [{ ...took.items._magic_, uid }] : [])] });
       const after = c.held();
-      const ok = after.gold === before.gold + gold && after.items === before.items + 1 && end?.ok === true;
-      return { verdict: ok ? 'kept' : 'wrongly refused', kept: `${after.gold - before.gold} of ${gold} gold, ${after.items - before.items} of 1 piece, the turn-in ${end?.ok ? 'taken' : end?.why}`, gains: c.gains() };
+      const ok = after.gold - before.gold >= gold && after.items === items + 1 && end?.ok === true;
+      return { verdict: ok ? 'kept' : 'wrongly refused', kept: `${after.gold - before.gold} gold of ${gold} and the giant's loot, ${after.items - items} of 1 piece, the turn-in ${end?.ok ? 'taken' : end?.why}`, gains: c.gains() };
     }),
   },
 ];
