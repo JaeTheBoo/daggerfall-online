@@ -9499,7 +9499,8 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9766,7 +9767,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -9805,7 +9805,8 @@
  },
  "gunwalk": {
   "590a085e4006": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -10072,7 +10073,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -10111,7 +10111,8 @@
  },
  "hang": {
   "8c1599982389": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10525,7 +10526,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -11012,7 +11012,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -11047,7 +11046,8 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "horseidle": {
@@ -11456,7 +11456,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -11491,12 +11490,14 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "horsewalk": {
   "70b676917710": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11903,7 +11904,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -11940,7 +11940,8 @@
  },
  "hurt": {
   "d70800b47753": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12410,7 +12411,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -12838,7 +12838,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -12874,7 +12873,8 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "hurt_staff": {
@@ -13154,7 +13154,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -13189,7 +13188,8 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "idle": {
@@ -13659,7 +13659,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -13716,7 +13715,8 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "idle_bow": {
@@ -16707,7 +16707,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -16742,12 +16741,14 @@
    "wrap_plated"
   ],
   "4a8723633048": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -17092,7 +17093,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -17471,7 +17471,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -17506,12 +17505,14 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17928,7 +17929,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -17965,7 +17965,8 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18310,7 +18311,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -18689,7 +18689,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -18724,12 +18723,14 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "play_flute": {
   "72e8db036753": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -18997,7 +18998,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -19034,7 +19034,8 @@
  },
  "play_lute": {
   "24e817ffc740": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19302,7 +19303,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -19604,7 +19604,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -19639,7 +19638,8 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "play_tambourine": {
@@ -19908,7 +19908,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -19944,7 +19943,8 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "pray": {
@@ -21986,7 +21986,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -22045,7 +22044,8 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "sweep": {
@@ -22096,7 +22096,8 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22454,7 +22455,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -22876,7 +22876,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -22935,7 +22934,8 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "twinguard": {
@@ -23281,7 +23281,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -23340,12 +23339,14 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23689,7 +23690,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -24091,7 +24091,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -24150,12 +24149,14 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "vault": {
   "91eb88113a05": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24569,7 +24570,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -25071,7 +25071,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -25128,7 +25127,8 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "walk_bow": {
@@ -25499,7 +25499,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -25535,12 +25534,14 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25818,7 +25819,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -26210,7 +26210,6 @@
    "staff_silver",
    "staff_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -26269,12 +26268,14 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26568,7 +26569,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -26997,7 +26997,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
-   "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
    "straps_cross",
@@ -27032,7 +27031,8 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
-   "hair_short_cloaked"
+   "hair_short_cloaked",
+   "strapless_dress_drape"
   ]
  }
 }
