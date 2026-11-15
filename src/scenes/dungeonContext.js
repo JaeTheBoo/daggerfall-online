@@ -1385,7 +1385,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // the cross-pool damage door another enemy's blow lands through.
     // `fromPlayer: false` - a monster's blow is not the player's
     // (DaggerfallEntityBehaviour.cs:203).
-    rec.hurtFromFoe = (dmg, dir, striker = null) => damageFoe(rec, dmg, null, dir ?? null, { fromPlayer: false, striker });   // AUDIT CC-E1: and whose blow
+    rec.hurtFromFoe = (dmg, dir, striker = null, kind = 'melee') => damageFoe(rec, dmg, null, dir ?? null, { fromPlayer: false, striker, kind });   // AUDIT CC-E1: and whose blow
     // A5 - SetupDemoEnemy.cs:191-195: "Add special behaviour for Daedra
     // Seducer mobiles", gated on the mobile ID and nothing else. The
     // component is added at SETUP, so every seducer carries its
@@ -4913,7 +4913,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
               applyDamageToNonPlayer(m.shooterFoe, af, {
                 weapon: m.weapon, direction: m.dir, bowAttack: true, rolls: Math.random,
                 calculateAttackDamage: foeDeps.calculateAttackDamage,
-                dealDamage: (tt, d) => tt.hurtFromFoe?.(d, m.dir, m.shooterFoe ?? null),
+                dealDamage: (tt, d) => tt.hurtFromFoe?.(d, m.dir, m.shooterFoe ?? null, 'arrow'),
                 audio, hitEffects,
                 // AUDIT 58: FormulaHelper.cs:691-696 has NO player gate -
                 // a poisoned foe blade doses the foe it strikes, on DFU's

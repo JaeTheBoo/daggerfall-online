@@ -259,6 +259,9 @@ test('gs dungeon led by source: the dungeon wires each of its own doors to the m
     'if (!f.dead) damageFoe(toldQuestKill(f), f.entity.health, null, null, { fromPlayer: false, bypassShield: true });',
     'if (!served && _dled?.swing(f)) return;',
     '_dled?.fell(foe);',
+    // a foe's shaft into a foe comes to the damage door as a shaft, so a companion's goes up as its shaft
+    "rec.hurtFromFoe = (dmg, dir, striker = null, kind = 'melee') => damageFoe(rec, dmg, null, dir ?? null, { fromPlayer: false, striker, kind });",
+    "dealDamage: (tt, d) => tt.hurtFromFoe?.(d, m.dir, m.shooterFoe ?? null, 'arrow'),",
     'lootHooks = _dled?.windowOf(f, lootHooks) ?? lootHooks;',
   ]) {
     assert.equal(D.split(line).length - 1, 1, `the dungeon has, once: ${line}`);

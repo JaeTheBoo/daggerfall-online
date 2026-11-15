@@ -87,7 +87,8 @@ lands nothing. The log says so once each `ALLY_TOLD_MS`, and the seat's leave li
 
 **A companion's shaft and spell.** A shaft that meets a foe carries `sh`. The server takes it from a kind with a
 bow attack alone, from feet within `HELD_SHAFT_M` of the foe with nothing between, and rolls it on the stand-in's
-bow as the seat's shaft. A companion's spell on a held foe carries `sp`, its stock index, and the page lands none
+bow as the seat's shaft. A dungeon's foe shaft reaches the damage door as a shaft (`hurtFromFoe`'s kind), so a
+companion's goes up with `sh` there too. A companion's spell on a held foe carries `sp`, its stock index, and the page lands none
 of it (`hostMagic.js` `applySpellToFoe`). The stand-in is built with its kind's spells (`assignEnemySpells`). The
 server lands the spell from it only where the stand-in casts that spell as an area about itself, and its sphere,
 `EXPLOSION_RADIUS` and `ALLY_REACH_SLACK_M`, meets the foe with nothing between. A companion casts at one foe once a
