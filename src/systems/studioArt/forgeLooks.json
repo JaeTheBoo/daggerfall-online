@@ -37883,31 +37883,9 @@
        112
       ]
      },
-     "shimmy": {
-      "cell": [
-       74,
-       141
-      ],
-      "frames": 4,
-      "root": [
-       36,
-       139
-      ]
-     },
      "smith": {
       "cell": [
-       70,
-       113
-      ],
-      "frames": 4,
-      "root": [
-       33,
-       110
-      ]
-     },
-     "sweep": {
-      "cell": [
-       72,
+       71,
        113
       ],
       "frames": 4,
@@ -37916,15 +37894,15 @@
        110
       ]
      },
-     "swing2h": {
+     "sweep": {
       "cell": [
-       76,
+       68,
        113
       ],
-      "frames": 6,
+      "frames": 4,
       "root": [
-       37,
-       109
+       31,
+       110
       ]
      },
      "twinmarch": {
@@ -37934,19 +37912,8 @@
       ],
       "frames": 4,
       "root": [
-       36,
+       34,
        110
-      ]
-     },
-     "twinslash": {
-      "cell": [
-       76,
-       113
-      ],
-      "frames": 6,
-      "root": [
-       36,
-       109
       ]
      }
     },
@@ -234730,19 +234697,18 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -234751,12 +234717,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "hair_tied": [
      "walk",

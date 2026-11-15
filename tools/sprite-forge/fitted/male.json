@@ -178,7 +178,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -399,6 +398,7 @@
   ],
   "cb53813e096b": [
    "flail_daedric",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ]
@@ -562,7 +562,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -708,12 +707,14 @@
    "wrap_plated"
   ],
   "8475f7f25435": [
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ]
  },
  "attack_sword": {
   "e61effc2884e": [
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sword_elven"
@@ -886,7 +887,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -1296,7 +1296,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -1507,6 +1506,7 @@
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "shield_tower_steel",
@@ -1516,6 +1516,7 @@
  "bow": {
   "4b0e95192224": [
    "bow_short_mithril",
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ],
@@ -1703,7 +1704,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -1904,6 +1904,7 @@
  },
  "braceready": {
   "45b69af8335c": [
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ],
@@ -2065,7 +2066,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -2232,6 +2232,7 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top",
    "sheath_bow_short_iron",
@@ -2395,7 +2396,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -2682,6 +2682,7 @@
  },
  "braceshot": {
   "09ac727a4bf1": [
+   "hair_shoulder_plated_cloaked",
    "mage_robes_drape",
    "mage_top"
   ],
@@ -2843,7 +2844,6 @@
    "hair_shoulder",
    "hair_shoulder_cloaked",
    "hair_shoulder_plated",
-   "hair_shoulder_plated_cloaked",
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
@@ -23350,6 +23350,8 @@
  "twinslash": {
   "2b811a952727": [
    "mace_mithril_l",
+   "mage_robes_drape",
+   "mage_top",
    "sword_elven"
   ],
   "7e0401a6f902": [
@@ -23597,9 +23599,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -23748,6 +23748,8 @@
  },
  "vault": {
   "29441398ea80": [
+   "mage_robes_drape",
+   "mage_top",
    "sheath_bow_short_iron",
    "sheath_sword"
   ],
@@ -23957,9 +23959,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -24194,6 +24194,8 @@
  "walk": {
   "609d37c2adb9": [
    "flail_daedric",
+   "mage_robes_drape",
+   "mage_top",
    "sheath_bow_short_iron",
    "sheath_sword",
    "sword_elven"
@@ -24444,9 +24446,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -24715,6 +24715,8 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "bow_short_mithril",
+   "mage_robes_drape",
+   "mage_top",
    "sheath_sword"
   ],
   "ff0ce5f749a3": [
@@ -24948,9 +24950,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -25114,7 +25114,10 @@
   ]
  },
  "walk_staff": {
-  "3fd93f1d2e62": [],
+  "3fd93f1d2e62": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "63302d6fd213": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25321,9 +25324,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -25424,6 +25425,8 @@
  "warcry": {
   "0ab63d1e110b": [
    "flail_daedric",
+   "mage_robes_drape",
+   "mage_top",
    "sword_elven"
   ],
   "39c1917ff8dc": [
@@ -25672,9 +25675,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -26066,9 +26067,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -26156,11 +26155,15 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
-   "bow_short_mithril"
+   "bow_short_mithril",
+   "mage_robes_drape",
+   "mage_top"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "mage_robes_drape",
+   "mage_top",
    "sheath_bow_short_iron",
    "sheath_sword"
   ],
@@ -26376,9 +26379,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
