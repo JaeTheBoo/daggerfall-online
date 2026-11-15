@@ -12,7 +12,7 @@ export const LINK_TICKET_TTL_S = 300;
 const STATE_RE = /^[A-Za-z0-9_-]{40,600}$/;
 
 /** @param {string} text */
-const html = (text) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const html = (text) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
 /** A small page of the bot's own, styled inline, that runs no script. @param {string} title @param {string} body @param {number} [status] */
 export function page(title, body, status = 200) {
@@ -29,7 +29,8 @@ button{font:inherit;padding:8px 18px;border:2px solid #c08a3e;background:#2b323b
       headers: {
         'content-type': 'text/html; charset=utf-8',
         'cache-control': 'no-store',
-        'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
+        'content-security-policy':
+          "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
         'referrer-policy': 'no-referrer',
       },
     },
@@ -38,6 +39,24 @@ button{font:inherit;padding:8px 18px;border:2px solid #c08a3e;background:#2b323b
 
 /** @param {string} words */
 const para = (words) => `<p>${html(words)}</p>`;
+
+const START_AGAIN = 'Start again from the game, the launcher or the website.';
+
+/** Why a link stopped, in the person's words. */
+const REFUSED = Object.freeze({
+  'login-off': 'Discord sign-in is not set up yet.',
+  rate: 'Too many tries. Wait a minute.',
+  denied: 'You did not allow the sign-in on Discord.',
+  discord: 'Discord did not answer.',
+});
+
+/** A link that cannot go on: a page that says why. @param {string} error */
+export const linkRefused = (error) =>
+  page(
+    'The link was not made',
+    `${para(REFUSED[/** @type {keyof typeof REFUSED} */ (error)] ?? 'This link has run out.')}${para(START_AGAIN)}`,
+    400,
+  );
 
 /** The state a link starts with, when well formed. @param {URL} url */
 export const linkStateOf = (url) => {
@@ -75,12 +94,14 @@ export async function confirmPage(ctx, linkState, accessToken, user, revoke) {
   const peek = await askAccounts(ctx.env, 'peek', { state: linkState });
   if (!peek?.name) {
     await revoke();
-    return page('This link has run out', para('Start again from the game, the launcher or the website.'), 400);
+    return linkRefused('state');
   }
   const ticket = randomToken(32);
   const discordName = user.globalName || user.username;
   await ctx.db
-    .prepare('INSERT INTO link_tickets (ticket_hash, link_state, access_token, discord_name, account_name, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .prepare(
+      'INSERT INTO link_tickets (ticket_hash, link_state, access_token, discord_name, account_name, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    )
     .bind(await sha256Hex(ticket), linkState, accessToken, discordName, String(peek.name), ctx.nowS)
     .run();
   return page(
@@ -98,18 +119,29 @@ export async function confirmPage(ctx, linkState, accessToken, user, revoke) {
 export async function confirmLink(ctx, request) {
   const bytes = await readCapped(request, 4096);
   const ticket = new URLSearchParams(new TextDecoder().decode(bytes ?? new Uint8Array())).get('ticket') ?? '';
-  if (!/^[A-Za-z0-9_-]{40,64}$/.test(ticket)) return page('This link has run out', para('Start again from the game.'), 400);
+  if (!/^[A-Za-z0-9_-]{40,64}$/.test(ticket)) return linkRefused('ticket');
   const row = await ctx.db
     .prepare('DELETE FROM link_tickets WHERE ticket_hash = ? RETURNING link_state, access_token, created_at')
     .bind(await sha256Hex(ticket))
     .first();
-  if (!row || ctx.nowS - Number(row.created_at) > LINK_TICKET_TTL_S) {
-    return page('This link has run out', para('Start again from the game, the launcher or the website.'), 400);
-  }
+  if (!row || ctx.nowS - Number(row.created_at) > LINK_TICKET_TTL_S) return linkRefused('ticket');
   const done = await askAccounts(ctx.env, 'finish', { state: row.link_state, accessToken: row.access_token });
   await ctx.revoke(String(row.access_token));
-  if (!done?.ok) {
-    return page('The link was not made', para(done?.error === 'banned' ? 'This account is barred.' : 'Something went wrong. Start again from the game.'), 400);
-  }
+  if (!done?.ok)
+    return done?.error === 'banned'
+      ? page('The link was not made', para('This account is barred.'), 400)
+      : linkRefused('finish');
   return page('Linked', para(`Your Discord ${done.name} is linked to ${done.account}. You can close this page.`));
+}
+
+/**
+ * Links nobody confirmed: drop their tickets and revoke the Discord tokens they held.
+ * @param {{ db: any, nowS: number, revoke: (token: string) => Promise<void> }} ctx
+ */
+export async function sweepLinks(ctx) {
+  const { results } = await ctx.db
+    .prepare('DELETE FROM link_tickets WHERE created_at < ? RETURNING access_token')
+    .bind(ctx.nowS - LINK_TICKET_TTL_S)
+    .all();
+  await Promise.all((results ?? []).map((/** @type {any} */ row) => ctx.revoke(String(row.access_token))));
 }

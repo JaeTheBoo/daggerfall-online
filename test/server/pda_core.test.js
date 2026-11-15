@@ -300,7 +300,7 @@ test('PDA routes: the game mints a code behind a session, reads the link, and un
   assert.equal(code.status, 200);
   assert.match(code.body.code, /^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
   const get = await r.fetch('https://accounts.invalid/v1/discord/link', { headers: { authorization: `Bearer ${a.secret}` } });
-  assert.deepEqual(await get.json(), { linked: false, name: null, linkedAt: null, canLink: true });
+  assert.deepEqual(await get.json(), { linked: false, name: null, linkedAt: null, canLink: true, signIn: false });
   const user = { id: snowflake(), username: 'mira' };
   await r.submit(user, 'pdam:link:code', { code: code.body.code });
   const after = await (await r.fetch('https://accounts.invalid/v1/discord/link', { headers: { authorization: `Bearer ${a.secret}` } })).json();

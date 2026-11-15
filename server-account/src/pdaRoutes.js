@@ -3,6 +3,7 @@
 // own (a poll's vote from the game, the expeditions a character should take up, the map's picture). A module lists its
 // routes on its object; this file gathers them so the service's door asks one table.
 import { mintLinkCode, discordLinkView, unlinkDiscord } from './pdaLink.js';
+import { finishOauthLink, peekOauthLink, startOauthLink } from './discordOauth.js';
 import { pdaModules } from './pdaRouter.js';
 import { ART_PATH, ART_KINDS, artWords, artBytes } from './journalArt.js';
 
@@ -19,7 +20,7 @@ const fromResult = (/** @type {any} */ r, /** @type {Record<string, number>} */ 
 const LINK_ROUTES = {
   '/v1/discord/link': {
     method: 'GET',
-    handle: async (ctx, _env, who) => ({ status: 200, json: await discordLinkView(ctx, who) }),
+    handle: async (ctx, env, who) => ({ status: 200, json: await discordLinkView(ctx, who, env) }),
   },
   '/v1/discord/code': {
     method: 'POST',
@@ -29,6 +30,27 @@ const LINK_ROUTES = {
   '/v1/discord/unlink': {
     method: 'POST',
     handle: async (ctx, _env, who) => fromResult(await unlinkDiscord(ctx, who.id), { 'not-linked': 404 }),
+  },
+  // Discord's own sign-in: the game starts it; the bot asks the account's name for its confirm page, then finishes it.
+  '/v1/discord/link/start': {
+    method: 'POST',
+    handle: async (ctx, env, who) => fromResult(await startOauthLink(ctx, env, who), { 'discord-needs-account': 403, banned: 403, 'discord-sign-in-off': 503 }),
+  },
+  '/v1/discord/link/peek': {
+    method: 'POST',
+    open: true,
+    handle: async (ctx, env, _who, body) => fromResult(await peekOauthLink(ctx, env, body?.state), { state: 400 }),
+  },
+  '/v1/discord/link/finish': {
+    method: 'POST',
+    open: true,
+    handle: async (ctx, env, _who, body) =>
+      fromResult(await finishOauthLink(ctx, env, body?.state, body?.accessToken, (url, init) => globalThis.fetch(url, init)), {
+        state: 400,
+        banned: 403,
+        token: 400,
+        discord: 400,
+      }),
   },
 };
 

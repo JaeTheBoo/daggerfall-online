@@ -380,7 +380,7 @@ test('dispatch: the snapshot follows roles, channels, members and the bot leavin
 test('clock: each minute makes sure of the Gateway; minute 17 sweeps old sign-ins', async () => {
   const bot = await standBot();
   try {
-    bot.db._raw.prepare("INSERT INTO oauth_states VALUES ('h', 'v', '/panel/', 1)").run();
+    bot.db._raw.prepare("INSERT INTO oauth_states (state_hash, verifier, return_to, created_at) VALUES ('h', 'v', '/panel/', 1)").run();
     await tick(bot.env, Date.UTC(2026, 10, 15, 10, 16));
     assert.equal(bot.gw.asked.at(-1).path, '/ensure');
     assert.equal(bot.db._raw.prepare('SELECT COUNT(*) AS n FROM oauth_states').get().n, 1);

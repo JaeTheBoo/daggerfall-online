@@ -99,7 +99,7 @@ export function fakeDiscord(routes = {}) {
   ]);
   const base = {
     'GET /api/v10/gateway/bot': () => [200, { url: 'wss://gateway.discord.gg', session_start_limit: { remaining: 999, reset_after: 0 } }],
-    'POST /api/v10/oauth2/token': (req) => (String(req.body).includes('code=goodcode') ? [200, { access_token: 'acc-token', token_type: 'Bearer' }] : [400, { error: 'invalid_grant' }]),
+    'POST /api/v10/oauth2/token': (req) => (String(req.body).includes('code=goodcode') ? [200, { access_token: 'acc-token-0000000000', token_type: 'Bearer' }] : [400, { error: 'invalid_grant' }]),
     'POST /api/v10/oauth2/token/revoke': () => [200, {}],
   };
   const fetchFn = async (url, init = {}) => {
@@ -112,7 +112,7 @@ export function fakeDiscord(routes = {}) {
     const key = `${method} ${u.pathname}`;
     let h = routes[key] ?? base[key];
     if (!h && method === 'GET' && u.pathname === '/api/v10/users/@me') {
-      h = () => (headers.authorization === 'Bearer acc-token' ? [200, { id: MOD, username: 'mod', global_name: 'Mod' }] : [401, {}]);
+      h = () => (headers.authorization === 'Bearer acc-token-0000000000' ? [200, { id: MOD, username: 'mod', global_name: 'Mod' }] : [401, {}]);
     }
     const gm = /^\/api\/v10\/guilds\/(\d+)\/members\/(\d+)$/.exec(u.pathname);
     if (!h && method === 'GET' && gm) {

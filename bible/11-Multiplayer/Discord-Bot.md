@@ -162,6 +162,18 @@ goes to the audit log, kept 180 days.
 The page is `panel/index.html` with `src/panel/panelMain.js`. It takes the site's skin from `scripts/landingHtml.mjs`
 `transformPanel`, as the landing page and the documents do. Every word from Discord is set as text, never as markup.
 
+## The game's side
+
+The game's Discord features are the journal (`Discord-PDA.md`), the ranks and the herald's cards. They stay the
+account service's: the bot passes each interaction it does not own to the service through its `ACCOUNTS` binding,
+unchanged, and the game's `/mod` and journal commands ship in the bot's command list.
+
+**Linking an account** by Discord's sign-in runs through the bot (`server-bot/src/botLink.js`). The game asks the
+account service for an address on the bot with a sealed state. The bot runs the same sign-in as the panel, but keeps
+Discord's token. Its own page names both accounts and runs no script. Only **Link** posts a one-use ticket back, and the
+service asks Discord whose token it is. The token is revoked once used; the minute's clock drops a ticket nobody
+confirmed in five minutes and revokes its token.
+
 ## The deploy
 
 `bot-deploy.yml` creates the database if it is missing, runs the migrations, reads the application's id from Discord,
@@ -196,6 +208,8 @@ Daggerfall Unity has no Discord bot and no online service; none of this is a DFU
 - `server-bot/src/botInteractions.js`, `server-bot/src/botCommands.js`, `server-bot/src/botAuth.js`,
   `server-bot/src/botPanel.js`, `server-bot/src/botStore.js` - interactions, sign-in and the panel's API;
   `test/server/botworker.test.js`
+- `server-bot/src/botLink.js`, `server-bot/migrations/0006_link.sql`, `server-account/src/discordOauth.js` - linking an
+  account by Discord's sign-in; `test/server/botlink.test.js`
 - `src/bot/` - the law both ends read, and each module's shape; `test/bot/botlaw.test.js`
 - `server-bot/src/botKit.js`, `server-bot/src/botRegistry.js`, `server-bot/src/botCache.js` - the modules' context, their
   list and the Gateway's cache
@@ -220,7 +234,6 @@ Daggerfall Unity has no Discord bot and no online service; none of this is a DFU
 - The Privacy Policy does not yet name what the bot keeps: a signed-in person's Discord id, name and avatar, the audit
   log, moderation cases, and a week of messages' words where logs are on. Adding it re-dates the policy, which is the
   owner's call.
-- The game's own features through the bot are still to come.
 - Twitch alerts need a Twitch application's client id and secret; until the owner adds them, feeds cover YouTube and
   RSS only.
 - Music is not offered: a Worker cannot carry Discord's voice connection.

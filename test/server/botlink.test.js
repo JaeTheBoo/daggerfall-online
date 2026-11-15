@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { handle } from '../../server-bot/src/botWorker.js';
+import { handle, tick } from '../../server-bot/src/botWorker.js';
+import { LINK_TICKET_TTL_S } from '../../server-bot/src/botLink.js';
 import { LINK_STATE_TTL_S } from '../../server-account/src/discordOauth.js';
 import { standService } from '../accountDb.mjs';
 import { botDb, botEnv, exec, fakeDiscord, fakeGatewayNs } from '../botRig.mjs';
@@ -16,7 +17,7 @@ async function standLink() {
   const s = await standService({ BOT_URL: 'https://bot.test' });
   const discord = fakeDiscord({
     'GET /api/v10/users/@me': (call) =>
-      call.headers.authorization === 'Bearer acc-token' ? [200, { id: DISCORD_USER, username: 'ann_d', global_name: 'Ann D' }] : [401, {}],
+      call.headers.authorization === 'Bearer acc-token-0000000000' ? [200, { id: DISCORD_USER, username: 'ann_d', global_name: 'Ann D' }] : [401, {}],
   });
   const real = globalThis.fetch;
   globalThis.fetch = discord.fetchFn;
@@ -77,11 +78,37 @@ test('discord link: a guest cannot start one; a stale or forged state links noth
     const ann = await link.s.registered('Ann');
     const started = await link.s.call('/v1/discord/link/start', {}, ann.secret);
     assert.ok(started.body.expiresAt - Math.floor(Date.now() / 1000) <= LINK_STATE_TTL_S);
-    const forged = await link.s.call('/v1/discord/link/finish', { state: 'x'.repeat(60), accessToken: 'acc-token' });
+    const forged = await link.s.call('/v1/discord/link/finish', { state: 'x'.repeat(60), accessToken: 'acc-token-0000000000' });
     assert.equal(forged.body.error, 'state');
-    const wrongToken = await link.s.call('/v1/discord/link/finish', { state: new URL(started.body.url).searchParams.get('state'), accessToken: 'someone-elses' });
+    const wrongToken = await link.s.call('/v1/discord/link/finish', { state: new URL(started.body.url).searchParams.get('state'), accessToken: 'someone-elses-token' });
     assert.equal(wrongToken.body.error, 'discord', 'the service asks Discord whose token it is');
     assert.equal(link.s.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_links').get().n, 0);
+  } finally {
+    link.restore();
+  }
+});
+
+test('discord link: a refused sign-in says why on a page, and a link nobody confirms is dropped with its token revoked', async () => {
+  const link = await standLink();
+  try {
+    const ann = await link.s.registered('Ann');
+    const started = await link.s.call('/v1/discord/link/start', {}, ann.secret);
+    const go = await link.bot(new Request(started.body.url));
+    const state = new URL(go.headers.get('location')).searchParams.get('state');
+    const denied = await link.bot(new Request(`https://bot.test/v1/auth/discord/callback?error=access_denied&state=${state}`));
+    assert.equal(denied.status, 400, 'a link answers with a page, not the panel');
+    assert.match(await denied.text(), /You did not allow the sign-in on Discord/);
+    const bad = await link.bot(new Request('https://bot.test/v1/link/discord?state=short'));
+    assert.match(await bad.text(), /This link has run out/);
+
+    const { ticket } = await link.toConfirm(ann);
+    assert.ok(ticket);
+    const revokes = () => link.discord.calls.filter((c) => c.path === '/api/v10/oauth2/token/revoke').length;
+    const before = revokes();
+    await tick(link.env, Date.now() + (LINK_TICKET_TTL_S + 1) * 1000);
+    assert.equal(link.env.BOT_DB._raw.prepare('SELECT COUNT(*) AS n FROM link_tickets').get().n, 0);
+    assert.equal(revokes(), before + 1, 'the token it held is revoked');
+    assert.equal((await link.press(ticket)).status, 400);
   } finally {
     link.restore();
   }

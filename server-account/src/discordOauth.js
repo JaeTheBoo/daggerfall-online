@@ -5,7 +5,7 @@
 // names the Discord user, and only the account that asked can be linked.
 
 import { openWith, sealWith } from './sealed.js';
-import { writeLink } from './pdaLink.js';
+import { oauthLinkOn, writeLink } from './pdaLink.js';
 import { accountKind, displayName } from './accounts.js';
 import { isBanned } from './sanctions.js';
 import { DISCORD_API, DISCORD_POST_MS, DISCORD_USER_AGENT } from './pdaDiscordApi.js';
@@ -18,8 +18,6 @@ const STATE_RE = /^[A-Za-z0-9_-]{40,600}$/;
 
 /** @param {any} env */
 const secretOf = (env) => String(env?.IDENTITY_PRIVATE_KEY ?? '');
-/** @param {any} env */
-export const oauthLinkOn = (env) => secretOf(env).length > 0 && /^https:\/\/[^\s/]+$/.test(String(env?.BOT_URL ?? ''));
 
 /**
  * POST /v1/discord/link/start: the address that links this account to whoever signs in to Discord there.
@@ -27,9 +25,9 @@ export const oauthLinkOn = (env) => secretOf(env).length > 0 && /^https:\/\/[^\s
  * @param {any} player
  */
 export async function startOauthLink(ctx, env, player) {
-  if (accountKind(player) !== 'linked') return { error: 'guest' };
+  if (accountKind(player) !== 'linked') return { error: 'discord-needs-account' };
   if (isBanned(player, ctx.nowS)) return { error: 'banned' };
-  if (!oauthLinkOn(env)) return { error: 'off' };
+  if (!oauthLinkOn(env)) return { error: 'discord-sign-in-off' };
   const expiresAt = ctx.nowS + LINK_STATE_TTL_S;
   const state = await sealWith(secretOf(env), SALT, KIND, { p: player.id, x: expiresAt }, ctx);
   return { url: `${env.BOT_URL}/v1/link/discord?state=${state}`, expiresAt };

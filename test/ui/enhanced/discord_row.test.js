@@ -87,3 +87,46 @@ test('the card: while a code lives it asks the service now and then, so a link t
   card.off();
   assert.equal(cleared, 1, 'the card lets its timer go');
 });
+
+test('the row with Discord sign-in: Sign in with Discord first and a code beside it; a live address opens in a new window by the press itself', () => {
+  const flow = { account: { handle: 'Avel' }, discord: { linked: false, canLink: true, signIn: true }, discordCode: null, discordSignIn: null, busy: false };
+  const choice = words(discordRow({ flow, el, act }));
+  assert.match(choice, /Sign in with Discord/);
+  assert.match(choice, /Use a code/);
+  const now = 1_800_000_000_000;
+  const keyed = [];
+  const live = discordRow({ flow: { ...flow, discordSignIn: { url: 'https://bot.test/v1/link/discord?state=s', expiresAt: now / 1000 + 600 } }, el, act, nowMs: now, keyedAs: (node, key) => (keyed.push(key), node) });
+  const go = live.kids[1].kids[0];
+  assert.deepEqual([go.tag, go.href, go.target, go.rel], ['a', 'https://bot.test/v1/link/discord?state=s', '_blank', 'noopener']);
+  assert.deepEqual(keyed, ['discord:open']);
+  assert.match(words(live), /10 more minutes/);
+  const spent = discordRow({ flow: { ...flow, discordSignIn: { url: 'https://bot.test/x', expiresAt: now / 1000 - 1 } }, el, act, nowMs: now });
+  assert.match(words(spent), /Sign in with Discord/, 'a spent address is not shown');
+});
+
+test('the flow: a sign-in address asked for is kept for the row; a refusal is said in words; a link the next read reports clears it', async () => {
+  let linked = false;
+  let startAnswer = { ok: true, url: 'https://bot.test/v1/link/discord?state=s', expiresAt: 1_900_000_000 };
+  const accountRead = () => ({ account: { id: 'acct-aaaaaaaaaaaa', name: 'Avel', kind: 'linked', handle: 'Avel' }, devices: [], discord: { linked, name: linked ? 'avel' : null, linkedAt: linked ? 1 : null, canLink: true, signIn: true } });
+  const fetch = async (url) => {
+    const path = url.replace(DEFAULT_ACCOUNT_SERVICE, '').replace(/^https?:\/\/[^/]+/, '');
+    if (path === '/v1/discord/link/start') return { ok: !startAnswer.error, status: startAnswer.error ? 503 : 200, json: async () => startAnswer };
+    const body = path === '/v1/account' ? accountRead() : null;
+    return { ok: !!body, status: body ? 200 : 404, json: async () => body ?? { error: 'not-found' } };
+  };
+  const m = new Map([[SESSION_KEY, JSON.stringify({ id: 'acct-aaaaaaaaaaaa', name: 'Avel', kind: 'linked', sessionId: 's', secret: 'sec' })]]);
+  const storage = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+  const flow = AccountFlow({ io: { fetch }, storage });
+  await flow.start();
+  assert.equal(await flow.askDiscordSignIn(), true);
+  assert.deepEqual(flow.discordSignIn, { url: 'https://bot.test/v1/link/discord?state=s', expiresAt: 1_900_000_000 });
+  linked = true;
+  assert.equal(await flow.refresh(), true);
+  assert.equal(flow.discordSignIn, null);
+  assert.match(flow.note, /Discord linked/);
+  startAnswer = { error: 'discord-sign-in-off' };
+  linked = false;
+  await flow.refresh();
+  assert.equal(await flow.askDiscordSignIn(), false);
+  assert.match(flow.error, /Use a code instead/);
+});

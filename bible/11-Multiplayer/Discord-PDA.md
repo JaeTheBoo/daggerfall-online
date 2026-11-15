@@ -47,10 +47,18 @@ Player-written words are escaped outside a code block and fenced inside one, and
 ## The link
 
 A Discord user acts as one registered account (`server-account/src/pdaLink.js`). The game's account card has a
-Discord row (`src/ui/enhanced/discordRow.js`): **Link Discord** asks `POST /v1/discord/code` for a one-time code, shown
-as `ABCD-EFGH`. In Discord, **Enter code** on the link screen takes it. A code lives `LINK_CODE_TTL_S` (ten minutes),
-works once, and is kept only as its hash. A Discord user has `LINK_TRY_MAX` tries in ten minutes. The game proves the
-account and Discord proves the user, so no Discord login page or second secret is needed.
+Discord row (`src/ui/enhanced/discordRow.js`) with two ways to link. **Use a code** asks `POST /v1/discord/code` for a
+one-time code, shown as `ABCD-EFGH`. In Discord, **Enter code** on the link screen takes it. A code lives
+`LINK_CODE_TTL_S` (ten minutes), works once, and is kept only as its hash. A Discord user has `LINK_TRY_MAX` tries in
+ten minutes. The game proves the account and Discord proves the user.
+
+**Sign in with Discord** (`server-account/src/discordOauth.js`) asks `POST /v1/discord/link/start` for an address on
+the bot. It carries a state the service seals with the account's id, good for `LINK_STATE_TTL_S` (ten minutes). The
+press opens it in the browser. The bot signs the person in with Discord (`server-bot/src/botLink.js`) and shows both
+names: "Link the Discord account A to the DFO Online account B?". Only **Link** makes the link. The bot then hands the
+state and Discord's token to `/v1/discord/link/finish`, and the service asks Discord itself whose token it is. The
+token is revoked once used, or after five minutes unconfirmed. The row shows **Sign in with Discord** only where the
+account read says `signIn`: the service holds `BOT_URL` and its sealing key.
 
 A moderator whom `DISCORD_MODERATORS` pairs with an account needs no code (`pdaLink.js` `linkDeclared`). Their first
 press links them, if the account is registered, holds `canModerate`, is not banned or frozen, and neither side holds a

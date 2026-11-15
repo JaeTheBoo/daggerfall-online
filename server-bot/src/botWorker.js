@@ -9,9 +9,12 @@ import {
   SESSION_MAX_S,
   exchange,
   finishLogin,
+  revoke,
+  startLink,
   startLogin,
   CALLBACK_PATH,
 } from './botAuth.js';
+import { confirmLink, sweepLinks } from './botLink.js';
 import { BotGateway, gatewayStub } from './botGateway.js';
 import { corsFor, fail, json } from './botHttp.js';
 import { INTERACTION_PATH, interactionRoute } from './botInteractions.js';
@@ -104,6 +107,10 @@ export async function handle(request, env, exec, over = {}) {
   if (url.pathname === '/v1/auth/discord' && request.method === 'GET') return startLogin(auth, url);
   if (url.pathname === CALLBACK_PATH && request.method === 'GET') return finishLogin(auth, url);
   if (url.pathname === '/v1/auth/exchange' && request.method === 'POST') return exchange(auth, request);
+  if (url.pathname === '/v1/link/discord' && request.method === 'GET') return startLink(auth, url);
+  if (url.pathname === '/v1/link/confirm' && request.method === 'POST') {
+    return confirmLink({ env, db: env.BOT_DB, nowS, revoke: (token) => revoke(auth, token) }, request);
+  }
 
   const panel = await panelRoute(
     {
@@ -123,8 +130,8 @@ export async function handle(request, env, exec, over = {}) {
 }
 
 /**
- * The minute's clock: the Gateway made sure of, each module's minute run, and once an hour the database swept. A
- * module's job that throws is logged and stops no other.
+ * The minute's clock: the Gateway made sure of, each module's minute run, links nobody confirmed dropped, and once
+ * an hour the database swept. A module's job that throws is logged and stops no other.
  * @param {any} env @param {number} nowMs @param {{ waitUntil: (p: Promise<any>) => void }} [exec]
  */
 export async function tick(env, nowMs, exec = { waitUntil: () => {} }) {
@@ -139,6 +146,12 @@ export async function tick(env, nowMs, exec = { waitUntil: () => {} }) {
         console.warn(`[bot] ${mod.id}'s minute failed: ${/** @type {any} */ (e)?.message ?? e}`);
       }
     }
+    const fetchFn = (/** @type {string} */ to, /** @type {any} */ init) => fetch(to, init);
+    await sweepLinks({
+      db: env.BOT_DB,
+      nowS: Math.floor(nowMs / 1000),
+      revoke: (token) => revoke({ env, fetchFn }, token),
+    }).catch((e) => console.warn(`[bot] the link sweep failed: ${e?.message ?? e}`));
   }
   if (env.BOT_DB && new Date(nowMs).getUTCMinutes() === 17) {
     await askGateway(env, '/sweep').catch(() => null);

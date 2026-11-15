@@ -309,6 +309,7 @@ const REFUSAL_WORDS = {
   'discord-needs-account': () => t('account.refusal.discordNeedsAccount', 'Linking Discord needs a username and a password. Give this account one first.'),
   'discord-rate': () => t('account.refusal.discordRate', 'You asked for many codes. Wait a while, then try again.'),
   'not-linked': () => t('account.refusal.notLinked', 'This account is not linked to Discord.'),
+  'discord-sign-in-off': () => t('account.refusal.discordSignInOff', 'Discord sign-in is not ready yet. Use a code instead.'),
   // SERVER-POST, the server's post (server-account/src/post.js): the developers' messages, and the items in them
   'post-needs-account': () => t('account.refusal.postNeedsAccount', 'The mailbox needs a username and a password. Give this account one and the developers can send you post.'),
   'no-post': () => t('account.refusal.noPost', 'That message is not in your mailbox any more.'),
@@ -1415,9 +1416,10 @@ export const settleBrokerSale = (io, body) => (io ? call(io, '/v1/broker/settle'
  *  the wardrobe after it and the card's Patreon row. Linking has no call here: the account read carries the link, and
  *  the player follows it in a browser (server-account/src/patreon.js says why). */
 export const unlinkPatreon = (io) => call(io, '/v1/patreon/unlink', {});
-/** The Discord PDA's link: a one-time code to type in Discord (`{ ok, code, expiresAt }`), and the link taken off. The
- *  account read carries the link's state (`discord`). */
+/** The Discord PDA's link: a one-time code to type in Discord (`{ ok, code, expiresAt }`), an address for Discord's
+ *  own sign-in (`{ ok, url, expiresAt }`), and the link taken off. The account read carries the link's state. */
 export const discordCode = (io) => call(io, '/v1/discord/code', {});
+export const discordSignIn = (link) => call(link, '/v1/discord/link/start', {});
 export const unlinkDiscord = (io) => call(io, '/v1/discord/unlink', {});
 
 /** ACC4: ONE BEAT OF TIME PLAYED. It carries no number - the service

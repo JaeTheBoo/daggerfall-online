@@ -8,6 +8,7 @@
 import { pkceChallenge, randomToken, sha256Hex } from './botCrypto.js';
 import { fail, json, readJson, redirect } from './botHttp.js';
 import { DISCORD_API, USER_AGENT } from './botRest.js';
+import { confirmPage, linkRefused, linkStateOf } from './botLink.js';
 
 export const OAUTH_AUTHORIZE = 'https://discord.com/oauth2/authorize';
 export const OAUTH_TOKEN = `${DISCORD_API}/oauth2/token`;
@@ -67,23 +68,25 @@ export const loginOn = (env) =>
   /^\d{5,25}$/.test(String(env?.DISCORD_APPLICATION_ID ?? ''));
 
 /** GET /v1/auth/discord: send the person to Discord. @param {AuthCtx} ctx @param {URL} url */
-export async function startLogin(ctx, url) {
+export async function startLogin(ctx, url, linkState = '') {
   const panel = panelUrl(ctx.env);
   if (!panel) return fail('panel-url', 500, {}, 'PANEL_URL is not set.');
-  const back = new URL(panel);
-  if (!loginOn(ctx.env)) {
-    back.hash = 'error=login-off';
+  /** @param {string} error */
+  const refuse = (error) => {
+    if (linkState) return linkRefused(error);
+    const back = new URL(panel);
+    back.hash = `error=${error}`;
     return redirect(back.toString());
-  }
-  if (tooManyStarts(ctx.ip, ctx.nowS)) {
-    back.hash = 'error=rate';
-    return redirect(back.toString());
-  }
+  };
+  if (!loginOn(ctx.env)) return refuse('login-off');
+  if (tooManyStarts(ctx.ip, ctx.nowS)) return refuse('rate');
   const state = randomToken(24);
   const verifier = randomToken(48);
   await ctx.db
-    .prepare('INSERT INTO oauth_states (state_hash, verifier, return_to, created_at) VALUES (?, ?, ?, ?)')
-    .bind(await sha256Hex(state), verifier, safeReturn(url.searchParams.get('to'), panel), ctx.nowS)
+    .prepare(
+      'INSERT INTO oauth_states (state_hash, verifier, return_to, created_at, link_state) VALUES (?, ?, ?, ?, ?)',
+    )
+    .bind(await sha256Hex(state), verifier, safeReturn(url.searchParams.get('to'), panel), ctx.nowS, linkState)
     .run();
   const go = new URL(OAUTH_AUTHORIZE);
   go.searchParams.set('response_type', 'code');
@@ -95,6 +98,16 @@ export async function startLogin(ctx, url) {
   go.searchParams.set('code_challenge_method', 'S256');
   go.searchParams.set('prompt', 'none');
   return redirect(go.toString());
+}
+
+/**
+ * GET /v1/link/discord: a link started in the game. The same sign-in, carrying the account service's sealed state.
+ * @param {AuthCtx} ctx @param {URL} url
+ */
+export async function startLink(ctx, url) {
+  const linkState = linkStateOf(url);
+  if (!linkState) return linkRefused('state');
+  return startLogin(ctx, url, linkState);
 }
 
 /** GET /v1/auth/discord/callback: Discord sends the person back here. @param {AuthCtx} ctx @param {URL} url */
@@ -111,15 +124,21 @@ export async function finishLogin(ctx, url) {
   const code = url.searchParams.get('code') ?? '';
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(state)) return back('error=state');
   const row = await ctx.db
-    .prepare('DELETE FROM oauth_states WHERE state_hash = ? RETURNING verifier, return_to, created_at')
+    .prepare('DELETE FROM oauth_states WHERE state_hash = ? RETURNING verifier, return_to, created_at, link_state')
     .bind(await sha256Hex(state))
     .first();
   if (!row || ctx.nowS - Number(row.created_at) > STATE_TTL_S) return back('error=state');
   const returnTo = String(row.return_to);
-  if (url.searchParams.get('error')) return back('error=denied', returnTo);
-  if (!/^[A-Za-z0-9]{10,64}$/.test(code)) return back('error=code', returnTo);
-  const user = await identify(ctx, code, String(row.verifier));
-  if (!user) return back('error=discord', returnTo);
+  /** @param {string} error */
+  const refuse = (error) => (row.link_state ? linkRefused(error) : back(`error=${error}`, returnTo));
+  if (url.searchParams.get('error')) return refuse('denied');
+  if (!/^[A-Za-z0-9]{10,64}$/.test(code)) return refuse('code');
+  const signedIn = await identify(ctx, code, String(row.verifier));
+  if (!signedIn) return refuse('discord');
+  const { user, access } = signedIn;
+  // A link keeps Discord's token until the person confirms; a panel sign-in needs only who they are.
+  if (row.link_state) return confirmPage(ctx, String(row.link_state), access, user, () => revoke(ctx, access));
+  ctx.later(revoke(ctx, access));
   const ticket = randomToken(32);
   await ctx.db
     .prepare('INSERT INTO panel_tickets (ticket_hash, user_id, user, created_at) VALUES (?, ?, ?, ?)')
@@ -129,9 +148,9 @@ export async function finishLogin(ctx, url) {
 }
 
 /**
- * Trade the code for an access token, read who it belongs to, and revoke the token: the bot needs the identity alone.
+ * Trade the code for an access token and read who it belongs to. The caller revokes the token when it is done with it.
  * @param {AuthCtx} ctx @param {string} code @param {string} verifier
- * @returns {Promise<PanelUser | null>}
+ * @returns {Promise<{ user: PanelUser, access: string } | null>}
  */
 async function identify(ctx, code, verifier) {
   const form = new URLSearchParams({
@@ -160,24 +179,26 @@ async function identify(ctx, code, verifier) {
       headers: { authorization: `Bearer ${access}`, 'user-agent': USER_AGENT },
       signal: AbortSignal.timeout(8_000),
     });
-    ctx.later(revoke(ctx, access));
-    if (!meRes.ok) return null;
-    const me = /** @type {any} */ (await meRes.json());
-    if (!/^\d{5,25}$/.test(String(me?.id ?? ''))) return null;
-    return {
+    const me = meRes.ok ? /** @type {any} */ (await meRes.json()) : null;
+    if (!/^\d{5,25}$/.test(String(me?.id ?? ''))) {
+      ctx.later(revoke(ctx, access));
+      return null;
+    }
+    const user = {
       id: String(me.id),
       username: String(me.username ?? '').slice(0, 64),
       globalName: String(me.global_name ?? me.username ?? '').slice(0, 64),
       avatar: typeof me.avatar === 'string' ? me.avatar : null,
     };
+    return { user, access };
   } catch (e) {
     console.warn(`[bot] the sign-in did not reach Discord: ${/** @type {any} */ (e)?.name ?? 'error'}`);
     return null;
   }
 }
 
-/** @param {AuthCtx} ctx @param {string} access */
-async function revoke(ctx, access) {
+/** Revoke a Discord token the bot holds. @param {{ env: any, fetchFn: AuthCtx['fetchFn'] }} ctx @param {string} access */
+export async function revoke(ctx, access) {
   try {
     await ctx.fetchFn(OAUTH_REVOKE, {
       method: 'POST',

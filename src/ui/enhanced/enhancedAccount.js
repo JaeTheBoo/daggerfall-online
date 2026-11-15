@@ -477,7 +477,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
   if (win && typeof win.addEventListener === 'function') {
     const onFocus = () => {
       if (!root.isConnected) { win.removeEventListener('focus', onFocus); return; }
-      if (flow.stage === 'in' && (flow.patreon?.on || flow.discordCode) && typeof flow.refresh === 'function') Promise.resolve(flow.refresh()).catch(() => {});
+      if (flow.stage === 'in' && (flow.patreon?.on || flow.discordCode || flow.discordSignIn) && typeof flow.refresh === 'function') Promise.resolve(flow.refresh()).catch(() => {});
     };
     win.addEventListener('focus', onFocus);
     // A Discord code is typed on another screen, often another device: while one lives, the card asks now and then.
@@ -647,7 +647,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       host = account;
       nameAsRow();   // NAME-AS: the name the room reads - the account's own section, beside the name it goes by
       patreonRow();   // PATREON-LINK
-      { const d = discordRow({ flow, el, act }); if (d) host.append(d); }   // the Discord PDA's link
+      { const d = discordRow({ flow, el, act, keyedAs }); if (d) host.append(d); }   // the Discord PDA's link
       recoveryRow();   // RECOVERY-SET
       if (!flow.account.handle) {
         account.append(el('p', 'meta', t('account.card.guestNote', 'Adding a username keeps everything this account already has.')));

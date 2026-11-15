@@ -83,8 +83,12 @@ export async function mintLinkCode(ctx, player) {
   return { ok: true, code: shownCode(code), expiresAt };
 }
 
-/** What the game shows of an account's link. @param {{ db: any }} ctx @param {any} player */
-export async function discordLinkView({ db }, player) {
+/** Whether this service can link through Discord's own sign-in: it seals the state, and the bot runs the sign-in. @param {any} env */
+export const oauthLinkOn = (env) =>
+  String(env?.IDENTITY_PRIVATE_KEY ?? '').length > 0 && /^https:\/\/[^\s/]+$/.test(String(env?.BOT_URL ?? ''));
+
+/** What the game shows of an account's link. @param {{ db: any }} ctx @param {any} player @param {any} [env] */
+export async function discordLinkView({ db }, player, env) {
   const row = await db
     .prepare('SELECT discord_name, linked_at FROM discord_links WHERE player_id = ?1')
     .bind(player.id)
@@ -94,6 +98,7 @@ export async function discordLinkView({ db }, player) {
     name: row ? String(row.discord_name || '') : null,
     linkedAt: row ? Number(row.linked_at) : null,
     canLink: accountKind(player) === 'linked',
+    signIn: oauthLinkOn(env),
   };
 }
 
@@ -131,6 +136,16 @@ export async function redeemLinkCode(ctx, user, typed) {
   const player = await ctx.db.prepare('SELECT * FROM players WHERE id = ?1').bind(held.player_id).first();
   if (!player || accountKind(player) !== 'linked') return { error: 'bad-code' };
   if (isBanned(player, ctx.nowS)) return { error: 'banned' };
+  return writeLink(ctx, player, user);
+}
+
+/**
+ * Link an account to a Discord user, whichever way it was proven (a code typed in Discord, or Discord's own sign-in).
+ * A new link moves an old one on either side, and each account it touches is told in its mailbox.
+ * @param {{ db: any, nowS: number }} ctx @param {any} player @param {any} user
+ */
+export async function writeLink(ctx, player, user) {
+  const discordId = String(user?.id ?? '');
   const name = discordNameOf(user);
   const before = await ctx.db
     .prepare('SELECT discord_id, player_id FROM discord_links WHERE discord_id = ?1 OR player_id = ?2')

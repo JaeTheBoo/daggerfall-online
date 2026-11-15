@@ -124,12 +124,17 @@ test('ACC1e: every refusal word the SERVICE can emit has a sentence here - walke
   // to it by test/server/journal_activity.test.js.
   const pda = (f) => /^pda[A-Z]\w*\.js$/.test(f) || f === 'journalDoor.js' || f === 'seaJournal.js' || f === 'seaJournalLaw.js';
   // The herald's door answers the relay alone, never a player: its words are HERALD_STATUS's, held to it below.
-  const relayOnly = (f) => f === 'heraldBot.js';
+  // Discord's sign-in link answers the bot on two of its doors; its one game door's words are walked on their own, below.
+  const relayOnly = (f) => f === 'heraldBot.js' || f === 'discordOauth.js';
   const files = readdirSync(new URL('../../server-account/src', import.meta.url))
     .filter((f) => f.endsWith('.js') && !panel(f) && !pda(f) && !relayOnly(f)).sort();
   const heraldSays = [...src('server-account/src/heraldBot.js').matchAll(/'(herald-[a-z-]+)'/g)].map((m) => m[1]);
   assert.ok(heraldSays.includes('herald-no-bot') && heraldSays.includes('herald-down'), 'the herald walk found nothing - it has stopped seeing its subject');
   assert.deepEqual(heraldSays.filter((w) => !(w in HERALD_STATUS)), [], 'the herald door can answer a word it has no status for');
+  const linkStart = src('server-account/src/discordOauth.js').split('export async function startOauthLink')[1] ?? '';
+  const linkSays = [...linkStart.slice(0, linkStart.indexOf('\n}')).matchAll(/error:\s*'([a-z-]+)'/g)].map((m) => m[1]);
+  assert.ok(linkSays.length >= 3, 'the link walk found nothing - it has stopped seeing its subject');
+  assert.deepEqual(linkSays.filter((w) => !(w in REFUSALS)), [], 'the game door of the Discord sign-in link can refuse with a word this screen has no sentence for');
   const staffSays = readdirSync(new URL('../../server-account/src', import.meta.url)).filter(panel)
     .flatMap((f) => [...src(`server-account/src/${f}`).matchAll(/error:\s*'([a-z-]+)'/g)].map((m) => m[1]));
   assert.ok(staffSays.length >= 5, 'the staff walk found nothing - it has stopped seeing its subject');
