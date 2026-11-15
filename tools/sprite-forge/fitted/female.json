@@ -14087,7 +14087,9 @@
   "6f3eb095c020": []
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "hair_braid_cloaked"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14241,7 +14243,6 @@
    "greaves_steel",
    "greaves_thieves",
    "hair_braid",
-   "hair_braid_cloaked",
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",

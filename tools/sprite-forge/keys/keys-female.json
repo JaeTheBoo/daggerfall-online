@@ -11176,7 +11176,7 @@
  "hair_braid_cloaked_hurt_staff": {"key":"f3745188d6442474a0614be1","cell":[[117,106],[58,104]]},
  "hair_braid_cloaked_idle": {"key":"fa6350453f9b7cbcdb68a640","cell":[[63,113],[31,110]]},
  "hair_braid_cloaked_idle_bow": {"key":"8ac65e89ae1049a39cadfaae","cell":[[65,113],[32,110]]},
- "hair_braid_cloaked_idle_staff": {"key":"6ba6da9bbc1a475e026a15a4","cell":[[87,113],[43,109]]},
+ "hair_braid_cloaked_idle_staff": {"key":"a6a4229c6abbf6880eda22b8","cell":[[87,113],[43,109]]},
  "hair_braid_cloaked_juggle": {"key":"2eb22eef1669af24356e5bf3","cell":[[61,113],[30,111]]},
  "hair_braid_cloaked_jump": {"key":"86546117c1259f40255e0cb5","cell":[[113,116],[56,113]]},
  "hair_braid_cloaked_kneel": {"key":"389e69c9c3fdafceba066bdf","cell":[[79,84],[39,81]]},
