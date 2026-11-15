@@ -142,13 +142,13 @@ export function startPanel(doc, win) {
   const drawCounts = async () => {
     const session = api.session();
     if (!session) return;
-    const [cases, appeals] = await Promise.all([api.call('/v1/staff/cases', { poll: true }), api.call('/v1/staff/appeals', { poll: true })]);
+    // the bar asks for the counts alone (`tally`): a list's rows are read, and audited, only where a member opens it
+    const [cases, appeals] = await Promise.all([api.call('/v1/staff/cases', { poll: true, tally: true }), api.call('/v1/staff/appeals', { poll: true, tally: true })]);
     if (api.session()?.token !== session.token) return;
-    // a page of appeals is the first of more where the service names a next one: the count then says so
-    const waiting = appeals.ok ? appeals.data.appeals.length : 0;
+    const waiting = appeals.ok ? Number(appeals.data.total) || 0 : 0;
     counted = {
       '/reports': cases.ok && cases.data.high ? String(cases.data.high) : '',
-      '/appeals': waiting ? `${waiting}${appeals.data.next != null ? '+' : ''}` : '',
+      '/appeals': waiting ? String(waiting) : '',
     };
     showCounts();
   };

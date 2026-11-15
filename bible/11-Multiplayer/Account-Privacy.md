@@ -22,8 +22,8 @@ password and counts no try.
 appeals that wait first, the longest wait at its head, then the answered ones, and says how many wait. Granting lifts the
 sanction through the moderators' one act (`server-account/src/safety.js` `modAct`), so the record, the relay and the
 rule on who may lift an Admin's sanction are the same as for any unban. Whoever made the ban appealed may take it
-back and may not be the one to uphold it. The panel's own poll of the list (`poll: true`) writes no audit row; a
-person's read does.
+back and may not be the one to uphold it. Every read of the list is audited. The panel's bar asks for the count
+alone (`tally: true`), which carries nothing of any appeal and writes no row.
 
 **One appeal, one sanction.** A grant lifts the sanction that was appealed and no newer one. A ban is lifted by
 the id of the act that was appealed, in the statement that lifts it (`unbanAccount` `only`), so a ban that falls

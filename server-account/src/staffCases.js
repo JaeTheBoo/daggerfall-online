@@ -149,8 +149,8 @@ export async function staffCases(ctx, env, path, body, who, audit) {
       // the cases taken from this member, told on the first page alone
       ...(from ? [] : [db.prepare(`SELECT c.id, c.target, p.handle, p.guest_name, h.handle AS holder FROM mod_cases c JOIN players p ON p.id = c.target
       LEFT JOIN players h ON h.id = c.claimed_by WHERE c.status = 'open' AND c.claim_from = ?1 AND c.claimed_by IS NOT ?1 AND ${claimHeldSql('c', 2)}`).bind(me.id, nowS)]),
-      // the panel's own poll (`poll`) is the page keeping itself up, not a person reading: it writes no row
-      ...(said && body.poll !== true ? [said] : []),
+      // a tally (`tally`) answers the counts alone, so it writes no row; an answer that carries the cases is a read
+      ...(said && body.tally !== true ? [said] : []),
     ]);
     const [rows, reports, strikes] = read.slice(0, 3).map((/** @type {any} */ x) => x?.results ?? []);
     const strikesOf = new Map(strikes.map((s) => [s.target, Number(s.n)]));
@@ -172,6 +172,7 @@ export async function staffCases(ctx, env, path, body, who, audit) {
       || (b.ai?.confidence ?? 0) - (a.ai?.confidence ?? 0)
       || (nowS - b.lastReport < 3600 ? 1 : 0) - (nowS - a.lastReport < 3600 ? 1 : 0)   // reports still coming in
       || a.openedAt - b.openedAt);
+    if (body.tally === true) return { total: ranked.length, high: ranked.reduce((sum, each) => sum + (each.level === LEVELS.at(-1) ? 1 : 0), 0) };
     const page = ranked.slice(from, from + CASES_PAGE);
     const lost = from ? [] : (read[3]?.results ?? []).map((/** @type {any} */ c) => ({ id: c.id, target: c.target, name: displayName(c), by: c.holder ?? null }));
     return { cases: page, next: from + CASES_PAGE < ranked.length ? from + CASES_PAGE : null, total: ranked.length, high: ranked.filter((c) => c.level === 'high').length, lost };   // STAFF-PANEL6-STATUS: `high`, the Reports' "N high of M"

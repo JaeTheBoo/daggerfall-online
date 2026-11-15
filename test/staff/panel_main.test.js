@@ -126,7 +126,7 @@ test('PANEL-MAIN the eyes follow at once for the panel\'s own link, and wait for
   assert.deepEqual([await followed(true), await followed(false), await followed(undefined)], [true, false, false]);
 });
 
-test('PANEL-MAIN the bar\'s counts stay through a change of view, say when there are more, and are read as polls', async (t) => {
+test('PANEL-MAIN the bar\'s counts stay through a change of view, count every appeal that waits, and are asked as tallies', async (t) => {
   const stood = await standStaff({ APPEALS: 'on' });
   t.after(stood.restore);
   const appeal = async (name, i) => {
@@ -146,14 +146,15 @@ test('PANEL-MAIN the bar\'s counts stay through a change of view, say when there
   assert.equal(panel.view.querySelector('h1').textContent, 'Tools');
   assert.equal(countOn('/appeals'), '2', 'the bar drawn again for the new view keeps its counts');
   assert.deepEqual(panel.asked.slice(read).filter(([path]) => path === '/v1/staff/appeals'), [], 'without asking again');
-  // more waiting than one page holds: the count says there are more
+  // more waiting than one page holds: the count is of them all
   for (let i = 0; i < APPEALS_PAGE; i++) await appeal(`More${i}`, 3 + i);
   assert.deepEqual(panel.timers.map((timer) => timer.ms), [COUNTS_EVERY_MS], 'the counts are read on one clock');
   await panel.timers[0].fn();
-  assert.equal(countOn('/appeals'), `${APPEALS_PAGE}+`);
-  const bar = panel.asked.filter(([path, body]) => (path === '/v1/staff/appeals' || path === '/v1/staff/cases') && Object.keys(body).join() === 'poll');
-  assert.equal(bar.length, 4, 'two reads of the bar, each of the cases and the appeals');
-  assert.ok(bar.every(([, body]) => body.poll === true), 'each said to be a poll, so it neither keeps the session alive nor counts as the member reading');
+  assert.equal(countOn('/appeals'), String(APPEALS_PAGE + 2));
+  const bar = panel.asked.filter(([path, body]) => (path === '/v1/staff/appeals' || path === '/v1/staff/cases') && Object.keys(body).sort().join() === 'poll,tally');
+  assert.equal(bar.length, 4, 'two asks of the bar, each of the cases and the appeals');
+  assert.ok(bar.every(([, body]) => body.poll === true && body.tally === true), 'each a poll, so it does not keep the session alive, and a tally, so it is answered counts alone');
+  assert.equal(stood.audits('appeals-read').length + stood.audits('cases-read').length, 0, 'the bar reads no list, so it writes no read');
 });
 
 test('PANEL-MAIN a sign-out the service did not hear says so', async (t) => {

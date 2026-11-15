@@ -398,8 +398,7 @@ export async function staffDesk(ctx, env, path, body, who, audit) {
       ORDER BY w.at DESC, w.target LIMIT ?2`,
         )
         .bind(me.id, STAFF_WATCH_MAX),
-      // the panel's own poll (`poll`) is the page keeping itself up, not a person reading: it writes no row
-      ...(body.poll === true ? [] : [audit('watch-read', null, null, { onceIn: READ_ROW_S })]),
+      audit('watch-read', null, null, { onceIn: READ_ROW_S }),
     ]); // STAFF-PANEL-SPEED: one trip
     const r = found?.results ?? [];
     return {

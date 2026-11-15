@@ -274,19 +274,23 @@ test('PRIVACY a lift that throws gives the appeal back: it is never left granted
   assert.equal(stood.raw.prepare('SELECT status FROM appeals WHERE id = ?').get(late.id).status, 'granted', 'granted, and lifted: the two agree');
 });
 
-test('PRIVACY the panel\'s poll of the appeals list is not a read in the audit log; a person\'s read is', async (t) => {
+test('PRIVACY the panel\'s tally of the appeals is a count alone and no read; any answer that carries the appeals is audited', async (t) => {
   const stood = await standStaff(ON);
   t.after(stood.restore);
   ban(stood.raw, stood.troll.id, { by: stood.idOf('Asynian') });
   await stood.call(APPEAL_PATH, { text: WORDS }, stood.troll.secret);
   // the page keeping its count up, once a minute, for as long as it is open
   for (let i = 0; i < 3; i++) {
-    const polled = await stood.staff('/v1/staff/appeals', { poll: true }, stood.asy.session);
-    assert.deepEqual([polled.status, polled.body.appeals.length], [200, 1], 'the poll is answered as any read');
+    const tallied = await stood.staff('/v1/staff/appeals', { poll: true, tally: true }, stood.asy.session);
+    assert.deepEqual([tallied.status, tallied.body], [200, { total: 1 }], 'a tally answers the count and nothing of any appeal');
   }
   assert.equal(stood.audits('appeals-read').length, 0, 'and writes no row');
-  for (const body of [{}, { poll: false }, { poll: 'true' }, { poll: 1 }]) assert.equal((await stood.staff('/v1/staff/appeals', body, stood.asy.session)).status, 200);
-  assert.equal(stood.audits('appeals-read').length, 1, 'a read without the mark is written, once in its ten minutes');
+  // a poll that asks for the appeals themselves is a read like any other: marking a request a poll hides nothing
+  const polled = await stood.staff('/v1/staff/appeals', { poll: true }, stood.asy.session);
+  assert.equal(polled.body.appeals.length, 1);
+  assert.equal(stood.audits('appeals-read').length, 1, 'a poll that reads the appeals is written');
+  for (const body of [{}, { poll: false }, { tally: 'true' }, { tally: 1 }]) assert.equal((await stood.staff('/v1/staff/appeals', body, stood.asy.session)).body.appeals.length, 1);
+  assert.equal(stood.audits('appeals-read').length, 1, 'once in its ten minutes');
   assert.equal(stood.audits('appeals-read')[0].actor, stood.idOf('Asynian'));
   assert.equal((await stood.staff('/v1/staff/appeals', { all: true }, stood.tab.session)).status, 200);
   assert.equal(stood.audits('appeals-read').length, 2, 'another member\'s read is its own row');
@@ -316,7 +320,8 @@ test('PRIVACY the panel\'s list: the appeal that has waited longest first, the a
   assert.equal(all.total, 3, 'the count is of the ones that wait, whatever the list shows');
   // answering one moves it out of the waiting and lowers the count
   assert.equal((await stood.staff('/v1/staff/appeal/answer', { id: 'a-Oldest', grant: false }, stood.chief.session)).status, 200);
-  const after = (await stood.staff('/v1/staff/appeals', { poll: true }, stood.asy.session)).body;
+  assert.deepEqual((await stood.staff('/v1/staff/appeals', { tally: true }, stood.asy.session)).body, { total: 2 });
+  const after = (await stood.staff('/v1/staff/appeals', {}, stood.asy.session)).body;
   assert.deepEqual([after.appeals.map((row) => row.name), after.total], [['Middle', 'Newest'], 2]);
   // a page past the end still says how many wait
   const past = (await stood.staff('/v1/staff/appeals', { from: 500 }, stood.asy.session)).body;

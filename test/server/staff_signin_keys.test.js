@@ -1,6 +1,6 @@
 // The staff panel's sign-in and its keys, where an answer can be lost or a key forgotten: an enrolment sent again
 // burns no invite, a key that is somebody else's is said to be taken, a forgotten key is told so by its own word, and
-// the panel's own polls of its lists are not reads in the audit log.
+// the panel's own tallies of its lists are counts alone, and every answer that carries a list is a read in the audit log.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standStaff, staffDeviceKey, STAFF_PASSWORD } from '../staffRig.mjs';
@@ -87,19 +87,26 @@ test('STAFF-KEYS a forgotten key is told so by its own word, to the browser that
   assert.equal((await login('Troll', STAFF_PASSWORD, stood.asy.key)).body.error, 'staff-login');
 });
 
-test('STAFF-KEYS the panel\'s own poll of the reports and of the watchlist is no read in the audit log; a person\'s read is', async (t) => {
+test('STAFF-KEYS the panel\'s tally of the reports is a count alone and no read; a list that is answered is audited, poll or not', async (t) => {
   const stood = await standStaff();
   t.after(stood.restore);
-  for (const [path, act] of [['/v1/staff/cases', 'cases-read'], ['/v1/staff/watch', 'watch-read']]) {
-    for (let i = 0; i < 3; i++) assert.equal((await stood.staff(path, { poll: true }, stood.asy.session)).status, 200, `${path}: the poll is answered as any read`);
-    assert.equal(stood.audits(act).length, 0, `${path}: and writes no row`);
-    for (const body of [{}, { poll: false }, { poll: 'true' }]) assert.equal((await stood.staff(path, body, stood.asy.session)).status, 200);
-    assert.equal(stood.audits(act).length, 1, `${path}: a read without the mark is written, once in its ten minutes`);
+  // the bar's own ask, once a minute: the counts, nothing of any case, and no row
+  for (let i = 0; i < 3; i++) {
+    const tallied = await stood.staff('/v1/staff/cases', { poll: true, tally: true }, stood.asy.session);
+    assert.deepEqual([tallied.status, Object.keys(tallied.body).sort()], [200, ['high', 'total']]);
+  }
+  assert.equal(stood.audits('cases-read').length, 0);
+  // marking a request a poll hides nothing: an answer that carries the list is a read, written once in its ten minutes
+  for (const [path, act, rows] of [['/v1/staff/cases', 'cases-read', 'cases'], ['/v1/staff/watch', 'watch-read', 'watch']]) {
+    for (const body of [{ poll: true }, {}, { poll: false }, { tally: 'true' }]) {
+      const read = await stood.staff(path, body, stood.asy.session);
+      assert.ok(Array.isArray(read.body[rows]), `${path} ${JSON.stringify(body)}: the list is answered`);
+    }
+    assert.equal(stood.audits(act).length, 1, `${path}: its read is written`);
     assert.equal(stood.audits(act)[0].actor, stood.idOf('Asynian'));
-    assert.equal((await stood.staff(path, {}, stood.tab.session)).status, 200);
+    assert.equal((await stood.staff(path, { poll: true }, stood.tab.session)).status, 200);
     assert.equal(stood.audits(act).length, 2, `${path}: another member's read is its own row`);
   }
-  // the poll's answer is the read's own
-  const [polled, read] = [await stood.staff('/v1/staff/cases', { poll: true }, stood.chief.session), await stood.staff('/v1/staff/cases', {}, stood.chief.session)];
-  assert.deepEqual(polled.body, read.body);
+  const [tallied, read] = [await stood.staff('/v1/staff/cases', { tally: true }, stood.chief.session), await stood.staff('/v1/staff/cases', {}, stood.chief.session)];
+  assert.deepEqual([tallied.body.total, tallied.body.high], [read.body.total, read.body.high], 'the tally is the read\'s own counts');
 });

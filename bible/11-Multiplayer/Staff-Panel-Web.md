@@ -27,9 +27,10 @@ service was not reached, the panel says that the session ends by itself after 30
 **The views** (`staff/app/panelMain.js` `viewFor`). Home, Reports and a case (`staff/app/panelReports.js`), Players
 and a player's card (`staff/app/panelPlayers.js`), Appeals (`staff/app/panelAppeals.js`), Map, Eyes and Tools. Every
 view has an address (`staff/app/panelRouter.js`), so a case or a player can be linked. An address that cannot be
-read draws the page that says there is no such page. The bar counts the high cases and the waiting appeals, read
-once a minute as a poll; a count with a plus means the service has more than one page. A player's card asks for the
-profile only for a member who may read it.
+read draws the page that says there is no such page. The bar counts the high cases and the waiting appeals. It
+asks once a minute for the counts alone (`tally: true`), marked a poll so it does not keep the session alive. A
+tally carries nothing of any case or appeal, so it writes no read in the audit log; every answer that carries a
+list does, whatever else the request says. A player's card asks for the profile only for a member who may read it.
 
 **The address is not trusted** (`staff/app/panelMain.js` `startPanel`). Another page can set the panel's address.
 So the panel notes, in memory alone, the address its own link or view is going to. Only that address makes a view

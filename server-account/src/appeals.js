@@ -148,8 +148,8 @@ export async function bannedDoor(ctx, env, body) {
 }
 
 /**
- * THE PANEL'S APPEAL DOORS (behind a staff session, staff.js). The list is every member's to read, with `total`, the
- * count that wait; a read is audited unless it is the panel's own poll. An answer grants or upholds: granting lifts
+ * THE PANEL'S APPEAL DOORS (behind a staff session, staff.js). The list is every member's to read and every read is
+ * audited; a tally (`tally`) answers the count that wait and nothing else, so it writes no row. Granting lifts
  * the sanction through the moderators' one act, so who may lift what is asked there. A ban is lifted by the id of the
  * act appealed, in the statement that lifts it. A lift that fails or throws gives the appeal back while it stands.
  * @param {any} ctx @param {any} env @param {string} path @param {any} body @param {{ player: any, role: string }} who
@@ -159,6 +159,10 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
   const { db, nowS } = ctx;
   const me = who.player;
   if (path === '/v1/staff/appeals') {
+    if (body.tally === true) {
+      const open = await db.prepare("SELECT COUNT(*) AS n FROM appeals WHERE status = 'open'").first();
+      return { total: Number(open?.n ?? 0) };
+    }
     const all = body.all === true;
     const from = Number.isSafeInteger(body.from) && body.from > 0 ? body.from : 0;
     // The open appeals first, the one that has waited longest at their head; the answered after, the newest first.
@@ -174,8 +178,7 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
       db.prepare("SELECT COUNT(*) AS n FROM appeals WHERE status = 'open'"),
     ]);
     const rows = listed?.results ?? [];
-    // The panel asks once a minute for its count (`poll`). That is the page keeping itself up, not a person reading.
-    if (body.poll !== true) await audit('appeals-read', null, { all }, { onceIn: 10 * 60 }).run();
+    await audit('appeals-read', null, { all }, { onceIn: 10 * 60 }).run();
     return {
       appeals: rows.slice(0, APPEALS_PAGE).map((/** @type {any} */ row) => ({
         ...appealShown(row),
