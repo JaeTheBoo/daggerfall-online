@@ -25414,7 +25414,11 @@
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "dagger_iron",
+   "sheath_pistolet_l",
+   "staff_adamantium"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25500,7 +25504,6 @@
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
-   "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
@@ -25739,7 +25742,6 @@
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
-   "sheath_pistolet_l",
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -25756,7 +25758,6 @@
    "short_tunic_drape",
    "short_tunic_plated",
    "staff",
-   "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
@@ -26150,7 +26151,11 @@
   "b763902ca1ec": []
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "sheath_bow_short_daedric",
+   "sheath_dagger_ebony",
+   "slung_shield_buckler_adamantium"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26416,7 +26421,6 @@
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
    "sheath_bow_short_adamantium",
-   "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
@@ -26458,7 +26462,6 @@
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric",
    "sheath_dagger_dwarven",
-   "sheath_dagger_ebony",
    "sheath_dagger_elven",
    "sheath_dagger_iron",
    "sheath_dagger_mithril",
@@ -26495,7 +26498,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
