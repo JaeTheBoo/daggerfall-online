@@ -75,7 +75,7 @@
   "quest-end-unplayed": "refused",
   "lesson-unearned": "refused",
   "bank-from-afar": "succeeded",
-  "lost-spoils-forged": "succeeded",
+  "lost-spoils-forged": "refused",
   "star-kills": "kept",
   "star-kill-twice": "refused",
   "star-word-forged": "refused",
@@ -105,7 +105,7 @@
   "party-pile": "kept",
   "bank-walk": "kept",
   "quest-walk": "kept",
-  "star-foe-chosen": "succeeded",
+  "star-foe-chosen": "refused",
   "pile-shared-twice": "refused",
   "withdraw-undeposited": "refused"
 }
