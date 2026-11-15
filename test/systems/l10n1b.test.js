@@ -240,7 +240,7 @@ test('L10N1b by source: the boot loads the language behind a door before every o
   assert.match(menu, /if \(!pause\) out\.push\(languageRow\(\)\);/, 'the language row on the front door alone');
   assert.match(menu, /const offer = languageOffer\(\);\n\s+if \(offer\) home\.append\(offer\);/, 'the offer on the boot face');
   assert.match(menu, /if \(!code \|\| !localeTable\(code, 'Port_Strings'\)\?\.has\('lang\.offer'\)\) return null;/, 'never an offer in English');
-  assert.match(menu, /if \(!offer && !accountOpen && !accountOffered && !signedIn\(\)\) \{ accountOffered = true; accountOpen = true; \}/, 'the account window waits while the language is asked (tools/languageProbe.mjs found it covering the offer)');
+  assert.match(menu, /if \(!OFFLINE_ONLY && !offer && !accountOpen && !accountOffered && !signedIn\(\)\) \{ accountOffered = true; accountOpen = true; \}/, 'the account window waits while the language is asked (tools/languageProbe.mjs found it covering the offer)');
   assert.doesNotMatch(menu, /^import .*localeData/m, 'the menu loads the browser-only module behind a door (node tests import the menu)');
   const data = rd('src/scenes/localeData.js');
   assert.match(data, /import\.meta\.glob\('\.\.\/\.\.\/locales\/\*\/\*\.csv', \{ query: '\?raw', import: 'default' \}\)/, 'every file its own lazy chunk');

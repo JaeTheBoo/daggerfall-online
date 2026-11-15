@@ -27,6 +27,7 @@
 
 import { poiDocProblems, poiPixelId, poiPixelKey, POI_SHA_RE } from './poiLaw.js';
 import { idbStore } from '../world/roadsCache.js';
+import { OFFLINE_ONLY, storeName } from '../world/offlineOnly.js'; // a preview build's databases apart from the live game's
 
 /** How often a playing game asks whether the approved set moved. */
 export const POI_FEED_POLL_MS = 60_000;
@@ -52,13 +53,15 @@ const NONE = Object.freeze([]);
  * }} deps `base` the account service's address (net/accountClient.js serviceBase), null where there is none
  */
 export function createPoiFeed({
-  base,
+  base: serviceBase,
   fetch = (u, i) => globalThis.fetch(u, i),
   cache = null,
   subtle = globalThis.crypto?.subtle,
   now = () => Date.now(),
   log = console,
 }) {
+  // a preview build has no service: nothing asked, no error a minute, no kept copy read as its
+  const base = () => (OFFLINE_ONLY ? null : serviceBase());
   /** @type {Map<string, { id: string, rev: number, doc: any, draft?: boolean }>} */
   let live = new Map();
   /** @type {Map<string, any>} */
@@ -303,7 +306,7 @@ export function browserPoiCache(caches = globalThis.caches) {
   if (!caches?.open) return null;
   const url = (key) => `https://poi.invalid/${encodeURIComponent(key)}`;
   let opened = null;
-  const box = () => (opened ??= caches.open('dagger-poi'));
+  const box = () => (opened ??= caches.open(storeName('dagger-poi')));
   return {
     async get(key) {
       const r = await (await box()).match(url(key));
@@ -318,7 +321,7 @@ export function browserPoiCache(caches = globalThis.caches) {
 /** The kept copy over IndexedDB (database `dagger-poi`) - or null where there is none. The roads' store
  *  (roadsCache.js idbStore), so a failure reads as nothing kept, never an error. */
 export function idbPoiCache(indexedDBRef = globalThis.indexedDB) {
-  const store = idbStore(indexedDBRef, { db: 'dagger-poi', store: 'kept' });
+  const store = idbStore(indexedDBRef, { db: storeName('dagger-poi'), store: 'kept' });
   if (!store) return null;
   return {
     get: (key) => store.get(key),

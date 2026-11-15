@@ -17,8 +17,10 @@
 //
 // Pure of the DOM: the channel class is handed in.
 
+import { storeName } from '../world/offlineOnly.js'; // a preview build's tabs apart from the live game's
+
 /** The channel every tab of this origin shares. */
-export const SEAT_CHANNEL = 'dagger.online.seat';
+export const SEAT_CHANNEL = storeName('dagger.online.seat');
 /** The line said in the chat when this tab gives the seat up. */
 export const SEAT_NOTICE =
   'You went online in another tab, window or device, so this one is now offline. Click "Play online here" to play here instead.';
