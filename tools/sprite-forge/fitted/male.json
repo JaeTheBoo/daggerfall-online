@@ -8960,7 +8960,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -9156,7 +9155,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -9332,13 +9330,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "f60ba0107871": []
+  "f60ba0107871": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
@@ -9381,7 +9382,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -9577,7 +9577,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -9631,13 +9630,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "72d1b26b5cd3": []
+  "72d1b26b5cd3": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "gunwalk": {
   "52383aa33faf": [
@@ -9680,7 +9682,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -9876,7 +9877,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -9930,16 +9930,23 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "582e054ad6dc": []
+  "582e054ad6dc": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "hang": {
-  "0a596047685f": [],
+  "0a596047685f": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9980,7 +9987,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -10176,7 +10182,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -10375,7 +10380,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
@@ -10408,7 +10412,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
-   "priest_robes_drape",
    "prop_bowl",
    "sandals",
    "shirt_long_deep",
@@ -10418,10 +10421,12 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
-  "a01e5dba24d1": []
+  "a01e5dba24d1": [
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "horsegallop": {
   "312691a9d61e": [],
@@ -12260,7 +12265,11 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12321,7 +12330,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -12523,7 +12531,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -12652,7 +12659,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
@@ -12660,7 +12666,11 @@
   ]
  },
  "hurt_staff": {
-  "537db983e46c": [],
+  "537db983e46c": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12701,7 +12711,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -12897,7 +12906,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -12960,7 +12968,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
@@ -12968,7 +12975,11 @@
   ]
  },
  "idle": {
-  "87e1f6bba91c": [],
+  "87e1f6bba91c": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13020,7 +13031,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -13246,7 +13256,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -13470,7 +13479,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",
@@ -13548,7 +13556,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -13750,7 +13757,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -13879,13 +13885,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -13928,7 +13937,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -14124,7 +14132,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -14187,13 +14194,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
@@ -14221,7 +14231,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
-   "priest_robes_drape",
    "prop_balls",
    "sandals",
    "shirt_long_deep",
@@ -14231,10 +14240,12 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
-  "7f57338682b3": []
+  "7f57338682b3": [
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "jump": {
   "9f690b1c6519": [
@@ -14288,7 +14299,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -14534,7 +14544,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -14781,7 +14790,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",
@@ -14797,7 +14805,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -14825,7 +14837,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
-   "priest_robes_drape",
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
@@ -14834,10 +14845,12 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
-  "e02e21c88558": []
+  "e02e21c88558": [
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "lean_cane": {
   "3ca5d14c49c5": [
@@ -14865,7 +14878,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
-   "priest_robes_drape",
    "prop_cane",
    "sandals",
    "shirt_long_deep",
@@ -14875,10 +14887,12 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
-  "92ffdc9dbdb5": []
+  "92ffdc9dbdb5": [
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "lie": {
   "4207dd18a41a": []
@@ -14924,7 +14938,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -15120,7 +15133,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -15319,13 +15331,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -15368,7 +15383,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -15584,7 +15598,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -15705,16 +15718,23 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15766,7 +15786,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -15994,7 +16013,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -16108,7 +16126,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",
@@ -16126,7 +16143,11 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16187,7 +16208,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -16389,7 +16409,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -16442,7 +16461,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
@@ -16450,7 +16468,11 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16491,7 +16513,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -16689,7 +16710,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -16817,7 +16837,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
@@ -18397,7 +18416,11 @@
   ]
  },
  "play_flute": {
-  "038105065a7c": [],
+  "038105065a7c": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18438,7 +18461,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -18635,7 +18657,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -18687,7 +18708,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
@@ -18735,7 +18755,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -18932,7 +18951,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -18984,13 +19002,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "be984b07b23c": []
+  "be984b07b23c": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
@@ -19033,7 +19054,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -19229,7 +19249,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -19282,13 +19301,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
@@ -19331,7 +19353,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -19527,7 +19548,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -19580,13 +19600,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
    "wrap_plated"
   ],
-  "d6e9bcf6edb6": []
+  "d6e9bcf6edb6": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "pray": {
   "69b0d2b953e7": [
@@ -19614,7 +19637,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
-   "priest_robes_drape",
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
@@ -19623,10 +19645,12 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
-  "69e74149d5ac": []
+  "69e74149d5ac": [
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "run": {
   "4bbb666f31da": [
