@@ -2,7 +2,8 @@
  "attack_axe": {
   "721ec7148ab1": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -178,7 +179,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -563,7 +563,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -721,13 +720,15 @@
   ],
   "94050953c0b3": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -892,7 +893,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -1152,7 +1152,8 @@
  "block": {
   "4bc4bf9eb9a9": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1317,7 +1318,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -1544,7 +1544,8 @@
  "bow": {
   "7ee6c56825c3": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1726,7 +1727,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -1939,7 +1939,8 @@
  "braceready": {
   "a5323fbaadd4": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ],
   "cac0799deecd": [
    "anticlere_surcoat",
@@ -2094,7 +2095,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -2273,7 +2273,8 @@
  "bracerun": {
   "d86bc5c5894d": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2428,7 +2429,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -2729,7 +2729,8 @@
  "braceshot": {
   "34ea586bcbed": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ],
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -2884,7 +2885,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -3063,7 +3063,8 @@
  "bracewalk": {
   "595256e52960": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3218,7 +3219,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -3579,7 +3579,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -3810,13 +3809,15 @@
   ],
   "f659c465e880": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -3997,7 +3998,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -4343,7 +4343,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -4639,7 +4638,8 @@
   ],
   "d374dc3b2496": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ]
  },
  "charm": {
@@ -4691,7 +4691,8 @@
  "chop": {
   "22c3e1a03739": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -4877,7 +4878,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -5110,7 +5110,8 @@
  "climb": {
   "7853f773f540": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5265,7 +5266,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -5756,7 +5756,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -6128,7 +6127,8 @@
   ],
   "9c9cd1cb3fa1": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ]
  },
  "crouch_walk": {
@@ -6326,7 +6326,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_braid_plated",
-   "hair_braid_plated_cloaked",
    "hair_long",
    "hair_long_cloaked",
    "hair_long_plated",
@@ -6698,7 +6697,8 @@
   ],
   "fcdcfc6301cf": [
    "dwynnen_surcoat",
-   "formal_cloak_hooded_drape"
+   "formal_cloak_hooded_drape",
+   "hair_braid_plated_cloaked"
   ]
  },
  "dance": {
