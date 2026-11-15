@@ -1,14 +1,14 @@
 // @ts-check
 // The yard's and the exchange's page half where the server holds the fleet (`ownMode` `fleet:server`, told on each
 // answer: net/realm/heldGroups.js). A ship bought at the yard is the home's act, her number the home's; a ship of that
-// record is sold back and refitted by its act, at the record's worth; a good bought at a Bay port's exchange goes into
-// the record and is sold out of it by its act. Their gold is the home's numbered change, so the page pays and credits
-// none of it. A sale the record does not hold (a prize, a ship from before, crew, plunder, an isle's goods) is paid
-// here as the sea's gain (claimBook.js `sea`), which the home caps; a `trade` gain it refuses. The shipyard's host and
-// the harbour office ask here (scenes/shipyardHost.js, harbourOffice.js).
+// record is sold back and refitted by its act, at the record's worth; a good bought at an exchange goes into the record
+// and is sold out of it by its act, and so are the men aboard a ship of the record. Their gold is the home's numbered
+// change, so the page pays and credits none of it. A sale the record does not hold (a ship or goods from before, men
+// the yard or a press put aboard, plunder) is paid as the sea's gain (claimBook.js `sea`), a prize ship's as the sea
+// fight's prize (`prize`), which the home caps. The shipyard's host and the harbour office ask here.
 import { doAct, actThroughHome, actEntity } from '../systems/realmActs.js';
 import { groupHeld } from '../net/realm/heldGroups.js';
-import { yardShipsOf, yardShipOf, yardCargoOf } from '../systems/yardActs.js';
+import { yardShipsOf, yardShipOf, yardCargoOf, yardCrewOf } from '../systems/yardActs.js';
 import { addGold } from '../systems/court.js';
 import { goldEarned, carriedWeight } from '../systems/inventory.js';
 import { entityMaxEncumbrance } from '../combat/formulas.js';
@@ -28,6 +28,11 @@ export const yardHeld = () => groupHeld('fleet') && actThroughHome() && !!actEnt
 export const yardRecorded = (uid) => yardHeld() && !!yardShipOf(actEntity(), uid);
 /** How many of good `id` the server's record holds. @param {string} id */
 export const yardGoodHeld = (id) => (yardHeld() ? (yardCargoOf(actEntity())[id] ?? 0) : 0);
+/** How many men the server's record holds aboard ship `uid`: none for a ship it never sold. @param {unknown} uid */
+export function yardCrewHeld(uid) {
+  const s = yardHeld() ? yardShipOf(actEntity(), uid) : null;
+  return s ? yardCrewOf(s) : 0;
+}
 
 /** The page's fleet laid to the home's record, which is the word: each ship of it has her deed here, whatever became
  *  of the window that bought her, and her refits as the record holds them, whatever the shipwright's work here did. A
@@ -75,9 +80,21 @@ export async function yardCargoSell(port, id, n, price) {
   const r = await doAct(actEntity(), 'cargoSell', { g: id, n, p: price, k: String(port?.key ?? '') }, { half: noHalf });
   return { ok: r.ok, text: r.text };
 }
+/** `n` men signed on to ship `uid` of the record at the exchange of `port` at `price` a man. @param {any} port @param {number} uid @param {number} n @param {number} price */
+export async function yardCrewBuy(port, uid, n, price) {
+  const r = await doAct(actEntity(), 'crewBuy', { u: uid, n, p: price, k: String(port?.key ?? '') }, { half: noHalf });
+  return { ok: r.ok, text: r.text };
+}
+/** `n` of the men the record holds aboard ship `uid` signed off at the exchange of `port` at `price` a man. @param {any} port @param {number} uid @param {number} n @param {number} price */
+export async function yardCrewSell(port, uid, n, price) {
+  const r = await doAct(actEntity(), 'crewSell', { u: uid, n, p: price, k: String(port?.key ?? '') }, { half: noHalf });
+  return { ok: r.ok, text: r.text };
+}
 /** Whether fleet record `rec` is a prize's: a taken ship claimed on her prize deed (navalPlunder.js prizeDeedValue).
  *  @param {any} rec */
 export const prizeShip = (rec) => !!rec && Number.isSafeInteger(rec.hull) && rec.value === prizeDeedValue(rec.hull);
+/** The claim kind of a sale off ship `uid` no record holds: a prize ship's is the prize's. @param {unknown} uid */
+export const seaKindOf = (uid) => (prizeShip(fleetShip(/** @type {any} */ (uid))) ? PRIZE_COIN_KIND : 'sea');
 /** A sale no record holds paid as the sea's gain: coin, or a letter of credit when the pack cannot carry it. A prize
  *  ship's is claimed as a sea fight's prize, which no server sees. @param {number} n @param {any} [rec] the ship sold */
 export function seaPaid(n, rec = null) {

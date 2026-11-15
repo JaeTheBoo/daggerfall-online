@@ -939,7 +939,7 @@
   {
     "name": "US-yard-cargo-buy-paid-on-page",
     "file": "src/scenes/harbourOffice.js",
-    "old": "    if (yardHeld() && !port.ether) return yardCargoBuy(",
+    "old": "    if (yardHeld()) return yardCargoBuy(",
     "new": "    if (false) return yardCargoBuy(",
     "tests": [
       "test/server/homefleet.test.js"

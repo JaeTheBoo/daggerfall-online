@@ -14,6 +14,12 @@ import { addGold } from '../../src/systems/court.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { standHome } from '../homeHarness.mjs';
+import { seaPaid, seaKindOf } from '../../src/scenes/yardHeld.js';
+import { setActHome } from '../../src/systems/realmActs.js';
+import { groupsHeard, holdGroups } from '../../src/net/realm/heldGroups.js';
+import { knowShip, _resetFleetForTests } from '../../src/systems/fleet.js';
+import { prizeDeedValue } from '../../src/systems/naval/navalPlunder.js';
+import { HULL_PRICES } from '../../src/systems/comeSailAway/comeSailAwayHulls.js';
 
 const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
 const CELL = 'world:10,20';
@@ -120,5 +126,28 @@ test('a chart\'s cache: raised by the harbour office, paid its chart\'s own sum,
     assert.deepEqual(none.rs.map((r) => r.c), [0, 0], 'no chart, no cache');
   } finally {
     gainLeft(A.session);
+  }
+});
+
+test("a prize ship's sale where the fleet is held: claimed as the prize's, a bought ship's as the sea's; under the sea's law the prize pays and the sea's sale does not (mutants: the prize ship's sale the sea's)", async () => {
+  const A = await atSea(SEA_LAW);
+  try {
+    setActHome({ act: async () => assert.fail('no act') }, A.entity);
+    groupsHeard({ hg: ['fleet'] });
+    _resetFleetForTests();
+    knowShip(41, 1, 0, prizeDeedValue(1));
+    knowShip(42, 1, 0, HULL_PRICES[1]);
+    assert.deepEqual([seaKindOf(41), seaKindOf(42), seaKindOf(43)], ['prize', 'sea', 'sea']);
+    seaPaid(300, { hull: 1, value: prizeDeedValue(1) });
+    await settle();
+    seaPaid(300, { hull: 1, value: HULL_PRICES[1] });
+    await settle();
+    assert.deepEqual(A.claims.map((c) => [c.k, c.c]), [['prize', 300], ['sea', 300]]);
+    assert.deepEqual(A.H.ws.all('gained').flatMap((g) => g.rs.map((r) => [r.c, r.why ?? null])), [[300, null], [0, 'proof']]);
+  } finally {
+    gainLeft(A.session);
+    setActHome(null);
+    holdGroups([]);
+    _resetFleetForTests();
   }
 });

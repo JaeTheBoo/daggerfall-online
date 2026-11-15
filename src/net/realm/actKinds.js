@@ -363,6 +363,9 @@ export const ACT_KINDS = Object.freeze({
   shipyardSell: money(['yardShips'], (a) => shipNumber(a?.u) && whole(a.s, 0, 1000)),
   cargoBuy: money(['yardCargo'], (a) => cargoAsk(a)),
   cargoSell: money(['yardCargo'], (a) => cargoAsk(a)),
+  // men signed on and off ship `u` of the record at an exchange: `n` of them at `p` a man, `k` the port's key
+  crewBuy: money(['yardShips'], (a) => shipNumber(a?.u) && cargoAsk({ ...a, g: 'crew' })),
+  crewSell: money(['yardShips'], (a) => shipNumber(a?.u) && cargoAsk({ ...a, g: 'crew' })),
   // a guild's walk-in join where the server holds the guilds (systems/guildActs.js): `f` the guild's faction
   guildJoin: Object.freeze({ keys: Object.freeze(['guildMemberships', 'factionRep']), ok: (/** @type {any} */ a) => whole(a?.f, 0, 100_000) }),
   // its rank review at the hall: `c` the page's ceiling, `w` a promotion unwaited, `o` what the Roll owes the guild
@@ -435,6 +438,8 @@ export const SEAT_OF = Object.freeze({
   shipyardSell: 'any',
   cargoBuy: 'any',
   cargoSell: 'any',
+  crewBuy: 'any',
+  crewSell: 'any',
   guildJoin: 'building',
   guildReview: 'building',
   arrest: 'town',

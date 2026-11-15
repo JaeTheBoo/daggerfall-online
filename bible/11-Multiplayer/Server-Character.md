@@ -1742,6 +1742,13 @@ refits). She is refitted by `shipRefit` and sold back by `shipyardSell` at that 
 port's least and most for the day. Each moves its gold as the home's change. The home then refuses a `trade` gain
 (`trade-held`). A prize ship's sale is claimed as `prize`; any other sale no record holds is claimed as `sea`.
 
+**The crew and the isles held.** Under `fleet` the record counts the men aboard each of its ships (`c`). A ship with
+no count has her hull's whole crew. `crewBuy` signs men on at an exchange's crew row and `crewSell` signs them off, at
+a price within that row's least and most. A sale is never more men than the record holds. No server sees the men a
+ship loses at sea, so a buy fills her up to her whole and no further. Men the yard or a press put aboard are not in
+the record, so their sale is claimed as `sea`. A port of the Eltheric isles trades its goods and its men by the same
+acts: the judge knows an isle's port by its pixel (`src/world/ethericSea.js`).
+
 **The guilds held.** Under `guilds:server` the memberships and the regard of the twenty-two factions a rank reads
 (the guilds, the Divines and the orders: `src/net/realm/guildReps.js`) are the server's. The rest of the faction store
 stays the page's, so a checkpoint takes the page's store with the home's twenty-two laid over it. The judge answers on
