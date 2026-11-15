@@ -162,7 +162,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -198,7 +197,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -398,6 +396,8 @@
   ],
   "cb53813e096b": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "slung_shield_tower_steel",
    "warhammer_elven"
@@ -545,7 +545,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -581,7 +580,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -709,12 +707,16 @@
   ],
   "8475f7f25435": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ]
  },
  "attack_sword": {
   "e61effc2884e": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ],
   "fbd776ce262a": [
@@ -868,7 +870,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -904,7 +905,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -1279,7 +1279,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -1315,7 +1314,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -1510,6 +1508,8 @@
   ],
   "a5001c3ffbd0": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ]
  },
@@ -1517,6 +1517,8 @@
   "4b0e95192224": [
    "crossbow_iron",
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "slung_shield_tower_steel"
   ],
@@ -1687,7 +1689,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -1723,7 +1724,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -1905,6 +1905,8 @@
  "braceready": {
   "45b69af8335c": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ],
   "f58e4a2583ed": [
@@ -2048,7 +2050,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -2084,7 +2085,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -2233,6 +2233,8 @@
  "bracerun": {
   "57a236e1cfc3": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "sheath_staff_daedric",
    "slung_shield_tower_steel"
@@ -2378,7 +2380,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -2414,7 +2415,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -2683,6 +2683,8 @@
  "braceshot": {
   "09ac727a4bf1": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ],
   "ef9403cf45c8": [
@@ -2826,7 +2828,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -2862,7 +2863,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -3150,7 +3150,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -3186,7 +3185,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -3333,12 +3331,16 @@
   ],
   "885aa121e547": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "warhammer_elven"
   ],
@@ -3514,7 +3516,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -3550,7 +3551,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -3916,7 +3916,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -3952,7 +3951,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -4071,6 +4069,8 @@
   "8489418765b8": [
    "crossbow_iron",
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ]
  },
@@ -4118,6 +4118,8 @@
  "cast": {
   "29446f8315d4": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "sheath_staff_daedric",
    "slung_shield_tower_steel"
@@ -4263,7 +4265,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -4299,7 +4300,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -4777,7 +4777,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -4813,7 +4812,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -5013,6 +5011,8 @@
   ],
   "c12ecafe74cc": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "warhammer_elven"
   ]
@@ -5159,7 +5159,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -5195,7 +5194,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -5457,6 +5455,8 @@
   ],
   "d11249bc916c": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "sheath_staff_daedric",
    "slung_shield_tower_steel"
@@ -5647,7 +5647,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -5683,7 +5682,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -6023,6 +6021,8 @@
   "5088905a12a6": [
    "dagger_silver_l",
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "sheath_staff_daedric",
    "slung_shield_tower_steel",
@@ -6033,6 +6033,8 @@
   "904ebb38b668": [
    "dagger_silver_l",
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "sheath_staff_daedric",
    "slung_shield_tower_steel",
@@ -6219,7 +6221,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -6255,7 +6256,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -6831,7 +6831,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -6867,7 +6866,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -7233,6 +7231,8 @@
   "cf86871f0b4a": [
    "crossbow_iron",
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "sheath_staff_daedric",
    "slung_shield_tower_steel",
@@ -7284,6 +7284,8 @@
   "9ef7a7f312f0": [
    "crossbow_iron",
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "sheath_staff_daedric",
    "slung_shield_tower_steel",
@@ -7486,7 +7488,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -7522,7 +7523,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -8078,7 +8078,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -8114,7 +8113,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -8310,12 +8308,16 @@
   ],
   "af84c8638649": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ]
  },
  "gunready": {
   "21f1433630e6": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ],
   "515a39e48d95": [
@@ -8459,7 +8461,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -8495,7 +8496,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -8616,6 +8616,8 @@
  "gunreload": {
   "20c6b6b4d6f8": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ],
   "6c15aa280ea9": [
@@ -8759,7 +8761,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -8795,7 +8796,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -9055,7 +9055,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -9091,7 +9090,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -9330,6 +9328,8 @@
   ],
   "f60ba0107871": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "sheath_staff_daedric",
    "slung_shield_tower_steel"
@@ -9477,7 +9477,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -9513,7 +9512,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -9632,6 +9630,8 @@
   ],
   "72d1b26b5cd3": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ]
  },
@@ -9777,7 +9777,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -9813,7 +9812,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -9932,12 +9930,16 @@
   ],
   "582e054ad6dc": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ]
  },
  "hang": {
   "0a596047685f": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "sheath_staff_daedric",
    "slung_shield_tower_steel"
@@ -10083,7 +10085,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -10119,7 +10120,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -10424,6 +10424,8 @@
  "horsegallop": {
   "312691a9d61e": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "sheath_staff_daedric",
    "slung_shield_tower_steel"
@@ -10569,7 +10571,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -10605,7 +10606,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -11001,7 +11001,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -11037,7 +11036,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -11292,6 +11290,8 @@
   ],
   "203178d76e23": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "sheath_staff_daedric",
    "slung_shield_tower_steel"
@@ -11439,7 +11439,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -11475,7 +11474,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -11730,6 +11728,8 @@
   ],
   "ab1365579849": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono",
    "sheath_staff_daedric",
    "slung_shield_tower_steel"
@@ -11738,7 +11738,12 @@
  "hurt": {
   "980b5b2ee452": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel",
+   "warhammer_elven"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -11912,7 +11917,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -11948,7 +11952,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -12130,7 +12133,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -12200,7 +12202,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -12251,7 +12252,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -12263,8 +12263,12 @@
  },
  "hurt_bow": {
   "2b3ab81cf6d4": [
+   "crossbow_iron",
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "slung_shield_tower_steel"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12338,7 +12342,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -12433,7 +12436,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -12469,7 +12471,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -12625,7 +12626,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -12665,6 +12665,8 @@
  "hurt_staff": {
   "537db983e46c": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ],
   "61c35fddce1a": [
@@ -12808,7 +12810,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -12844,7 +12845,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -12974,7 +12974,12 @@
  "idle": {
   "87e1f6bba91c": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel",
+   "warhammer_elven"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13148,7 +13153,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -13184,7 +13188,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -13364,7 +13367,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -13434,7 +13436,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -13482,7 +13483,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -13565,7 +13565,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -13660,7 +13659,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -13696,7 +13694,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -13852,7 +13849,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -13889,8 +13885,12 @@
    "wrap_plated"
   ],
   "ce2e2d8384a1": [
+   "crossbow_iron",
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "slung_shield_tower_steel"
   ]
  },
  "idle_staff": {
@@ -14035,7 +14035,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -14071,7 +14070,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -14199,6 +14197,8 @@
   ],
   "8579bc792d24": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ]
  },
@@ -14341,7 +14341,6 @@
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
-   "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
@@ -14426,7 +14425,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -14462,7 +14460,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -14651,7 +14648,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -14721,7 +14717,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -14793,7 +14788,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -14803,8 +14797,14 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
+   "dagger_silver_l",
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel",
+   "warhammer_elven"
   ]
  },
  "kneel": {
@@ -15033,7 +15033,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -15069,7 +15068,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -15226,7 +15224,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -15296,7 +15293,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -15333,7 +15329,11 @@
   ],
   "69c8e4d03a68": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel"
   ]
  },
  "march": {
@@ -15488,7 +15488,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -15524,7 +15523,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -15720,13 +15718,18 @@
   ],
   "a6cc1b050d80": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ]
  },
  "parry": {
   "2de141161334": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "warhammer_elven"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -15900,7 +15903,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -15936,7 +15938,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -16126,7 +16127,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -16138,7 +16138,10 @@
  },
  "parry_bow": {
   "b3c4e9347098": [
+   "crossbow_iron",
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ],
   "e4f9708fad49": [
@@ -16213,7 +16216,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -16308,7 +16310,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -16344,7 +16345,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -16464,7 +16464,10 @@
  "pistolready": {
   "1d545656b352": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "slung_shield_tower_steel"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16607,7 +16610,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -16643,7 +16645,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -16801,7 +16802,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -16840,7 +16840,10 @@
  "pistolreload": {
   "6d0472c32d03": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "slung_shield_tower_steel"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -16983,7 +16986,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -17019,7 +17021,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -17177,7 +17178,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -17355,7 +17355,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -17391,7 +17390,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -17551,7 +17549,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -17621,7 +17618,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -17658,7 +17654,11 @@
   ],
   "c20c7171abef": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel"
   ]
  },
  "pistolshot": {
@@ -17803,7 +17803,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -17839,7 +17838,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -17997,7 +17995,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -18034,13 +18031,19 @@
   ],
   "76f53b9b1836": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "slung_shield_tower_steel"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "slung_shield_tower_steel"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18183,7 +18186,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -18219,7 +18221,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -18377,7 +18378,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -18416,6 +18416,8 @@
  "play_flute": {
   "038105065a7c": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ],
   "2ff3d22635b2": [
@@ -18560,7 +18562,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -18596,7 +18597,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -18854,7 +18854,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -18890,7 +18889,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -19008,6 +19006,8 @@
   ],
   "be984b07b23c": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ]
  },
@@ -19153,7 +19153,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -19189,7 +19188,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -19307,6 +19305,8 @@
   ],
   "ef27fd77abbb": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ]
  },
@@ -19452,7 +19452,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -19488,7 +19487,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -19606,6 +19604,8 @@
   ],
   "d6e9bcf6edb6": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ]
  },
@@ -19747,7 +19747,6 @@
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
-   "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
@@ -19832,7 +19831,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -19868,7 +19866,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -20057,7 +20054,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -20171,7 +20167,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -20243,7 +20238,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -20253,8 +20247,14 @@
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
+   "dagger_silver_l",
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel",
+   "warhammer_elven"
   ]
  },
  "serve": {
@@ -20263,7 +20263,11 @@
  "shimmy": {
   "7b84cc294ea3": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20406,7 +20410,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -20442,7 +20445,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -20599,7 +20601,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -20669,7 +20670,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -20714,6 +20714,8 @@
  "slash": {
   "0cbd10c22e0a": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ],
   "4486ad844a02": [
@@ -20867,7 +20869,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -20903,7 +20904,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -21313,7 +21313,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -21349,7 +21348,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -21530,7 +21528,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -21600,7 +21597,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "spark",
    "staff",
    "staff_adamantium",
@@ -21662,7 +21658,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -21673,7 +21668,12 @@
   ],
   "c318dd7d1e8c": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel",
+   "warhammer_elven"
   ]
  },
  "sweep": {
@@ -21720,7 +21720,10 @@
  "swing2h": {
   "89df409f8c6f": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "warhammer_elven"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -21894,7 +21897,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -21930,7 +21932,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -22120,7 +22121,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -22133,7 +22133,10 @@
  "thrust": {
   "88277e6e9dec": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "warhammer_elven"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22307,7 +22310,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -22343,7 +22345,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -22539,7 +22540,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -22551,7 +22551,10 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "dagger_silver_l",
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ],
   "fe591c07ea2a": [
@@ -22640,7 +22643,6 @@
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
-   "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
@@ -22715,7 +22717,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -22751,7 +22752,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -22950,7 +22950,10 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "dagger_silver_l",
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ],
   "cc2846b302b9": [
@@ -23039,7 +23042,6 @@
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
-   "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
@@ -23114,7 +23116,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -23150,7 +23151,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -23349,7 +23349,10 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "dagger_silver_l",
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ],
   "7e0401a6f902": [
@@ -23438,7 +23441,6 @@
    "dagger_orcish",
    "dagger_orcish_l",
    "dagger_silver",
-   "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
@@ -23513,7 +23515,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -23549,7 +23550,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -23749,7 +23749,11 @@
  "vault": {
   "29441398ea80": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -23892,7 +23896,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -23928,7 +23931,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -24085,7 +24087,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -24155,7 +24156,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -24194,7 +24194,12 @@
  "walk": {
   "609d37c2adb9": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel",
+   "warhammer_elven"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24368,7 +24373,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -24404,7 +24408,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -24584,7 +24587,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -24654,7 +24656,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -24702,7 +24703,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -24714,8 +24714,12 @@
  },
  "walk_bow": {
   "a3f4fbd6d31d": [
+   "crossbow_iron",
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "slung_shield_tower_steel"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -24789,7 +24793,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -24884,7 +24887,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -24920,7 +24922,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -25076,7 +25077,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -25116,6 +25116,8 @@
  "walk_staff": {
   "3fd93f1d2e62": [
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ],
   "63302d6fd213": [
@@ -25259,7 +25261,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -25295,7 +25296,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -25425,7 +25425,10 @@
  "warcry": {
   "0ab63d1e110b": [
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "warhammer_elven"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25599,7 +25602,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -25635,7 +25637,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -25825,7 +25826,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -25908,7 +25908,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -26003,7 +26002,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -26039,7 +26037,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -26156,14 +26153,22 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
+   "crossbow_iron",
    "formal_cloak_hooded_plated",
+   "greaves_ebony",
+   "helm_orcish",
    "kimono"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "crossbow_iron",
    "formal_cloak_hooded_plated",
-   "kimono"
+   "greaves_ebony",
+   "helm_orcish",
+   "kimono",
+   "sheath_staff_daedric",
+   "slung_shield_tower_steel"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26217,7 +26222,6 @@
    "collar",
    "crossbow_dwarven",
    "crossbow_elven",
-   "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
@@ -26312,7 +26316,6 @@
    "greaves_chain",
    "greaves_daedric",
    "greaves_dwarven",
-   "greaves_ebony",
    "greaves_elven",
    "greaves_fighters",
    "greaves_iron",
@@ -26348,7 +26351,6 @@
    "helm_leather",
    "helm_mages",
    "helm_mithril",
-   "helm_orcish",
    "helm_silver",
    "helm_steel",
    "helm_thieves",
@@ -26481,7 +26483,6 @@
    "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_staff_adamantium",
-   "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
    "sheath_staff_elven",
@@ -26550,7 +26551,6 @@
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
-   "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
