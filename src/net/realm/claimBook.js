@@ -4,6 +4,7 @@
 // and every gain shares a ceiling for an hour of held play. The book rides the held clock (heldClock.js `cb`), so it
 // goes where the save goes. Pure: the home, the page and the tests run it.
 import { questBookOf, questGoldLeft, questGoldPaid } from './questBook.js';
+import { proofValid } from './proofBook.js';
 
 /** The most claims one frame carries. */
 export const CLAIMS_MAX = 16;
@@ -115,7 +116,8 @@ export function claimBookOf(v) {
   return Object.keys(out).length ? out : null;
 }
 
-/** Whether `c` is a claim: its id, its kind, its coin, and a key when it names one. @param {any} c */
+/** Whether `c` is a claim: its id, its kind, its coin, a key when it names one, and a proof when it carries one
+ *  (proofBook.js). @param {any} c */
 export const claimValid = (c) =>
   !!c &&
   typeof c === 'object' &&
@@ -127,7 +129,8 @@ export const claimValid = (c) =>
   Number.isSafeInteger(c.c) &&
   c.c > 0 &&
   c.c <= CLAIM_COIN_MOST &&
-  (c.key === undefined || (typeof c.key === 'string' && c.key.length > 0 && c.key.length <= CLAIM_KEY_MAX));
+  (c.key === undefined || (typeof c.key === 'string' && c.key.length > 0 && c.key.length <= CLAIM_KEY_MAX)) &&
+  proofValid(c.pf);
 
 /** Whether `m` is a gain frame: its number and one to CLAIMS_MAX claims, no id twice. @param {any} m */
 export const gainFrameOk = (m) =>

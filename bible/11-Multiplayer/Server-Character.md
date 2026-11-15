@@ -989,9 +989,31 @@ the vault files them in `claim_flags` in the same batch that moves the row, by a
 name. On the beta, the stack writes `CLAIMS` into the relay's file when its caller names a value, and a run that
 names none keeps what the file holds (`infra/beta/beta-stack.sh`).
 
+**A proof.** A claim, an arrival or a change of a piece's power may carry the server's proof of it, `pf`: a text
+or a small record of at most 2,048 characters (`src/net/realm/proofBook.js`). The kind it names picks its prover
+(`server/src/homeProofs.js` `PROVERS`, one line a kind). The home asks the prover of every claim, arrival or change
+of its kind, with a proof or without. The prover answers with a word: a proof's id and the coin it pays (`c`), or
+for a stack how many it gives (`n`); a refusal (`no`) and its reason; or nothing. A proved claim pays the proof's
+coin, past every cap and the hour's ceiling, and answers `pv: 1`, so the page takes its own count off. A proved
+arrival is the home's as a stock's piece is. Each proof is spent once by its id: the 512 newest of a kind are kept
+in the held clock (`pv`), with the prover's own book (`b`, at most 4,096 characters).
+
+**A refusal and nothing.** A prover that has no word on a thing, or throws, leaves it to the rules it had before.
+A refusal, a proof spent before (`spent`) among them, is refused where the home holds the rules and counted under
+its reason. Where the home only watches, it is counted as `log-` and its reason, and judged as before. `wait` says
+the proof may yet come: the page asks again. A prover reads its own setting for how strict it is.
+
+**Adding a proved kind.** A module of its own (`server/src/home<Thing>.js`) exports a prover: `gold(at, claim)`,
+`piece(at, arrival)` or `power(at, change, was)`, each answering a word or null, at once or as a promise. Its one
+line goes in `PROVERS`. `at` holds the environment, the character, its account, its level, the held clock's
+seconds, the rooms it sits in, the claims setting, the save the home holds (`save()`) and the prover's own book. On
+the page, a host gives gold its proof with `gainTold(entity, c, { kind, key, pf })`. It gives a piece its proof with
+`proofTold(piece, kind, pf)` (`src/systems/proofTold.js`) as the piece goes into the lists, and the pack watch sends it.
+
 | Line | When |
 | --- | --- |
 | `gains: <id> <mode> paid N: <rules>` | A frame in which a rule spoke. |
+| `gains: <id> prover failed: <why>` | A prover threw: the thing is judged as before. |
 
 ## Pieces
 

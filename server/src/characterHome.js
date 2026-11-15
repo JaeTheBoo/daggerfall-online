@@ -56,6 +56,7 @@ import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
 import { roundsLaid } from './homeRounds.js';
 import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { arrivalsLaid } from './homeArrivals.js';
+import { claimsProved, packProved, proofAtOf } from './homeProofs.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
 import { questStanding } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
@@ -1087,6 +1088,12 @@ export class Character {
           if ((await askHome(this.env, a.from, { t: 'give', uid: a.it.uid, print: powerPrint(a.it) }))?.ok) granted.add(a.it.uid);
         }
       }
+      // an arrival or a change of a proved kind is its prover's word first (homeProofs.js)
+      const lv = this._fieldsOf(h).level;
+      const atOf = proofAtOf(h, this.env, mode, Number.isSafeInteger(lv) && lv >= 1 ? lv : 1, parsed);
+      const proofs = await packProved(heldOf(h.heldClock) ?? newHeld(), book, flags, m, (u) => held.by.get(u) ?? this.arrived.get(u), atOf, { log });
+      ({ book, flags } = proofs);
+      h.heldClock = proofs.held;
       // what only a place's stock explains is asked of it, in one ask: a list gives a piece up once (homeStock.js).
       // The place is the building the character stands in, or the town whose yards stand in its streets
       const seat = seatFor(h.owned.rooms ?? [], 'town');
@@ -1096,7 +1103,7 @@ export class Character {
       // a counter's pieces the stock judged stolen arrive for nothing, once each (homeTheft.js)
       this.stolen = stolenArrivals(this.stolen, m.as ?? [], quested, Date.now());
       for (const [k, n] of Object.entries(quested.room)) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + n } });
-      const asks = stockAsksOf((m.as ?? []).filter((/** @type {any} */ a) => !quested.proved.has(a.i)), held, book, this.arrived);
+      const asks = stockAsksOf((m.as ?? []).filter((/** @type {any} */ a) => !quested.proved.has(a.i) && !proofs.stocked.has(a.i) && !proofs.no.has(a.i)), held, book, this.arrived);
       // a shelf's piece is paid for out of the gold the home holds: where the home only watches, none is refused for gold
       const funds = log ? {} : { gold: Math.max(0, this._goldHeld(h)) };
       // what a search turned up is asked where the character searched: any place it sits, a dungeon and the road too
@@ -1111,7 +1118,7 @@ export class Character {
       const goldNow = log ? 0 : Math.max(0, this._goldHeld(h));
       await askLeftRooms(wants, leftSeatsOf(this.leftRooms, seat, Date.now()), (at, take, gold) => askStock(this.env, { id: h.id, seat: at, take, ...(log ? {} : { gold }) }), goldNow);
       /** @type {Set<string>} */
-      const stocked = new Set(quested.proved);
+      const stocked = new Set([...quested.proved, ...proofs.stocked]);
       /** @type {Map<string, { cost: number, key?: string, n?: number }>} what each arrival off a shelf costs */
       const costs = new Map();
       /** @type {Set<string>} */
@@ -1135,6 +1142,13 @@ export class Character {
       const waits = new Set(log ? [] : wants.filter((w) => w.got === null).map((w) => w.i));
       let bought = 0;
       for (const a of m.as ?? []) {
+        // its prover refused it, or its proof may yet come
+        const nay = proofs.no.get(a.i);
+        if (nay && nay !== 'wait') spoke.push(`${a.k} ${nay}`);
+        if (nay) {
+          rs.push({ i: a.i, no: nay });
+          continue;
+        }
         if (waits.has(a.i)) {
           rs.push({ i: a.i, no: 'wait' });
           continue;
@@ -1170,9 +1184,13 @@ export class Character {
       const us = [];
       for (const u of m.us ?? []) {
         const mine = held.by.get(u.it.uid) ?? this.arrived.get(u.it.uid) ?? null;
-        const v = powerVerdict(book, mine, u.it, { lawful: lawfulItem, log });
+        // a change its prover proved is the server's own; one it refused stands refused
+        const nay = proofs.no.get(u.i);
+        const proved = proofs.powered.has(u.i);
+        const v = nay ? { book, ok: false, why: nay } : powerVerdict(book, mine, u.it, { lawful: lawfulItem, log: log || proved });
         book = v.book;
-        if (v.why) {
+        if (nay) spoke.push(`power ${nay}`);
+        if (v.why && !nay && !(proved && v.ok)) {
           flags = flagsWith(flags, v.ok ? 'log-item-power' : `item-${v.why}`);
           spoke.push(`power ${v.why}`);
         }
@@ -1361,7 +1379,11 @@ export class Character {
       // them, refused, or paid and counted where the home only watches
       const unsold = groupHeld('fleet') ? m.cs.filter((/** @type {any} */ c) => c.k === 'trade') : [];
       if (unsold.length && mode === 'on') m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== 'trade');
-      const w = claimsWorked(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs.filter((/** @type {any} */ c) => c.k !== 'pile'), { level, log: mode === 'log', waited: this.saleWaits });
+      // a claim of a proved kind is its prover's word first (homeProofs.js); the rest are the claim book's
+      const pf = await claimsProved(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs.filter((/** @type {any} */ c) => c.k !== 'pile'), proofAtOf(h, this.env, mode, level, parsed), { log: mode === 'log' });
+      const w = claimsWorked(pf.held, pf.flags, pf.left, { level, log: mode === 'log', waited: this.saleWaits });
+      w.c += pf.c;
+      w.rs.push(...pf.rs);
       if (unsold.length && mode === 'on') for (const c of unsold) w.rs.push({ i: c.i, c: 0, why: 'kind' });
       if (unsold.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'trade-held' : 'log-trade-held');
       // a sale that waits for its sold pieces: the page asks again, and where the home only watches the next ask is paid

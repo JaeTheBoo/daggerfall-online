@@ -9,6 +9,7 @@ import { possessedItemLists, standingHolders } from '../../systems/item/possesse
 import { isStackable, isGoldPieces } from '../../systems/inventory.js';
 import { REALM_LETTER_TEMPLATE } from './realmGoldLaw.js';
 import { keyOf } from './claimBook.js';
+import { proofValid } from './proofBook.js';
 import {
   PIECE_UID_RE,
   ARRIVALS_MAX,
@@ -164,7 +165,8 @@ export function piecesOf(save) {
   return { by, loose, counts };
 }
 
-/** Whether `a` is an arrival as a page asks it: an id of its own, a kind's name, and the piece. @param {any} a */
+/** Whether `a` is an arrival as a page asks it: an id of its own, a kind's name, the piece, and a proof when it
+ *  carries one (proofBook.js). @param {any} a */
 export const arrivalValid = (a) =>
   record(a) &&
   typeof a.i === 'string' &&
@@ -175,7 +177,8 @@ export const arrivalValid = (a) =>
   !isPurse(a.it) &&
   (a.from === undefined || (typeof a.from === 'string' && /^[0-9a-zA-Z_-]{1,64}$/.test(a.from))) &&
   (a.n === undefined || (Number.isSafeInteger(a.n) && a.n > 0 && a.n <= 65_535)) &&
-  (a.pay === undefined || (Number.isSafeInteger(a.pay) && a.pay > 0 && a.pay <= 1_000_000_000));
+  (a.pay === undefined || (Number.isSafeInteger(a.pay) && a.pay > 0 && a.pay <= 1_000_000_000)) &&
+  proofValid(a.pf);
 /** Whether `o` is an offer as a page says it: a piece by its id, a stack by its key and count, or gold. @param {any} o */
 export const offerValid = (o) =>
   record(o) &&

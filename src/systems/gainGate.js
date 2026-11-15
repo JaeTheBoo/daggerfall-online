@@ -33,7 +33,7 @@ export const coinTaken = (coin) => (typeof coin?.questKey === 'string' ? { kind:
 const FINAL = ['off', 'shape', 'hello'];
 
 /**
- * @typedef {{ i: string, k: string, key?: string, c: number, tries?: number }} Claim
+ * @typedef {{ i: string, k: string, key?: string, c: number, pf?: unknown, tries?: number }} Claim
  * @type {{ session: any, entity: any, pending: Map<string, Claim>, queue: Claim[], busy: boolean, wait: number,
  *   spent: number, flow: { last: number | null, added: number, placed: number },
  *   later: (fn: () => void, ms: number) => unknown, rand: () => number } | null}
@@ -104,13 +104,13 @@ export function gainPending(entity) {
 }
 
 /**
- * Gold `amount` just written to `entity`'s purse, from `from`, a kind's name or `{ kind, key? }`: claimed of the
- * home. A source nobody named is the small kind `misc`. Gold the server told (`told`), gold out, and gold of any
- * other entity are left.
- * @param {any} entity @param {number} amount @param {string | { kind?: string, key?: unknown } | null} [from]
+ * Gold `amount` just written to `entity`'s purse, from `from`, a kind's name or `{ kind, key?, pf? }`: claimed of the
+ * home, with the server's proof of it where the page holds one (`pf`, net/realm/proofBook.js). A source nobody named
+ * is the small kind `misc`. Gold the server told (`told`), gold out, and gold of any other entity are left.
+ * @param {any} entity @param {number} amount @param {string | { kind?: string, key?: unknown, pf?: unknown } | null} [from]
  */
 export function gainTold(entity, amount, from = null) {
-  const source = typeof from === 'string' ? { kind: from, key: null } : from;
+  const source = typeof from === 'string' ? { kind: from, key: null, pf: undefined } : from;
   const g = gate;
   if (!g || told > 0 || g.entity !== entity || !Number.isSafeInteger(amount) || amount <= 0) return;
   // what the page itself put in the purse since the last read, so gold paid out beside it is still seen (goldRead)
@@ -119,7 +119,7 @@ export function gainTold(entity, amount, from = null) {
   const kind = typeof source?.kind === 'string' && CLAIM_KIND_RE.test(source.kind) ? source.kind : 'misc';
   const key = source?.key == null ? '' : String(source.key).slice(0, CLAIM_KEY_MAX);
   /** @type {Claim} */
-  const claim = { i: idOf(g.rand), k: kind, ...(key ? { key } : {}), c: amount };
+  const claim = { i: idOf(g.rand), k: kind, ...(key ? { key } : {}), c: amount, ...(source?.pf !== undefined ? { pf: source.pf } : {}) };
   g.pending.set(claim.i, claim);
   g.queue.push(claim);
   if (!g.busy) void flush(g);
@@ -185,7 +185,8 @@ async function flush(g) {
       continue;
     }
     // the home's change has put its coin in the purse (realmHome.js takeChange): the page's own count comes off. A
-    // soft kind's gold stands as written: the home told no change for it, and the next checkpoint settles it
+    // soft kind's gold stands as written: the home told no change for it, and the next checkpoint settles it. Gold
+    // its proof paid (`pv`) is always told
     let off = 0;
     /** @type {Claim[]} */
     const again = [];
@@ -198,7 +199,7 @@ async function flush(g) {
         continue;
       }
       g.pending.delete(c.i);
-      if (!(Object.hasOwn(CLAIM_KINDS, c.k) && CLAIM_KINDS[c.k].soft === true)) off += c.c;
+      if (a.pv === 1 || !(Object.hasOwn(CLAIM_KINDS, c.k) && CLAIM_KINDS[c.k].soft === true)) off += c.c;
     }
     for (const c of cs) if (!again.some((x) => x.i === c.i)) g.pending.delete(c.i);
     if (off) {
