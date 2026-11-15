@@ -373,7 +373,7 @@
   {
     "name": "COURT-warning-not-asked",
     "file": "src/scenes/arrestFlow.js",
-    "old": "    if (lawAskHeld() && !beast && !playerEntity.haveShownSurrenderDialogue && warnsFirst() && warnRefused !== crimeId() && WARNABLE_CRIMES.includes(crimeId())) return heldWarn();\n",
+    "old": "    if (lawAskHeld() && !beast && !playerEntity.haveShownSurrenderDialogue && warnsFirst() && warnRefused !== warnKey() && WARNABLE_CRIMES.includes(crimeId())) return heldWarn();\n",
     "new": "",
     "tests": [
       "test/systems/lawheld.test.js"
@@ -382,7 +382,7 @@
   {
     "name": "COURT-warning-asked-again",
     "file": "src/scenes/arrestFlow.js",
-    "old": "      tried: () => { warnAsking = false; warnRefused = crime; },\n",
+    "old": "      tried: () => { warnAsking = false; warnRefused = key; },\n",
     "new": "      tried: () => { warnAsking = false; },\n",
     "tests": [
       "test/systems/lawheld.test.js"

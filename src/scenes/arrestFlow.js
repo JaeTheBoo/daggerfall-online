@@ -225,7 +225,9 @@ export function createArrestFlow({
   let awaitingSurrenderAnswer = false;
   // where the home holds the legal standing: its warning asked (the blows withheld), or answered no for this crime
   let warnAsking = false;
-  let warnRefused = 0;
+  /** The region and crime whose warning the home refused (`warnKey`): the box comes for that one; another region asks. */
+  let warnRefused = '';
+  const warnKey = () => `${region()}:${crimeId()}`;
   /** DISC28-B: the surrender box while it stands unanswered, so a cleared crime can withdraw it. */
   let surrenderBox = null;
 
@@ -287,12 +289,13 @@ export function createArrestFlow({
    *  watch's box comes at the next blow. */
   function heldWarn() {
     const crime = crimeId();
+    const key = warnKey();
     chargeOnce();
     warnAsking = true;
     heldWarning(playerEntity, region(), {
       ownNow: ownMinutes,
       warned: () => { warnAsking = false; setCrimeCommitted(playerEntity, 0); townTalk.showOverlay(new ChoiceWindow({ lines: warningLines(crime, regionName(region())) })); },
-      tried: () => { warnAsking = false; warnRefused = crime; },
+      tried: () => { warnAsking = false; warnRefused = key; },
     });
     return true;
   }
@@ -309,7 +312,7 @@ export function createArrestFlow({
     // charged as the box would (chargeOnce), the warning noted, the crime let go - and the watch walks off with it
     // (cityGuards.js's crime-clear law). The next minor offence there is the box's. The blow is withheld.
     if (warnAsking) return true;
-    if (lawAskHeld() && !beast && !playerEntity.haveShownSurrenderDialogue && warnsFirst() && warnRefused !== crimeId() && WARNABLE_CRIMES.includes(crimeId())) return heldWarn();
+    if (lawAskHeld() && !beast && !playerEntity.haveShownSurrenderDialogue && warnsFirst() && warnRefused !== warnKey() && WARNABLE_CRIMES.includes(crimeId())) return heldWarn();
     if (!beast && !playerEntity.haveShownSurrenderDialogue && warnsFirst() && warningDue(playerEntity, region(), crimeId(), { ownNow: ownMinutes(), worldNow: worldNow() }) && !lawAskHeld()) {
       const crime = crimeId();
       chargeOnce();
@@ -320,7 +323,7 @@ export function createArrestFlow({
     }
     if (!playerEntity.haveShownSurrenderDialogue) {
       playerEntity.haveShownSurrenderDialogue = true;
-      warnRefused = 0;
+      warnRefused = '';
       chargeOnce();
       awaitingSurrenderAnswer = true;
       // DISC28-B: the question is about THIS crime. Online the world runs under the box (WORLD5), so the crime can
