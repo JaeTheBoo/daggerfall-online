@@ -441,6 +441,7 @@ export class RestEncounters {
     const { eliteFoe, champion } = foe.entity;
     // a hunter's mark is an elite whose body carries its kind's own drop, never an elite's pieces
     if (eliteFoe === true || champion != null) foe.marks = { elite: eliteFoe === true && ask.ownDrop !== true, champion: champion != null ? ask.champion : null };
+    if (ask.ownDrop === true) foe.hunt = 1;
     if (ask.quest) foe.quest = true;
     // what the server keeps of a revenant past its sheet: its last stands, and whether it is down (ledRevenant.js)
     if (record.street?.revenant) foe.rev = heldRevenant(record.street.revenant);

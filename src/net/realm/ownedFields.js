@@ -63,6 +63,8 @@ const UNMEASURED = new Set(OWN_UNMEASURED_USES);
 export const OWN_SKILL_SLOTS = 35;
 /** The most uses one event may count for one skill: a second of a busy fight, many times over. */
 export const OWN_USES_MAX = 10_000;
+/** The most gold one kill's worn Tributes say (game-server/src/seatTribute.js). */
+export const KILL_TRIBUTE_MOST = 100_000;
 
 const STATS = Object.freeze([
   'strength',
@@ -196,6 +198,10 @@ export function ownEventValid(ev) {
       useMarksValid(ev)
     );
   }
+  // a hunter's mark's kill says so, and nothing else (server/src/homeEarned.js)
+  if (ev.k === 'kill' && ev.hm !== undefined && ev.hm !== 1) return false;
+  // and a worn Tribute's gold on it, whole and bounded (game-server/src/seatTribute.js)
+  if (ev.k === 'kill' && ev.tg !== undefined && !(Number.isSafeInteger(ev.tg) && ev.tg > 0 && ev.tg <= KILL_TRIBUTE_MOST)) return false;
   if (ev.k === 'kill') return whole(ev.t) && whole(ev.l) && eventKillFieldsOk(ev);
   if (SEAT_EVENT_KINDS.includes(ev.k)) return seatEventValid(ev);
   // the set the seat wears now, by its pieces' ids, and the seat that wore it

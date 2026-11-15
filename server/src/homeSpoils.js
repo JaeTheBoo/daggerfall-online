@@ -8,8 +8,8 @@ import { HOME_FLUSH_LATER_MS } from '../../src/net/realm/charHome.js';
 import { flagsWith } from '../../src/net/realm/claimBook.js';
 import { stacks, stackKeyOf, countOf } from '../../src/net/realm/pieceBook.js';
 import {
-  SPOIL_ROLL_KIND, spoilBookOf, spoilIdOf, spoilFrameOk, spoilTermsOf, spoilLevelOf, spoilSlotsOf, spoilOpen, spoilDone,
-  spoilTaken, spoilShown, spoilGoldAsked, spoilPieceAsked, spoilsTidied,
+  SPOIL_ROLL_KIND, SPOIL_EARNED, spoilBookOf, spoilIdOf, spoilFrameOk, spoilTermsOf, spoilLevelOf, spoilSlotsOf, spoilOpen, spoilDone,
+  spoilTaken, spoilShown, spoilGoldAsked, spoilPieceAsked, spoilsTidied, spoilTributeAsked,
 } from '../../src/net/realm/spoilBook.js';
 import { _b64url } from '../../src/net/identityToken.js';
 import { verifyReceipt } from '../../src/net/gate/gateReceipt.js';
@@ -21,6 +21,7 @@ import { verifyKetchReceipt } from '../../src/net/ketch/ketchReceipt.js';
 import { verifySdReceipt } from '../../src/net/superDungeon/sdReceipt.js';
 import { verifyStarReceipt } from '../../src/net/starfall/starReceipt.js';
 import { judgeOn } from './homeActs.js';
+import { earnedAsked } from './homeEarned.js';
 
 /** Each pool's verifier: the relay's own, as the account service reads it. */
 const VERIFIERS = Object.freeze({
@@ -64,7 +65,7 @@ export async function relayVerifyKey(env) {
 /** The spoils book of held character `h`, or null. @param {any} h */
 export const spoilBookHeld = (h) => spoilBookOf(/** @type {any} */ (heldOf(h.heldClock) ?? newHeld()).sb);
 /** `h` with its held clock carrying spoils book `book`. @param {any} h @param {unknown} book */
-function spoilBookSet(h, book) {
+export function spoilBookSet(h, book) {
   const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
   delete clock.sb;
   const sb = spoilBookOf(book);
@@ -76,6 +77,12 @@ function spoilBookSet(h, book) {
  * @param {any} env @param {Record<string, unknown>} ask @returns {Promise<any[] | null>}
  */
 export async function askSpoilRoll(env, ask) {
+  const out = await spoilJudged(env, ask);
+  return out?.ok === true && Array.isArray(out.ls) ? out.ls : null;
+}
+
+/** The judge's answer to a spoils ask, whole, or null when it cannot be reached. @param {any} env @param {Record<string, unknown>} ask */
+export async function spoilJudged(env, ask) {
   if (!judgeOn(env)) return null;
   const init = {
     method: 'POST',
@@ -87,7 +94,7 @@ export async function askSpoilRoll(env, ask) {
     const svc = env.JUDGE;
     const res = typeof svc?.fetch === 'function' ? await svc.fetch(new Request(`https://judge${JUDGE_PATH}`, init)) : await fetch(`${env.GS_JUDGE_URL}${JUDGE_PATH}`, init);
     const out = await res.json().catch(() => null);
-    return out?.ok === true && Array.isArray(out.ls) ? out.ls : null;
+    return record(out) ? out : null;
   } catch {
     return null;
   }
@@ -102,6 +109,7 @@ export async function askSpoilRoll(env, ask) {
  * @param {any} home the Character @param {any} ws @param {any} m @param {string} mode the home's claims, `on`, `log` or `off`
  */
 export function spoilAsked(home, ws, m, mode) {
+  if (SPOIL_EARNED.includes(m?.p)) return earnedAsked(home, ws, m, mode);
   return home._serial(async () => {
     await home._ready();
     const h = home.held;
@@ -193,23 +201,46 @@ export function spoilsArrived(h, arrivals, held, book, arrived, stocked) {
  */
 export const ROLLED_KINDS = Object.freeze(['spoil', 'bounty', 'contract', 'deed']);
 
+/** The claims each held character's last gain frame left to wait for their gold, by id. @type {WeakMap<object, string[]>} */
+const waiting = new WeakMap();
+/** The ids of Tribute claims that waited once, so a home that only watches pays them when asked again. */
+const waited = new Set();
+const WAITED_MOST = 512;
+
 /**
- * A gain frame's claims with each claim of a rolled kind held to the coin its key's slot has left, spent now. Gold the
- * home never rolled has no slot, so nothing is left of it. Under `on` a claim asks no more than is left; under `log`
- * it stands, and what `on` would have cut is counted (`log-` and the kind, `-left`). The claim book then pays it.
+ * A gain frame's claims with each claim of a rolled kind held to the coin its key's slot has left, spent now. A deed's
+ * claim with no key is a Tribute's, held to the gold the game server told the kills' Tributes paid. Gold the home
+ * never rolled has no slot, so nothing is left of it. Under `on` a claim asks no more than is left; under `log` it
+ * stands, and what `on` would have cut is counted (`log-` and the kind, `-left`). A Tribute told nothing yet waits
+ * (`spoilsWaiting`): under `log` once. The claim book then pays the rest.
  * @param {any} h @param {any[]} cs @param {string} mode the home's claims, `on` or `log`
  */
 export function spoilsClaimed(h, cs, mode) {
+  waiting.delete(h);
   if (!cs.some((c) => ROLLED_KINDS.includes(c?.k))) return cs;
   let sb = spoilBookHeld(h);
-  const out = cs.map((c) => {
-    if (!ROLLED_KINDS.includes(c?.k)) return c;
-    const got = spoilGoldAsked(sb, c.key);
+  /** @type {string[]} */
+  const waits = [];
+  const out = cs.flatMap((c) => {
+    if (!ROLLED_KINDS.includes(c?.k)) return [c];
+    const tribute = c.k === 'deed' && c.key === undefined;
+    const got = tribute ? spoilTributeAsked(sb, c.c) : spoilGoldAsked(sb, c.key);
     sb = got.book;
-    if (!(c.c > got.left)) return c;
+    if (!(c.c > got.left)) return [c];
+    // a kill's Tribute told after its claim: asked again, it is paid then
+    if (tribute && got.left === 0 && (mode === 'on' || !waited.has(c.i))) {
+      waits.push(c.i);
+      if (waited.size > WAITED_MOST) waited.clear();
+      waited.add(c.i);
+      return [];
+    }
     h.flags = flagsWith(h.flags, mode === 'on' ? `${c.k}-left` : `log-${c.k}-left`);
-    return mode === 'on' ? { ...c, c: got.left } : c;
+    return [mode === 'on' ? { ...c, c: got.left } : c];
   });
   spoilBookSet(h, sb);
+  if (waits.length) waiting.set(h, waits);
   return out;
 }
+
+/** The ids of the claims the last gain frame of held character `h` left to wait: each answered `wait`, paid nothing yet. @param {any} h */
+export const spoilsWaiting = (h) => waiting.get(h) ?? [];

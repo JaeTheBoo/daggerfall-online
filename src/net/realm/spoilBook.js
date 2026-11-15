@@ -7,9 +7,9 @@
 // left of the same roll. The book rides the held clock as `sb`, so it goes where the save goes. Pure.
 import { keyOf } from './claimBook.js';
 import { printOf, stacks, stackKeyOf, countOf } from './pieceBook.js';
-import { SPOIL_POOLS, SPOIL_RECEIPT_MAX, SPOIL_SLOTS_MAX, SPOIL_LEVEL_MOST, SPOIL_OPEN_MAX, SPOIL_DONE_MAX, spoilBookOf } from './spoilBookShape.js';
+import { SPOIL_POOLS, SPOIL_EARNED, SPOIL_TRIES, SPOIL_RECEIPT_MAX, SPOIL_SLOTS_MAX, SPOIL_LEVEL_MOST, SPOIL_OPEN_MAX, SPOIL_DONE_MAX, SPOIL_KILLS_MAX, SPOIL_KILL_LIFE_S, SPOIL_KILL_MARK, SPOIL_TRIBUTE_MOST, spoilBookOf } from './spoilBookShape.js';
 
-export { SPOIL_ROLL_KIND, SPOIL_POOLS, SPOIL_RECEIPT_MAX, SPOIL_OPEN_MAX, SPOIL_DONE_MAX, SPOIL_SLOTS_MAX, SPOIL_LEVEL_MOST, spoilBookOf } from './spoilBookShape.js';
+export { SPOIL_ROLL_KIND, SPOIL_POOLS, SPOIL_EARNED, SPOIL_TRIES, SPOIL_RECEIPT_MAX, SPOIL_OPEN_MAX, SPOIL_DONE_MAX, SPOIL_SLOTS_MAX, SPOIL_LEVEL_MOST, SPOIL_KILLS_MAX, SPOIL_KILL_LIFE_S, SPOIL_KILL_MARK, SPOIL_TRIBUTE_MOST, spoilBookOf } from './spoilBookShape.js';
 
 /** @typedef {import('./spoilBookShape.js').SpoilSlot} SpoilSlot */
 /** @typedef {import('./spoilBookShape.js').SpoilBook} SpoilBook */
@@ -20,7 +20,8 @@ const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Ar
 /** A receipt's id in the book: its pool and its signed body, hashed. @param {string} pool @param {string} receipt */
 export const spoilIdOf = (pool, receipt) => keyOf('spoil', `${pool}\n${String(receipt).split('.')[1] ?? ''}`);
 
-/** Whether `m` asks a receipt's spoils: the pool, the receipt, and what the page knows of the fight. @param {any} m */
+/** Whether `m` asks a receipt's spoils: the pool, the receipt, what the page knows of the fight, and which of its
+ *  tries it is (`n`). @param {any} m */
 export const spoilFrameOk = (m) =>
   record(m) &&
   count(m.q) &&
@@ -29,7 +30,14 @@ export const spoilFrameOk = (m) =>
   typeof m.r === 'string' &&
   m.r.length > 0 &&
   m.r.length <= SPOIL_RECEIPT_MAX &&
-  (m.hd === undefined || m.hd === 0 || m.hd === 1);
+  (m.hd === undefined || m.hd === 0 || m.hd === 1) &&
+  (m.n === undefined || (count(m.n) && m.n < SPOIL_TRIES)) &&
+  (m.w === undefined || (SPOIL_EARNED.includes(m.p) && hintsOk(m.w)));
+
+/** The most a hint of an earned pool names. */
+const HINT_MOST = 1_000_000;
+/** What the page knows of an earned reward, its word to be checked: whole numbers, a few of them. @param {unknown} w */
+const hintsOk = (w) => record(w) && Object.keys(w).length <= 4 && Object.values(w).every((v) => count(v) && v <= HINT_MOST);
 
 /**
  * What a pool's roll is asked by, from the receipt's own claims: the seed, the most level it allows (null for none)
@@ -74,7 +82,37 @@ export function spoilsTidied(book, nowS) {
   const open = (b.o ?? []).filter((e) => e[1] > nowS);
   const empty = open.filter((e) => e[3].every((s) => s === 0));
   const done = [...(b.d ?? []).filter((e) => e[1] > nowS), ...empty.map((e) => /** @type {[string, number]} */ ([e[0], e[1]]))];
-  return spoilBookOf({ o: open.filter((e) => !empty.includes(e)), d: done });
+  const kills = (b.k ?? []).filter((e) => e[3] + SPOIL_KILL_LIFE_S > nowS);
+  return spoilBookOf({ o: open.filter((e) => !empty.includes(e)), d: done, k: kills, tp: b.tp });
+}
+
+/**
+ * `book` with the kills the game server told: each event's kind, level and whether the foe was a hunter's mark, at
+ * epoch second `nowS`, and the gold its worn Tributes paid. The oldest give way past SPOIL_KILLS_MAX.
+ * @param {SpoilBook | null} book @param {any[]} kills @param {number} nowS
+ */
+export function spoilKillsHeard(book, kills, nowS) {
+  const b = spoilBookOf(book) ?? {};
+  const fair = kills.filter((ev) => count(ev?.t) && count(ev?.l));
+  const told = fair.map((ev) => /** @type {import('./spoilBookShape.js').SpoilKill} */ ([ev.t, Math.min(ev.l, SPOIL_LEVEL_MOST), ev.hm === 1 ? SPOIL_KILL_MARK : 0, nowS]));
+  const tribute = fair.reduce((n, ev) => n + (count(ev.tg) ? ev.tg : 0), 0);
+  return spoilBookOf({ ...b, k: [...(b.k ?? []), ...told].slice(-SPOIL_KILLS_MAX), tp: Math.min((b.tp ?? 0) + tribute, SPOIL_TRIBUTE_MOST) });
+}
+
+/**
+ * A claim of Tribute gold answered on `book`: as much of `c` as the gold told holds, spent now.
+ * @param {SpoilBook | null} book @param {number} c @returns {{ book: SpoilBook | null, left: number }}
+ */
+export function spoilTributeAsked(book, c) {
+  const b = spoilBookOf(book) ?? {};
+  const left = Math.min(Math.max(0, Math.floor(c)), b.tp ?? 0);
+  return { book: spoilBookOf({ ...b, tp: (b.tp ?? 0) - left }), left };
+}
+
+/** `book` with the kills at places `spent` of its list gone, as a reward spent them. @param {SpoilBook | null} book @param {number[]} spent */
+export function spoilKillsSpent(book, spent) {
+  const b = spoilBookOf(book) ?? {};
+  return spoilBookOf({ ...b, k: (b.k ?? []).filter((_, i) => !spent.includes(i)) });
 }
 
 /**
@@ -87,7 +125,7 @@ export function spoilTaken(book, { id, until, level, slots }, nowS) {
   const open = [...(b.o ?? []), /** @type {[string, number, number, SpoilSlot[]]} */ ([id, until, level, slots])];
   const over = open.slice(0, Math.max(0, open.length - SPOIL_OPEN_MAX));
   const done = [...(b.d ?? []), ...over.map((e) => /** @type {[string, number]} */ ([e[0], e[1]]))];
-  return spoilsTidied({ o: open.slice(-SPOIL_OPEN_MAX), d: done }, nowS);
+  return spoilsTidied({ o: open.slice(-SPOIL_OPEN_MAX), d: done, k: b.k, tp: b.tp }, nowS);
 }
 
 /** The key a page claims a roll's gold by: the receipt's id and the slot's place. @param {string} id @param {number} i */

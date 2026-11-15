@@ -726,7 +726,7 @@ uses its referees counted, and the pupil state it verified.
 | `join { n }` | once, when the seat stands on its record | the seat of nonce `n` plays the character |
 | `leave { n }` | when a seat that joined leaves, after its last uses | that seat plays it no more |
 | `pupil { pl, ml }` | from the relay, when it answers the game server's ask for the seat with a state the home did not take last | the seat's owed level and its mentor's, 0 for none (Mentor mode) |
-| `kill { t, l }` | at once | a foe the seat is credited with: its kind and its level |
+| `kill { t, l, hm, tg }` | at once | a foe the seat is credited with: its kind and its level, `hm` 1 for a hunter's mark, and `tg` the gold its worn Tributes pay (Spoils) |
 | `death` | at once | the seat's count calls its death, or under `GS_RISE=refuse` calls a refused rise dead again, under `GS_VITALS=enforce` only (A death's toll) |
 | `raised` | at once | a dead count rises by a Resurrect the server heard, under `GS_VITALS=enforce` only |
 
@@ -1388,9 +1388,20 @@ and a stacking kind by its count. Spoils gold is the gain kind `spoil` with its 
 more than the slot holds (`left`). Spoils gold with no key is paid nothing under `on`.
 
 **Rewards.** A bounty's or a hunter's mark's purse (`bounty`), a contract's pay (`contract`) and a deed's gold
-(`deed`: a Tribute power's, a revenant errand's haul) are paid the same way, only out of a slot the home rolled, by
-its key (`ROLLED_KINDS`). Under `log` such a claim is paid whole and counted as `log-` and the kind, `-left`. Under
-`on` a claim of these kinds that no roll holds is paid nothing.
+(`deed`: a Tribute power's, a revenant errand's haul, keyed `errand`) are paid the same way, only out of a slot the
+home rolled, by its key (`ROLLED_KINDS`). Under `log` such a claim is paid whole and counted as `log-` and the kind,
+`-left`. Under `on` a claim of these kinds that no roll holds is paid nothing.
+
+**A Tribute.** The game server says what the seat's worn Tributes pay on each kill it credits (`tg`,
+`game-server/src/seatTribute.js`), and the home adds it to the book (`tp`). A `deed` claim with no key is paid out of
+it. One that finds nothing told yet answers `wait`, and the page asks again. Under `log` it waits once, then is paid
+whole and counted.
+
+**Earned rewards.** A board's bounty and a hunter's mark have no receipt (`SPOIL_EARNED`). The home keeps the kills
+the game server tells it in the book (`k`, at most `SPOIL_KILLS_MAX`, six hours each). The judge decides from the
+board's own law what the named id is worth and which kills earn it (`game-server/src/earnedRolls.js`). It spends
+them and books the roll by the notice slot or the mark's week (`server/src/homeEarned.js`, Bounty-Boards.md). No
+kill yet answers `wait`, and the page asks again; its last try is refused `earned`.
 
 **Refusals.** A forged, expired or unsigned receipt is `sign`. Another account's is `acct`, and one spent is
 `spent`. Under `on` the page then shows nothing, never its own roll. Under `log` the home counts the refusal as
@@ -1406,6 +1417,7 @@ legend's purse on the Eltheric Ocean are the page's roll, so under `on` their pi
 | --- | --- |
 | `spoils: <id> <mode> <pool> rolled at level N: N things` | The home booked a receipt's roll. |
 | `spoils: <id> <mode> <pool> receipt refused: <why>` | A forgery, a lapsed receipt or another account's. |
+| `spoils: <id> <mode> <pool> <reward> refused: <why>` | A bounty or a mark no kill earned, spent, or out of its law. |
 
 ## The modes
 

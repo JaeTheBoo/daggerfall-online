@@ -76,6 +76,10 @@ export function createHomeFeed(options) {
     else if (ev.k === 'kill') {
       rec.t = ev.t;
       rec.l = ev.l;
+      // a hunter's mark's: its purse is paid on it (server/src/homeEarned.js)
+      if (ev.hm === 1) rec.hm = 1;
+      // and a worn Tribute's gold on it, which the home pays (seatTribute.js)
+      if (Number.isSafeInteger(ev.tg) && ev.tg > 0) rec.tg = ev.tg;
       // a world event's foe: its tag and what the event's ledger reads of the kill (src/net/eventKillLaw.js)
       if (ev.e !== undefined) Object.assign(rec, { e: ev.e, r: ev.r, q: ev.q, a: ev.a, h: ev.h, w: [...ev.w], ...(ev.nb === 1 ? { nb: 1 } : {}) });
     }

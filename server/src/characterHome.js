@@ -58,7 +58,8 @@ import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { arrivalsLaid } from './homeArrivals.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
 import { questStanding } from './homeQuests.js';
-import { spoilAsked, spoilsArrived, spoilsClaimed } from './homeSpoils.js';
+import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsWaiting } from './homeSpoils.js';
+import { spoilKillsTold } from './homeEarned.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { questTakeFaction } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
@@ -1367,6 +1368,7 @@ export class Character {
       // a receipt's gold is paid out of its roll's slot, once (homeSpoils.js)
       m.cs = spoilsClaimed(h, m.cs, mode);
       const w = claimsWorked(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs.filter((/** @type {any} */ c) => c.k !== 'pile'), { level, log: mode === 'log', waited: this.saleWaits });
+      for (const i of spoilsWaiting(h)) w.rs.push({ i, c: 0, why: 'wait' });
       if (unsold.length && mode === 'on') for (const c of unsold) w.rs.push({ i: c.i, c: 0, why: 'kind' });
       if (unsold.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'trade-held' : 'log-trade-held');
       // a sale that waits for its sold pieces: the page asks again, and where the home only watches the next ask is paid
@@ -1876,6 +1878,8 @@ export class Character {
       let pieces = 0;
       // the levels of the foes the game server credited this character with killing, for its Renown (homeSkills.js)
       const kills = [];
+      /** @type {any[]} the kills a reward may be earned by (homeEarned.js) */
+      const heard = [];
       /** @type {any} the last worn set a room judged, laid on the save once the batch is in */
       let wear = null;
       /** @type {any[]} each death's toll and each Resurrect's give-back, a change of its own */
@@ -1894,6 +1898,7 @@ export class Character {
           if (ev.k === 'loot' && ev.item != null && this._granted(h, ev.item)) pieces += 1;
           // a kill the seat struck no blow of pays no Renown, as its page counts it no kill (ownedFields.js)
           if (ev.k === 'kill' && ev.nb !== 1) kills.push(ev.l);
+          if (ev.k === 'kill' && ev.nb !== 1) heard.push(ev);
           // a death the server called costs the purse the home holds at once, and a raise it heard gives that back
           if (ev.k === 'death' || ev.k === 'raised') tolls.push(this._deathToll(h, o, ev.k, c));
         }
@@ -1901,6 +1906,7 @@ export class Character {
       }
       if (fresh.length) o.at[producer] = fresh[fresh.length - 1].s;
       if (wear) this._wornLaid(h, wear.worn);
+      spoilKillsTold(h, heard);
       o.pc += c;
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
       const told = Object.keys(ch).length ? this._change(o, ch) : null;

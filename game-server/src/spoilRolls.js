@@ -13,8 +13,9 @@ import { starSpoilsList } from '../../src/systems/starfall/starSpoils.js';
 import { starOk } from '../../src/net/starfall/starfallLaw.js';
 import { RAID_TYPES } from '../../src/net/raid/raidLaw.js';
 import { STAFF_EVENT_BOARD_MAX } from '../../src/net/staffEvent/staffEventLaw.js';
-import { SPOIL_ROLL_KIND, SPOIL_POOLS, SPOIL_LEVEL_MOST, SPOIL_SLOTS_MAX } from '../../src/net/realm/spoilBook.js';
+import { SPOIL_ROLL_KIND, SPOIL_POOLS, SPOIL_EARNED, SPOIL_LEVEL_MOST, SPOIL_SLOTS_MAX } from '../../src/net/realm/spoilBook.js';
 import { asOnlinePage } from './lootRolls.js';
+import { earnedRolledBody } from './earnedRolls.js';
 
 const SHAPE = Object.freeze({ ok: false, why: 'shape' });
 const FAILED = Object.freeze({ ok: false, why: 'error' });
@@ -56,6 +57,7 @@ export function spoilRolled(m) {
 
 /** The answer to a roll's body, as the judge answers an act: never a save. @param {any} m */
 export function spoilRolledBody(m) {
+  if (SPOIL_EARNED.includes(m?.p)) return earnedRolledBody(m);
   if (!askOk(m)) return { status: 400, body: SHAPE, k: SPOIL_ROLL_KIND, id: '-' };
   try {
     return { status: 200, body: { ok: true, ls: asOnlinePage(() => spoilRolled(m)) }, k: SPOIL_ROLL_KIND, id: '-' };

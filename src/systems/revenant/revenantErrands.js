@@ -408,7 +408,8 @@ export function errandHaul(r, e, { level = 1, rarity = lootRarityOn() } = {}) {
  *  pack - any overflow forced in, as a writ's are: nothing brought back is left on the road). Answers the haul. */
 export function deliverHaul(player, haul) {
   if (!player || !haul) return haul;
-  if (haul.gold > 0) addGoldPieces(player, haul.gold, 'deed');
+  // keyed as an errand's, so it is never paid out of a Tribute's gold (server/src/homeSpoils.js)
+  if (haul.gold > 0) addGoldPieces(player, haul.gold, { kind: 'deed', key: 'errand' });
   player.items ??= [];
   for (const it of haul.items ?? []) addItem(player.items, it);
   for (const [key, n] of haul.units ?? []) {

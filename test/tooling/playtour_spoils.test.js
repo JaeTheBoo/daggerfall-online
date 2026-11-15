@@ -31,6 +31,19 @@ import { setGainHome } from '../../src/systems/gainGate.js';
 import { addGoldPieces, addItem } from '../../src/systems/inventory.js';
 import { printOf } from '../../src/net/realm/pieceBook.js';
 import { spoilBookHeld } from '../../server/src/homeSpoils.js';
+import { createBountyHost } from '../../src/scenes/bountyHost.js';
+import { createHuntersMark } from '../../src/scenes/huntersMark.js';
+import { bountySites, boardPostings, bountyId } from '../../src/systems/bounty/bountyBoard.js';
+import { mintBountyItem } from '../../src/systems/bounty/bountyReward.js';
+import { huntGameDayAt, huntWeekAt, huntMarkId, huntMarkOf, huntMarkGold, HUNT_RUNGS, HUNT_MARK_RUNG } from '../../src/net/huntLaw.js';
+import { TROPHY_TEMPLATE } from '../../src/net/trophyLaw.js';
+import '../../src/systems/professions/profTemplates.js';
+import * as LR from '../../src/systems/loot/lootRarity.js';
+import { equipItem } from '../../src/systems/equip.js';
+import { mintCondition } from '../../src/systems/item/itemTemplates.js';
+import { stockSheet } from '../../game-server/src/character.js';
+import { tellKill } from '../../game-server/src/seatEvents.js';
+import { tributeOnKill } from '../../game-server/src/seatTribute.js';
 
 const { subtle } = globalThis.crypto;
 const judgeCtx = await judgeSetup({ arena2: process.env.ARENA2_PATH });
@@ -225,6 +238,13 @@ test("spoils played, every pool: a town's thanks, a staff event's, a dragon's, a
   // every receipt booked, none rolled twice: asked again, each answers only what is left of its one roll
   const book = spoilBookHeld(P.H.home.held);
   assert.equal((book?.o?.length ?? 0) + (book?.d?.length ?? 0), Object.keys(ROLLED).length);
+  // a town that held: the server rolls the held town's thanks, a piece and a purse more
+  const held = await MINT.raid(P.player, { c: 0x5eed12 });
+  const before = P.entity.items.length;
+  assert.equal(await servedGrant(P.pool, 'raid', held, { day: 'held', roll: () => raidSpoilsList(0x5eed12, 30, 1, true), acct: P.player }, true), true);
+  const thanks = raidSpoilsList(0x5eed12, 12, 1, true).filter((p) => p.kind === 'item');
+  assert.ok(thanks.length > raidSpoilsList(0x5eed12, 12, 1, false).filter((p) => p.kind === 'item').length);
+  assert.deepEqual(P.entity.items.slice(before).map((it) => printOf(it)), thanks.map((p) => printOf(p.item)), "the held town's pieces");
 });
 
 test("spoils played, a frame that cannot wait: nothing shows while the home is asked, then the server's roll (mutants: the page's own shows meanwhile)", async (t) => {
@@ -314,11 +334,257 @@ test('rewards the server did not roll, played: a bounty, a contract and a deed c
     assert.deepEqual((await claim(n * 2 + 1, { k, c: 9_000 })).rs.map((x) => x.c), [0], `${k} with no key`);
   }
   assert.equal(P.purse(), had);
-  assert.deepEqual(['bounty-left', 'contract-left', 'deed-left'].map((f) => P.H.home.held.flags?.[f]), [2, 2, 2]);
+  // a deed with no key is a Tribute, which waits for the game server's kill rather than being counted
+  assert.deepEqual(['bounty-left', 'contract-left', 'deed-left'].map((f) => P.H.home.held.flags?.[f]), [2, 2, 1]);
   after();
   const L = await stand('log', { level: 12 });
   const was = L.purse();
   assert.deepEqual((await L.session.gain([{ i: id(9), k: 'deed', key: 'a-tribute', c: 300 }])).rs.map((x) => x.c), [300]);
   assert.equal(L.purse(), was + 300);
+  assert.equal(L.H.home.held.flags?.['log-deed-left'], 1);
+});
+
+/** The game server's word to the home that the seat killed `n` foes of kind `t`, `o` more of the event (`hm` 1 for a hunter's mark's). */
+let told = 0;
+const kills = (/** @type {any} */ P, /** @type {number} */ t, n = 1, o = {}) =>
+  P.H.home._events('gs', Array.from({ length: n }, () => ({ s: ++told, ci: P.H.home.held.id, k: 'kill', t, l: 5, ...o })));
+
+/** A bounty board on today's game day at `level`: its host over the page's own entity, and a posting of one group. */
+function boardOf(/** @type {any} */ P, level = 5) {
+  const day = huntGameDayAt(Date.now());
+  let found = null;
+  for (let px = 300; px < 340 && !found; px++) {
+    const sites = bountySites(px, 200, () => true);
+    const p = boardPostings({ day, px, py: 200, level, sites }).find((q) => q.kind !== 'dungeon' && q.count < 6);
+    if (p) found = { p, town: { px, py: 200, name: 'Daggerfall' } };
+  }
+  assert.ok(found, 'a posting of one group');
+  const { p, town } = found;
+  const pool = /** @type {any[]} */ ([]);
+  const said = /** @type {string[]} */ ([]);
+  let board = /** @type {any} */ (null);
+  const host = createBountyHost({
+    now: () => day * 1440 + 60, level: () => level, entity: () => P.entity, townName: () => town.name, siteOk: () => true,
+    playerPixel: () => ({ x: p.target.px, y: p.target.py }), canStand: () => true,
+    standPack: (/** @type {any} */ { count }) => {
+      const foes = Array.from({ length: count }, () => ({ dead: false, corpse: false, entity: { health: 10 } }));
+      pool.push(...foes);
+      return { foes: Promise.resolve(foes), dx: 0, dz: 80 };
+    },
+    foePool: () => pool, say: (/** @type {string} */ l) => said.push(l), showNotice: () => true, openBoardWindow: (/** @type {any} */ d) => { board = d; }, rolls: () => 0.3,
+  });
+  host.openBoard(town);
+  /** The pack stood and every beast of it felled on the page. */
+  const fell = async () => {
+    host.tick(1);
+    await settle();
+    for (const f of pool) Object.assign(f, { dead: true, corpse: true, entity: { health: 0 } });
+    host.tick(1);
+  };
+  return { host, board: () => board, p, day, town, pool, said, fell };
+}
+
+test("a board's bounty played under claims on: the server's kills earn it, and the page keeps the board's purse and the server's piece (mutants: no kill is asked; the purse is the page's; the piece is the page's)", async (t) => {
+  t.after(after);
+  const P = await stand('on', { level: 5 });
+  const B = boardOf(P);
+  const had = P.purse();
+  assert.equal(B.board().take(B.p.id).ok, true);
+  // the game server tells the home each beast of the pack it saw the hunter kill, then the page fells the last
+  await kills(P, B.p.mobileType, B.p.count);
+  await B.fell();
+  assert.ok(await until(() => B.said.some((l) => l.startsWith('Bounty fulfilled'))), JSON.stringify(B.said));
+  await P.read();
+  assert.equal(P.purse(), had + B.p.gold, "the board's purse, paid by the home");
+  const served = P.H.ws.all('spoiled').at(-1);
+  assert.equal(served.ok, true, JSON.stringify(served));
+  const piece = served.ls.find((/** @type {any} */ x) => x.kind === 'item').item;
+  assert.ok(P.entity.items.some((it) => printOf(it) === printOf(piece)), "the server's piece is in the pack");
+  const own = mintBountyItem(B.p.level, { rolls: () => 0.3 });
+  assert.notEqual(printOf(own), printOf(piece), "never the page's own mint");
+  const packed = P.H.ws.all('packed').flatMap((f) => f.rs);
+  assert.ok(packed.length >= 1 && packed.every((x) => !x.no), JSON.stringify(packed));
+  // the kills it spent are gone from the book: the same beasts earn no second bounty
+  assert.equal((spoilBookHeld(P.H.home.held)?.k ?? []).length, 0);
+});
+
+test("a board's bounty, cheated under claims on: a bigger purse, a bounty no kill earned, the same hunt twice, a level above its own, a lapsed day and a pack it does not have are refused (mutants: the purse is not held to the posting's; the hunt pays twice; the level is not checked; the day is not checked; no kill is asked)", async (t) => {
+  t.after(after);
+  const P = await stand('on', { level: 5 });
+  const B = boardOf(P);
+  const p = B.p;
+  const said = { g: 999_999, n: p.count, b: p.mobileType, u: 0 };
+  // no kill told: the page is asked to wait while it may still come, and its last try is refused
+  assert.equal((await P.session.spoil({ p: 'bounty', r: p.id, n: 0, w: said })).why, 'wait');
+  assert.equal((await P.session.spoil({ p: 'bounty', r: p.id, n: 3, w: said })).why, 'earned');
+  // a kill of another beast earns nothing either
+  await kills(P, p.mobileType + 1);
+  assert.equal((await P.session.spoil({ p: 'bounty', r: p.id, n: 3, w: said })).why, 'earned');
+  await kills(P, p.mobileType, p.count);
+  const got = await P.session.spoil({ p: 'bounty', r: p.id, n: 0, w: said });
+  assert.equal(got.ok, true, JSON.stringify(got));
+  const gold = got.ls.find((/** @type {any} */ x) => x.kind === 'gold');
+  assert.equal(gold.gold, p.gold, "a purse no bigger than the posting's");
+  const had = P.purse();
+  const claim = (/** @type {number} */ n, /** @type {any} */ c) => P.session.gain([{ i: id(n), k: 'bounty', ...c }]);
+  assert.deepEqual((await claim(30, { key: gold.key, c: 999_999 })).rs.map((/** @type {any} */ x) => x.c), [p.gold]);
+  assert.deepEqual((await claim(31, { key: gold.key, c: p.gold })).rs.map((/** @type {any} */ x) => x.c), [0], 'paid once');
+  assert.deepEqual((await claim(32, { key: p.id, c: p.gold })).rs.map((/** @type {any} */ x) => x.c), [0], "a key of the page's own");
+  assert.equal(P.purse(), had + p.gold);
+  // the same hunt asked at another level, after more kills: what is left of its one roll, its purse spent
+  await kills(P, p.mobileType, p.count);
+  const lower = bountyId(p.day, p.town.px, p.town.py, p.slot, 4);
+  const again = await P.session.spoil({ p: 'bounty', r: lower, n: 3, w: { ...said, g: p.gold } });
+  assert.deepEqual(again.ls.map((/** @type {any} */ x) => x.kind), ['item'], JSON.stringify(again));
+  assert.equal((spoilBookHeld(P.H.home.held)?.k ?? []).length, p.count + 1, 'and the kills told since, and the other beast, are not spent');
+  // a level above the home's, a day long gone, and a pack size the posting does not have
+  const slot = (p.slot + 1) % 2;
+  assert.equal((await P.session.spoil({ p: 'bounty', r: bountyId(p.day, p.town.px, p.town.py, slot, 30), n: 3 })).why, 'level');
+  assert.equal((await P.session.spoil({ p: 'bounty', r: bountyId(p.day - 9, p.town.px, p.town.py, slot, 5), n: 3 })).why, 'lapsed');
+  assert.equal((await P.session.spoil({ p: 'bounty', r: bountyId(p.day, p.town.px, p.town.py, 2, 5), n: 3, w: { n: 99 } })).why, 'terms');
+  // a piece of its own minting: refused
+  const own = mintBountyItem(5, { rolls: () => 0.42 });
+  assert.equal((await P.session.pack({ as: [{ i: id(40), k: 'find', it: own }] })).rs[0].no, 'source');
+  assert.equal(P.purse(), had + p.gold);
+});
+
+test("a board's bounty no kill of the hunter's earned pays nothing under claims on, and is the page's own under claims log (mutants: on pays the page's word; log refuses)", async (t) => {
+  t.after(after);
+  const P = await stand('on', { level: 5 });
+  const B = boardOf(P);
+  const had = P.purse();
+  B.board().take(B.p.id);
+  await B.fell();
+  // the page asks until its last try, which the home refuses: nothing is given, and nothing is said paid
+  assert.ok(await until(() => P.H.ws.all('spoiled').some((f) => f.why === 'earned'), 20_000), JSON.stringify(P.H.ws.all('spoiled')));
+  await P.read();
+  assert.equal(P.purse(), had);
+  assert.ok(!B.said.some((l) => l.startsWith('Bounty fulfilled')), JSON.stringify(B.said));
+  after();
+  const L = await stand('log', { level: 5 });
+  const C = boardOf(L);
+  const was = L.purse();
+  C.board().take(C.p.id);
+  await C.fell();
+  assert.ok(await until(() => C.said.some((l) => l.startsWith('Bounty fulfilled')), 20_000), JSON.stringify(C.said));
+  await L.read();
+  assert.equal(L.purse(), was + C.p.gold, "log: the page's purse, as before");
+  assert.equal(L.H.home.held.flags?.['log-bounty-earned'], 1);
+});
+
+/** A hunter's mark board over the page's own entity, on the real clock, its rank the mark's rung. */
+function markOf(/** @type {any} */ P, level = 16) {
+  const at = { here: /** @type {any} */ (null) };
+  const door = {
+    account: () => 'acct-1',
+    state: async () => ({ ok: true, data: { clears: HUNT_RUNGS[HUNT_MARK_RUNG].at, marks: 0, markDone: false, regions: {}, account: { clears: 99 } } }),
+    clear: async () => ({ ok: false, error: 'offline' }),
+  };
+  const store = new Map();
+  const said = /** @type {string[]} */ ([]);
+  const notices = /** @type {any[]} */ ([]);
+  const pool = /** @type {any[]} */ ([]);
+  const mark = createHuntersMark({
+    hunt: { door, storage: { getItem: (/** @type {string} */ k) => store.get(k) ?? null, setItem: (/** @type {string} */ k, /** @type {any} */ v) => store.set(k, String(v)) }, character: () => P.H.a.character },
+    now: () => 0, wallNow: () => Date.now(), level: () => level, entity: () => P.entity,
+    townName: () => 'Daggerfall', regionAt: () => 5, sitesFor: () => [[302, 203]],
+    playerPixel: () => at.here, canStand: () => true, foePool: () => pool,
+    standPack: (/** @type {any} */ o) => {
+      const foes = Array.from({ length: o.count }, () => ({ dead: false, corpse: false, entity: { health: 40, maxHealth: 40, mobileType: o.mobileType } }));
+      pool.push(...foes);
+      return { foes: Promise.resolve(foes), dx: 30, dz: 40 };
+    },
+    say: (/** @type {string} */ l) => said.push(l), notice: (/** @type {any} */ n) => notices.push(n), repaint: () => {},
+  });
+  return { mark, at, said, notices, pool };
+}
+
+test("a hunter's mark played under claims on: the server's kill of the week's mark earns its purse and the server's trophy, once a week; a mark no kill earned, another week's and a second take are refused (mutants: the mark's flag is not asked; the beast is not the week's; the week pays twice)", async (t) => {
+  t.after(after);
+  const P = await stand('on', { level: 16 });
+  const M = markOf(P);
+  await M.mark.book.refresh();
+  const week = huntWeekAt(Date.now());
+  const { foe } = huntMarkOf(week, 16);
+  const posting = M.mark.boardMark({ px: 300, py: 200 }).posting;
+  assert.equal(M.mark.take(posting.id).ok, true);
+  M.at.here = { x: posting.target.px, y: posting.target.py };
+  M.mark.tick(1);
+  await settle();
+  // a kill of the beast not stood as the mark, and the mark's kill of another beast, earn nothing
+  await kills(P, foe);
+  await kills(P, foe + 1, 1, { hm: 1 });
+  assert.equal((await P.session.spoil({ p: 'mark', r: posting.id, n: 3 })).why, 'earned');
+  // the game server saw the mark fall to the hunter
+  await kills(P, foe, 1, { hm: 1 });
+  const had = P.purse();
+  Object.assign(M.pool[0], { dead: true, corpse: true });
+  M.mark.tick(1);
+  assert.ok(await until(() => M.notices.length === 1), JSON.stringify(M.said));
+  await P.read();
+  assert.equal(P.purse(), had + huntMarkGold(16), "the mark's purse");
+  const trophy = P.entity.items.find((it) => it.templateIndex === TROPHY_TEMPLATE);
+  assert.ok(trophy, 'the trophy in the pack');
+  const packed = P.H.ws.all('packed').flatMap((f) => f.rs);
+  assert.ok(packed.length >= 1 && packed.every((x) => !x.no), JSON.stringify(packed));
+  // the week's mark at another board, after another kill: spent; another week's: lapsed; a level far past: refused
+  await kills(P, foe, 1, { hm: 1 });
+  assert.equal((await P.session.spoil({ p: 'mark', r: huntMarkId(week, 310, 210, 16), n: 3 })).why, 'spent');
+  assert.equal((await P.session.spoil({ p: 'mark', r: huntMarkId(week - 3, 300, 200, 16), n: 3 })).why, 'lapsed');
+  assert.equal((await P.session.spoil({ p: 'mark', r: huntMarkId(week, 300, 200, 40), n: 3 })).why, 'level');
+  // a purse of its own, keyed by the mark: nothing
+  assert.deepEqual((await P.session.gain([{ i: id(50), k: 'bounty', key: posting.id, c: 600 }])).rs.map((/** @type {any} */ x) => x.c), [0]);
+  assert.equal(P.purse(), had + huntMarkGold(16));
+});
+
+/** A record's sheet as the game server restores it, wearing a Legendary of power `id`. @param {string} id */
+function servedSheetWearing(id) {
+  const lcg = (/** @type {number} */ seed) => () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff), (seed >>> 8) / 0x800000);
+  const rec = LR.legendaryById(id);
+  const it = Object.assign(LR.applyRarity(mintCondition({ group: rec.group, templateIndex: rec.templates?.[0] ?? 135, name: 'X', flags: 0 }), 'legendary', lcg(1), [rec]), { isIdentified: true });
+  const sheet = Object.assign(stockSheet(), { servedPlayer: true, peer: false });
+  sheet.items = [...(sheet.items ?? []), it];
+  equipItem(sheet, it);
+  return sheet;
+}
+
+test("a Tribute played under claims on: the game server says what a worn Tribute pays on each kill, and the home pays the page's claim out of it, waiting for a kill told late; a bigger claim and one no kill paid are refused (mutants: the kill says no Tribute; the claim is not held to it; a late kill is not waited for)", async (t) => {
+  t.after(after);
+  // the game server's word: five gold a level, on a kill the seat struck, never on the watch or an ally
+  const got = /** @type {any[]} */ ([]);
+  const seat = { ci: 'c1', sheet: servedSheetWearing('kings-mark'), events: { onEvent: (/** @type {any} */ ev) => got.push(ev) } };
+  tellKill(seat, { t: 7, entity: { level: 12 } });
+  tellKill(seat, { t: 7, entity: { level: 12, team: 'PlayerAlly' } });
+  tellKill(seat, { t: 7, entity: { level: 12 } }, true);
+  assert.deepEqual(got.map((ev) => ev.tg), [60, undefined, undefined]);
+  assert.equal(tributeOnKill({ sheet: Object.assign(stockSheet(), { servedPlayer: true, peer: false }) }, { t: 7, entity: {} }, 12), 0, 'none worn: none');
+  const P = await stand('on', { level: 12 });
+  const later = /** @type {(() => void)[]} */ ([]);
+  setGainHome(P.session, P.entity, { later: (/** @type {() => void} */ fn) => later.push(fn) });
+  const had = P.purse();
+  // the page's Tribute (lootPowers.js lootKill) before the game server's kill reached the home: it waits
+  addGoldPieces(P.entity, 60, 'deed');
+  await settle();
+  assert.deepEqual(P.H.ws.all('gained').at(-1).rs.map((/** @type {any} */ x) => [x.c, x.why]), [[0, 'wait']]);
+  await kills(P, 7, 1, { l: 12, tg: 60 });
+  later.splice(0).forEach((fn) => fn());
+  await settle();
+  assert.equal(P.purse(), had + 60, "the Tribute the game server told, paid");
+  // a claim bigger than what the kills told: held to it; a claim no kill told keeps waiting, paid nothing
+  await kills(P, 7, 1, { l: 12, tg: 60 });
+  assert.deepEqual((await P.session.gain([{ i: id(60), k: 'deed', c: 6_000 }])).rs.map((/** @type {any} */ x) => x.c), [60]);
+  assert.deepEqual((await P.session.gain([{ i: id(61), k: 'deed', c: 60 }])).rs.map((/** @type {any} */ x) => [x.c, x.why]), [[0, 'wait']]);
+  // an errand's haul is no Tribute: never paid out of its gold
+  await kills(P, 7, 1, { l: 12, tg: 60 });
+  assert.deepEqual((await P.session.gain([{ i: id(62), k: 'deed', key: 'errand', c: 60 }])).rs.map((/** @type {any} */ x) => x.c), [0]);
+  assert.equal(P.purse(), had + 120);
+  assert.equal(spoilBookHeld(P.H.home.held)?.tp, 60, 'the third kill\'s Tribute still told, unclaimed');
+  after();
+  // under log: a claim with no kill told waits once, then is paid whole and counted
+  const L = await stand('log', { level: 12 });
+  const was = L.purse();
+  assert.deepEqual((await L.session.gain([{ i: id(70), k: 'deed', c: 60 }])).rs.map((/** @type {any} */ x) => [x.c, x.why]), [[0, 'wait']]);
+  assert.deepEqual((await L.session.gain([{ i: id(70), k: 'deed', c: 60 }])).rs.map((/** @type {any} */ x) => x.c), [60]);
+  assert.equal(L.purse(), was + 60);
   assert.equal(L.H.home.held.flags?.['log-deed-left'], 1);
 });
