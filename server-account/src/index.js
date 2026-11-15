@@ -1118,7 +1118,7 @@ const service = {
         const breached = await breachRefusal(env, path, body, { subtle, fetch: (url, init) => globalThis.fetch(url, init) });
         if (breached) return no(breached, 400, origin);
         const clearing = recoveryClearing(db);   // the passkeys, the Discord link and the rest go in the recovery's own write
-        const r = await recover(ctx, { handle: body.handle, code: body.code, password: body.password, set: body.set === true, also: clearing });   // RECOVERY-SET: a set for a build that asks
+        const r = await recover(ctx, { also: clearing, handle: body.handle, code: body.code, password: body.password, set: body.set === true });   // RECOVERY-SET: a set for a build that asks
         if (r.error === 'banned') return json(r, 403, origin);   // AUDIT SAFE SERVICE-7: the code unspent, no session
         if (!r.error) await siteAfterRecover(env, clearing.discordId());
         return r.error ? no(r.error, r.error === 'rate' ? 429 : r.error === 'codes-moved' ? 409 : 401, origin) : json(r, 200, origin);   // AUDIT RECOVERY-SET A4

@@ -140,8 +140,8 @@
   {
     "name": "A2-the-route-drops-the-ask-at-recover",
     "file": "server-account/src/index.js",
-    "old": "code: body.code, password: body.password, set: body.set === true, also: clearing });",
-    "new": "code: body.code, password: body.password, set: false, also: clearing });",
+    "old": "code: body.code, password: body.password, set: body.set === true });",
+    "new": "code: body.code, password: body.password, set: false });",
     "tests": [
       "test/server/audit_recoveryset.test.js"
     ]

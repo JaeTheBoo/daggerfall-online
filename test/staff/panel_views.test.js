@@ -274,7 +274,7 @@ test('PANEL-VIEWS an answer is drawn by its shape: facts, tables, moments and li
   assert.ok(make('p', { class: 'x', hidden: true }, 'a', null, 5).hidden);
 });
 
-test('PANEL-VIEWS the map asks for a game sign-in, then draws the marks its link hands it', async () => {
+test('PANEL-VIEWS the map asks for a game sign-in, then draws the marks its link hands it', async (t) => {
   const signedOut = mapView({ storage: memoryStorage(), go: () => {}, hide: async () => true }).node;
   assert.equal(signedOut.querySelector('.said').textContent, MAP_STATES.loading, 'the map\'s own code is read when the map is opened');
   await until(() => signedOut.querySelector('.said').textContent !== MAP_STATES.loading);
@@ -298,6 +298,8 @@ test('PANEL-VIEWS the map asks for a game sign-in, then draws the marks its link
   const storage = memoryStorage({ [GAME_SESSION_KEY]: JSON.stringify({ id: 'p1', name: 'Staff', kind: 'linked', sessionId: 's', secret: 'x'.repeat(43) }) });
   const went = [];
   const view = mapView({ storage, go: (hash) => went.push(hash), hide: async () => true, Session: Link });
+  // the view ticks its link on a timer of its own until it is left: a pin that fails must still let go of it
+  t.after(() => view.leave());
   await until(() => view.node.querySelector('select'));
   const pick = view.node.querySelector('select');
   assert.ok(pick.children.length > 40, 'every region of the map');

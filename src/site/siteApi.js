@@ -27,11 +27,11 @@ export function siteServiceBase(storage, host = globalThis.location?.hostname ??
 }
 
 /**
- * A signal that ends a call after `ms`, or none in a browser that has no such signal: there a call waits as long
- * as the browser lets it, which is better than a call that is never made.
- * @param {number} ms
+ * A signal that ends a call after `span` ms, or none in a browser that has no such signal: there a call waits as
+ * long as the browser lets it, which is better than a call that is never made.
+ * @param {number} span
  */
-export const askLimit = (ms) => (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(ms) : undefined);
+export const askLimit = (span) => (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(span) : undefined);
 
 /**
  * Ask the service a public read. Answers `{ ok: true, data }`, or `{ ok: false, error }` with the service's own word,
