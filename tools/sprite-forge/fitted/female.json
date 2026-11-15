@@ -5,6 +5,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_crossbow_silver",
    "sheath_dagger_mithril_l",
    "slung_shield_tower_mithril"
@@ -197,7 +198,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -578,7 +578,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -721,7 +720,8 @@
   "94050953c0b3": [
    "boots_adamantium",
    "day_gown",
-   "helm"
+   "helm",
+   "helm_chain"
   ]
  },
  "attack_sword": {
@@ -729,6 +729,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "scabbard_sword",
    "sheath_crossbow_silver",
    "sheath_dagger_mithril_l"
@@ -911,7 +912,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -1155,6 +1155,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "scabbard_sword",
    "shield_tower_elven"
   ],
@@ -1336,7 +1337,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -1548,6 +1548,7 @@
    "crossbow_steel",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_crossbow_silver",
    "sheath_dagger_mithril_l",
    "slung_shield_tower_mithril"
@@ -1746,7 +1747,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -1942,6 +1942,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_dagger_mithril_l"
   ],
   "cac0799deecd": [
@@ -2112,7 +2113,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -2276,6 +2276,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
    "sheath_dagger_mithril_l",
@@ -2450,7 +2451,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -2732,6 +2732,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_dagger_mithril_l"
   ],
   "e87747f68c34": [
@@ -2902,7 +2903,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -3066,6 +3066,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_dagger_mithril_l"
   ],
   "9c667722981c": [
@@ -3236,7 +3237,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -3594,7 +3594,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -3810,6 +3809,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "scabbard_sword",
    "sheath_dagger_mithril_l"
   ]
@@ -3819,7 +3819,8 @@
    "boots_adamantium",
    "crossbow_steel",
    "day_gown",
-   "helm"
+   "helm",
+   "helm_chain"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -4014,7 +4015,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -4360,7 +4360,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -4637,6 +4636,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
    "sheath_dagger_mithril_l",
@@ -4697,6 +4697,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "scabbard_sword",
    "sheath_dagger_mithril_l"
   ],
@@ -4898,7 +4899,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -5115,6 +5115,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
    "sheath_dagger_mithril_l",
@@ -5289,7 +5290,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -5773,7 +5773,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -6125,6 +6124,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "mace_elven_l",
    "scabbard_sword",
    "sheath_crossbow_silver",
@@ -6343,7 +6343,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -6695,6 +6694,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "mace_elven_l",
    "scabbard_sword",
    "sheath_crossbow_silver",
@@ -6756,6 +6756,7 @@
    "crossbow_steel",
    "day_gown",
    "helm",
+   "helm_chain",
    "scabbard_sword",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
@@ -6987,7 +6988,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -7631,7 +7631,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -8010,6 +8009,7 @@
    "crossbow_steel",
    "day_gown",
    "helm",
+   "helm_chain",
    "scabbard_sword",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
@@ -8243,7 +8243,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -8453,6 +8452,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "scabbard_sword",
    "shield_tower_elven"
   ]
@@ -8626,7 +8626,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -8760,14 +8759,16 @@
   "73fe240fde53": [
    "boots_adamantium",
    "day_gown",
-   "helm"
+   "helm",
+   "helm_chain"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
    "boots_adamantium",
    "day_gown",
-   "helm"
+   "helm",
+   "helm_chain"
   ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
@@ -8937,7 +8938,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -9074,6 +9074,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
    "sheath_staff_elven",
@@ -9247,7 +9248,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -9501,7 +9501,8 @@
   "07c57a8cc3cd": [
    "boots_adamantium",
    "day_gown",
-   "helm"
+   "helm",
+   "helm_chain"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9671,7 +9672,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -9807,7 +9807,8 @@
   "590a085e4006": [
    "boots_adamantium",
    "day_gown",
-   "helm"
+   "helm",
+   "helm_chain"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -9977,7 +9978,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -10114,6 +10114,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
    "sheath_dagger_mithril_l",
@@ -10288,7 +10289,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -10775,7 +10775,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -11043,6 +11042,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
    "sheath_dagger_mithril_l",
@@ -11219,7 +11219,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -11487,6 +11486,7 @@
    "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
    "sheath_dagger_mithril_l",
@@ -11496,8 +11496,10 @@
  },
  "horsewalk": {
   "70b676917710": [
+   "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
    "sheath_dagger_mithril_l",
@@ -11513,7 +11515,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -11673,7 +11674,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -11941,8 +11941,10 @@
  "hurt": {
   "d70800b47753": [
    "axe_steel",
+   "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "scabbard_sword",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
@@ -11969,7 +11971,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -12149,7 +12150,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -12480,7 +12480,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -12665,7 +12664,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -12868,9 +12866,11 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
+   "boots_adamantium",
    "crossbow_steel",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
    "sheath_dagger_mithril_l",
@@ -12887,7 +12887,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -13047,7 +13046,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -13188,8 +13186,10 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
+   "boots_adamantium",
    "day_gown",
-   "helm"
+   "helm",
+   "helm_chain"
   ]
  },
  "idle": {
@@ -13212,7 +13212,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -13392,7 +13391,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -13709,8 +13707,10 @@
   ],
   "a218c694ec9c": [
    "axe_steel",
+   "boots_adamantium",
    "day_gown",
    "helm",
+   "helm_chain",
    "scabbard_sword",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
@@ -13729,7 +13729,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -13914,7 +13913,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -14117,9 +14115,11 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
+   "boots_adamantium",
    "crossbow_steel",
    "day_gown",
    "helm",
+   "helm_chain",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
    "sheath_dagger_mithril_l",
@@ -14128,8 +14128,10 @@
  },
  "idle_staff": {
   "2414b0cc63ad": [
+   "boots_adamantium",
    "day_gown",
-   "helm"
+   "helm",
+   "helm_chain"
   ],
   "977d439dfd97": [
    "anticlere_surcoat",
@@ -14140,7 +14142,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -14300,7 +14301,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -14449,7 +14449,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -14484,12 +14483,17 @@
    "tights",
    "vest"
   ],
-  "dbfe10da5e71": []
+  "dbfe10da5e71": [
+   "day_gown"
+  ]
  },
  "jump": {
   "30c6916ff8c9": [
    "axe_steel",
+   "boots_adamantium",
+   "day_gown",
    "helm",
+   "helm_chain",
    "mace_elven_l",
    "scabbard_sword",
    "sheath_crossbow_silver",
@@ -14517,7 +14521,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -14595,7 +14598,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -14708,7 +14710,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -15064,7 +15065,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -15098,10 +15098,14 @@
    "tights",
    "vest"
   ],
-  "fac77681811a": []
+  "fac77681811a": [
+   "day_gown"
+  ]
  },
  "lean_cane": {
-  "0bbe3e9b965e": [],
+  "0bbe3e9b965e": [
+   "day_gown"
+  ],
   "be63c05ff1ac": [
    "belt",
    "boots",
@@ -15109,7 +15113,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -15150,7 +15153,10 @@
  },
  "mantle": {
   "550cfaf8ba65": [
+   "boots_adamantium",
+   "day_gown",
    "helm",
+   "helm_chain",
    "sheath_crossbow_silver",
    "sheath_dagger_ebony",
    "sheath_dagger_mithril_l",
@@ -15166,7 +15172,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -15224,7 +15229,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -15327,7 +15331,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -15601,7 +15604,10 @@
  },
  "march": {
   "85f67ae39cb3": [
+   "boots_adamantium",
+   "day_gown",
    "helm",
+   "helm_chain",
    "scabbard_sword",
    "shield_tower_elven"
   ],
@@ -15614,7 +15620,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -15682,7 +15687,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -15785,7 +15789,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -16012,7 +16015,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -16080,7 +16082,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -16193,7 +16194,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -16406,7 +16406,10 @@
   ],
   "d76b7acb77d0": [
    "axe_steel",
+   "boots_adamantium",
+   "day_gown",
    "helm",
+   "helm_chain",
    "scabbard_sword",
    "sheath_dagger_mithril_l"
   ]
@@ -16421,7 +16424,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -16504,7 +16506,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -16607,7 +16608,6 @@
    "hair_tails_plated_cloaked",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -16738,12 +16738,23 @@
    "wrap_plated"
   ],
   "4a8723633048": [
+   "boots_adamantium",
    "crossbow_steel",
-   "helm"
+   "day_gown",
+   "helm",
+   "helm_chain"
   ]
  },
  "pistolready": {
-  "1aeb5b199b81": [],
+  "1aeb5b199b81": [
+   "boots_adamantium",
+   "day_gown",
+   "helm",
+   "helm_chain",
+   "sheath_crossbow_silver",
+   "sheath_dagger_mithril_l",
+   "slung_shield_tower_mithril"
+  ],
   "620a57d3ed74": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16753,7 +16764,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -16811,7 +16821,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -16912,10 +16921,8 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -17014,7 +17021,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -17022,7 +17028,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -17082,7 +17087,6 @@
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
-   "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
@@ -17133,7 +17137,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -17191,7 +17194,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -17292,10 +17294,8 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -17394,7 +17394,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -17402,7 +17401,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -17462,7 +17460,6 @@
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
-   "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
@@ -17502,10 +17499,28 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe5ddaddaca8": []
+  "fe5ddaddaca8": [
+   "boots_adamantium",
+   "day_gown",
+   "helm",
+   "helm_chain",
+   "sheath_crossbow_silver",
+   "sheath_dagger_mithril_l",
+   "slung_shield_tower_mithril"
+  ]
  },
  "pistolrun": {
-  "bb446894e200": [],
+  "bb446894e200": [
+   "boots_adamantium",
+   "day_gown",
+   "helm",
+   "helm_chain",
+   "sheath_crossbow_silver",
+   "sheath_dagger_ebony",
+   "sheath_dagger_mithril_l",
+   "sheath_staff_elven",
+   "slung_shield_tower_mithril"
+  ],
   "c8cb06555b83": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17515,7 +17530,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -17573,7 +17587,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -17674,10 +17687,8 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -17814,7 +17825,6 @@
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -17830,14 +17840,12 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
@@ -17853,7 +17861,6 @@
    "sheath_staff_daedric",
    "sheath_staff_dwarven",
    "sheath_staff_ebony",
-   "sheath_staff_elven",
    "sheath_staff_iron",
    "sheath_staff_mithril",
    "sheath_staff_orcish",
@@ -17916,7 +17923,6 @@
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
-   "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
@@ -17958,7 +17964,15 @@
   ]
  },
  "pistolshot": {
-  "05e53c1fd1c9": [],
+  "05e53c1fd1c9": [
+   "boots_adamantium",
+   "day_gown",
+   "helm",
+   "helm_chain",
+   "sheath_crossbow_silver",
+   "sheath_dagger_mithril_l",
+   "slung_shield_tower_mithril"
+  ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17968,7 +17982,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -18026,7 +18039,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -18127,10 +18139,8 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -18229,7 +18239,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -18237,7 +18246,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -18297,7 +18305,6 @@
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
-   "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
@@ -18348,7 +18355,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -18406,7 +18412,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -18507,10 +18512,8 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -18609,7 +18612,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -18617,7 +18619,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -18677,7 +18678,6 @@
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
-   "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
@@ -18717,10 +18717,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bf0647f3b1d7": []
+  "bf0647f3b1d7": [
+   "boots_adamantium",
+   "day_gown",
+   "helm",
+   "helm_chain",
+   "sheath_crossbow_silver",
+   "sheath_dagger_mithril_l",
+   "slung_shield_tower_mithril"
+  ]
  },
  "play_flute": {
-  "72e8db036753": [],
+  "72e8db036753": [
+   "boots_adamantium",
+   "day_gown",
+   "helm_chain"
+  ],
   "d00923ffaee3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18730,7 +18742,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -18788,7 +18799,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -18893,7 +18903,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -19024,7 +19033,11 @@
   ]
  },
  "play_lute": {
-  "24e817ffc740": [],
+  "24e817ffc740": [
+   "boots_adamantium",
+   "day_gown",
+   "helm_chain"
+  ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19034,7 +19047,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -19092,7 +19104,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -19196,7 +19207,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -19337,7 +19347,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -19395,7 +19404,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -19499,7 +19507,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -19629,7 +19636,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bb5e40e65380": []
+  "bb5e40e65380": [
+   "boots_adamantium",
+   "day_gown",
+   "helm_chain"
+  ]
  },
  "play_tambourine": {
   "0a409ea0181d": [
@@ -19641,7 +19652,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -19699,7 +19709,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -19803,7 +19812,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -19933,10 +19941,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f651f34257c8": []
+  "f651f34257c8": [
+   "boots_adamantium",
+   "day_gown",
+   "helm_chain"
+  ]
  },
  "pray": {
-  "af52b9f9d4a6": [],
+  "af52b9f9d4a6": [
+   "day_gown"
+  ],
   "b736f6dae3b8": [
    "belt",
    "boots",
@@ -19944,7 +19958,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -20000,7 +20013,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -20078,7 +20090,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -20192,7 +20203,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dwarven",
    "helm_ebony",
@@ -20590,7 +20600,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "boots_adamantium",
+   "day_gown",
+   "helm_chain"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -20605,7 +20619,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -20663,7 +20676,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -21043,7 +21055,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "boots_adamantium",
+   "day_gown"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -21052,7 +21067,10 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "boots_adamantium",
+   "day_gown"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21062,7 +21080,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -21130,7 +21147,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -21451,7 +21467,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -21487,7 +21502,9 @@
    "tights",
    "vest"
   ],
-  "e60b2ecd8366": []
+  "e60b2ecd8366": [
+   "day_gown"
+  ]
  },
  "spell": {
   "59b9623459b2": [
@@ -21510,7 +21527,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -21578,7 +21594,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -22028,7 +22043,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "boots_adamantium",
+   "day_gown"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22038,7 +22056,6 @@
    "casual_cloak_hooded_drape",
    "casual_dress",
    "casual_dress_drape",
-   "day_gown",
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
@@ -22073,10 +22090,15 @@
    "tights",
    "vest"
   ],
-  "935fcebc7e47": []
+  "935fcebc7e47": [
+   "day_gown"
+  ]
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "boots_adamantium",
+   "day_gown"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22097,7 +22119,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -22165,7 +22186,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -22514,7 +22534,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -22582,7 +22601,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -22915,7 +22933,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "boots_adamantium",
+   "day_gown"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -22927,7 +22948,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -23005,7 +23025,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -23319,10 +23338,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "boots_adamantium",
+   "day_gown"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "boots_adamantium",
+   "day_gown"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23332,7 +23357,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -23410,7 +23434,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -23735,7 +23758,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -23813,7 +23835,6 @@
    "dagger_silver_l",
    "dagger_steel",
    "dagger_steel_l",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -24127,10 +24148,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "boots_adamantium",
+   "day_gown"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "boots_adamantium",
+   "day_gown"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24140,7 +24167,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -24198,7 +24224,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -24600,7 +24625,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -24668,7 +24692,6 @@
    "dagger_orcish",
    "dagger_silver",
    "dagger_steel",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -25103,7 +25126,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "boots_adamantium",
+   "day_gown"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25115,7 +25141,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -25199,7 +25224,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -25509,10 +25533,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "boots_adamantium",
+   "day_gown"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "boots_adamantium",
+   "day_gown"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25522,7 +25552,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -25580,7 +25609,6 @@
    "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
-   "day_gown",
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
@@ -25846,7 +25874,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -26241,10 +26268,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "boots_adamantium"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "boots_adamantium"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26254,7 +26285,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -26583,7 +26613,6 @@
    "belt",
    "bodice",
    "boots",
-   "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
@@ -27002,6 +27031,8 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "boots_adamantium"
+  ]
  }
 }
