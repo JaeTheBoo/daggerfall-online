@@ -548,7 +548,7 @@ const {
 } = require('./lib/launcherState.cjs');
 const { launcherBounds } = require('./lib/launcherWindow.cjs');
 const { POINTER_FILES, pointerFiles } = require('./lib/launcherPointer.cjs');
-const { ACCOUNT_LINKS, createLauncherAccount } = require('./lib/launcherAccount.cjs');
+const { ACCOUNT_LINKS, createLauncherAccount, serviceOf } = require('./lib/launcherAccount.cjs');
 
 /** Which transport THIS copy updates by - lib/autoUpdate.cjs's table
  *  over the live facts: packaged or not, the platform, and the portable
@@ -1681,10 +1681,19 @@ function openLauncherWindow() {
 /** The launcher's account (app/lib/launcherAccount.cjs): its session in the game's own Prefs, so a sign-in here is the
  *  game's. Made at the first look, once the app knows where its files are. */
 let launcherAccount = null;
+let accountStore = null;
+const accountStorage = () => (accountStore ??= require('./lib/fileStorage.cjs').createFileStorage(app.getPath('userData')));
+/** The launcher's account calls reach the account service the game itself talks to (its own address, or the game's
+ *  https override in Prefs), and nothing else. */
+function accountFetch(address, init) {
+  const service = serviceOf(accountStorage());
+  if (typeof address !== 'string' || !address.startsWith(`${service}/v1/`)) return Promise.reject(new Error('not the account service'));
+  return net.fetch(address, init);
+}
 const accountOf = () =>
   (launcherAccount ??= createLauncherAccount({
-    storage: require('./lib/fileStorage.cjs').createFileStorage(app.getPath('userData')),
-    fetchFn: (url, init) => net.fetch(url, init),
+    storage: accountStorage(),
+    fetchFn: accountFetch,
     openExternal: (url) => shell.openExternal(url),
     onChange: () => renderLauncher(),
   }));

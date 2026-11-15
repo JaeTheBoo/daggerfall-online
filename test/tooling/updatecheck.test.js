@@ -92,8 +92,8 @@ test('DA6: the wiring pins - one API, two gates, and probes never touch the netw
   // its own, and the landing page's honesty line depends on it staying
   // that. DA8 added the same API's recent-release LIST - since DA10 asked
   // at every launch, beside the check and behind its two gates, for the
-  // launcher's news panel; still read-only, still the repo's releases,
-  // still nothing else.
+  // launcher's news panel; still read-only, still the repo's releases.
+  // The launcher's sign-in reaches the account service the game uses.
   assert.ok(main.includes("'https://api.github.com/repos/Lattymoy/daggerfall-js-source/releases/latest'"),
     'the check asks the releases API');
   const apis = [...main.matchAll(/'(https:\/\/api\.github\.com\/[^']*)'/g)].map((m) => m[1]).sort();
@@ -109,7 +109,13 @@ test('DA6: the wiring pins - one API, two gates, and probes never touch the netw
   const fetches = [...main.matchAll(/net\.fetch\(([^,]+),/g)].map((m) => m[1].trim()).sort();
   // PIN MOVED: DA13 - and the game's own channel: a release's game manifest and ranges of its pack, through ONE door
   // that takes nothing but this repository's own release downloads (gameFetch's `url`)
-  assert.deepEqual(fetches, ['RELEASES_LATEST_API', 'RELEASES_LIST_API', 'RELEASES_TAG_API + HOSTING_PIN', 'pathToFileURL(p).toString()', 'url'], 'every fetch the shell makes is one of those, or a file on disk');
+  assert.deepEqual(fetches, ['RELEASES_LATEST_API', 'RELEASES_LIST_API', 'RELEASES_TAG_API + HOSTING_PIN', 'address', 'pathToFileURL(p).toString()', 'url'], 'every fetch the shell makes is one of those, or a file on disk');
+  // and the launcher's sign-in, through ONE door that reaches the account service the game itself talks to - its own
+  // address or the game's https override - and nothing else (app/lib/launcherAccount.cjs)
+  const accountDoor = main.slice(main.indexOf('function accountFetch(address, init) {'), main.indexOf('const accountOf = () =>'));
+  assert.match(accountDoor, /const service = serviceOf\(accountStorage\(\)\);\s*if \(typeof address !== 'string' \|\| !address\.startsWith\(`\$\{service\}\/v1\/`\)\) return Promise\.reject\(/);
+  assert.equal((main.match(/net\.fetch\(address, init\)/g) ?? []).length, 1, 'the account\'s one door');
+  assert.match(main, /fetchFn: accountFetch,/);
   const door = main.slice(main.indexOf('function gameFetch(url, init) {'), main.indexOf('async function fetchPackRange('));
   assert.match(door, /if \(typeof url !== 'string' \|\| !url\.startsWith\(`\$\{RELEASES_URL\}\/download\/`\)\) return Promise\.reject\(/, 'the release\'s own download links, and nothing else');
   assert.match(door, /return net\.fetch\(url, init\);/);
