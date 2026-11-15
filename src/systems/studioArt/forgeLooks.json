@@ -33817,13 +33817,13 @@
      },
      "jump": {
       "cell": [
-       167,
-       130
+       164,
+       116
       ],
       "frames": 3,
       "root": [
-       84,
-       127
+       82,
+       113
       ]
      },
      "run": {
@@ -93677,12 +93677,12 @@
      },
      "jump": {
       "cell": [
-       215,
+       206,
        116
       ],
       "frames": 3,
       "root": [
-       108,
+       103,
        113
       ]
      },
@@ -107509,10 +107509,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "flail_steel": [
      "walk",
@@ -241465,17 +241465,8 @@
      "walk",
      "attack_axe",
      "attack_sword",
+     "hurt",
      "idle",
-     "twinguard",
-     "twinmarch",
-     "twinslash",
-     "pistolready",
-     "pistolwalk",
-     "pistolshot",
-     "pistolreload",
-     "braceready",
-     "bracewalk",
-     "braceshot",
      "spell",
      "death",
      "fallen",
@@ -241485,7 +241476,19 @@
      "thrust",
      "chop",
      "swing2h",
-     "hurt",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "pistolrun",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "bracerun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -241494,10 +241497,7 @@
      "climb",
      "mantle",
      "vault",
-     "run",
-     "cast",
-     "pistolrun",
-     "bracerun"
+     "cast"
     ],
     "scabbard_dagger_iron": [
      "walk",

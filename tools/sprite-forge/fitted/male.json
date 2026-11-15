@@ -271,7 +271,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -400,6 +399,7 @@
    "wrap_plated"
   ],
   "cb53813e096b": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
@@ -714,6 +714,7 @@
  },
  "attack_sword": {
   "e61effc2884e": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "fbd776ce262a": [
@@ -992,7 +993,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -1904,6 +1904,7 @@
  },
  "braceready": {
   "45b69af8335c": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "f58e4a2583ed": [
@@ -2160,7 +2161,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -2232,6 +2232,7 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "cdc212493a0a": [
@@ -2489,7 +2490,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -2682,6 +2682,7 @@
  },
  "braceshot": {
   "09ac727a4bf1": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "ef9403cf45c8": [
@@ -2938,7 +2939,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -3263,7 +3263,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -3333,11 +3332,13 @@
    "wrap_plated"
   ],
   "885aa121e547": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "b3e62325d2dc": [
@@ -3638,7 +3639,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -4117,6 +4117,7 @@
  },
  "cast": {
   "29446f8315d4": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "3a14bdcde2af": [
@@ -4370,7 +4371,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -4903,7 +4903,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -5014,6 +5013,7 @@
    "wrap_plated"
   ],
   "c12ecafe74cc": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
@@ -5269,7 +5269,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -5459,6 +5458,7 @@
    "wrap_plated"
   ],
   "d11249bc916c": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
@@ -5783,7 +5783,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -6026,11 +6025,13 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "dc5e78406fe3": [
@@ -6350,7 +6351,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -6959,7 +6959,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -7236,6 +7235,7 @@
    "wrap_plated"
   ],
   "cf86871f0b4a": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
@@ -7282,6 +7282,7 @@
  },
  "fallen": {
   "9ef7a7f312f0": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "a805fe4435e4": [
@@ -7609,7 +7610,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -9937,6 +9937,7 @@
  },
  "hang": {
   "0a596047685f": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "e9e9b4cd5faa": [
@@ -10190,7 +10191,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -11737,6 +11737,7 @@
  },
  "hurt": {
   "980b5b2ee452": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "9af2daff6bd5": [
@@ -12038,7 +12039,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -12973,6 +12973,7 @@
  },
  "idle": {
   "87e1f6bba91c": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "e81f46247c88": [
@@ -13272,7 +13273,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -14561,7 +14561,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -14804,6 +14803,7 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
@@ -15143,7 +15143,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -15333,6 +15332,7 @@
    "wrap_plated"
   ],
   "69c8e4d03a68": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
@@ -15725,6 +15725,7 @@
  },
  "parry": {
   "2de141161334": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "ced8e4b3d297": [
@@ -16025,7 +16026,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -16463,6 +16463,7 @@
  },
  "pistolready": {
   "1d545656b352": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "d7c339c87dec": [
@@ -16717,7 +16718,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -16839,6 +16839,7 @@
  },
  "pistolreload": {
   "6d0472c32d03": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "a15e4f0a9d69": [
@@ -17093,7 +17094,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -17467,7 +17467,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -17658,6 +17657,7 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
@@ -17914,7 +17914,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -18034,11 +18033,13 @@
    "wrap_plated"
   ],
   "76f53b9b1836": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "6f6e6797252a": [
@@ -18293,7 +18294,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -19967,7 +19967,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -20254,6 +20253,7 @@
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
@@ -20262,6 +20262,7 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "fe96252c9358": [
@@ -20515,7 +20516,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -21440,7 +21440,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -21673,6 +21672,7 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ]
  },
@@ -21719,6 +21719,7 @@
  },
  "swing2h": {
   "89df409f8c6f": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "b5b68534b7ec": [
@@ -22019,7 +22020,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -22132,6 +22132,7 @@
  },
  "thrust": {
   "88277e6e9dec": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "f78fd1d6d011": [
@@ -22432,7 +22433,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -22551,6 +22551,7 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "fe591c07ea2a": [
@@ -22848,7 +22849,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -22950,6 +22950,7 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "scabbard_dagger_elven_l",
    "short_tunic_plated"
   ],
   "cc2846b302b9": [
@@ -23247,7 +23248,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -23348,7 +23348,10 @@
   ]
  },
  "twinslash": {
-  "2b811a952727": [],
+  "2b811a952727": [
+   "scabbard_dagger_elven_l",
+   "short_tunic_plated"
+  ],
   "7e0401a6f902": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23644,7 +23647,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -23685,7 +23687,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -23746,7 +23747,10 @@
   ]
  },
  "vault": {
-  "29441398ea80": [],
+  "29441398ea80": [
+   "scabbard_dagger_elven_l",
+   "short_tunic_plated"
+  ],
   "57237f5e90d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23998,7 +24002,6 @@
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish_l",
@@ -24109,7 +24112,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -24190,7 +24192,10 @@
   ]
  },
  "walk": {
-  "609d37c2adb9": [],
+  "609d37c2adb9": [
+   "scabbard_dagger_elven_l",
+   "short_tunic_plated"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24488,7 +24493,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -24607,7 +24611,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -24710,7 +24713,9 @@
   ]
  },
  "walk_bow": {
-  "a3f4fbd6d31d": [],
+  "a3f4fbd6d31d": [
+   "short_tunic_plated"
+  ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25028,7 +25033,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
@@ -25110,7 +25114,9 @@
   ]
  },
  "walk_staff": {
-  "3fd93f1d2e62": [],
+  "3fd93f1d2e62": [
+   "short_tunic_plated"
+  ],
   "63302d6fd213": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25370,7 +25376,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -25418,7 +25423,10 @@
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "scabbard_dagger_elven_l",
+   "short_tunic_plated"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25717,7 +25725,6 @@
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven",
-   "scabbard_dagger_elven_l",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
@@ -25758,7 +25765,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "staff",
    "staff_adamantium",
    "staff_daedric",
@@ -26116,7 +26122,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -26151,10 +26156,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "short_tunic_plated"
+  ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "short_tunic_plated"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26498,7 +26507,6 @@
    "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
-   "short_tunic_plated",
    "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
