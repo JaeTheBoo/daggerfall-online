@@ -219,6 +219,6 @@ test('AUDIT REST-PARTY C1: the fire\'s ward is online\'s - offline the rest is D
 test('AUDIT REST-PARTY C7: the fires\' law reads a hearth\'s CLASSIC foot - a texture mod\'s XML scale is one client\'s, and the law must stand the same fires on every client', () => {
   const { existing } = fireLayoutInputs([], [{ x: 1, y: 3, z: 2, foot: 2.2, lawFoot: 2.5 }, { x: 4, y: 3, z: 5, foot: 2.2 }, { x: 0, y: 1, z: 0, foot: 0, placed: true }]);
   assert.deepEqual(existing, [[1, 2.5, 2], [4, 2.2, 5]], 'the law\'s foot first; a placed fire is the law\'s own');
-  assert.match(rd('src/scenes/dungeonContext.js'), /const lawSize = t && f\.record < t\.recordCount \? classicBillboardSize\(t, f\.record\) : null;/);
-  assert.match(rd('src/scenes/dungeonContext.js'), /lawFoot: lawSize \? f\.y - lawSize\.h \/ 2 : undefined, archive: f\.archive, record: f\.record \}\);/);   // AUDIT REST III E4 (RE-AIMED): and the row names its flat
+  assert.match(rd('src/scenes/dungeonBlocksHost.js'), /const lawSize = t && f\.record < t\.recordCount \? classicBillboardSize\(t, f\.record\) : null;/);
+  assert.match(rd('src/scenes/dungeonBlocksHost.js'), /lawFoot: lawSize \? f\.y - lawSize\.h \/ 2 : undefined, archive: f\.archive, record: f\.record \}\);/);   // AUDIT REST III E4 (RE-AIMED): and the row names its flat
 });

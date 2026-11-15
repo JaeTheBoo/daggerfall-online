@@ -166,7 +166,7 @@ test('AUDIT-SEATS THE HALL OF RECORDS FROM THE BOARD AND IN THE CASTLES: the Sea
   assert.match(world, /await hallOfRecordsRead\(st\)[^\n]*\n[^\n]*\n\s+if \(!w\) return false;\n\s+townTalk\.showOverlay\(w\);/);   // PIN MOVED (AUDIT CHAP4 C5): the board opens the palace's own read, its window the Hall's whole book
   assert.match(readFileSync(new URL('../../src/ui/noticeWindow.js', import.meta.url), 'utf8'), /\.\.\.\(deps\.seatRecords \? \{ readRecords: deps\.seatRecords \} : \{\}\)/);
   // the castles
-  const dc = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
+  const dc = readFileSync(new URL('../../src/scenes/dungeonBlocksHost.js', import.meta.url), 'utf8');   // HOST-SPLIT: the block build
   assert.match(dc, /if \(b\.layout\.castleBlock && isShopShelfModel\(p\.modelIdNum\)\) castleShelves\.push\(\{ aabb \}\);/);
   const modes = readFileSync(new URL('../../src/scenes/worldModes.js', import.meta.url), 'utf8');
   assert.match(modes, /const castleRecordsHere = \(\) => mode === 'dungeon' && !!dungeonLoc && !!host\.hallOfRecords\?\.here\?\.\(\(dungeonLoc\.mapTableData\?\.mapId \?\? 0\) >>> 0\);/);

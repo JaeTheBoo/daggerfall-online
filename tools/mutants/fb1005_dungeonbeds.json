@@ -1,7 +1,7 @@
 [
   {
     "name": "DUNGEONBEDS-not-collected",
-    "file": "src/scenes/dungeonContext.js",
+    "file": "src/scenes/dungeonBlocksHost.js",
     "old": "      if (!p.action && isBedModel(p.modelIdNum) && !palace) dungeonBeds.push({ aabb });",
     "new": "      void palace;",
     "tests": [
@@ -73,9 +73,9 @@
   },
   {
     "name": "DUNGEONBEDS-palace-beds",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "isBedModel(p.modelIdNum) && !palace) dungeonBeds",
-    "new": "isBedModel(p.modelIdNum)) dungeonBeds",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "      if (!p.action && isBedModel(p.modelIdNum) && !palace) dungeonBeds.push({ aabb });",
+    "new": "      if (!p.action && isBedModel(p.modelIdNum)) dungeonBeds.push({ aabb });",
     "tests": [
       "test/systems/rest/fb1005_dungeonbeds.test.js"
     ],

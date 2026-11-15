@@ -104,10 +104,11 @@ test('DISC29-A: the puzzle - WalkOn on the throne casts its spell and slides the
 
 test('DISC29-A: the dungeon host - collision-trigger effects and relays keep their triangles in triggerSurfaces, and the pass asks actionContact (AUDIT PRE-MERGE 0929 D1/D2: every such model, not Collision01\'s alone; an acting flat keeps its box)', () => {
   const dc = src('src/scenes/dungeonContext.js');
+  const build = src('src/scenes/dungeonBlocksHost.js');   // HOST-SPLIT: the block build
   assert.match(dc, /const triggerSurfaces = new Collider\(\(\) => -Infinity\);/);
-  assert.match(dc, /standable = eo;/);
-  assert.match(dc, /standable = actions\.addRelay\(bi, p\.position, p\.action, aabb, \[matrix\[12\], matrix\[13\], matrix\[14\]\], p\.modelIdNum\);/);
-  assert.match(dc, /collider\.addMesh\('dungeon', cpu\.positions, cpu\.indices, matrix\);\n\s+if \(standable && hasActionCollision\(standable\)\) triggerSurfaces\.addMesh\(standable\.key, cpu\.positions, cpu\.indices, matrix\);/,
+  assert.match(build, /standable = eo;/);
+  assert.match(build, /standable = actions\.addRelay\(bi, p\.position, p\.action, aabb, \[matrix\[12\], matrix\[13\], matrix\[14\]\], p\.modelIdNum\);/);
+  assert.match(build, /collider\.addMesh\('dungeon', cpu\.positions, cpu\.indices, matrix\);\n\s+if \(standable && hasActionCollision\(standable\)\) triggerSurfaces\.addMesh\(standable\.key, cpu\.positions, cpu\.indices, matrix\);/,
     'the copy beside the shared bucket - the player still stands on the shared one');
   const pass = dc.slice(dc.indexOf('function collisionTriggers('), dc.indexOf('function waterSurfaceYAt('));
   assert.match(pass, /: actionContact\(o, playerFeet, playerHeight, o\.kind === 'effect' \|\| o\.kind === 'relay' \? triggerSurfaces : collider, wish\);/);

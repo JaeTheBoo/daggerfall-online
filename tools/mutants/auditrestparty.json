@@ -437,9 +437,9 @@
   },
   {
     "name": "AUDITRESTPARTY-C7-the-law-reads-the-mod",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "? classicBillboardSize(t, f.record) : null;   // AUDIT REST-PARTY C7",
-    "new": "? billboardSize(t, f.record) : null;   // AUDIT REST-PARTY C7",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "        const lawSize = t && f.record < t.recordCount ? classicBillboardSize(t, f.record) : null;",
+    "new": "        const lawSize = t && f.record < t.recordCount ? billboardSize(t, f.record) : null;",
     "tests": [
       "test/systems/survival/auditrestparty_camps.test.js"
     ]

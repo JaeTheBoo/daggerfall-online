@@ -111,18 +111,18 @@
   },
   {
     "name": "AUDIT1003-W4-ARM-UNREAD",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "const climateFree = (await ensureRemap(p.modelIdNum)) === NO_CLIMATE_REMAP;",
-    "new": "const climateFree = false; await ensureRemap(p.modelIdNum);",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "      const climateFree = (await ensureRemap(p.modelIdNum)) === NO_CLIMATE_REMAP;   // The colosseum wears its own pictures (levelModelRemap)",
+    "new": "      const climateFree = false; await ensureRemap(p.modelIdNum);   // The colosseum wears its own pictures (levelModelRemap)",
     "tests": [
       "test/world/audit1003_world.test.js"
     ]
   },
   {
     "name": "AUDIT1003-W4-MERGE-REMAPPED",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "staticBuilder.add(cpu, matrix, climateFree ? ownTexKey : resolveTexKey);",
-    "new": "staticBuilder.add(cpu, matrix, resolveTexKey);",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "      if (cpu.normals && cpu.uvs) { staticBuilder.add(cpu, matrix, climateFree ? ownTexKey : resolveTexKey); drawList[drawList.length - 1]._batched = true; }",
+    "new": "      if (cpu.normals && cpu.uvs) { staticBuilder.add(cpu, matrix, resolveTexKey); drawList[drawList.length - 1]._batched = true; }",
     "tests": [
       "test/world/audit1003_world.test.js",
       "test/scenes/perf5.test.js"
@@ -130,9 +130,9 @@
   },
   {
     "name": "AUDIT1003-W4-ENTRY-UNMARKED",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "aabb, ...(climateFree ? { texRemap: NO_CLIMATE_REMAP } : {}) });",
-    "new": "aabb });",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "      drawList.push({ mesh: gpu, matrix, key: `${bi}:${p.position}`, aabb, ...(climateFree ? { texRemap: NO_CLIMATE_REMAP } : {}) });   // Drawn by its own (empty) table",
+    "new": "      drawList.push({ mesh: gpu, matrix, key: `${bi}:${p.position}`, aabb });   // Drawn by its own (empty) table",
     "tests": [
       "test/world/audit1003_world.test.js",
       "test/scenes/perf5.test.js"

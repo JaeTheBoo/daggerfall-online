@@ -1044,7 +1044,7 @@
   "src/scenes/droppedLoot.js": 41,
   "src/scenes/droppedTorches.js": 48,
   "src/scenes/dungeon.js": 79,
-  "src/scenes/dungeonContext.js": 925,
+  "src/scenes/dungeonContext.js": 887,
   "src/scenes/dungeonDivers.js": 51,
   "src/scenes/eliteGates/egAir.js": 27,
   "src/scenes/eliteGates/egArch.js": 32,

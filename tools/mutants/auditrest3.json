@@ -475,9 +475,9 @@
   },
   {
     "name": "AUDITREST3-E4-a-layout-row-names-no-flat",
-    "file": "src/scenes/dungeonContext.js",
-    "old": ", archive: f.archive, record: f.record });",
-    "new": " });",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "        dungeonHearths.push({ x: f.x + b.originX, y: f.y, z: f.z + b.originZ, foot: size ? f.y - size.h / 2 : undefined, w: size?.w, h: size?.h, lawFoot: lawSize ? f.y - lawSize.h / 2 : undefined, archive: f.archive, record: f.record });",
+    "new": "        dungeonHearths.push({ x: f.x + b.originX, y: f.y, z: f.z + b.originZ, foot: size ? f.y - size.h / 2 : undefined, w: size?.w, h: size?.h, lawFoot: lawSize ? f.y - lawSize.h / 2 : undefined });",
     "tests": [
       "test/world/auditrest2_fires.test.js"
     ]

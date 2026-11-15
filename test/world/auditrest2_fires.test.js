@@ -452,7 +452,7 @@ test('AUDIT REST II F8: the drowned abyss puts the fires out - the light fixture
   for (let r = 0; r < 64; r++) if (isHearthFlat(210, r)) assert.equal(isDungeonLightFixture(210, r), true, `hearth 210/${r}`);
   assert.equal(isDungeonLightFixture(DF.DUNGEON_FIRE_FLAT.archive, DF.DUNGEON_FIRE_FLAT.record), true);
   // a layout row is built naming its flat
-  assert.match(D, /lawFoot: lawSize \? f\.y - lawSize\.h \/ 2 : undefined, archive: f\.archive, record: f\.record \}\);/);
+  assert.match(rd('src/scenes/dungeonBlocksHost.js'), /lawFoot: lawSize \? f\.y - lawSize\.h \/ 2 : undefined, archive: f\.archive, record: f\.record \}\);/);   // HOST-SPLIT: the block build
 });
 
 test('AUDIT REST II F9: the cold-fire sweep reads the room\'s roster at most once a second, and only while a peer\'s camp stands - no roster minted every frame', () => {

@@ -10,9 +10,9 @@
   },
   {
     "name": "AUDIT-ROBES-P1-shelf-not-marked",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "records: !!(b.layout.castleBlock && isShopShelfModel(p.modelIdNum)) });",
-    "new": "records: false });",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "      { const sk = p.action ? null : searchableKind(p.modelIdNum); if (sk) searchables.push({ kind: sk, aabb, key: `${bi}:${p.position}`, lock: 0, items: [], records: !!(b.layout.castleBlock && isShopShelfModel(p.modelIdNum)) }); }",
+    "new": "      { const sk = p.action ? null : searchableKind(p.modelIdNum); if (sk) searchables.push({ kind: sk, aabb, key: `${bi}:${p.position}`, lock: 0, items: [], records: false }); }",
     "tests": [
       "test/systems/fb1004c_audit.test.js"
     ]

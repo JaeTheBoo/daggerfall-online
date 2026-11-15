@@ -145,9 +145,9 @@
   },
   {
     "name": "DISC29-A-host-no-trigger-surfaces",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "      if (standable && hasActionCollision(standable)) triggerSurfaces.addMesh(standable.key, cpu.positions, cpu.indices, matrix);   // DISC29-A; AUDIT PRE-MERGE 0929 D1/D2: every collision-trigger model's, for its contact\n",
-    "new": "",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "      if (standable && hasActionCollision(standable)) triggerSurfaces.addMesh(standable.key, cpu.positions, cpu.indices, matrix);   // Every collision-trigger model's, for its contact\n      dc.colliderTris += cpu.indices.length / 3;",
+    "new": "      dc.colliderTris += cpu.indices.length / 3;",
     "tests": [
       "test/world/disc29_throne.test.js"
     ]

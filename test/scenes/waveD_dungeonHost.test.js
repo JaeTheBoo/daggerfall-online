@@ -17,6 +17,7 @@ import { createEnchantCtx, standLooseFoe, LOOSE_FOE_PLACE_ATTEMPTS } from '../..
 
 const src = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
 const DC = src('src/scenes/dungeonContext.js');
+const DCB = readFileSync(new URL('../../src/scenes/dungeonBlocksHost.js', import.meta.url), 'utf8');   // HOST-SPLIT: the block build
 
 // Collider stub tracking bucket lifecycle - an action FLAT must never
 // mint one (DFU's box is `isTrigger = true`).
@@ -154,13 +155,13 @@ test('wave D: the dungeon host mints a move-flag flat its OWN batch and keeps it
     'the registration forks to the mover before the relay arm');
   // PIN MOVED (MWNPC8b, bible/04-Characters/Morrowind-NPCs.md section 13b): a person leaves the group too (a batch of
   // their own), so the group's line sits in the guard's else arm, a few lines down - still only under the guard
-  assert.match(DC, /if \(!\(f\.action && MOVE_ACTION_FLAGS\.has\(f\.action\.actionFlag\)\)\) \{\n(?:[^\n]*\n){0,6}?\s*else \{ if \(!flatGroups\.has\(key\)\)/,
+  assert.match(DCB, /if \(!\(f\.action && MOVE_ACTION_FLAGS\.has\(f\.action\.actionFlag\)\)\) \{\n(?:[^\n]*\n){0,6}?\s*else \{ if \(!flatGroups\.has\(key\)\)/,
     'and the flat leaves the shared group');
   assert.match(DC, /moveFlatBatches\.set\(o\.key, batch\)/, 'each gets a single-flat batch');
   assert.match(DC, /actions\.onFlatMoved = \(o\) => \{/, 'and rides the batch origin uniform, as the missiles do');
   // an acting MARKER has no billboard in this port at all - it must not
   // be handed one
-  assert.match(DC, /m\.archive \?\? 199, m\.record, false\);/, 'markers register undrawn');
+  assert.match(DCB, /m\.archive \?\? 199, m\.record, false\);/, 'markers register undrawn');
   assert.match(DC, /if \(!mf\.drawn\) continue;/);
   // the INTERIM sentence is retired where it stood
   assert.equal(/no mesh to tween here, so it relays/.test(DC), false);

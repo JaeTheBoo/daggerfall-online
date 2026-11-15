@@ -179,7 +179,7 @@ test('AUDIT PRE-MERGE 1003 W4: in the floor\'s instance the climate-free colosse
   _resetCustomModels();
   // the host's climate-free arm: the placement takes the answer, the entry carries its own table, the merge resolves by
   // it, and both dungeon hosts draw an unmerged entry by it
-  const dc = read('src/scenes/dungeonContext.js');
+  const dc = read('src/scenes/dungeonContext.js') + read('src/scenes/dungeonBlocksHost.js');   // HOST-SPLIT: the host and its block build
   assert.match(dc, /return levelModelRemap\(id, cpuModels\.get\(id\)\?\.subMeshes, texRemap, \(archive\) => remap\(archive\), deps\);/);
   assert.match(dc, /const climateFree = \(await ensureRemap\(p\.modelIdNum\)\) === NO_CLIMATE_REMAP;/);
   assert.match(dc, /drawList\.push\(\{ mesh: gpu, matrix, key: `\$\{bi\}:\$\{p\.position\}`, aabb, \.\.\.\(climateFree \? \{ texRemap: NO_CLIMATE_REMAP \} : \{\}\) \}\);/);

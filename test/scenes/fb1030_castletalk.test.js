@@ -17,6 +17,7 @@ import { skipReal, game, ARENA2 } from '../lwRealTown.mjs';
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const DC = rd('src/scenes/dungeonContext.js');
+const DCB = rd('src/scenes/dungeonBlocksHost.js');   // HOST-SPLIT: the block build
 /** The context's registerFlatAction, as written, over `env`. */
 function registerFlatActionOf(env) {
   const at = DC.indexOf('const registerFlatAction = async (');
@@ -44,8 +45,8 @@ async function pressAt(f, person, t) {
 }
 
 test('CASTLE-TALK a person whose flat carries a Dialogue action answers a press at their face from talking range - its relay takes no box of its own; a person who shows text keeps theirs (mutants: the relay boxed again; every person\'s relay unboxed)', async () => {
-  assert.match(DC, /if \(f\.action\) await registerFlatAction\(bi, f\.position, f\.action, f\.x \+ b\.originX, f\.y, f\.z \+ b\.originZ, f\.archive, f\.record, true, !!pn && !showsText\(pn\)\);/, 'the flats loop says which flats are people who talk');
-  assert.match(DC, /const showsText = \(pn\) => pn\?\.action\?\.actionFlag === ACTION_FLAGS\.ShowText \|\| pn\?\.action\?\.actionFlag === ACTION_FLAGS\.ShowTextWithInput;/);
+  assert.match(DCB, /if \(f\.action\) await registerFlatAction\(bi, f\.position, f\.action, f\.x \+ b\.originX, f\.y, f\.z \+ b\.originZ, f\.archive, f\.record, true, !!pn && !showsText\(pn\)\);/, 'the flats loop says which flats are people who talk');
+  assert.match(rd('src/world/dungeon/dungeonBlockLaw.js'), /export const showsText = \(pn\) => pn\?\.action\?\.actionFlag === ACTION_FLAGS\.ShowText \|\| pn\?\.action\?\.actionFlag === ACTION_FLAGS\.ShowTextWithInput;/);
   assert.match(DC, /return people\.filter\(\(pn\) => pn\.active !== false && pn\.width && !showsText\(pn\)\);/, 'npcTargets reads the same law');
   // Queen Aubk-i's picture's size (TEXTURE.334 record 21: 85 x 166 at scale -128), standing where she stands
   const t = { recordCount: 32, getSize: () => ({ width: 85, height: 166 }), getScale: () => ({ width: -128, height: -128 }) };

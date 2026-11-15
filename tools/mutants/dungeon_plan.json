@@ -1,0 +1,100 @@
+[
+  {
+    "name": "PLAN-core-without-blocks",
+    "file": "src/world/dungeon/plan/dungeonPlan.js",
+    "old": "    kit: plan.kit,\n    blocks: plan.blocks,\n  };",
+    "new": "    kit: plan.kit,\n  };",
+    "tests": ["test/world/dungeon/plan.test.js"]
+  },
+  {
+    "name": "PLAN-core-without-tier",
+    "file": "src/world/dungeon/plan/dungeonPlan.js",
+    "old": "    tier: plan.tier,\n    size: plan.size,",
+    "new": "    size: plan.size,",
+    "tests": ["test/world/dungeon/plan.test.js"]
+  },
+  {
+    "name": "PLAN-start-block-forgotten",
+    "file": "src/world/dungeon/plan/dungeonPlan.js",
+    "old": "      start: b.isStartingBlock === true,",
+    "new": "      start: false,",
+    "tests": ["test/world/dungeon/plan.test.js"]
+  },
+  {
+    "name": "PLAN-digest-without-markers",
+    "file": "src/world/dungeon/plan/dungeonPlan.js",
+    "old": "      (l.markers ?? []).map(markerRow),\n    ];",
+    "new": "    ];",
+    "tests": ["test/world/dungeon/plan.test.js"]
+  },
+  {
+    "name": "PLAN-digest-without-door-locks",
+    "file": "src/world/dungeon/plan/dungeonPlan.js",
+    "old": "d.disabled ? 1 : 0, d.startingLockValue ?? 0,",
+    "new": "d.disabled ? 1 : 0,",
+    "tests": ["test/world/dungeon/plan.test.js"]
+  },
+  {
+    "name": "PLAN-marker-archive-folded",
+    "file": "src/world/dungeon/plan/dungeonPlan.js",
+    "old": "const markerRow = (m) => [m.archive ?? 199, m.record,",
+    "new": "const markerRow = (m) => [m.record,",
+    "tests": ["test/world/dungeon/plan.test.js"]
+  },
+  {
+    "name": "PLAN-print-without-the-plan",
+    "file": "src/world/dungeon/plan/dungeonPlan.js",
+    "old": "return sha256Hex(`${canonicalJson(planCore(plan))}|${layoutDigest(blocks)}`);",
+    "new": "return sha256Hex(`|${layoutDigest(blocks)}`);",
+    "tests": ["test/world/dungeon/plan.test.js"]
+  },
+  {
+    "name": "PLAN-every-print-agrees",
+    "file": "src/world/dungeon/plan/dungeonPlan.js",
+    "old": "export const printAgrees = (recordPrint, print) => recordPrint == null || recordPrint === print;",
+    "new": "export const printAgrees = () => true;",
+    "tests": ["test/world/dungeon/plan.test.js"]
+  },
+  {
+    "name": "PLAN-canonical-unsorted",
+    "file": "src/world/dungeon/plan/dungeonPlan.js",
+    "old": "const keys = Object.keys(value).filter((k) => value[k] !== undefined).sort();",
+    "new": "const keys = Object.keys(value).filter((k) => value[k] !== undefined);",
+    "tests": ["test/world/dungeon/plan.test.js"]
+  },
+  {
+    "name": "SHA-one-rotation-off",
+    "file": "src/world/dungeon/plan/sha256.js",
+    "old": "const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);",
+    "new": "const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 17) ^ (w[i - 15] >>> 3);",
+    "tests": ["test/world/dungeon/plan.test.js"]
+  },
+  {
+    "name": "SHA-length-high-word-lost",
+    "file": "src/world/dungeon/plan/sha256.js",
+    "old": "  padded[bytes.length] = 0x80;",
+    "new": "  padded[bytes.length] = 0x00;",
+    "tests": ["test/world/dungeon/plan.test.js"]
+  },
+  {
+    "name": "SEED-not-put-back-on-a-throw",
+    "file": "src/world/dungeon/plan/seedLanes.js",
+    "old": "  try {\n    return fn();\n  } finally {\n    setSeed(saved);\n  }",
+    "new": "  const out = fn();\n  setSeed(saved);\n  return out;",
+    "tests": ["test/world/dungeon/plan.test.js"]
+  },
+  {
+    "name": "SEED-lane-name-ignored",
+    "file": "src/world/dungeon/plan/seedLanes.js",
+    "old": "return hash32(ids.mapId >>> 0, ids.locationId >>> 0, laneId(lane), ...more.map((n) => n >>> 0));",
+    "new": "return hash32(ids.mapId >>> 0, ids.locationId >>> 0, ...more.map((n) => n >>> 0));",
+    "tests": ["test/world/dungeon/plan.test.js"]
+  },
+  {
+    "name": "SEED-int-off-the-top",
+    "file": "src/world/dungeon/plan/seedLanes.js",
+    "old": "return lo + Math.floor(this.next() * (hi - lo + 1));",
+    "new": "return lo + Math.round(this.next() * (hi - lo + 1));",
+    "tests": ["test/world/dungeon/plan.test.js"]
+  }
+]

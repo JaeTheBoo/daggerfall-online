@@ -194,9 +194,9 @@
   },
   {
     "name": "ASO-castle-shelves",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "if (b.layout.castleBlock && isShopShelfModel(p.modelIdNum)) castleShelves.push({ aabb });",
-    "new": "if (isShopShelfModel(p.modelIdNum)) castleShelves.push({ aabb });",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "      if (b.layout.castleBlock && isShopShelfModel(p.modelIdNum)) castleShelves.push({ aabb });   // A crown's Hall of Records",
+    "new": "      if (isShopShelfModel(p.modelIdNum)) castleShelves.push({ aabb });   // A crown's Hall of Records",
     "tests": [
       "test/net/seats_finish.test.js"
     ]

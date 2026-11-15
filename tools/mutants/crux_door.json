@@ -1,9 +1,9 @@
 [
   {
     "name": "CRUX-DOOR-every-face-an-exit",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "      if (!isDungeonExitDoor(door)) continue;\n",
-    "new": "",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "      if (!isDungeonExitDoor(door)) continue;\n      // Exit-door matrices are model-local under the block origin.",
+    "new": "      // Exit-door matrices are model-local under the block origin.",
     "tests": [
       "test/world/crux_door.test.js"
     ]

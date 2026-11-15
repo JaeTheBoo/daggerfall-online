@@ -157,7 +157,8 @@ test('REST3 by source: the dungeon places them after its geometry and before its
   const dc = rd('src/scenes/dungeonContext.js');
   const at = (re) => { const m = dc.search(re); assert.ok(m >= 0, String(re)); return m; };
   const place = at(/const firePlan = isGateArena\(dfLocation\) \|\| isArenaFloor\(dfLocation\) \|\| _ketch \? null : dungeonFirePlan\(\{/);   // KETCH (PIN MOVED): nor aboard the sky-ketch   // the merge of main's #545 (PIN MOVED): nor on the Arena's sand   // AUDIT REST II F5 (PIN MOVED): the law's plan - its fires and the layout fire it took for the entrance's
-  assert.ok(at(/collider\.addMesh\('dungeon', cpu\.positions, cpu\.indices, matrix\);/) < place);
+  assert.match(rd('src/scenes/dungeonBlocksHost.js'), /collider\.addMesh\('dungeon', cpu\.positions, cpu\.indices, matrix\);/, 'the block build fills the collider');   // HOST-SPLIT
+  assert.ok(at(/await standDungeonBlocks\(\{/) < place, 'and the host builds the blocks before it places the fires');
   assert.ok(place < at(/for \(const \[key, centers\] of flatGroups\) \{/));
   assert.ok(place < at(/const flicker = new CityLightAnimator\(lights\.length/));
   assert.match(dc, /dungeonHearths\.push\(\{ x: p\[0\], y: cy, z: p\[2\], foot: p\[1\], w: size\.w, h: size\.h, placed: true, archive, record \}\);/);   // AUDIT REST III E4 (RE-AIMED): the placed row names its flat

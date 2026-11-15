@@ -659,7 +659,7 @@ test('GRAVE-PARTY THE FOUR HOSTS: world.js constructs the search party with its 
   assert.match(W, /hccParkTick\(now\);[^\n]*\n\s*overworldLedgerFrame\(now\); searchPartyFrame\(now\);/);
   assert.match(W, /activateGrave: \(g, mode\) => activateGrave\(g, mode\),/);
   assert.doesNotMatch(W, /function activateGrave\(/, 'the stone\'s search is the module\'s alone');
-  assert.match(D, /searchables\.push\(\{ kind: sk, aabb, key: `\$\{bi\}:\$\{p\.position\}`, lock: 0, items: \[\], records: /, 'the build mints the searchable this pin stands');
+  assert.match(rd('src/scenes/dungeonBlocksHost.js'), /searchables\.push\(\{ kind: sk, aabb, key: `\$\{bi\}:\$\{p\.position\}`, lock: 0, items: \[\], records: /, 'the build mints the searchable this pin stands');   // HOST-SPLIT: the block build
   assert.match(D, /const searchRoom = createSearchRoom\(\{ respawnDue, wallNow: \(\) => _wallNow\(\) \}\);/);
   assert.match(D, /sb\.items\.push\(\.\.\.find\); Object\.assign\(sb, searchRoom\.mine\(\)\);/);
   assert.match(D, /if \(cooling\) \{ setMidScreenText\(searchedText\(key\)\); return 1; \}/);

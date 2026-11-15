@@ -252,6 +252,6 @@ test('TOTEM-CAGE: the hosts wire it - the dungeon adapter hands its item stand t
   assert.doesNotMatch(targets, /s\.x - s\.width \/ 2/, 'and never at its placed point');
   assert.match(dc, /questMarkerMover: \(markerID\) => sceneMarkerMover\(dungeon\.blocks, actions, markerID\),/, 'the context names the mover');
   // the key the mover reads is the key the acting marker was registered under: block instance, object position
-  assert.match(dc, /await registerFlatAction\(bi, m\.position, m\.action, m\.x \+ b\.originX, m\.y, m\.z \+ b\.originZ, m\.archive \?\? 199, m\.record, false\);/);
+  assert.match(rd('src/scenes/dungeonBlocksHost.js'), /await registerFlatAction\(bi, m\.position, m\.action, m\.x \+ b\.originX, m\.y, m\.z \+ b\.originZ, m\.archive \?\? 199, m\.record, false\);/);
   assert.match(dc, /const o = actions\.addMoveFlat\(ns, position, action, \[x, y, z\], aabb\);/);
 });

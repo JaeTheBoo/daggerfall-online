@@ -1,9 +1,9 @@
 [
   {
     "name": "MWNPC8b-dungeon-person-grouped",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "        if (pn) pn._flatAt = at;\n",
-    "new": "        if (pn && false) pn._flatAt = at;\n",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "        if (pn) pn._flatAt = at;",
+    "new": "        if (pn && false) pn._flatAt = at;",
     "tests": [
       "test/scenes/mwnpc8b_streetdungeon.test.js"
     ]

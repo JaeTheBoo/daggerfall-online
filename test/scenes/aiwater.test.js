@@ -43,7 +43,7 @@ import { readFileSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
 test('WATER-BACK: the quad build asks only "does this block have water", and never asks whether the dungeon was spawned', () => {
-  const src = read('src/scenes/dungeonContext.js');
+  const src = read('src/scenes/dungeonContext.js') + read('src/scenes/dungeonBlocksHost.js');   // HOST-SPLIT: the host and its block build
   assert.match(src, /if \(b\.layout\.waterLevel !== 10000\) \{/,
     'the sentinel that has always meant "this block has no water", and nothing else');
   assert.doesNotMatch(src, /waterLevel !== 10000 && !dfLocation\?\.spawned/,

@@ -34,7 +34,7 @@ const ordered = (s, needles, what) => {
 
 test('MWNPC8b-a the dungeon: a person\'s flat out of the shared groups into a batch of its own; drawPeople offers the active people with a look before the host draws the level\'s billboards; the lane leaves with the context', () => {
   const d = rd('src/scenes/dungeonContext.js');
-  assert.ok(d.includes('        if (pn) pn._flatAt = at;\n        else { if (!flatGroups.has(key)) flatGroups.set(key, []); flatGroups.get(key).push(at); }'), 'a person is not grouped');
+  assert.ok(rd('src/scenes/dungeonBlocksHost.js').includes('        if (pn) pn._flatAt = at;\n        else { if (!flatGroups.has(key)) flatGroups.set(key, []); flatGroups.get(key).push(at); }'), 'a person is not grouped');
   ordered(d, ['for (const [key, centers] of flatGroups) {', "collider.cover.add('tact1:flats', coverItems);", 'for (const pn of people) {\n    const at = pn._flatAt;', 'const [archive, record] = drawnFlat(pn.textureArchive, pn.textureRecord);',
     'pn.standBatch = renderer.createBillboardBatch(archive, record, billboardSize(t, record), [Object.assign([at[0], at[1] - bornSize.h / 2, at[2]], { noCover: true })]);',
     'billboardBatches.push(pn.standBatch);'], 'the person\'s batch, base-centred off the born sprite, drawn as the clothed stand-in, after the groups and their cover (a person is none)');
@@ -69,7 +69,7 @@ test('MWNPC8b-c THE STANDING-PEOPLE HOSTS, enumerated: every scene that stands S
   const HOSTS = {
     'src/scenes/pixelBuild.js': 'wired',       // the street's people (8b) - stood by the world's pixel build (HOST-SPLIT 2), offered by world.js
     'src/scenes/interiorContext.js': 'wired',  // the buildings' (8a), through worldModes.js
-    'src/scenes/dungeonContext.js': 'wired',   // the dungeons' (8b), through worldModes.js
+    'src/scenes/dungeonBlocksHost.js': 'wired',   // the dungeons' (8b) - stood by the dungeon's block build (HOST-SPLIT), offered by dungeonContext.js
     // PIN MOVED (MWNPC8c, section 13c): the standalone location's people stand alone and in their bodies now
     'src/scenes/exterior.js': 'wired',         // the standalone location's (8c)
   };
@@ -79,7 +79,7 @@ test('MWNPC8b-c THE STANDING-PEOPLE HOSTS, enumerated: every scene that stands S
   const wiredBy = {
     'src/scenes/pixelBuild.js': () => hostText('src/scenes/world.js').includes('streetPeople.offer(personActor('),
     'src/scenes/interiorContext.js': () => rd('src/scenes/worldModes.js').includes('peopleBodies.offer(personActor('),
-    'src/scenes/dungeonContext.js': () => rd('src/scenes/dungeonContext.js').includes('_peopleLane.offer(personActor('),
+    'src/scenes/dungeonBlocksHost.js': () => rd('src/scenes/dungeonContext.js').includes('_peopleLane.offer(personActor('),
     'src/scenes/exterior.js': () => /\.offer\(personActor\(/.test(rd('src/scenes/exterior.js')),
   };
   for (const [p, state] of Object.entries(HOSTS)) assert.equal(wiredBy[p](), state === 'wired', `${p}: ${state}`);

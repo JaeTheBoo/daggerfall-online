@@ -127,10 +127,11 @@ test('AUDIT 63 F38: an action DOOR with a record is a DaggerfallActionCollision 
   // (:992-996) - with no door exclusion. The port's collision pass
   // skipped every object without an `aabb`, and no door had one.
   const dc = src('src/scenes/dungeonContext.js');
-  const doorLoop = dc.slice(dc.indexOf('for (const d of b.layout.actionDoors) {'), dc.indexOf('for (const f of b.layout.flats) {'));
+  const build = src('src/scenes/dungeonBlocksHost.js');   // HOST-SPLIT: the block build
+  const doorLoop = build.slice(build.indexOf('for (const d of b.layout.actionDoors) {'), build.indexOf('for (const f of b.layout.flats) {'));
   assert.match(doorLoop, /if \(d\.action\) \{\n\s*o\.aabb = worldAabb\(cpu\.positions, matrix\);\n\s*o\.restOnlyTrigger = true;\n\s*\}/,
     'the action-door loop gives a recorded door its collision box (HasAction, RDBLayout.cs:255-259)');
-  const specialArm = dc.slice(dc.indexOf("if (cls === 'specialDoor') {"), dc.indexOf("if (cls === 'effect') {"));
+  const specialArm = build.slice(build.indexOf("if (cls === 'specialDoor') {"), build.indexOf("if (cls === 'effect') {"));
   assert.match(specialArm, /o\.aabb = aabb;\n\s*o\.restOnlyTrigger = true;/,
     'a special door goes through the SAME AddAction call (RDBLayout.cs:897)');
   // The rest guard is DaggerfallActionDoor's own law: Open() calls

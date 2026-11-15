@@ -104,7 +104,7 @@ test('HEARTH1: all four hosts answer with their own fires - THE FOUR HOSTS RULE'
   assert.match(world, /hearths: hearthsNear,/, 'the streaming host hands its door to the pool');
   assert.match(ex, /if \(isHearthFlat\(LIGHTS_ARCHIVE, light\.record\)\) cityHearths\.push\(\{ \.\.\.l, foot: light\.foot, w: light\.w, h: light\.h \}\);/);
   assert.match(ex, /hearths: \(\) => cityHearths,/);
-  assert.match(dung, /if \(isHearthFlat\(f\.archive, f\.record\)\) \{[^}]*dungeonHearths\.push\(/);
+  assert.match(read('src/scenes/dungeonBlocksHost.js'), /if \(isHearthFlat\(f\.archive, f\.record\)\) \{[^}]*dungeonHearths\.push\(/);   // HOST-SPLIT: the block build
   assert.match(dung, /hearths: \(\) => dungeonHearths,/);
   assert.match(wm, /interiorHearths\.push\(\.\.\.collectHearths\(ctx\.lights\)\);/, 'AUDIT F4: through the law\u2019s own collection, not a fourth copy of its test');
   assert.match(wm, /hearths: \(\) => \[\.\.\.interiorHearths, \.\.\.interiorDecor\.hearths\(\)\],/);
@@ -282,7 +282,7 @@ test('AUDIT HEARTH1 F3: the three hosts measure a hearth\u2019s height different
   assert.match(read('src/world/interior/interiorLights.js'), /y: f\.y \+ h \/ 2 \+ offset,/, 'the interior: the centre, plus a per-record offset');
   assert.match(read('src/world/interior/interiorLights.js'), /foot: f\.y,\n\s*w,\n\s*h,/, '...and the flat standing on its y');
   assert.match(read('src/scenes/dungeonContext.js'), /const based = centers\.map\(\(p\) => Object\.assign\(\[p\[0\], p\[1\] - size\.h \/ 2, p\[2\]\], \{ noCover: !!p\.noCover \}\)\);/, 'a dungeon flat\u2019s stored y is its CENTRE - its own batch shifts down to find the base');
-  assert.match(read('src/scenes/dungeonContext.js'), /foot: size \? f\.y - size\.h \/ 2 : undefined/, '...and the hearth takes the same half-height down');
+  assert.match(read('src/scenes/dungeonBlocksHost.js'), /foot: size \? f\.y - size\.h \/ 2 : undefined/, '...and the hearth takes the same half-height down');
   assert.match(read('src/systems/survival/hearth.js'), /AUDIT HEARTH1 F3 - WHERE A HEARTH IS, VERTICALLY/, 'and the law says so');
 });
 

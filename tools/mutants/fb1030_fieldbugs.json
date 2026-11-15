@@ -228,9 +228,9 @@
   },
   {
     "name": "CASTLETALK-every-person-unboxed",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "f.archive, f.record, true, !!pn && !showsText(pn));",
-    "new": "f.archive, f.record, true, !!pn);",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "      if (f.action) await registerFlatAction(bi, f.position, f.action, f.x + b.originX, f.y, f.z + b.originZ, f.archive, f.record, true, !!pn && !showsText(pn));",
+    "new": "      if (f.action) await registerFlatAction(bi, f.position, f.action, f.x + b.originX, f.y, f.z + b.originZ, f.archive, f.record, true, !!pn);",
     "tests": [
       "test/scenes/fb1030_castletalk.test.js"
     ]

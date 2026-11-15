@@ -164,9 +164,9 @@
   },
   {
     "name": "HEARTH1-the-dungeon-stops-collecting-so-a-bowl-of-fire-underground-is-scenery-again",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "        dungeonHearths.push({ x: f.x + b.originX, y: f.y, z: f.z + b.originZ, foot: size ? f.y - size.h / 2 : undefined, w: size?.w, h: size?.h, lawFoot: lawSize ? f.y - lawSize.h / 2 : undefined, archive: f.archive, record: f.record });",
-    "new": "",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "        dungeonHearths.push({ x: f.x + b.originX, y: f.y, z: f.z + b.originZ, foot: size ? f.y - size.h / 2 : undefined, w: size?.w, h: size?.h, lawFoot: lawSize ? f.y - lawSize.h / 2 : undefined, archive: f.archive, record: f.record });   // And its flat, which the abyss asks of a fixture",
+    "new": "   // And its flat, which the abyss asks of a fixture",
     "tests": [
       "test/systems/survival/hearth1_worldfires.test.js"
     ],

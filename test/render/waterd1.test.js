@@ -154,6 +154,6 @@ test('WATER-D1: the colour has one home, and the level law it draws is untouched
     assert.ok(!/\[1, 1, 1, 0\.82\]/.test(read(`src/scenes/${f}`)), `${f}: the literal lived in both hosts; it lives in the context now`);
   }
   // R7's law, where the quads are minted - the fix moved the DRAW, not the LEVEL
-  assert.match(ctx, /if \(b\.layout\.waterLevel !== 10000\) \{\s*\n\s*waterQuads\.push\(\{\s*\n\s*x: b\.originX, z: b\.originZ, size: RDB_SIDE,\s*\n\s*y: -b\.layout\.waterLevel \* GLOBAL_SCALE,/);
+  assert.match(read('src/scenes/dungeonBlocksHost.js'), /if \(b\.layout\.waterLevel !== 10000\) \{\s*\n\s*waterQuads\.push\(\{\s*\n\s*x: b\.originX, z: b\.originZ, size: RDB_SIDE,\s*\n\s*y: -b\.layout\.waterLevel \* GLOBAL_SCALE,/);
   assert.match(read('src/world/rdbLayout.js'), /if \(src\.soundIndex !== 0\) waterLevel = -8 \* src\.soundIndex;/, 'SetRDBResourceData, verbatim');
 });

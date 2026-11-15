@@ -274,7 +274,7 @@ test('AUDIT 64 F13: the layout carries SetLayoutData(RdbObject) inputs, and the 
   assert.ok(l.includes('flatPosition: fr.position,'),
     'nameSeed reads the flat resource offset, not the object offset');
   assert.ok(l.includes('factionID: fr.factionOrMobileId,\n          flags: fr.flags,'));
-  const d = src('src/scenes/dungeonContext.js');
+  const d = src('src/scenes/dungeonContext.js') + src('src/scenes/dungeonBlocksHost.js') + src('src/world/dungeon/dungeonBlockLaw.js');   // HOST-SPLIT: the host, its block build and their shared law
   assert.ok(d.includes('context: NPC_CONTEXT.Dungeon,'),
     'StaticNPC.cs:159 - the ONLY producer of Context.Dungeon, which topicTree reads');
   assert.ok(d.includes('const setup = opts.setupStaticNpc?.(f, host);')

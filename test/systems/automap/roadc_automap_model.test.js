@@ -439,7 +439,7 @@ test('c2/S1 the collider bucket filter is strictly additive (only/skip); no filt
 });
 
 test('c2/S1 SOURCE PINS: action doors leave the entry set, the rows carry DFU identity, the door bucket is distinct', () => {
-  const ctx = src('src/scenes/dungeonContext.js');
+  const ctx = src('src/scenes/dungeonContext.js') + src('src/scenes/dungeonBlocksHost.js');   // HOST-SPLIT: the host and its block build
   // the action-door push is GONE - DFU's automap copy has none
   assert.equal(/automapEntries\.push\([^)]*worldAabb/.test(ctx), false, 'action doors no longer enter the automap entry set');
   assert.match(ctx, /RDBLayout\.cs:625-627/, 'and the reason is recorded at the site');

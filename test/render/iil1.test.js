@@ -78,7 +78,7 @@ test('IIL1 wiring: the hosts ask it on the classic lane, the contexts keep the f
   assert.match(wm, /const _iilIt = _iilOnIt \? iilInteriorLights\(interiorCtx\.lights, interiorCtx\.iilFireplaces \?\? \[\]\) : null;/);
   assert.match(wm, /const _iilDg = _iilOn \? iilDungeonLights\(dungeonCtx\.iilLightFlats \?\? \[\]\) : null;/);
   assert.match(src('scenes/interiorContext.js'), /if \(IIL_FIREPLACE_MODELS\.has\(p\.modelIdNum\)\) iilFireplaces\.push/);
-  assert.match(src('scenes/dungeonContext.js'), /if \(f\.archive === IIL_LIGHT_ARCHIVE\) iilLightFlats\.push/);
+  assert.match(src('scenes/dungeonBlocksHost.js'), /if \(f\.archive === IIL_LIGHT_ARCHIVE\) iilLightFlats\.push/);   // HOST-SPLIT: the block build
   assert.match(src('systems/dfmodTextures.js'), /guid: index\.guid \?\? null,/);
 });
 

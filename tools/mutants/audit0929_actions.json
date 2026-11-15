@@ -55,9 +55,9 @@
   },
   {
     "name": "AUDIT0929-D2-triggerSurfaces-collision01-alone",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "      if (standable && hasActionCollision(standable)) triggerSurfaces.addMesh(",
-    "new": "      if (standable?.triggerFlag === TRIGGER_FLAGS.Collision01) triggerSurfaces.addMesh(",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "      if (standable && hasActionCollision(standable)) triggerSurfaces.addMesh(standable.key, cpu.positions, cpu.indices, matrix);",
+    "new": "      if (standable?.triggerFlag === TRIGGER_FLAGS.Collision01) triggerSurfaces.addMesh(standable.key, cpu.positions, cpu.indices, matrix);",
     "tests": [
       "test/world/disc29_throne.test.js"
     ]

@@ -16,11 +16,11 @@ const src = (f) => readFileSync(join(ROOT, f), 'utf8');
 // ── P1: a castle's shelf is its Hall of Records, not a search ──────────────────────────────────────────────────────
 
 test('AUDIT WHERE-ROBES P1: a castle\'s shelf is its Hall of Records while the seats are open - the search stands down for it (the two had raced as equal boxes; struck at its mesh, the search took or lost the press ray by ray) and stands again when the Hall does not claim it (mutants: the search offered over the Hall; the shelf not marked; the host\'s word not passed)', () => {
-  const dc = src('src/scenes/dungeonContext.js'), wm = src('src/scenes/worldModes.js');
+  const dc = src('src/scenes/dungeonContext.js'), wm = src('src/scenes/worldModes.js'), blocks = src('src/scenes/dungeonBlocksHost.js');   // HOST-SPLIT: the block build
   // the searchable knows it is the castle shelf by the very test castleShelves is minted by
   const castle = /if \(b\.layout\.castleBlock && isShopShelfModel\(p\.modelIdNum\)\) castleShelves\.push\(\{ aabb \}\);/;
-  assert.match(dc, castle, 'the Hall\'s shelves');
-  assert.match(dc, /searchables\.push\(\{ kind: sk, aabb, key: `\$\{bi\}:\$\{p\.position\}`, lock: 0, items: \[\], records: !!\(b\.layout\.castleBlock && isShopShelfModel\(p\.modelIdNum\)\) \}\)/, 'and the searchable carries the same test');
+  assert.match(blocks, castle, 'the Hall\'s shelves');
+  assert.match(blocks, /searchables\.push\(\{ kind: sk, aabb, key: `\$\{bi\}:\$\{p\.position\}`, lock: 0, items: \[\], records: !!\(b\.layout\.castleBlock && isShopShelfModel\(p\.modelIdNum\)\) \}\)/, 'and the searchable carries the same test');
   assert.match(dc, /const recordsHere = !!opts\.castleRecordsHere\?\.\(\);\n\s*searchables\.forEach\(\(sb, i\) => \{ if \(!\(sb\.records && recordsHere\)\) targets\.push\(\{ key: `search:\$\{i\}`/, 'offered unless the Hall claims it');
   assert.match(wm, /castleRecordsHere: \(\) => castleRecordsHere\(\),/, 'the host says when it does - the one predicate its `records:` targets read');
   assert.match(wm, /ctx\.addActivationTargets\(\(\) => \(castleRecordsHere\(\) \? ctx\.castleShelves\.map\(/, '...which is that predicate');

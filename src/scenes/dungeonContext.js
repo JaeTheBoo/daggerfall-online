@@ -10,8 +10,6 @@
 
 import { DecisionBoxWindow } from '../ui/decisionBox.js';   // REST-WARN2: the Plus decision box
 import { restAilmentLines } from '../systems/rest/restWarning.js';   // REST-WARN
-import { isShopShelfModel } from '../systems/shopStock.js';   // AUDIT-SEATS: a castle's shelf-set models, a crown's Hall of Records
-import { IIL_LIGHT_ARCHIVE } from '../systems/improvedInteriorLighting.js';   // IIL1
 import { YesNoBoxWindow } from '../ui/yesNoBox.js';   // SOFTCAP3: the Master Skills offer
 import { FlatAnimator, armFlatAnim, MISSILE_FPS } from '../render/flatAnimation.js';   // FA1: the flats that move
 import { markFoeStruck, markHostStruck } from '../ui/hud/hudFoeTarget.js';   // STAND-IN-BAR (AUDIT KETCH II): an event's host struck takes the target bar
@@ -20,7 +18,7 @@ import { effectiveLevel } from '../systems/mentorMode.js';   // SOFTCAP1
 import { heroThreatOf } from '../systems/heroThreat.js';   // BAL11: the hero's threat
 import { quickslotHand } from '../ui/quickslotTags.js';   // DISC21-C: an empty quickslot press reads the hand   // PX30
 import { lycanthropeAttackVoice, lycanthropeMoveSound } from '../systems/lycanthropy.js';   // V4: the beast's attack voice; LM1: the 4-20s move-sound loop; DISC10-E L3: the inventory refusal moved INTO the window door
-import { layoutDungeon, isDungeonExitDoor } from '../world/dungeon/dungeonLayout.js';
+import { layoutDungeon } from '../world/dungeon/dungeonLayout.js';
 import { isGateArena } from '../world/gate/gateArena.js';   // EG-H2: the court's refusals are the made level's law's (systems/madeLevel.js)
 import { isArenaFloor } from '../world/arena/arenaFloor.js';
 import { isArenaUndercroft } from '../world/arena/arenaCity.js';   // ARENA-FIX 4: the fighters' hall
@@ -33,7 +31,7 @@ import { expandMacros } from '../systems/talk/talkSession.js';   // MACRO1: the 
 import { executeConsoleCommand } from '../systems/consoleCommands.js';   // E3: the probe door runs the real database
 import { enterDungeonAutomap, exitDungeonAutomap, detachedAutomapRecord, buildRevealIndex, bindAutomapLayout, automapRevealTick, automapEntranceTick, automapTrailTick, automapWaySteps, capsuleCentreFromEye, SCAN_INTERVAL_S, recordTeleporterConnection, teleporterConnection, registerAutomapConsoleCommands } from '../systems/automap/automap.js';   // A1; ROAD-C c2/S8 the teleport listener + the three console verbs, ROAD-E E3 on the command database
 import { automapKeyOf } from '../systems/automap/automap.js';   // TESA8: a dungeon's automap key by its location - a lair past the Bay its own
-import { automapWaterLevel, ELEMENT_NAMES } from '../systems/automap/automapModel.js';   // ROAD-C c2/S1
+import { automapWaterLevel } from '../systems/automap/automapModel.js';   // ROAD-C c2/S1
 import { signalAutomapReset } from '../ui/automap/automapWindow.js';   // A1: the M window; ROAD-C c2/S5: its native art + the reset signal
 // EM3: the skin fork. The classic skin keeps DFU's 3D panel whole; the
 // enhanced one gets the held sheet with the dungeon's plan inked on it.
@@ -42,9 +40,9 @@ import { applyTextureTable } from '../world/dungeon/dungeonTextures.js';
 import { createUseMagicItemWindow, noItemToActivateText } from '../ui/useMagicItemWindow.js';   // UI1: the U key's window
 import { cannotChangeIndoorsText } from '../ui/transportWindow.js';   // TR5: the indoors refusal
 import { smallerDungeonsStamp, needsStartWarp } from '../world/smallerDungeons.js';   // AUDIT 28 W4 / FT1: the save-time stamp and the load-time warp, one home
+import { showsText } from '../world/dungeon/dungeonBlockLaw.js';
 import { remapSubMeshes } from '../world/texRemap.js';   // WM3: the one climate/dungeon remap seam
-import { collectDungeonLights, dungeonAmbientFor, DUNGEON_AMBIENT, SPECIAL_AREA_BLOCK } from '../world/dungeon/dungeonLights.js';   // AUDIT 26 F183: the castle / special-area ambients
-import { isHearthFlat } from '../systems/survival/hearth.js';   // HEARTH1: a bowl of fire down a corridor is a fire you can cook on
+import { dungeonAmbientFor, DUNGEON_AMBIENT, SPECIAL_AREA_BLOCK } from '../world/dungeon/dungeonLights.js';   // AUDIT 26 F183: the castle / special-area ambients
 import { CityLightAnimator, MINUTES_PER_DAY } from '../world/worldClock.js';
 import { billboardSize, mobileBillboardSize, centredBase, classicBillboardSize } from '../world/rmbFlats.js';
 import { WATER_SCROLL_TILES_PER_SEC } from '../render/waterSurface.js';   // WATER-D1: the classic texel's flow, one home - the dungeon water draw lives here now
@@ -54,16 +52,15 @@ import { dfMeshToModel, GLOBAL_SCALE } from '../world/meshReader.js';
 import { customModelFor, customAliasFor, emptyModel, isClimateFreeModel, NO_CLIMATE_REMAP } from '../world/customModels.js';   // DS1: models no ARCH3D carries, and GetModelData's false; WD3: a classic model under another id; AUDIT PRE-MERGE 1003 W4: and one that wears its own pictures
 import { RDB_SIDE, MOVE_ACTION_FLAGS, ACTION_FLAGS, TRIGGER_FLAGS } from '../world/rdbLayout.js';
 import { stopsOf } from '../systems/livingWorld/deepRoute.js';   // LW14: a company's stops, and what it left   // WAVE D: the move family - an acting FLAT tweens like the model beside it
-import { NPC_CONTEXT } from '../characters/staticNpc.js';   // AUDIT 64 F13: StaticNPC.SetLayoutData(RdbObject) stamps Context.Dungeon
 import { drawnFlat } from '../characters/nudeFlats.js';   // NUDE-FLATS: Show Nudity off draws a nude figure's clothed stand-in
-import { EFFECT_ACTION_FLAGS, COLLISION_TIMEOUT_S, isActionDoorObject, hasActionCollision, walkHears, standsOnAction, actionContact, classifyPlacementAction, lookAtLockText, LOCKPICKING_SUCCESS_TEXT, LOCKPICKING_FAILURE_TEXT, DOOR_TEXT_HUD_DELAY_S, sharedRecord, validActionRecord } from '../world/actionSystem.js';   // AUDIT WORLD3 B1: the shared half of a record - the picker's latch stays home; AUDIT WORLD34 C2: and the memory's records projected like an act's
+import { EFFECT_ACTION_FLAGS, COLLISION_TIMEOUT_S, isActionDoorObject, walkHears, standsOnAction, actionContact, lookAtLockText, LOCKPICKING_SUCCESS_TEXT, LOCKPICKING_FAILURE_TEXT, DOOR_TEXT_HUD_DELAY_S, sharedRecord, validActionRecord } from '../world/actionSystem.js';   // AUDIT WORLD3 B1: the shared half of a record - the picker's latch stays home; AUDIT WORLD34 C2: and the memory's records projected like an act's
 import { TextRsc } from '../formats/textRsc.js';
 import { openPauseFlow, preloadPauseFlowArt, pauseDoorReady, pauseOpts } from '../ui/pauseDoor.js';
 import { releaseUnloadGuard } from '../systems/unloadGuard.js';   // AUDIT-MACL F3: the chargen Cancel is a door the game opened   // U51 picks the skin; MAC-L1: pauseOpts is the ONE reader of the door's options
 import { longitudeLatitudeToMapPixel } from '../formats/mapsFile.js';   // MAC6 #1: the save names the pixel the dungeon stands on
 import { openPixelDial } from '../ui/pixelDial.js';   // PX15b: the Tab compass rose
 import { ActionTextBox, ActionInputBox } from '../ui/actionText.js';
-import { searchableKind, searchName, SEARCH_KINDS, SEARCH_FOES_PER_PLAYER, SEARCH_FOE_SPACING, SEARCH_DOOR_REACH_M, searchKey, searchCooldownLeft, markSearched, isPicked, markPicked, searchedText, searchReachFor, searchLockValue, rollSearchOutcome, pickSearchUndead, pickRosterFoe, rollSearchElite, searchMessage, mintSearchFind, setSearchClock } from '../systems/searchables.js';   // SEARCH1: coffins, shelves, headstones, chests and crates
+import { searchName, SEARCH_KINDS, SEARCH_FOES_PER_PLAYER, SEARCH_FOE_SPACING, SEARCH_DOOR_REACH_M, searchKey, searchCooldownLeft, markSearched, isPicked, markPicked, searchedText, searchReachFor, searchLockValue, rollSearchOutcome, pickSearchUndead, pickRosterFoe, rollSearchElite, searchMessage, mintSearchFind, setSearchClock } from '../systems/searchables.js';   // SEARCH1: coffins, shelves, headstones, chests and crates
 import { silverFindAt } from '../systems/silverFinds.js';   // SILVER-FINDS: a body, a treasure pile or a search's find holds silver now and then
 import { createLockpickHost, LOCKPICK_HOST_WORDS } from './lockpickHost.js';   // LOCKPICK: Steal mode's pick plays the lock's tumblers - SEARCH1's locked chest picks as an interior door does (its `inside`)
 import { registerPresenter, messageBox } from '../systems/notify.js';   // ENH-NOTICE3: this context's window stack and its PopupText, offered to the one door every message goes through - and the door itself, for the seams that name a KIND
@@ -231,11 +228,7 @@ import { dungeonKey } from '../systems/song/songManager.js';
 import { audio } from '../systems/audio.js';
 import { immersiveFootsteps } from '../systems/immersiveFootsteps.js';   // IF1: Immersive Footsteps owns the stride and the three landing sounds once its clips are in (DisableVanillaFootsteps)
 import { createAnimalAmbience } from '../systems/animalAmbience.js';   // A4: the shared PlayRandomlyIfPlayerNear pass
-import {
-  SOUND, hitSoundFor, swingSoundFor, ENEMY_HIT_VOLUME, PLAYER_HIT_VOLUME,   // AUDIT 58: DFU's two hit volumes
-  TORCH_ARCHIVE, TORCH_RECORDS, TORCH_MAX_DISTANCE, TORCH_VOLUME,
-  ANIMALS_ARCHIVE, ANIMAL_SOUND_BY_RECORD,
-} from '../systems/soundClips.js';
+import { SOUND, hitSoundFor, swingSoundFor, ENEMY_HIT_VOLUME, PLAYER_HIT_VOLUME, TORCH_MAX_DISTANCE, TORCH_VOLUME } from '../systems/soundClips.js';
 import { FOOTSTEP_VOLUME } from '../systems/footsteps.js';   // AUDIT 58: PlayerFootsteps.FootstepVolumeScale (:30) - the stride's 0.7, which its three one-shots carry too
 import { CLASSIC_UPDATE_INTERVAL } from '../characters/weaponStates.js';
 import { BUILD_TAG } from '../buildTag.js';
@@ -353,7 +346,6 @@ import { lastStandGlint, lastStandSize, pyreSpell, LAIR_GOLD, bandMembers, bandN
 import { feudRevealWeak, feudWeakBlow } from '../systems/feudLedger.js';   // RVN13: a joiner's blow of its weakness; AUDIT FEUD: and mine on the host's
 import { blowWire, blowWireKey, applyBlowRecord, puppetBlowTurn, blowClassOf } from '../ai/puppetBlows.js';   // TELL8: a wind-up on the wire - the host's word, the joiner's puppet, each judging its own feet, a blow's class
 import { ambushNight, bedInReach } from '../systems/rest/restAct.js';   // AUDIT REST-PARTY A1: a resting encounter stood breaks the night that rolled it
-import { isBedModel } from '../systems/roleplayRealism/rrRealism.js';   // FIELD BUGS 2026-10-05 DUNGEON-BEDS: Roleplay Realism's three bed models, the buildings' own
 import { SCENE_CHANGE_TUTORIAL_MS } from '../ui/tutorialPopup.js';   // TUT1: the popups' handler, registered by this host (the four hosts' rule) - its doors' first touches pop their pages
 import { noteFirstUse } from '../systems/tutorials.js';   // TUT1: the first touch of a system pops its tutorial page
 import { isStartDungeon } from '../systems/startDungeon.js';   // TUT1: the starting cave is the welcome tour's
@@ -365,6 +357,7 @@ import { isAbyssMapId } from '../world/oceanHoles.js';   // PITS-WORLD: an Ocean
 import { dungeonIdentity } from './dungeonIdentity.js';   // AUDIT TAMRIEL-WIDE C3: the professions' name for a dungeon, past the Bay too
 import { standAurumCache } from './aurumCacheHost.js';   // AURUM-CACHES: today's Aurum coffer, where this dungeon holds one
 import { bowShotAim, bowShotExtra } from '../ui/bowBloomRing.js';   // BOW-BLOOM: the player's bow shot inside its circle; BOW-FAST: its stacks
+import { standDungeonBlocks } from './dungeonBlocksHost.js';   // HOST-SPLIT
 
 
 
@@ -421,8 +414,6 @@ const FOES_FRAME_SLACK = 64;
  *  maleTexture (ENEMY_BASICS[39] has 0), and without this the rebuild fell to the build-time flat fallback, never
  *  stood, and was retried on every frame of the stream. ONE HOME for the two readings. */
 const canStandFoe = (mobileType) => !!ENEMY_BASICS[mobileType]?.maleTexture;
-/** PlayerActivate.cs:745-751: a person whose flat shows text is that text's, never talked to (npcTargets). */
-const showsText = (pn) => pn?.action?.actionFlag === ACTION_FLAGS.ShowText || pn?.action?.actionFlag === ACTION_FLAGS.ShowTextWithInput;
 
 /** WATER-D1: the dungeon water plane's colour - the classic water tile
  *  (the climate ground archive's record 0, the 0xFF tilemap sentinel's
@@ -435,26 +426,6 @@ const showsText = (pn) => pn?.action?.actionFlag === ACTION_FLAGS.ShowText || pn
  *  (AUDIT WATER-NEXT m6 retired WATER_OPACITY, the 0.94 this once
  *  agreed with by taste, not by law). */
 export const DUNGEON_WATER_COLOR = Object.freeze([1, 1, 1, 0.82]);
-
-/**
- * OH-D: Renderer.bounds.max.y of one placed model - the mesh's own local
- * box (Mesh.bounds, the vertices' extent), its eight corners through the
- * placement matrix, the highest (a MeshRenderer's world bounds are the
- * transformed box's, not the transformed vertices').
- */
-export function boundsTopY(positions, m) {
-  let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
-  for (let i = 0; i + 2 < positions.length; i += 3) {
-    const x = positions[i], y = positions[i + 1], z = positions[i + 2];
-    if (x < x0) x0 = x; if (x > x1) x1 = x;
-    if (y < y0) y0 = y; if (y > y1) y1 = y;
-    if (z < z0) z0 = z; if (z > z1) z1 = z;
-  }
-  if (!(x1 >= x0)) return -Infinity;
-  let top = -Infinity;
-  for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) top = Math.max(top, m[1] * x + m[5] * y + m[9] * z + m[13]);
-  return top;
-}
 
 /**
  * AUDIT PRE-MERGE 1003 W4: THE TABLE A LEVEL'S MODEL IS DRAWN BY. The level's own texture table (`remap`) is laid into its
@@ -744,318 +715,14 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   const dungeonHearths = []; // HEARTH1: { x, y, z, foot, w, h } - the braziers and fire bowls, for the survival law (FIX-D: and their sprites, for the eye)
   const animalAmbience = createAnimalAmbience(audio, () => ambientAnimals);
   const palace = isPalaceLayout(dungeon.blocks);   // AUDIT FB1005 B3: a palace's beds are no rest point, as it stands no fire
-  for (const [bi, b] of dungeon.blocks.entries()) {
-    const originMatrix = trs(b.originX, 0, b.originZ, 0, 0, 0);
-    // ROAD-C c2/S1: DFU's automap discovery record is POSITIONAL -
-    // block -> blockElement -> model (Automap.cs:66-79). The two
-    // elements are RDBLayout's "Models" and "Action Models" nodes, in
-    // that creation order (:165-168), and a model lands in one by
-    // `(hasAction) ? actionModelsParent : modelsParent` (:644). The
-    // port keeps its own stable `${bi}:${position}` key as the SAVE
-    // key and carries this address as metadata beside it.
-    const amapModelCount = [0, 0];
-    const amapWater = automapWaterLevel(b.layout.waterLevel);
-    // ROAD-C c2/S7: the row also carries the CPU TRIANGLES and the
-    // matrix they were placed with, so the automap PICKER can answer a
-    // mouse position with a triangle-precise hit instead of a box. The
-    // two are REFERENCES to arrays this loop already holds - the shared
-    // `cpuModels` entry and the placement matrix the draw list keeps -
-    // so the whole picker costs two pointers per entry and no copy.
-    const amapRow = (key, aabb, hasAction, cpu = null, matrix = null) => {
-      const elementIndex = hasAction ? 1 : 0;
-      return {
-        key,
-        aabb,
-        blockIndex: bi,
-        blockName: b.name,
-        elementIndex,
-        elementName: ELEMENT_NAMES[elementIndex],
-        modelIndex: amapModelCount[elementIndex]++,
-        waterLevel: amapWater,
-        positions: cpu?.positions ?? null,
-        indices: cpu?.indices ?? null,
-        normals: cpu?.normals ?? null,   // DISC22-G: the file's facing - the enhanced map tells a floor from a ceiling by it
-        matrix,
-      };
-    };
-    for (const [pos, e] of b.layout.objectPositions) {
-      positionIndex.set(`${bi}:${pos}`, { pos: [e.x + b.originX, e.y, e.z + b.originZ], yawDeg: e.yawDeg });
-    }
-    for (const p of b.layout.placements) {
-      const matrix = multiply(originMatrix, p.matrix);
-      const gpu = await getGpuMesh(p.modelIdNum);
-      if (!gpu) continue;
-      const climateFree = (await ensureRemap(p.modelIdNum)) === NO_CLIMATE_REMAP;   // AUDIT PRE-MERGE 1003 W4: the colosseum wears its own pictures (levelModelRemap)
-      const cpu = cpuModels.get(p.modelIdNum);
-      // A1: every placement's world AABB, computed once - the action
-      // arms below and the automap reveal index both read it.
-      const aabb = worldAabb(cpu.positions, matrix);
-      if (b.layout.castleBlock && isShopShelfModel(p.modelIdNum)) castleShelves.push({ aabb });   // AUDIT-SEATS: a crown's Hall of Records
-      if (!p.action && isBedModel(p.modelIdNum) && !palace) dungeonBeds.push({ aabb });   // FIELD BUGS 2026-10-05 DUNGEON-BEDS: a bed is a rest point - AUDIT FB1005 B3: not a palace's (AUDIT REST II F2: a court, never a camp)
-      meshTopY = Math.max(meshTopY, boundsTopY(cpu.positions, matrix));   // OH-D
-      let standable = null;   // DISC29-A: the effect or relay this model is, for triggerSurfaces below
-      if (p.action) {
-        // Verbatim AddActionModelHelper classification (audit
-        // 2026-08-16: only move/effect registered before - every
-        // chain through a Teleport/Activate/verb/text object died,
-        // and lever-driven stone doors never swung).
-        const cls = classifyPlacementAction(p.action.actionFlag, false);
-        if (cls === 'move') {
-          const o = actions.addAction(bi, p.position, cpu, matrix, p.action);
-          // Audit 06f: movers carry their AT-REST bounds so step-on
-          // platforms (classic Collision01 elevators) collision-trigger;
-          // the pass only tests movers while parked at 'start', where
-          // the static AABB is truthful.
-          o.aabb = aabb;
-          o.restOnlyTrigger = true;
-          dynamicDraws.push({ gpu, object: o });
-          automapEntries.push(amapRow(o.key, aabb, true, cpu, matrix));   // A1: revealed at the AT-REST bounds (a moved platform's probe misses - recorded)
-          continue;
-        }
-        if (cls === 'specialDoor') {
-          // DaggerfallActionDoorSpecial: OpenDoor (or CloseDoor on a
-          // non-door) turns a plain model into a hinged special door -
-          // own bucket, swings on the chain or the player's hand.
-          const o = actions.addSpecialDoor(bi, p.position, cpu, matrix, p.action);
-          // AUDIT 63 F38: a special door is a plain model that went
-          // through AddActionModelHelper, so AddAction (RDBLayout.cs:897)
-          // gave it DaggerfallActionCollision on a Collision01/03/09 or
-          // MultiTrigger flag exactly as it does any other model
-          // (RDBLayout.cs:992-996). It needs a box to be walked into.
-          o.aabb = aabb;
-          o.restOnlyTrigger = true;
-          dynamicDraws.push({ gpu, object: o });
-          automapEntries.push(amapRow(o.key, aabb, true, cpu, matrix));   // A1
-          continue;
-        }
-        if (cls === 'effect') {
-          // Hurt/Poison/DrainMagicka/CastSpell: chain-participating
-          // logic object; the model stays static (draw + collider
-          // below). Origin = the placement translation (CastSpell
-          // fires missiles from here, +40*GlobalScale up, verbatim).
-          const eo = actions.addEffect(bi, p.position, p.action, [matrix[12], matrix[13], matrix[14]], p.modelIdNum);
-          eo.aabb = aabb;   // collision triggers test against this
-          standable = eo;
-        } else {
-          // Relay: the delegate is routed (Teleport/text) or a
-          // verbatim no-op; the CHAIN through it must live, and its
-          // collider makes it a Direct/Attack/collision target.
-          standable = actions.addRelay(bi, p.position, p.action, aabb, [matrix[12], matrix[13], matrix[14]], p.modelIdNum);
-        }
-      }
-      // A1: the entry carries its identity (the action system's own
-      // `${bi}:${position}` key) + world AABB so the automap window
-      // can filter the LIVE list by the revealed set - no duplicate
-      // geometry (Automap.cs duplicates the whole level instead).
-      drawList.push({ mesh: gpu, matrix, key: `${bi}:${p.position}`, aabb, ...(climateFree ? { texRemap: NO_CLIMATE_REMAP } : {}) });   // AUDIT PRE-MERGE 1003 W4: drawn by its own (empty) table
-      { const sk = p.action ? null : searchableKind(p.modelIdNum); if (sk) searchables.push({ kind: sk, aabb, key: `${bi}:${p.position}`, lock: 0, items: [], records: !!(b.layout.castleBlock && isShopShelfModel(p.modelIdNum)) }); }   // AUDIT WHERE-ROBES P1: `records` - the shelf a crown's Hall of Records is too   // SEARCH1: `items` its find - the room's container once searched (srch:<i>)   // SEARCH1: a model with an action is the action's
-      // PERF5: the remap for this model is in the map (ensureRemap above); the entry stays in drawList for the automap
-      if (cpu.normals && cpu.uvs) { staticBuilder.add(cpu, matrix, climateFree ? ownTexKey : resolveTexKey); drawList[drawList.length - 1]._batched = true; }   // AUDIT PRE-MERGE 1003 W4
-      automapEntries.push(amapRow(`${bi}:${p.position}`, aabb, !!p.action, cpu, matrix));
-      collider.addMesh('dungeon', cpu.positions, cpu.indices, matrix);
-      if (standable && hasActionCollision(standable)) triggerSurfaces.addMesh(standable.key, cpu.positions, cpu.indices, matrix);   // DISC29-A; AUDIT PRE-MERGE 0929 D1/D2: every collision-trigger model's, for its contact
-      colliderTris += cpu.indices.length / 3;
-    }
-    for (const d of b.layout.actionDoors) {
-      if (d.disabled) { const c = cpuModels.get(d.modelIdNum) ?? null; if (c) meshTopY = Math.max(meshTopY, boundsTopY(c.positions, multiply(originMatrix, d.matrix))); continue; }   // OH-D: an overlapping door is SetActive(false), still a DaggerfallMesh the flood's GetComponentsInChildren(true) reads
-      const matrix = multiply(originMatrix, d.matrix);
-      const gpu = await getGpuMesh(d.modelIdNum);
-      // THE FOURTH SEAM. The placement loop fifty lines above has
-      // `if (!gpu) continue`; this arm did not, and a door model
-      // absent from the player's ARCH3D trapped it three ways over -
-      // ensureRemap's undefined receiver, then addDoor's cpu.positions,
-      // and then a {gpu: null} entry the frame loop draws unguarded.
-      const cpu = cpuModels.get(d.modelIdNum);
-      if (!gpu || !cpu) {
-        console.warn(`[dungeon] action-door model ${d.modelIdNum} is not in this ARCH3D - the door is skipped`);
-        continue;
-      }
-      await ensureRemap(d.modelIdNum);
-      meshTopY = Math.max(meshTopY, boundsTopY(cpu.positions, matrix));   // OH-D: the door at rest
-      // Chain key + own action record + the starting lock (audit
-      // 2026-08-16 + P10: chained doors were unreachable and locks
-      // had no state to gate on; the P10 player-toggle lock gate now
-      // reads currentLockValue).
-      const o = actions.addDoor(cpu, matrix, {
-        ns: bi, positionKey: d.position, action: d.action, startingLockValue: d.startingLockValue,
-        loadID: d.loadID,   // ROAD-B B4: RDBLayout.cs:242 - the Castle Daggerfall foyer hack names its two doors by this
-      });
-      // AUDIT 63 F38: an action door WITH a record is a
-      // DaggerfallActionCollision too. RDBLayout.cs:255-259 runs
-      // AddActionModelHelper on the door GameObject `if (HasAction(obj))`,
-      // that reaches AddAction (:897), and AddAction attaches the
-      // collision component on Collision01/Collision03/MultiTrigger/
-      // Collision09 (:992-996) with no door exclusion - which is why
-      // DaggerfallActionDoor.cs:263 can note "Some Castle Wayrest doors
-      // have 'MultiTrigger' trigger flag". Without a box the port's
-      // collision pass skipped every door, so bumping such a door never
-      // fired its record: no plaque line and no trespass check. The box
-      // marks the door as walkable-into; restOnlyTrigger is the door's
-      // OWN law, since Open() calls MakeTrigger(true)
-      // (DaggerfallActionDoor.cs:293, :354-358) and a swinging or open
-      // door can no longer be collided with at all.
-      if (d.action) {
-        o.aabb = worldAabb(cpu.positions, matrix);
-        o.restOnlyTrigger = true;
-      }
-      dynamicDraws.push({ gpu, object: o });
-      // ROAD-C c2/S1: ACTION DOORS ARE NOT ON THE AUTOMAP. DFU's
-      // automap copy has none - AddModels skips them outright
-      // ("Filter action door models / These must be added by
-      // AddActionDoors()", RDBLayout.cs:625-627) and AddActionDoors is
-      // never called on the automap run. A1 pushed them here, which
-      // both drew doors the classic map never draws and made a closed
-      // door a revealable surface. The door still matters to the map:
-      // it is the BLOCKER the three-ray scan reads off its own
-      // collider bucket (systems/automap/automap.js).
-    }
-    for (const f of b.layout.flats) {
-      // AUDIT 64 F13, first act: the StaticNPC identity, in the parent
-      // frame like every other coordinate here. `y` stays the RDB flat's
-      // raw pivot (the batch below base-centres it); the activation box
-      // takes the same conversion once the archive answers its size.
-      const pn = f.npc ? {
-        x: f.x + b.originX, y: f.y, z: f.z + b.originZ,
-        textureArchive: f.archive, textureRecord: f.record,
-        factionID: f.factionID, flags: f.flags,
-        // StaticNPC.cs:149-151 hashes the RAW, UN-NEGATED record ints.
-        rawX: f.rawX, rawY: f.rawY, rawZ: f.rawZ,
-        // StaticNPC.cs:155 seeds the name off the FLAT RESOURCE's
-        // stream position, not the object offset the actions key on.
-        position: f.flatPosition,
-        // StaticNPC.cs:159. buildingKey stays 0 (:158) - the struct
-        // default, and a dungeon has no building.
-        context: NPC_CONTEXT.Dungeon,
-        // PlayerActivate.cs:745-751 keeps its own copy of the flat's
-        // action: an NPC "carrying specific non-dialog actions" is not
-        // activated as a person at all.
-        action: f.action,
-        active: true, questBehaviour: null,
-        arenaRole: f.role ?? null,   // ARENA-FIX 4: an undercroft person's office (the Pit Master, the Keeper of the Hall, ...)
-      } : null;
-      if (pn) people.push(pn);
-      // ...and the second act, for EVERY flat carrying a faction id.
-      if (f.factionID) {
-        const host = {
-          staticNpcFactionId: f.factionID,
-          isActive: () => (pn ? pn.active !== false : true),
-          setActive: (a) => { if (pn) pn.active = !!a; },
-          destroy: () => { if (pn) pn.active = false; },
-        };
-        const setup = opts.setupStaticNpc?.(f, host);
-        if (setup && setup !== true && pn) pn.questBehaviour = setup;
-        // QuestMachine.cs:1334-1341's away arm has already called
-        // SetActive(false), and a disabled GameObject is out of the
-        // draw, out of the ray and out of its own action chain - so the
-        // flat is WITHHELD here, which a centre already baked into a
-        // shared batch could not be.
-        if (setup === false) continue;
-      }
-      const key = `${f.archive}_${f.record}`;
-      // WAVE D: a MOVE-flag flat is drawn by its OWN single-flat batch
-      // (registerFlatAction mints it) - a member of a grouped batch
-      // cannot be moved on its own, and this is the one flat in the
-      // block that has to move.
-      if (!(f.action && MOVE_ACTION_FLAGS.has(f.action.actionFlag))) {
-        const at = [f.x + b.originX, f.y, f.z + b.originZ];
-        if (pn) at.noCover = true;   // AUDIT TACT B3: a person is no cover (the world's people never are)
-        // MWNPC8b: a person's flat stands ALONE - a batch of their own (minted below, as the groups are), so their
-        // Morrowind body can take their place and their billboard cast alone; every other flat groups as it did
-        if (pn) pn._flatAt = at;
-        else { if (!flatGroups.has(key)) flatGroups.set(key, []); flatGroups.get(key).push(at); }
-      }
-      // A2 ambient sources: burning torches (RDBLayout.IsTorchFlat,
-      // 210/{0,1,6,16..20}) loop within 5; animal flats (201) bark on
-      // the classic random cadence within 19.2.
-      if (f.archive === IIL_LIGHT_ARCHIVE) iilLightFlats.push({ x: f.x + b.originX, y: f.y, z: f.z + b.originZ });   // IIL1: every light billboard's centre (an RDB flat's y is its centre)
-      if (f.archive === TORCH_ARCHIVE && TORCH_RECORDS.has(f.record)) {
-        torches.push({ pos: [f.x + b.originX, f.y, f.z + b.originZ], handle: null });
-      } else if (f.archive === ANIMALS_ARCHIVE && ANIMAL_SOUND_BY_RECORD[f.record] != null) {
-        ambientAnimals.push({ pos: [f.x + b.originX, f.y, f.z + b.originZ], sound: ANIMAL_SOUND_BY_RECORD[f.record] });
-      }
-      if (f.action) await registerFlatAction(bi, f.position, f.action, f.x + b.originX, f.y, f.z + b.originZ, f.archive, f.record, true, !!pn && !showsText(pn));   // CASTLE-TALK
-      // HEARTH1 (Mac: "Does this version of C&C not let you use braziers
-      // as extra campfires to cook from?"): a dungeon's own fires. The
-      // block frame, off the walk that was already reading every flat -
-      // unlike the two exterior hosts there is no lantern list to split
-      // this from, because a dungeon's lights are RDB Light RESOURCES
-      // (collectDungeonLights) with no texture record at all, and the
-      // fires are flats.
-      //
-      // FIX-D: and its SPRITE, for the eye's box - an RDB flat's stored
-      // y is its CENTRE (the batch below shifts down half a height to
-      // stand it), so the foot is half the flat's own height under it.
-      if (isHearthFlat(f.archive, f.record)) {
-        const t = await getTexture(f.archive);
-        const size = t && f.record < t.recordCount ? billboardSize(t, f.record) : null;
-        const lawSize = t && f.record < t.recordCount ? classicBillboardSize(t, f.record) : null;   // AUDIT REST-PARTY C7: the fires' law reads the CLASSIC height - a texture mod's XML scale is this client's alone, and the law must place the same fires on every client
-        dungeonHearths.push({ x: f.x + b.originX, y: f.y, z: f.z + b.originZ, foot: size ? f.y - size.h / 2 : undefined, w: size?.w, h: size?.h, lawFoot: lawSize ? f.y - lawSize.h / 2 : undefined, archive: f.archive, record: f.record });   // AUDIT REST III E4: and its flat, which the abyss asks of a fixture
-      }
-    }
-    for (const m of b.layout.markers) {
-      // Acting markers join the runtime too (DFU AddActionFlatHelper
-      // runs for EVERY flat with action > 0, editor flats included).
-      // Records 15/16 are SetActive(false) in DFU - Receive early-outs
-      // on inactive objects, so their actions are inert; preserved by
-      // skipping them (audit 2026-08-16).
-      if (!m.action || m.record === 15 || m.record === 16) continue;
-      await registerFlatAction(bi, m.position, m.action, m.x + b.originX, m.y, m.z + b.originZ, m.archive ?? 199, m.record, false);
-    }
-    for (const l of collectDungeonLights(b.dfBlock)) {
-      lights.push({ x: l.x + b.originX, y: l.y, z: l.z + b.originZ, range: l.range });
-    }
-    if (_undercroftHall && bi === 0) for (const l of _undercroftHall.lights) lights.push({ ...l });   // ARENA-FIX 4: the hall's lamps (the dungeon's frame), once
-    // WATER-BACK (2026-09-22, kurkku: "invisible water", with a picture
-    // of a dry dungeon): THE BAND-AID OUTLIVED ITS BUG BY ONE DAY.
-    //
-    // AIWATER (2026-09-20) took the water out of every SPAWNED dungeon
-    // because "a spawn's water has been reported wrong every time -
-    // shown well below the floor, in patches, reading like a no-clip
-    // glitch", and said so honestly: "rather than keep chasing the
-    // placement". WATER-D1 (2026-09-21, the next morning) then chased
-    // it and CAUGHT it, and it was not the placement at all - both
-    // dungeon hosts called `renderer.drawWater` AFTER drawFoes
-    // returned, which is after the first screen quad, which is where
-    // the enhanced-lighting lane resolves its frame target; the quad
-    // landed on the default framebuffer whose depth buffer holds no
-    // world, so it passed the depth test everywhere. A plane through
-    // every wall and every floor, wherever you stood. WATER-D1's own
-    // words: "The level itself was never the defect: the quads sit
-    // exactly where DFU's AddWater puts its plane (R7)."
-    //
-    // A spawn was never special. It was just where people met the bug,
-    // because spawns are where people were. With the cause closed the
-    // exclusion only does what kurkku photographed: it makes a
-    // flooded dungeon dry, which is the ONE thing nobody asked for.
-    //
-    // LostMyLeg's caution on the report - "when water textures are
-    // activated again they clip through walls and players will see
-    // water all the time" - is a memory of the pre-WATER-D1 defect, and
-    // it is the right thing to be careful about: test/waterback.test.js
-    // holds the draw ORDER that makes it safe, so the day someone moves
-    // the call back after a screen quad, that reddens rather than
-    // shipping.
-    //
-    // `b.layout.waterLevel` is still left alone, and that reason stands
-    // whatever else changes: `dungeon.blocks` is the TEMPLATE'S own
-    // shared array (world/spawnedDungeons.js synthesizeDungeonLocation),
-    // so writing the sentinel into it would corrupt the real dungeon
-    // this was cloned from and every other spawn sharing that template.
-    if (b.layout.waterLevel !== 10000) {
-      waterQuads.push({
-        x: b.originX, z: b.originZ, size: RDB_SIDE,
-        y: -b.layout.waterLevel * GLOBAL_SCALE,
-      });
-    }
-    for (const door of b.layout.exitDoors) {
-      // CRUX-DOOR: the layout's list is every door face the block's models carry; only a DungeonExit door leaves
-      // (world/dungeon/dungeonLayout.js isDungeonExitDoor, PlayerActivate.cs:649) - any other one is the model's, whose own
-      // action (a Teleport) answers the click
-      if (!isDungeonExitDoor(door)) continue;
-      // Exit-door matrices are model-local under the block origin.
-      exitDoors.push({ ...door, matrix: multiply(originMatrix, door.matrix) });
-    }
-  }
+  await standDungeonBlocks({   // HOST-SPLIT: src/scenes/dungeonBlocksHost.js
+    _undercroftHall, actions, ambientAnimals, automapEntries, castleShelves, collider, cpuModels, drawList, dungeon,
+    dungeonBeds, dungeonHearths, dynamicDraws, ensureRemap, exitDoors, flatGroups, getGpuMesh, getTexture,
+    iilLightFlats, lights, opts, ownTexKey, palace, people, positionIndex, registerFlatAction, resolveTexKey,
+    searchables, staticBuilder, torches, triggerSurfaces, waterQuads,
+    get colliderTris() { return colliderTris; }, set colliderTris(value) { colliderTris = value; },
+    get meshTopY() { return meshTopY; }, set meshTopY(value) { meshTopY = value; },
+  });
 
   // SD4a (bible/11-Multiplayer/Super-Dungeons.md section 5): A SUPER DUNGEON - a Hollow, by its location's word
   // (systems/dungeon/dungeonTier.js) - is the port's hardest (world/superDungeon/sdDungeon.js): no fire of its own, its random foes rolled at

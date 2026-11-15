@@ -151,7 +151,7 @@ test('interior placements skip a model this ARCH3D does not carry', () => {
   // the sibling builders that always had the guard, so this pin fails
   // if one of THEM loses it
   for (const [file, re] of [
-    ['../../src/scenes/dungeonContext.js', /if \(!gpu\) continue;/],
+    ['../../src/scenes/dungeonBlocksHost.js', /if \(!gpu\) continue;/],   // HOST-SPLIT: the dungeon's block build, moved
     ['../../src/scenes/pixelBuild.js', /if \(!gpu\) continue;/],   // HOST-SPLIT 2: the world's pixel build, moved
   ]) {
     assert.match(readFileSync(new URL(file, import.meta.url), 'utf8'), re, `${file} lost its guard`);
@@ -247,7 +247,7 @@ test('a model missing from ARCH3D costs the placement, never the building', () =
   // the dungeon's action-door arm had the same three traps
   const dungeon = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
   assert.match(dungeon, /levelModelRemap\(id, cpuModels\.get\(id\)\?\.subMeshes,/, 'ensureRemap guards its receiver');   // AUDIT PRE-MERGE 1003 W4: through the level's remap seam (levelModelRemap -> remapSubMeshes)
-  const doorArm = dungeon.match(/for \(const d of b\.layout\.actionDoors\)[\s\S]*?\n {4}}/)[0];
+  const doorArm = readFileSync(new URL('../../src/scenes/dungeonBlocksHost.js', import.meta.url), 'utf8').match(/for \(const d of b\.layout\.actionDoors\)[\s\S]*?\n {4}}/)[0];   // HOST-SPLIT: the block build
   assert.match(doorArm, /if \(!gpu \|\| !cpu\) \{/, 'the dungeon door arm skips a missing model');
 });
 

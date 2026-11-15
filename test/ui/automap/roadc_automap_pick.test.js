@@ -694,7 +694,7 @@ test('c2/S7 the pick obeys the HANDEDNESS LAW end to end - world +x answers on t
 });
 
 test('c2/S7 SOURCE PINS: the host hands the picker its triangles, and the model carries them', () => {
-  const ctx = src('src/scenes/dungeonContext.js');
+  const ctx = src('src/scenes/dungeonContext.js') + src('src/scenes/dungeonBlocksHost.js');   // HOST-SPLIT: the host and its block build
   assert.match(ctx, /amapRow = \(key, aabb, hasAction, cpu = null, matrix = null\)/,
     'the row builder takes the CPU model and the placement matrix');
   assert.match(ctx, /positions: cpu\?\.positions \?\? null/, 'and passes REFERENCES, not copies');
