@@ -45,7 +45,9 @@ first-person forge renders the first-person weapons (`07-Rendering/First-Person-
   the body, which hid its shape and most of its skin. So its own proportions are those fitted to Daggerfall's bare
   archers (482, 481), and her head is widened a little (`head_w`), to a man's breadth. His are set by hand between
   that fit, which made him squat, and a slim man: a narrower chest and waist, slimmer arms and legs, and shoulders
-  that slope a little from his neck over a low trapezius (`anatomy.py` `TORSO`). Its skin's grade maps its light
+  that slope a little from his neck over a low trapezius (`anatomy.py` `TORSO`). His torso is about 8% slimmer and
+  his limbs about 10% than that fit. Her legs are slimmed to `leg_r` 1.05, and her hips narrowed by about 20% row by
+  row (`torso_pw`), the waist eased, so waist and hip run in one line. Its skin's grade maps its light
   share for share onto the archer's own skin colour at that share (`ramp`), so every tone is one of Daggerfall's. It
   does so a view at a time (`skin@3`), as Daggerfall's skin is darker seen from behind.
 - **The gear.** `tools/sprite-forge/model.py` dresses that body. The cuirass, the mail, the coif's neck and the
@@ -1357,7 +1359,8 @@ The player runs, crouches, jumps and climbs, and the forge draws each on both bo
 - **Crouch** (1 frame, `Crouch_Idle_Loop`) and **crouch walk** (4, `Crouch_Fwd_Loop`): low on bent knees, the arms
   forward; the weapon carried low and ahead.
 - **Jump** (3, `Jump_Start`): rising with the knees drawn up, at the top, coming down with a leg reaching for the
-  ground. The arms are out for balance and the weapon rides up along the forearm.
+  ground. The arms are out for balance, let down at the shoulder to at most 60 degrees from the side
+  (`JUMP_SPREAD`): raised higher, the armpit's skin sheets out. The weapon rides up along the forearm.
 - **Hang** (1) and **shimmy** (4): plumb under both fists on the lip, the head back to it. The shimmy goes toward
   the body's left: the left hand reaches, the body shifts, the right is brought in. Played backward it goes right.
 - **Climb** (4): up a face, hand over hand, a hand high and the other knee up, then the other side.
