@@ -465,8 +465,13 @@ the palace its guild holds, with a piece made that station. The work names the r
 (`src/net/stationLaw.js` `freeRoomOk`). The page names the home, hall or palace it stands in, and only where that
 station stands free there (`src/scenes/stationFeeHost.js` `stationRoomOf`). The service refuses any other room
 `voucher`, and tells a bare `free: 1` from an older page `reload`. A craft's chain works each name their own
-station's word: a chain's work at a station the room does not hold pays that station's fee. A fee is paid from
-wherever the player stands, since a caravan and a cabin are no seat.
+station's word: a chain's work at a station the room does not hold pays that station's fee.
+
+**Where a fee is paid** (`server/src/homeStationSeat.js`). The home reads the newest seat it knows. A station stands
+in a building, in a caravan's, a cabin's or a private house's room (which the relay seats nowhere), or in a cell at sea
+(a ship's cabin). The joinery's workbench stands in a town's street. Under claims `on` a fee asked from a dungeon, or
+from a street for any station but that workbench, is refused `seat`. No voucher goes out, so the service makes no work
+for it. Under `log` the fee is logged and paid as before.
 
 **The bank online** (`src/systems/bankActs.js`, `banking.js`). Every act takes any of Tamriel's 71 regions, and online
 the gold moves in the Empire's account (region 17). The Empire lends a tenth of the classic cap: the level times 5,000.

@@ -81,7 +81,8 @@ before the work (`stationFee`, `src/scenes/stationFeeHost.js`). The home takes i
 pack's letters of credit. It answers a voucher signed for that one work (`src/net/stationLaw.js`). The work carries
 the voucher, and the account service spends it in the work's own batch (`server-account/src/stationVouchers.js`). So
 one fee makes one work, and an ask again by its id pays nothing more. The service checks the voucher on the craft,
-brew, disenchant, temper, reforge, smelt and Master's work.
+brew, disenchant, temper, reforge, smelt and Master's work. Under claims `on` the home refuses a fee asked from a
+dungeon, or from a street at any station but the joinery's workbench (`server/src/homeStationSeat.js`).
 
 **A refused work's fee.** A work the service does not make answers its signed refusal. The page asks the fee back
 with it (`stationRefund`), and the home gives it back once. A voucher a refused work held pays for no later work. A

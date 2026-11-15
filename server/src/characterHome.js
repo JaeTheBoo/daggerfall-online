@@ -26,6 +26,7 @@ import {
 } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, homeKind, SEATED_KINDS, SEAT_OF } from '../../src/net/realm/actKinds.js';
 import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationActs.js';
+import { stationSeatAnswer } from './homeStationSeat.js';
 import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
@@ -2441,6 +2442,8 @@ export class Character {
           this._fold(h);
           r = m.k === 'journeyBack' ? journeyBackAnswer(h.heldClock, h.owned?.rooms ?? [], Date.now()) : await stationAnswer(this.env, h.id, m.k, m.a, parsed(h.save), h.heldClock);
         }
+        // a station's fee asked from a seat where no such station stands (homeStationSeat.js)
+        if (homeKind(m.k)) r = stationSeatAnswer(r, m.k, m.a, h.owned?.rooms ?? [], claimModeNow(this.env), h.id);
         if (!r.ok) {
           console.log(`acts: ${h.id} ${m.k} refused: ${r.why}`);
           return tell({ t: 'did', n, ...said, ok: false, why: r.why });

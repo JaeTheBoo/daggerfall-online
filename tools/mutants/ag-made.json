@@ -313,5 +313,50 @@
     "tests": [
       "test/server/charhome_yardmend.test.js"
     ]
+  },
+  {
+    "name": "STSEAT-1-the-dungeon-let-in",
+    "file": "server/src/homeStationSeat.js",
+    "old": "  if (at.startsWith('dungeon:')) return false;\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_stationseat.test.js"
+    ]
+  },
+  {
+    "name": "STSEAT-2-the-street-let-in",
+    "file": "server/src/homeStationSeat.js",
+    "old": "  if (at.startsWith('town:')) return f === 'workbench';\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_stationseat.test.js"
+    ]
+  },
+  {
+    "name": "STSEAT-3-the-fee-held-to-no-seat",
+    "file": "server/src/homeStationSeat.js",
+    "old": "  if (at == null) return true;\n",
+    "new": "  if (at == null) return false;\n",
+    "tests": [
+      "test/server/charhome_stationseat.test.js"
+    ]
+  },
+  {
+    "name": "STSEAT-4-the-seat-unread",
+    "file": "server/src/characterHome.js",
+    "old": "        if (homeKind(m.k)) r = stationSeatAnswer(r, m.k, m.a, h.owned?.rooms ?? [], claimModeNow(this.env), h.id);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_stationseat.test.js"
+    ]
+  },
+  {
+    "name": "STSEAT-5-the-refusal-only-logged",
+    "file": "server/src/homeStationSeat.js",
+    "old": "  return mode === 'on' ? { ok: false, why: 'seat' } : r;\n",
+    "new": "  return r;\n",
+    "tests": [
+      "test/server/charhome_stationseat.test.js"
+    ]
   }
 ]
