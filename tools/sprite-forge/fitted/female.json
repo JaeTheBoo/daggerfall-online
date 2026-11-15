@@ -4,7 +4,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -281,7 +282,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
@@ -727,9 +727,11 @@
  "attack_sword": {
   "bd396df9966b": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -800,7 +802,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -1014,7 +1015,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -1152,6 +1152,7 @@
  "block": {
   "4bc4bf9eb9a9": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
    "pauldrons_steel"
@@ -1225,7 +1226,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -1941,7 +1941,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "cac0799deecd": [
    "anticlere_surcoat",
@@ -2201,7 +2202,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
@@ -2275,7 +2275,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2536,7 +2537,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
@@ -2731,7 +2731,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -2991,7 +2992,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
@@ -3065,7 +3065,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3325,7 +3326,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
@@ -3475,7 +3475,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -3700,7 +3699,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -3808,9 +3806,11 @@
   ],
   "f659c465e880": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "breathe_bow": {
@@ -4445,7 +4445,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
@@ -4639,7 +4638,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "charm": {
@@ -4691,9 +4691,11 @@
  "chop": {
   "22c3e1a03739": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -4775,7 +4777,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -5000,7 +5001,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -5112,7 +5112,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5369,7 +5370,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
@@ -5645,7 +5645,6 @@
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
-   "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
@@ -5886,7 +5885,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -6126,9 +6124,11 @@
   ],
   "9c9cd1cb3fa1": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "crouch_walk": {
@@ -6215,7 +6215,6 @@
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
-   "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
@@ -6456,7 +6455,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -6696,9 +6694,11 @@
   ],
   "fcdcfc6301cf": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "dance": {
@@ -6748,9 +6748,11 @@
  "death": {
   "ae38a231f726": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -6858,7 +6860,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -7084,7 +7085,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -7509,7 +7509,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -7735,7 +7734,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -8009,9 +8007,11 @@
   ],
   "b5cf31265077": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "gesture": {
@@ -8128,7 +8128,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -8446,6 +8445,7 @@
   ],
   "48698fee878d": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
    "pauldrons_steel"
@@ -10108,7 +10108,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10365,7 +10366,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
@@ -11934,9 +11934,11 @@
  "hurt": {
   "d70800b47753": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12018,7 +12020,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -12244,7 +12245,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -13266,7 +13266,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -13490,7 +13489,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -13707,9 +13705,11 @@
   ],
   "a218c694ec9c": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "idle_bow": {
@@ -14482,9 +14482,11 @@
  "jump": {
   "30c6916ff8c9": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14569,7 +14571,6 @@
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
-   "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
@@ -14810,7 +14811,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -15146,7 +15146,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15403,7 +15404,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
@@ -15595,6 +15595,7 @@
  "march": {
   "85f67ae39cb3": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
    "pauldrons_steel"
@@ -15668,7 +15669,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -16066,7 +16066,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -16291,7 +16290,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -16399,9 +16397,11 @@
   ],
   "d76b7acb77d0": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "parry_bow": {
@@ -16740,7 +16740,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -16998,7 +16999,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
@@ -17374,7 +17374,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
@@ -17496,7 +17495,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "pistolrun": {
@@ -17504,7 +17504,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17763,7 +17764,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
@@ -17958,7 +17958,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18216,7 +18217,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
@@ -18592,7 +18592,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
@@ -18714,7 +18713,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "play_flute": {
@@ -20065,7 +20065,6 @@
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
-   "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
@@ -20306,7 +20305,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -20590,9 +20588,11 @@
   ],
   "b804342195f0": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "serve": {
@@ -20854,7 +20854,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
@@ -21046,7 +21045,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "sit": {
@@ -21058,6 +21058,7 @@
  "slash": {
   "33462e2b6e62": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
    "pauldrons_steel"
@@ -21131,7 +21132,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -21575,7 +21575,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -21801,7 +21800,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -22031,9 +22029,11 @@
   ],
   "a3b92f7534b9": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "sweep": {
@@ -22084,9 +22084,11 @@
  "swing2h": {
   "b9a8a6eb15aa": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22168,7 +22170,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -22393,7 +22394,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -22581,7 +22581,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -22806,7 +22805,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -22920,9 +22918,11 @@
   ],
   "c8137b46c1c6": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "twinguard": {
@@ -22998,7 +22998,6 @@
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
-   "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
@@ -23228,7 +23227,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -23325,17 +23323,21 @@
   ],
   "df0773cc99f5": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23409,7 +23411,6 @@
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
-   "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
@@ -23639,7 +23640,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -23808,7 +23808,6 @@
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
-   "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
@@ -24038,7 +24037,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -24135,9 +24133,11 @@
   ],
   "ea21ae12d7ba": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "vault": {
@@ -24145,7 +24145,8 @@
    "boots_steel",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24402,7 +24403,6 @@
    "scabbard_dagger_elven_l",
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
@@ -24672,7 +24672,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -24896,7 +24895,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -25113,9 +25111,11 @@
   ],
   "f0aaa5871baf": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "walk_bow": {
@@ -25921,7 +25921,6 @@
    "dagger_adamantium",
    "dagger_daedric",
    "dagger_dwarven",
-   "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
    "dagger_mithril",
@@ -26146,7 +26145,6 @@
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
    "scabbard_dagger_orcish",
-   "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel",
@@ -26254,9 +26252,11 @@
   ],
   "cc97d6d9a937": [
    "boots_steel",
+   "dagger_ebony",
    "gauntlets_thieves",
    "helm_thieves",
-   "pauldrons_steel"
+   "pauldrons_steel",
+   "scabbard_dagger_orcish_l"
   ]
  },
  "warcry_bow": {

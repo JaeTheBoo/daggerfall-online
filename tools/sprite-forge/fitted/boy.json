@@ -477,7 +477,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "prop_broom",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -487,6 +486,8 @@
    "tall_boots",
    "vest"
   ],
-  "3bd4ecf371ce": []
+  "3bd4ecf371ce": [
+   "prop_broom"
+  ]
  }
 }

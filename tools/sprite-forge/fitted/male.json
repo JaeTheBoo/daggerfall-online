@@ -10,7 +10,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -275,7 +274,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
@@ -397,9 +395,11 @@
    "wrap_plated"
   ],
   "cb53813e096b": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ]
  },
@@ -717,6 +717,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "fbd776ce262a": [
@@ -1006,7 +1007,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
@@ -1907,6 +1907,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "f58e4a2583ed": [
@@ -2168,7 +2169,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -2235,6 +2235,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "cdc212493a0a": [
@@ -2497,7 +2498,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -2685,6 +2685,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "ef9403cf45c8": [
@@ -2946,7 +2947,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -3268,7 +3268,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -3333,14 +3332,17 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "b3e62325d2dc": [
@@ -3353,7 +3355,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -3652,7 +3653,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -4120,6 +4120,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "3a14bdcde2af": [
@@ -4377,7 +4378,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -4615,7 +4615,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -4914,7 +4913,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -5011,9 +5009,11 @@
    "wrap_plated"
   ],
   "c12ecafe74cc": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ]
  },
@@ -5273,7 +5273,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -5459,6 +5458,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ]
  },
@@ -5476,7 +5476,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -5794,7 +5793,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -6023,17 +6021,21 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "dc5e78406fe3": [
@@ -6046,7 +6048,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -6364,7 +6365,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -6644,7 +6644,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -6971,7 +6970,6 @@
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -7233,9 +7231,11 @@
    "wrap_plated"
   ],
   "cf86871f0b4a": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ]
  },
@@ -7282,9 +7282,11 @@
  },
  "fallen": {
   "9ef7a7f312f0": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "a805fe4435e4": [
@@ -7297,7 +7299,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -7624,7 +7625,6 @@
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -9940,6 +9940,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "e9e9b4cd5faa": [
@@ -10197,7 +10198,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -11737,9 +11737,11 @@
  },
  "hurt": {
   "980b5b2ee452": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "9af2daff6bd5": [
@@ -11752,7 +11754,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -12053,7 +12054,6 @@
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -12973,9 +12973,11 @@
  },
  "idle": {
   "87e1f6bba91c": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "e81f46247c88": [
@@ -12988,7 +12990,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -13287,7 +13288,6 @@
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -14254,7 +14254,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -14572,7 +14571,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -14801,9 +14799,11 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ]
  },
@@ -15147,7 +15147,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -15333,6 +15332,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ]
  },
@@ -15725,9 +15725,11 @@
  },
  "parry": {
   "2de141161334": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "ced8e4b3d297": [
@@ -15740,7 +15742,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -16039,7 +16040,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -16466,6 +16466,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "d7c339c87dec": [
@@ -16725,7 +16726,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
@@ -16842,6 +16842,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "a15e4f0a9d69": [
@@ -17101,7 +17102,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
@@ -17472,7 +17472,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -17658,6 +17657,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ]
  },
@@ -17919,7 +17919,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
@@ -18034,6 +18033,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ]
  },
@@ -18042,6 +18042,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "6f6e6797252a": [
@@ -18301,7 +18302,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
@@ -19660,7 +19660,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -19978,7 +19977,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -20251,9 +20249,11 @@
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ]
  },
@@ -20265,6 +20265,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "fe96252c9358": [
@@ -20522,7 +20523,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -21151,7 +21151,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -21451,7 +21450,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -21670,9 +21668,11 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ]
  },
@@ -21719,9 +21719,11 @@
  },
  "swing2h": {
   "89df409f8c6f": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "b5b68534b7ec": [
@@ -21734,7 +21736,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -22033,7 +22034,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -22132,9 +22132,11 @@
  },
  "thrust": {
   "88277e6e9dec": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "f78fd1d6d011": [
@@ -22147,7 +22149,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -22446,7 +22447,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
@@ -22554,6 +22554,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "fe591c07ea2a": [
@@ -22862,7 +22863,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -22953,6 +22953,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "cc2846b302b9": [
@@ -23261,7 +23262,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -23352,6 +23352,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "7e0401a6f902": [
@@ -23660,7 +23661,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
@@ -23751,6 +23751,7 @@
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "57237f5e90d4": [
@@ -24008,7 +24009,6 @@
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -24193,9 +24193,11 @@
  },
  "walk": {
   "609d37c2adb9": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "d773c7222f5d": [
@@ -24208,7 +24210,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -24507,7 +24508,6 @@
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
@@ -25424,9 +25424,11 @@
  },
  "warcry": {
   "0ab63d1e110b": [
+   "axe_ebony",
    "cuirass_silver",
    "face_silver",
    "greaves_silver",
+   "scabbard_sword_l",
    "under_orcish"
   ],
   "39c1917ff8dc": [
@@ -25439,7 +25441,6 @@
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
-   "axe_ebony",
    "axe_elven",
    "axe_iron",
    "axe_mithril",
@@ -25738,7 +25739,6 @@
    "scabbard_greatsword",
    "scabbard_pistolet_l",
    "scabbard_sword",
-   "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
