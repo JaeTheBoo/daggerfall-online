@@ -82,6 +82,7 @@ test('gs ally hunt: a held ally’s blow at a layout foe is the server’s roll,
   assert.equal(foes.swing(other, readGsSwing({ t: 'swing', i: ally.i, fo: 0 }), 9000), null, 'only its asker’s page says its blow came due');
   // a hostile held foe swings at no foe of its own side, and an ally at no held foe through `fo`
   const rat = await foes.askStand(seat, ask(2, by(spot, 0, -1)), 1000).stood;
+  assert.deepEqual(heldAllies(foes), [ally], 'a hostile held foe is hunted by no foe of its side');
   assert.equal(foes.swing(seat, readGsSwing({ t: 'swing', i: rat.i, fo: 0 }), 9000), null);
   assert.equal(foes.swing(seat, readGsSwing({ t: 'swing', i: ally.i, fo: rat.i, xs: 1 }), 9000), null, 'a held foe is named by `at`');
   assert.equal(foes.swing(seat, readGsSwing({ t: 'swing', i: ally.i, fo: 1 }), 9000), null, 'a dead foe');
@@ -96,15 +97,31 @@ test('gs ally hunt: a held ally’s blow at a layout foe is the server’s roll,
   foes.nowMs = 20_000;
   seatFrame({ get: () => ({ foes }) }, seat, JSON.stringify({ t: 'swing', i: ally.i, fo: 0 }));
   assert.equal(mauls(seat)[0]?.d, 4, 'read and rolled');
+  // a rest's encounter of the server's own is named by its own number with `xs`, and the verdict names it so
+  const enc = await foes.askStand(seat, ask(3, by(spot, 0.8, 0.8), { led: false }), 1000).stood;
+  assert.ok(enc && enc.enc && !enc.led, 'a rest’s encounter whose brain the server runs');
+  enc.ai.feet.splice(0, 3, ...by(spot, 0.8, 0.8));
+  const encHealth = enc.entity.health;
+  const encMaul = foes.swing(seat, readGsSwing({ t: 'swing', i: ally.i, fo: enc.i, xs: 1 }), 30_000);
+  assert.deepEqual(encMaul, { t: 'maul', i: ally.i, fo: enc.i, xs: 1, d: 4 });
+  assert.deepEqual([enc.entity.health, enc.allyBy], [encHealth - 4, ally], 'the encounter took the blow, not a layout foe of its number');
+  assert.deepEqual(readGsMaul(encMaul), { i: ally.i, fo: enc.i, xs: true, d: 4, far: false }, 'its page finds it among the rest’s');
 });
 
 test('gs ally hunt: a layout foe hunts a held ally nearer than the seat, and its blow at the ally is the server’s roll on the ally’s sheet, told to the ally’s page', { skip }, async (t) => {
   rollsAre(t, 3);
-  const { foes, f, seat, ally } = await fight();
+  const { foes, f, seat, ally, spot } = await fight();
   assert.deepEqual(heldAllies(foes), [ally], 'the room’s held allies');
   const before = ally.entity.health;
   const players = new Map([[seat.account, seat]]);
   let now = 2000;
+  // the ally far off first: the foe hunts the seat, and then turns from it to the ally
+  ally.ai.feet.splice(0, 3, ...by(spot, 20));
+  foes.step((now += 50), players);
+  assert.deepEqual([f.huntAlly, f.target], [null, seat]);
+  ally.ai.feet.splice(0, 3, ...by(spot, 0.8));
+  foes.step((now += 50), players);
+  assert.deepEqual([f.huntAlly === ally, f.target, foes._record(f, now, true).g], [true, null, ''], 'the seat is its target no more, and no page turns its puppet on the seat');
   for (let k = 0; k < 400 && !mauls(seat).length; k++) foes.step((now += 50), players);
   assert.deepEqual([f.huntAlly === ally, f.target, f.scope === ally, f.mindOf === ally], [true, null, true, true], 'it hunts the ally, not the seat, with its memory of the ally');
   const maul = mauls(seat)[0];

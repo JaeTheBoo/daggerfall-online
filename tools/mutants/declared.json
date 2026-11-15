@@ -1620,7 +1620,9 @@
   "new": "",
   "tests": [
    "test/server/gameserver_allyhunt.test.js"
-  ]
+  ],
+  "equivalent": true,
+  "why": "Without the early return, a second step on the same ally puts the ally's memory into its own slot and loads it straight back, so the brain's memory is the same either way."
  },
  {
   "name": "ALLYHUNT-wire-a-swing-at-the-servers-own-unread",
