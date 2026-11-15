@@ -146792,28 +146792,6 @@
        33,
        138
       ]
-     },
-     "death": {
-      "cell": [
-       225,
-       119
-      ],
-      "frames": 6,
-      "root": [
-       112,
-       103
-      ]
-     },
-     "fallen": {
-      "cell": [
-       225,
-       52
-      ],
-      "frames": 1,
-      "root": [
-       112,
-       34
-      ]
      }
     },
     "casual_cloak_short_plated": {
@@ -225991,26 +225969,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -226019,12 +225996,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "casual_cloak_short_plated": [
      "walk",
