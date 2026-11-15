@@ -2727,7 +2727,10 @@
   ]
  },
  "braceshot": {
-  "34ea586bcbed": [],
+  "34ea586bcbed": [
+   "sheath_dagger_dwarven_l",
+   "top"
+  ],
   "e87747f68c34": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2998,7 +3001,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -3035,7 +3037,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
@@ -3060,7 +3061,10 @@
   ]
  },
  "bracewalk": {
-  "595256e52960": [],
+  "595256e52960": [
+   "sheath_dagger_dwarven_l",
+   "top"
+  ],
   "9c667722981c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3331,7 +3335,6 @@
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
@@ -3368,7 +3371,6 @@
    "toga",
    "toga_drape",
    "toga_plated",
-   "top",
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
