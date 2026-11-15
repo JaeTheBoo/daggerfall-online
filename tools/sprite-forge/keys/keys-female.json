@@ -12022,7 +12022,7 @@
  "hair_tails_cloaked_hurt_staff": {"key":"6cd5495a1e58db652242b466","cell":[[117,106],[58,104]]},
  "hair_tails_cloaked_idle": {"key":"466ded50ac3ae7b836e812be","cell":[[63,113],[31,110]]},
  "hair_tails_cloaked_idle_bow": {"key":"e03c52b0844cc7485a875d00","cell":[[65,113],[32,110]]},
- "hair_tails_cloaked_idle_staff": {"key":"696ae79b1426198d8b01a7fb","cell":[[87,113],[43,109]]},
+ "hair_tails_cloaked_idle_staff": {"key":"9c8eaebdcda9dc4cd4e22a9a","cell":[[87,113],[43,109]]},
  "hair_tails_cloaked_juggle": {"key":"600ddea3d8b606fb150050b6","cell":[[61,113],[30,111]]},
  "hair_tails_cloaked_jump": {"key":"95975901058e9345c99ff74f","cell":[[113,116],[56,113]]},
  "hair_tails_cloaked_kneel": {"key":"57fcaefe0eaaab8f28669b1f","cell":[[79,85],[39,82]]},

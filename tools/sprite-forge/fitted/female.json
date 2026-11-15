@@ -14087,7 +14087,9 @@
   "6f3eb095c020": []
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "hair_tails_cloaked"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14253,7 +14255,6 @@
    "hair_short_plated",
    "hair_short_plated_cloaked",
    "hair_tails",
-   "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
    "helm",
