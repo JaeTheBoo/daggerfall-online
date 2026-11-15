@@ -2,7 +2,8 @@
  "attack_axe": {
   "721ec7148ab1": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -289,7 +290,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -682,7 +682,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -721,13 +720,16 @@
   ],
   "94050953c0b3": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "staff_silver"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sword_elven"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -1026,7 +1028,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -1067,7 +1068,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -1153,7 +1153,9 @@
  "block": {
   "4bc4bf9eb9a9": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "shield_tower_orcish",
+   "sword_elven"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1476,7 +1478,6 @@
    "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
-   "shield_tower_orcish",
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
@@ -1505,7 +1506,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -1545,7 +1545,8 @@
  "bow": {
   "7ee6c56825c3": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1827,7 +1828,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -2274,7 +2274,9 @@
  "bracerun": {
   "d86bc5c5894d": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2579,7 +2581,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -2590,7 +2591,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -3748,7 +3748,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -3761,7 +3760,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -3811,7 +3809,9 @@
   ],
   "f659c465e880": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "staff_silver",
+   "sword_elven"
   ]
  },
  "breathe_bow": {
@@ -4490,7 +4490,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -4501,7 +4500,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -4641,7 +4639,9 @@
   ],
   "d374dc3b2496": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler"
   ]
  },
  "charm": {
@@ -4694,7 +4694,9 @@
  "chop": {
   "22c3e1a03739": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "staff_silver",
+   "sword_elven"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -5048,7 +5050,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -5061,7 +5062,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -5113,7 +5113,9 @@
  "climb": {
   "7853f773f540": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5413,7 +5415,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -5424,7 +5425,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -5936,7 +5936,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -5947,7 +5946,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -6057,7 +6055,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -6074,7 +6071,6 @@
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
-   "sword_elven",
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
@@ -6131,7 +6127,11 @@
   ],
   "9c9cd1cb3fa1": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler",
+   "staff_silver",
+   "sword_elven"
   ]
  },
  "crouch_walk": {
@@ -6506,7 +6506,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -6517,7 +6516,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -6627,7 +6625,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -6644,7 +6641,6 @@
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
-   "sword_elven",
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
@@ -6701,7 +6697,11 @@
   ],
   "fcdcfc6301cf": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler",
+   "staff_silver",
+   "sword_elven"
   ]
  },
  "dance": {
@@ -6752,7 +6752,12 @@
  "death": {
   "ae38a231f726": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler",
+   "shield_tower_orcish",
+   "staff_silver",
+   "sword_elven"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -7134,7 +7139,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -7145,7 +7149,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -7228,7 +7231,6 @@
    "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
-   "shield_tower_orcish",
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
@@ -7299,7 +7301,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -7312,7 +7313,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -7788,7 +7788,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -7799,7 +7798,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -7882,7 +7880,6 @@
    "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
-   "shield_tower_orcish",
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
@@ -7953,7 +7950,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -7966,7 +7962,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -8016,7 +8011,12 @@
   ],
   "b5cf31265077": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler",
+   "shield_tower_orcish",
+   "staff_silver",
+   "sword_elven"
   ]
  },
  "gesture": {
@@ -8386,7 +8386,6 @@
    "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
-   "shield_tower_orcish",
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
@@ -8415,7 +8414,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -8454,7 +8452,9 @@
   ],
   "48698fee878d": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "shield_tower_orcish",
+   "sword_elven"
   ]
  },
  "gunready": {
@@ -9072,7 +9072,9 @@
  "gunrun": {
   "7cbaf511a6cb": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9360,7 +9362,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -9371,7 +9372,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -10112,7 +10112,9 @@
  "hang": {
   "8c1599982389": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10412,7 +10414,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -10423,7 +10424,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -10898,7 +10898,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -10909,7 +10908,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -11047,7 +11045,9 @@
   ],
   "c7f0f8e07691": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler"
   ]
  },
  "horseidle": {
@@ -11342,7 +11342,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -11353,7 +11352,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -11491,13 +11489,17 @@
   ],
   "4fbcaae78a7c": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler"
   ]
  },
  "horsewalk": {
   "70b676917710": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11790,7 +11792,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -11801,7 +11802,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -11941,7 +11941,10 @@
  "hurt": {
   "d70800b47753": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler",
+   "sword_elven"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12297,7 +12300,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -12308,7 +12310,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -12420,7 +12421,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -12750,7 +12750,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium",
@@ -12874,7 +12873,8 @@
   ],
   "4fd438e367f5": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril"
   ]
  },
  "hurt_staff": {
@@ -13150,7 +13150,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -13189,7 +13188,8 @@
   ],
   "ecf0ee16e9ab": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "staff_silver"
   ]
  },
  "idle": {
@@ -13545,7 +13545,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -13556,7 +13555,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -13668,7 +13666,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -13716,7 +13713,10 @@
   ],
   "a218c694ec9c": [
    "casual_dress_plated",
-   "hair_short"
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler",
+   "sword_elven"
   ]
  },
  "idle_bow": {
@@ -13784,7 +13784,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -14000,7 +13999,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium",
@@ -14123,12 +14121,16 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "staff_silver"
   ],
   "977d439dfd97": [
    "anticlere_surcoat",
@@ -14174,7 +14176,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -14403,7 +14404,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -14489,7 +14489,12 @@
  },
  "jump": {
   "30c6916ff8c9": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler",
+   "staff_silver",
+   "sword_elven"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14546,7 +14551,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -14863,7 +14867,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -14874,7 +14877,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -14984,7 +14986,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -15001,7 +15002,6 @@
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
-   "sword_elven",
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
@@ -15153,7 +15153,10 @@
  },
  "mantle": {
   "550cfaf8ba65": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15199,7 +15202,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -15454,7 +15456,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -15465,7 +15466,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -15604,7 +15604,10 @@
  },
  "march": {
   "85f67ae39cb3": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "shield_tower_orcish",
+   "sword_elven"
   ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
@@ -15650,7 +15653,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -15928,7 +15930,6 @@
    "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
-   "shield_tower_orcish",
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
@@ -15957,7 +15958,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -16051,7 +16051,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -16349,7 +16348,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -16362,7 +16360,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -16411,7 +16408,10 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "staff_silver",
+   "sword_elven"
   ]
  },
  "parry_bow": {
@@ -16479,7 +16479,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -16742,12 +16741,15 @@
    "wrap_plated"
   ],
   "4a8723633048": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -16793,7 +16795,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -17017,7 +17018,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -17172,7 +17172,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -17396,7 +17395,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -17506,12 +17504,17 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17557,7 +17560,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -17815,7 +17817,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -17826,7 +17827,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -17965,7 +17965,9 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18011,7 +18013,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -18235,7 +18236,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -18390,7 +18390,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -18614,7 +18613,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -18724,11 +18722,14 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril"
   ]
  },
  "play_flute": {
   "72e8db036753": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "d00923ffaee3": [
@@ -18775,7 +18776,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -19034,6 +19034,7 @@
  },
  "play_lute": {
   "24e817ffc740": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "4d8a17a2fee4": [
@@ -19080,7 +19081,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -19382,7 +19382,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -19639,6 +19638,7 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
@@ -19687,7 +19687,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -19944,6 +19943,7 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
+   "casual_dress_plated",
    "hair_short"
   ]
  },
@@ -20048,7 +20048,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -20365,7 +20364,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -20376,7 +20374,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -20459,7 +20456,6 @@
    "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
-   "shield_tower_orcish",
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
@@ -20530,7 +20526,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -20547,7 +20542,6 @@
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
-   "sword_elven",
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
@@ -20603,7 +20597,13 @@
    "wrap_plated"
   ],
   "b804342195f0": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler",
+   "shield_tower_orcish",
+   "staff_silver",
+   "sword_elven"
   ]
  },
  "serve": {
@@ -20654,7 +20654,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -20909,7 +20908,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -20920,7 +20918,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -21057,7 +21054,10 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler"
   ]
  },
  "sit": {
@@ -21068,7 +21068,10 @@
  },
  "slash": {
   "33462e2b6e62": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "shield_tower_orcish",
+   "sword_elven"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21114,7 +21117,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -21392,7 +21394,6 @@
    "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
-   "shield_tower_orcish",
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
@@ -21421,7 +21422,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -21562,7 +21562,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -21861,7 +21860,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -21872,7 +21870,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -21983,7 +21980,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -21996,7 +21992,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -22045,7 +22040,12 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler",
+   "staff_silver",
+   "sword_elven"
   ]
  },
  "sweep": {
@@ -22096,7 +22096,10 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "staff_silver",
+   "sword_elven"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22153,7 +22156,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -22451,7 +22453,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -22464,7 +22465,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -22569,7 +22569,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -22834,7 +22833,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
@@ -22873,7 +22871,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -22886,7 +22883,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -22935,7 +22931,11 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "staff_silver",
+   "sword_elven"
   ]
  },
  "twinguard": {
@@ -22983,7 +22983,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -23295,7 +23294,6 @@
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
-   "sword_elven",
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
@@ -23340,12 +23338,16 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sword_elven"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sword_elven"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23391,7 +23393,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -23703,7 +23704,6 @@
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
-   "sword_elven",
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
@@ -23793,7 +23793,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -24105,7 +24104,6 @@
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
-   "sword_elven",
    "sword_elven_l",
    "sword_iron",
    "sword_iron_l",
@@ -24150,12 +24148,17 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sword_elven"
   ]
  },
  "vault": {
   "91eb88113a05": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24201,7 +24204,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -24456,7 +24458,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -24467,7 +24468,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -24660,7 +24660,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -24958,7 +24957,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -24969,7 +24967,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -25081,7 +25078,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -25128,7 +25124,11 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler",
+   "sword_elven"
   ]
  },
  "walk_bow": {
@@ -25196,7 +25196,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -25412,7 +25411,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium",
@@ -25535,12 +25533,16 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "staff_silver"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25586,7 +25588,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -25815,7 +25816,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -25909,7 +25909,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -26207,7 +26206,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -26220,7 +26218,6 @@
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
-   "sword_elven",
    "sword_iron",
    "sword_mithril",
    "sword_orcish",
@@ -26269,11 +26266,15 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "staff_silver",
+   "sword_elven"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
+   "casual_dress_plated",
    "hair_short"
   ],
   "e03bfbaabf09": [
@@ -26340,7 +26341,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -26648,7 +26648,6 @@
    "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
-   "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
    "champion_straps",
@@ -26897,7 +26896,6 @@
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
-   "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
@@ -26908,7 +26906,6 @@
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
-   "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
@@ -27032,7 +27029,10 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
-   "hair_short"
+   "casual_dress_plated",
+   "hair_short",
+   "sheath_crossbow_mithril",
+   "sheath_crossbow_steel_buckler"
   ]
  }
 }
