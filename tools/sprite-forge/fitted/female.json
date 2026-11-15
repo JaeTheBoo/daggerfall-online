@@ -21068,8 +21068,10 @@
  },
  "slash": {
   "33462e2b6e62": [
+   "dagger_iron",
    "plain_robes_hooded",
    "priestess_robes_drape",
+   "shield_round_silver",
    "straps_disc"
   ],
   "ce6e7024c6a1": [
@@ -21144,7 +21146,6 @@
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
-   "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
@@ -21384,7 +21385,6 @@
    "shield_round_mithril",
    "shield_round_orcish",
    "shield_round_plain",
-   "shield_round_silver",
    "shield_round_steel",
    "shield_tower_adamantium",
    "shield_tower_daedric",
@@ -21590,7 +21590,6 @@
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
-   "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
@@ -21848,7 +21847,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -21890,7 +21888,6 @@
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
-   "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
@@ -21928,7 +21925,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -22043,8 +22039,12 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
+   "dagger_iron",
    "plain_robes_hooded",
    "priestess_robes_drape",
+   "sheath_crossbow_dwarven_round",
+   "sheath_dagger_orcish_l",
+   "slung_shield_buckler_adamantium",
    "straps_disc"
   ]
  },
@@ -22096,8 +22096,10 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
+   "dagger_iron",
    "plain_robes_hooded",
    "priestess_robes_drape",
+   "sheath_dagger_orcish_l",
    "straps_disc"
   ],
   "c0f7abf9d6f9": [
@@ -22183,7 +22185,6 @@
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
-   "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
@@ -22423,7 +22424,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
-   "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
@@ -22597,7 +22597,6 @@
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
-   "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
@@ -22843,7 +22842,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
-   "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
@@ -22933,8 +22931,10 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
+   "dagger_iron",
    "plain_robes_hooded",
    "priestess_robes_drape",
+   "sheath_dagger_orcish_l",
    "straps_disc"
   ]
  },
@@ -23013,10 +23013,8 @@
    "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
-   "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
-   "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
@@ -23259,7 +23257,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
-   "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
@@ -23338,15 +23335,21 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "dagger_ebony_l",
+   "dagger_iron",
    "plain_robes_hooded",
    "priestess_robes_drape",
+   "sheath_dagger_orcish_l",
    "straps_disc"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
+   "dagger_ebony_l",
+   "dagger_iron",
    "plain_robes_hooded",
    "priestess_robes_drape",
+   "sheath_dagger_orcish_l",
    "straps_disc"
   ],
   "44a40a4d1720": [
@@ -23423,10 +23426,8 @@
    "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
-   "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
-   "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
@@ -23669,7 +23670,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
-   "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
@@ -23823,10 +23823,8 @@
    "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
-   "dagger_ebony_l",
    "dagger_elven",
    "dagger_elven_l",
-   "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
    "dagger_mithril_l",
@@ -24069,7 +24067,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
-   "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
@@ -24148,8 +24145,11 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "dagger_ebony_l",
+   "dagger_iron",
    "plain_robes_hooded",
    "priestess_robes_drape",
+   "sheath_dagger_orcish_l",
    "straps_disc"
   ]
  },
@@ -24157,6 +24157,9 @@
   "91eb88113a05": [
    "plain_robes_hooded",
    "priestess_robes_drape",
+   "sheath_crossbow_dwarven_round",
+   "sheath_dagger_orcish_l",
+   "slung_shield_buckler_adamantium",
    "straps_disc"
   ],
   "b5d1f95a1dd8": [
@@ -24445,7 +24448,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -24487,7 +24489,6 @@
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
-   "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
@@ -24525,7 +24526,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -24688,7 +24688,6 @@
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
-   "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
@@ -24945,7 +24944,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -24987,7 +24985,6 @@
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
-   "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
@@ -25025,7 +25022,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -25126,8 +25122,12 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
+   "dagger_iron",
    "plain_robes_hooded",
    "priestess_robes_drape",
+   "sheath_crossbow_dwarven_round",
+   "sheath_dagger_orcish_l",
+   "slung_shield_buckler_adamantium",
    "straps_disc"
   ]
  },
@@ -25429,7 +25429,6 @@
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
-   "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
@@ -25453,7 +25452,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -25535,6 +25533,8 @@
   "e61815c64dc6": [
    "plain_robes_hooded",
    "priestess_robes_drape",
+   "sheath_dagger_orcish_l",
+   "slung_shield_buckler_adamantium",
    "straps_disc"
   ]
  },
@@ -25937,7 +25937,6 @@
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
-   "dagger_iron",
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
@@ -26177,7 +26176,6 @@
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
-   "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
@@ -26267,8 +26265,10 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
+   "dagger_iron",
    "plain_robes_hooded",
    "priestess_robes_drape",
+   "sheath_dagger_orcish_l",
    "straps_disc"
   ]
  },
@@ -26884,7 +26884,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -26951,7 +26950,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "slung_shield_buckler_adamantium",
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
@@ -27032,6 +27030,8 @@
   "f8e80bbf79ef": [
    "plain_robes_hooded",
    "priestess_robes_drape",
+   "sheath_crossbow_dwarven_round",
+   "slung_shield_buckler_adamantium",
    "straps_disc"
   ]
  }
