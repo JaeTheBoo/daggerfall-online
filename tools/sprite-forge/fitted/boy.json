@@ -267,18 +267,19 @@
   ]
  },
  "kneel": {
-  "acfa2b1f0d94": [],
+  "acfa2b1f0d94": [
+   "belt",
+   "formal_cloak_drape"
+  ],
   "bc949476b59d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
    "shirt_long_round",
@@ -292,18 +293,19 @@
   ]
  },
  "lean_cane": {
-  "897a4e75f67e": [],
+  "897a4e75f67e": [
+   "belt",
+   "formal_cloak_drape"
+  ],
   "8c2b02d273dd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
    "prop_cane",
@@ -318,11 +320,13 @@
   ]
  },
  "play_flute": {
-  "3f4b5e2a6bdc": [],
+  "3f4b5e2a6bdc": [
+   "belt",
+   "formal_cloak_drape"
+  ],
   "b1145a71f92d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
@@ -330,7 +334,6 @@
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "flute",
-   "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
    "shirt_long_round",
@@ -344,18 +347,19 @@
   ]
  },
  "play_lute": {
-  "a44a9b3495c7": [],
+  "a44a9b3495c7": [
+   "belt",
+   "formal_cloak_drape"
+  ],
   "b21cad542174": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
    "lute",
@@ -373,14 +377,12 @@
   "50ffd5d0bdbc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
    "recorder",
@@ -393,7 +395,10 @@
    "tall_boots",
    "vest"
   ],
-  "e9f985599761": []
+  "e9f985599761": [
+   "belt",
+   "formal_cloak_drape"
+  ]
  },
  "play_tambourine": {
   "77cbd218dd2b": [
