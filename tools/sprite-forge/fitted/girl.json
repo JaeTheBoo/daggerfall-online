@@ -420,7 +420,9 @@
   "c3481ed17786": []
  },
  "smith": {
-  "11ccb656b93d": [],
+  "11ccb656b93d": [
+   "prop_anvil"
+  ],
   "35447f30898a": [
    "belt",
    "boots",
@@ -436,7 +438,6 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_anvil",
    "prop_hammer",
    "shirt_long_round",
    "shirt_short_round",

@@ -13875,7 +13875,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -13890,7 +13889,8 @@
    "armbands",
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ]
  },
  "idle_staff": {
@@ -14185,7 +14185,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -14199,7 +14198,8 @@
   "8579bc792d24": [
    "armbands",
    "formal_cloak_plated_skirted",
-   "pauldrons_ebony"
+   "pauldrons_ebony",
+   "under_mithril"
   ]
  },
  "juggle": {
@@ -14777,7 +14777,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -14804,6 +14803,7 @@
    "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain",
+   "under_mithril",
    "warhammer_silver"
   ]
  },
@@ -15317,7 +15317,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -15333,7 +15332,8 @@
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
    "sheath_staff_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ]
  },
  "march": {
@@ -15706,7 +15706,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -15720,7 +15719,8 @@
   "a6cc1b050d80": [
    "armbands",
    "formal_cloak_plated_skirted",
-   "pauldrons_ebony"
+   "pauldrons_ebony",
+   "under_mithril"
   ]
  },
  "parry": {
@@ -15728,6 +15728,7 @@
    "armbands",
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
+   "under_mithril",
    "warhammer_silver"
   ],
   "ced8e4b3d297": [
@@ -16115,7 +16116,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -16140,7 +16140,8 @@
   "b3c4e9347098": [
    "armbands",
    "formal_cloak_plated_skirted",
-   "pauldrons_ebony"
+   "pauldrons_ebony",
+   "under_mithril"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
@@ -16449,7 +16450,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -16466,7 +16466,8 @@
    "armbands",
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16825,7 +16826,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -16842,7 +16842,8 @@
    "armbands",
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -17201,7 +17202,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -17642,7 +17642,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -17658,7 +17657,8 @@
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
    "sheath_staff_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ]
  },
  "pistolshot": {
@@ -18019,7 +18019,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -18034,7 +18033,8 @@
    "armbands",
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ]
  },
  "pistolwalk": {
@@ -18042,7 +18042,8 @@
    "armbands",
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18401,7 +18402,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -18417,7 +18417,8 @@
   "038105065a7c": [
    "armbands",
    "formal_cloak_plated_skirted",
-   "pauldrons_ebony"
+   "pauldrons_ebony",
+   "under_mithril"
   ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
@@ -18700,7 +18701,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -18994,7 +18994,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -19008,7 +19007,8 @@
   "be984b07b23c": [
    "armbands",
    "formal_cloak_plated_skirted",
-   "pauldrons_ebony"
+   "pauldrons_ebony",
+   "under_mithril"
   ]
  },
  "play_recorder": {
@@ -19293,7 +19293,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -19307,7 +19306,8 @@
   "ef27fd77abbb": [
    "armbands",
    "formal_cloak_plated_skirted",
-   "pauldrons_ebony"
+   "pauldrons_ebony",
+   "under_mithril"
   ]
  },
  "play_tambourine": {
@@ -19592,7 +19592,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -19606,7 +19605,8 @@
   "d6e9bcf6edb6": [
    "armbands",
    "formal_cloak_plated_skirted",
-   "pauldrons_ebony"
+   "pauldrons_ebony",
+   "under_mithril"
   ]
  },
  "pray": {
@@ -20227,7 +20227,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -20254,6 +20253,7 @@
    "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain",
+   "under_mithril",
    "warhammer_silver"
   ]
  },
@@ -20266,7 +20266,8 @@
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
    "sheath_staff_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20693,7 +20694,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -20715,7 +20715,8 @@
   "0cbd10c22e0a": [
    "armbands",
    "formal_cloak_plated_skirted",
-   "pauldrons_ebony"
+   "pauldrons_ebony",
+   "under_mithril"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -21086,7 +21087,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -21647,7 +21647,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -21673,6 +21672,7 @@
    "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain",
+   "under_mithril",
    "warhammer_silver"
   ]
  },
@@ -21722,6 +21722,7 @@
    "armbands",
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
+   "under_mithril",
    "warhammer_silver"
   ],
   "b5b68534b7ec": [
@@ -22109,7 +22110,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -22135,6 +22135,7 @@
    "armbands",
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
+   "under_mithril",
    "warhammer_silver"
   ],
   "f78fd1d6d011": [
@@ -22528,7 +22529,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -22554,7 +22554,8 @@
    "armbands",
    "dagger_steel_l",
    "formal_cloak_plated_skirted",
-   "pauldrons_ebony"
+   "pauldrons_ebony",
+   "under_mithril"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22936,7 +22937,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -22953,7 +22953,8 @@
    "armbands",
    "dagger_steel_l",
    "formal_cloak_plated_skirted",
-   "pauldrons_ebony"
+   "pauldrons_ebony",
+   "under_mithril"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23335,7 +23336,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -23352,7 +23352,8 @@
    "armbands",
    "dagger_steel_l",
    "formal_cloak_plated_skirted",
-   "pauldrons_ebony"
+   "pauldrons_ebony",
+   "under_mithril"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23734,7 +23735,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -23752,7 +23752,8 @@
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
    "sheath_staff_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24179,7 +24180,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -24198,6 +24198,7 @@
    "pauldrons_ebony",
    "sheath_staff_ebony",
    "slung_shield_tower_plain",
+   "under_mithril",
    "warhammer_silver"
   ],
   "d773c7222f5d": [
@@ -24691,7 +24692,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -24717,7 +24717,8 @@
    "armbands",
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -25101,7 +25102,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -25117,7 +25117,8 @@
   "3fd93f1d2e62": [
    "armbands",
    "formal_cloak_plated_skirted",
-   "pauldrons_ebony"
+   "pauldrons_ebony",
+   "under_mithril"
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
@@ -25410,7 +25411,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -25427,6 +25427,7 @@
    "armbands",
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
+   "under_mithril",
    "warhammer_silver"
   ],
   "39c1917ff8dc": [
@@ -25814,7 +25815,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -26143,7 +26143,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -26157,7 +26156,8 @@
   "b763902ca1ec": [
    "armbands",
    "formal_cloak_plated_skirted",
-   "pauldrons_ebony"
+   "pauldrons_ebony",
+   "under_mithril"
   ]
  },
  "xbowrun": {
@@ -26166,7 +26166,8 @@
    "formal_cloak_plated_skirted",
    "pauldrons_ebony",
    "sheath_staff_ebony",
-   "slung_shield_tower_plain"
+   "slung_shield_tower_plain",
+   "under_mithril"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26574,7 +26575,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
