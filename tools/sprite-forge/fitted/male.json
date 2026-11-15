@@ -16149,7 +16149,10 @@
  "parry_bow": {
   "b3c4e9347098": [
    "bow_long_elven",
-   "cuirass"
+   "cuirass",
+   "eodoric_plated",
+   "shirt_long_v",
+   "tall_boots"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
@@ -16252,7 +16255,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -16425,7 +16427,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -16442,7 +16443,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",
@@ -16474,7 +16474,10 @@
  "pistolready": {
   "1d545656b352": [
    "cuirass",
-   "slung_shield_kite_iron"
+   "eodoric_plated",
+   "shirt_long_v",
+   "slung_shield_kite_iron",
+   "tall_boots"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16552,7 +16555,6 @@
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
-   "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
@@ -16758,7 +16760,6 @@
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
-   "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
@@ -16818,7 +16819,6 @@
    "straps",
    "straps_cross",
    "straps_disc",
-   "tall_boots",
    "tights",
    "toga",
    "toga_drape",

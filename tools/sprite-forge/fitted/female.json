@@ -22077,10 +22077,8 @@
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
-   "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priestess_robes",
-   "priestess_robes_drape",
    "prop_broom",
    "sandals",
    "shirt_long_deep",
@@ -22091,7 +22089,10 @@
    "tights",
    "vest"
   ],
-  "935fcebc7e47": []
+  "935fcebc7e47": [
+   "plain_robes_hooded",
+   "priestess_robes_drape"
+  ]
  },
  "swing2h": {
   "b9a8a6eb15aa": [],
