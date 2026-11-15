@@ -86,17 +86,21 @@ levels, the arena, Abyss Hollows and palaces have no heart.
 
 ### The director
 
-The director runs only where this machine runs the foes: offline, or the room's host. It moves foes only by their
-motors' own doors (`walkTo`, `makeHostileToPlayer`), and every walk it starts it also ends:
+The director runs only where this machine runs the foes: offline, or the room's host. A made level and the arena have
+none. It watches every player in the room, reading the others twice a second. It moves foes only by their motors' own
+doors (`walkTo`, `makeHostileToPlayer`), and every walk it starts it also ends:
 
 - **Noise.** A blow or a death is heard by idle foes within 24 m of walking (20 m in a straight line, one floor). They
-  walk to look. With no navmesh, only through open air within 12 m.
-- **Patrols.** In each block, at most two random-marker foes walk a round between markers within 25 m on their floor,
-  at half pace, only within 40 m of a player.
+  walk to look. At most eight paths are solved a frame, for the nearest foes first. With no navmesh, only through open
+  air within 12 m.
+- **Patrols.** In each block, at most two of the layout's random-marker foes walk a round between markers within 25 m
+  on their floor, at half pace, only within 40 m of a player. A round does not set out while a player is in sight.
 - **Kin.** Idle foes of the same kind within 8 m of a foe that has seen the player come to it.
-- **No pop-in.** A due respawn waits while a player within 40 m stands in the marker's block or has a clear line to it.
+- **No pop-in.** A due respawn waits while a player within 40 m stands in the marker's block, or a player within
+  100 m has a clear line to it.
 
-A walk ends on arrival, on a blow, after 20 s, or when the foe sees the player: its own senses take over.
+A walk ends on arrival, on a blow, after 20 s, or when the foe sees a player: its own senses take over, and its rounds
+rest for 10 s.
 
 ### Last fire
 

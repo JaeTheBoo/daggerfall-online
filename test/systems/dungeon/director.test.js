@@ -18,8 +18,14 @@ import {
   NOISE_OPEN_M,
   PATROL_PACE,
   WAKE_WALK_S,
+  RESPAWN_WATCH_M,
+  RESPAWN_SIGHT_M,
 } from '../../../src/systems/dungeon/directorLaw.js';
 import { directorPart } from '../../../src/scenes/dungeon/directorPart.js';
+import { arenaFloorLocation } from '../../../src/world/arena/arenaFloor.js';
+import { GATE_ARENA_LOCATION_ID } from '../../../src/world/gate/gateArena.js';
+import { trianglesToColliders } from '../../../src/ai/triRaster.js';
+import { buildNav, buildCompact, buildRegions, buildContours, buildPolyMesh, buildPolyMeshDetail, AGENT } from '../../../src/ai/nav/navmesh.js';
 import { setPref } from '../../../src/systems/uiPrefs.js';
 import { FEATURES } from '../../../src/systems/features.js';
 
@@ -73,11 +79,15 @@ test('the respawn\'s watch: a player in the marker\'s block, or with a clear lin
   assert.equal(respawnWatched(marker, [[RDB_SIDE + 5, 0, 10]], BLOCKS), false, 'the next block, no line');
   assert.equal(respawnWatched(marker, [[RDB_SIDE + 5, 0, 10]], BLOCKS, () => true), true, 'the next block, in sight');
   assert.equal(respawnWatched(marker, [[200, 0, 10]], BLOCKS, () => true), false, 'too far');
+  assert.equal(respawnWatched(marker, [[45 + RESPAWN_WATCH_M + 30, 0, 10]], BLOCKS, () => true), true, 'past the block\'s reach, a clear line still holds it');
+  assert.equal(respawnWatched(marker, [[45 + RESPAWN_SIGHT_M + 1, 0, 10]], BLOCKS, () => true), false, 'past sight, it comes back');
+  assert.equal(respawnWatched([10, 0, 10], [[10 + RESPAWN_WATCH_M + 1, 0, 10]], [{ originX: 0, originZ: 0, name: 'N0000001.RDB' }, { originX: RDB_SIDE, originZ: 0, name: 'N0000002.RDB' }]), false);
   assert.equal(respawnWatched(marker, [], BLOCKS), false);
 });
 
-/** A dungeon floor 120 m by 60 m, the api's doors the part reads, and foes on real motors. */
-function room(specs, { authority = true } = {}) {
+/** A dungeon floor 120 m by 60 m, the api's doors the part reads, and foes on real motors. `peers` the room's others
+ *  ({ id, feet }), counted as they are read; `layoutFoes` the layout's run; `navMesh` a baked one. */
+function room(specs, { authority = true, peers = [], layoutFoes = null, navMesh = null, location = { hasDungeon: true } } = {}) {
   const c = new Collider(() => -100);
   c.addMesh('dungeon', new Float32Array([-5, 0, -30, 115, 0, -30, 115, 0, 30, -5, 0, 30]), new Uint32Array([0, 1, 2, 0, 2, 3]), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
   const foes = specs.map(([x, y, z, extra = {}]) => ({
@@ -87,9 +97,17 @@ function room(specs, { authority = true } = {}) {
     dead: false,
     ai: new EnemyAI(c, [x, y, z], 0, { liveSpeed: 50, rolls: () => 0.5 }),
   }));
-  const api = { foes, collider: c, isAuthority: () => authority, navMesh: () => null, isPuppetFoe: (f) => !!f.puppet };
-  const part = directorPart({ plan, ctx: { api, blocks: [{ name: 'N0000001.RDB', originX: -5, originZ: -30 }, { name: 'N0000002.RDB', originX: -5 + RDB_SIDE, originZ: -30 }], peers: () => [] } });
-  return { part, foes, api };
+  const api = { foes, collider: c, isAuthority: () => authority, navMesh: () => navMesh, isPuppetFoe: (f) => !!f.puppet };
+  const reads = { peers: 0 };
+  const ctx = {
+    api,
+    location,
+    blocks: [{ name: 'N0000001.RDB', originX: -5, originZ: -30 }, { name: 'N0000002.RDB', originX: -5 + RDB_SIDE, originZ: -30 }],
+    peers: () => (reads.peers++, peers),
+    layoutFoes: layoutFoes == null ? undefined : () => layoutFoes,
+  };
+  const part = directorPart({ plan, ctx });
+  return { part, foes, api, reads };
 }
 
 test('the director: a blow is heard by the idle foes it reaches, who walk to look; the far, the other floor and the busy are not', () => {
@@ -106,8 +124,8 @@ test('the director: a blow is heard by the idle foes it reaches, who walk to loo
   assert.ok(r.foes[3].ai.walkGoal == null, 'another floor');
   assert.ok(r.foes[4].ai.walkGoal == null, 'one already hunting is not sent');
   assert.ok(r.foes[0].ai.walkGoal == null, 'the one struck is not sent to itself');
-  // the walk ends when the foe comes on the player in the open
-  r.part.frame(0.1, [10, 0, 0]);
+  // the walk ends when the foe comes on the player in the open, at its next look
+  r.part.frame(0.3, [10, 0, 0]);
   assert.ok(r.foes[1].ai.walkGoal == null, 'the player near and in the open: its own senses decide');
 });
 
@@ -175,10 +193,95 @@ test('the director runs only where the foes are run, never moves a puppet, holds
   setPref(DIRECTOR_PREF, true);
 });
 
+test('the director: a round never sets out under a player\'s eyes, and a foe that saw one rests from its rounds', () => {
+  setPref(DIRECTOR_PREF, true);
+  const r = room([[0, 0, 0], [12, 0, 0], [20, 0, 4]]);
+  r.part.frame(0.1, [30, 0, 20]);
+  const { foe, route } = r.part.state().routes[0];
+  const mob = r.foes[foe];
+  assert.ok(mob.ai.walkGoal, 'it set out');
+  // the player steps into the open beside it: the walk ends, and its rounds rest
+  const by = [mob.ai.feet[0] + 3, 0, mob.ai.feet[2]];
+  r.part.frame(0.3, by);
+  assert.equal(mob.ai.walkGoal, null, 'its own senses have it');
+  for (let t = 0; t < 8; t++) r.part.frame(0.5, [30, 0, 20]);
+  assert.equal(mob.ai.walkGoal, null, 'it does not set out again at once');
+  for (let t = 0; t < 14; t++) r.part.frame(0.5, [30, 0, 20]);
+  assert.deepEqual(mob.ai.walkGoal, route[1], 'rested, it walks its round again');
+  // a patrol a player stands beside does not set out at all
+  const s = room([[0, 0, 0], [12, 0, 0], [20, 0, 4]]);
+  assert.equal(s.part.state().routes, null, 'no rounds before the first frame');
+  const watched = patrolRoutes(plan, s.foes.map((f) => f.src), [{ name: 'N0000001.RDB', originX: -5, originZ: -30 }, { name: 'N0000002.RDB', originX: -5 + RDB_SIDE, originZ: -30 }])[0].foe;
+  s.part.frame(0.1, [s.foes[watched].ai.feet[0] + 2, 0, s.foes[watched].ai.feet[2]]);
+  assert.ok(s.foes[watched].ai.walkGoal == null, 'a player beside it: it stays');
+  assert.ok(!s.part.state().walks.some(([i]) => i === watched));
+});
+
+test('the director watches every player: a peer in sight ends a walk, a peer wakes the rounds near them, and the room is read twice a second', () => {
+  setPref(DIRECTOR_PREF, true);
+  const peer = { id: 'p2', feet: [100, 0, 0] };
+  const r = room([[0, 0, 0], [8, 0, 0]], { peers: [peer] });
+  const far = [100, 0, 25];
+  r.part.frame(0.1, far);
+  r.foes[0].entity.health = 20;
+  r.part.frame(0.1, far);
+  assert.ok(r.foes[1].ai.walkGoal, 'it comes to look');
+  peer.feet = [10, 0, 0];
+  r.part.frame(0.5, far);
+  assert.equal(r.foes[1].ai.walkGoal, null, 'the other player, near and in the open: its senses decide');
+  // rounds wake near a peer, with this machine's player far away
+  const q = room([[0, 0, 0], [12, 0, 0], [20, 0, 4]], { peers: [{ id: 'p2', feet: [30, 0, 20] }] });
+  q.part.frame(0.1, [110, 0, -25]);
+  assert.ok(q.part.state().walks.length >= 1, 'a patrol near the other player sets out');
+  const before = q.reads.peers;
+  for (let t = 0; t < 30; t++) q.part.frame(1 / 60, [110, 0, -25]);
+  assert.ok(q.reads.peers - before <= 2, `half a second of frames reads the room at most twice (${q.reads.peers - before})`);
+  assert.equal(q.part.respawnHeld({ src: { x: 30, y: 0, z: 18 } }), true, 'the other player holds a respawn they would watch');
+});
+
+test('the director\'s rounds are the layout\'s run alone; a made level and the arena have no director', () => {
+  setPref(DIRECTOR_PREF, true);
+  const r = room([[0, 0, 0], [12, 0, 0], [20, 0, 4], [6, 0, 2], [14, 0, -3]], { layoutFoes: 3 });
+  r.part.frame(0.1, [30, 0, 20]);
+  assert.ok(r.part.state().routes.length >= 1);
+  assert.ok(r.part.state().routes.every(({ foe }) => foe < 3), 'a foe past the run walks no round');
+  assert.ok(r.part.state().routes.every(({ route }) => route.every((p) => p[0] !== 6 && p[0] !== 14)), 'nor is a stop on one');
+  assert.deepEqual(r.part.state().routes, patrolRoutes(plan, r.foes.slice(0, 3).map((f) => f.src), [{ name: 'N0000001.RDB', originX: -5, originZ: -30 }, { name: 'N0000002.RDB', originX: -5 + RDB_SIDE, originZ: -30 }]));
+  const api = { foes: [] };
+  assert.equal(directorPart({ plan, ctx: { api, blocks: [], location: arenaFloorLocation() } }), null, 'the arena');
+  const court = { gate: 1, dungeon: { recordElement: { header: { locationId: GATE_ARENA_LOCATION_ID } } } };
+  assert.equal(directorPart({ plan, ctx: { api, blocks: [], location: court } }), null, 'the Burning Court, a made level');
+  assert.ok(directorPart({ plan, ctx: { api, blocks: [], location: { hasDungeon: true } } }), 'a dungeon has one');
+});
+
+test('a fight\'s noise solves at most eight paths a frame, for the nearest foes first', () => {
+  setPref(DIRECTOR_PREF, true);
+  const P = [],
+    I = [];
+  P.push(-5, 0, -30, 115, 0, -30, 115, 0, 30, -5, 0, 30);
+  I.push(0, 2, 1, 0, 3, 2);
+  const cols = trianglesToColliders(P, I, { cs: AGENT.cs });
+  const chf = buildCompact(buildNav(cols, AGENT), AGENT);
+  buildRegions(chf, { anchor: { x: 0, z: 0 } });
+  buildContours(chf);
+  buildPolyMesh(chf);
+  buildPolyMeshDetail(chf, cols);
+  const specs = [[0, 0, 0]];
+  for (let k = 12; k >= 1; k--) specs.push([k * 1.5, 0, 2]);   // the farthest first in the list
+  const r = room(specs, { navMesh: chf });
+  const player = [100, 0, 25];
+  r.part.frame(0.1, player);
+  r.foes[0].entity.health = 20;
+  r.part.frame(0.1, player);
+  const walking = r.foes.map((f, i) => (f.ai.walkGoal ? i : -1)).filter((i) => i >= 0);
+  assert.deepEqual(walking, [5, 6, 7, 8, 9, 10, 11, 12], 'the eight nearest come; the rest hear the fight\'s next noise');
+});
+
 test('the director: the Features row, forced on online, and the engine and the host wire it', () => {
   const f = FEATURES.find((x) => x.id === 'dungeon-director');
   assert.deepEqual({ ...f.control }, { store: 'prefs', key: DIRECTOR_PREF, initial: true, online: true });
   assert.match(rd('src/scenes/dungeon/dungeonParts.js'), /\bdirectorPart\b/);
   assert.match(rd('src/scenes/dungeonContext.js'), /if \(f\?\.dead && respawnDue\(f\._diedAt, now\) && !dungeonEngine\.respawnHeld\(f\) && respawnFoe\(i\)\) n\+\+;/);
   assert.match(rd('src/scenes/dungeonContext.js'), /online: onlineRoom, peers: \(\) => opts\.peers\?\.\(\) \?\? \[\],/, 'the room\'s other players, whose watch holds a respawn too');
+  assert.match(rd('src/scenes/dungeonContext.js'), /layoutFoes: \(\) => _layoutFoes \}, DUNGEON_ENGINE_PARTS\);/, 'the layout\'s run, for the rounds');
 });

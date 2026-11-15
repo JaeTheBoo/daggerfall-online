@@ -25,8 +25,9 @@ export const PATROL_PACE = 0.5;
 export const PATROL_AWAKE_M = 40;
 /** A woken foe's walk ends after this long (s) if it has not arrived or met the player. */
 export const WAKE_WALK_S = 20;
-/** A player this near a due foe's marker (m), in its block, or with a clear line to it, holds the respawn. */
+/** A player this near a due foe's marker (m) in its block, or this near with a clear line to it, holds the respawn. */
 export const RESPAWN_WATCH_M = 40;
+export const RESPAWN_SIGHT_M = 100;
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 
@@ -112,13 +113,14 @@ export function noiseReaches(source, feet, { pathTo = null, openAir = () => fals
 
 /**
  * Does a player hold a due foe's respawn? `players` the players' feet; `sees(from, to)` a clear line between two points.
- * Within RESPAWN_WATCH_M of the marker, a player in its block or with a clear line to it holds it.
+ * A player within RESPAWN_WATCH_M of the marker in its block holds it, and one within RESPAWN_SIGHT_M with a clear line.
  */
 export function respawnWatched(marker, players, blocks, sees = () => false) {
   const blockIndex = blockOf(blocks, marker[0], marker[2]);
   for (const point of players ?? []) {
-    if (!point || dist(point, marker) > RESPAWN_WATCH_M) continue;
-    if (blockIndex >= 0 && blockOf(blocks, point[0], point[2]) === blockIndex) return true;
+    const apart = point ? dist(point, marker) : Infinity;
+    if (apart > RESPAWN_SIGHT_M) continue;
+    if (apart <= RESPAWN_WATCH_M && blockIndex >= 0 && blockOf(blocks, point[0], point[2]) === blockIndex) return true;
     if (sees([point[0], point[1] + 1.6, point[2]], [marker[0], marker[1] + 1, marker[2]])) return true;
   }
   return false;

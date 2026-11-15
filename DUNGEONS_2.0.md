@@ -723,7 +723,7 @@ The Director keeps Daggerfall's populations and makes them act like they live th
 
 **Kin share a target:** foes of the same career group (`enemyEntityGroup`) within 8 m of path share a detection, as the wilderness camps already do.
 
-**No pop-in:** a respawn due by the respawn law is held while any player is in the foe's block or has line of sight to its marker. The numbers stay 20, 40 and 30 minutes; only the "not while watched" condition is new (decision D4).
+**No pop-in:** a respawn due by the respawn law is held while any player within 40 m is in the foe's block, or any player within 100 m has line of sight to its marker. The numbers stay 20, 40 and 30 minutes; only the "not while watched" condition is new (decision D4).
 
 The distances and counts above (25 m, 8 m, two patrols a block) are starting values, set in the law module and tuned in playtest.
 

@@ -128,8 +128,8 @@
   {
     "name": "DIRECTOR-respawn-blind-to-block",
     "file": "src/systems/dungeon/directorLaw.js",
-    "old": "    if (blockIndex >= 0 && blockOf(blocks, point[0], point[2]) === blockIndex) return true;\n    if (sees([point[0], point[1] + 1.6, point[2]], [marker[0], marker[1] + 1, marker[2]])) return true;",
-    "new": "    if (sees([point[0], point[1] + 1.6, point[2]], [marker[0], marker[1] + 1, marker[2]])) return true;",
+    "old": "    if (apart <= RESPAWN_WATCH_M && blockIndex >= 0 && blockOf(blocks, point[0], point[2]) === blockIndex) return true;\n",
+    "new": "",
     "tests": [
       "test/systems/dungeon/director.test.js"
     ]
@@ -209,8 +209,8 @@
   {
     "name": "DIRECTOR-busy-foe-woken",
     "file": "src/scenes/dungeon/directorPart.js",
-    "old": "      if (other === by || !mine(other) || !idle(other)) continue;",
-    "new": "      if (other === by || !mine(other)) continue;",
+    "old": "(other) => other !== by && mine(other) && idle(other) && Math.abs",
+    "new": "(other) => other !== by && mine(other) && Math.abs",
     "tests": [
       "test/systems/dungeon/director.test.js"
     ]
@@ -229,6 +229,132 @@
     "file": "src/scenes/dungeonContext.js",
     "old": "online: onlineRoom, peers: () => opts.peers?.() ?? [],",
     "new": "online: onlineRoom,",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-sight-no-rest",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "            end(mob);\n            rested.set(mob, clock + SEEN_REST_S);\n",
+    "new": "            end(mob);\n",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-rounds-under-eyes",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "        if (seesAnyone(mob, players)) rested.set(mob, clock + SEEN_REST_S);\n        else walk(",
+    "new": "        walk(",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-rounds-ignore-rest",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": " || (rested.get(mob) ?? -Infinity) > clock) continue;",
+    "new": ") continue;",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-walk-sees-own-player-only",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "          if (seesAnyone(mob, players)) {",
+    "new": "          if (seesAnyone(mob, [feet])) {",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-rounds-near-own-player-only",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "        if (!players.some((p) => Math.hypot",
+    "new": "        if (![feet].some((p) => Math.hypot",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-peers-every-frame",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "    if (clock - peersAt >= PEERS_EVERY_S) {",
+    "new": "    if (clock - peersAt >= 0) {",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-rounds-every-foe",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "      const run = Math.min(engine.ctx.layoutFoes?.() ?? api.foes.length, api.foes.length);",
+    "new": "      const run = api.foes.length;",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-made-level-directed",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": " || madeLevelOf(location) != null || isArenaFloor(location)) return null;",
+    "new": " || isArenaFloor(location)) return null;",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-arena-directed",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": " || madeLevelOf(location) != null || isArenaFloor(location)) return null;",
+    "new": " || madeLevelOf(location) != null) return null;",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-no-path-budget",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "(paths++ < PATHS_MAX ? findPath(chf, a, b) : null)",
+    "new": "findPath(chf, a, b)",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-budget-not-nearest-first",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "near.sort((a, b) => apart(a) - apart(b))",
+    "new": "near",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-respawn-sight-short",
+    "file": "src/systems/dungeon/directorLaw.js",
+    "old": "    if (apart > RESPAWN_SIGHT_M) continue;",
+    "new": "    if (apart > RESPAWN_WATCH_M) continue;",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-respawn-block-any-range",
+    "file": "src/systems/dungeon/directorLaw.js",
+    "old": "    if (apart <= RESPAWN_WATCH_M && blockIndex >= 0",
+    "new": "    if (blockIndex >= 0",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-host-no-layout-run",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "layoutFoes: () => _layoutFoes }, DUNGEON_ENGINE_PARTS);",
+    "new": "}, DUNGEON_ENGINE_PARTS);",
     "tests": [
       "test/systems/dungeon/director.test.js"
     ]
