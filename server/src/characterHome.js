@@ -71,6 +71,8 @@ import { questStanding, questEndAsk, questLineAsk } from './homeQuests.js';
 import { questGoldDue } from './homeQuestGold.js';
 import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsTribute } from './homeSpoils.js';
 import { spoilKillsTold } from './homeEarned.js';
+import { servedPiecesLaid, servedPiecesCaught } from './homeServedPieces.js';
+import { SERVED_PIECE_KINDS } from '../../src/net/realm/servedPieceLaw.js';
 import { lostAsked } from './homeLost.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { questStepsDone, questBookOf, questSeated, questRegarded } from '../../src/net/realm/questBook.js';
@@ -1998,6 +2000,8 @@ export class Character {
       let wear = null;
       /** @type {any[]} each death's toll and each Resurrect's give-back, a change of its own */
       const tolls = [];
+      /** @type {any[]} what the game server rolled that lays a piece in the save (homeServedPieces.js) */
+      const made = [];
       this._readNow(h);
       for (const ev of fresh) {
         // a use from a seat that no longer reads the record, a join, a leave and a pupil state move no value
@@ -2022,6 +2026,7 @@ export class Character {
           if (ev.k === 'kill' && ev.nb !== 1 && Number.isSafeInteger(ev.t)) killed.push(ev.t);
           // a death the server called costs the purse the home holds at once, and a raise it heard gives that back
           if (ev.k === 'death' || ev.k === 'raised') tolls.push(this._deathToll(h, o, ev.k, c));
+          if (SERVED_PIECE_KINDS.includes(ev.k)) made.push(ev);
         }
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
@@ -2038,6 +2043,7 @@ export class Character {
       if (lawEventsKept(h, fresh)) await this._keep();
       if (wear) this._wornLaid(h, wear.worn);
       spoilKillsTold(this, h, heard, claimModeNow(this.env));
+      if (made.length) await servedPiecesLaid(this, h, made, claimModeNow(this.env));
       o.pc += c;
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
       // the page says what of the coin its Tributes paid
@@ -2375,6 +2381,7 @@ export class Character {
     const from = Number.isSafeInteger(ca) ? /** @type {number} */ (ca) : o.tn;
     const after = changesAfter(o.tl, from);
     for (const c of after) placeChange(paged, c, SERVER_SKILL_SLOTS);
+    servedPiecesCaught(paged, after);
     this._heard(h, from);
     this._practised(h, o, paged);
     const uses = this._usesHeld(h);

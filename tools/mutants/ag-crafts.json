@@ -349,5 +349,113 @@
     "tests": [
       "test/server/homeenchantshare.test.js"
     ]
+  },
+  {
+    "name": "CRAFTS5-soul-rolled",
+    "file": "game-server/src/spells.js",
+    "old": "    const ok = foe.t !== DWARVEN_DRAGON_ID && Math.floor(this.room.rolls() * 100) < chance;",
+    "new": "    const ok = foe.t !== DWARVEN_DRAGON_ID;",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-dragon-none",
+    "file": "game-server/src/spells.js",
+    "old": "    const ok = foe.t !== DWARVEN_DRAGON_ID && Math.floor(this.room.rolls() * 100) < chance;",
+    "new": "    const ok = Math.floor(this.room.rolls() * 100) < chance;",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-settled",
+    "file": "game-server/src/spells.js",
+    "old": "    foe.trapQ = ok ? 100 : 0;",
+    "new": "    foe.trapQ = chance;",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-told",
+    "file": "game-server/src/spells.js",
+    "old": "    tellSoul(foe.trapBy, foe, ok);",
+    "new": "",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-law",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "  if (record(ev) && SERVED_PIECE_KINDS.includes(ev.k)) return servedPieceValid(ev);",
+    "new": "",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-heard",
+    "file": "server/src/characterHome.js",
+    "old": "          if (SERVED_PIECE_KINDS.includes(ev.k)) made.push(ev);",
+    "new": "",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-caught",
+    "file": "server/src/characterHome.js",
+    "old": "    servedPiecesCaught(paged, after);",
+    "new": "",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-home-dragon",
+    "file": "server/src/homeServedPieces.js",
+    "old": "    if (ev?.k !== 'soul' || ev.t === DWARVEN_DRAGON_ID) continue;",
+    "new": "    if (ev?.k !== 'soul') continue;",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-missed",
+    "file": "server/src/homeServedPieces.js",
+    "old": "    if (ev.ok !== 1) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-told-page",
+    "file": "server/src/homeServedPieces.js",
+    "old": "    home._tell({ t: 'own', ...told });",
+    "new": "",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-page-left",
+    "file": "src/systems/soulHome.js",
+    "old": "export const soulLeftToHome = (served) => held && !!served;",
+    "new": "export const soulLeftToHome = (served) => false;",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-page-word",
+    "file": "src/systems/realmHome.js",
+    "old": "      try { session.onServed?.(f); } catch (e) { console.warn('[realm] the served handler failed', e); }",
+    "new": "",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
   }
 ]

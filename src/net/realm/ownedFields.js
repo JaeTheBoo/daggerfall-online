@@ -15,6 +15,7 @@ import { wornListOk } from './sheetSlice.js';
 import { seatNonceOk } from './ownSeats.js';
 import { killRenownOk } from './killRenown.js';
 import { lawCrimeOk } from './lawBook.js';
+import { SERVED_PIECE_KINDS, servedPieceValid } from './servedPieceLaw.js';
 
 /** The copy's shape; a stored copy of another is read again from the record. */
 export const OWN_V = 2;
@@ -189,6 +190,8 @@ export const ownValid = (own) =>
  * @param {any} ev
  */
 export function ownEventValid(ev) {
+  // a soul the game server's roll took, laid by the home in a gem it holds (servedPieceLaw.js)
+  if (record(ev) && SERVED_PIECE_KINDS.includes(ev.k)) return servedPieceValid(ev);
   if (!record(ev) || !OWN_EVENT_KINDS.includes(ev.k)) return false;
   if (ev.k === 'loot') return ev.item == null ? whole(ev.gold) && ev.gold > 0 : record(ev.item) && int(ev.gold) === 0;
   if (ev.k === 'use') {

@@ -200,6 +200,7 @@ import {
   missileHitsFoe, missileHitsCapsule, playerShotOrigin, PLAYER_BODY_RADIUS, dungeonMissileBodies,   // TRUNK-FOES: the bodies a flight strikes (AUDIT FB1031 F2: each missile its own)   // FIELD-GUN17: playerMuzzleOrigin - the gun's own barrel, where GetAimPosition speaks for the bow   // AUDIT 62 F21: the capsule contact test DFU spherecasts against   // ROAD-H H1c: GetAimPosition's player arrow arm (DaggerfallMissile.cs:540-550)   // AUDIT 65 CV-2: measured at the player's own controller radius
 } from '../systems/spellcast.js';
 import { silenceBlocksCast, attemptSoulTrap, peerSoulTrapOf, SOUL_TRAP_TEXT, dispelNearby, fillEmptyTrap, liveBundles, dispelBundle, dispellableBundles, DISPEL_MAGIC_TEXT } from '../systems/mysticism.js';   // S27; X5 the soul trap's kill intercept; DR1: X10's bundle picker, in this host too
+import { soulLeftToHome } from '../systems/soulHome.js';   // a held foe's soul: the home fills the gem, where it holds the rules
 import { preloadTradeArt } from '../ui/native/nativeTrade.js';   // DR1: X7's Identify window - the SPELL's, castable underground
 import { createTradeWindow, tradeDoorReady } from '../ui/tradeDoor.js';   // the enhanced/native fork, same law as ui/inventoryDoor.js
 import { identifySpellPass, identifiedTallyText, notEnoughSpellPointsText } from '../systems/tradeModes.js';   // DR1: DoModeAction's spell arm (:954-995)
@@ -5743,8 +5744,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // STRIKE-SHARED: MY SOUL TRAP WAS ON IT AS IT FELL - the soul is mine to roll for, into my own pack, as
     // EnemyEntity.AttemptSoulTrap rolls it at the kill (the gate court's own arm, WBX7), with no tether: the foe fell on
     // its runner's machine. Once, and only on a foe I sent a trap to - the name alone fills no gem of mine unasked - or
-    // on a foe the game server runs, which lays my cast's trap there and names me itself.
-    if (r.d === 1 && !f.dead && r.j !== undefined && (f._trapSent || (f._ownFrom ?? _foesFrom) === GS_FOE_OWNER) && r.j === (opts.selfId?.() ?? null)) {
+    // on a foe the game server runs, which rolls my trap there (`q` 100 or 0); where my home holds the rules, it fills the gem.
+    if (r.d === 1 && !f.dead && r.j !== undefined && (f._trapSent || (f._ownFrom ?? _foesFrom) === GS_FOE_OWNER) && r.j === (opts.selfId?.() ?? null) && !soulLeftToHome((f._ownFrom ?? _foesFrom) === GS_FOE_OWNER)) {
       f._trapSent = false;
       const res = attemptSoulTrap({ activeEffects: [{ kind: 'soulTrap', chance: r.q }] }, f.mobileType, playerEntity.items ?? [], Math.random());
       if (res.alert && SOUL_TRAP_TEXT[res.alert]) hudText.add(SOUL_TRAP_TEXT[res.alert]);

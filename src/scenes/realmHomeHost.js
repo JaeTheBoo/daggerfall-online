@@ -39,6 +39,7 @@ import { heldSentenceTold } from './courtHeld.js';
 import { setPracticeHome } from '../systems/practiceDoor.js';
 import { setHomeClaims } from '../systems/homeClaims.js';
 import { askLessons } from '../systems/trainAct.js';
+import { setSoulHome, soulTold } from '../systems/soulHome.js';
 
 /** The page's switch: `?charhome=1` on the boot's address boots through the home first. The beta's page sets it
  *  beside its relay. */
@@ -198,11 +199,14 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
   setDeathHome(boot.claims === 'on' || boot.claims === 'log' ? s : null);
   // the mode itself, for what changes only where the home refuses (homeClaims.js)
   setHomeClaims(s, boot.claims);
+  // a home that holds the rules fills the gem a held foe's soul goes to, and the page says its word (soulHome.js)
+  setSoulHome(boot.claims === 'on' || boot.claims === 'log');
+  s.onServed = (/** @type {any} */ f) => { soulTold(f); };
   // the watch and the gate end with their session, once its last save has gone
   const left = s.leave;
   s.leave = (/** @type {any} */ a) => Promise.resolve(left.call(s, a)).finally(() => { gainLeft(s); packLeft(s); sheetLeft(s); portalLeft(s); questLeft(s); stockLeft(s); deathHomeLeft(s); });
   const leftSpoils = s.leave;
-  s.leave = (/** @type {any} */ a) => Promise.resolve(leftSpoils.call(s, a)).finally(() => spoilLeft(s));
+  s.leave = (/** @type {any} */ a) => Promise.resolve(leftSpoils.call(s, a)).finally(() => { spoilLeft(s); setSoulHome(false); });
   setPracticeHome(true);
   // a quest's lesson the last session could not take is asked of this one
   askLessons(entity, true);

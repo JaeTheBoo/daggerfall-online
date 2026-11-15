@@ -30,7 +30,8 @@ import { bookKey, carriedSpell } from './spellBook.js';
 import { asSeat } from './seatRolls.js';
 import { usedItem, liveTrap } from './itemSpells.js';
 import { VIT_ALLY_M } from './seatVitals.js';
-import { tallyCast, noteChallenge } from './seatEvents.js';
+import { tallyCast, noteChallenge, tellSoul } from './seatEvents.js';
+import { DWARVEN_DRAGON_ID } from '../../src/characters/dwarvenDragonId.js';
 import { SeatMagic, SPELL_WORD } from './seatMagic.js';
 
 /** The quickest one cast follows another: the cast's recovery at the fastest cast speed. */
@@ -525,13 +526,19 @@ export class RoomSpells {
   }
 
   /**
-   * Whose Soul Trap `foe` held as it fell, and its chance, for its record's `j` and `q` (foes.js `_record`): the
-   * seat whose spell laid it, whoever struck the last blow. That seat's client rolls the trap against its own pack.
+   * Whose Soul Trap `foe` held as it fell, for its record's `j` and `q` (foes.js `_record`): the seat whose spell laid
+   * it, whoever struck the last blow. The trap is rolled here, at the kill, against the chance its cast froze
+   * (mysticism.js attemptSoulTrap), and `q` carries the roll settled: 100 taken, 0 failed, so a page that fills its
+   * own gem fills it by this roll. The trapper's home hears it and fills the gem it holds (homeServedPieces.js).
    */
   fell(foe) {
     const trap = liveTrap(foe.entity);
     foe.trapBy = (trap && this.traps.get(trap)) ?? null;
-    foe.trapQ = foe.trapBy ? Math.max(0, Math.min(100, Math.trunc(Number(trap.chance) || 0))) : 0;
+    if (!foe.trapBy) return void (foe.trapQ = 0);
+    const chance = Math.max(0, Math.min(100, Math.trunc(Number(trap.chance) || 0)));
+    const ok = foe.t !== DWARVEN_DRAGON_ID && Math.floor(this.room.rolls() * 100) < chance;
+    foe.trapQ = ok ? 100 : 0;
+    tellSoul(foe.trapBy, foe, ok);
   }
 
   /**

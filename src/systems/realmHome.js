@@ -536,6 +536,9 @@ export function createHomeSession({
     if (f.t === 'sentenced') {
       try { session.onSentenced?.(f); } catch (e) { console.warn('[realm] the sentence handler failed', e); }
     }
+    if (f.t === 'served') {
+      try { session.onServed?.(f); } catch (e) { console.warn('[realm] the served handler failed', e); }
+    }
     if (f.t === 'saved') {
       if (Number.isSafeInteger(f.seq) && f.seq > current) current = f.seq;
       heard(f.held, f.why);
@@ -916,6 +919,8 @@ export function createHomeSession({
     onHeldWaits: null,
     /** @type {((f: { cr?: unknown, set?: unknown }) => void) | null} a sentence the home passed on a trial its page left (courtHeld.js) */
     onSentenced: null,
+    /** @type {((f: { w?: unknown, a?: unknown }) => void) | null} the word on what the server laid in the save (homeServedPieces.js) */
+    onServed: null,
     /** @type {((ch: { n: number, u?: Record<string, number>, d?: Record<string, number> }) => void) | null} each change
      *  the home tells, once and in order (homeChange.js placeChange) */
     onChange: null,

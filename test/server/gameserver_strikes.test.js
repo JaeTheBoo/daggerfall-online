@@ -269,7 +269,7 @@ test('soul trap: the seat whose spell laid the trap is named on the dead foe\'s 
   assert.equal(r.d, 1);
   assert.equal(r.v, 'striker1', 'the striker killed it');
   assert.equal(r.j, 'trapper1', 'the renewal kept its caster: the soul is the trapper\'s');
-  assert.equal(r.q, Math.min(100, laid.chance), 'at the chance its cast froze');
+  assert.equal(r.q, laid.chance > 99 ? 100 : 0, 'the roll settled at the kill: 0.99 takes only a sure trap');
   assert.equal(foes._record(f, 2000 + KILLED_BY_MS + 1, true).j, undefined, 'named as long as the killer is');
   foes._land(g, other, 1e9, 2000);
   assert.equal(foes._record(g, 2000, true).j, undefined, 'a foe with no trap names no one');
@@ -357,7 +357,7 @@ test('client: an item\'s spell on its user sends a cast naming its piece at once
   }
 });
 
-test('client: the dungeon fills a gem for a server foe\'s record that names this player as its trapper, with no trap sent', () => {
+test('client: the dungeon fills a gem for a server foe\'s record that names this player as its trapper, with no trap sent, unless its home fills it', () => {
   const d = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
-  assert.match(d, /if \(r\.d === 1 && !f\.dead && r\.j !== undefined && \(f\._trapSent \|\| \(f\._ownFrom \?\? _foesFrom\) === GS_FOE_OWNER\) && r\.j === \(opts\.selfId\?\.\(\) \?\? null\)\) \{\n\s*f\._trapSent = false;\n\s*const res = attemptSoulTrap\(\{ activeEffects: \[\{ kind: 'soulTrap', chance: r\.q \}\] \}/);
+  assert.match(d, /if \(r\.d === 1 && !f\.dead && r\.j !== undefined && \(f\._trapSent \|\| \(f\._ownFrom \?\? _foesFrom\) === GS_FOE_OWNER\) && r\.j === \(opts\.selfId\?\.\(\) \?\? null\) && !soulLeftToHome\(\(f\._ownFrom \?\? _foesFrom\) === GS_FOE_OWNER\)\) \{\n\s*f\._trapSent = false;\n\s*const res = attemptSoulTrap\(\{ activeEffects: \[\{ kind: 'soulTrap', chance: r\.q \}\] \}/);
 });
