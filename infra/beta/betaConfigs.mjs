@@ -83,12 +83,14 @@ export function betaDevelopersOf(word) {
  * With a Discord application named, Discord is the beta's only way in (betaDiscordVars). `developers` are the beta's
  * own (betaDevelopersOf): the one staff list the beta holds, and none of its names is the live service's word.
  * `ownMode` is the relay's own `OWN_MODE`, so the service reads the skills' mode the homes read (renownServed.js).
- * @param {string} toml @param {{ door?: string, developers?: string[], signIn?: string, ownMode?: string }} [opts]
+ * `eventKills` is the relay's own `EVENT_KILLS`: at `server` the service pays a Maul only on the relay's proof.
+ * @param {string} toml @param {{ door?: string, developers?: string[], signIn?: string, ownMode?: string, eventKills?: string }} [opts]
  */
-export function betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only', ownMode = 'page' } = {}) {
+export function betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only', ownMode = 'page', eventKills = 'page' } = {}) {
   if (!HOME_DOOR_MODES.includes(door)) throw new Error(`HOME_DOOR is ${HOME_DOOR_MODES.join(' or ')}, not ${door}`);
   if (!BETA_SIGN_IN_MODES.includes(signIn)) throw new Error(`DISCORD_LOGIN is ${BETA_SIGN_IN_MODES.join(' or ')}, not ${signIn}`);
   if (!OWN_MODE_TEXT.test(ownMode)) throw new Error(`OWN_MODE is words of a-z, 0-9 and : , _ . -, not ${ownMode}`);
+  if (!EVENT_KILLS_MODES.includes(eventKills)) throw new Error(`EVENT_KILLS is ${EVENT_KILLS_MODES.join(', ')}, not ${eventKills}`);
   let a = toBeta(toml);
   a = blank(a, /^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm);
   a = blank(a, /^(DISCORD_(?:MOD_CHANNEL|PUBLIC_KEY|MODERATORS|INVITE_URL)) = ".*"$/gm);
@@ -97,10 +99,12 @@ export function betaAccountToml(toml, { door = 'refuse', developers = [], signIn
     if (!/^DEVELOPER_HANDLES = ""$/m.test(a)) throw new Error('the account config has no DEVELOPER_HANDLES line to name the beta\'s developers on');
     a = a.replace(/^DEVELOPER_HANDLES = ""$/m, `DEVELOPER_HANDLES = "${developers.join(',')}"`);
   }
-  return a.replace(/^\[vars\]$/m, ['[vars]', 'GS_GRANT_AUDIENCE = "beta"', `HOME_DOOR = "${door}"`, `OWN_MODE = "${ownMode}"`, ...betaDiscordVars(BETA_DISCORD, signIn)].join('\n'));
+  return a.replace(/^\[vars\]$/m, ['[vars]', 'GS_GRANT_AUDIENCE = "beta"', `HOME_DOOR = "${door}"`, `OWN_MODE = "${ownMode}"`, `EVENT_KILLS = "${eventKills}"`, ...betaDiscordVars(BETA_DISCORD, signIn)].join('\n'));
 }
 /** An own mode's text, as the deploy's settings allow it (deploy-beta.sh): the service reads it as the homes do. */
 const OWN_MODE_TEXT = /^[a-z0-9:,_.-]{1,96}$/;
+/** The world events' kill modes, as the relay reads them (src/net/eventKillLaw.js eventKillsModeOf). */
+const EVENT_KILLS_MODES = ['page', 'log', 'server'];
 
 /** How the beta's players sign in: `only`, Discord is the one way in; `on`, a guest may sign in beside it. `on`
  *  is for the hours of a load test, whose bots are guests, and a stack run that does not name it is `only` again. */
@@ -156,9 +160,10 @@ if (isMain(import.meta.url) && process.argv.includes('--tide')) {
   const developers = betaDevelopersOf(process.env.BETA_DEVELOPERS);
   const signIn = process.env.DISCORD_LOGIN || 'only';
   const ownMode = process.env.OWN_MODE || 'page';
-  const a = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'), { door, developers, signIn, ownMode });
+  const eventKills = process.env.EVENT_KILLS || 'page';
+  const a = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'), { door, developers, signIn, ownMode, eventKills });
   writeFileSync('server-account/wrangler.beta.toml', a);
-  console.log(`-- the homes' door: ${door}; own mode: ${ownMode}`);
+  console.log(`-- the homes' door: ${door}; own mode: ${ownMode}; event kills: ${eventKills}`);
   const way = signIn === 'only' ? 'Discord only' : 'Discord, AND ANY GUEST beside it (a load test\'s setting: run the stack again without it)';
   console.log(`-- sign-in: ${BETA_DISCORD.clientId ? `${way}, ${BETA_DISCORD.roles.length} roles get in` : 'as before, no Discord application named'}`);
   const staff = a.match(/^(?:OWNER_HANDLES|OWNER_KEYS|MODERATOR_HANDLES|DEVELOPER_HANDLES|APPROVER_HANDLES|REPORT_READER_HANDLES|CLAUDE_ORDER_HANDLES|DISCORD_MODERATORS) = (?!""$).*$/gm);

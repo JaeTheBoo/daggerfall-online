@@ -3,7 +3,9 @@
 // The VPS stack's config step hands the homes' door on the same way, to the config it writes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { gatePublicKeyOf } from '../../tools/gatePublicKey.mjs';
@@ -126,8 +128,8 @@ test("beta stack: the judge's key is minted into the relay's file where it has n
 test("the VPS stack: its config step is handed the homes' door, refuse unless the caller says measure, and the config writes it", () => {
   const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(vs.split('\n').includes('HOME_DOOR=${HOME_DOOR:-refuse}'), 'refuse unless said');
-  const at = vs.indexOf("sudo -u dfo -H env HOME_DOOR=\"$HOME_DOOR\" BETA_DEVELOPERS=\"$BETA_DEVELOPERS\" DISCORD_LOGIN=\"$DISCORD_LOGIN\" OWN_MODE=\"$OWN_MODE\" bash -euo pipefail <<'AS_DFO'");
-  assert.ok(at > 0, 'the step is handed HOME_DOOR, the beta\'s own developers, how its players sign in and the own mode');
+  const at = vs.indexOf("sudo -u dfo -H env HOME_DOOR=\"$HOME_DOOR\" BETA_DEVELOPERS=\"$BETA_DEVELOPERS\" DISCORD_LOGIN=\"$DISCORD_LOGIN\" OWN_MODE=\"$OWN_MODE\" EVENT_KILLS=\"$EVENT_KILLS\" bash -euo pipefail <<'AS_DFO'");
+  assert.ok(at > 0, 'the step is handed HOME_DOOR, the beta\'s own developers, how its players sign in, the own mode and the events\' kills');
   // the own mode the box's relay reads reaches the service too, page unless the deploy names it
   assert.ok(vs.split('\n').includes('OWN_MODE=${OWN_MODE:-page}'), 'page unless said');
   // the sign-in is Discord alone unless a run says otherwise, and no file keeps what a run said
@@ -142,6 +144,33 @@ test("the VPS stack: its config step is handed the homes' door, refuse unless th
   assert.ok(betaAccountToml(toml).split('\n').includes('OWN_MODE = "page"'));
   assert.ok(betaAccountToml(toml, { ownMode: 'skills:server' }).split('\n').includes('OWN_MODE = "skills:server"'));
   assert.throws(() => betaAccountToml(toml, { ownMode: 'skills:server"\nX = "2' }), /OWN_MODE is/);
+});
+
+test("the VPS stack: the world events' kills reach the service as the relay keeps them, named once for both and kept", () => {
+  const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const lines = vs.split('\n');
+  assert.ok(lines.includes('EVENT_KILLS=${EVENT_KILLS:-}'), 'unset unless the deploy names it');
+  assert.ok(lines.includes(`case "$EVENT_KILLS" in '' | page | log | server) ;; *) echo "EVENT_KILLS is page, log or server, not $EVENT_KILLS"; exit 1 ;; esac`));
+  // the box's stack keeps its own the same way: written when named, left as it was when not
+  assert.match(script, /if \[ -n "\$EVENT_KILLS" \]; then\n\s*sed -i '\/\^EVENT_KILLS=\/d'/);
+  const toml = '[vars]\nX = "1"\n';
+  assert.ok(betaAccountToml(toml).split('\n').includes('EVENT_KILLS = "page"'));
+  for (const m of ['log', 'server']) assert.ok(betaAccountToml(toml, { eventKills: m }).split('\n').includes(`EVENT_KILLS = "${m}"`), m);
+  assert.throws(() => betaAccountToml(toml, { eventKills: 'on' }), /EVENT_KILLS is page, log, server, not on/);
+  // run as the stack runs it: a kept mode stands when a later deploy names none
+  const from = vs.indexOf('EVENT_KILLS=${EVENT_KILLS:-}');
+  const last = 'EVENT_KILLS=${EVENT_KILLS:-page}';
+  const block = vs.slice(from, vs.indexOf(last) + last.length);
+  const dir = mkdtempSync(join(tmpdir(), 'ek-')).replace(/\\/g, '/');
+  const run = (named) => spawnSync('bash', ['-c', `BETA="$1"; EVENT_KILLS="$2"\n${block}\nprintf '%s' "$EVENT_KILLS"`, 'bash', dir, named], { encoding: 'utf8' }).stdout;
+  try {
+    assert.equal(run(''), 'page', 'never named: page');
+    assert.equal(run('server'), 'server');
+    assert.equal(run(''), 'server', 'kept for the next run');
+    assert.equal(run('log'), 'log');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("beta stack: a seat's counted uses stand on served rooms, so the relay names the beta's game server exactly under GS_FOES=1, and the live relay none", () => {

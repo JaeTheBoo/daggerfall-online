@@ -172,6 +172,11 @@ developer's `/relay ownMode` at the hub stands over it with no restart. `vault-s
 to the account service's config (`betaConfigs.mjs`), which reads the skills' mode from it as the homes do. A
 `/relay` word does not reach the service, so the skills' mode is switched by the deploy alone.
 
+**The world events' kills.** One `EVENT_KILLS` in the deploy reaches both machines: `beta-stack.sh` writes it into
+`relay.env` and `vault-stack.sh` into the account service's config. Each keeps it for the runs that name none, and
+`page` stands until one is named. At `server` the relay signs each striker of a fallen Brass Colossus a proof, and
+the service pays the Resonant Maul only on it, so the two are always set together.
+
 **The beta's sign-in.** `vault-stack.sh` hands `DISCORD_LOGIN` to `betaConfigs.mjs` the same way: `only` unless
 the caller says `on` (`BETA_SIGN_IN_MODES`). Under `only` Discord is the one way in, and the account service
 refuses a guest, a password and a recovery code (`server-account/src/discordLogin.js`). Under `on` a guest may

@@ -28,6 +28,20 @@ if [ -n "$BETA_DEVELOPERS" ]; then
 elif [ -f "$DEVELOPERS_KEPT" ]; then
   BETA_DEVELOPERS=$(head -n 1 "$DEVELOPERS_KEPT")
 fi
+# The world events' kills, the relay's EVENT_KILLS on the box (beta-stack.sh): at server the service pays a Resonant
+# Maul only on the relay's proof of the strike (server-account/src/seasonClaim.js). One name in the deploy sets both
+# and both keep it, so the service never asks for a proof the relay does not sign. page when never named.
+EVENT_KILLS=${EVENT_KILLS:-}
+case "$EVENT_KILLS" in '' | page | log | server) ;; *) echo "EVENT_KILLS is page, log or server, not $EVENT_KILLS"; exit 1 ;; esac
+EVENT_KILLS_KEPT=$BETA/state/event-kills
+if [ -n "$EVENT_KILLS" ]; then
+  mkdir -p "$BETA/state"
+  printf '%s
+' "$EVENT_KILLS" > "$EVENT_KILLS_KEPT"
+elif [ -f "$EVENT_KILLS_KEPT" ]; then
+  EVENT_KILLS=$(head -n 1 "$EVENT_KILLS_KEPT")
+fi
+EVENT_KILLS=${EVENT_KILLS:-page}
 # How the service runs. node: plain Node over one database file in $BETA/data (infra/accounts/node), taken over from
 # the old runtime's state the first time. workerd: Cloudflare's runtime over that state, which is left as it was at
 # the take-over, so it is only the way back.
@@ -46,7 +60,7 @@ echo "== the app and its config"
 chown -R dfo:dfo "$APP" "$BETA"
 chmod 700 "$BETA/secrets"
 chmod 600 "$BETA/secrets/"*
-sudo -u dfo -H env HOME_DOOR="$HOME_DOOR" BETA_DEVELOPERS="$BETA_DEVELOPERS" DISCORD_LOGIN="$DISCORD_LOGIN" OWN_MODE="$OWN_MODE" bash -euo pipefail <<'AS_DFO'
+sudo -u dfo -H env HOME_DOOR="$HOME_DOOR" BETA_DEVELOPERS="$BETA_DEVELOPERS" DISCORD_LOGIN="$DISCORD_LOGIN" OWN_MODE="$OWN_MODE" EVENT_KILLS="$EVENT_KILLS" bash -euo pipefail <<'AS_DFO'
 cd /srv/dfo/app
 mkdir -p /srv/dfo/beta/state /srv/dfo/beta/run
 # server/'s install holds the wrangler, miniflare and workerd the service runs on; the root's has nothing it needs.
