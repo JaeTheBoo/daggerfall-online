@@ -6398,7 +6398,6 @@
    "mace_silver",
    "mace_silver_l",
    "mace_steel",
-   "mace_steel_l",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -6409,7 +6408,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -6537,12 +6535,10 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -6645,7 +6641,6 @@
    "sword_ebony_l",
    "sword_elven",
    "sword_elven_l",
-   "sword_iron",
    "sword_iron_l",
    "sword_l",
    "sword_mithril",
@@ -6686,7 +6681,6 @@
    "vest",
    "waist_sash",
    "warhammer_adamantium",
-   "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
@@ -6698,7 +6692,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fcdcfc6301cf": []
+  "fcdcfc6301cf": [
+   "mace_steel_l",
+   "pauldrons",
+   "sheath_dagger_silver_l",
+   "sheath_pistolet_gilded",
+   "sword_iron",
+   "warhammer_daedric"
+  ]
  },
  "dance": {
   "194280081d0e": [],
@@ -6745,7 +6746,14 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "pauldrons",
+   "sheath_dagger_silver_l",
+   "sheath_pistolet_gilded",
+   "shield_round_elven",
+   "sword_iron",
+   "warhammer_daedric"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7029,7 +7037,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -7160,12 +7167,10 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -7208,7 +7213,6 @@
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
-   "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
@@ -7307,7 +7311,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -7342,7 +7345,6 @@
    "vest",
    "waist_sash",
    "warhammer_adamantium",
-   "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
@@ -7684,7 +7686,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
@@ -7815,12 +7816,10 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
-   "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_staff_adamantium",
@@ -7863,7 +7862,6 @@
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
-   "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
    "shield_round_orcish",
@@ -7962,7 +7960,6 @@
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
-   "sword_iron",
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
@@ -7997,7 +7994,6 @@
    "vest",
    "waist_sash",
    "warhammer_adamantium",
-   "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
    "warhammer_elven",
@@ -8009,7 +8005,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "pauldrons",
+   "sheath_dagger_silver_l",
+   "sheath_pistolet_gilded",
+   "shield_round_elven",
+   "sword_iron",
+   "warhammer_daedric"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
