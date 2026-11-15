@@ -13,6 +13,9 @@ on:
       - "src/bot/**"
       - "server-account/src/discordCommands.js"
       - "server-account/src/discordLaw.js"
+      - "server-account/src/journalArt.js"
+      - "server-account/src/journalFont.js"
+      - "server-account/src/pdaPng.js"
       - "src/net/rankLaw.js"
       - "tools/botSetup.mjs"
       - "tools/discordModCommands.mjs"
@@ -90,6 +93,22 @@ jobs:
           grep -q "$sentinel" "$toml" || { echo "::error::$toml no longer carries the sentinel"; exit 1; }
           sed -i "s|\"$sentinel\"|\"${{ steps.d1.outputs.id }}\"|" "$toml"
           if grep -q "$sentinel" "$toml"; then echo "::error::the sentinel survived the substitution"; exit 1; fi
+
+      # Pictures a server uploads for its messages live in this bucket. Creating one that exists is refused with
+      # "already exists", which is the answer wanted; any other refusal stops the deploy.
+      - name: Create the picture bucket if it does not exist
+        run: |
+          set -uo pipefail
+          bucket=daggerfall-bot-media
+          if out=$($WRANGLER r2 bucket create "$bucket" 2>&1); then
+            echo "created $bucket"
+          elif echo "$out" | grep -qi 'already exists'; then
+            echo "$bucket already exists"
+          else
+            echo "$out"
+            echo "::error::the picture bucket could not be created"
+            exit 1
+          fi
 
       - name: Apply migrations
         working-directory: server-bot

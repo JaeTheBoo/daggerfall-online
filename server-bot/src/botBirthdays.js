@@ -3,7 +3,8 @@
 // role, which it takes back the day after. A birthday on 29 February is kept on the 28th in other years.
 
 import { messagePayload, payloadEmpty } from '../../src/bot/messageLaw.js';
-import { memberVars, optionOf, postTo, privateReply, subcommandOf } from './botKit.js';
+import { optionOf, postTo, privateReply, subcommandOf } from './botKit.js';
+import { slotsFor } from './botSlots.js';
 
 const DAYS_IN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 /** @param {number} year */
@@ -87,7 +88,8 @@ async function minute(ctx) {
         const member = await ctx.rest.get(`/guilds/${guildId}/members/${userId}`);
         if (!member.ok) continue;
         const user = member.json?.user ?? { id: userId };
-        const payload = messagePayload(config.message, memberVars(await ctx.snapshot(guildId), user), ctx.now());
+        const vars = await slotsFor(ctx, guildId, user, config.message);
+        const payload = messagePayload(config.message, vars, ctx.now());
         const ping = config.pingMember !== false;
         const mention = `<@${userId}>`;
         if (!payloadEmpty(payload)) {

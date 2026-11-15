@@ -207,7 +207,7 @@ export const BIRTHDAYS_SHAPE = {
     channel: text('Birthday channel'),
     message: messageField('Message', {
       help: 'The member is mentioned before it when Mention the member is on.',
-      vars: ['user', 'name', 'server', 'avatar'],
+      vars: ['user', 'name', 'server', 'avatar', 'rank', 'character'],
       embeds: [{ color: '#d9a33c', description: 'Happy birthday, {user}!' }],
     }),
     role: { type: 'role', label: 'Role for the day', default: '' },

@@ -24,9 +24,11 @@ import { readSnapshot, sweep } from './botStore.js';
 import { createConfigCache } from './botKit.js';
 import { SERVER_MODULES } from './botRegistry.js';
 import { publicBoard } from './botLevels.js';
+import { CARD_PATH, cardRoute } from './botCard.js';
+import { MEDIA_PATH, serveMedia } from './botMedia.js';
 
 /** Moves on every change to what the Worker answers, so the deploy can tell the new code is live. */
-export const BOT_VERSION = 'bot1';
+export const BOT_VERSION = 'bot2';
 
 /** @type {{ token: string, rest: import('./botRest.js').Rest } | null} */
 let restCache = null;
@@ -85,6 +87,11 @@ export async function handle(request, env, exec, over = {}) {
   const ctx = workerCtx(env, exec, () => over.nowMs ?? Date.now());
   if (url.pathname === INTERACTION_PATH) return interactionRoute({ ...ctx, nowS }, request);
   if (!env.BOT_DB) return fail('no-database', 503, cors);
+
+  // Pictures Discord fetches by address: welcome cards the bot signed, and pictures a server uploaded.
+  if (url.pathname === CARD_PATH && request.method === 'GET')
+    return cardRoute(env, url, (address, init) => fetch(address, init));
+  if (url.pathname.startsWith(MEDIA_PATH) && request.method === 'GET') return serveMedia(env, url.pathname);
 
   const board = /^\/v1\/public\/levels\/(\d{5,25})$/.exec(url.pathname);
   if (board && request.method === 'GET') {

@@ -75,8 +75,8 @@
   {
     "name": "EMB-9-an-announcement-posts-once",
     "file": "server-bot/src/botAnnounce.js",
-    "old": "  for (const channel of channels) if (await postTo(ctx.rest, channel, message)) posted++;",
-    "new": "  for (const channel of channels.slice(0, 1)) if (await postTo(ctx.rest, channel, message)) posted++;",
+    "old": "  for (const channel of channels) {",
+    "new": "  for (const channel of channels.slice(0, 1)) {",
     "tests": [
       "test/server/botcommunity.test.js"
     ],
@@ -124,11 +124,12 @@
   },
   {
     "name": "EMB-14-the-preview-shows-the-escapes",
-    "file": "src/panel/panelMessage.js",
-    "old": "    else into.append(match[24]);",
-    "new": "    else into.append(match[0]);",
+    "file": "src/panel/panelPreview.js",
+    "old": "    if (found.esc !== undefined) into.append(found.esc);",
+    "new": "    if (found.esc !== undefined) into.append(`\\\\${found.esc}`);",
     "tests": [
-      "test/panel/panel.test.js"
+      "test/panel/panel.test.js",
+      "test/panel/composer.test.js"
     ],
     "note": "The preview must show a name as Discord does, not the backslashes the bot sends to keep it plain."
   },
@@ -155,8 +156,8 @@
   {
     "name": "EMB-17-an-empty-embed-is-sent",
     "file": "src/bot/messageLaw.js",
-    "old": "  return { ...(content ? { content } : {}), embeds: embeds.filter(hasParts) };",
-    "new": "  return { ...(content ? { content } : {}), embeds };",
+    "old": "    embeds: embeds.filter(hasParts),",
+    "new": "    embeds,",
     "tests": [
       "test/bot/messagelaw.test.js"
     ],
@@ -191,5 +192,165 @@
       "test/bot/messagelaw.test.js"
     ],
     "note": "The panel's total and the bot's trim must count the same parts, or a save the panel allows is cut unseen."
+  },
+  {
+    "name": "EMB-21-a-button-without-a-link-is-sent",
+    "file": "src/bot/messageLaw.js",
+    "old": "      return url && (label || emoji)",
+    "new": "      return label || emoji",
+    "tests": [
+      "test/bot/messagelaw.test.js"
+    ],
+    "note": "Discord refuses a link button with no https link, and the whole message with it."
+  },
+  {
+    "name": "EMB-22-a-numbered-run-joins-the-bullets",
+    "file": "src/panel/panelPreview.js",
+    "old": "        if (items.length && !found[1] && ordered !== items[0].ordered) break;",
+    "new": "",
+    "tests": [
+      "test/panel/composer.test.js"
+    ],
+    "note": "Discord starts a new list when a numbered item follows bullets; the preview must too."
+  },
+  {
+    "name": "EMB-23-a-card-signature-is-not-checked",
+    "file": "server-bot/src/botCard.js",
+    "old": "  if (diff) return null;",
+    "new": "",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "Anyone could have the bot draw any words under its own address, and fetch any avatar."
+  },
+  {
+    "name": "EMB-24-a-card-fetches-any-address",
+    "file": "server-bot/src/botCard.js",
+    "old": "    a: /^https:\\/\\/cdn\\.discordapp\\.com\\/\\S+$/.test(String(words.a ?? '')) ? String(words.a) : '',",
+    "new": "    a: String(words.a ?? ''),",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "The card's avatar is fetched by the bot: only Discord's own address, never one a message names."
+  },
+  {
+    "name": "EMB-25-a-picture-is-taken-by-its-word",
+    "file": "server-bot/src/botMedia.js",
+    "old": "  const kind = kindOf(bytes);",
+    "new": "  const kind = kindOf(bytes) ?? { type: 'image/png', ext: 'png' };",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "An SVG or HTML upload served from the bot's own address would run in a browser that opens it."
+  },
+  {
+    "name": "EMB-26-a-server-keeps-pictures-without-end",
+    "file": "server-bot/src/botMedia.js",
+    "old": "  if (Number(held?.n ?? 0) >= MEDIA_FILES_MAX)",
+    "new": "  if (false)",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "One server could fill the bucket for every other."
+  },
+  {
+    "name": "EMB-27-a-moderator-uploads",
+    "file": "server-bot/src/botMedia.js",
+    "old": "  if (!atLeast(level, 'manager')) return fail('level', 403, ctx.cors, 'Managers upload and remove pictures.');",
+    "new": "",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "Pictures go out under the server's name; only those who change its messages may add or remove them."
+  },
+  {
+    "name": "EMB-28-a-test-goes-to-another-server",
+    "file": "server-bot/src/botPanelMessages.js",
+    "old": "  const channel = to === 'me' ? null : snap.channels.find((one) => one.id === to && POSTABLE.has(one.type));",
+    "new": "  const channel = to === 'me' ? null : { id: to, name: 'channel', type: 0 };",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "The bot's token reaches every server it is in: a test may post only in this server's own channels."
+  },
+  {
+    "name": "EMB-29-tests-without-end",
+    "file": "server-bot/src/botPanelMessages.js",
+    "old": "  if (Number(recent?.n ?? 0) >= TESTS_A_MINUTE)",
+    "new": "  if (false)",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "The test button would be a way to flood a channel or someone's direct messages."
+  },
+  {
+    "name": "EMB-30-the-game-is-asked-for-every-message",
+    "file": "server-bot/src/botSlots.js",
+    "old": "  if (used.has('rank') || used.has('character')) {",
+    "new": "  if (true) {",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "Every welcome and level-up would cost a call to the account service, named or not."
+  },
+  {
+    "name": "EMB-31-a-hidden-profile-is-shown",
+    "file": "server-account/src/discordMember.js",
+    "old": "  if (!found || Number(found.link.profile_open) !== 1 || isBanned(found.player, ctx.nowS)) return none;",
+    "new": "  if (!found || isBanned(found.player, ctx.nowS)) return none;",
+    "tests": [
+      "test/server/discord_member.test.js"
+    ],
+    "note": "A player who keeps their profile hidden must not have their character named in Discord."
+  },
+  {
+    "name": "EMB-32-any-server-learns-a-character",
+    "file": "server-account/src/discordMember.js",
+    "old": "  if (String(body?.guildId ?? '') !== (await serverOf(ctx, env, fetchFn))) return none;",
+    "new": "",
+    "tests": [
+      "test/server/discord_member.test.js"
+    ],
+    "note": "Another server the bot is in must learn nothing of the game's players."
+  },
+  {
+    "name": "EMB-33-an-edit-keeps-old-parts",
+    "file": "server-bot/src/botAnnounce.js",
+    "old": "asEdit(message))).ok) {",
+    "new": "message)).ok) {",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "An edit that leaves out words or buttons keeps the old ones in Discord."
+  },
+  {
+    "name": "EMB-34-an-unavailable-emoji-is-offered",
+    "file": "server-bot/src/botStore.js",
+    "old": "    .filter((emoji) => emoji?.id && emoji.available !== false)",
+    "new": "    .filter((emoji) => emoji?.id)",
+    "tests": [
+      "test/server/botmessages.test.js"
+    ],
+    "note": "An emoji the server lost with a boost shows as broken text in every message that uses it."
+  },
+  {
+    "name": "EMB-35-typing-is-a-step-a-key",
+    "file": "src/panel/panelMessage.js",
+    "old": "      if (typing.owner !== owner || typing.key !== key || now - typing.at > TYPING_PAUSE_MS) remember();",
+    "new": "      remember();",
+    "tests": [
+      "test/panel/composer.test.js"
+    ],
+    "note": "Undo would take back one letter at a time."
+  },
+  {
+    "name": "EMB-36-the-member-route-answers-the-internet",
+    "file": "server-account/src/pdaRoutes.js",
+    "old": "      fromBot(request)\n        ? { status: 200, json: await memberCard(",
+    "new": "      true\n        ? { status: 200, json: await memberCard(",
+    "tests": [
+      "test/server/discord_member.test.js"
+    ],
+    "note": "Anyone could ask which character a Discord user plays; only the bot, through its binding, may."
   }
 ]

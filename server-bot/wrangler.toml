@@ -15,6 +15,8 @@ enabled = true
 crons = ["* * * * *"]
 
 [vars]
+# The bot's own public address: welcome cards and uploaded pictures are served from it, for Discord to fetch.
+BOT_URL = "https://daggerfall-bot.mackcothran.workers.dev"
 # Where the panel lives. The sign-in sends people back here, and these origins alone may call the panel API.
 PANEL_URL = "https://daggerfalljs.dev/panel/"
 PANEL_ORIGINS = "https://daggerfalljs.dev,http://localhost:5173"
@@ -44,6 +46,11 @@ class_name = "BotGateway"
 [[migrations]]
 tag = "gateway1"
 new_sqlite_classes = ["BotGateway"]
+
+# Pictures servers upload for their messages. The deploy creates the bucket.
+[[r2_buckets]]
+binding = "BOT_MEDIA"
+bucket_name = "daggerfall-bot-media"
 
 # Interactions the game answers go Worker to Worker through this binding.
 [[services]]

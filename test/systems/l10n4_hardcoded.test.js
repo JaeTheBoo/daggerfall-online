@@ -880,16 +880,21 @@ const HARDCODED = {
   'src/bot/automodShape.js': 29,
   'src/bot/botConfigLaw.js': 13,
   'src/bot/botModules.js': 12,
-  'src/bot/communityShape.js': 71,
+  'src/bot/communityShape.js': 81,
   'src/bot/engagementShape.js': 68,
   'src/bot/logsShape.js': 7,
+  'src/bot/messageJson.js': 2,    // what a pasted message left out
   'src/bot/messageLaw.js': 9,     // an embed's part names, drawn on the panel from the shared shape
   'src/bot/moderationShape.js': 23,
   'src/panel/panelApi.js': 1,
   'src/panel/panelForm.js': 1,
-  'src/panel/panelMain.js': 32,
-  'src/panel/panelMessage.js': 16, // the composer's buttons and the preview's own words
+  'src/panel/panelMain.js': 36,
+  'src/panel/panelComposerTools.js': 24, // the composer's tools and pickers
+  'src/panel/panelMessage.js': 16, // the composer's buttons
   'src/panel/panelParts.js': 4,
+  'src/panel/panelPictures.js': 7, // the pictures page's words
+  'src/panel/panelPreview.js': 5,   // the preview's own words
+  'src/panel/panelTemplates.js': 19, // the starting designs' words
   'src/net/rankLaw.js': 2,   // the Discord ranks' titles, proper names, worn in the journal's cards in Discord
 };
 

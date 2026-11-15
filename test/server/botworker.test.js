@@ -24,6 +24,9 @@ import {
   guildCreate,
   guildWithRanks,
   interactionKeys,
+  panelRequest,
+  signInPanel,
+  standWorker,
 } from '../botRig.mjs';
 
 beforeEach(() => {
@@ -31,65 +34,9 @@ beforeEach(() => {
   resetMembers();
 });
 
-/** A stood bot: database, fake Discord, Gateway and account service, and the guild seen once. */
-async function standBot(over = {}) {
-  const db = botDb();
-  const discord = fakeDiscord(over.routes);
-  const gw = fakeGatewayNs();
-  const accounts = fakeAccounts(over.accountsAnswer);
-  const keys = await interactionKeys();
-  const env = botEnv({ BOT_DB: db, GATEWAY: gw.ns, ACCOUNTS: accounts.binding, DISCORD_PUBLIC_KEY: keys.publicKeyHex, ...over.env });
-  const dispatcher = createDispatcher({ db, now: () => Date.now() });
-  await dispatcher.dispatch('GUILD_CREATE', guildCreate());
-  const realFetch = globalThis.fetch;
-  globalThis.fetch = discord.fetchFn;
-  const x = exec();
-  const call = async (req) => {
-    try {
-      return await handle(req, env, x, { fetchFn: discord.fetchFn });
-    } finally {
-      await x.settle();
-    }
-  };
-  return { db, discord, gw, accounts, keys, env, call, x, dispatcher, restore: () => (globalThis.fetch = realFetch) };
-}
-
-/** Sign a user in through the whole flow and answer their panel token. */
-async function signIn(bot, userId = MOD) {
-  bot.discord.members.set(userId, bot.discord.members.get(userId) ?? { roles: [] });
-  const start = await bot.call(new Request('https://bot.test/v1/auth/discord?to=/panel/'));
-  const go = new URL(start.headers.get('location'));
-  const state = go.searchParams.get('state');
-  bot.discord.calls.length = 0;
-  const realRoutes = bot.discord.fetchFn;
-  const back = await handle(
-    new Request(`https://bot.test/v1/auth/discord/callback?code=goodcode00000&state=${state}`),
-    bot.env,
-    bot.x,
-    {
-      fetchFn: async (url, init) =>
-        new URL(url).pathname === '/api/v10/users/@me'
-          ? new Response(JSON.stringify({ id: userId, username: `u${userId.slice(-2)}`, global_name: 'Someone' }))
-          : realRoutes(url, init),
-    },
-  );
-  await bot.x.settle();
-  const ticket = new URL(back.headers.get('location')).hash.replace('#ticket=', '');
-  const ex = await bot.call(
-    new Request('https://bot.test/v1/auth/exchange', {
-      method: 'POST',
-      headers: { origin: 'https://daggerfalljs.dev', 'content-type': 'application/json' },
-      body: JSON.stringify({ ticket }),
-    }),
-  );
-  return (await ex.json()).token;
-}
-
-const panel = (token, path, init = {}) =>
-  new Request(`https://bot.test${path}`, {
-    ...init,
-    headers: { origin: 'https://daggerfalljs.dev', authorization: `Bearer ${token}`, 'content-type': 'application/json', ...(init.headers ?? {}) },
-  });
+const standBot = standWorker;
+const signIn = signInPanel;
+const panel = panelRequest;
 
 test('worker: health names the version', async () => {
   const bot = await standBot();

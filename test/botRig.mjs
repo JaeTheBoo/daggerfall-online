@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
 import { createDispatcher } from '../server-bot/src/botDispatch.js';
+import { handle } from '../server-bot/src/botWorker.js';
 import { createCache } from '../server-bot/src/botCache.js';
 import { createRest } from '../server-bot/src/botRest.js';
 import { moduleHandlers } from '../server-bot/src/botRegistry.js';
@@ -174,9 +175,28 @@ export function fakeAccounts(answer = () => new Response(JSON.stringify({ type: 
   };
 }
 
+/** An R2 bucket in memory: put, get and delete, each object with its type. */
+export function fakeBucket() {
+  const held = new Map();
+  return {
+    held,
+    async put(key, bytes, opts = {}) {
+      held.set(key, { bytes: new Uint8Array(bytes), httpMetadata: opts.httpMetadata ?? {} });
+    },
+    async get(key) {
+      const found = held.get(key);
+      return found ? { body: found.bytes, httpMetadata: found.httpMetadata } : null;
+    },
+    async delete(key) {
+      held.delete(key);
+    },
+  };
+}
+
 /** The env a test bot runs with. */
 export function botEnv(over = {}) {
   return {
+    BOT_URL: 'https://daggerfall-bot.example.workers.dev',
     PANEL_URL: 'https://daggerfalljs.dev/panel/',
     PANEL_ORIGINS: 'https://daggerfalljs.dev,http://localhost:5173',
     ACCOUNTS_URL: 'https://daggerfall-accounts.example.workers.dev',
@@ -278,6 +298,7 @@ export function guildDiscord() {
       return ok(message);
     }],
     ['PATCH', /^\/channels\/(\d+)\/messages\/(\d+)$/, (m, body) => {
+      if (state.deleted.includes(m[2])) return gone(10008);
       state.edits.push({ channel: m[1], id: m[2], ...body });
       return ok({ id: m[2], ...body });
     }],
@@ -405,3 +426,63 @@ export async function standGateway(settings) {
   const posts = (channel) => discord.state.posts.filter((p) => p.channel === channel);
   return { db, discord, clock, cache, ctx, dispatcher, posts, send: (type, data) => dispatcher.dispatch(type, data), restore: () => (globalThis.fetch = real) };
 }
+
+/** A stood bot: database, fake Discord, Gateway and account service, and the guild seen once. */
+export async function standWorker(over = {}) {
+  const db = botDb();
+  const discord = fakeDiscord(over.routes);
+  const gw = fakeGatewayNs();
+  const accounts = fakeAccounts(over.accountsAnswer);
+  const keys = await interactionKeys();
+  const env = botEnv({ BOT_DB: db, GATEWAY: gw.ns, ACCOUNTS: accounts.binding, DISCORD_PUBLIC_KEY: keys.publicKeyHex, ...over.env });
+  const dispatcher = createDispatcher({ db, now: () => Date.now() });
+  await dispatcher.dispatch('GUILD_CREATE', guildCreate());
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = discord.fetchFn;
+  const x = exec();
+  const call = async (req) => {
+    try {
+      return await handle(req, env, x, { fetchFn: discord.fetchFn });
+    } finally {
+      await x.settle();
+    }
+  };
+  return { db, discord, gw, accounts, keys, env, call, x, dispatcher, restore: () => (globalThis.fetch = realFetch) };
+}
+
+/** Sign a user in through the whole flow and answer their panel token. */
+export async function signInPanel(bot, userId = MOD) {
+  bot.discord.members.set(userId, bot.discord.members.get(userId) ?? { roles: [] });
+  const start = await bot.call(new Request('https://bot.test/v1/auth/discord?to=/panel/'));
+  const go = new URL(start.headers.get('location'));
+  const state = go.searchParams.get('state');
+  bot.discord.calls.length = 0;
+  const realRoutes = bot.discord.fetchFn;
+  const back = await handle(
+    new Request(`https://bot.test/v1/auth/discord/callback?code=goodcode00000&state=${state}`),
+    bot.env,
+    bot.x,
+    {
+      fetchFn: async (url, init) =>
+        new URL(url).pathname === '/api/v10/users/@me'
+          ? new Response(JSON.stringify({ id: userId, username: `u${userId.slice(-2)}`, global_name: 'Someone' }))
+          : realRoutes(url, init),
+    },
+  );
+  await bot.x.settle();
+  const ticket = new URL(back.headers.get('location')).hash.replace('#ticket=', '');
+  const ex = await bot.call(
+    new Request('https://bot.test/v1/auth/exchange', {
+      method: 'POST',
+      headers: { origin: 'https://daggerfalljs.dev', 'content-type': 'application/json' },
+      body: JSON.stringify({ ticket }),
+    }),
+  );
+  return (await ex.json()).token;
+}
+
+export const panelRequest = (token, path, init = {}) =>
+  new Request(`https://bot.test${path}`, {
+    ...init,
+    headers: { origin: 'https://daggerfalljs.dev', authorization: `Bearer ${token}`, 'content-type': 'application/json', ...(init.headers ?? {}) },
+  });

@@ -40,6 +40,7 @@ export function createPanelApi(deps = {}) {
   let token = read(store, TOKEN_KEY);
 
   /**
+   * A call to the bot. A body is sent as JSON, or as it is when it is a file.
    * @param {string} method @param {string} path @param {any} [body]
    * @returns {Promise<{ ok: boolean, status: number, body: any }>}
    */
@@ -47,12 +48,14 @@ export function createPanelApi(deps = {}) {
     /** @type {Record<string, string>} */
     const headers = {};
     if (token) headers.authorization = `Bearer ${token}`;
-    if (body !== undefined) headers['content-type'] = 'application/json';
+    const file = typeof Blob !== 'undefined' && body instanceof Blob;
+    if (body !== undefined)
+      headers['content-type'] = file ? body.type || 'application/octet-stream' : 'application/json';
     try {
       const res = await fetchFn(`${base}${path}`, {
         method,
         headers,
-        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+        ...(body !== undefined ? { body: file ? body : JSON.stringify(body) } : {}),
       });
       const parsed = await res.json().catch(() => null);
       if (res.status === 401) setToken('');

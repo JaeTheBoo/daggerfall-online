@@ -10,6 +10,8 @@ import { logout, sessionOf } from './botAuth.js';
 import { bearer, fail, json, readJson } from './botHttp.js';
 import { audit, presentGuilds, readAudit, readConfig, readSnapshot, writeConfig } from './botStore.js';
 import { serverModule } from './botRegistry.js';
+import { mediaRoute } from './botMedia.js';
+import { messagePreview, testMessage } from './botPanelMessages.js';
 
 /** How long a member's roles are trusted before Discord is asked again, ms. */
 export const MEMBER_TTL_MS = 60_000;
@@ -80,9 +82,10 @@ export async function panelRoute(ctx, request, url) {
   if (path === '/v1/panel/me' && request.method === 'GET') return me(ctx, user);
   if (path === '/v1/panel/gateway' && request.method === 'POST') return gatewayAct(ctx, request, user);
 
-  const match = /^\/v1\/panel\/g\/(\d{5,25})(?:\/(m\/([a-z0-9-]{1,32})(?:\/([va])\/([a-z0-9-]{1,32}))?|audit))?$/.exec(
-    path,
-  );
+  const match =
+    /^\/v1\/panel\/g\/(\d{5,25})(?:\/(m\/([a-z0-9-]{1,32})(?:\/([va])\/([a-z0-9-]{1,32}))?|audit|test-message|media(?:\/([a-f0-9]{32}))?))?$/.exec(
+      path,
+    );
   if (!match) return fail('route', 404, ctx.cors);
   const snap = await readSnapshot(ctx.db, match[1]);
   if (!snap || !snap.present) return fail('guild', 404, ctx.cors, 'The bot is not in that server.');
@@ -91,6 +94,8 @@ export async function panelRoute(ctx, request, url) {
   if (!atLeast(level, 'viewer')) return fail('level', 403, ctx.cors, 'You cannot open the panel for this server.');
 
   if (!match[2] && request.method === 'GET') return overview(ctx, snap, level);
+  if (match[2] === 'test-message' && request.method === 'POST') return testMessage(ctx, request, snap, level, user);
+  if (match[2]?.startsWith('media')) return mediaRoute(ctx, request, snap, level, user, match[6] ?? '');
   if (match[2] === 'audit' && request.method === 'GET') {
     const before = Number(url.searchParams.get('before')) || 0;
     return json({ entries: await readAudit(ctx.db, snap.guildId, before) }, 200, ctx.cors);
@@ -105,7 +110,8 @@ export async function panelRoute(ctx, request, url) {
     if (match[4]) return fail('route', 404, ctx.cors);
     if (request.method === 'GET') {
       const config = await readConfig(ctx.db, snap.guildId, mod.id, snap);
-      return json({ module: mod.id, ...config, canEdit: atLeast(level, mod.edit) }, 200, ctx.cors);
+      const preview = await messagePreview(ctx, snap, mod, user);
+      return json({ module: mod.id, ...config, canEdit: atLeast(level, mod.edit), preview }, 200, ctx.cors);
     }
     if (request.method === 'PUT') return saveModule(ctx, request, snap, mod, level, user);
   }
@@ -165,6 +171,7 @@ async function overview(ctx, snap, level) {
       modules,
       channels: snap.channels,
       roles: snap.roles.filter((role) => role.id !== snap.guildId),
+      emojis: snap.emojis ?? [],
     },
     200,
     ctx.cors,
@@ -238,7 +245,8 @@ async function saveModule(ctx, request, snap, mod, level, user) {
   const note = server?.saved
     ? await server.saved(ctx.bot, guildId, checked.value, enabled).catch(() => 'Discord was not updated.')
     : '';
-  return json({ rev: saved.rev, config: checked.value, enabled, note }, 200, ctx.cors);
+  const preview = await messagePreview(ctx, snap, mod, user);
+  return json({ rev: saved.rev, config: checked.value, enabled, note, preview }, 200, ctx.cors);
 }
 
 /**

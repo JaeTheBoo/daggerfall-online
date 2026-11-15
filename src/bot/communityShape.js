@@ -22,6 +22,15 @@ const text = (label, help) => ({
   ...(help ? { help } : {}),
   default: '',
 });
+/** @param {string} label @param {string} hex @returns {import('./botConfigLaw.js').TextField} */
+const colour = (label, hex) => ({
+  type: 'text',
+  label,
+  max: 7,
+  default: hex,
+  pattern: '#[0-9a-fA-F]{6}',
+  patternHelp: 'Use a # and six hex digits.',
+});
 /** @param {string} label @param {number} max @returns {import('./botConfigLaw.js').ListField} */
 const roles = (label, max) => ({
   type: 'list',
@@ -30,8 +39,8 @@ const roles = (label, max) => ({
   default: [],
   of: { type: 'role', label: 'Role', default: '' },
 });
-/** The placeholders a message about one member may use. */
-const MEMBER_SLOTS = ['user', 'name', 'server', 'count', 'avatar', 'server_icon'];
+/** The placeholders a message about one member may use: the member, the server, and their game character if linked. */
+const MEMBER_SLOTS = ['user', 'name', 'server', 'count', 'avatar', 'server_icon', 'rank', 'character'];
 /** How many channels one announcement is posted in at most. */
 export const ANNOUNCE_CHANNELS_MAX = 10;
 
@@ -46,13 +55,33 @@ export const WELCOME_SHAPE = {
   schema: {
     joinChannel: text('Welcome channel'),
     joinMessage: messageField('Welcome message', {
-      vars: MEMBER_SLOTS,
+      vars: [...MEMBER_SLOTS, 'welcome_card'],
       content: 'Welcome {user} to {server}! You are member {count}.',
     }),
     joinPing: { type: 'bool', label: 'Mention the new member', default: true },
-    dmMessage: messageField('Direct message to new members', { help: 'Empty sends none.', vars: MEMBER_SLOTS }),
+    dmMessage: messageField('Direct message to new members', {
+      help: 'Empty sends none.',
+      vars: [...MEMBER_SLOTS, 'welcome_card'],
+    }),
     leaveChannel: text('Goodbye channel'),
     leaveMessage: messageField('Goodbye message', { vars: MEMBER_SLOTS, content: '{name} left the server.' }),
+    card: {
+      type: 'group',
+      label: 'Welcome card picture',
+      help: 'Put {welcome_card} in an image link of a welcome message to show it. Save to see a change in the preview.',
+      fields: {
+        title: { type: 'text', label: 'Top line', max: 40, default: 'Welcome' },
+        subtitle: {
+          type: 'text',
+          label: 'Bottom line',
+          help: 'You can use {count} and {server}.',
+          max: 80,
+          default: 'Member #{count} of {server}',
+        },
+        accent: colour('Accent', '#d9a33c'),
+        background: colour('Background', '#1b1d22'),
+      },
+    },
     joinRoles: roles('Roles for new members', 10),
     botRoles: roles('Roles for new bots', 10),
     delayMinutes: {
@@ -123,7 +152,7 @@ export const LEVELS_SHAPE = {
     announceChannel: text('Level-up channel'),
     levelUpPing: { type: 'bool', label: 'Mention the member in the post', default: true },
     levelMessage: messageField('Level-up message', {
-      vars: ['user', 'name', 'level', 'server', 'avatar'],
+      vars: ['user', 'name', 'level', 'server', 'avatar', 'rank', 'character'],
       content: '{user} reached level {level}!',
     }),
     rewards: {
@@ -293,7 +322,9 @@ export const TAGS_SHAPE = {
         label: 'Tag',
         fields: {
           name: KEY,
-          reply: messageField('Answer', { vars: ['user', 'name', 'server', 'avatar', 'server_icon'] }),
+          reply: messageField('Answer', {
+            vars: ['user', 'name', 'server', 'avatar', 'server_icon', 'rank', 'character'],
+          }),
           roles: roles('Only these roles may use it (empty: everyone)', 10),
         },
       },
@@ -329,6 +360,16 @@ export const ANNOUNCE_SHAPE = {
             of: text('Channel'),
           },
           message: messageField('Message', { vars: ['server', 'server_icon'] }),
+          mode: {
+            type: 'enum',
+            label: 'Each time it is sent',
+            help: 'Editing keeps one message up to date, as for rules or a schedule. A mention pings only a new post.',
+            default: 'new',
+            values: [
+              { value: 'new', label: 'Post a new message' },
+              { value: 'edit', label: 'Edit the one it posted last' },
+            ],
+          },
           ping: {
             type: 'enum',
             label: 'Mention',

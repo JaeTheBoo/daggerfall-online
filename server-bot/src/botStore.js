@@ -13,8 +13,11 @@ export const AUDIT_KEEP_S = 180 * 86_400;
  * @typedef {{ guildId: string, name: string, icon: string | null, ownerId: string, memberCount: number,
  *   roles: Array<{ id: string, name: string, color: number, position: number, permissions: string, managed: boolean }>,
  *   channels: Array<{ id: string, name: string, type: number, parentId: string | null, position: number }>,
- *   present: boolean, updatedAt: number }} Snapshot
+ *   emojis: Array<{ id: string, name: string, animated: boolean }>, present: boolean, updatedAt: number }} Snapshot
  */
+
+/** The most server emoji kept: Discord's own cap for a server at its highest boost. */
+export const EMOJIS_KEPT = 500;
 
 /** @param {string} text @param {any} fallback */
 const parse = (text, fallback) => {
@@ -140,11 +143,12 @@ export async function readAudit(db, guildId, before = 0) {
 export async function writeSnapshot(db, snap) {
   await db
     .prepare(
-      `INSERT INTO guild_snapshot (guild_id, name, icon, owner_id, member_count, roles, channels, present, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO guild_snapshot (guild_id, name, icon, owner_id, member_count, roles, channels, emojis, present,
+         updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (guild_id) DO UPDATE SET name = excluded.name, icon = excluded.icon, owner_id = excluded.owner_id,
          member_count = excluded.member_count, roles = excluded.roles, channels = excluded.channels,
-         present = excluded.present, updated_at = excluded.updated_at`,
+         emojis = excluded.emojis, present = excluded.present, updated_at = excluded.updated_at`,
     )
     .bind(
       snap.guildId,
@@ -154,6 +158,7 @@ export async function writeSnapshot(db, snap) {
       snap.memberCount,
       JSON.stringify(snap.roles),
       JSON.stringify(snap.channels),
+      JSON.stringify(snap.emojis ?? []),
       snap.present ? 1 : 0,
       snap.updatedAt,
     )
@@ -169,6 +174,7 @@ const snapshotOfRow = (row) => ({
   memberCount: Number(row.member_count),
   roles: parse(String(row.roles), []),
   channels: parse(String(row.channels), []),
+  emojis: parse(String(row.emojis ?? '[]'), []),
   present: row.present === 1,
   updatedAt: Number(row.updated_at),
 });
@@ -198,6 +204,7 @@ export function snapshotOfGuild(guild, nowS) {
     memberCount: Number(guild.member_count) || 0,
     roles: (Array.isArray(guild.roles) ? guild.roles : []).map(roleOf),
     channels: (Array.isArray(guild.channels) ? guild.channels : []).map(channelOf),
+    emojis: emojisOf(guild.emojis),
     present: true,
     updatedAt: nowS,
   };
@@ -212,6 +219,13 @@ export const roleOf = (role) => ({
   permissions: String(role.permissions ?? '0'),
   managed: !!role.managed,
 });
+
+/** A server's emoji as the panel's picker needs them: usable ones, by id and name. @param {unknown} emojis */
+export const emojisOf = (emojis) =>
+  (Array.isArray(emojis) ? emojis : [])
+    .filter((emoji) => emoji?.id && emoji.available !== false)
+    .slice(0, EMOJIS_KEPT)
+    .map((emoji) => ({ id: String(emoji.id), name: String(emoji.name ?? 'emoji'), animated: !!emoji.animated }));
 
 /** @param {any} channel */
 export const channelOf = (channel) => ({

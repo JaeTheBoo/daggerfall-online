@@ -77,6 +77,17 @@
     .field.inline-check { display: flex; align-items: center; gap: 8px; }
     .field .count { float: right; }
     .field-help.over, .count.over { color: #e8a598; }
+    .composer-bar, .composer-tools, .composer-test, .composer-pickers, .composer-time { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .composer-insert { display: grid; gap: 6px; }
+    .composer-pickers select, .composer-tools select { max-width: 220px; }
+    .composer-json { border: 2px solid var(--iron); padding: 8px 12px; display: grid; gap: 8px; }
+    .composer-json > summary { cursor: pointer; color: var(--brass); }
+    .composer-json textarea { font-family: monospace; font-size: 13px; }
+    .composer-upload { display: inline-flex; margin-top: 6px; }
+    .pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .picture { margin: 0; border: 2px solid var(--iron); padding: 8px; display: grid; gap: 6px; }
+    .picture img { width: 100%; height: 120px; object-fit: contain; background: #1e1f22; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     input[type='color'] { width: 64px; height: 36px; padding: 2px; }
     /* The preview, in Discord's own dark colours, so a card looks as it will in the channel. */
     .preview { background: #313338; color: #dbdee1; border-radius: 4px; padding: 14px 16px; font: 15px/1.375 system-ui, 'Noto Sans', sans-serif; -webkit-font-smoothing: auto; overflow: hidden; }
@@ -107,6 +118,28 @@
     .dembed-thumbnail { width: 80px; height: 80px; object-fit: contain; border-radius: 4px; margin-top: 8px; }
     .dembed-footer { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #949ba4; }
     .dembed-footer-icon { width: 20px; height: 20px; border-radius: 50%; }
+    /* Discord's markdown, as its client draws it. */
+    .dmd-p { min-height: 1em; }
+    .dmd-h1 { font-size: 24px; font-weight: 700; color: #f2f3f5; margin: 8px 0 4px; line-height: 1.375; }
+    .dmd-h2 { font-size: 20px; font-weight: 700; color: #f2f3f5; margin: 8px 0 4px; line-height: 1.375; }
+    .dmd-h3 { font-size: 16px; font-weight: 700; color: #f2f3f5; margin: 8px 0 4px; line-height: 1.375; }
+    .dmd-sub { font-size: 12px; color: #949ba4; }
+    .dmd-quote { margin: 0; padding: 0 0 0 12px; border-left: 4px solid #4e5058; }
+    .dmd-list { margin: 2px 0; padding-left: 1.5em; }
+    .dmd-pre { margin: 4px 0; background: #2b2d31; border: 1px solid #1e1f22; border-radius: 4px; padding: 7px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .dmd-pre code { background: none; padding: 0; font-size: 13px; }
+    .dembed .dmd-pre { background: #1e1f22; }
+    .dspoiler { background: #1e1f22; color: transparent; border-radius: 3px; cursor: pointer; }
+    .dspoiler.shown { background: rgba(255, 255, 255, 0.1); color: inherit; cursor: auto; }
+    .dspoiler > * { visibility: hidden; }
+    .dspoiler.shown > * { visibility: visible; }
+    .dts { background: rgba(255, 255, 255, 0.06); border-radius: 3px; padding: 0 2px; }
+    .demoji { width: 1.375em; height: 1.375em; vertical-align: bottom; object-fit: contain; }
+    .dbuttons { display: grid; gap: 8px; margin-top: 8px; }
+    .dbutton-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .preview a.dbutton { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 16px; border-radius: 3px; background: #4e5058; color: #fff; font-size: 14px; font-weight: 500; }
+    .preview a.dbutton:hover { background: #6d6f78; }
+    .dbutton-out { font-size: 12px; opacity: 0.8; }
     @media (max-width: 860px) { .composer { grid-template-columns: 1fr; } .composer-preview { position: static; order: -1; } }
     @media (max-width: 560px) {
       main > section { padding: 0 12px 14px; }

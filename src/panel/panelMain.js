@@ -7,6 +7,8 @@ import { createPanelApi } from './panelApi.js';
 import { bindForm, element } from './panelForm.js';
 import { avatarUrl, serverIconUrl } from '../bot/messageLaw.js';
 import { moduleParts } from './panelParts.js';
+import { picturesSection } from './panelPictures.js';
+import { atLeast } from '../bot/botAccessLaw.js';
 import { pageHas, pageParam } from '../systems/pageQuery.js';
 
 /** The words for a sign-in that came back with an error. */
@@ -34,6 +36,10 @@ let api;
 let root;
 /** @type {any} */
 let me = null;
+/** While a page holds changes not saved: whether the person agrees to leave it. @type {(() => boolean) | null} */
+let mayLeave = null;
+/** While a page holds changes not saved: whether it does now. @type {(() => boolean) | null} */
+let unsaved = null;
 
 /** @param {string} title @param {Array<Node | string>} children @param {Record<string, string>} [attrs] */
 const windowOf = (title, children, attrs = {}) => element('section', attrs, [element('h2', {}, [title]), ...children]);
@@ -183,6 +189,11 @@ async function overviewPage(guildId) {
           para('Every change made here or by the bot.'),
           linkPlaque('Open', `#g=${guildId}&audit`),
         ]),
+        element('div', {}, [
+          element('h3', {}, ['Pictures']),
+          para("Pictures uploaded for this server's messages."),
+          linkPlaque('Open', `#g=${guildId}&pictures`),
+        ]),
       ]),
     ]),
     ...groups
@@ -208,6 +219,25 @@ async function overviewPage(guildId) {
   ]);
 }
 
+/**
+ * What a message composer may ask of the bot on this page: a test sent where the person says, and a picture kept.
+ * @param {string} guildId @param {string} moduleId @returns {import('./panelForm.js').ComposerTools}
+ */
+const composerTools = (guildId, moduleId) => ({
+  async sendTest(message, to) {
+    const answer = await api.call('POST', `/v1/panel/g/${guildId}/test-message`, { module: moduleId, message, to });
+    return { ok: answer.ok, message: answer.body?.message ?? `The bot answered ${answer.status}.` };
+  },
+  async upload(file) {
+    const answer = await api.call('POST', `/v1/panel/g/${guildId}/media`, file);
+    return {
+      ok: answer.ok,
+      url: answer.body?.url,
+      message: answer.body?.message ?? `The bot answered ${answer.status}.`,
+    };
+  },
+});
+
 /** @param {string} guildId @param {string} moduleId */
 async function modulePage(guildId, moduleId) {
   const mod = moduleOf(moduleId);
@@ -221,11 +251,13 @@ async function modulePage(guildId, moduleId) {
   const saved = answer.body;
   const disabled = !saved.canEdit;
   const guild = overview.body.guild ?? {};
-  const form = bindForm(mod.schema, saved.config, {
+  /** @type {import('./panelForm.js').FormContext} */
+  const formCtx = {
     channels: overview.body.channels,
     roles: overview.body.roles,
+    emojis: overview.body.emojis ?? [],
     disabled,
-    // what a message's preview fills its placeholders with: this server and the person signed in
+    // what a message's preview fills its placeholders with: this server, the person signed in, and the bot's samples
     preview: {
       guildName: guild.name,
       guildIcon: serverIconUrl(guild.id, guild.icon),
@@ -234,15 +266,24 @@ async function modulePage(guildId, moduleId) {
         name: me?.user?.globalName || me?.user?.username || 'Member',
         avatar: avatarUrl(me?.user),
       },
+      cardUrl: saved.preview?.cardUrl ?? '',
+      game: saved.preview?.game ?? {},
     },
-  });
+    tools: disabled ? {} : composerTools(guildId, moduleId),
+  };
+  const form = bindForm(mod.schema, saved.config, formCtx);
   const status = element('p', { class: 'status', role: 'status' });
   const enabled = /** @type {HTMLInputElement} */ (element('input', { id: 'module-on', type: 'checkbox' }));
   enabled.checked = saved.enabled;
   enabled.disabled = disabled;
   let rev = saved.rev;
+  const stateNow = () => JSON.stringify({ config: form.read(), enabled: enabled.checked });
+  let savedState = stateNow();
+  unsaved = () => !disabled && stateNow() !== savedState;
+  mayLeave = () => !unsaved?.() || window.confirm('This page has changes that are not saved. Leave it?');
   const save = button('Save', async () => {
     status.textContent = 'Saving...';
+    const sent = stateNow();
     const result = await api.call('PUT', `/v1/panel/g/${guildId}/m/${moduleId}`, {
       config: form.read(),
       enabled: mod.alwaysOn ? true : enabled.checked,
@@ -250,7 +291,13 @@ async function modulePage(guildId, moduleId) {
     });
     if (result.ok) {
       rev = result.body.rev;
+      savedState = sent;
       form.mark([]);
+      // a saved welcome card looks new: its address changes, and the previews draw it
+      if (formCtx.preview && result.body.preview?.cardUrl !== undefined) {
+        formCtx.preview.cardUrl = result.body.preview.cardUrl;
+        form.refresh();
+      }
       status.textContent = result.body.note ? `Saved. ${result.body.note}` : 'Saved.';
     } else if (result.body?.error === 'invalid') {
       const left = form.mark(result.body.errors ?? []);
@@ -281,6 +328,14 @@ async function modulePage(guildId, moduleId) {
     ...(parts.actions.length ? [windowOf('Act', [element('div', { class: 'grid' }, parts.actions)])] : []),
     ...(parts.views.length ? [windowOf('Records', parts.views)] : []),
   ]);
+}
+
+/** A server's uploaded pictures. @param {string} guildId */
+async function picturesPage(guildId) {
+  const answer = await api.call('GET', `/v1/panel/g/${guildId}`);
+  if (!answer.ok) return failPage(answer);
+  const canEdit = atLeast(answer.body.level, 'manager');
+  show([bar(), windowOf('Pictures', [picturesSection(api, guildId, canEdit), linkPlaque('Back', `#g=${guildId}`)])]);
 }
 
 /** @param {string} guildId */
@@ -390,6 +445,7 @@ async function route() {
   const moduleId = pageParam('m', fragment);
   if (moduleId) return modulePage(guildId, moduleId);
   if (pageHas('audit', fragment)) return auditPage(guildId);
+  if (pageHas('pictures', fragment)) return picturesPage(guildId);
   return overviewPage(guildId);
 }
 
@@ -397,8 +453,20 @@ async function route() {
 export function startPanel() {
   api = createPanelApi({ local: ['localhost', '127.0.0.1'].includes(location.hostname) });
   root = /** @type {HTMLElement} */ (document.getElementById('app'));
-  window.addEventListener('hashchange', () => {
+  window.addEventListener('hashchange', (event) => {
+    // leaving a page with changes not saved asks first; staying puts the address back without a reload
+    if (mayLeave && !mayLeave()) {
+      window.history.replaceState(null, '', event.oldURL);
+      return;
+    }
+    mayLeave = null;
+    unsaved = null;
     route();
+  });
+  window.addEventListener('beforeunload', (event) => {
+    if (!unsaved?.()) return;
+    event.preventDefault();
+    event.returnValue = '';
   });
   route();
 }

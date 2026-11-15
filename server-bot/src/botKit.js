@@ -3,7 +3,7 @@
 // a template, durations, and the checks a moderation act needs. A module that acts through another (auto-mod's
 // warning is a moderation case) calls that module's exported function, so the act is the same wherever it starts.
 
-import { avatarUrl, colorNumber, escapeText, fillSlots, serverIconUrl } from '../../src/bot/messageLaw.js';
+import { colorNumber, emojiOf, escapeText, fillSlots } from '../../src/bot/messageLaw.js';
 import { readConfig } from './botStore.js';
 
 export const TYPE = Object.freeze({ PING: 1, COMMAND: 2, COMPONENT: 3, AUTOCOMPLETE: 4, MODAL: 5 });
@@ -76,27 +76,7 @@ export function embed(card) {
   };
 }
 
-/** An emoji as Discord's components take it: a custom one by id, a plain one by its character. @param {string} text */
-export function emojiOf(text) {
-  const custom = /^<(a?):(\w+):(\d+)>$/.exec(text.trim());
-  if (custom) return { id: custom[3], name: custom[2], animated: custom[1] === 'a' };
-  return text.trim() ? { name: text.trim() } : null;
-}
-export { colorNumber, escapeText, fillSlots };
-
-/**
- * The placeholder values a message about one member fills in, as plain text: the message law escapes them.
- * @param {import('./botStore.js').Snapshot | null} snap @param {any} user
- * @returns {Record<string, string>}
- */
-export const memberVars = (snap, user) => ({
-  user: `<@${user?.id}>`,
-  name: String(user?.global_name || user?.username || user?.id || 'Member'),
-  server: snap?.name || 'the server',
-  count: (snap?.memberCount ?? 0).toLocaleString('en'),
-  avatar: avatarUrl(user),
-  server_icon: serverIconUrl(snap?.guildId, snap?.icon),
-});
+export { colorNumber, emojiOf, escapeText, fillSlots };
 
 const UNIT_S = Object.freeze({ s: 1, m: 60, h: 3600, d: 86_400, w: 604_800 });
 

@@ -15,6 +15,10 @@ import {
   messagePayload,
   messageSize,
   serverIconUrl,
+  asEdit,
+  emojiOf,
+  payloadEmpty,
+  slotsUsed,
 } from '../../src/bot/messageLaw.js';
 import { defaults, salvage, validate } from '../../src/bot/botConfigLaw.js';
 
@@ -89,7 +93,7 @@ test('message law: ten embeds at most, and the 6000 across them held by cutting 
 
 test('message law: a message setting checks every part to its bound, refuses past 6000 on a save, and reads back leniently', () => {
   const schema = { welcome: messageField('Welcome', { vars: ['user'], content: 'Hi {user}' }) };
-  assert.deepEqual(defaults(schema), { welcome: { content: 'Hi {user}', embeds: [] } });
+  assert.deepEqual(defaults(schema), { welcome: { content: 'Hi {user}', embeds: [], buttons: [] } });
   const badLink = validate(schema, { welcome: { content: '', embeds: [embed({ image: 'http://x' })] } });
   assert.deepEqual(badLink.ok ? [] : badLink.errors.map((e) => e.path), ['welcome.embeds[0].image']);
   const tooMany = validate(schema, { welcome: { content: '', embeds: Array.from({ length: 11 }, () => embed()) } });
@@ -170,4 +174,33 @@ test('message law: the panel\'s total and the bot\'s trim count by one rule', ()
   assert.equal(messageSize(saved), sent(messagePayload(saved, {}, 0)));
   assert.equal(messageSize(saved), 6 + 256);
   assert.equal(messageSize({ embeds: [{ fields: [{}], title: 5 }] }), 1, 'a damaged part counts as its text');
+});
+
+test('message law: link buttons go in rows of five, each with an https link and words or an emoji; the rest are left out', () => {
+  const buttons = [
+    { label: 'Play {name}', emoji: '', url: 'https://daggerfalljs.dev/' },
+    { label: '', emoji: '<:dfo:900000000000000077>', url: '{avatar}' },
+    { label: 'No link', emoji: '', url: '' },
+    { label: '', emoji: '', url: 'https://x.example/' },
+    { label: 'Plain http', emoji: '🎮', url: 'http://x.example/' },
+    ...Array.from({ length: 6 }, (_, i) => ({ label: `B${i}`, emoji: '🎮', url: 'https://x.example/' })),
+  ];
+  const payload = messagePayload({ content: 'Hi', embeds: [], buttons }, { name: 'Ann_', avatar: 'https://cdn.discordapp.com/a.png' }, 0);
+  assert.equal(payload.components.length, 2);
+  assert.deepEqual(payload.components[0].components.slice(0, 2), [
+    { type: 2, style: 5, url: 'https://daggerfalljs.dev/', label: 'Play Ann_' },
+    { type: 2, style: 5, url: 'https://cdn.discordapp.com/a.png', emoji: { id: '900000000000000077', name: 'dfo', animated: false } },
+  ], 'a label is shown as typed: Discord reads no markdown on a button');
+  assert.deepEqual(payload.components.map((row) => row.components.length), [5, 3]);
+  assert.equal(payloadEmpty(messagePayload({ content: '', embeds: [], buttons: buttons.slice(0, 1) })), false, 'buttons alone are a message');
+  assert.equal('components' in messagePayload({ content: 'x', embeds: [], buttons: [] }), false);
+  assert.deepEqual(asEdit({ embeds: [] }), { content: '', components: [], embeds: [] }, 'an edit clears what the message no longer has');
+  assert.deepEqual(emojiOf('<a:spin:900000000000000078>'), { id: '900000000000000078', name: 'spin', animated: true });
+  assert.equal(emojiOf('  '), null);
+});
+
+test('message law: the placeholders a message names are found in its words, embeds and buttons', () => {
+  const saved = { content: 'Hi {user}', embeds: [embed({ image: '{welcome_card}', fields: [{ name: '{rank}', value: 'x', inline: true }] })], buttons: [{ label: '{character}', emoji: '', url: 'https://x' }] };
+  assert.deepEqual([...slotsUsed(saved)].sort(), ['character', 'rank', 'user', 'welcome_card']);
+  assert.equal(slotsUsed(words('plain')).size, 0);
 });

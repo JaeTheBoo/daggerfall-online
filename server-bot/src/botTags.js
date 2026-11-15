@@ -3,7 +3,8 @@
 // member types. A tag can be kept to some roles.
 
 import { messagePayload, payloadEmpty } from '../../src/bot/messageLaw.js';
-import { REPLY, memberVars, optionOf, postTo, privateReply, publicReply } from './botKit.js';
+import { REPLY, optionOf, postTo, privateReply, publicReply } from './botKit.js';
+import { slotsFor } from './botSlots.js';
 
 /** @param {any} config @param {string} name */
 const tagNamed = (config, name) =>
@@ -14,9 +15,10 @@ const allowed = (tag, roles) =>
 
 /**
  * The message a tag answers with, for the member who called it.
- * @param {any} tag @param {any} user @param {import('./botStore.js').Snapshot | null} snap @param {number} nowMs
+ * @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {any} tag @param {any} user
  */
-export const tagMessage = (tag, user, snap, nowMs) => messagePayload(tag.reply, memberVars(snap, user), nowMs);
+export const tagMessage = async (ctx, guildId, tag, user) =>
+  messagePayload(tag.reply, await slotsFor(ctx, guildId, user, tag.reply), ctx.now());
 
 /** @type {import('./botRegistry.js').ServerModule['events']} */
 const events = {
@@ -27,7 +29,7 @@ const events = {
     const name = content.slice(config.prefix.length).split(/\s/)[0] ?? '';
     const tag = name && tagNamed(config, name);
     if (!tag || !allowed(tag, (data.member.roles ?? []).map(String))) return;
-    const payload = tagMessage(tag, data.author, await ctx.snapshot(String(data.guild_id)), ctx.now());
+    const payload = await tagMessage(ctx, String(data.guild_id), tag, data.author);
     if (payloadEmpty(payload)) return;
     await postTo(ctx.rest, String(data.channel_id), {
       ...payload,
@@ -50,8 +52,7 @@ async function onCommand(ctx, interaction, config) {
   if (!tag) return privateReply('There is no tag by that name.');
   if (!allowed(tag, (interaction.member?.roles ?? []).map(String)))
     return privateReply('Your roles cannot use that tag.');
-  const snap = await ctx.snapshot(String(interaction.guild_id));
-  const payload = tagMessage(tag, interaction.member?.user ?? {}, snap, ctx.now());
+  const payload = await tagMessage(ctx, String(interaction.guild_id), tag, interaction.member?.user ?? {});
   return payloadEmpty(payload) ? privateReply('That tag has no answer yet.') : publicReply(payload);
 }
 

@@ -3,7 +3,7 @@
 // in UTC. Each scheduled one is sent once for each time it falls due; a missed minute is caught up on the next, but a
 // time more than a quarter hour gone is skipped, so turning the module on never floods a channel with the past.
 
-import { messagePayload, payloadEmpty, serverIconUrl } from '../../src/bot/messageLaw.js';
+import { asEdit, messagePayload, payloadEmpty, serverIconUrl } from '../../src/bot/messageLaw.js';
 import { postTo } from './botKit.js';
 
 /** How late a scheduled announcement may still go out. */
@@ -35,13 +35,39 @@ export function announcement(item, snap, nowMs) {
 export const channelsOf = (item) => [...new Set((Array.isArray(item.channels) ? item.channels : []).filter(Boolean))];
 
 /**
- * Post an announcement in each of its channels. Answers how many took it.
- * @param {import('./botKit.js').BotCtx} ctx @param {string[]} channels @param {any} message
+ * Put an announcement in each of its channels: a new post, or, set to edit, the post it made there last changed in
+ * place (a post deleted in Discord is posted afresh). Answers how many channels took it, and how many by an edit.
+ * @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {any} item @param {string[]} channels
+ * @param {any} message
  */
-async function postAll(ctx, channels, message) {
+async function postAll(ctx, guildId, item, channels, message) {
   let posted = 0;
-  for (const channel of channels) if (await postTo(ctx.rest, channel, message)) posted++;
-  return posted;
+  let edited = 0;
+  const editing = item.mode === 'edit';
+  for (const channel of channels) {
+    if (editing) {
+      const kept = await ctx.db
+        .prepare('SELECT message_id FROM announce_posts WHERE guild_id = ? AND name = ? AND channel_id = ?')
+        .bind(guildId, item.name, channel)
+        .first();
+      if (kept && (await ctx.rest.patch(`/channels/${channel}/messages/${kept.message_id}`, asEdit(message))).ok) {
+        posted++;
+        edited++;
+        continue;
+      }
+    }
+    const sent = await postTo(ctx.rest, channel, message);
+    if (!sent) continue;
+    posted++;
+    if (editing)
+      await ctx.db
+        .prepare(
+          'INSERT OR REPLACE INTO announce_posts (guild_id, name, channel_id, message_id, posted_at) VALUES (?, ?, ?, ?, ?)',
+        )
+        .bind(guildId, item.name, channel, String(sent.id), Math.floor(ctx.now() / 1000))
+        .run();
+  }
+  return { posted, edited };
 }
 
 /**
@@ -106,7 +132,7 @@ async function minute(ctx) {
         .prepare('INSERT OR REPLACE INTO announce_sent (guild_id, name, sent_at) VALUES (?, ?, ?)')
         .bind(guildId, item.name, Math.floor(now / 1000))
         .run();
-      await postAll(ctx, channels, message);
+      await postAll(ctx, guildId, item, channels, message);
     }
   }
 }
@@ -123,9 +149,12 @@ export const announceModule = {
       if (!channels.length) return { ok: false, message: 'Choose its channels first.' };
       const message = announcement(item, await ctx.snapshot(guildId), ctx.now());
       if (!message) return { ok: false, message: 'It has nothing to say yet.' };
-      const posted = await postAll(ctx, channels, message);
-      if (posted === channels.length)
-        return { ok: true, message: channels.length > 1 ? `Sent in ${posted} channels.` : 'Sent.' };
+      const { posted, edited } = await postAll(ctx, guildId, item, channels, message);
+      if (posted === channels.length) {
+        const verb = edited === posted ? 'Updated' : 'Sent';
+        const mixed = edited && edited < posted ? ` ${edited} updated in place, ${posted - edited} posted new.` : '';
+        return { ok: true, message: `${verb}${channels.length > 1 ? ` in ${posted} channels` : ''}.${mixed}` };
+      }
       return posted
         ? {
             ok: false,

@@ -1,181 +1,30 @@
 // @ts-check
-// A message setting drawn as a composer: its words, up to ten embeds with every part Discord offers, and beside them
-// a live preview drawn the way Discord shows it. The preview is built by the same law the bot posts with
-// (src/bot/messageLaw.js messagePayload), each placeholder filled with a sample, so what is drawn is what is sent.
-// Every word is set as text, and a link is followed only when it is https.
+// A message setting drawn as a composer: its words, up to ten embeds with every part Discord offers and its link
+// buttons, and beside them a live preview (panelPreview.js) built by the same law the bot posts with, each placeholder
+// filled with a sample, so what is drawn is what is sent. Every change can be undone, typing a pause at a time.
 
 import { EMBED_SCHEMA, LIMITS, messagePayload, messageSize } from '../bot/messageLaw.js';
 import { defaults } from '../bot/botConfigLaw.js';
 import { element } from './panelDom.js';
+import { previewNode, previewVars } from './panelPreview.js';
+import { insertTools, jsonTools, messageTools } from './panelComposerTools.js';
 
 /** @typedef {import('./panelForm.js').FormContext} FormContext */
 /** @typedef {import('./panelForm.js').Bound} Bound */
 
+/** How many steps back the composer keeps. */
+export const HISTORY_MAX = 100;
+/** A pause in typing this long starts a new step to undo. */
+export const TYPING_PAUSE_MS = 800;
+/** The link settings a picture can be uploaded for. */
+const PICTURE_KEYS = new Set(['authorIcon', 'thumbnail', 'image', 'footerIcon']);
+/** The picture kinds the bot keeps. */
+const PICTURE_TYPES = 'image/png,image/jpeg,image/gif,image/webp';
+
 let composerCount = 0;
 let checkCount = 0;
 
-/** The samples the preview fills placeholders with: this server and the person signed in. @param {FormContext} ctx */
-export function previewVars(ctx) {
-  const preview = ctx.preview ?? {};
-  return {
-    user: '<@0>',
-    name: preview.me?.name || 'Member',
-    server: preview.guildName || 'Your server',
-    count: (preview.memberCount ?? 1287).toLocaleString('en'),
-    level: '5',
-    avatar: preview.me?.avatar ?? '',
-    server_icon: preview.guildIcon ?? '',
-  };
-}
-
-const MARK =
-  /(\*\*([\s\S]+?)\*\*)|(__([\s\S]+?)__)|(~~([\s\S]+?)~~)|(\*([^*\n]+?)\*)|(_([^_\n]+?)_)|(`([^`\n]+?)`)|(\[([^\]\n]+)\]\((https:\/\/[^)\s]+)\))|(<@!?(\d+)>)|(<@&(\d+)>)|(<#(\d+)>)|(@everyone|@here)|(\n)|\\([\\*_~`|>#[\]()-])/g;
-
-/**
- * Discord's markdown, as much of it as a message's look needs, put into `into` as nodes: bold, underline, strike,
- * italic, code, links, mentions of members, roles and channels, line breaks, and a backslash that keeps the mark
- * after it as typed. Nothing is read as markup.
- * @param {HTMLElement} into @param {string} text @param {FormContext} ctx
- */
-export function markdownInto(into, text, ctx) {
-  let at = 0;
-  for (const match of text.matchAll(MARK)) {
-    if (match.index > at) into.append(text.slice(at, match.index));
-    at = match.index + match[0].length;
-    /** @param {string} tag @param {string} inner @param {string} [cls] */
-    const wrapped = (tag, inner, cls) => {
-      const node = element(tag, cls ? { class: cls } : {});
-      markdownInto(node, inner, ctx);
-      into.append(node);
-    };
-    if (match[1]) wrapped('strong', match[2]);
-    else if (match[3]) wrapped('u', match[4]);
-    else if (match[5]) wrapped('s', match[6]);
-    else if (match[7]) wrapped('em', match[8]);
-    else if (match[9]) wrapped('em', match[10]);
-    else if (match[11]) into.append(element('code', {}, [match[12]]));
-    else if (match[13])
-      into.append(element('a', { href: match[15], target: '_blank', rel: 'noopener noreferrer' }, [match[14]]));
-    else if (match[16]) {
-      const name = match[17] === '0' ? previewVars(ctx).name : 'member';
-      into.append(element('span', { class: 'dmention' }, [`@${name}`]));
-    } else if (match[18]) {
-      const role = ctx.roles.find((known) => known.id === match[19]);
-      into.append(element('span', { class: 'dmention' }, [`@${role?.name ?? 'role'}`]));
-    } else if (match[20]) {
-      const channel = ctx.channels.find((known) => known.id === match[21]);
-      into.append(element('span', { class: 'dmention' }, [`#${channel?.name ?? 'channel'}`]));
-    } else if (match[22]) into.append(element('span', { class: 'dmention' }, [match[22]]));
-    else if (match[23]) into.append(element('br'));
-    else into.append(match[24]);
-  }
-  if (at < text.length) into.append(text.slice(at));
-}
-
-/** An image the preview shows, from an https address only. @param {string} url @param {string} cls @param {string} [alt] */
-const picture = (url, cls, alt = '') =>
-  element('img', { src: url, class: cls, alt, loading: 'lazy', referrerpolicy: 'no-referrer' });
-
-/** Fields in rows as Discord lays them: inline ones side by side, three to a row (two beside a thumbnail). @param {any[]} fields @param {boolean} narrow */
-function fieldRows(fields, narrow) {
-  /** @type {any[][]} */
-  const rows = [];
-  for (const field of fields) {
-    const last = rows.at(-1);
-    if (field.inline && last && last[0].inline && last.length < (narrow ? 2 : 3)) last.push(field);
-    else rows.push([field]);
-  }
-  return rows;
-}
-
-/** One embed as Discord draws it. @param {any} embed @param {FormContext} ctx */
-function embedNode(embed, ctx) {
-  const box = element('div', { class: 'dembed' });
-  box.style.borderLeftColor = `#${embed.color.toString(16).padStart(6, '0')}`;
-  const main = element('div', { class: 'dembed-main' });
-  if (embed.author) {
-    const author = element('div', { class: 'dembed-author' });
-    if (embed.author.icon_url) author.append(picture(embed.author.icon_url, 'dembed-author-icon'));
-    author.append(
-      embed.author.url
-        ? element('a', { href: embed.author.url, target: '_blank', rel: 'noopener noreferrer' }, [embed.author.name])
-        : element('span', {}, [embed.author.name]),
-    );
-    main.append(author);
-  }
-  if (embed.title) {
-    const title = element('div', { class: 'dembed-title' });
-    if (embed.url) {
-      const link = element('a', { href: embed.url, target: '_blank', rel: 'noopener noreferrer' });
-      markdownInto(link, embed.title, ctx);
-      title.append(link);
-    } else markdownInto(title, embed.title, ctx);
-    main.append(title);
-  }
-  if (embed.description) {
-    const description = element('div', { class: 'dembed-description' });
-    markdownInto(description, embed.description, ctx);
-    main.append(description);
-  }
-  if (embed.fields) {
-    const fields = element('div', { class: 'dembed-fields' });
-    for (const row of fieldRows(embed.fields, !!embed.thumbnail)) {
-      const line = element('div', { class: 'dembed-row' });
-      for (const field of row) {
-        const name = element('div', { class: 'dembed-field-name' });
-        const value = element('div', { class: 'dembed-field-value' });
-        markdownInto(name, field.name, ctx);
-        markdownInto(value, field.value, ctx);
-        line.append(element('div', { class: 'dembed-field' }, [name, value]));
-      }
-      fields.append(line);
-    }
-    main.append(fields);
-  }
-  if (embed.image) main.append(picture(embed.image.url, 'dembed-image'));
-  if (embed.footer || embed.timestamp) {
-    const footer = element('div', { class: 'dembed-footer' });
-    if (embed.footer?.icon_url) footer.append(picture(embed.footer.icon_url, 'dembed-footer-icon'));
-    const when = embed.timestamp
-      ? `Today at ${new Date(embed.timestamp).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
-      : '';
-    footer.append(element('span', {}, [[embed.footer?.text, when].filter(Boolean).join(' • ')]));
-    main.append(footer);
-  }
-  box.append(main);
-  if (embed.thumbnail) box.append(picture(embed.thumbnail.url, 'dembed-thumbnail'));
-  return box;
-}
-
-/**
- * The preview: the bot's message as Discord draws it, from what Discord would be sent.
- * @param {{ content?: string, embeds: any[] }} payload @param {FormContext} ctx
- */
-export function previewNode(payload, ctx) {
-  const body = element('div', { class: 'dmsg-body' }, [
-    element('div', { class: 'dmsg-head' }, [
-      element('span', { class: 'dmsg-name' }, ['DFO Bot']),
-      element('span', { class: 'dmsg-tag' }, ['APP']),
-      element('span', { class: 'dmsg-time' }, [
-        `Today at ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`,
-      ]),
-    ]),
-  ]);
-  if (payload.content) {
-    const content = element('div', { class: 'dmsg-content' });
-    markdownInto(content, payload.content, ctx);
-    body.append(content);
-  }
-  for (const embed of payload.embeds) body.append(embedNode(embed, ctx));
-  if (!payload.content && !payload.embeds.length)
-    body.append(element('p', { class: 'dmsg-empty' }, ['Nothing is posted while this is empty.']));
-  return element('div', { class: 'dmsg' }, [
-    element('div', { class: 'dmsg-avatar', 'aria-hidden': 'true' }, ['DFO']),
-    body,
-  ]);
-}
-
-/** A saved message in the composer's own shape: every embed with every part. @param {any} value */
+/** A saved message in the composer's own shape: every embed with every part, every button with its three. @param {any} value */
 function modelOf(value) {
   const blank = defaults(EMBED_SCHEMA);
   return {
@@ -189,6 +38,12 @@ function modelOf(value) {
         inline: true,
         ...field,
       })),
+    })),
+    buttons: (Array.isArray(value?.buttons) ? value.buttons : []).map((/** @type {any} */ button) => ({
+      label: '',
+      emoji: '',
+      url: '',
+      ...button,
     })),
   };
 }
@@ -209,16 +64,79 @@ export function bindMessage(field, value, ctx, path) {
   let lastSpot = null;
   /** This drawing's box for each model part, by its owner and key. @type {Map<object, Map<string, HTMLInputElement>>} */
   let boxes = new Map();
+  /** Steps back and forward, each the whole message as it was. @type {string[]} */
+  const past = [];
+  /** @type {string[]} */
+  const future = [];
+  /** The part last typed in and when, so one burst of typing is one step. */
+  let typing = { owner: /** @type {object | null} */ (null), key: '', at: 0 };
   const note = element('p', { class: 'field-error', role: 'alert' });
+  const toolNote = element('p', { class: 'field-help', role: 'status' });
   const previewBox = element('div', { class: 'preview', 'aria-label': `${field.label}: preview` });
   const total = element('p', { class: 'field-help' });
   const editor = element('div', { class: 'composer-editor' });
+  /** @param {string} words */
+  const say = (words) => {
+    toolNote.textContent = words;
+  };
 
   const redrawPreview = () => {
     previewBox.replaceChildren(previewNode(messagePayload(model, previewVars(ctx)), ctx));
     const size = messageSize(model);
     total.textContent = `Embeds: ${size.toLocaleString('en')} of ${LIMITS.total.toLocaleString('en')} characters.`;
     total.classList.toggle('over', size > LIMITS.total);
+  };
+
+  const current = () => structuredClone({ content: model.content, embeds: model.embeds, buttons: model.buttons });
+  const undoButton = /** @type {HTMLButtonElement} */ (
+    element('button', { type: 'button', class: 'plaque small' }, ['Undo'])
+  );
+  const redoButton = /** @type {HTMLButtonElement} */ (
+    element('button', { type: 'button', class: 'plaque small' }, ['Redo'])
+  );
+  const showHistory = () => {
+    undoButton.disabled = ctx.disabled || !past.length;
+    redoButton.disabled = ctx.disabled || !future.length;
+  };
+  /** Keep the message as it is now as a step back, before a change. */
+  const remember = () => {
+    past.push(JSON.stringify(current()));
+    if (past.length > HISTORY_MAX) past.shift();
+    future.length = 0;
+    showHistory();
+  };
+  /** @param {string[]} from @param {string[]} to */
+  const travel = (from, to) => {
+    const held = from.pop();
+    if (held === undefined) return;
+    to.push(JSON.stringify(current()));
+    const state = JSON.parse(held);
+    const wasOpen = model.embeds.map((embed) => opened.has(embed));
+    model.content = state.content;
+    model.embeds = state.embeds;
+    model.buttons = state.buttons;
+    model.embeds.forEach((embed, i) => {
+      if (wasOpen[i]) opened.add(embed);
+    });
+    typing = { owner: null, key: '', at: 0 };
+    drawEditor();
+    redrawPreview();
+    showHistory();
+  };
+  const undo = () => travel(past, future);
+  const redo = () => travel(future, past);
+  undoButton.addEventListener('click', undo);
+  redoButton.addEventListener('click', redo);
+  /** Put a whole message in place of this one, as one step. @param {any} message */
+  const replace = (message) => {
+    remember();
+    const next = modelOf(message);
+    model.content = next.content;
+    model.embeds = next.embeds;
+    model.buttons = next.buttons;
+    model.embeds.slice(0, 1).forEach((embed) => opened.add(embed));
+    drawEditor();
+    redrawPreview();
   };
 
   /**
@@ -248,6 +166,9 @@ export function bindMessage(field, value, ctx, path) {
       lastSpot = { owner, key };
     });
     box.addEventListener('input', () => {
+      const now = Date.now();
+      if (typing.owner !== owner || typing.key !== key || now - typing.at > TYPING_PAUSE_MS) remember();
+      typing = { owner, key, at: now };
       owner[key] = box.value;
       counted();
       redrawPreview();
@@ -263,6 +184,7 @@ export function bindMessage(field, value, ctx, path) {
     box.checked = get();
     box.disabled = ctx.disabled;
     box.addEventListener('change', () => {
+      remember();
       put(box.checked);
       redrawPreview();
     });
@@ -275,6 +197,7 @@ export function bindMessage(field, value, ctx, path) {
     );
     node.disabled = ctx.disabled || off;
     node.addEventListener('click', () => {
+      remember();
       act();
       drawEditor();
       redrawPreview();
@@ -287,6 +210,41 @@ export function bindMessage(field, value, ctx, path) {
     if (to < 0 || to >= list.length) return;
     [list[at], list[to]] = [list[to], list[at]];
   };
+  /**
+   * An Upload button beside a picture's link: the file goes to the bot, and its address into the link.
+   * @param {Record<string, any>} owner @param {string} key
+   */
+  const uploader = (owner, key) => {
+    const upload = ctx.tools?.upload;
+    if (!upload || ctx.disabled) return null;
+    const picker = /** @type {HTMLInputElement} */ (
+      element('input', { type: 'file', accept: PICTURE_TYPES, class: 'visually-hidden', tabindex: '-1' })
+    );
+    const press = /** @type {HTMLButtonElement} */ (
+      element('button', { type: 'button', class: 'plaque small' }, ['Upload'])
+    );
+    press.addEventListener('click', () => picker.click());
+    picker.addEventListener('change', async () => {
+      const file = picker.files?.[0];
+      picker.value = '';
+      if (!file) return;
+      press.disabled = true;
+      say('Uploading...');
+      /** @type {{ ok: boolean, url?: string, message?: string }} */
+      const answer = await upload(file).catch(() => ({ ok: false, message: 'The bot could not be reached.' }));
+      press.disabled = false;
+      if (!answer.ok || !answer.url) {
+        say(answer.message ?? 'The picture was not kept.');
+        return;
+      }
+      remember();
+      owner[key] = answer.url;
+      drawEditor();
+      redrawPreview();
+      say('Uploaded.');
+    });
+    return element('span', { class: 'composer-upload' }, [press, picker]);
+  };
 
   /** @param {any} embed @param {number} i */
   const embedCard = (embed, i) => {
@@ -294,12 +252,20 @@ export function bindMessage(field, value, ctx, path) {
     /** @param {string} key @param {string} label @param {{ max: number, multiline?: boolean, placeholder?: string }} opts */
     const part = (key, label, opts) => textBox(label, `${at}.${key}`, embed, key, opts);
     /** @param {string} key @param {string} label */
-    const linkPart = (key, label) => part(key, label, { max: LIMITS.url, placeholder: 'https://...' });
+    const linkPart = (key, label) => {
+      const box = part(key, label, { max: LIMITS.url, placeholder: 'https://...' });
+      const upload = PICTURE_KEYS.has(key) ? uploader(embed, key) : null;
+      if (upload) box.append(upload);
+      return box;
+    };
     const colourId = `${uid}-colour-${i}`;
     const colour = /** @type {HTMLInputElement} */ (element('input', { id: colourId, type: 'color' }));
     colour.value = /^#[0-9a-fA-F]{6}$/.test(embed.color) ? embed.color : '#8a5a2b';
     colour.disabled = ctx.disabled;
     colour.addEventListener('input', () => {
+      const now = Date.now();
+      if (typing.owner !== embed || typing.key !== 'color' || now - typing.at > TYPING_PAUSE_MS) remember();
+      typing = { owner: embed, key: 'color', at: now };
       embed.color = colour.value;
       redrawPreview();
     });
@@ -389,46 +355,57 @@ export function bindMessage(field, value, ctx, path) {
     return card;
   };
 
+  /** The link buttons under the message. */
+  const buttonsCard = () => {
+    const rows = model.buttons.map((/** @type {any} */ button, /** @type {number} */ k) => {
+      const at = `${path}.buttons[${k}]`;
+      return element('div', { class: 'composer-field' }, [
+        textBox(`Button ${k + 1} words`, `${at}.label`, button, 'label', { max: LIMITS.buttonLabel }),
+        textBox(`Button ${k + 1} emoji`, `${at}.emoji`, button, 'emoji', { max: 64, placeholder: '🎮 or <:name:id>' }),
+        textBox(`Button ${k + 1} link`, `${at}.url`, button, 'url', { max: LIMITS.url, placeholder: 'https://...' }),
+        element('div', { class: 'acts' }, [
+          small('Up', () => move(model.buttons, k, -1), k === 0),
+          small('Down', () => move(model.buttons, k, 1), k === model.buttons.length - 1),
+          small('Remove button', () => model.buttons.splice(k, 1)),
+        ]),
+      ]);
+    });
+    return element('fieldset', { class: 'group' }, [
+      element('legend', {}, ['Link buttons']),
+      element('p', { class: 'field-help' }, ['Up to 25, five to a row. Each needs a link, and words or an emoji.']),
+      ...rows,
+      small(
+        'Add button',
+        () => model.buttons.push({ label: '', emoji: '', url: '' }),
+        model.buttons.length >= LIMITS.buttons,
+      ),
+    ]);
+  };
+
   /**
-   * A placeholder put where the person was typing, as if they had typed it: in this drawing's box for that part, or
-   * the message's own box once that part is gone.
-   * @param {string} slot
+   * Text put where the person was typing, as if they had typed it: in this drawing's box for that part, or the
+   * message's own box once that part is gone.
+   * @param {string} text
    */
-  const insert = (slot) => {
+  const insert = (text) => {
     const spotBox = lastSpot ? boxes.get(lastSpot.owner)?.get(lastSpot.key) : null;
     const box = spotBox ?? /** @type {HTMLTextAreaElement | null} */ (editor.querySelector('textarea'));
     if (!box || box.disabled) return;
     const start = box.selectionStart ?? box.value.length;
     const end = box.selectionEnd ?? start;
-    box.value = `${box.value.slice(0, start)}${slot}${box.value.slice(end)}`;
-    box.setSelectionRange?.(start + slot.length, start + slot.length);
+    box.value = `${box.value.slice(0, start)}${text}${box.value.slice(end)}`;
+    box.setSelectionRange?.(start + text.length, start + text.length);
+    typing = { owner: null, key: '', at: 0 };
     box.dispatchEvent(new window.Event('input'));
     box.focus();
   };
 
+  const composer = { ctx, field, current, replace, say };
   function drawEditor() {
     notes.clear();
     boxes = new Map();
-    const slots = field.vars.length
-      ? element('div', { class: 'composer-slots' }, [
-          element('span', { class: 'field-help' }, ['Placeholders: ']),
-          ...field.vars.map((name) => {
-            const chip = /** @type {HTMLButtonElement} */ (
-              element(
-                'button',
-                { type: 'button', class: 'plaque small', title: `Put {${name}} where you were typing` },
-                [`{${name}}`],
-              )
-            );
-            chip.disabled = ctx.disabled;
-            chip.addEventListener('mousedown', (event) => event.preventDefault());
-            chip.addEventListener('click', () => insert(`{${name}}`));
-            return chip;
-          }),
-        ])
-      : null;
     editor.replaceChildren(
-      ...(slots ? [slots] : []),
+      insertTools(ctx, field.vars, insert),
       textBox('Message', `${path}.content`, model, 'content', { max: LIMITS.content, multiline: true }),
       ...model.embeds.map(embedCard),
       element('div', { class: 'acts' }, [
@@ -442,24 +419,40 @@ export function bindMessage(field, value, ctx, path) {
           model.embeds.length >= LIMITS.embeds,
         ),
       ]),
+      buttonsCard(),
       total,
+      jsonTools(composer),
     );
   }
 
   drawEditor();
   redrawPreview();
+  showHistory();
   const box = element('div', { class: 'field message' }, [
     element('p', { class: 'field-label' }, [field.label]),
     ...(field.help ? [element('p', { class: 'field-help' }, [field.help])] : []),
+    element('div', { class: 'composer-bar' }, [undoButton, redoButton, messageTools(composer)]),
+    toolNote,
     element('div', { class: 'composer' }, [
       editor,
       element('div', { class: 'composer-preview' }, [element('p', { class: 'field-help' }, ['Preview']), previewBox]),
     ]),
     note,
   ]);
+  // Undo and redo by keyboard outside the text boxes, where the browser keeps its own undo for the words.
+  box.addEventListener('keydown', (/** @type {KeyboardEvent} */ event) => {
+    const target = /** @type {HTMLElement} */ (event.target);
+    if (!(event.ctrlKey || event.metaKey) || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target?.tagName)) return;
+    const key = String(event.key).toLowerCase();
+    if (key !== 'z' && key !== 'y') return;
+    event.preventDefault();
+    if (key === 'y' || event.shiftKey) redo();
+    else undo();
+  });
   return {
     el: box,
-    read: () => structuredClone({ content: model.content, embeds: model.embeds }),
+    read: current,
+    refresh: redrawPreview,
     mark: (at, message) => {
       const target = notes.get(at);
       if (target) {

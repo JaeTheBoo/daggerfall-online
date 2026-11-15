@@ -166,7 +166,8 @@ with **Seen**, **Planned**, **Done** and **Won't do**; the player is told of eac
 hour. The game sends through `POST /v1/feedback/send` and reads through `POST /v1/feedback/mine`.
 
 **Settings** (`server-account/src/pdaSettings.js`). The direct messages wanted, the profile card shown or hidden, the
-character the PDA acts as, a test message, and unlinking.
+character the PDA acts as, a test message, and unlinking. A shown profile also lets the bot name that character and
+its highest rank in the game's server (`{character}` and `{rank}`, `Discord-Bot.md`).
 
 **Staff desk** (`server-account/src/pdaStaff.js`). Open chat cases, worst first, drawn in the PDA's layout with
 **Mute 30 min**, **Mute 1 day**, **Mute 7 days**, **Ban 30 days** and **Dismiss**, acting through

@@ -5,7 +5,8 @@
 // cost no database read at all.
 
 import { messagePayload, payloadEmpty } from '../../src/bot/messageLaw.js';
-import { embed, escapeText, directMessage, memberVars, optionOf, postTo, privateReply, publicReply } from './botKit.js';
+import { embed, escapeText, directMessage, optionOf, postTo, privateReply, publicReply } from './botKit.js';
+import { slotsFor } from './botSlots.js';
 
 /** The most minutes one stay in voice can earn: a member who idles all night earns a night's cap, not a fortune. */
 export const VOICE_CAP_MIN = 360;
@@ -86,7 +87,7 @@ export async function award(ctx, guildId, user, amount, config, how = {}) {
   for (const role of take)
     await ctx.rest.del(`/guilds/${guildId}/members/${user.id}/roles/${role}`, { reason: `Level ${reached}` });
   if (reached > told && !how.quiet) {
-    const vars = { ...memberVars(await ctx.snapshot(guildId), user), name, level: String(reached) };
+    const vars = await slotsFor(ctx, guildId, user, config.levelMessage, { name, level: String(reached) });
     const payload = messagePayload(config.levelMessage, vars, ctx.now());
     // the member is pinged only where the server's setting says so
     const mentions = { users: config.levelUpPing === false ? [] : [String(user.id)] };

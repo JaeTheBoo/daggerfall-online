@@ -42,11 +42,13 @@ export const INTENT = Object.freeze({
 });
 
 // Presences are left out on purpose: they are the noisiest stream Discord sends and no feature reads them.
-// GUILD_MEMBERS and MESSAGE_CONTENT are privileged; the deploy turns both on for the application.
+// GUILD_MEMBERS and MESSAGE_CONTENT are privileged; the deploy turns both on for the application. GUILD_EXPRESSIONS
+// keeps the server's emoji for the panel's picker.
 export const BOT_INTENTS =
   INTENT.GUILDS |
   INTENT.GUILD_MEMBERS |
   INTENT.GUILD_MODERATION |
+  INTENT.GUILD_EXPRESSIONS |
   INTENT.GUILD_INVITES |
   INTENT.GUILD_VOICE_STATES |
   INTENT.GUILD_MESSAGES |

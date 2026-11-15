@@ -4,6 +4,7 @@
 // routes on its object; this file gathers them so the service's door asks one table.
 import { mintLinkCode, discordLinkView, unlinkDiscord } from './pdaLink.js';
 import { finishOauthLink, peekOauthLink, startOauthLink } from './discordOauth.js';
+import { memberCard } from './discordMember.js';
 import { pdaModules } from './pdaRouter.js';
 import { ART_PATH, ART_KINDS, artWords, artBytes } from './journalArt.js';
 
@@ -46,6 +47,15 @@ const LINK_ROUTES = {
     open: true,
     handle: async (ctx, env, _who, body, request) =>
       fromBot(request) ? fromResult(await peekOauthLink(ctx, env, body?.state), { state: 400 }) : BOT_ONLY,
+  },
+  // The bot's {character} and {rank}: a linked member's, in the game's own server, for a member who shows their profile.
+  '/v1/discord/member': {
+    method: 'POST',
+    open: true,
+    handle: async (ctx, env, _who, body, request) =>
+      fromBot(request)
+        ? { status: 200, json: await memberCard(ctx, env, body, (url, init) => globalThis.fetch(url, init)) }
+        : BOT_ONLY,
   },
   '/v1/discord/link/finish': {
     method: 'POST',

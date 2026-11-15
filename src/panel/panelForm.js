@@ -5,18 +5,22 @@
 import { element } from './panelDom.js';
 import { bindMessage } from './panelMessage.js';
 
-export { element };
-
 let fieldCount = 0;
 /** @typedef {{ id: string, name: string, type: number, parentId: string | null, position: number }} Channel */
 /** @typedef {{ id: string, name: string, color: number, position: number, managed: boolean }} Role */
-/** What a message's preview shows of the server and the person: its name and icon, its members, and who is signed in.
- * @typedef {{ guildName?: string, guildIcon?: string, memberCount?: number, me?: { name: string, avatar: string } }} PreviewContext
- * @typedef {{ channels: Channel[], roles: Role[], disabled: boolean, preview?: PreviewContext }} FormContext */
-/** @typedef {{ el: HTMLElement, read: () => any, mark: (path: string, message: string) => boolean }} Bound */
-const nextId = () => `f${++fieldCount}`;
 /** @typedef {import('../bot/botConfigLaw.js').Field} Field */
 /** @typedef {import('../bot/botConfigLaw.js').Schema} Schema */
+/** @typedef {{ el: HTMLElement, read: () => any, mark: (path: string, message: string) => boolean, refresh?: () => void }} Bound */
+const nextId = () => `f${++fieldCount}`;
+/** What a message's preview shows of the server and the person: its name and icon, its members, and who is signed in.
+ * @typedef {{ guildName?: string, guildIcon?: string, memberCount?: number, me?: { name: string, avatar: string },
+ *   cardUrl?: string, game?: { rank?: string, character?: string } }} PreviewContext
+ * @typedef {{ id: string, name: string, animated: boolean }} Emoji
+ * @typedef {{ sendTest?: (message: any, to: string) => Promise<{ ok: boolean, message: string }>,
+ *   upload?: (file: Blob) => Promise<{ ok: boolean, url?: string, message?: string }> }} ComposerTools
+ * @typedef {{ channels: Channel[], roles: Role[], disabled: boolean, preview?: PreviewContext, emojis?: Emoji[],
+ *   tools?: ComposerTools }} FormContext */
+export { element };
 
 /** Channels a picker offers: the kinds the field allows, under their category's name, in Discord's order. @param {Channel[]} channels @param {number[] | undefined} kinds */
 function channelOptions(channels, kinds) {
@@ -211,6 +215,10 @@ export function bindForm(schema, value, ctx) {
   return {
     el: formBox,
     read: () => Object.fromEntries(parts.map(([key, bound]) => [key, bound.read()])),
+    /** Draw the previews again, as after the bot handed new preview values (a welcome card saved). */
+    refresh() {
+      parts.forEach(([, bound]) => bound.refresh?.());
+    },
     /** Show the bot's refusals beside their fields. Answers the ones no field took. @param {Array<{ path: string, message: string }>} errors */
     mark(errors) {
       formBox.querySelectorAll('.field-error').forEach((node) => {

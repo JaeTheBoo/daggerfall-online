@@ -4,7 +4,7 @@
 // not resend: before an update or a deletion reaches the modules, the event carries `previous`, the message, member
 // or voice seat as it was. Modules register handlers by event name; one that throws never stops the others.
 
-import { channelOf, readSnapshot, roleOf, snapshotOfGuild, writeSnapshot } from './botStore.js';
+import { channelOf, emojisOf, readSnapshot, roleOf, snapshotOfGuild, writeSnapshot } from './botStore.js';
 import { createConfigCache } from './botKit.js';
 
 /** A member as the cache keeps it. @param {any} member */
@@ -100,6 +100,12 @@ export function createDispatcher(deps, handlers = {}) {
       const snap = await snapshotFor(String(data?.id));
       if (!snap) return;
       snap.present = false;
+      await save(snap);
+    },
+    async GUILD_EMOJIS_UPDATE(data) {
+      const snap = await snapshotFor(String(data?.guild_id));
+      if (!snap) return;
+      snap.emojis = emojisOf(data.emojis);
       await save(snap);
     },
     async GUILD_ROLE_CREATE(data) {

@@ -21,7 +21,7 @@ const SNOWFLAKE = /^\d{17,20}$/;
  * @typedef {FieldBase & { type: 'enum', values: ReadonlyArray<{ value: string, label: string }>, default: string }} EnumField
  * @typedef {FieldBase & { type: 'list', of: Field, max: number, default: any[] }} ListField
  * @typedef {FieldBase & { type: 'group', fields: Record<string, Field> }} GroupField
- * @typedef {FieldBase & { type: 'message', vars: string[], default: { content: string, embeds: any[] } }} MessageField
+ * @typedef {FieldBase & { type: 'message', vars: string[], default: { content: string, embeds: any[], buttons: any[] } }} MessageField
  */
 export const TEXT_HARD_MAX = 4000;
 /** @typedef {BoolField | IntField | TextField | ChannelField | RoleField | EnumField | ListField | GroupField | MessageField} Field */

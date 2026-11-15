@@ -3,7 +3,8 @@
 // delay, or for a member to pass Discord's rules screening, since Discord refuses roles to a member still pending.
 
 import { messagePayload, payloadEmpty } from '../../src/bot/messageLaw.js';
-import { directMessage, memberVars, postTo } from './botKit.js';
+import { directMessage, postTo } from './botKit.js';
+import { slotsFor } from './botSlots.js';
 
 /** The welcome rows the clock gives roles for, at most, a tick. */
 export const GIVES_A_TICK = 50;
@@ -13,7 +14,7 @@ export const GIVES_A_TICK = 50;
  * @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {any} user @param {any} message
  */
 async function built(ctx, guildId, user, message) {
-  return messagePayload(message, memberVars(await ctx.snapshot(guildId), user), ctx.now());
+  return messagePayload(message, await slotsFor(ctx, guildId, user, message), ctx.now());
 }
 
 /** Give a member each of the roles. @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {string} userId @param {string[]} roleIds */

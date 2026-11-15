@@ -1,6 +1,6 @@
 // @ts-check
-// A message the bot posts for a server: words and up to ten embeds, each with Discord's own parts. Read by both
-// sides: the bot builds what it posts from it, and the panel draws the same thing as its live preview, so what a
+// A message the bot posts for a server: words, up to ten embeds with Discord's own parts, and link buttons. Read by
+// both sides: the bot builds what it posts from it, and the panel draws the same thing as its live preview, so what a
 // manager sees is what Discord is sent.
 
 /** Discord's limits for a message and its embeds (the description held to the settings' own text bound). */
@@ -16,10 +16,16 @@ export const LIMITS = Object.freeze({
   author: 256,
   url: 500,
   total: 6000,
+  buttons: 25,
+  buttonLabel: 80,
+  buttonsInRow: 5,
 });
 
+/** The placeholders a link setting may hold: each is filled with an https address. */
+export const LINK_SLOTS = Object.freeze(['avatar', 'server_icon', 'welcome_card']);
+
 /** A link setting: an https address, or a placeholder the bot fills with one. */
-const LINK = '(https://\\S+|\\{avatar\\}|\\{server_icon\\})';
+const LINK = `(https://\\S+|${LINK_SLOTS.map((slot) => `\\{${slot}\\}`).join('|')})`;
 /** @param {string} label @returns {import('./botConfigLaw.js').TextField} */
 const link = (label) => ({
   type: 'text',
@@ -27,7 +33,7 @@ const link = (label) => ({
   max: LIMITS.url,
   default: '',
   pattern: LINK,
-  patternHelp: 'An https link, {avatar} or {server_icon}.',
+  patternHelp: 'An https link, or {avatar}, {server_icon} or {welcome_card}.',
 });
 /** @param {string} label @param {number} max @param {boolean} [multiline] @returns {import('./botConfigLaw.js').TextField} */
 const words = (label, max, multiline = false) => ({
@@ -76,7 +82,14 @@ export const EMBED_SCHEMA = Object.freeze({
   timestamp: { type: 'bool', label: 'Show the time it was sent', default: false },
 });
 
-/** A whole message: its words and its embeds. @type {import('./botConfigLaw.js').Schema} */
+/** A link button under a message: its words or emoji, and where it leads. @type {import('./botConfigLaw.js').Schema} */
+export const BUTTON_SCHEMA = Object.freeze({
+  label: words('Label', LIMITS.buttonLabel),
+  emoji: words('Emoji', 64),
+  url: link('Link'),
+});
+
+/** A whole message: its words, its embeds and its link buttons. @type {import('./botConfigLaw.js').Schema} */
 export const MESSAGE_SCHEMA = Object.freeze({
   content: words('Message', LIMITS.content, true),
   embeds: {
@@ -85,6 +98,13 @@ export const MESSAGE_SCHEMA = Object.freeze({
     max: LIMITS.embeds,
     default: [],
     of: { type: 'group', label: 'Embed', fields: EMBED_SCHEMA },
+  },
+  buttons: {
+    type: 'list',
+    label: 'Link buttons',
+    max: LIMITS.buttons,
+    default: [],
+    of: { type: 'group', label: 'Button', fields: BUTTON_SCHEMA },
   },
 });
 
@@ -107,25 +127,38 @@ export const messageField = (label, { help, vars = [], content = '', embeds = []
   label,
   ...(help ? { help } : {}),
   vars,
-  default: { content, embeds: embeds.map((parts) => blankEmbed(parts)) },
-});
-
-/** The placeholder values the panel's preview shows, where the bot fills real ones. */
-export const SAMPLE_VARS = Object.freeze({
-  user: '@Member',
-  name: 'Member',
-  server: 'Your server',
-  count: '1,287',
-  level: '5',
-  avatar: '',
-  server_icon: '',
+  default: { content, embeds: embeds.map((parts) => blankEmbed(parts)), buttons: [] },
 });
 
 /** Markdown in someone's words shown as they typed it. @param {unknown} text */
 export const escapeText = (text) => String(text).replace(/([\\*_~`|>#[\]()-])/g, '\\$1');
 
 /** The placeholders that hold a mention or a link, filled as they are. */
-const AS_IS = new Set(['user', 'avatar', 'server_icon']);
+const AS_IS = new Set(['user', ...LINK_SLOTS]);
+
+/**
+ * An emoji as Discord's components take it: a server's own by its id, a plain one by its character, or null.
+ * @param {unknown} text
+ */
+export function emojiOf(text) {
+  const held = String(text ?? '').trim();
+  const custom = /^<(a?):(\w+):(\d+)>$/.exec(held);
+  if (custom) return { id: custom[3], name: custom[2], animated: custom[1] === 'a' };
+  return held ? { name: held } : null;
+}
+
+/** Every placeholder a saved message's words, embeds and buttons name. @param {any} message @returns {Set<string>} */
+export function slotsUsed(message) {
+  const found = new Set();
+  /** @param {unknown} held */
+  const walk = (held) => {
+    if (typeof held === 'string') for (const match of held.matchAll(/\{([a-z_.]+)\}/g)) found.add(match[1]);
+    else if (Array.isArray(held)) held.forEach(walk);
+    else if (held && typeof held === 'object') Object.values(held).forEach(walk);
+  };
+  walk(message);
+  return found;
+}
 
 /**
  * A user's avatar address, or the default Discord draws for them.
@@ -250,11 +283,36 @@ function embedOf(saved, vars, marked, nowMs) {
 }
 
 /**
+ * A message's link buttons as Discord's components: rows of five, each button with an https link and a label or an
+ * emoji. A button with neither, or no link once filled, is left out.
+ * @param {any} saved @param {Record<string, string>} vars
+ */
+function buttonRows(saved, vars) {
+  const buttons = (Array.isArray(saved) ? saved : [])
+    .slice(0, LIMITS.buttons)
+    .map((/** @type {any} */ button) => {
+      const label = fillSlots(button?.label, vars).trim().slice(0, LIMITS.buttonLabel);
+      const emoji = emojiOf(button?.emoji);
+      const url = linkOf(button?.url, vars);
+      return url && (label || emoji)
+        ? { type: 2, style: 5, url, ...(label ? { label } : {}), ...(emoji ? { emoji } : {}) }
+        : null;
+    })
+    .filter(Boolean);
+  const rows = [];
+  for (let at = 0; at < buttons.length; at += LIMITS.buttonsInRow)
+    rows.push({ type: 1, components: buttons.slice(at, at + LIMITS.buttonsInRow) });
+  return rows;
+}
+
+/** @typedef {{ content?: string, embeds: any[], components?: any[] }} Payload */
+
+/**
  * What Discord is sent for a saved message: placeholders filled from plain `vars` (markdown escaped where Discord reads
  * it), links checked, and Discord's limits held. Filled names can pass the 6000 a save was held to; then the last
- * descriptions are cut, then the last fields go, then the last embeds. No words: no `content`.
+ * descriptions are cut, then the last fields go, then the last embeds. No words: no `content`; no buttons: no rows.
  * @param {any} message @param {Record<string, string>} [vars] @param {number} [nowMs]
- * @returns {{ content?: string, embeds: any[] }}
+ * @returns {Payload}
  */
 export function messagePayload(message, vars = {}, nowMs = Date.now()) {
   /** @type {Record<string, string>} */
@@ -284,11 +342,22 @@ export function messagePayload(message, vars = {}, nowMs = Date.now()) {
   }
   // one embed's title, author and footer are under 6000 together, so dropping whole embeds always ends within it
   while (over > 0 && embeds.length > 1) over -= counted(embeds.pop());
-  return { ...(content ? { content } : {}), embeds: embeds.filter(hasParts) };
+  const rows = buttonRows(message?.buttons, vars);
+  return {
+    ...(content ? { content } : {}),
+    embeds: embeds.filter(hasParts),
+    ...(rows.length ? { components: rows } : {}),
+  };
 }
 
-/** Whether a built message posts nothing: Discord refuses a message with no words and no embeds. @param {{ content?: string, embeds: any[] }} payload */
-export const payloadEmpty = (payload) => !payload.content && payload.embeds.length === 0;
+/** Whether a built message posts nothing: Discord refuses one with no words, embeds or buttons. @param {Payload} payload */
+export const payloadEmpty = (payload) => !payload.content && payload.embeds.length === 0 && !payload.components?.length;
+
+/**
+ * A built message as an edit of one already posted: what it no longer has is cleared, not kept from before.
+ * @param {Payload} payload
+ */
+export const asEdit = (payload) => ({ content: '', components: [], ...payload });
 
 /** Whether a saved message would post anything at all. @param {any} message @param {Record<string, string>} [vars] */
 export const messageEmpty = (message, vars = {}) => payloadEmpty(messagePayload(message, vars, 0));
