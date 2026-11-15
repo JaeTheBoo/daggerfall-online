@@ -43,7 +43,7 @@ export default [
     // ACC1b: and the ACCOUNT Worker beside it - a second Worker whose
     // globals are the same runtime's, so it shares this block rather
     // than growing a near-identical one below it.
-    files: ['server/src/**/*.js', 'server-account/src/**/*.js'],
+    files: ['server/src/**/*.js', 'server-account/src/**/*.js', 'server-bot/src/**/*.js'],
     languageOptions: {
       ecmaVersion: 'latest', sourceType: 'module',
       globals: { console: 'readonly', Response: 'readonly', Request: 'readonly', URL: 'readonly', WebSocketPair: 'readonly', WebSocketRequestResponsePair: 'readonly', crypto: 'readonly', TextEncoder: 'readonly', TextDecoder: 'readonly', atob: 'readonly', btoa: 'readonly', fetch: 'readonly', AbortSignal: 'readonly', URLSearchParams: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly' },   // DISCORD-GATES: the hub posts to a Discord webhook; PATREON-LINK: the account service speaks Patreon's OAuth forms; SCALE5b: a room's batch of poses is flushed on a timer (a Durable Object's own, while it is awake)
@@ -120,7 +120,7 @@ export default [
   {
     // LEGIBLE 4 (bible/01-Overview/Readability-Arc.md): no comma sequence in shipped code - `(a(), b)` hides a
     // statement inside an expression - parenthesized or not, but in the files held above.
-    files: ['src/**/*.js', 'server/src/**/*.js', 'server-account/src/**/*.js', 'tools/**/*.{js,mjs}', 'scripts/**/*.{js,mjs}'],
+    files: ['src/**/*.js', 'server/src/**/*.js', 'server-account/src/**/*.js', 'server-bot/src/**/*.js', 'tools/**/*.{js,mjs}', 'scripts/**/*.{js,mjs}'],
     rules: { 'no-sequences': ['error', { allowInParentheses: false }] },
   },
   {

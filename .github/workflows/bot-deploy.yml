@@ -1,0 +1,210 @@
+# The DFO bot stands itself up: its database, its Worker and Gateway, its secrets, and Discord pointed at it.
+# bible/11-Multiplayer/Discord-Bot.md says what the bot is. Two things stay a person's: inviting the bot to a server
+# with its role, and copying the application's OAuth2 client secret into DISCORD_CLIENT_SECRET (Discord gives it out
+# in the Developer Portal alone). The deploy's summary says when either is missing.
+name: Bot deploy
+
+on:
+  push:
+    branches: [main]
+    # Everything the Worker and its setup step read: test/bot/botdeploy.test.js holds this list to their imports.
+    paths:
+      - "server-bot/**"
+      - "src/bot/**"
+      - "server-account/src/discordCommands.js"
+      - "server-account/src/discordLaw.js"
+      - "tools/botSetup.mjs"
+      - "tools/discordModCommands.mjs"
+      - "tools/lib/isMain.mjs"
+      - ".github/workflows/bot-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two runs racing on `d1 create` or the migrations is the one state this must not get into.
+concurrency:
+  group: bot-deploy
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
+    with:
+      build: false
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      DB_NAME: daggerfall-bot
+      WRANGLER: npx --yes wrangler@4
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Refuse to start without a token
+        run: |
+          if [ -z "${CLOUDFLARE_API_TOKEN}" ]; then
+            echo "::error::secrets.CLOUDFLARE_API_TOKEN is not set for this repository - nothing else in this job can work"
+            exit 1
+          fi
+
+      # `d1 create` on an existing name is an error, so the list is asked first; the id is read back from Cloudflare
+      # in both branches, never remembered.
+      - name: Create the database if it does not exist, and resolve its id
+        id: d1
+        run: |
+          set -euo pipefail
+          list=$($WRANGLER d1 list --json 2>/dev/null || echo '[]')
+          if echo "$list" | jq -e --arg n "$DB_NAME" 'any(.[]; .name == $n)' >/dev/null; then
+            echo "$DB_NAME already exists"
+          else
+            echo "creating $DB_NAME"
+            $WRANGLER d1 create "$DB_NAME"
+            list=$($WRANGLER d1 list --json)
+          fi
+          id=$(echo "$list" | jq -r --arg n "$DB_NAME" 'map(select(.name == $n)) | .[0].uuid // .[0].id // empty')
+          if [ -z "$id" ]; then
+            echo "::error::$DB_NAME exists but Cloudflare did not report an id for it"
+            exit 1
+          fi
+          echo "::add-mask::$id"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      # A sed that matched nothing exits 0, so the substitution is checked both ways.
+      - name: Write the id into the runner's copy of the config
+        run: |
+          set -euo pipefail
+          toml=server-bot/wrangler.toml
+          sentinel='resolved-by-bot-deploy-workflow'
+          grep -q "$sentinel" "$toml" || { echo "::error::$toml no longer carries the sentinel"; exit 1; }
+          sed -i "s|\"$sentinel\"|\"${{ steps.d1.outputs.id }}\"|" "$toml"
+          if grep -q "$sentinel" "$toml"; then echo "::error::the sentinel survived the substitution"; exit 1; fi
+
+      - name: Apply migrations
+        working-directory: server-bot
+        run: |
+          set -uo pipefail
+          log="${RUNNER_TEMP:-/tmp}/migrations.log"
+          for wait in 20 40 60 0; do
+            if $WRANGLER d1 migrations apply "$DB_NAME" --remote 2>&1 | tee "$log"; then exit 0; fi
+            if ! grep -qiE 'overloaded|queued for too long' "$log"; then
+              echo "::error::the migrations failed, and not on an overloaded database - not retried"
+              exit 1
+            fi
+            if [ "$wait" = 0 ]; then break; fi
+            echo "::warning::the database is overloaded - asking again in ${wait}s"
+            sleep "$wait"
+          done
+          echo "::error::the database stayed overloaded - re-run this job once it settles"
+          exit 1
+
+      # The panel's sign-in names the application by its id. Discord says it; nobody types it.
+      - name: Read the application's id
+        id: app
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DISCORD_BOT_TOKEN}" ]; then
+            echo "the bot's token is not among the repository secrets - the Worker deploys without Discord"
+            exit 0
+          fi
+          ua=$(grep -oP "^export const USER_AGENT = '\K[^']+" server-bot/src/botRest.js)
+          id=$(curl -fsS --max-time 15 -H "authorization: Bot ${DISCORD_BOT_TOKEN}" -H "user-agent: $ua" \
+            https://discord.com/api/v10/applications/@me | jq -r '.id // empty')
+          if ! [[ "$id" =~ ^[0-9]{5,25}$ ]]; then
+            echo "::error::Discord did not name the application - is DISCORD_BOT_TOKEN this application's bot token?"
+            exit 1
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy
+        id: deploy
+        working-directory: server-bot
+        run: |
+          set -euo pipefail
+          app="${{ steps.app.outputs.id }}"
+          if [ -n "$app" ]; then
+            $WRANGLER deploy --var "DISCORD_APPLICATION_ID:$app" | tee /tmp/deploy.log
+          else
+            $WRANGLER deploy | tee /tmp/deploy.log
+          fi
+          url=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1)
+          if [ -z "$url" ]; then
+            echo "::error::wrangler did not print a workers.dev URL - cannot verify a deploy whose address is unknown"
+            exit 1
+          fi
+          echo "base=$url" >> "$GITHUB_OUTPUT"
+          echo "deployed to $url"
+
+      # Each value goes through jq into `secret bulk`: never echoed, never an argument, never a file.
+      - name: Put the bot's secrets, where the repository has them
+        working-directory: server-bot
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -n "${DISCORD_BOT_TOKEN}" ] || [ -n "${DISCORD_CLIENT_SECRET}" ]; then
+            jq -n 'env | {DISCORD_BOT_TOKEN, DISCORD_CLIENT_SECRET} | with_entries(select(.value != null and .value != ""))' | $WRANGLER secret bulk
+          fi
+          {
+            echo "### Bot"
+            echo ""
+            echo "- the Worker: ${{ steps.deploy.outputs.base }}"
+            echo "- the bot's token: $([ -n "${DISCORD_BOT_TOKEN}" ] && echo put || echo 'not among the repository secrets')"
+            echo "- the OAuth2 client secret: $([ -n "${DISCORD_CLIENT_SECRET}" ] && echo put || echo 'not among the repository secrets - the panel cannot sign anyone in')"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify /health names this deploy
+        run: |
+          set -euo pipefail
+          want=$(grep -oP "^export const BOT_VERSION = '\K[^']+" server-bot/src/botWorker.js)
+          test -n "$want" || { echo "::error::could not read BOT_VERSION"; exit 1; }
+          url="${{ steps.deploy.outputs.base }}/health"
+          for i in $(seq 1 24); do
+            got=$(curl -fsS --max-time 10 "$url" | jq -r '.version // empty' || true)
+            echo "attempt $i: live reports '${got:-unreachable}', want '$want'"
+            if [ "$got" = "$want" ]; then exit 0; fi
+            sleep 5
+          done
+          echo "::error::the bot never reported $want - the deploy did not take"
+          exit 1
+
+      # Last, so a refusal hides no check above it, and red when Discord refuses: a bot that deployed but cannot be
+      # pressed is what this step exists to catch. The token is an env var here and in the tool, never an argument.
+      - name: Point Discord at the bot, where the repository has the bot's token
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CLIENT_SECRET: ${{ secrets.DISCORD_CLIENT_SECRET }}
+        run: |
+          set -euo pipefail
+          channel=$(grep -oP '^DISCORD_MOD_CHANNEL\s*=\s*"\K[^"]*' server-account/wrangler.toml || true)
+          key=$(grep -oP '^DISCORD_PUBLIC_KEY\s*=\s*"\K[^"]*' server-bot/wrangler.toml || true)
+          if [ -z "${DISCORD_BOT_TOKEN}" ] || [ -z "$channel" ] || [ -z "$key" ]; then
+            echo "the bot's token, DISCORD_MOD_CHANNEL or DISCORD_PUBLIC_KEY is not set - Discord is left as it is"
+            exit 0
+          fi
+          base="${{ steps.deploy.outputs.base }}"
+          secret_set=$([ -n "${DISCORD_CLIENT_SECRET}" ] && echo yes || echo no)
+          err="$RUNNER_TEMP/bot-setup.err"
+          if out=$(DISCORD_MOD_CHANNEL="$channel" DISCORD_PUBLIC_KEY="$key" DISCORD_INTERACTIONS_URL="$base/v1/discord/interactions" BOT_BASE="$base" CLIENT_SECRET_SET="$secret_set" node tools/botSetup.mjs 2> "$err"); then
+            echo "$out"
+            { echo ""; echo "### Discord"; echo ""; echo "$out"; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "$out"
+            cat "$err"
+            { echo ""; echo "### Discord"; echo ""; echo "$out"; echo ""; echo "**Not finished:** $(cat "$err")"; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Discord's setup did not finish - $(head -c 300 "$err")"
+            exit 1
+          fi

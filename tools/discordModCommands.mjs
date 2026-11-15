@@ -26,9 +26,9 @@
 // DISCORD_COMMANDS is written, so the server holds exactly the declared list. Then the bot's permissions in the
 // moderators' channel are computed the way Discord computes them (channelPermissions: @everyone and the bot's roles,
 // Administrator, then the channel's overwrites - @everyone's, its roles', its own) against what the cards need
-// (discord.js MOD_CHANNEL_NEEDS); one missing turns the deploy red and is named, where before a card simply never came.
+// (discordLaw.js MOD_CHANNEL_NEEDS); one missing turns the deploy red and is named, where before a card simply never came.
 import { isMain } from './lib/isMain.mjs';
-import { DISCORD_USER_AGENT, MOD_CHANNEL_NEEDS } from '../server-account/src/discord.js';
+import { DISCORD_USER_AGENT, MOD_CHANNEL_NEEDS } from '../server-account/src/discordLaw.js';
 import { DISCORD_COMMANDS, MOD_COMMAND } from '../server-account/src/discordCommands.js';
 
 export { DISCORD_COMMANDS, MOD_COMMAND };

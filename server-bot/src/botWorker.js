@@ -1,0 +1,104 @@
+// @ts-check
+// The bot's Worker: Discord's interactions, the panel's sign-in and API, a health check, and the clock that keeps the
+// Gateway running and the database tidy. Each route lives in its own module; this file only wires them.
+
+import {
+  STATE_TTL_S,
+  TICKET_TTL_S,
+  SESSION_IDLE_S,
+  SESSION_MAX_S,
+  exchange,
+  finishLogin,
+  startLogin,
+  CALLBACK_PATH,
+} from './botAuth.js';
+import { BotGateway, gatewayStub } from './botGateway.js';
+import { corsFor, fail, json } from './botHttp.js';
+import { INTERACTION_PATH, interactionRoute } from './botInteractions.js';
+import { panelRoute } from './botPanel.js';
+import { createRest } from './botRest.js';
+import { sweep } from './botStore.js';
+
+/** Moves on every change to what the Worker answers, so the deploy can tell the new code is live. */
+export const BOT_VERSION = 'bot1';
+
+/** @type {{ token: string, rest: import('./botRest.js').Rest } | null} */
+let restCache = null;
+/** One REST door per isolate, so its rate-limit memory is shared by every request the isolate serves. @param {any} env */
+function restOf(env) {
+  const token = String(env.DISCORD_BOT_TOKEN ?? '');
+  if (!restCache || restCache.token !== token) restCache = { token, rest: createRest({ token }) };
+  return restCache.rest;
+}
+
+/** @param {any} env @param {string} path @param {any} [init] */
+async function askGateway(env, path, init) {
+  const res = await gatewayStub(env).fetch(`https://gateway${path}`, init);
+  return res.json();
+}
+
+/**
+ * @param {Request} request @param {any} env @param {{ waitUntil: (p: Promise<any>) => void }} exec
+ * @param {{ fetchFn?: (url: string, init: any) => Promise<Response>, nowMs?: number }} [over] tests only
+ */
+export async function handle(request, env, exec, over = {}) {
+  const url = new URL(request.url);
+  const nowMs = over.nowMs ?? Date.now();
+  const nowS = Math.floor(nowMs / 1000);
+  const cors = corsFor(env, request);
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (url.pathname === '/health') return json({ ok: true, version: BOT_VERSION });
+  if (url.pathname === INTERACTION_PATH) return interactionRoute({ env, nowS }, request);
+  if (!env.BOT_DB) return fail('no-database', 503, cors);
+
+  const auth = {
+    env,
+    db: env.BOT_DB,
+    fetchFn: over.fetchFn ?? ((url, i) => fetch(url, i)),
+    nowS,
+    later: (/** @type {Promise<any>} */ promise) => exec.waitUntil(promise.catch(() => {})),
+    selfOrigin: url.origin,
+    cors,
+    ip: request.headers.get('cf-connecting-ip') ?? 'unknown',
+  };
+  if (url.pathname === '/v1/auth/discord' && request.method === 'GET') return startLogin(auth, url);
+  if (url.pathname === CALLBACK_PATH && request.method === 'GET') return finishLogin(auth, url);
+  if (url.pathname === '/v1/auth/exchange' && request.method === 'POST') return exchange(auth, request);
+
+  const panel = await panelRoute(
+    {
+      env,
+      db: env.BOT_DB,
+      rest: restOf(env),
+      nowS,
+      nowMs,
+      cors,
+      gateway: (path, init) => askGateway(env, path, init),
+    },
+    request,
+    url,
+  );
+  return panel ?? fail('route', 404, cors);
+}
+
+/** The minute's clock: the Gateway made sure of, and once an hour the database swept. @param {any} env @param {number} nowMs */
+export async function tick(env, nowMs) {
+  await askGateway(env, '/ensure').catch((e) => console.warn(`[bot] the Gateway did not answer: ${e?.message ?? e}`));
+  if (env.BOT_DB && new Date(nowMs).getUTCMinutes() === 17) {
+    await sweep(env.BOT_DB, Math.floor(nowMs / 1000), {
+      stateS: STATE_TTL_S,
+      ticketS: TICKET_TTL_S,
+      sessionIdleS: SESSION_IDLE_S,
+      sessionMaxS: SESSION_MAX_S,
+    });
+  }
+}
+
+export { BotGateway };
+
+export default {
+  /** @param {Request} request @param {any} env @param {any} exec */
+  fetch: (request, env, exec) => handle(request, env, exec),
+  /** @param {any} controller @param {any} env @param {any} exec */
+  scheduled: (controller, env, exec) => exec.waitUntil(tick(env, Number(controller?.scheduledTime) || Date.now())),
+};

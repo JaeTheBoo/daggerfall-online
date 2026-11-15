@@ -80,7 +80,7 @@ test('TIDY2: every relative import in the code resolves - the game, the two Work
     ['tools/titleProbe.mjs: ../public/logo.png', 'the probe shoots the missing-asset arm when there is no logo'],
     ['src/systems/firstVisit/firstVisitStore.js: ../../firstVisitPins.js', 'FIRST-VISIT: generated at install and build (scripts/firstVisitPins.mjs), gitignored'],
   ]);
-  const code = files.filter((f) => /^(src|server\/src|server-account\/src|tools|scripts|app)\//.test(f) && /\.(m?js|cjs)$/.test(f) && f !== 'tools/moveModule.mjs');
+  const code = files.filter((f) => /^(src|server\/src|server-account\/src|server-bot\/src|tools|scripts|app)\//.test(f) && /\.(m?js|cjs)$/.test(f) && f !== 'tools/moveModule.mjs');
   const bad = unresolvedIn(code.map((f) => [f, rd(f)]), files).filter((l) => !KNOWN.has(l));
   assert.deepEqual(bad, [], 'a relative import names nothing - a move left it behind, or a merged branch wrote it for a path that moved');
 });
@@ -96,7 +96,7 @@ test('AUDIT TIDY SRC-1: every import.meta.glob names a folder that stands, and f
   const EMPTY = new Map([   // patterns that match nothing on purpose - a place a later file goes
     ['src/scenes/localeData.js', 'a bundled translation pack (`locales/<tag>/pack/`) and its credits (`translators.json`) are a translator\'s to add (locales/README.md)'],
   ]);
-  const code = files.filter((f) => /^(src|server|server-account|app|tools|scripts)\/.*\.(m?js|cjs)$/.test(f) && f !== 'tools/moveModule.mjs');
+  const code = files.filter((f) => /^(src|server|server-account|server-bot|app|tools|scripts)\/.*\.(m?js|cjs)$/.test(f) && f !== 'tools/moveModule.mjs');
   const bad = [];
   let n = 0;
   for (const f of code) {

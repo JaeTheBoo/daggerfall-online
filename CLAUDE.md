@@ -36,5 +36,5 @@ Each is an owner's decision. A rule's name is its label in the bible.
   only that Rare and Legendary gear is rarer early on and more common as a character grows.
 - **Patch notes** go in the PR description under `## Patch notes: <title>`, written in STE. Use the `ste-notes`
   skill. Never commit a patch-notes file.
-- **Discord is code**: change the bot by changing `server-account/` and merging (see `server-account/CLAUDE.md`).
+- **Discord is code**: change the bot by changing `server-bot/` and merging (see `server-bot/CLAUDE.md`).
   Never ask for the bot's token or for clicks the deploy can do.

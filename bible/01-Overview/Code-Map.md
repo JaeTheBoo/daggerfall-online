@@ -13,6 +13,7 @@ change that adds a directory adds its row here.
 | `src/` | The game client. Everything the browser and the desktop app run. |
 | `server/` | The relay (a Cloudflare Worker, one Durable Object `Room` per room): the wire's authority. `server/src/index.js` is its host. |
 | `server-account/` | The account service (a Cloudflare Worker): accounts, and what the realm keeps between sessions - guilds, boards, ladders. `migrations/` are D1 migrations - applied, never edited. |
+| `server-bot/` | The DFO bot (a Cloudflare Worker, one Durable Object `BotGateway` holding the Discord Gateway): Discord's interactions, the panel's sign-in and API (`11-Multiplayer/Discord-Bot.md`). `migrations/` are its own D1's. `server-bot/src/botWorker.js` wires it. |
 | `app/` | The desktop app's Electron shell (`main.cjs`, preloads, packaging). |
 | `bible/` | The design reference, one folder a section (`01-Overview/` to `12-Enhanced-AI/`). `Home.md` is the index and holds the rules that bind every change. |
 | `test/` | Every test, in the folder of the layer it tests and, there, its feature's folder (`test/systems/arena/`) - mapped below. |
@@ -30,9 +31,11 @@ change that adds a directory adds its row here.
 |---|---|
 | `src/` | `main.js`, the entry point and scene router; `buildTag.js`, written by the build. |
 | `src/ai/` | Enemy behaviour: tactics, blows, the navmesh. |
+| `src/bot/` | The bot's law both ends read: its modules and their settings' shapes, and who may open the panel. The bot and the panel import from here. |
 | `src/characters/` | People and creatures: bodies and rigs, outfits and dyes, enemies, NPC builders. |
 | `src/combat/` | Combat law: FormulaHelper's port, weapons, hits, spells in the hand. |
 | `src/formats/` | The readers for Daggerfall's (and Morrowind's) file formats. Exact to DFU's (`Port-Doctrine.md`, Scope). |
+| `src/panel/` | The bot's panel on the website (`panel/index.html`): its API client, its forms, its pages. |
 | `src/net/` | Online: the client's link to the relay, the wire, and the law both ends run. The relay imports from here. |
 | `src/player/` | The player's body in the world: motor, camera, first-person views, seats. |
 | `src/poi/` | Points of interest: the editor's document, its import and export, and the feed the game stands. |
@@ -435,7 +438,7 @@ folders are not a layer of `src/`:
 
 | Folder | What lives there |
 |---|---|
-| `test/server/` | The relay's and the account Worker's own tests (`server/`, `server-account/`, their migrations). |
+| `test/server/` | The relay's, the account Worker's and the bot's own tests (`server/`, `server-account/`, `server-bot/`, their migrations). |
 | `test/tooling/` | The tools, the scripts, the desktop shell and CI's workflows: the move tool (`tidy1_movetool.test.js`; the tree it left, `tidy1_codemap.test.js`), the shards, the release, the installers. |
 | `test/bible/` | The bible's own laws: `manifest.test.js` (unique test names, no file table in Testing.md) and `audit18_bible_docs.test.js` (paths the bible names exist, the open-flags list, no merge markers). |
 | `test/tree/` | Laws over the whole tree: every module loads, no temporal dead zone, the shaders evaluate. |

@@ -101,11 +101,11 @@
   },
   {
     "name": "DSET-refusal-green",
-    "file": ".github/workflows/account-deploy.yml",
+    "file": ".github/workflows/bot-deploy.yml",
     "old": "            echo \"::error::Discord's setup did not finish - $(head -c 300 \"$err\")\"\n            exit 1",
     "new": "            echo \"::error::Discord's setup did not finish - $(head -c 300 \"$err\")\"\n            exit 0",
     "tests": [
-      "test/server/discord_setup.test.js"
+      "test/server/botdeploy.test.js"
     ],
     "note": "A deploy whose Discord end failed would read green."
   },
@@ -201,7 +201,7 @@
   },
   {
     "name": "DCODE-needs-no-embed",
-    "file": "server-account/src/discord.js",
+    "file": "server-account/src/discordLaw.js",
     "old": "  ['Embed Links', 1n << 14n],\n]);",
     "new": "]);",
     "tests": [
@@ -231,11 +231,11 @@
   },
   {
     "name": "DCODE-tool-not-deployed",
-    "file": ".github/workflows/account-deploy.yml",
+    "file": ".github/workflows/bot-deploy.yml",
     "old": "      - \"tools/discordModCommands.mjs\"\n",
     "new": "",
     "tests": [
-      "test/server/discord_setup.test.js"
+      "test/server/botdeploy.test.js"
     ],
     "note": "A change to the tool alone would not deploy, so would not reach Discord."
   },

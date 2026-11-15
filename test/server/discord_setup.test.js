@@ -177,28 +177,9 @@ test('DISCORD-CODE: every declared command and subcommand reaches a handler in t
   assert.deepEqual(subcommandsOf('mod'), ['lookup', 'mute', 'unmute', 'ban', 'unban', 'logo']);
 });
 
-test('DISCORD-CODE: the commands live under server-account/, and the deploy\'s path filter holds the setup tool\'s whole import graph - a change to either deploys, and so reaches Discord', () => {
+test('DISCORD-CODE: the commands live under server-account/ beside the service that answers them, and the account deploy leaves Discord\'s end to the bot\'s deploy, so the two never point Discord at different doors', () => {
   const wf = readFileSync(new URL('../../.github/workflows/account-deploy.yml', import.meta.url), 'utf8');
-  const listed = [...(/paths:\s*\n((?:\s*(?:#[^\n]*|-\s*"[^"]+")\n)+)/.exec(wf)?.[1] ?? '').matchAll(/-\s*"([^"]+)"/g)].map((m) => m[1]);
-  assert.ok(listed.includes('server-account/**'), 'the service itself');
-  const outside = graph('tools/discordModCommands.mjs').filter((f) => !f.startsWith('server-account/'));
-  assert.ok(outside.includes('tools/discordModCommands.mjs') && outside.includes('tools/lib/isMain.mjs'), `the walk sees the tool: ${outside.slice(0, 4).join(', ')}`);
-  for (const f of outside) assert.ok(listed.includes(f), `${f} is read by the deploy's Discord step and a change to it would not deploy`);
+  assert.doesNotMatch(wf, /Point Discord at|discordModCommands\.mjs --setup|botSetup\.mjs/, 'the account deploy sets no Interactions Endpoint URL and writes no commands');
   assert.ok(graph('server-account/src/index.js').includes('server-account/src/discordCommands.js'), 'the Worker reads the declaration (its usage), so the two ship together');
   assert.doesNotMatch(readFileSync(new URL('../../tools/discordModCommands.mjs', import.meta.url), 'utf8'), /name: 'mod'/, 'no command is declared in the tool');
-});
-
-test('DISCORD-SETUP: the deploy runs it LAST, the token an env var from the repository\'s secrets and never a word of the command, the door read off the deploy, and nothing asked of Discord when the token, channel or key is not set', () => {
-  const wf = readFileSync(new URL('../../.github/workflows/account-deploy.yml', import.meta.url), 'utf8');
-  const steps = wf.split(/\n      - name: /).slice(1);
-  const step = steps.at(-1);
-  assert.match(step, /^Point Discord at the service, where the repository has the bot's token\n/, 'the last step - a refusal hides no check above it');
-  const run = step.slice(step.indexOf('run: |'));
-  assert.match(step, /env:\n\s+DISCORD_BOT_TOKEN: \$\{\{ secrets\.DISCORD_BOT_TOKEN \}\}\n/);
-  assert.doesNotMatch(run, /secrets\.|DISCORD_BOT_TOKEN="|echo[^\n]*\$\{?DISCORD_BOT_TOKEN/, 'the token is never in the command line, never echoed');
-  assert.match(run, /DISCORD_INTERACTIONS_URL="\$\{\{ steps\.deploy\.outputs\.base \}\}\/v1\/discord\/interactions" node tools\/discordModCommands\.mjs --setup 2> "\$err"/);
-  assert.match(run, /grep -oP '\^DISCORD_MOD_CHANNEL[^']*' "\$toml"/, 'the channel read from the config that ships it');
-  assert.match(run, /grep -oP '\^DISCORD_PUBLIC_KEY[^']*' "\$toml"/, 'and the key');
-  assert.match(run, /if \[ -z "\$\{DISCORD_BOT_TOKEN\}" \] \|\| \[ -z "\$channel" \] \|\| \[ -z "\$key" \]; then[\s\S]*?exit 0\n\s+fi/, 'unset is said and skipped');
-  assert.match(run, /else\n\s+echo "\$out"\n[\s\S]*?Not finished:[\s\S]*?::error::Discord's setup did not finish[^\n]*\n\s+exit 1/, 'what was done is said, what stopped it goes to the summary, and the deploy turns red');
 });

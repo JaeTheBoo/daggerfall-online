@@ -16,7 +16,7 @@ import { isMain } from './lib/isMain.mjs';
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const BASELINE = 'tools/shortNamesBaseline.json';
 export const GLOSSARY = 'bible/01-Overview/Glossary.md';
-export const SOURCE_DIRS = Object.freeze(['src', 'server/src', 'server-account/src']);
+export const SOURCE_DIRS = Object.freeze(['src', 'server/src', 'server-account/src', 'server-bot/src']);
 
 /** The names a section of the glossary lists: every backticked word on its list lines, before the dash. */
 function listedIn(text, heading) {

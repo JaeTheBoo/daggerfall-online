@@ -32,6 +32,7 @@
 !/server-account/src/decorAccess.js
 !/server-account/src/discord.js
 !/server-account/src/discordCommands.js
+!/server-account/src/discordLaw.js
 !/server-account/src/domains.js
 !/server-account/src/door.js
 !/server-account/src/dragons.js
@@ -121,6 +122,12 @@
 !/server-account/src/wild.js
 !/server-account/src/writs.js
 !/server-account/src/yardCells.js
+!/server-bot/
+/server-bot/*
+!/server-bot/src/
+/server-bot/src/*
+!/server-bot/src/*.js
+!/server-bot/src/*.mjs
 !/server/
 /server/*
 !/server/src/
@@ -154,6 +161,10 @@
 !/src/ai/nav/navBake.js
 !/src/ai/nav/navClient.js
 !/src/ai/nav/navWorker.js
+!/src/bot/
+/src/bot/*
+!/src/bot/*.js
+!/src/bot/*.mjs
 !/src/buildTag.js
 !/src/characters/
 /src/characters/*
@@ -671,6 +682,10 @@
 !/src/net/yardCellLaw.js
 !/src/net/yardPush.js
 !/src/net/yardRange.js
+!/src/panel/
+/src/panel/*
+!/src/panel/*.js
+!/src/panel/*.mjs
 !/src/player/
 /src/player/*
 !/src/player/activate.js
@@ -2770,6 +2785,7 @@
 !/tools/bodyMotionSheet.mjs
 !/tools/bootFreezeProbe.mjs
 !/tools/bootProbe.mjs
+!/tools/botSetup.mjs
 !/tools/brokerProbe.mjs
 !/tools/capitalTreePreview.mjs
 !/tools/cardFitProbe.mjs

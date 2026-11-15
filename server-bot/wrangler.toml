@@ -1,0 +1,52 @@
+# The DFO bot: one Discord application for the community and the game. bible/11-Multiplayer/Discord-Bot.md says how
+# it works. The deploy (.github/workflows/bot-deploy.yml) creates the database, runs the migrations, deploys, puts the
+# secrets and points Discord at this Worker.
+name = "daggerfall-bot"
+main = "src/botWorker.js"
+compatibility_date = "2026-09-01"
+account_id = "a27adccb38c8e8b82fa32e5736274a94"
+workers_dev = true
+
+[observability]
+enabled = true
+
+# Each minute: the Gateway checked on (it keeps itself alive between, on its own alarm), and once an hour the
+# database swept.
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+# Where the panel lives. The sign-in sends people back here, and these origins alone may call the panel API.
+PANEL_URL = "https://daggerfalljs.dev/panel/"
+PANEL_ORIGINS = "https://daggerfalljs.dev,http://localhost:5173"
+# The account service's public address. Forwarded interactions use it, because the service builds links from the
+# address it was called on; the ACCOUNTS binding carries them.
+ACCOUNTS_URL = "https://daggerfall-accounts.mackcothran.workers.dev"
+# Discord's public key for the application (not a secret), the same one the account service checks.
+DISCORD_PUBLIC_KEY = "36e74945022f94ec7955a84ccccb270e63780100e558d30777742337b62de3e0"
+# The bot's owners by Discord user id, comma-separated: they hold every panel level in every server and alone may
+# restart or stop the Gateway.
+BOT_OWNERS = "128705730965536768"
+# DISCORD_APPLICATION_ID is read from Discord by the deploy and passed to `wrangler deploy` as a var.
+# Secrets, put by the deploy from the repository's secrets: DISCORD_BOT_TOKEN, DISCORD_CLIENT_SECRET.
+
+[[d1_databases]]
+binding = "BOT_DB"
+database_name = "daggerfall-bot"
+migrations_dir = "migrations"
+# Cloudflare mints the id when the deploy creates the database; the deploy writes it over this sentinel in its own
+# checkout and commits nothing back.
+database_id = "resolved-by-bot-deploy-workflow"
+
+[[durable_objects.bindings]]
+name = "GATEWAY"
+class_name = "BotGateway"
+
+[[migrations]]
+tag = "gateway1"
+new_sqlite_classes = ["BotGateway"]
+
+# Interactions the game answers go Worker to Worker through this binding.
+[[services]]
+binding = "ACCOUNTS"
+service = "daggerfall-accounts"

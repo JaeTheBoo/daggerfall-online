@@ -1,0 +1,337 @@
+// @ts-check
+// The bot's panel on the website: sign in with Discord, pick a server, see the bot's state, change a module's
+// settings, read who changed what. The bot decides what each person may see and do; the page only draws the answer.
+
+import { BOT_MODULES, moduleOf } from '../bot/botModules.js';
+import { createPanelApi } from './panelApi.js';
+import { bindForm, element } from './panelForm.js';
+
+/** The words for a sign-in that came back with an error. */
+const SIGN_IN_ERRORS = Object.freeze({
+  'login-off': 'Sign-in is not set up yet.',
+  denied: 'Discord sign-in was cancelled.',
+  rate: 'Too many sign-ins from here. Wait a minute and try again.',
+});
+const LEVEL_WORDS = Object.freeze({ viewer: 'Viewer', moderator: 'Moderator', manager: 'Manager', owner: 'Owner' });
+const STATE_WORDS = Object.freeze({
+  ready: 'Connected',
+  idle: 'Not started',
+  connecting: 'Connecting',
+  identifying: 'Signing in',
+  resuming: 'Resuming',
+  waiting: 'Reconnecting',
+  fatal: 'Stopped',
+});
+/** The panel's own path on the site, where Discord's round trip comes back to. */
+const PANEL_PATH = '/panel/';
+
+/** @type {import('./panelApi.js').PanelApi} */
+let api;
+/** @type {HTMLElement} */
+let root;
+/** @type {any} */
+let me = null;
+
+/** @param {string} title @param {Array<Node | string>} children @param {Record<string, string>} [attrs] */
+const windowOf = (title, children, attrs = {}) => element('section', attrs, [element('h2', {}, [title]), ...children]);
+/** @param {string} text */
+const para = (text) => element('p', {}, [text]);
+/** @param {string} label @param {string} href @param {boolean} [primary] */
+const linkPlaque = (label, href, primary = false) => {
+  const link = element('a', { class: 'plaque', href }, [label]);
+  return primary ? element('div', { class: 'doorplaques' }, [link]) : link;
+};
+/** @param {string} label @param {() => void} onClick */
+const button = (label, onClick) => {
+  const node = /** @type {HTMLButtonElement} */ (element('button', { type: 'button', class: 'plaque' }, [label]));
+  node.addEventListener('click', onClick);
+  return node;
+};
+/** @param {number} seconds */
+const when = (seconds) => (seconds ? new Date(seconds * 1000).toLocaleString() : 'never');
+
+/** @param {Array<Node | string>} children */
+function show(children) {
+  root.replaceChildren(...children);
+  root.focus({ preventScroll: true });
+}
+
+/** The bar over every signed-in page: who is signed in, the way back to the servers, and sign-out. */
+function bar() {
+  const name = me?.user?.globalName || me?.user?.username || '';
+  return element('div', { class: 'bar' }, [
+    element('a', { class: 'wordmark', href: '#' }, ['DFO Bot']),
+    element('span', { class: 'who' }, [name ? `Signed in as ${name}` : '']),
+    button('Sign out', async () => {
+      await api.signOut();
+      me = null;
+      location.hash = '';
+      route();
+    }),
+  ]);
+}
+
+/** @param {string} [error] */
+function signInPage(error = '') {
+  const words = error
+    ? (SIGN_IN_ERRORS[/** @type {keyof typeof SIGN_IN_ERRORS} */ (error)] ?? 'Sign-in did not finish. Try again.')
+    : '';
+  show([
+    windowOf('DFO Bot', [
+      para('Manage the DFO Online bot for your Discord server.'),
+      ...(words ? [element('p', { class: 'warn', role: 'alert' }, [words])] : []),
+      linkPlaque('Sign in with Discord', api.signInUrl(PANEL_PATH), true),
+      element('p', { class: 'small' }, ['The bot asks Discord who you are, and nothing else.']),
+    ]),
+  ]);
+}
+
+/** @param {{ body: any, status: number }} answer */
+function failPage(answer) {
+  show([
+    bar(),
+    windowOf('Something went wrong', [
+      para(answer.body?.message ?? `The bot answered ${answer.status}.`),
+      linkPlaque('Back', '#'),
+    ]),
+  ]);
+}
+
+async function loadMe() {
+  if (me) return true;
+  const answer = await api.call('GET', '/v1/panel/me');
+  if (!answer.ok) {
+    if (answer.status === 401) signInPage();
+    else failPage(answer);
+    return false;
+  }
+  me = answer.body;
+  return true;
+}
+
+function serversPage() {
+  const guilds = /** @type {any[]} */ (me.guilds ?? []);
+  show([
+    bar(),
+    windowOf('Your servers', [
+      guilds.length
+        ? element(
+            'div',
+            { class: 'grid' },
+            guilds.map((guild) =>
+              element('div', {}, [
+                element('h3', {}, [guild.name]),
+                para(LEVEL_WORDS[/** @type {keyof typeof LEVEL_WORDS} */ (guild.level)] ?? guild.level),
+                linkPlaque('Open', `#g=${guild.id}`),
+              ]),
+            ),
+          )
+        : para('You cannot manage any server the bot is in. Ask a server owner to give your role panel access.'),
+    ]),
+  ]);
+}
+
+/** @param {any} gateway @param {boolean} owner */
+function gatewayPanel(gateway, owner) {
+  const lines = gateway
+    ? [
+        para(`State: ${STATE_WORDS[/** @type {keyof typeof STATE_WORDS} */ (gateway.state)] ?? gateway.state}`),
+        para(`Latency: ${gateway.latencyMs ? `${gateway.latencyMs} ms` : 'not measured yet'}`),
+        para(`Last connected: ${when(Math.floor((gateway.readyAt || 0) / 1000))}`),
+        ...(gateway.lastError ? [element('p', { class: 'warn' }, [gateway.lastError])] : []),
+      ]
+    : [para('The bot did not say how its connection is.')];
+  const acts = owner
+    ? [
+        element('div', { class: 'acts' }, [
+          button('Restart', () => gatewayAct('restart')),
+          button('Stop', () => {
+            if (window.confirm('Stop the bot until someone restarts it?')) gatewayAct('stop');
+          }),
+        ]),
+      ]
+    : [];
+  return element('div', {}, [element('h3', {}, ['Connection']), ...lines, ...acts]);
+}
+
+/** @param {'restart' | 'stop'} action */
+async function gatewayAct(action) {
+  const answer = await api.call('POST', '/v1/panel/gateway', { action });
+  if (!answer.ok) failPage(answer);
+  else route();
+}
+
+/** @param {string} guildId */
+async function overviewPage(guildId) {
+  const answer = await api.call('GET', `/v1/panel/g/${guildId}`);
+  if (!answer.ok) return failPage(answer);
+  const view = answer.body;
+  const groups = [...new Set(BOT_MODULES.map((mod) => mod.group))];
+  show([
+    bar(),
+    windowOf(view.guild.name, [
+      para(
+        `${view.guild.memberCount} members. You are ${LEVEL_WORDS[/** @type {keyof typeof LEVEL_WORDS} */ (view.level)] ?? view.level}.`,
+      ),
+      element('div', { class: 'grid' }, [
+        gatewayPanel(view.gateway, me?.owner === true),
+        element('div', {}, [
+          element('h3', {}, ['Audit log']),
+          para('Every change made here or by the bot.'),
+          linkPlaque('Open', `#g=${guildId}&audit`),
+        ]),
+      ]),
+    ]),
+    ...groups
+      .map((group) => {
+        const mods = /** @type {any[]} */ (view.modules).filter((mod) => mod.group === group);
+        if (!mods.length) return null;
+        return windowOf(group, [
+          element(
+            'div',
+            { class: 'grid' },
+            mods.map((mod) =>
+              element('div', {}, [
+                element('h3', {}, [mod.title]),
+                para(mod.blurb),
+                element('p', { class: mod.enabled ? 'on' : 'off' }, [mod.enabled ? 'On' : 'Off']),
+                linkPlaque(mod.canEdit ? 'Change' : 'View', `#g=${guildId}&m=${mod.id}`),
+              ]),
+            ),
+          ),
+        ]);
+      })
+      .filter((node) => node !== null),
+  ]);
+}
+
+/** @param {string} guildId @param {string} moduleId */
+async function modulePage(guildId, moduleId) {
+  const mod = moduleOf(moduleId);
+  if (!mod) return failPage({ status: 404, body: { message: 'There is no such module.' } });
+  const [overview, answer] = await Promise.all([
+    api.call('GET', `/v1/panel/g/${guildId}`),
+    api.call('GET', `/v1/panel/g/${guildId}/m/${moduleId}`),
+  ]);
+  if (!overview.ok) return failPage(overview);
+  if (!answer.ok) return failPage(answer);
+  const saved = answer.body;
+  const disabled = !saved.canEdit;
+  const form = bindForm(mod.schema, saved.config, {
+    channels: overview.body.channels,
+    roles: overview.body.roles,
+    disabled,
+  });
+  const status = element('p', { class: 'status', role: 'status' });
+  const enabled = /** @type {HTMLInputElement} */ (element('input', { id: 'module-on', type: 'checkbox' }));
+  enabled.checked = saved.enabled;
+  enabled.disabled = disabled;
+  let rev = saved.rev;
+  const save = button('Save', async () => {
+    status.textContent = 'Saving...';
+    const result = await api.call('PUT', `/v1/panel/g/${guildId}/m/${moduleId}`, {
+      config: form.read(),
+      enabled: mod.alwaysOn ? true : enabled.checked,
+      rev,
+    });
+    if (result.ok) {
+      rev = result.body.rev;
+      form.mark([]);
+      status.textContent = 'Saved.';
+    } else if (result.body?.error === 'invalid') {
+      const left = form.mark(result.body.errors ?? []);
+      status.textContent = left.length
+        ? left.map((error) => `${error.path}: ${error.message}`).join(' ')
+        : 'Some settings need a fix.';
+    } else {
+      status.textContent = result.body?.message ?? `The bot answered ${result.status}.`;
+    }
+  });
+  save.disabled = disabled;
+  show([
+    bar(),
+    windowOf(mod.title, [
+      para(mod.blurb),
+      ...(mod.alwaysOn
+        ? []
+        : [element('div', { class: 'field' }, [element('label', { for: 'module-on' }, ['On']), enabled])]),
+      form.el,
+      element('div', { class: 'acts' }, [...(disabled ? [] : [save]), linkPlaque('Back', `#g=${guildId}`)]),
+      status,
+      element('p', { class: 'small' }, [
+        saved.updatedAt ? `Last saved ${when(saved.updatedAt)}.` : 'Never saved: these are the defaults.',
+      ]),
+    ]),
+  ]);
+}
+
+/** @param {string} guildId */
+async function auditPage(guildId, before = 0) {
+  const answer = await api.call('GET', `/v1/panel/g/${guildId}/audit${before ? `?before=${before}` : ''}`);
+  if (!answer.ok) return failPage(answer);
+  const entries = /** @type {any[]} */ (answer.body.entries);
+  const rows = entries.map((entry) =>
+    element('tr', {}, [
+      element('td', {}, [when(entry.at)]),
+      element('td', {}, [entry.actorName || entry.actorId]),
+      element('td', {}, [entry.action]),
+      element('td', {}, [entry.target]),
+    ]),
+  );
+  const older = entries.length ? button('Older', () => auditPage(guildId, entries[entries.length - 1].id)) : null;
+  show([
+    bar(),
+    windowOf('Audit log', [
+      entries.length
+        ? element('table', {}, [
+            element('thead', {}, [
+              element(
+                'tr',
+                {},
+                ['When', 'Who', 'What', 'On'].map((word) => element('th', { scope: 'col' }, [word])),
+              ),
+            ]),
+            element('tbody', {}, rows),
+          ])
+        : para('Nothing yet.'),
+      element('div', { class: 'acts' }, [...(older ? [older] : []), linkPlaque('Back', `#g=${guildId}`)]),
+    ]),
+  ]);
+}
+
+async function route() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const ticket = params.get('ticket');
+  if (ticket) {
+    window.history.replaceState(null, '', location.pathname);
+    const done = await api.exchange(ticket);
+    if (!done.ok) return signInPage('ticket');
+    return route();
+  }
+  const error = params.get('error');
+  if (error) {
+    window.history.replaceState(null, '', location.pathname);
+    return signInPage(error);
+  }
+  if (!api.signedIn()) return signInPage();
+  if (!(await loadMe())) return;
+  const guildId = params.get('g') ?? '';
+  if (!/^\d{5,25}$/.test(guildId)) return serversPage();
+  const moduleId = params.get('m');
+  if (moduleId) return modulePage(guildId, moduleId);
+  if (params.has('audit')) return auditPage(guildId);
+  return overviewPage(guildId);
+}
+
+/** Run the panel in this page: the bot's address, the page's root, and the route the address names. */
+export function startPanel() {
+  api = createPanelApi({ local: ['localhost', '127.0.0.1'].includes(location.hostname) });
+  root = /** @type {HTMLElement} */ (document.getElementById('app'));
+  window.addEventListener('hashchange', () => {
+    route();
+  });
+  route();
+}
+
+// The tree's module checks import this file in Node; only a page starts it.
+if (typeof document !== 'undefined') startPanel();

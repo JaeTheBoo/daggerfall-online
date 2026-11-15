@@ -1,0 +1,137 @@
+// @ts-check
+// The shape of a bot module's settings, read by both sides: the bot validates every write against it, and the panel
+// draws its forms from it. One description per field means a setting cannot be valid in the panel and refused by the
+// bot, or the other way round.
+
+/** Discord's channel types a picker may offer. */
+export const CHANNEL_KIND = Object.freeze({ TEXT: 0, VOICE: 2, CATEGORY: 4, ANNOUNCEMENT: 5, STAGE: 13, FORUM: 15 });
+/**
+ * @typedef {{ label: string, help?: string }} FieldBase
+ * @typedef {FieldBase & { type: 'bool', default: boolean }} BoolField
+ * @typedef {FieldBase & { type: 'int', min: number, max: number, default: number }} IntField
+ * @typedef {FieldBase & { type: 'channel', kinds?: number[], default: string }} ChannelField
+ * @typedef {FieldBase & { type: 'role', default: string }} RoleField
+ */
+const SNOWFLAKE = /^\d{17,20}$/;
+/** `pattern` is a regular expression the whole text must match; empty text always passes it.
+ * @typedef {FieldBase & { type: 'text', max: number, default: string, multiline?: boolean, placeholder?: string,
+ *   pattern?: string, patternHelp?: string }} TextField
+ * @typedef {FieldBase & { type: 'enum', values: ReadonlyArray<{ value: string, label: string }>, default: string }} EnumField
+ * @typedef {FieldBase & { type: 'list', of: Field, max: number, default: any[] }} ListField
+ * @typedef {FieldBase & { type: 'group', fields: Record<string, Field> }} GroupField
+ */
+export const TEXT_HARD_MAX = 4000;
+/** @typedef {BoolField | IntField | TextField | ChannelField | RoleField | EnumField | ListField | GroupField} Field */
+/** @typedef {Record<string, Field>} Schema */
+/** @typedef {{ path: string, message: string }} FieldError */
+/** The most characters a text setting, and entries a list setting, may hold, whatever its own bound says. */
+export const LIST_HARD_MAX = 250;
+
+/** @param {Field} field @returns {any} */
+export function defaultOf(field) {
+  if (field.type === 'group') return defaults(field.fields);
+  if (field.type === 'list') return structuredClone(field.default);
+  return field.default;
+}
+
+/** Every field at its default. @param {Schema} schema @returns {Record<string, any>} */
+export function defaults(schema) {
+  /** @type {Record<string, any>} */
+  const out = {};
+  for (const [k, field] of Object.entries(schema)) out[k] = defaultOf(field);
+  return out;
+}
+
+/**
+ * Check `value` against `schema`. Answers the value with every missing field at its default and every unknown key
+ * dropped, or the errors. A missing field is not an error, so a module can grow a setting without breaking a saved
+ * config; a present field of the wrong shape is.
+ * @param {Schema} schema @param {unknown} value
+ * @returns {{ ok: true, value: Record<string, any> } | { ok: false, errors: FieldError[] }}
+ */
+export function validate(schema, value) {
+  /** @type {FieldError[]} */
+  const errors = [];
+  const out = checkGroup(schema, value, '', errors);
+  return errors.length ? { ok: false, errors } : { ok: true, value: out };
+}
+
+/** @param {Schema} schema @param {unknown} value @param {string} at @param {FieldError[]} errors */
+function checkGroup(schema, value, at, errors) {
+  /** @type {Record<string, any>} */
+  const out = {};
+  if (value !== undefined && (value === null || typeof value !== 'object' || Array.isArray(value))) {
+    errors.push({ path: at || '.', message: 'Must be a group of settings.' });
+    return defaults(schema);
+  }
+  const given = /** @type {Record<string, unknown>} */ (value ?? {});
+  for (const [k, field] of Object.entries(schema)) {
+    const path = at ? `${at}.${k}` : k;
+    out[k] = Object.hasOwn(given, k) ? checkField(field, given[k], path, errors) : defaultOf(field);
+  }
+  return out;
+}
+
+/** @param {Field} field @param {unknown} value @param {string} path @param {FieldError[]} errors @returns {any} */
+function checkField(field, value, path, errors) {
+  const bad = (/** @type {string} */ message) => {
+    errors.push({ path, message });
+    return defaultOf(field);
+  };
+  switch (field.type) {
+    case 'bool':
+      return typeof value === 'boolean' ? value : bad('Must be on or off.');
+    case 'int':
+      if (!Number.isSafeInteger(value)) return bad('Must be a whole number.');
+      return /** @type {number} */ (value) < field.min || /** @type {number} */ (value) > field.max
+        ? bad(`Must be from ${field.min} to ${field.max}.`)
+        : value;
+    case 'text': {
+      if (typeof value !== 'string') return bad('Must be text.');
+      const max = Math.min(field.max, TEXT_HARD_MAX);
+      if (value.length > max) return bad(`At most ${max} characters.`);
+      if (field.pattern && value !== '' && !new RegExp(`^(?:${field.pattern})$`).test(value))
+        return bad(field.patternHelp ?? 'Not the right form.');
+      return value;
+    }
+    case 'channel':
+    case 'role':
+      if (value === '') return '';
+      return typeof value === 'string' && SNOWFLAKE.test(value) ? value : bad(`Must be a ${field.type} or none.`);
+    case 'enum':
+      return typeof value === 'string' && field.values.some((e) => e.value === value)
+        ? value
+        : bad('Not one of the choices.');
+    case 'list': {
+      if (!Array.isArray(value)) return bad('Must be a list.');
+      const max = Math.min(field.max, LIST_HARD_MAX);
+      if (value.length > max) return bad(`At most ${max} entries.`);
+      return value.map((item, i) => checkField(field.of, item, `${path}[${i}]`, errors));
+    }
+    case 'group':
+      return checkGroup(field.fields, value, path, errors);
+    default:
+      return bad('Unknown setting.');
+  }
+}
+
+/**
+ * Every channel and role id a config names, so the panel can warn when one no longer exists.
+ * @param {Schema} schema @param {Record<string, any>} value
+ * @returns {{ channels: string[], roles: string[] }}
+ */
+export function referencedIds(schema, value) {
+  /** @type {Set<string>} */
+  const channels = new Set();
+  /** @type {Set<string>} */
+  const roles = new Set();
+  /** @param {Field} field @param {any} held */
+  const walk = (field, held) => {
+    if (field.type === 'channel' && held) channels.add(held);
+    else if (field.type === 'role' && held) roles.add(held);
+    else if (field.type === 'list' && Array.isArray(held)) held.forEach((item) => walk(field.of, item));
+    else if (field.type === 'group' && held) for (const [k, sub] of Object.entries(field.fields)) walk(sub, held[k]);
+  };
+  for (const [k, field] of Object.entries(schema)) walk(field, value?.[k]);
+  return { channels: [...channels], roles: [...roles] };
+}

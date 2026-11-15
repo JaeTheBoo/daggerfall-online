@@ -45,9 +45,8 @@ on:
     # realm checkpoint through src/systems/item/itemLaw.js - the loot's own
     # records, spoils and Broker, one law at both ends - so that graph
     # is listed too (the block after src/systems/wind/wind.js).
-    # DISCORD-CODE: and the deploy's last step runs tools/discordModCommands.mjs, so its own graph is listed (after this
-    # workflow's own line) - test/server/discord_setup.test.js holds it, and the commands it writes live under
-    # server-account/. No comment inside the list: the pins read it as one run of lines.
+    # Discord's end (the Interactions Endpoint URL and the commands) is the bot's deploy's (bot-deploy.yml). No comment
+    # inside the list: the pins read it as one run of lines.
     paths:
       - "server-account/**"
       - "src/net/identityToken.js"
@@ -473,7 +472,6 @@ on:
       - "vendor/foraging/ItemTemplates.json"
       - "vendor/iliac-puddle-no-more/ItemTemplates.json"
       - ".github/workflows/account-deploy.yml"
-      - "tools/discordModCommands.mjs"
       - "tools/stripeMethods.mjs"
       - "tools/lib/isMain.mjs"
       - "src/systems/legacy/revived.js"
@@ -1066,8 +1064,8 @@ jobs:
       # on the Worker here on EVERY deploy from the repository's own secrets, so a key changed there reaches the service
       # on the next push. An unset one is not an error: the reviewer reads nothing (MOD_AI is a switch over a key), and
       # no card is posted - the cases still gather. One put for both, fed through jq as the Patreon pair is: neither
-      # value is ever echoed, written to a file, or an argument. The summary names the door Discord's application is
-      # given (its Interactions Endpoint URL), read off this deploy - never typed.
+      # value is ever echoed, written to a file, or an argument. The service still posts the case cards with the token;
+      # Discord's interactions reach it through the bot (bot-deploy.yml).
       - name: Put the chat safety's secrets, where the repository has them
         working-directory: server-account
         env:
@@ -1075,7 +1073,6 @@ jobs:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
         run: |
           set -euo pipefail
-          base="${{ steps.deploy.outputs.base }}"
           if [ -z "${ANTHROPIC_API_KEY}" ] && [ -z "${DISCORD_BOT_TOKEN}" ]; then
             echo "neither ANTHROPIC_API_KEY nor DISCORD_BOT_TOKEN is set for this repository - the reviewer and the Discord queue stay off"
           else
@@ -1086,7 +1083,7 @@ jobs:
             echo ""
             echo "- the reviewer's key: $([ -n "${ANTHROPIC_API_KEY}" ] && echo put || echo 'not among the repository secrets - the Worker keeps any key put before (AUDIT SAFE DISCORD-12)')"
             echo "- the Discord bot's token: $([ -n "${DISCORD_BOT_TOKEN}" ] && echo put || echo 'not among the repository secrets - the Worker keeps any token put before')"
-            echo "- the Discord application's Interactions Endpoint URL: \`$base/v1/discord/interactions\`"
+            echo "- Discord's interactions: through the bot, which forwards /mod and the case cards here"
           } >> "$GITHUB_STEP_SUMMARY"
 
       # ...AND PROVE IT LANDED, BY CONTENT. The client's deploy has been
@@ -1580,37 +1577,3 @@ jobs:
             exit 1
           fi
           echo "and the relay's configured copy matches it"
-
-      # DISCORD-SETUP (bible/11-Multiplayer/Chat-Safety-Arc.md section 9): THE DISCORD END, SET BY THE DEPLOY - the
-      # application's Interactions Endpoint URL pointed at this deploy's door, and /mod registered in the server the
-      # moderators' channel is in, from the bot's token alone (tools/discordModCommands.mjs --setup: the application's id
-      # and public key are Discord's answer, the server the channel's). Every deploy, because both are idempotent and a
-      # changed /mod or a moved Worker then reaches Discord on the next push. LAST, so a refusal hides no check above it;
-      # and red when Discord refuses, because a service that deployed but cannot be pressed is the failure the setup
-      # exists for. Skipped, said, when the token, the channel or the public key is not set. The token is an env var
-      # here and in the tool, never an argument and never echoed.
-      - name: Point Discord at the service, where the repository has the bot's token
-        env:
-          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-        run: |
-          set -euo pipefail
-          toml=server-account/wrangler.toml
-          channel=$(grep -oP '^DISCORD_MOD_CHANNEL\s*=\s*"\K[^"]*' "$toml" || true)
-          key=$(grep -oP '^DISCORD_PUBLIC_KEY\s*=\s*"\K[^"]*' "$toml" || true)
-          if [ -z "${DISCORD_BOT_TOKEN}" ] || [ -z "$channel" ] || [ -z "$key" ]; then
-            echo "the bot's token, DISCORD_MOD_CHANNEL or DISCORD_PUBLIC_KEY is not set - Discord is left as it is"
-            exit 0
-          fi
-          # DISCORD-CODE: what was done is said either way; what stopped it (Discord's refusal, or the permissions the bot
-          # lacks in the moderators' channel) goes to the summary too - the tool's stderr, which never holds the token
-          err="$RUNNER_TEMP/discord-setup.err"
-          if out=$(DISCORD_MOD_CHANNEL="$channel" DISCORD_PUBLIC_KEY="$key" DISCORD_INTERACTIONS_URL="${{ steps.deploy.outputs.base }}/v1/discord/interactions" node tools/discordModCommands.mjs --setup 2> "$err"); then
-            echo "$out"
-            { echo ""; echo "### Discord"; echo ""; echo "$out"; } >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "$out"
-            cat "$err"
-            { echo ""; echo "### Discord"; echo ""; echo "$out"; echo ""; echo "**Not finished:** $(cat "$err")"; } >> "$GITHUB_STEP_SUMMARY"
-            echo "::error::Discord's setup did not finish - $(head -c 300 "$err")"
-            exit 1
-          fi

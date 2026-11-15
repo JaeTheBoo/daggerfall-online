@@ -1,0 +1,392 @@
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { handle, tick, BOT_VERSION } from '../../server-bot/src/botWorker.js';
+import { resetStarts } from '../../server-bot/src/botAuth.js';
+import { resetMembers } from '../../server-bot/src/botPanel.js';
+import { createDispatcher } from '../../server-bot/src/botDispatch.js';
+import { ALL_COMMANDS, BOT_COMMANDS } from '../../server-bot/src/botCommands.js';
+import { DISCORD_COMMANDS } from '../../server-account/src/discordCommands.js';
+import {
+  GUILD,
+  MEMBER,
+  MOD,
+  MOD_ROLE,
+  OWNER,
+  botDb,
+  botEnv,
+  exec,
+  fakeAccounts,
+  fakeDiscord,
+  fakeGatewayNs,
+  guildCreate,
+  interactionKeys,
+} from '../botRig.mjs';
+
+beforeEach(() => {
+  resetStarts();
+  resetMembers();
+});
+
+/** A stood bot: database, fake Discord, Gateway and account service, and the guild seen once. */
+async function standBot(over = {}) {
+  const db = botDb();
+  const discord = fakeDiscord(over.routes);
+  const gw = fakeGatewayNs();
+  const accounts = fakeAccounts(over.accountsAnswer);
+  const keys = await interactionKeys();
+  const env = botEnv({ BOT_DB: db, GATEWAY: gw.ns, ACCOUNTS: accounts.binding, DISCORD_PUBLIC_KEY: keys.publicKeyHex, ...over.env });
+  const dispatcher = createDispatcher({ db, now: () => Date.now() });
+  await dispatcher.dispatch('GUILD_CREATE', guildCreate());
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = discord.fetchFn;
+  const x = exec();
+  const call = async (req) => {
+    try {
+      return await handle(req, env, x, { fetchFn: discord.fetchFn });
+    } finally {
+      await x.settle();
+    }
+  };
+  return { db, discord, gw, accounts, keys, env, call, x, dispatcher, restore: () => (globalThis.fetch = realFetch) };
+}
+
+/** Sign a user in through the whole flow and answer their panel token. */
+async function signIn(bot, userId = MOD) {
+  bot.discord.members.set(userId, bot.discord.members.get(userId) ?? { roles: [] });
+  const start = await bot.call(new Request('https://bot.test/v1/auth/discord?to=/panel/'));
+  const go = new URL(start.headers.get('location'));
+  const state = go.searchParams.get('state');
+  bot.discord.calls.length = 0;
+  const realRoutes = bot.discord.fetchFn;
+  const back = await handle(
+    new Request(`https://bot.test/v1/auth/discord/callback?code=goodcode00000&state=${state}`),
+    bot.env,
+    bot.x,
+    {
+      fetchFn: async (url, init) =>
+        new URL(url).pathname === '/api/v10/users/@me'
+          ? new Response(JSON.stringify({ id: userId, username: `u${userId.slice(-2)}`, global_name: 'Someone' }))
+          : realRoutes(url, init),
+    },
+  );
+  await bot.x.settle();
+  const ticket = new URL(back.headers.get('location')).hash.replace('#ticket=', '');
+  const ex = await bot.call(
+    new Request('https://bot.test/v1/auth/exchange', {
+      method: 'POST',
+      headers: { origin: 'https://daggerfalljs.dev', 'content-type': 'application/json' },
+      body: JSON.stringify({ ticket }),
+    }),
+  );
+  return (await ex.json()).token;
+}
+
+const panel = (token, path, init = {}) =>
+  new Request(`https://bot.test${path}`, {
+    ...init,
+    headers: { origin: 'https://daggerfalljs.dev', authorization: `Bearer ${token}`, 'content-type': 'application/json', ...(init.headers ?? {}) },
+  });
+
+test('worker: health names the version', async () => {
+  const bot = await standBot();
+  try {
+    const r = await bot.call(new Request('https://bot.test/health'));
+    assert.deepEqual(await r.json(), { ok: true, version: BOT_VERSION });
+  } finally {
+    bot.restore();
+  }
+});
+
+test('commands: the bot\'s names never shadow the game\'s, and the deploy writes both', () => {
+  const names = ALL_COMMANDS.map((c) => c.name);
+  assert.equal(new Set(names).size, names.length);
+  for (const c of DISCORD_COMMANDS) assert.ok(names.includes(c.name));
+  for (const c of BOT_COMMANDS) assert.ok(names.includes(c.name));
+});
+
+test('interactions: a bad or stale signature is refused; a ping is answered', async () => {
+  const bot = await standBot();
+  try {
+    const good = await bot.keys.signed({ type: 1 });
+    assert.deepEqual(await (await bot.call(good)).json(), { type: 1 });
+    const stale = await bot.keys.signed({ type: 1 }, { ts: Math.floor(Date.now() / 1000) - 3600 });
+    assert.equal((await bot.call(stale)).status, 401);
+    const forged = new Request('https://bot.test/v1/discord/interactions', {
+      method: 'POST',
+      headers: { 'x-signature-ed25519': 'ab'.repeat(64), 'x-signature-timestamp': String(Math.floor(Date.now() / 1000)) },
+      body: '{"type":1}',
+    });
+    assert.equal((await bot.call(forged)).status, 401);
+  } finally {
+    bot.restore();
+  }
+});
+
+test('interactions: /panel answers privately with a link to this server\'s panel, pinging no one', async () => {
+  const bot = await standBot();
+  try {
+    const r = await bot.call(await bot.keys.signed({ type: 2, guild_id: GUILD, data: { name: 'panel' } }));
+    const body = await r.json();
+    assert.equal(body.type, 4);
+    assert.equal(body.data.flags, 64);
+    assert.deepEqual(body.data.allowed_mentions, { parse: [] });
+    assert.equal(body.data.components[0].components[0].url, `https://daggerfalljs.dev/panel/#g=${GUILD}`);
+    assert.equal(bot.accounts.got.length, 0);
+  } finally {
+    bot.restore();
+  }
+});
+
+test('interactions: the game\'s command and buttons go to the account service with Discord\'s exact bytes', async () => {
+  const bot = await standBot();
+  try {
+    const mod = { type: 2, guild_id: GUILD, data: { name: 'mod', options: [{ name: 'lookup', type: 1 }] } };
+    const req = await bot.keys.signed(mod);
+    const sig = req.headers.get('x-signature-ed25519');
+    const r = await bot.call(req);
+    assert.deepEqual(await r.json(), { type: 4, data: { content: 'from the game' } });
+    const sent = bot.accounts.got[0];
+    assert.equal(sent.url, 'https://daggerfall-accounts.example.workers.dev/v1/discord/interactions');
+    assert.equal(sent.body, JSON.stringify(mod));
+    assert.equal(sent.headers['x-signature-ed25519'], sig);
+    await bot.call(await bot.keys.signed({ type: 3, data: { custom_id: 'safe:m30:0123456789abcdef' } }));
+    assert.equal(bot.accounts.got.length, 2);
+    await bot.call(await bot.keys.signed({ type: 3, data: { custom_id: 'bot:anything' } }));
+    assert.equal(bot.accounts.got.length, 2, 'a bot: button stays with the bot');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('interactions: with the account service unreachable, the game\'s command gets a private answer, not an error', async () => {
+  const bot = await standBot({ accountsAnswer: () => { throw new Error('down'); } });
+  try {
+    const r = await bot.call(await bot.keys.signed({ type: 2, data: { name: 'mod' } }));
+    const body = await r.json();
+    assert.equal(body.data.flags, 64);
+    assert.match(body.data.content, /cannot be reached/);
+  } finally {
+    bot.restore();
+  }
+});
+
+test('sign-in: Discord is asked for identify alone, with PKCE, and sent back to the bot', async () => {
+  const bot = await standBot();
+  try {
+    const r = await bot.call(new Request('https://bot.test/v1/auth/discord?to=/panel/'));
+    assert.equal(r.status, 302);
+    const go = new URL(r.headers.get('location'));
+    assert.equal(go.origin + go.pathname, 'https://discord.com/oauth2/authorize');
+    assert.equal(go.searchParams.get('scope'), 'identify');
+    assert.equal(go.searchParams.get('code_challenge_method'), 'S256');
+    assert.equal(go.searchParams.get('redirect_uri'), 'https://bot.test/v1/auth/discord/callback');
+    assert.equal(bot.db._raw.prepare('SELECT COUNT(*) AS n FROM oauth_states').get().n, 1);
+  } finally {
+    bot.restore();
+  }
+});
+
+test('sign-in: the whole flow ends in a panel token; the ticket and the state work once; Discord\'s token is revoked', async () => {
+  const bot = await standBot();
+  try {
+    const token = await signIn(bot);
+    assert.match(token, /^[A-Za-z0-9_-]{43}$/);
+    assert.ok(bot.discord.calls.some((c) => c.path === '/api/v10/oauth2/token/revoke'), 'the access token was revoked');
+    const tokenCall = bot.discord.calls.find((c) => c.path === '/api/v10/oauth2/token');
+    assert.match(tokenCall.body, /code_verifier=/);
+    assert.equal(bot.db._raw.prepare('SELECT COUNT(*) AS n FROM panel_tickets').get().n, 0);
+    assert.equal(bot.db._raw.prepare('SELECT COUNT(*) AS n FROM oauth_states').get().n, 0);
+    const stored = bot.db._raw.prepare('SELECT token_hash FROM panel_sessions').get().token_hash;
+    assert.notEqual(stored, token, 'only the hash is kept');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('sign-in: a replayed state, a bad code, and Discord\'s refusal each come back to the panel as an error', async () => {
+  const bot = await standBot();
+  try {
+    const start = await bot.call(new Request('https://bot.test/v1/auth/discord?to=/panel/'));
+    const state = new URL(start.headers.get('location')).searchParams.get('state');
+    const bad = await bot.call(new Request(`https://bot.test/v1/auth/discord/callback?code=badcodebadcode&state=${state}`));
+    assert.equal(new URL(bad.headers.get('location')).hash, '#error=discord');
+    const replay = await bot.call(new Request(`https://bot.test/v1/auth/discord/callback?code=goodcode00000&state=${state}`));
+    assert.equal(new URL(replay.headers.get('location')).hash, '#error=state');
+    const start2 = await bot.call(new Request('https://bot.test/v1/auth/discord'));
+    const state2 = new URL(start2.headers.get('location')).searchParams.get('state');
+    const denied = await bot.call(new Request(`https://bot.test/v1/auth/discord/callback?error=access_denied&state=${state2}`));
+    assert.equal(new URL(denied.headers.get('location')).hash, '#error=denied');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('sign-in: the way back is a path on the panel\'s own site, never another site', async () => {
+  const bot = await standBot();
+  try {
+    for (const to of ['//evil.example/x', 'https://evil.example/', '/\\evil']) {
+      await bot.call(new Request(`https://bot.test/v1/auth/discord?to=${encodeURIComponent(to)}`));
+    }
+    const kept = bot.db._raw.prepare('SELECT return_to FROM oauth_states').all().map((r) => r.return_to);
+    assert.deepEqual(kept, ['/panel/', '/panel/', '/panel/']);
+  } finally {
+    bot.restore();
+  }
+});
+
+test('sign-in: with no client secret the panel is told sign-in is off', async () => {
+  const bot = await standBot({ env: { DISCORD_CLIENT_SECRET: '' } });
+  try {
+    const r = await bot.call(new Request('https://bot.test/v1/auth/discord'));
+    assert.equal(new URL(r.headers.get('location')).hash, '#error=login-off');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('panel: without a session every route is 401; CORS names the panel\'s origin only', async () => {
+  const bot = await standBot();
+  try {
+    const r = await bot.call(panel('x'.repeat(43), '/v1/panel/me'));
+    assert.equal(r.status, 401);
+    assert.equal(r.headers.get('access-control-allow-origin'), 'https://daggerfalljs.dev');
+    const other = await bot.call(new Request('https://bot.test/v1/panel/me', { headers: { origin: 'https://evil.example' } }));
+    assert.equal(other.headers.get('access-control-allow-origin'), null);
+    const pre = await bot.call(new Request('https://bot.test/v1/panel/me', { method: 'OPTIONS', headers: { origin: 'http://localhost:5173' } }));
+    assert.equal(pre.status, 204);
+    assert.equal(pre.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('panel: a moderator sees the server and the modules their level allows; a plain member sees nothing', async () => {
+  const bot = await standBot();
+  try {
+    const modToken = await signIn(bot, MOD);
+    const me = await (await bot.call(panel(modToken, '/v1/panel/me'))).json();
+    assert.deepEqual(me.guilds.map((g) => [g.id, g.level]), [[GUILD, 'moderator']]);
+    assert.equal(me.owner, false);
+    const ov = await (await bot.call(panel(modToken, `/v1/panel/g/${GUILD}`))).json();
+    assert.equal(ov.level, 'moderator');
+    assert.equal(ov.gateway.state, 'ready');
+    assert.ok(!ov.modules.some((m) => m.id === 'core'), 'core needs manager to view');
+    assert.ok(ov.channels.some((c) => c.name === 'general'));
+    const memberToken = await signIn(bot, MEMBER);
+    const none = await (await bot.call(panel(memberToken, '/v1/panel/me'))).json();
+    assert.deepEqual(none.guilds, []);
+    assert.equal((await bot.call(panel(memberToken, `/v1/panel/g/${GUILD}`))).status, 403);
+  } finally {
+    bot.restore();
+  }
+});
+
+test('panel: the owner saves core settings; a stale save is refused; a bad one names its fields; each save is audited', async () => {
+  const bot = await standBot();
+  try {
+    const t = await signIn(bot, OWNER);
+    const get = await (await bot.call(panel(t, `/v1/panel/g/${GUILD}/m/core`))).json();
+    assert.equal(get.rev, 0);
+    assert.equal(get.canEdit, true);
+    const config = { ...get.config, panelGrants: [{ role: MOD_ROLE, level: 'manager' }] };
+    const put = await bot.call(panel(t, `/v1/panel/g/${GUILD}/m/core`, { method: 'PUT', body: JSON.stringify({ config, rev: 0 }) }));
+    assert.equal(put.status, 200);
+    assert.equal((await put.json()).rev, 1);
+    assert.deepEqual(bot.gw.asked.at(-1), { path: '/config', body: { guildId: GUILD, module: 'core' } });
+    const stale = await bot.call(panel(t, `/v1/panel/g/${GUILD}/m/core`, { method: 'PUT', body: JSON.stringify({ config, rev: 0 }) }));
+    assert.equal(stale.status, 409);
+    assert.equal((await stale.json()).rev, 1);
+    const bad = await bot.call(panel(t, `/v1/panel/g/${GUILD}/m/core`, { method: 'PUT', body: JSON.stringify({ config: { accent: 'red' }, rev: 1 }) }));
+    assert.equal(bad.status, 400);
+    assert.deepEqual((await bad.json()).errors.map((e) => e.path), ['accent']);
+    const log = await (await bot.call(panel(t, `/v1/panel/g/${GUILD}/audit`))).json();
+    assert.equal(log.entries.length, 1);
+    assert.deepEqual([log.entries[0].action, log.entries[0].target, log.entries[0].detail.changed], ['module.save', 'core', ['panelGrants']]);
+  } finally {
+    bot.restore();
+  }
+});
+
+test('panel: a grant takes effect on the next read once the member\'s roles are asked again', async () => {
+  const bot = await standBot();
+  try {
+    const owner = await signIn(bot, OWNER);
+    const mod = await signIn(bot, MOD);
+    const config = { panelGrants: [{ role: MOD_ROLE, level: 'manager' }], problemsChannel: '', accent: '#8a5a2b' };
+    await bot.call(panel(owner, `/v1/panel/g/${GUILD}/m/core`, { method: 'PUT', body: JSON.stringify({ config, rev: 0 }) }));
+    const ov = await (await bot.call(panel(mod, `/v1/panel/g/${GUILD}`))).json();
+    assert.equal(ov.level, 'manager');
+    const put = await bot.call(panel(mod, `/v1/panel/g/${GUILD}/m/core`, { method: 'PUT', body: JSON.stringify({ config, rev: 1 }) }));
+    assert.equal(put.status, 403, 'core stays the owner\'s to change');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('panel: only the bot\'s owners restart the Gateway, and it is audited', async () => {
+  const bot = await standBot();
+  try {
+    const mod = await signIn(bot, MOD);
+    const refused = await bot.call(panel(mod, '/v1/panel/gateway', { method: 'POST', body: '{"action":"restart"}' }));
+    assert.equal(refused.status, 403);
+    const owner = await signIn(bot, OWNER);
+    const ok = await bot.call(panel(owner, '/v1/panel/gateway', { method: 'POST', body: '{"action":"restart"}' }));
+    assert.equal(ok.status, 200);
+    assert.equal(bot.gw.asked.at(-1).path, '/restart');
+    const log = await (await bot.call(panel(owner, `/v1/panel/g/${GUILD}/audit`))).json();
+    assert.equal(log.entries[0].action, 'gateway.restart');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('panel: logout ends the session', async () => {
+  const bot = await standBot();
+  try {
+    const t = await signIn(bot, MOD);
+    assert.equal((await bot.call(panel(t, '/v1/auth/logout', { method: 'POST' }))).status, 200);
+    assert.equal((await bot.call(panel(t, '/v1/panel/me'))).status, 401);
+  } finally {
+    bot.restore();
+  }
+});
+
+test('dispatch: the snapshot follows roles, channels, members and the bot leaving', async () => {
+  const bot = await standBot();
+  try {
+    const d = bot.dispatcher;
+    await d.dispatch('GUILD_ROLE_CREATE', { guild_id: GUILD, role: { id: '900000000000000040', name: 'New', permissions: '0' } });
+    await d.dispatch('CHANNEL_CREATE', { guild_id: GUILD, id: '900000000000000041', name: 'news', type: 5 });
+    await d.dispatch('CHANNEL_CREATE', { guild_id: GUILD, id: '900000000000000042', name: 'a thread', type: 11 });
+    await d.dispatch('GUILD_MEMBER_ADD', { guild_id: GUILD, user: { id: '5' } });
+    await d.dispatch('GUILD_DELETE', { id: GUILD, unavailable: true });
+    const fresh = createDispatcher({ db: bot.db, now: () => Date.now() });
+    await fresh.dispatch('GUILD_ROLE_DELETE', { guild_id: GUILD, role_id: MOD_ROLE });
+    const row = bot.db._raw.prepare('SELECT * FROM guild_snapshot').get();
+    const roles = JSON.parse(row.roles).map((r) => r.name);
+    const channels = JSON.parse(row.channels).map((c) => c.name);
+    assert.deepEqual(roles.sort(), ['@everyone', 'New']);
+    assert.deepEqual(channels.sort(), ['general', 'mod-log', 'news']);
+    assert.equal(row.member_count, 4);
+    assert.equal(row.present, 1, 'an outage is not the bot leaving');
+    await fresh.dispatch('GUILD_DELETE', { id: GUILD });
+    assert.equal(bot.db._raw.prepare('SELECT present FROM guild_snapshot').get().present, 0);
+  } finally {
+    bot.restore();
+  }
+});
+
+test('clock: each minute makes sure of the Gateway; minute 17 sweeps old sign-ins', async () => {
+  const bot = await standBot();
+  try {
+    bot.db._raw.prepare("INSERT INTO oauth_states VALUES ('h', 'v', '/panel/', 1)").run();
+    await tick(bot.env, Date.UTC(2026, 10, 15, 10, 16));
+    assert.equal(bot.gw.asked.at(-1).path, '/ensure');
+    assert.equal(bot.db._raw.prepare('SELECT COUNT(*) AS n FROM oauth_states').get().n, 1);
+    await tick(bot.env, Date.UTC(2026, 10, 15, 10, 17));
+    assert.equal(bot.db._raw.prepare('SELECT COUNT(*) AS n FROM oauth_states').get().n, 0);
+  } finally {
+    bot.restore();
+  }
+});

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>DFO Bot</title>
+  <meta name="description" content="Manage the DFO Online bot for your Discord server." />
+  <!-- The site's skin (tokens, faces, night sky and the stone-and-brass kit) is added by scripts/landingHtml.mjs. -->
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100dvh; }
+    body {
+      position: relative; color: var(--bone); background: var(--ink);
+      font-family: 'Pixelify Five', 'Pixelify Sans', monospace; font-size: 16px; line-height: 1.5;
+      -webkit-font-smoothing: none; font-variant-ligatures: none;
+    }
+    .night { position: fixed; inset: 0; z-index: -1; }
+    main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 28px; outline: none; }
+    main > section { position: relative; border: 3px solid; padding: 0 20px 20px; }
+    main > section > h2 { margin: 0 -20px 16px; padding: 12px 20px; font-size: 22px; font-weight: 400; text-shadow: 3px 3px 0 rgba(0,0,0,0.7); }
+    h3 { margin: 0 0 6px; font-size: 18px; font-weight: 400; }
+    p { margin: 0 0 10px; }
+    a { color: var(--bone); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+    .bar .who { flex: 1; color: var(--dim); }
+    .wordmark { font-family: 'Jacquard 12', var(--brand); font-size: 40px; line-height: 1; text-decoration: none; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .grid > div { border: 2px solid; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+    .grid > div .plaque { margin-top: auto; align-self: flex-start; }
+    .doorplaques { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+    .plaque {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 6px 16px;
+      border: 2px solid; color: var(--bone); font: inherit; text-decoration: none; cursor: pointer; background: var(--slate);
+    }
+    .plaque:disabled { opacity: 0.5; cursor: default; }
+    .plaque.small { min-height: 32px; padding: 2px 10px; font-size: 14px; }
+    .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .warn { color: #e8a598; }
+    .on { color: #8fd1a5; }
+    .off { color: var(--dim); }
+    .small, .field-help { color: var(--dim); font-size: 14px; }
+    .status { min-height: 1.5em; margin-top: 10px; }
+    .form { display: grid; gap: 16px; margin: 12px 0; }
+    .field { display: grid; gap: 4px; }
+    .field label, .field-label { color: var(--brass); margin: 0; }
+    .field-error { color: #e8a598; margin: 0; min-height: 0; font-size: 14px; }
+    .field-error:empty { display: none; }
+    input, select, textarea {
+      font: inherit; color: var(--bone); background: var(--ink); border: 2px solid var(--iron); padding: 6px 8px; max-width: 100%;
+    }
+    input[type='checkbox'] { width: 22px; height: 22px; justify-self: start; }
+    textarea { min-height: 96px; resize: vertical; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible, .plaque:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+    fieldset.group { border: 2px solid var(--iron); padding: 10px 12px; display: grid; gap: 10px; margin: 0; min-width: 0; }
+    .list-rows { display: grid; gap: 10px; }
+    .field.list > .plaque { justify-self: start; }
+    .list-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--iron); overflow-wrap: anywhere; }
+    th { color: var(--brass); font-weight: 400; }
+    @media (max-width: 560px) {
+      main > section { padding: 0 12px 14px; }
+      main > section > h2 { margin: 0 -12px 12px; padding: 10px 12px; }
+      .list-row { grid-template-columns: 1fr; }
+      .bar .who { order: 3; flex-basis: 100%; }
+      table { font-size: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="night" aria-hidden="true"></div>
+  <main id="app" tabindex="-1" aria-live="polite">
+    <section><h2>DFO Bot</h2><p>Loading...</p></section>
+  </main>
+  <noscript><p>The panel needs JavaScript.</p></noscript>
+  <script type="module" src="/src/panel/panelMain.js"></script>
+</body>
+</html>

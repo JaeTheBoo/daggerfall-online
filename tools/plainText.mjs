@@ -46,7 +46,7 @@ export const COMMENT_LINES_MAX = 8;
 /** A bible paragraph's most words (tables and code blocks aside). */
 export const PARAGRAPH_WORDS_MAX = 150;
 /** Where comments are measured. */
-export const SOURCE_DIRS = Object.freeze(['src', 'server-account/src', 'server/src']);
+export const SOURCE_DIRS = Object.freeze(['src', 'server-account/src', 'server/src', 'server-bot/src']);
 /** AUDIT HORIZONTAL PT1, PT4: the baseline's parts, each `key -> excess past its limit` - a string's words past 40, its
  *  longest sentence's past 25 and its padding phrases; a source file's comment lines past 8, summed over its blocks; a
  *  bible page's words past 150, summed over its paragraphs. A count of long blocks let a block grow unseen. */

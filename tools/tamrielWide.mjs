@@ -13,7 +13,7 @@ import { isMain } from './lib/isMain.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const BASELINE = 'tools/tamrielWideBaseline.json';
-export const SOURCE_DIRS = Object.freeze(['src', 'server/src', 'server-account/src']);
+export const SOURCE_DIRS = Object.freeze(['src', 'server/src', 'server-account/src', 'server-bot/src']);
 /** The marker that takes a line out of the count: the Bay's own data, read on purpose. */
 export const BAY_OWN = 'BAY-OWN:';
 

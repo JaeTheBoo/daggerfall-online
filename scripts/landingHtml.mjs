@@ -290,6 +290,21 @@ export function transformDocument(html, { tokens = ENHANCED_TOKENS, fonts = LAND
   };
 }
 
+/** The bot's panel: an app page with a script of its own, dressed as every page of the site is - the tokens, the
+ *  faces, the pixel five, the night and the stone-and-brass kit. */
+export const PANEL_PATH = '/panel/index.html';
+export function transformPanel(html, { tokens = ENHANCED_TOKENS, fonts = LANDING_FONTS_URL } = {}) {
+  return {
+    html,
+    tags: [
+      { tag: 'style', attrs: { id: 'enhanced-tokens' }, children: tokens, injectTo: 'head-prepend' },
+      { tag: 'style', attrs: { id: 'pixel-ground' }, children: groundCss(1920, 1080), injectTo: 'head' },
+      { tag: 'style', attrs: { id: 'plus-kit' }, children: `${PIXELIFY_FIVE_FACE}\n${SITE_KIT_CSS}`, injectTo: 'head' },
+      ...skinTags(tokens, fonts),
+    ],
+  };
+}
+
 export function landingHtml() {
   return {
     name: 'landing-html',
@@ -298,6 +313,7 @@ export function landingHtml() {
       handler(html, ctx) {
         if (ctx.path === GAME_PATH) return { html, tags: [iconTag()].filter(Boolean) }; // the tab's mark, nothing else
         if (DOCUMENT_PATHS.includes(ctx.path)) return transformDocument(html); // TERMS1: the Terms and the Privacy Policy
+        if (ctx.path === PANEL_PATH) return transformPanel(html);
         if (ctx.path !== LANDING_PATH) return html;
         // BUILD ONLY for the stamp, as build-tag-meta is: on a dev serve
         // src/buildTag.js holds whatever the last build left behind, and

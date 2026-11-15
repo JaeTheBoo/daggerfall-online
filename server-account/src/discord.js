@@ -44,6 +44,7 @@ import { importPublicKey, ID_RE } from '../../src/net/identityToken.js';
 import { findAccount, strikesLook, pushLaw, strikesOf, isBanned, bannedUntil } from './sanctions.js';
 import { CASE_CLAIM_S, modAct, CLICK_RE } from './safety.js';
 import { usageOf } from './discordCommands.js';
+import { DISCORD_USER_AGENT, MOD_CHANNEL_NEEDS } from './discordLaw.js';
 import { GRANT_CASE_TAB } from './grants.js'; // FOE-BOUNDS: a spawn grants' case is its count's, not the chat reviewer's (read at a card's call, never at load)
 import {
   LADDER_BAN_AT,
@@ -63,8 +64,8 @@ export const DISCORD_BODY_MAX = 32 * 1024;
 export const DISCORD_SKEW_S = 300;
 /** How long the service waits on Discord's API, ms. */
 export const DISCORD_POST_MS = 8000;
-/** The User-Agent Discord's API asks of every bot: a request without a valid one may be blocked. */
-export const DISCORD_USER_AGENT = 'DiscordBot (https://github.com/Lattymoy/daggerfall-js-source, 1)';
+// The User-Agent and the channel's needs live in a leaf module so the bot's deploy tool can read them alone.
+export { DISCORD_USER_AGENT, MOD_CHANNEL_NEEDS };
 /** An answer to a moderator, at most this long (Discord's 2,000, with room). */
 export const SAY_MAX = 1900;
 /** The most of a case's lines a card draws - the newest. */
@@ -297,15 +298,6 @@ export function caseCard({ c, name, target = null, lines, reasons, notes = [], s
       : [];
   return { embeds: [embed], components, allowed_mentions: { parse: [] } };
 }
-
-/** DISCORD-CODE: what sendCard needs in the moderators' channel, as Discord's permission bits - to see it, post in it, and
- *  draw a card's embed (editing its own message needs nothing more). The deploy computes the bot's permissions there
- *  and turns red on any missing (tools/discordModCommands.mjs --setup). */
-export const MOD_CHANNEL_NEEDS = Object.freeze([
-  ['View Channel', 1n << 10n],
-  ['Send Messages', 1n << 11n],
-  ['Embed Links', 1n << 14n],
-]);
 
 /**
  * POST OR EDIT a card in the moderators' channel. Answers `{ id }` (the message's), or what kept it (DISCORD-2):

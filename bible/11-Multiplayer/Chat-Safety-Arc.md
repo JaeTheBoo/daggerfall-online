@@ -70,13 +70,14 @@ interaction's signature is checked over the exact bytes.
 
 ## Discord is code (DISCORD-CODE)
 
-The bot's commands are declared once in `server-account/src/discordCommands.js` (`DISCORD_COMMANDS`); its cards and
-answers are `server-account/src/discord.js`; its channel and moderators are `server-account/wrangler.toml`. The account
-deploy (`account-deploy.yml`, "Point Discord at the service", `tools/discordModCommands.mjs --setup`) sets the
-Interactions Endpoint URL, overwrites the whole command list and checks the bot's permissions in the channel, turning
-red with what is missing. Change Discord by changing those files and merging. A person still makes the application,
-invites the bot, grants its roles and rotates its token (`DISCORD_BOT_TOKEN`). With none of it set, cases still gather
-and the in-game commands still answer.
+The moderators' commands are declared once in `server-account/src/discordCommands.js` (`DISCORD_COMMANDS`); their
+cards and answers are `server-account/src/discord.js`; the channel and moderators are `server-account/wrangler.toml`.
+Discord's interactions reach the DFO bot first (`Discord-Bot.md`), which passes `/mod` and the case cards' buttons to
+the service unchanged; the service checks Discord's signature over the same bytes. The bot's deploy (`bot-deploy.yml`,
+"Point Discord at the bot", `tools/botSetup.mjs`) sets the Interactions Endpoint URL, writes the whole command list and
+checks the bot's permissions in the channel, turning red with what is missing. Change Discord by changing those files
+and merging. A person still makes the application, invites the bot, grants its roles and rotates its token
+(`DISCORD_BOT_TOKEN`). With none of it set, cases still gather and the in-game commands still answer.
 
 ## Rules
 
@@ -101,7 +102,7 @@ Daggerfall Unity has no chat; none of this is a DFU member.
 - `src/scenes/chatSafetyHost.js`, `src/ui/conductCard.js`, `src/ui/chatPanel.js` - the client
 - `server/src/index.js` - stamps, the feed, the pace, ban frames, the law door
 - `server-account/src/safety.js`, `server-account/src/sanctions.js`, `server-account/src/modAi.js`, `server-account/src/safetyClock.js`, `server-account/src/discord.js`, `server-account/src/discordCommands.js` - the service
-- `tools/discordModCommands.mjs` - the deploy's Discord setup
+- `tools/discordModCommands.mjs`, `tools/botSetup.mjs` - the Discord setup the bot's deploy runs
 - `test/net/safety/safe_law.test.js`, `test/net/safety/safe_relay.test.js`, `test/net/safety/safe_client.test.js` - law, relay, client
 - `test/server/safe_service.test.js`, `test/server/safe_review.test.js`, `test/server/discord_setup.test.js` - service, reviewer, Discord setup
 
