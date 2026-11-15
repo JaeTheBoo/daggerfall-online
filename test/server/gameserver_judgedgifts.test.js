@@ -244,7 +244,7 @@ test('judged gifts: a gift gives back no more than its rounds and nothing cut be
   seat.left = false;
   assert.equal(seatWord(rooms, seat, { k: 'staff', minutes: 180 }), false, 'a word of no kind a seat takes');
   assert.equal(seatWord(rooms, seat, { k: 'gift', minutes: 180 }), true, 'where the seat takes a gift');
-  assert.deepEqual(SEAT_WORDS, ['gift', 'renown']);
+  assert.deepEqual(SEAT_WORDS, ['gift', 'renown', 'journey']);
 });
 
 test('judged gifts: where the server only measures, it cuts nothing and gives nothing back; a rise noted lapses past the window (mutants: the measure arm)', { skip }, async () => {

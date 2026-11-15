@@ -296,7 +296,7 @@ test('vitals carry: the judge’s journey answers its minutes and its rest besid
   const answer = judgeBody(new TextEncoder().encode(JSON.stringify({ id: 'r1', k: 'journey', a, save })), ctx);
   assert.equal(answer.body.ok, true, answer.body.why);
   assert.ok(answer.body.hm > 0);
-  assert.deepEqual(answer.trip, { minutes: answer.body.hm, cautious: true });
+  assert.deepEqual(answer.trip, { minutes: answer.body.hm, cautious: true, to: [200, 150] });
   assert.equal(answer.body.trip, undefined, 'the home’s answer is as it was');
   const reckless = judgeBody(new TextEncoder().encode(JSON.stringify({ id: 'r1', k: 'journey', a: { ...a, sp: 0 }, save })), ctx);
   assert.equal(reckless.trip.cautious, false);

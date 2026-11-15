@@ -1370,6 +1370,18 @@
    "has": "eventClock = typeof fn === 'function' ? fn : () => sharedClassicMinutes(Date.now());",
    "clock": "event",
    "why": "the same clock put back when a test's minute is cleared"
+  },
+  {
+   "file": "src/net/realm/spoilKills.js",
+   "has": "export const killDayAt = (ms) => Math.floor(sharedClassicMinutes(ms) / MINUTES_PER_DAY);",
+   "clock": "event",
+   "why": "a bounty's kill day - a kill is kept while a posting of its day can still be claimed, the same day for every player, the home and the judge"
+  },
+  {
+   "file": "src/scenes/courtHeld.js",
+   "has": "banish(entity, cr.rg, trustedWorldMinutes())",
+   "clock": "event",
+   "why": "a banishment's term"
   }
  ]
 }
