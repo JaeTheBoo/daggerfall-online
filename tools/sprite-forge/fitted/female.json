@@ -1542,7 +1542,11 @@
   ]
  },
  "bow": {
-  "7ee6c56825c3": [],
+  "7ee6c56825c3": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ],
   "f2103e76977f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1687,7 +1691,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -1785,7 +1788,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -1851,7 +1853,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -1936,7 +1937,11 @@
   ]
  },
  "braceready": {
-  "a5323fbaadd4": [],
+  "a5323fbaadd4": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ],
   "cac0799deecd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2054,7 +2059,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -2152,7 +2156,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -2228,7 +2231,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -2269,7 +2271,11 @@
   ]
  },
  "bracerun": {
-  "d86bc5c5894d": [],
+  "d86bc5c5894d": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ],
   "ee813d5095cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2387,7 +2393,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -2485,7 +2490,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -2639,7 +2643,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -2724,7 +2727,11 @@
   ]
  },
  "braceshot": {
-  "34ea586bcbed": [],
+  "34ea586bcbed": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ],
   "e87747f68c34": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2842,7 +2849,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -2940,7 +2946,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -3016,7 +3021,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -4685,7 +4689,11 @@
   "f2ceb88f3f6b": []
  },
  "chop": {
-  "22c3e1a03739": [],
+  "22c3e1a03739": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ],
   "9bffab3d669e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4834,7 +4842,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -4942,7 +4949,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -5027,7 +5033,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -5103,7 +5108,11 @@
   ]
  },
  "climb": {
-  "7853f773f540": [],
+  "7853f773f540": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5221,7 +5230,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -5319,7 +5327,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -5468,7 +5475,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -5714,7 +5720,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -5832,7 +5837,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -5993,7 +5997,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -6122,7 +6125,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c9cd1cb3fa1": []
+  "9c9cd1cb3fa1": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ]
  },
  "crouch_walk": {
   "a3820ae6be25": [
@@ -6283,7 +6290,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -6401,7 +6407,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -6562,7 +6567,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -6691,7 +6695,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fcdcfc6301cf": []
+  "fcdcfc6301cf": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ]
  },
  "dance": {
   "194280081d0e": [],
@@ -9484,7 +9492,11 @@
   ]
  },
  "gunshot": {
-  "07c57a8cc3cd": [],
+  "07c57a8cc3cd": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9602,7 +9614,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -9700,7 +9711,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -9746,7 +9756,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -9789,7 +9798,11 @@
   ]
  },
  "gunwalk": {
-  "590a085e4006": [],
+  "590a085e4006": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ],
   "7730b84702aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9907,7 +9920,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -10005,7 +10017,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -10051,7 +10062,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -10707,7 +10717,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -10810,7 +10819,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -10947,7 +10955,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -11030,7 +11037,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f0f8e07691": []
+  "c7f0f8e07691": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ]
  },
  "horseidle": {
   "1666cee2b5a8": [
@@ -11150,7 +11161,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -11253,7 +11263,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -11390,7 +11399,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -11473,7 +11481,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fbcaae78a7c": []
+  "4fbcaae78a7c": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ]
  },
  "horsewalk": {
   "70b676917710": [],
@@ -13839,7 +13851,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -13937,7 +13948,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -14015,7 +14025,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -14099,10 +14108,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6f3eb095c020": []
+  "6f3eb095c020": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ]
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14220,7 +14237,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -14318,7 +14334,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -14364,7 +14379,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -14461,7 +14475,11 @@
   "dbfe10da5e71": []
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14620,7 +14638,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -14738,7 +14755,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -14899,7 +14915,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
@@ -15122,7 +15137,11 @@
   "138b8d4a9a80": []
  },
  "mantle": {
-  "550cfaf8ba65": [],
+  "550cfaf8ba65": [
+   "formal_tunic_plated",
+   "open_tunic",
+   "short_skirt_plated"
+  ],
   "a803ad28321b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15240,7 +15259,6 @@
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
-   "formal_tunic_plated",
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
@@ -15338,7 +15356,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -15487,7 +15504,6 @@
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
-   "short_skirt_plated",
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
