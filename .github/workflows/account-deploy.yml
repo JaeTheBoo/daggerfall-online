@@ -489,6 +489,8 @@ on:
       - "src/net/invasion/invasionWire.js"
       - "src/net/invasion/invasionBlows.js"
       - "src/systems/toybox/toyboxSpecial.js"
+      - "src/net/sitePaths.js"
+      - "src/net/admitProof.js"
   workflow_dispatch:
 
 permissions:
