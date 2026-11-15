@@ -11732,7 +11732,10 @@
   ]
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11789,7 +11792,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -11875,7 +11877,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
