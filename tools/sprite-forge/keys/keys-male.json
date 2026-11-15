@@ -3801,7 +3801,7 @@
  "coif_gunready": {"key":"4a0b104a7ea3b6916384ce24","cell":[[61,112],[30,110]]},
  "coif_gunreload": {"key":"f076945f663cfc1e00a2e693","cell":[[67,110],[33,108]]},
  "coif_gunrun": {"key":"3934499b746cef815441f702","cell":[[91,103],[45,97]]},
- "coif_gunshot": {"key":"e030d06b51afa35e9aae64cf","cell":[[95,111],[47,108]]},
+ "coif_gunshot": {"key":"f1771621513865592517b2ed","cell":[[95,111],[47,108]]},
  "coif_gunwalk": {"key":"791b07d8f6eb5d46590f6b80","cell":[[69,114],[34,109]]},
  "coif_hang": {"key":"6823e4339b04636e07968009","cell":[[55,140],[27,138]]},
  "coif_horsegallop": {"key":"fd93c85918f0691ffbd71a42","cell":[[71,113],[35,156]]},
