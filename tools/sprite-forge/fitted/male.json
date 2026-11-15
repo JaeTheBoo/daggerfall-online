@@ -17,7 +17,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -207,7 +206,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -400,7 +398,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cb53813e096b": []
+  "cb53813e096b": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "attack_staff": {
   "13b184045a97": [
@@ -409,7 +410,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -589,7 +589,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -708,17 +707,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8475f7f25435": []
+  "8475f7f25435": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "attack_sword": {
-  "e61effc2884e": [],
+  "e61effc2884e": [
+   "belt",
+   "kimono_plated"
+  ],
   "fbd776ce262a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -908,7 +912,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -1087,7 +1090,6 @@
   "72e2ad80c165": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
@@ -1122,7 +1124,9 @@
    "tall_boots",
    "vest"
   ],
-  "8ff50b7fa01e": []
+  "8ff50b7fa01e": [
+   "belt"
+  ]
  },
  "block": {
   "7947dca87ddc": [
@@ -1131,7 +1135,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -1321,7 +1324,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -1507,17 +1509,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a5001c3ffbd0": []
+  "a5001c3ffbd0": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "bow": {
-  "4b0e95192224": [],
+  "4b0e95192224": [
+   "belt",
+   "kimono_plated"
+  ],
   "5ed550f99b77": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -1724,7 +1731,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -1898,14 +1904,16 @@
   ]
  },
  "braceready": {
-  "45b69af8335c": [],
+  "45b69af8335c": [
+   "belt",
+   "kimono_plated"
+  ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -2085,7 +2093,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -2225,14 +2232,16 @@
   ]
  },
  "bracerun": {
-  "57a236e1cfc3": [],
+  "57a236e1cfc3": [
+   "belt",
+   "kimono_plated"
+  ],
   "cdc212493a0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -2412,7 +2421,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -2674,14 +2682,16 @@
   ]
  },
  "braceshot": {
-  "09ac727a4bf1": [],
+  "09ac727a4bf1": [
+   "belt",
+   "kimono_plated"
+  ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -2861,7 +2871,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -3007,7 +3016,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -3187,7 +3195,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -3325,10 +3332,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "885aa121e547": []
+  "885aa121e547": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "breathe": {
-  "4ca54fa9870f": [],
+  "4ca54fa9870f": [
+   "belt",
+   "kimono_plated"
+  ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3346,7 +3359,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -3546,7 +3558,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -3746,7 +3757,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -3952,7 +3962,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -4061,13 +4070,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8489418765b8": []
+  "8489418765b8": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "carry": {
   "147ad2406b1c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
@@ -4102,17 +4113,21 @@
    "tall_boots",
    "vest"
   ],
-  "4466782b9d0a": []
+  "4466782b9d0a": [
+   "belt"
+  ]
  },
  "cast": {
-  "29446f8315d4": [],
+  "29446f8315d4": [
+   "belt",
+   "kimono_plated"
+  ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -4292,7 +4307,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -4554,7 +4568,6 @@
   "0cc864e4da90": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
@@ -4590,7 +4603,9 @@
    "tall_boots",
    "vest"
   ],
-  "485d00b8dbc1": []
+  "485d00b8dbc1": [
+   "belt"
+  ]
  },
  "chop": {
   "58ff42c82443": [
@@ -4610,7 +4625,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -4810,7 +4824,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -5002,7 +5015,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c12ecafe74cc": []
+  "c12ecafe74cc": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "climb": {
   "062f152f4ddc": [
@@ -5011,7 +5027,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -5191,7 +5206,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -5446,7 +5460,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d11249bc916c": []
+  "d11249bc916c": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "crouch": {
   "d81d788f0c27": []
@@ -5469,7 +5486,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -5679,7 +5695,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -6012,10 +6027,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5088905a12a6": []
+  "5088905a12a6": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "crouch_walk": {
-  "904ebb38b668": [],
+  "904ebb38b668": [
+   "belt",
+   "kimono_plated"
+  ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6033,7 +6054,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -6243,7 +6263,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -6578,11 +6597,12 @@
   ]
  },
  "dance": {
-  "98a6aa422765": [],
+  "98a6aa422765": [
+   "belt"
+  ],
   "b873871fa881": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
@@ -6635,7 +6655,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -6861,7 +6880,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -7220,13 +7238,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
@@ -7261,10 +7281,15 @@
    "tall_boots",
    "vest"
   ],
-  "43badc39eaa8": []
+  "43badc39eaa8": [
+   "belt"
+  ]
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "belt",
+   "kimono_plated"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7282,7 +7307,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -7508,7 +7532,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -7869,11 +7892,12 @@
   ]
  },
  "gesture": {
-  "2a1fa555c906": [],
+  "2a1fa555c906": [
+   "belt"
+  ],
   "2c9e0580f507": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
@@ -7915,7 +7939,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -8105,7 +8128,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -8292,17 +8314,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "af84c8638649": []
+  "af84c8638649": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "gunready": {
-  "21f1433630e6": [],
+  "21f1433630e6": [
+   "belt",
+   "kimono_plated"
+  ],
   "515a39e48d95": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -8482,7 +8509,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -8594,14 +8620,16 @@
   ]
  },
  "gunreload": {
-  "20c6b6b4d6f8": [],
+  "20c6b6b4d6f8": [
+   "belt",
+   "kimono_plated"
+  ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -8781,7 +8809,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -8899,7 +8926,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -9079,7 +9105,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -9311,7 +9336,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f60ba0107871": []
+  "f60ba0107871": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
@@ -9320,7 +9348,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -9500,7 +9527,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -9610,7 +9636,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "72d1b26b5cd3": []
+  "72d1b26b5cd3": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "gunwalk": {
   "52383aa33faf": [
@@ -9619,7 +9648,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -9799,7 +9827,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -9909,17 +9936,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "582e054ad6dc": []
+  "582e054ad6dc": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "hang": {
-  "0a596047685f": [],
+  "0a596047685f": [
+   "belt",
+   "kimono_plated"
+  ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -10099,7 +10131,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -10359,7 +10390,6 @@
   "402dd01eb724": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
@@ -10394,17 +10424,21 @@
    "tall_boots",
    "vest"
   ],
-  "a01e5dba24d1": []
+  "a01e5dba24d1": [
+   "belt"
+  ]
  },
  "horsegallop": {
-  "312691a9d61e": [],
+  "312691a9d61e": [
+   "belt",
+   "kimono_plated"
+  ],
   "634ab4339d1b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -10589,7 +10623,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -10840,7 +10873,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -11025,7 +11057,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -11268,7 +11299,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "203178d76e23": []
+  "203178d76e23": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "horsewalk": {
   "09c2fffc0d1f": [
@@ -11277,7 +11311,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -11462,7 +11495,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -11705,10 +11737,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ab1365579849": []
+  "ab1365579849": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "belt",
+   "kimono_plated"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11726,7 +11764,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -11926,7 +11963,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -12233,14 +12269,16 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "belt",
+   "kimono_plated"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -12446,7 +12484,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -12633,14 +12670,16 @@
   ]
  },
  "hurt_staff": {
-  "537db983e46c": [],
+  "537db983e46c": [
+   "belt",
+   "kimono_plated"
+  ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -12820,7 +12859,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -12941,7 +12979,10 @@
   ]
  },
  "idle": {
-  "87e1f6bba91c": [],
+  "87e1f6bba91c": [
+   "belt",
+   "kimono_plated"
+  ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12959,7 +13000,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -13159,7 +13199,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -13467,7 +13506,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -13673,7 +13711,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -13858,7 +13895,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -13867,7 +13907,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -14047,7 +14086,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -14166,13 +14204,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
@@ -14207,7 +14247,9 @@
    "tall_boots",
    "vest"
   ],
-  "7f57338682b3": []
+  "7f57338682b3": [
+   "belt"
+  ]
  },
  "jump": {
   "9f690b1c6519": [
@@ -14227,7 +14269,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -14437,7 +14478,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -14770,13 +14810,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
@@ -14810,13 +14852,14 @@
    "tall_boots",
    "vest"
   ],
-  "e02e21c88558": []
+  "e02e21c88558": [
+   "belt"
+  ]
  },
  "lean_cane": {
   "3ca5d14c49c5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
@@ -14851,7 +14894,9 @@
    "tall_boots",
    "vest"
   ],
-  "92ffdc9dbdb5": []
+  "92ffdc9dbdb5": [
+   "belt"
+  ]
  },
  "lie": {
   "4207dd18a41a": []
@@ -14863,7 +14908,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -15043,7 +15087,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -15298,7 +15341,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -15307,7 +15353,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -15497,7 +15542,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -15684,10 +15728,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "belt",
+   "kimono_plated"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15705,7 +15755,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -15905,7 +15954,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -16099,14 +16147,16 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "belt",
+   "kimono_plated"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -16312,7 +16362,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -16423,14 +16472,16 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "belt",
+   "kimono_plated"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -16610,7 +16661,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -16798,14 +16848,16 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "belt",
+   "kimono_plated"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -16985,7 +17037,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -17179,7 +17230,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -17359,7 +17409,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -17617,7 +17666,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c20c7171abef": []
+  "c20c7171abef": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
@@ -17626,7 +17678,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -17806,7 +17857,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -17992,17 +18042,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "76f53b9b1836": []
+  "76f53b9b1836": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "pistolwalk": {
-  "35fb4c6f8696": [],
+  "35fb4c6f8696": [
+   "belt",
+   "kimono_plated"
+  ],
   "6f6e6797252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -18182,7 +18237,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -18370,14 +18424,16 @@
   ]
  },
  "play_flute": {
-  "038105065a7c": [],
+  "038105065a7c": [
+   "belt",
+   "kimono_plated"
+  ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -18558,7 +18614,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -18674,7 +18729,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -18854,7 +18908,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -18963,7 +19016,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "be984b07b23c": []
+  "be984b07b23c": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
@@ -18972,7 +19028,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -19152,7 +19207,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -19261,7 +19315,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
@@ -19270,7 +19327,6 @@
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -19450,7 +19506,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -19559,13 +19614,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d6e9bcf6edb6": []
+  "d6e9bcf6edb6": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "pray": {
   "69b0d2b953e7": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
-   "belt",
    "boots",
    "boots_laced",
    "breeches",
@@ -19599,7 +19656,9 @@
    "tall_boots",
    "vest"
   ],
-  "69e74149d5ac": []
+  "69e74149d5ac": [
+   "belt"
+  ]
  },
  "run": {
   "4bbb666f31da": [
@@ -19619,7 +19678,6 @@
    "axe_orcish",
    "axe_silver",
    "axe_steel",
-   "belt",
    "boots",
    "boots_adamantium",
    "boots_brotherhood",
@@ -19829,7 +19887,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -20206,7 +20263,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "belt",
+   "kimono_plated"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
