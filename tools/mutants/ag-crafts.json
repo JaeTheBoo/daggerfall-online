@@ -264,7 +264,7 @@
     "name": "AG-CRAFTS-enchant-share-written",
     "file": "server/src/homeEnchant.js",
     "old": "  if (share > 0) own.d = share;",
-    "new": "  if (share > 0) own.d ??= share;",
+    "new": "",
     "tests": [
       "test/server/homeenchantshare.test.js"
     ]
