@@ -50,6 +50,8 @@ export const PIECE_KINDS = Object.freeze({
   misc: { checked: false },
   // what the account service made: its made prover's word (server/src/homeMade.js), else the page's
   made: { checked: false },
+  // a load gift: its prover's word (server/src/homeGifts.js), else the page's
+  gift: { checked: false },
 });
 
 /** The fields a page may change on a piece with no word to the home: wear, where it is worn, the player's marks,

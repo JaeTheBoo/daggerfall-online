@@ -11,6 +11,7 @@ import { proofBookOf, proofVerdict, proverBookOf } from '../../src/net/realm/pro
 import { claimKept, flagsWith } from '../../src/net/realm/claimBook.js';
 import { stacks, stackKeyOf, countOf, pieceBookOf, printOf } from '../../src/net/realm/pieceBook.js';
 import { madeProver } from './homeMade.js';
+import { giftProver } from './homeGifts.js';
 
 /**
  * What a prover is given: `rooms` the newest last, `save` read once, `book` its own (a word's `b` replaces it).
@@ -23,6 +24,7 @@ import { madeProver } from './homeMade.js';
 /** @type {Readonly<Record<string, Prover>>} the proved kinds, one line each: the kind's name and its prover */
 export const PROVERS = Object.freeze({
   made: madeProver,
+  gift: giftProver,
 });
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);

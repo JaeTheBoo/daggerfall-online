@@ -69,6 +69,7 @@ import { craftOnSave, craftBooked } from './homeCrafts.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals, questKillsSeen } from './homeQuests.js';
 import { questStanding, questEndAsk, questLineAsk } from './homeQuests.js';
 import { questGoldDue } from './homeQuestGold.js';
+import { giftsStamped } from './homeGifts.js';
 import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsTribute } from './homeSpoils.js';
 import { spoilKillsTold } from './homeEarned.js';
 import { lostAsked } from './homeLost.js';
@@ -1683,6 +1684,8 @@ export class Character {
         heldAt: null,
         heldTo: null,
       };
+      // the load gifts the checked-out save has not had are owed from here (homeGifts.js)
+      this.held.heldClock = giftsStamped(this.held.heldClock, booted);
       // the uses heard while no character was held go in before the page reads the save
       const late = await this._takeLate(this.held);
       if (late) this._fold(this.held);
