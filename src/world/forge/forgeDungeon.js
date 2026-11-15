@@ -14,6 +14,7 @@ import { madeLevelOf } from '../../systems/madeLevel.js';
 import { isArenaFloor } from '../arena/arenaFloor.js';
 import { FORGE, DEFAULT_STYLE, OPPOSITE } from './forgeGrid.js';
 import { forgeBlockRecord, forgeDfBlock, doorModel } from './forgeBlock.js';
+import { gateModel, riddleStoneModel } from './forgeRiddle.js';
 import { forgeCastOf } from './forgePeople.js';
 
 /** The Forge's version: a change to what it lays is a new version, so a save or a room of the old one is told apart. */
@@ -27,8 +28,12 @@ export const FORGE_MODEL_WINDOW = 4096;
 /** The windows under 2 ^ 31: a session would lay this many dungeons before one came round again. */
 export const FORGE_WINDOWS = Math.floor((2 ** 31 - FORGE_MODEL_BASE) / FORGE_MODEL_WINDOW);
 export const FORGE_POSITION = 2 ** 40;
-/** The one door model every Forge block's doors stand (one mesh, not one a block), under the model window's range. */
+/** The one door model every Forge block's doors stand (one mesh, not one a block), under the model window's range; and
+ *  the riddle vault's portcullis and riddle stone (forgeRiddle.js) beside it. */
 export const FORGE_DOOR_MODEL = FORGE_MODEL_BASE - 1;
+export const FORGE_GATE_MODEL = FORGE_MODEL_BASE - 2;
+export const FORGE_STONE_MODEL = FORGE_MODEL_BASE - 3;
+const SHARED_MODELS = new Set([FORGE_DOOR_MODEL, FORGE_GATE_MODEL, FORGE_STONE_MODEL]);
 /** The dungeons whose made blocks and meshes are kept: the one stood in and the one before it. An older one's meshes are
  *  unregistered and its made blocks forgotten, made again if it is laid again. */
 export const FORGE_KEEP_DUNGEONS = 2;
@@ -98,13 +103,14 @@ export function forgeDungeonSpec(loc) {
   const style = forgeStyleOf(loc?.mapTableData?.dungeonType);
   const blocks = src.map((b, i) => {
     const rng = laneRandom(seedOf(`forge:storeys:${key}:${i}`));
-    const { people, foes, castle } = forgeCastOf(b.blockName);
+    const { people, foes, riddles, castle } = forgeCastOf(b.blockName);
     return {
       x: b.x,
       z: b.z,
       start: !!b.isStartingBlock,
       people,
       foes,
+      riddles,
       castle,
       seed: seedOf(`forge:block:${key}:${i}`),
       storeys: b.isStartingBlock ? rng.int(1, 2) : rng.int(1, FORGE.maxStoreys),
@@ -163,12 +169,14 @@ function makeBlock(name) {
     models: (level) => entry.modelBase + level,
     exitModel: entry.modelBase + FORGE.maxStoreys,
     doorModelId: FORGE_DOOR_MODEL,
+    gateModelId: FORGE_GATE_MODEL,
+    stoneModelId: FORGE_STONE_MODEL,
     sets: { room: (id) => (id % 3 === 2 ? second : main), corridor: main },
     alt: (id) => id % 2 === 1,
   });
   const models = touch(_made, entry.key, () => new Set());
   for (const [id, model] of rec.models) {
-    if (id === FORGE_DOOR_MODEL) continue;
+    if (SHARED_MODELS.has(id)) continue;
     registerCustomModel(id, () => model);
     models.add(id);
   }
@@ -204,8 +212,12 @@ function letGoLocated(key) {
 export function installForge() {
   if (_installed) return;
   _installed = true;
-  let door = null;
+  let door = null,
+    gate = null,
+    stone = null;
   registerCustomModel(FORGE_DOOR_MODEL, () => (door ??= doorModel()));
+  registerCustomModel(FORGE_GATE_MODEL, () => (gate ??= gateModel()));
+  registerCustomModel(FORGE_STONE_MODEL, () => (stone ??= riddleStoneModel()));
   registerPortBlockFamily({
     indexOf: (name) => _entries.get(name)?.index ?? -1,
     nameOf: (index) => _names.get(index) ?? null,

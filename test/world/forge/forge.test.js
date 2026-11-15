@@ -374,7 +374,7 @@ test('the cast by its block\'s name: a palace\'s court and castle; a capital\'s 
   assert.ok(copy.people.every((p) => !seats.has(p.faction)), 'none under a Bay court\'s own faction');
   assert.ok(copy.people.some((p) => p.faction === CASTLE_SEATS.ruler.faction), 'the capital\'s ruler on the throne');
   assert.ok(copy.people.every((p) => p.lift > 0.3 && p.lift < 1.6));
-  assert.deepEqual(forgeCastOf('N0000001.RDB'), { people: [], foes: [], castle: false });
+  assert.deepEqual(forgeCastOf('N0000001.RDB'), { people: [], foes: [], riddles: [], castle: false });
   const palace = location();
   palace.dungeon.blocks[0] = { ...palace.dungeon.blocks[0], blockName: 'S0000160.RDB' };
   const [hall, other] = forgeDungeonSpec(palace).blocks;
@@ -382,6 +382,127 @@ test('the cast by its block\'s name: a palace\'s court and castle; a capital\'s 
   assert.deepEqual([hall.style.roomCells, hall.style.shape], [[5, 7], 'rect'], 'a castle\'s block: a court\'s great rooms');
   assert.deepEqual(other.style.roomCells, [2, 4], 'the crypt\'s own beside it');
   assert.equal(forgeCastOf('s0000040.rdb').castle, true, 'read in any case');
+});
+
+test('a riddle vault: a small sealed room, a portcullis in every doorway chained from the riddle beside the first, its treasure in it and no quest place, person or foe; a stone where the source asked by a model', async () => {
+  const { vaultOf, GATE } = await import('../../../src/world/forge/forgeRiddle.js');
+  const { ACTION_FLAGS, TRIGGER_FLAGS, RDB_ACTION_AXES } = await import('../../../src/world/rdbLayout.js');
+  const opts = { models: (s) => 100 + s, exitModel: 199, doorModelId: 900, gateModelId: 901, stoneModelId: 902 };
+  const figure = { index: 4, figure: [175, 14], flags: 2, faction: 1028, magnitude: 4, lift: 1.13 };
+  const stone = { index: 6, figure: null, flags: 2, faction: 0, magnitude: 0, lift: 0 };
+  let vaults = 0;
+  for (const seed of [3, 4, 9, 21, 27, 40, 77, 400, 9001, 12345]) {
+    const spec = { seed, storeys: 2, openings: [{ side: 1, cell: 7, storey: 0 }], start: true, people: forgePeopleOf('S0000180.RDB'), foes: [[145, 0, 0, 0]] };
+    assert.deepEqual(forgeBlockRecord({ ...spec, riddles: [figure] }, { ...opts, gateModelId: null }).rdbBlock, forgeBlockRecord(spec, { ...opts, gateModelId: null }).rdbBlock, 'no portcullis to stand: as it was');
+    for (const riddle of [figure, stone]) {
+      const rec = forgeBlockRecord({ ...spec, riddles: [riddle] }, opts), L = rec.layout;
+      const refs = rec.rdbBlock.modelReferenceList, objects = rec.rdbBlock.objectRootList[0].rdbObjects;
+      const modelsOf = (id) => objects.filter((o) => o.type === RDB_RESOURCE_TYPES.Model && refs[o.resources.modelResource.modelIndex].modelIdNum === id);
+      const gates = modelsOf(901);
+      const vault = L.rooms.length - 1 >= 2 ? vaultOf(L, { exitRoom: exitSpot(L).room }) : null;
+      if (!vault) {
+        assert.equal(gates.length, 0, `seed ${seed}: no vault, no portcullis`);
+        continue;
+      }
+      vaults++;
+      assert.equal(gates.length, vault.ways.length, `seed ${seed}: a portcullis a doorway`);
+      gates.forEach((gate, k) => {
+        const mr = gate.resources.modelResource, a = mr.actionResource;
+        assert.deepEqual([a.flags, a.axis, a.magnitude, a.duration, mr.triggerFlagStartingLock], [ACTION_FLAGS.Translation, RDB_ACTION_AXES.PositiveY, GATE.rise, GATE.duration, TRIGGER_FLAGS.None], 'lifted by the chain alone');
+        assert.equal(a.nextObjectOffset, gates[k + 1]?.position ?? -1, 'each lifts the next');
+      });
+      assert.ok(GATE.rise * GLOBAL_SCALE > GATE.h, 'lifted clear of the doorway');
+      const flats = objects.filter((o) => o.type === RDB_RESOURCE_TYPES.Flat);
+      // a flat's storey by its height (y is its centre, a lift over the floor), its cell by where it stands
+      const cellOf = (o) => [Math.round((o.yPos * GLOBAL_SCALE) / FORGE.storeyM), Math.floor((o.xPos * GLOBAL_SCALE) / FORGE.cellM), Math.floor((o.zPos * GLOBAL_SCALE) / FORGE.cellM)];
+      const inVault = (o) => { const [level, x, z] = cellOf(o); return level === vault.area.storey && L.room[level][at(x, z)] === vault.area.id; };
+      const inside = flats.filter(inVault).map((o) => o.resources.flatResource);
+      assert.ok(inside.some((f) => f.textureArchive === 199 && f.textureRecord === FORGE_MARK.treasure), `seed ${seed}: its treasure`);
+      assert.ok(inside.every((f) => f.textureArchive === 199 && f.textureRecord === FORGE_MARK.treasure || f.textureArchive === TORCH_FLAT[0]), `seed ${seed}: no quest place, person or foe shut in (${inside.map((f) => `${f.textureArchive}.${f.textureRecord}`)})`);
+      const doors = modelsOf(900);
+      for (const door of doors) for (const gate of gates) assert.ok(Math.hypot(door.xPos - gate.xPos, door.zPos - gate.zPos) * GLOBAL_SCALE > 0.5 || door.yPos !== gate.yPos, 'no wooden door in a portcullis\'s doorway');
+      if (riddle.figure) {
+        const asker = flats.find((o) => o.resources.flatResource.action === ACTION_FLAGS.ShowTextWithInput);
+        const f = asker.resources.flatResource;
+        assert.deepEqual([f.textureArchive, f.textureRecord, f.soundIndex, f.factionOrMobileId, f.flags, f.nextObjectOffset], [175, 14, 4, 1028, 2, gates[0].position], 'the riddle asks, then lifts the first');
+        const [, x, z] = cellOf(asker);
+        assert.equal(L.kind[vault.area.storey][at(x, z)], CELL.CORRIDOR, 'it stands outside, in the corridor');
+      } else {
+        const [rock] = modelsOf(902);
+        const mr = rock.resources.modelResource;
+        assert.deepEqual([mr.soundIndex, mr.triggerFlagStartingLock, mr.actionResource.flags, mr.actionResource.nextObjectOffset], [6, TRIGGER_FLAGS.Direct, ACTION_FLAGS.ShowTextWithInput, gates[0].position], 'the stone asks when touched');
+      }
+      const layout = layoutRdbBlock(forgeDfBlock('NF0000000000003.RDB', 3, 0, rec.rdbBlock), 3, true, (id) => rec.models.find(([m]) => m === id)?.[1] ?? null);
+      const lifted = layout.placements.filter((p) => p.modelIdNum === 901);
+      assert.ok(lifted.length === gates.length && lifted.every((p) => Math.abs(p.action.translation.y - GATE.rise * GLOBAL_SCALE) < 1e-9), 'the layout reads each as a lift');
+    }
+  }
+  assert.ok(vaults >= 6, `vaults stood in most specs (${vaults})`);
+});
+
+test('a vault is sealed: over many blocks, every way out of the room chosen is a corridor doorway - none a stair or another room - and each is listed', async () => {
+  const { vaultOf } = await import('../../../src/world/forge/forgeRiddle.js');
+  let chosen = 0, refused = 0;
+  for (let seed = 1; seed <= 400; seed++) {
+    const layout = soundLayout(randomSpec(seed));
+    const vault = vaultOf(layout);
+    for (const area of layout.rooms) {
+      let open = 0, ways = 0;
+      for (let z = area.z; z < area.z + area.d; z++)
+        for (let x = area.x; x < area.x + area.w; x++) {
+          if (layout.room[area.storey][at(x, z)] !== area.id) continue;
+          for (const [dx, dz] of FORGE_SIDES) {
+            const nx = x + dx, nz = z + dz;
+            if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+            const kind = layout.kind[area.storey][at(nx, nz)];
+            if (kind === CELL.CORRIDOR) ways++;
+            else if (kind !== CELL.ROCK && layout.room[area.storey][at(nx, nz)] !== area.id) open++;
+          }
+        }
+      if (vault?.area === area) {
+        assert.equal(open, 0, `seed ${seed}: the vault has no way out but its doorways`);
+        assert.equal(vault.ways.length, ways, `seed ${seed}: each doorway listed`);
+        chosen++;
+      } else if (open > 0) refused++;
+    }
+  }
+  assert.ok(chosen > 100 && refused > 50, `vaults chosen (${chosen}) and open rooms passed over (${refused})`);
+});
+
+test('the riddle answered lifts every portcullis of its vault, through the game\'s own action system; a wrong answer lifts none', async () => {
+  const { ActionSystem, classifyPlacementAction, EFFECT_ACTION_FLAGS } = await import('../../../src/world/actionSystem.js');
+  const { GATE } = await import('../../../src/world/forge/forgeRiddle.js');
+  const opts = { models: (s) => 100 + s, exitModel: 199, doorModelId: 900, gateModelId: 901, stoneModelId: 902 };
+  const riddle = { index: 4, figure: [175, 14], flags: 2, faction: 1028, magnitude: 4, lift: 1.13 };
+  const recOf = (seed) => forgeBlockRecord({ seed, storeys: 2, openings: [{ side: 1, cell: 7, storey: 0 }], start: true, riddles: [riddle] }, opts);
+  const seed = [3, 4, 9, 21, 27, 40, 77, 400].find((k) => recOf(k).rdbBlock.modelReferenceList.filter((r) => r.modelIdNum === 901).length && recOf(k).rdbBlock.objectRootList[0].rdbObjects.filter((o) => o.type === RDB_RESOURCE_TYPES.Model && recOf(k).rdbBlock.modelReferenceList[o.resources.modelResource.modelIndex].modelIdNum === 901).length >= 2);
+  assert.ok(seed !== undefined, 'a vault of two doorways or more');
+  const rec = recOf(seed), models = new Map(rec.models);
+  const getModel = (id) => models.get(id) ?? null;
+  const layout = layoutRdbBlock(forgeDfBlock('NF0000000000004.RDB', 4, 0, rec.rdbBlock), 4, true, getModel);
+  const actions = new ActionSystem({ addMesh: () => {}, removeBucket: () => {}, removeMesh: () => {}, raycast: () => Infinity });
+  for (const p of layout.placements) {
+    if (!p.action) continue;
+    const cls = classifyPlacementAction(p.action.actionFlag, false);
+    if (cls === 'move') actions.addAction(0, p.position, getModel(p.modelIdNum), p.matrix, p.action);
+    else actions.addRelay(0, p.position, p.action, null, [p.matrix[12], p.matrix[13], p.matrix[14]]);
+  }
+  for (const f of layout.flats) if (f.action && !EFFECT_ACTION_FLAGS.has(f.action.actionFlag)) actions.addRelay(0, f.position, f.action, null, [f.x, f.y, f.z]);
+  const gates = layout.placements.filter((p) => p.modelIdNum === 901).map((p) => actions.objects.get(`act:0:${p.position}`));
+  const asker = actions.objects.get(`act:0:${layout.flats.find((f) => f.action?.actionFlag === 12).position}`);
+  let asked = null, submit = null;
+  actions.onShowTextInput = (id, answer) => { asked = id; submit = answer; };
+  actions.receive(asker, 'Direct');
+  assert.equal(asked, 5404, 'its own riddle asked');
+  submit('nonsense');
+  assert.ok(gates.every((g) => g.state === 'start'), 'a wrong answer lifts none');
+  submit('Bow');
+  const base = gates.map((g) => g.base[13]);
+  for (let t = 0; t < GATE.duration / 20 + 0.5; t += 1 / 60) actions.update(1 / 60);
+  gates.forEach((g, k) => {
+    assert.equal(g.state, 'end', `portcullis ${k} lifted`);
+    assert.ok(Math.abs(g.matrix[13] - base[k] - GATE.rise * GLOBAL_SCALE) < 1e-6, `portcullis ${k} clear of its doorway`);
+  });
 });
 
 test('every block\'s population, over many specs: a way out in every way-in block, its markers on room floor, every room lit, no torch in a passage or over the door, four quest places', () => {
@@ -525,7 +646,7 @@ test('no two dungeons of a session share a block index or a model id, and the pr
       assert.ok(!indices.has(b.blockIndex), `index ${b.blockIndex} taken once`);
       indices.add(b.blockIndex);
       for (const ref of getDFBlockReplacementData(b.blockIndex, b.blockName).rdbBlock.modelReferenceList) {
-        if (ref.modelIdNum === FORGE_DOOR_MODEL) continue;
+        if (ref.modelIdNum < FORGE_MODEL_BASE) continue; // the door, the portcullis and the riddle stone: one mesh each, shared
         assert.ok((owner.get(ref.modelIdNum) ?? k) === k, `model ${ref.modelIdNum}: one dungeon's`);
         owner.set(ref.modelIdNum, k);
       }

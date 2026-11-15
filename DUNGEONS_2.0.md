@@ -1182,8 +1182,9 @@ block falls back to its simplest form (one small room a storey, the edge contrac
 - **The cast:** the people, fixed foes and castle blocks Daggerfall's blocks held (81 people, 346 fixed foes in 42
   blocks, 5 castle blocks) are measured into `forgePeople.js`. People stand in their block's greatest room; fixed foes
   through its other rooms, a water creature left out; a castle's block takes the court's style and its start marker's
-  flag. A capital's castle takes its Bay palace's court as the capitals' law seats it. The Mantellan Crux's riddle
-  figures are action chains, a puzzle's pieces, and wait on set pieces.
+  flag. A capital's castle takes its Bay palace's court as the capitals' law seats it.
+- **The riddle vault:** the first set piece. A block whose source asked a riddle lays its smallest sealed room behind
+  portcullises that the riddle lifts (`forgeRiddle.js`); the vault holds treasure and no quest place.
 
 ## 17.5 Identity, saves and online
 
@@ -1201,7 +1202,8 @@ block falls back to its simplest form (one small room a storey, the edge contrac
 Phases 1 to 5 stand, and phase 6 has begun: the grid law with rectangles, Ls and cave ellipses; stairs, pillars,
 doorway frames and doors; the block with its markers, torches, people and exit door; the dungeon laid on its source's
 squares, served through a block family and the model registry. The world lays every dungeon so, and the bench does
-too (`?classic` keeps Daggerfall's blocks). Water, levers and set pieces are phase 6's next.
+too (`?classic` keeps Daggerfall's blocks). The riddle vault is the first set piece; water, levers and more set pieces
+are phase 6's next.
 
 ## 17.7 Phases
 

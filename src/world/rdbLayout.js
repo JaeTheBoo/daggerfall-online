@@ -143,7 +143,7 @@ export const TRIGGER_FLAGS = Object.freeze({
 });
 
 // DFBlock.RdbActionAxes.
-const AXES = Object.freeze({
+export const RDB_ACTION_AXES = Object.freeze({
   None: 0,
   NegativeX: 1,
   PositiveX: 2,
@@ -152,6 +152,7 @@ const AXES = Object.freeze({
   NegativeZ: 5,
   PositiveZ: 6,
 });
+const AXES = RDB_ACTION_AXES;
 
 const ACTION_FLAG_VALUES = new Set(Object.values(ACTION_FLAGS));
 const TRIGGER_FLAG_VALUES = new Set(Object.values(TRIGGER_FLAGS));

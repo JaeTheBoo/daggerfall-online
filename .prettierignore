@@ -2468,6 +2468,7 @@
 !/src/world/forge/forgeGrid.js
 !/src/world/forge/forgeMesh.js
 !/src/world/forge/forgePeople.js
+!/src/world/forge/forgeRiddle.js
 !/src/world/gambitCloth.js
 !/src/world/gambitMotion.js
 !/src/world/gate/

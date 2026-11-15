@@ -155,8 +155,14 @@ is left out, as a Forge block has no water. A capital's castle borrows a Bay pal
 the capitals' law seats it (`src/world/capitalCastles.js`).
 
 A castle's block takes the court's style, great square rooms with their pillars, and says so on its start marker, so a
-palace's music, crime and rest read it as Daggerfall's did. A figure in an action chain, such as the Mantellan Crux's
-riddles, is a puzzle's piece; the Forge lays no puzzle yet.
+palace's music, crime and rest read it as Daggerfall's did.
+
+A block whose source asked a riddle (the Mantellan Crux's three, Shedungent's, Castle Daggerfall's foyer guard) lays a
+riddle vault (`src/world/forge/forgeRiddle.js`). It is the block's smallest room with no way out but corridor doorways,
+and each doorway holds a portcullis. The riddle stands in the corridor beside the first: its own figure, or the Forge's
+riddle stone where a statue asked. The right answer lifts every portcullis through the action system, as Daggerfall's
+riddles open their ways. The vault holds treasure and no quest place, person or foe, so a riddle left unanswered never
+shuts a quest away.
 
 A forged build's save stamp is its classic stamp plus 16 times the Forge's version, and the plan's kit is that
 version. A save made in Daggerfall's blocks, or before any stamp, loads at the start with the words for a changed

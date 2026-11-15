@@ -4,6 +4,7 @@
 //   A figure that asks a riddle or opens a way is a puzzle's piece, which the Forge lays as a set piece of its own.
 // - A fixed foe: a foe marker that names its creature (199.16), but a water creature's - a Forge block has no water.
 // - A castle block: its start marker's magnitude is not 0, the court DFU's PlayerEnterExit reads.
+// - A riddle: a flat or a model that asks (ShowTextWithInput), once a text - the Forge's riddle vault asks it again.
 //
 //   ARENA2_PATH=... node tools/forgePeople.mjs            prints the module
 //   ARENA2_PATH=... node tools/forgePeople.mjs --write    writes src/world/forge/forgePeople.js (format it after)
@@ -80,6 +81,35 @@ export function blockFoes(block) {
   return out;
 }
 
+/** One block's riddles, once a text, a figure's before a model's: { index, figure, flags, faction, magnitude, lift }; a
+ *  model's figure null, as the Forge stands its own riddle stone for it. */
+export function blockRiddles(block, sizeOf) {
+  const byIndex = new Map();
+  for (const o of objectsOf(block)) {
+    const f = flatOf(o),
+      model = o.type === RDB_RESOURCE_TYPES.Model ? o.resources?.modelResource : null;
+    if (f?.action === ACTION_FLAGS.ShowTextWithInput)
+      byIndex.set(f.soundIndex, {
+        index: f.soundIndex,
+        figure: [f.textureArchive, f.textureRecord],
+        flags: f.flags,
+        faction: f.factionOrMobileId,
+        magnitude: f.magnitude,
+        lift: liftOf(sizeOf, f.textureArchive, f.textureRecord),
+      });
+    else if (model?.actionResource?.flags === ACTION_FLAGS.ShowTextWithInput && !byIndex.has(model.soundIndex))
+      byIndex.set(model.soundIndex, {
+        index: model.soundIndex,
+        figure: null,
+        flags: 2,
+        faction: 0,
+        magnitude: 0,
+        lift: 0,
+      });
+  }
+  return [...byIndex.values()];
+}
+
 /** Whether a block is a castle's: its first start marker's magnitude (world/rdbLayout.js castleBlock). */
 export const blockIsCastle = (block) =>
   (objectsOf(block)
@@ -92,6 +122,7 @@ export function measureForgePeople(arena2) {
   const sizeOf = hostFlatSize(arena2);
   const people = {},
     foes = {},
+    riddles = {},
     castles = new Set(),
     seen = new Set();
   for (let r = 0; r < data.maps.regionCount; r++)
@@ -106,6 +137,8 @@ export function measureForgePeople(arena2) {
           fixed = blockFoes(block);
         if (here.length) people[b.blockName] = here;
         if (fixed.length) foes[b.blockName] = fixed;
+        const asked = blockRiddles(block, sizeOf);
+        if (asked.length) riddles[b.blockName] = asked;
         if (blockIsCastle(block)) castles.add(b.blockName);
       }
     }
@@ -119,10 +152,16 @@ export function measureForgePeople(arena2) {
   for (const seat of Object.values(CASTLE_SEATS))
     for (const [archive, record] of seat.flats ?? [])
       seatLifts[`${archive}.${record}`] = liftOf(sizeOf, archive, record);
-  return { people: sorted(people), foes: sorted(foes), castles: [...castles].sort(), seatLifts: sorted(seatLifts) };
+  return {
+    people: sorted(people),
+    foes: sorted(foes),
+    riddles: sorted(riddles),
+    castles: [...castles].sort(),
+    seatLifts: sorted(seatLifts),
+  };
 }
 
-/** The module's text, its four tables replaced by `cast`'s; everything else as the module stands. */
+/** The module's text, its five tables replaced by `cast`'s; everything else as the module stands. */
 export function forgePeopleModule(source, cast) {
   const literal = (value) =>
     JSON.stringify(value)
@@ -135,6 +174,7 @@ export function forgePeopleModule(source, cast) {
   };
   let out = swap(source, 'FORGE_PEOPLE', cast.people);
   out = swap(out, 'FORGE_FOES', cast.foes);
+  out = swap(out, 'FORGE_RIDDLES', cast.riddles);
   out = swap(out, 'FORGE_CASTLES', cast.castles);
   return swap(out, 'FORGE_SEAT_LIFTS', cast.seatLifts);
 }

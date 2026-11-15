@@ -320,8 +320,8 @@
   {
     "name": "FORGE-PEOPLE-spec-empty",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "    const { people, foes, castle } = forgeCastOf(b.blockName);",
-    "new": "    const { foes, castle } = forgeCastOf(b.blockName), people = [];",
+    "old": "    const { people, foes, riddles, castle } = forgeCastOf(b.blockName);",
+    "new": "    const { foes, riddles, castle } = forgeCastOf(b.blockName),\n      people = [];",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -330,8 +330,8 @@
   {
     "name": "FORGE-PEOPLE-foes-in-court",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "    const foes = area.id === exit?.room || area === court ? 0 : Math.max(1, Math.round((area.w * area.d) / 10));",
-    "new": "    const foes = area.id === exit?.room ? 0 : Math.max(1, Math.round((area.w * area.d) / 10));",
+    "old": "      area.id === exit?.room || area === court || area.id === shut\n",
+    "new": "      area.id === exit?.room || area.id === shut\n",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -380,8 +380,8 @@
   {
     "name": "FORGE-PEOPLE-court-at-the-door",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "  const others = layout.rooms.filter((room) => room.id !== exitRoom);",
-    "new": "  const others = layout.rooms;",
+    "old": "  const others = layout.rooms.filter((room) => room.id !== exitRoom && room.id !== avoid);",
+    "new": "  const others = layout.rooms.filter((room) => room.id !== avoid);",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -496,5 +496,65 @@
       "test/world/forge/forge.test.js"
     ],
     "why": "a capital's castle no court"
+  },
+  {
+    "name": "FORGE-RIDDLE-no-vault",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  const riddle = (spec.riddles ?? [])[0] ?? null;",
+    "new": "  const riddle = null;",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "the riddles dropped"
+  },
+  {
+    "name": "FORGE-RIDDLE-vault-crowded",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "        if (area.id === shut) continue;\n",
+    "new": "",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a quest place or a person shut in the vault"
+  },
+  {
+    "name": "FORGE-RIDDLE-door-in-the-gate",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "            if (area.id !== shut && layout.kind[area.storey][at(x + dx, z + dz)] === CELL.CORRIDOR)",
+    "new": "            if (layout.kind[area.storey][at(x + dx, z + dz)] === CELL.CORRIDOR)",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a wooden door hung in a portcullis"
+  },
+  {
+    "name": "FORGE-RIDDLE-chain-broken",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "      gate.resources.modelResource.actionResource.nextObjectOffset = gates[k + 1]?.position ?? -1;",
+    "new": "      gate.resources.modelResource.actionResource.nextObjectOffset = -1;",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "the answer lifts one portcullis of several"
+  },
+  {
+    "name": "FORGE-RIDDLE-unsealed",
+    "file": "src/world/forge/forgeRiddle.js",
+    "old": "          else if (kind !== CELL.ROCK && layout.room[area.storey][at(nextX, nextZ)] !== area.id) sealed = false;",
+    "new": "",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a vault with a stair out of it"
+  },
+  {
+    "name": "FORGE-RIDDLE-asks-nothing",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "        nextObjectOffset: gates[0].position,\n      });",
+    "new": "        nextObjectOffset: -1,\n      });",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "the riddle answered, nothing lifts"
   }
 ]

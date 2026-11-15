@@ -7,7 +7,8 @@
 import { RDB_RESOURCE_TYPES, BLOCK_TYPES, ROTATION_DIVISOR } from '../../formats/blocksFile.js';
 import { trs } from '../mat4.js';
 import { GLOBAL_SCALE, DOOR_TYPE } from '../meshReader.js';
-import { modelNone, flatOf, lightNone, lightRadiusOf } from '../dungeon/curatedBlocks.js';
+import { modelNone, flatOf, lightNone, lightRadiusOf, actionNone } from '../dungeon/curatedBlocks.js';
+import { ACTION_FLAGS, TRIGGER_FLAGS, RDB_ACTION_AXES } from '../rdbLayout.js';
 import { laneRandom } from '../dungeon/plan/seedLanes.js';
 import {
   FORGE,
@@ -19,6 +20,7 @@ import {
   openingCell,
 } from './forgeGrid.js';
 import { forgeMeshes, meshBuilder, DOORWAY_HALF_M, JAMB_DEPTH_M, LINTEL_M } from './forgeMesh.js';
+import { vaultOf, gateModel, riddleStoneModel, GATE, RIDDLE_ASIDE_M } from './forgeRiddle.js';
 
 /** A marker's height over its floor (m), a torch's, and its reach. */
 export const MARK_M = 0.8;
@@ -236,10 +238,10 @@ export function exitSpot(block) {
   return null;
 }
 
-/** The room a block's people stand in: its greatest by its bounds but the way in's, the first of equals - the way in's
- *  when it is the only one. */
-export function courtRoom(layout, exitRoom) {
-  const others = layout.rooms.filter((room) => room.id !== exitRoom);
+/** The room a block's people stand in: its greatest by its bounds but the way in's and `avoid` (a riddle's vault), the
+ *  first of equals - the first room when no other will do. */
+export function courtRoom(layout, exitRoom, avoid = -1) {
+  const others = layout.rooms.filter((room) => room.id !== exitRoom && room.id !== avoid);
   if (!others.length) return layout.rooms[0] ?? null;
   return others.reduce((best, room) => (room.w * room.d > best.w * best.d ? room : best));
 }
@@ -250,7 +252,10 @@ export function courtRoom(layout, exitRoom) {
  * `exitModel` the exit door's. Answers `{ layout, models: [[id, model], ...], rdbBlock }` - the block's RDB record, its
  * objects positioned from 1.
  */
-export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, sets, alt } = {}) {
+export function forgeBlockRecord(
+  spec,
+  { models, exitModel, doorModelId = null, gateModelId = null, stoneModelId = null, sets, alt } = {},
+) {
   const layout = soundLayout(spec);
   const meshes = forgeMeshes(layout, { sets, alt });
   const rng = laneRandom((spec.seed ^ 0x51ed270b) >>> 0);
@@ -258,19 +263,23 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
     objects = [],
     out = [];
   let pos = 1;
-  const object = (type, xyz, resources) =>
-    objects.push({
+  const object = (type, xyz, resources) => {
+    const placed = {
       position: pos,
       next: 0,
       previous: 0,
-      index: pos++,
+      index: pos,
       xPos: xyz[0],
       yPos: xyz[1],
       zPos: xyz[2],
       type,
       resourceOffset: 0,
       resources,
-    });
+    };
+    pos++;
+    objects.push(placed);
+    return placed;
+  };
   const model = (id, mesh) => {
     out.push([id, mesh]);
     refs.push({ modelId: String(id), modelIdNum: id, description: '' });
@@ -303,6 +312,12 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
   // quiet floor, the quest places first so the foes never crowd them out
   const exit = spec.start ? exitSpot(layout) : null;
   const taken = new Set(exit ? [`0:${exit.x}:${exit.z}`] : []);
+  // the riddle vault (forgeRiddle.js): a room its riddle's portcullises seal, holding no quest place, person or foe, and
+  // only where another room besides the way in's is left for them
+  const riddle = (spec.riddles ?? [])[0] ?? null;
+  const spare = layout.rooms.length - (exit ? 1 : 0) >= 2;
+  const vault = riddle && gateModelId != null && spare ? vaultOf(layout, { exitRoom: exit?.room }) : null;
+  const shut = vault ? vault.area.id : -1;
   const pick = (level, roomId, loose = false, shared = false) => {
     const cells = loose ? roomCells(layout, level, roomId) : quietCells(layout, level, roomId);
     const free = shared ? cells : cells.filter(([x, z]) => !taken.has(`${level}:${x}:${z}`));
@@ -324,6 +339,7 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
     for (const [anyCell, shared] of passes)
       for (let k = 0; k < layout.rooms.length; k++) {
         const area = layout.rooms[(from + k) % layout.rooms.length];
+        if (area.id === shut) continue;
         const cell = pick(area.storey, area.id, anyCell, shared);
         if (cell) return { cell, area };
       }
@@ -344,7 +360,7 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
     markAt(record, pickAny(k, true)),
   );
   const people = spec.people ?? [];
-  const court = people.length ? courtRoom(layout, exit?.room) : null;
+  const court = people.length ? courtRoom(layout, exit?.room, shut) : null;
   for (const person of people) {
     const found = pickAny(layout.rooms.indexOf(court), true);
     if (!found) continue;
@@ -370,7 +386,10 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
   );
   layout.rooms.forEach((area, k) => {
     const level = area.storey;
-    const foes = area.id === exit?.room || area === court ? 0 : Math.max(1, Math.round((area.w * area.d) / 10));
+    const foes =
+      area.id === exit?.room || area === court || area.id === shut
+        ? 0
+        : Math.max(1, Math.round((area.w * area.d) / 10));
     for (let i = 0; i < foes; i++) {
       const cell = pick(level, area.id);
       if (cell) flat(199, FORGE_MARK.foe, centre(cell[0], cell[1], level, MARK_M));
@@ -392,7 +411,8 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
           if (layout.room[area.storey][at(x, z)] !== area.id) continue;
           for (let side = 0; side < 4; side++) {
             const [dx, dz] = FORGE_SIDES[side];
-            if (layout.kind[area.storey][at(x + dx, z + dz)] === CELL.CORRIDOR) ways.push({ x, z, side, area });
+            if (area.id !== shut && layout.kind[area.storey][at(x + dx, z + dz)] === CELL.CORRIDOR)
+              ways.push({ x, z, side, area });
           }
         }
     const perCell = new Map();
@@ -427,6 +447,87 @@ export function forgeBlockRecord(spec, { models, exitModel, doorModelId = null, 
           modelIndex: ref,
           yRotation: yRotationFor(acrossX, acrossZ),
           triggerFlagStartingLock: lock << 4,
+        },
+        flatResource: flatOf(0, 0),
+        lightResource: lightNone(),
+      });
+    }
+  }
+
+  // the vault's treasure, its portcullises - one a doorway, chained - and its riddle beside the first, in the corridor
+  if (vault) {
+    for (let k = 0; k < 2; k++) {
+      const cell = pick(vault.area.storey, shut) ?? pick(vault.area.storey, shut, true);
+      if (cell) flat(199, FORGE_MARK.treasure, centre(cell[0], cell[1], vault.area.storey, MARK_M));
+    }
+    out.push([gateModelId, gateModel()]);
+    refs.push({ modelId: String(gateModelId), modelIdNum: gateModelId, description: 'GAT' });
+    const gateRef = refs.length - 1;
+    const gates = vault.ways.map((way) => {
+      const [dx, dz] = FORGE_SIDES[way.side];
+      const acrossX = -dz,
+        acrossZ = dx;
+      const edgeX = way.x * CELL_M + CELL_M / 2 + (dx * CELL_M) / 2,
+        edgeZ = way.z * CELL_M + CELL_M / 2 + (dz * CELL_M) / 2;
+      const corner = [
+        edgeX - acrossX * DOORWAY_HALF_M + (dx * JAMB_DEPTH_M) / 2,
+        floorY(way.area.storey),
+        edgeZ - acrossZ * DOORWAY_HALF_M + (dz * JAMB_DEPTH_M) / 2,
+      ];
+      return object(RDB_RESOURCE_TYPES.Model, units(corner), {
+        modelResource: {
+          ...modelNone(),
+          modelIndex: gateRef,
+          yRotation: yRotationFor(acrossX, acrossZ),
+          actionResource: {
+            ...actionNone(),
+            flags: ACTION_FLAGS.Translation,
+            axis: RDB_ACTION_AXES.PositiveY,
+            magnitude: GATE.rise,
+            duration: GATE.duration,
+          },
+        },
+        flatResource: flatOf(0, 0),
+        lightResource: lightNone(),
+      });
+    });
+    gates.forEach((gate, k) => {
+      gate.resources.modelResource.actionResource.nextObjectOffset = gates[k + 1]?.position ?? -1;
+    });
+    const [first] = vault.ways;
+    const [dx, dz] = FORGE_SIDES[first.side];
+    const corridorX = first.x + dx,
+      corridorZ = first.z + dz,
+      level = first.area.storey;
+    const spot = [
+      corridorX * CELL_M + CELL_M / 2 - dz * RIDDLE_ASIDE_M,
+      floorY(level),
+      corridorZ * CELL_M + CELL_M / 2 + dx * RIDDLE_ASIDE_M,
+    ];
+    if (riddle.figure)
+      flat(riddle.figure[0], riddle.figure[1], [spot[0], spot[1] + riddle.lift, spot[2]], {
+        flags: riddle.flags,
+        factionOrMobileId: riddle.faction,
+        magnitude: riddle.magnitude,
+        soundIndex: riddle.index,
+        action: ACTION_FLAGS.ShowTextWithInput,
+        nextObjectOffset: gates[0].position,
+      });
+    else if (stoneModelId != null) {
+      out.push([stoneModelId, riddleStoneModel()]);
+      refs.push({ modelId: String(stoneModelId), modelIdNum: stoneModelId, description: 'RDL' });
+      object(RDB_RESOURCE_TYPES.Model, units(spot), {
+        modelResource: {
+          ...modelNone(),
+          modelIndex: refs.length - 1,
+          yRotation: yRotationFor(-dz, dx),
+          soundIndex: riddle.index,
+          triggerFlagStartingLock: TRIGGER_FLAGS.Direct,
+          actionResource: {
+            ...actionNone(),
+            flags: ACTION_FLAGS.ShowTextWithInput,
+            nextObjectOffset: gates[0].position,
+          },
         },
         flatResource: flatOf(0, 0),
         lightResource: lightNone(),

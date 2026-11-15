@@ -534,6 +534,18 @@ export const FORGE_FOES = Object.freeze({
   'W0000016.RDB': [[512, 0, 2, 0]],
 });
 
+/** @typedef {{ index: number, figure: number[] | null, flags: number, faction: number, magnitude: number, lift: number }} ForgeRiddle */
+
+/** The riddles a block asked, once a text (forgeRiddle.js asks each again at a vault): a figure's look, or none for a
+ *  stone the Forge stands. @type {Readonly<Record<string, ReadonlyArray<ForgeRiddle>>>} */
+export const FORGE_RIDDLES = Object.freeze({
+  'S0000001.RDB': [{ index: 23, figure: [176, 5], flags: 2, faction: 5911, magnitude: 23, lift: 1.06 }],
+  'S0000003.RDB': [{ index: 6, figure: null, flags: 2, faction: 0, magnitude: 0, lift: 0 }],
+  'S0000004.RDB': [{ index: 4, figure: [175, 14], flags: 2, faction: 1028, magnitude: 4, lift: 1.13 }],
+  'S0000070.RDB': [{ index: 24, figure: [98, 5], flags: 2, faction: 6168, magnitude: 24, lift: 1.01 }],
+  'S0000160.RDB': [{ index: 64, figure: [183, 3], flags: 2, faction: 16448, magnitude: 64, lift: 1 }],
+});
+
 /** The blocks that are a castle's: their start marker's magnitude is not 0 (world/rdbLayout.js castleBlock). */
 export const FORGE_CASTLES = Object.freeze([
   'S0000040.RDB',
@@ -577,8 +589,8 @@ function seated(person) {
   };
 }
 
-/** The cast the block of this name stood: its people, its fixed foes and whether it is a castle's - a capital's copy
- *  its Bay palace's, seated. A block the tables do not name stood none. */
+/** The cast the block of this name stood: its people, its fixed foes, its riddles and whether it is a castle's - a
+ *  capital's copy its Bay palace's, seated. A block the tables do not name stood none. */
 export function forgeCastOf(blockName) {
   const name = String(blockName ?? '').toUpperCase();
   const from = COPIES.get(name);
@@ -587,6 +599,7 @@ export function forgeCastOf(blockName) {
   return {
     people: from ? people.map(seated).filter((person) => person !== null) : people,
     foes: FORGE_FOES[source] ?? [],
+    riddles: FORGE_RIDDLES[source] ?? [],
     castle: CASTLES.has(source),
   };
 }

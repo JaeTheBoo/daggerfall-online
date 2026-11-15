@@ -65,11 +65,11 @@ test('the Forge\'s cast on ARENA2: the tables are the block file\'s; the palaces
   const { customModelFor } = await import('../../../src/world/customModels.js');
   const { layoutDungeon } = await import('../../../src/world/dungeon/dungeonLayout.js');
   const { colliderFireProbe } = await import('../../../src/world/dungeon/dungeonFires.js');
-  const { forgeLocation, isForgeName } = await import('../../../src/world/forge/forgeDungeon.js');
-  const { FORGE_PEOPLE, FORGE_FOES, FORGE_CASTLES, FORGE_SEAT_LIFTS, forgeCastOf } = await import('../../../src/world/forge/forgePeople.js');
+  const { forgeLocation, isForgeName, FORGE_GATE_MODEL, FORGE_STONE_MODEL } = await import('../../../src/world/forge/forgeDungeon.js');
+  const { FORGE_PEOPLE, FORGE_FOES, FORGE_RIDDLES, FORGE_CASTLES, FORGE_SEAT_LIFTS, forgeCastOf } = await import('../../../src/world/forge/forgePeople.js');
   const { dungeonItemMarkerCount } = await import('../../../src/systems/quest/place.js');
   const plain = (value) => JSON.parse(JSON.stringify(value));
-  assert.deepEqual(measureForgePeople(ARENA2), plain({ people: FORGE_PEOPLE, foes: FORGE_FOES, castles: FORGE_CASTLES, seatLifts: FORGE_SEAT_LIFTS }), 'tools/forgePeople.mjs: the tables, measured again');
+  assert.deepEqual(measureForgePeople(ARENA2), plain({ people: FORGE_PEOPLE, foes: FORGE_FOES, riddles: FORGE_RIDDLES, castles: FORGE_CASTLES, seatLifts: FORGE_SEAT_LIFTS }), 'tools/forgePeople.mjs: the tables, measured again');
   const data = loadData(ARENA2);
   const arch = hostModelReader(data.arch);
   const getModel = (id) => customModelFor(id) ?? arch(id);
@@ -82,13 +82,14 @@ test('the Forge\'s cast on ARENA2: the tables are the block file\'s; the palaces
     ['Daggerfall', 'Daggerfall'],
     ['Sentinel', 'Sentinel'],
     ['Wayrest', 'Wayrest'],
+    ['High Rock sea coast', 'Mantellan Crux'],
   ]) {
     const source = data.maps.getLocationByName(region, name);
     const forged = forgeLocation(source);
     const casts = source.dungeon.blocks.filter((b) => !/^B/.test(b.blockName)).map((b) => forgeCastOf(b.blockName));
     const out = layoutDungeon(forged, data.blocks, getModel);
     const floor = colliderFireProbe(hostFireCollider(out.blocks, getModel)).floor;
-    const people = out.blocks.flatMap((b) => b.layout.flats.filter((f) => f.npc).map((f) => [f, b]));
+    const people = out.blocks.flatMap((b) => b.layout.flats.filter((f) => f.npc && f.action?.actionFlag !== 12).map((f) => [f, b])); // a riddle's asker is the vault's
     assert.deepEqual(people.map(([f]) => f.factionID).sort(), casts.flatMap((c) => c.people.map((p) => p.faction)).sort(), `${name}: its people`);
     for (const [f, b] of people) {
       const under = floor([f.x + b.originX, f.y, f.z + b.originZ]);
@@ -97,6 +98,13 @@ test('the Forge\'s cast on ARENA2: the tables are the block file\'s; the palaces
     const fixed = out.blocks.flatMap((b) => b.layout.markers.filter((m) => m.archive === undefined && m.record === 16));
     assert.deepEqual(fixed.map((m) => m.factionOrMobileId).sort(), casts.flatMap((c) => c.foes.map((x) => x[0])).sort(), `${name}: its fixed foes`);
     assert.deepEqual(out.blocks.map((b) => b.layout.castleBlock), casts.map((c) => c.castle), `${name}: its castle blocks`);
+    // each riddle its vault: a portcullis a doorway, and the riddle - its figure, or the Forge's stone - asking
+    out.blocks.forEach((b, k) => {
+      if (!casts[k].riddles.length) return;
+      const gates = b.layout.placements.filter((p) => p.modelIdNum === FORGE_GATE_MODEL).length;
+      const askers = b.layout.flats.filter((f) => f.action?.actionFlag === 12).length + b.layout.placements.filter((p) => p.modelIdNum === FORGE_STONE_MODEL).length;
+      assert.ok(gates >= 1 && askers === 1, `${name}: block ${k}'s riddle vault (${gates} portcullis, ${askers} asking)`);
+    });
     const read = (n) => data.blocks.getBlockByName(n);
     assert.ok(forged.dungeon.blocks.every((b) => isForgeName(b.blockName) && read(b.blockName)?.name === b.blockName), `${name}: the quests' read finds each Forge block`);
     assert.equal(dungeonItemMarkerCount(read, forged), 2 * forged.dungeon.blocks.length, `${name}: two quest items a block`);
