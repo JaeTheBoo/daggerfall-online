@@ -22134,7 +22134,12 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "helm",
+   "scabbard_dagger_orcish",
+   "sheath_dagger_iron_l",
+   "staff_orcish"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22329,7 +22334,6 @@
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -22438,7 +22442,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -22459,7 +22462,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -22489,7 +22491,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -22552,7 +22553,11 @@
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "helm",
+   "scabbard_dagger_orcish",
+   "sheath_dagger_iron_l"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22736,7 +22741,6 @@
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -22853,7 +22857,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -22868,7 +22871,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -22950,7 +22952,11 @@
   ]
  },
  "twinmarch": {
-  "45ef831691d3": [],
+  "45ef831691d3": [
+   "helm",
+   "scabbard_dagger_orcish",
+   "sheath_dagger_iron_l"
+  ],
   "cc2846b302b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23134,7 +23140,6 @@
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -23251,7 +23256,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -23266,7 +23270,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -23348,7 +23351,11 @@
   ]
  },
  "twinslash": {
-  "2b811a952727": [],
+  "2b811a952727": [
+   "helm",
+   "scabbard_dagger_orcish",
+   "sheath_dagger_iron_l"
+  ],
   "7e0401a6f902": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23532,7 +23539,6 @@
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -23649,7 +23655,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -23664,7 +23669,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -23746,7 +23750,11 @@
   ]
  },
  "vault": {
-  "29441398ea80": [],
+  "29441398ea80": [
+   "helm",
+   "sheath_dagger_iron_l",
+   "slung_shield_kite_adamantium"
+  ],
   "57237f5e90d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23910,7 +23918,6 @@
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -24068,7 +24075,6 @@
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
@@ -24121,7 +24127,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -24190,7 +24195,12 @@
   ]
  },
  "walk": {
-  "609d37c2adb9": [],
+  "609d37c2adb9": [
+   "helm",
+   "scabbard_dagger_orcish",
+   "sheath_dagger_iron_l",
+   "slung_shield_kite_adamantium"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24385,7 +24395,6 @@
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -24493,7 +24502,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -24566,7 +24574,6 @@
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
@@ -24619,7 +24626,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -24710,7 +24716,12 @@
   ]
  },
  "walk_bow": {
-  "a3f4fbd6d31d": [],
+  "a3f4fbd6d31d": [
+   "bow_long_orcish",
+   "helm",
+   "sheath_dagger_iron_l",
+   "slung_shield_kite_adamantium"
+  ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24744,7 +24755,6 @@
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
-   "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
@@ -24900,7 +24910,6 @@
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -25001,7 +25010,6 @@
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
@@ -25040,7 +25048,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -25110,7 +25117,10 @@
   ]
  },
  "walk_staff": {
-  "3fd93f1d2e62": [],
+  "3fd93f1d2e62": [
+   "helm",
+   "staff_orcish"
+  ],
   "63302d6fd213": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25274,7 +25284,6 @@
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -25379,7 +25388,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -25418,7 +25426,12 @@
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "helm",
+   "scabbard_dagger_orcish",
+   "sheath_dagger_iron_l",
+   "staff_orcish"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25613,7 +25626,6 @@
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -25722,7 +25734,6 @@
    "scabbard_dagger_iron_l",
    "scabbard_dagger_mithril",
    "scabbard_dagger_mithril_l",
-   "scabbard_dagger_orcish",
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver",
    "scabbard_dagger_silver_l",
@@ -25737,7 +25748,6 @@
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
@@ -25767,7 +25777,6 @@
    "staff_elven",
    "staff_iron",
    "staff_mithril",
-   "staff_orcish",
    "staff_silver",
    "staff_steel",
    "strapless_dress",
@@ -25863,7 +25872,6 @@
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
-   "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
@@ -26019,7 +26027,6 @@
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -26151,10 +26158,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "bow_long_orcish",
+   "helm"
+  ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "helm",
+   "slung_shield_kite_adamantium"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26324,7 +26337,6 @@
    "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -26510,7 +26522,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
