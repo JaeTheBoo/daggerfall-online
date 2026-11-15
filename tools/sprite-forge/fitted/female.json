@@ -3,6 +3,8 @@
   "721ec7148ab1": [
    "casual_dress_drape",
    "plain_robes",
+   "sheath_dagger_ebony_l",
+   "slung_shield_buckler_mithril",
    "straps"
   ],
   "fb4cc0536e57": [
@@ -296,7 +298,6 @@
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
@@ -326,7 +327,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -22055,7 +22055,6 @@
    "boots_laced",
    "casual_cloak_hooded_drape",
    "casual_dress",
-   "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
    "evening_gown",
@@ -22075,7 +22074,6 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -22091,10 +22089,17 @@
    "tights",
    "vest"
   ],
-  "935fcebc7e47": []
+  "935fcebc7e47": [
+   "casual_dress_drape",
+   "plain_robes"
+  ]
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "casual_dress_drape",
+   "plain_robes",
+   "straps"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22149,7 +22154,6 @@
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
-   "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
@@ -22372,7 +22376,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -22454,7 +22457,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "sword",
@@ -22566,7 +22568,6 @@
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
-   "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
@@ -22789,7 +22790,6 @@
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -22877,7 +22877,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "sword",
@@ -22933,7 +22932,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "casual_dress_drape",
+   "plain_robes",
+   "straps"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -22979,7 +22982,6 @@
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
    "casual_dress",
-   "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
@@ -23210,7 +23212,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -23281,7 +23282,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "sword",
@@ -23337,7 +23337,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "casual_dress_drape",
+   "plain_robes",
+   "straps"
+  ]
  },
  "twinmarch": {
   "0b7797388405": [],

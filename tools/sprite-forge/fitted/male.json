@@ -16149,7 +16149,10 @@
  "parry_bow": {
   "b3c4e9347098": [
    "bow_long_silver",
-   "hood"
+   "eodoric_drape",
+   "hood",
+   "shirt_short_round",
+   "shoes"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
@@ -16252,7 +16255,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -16428,9 +16430,7 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -16473,7 +16473,10 @@
  },
  "pistolready": {
   "1d545656b352": [
+   "eodoric_drape",
    "hood",
+   "shirt_short_round",
+   "shoes",
    "slung_shield_kite_plain"
   ],
   "d7c339c87dec": [
@@ -16552,7 +16555,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -16761,9 +16763,7 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -16849,7 +16849,10 @@
  },
  "pistolreload": {
   "6d0472c32d03": [
+   "eodoric_drape",
    "hood",
+   "shirt_short_round",
+   "shoes",
    "slung_shield_kite_plain"
   ],
   "a15e4f0a9d69": [
@@ -16928,7 +16931,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -17137,9 +17139,7 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -17300,7 +17300,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -17580,9 +17579,7 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -17666,8 +17663,11 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
+   "eodoric_drape",
    "hood",
    "sheath_crossbow_dwarven_round",
+   "shirt_short_round",
+   "shoes",
    "slung_shield_kite_plain"
   ]
  },
@@ -17748,7 +17748,6 @@
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -17957,9 +17956,7 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
-   "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
    "short_tunic",
@@ -18043,7 +18040,10 @@
    "wrap_plated"
   ],
   "76f53b9b1836": [
+   "eodoric_drape",
    "hood",
+   "shirt_short_round",
+   "shoes",
    "slung_shield_kite_plain"
   ]
  },
