@@ -1904,7 +1904,8 @@
  },
  "braceready": {
   "45b69af8335c": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "scabbard_pistolet"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -2165,7 +2166,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
@@ -2232,7 +2232,9 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "scabbard_pistolet",
+   "sheath_bow_long_adamantium"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2494,11 +2496,9 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -2682,7 +2682,8 @@
  },
  "braceshot": {
   "09ac727a4bf1": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "scabbard_pistolet"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2943,7 +2944,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
@@ -3268,7 +3268,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
@@ -3333,7 +3332,8 @@
    "wrap_plated"
   ],
   "885aa121e547": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "scabbard_pistolet"
   ]
  },
  "breathe": {
@@ -4117,7 +4117,8 @@
  },
  "cast": {
   "29446f8315d4": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4378,7 +4379,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -5277,7 +5277,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -5459,7 +5458,8 @@
    "wrap_plated"
   ],
   "d11249bc916c": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ]
  },
  "crouch": {
@@ -5798,7 +5798,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -6026,12 +6025,14 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6365,7 +6366,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -6970,12 +6970,10 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -7236,7 +7234,9 @@
    "wrap_plated"
   ],
   "cf86871f0b4a": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "scabbard_pistolet",
+   "sheath_bow_long_adamantium"
   ]
  },
  "drink": {
@@ -7282,7 +7282,9 @@
  },
  "fallen": {
   "9ef7a7f312f0": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "scabbard_pistolet",
+   "sheath_bow_long_adamantium"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7620,12 +7622,10 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -9161,7 +9161,6 @@
    "sandals",
    "sash",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -9332,7 +9331,8 @@
    "wrap_plated"
   ],
   "f60ba0107871": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ]
  },
  "gunshot": {
@@ -9937,7 +9937,8 @@
  },
  "hang": {
   "0a596047685f": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10198,7 +10199,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -10423,7 +10423,8 @@
  },
  "horsegallop": {
   "312691a9d61e": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10677,7 +10678,6 @@
    "sandals",
    "sash",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -11112,7 +11112,6 @@
    "sandals",
    "sash",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -11294,7 +11293,8 @@
    "wrap_plated"
   ],
   "203178d76e23": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ]
  },
  "horsewalk": {
@@ -11550,7 +11550,6 @@
    "sandals",
    "sash",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -11732,12 +11731,15 @@
    "wrap_plated"
   ],
   "ab1365579849": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "scabbard_pistolet",
+   "sheath_bow_long_adamantium"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -12049,12 +12051,10 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -12973,7 +12973,9 @@
  },
  "idle": {
   "87e1f6bba91c": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "scabbard_pistolet",
+   "sheath_bow_long_adamantium"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13283,12 +13285,10 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -14576,7 +14576,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -14804,7 +14803,8 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ]
  },
  "kneel": {
@@ -15151,7 +15151,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -15333,7 +15332,8 @@
    "wrap_plated"
   ],
   "69c8e4d03a68": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ]
  },
  "march": {
@@ -16463,7 +16463,8 @@
  },
  "pistolready": {
   "1d545656b352": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "scabbard_pistolet"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16722,7 +16723,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
@@ -16839,7 +16839,8 @@
  },
  "pistolreload": {
   "6d0472c32d03": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "scabbard_pistolet"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -17098,7 +17099,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
@@ -17472,11 +17472,9 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -17658,7 +17656,9 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "scabbard_pistolet",
+   "sheath_bow_long_adamantium"
   ]
  },
  "pistolshot": {
@@ -17919,7 +17919,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
@@ -18034,12 +18033,14 @@
    "wrap_plated"
   ],
   "76f53b9b1836": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "scabbard_pistolet"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "scabbard_pistolet"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18298,7 +18299,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
@@ -19982,7 +19982,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -20254,7 +20253,8 @@
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ]
  },
  "serve": {
@@ -20262,7 +20262,8 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20523,7 +20524,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -21455,7 +21455,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -21673,7 +21672,8 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ]
  },
  "sweep": {
@@ -23748,7 +23748,8 @@
  },
  "vault": {
   "29441398ea80": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24009,7 +24010,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -24193,7 +24193,9 @@
  },
  "walk": {
   "609d37c2adb9": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "scabbard_pistolet",
+   "sheath_bow_long_adamantium"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24503,12 +24505,10 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
@@ -26162,7 +26162,8 @@
  },
  "xbowrun": {
   "6a030c12be43": [
-   "loincloth_long_plated"
+   "loincloth_long_plated",
+   "sheath_bow_long_adamantium"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26417,7 +26418,6 @@
    "sandals",
    "sash",
    "sheath_axe",
-   "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
