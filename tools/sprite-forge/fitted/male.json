@@ -2232,7 +2232,8 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2502,7 +2503,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -4117,7 +4117,8 @@
  },
  "cast": {
   "29446f8315d4": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4382,7 +4383,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -5281,7 +5281,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -5459,7 +5458,8 @@
    "wrap_plated"
   ],
   "d11249bc916c": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ]
  },
  "crouch": {
@@ -5802,7 +5802,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -6026,12 +6025,14 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6369,7 +6370,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -6979,7 +6979,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -7236,7 +7235,8 @@
    "wrap_plated"
   ],
   "cf86871f0b4a": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ]
  },
  "drink": {
@@ -7282,7 +7282,8 @@
  },
  "fallen": {
   "9ef7a7f312f0": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7629,7 +7630,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -9165,7 +9165,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -9332,7 +9331,8 @@
    "wrap_plated"
   ],
   "f60ba0107871": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ]
  },
  "gunshot": {
@@ -9937,7 +9937,8 @@
  },
  "hang": {
   "0a596047685f": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10202,7 +10203,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -10423,7 +10423,8 @@
  },
  "horsegallop": {
   "312691a9d61e": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10681,7 +10682,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -11116,7 +11116,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -11294,7 +11293,8 @@
    "wrap_plated"
   ],
   "203178d76e23": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ]
  },
  "horsewalk": {
@@ -11554,7 +11554,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -11732,12 +11731,14 @@
    "wrap_plated"
   ],
   "ab1365579849": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -12058,7 +12059,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -12973,7 +12973,8 @@
  },
  "idle": {
   "87e1f6bba91c": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13292,7 +13293,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -14580,7 +14580,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -14804,7 +14803,8 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ]
  },
  "kneel": {
@@ -15155,7 +15155,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -15333,7 +15332,8 @@
    "wrap_plated"
   ],
   "69c8e4d03a68": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ]
  },
  "march": {
@@ -17480,7 +17480,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -17658,7 +17657,8 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ]
  },
  "pistolshot": {
@@ -19986,7 +19986,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -20254,7 +20253,8 @@
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ]
  },
  "serve": {
@@ -20262,7 +20262,8 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20527,7 +20528,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -21459,7 +21459,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -21673,7 +21672,8 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ]
  },
  "sweep": {
@@ -23748,7 +23748,8 @@
  },
  "vault": {
   "29441398ea80": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24013,7 +24014,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -24193,7 +24193,8 @@
  },
  "walk": {
   "609d37c2adb9": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24512,7 +24513,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
@@ -26162,7 +26162,8 @@
  },
  "xbowrun": {
   "6a030c12be43": [
-   "plain_robes_hooded_plated"
+   "plain_robes_hooded_plated",
+   "sheath_bow_long_elven"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26421,7 +26422,6 @@
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
-   "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
