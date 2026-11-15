@@ -14,12 +14,13 @@ import { takeOneInto, isGoldPieces } from '../../src/systems/inventory.js';
 import { stacks, countOf, printOf } from '../../src/net/realm/pieceBook.js';
 import { STOCK_PATH } from '../../src/net/realm/stockBook.js';
 import { createStock } from '../../game-server/src/stock.js';
-import { stockRolledBody } from '../../game-server/src/stockRolls.js';
+import { stockRolledBody, stockNowhere } from '../../game-server/src/stockRolls.js';
 import { stockReady } from '../../game-server/src/lootRolls.js';
 import { judgePlacesSetup } from '../../game-server/src/judgePlaces.js';
 import { loadGameFiles } from '../../game-server/src/levels.js';
 import { interiorLevel } from '../../game-server/src/interiors.js';
 import { stockPlaceOf } from '../../game-server/src/stockPlaces.js';
+import { THIEVES_GUILD_FACTION_ID } from '../../src/systems/crimeGuilds.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
@@ -183,6 +184,8 @@ test('a tavern\'s treasure pile: the honest take of a piece and of its coin is k
     assert.deepEqual([again.rs[0].c, again.rs[0].why], [0, 'stock'], 'taken twice');
     const past = await A.gained([{ i: U(11), k: 'stock', key: 'treasure:5', c: 500 }]);
     assert.deepEqual([past.rs[0].c, past.rs[0].why], [0, 'stock'], 'a pile the tavern has not');
+    const nameless = await A.gained([{ i: U(13), k: 'stock', key: 'treasure:99', c: 500 }]);
+    assert.deepEqual([nameless.rs[0].c, nameless.rs[0].why], [0, 'stock'], 'a list no stock could name: nobody to prove it');
     const bare = await A.gained([{ i: U(12), k: 'take', c: 500 }]);
     assert.deepEqual([bare.rs[0].c, bare.rs[0].why], [0, 'proof'], 'coin off no list under the law');
     assert.equal(A.coin(), before + n, 'nothing more paid');
@@ -215,6 +218,10 @@ test('a tavern\'s treasure pile: a take from afar, a hall that stands none, and 
   // a house that is no tavern and names no guild: no pile stands at its marker
   await A.H.send({ t: 'roll', q: 51, s: [{ k: 'treasure', i: 0, bt: BUILDING_TYPES.Tavern }, { k: 'treasure', i: 0, bt: OTHER_TYPE }] });
   assert.deepEqual(A.H.ws.last('rolled').ls, [[], []], 'the files say this is a house');
+  // the rule itself: a house's marker stands no pile, a tavern's and a guild hall's do
+  assert.equal(stockNowhere(OTHER, { k: 'treasure', i: 0, bt: OTHER_TYPE }, null), 'hall', 'a house');
+  assert.equal(stockNowhere(TAVERN, { k: 'treasure', i: 0, bt: BUILDING_TYPES.Tavern }, null), null, 'a tavern');
+  assert.equal(stockNowhere(OTHER, { k: 'treasure', i: 0, bt: OTHER_TYPE, f: THIEVES_GUILD_FACTION_ID }, null), null, 'a hall of the Thieves Guild');
   // a second character in the tavern cannot take the first one's pile
   const { A: B } = await rolledAtTavern((l) => l.some(isGoldPieces) && !l.some((o) => printOf(o) === printOf(piece)), 52);
   assert.equal((await B.gained([{ i: U(22), k: 'stock', key: 'treasure:0', c: 1 }])).rs[0].c, 1, 'her own pile has its own coin');
