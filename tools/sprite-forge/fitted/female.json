@@ -13840,7 +13840,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -14077,17 +14076,22 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "6f3eb095c020": []
+  "6f3eb095c020": [
+   "gauntlets_steel",
+   "under_steel"
+  ]
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "gauntlets_steel",
+   "under_steel"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14221,7 +14225,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -14392,7 +14395,6 @@
    "under_mithril",
    "under_orcish",
    "under_silver",
-   "under_steel",
    "under_thieves",
    "vest",
    "waist_sash",

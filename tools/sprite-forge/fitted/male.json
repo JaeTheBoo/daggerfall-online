@@ -13587,7 +13587,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -13637,7 +13636,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -13858,7 +13856,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "face_orcish",
+   "greaves_orcish"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -13961,7 +13962,6 @@
    "face_leather",
    "face_mages",
    "face_mithril",
-   "face_orcish",
    "face_silver",
    "face_steel",
    "face_thieves",
@@ -14011,7 +14011,6 @@
    "greaves_leather",
    "greaves_mages",
    "greaves_mithril",
-   "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
@@ -14166,7 +14165,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "face_orcish",
+   "greaves_orcish"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
