@@ -41,8 +41,9 @@ dawn comes.
 the wave it was stood for (`starKillTag`); a foe of no wave carries 0, and the master is named (`er`). The game server
 tells each kill to the star's cell by the event door (`src/net/eventKillLaw.js`). Under the relay setting `eventKills`
 at `server`, a kill of the standing wave counts one of its deaths, up to the wave's size, and the master's kill holds
-the star once it has stood `STAR_MASTER_MIN_MS` (`foldStarKill`). The owner's word then says neither a wave's deaths nor
-the master's fall (`starWordUnderServer`), but still its light, its blows and who stands. Under `log` the word counts,
+the star once it has stood `STAR_MASTER_MIN_MS` (`foldStarKill`); a master killed sooner is kept, and the owner's next
+word past that floor holds the star. The owner's word then says neither a wave's deaths nor the master's fall
+(`starWordUnderServer`), but still the wave's clear, the blows on the star and who stands. Under `log` the word counts,
 with the kills counted beside it and a count that differs logged once.
 
 **A defender's level.** A word says its speaker's level. The cell counts it no higher than the level the speaker's

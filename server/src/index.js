@@ -11199,9 +11199,9 @@ export class Room {
       led = newStarLedger(m, now, acct);
       this._stars.set(id, led);
     }
-    // where the game server's kills are credited, a word says no wave's deaths and no master's fall (starKills.js)
-    const said = (await eventKillsMode(this.env, now)) === 'server' ? starWordUnderServer(m) : m;
-    const moved = foldStarWord(led, acct, a.name ?? '', { ...said, lv: starLevelBound(m.lv, a.cl) }, here, now);
+    // where the game server's kills are credited, a word says no wave's deaths, and the master fell only where the server saw it (starKills.js)
+    if ((await eventKillsMode(this.env, now)) === 'server') m = starWordUnderServer(m, led);
+    const moved = foldStarWord(led, acct, a.name ?? '', { ...m, lv: starLevelBound(m.lv, a.cl) }, here, now);
     if (led.p === P_HELD && !led.said) { await this._starHold(led, now); return; }   // held: said once its receipts are minted - a word that lands mid-mint is said nothing until then
     if (fresh || moved || (!starOver(led) && now - (this._starSavedAt.get(id) ?? 0) >= STAR_SAVE_MS)) await this._starSave(led, now);
     const mine = starLedgerState(led, acct);   // the speaker's: its own account's credited blows ride it (`hm`)

@@ -78,6 +78,16 @@ test('settings, star kills: under server the wave’s deaths are the server’s 
   assert.ok(led.said && led.rc['acct-peer-0001'], 'and its receipts are minted, its striker’s among them');
 });
 
+test('settings, star kills: a master the server saw fall before it stood its floor holds the star at the owner’s next word past it', async (t) => {
+  const { say, led, tell } = await star(t, 'server');
+  Object.assign(led, { p: P_MASTER, ma: led.ec });
+  await tell([kill(1, 0, { r: EVENT_ROLE_NAMED })]);
+  assert.deepEqual([led.p, led.sm], [P_MASTER, 1], 'too soon to hold: its fall is kept');
+  led.ma = led.ec - STAR_MASTER_MIN_MS - 1000;
+  await say({ mf: 0 });
+  assert.equal(led.p, P_HELD, 'the next word past the floor holds it, whatever it says of the master');
+});
+
 test('settings, star kills: under log the owner’s word counts and the server’s kills are counted beside it', async (t) => {
   const { say, led, tell } = await star(t, 'log');
   await tell([kill(1, 1), kill(2, 1)]);
