@@ -8140,7 +8140,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -8271,7 +8270,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -8449,7 +8447,9 @@
    "wrap_plated"
   ],
   "48698fee878d": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "shield_tower_steel",
    "sword_orcish_short"
   ]
@@ -8523,7 +8523,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -8654,7 +8653,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -8757,7 +8755,9 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
-   "loin_panels"
+   "day_gown_drape",
+   "loin_panels",
+   "long_skirt"
   ]
  },
  "gunreload": {
