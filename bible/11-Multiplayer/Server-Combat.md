@@ -704,6 +704,13 @@ magicka is credited as a heal. A gift behind a chance or a clock the server does
 into the wielder’s (`weaponLanded`, from the blow’s weapon, or the worn one where the blow names none). The page’s
 save may keep it, so the server credits it at its most. A shaft and another weapon drain nothing.
 
+**A held foe’s spell drunk.** The page lands a held foe’s spell on its own player and rolls the absorption. When its
+Spell Absorption drinks a spell of a held foe it leads, it sends `fcast` with `ab`, and with the held foes the
+spell’s area met, if any (`gsFoeCasts.js` `absorbed`). The server spends the cast as any other and credits the most
+the seat’s record could drink of it (`game-server/src/heldAbsorb.js`): every source the chain rolls, in a building or
+outdoors by day or night, with room for all of it, then half. Its wards are the room’s own magic’s. A seat beyond
+`FOE_TURNED_M` of the caster, or a record that could drink none, is refused.
+
 **Items.** The page names in its report each tonic, candle kneel, forage food and spent Welkynd Stone it used (`it`,
 `src/net/gsItemUses.js`, from `useTonic`, `meditate`, `eatForagingFood` and `useItem`). The server credits each by
 the item’s own rule (`itemGift`; a Welkynd Stone fills the magicka) while the record holds a use of it the room has
@@ -1670,7 +1677,8 @@ is its asker's blow.
 **A spell turned back.** A held foe's spell that the player's Spell Reflection turns back lands nothing on the
 page's copy of the caster (`hostMagic.js` `applySpellToPlayer`). The page sends `fcast` with `rf` and no foes. The
 server lands the spell on its own copy, once reflected, only while it sees a Spell Reflection on the seat
-(`_wardChance`) and the caster stands within `FOE_TURNED_M` of the seat's body.
+(`_wardChance`) and the caster stands within `FOE_TURNED_M` of the seat's body. One its Spell Absorption drank goes
+up with `ab` instead (see the count's pools).
 
 **A rider's charge.** Enhanced Riding's charge into a held foe (`rrRidingHost.js` `chargeFoe`) sends `charge`, the
 foe and no number (`gsToldHost.js` `toldCharge`). The server (`game-server/src/seatCharge.js` `chargeAt`) rolls it
@@ -1988,7 +1996,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `swing` `at` | up | on a `swing` frame: the held foe the swinger's blow is at, 1 to `FOE_SEQ_MAX` and never the swinger. `sh` 1 says the blow is a shaft that met it. A malformed one closes the socket with 4002 (`readGsSwing`). |
 | `maul` | down | the verdict on a `swing` with `at`, to the seat that asked: `i` the swinger, `at` the struck foe, `d` the damage that reached its health (0 a miss) and `far` 1 for a blow that did not reach. The client leaves a malformed one unplayed (`readGsMaul`). |
 | `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. `sh` 1 for a shaft, or `sp` a spell's stock index under `GS_SPELL_INDEX_MAX`, never both. It carries no damage. The server reads it with `readGsAllyBlow`, and a malformed one closes the socket with 4002. |
-| `fcast` | up | a held foe's spell, from the page that leads it: `i` the caster, `sp` the spell's stock index, `on` the held foes its area met, each once, never `i`, at most `GS_FOE_CAST_ON_MAX`. `rf` 1 with no foes for a spell turned back off the player's Spell Reflection. A malformed one closes the socket with 4002 (`readGsFoeCast`). |
+| `fcast` | up | a held foe's spell, from the page that leads it: `i` the caster, `sp` the spell's stock index, `on` the held foes its area met, each once, never `i`, at most `GS_FOE_CAST_ON_MAX`. `rf` 1 with no foes for a spell turned back off the player's Spell Reflection. `ab` 1, never with `rf`, for one the player's Spell Absorption drank. A malformed one closes the socket with 4002 (`readGsFoeCast`). |
 | `charge` | up | a rider's charge: `i` the held foe the mount ran into. A malformed one closes the socket with 4002 (`readGsCharge`). |
 | `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. A Volley's shaft that met a held foe carries no `c` and no `r`: `v` its Volley's number, 1 to `GS_SHOT_ID_MAX`, and `k` its place, under `n`. |
 | `shot` `on` | up | on a `shot` frame from a cell or a building: the held foe the page's own shaft met. The server flies nothing and rolls the blow on that foe. Never with a Volley's disc (`c`), and always with a Volley's shaft that names its place (`k`). |
@@ -2278,7 +2286,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   refused. `test/scenes/gstold.test.js` - what the page sends for a number it resolved on a held foe.
 - `test/server/gameserver_foecasts.test.js` - the `ally` shaft and spell, `fcast` and `charge` frames; a held ally
   shaman's area landed from the server's copy, paced and spent, its kill the asker's; a turned spell with no ward;
-  a charge on foot, far off and twice. `test/scenes/gsfoecasts.test.js` - what the page sends of a blow or a spell
+  a charge on foot, far off and twice; a drunk spell's credit by each source, kept under `all` and cut unsaid.
+  `test/scenes/gsfoecasts.test.js` - what the page sends of a blow or a spell
   between foes. `test/tooling/playtour_strict.test.js` plays each under `refuse`: a roster's crew hand, an unlisted
   companion under both modes, a held shaman's Fire Storm, a turned spell and a rider's charge.
 - `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn

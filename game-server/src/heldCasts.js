@@ -6,6 +6,7 @@
 import { take } from './bucket.js';
 import { CAST_FLOOR_S, CAST_BANK } from './spells.js';
 import { heldAlly } from './heldBlows.js';
+import { heldDrink } from './heldAbsorb.js';
 import { applySpell, entityIsParalyzed } from '../../src/systems/effects.js';
 import { silenceBlocksCast } from '../../src/systems/mysticism.js';
 import { hasMagickaToCast } from '../../src/characters/enemy/enemyCasting.js';
@@ -32,8 +33,9 @@ const apart = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
  * between: one about the caster goes off at its middle, one at range where it met the seat it hunts, as a foe's
  * missile hunts its page's player. A spell turned back (`rf`) lands on the caster, while the server sees a Spell
  * Reflection on the seat it was cast at. An ally's spell on a foe is its asker's blow; any other is nobody's. Answers how many it
- * landed on, or null for a word refused.
- * @param {any} room the room's foes @param {any} seat @param {{ i: number, sp: number, on: number[], rf?: true }} cast @param {number} nowMs
+ * landed on, or null for a word refused. One its seat drank (`ab`) credits the seat's magicka what it gave back,
+ * at its most.
+ * @param {any} room the room's foes @param {any} seat @param {{ i: number, sp: number, on: number[], rf?: true, ab?: true }} cast @param {number} nowMs
  */
 export function heldCastAt(room, seat, cast, nowMs) {
   const f = room.rest.get(cast.i);
@@ -43,12 +45,16 @@ export function heldCastAt(room, seat, cast, nowMs) {
   const turned = cast.rf === true;
   const area = spell.rangeType === 3 || spell.rangeType === 4;
   const body = seat.shadow?.anchored ? seat.shadow.motor : null;
+  // one its seat's Spell Absorption drank (`ab`): the seat stood within the spell's flight of its caster
+  if (cast.ab === true && (turned || !body || apart(body.pos, f.ai.feet) > FOE_TURNED_M)) return null;
+  if (cast.ab === true && !cast.on.length) return drankOnly(room, seat, f, spell, nowMs);
   if (turned ? !turnsBack(room, seat, f, nowMs) : !area || !cast.on.length || (spell.rangeType === 4 && !body)) return null;
   let bank = f.castBank;
   if (!bank) bank = f.castBank = { n: CAST_BANK, at: nowMs };
   if (!take(bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return null;
   // the cast is spent as its page spent it: priced off the seat it was cast near, as the room's own foe's cast is
   f.entity.magicka = Math.max(0, (f.entity.magicka ?? 0) - calculateCastCost(spell, seat.sheet ?? f.entity, { portMods: false, online: true }).sp);
+  if (cast.ab === true) room.vitals?.gain(seat, { m: heldDrink(room, seat, spell, nowMs) }, nowMs);
   const spells = room.spells;
   const caster = { entity: f.entity, sinks: spells._sinks(f, null, f.entity, spell.element ?? null) };
   if (turned) {
@@ -73,6 +79,20 @@ export function heldCastAt(room, seat, cast, nowMs) {
 
 /** Whether the server's copy of a foe can cast now, as its page's gates have it: magicka, no silence, no paralysis. */
 const castable = (f) => hasMagickaToCast(f.entity) && !silenceBlocksCast(f.entity) && !(f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity));
+
+/**
+ * A held foe's spell its seat drank, which met no held foe: spent off its bank and its copy's magicka as any other
+ * cast, and the most it gave back credited to the seat's magicka (heldAbsorb.js). A spell the seat's record could not
+ * have drunk is refused. Answers 0, the held foes it landed on, or null.
+ */
+function drankOnly(room, seat, f, spell, nowMs) {
+  const n = heldDrink(room, seat, spell, nowMs);
+  const bank = (f.castBank ??= { n: CAST_BANK, at: nowMs });
+  if (!(n > 0) || !take(bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return null;
+  f.entity.magicka = Math.max(0, (f.entity.magicka ?? 0) - calculateCastCost(spell, seat.sheet ?? f.entity, { portMods: false, online: true }).sp);
+  room.vitals?.gain(seat, { m: n }, nowMs);
+  return 0;
+}
 
 /** Whether a held foe's spell may have turned back off the seat: the server sees a Spell Reflection on it, and the
  *  caster stands within a spell's flight of its body. */

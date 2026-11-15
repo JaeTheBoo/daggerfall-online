@@ -105,3 +105,51 @@ test('foe casts: the cast engine lands nothing of a spell the door takes, and a 
   playerDoor().hurtFoe(puppet, 5);
   assert.deepEqual([hurt, toldCause(puppet)], [[5], 'power']);
 });
+
+test('foe casts: my held caster’s spell my Spell Absorption drank goes up once with the held foes its area met, as ab', () => {
+  const { sent, casts, flush } = rig();
+  const shaman = foe(3, { _gsOwn: true });
+  assert.equal(casts.absorbed(shaman, FIRE_STORM), true);
+  assert.equal(casts.spell(shaman, foe(5), FIRE_STORM), true);
+  flush();
+  assert.deepEqual(sent, [{ t: 'fcast', i: 3, sp: 25, on: [5], ab: 1 }]);
+  assert.equal(readGsFoeCast(sent[0])?.ab, true);
+  casts.spell(shaman, foe(6), FIRE_STORM);
+  casts.absorbed(shaman, FIRE_STORM);
+  casts.absorbed(shaman, FIRE_STORM);
+  flush();
+  assert.deepEqual(sent[1], { t: 'fcast', i: 3, sp: 25, on: [6], ab: 1 }, 'drunk after its area met a foe, still one cast');
+  assert.equal(casts.absorbed(foe(4), FIRE_STORM), false, 'a caster another page leads');
+  assert.equal(casts.absorbed(shaman, { ...FIRE_STORM, custom: true }), false, 'a spell of no stock place');
+  flush();
+  assert.equal(sent.length, 2);
+});
+
+test('foe casts: the cast engine tells the door of my own held caster’s spell my Spell Absorption drank, and of no other', async () => {
+  const { clientRig } = await import('../server/spellRoom.mjs');
+  const { setServedFoeCasts } = await import('../../src/systems/servedCasts.js');
+  const { SPELL_ABSORPTION } = await import('../../src/systems/absorption.js');
+  const { magic, player, touch } = clientRig({ live: () => false });
+  const storm = { ...touch, ...FIRE_STORM, name: 'Fire Storm' };
+  const shaman = { _gs: 3, _gsOwn: true, entity: { level: 5, isPlayer: false, activeEffects: [], skills: new Array(40).fill(30), stats: {} }, ai: { feet: [0, 0, 0] } };
+  const drunk = [];
+  let mine = true;
+  setServedFoeCasts({ spell: () => false, leads: () => mine, turned: () => false, absorbed: (c, sp) => drunk.push([c, sp.index]) > 0 });
+  try {
+    player.career = { spellAbsorptionFlags: SPELL_ABSORPTION.Always };
+    player.magicka = 20;
+    magic.strikePlayerFrom(storm, 5, shaman);
+    assert.ok(player.magicka > 20, 'the page drank it');
+    assert.deepEqual(drunk, [[shaman, 25]]);
+    mine = false;
+    player.magicka = 20;
+    magic.strikePlayerFrom(storm, 5, shaman);
+    assert.equal(drunk.length, 1, 'a caster I do not lead is not mine to tell');
+    mine = true;
+    player.career = {};
+    magic.strikePlayerFrom(storm, 5, shaman);
+    assert.equal(drunk.length, 1, 'a spell not drunk says nothing');
+  } finally {
+    setServedFoeCasts(null);
+  }
+});

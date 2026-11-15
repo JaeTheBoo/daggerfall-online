@@ -573,8 +573,9 @@ export const GS_FOE_CAST_ON_MAX = 16;
 /**
  * A held foe's spell, as the page that leads it tells it (`fcast`): caster `i`, its spell `sp` by its index in
  * SPELLS.STD, and the held foes `on` its area met. With `rf` 1 the spell turned back off this player's Spell
- * Reflection onto its caster, and names none. The server lands it from its own copy's spells. Null when malformed.
- * @returns {{ i: number, sp: number, on: number[], rf?: true }|null}
+ * Reflection onto its caster, and names none. With `ab` 1 this player's Spell Absorption drank it, and it names the
+ * held foes its area met besides, if any. The server lands it from its own copy's spells. Null when malformed.
+ * @returns {{ i: number, sp: number, on: number[], rf?: true, ab?: true }|null}
  */
 export function readGsFoeCast(/** @type {any} */ frame) {
   if (!frame || !encounterNumber(frame.i) || !(count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX)) return null;
@@ -582,6 +583,8 @@ export function readGsFoeCast(/** @type {any} */ frame) {
   const on = frame.on ?? [];
   if (!Array.isArray(on) || on.length > GS_FOE_CAST_ON_MAX || !on.every((i) => encounterNumber(i) && i !== frame.i) || new Set(on).size !== on.length) return null;
   if (frame.rf === 1 && on.length) return null;
+  if (frame.ab != null && (frame.ab !== 1 || frame.rf != null)) return null;
+  if (frame.ab === 1) return { i: frame.i, sp: frame.sp, on: on.slice(), ab: /** @type {true} */ (true) };
   return { i: frame.i, sp: frame.sp, on: on.slice(), ...(frame.rf === 1 ? { rf: /** @type {true} */ (true) } : {}) };
 }
 

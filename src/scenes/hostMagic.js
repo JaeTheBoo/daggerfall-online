@@ -938,6 +938,8 @@ export function createPlayerMagic({
     // a foe's spell the game server landed (`ctx.landed`) is shown as it said: no roll is made here
     const r = ctx.landed ? landServed(ctx.landed, spell, playerEntity, playerSinks) : applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx);
     if (turnsOff && r?.reflected) servedFoeCasts()?.turned(caster.foe, spell);
+    // and one my Spell Absorption drank gave me magicka the game server credits, at its most
+    if (turnsOff && r?.absorbed > 0) servedFoeCasts()?.absorbed?.(caster.foe, spell);
     // SCHOOLS3: MY OWN cast landed on me (a self-cast, my area of gifts) - the paths' riders answer it; my spell a foe
     // turned back at me is no self-cast (`reflected`), and a potion's bundle has no caster
     if (caster?.entity === playerEntity && r) tellSpellLanded({ caster: playerEntity, target: playerEntity, spell, r, self: true, reflected: !!extraCtx?.reflectedCount, took: 0, cast: caster.cast ?? null });
