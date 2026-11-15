@@ -71178,7 +71178,7 @@
      },
      "twinmarch": {
       "cell": [
-       71,
+       70,
        115
       ],
       "frames": 4,
@@ -86808,7 +86808,7 @@
      "death": {
       "cell": [
        219,
-       118
+       117
       ],
       "frames": 6,
       "root": [
@@ -86819,7 +86819,7 @@
      "fallen": {
       "cell": [
        219,
-       42
+       41
       ],
       "frames": 1,
       "root": [
@@ -104748,10 +104748,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "dagger_iron_l": [
      "twinguard",
@@ -119479,6 +119479,11 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "gunrun",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -119487,12 +119492,7 @@
      "climb",
      "mantle",
      "vault",
-     "run",
-     "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "cast"
     ],
     "sheath_crossbow_dwarven_tower": [
      "walk",
@@ -121750,12 +121750,12 @@
      "run"
     ],
     "shield_round_silver": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen",
      "run"
     ],
     "shield_round_steel": [
