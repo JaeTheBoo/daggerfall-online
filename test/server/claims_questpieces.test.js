@@ -56,6 +56,10 @@ test('quest pieces, an honest page under claims on: packed before the giant is s
   assert.equal(r.no, undefined, JSON.stringify(r));
   assert.match(r.uid, /^[0-9a-f]{16}$/);
   assert.equal(inSave(r.uid), 0, 'not the save\'s before its steps');
+  // a kill of another kind and a dungeon sat in are no steps of it: still kept
+  await killed(0);
+  await H.home._seat('dungeon:m187853213', true);
+  assert.equal(inSave(r.uid), 0, 'not laid with no giant slain');
   const page = { items: [{ ...magic, uid: r.uid }] };
   const asked = H.ws.all('packed').length;
   await killed(GIANT);
