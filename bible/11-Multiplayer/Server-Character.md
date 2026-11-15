@@ -986,7 +986,9 @@ claim book in memory, with no judge and no save sent. It answers `gained`, one a
 a set time on the held clock, or for good. Every gain together stays under a ceiling for an hour of held play
 (`hourCeiling`), which drains as the clock runs. A claim over a cap or the ceiling is paid short. A claim asked again
 by its id pays nothing more. A `lone` kind is its own key, whatever the page names: starting gold (`start`) pays once
-a character.
+a character, at most what creation can hand anyone (`START_GOLD_MOST`). The page claims a tick's start gold as one
+claim (`src/systems/gainGate.js`), so creation's purse, its biography's and its kit's all pass. Gold from a source nobody named (`misc`: the console's and the probes' door) caps at nothing, so it is
+paid only where the home watches.
 
 **What it writes.** The coin is one numbered change. It waits in the owned copy, as the game server's coin does,
 until a fold writes it into the save. The home stores its record and the copy in one write and leaves the save's
@@ -1000,9 +1002,44 @@ the vault files them in `claim_flags` in the same batch that moves the row, by a
 name. On the beta, the stack writes `CLAIMS` into the relay's file when its caller names a value, and a run that
 names none keeps what the file holds (`infra/beta/beta-stack.sh`).
 
+**A proof.** A claim, an arrival or a change of a piece's power may carry the server's proof of it, `pf`, of at
+most 2,048 characters (`src/net/realm/proofBook.js`). Its kind picks its prover (`server/src/homeProofs.js`
+`PROVERS`, one line a kind), which the home asks of every claim, arrival or change of that kind, proved or not.
+The prover answers a proof's id and its coin (`c`), or a stack's count (`n`); a refusal (`no`) and its reason; or
+nothing. A proved claim pays the proof's
+coin, past every cap and the hour's ceiling, and answers `pv: 1`, so the page takes its own count off. A proved
+arrival is the home's as a stock's piece is. Each proof is spent once by its id: the 512 newest of a kind are kept
+in the held clock (`pv`), with the prover's own book (`b`, at most 4,096 characters).
+
+**What the watching let in is marked.** Under `log` the home marks each thing it let in on the page's word alone:
+a piece in the piece book (`un`, the 1,024 newest), a stacking kind's count (`uc`), and gold past what its rules
+pay (`ov`): a claim paid past them, a pile not given up, a purse written higher, a marked piece's sale. The gold
+mark is held to the gold the save holds, its banks and the gold that may come back with no word. Marks ride the
+held clock in the save, and under `on` none is added.
+
+**Nothing marked is handed on.** The setting `HANDOVER` (`on`, `log`, else off), read by the relay's homes and by
+the account service, gates every hand-over to another player (`src/net/realm/handOverLaw.js`). A move that hands
+value on, a trade or any route that takes the record `outbound`, refuses with `piece-unproved` where a marked piece
+leaves or a marked kind falls below its marked count. It refuses with `gold-unproved` where the gold left is below
+the marked gold. A pile another home asks for is refused the same way. Under `log` each is only logged
+(`handover: <id> log <why>`).
+
+**A refusal and nothing.** A prover that has no word on a thing, or throws, leaves it to the rules it had before.
+A refusal, a proof spent before (`spent`) among them, is refused where the home holds the rules and counted under
+its reason. Where the home only watches, it is counted as `log-` and its reason, and judged as before. `wait` says
+the proof may yet come: the page asks again. A prover reads its own setting for how strict it is.
+
+**Adding a proved kind.** A module of its own (`server/src/home<Thing>.js`) exports a prover: `gold(at, claim)`,
+`piece(at, arrival)` or `power(at, change, was)`, each answering a word or null, at once or as a promise. Its one
+line goes in `PROVERS`. `at` holds the environment, the character, its account, its level, the held clock's
+seconds, the rooms it sits in, the claims setting, the save the home holds (`save()`) and the prover's own book. On
+the page, a host gives gold its proof with `gainTold(entity, c, { kind, key, pf })`. It gives a piece its proof with
+`proofTold(piece, kind, pf)` (`src/systems/proofTold.js`) as the piece goes into the lists, and the pack watch sends it.
+
 | Line | When |
 | --- | --- |
 | `gains: <id> <mode> paid N: <rules>` | A frame in which a rule spoke. |
+| `gains: <id> prover failed: <why>` | A prover threw: the thing is judged as before. |
 
 ## Pieces
 
@@ -1353,9 +1390,9 @@ port's patches, the mods', the questlines' and the starts', with the questlines'
 each `Item` line with the game's own `Item`, so the same code mints on both sides.
 
 **Gold.** Quest gold is the gain kind `quest` with the item's key. The home pays it out of the take
-(`questGoldLeft`, in `claimsWorked`): what was minted and `QUEST_GOLD_FACTOR` over it, the questlines' best
-outcome, across every claim of that item. A quest's settling claims its gold as a whole (`*`), paid only out of
-an item it began to pay. Gold with no key, or no take, is paid nothing. Both ways gold reaches the purse name the
+(`questGoldLeft`, in `claimsWorked`): what was minted, across every claim of that item (`QUEST_GOLD_FACTOR` is 1).
+A questline outcome's gold over the mint is the page's word, and is not paid. A quest's settling claims its gold as
+a whole (`*`), paid only out of what is left of an item it began to pay. Gold with no key, or no take, is paid nothing. Both ways gold reaches the purse name the
 key: `get item` (`questGold`) and the reward's pile (`coinTaken`, `src/systems/item/itemTransfer.js`).
 
 **Pieces.** A piece that carries a quest's key arrives as kind `quest` (`src/systems/packWatch.js`). It is proved
@@ -1372,8 +1409,14 @@ roll of a script is taken once. A script taken again ends its old take. A book h
 **Quests from before.** The first time a home makes the book ready it takes in the quests the save holds as they
 stand (`questsAdopted`, roll `QUEST_OLD`): each gold item not yet paid and each piece.
 
-**What is not the home's yet.** That a quest's steps were done is the page's word: a take pays whenever its page
-claims it. The questor's faction, the faction's power and the region's prices are the page's word, within the
+**The steps.** A take pays its gold and proves its pieces once the server saw its steps (`questStepsSeen`). The
+judge's mint names the kinds of foe the script names (`foes`), and the take keeps them (`fo`). A take that names
+a foe waits until the game server tells a kill of one of its kinds after the take (`questKilled`, from `_events`):
+one kill is one take's. A take that names none waits `QUEST_STEPS_S` held seconds. Until then its gold answers
+`wait`, which the page asks again, and its piece waits. Under `log` it pays and counts `log-quest-steps`. A
+success's regard waits for the steps too.
+
+**What is not the home's yet.** Which steps of a foe-less quest were done is the page's word. The questor's faction, the faction's power and the region's prices are the page's word, within the
 game's bounds. A questline's ending gear, standing and legal reputation are the page's.
 
 | Line | When |

@@ -1101,7 +1101,7 @@
   {
     "name": "US-guild-success-not-counted",
     "file": "server/src/characterHome.js",
-    "old": "        const won = m.ok === 1 && groupHeld('guilds') ? questTakeFaction(book, m.s) : 0;",
+    "old": "        const won = m.ok === 1 && groupHeld('guilds') && played ? questTakeFaction(book, m.s) : 0;",
     "new": "        const won = 0;",
     "tests": [
       "test/server/homeguilds.test.js"
