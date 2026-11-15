@@ -11743,7 +11743,11 @@
   ]
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape",
+   "long_skirt_plated"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11837,7 +11841,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -11881,7 +11884,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -11971,7 +11973,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -12268,7 +12269,11 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape",
+   "long_skirt_plated"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12367,7 +12372,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -12401,7 +12405,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -12491,7 +12494,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -12668,7 +12670,11 @@
   ]
  },
  "hurt_staff": {
-  "537db983e46c": [],
+  "537db983e46c": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape",
+   "long_skirt_plated"
+  ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12741,7 +12747,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -12775,7 +12780,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -12865,7 +12869,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -12976,7 +12979,11 @@
   ]
  },
  "idle": {
-  "87e1f6bba91c": [],
+  "87e1f6bba91c": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape",
+   "long_skirt_plated"
+  ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13070,7 +13077,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -13114,7 +13120,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -13204,7 +13209,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -13594,7 +13598,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -13628,7 +13631,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -13718,7 +13720,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -13893,7 +13894,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape",
+   "long_skirt_plated"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -13968,7 +13973,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -14002,7 +14006,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -14092,7 +14095,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -14201,7 +14203,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape",
+   "long_skirt_plated"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
@@ -14964,7 +14970,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -14998,7 +15003,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -15088,7 +15092,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -15333,7 +15336,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape",
+   "long_skirt_plated"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -15418,7 +15425,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -15452,7 +15458,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -15542,7 +15547,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -15719,10 +15723,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape",
+   "long_skirt_plated"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape",
+   "long_skirt_plated"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15816,7 +15828,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -15860,7 +15871,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -15950,7 +15960,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -18405,7 +18414,11 @@
   ]
  },
  "play_flute": {
-  "038105065a7c": [],
+  "038105065a7c": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape",
+   "long_skirt_plated"
+  ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18478,7 +18491,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -18513,7 +18525,6 @@
    "fancy_armbands",
    "flute",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -18603,7 +18614,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -18775,7 +18785,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -18809,7 +18818,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -18899,7 +18907,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -18998,7 +19005,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "be984b07b23c": []
+  "be984b07b23c": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape",
+   "long_skirt_plated"
+  ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
@@ -19073,7 +19084,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -19107,7 +19117,6 @@
    "face_thieves",
    "fancy_armbands",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -19197,7 +19206,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -19296,7 +19304,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape",
+   "long_skirt_plated"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
@@ -21218,7 +21230,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -21262,7 +21273,6 @@
    "flail_silver",
    "flail_steel",
    "formal_brassiere",
-   "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
@@ -21352,7 +21362,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -21657,7 +21666,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape",
+   "long_skirt_plated"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21669,10 +21682,8 @@
    "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "face_hooded",
-   "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
    "hair_crop",
@@ -21698,7 +21709,10 @@
    "tall_boots",
    "vest"
   ],
-  "f6c1057c71b3": []
+  "f6c1057c71b3": [
+   "dwynnen_surcoat",
+   "formal_cloak_drape"
+  ]
  },
  "swing2h": {
   "89df409f8c6f": [],
