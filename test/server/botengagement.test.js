@@ -7,7 +7,7 @@ import { ticketOverwrites, ticketsModule } from '../../server-bot/src/botTickets
 import { birthdaysModule, birthdaysOn, dayNumber } from '../../server-bot/src/botBirthdays.js';
 import { statsModule } from '../../server-bot/src/botStats.js';
 import { feedItems, feedUrl, socialsModule } from '../../server-bot/src/botSocials.js';
-import { GUILD, MEMBER, MOD, MOD_ROLE, OWNER, TARGET, TEXT_CHANNEL, interactionFrom, standGateway } from '../botRig.mjs';
+import { GUILD, MEMBER, MOD, MOD_ROLE, OWNER, TARGET, TEXT_CHANNEL, guildWithRanks, interactionFrom, standGateway } from '../botRig.mjs';
 
 const OTHER = '900000000000000013';
 const author = (id) => ({ id, username: `user${id.slice(-2)}` });
@@ -210,6 +210,29 @@ test('voice rooms: joining the hub makes a room and moves the member in; the roo
   }
 });
 
+test('voice rooms: a room no one could be moved into goes at once, and one left empty while the bot was away goes on its return', async () => {
+  const HUB = '900000000000000080';
+  const bot = await standGateway({ tempvoice: { hub: HUB } });
+  try {
+    const voice = (user, channel) => bot.send('VOICE_STATE_UPDATE', { guild_id: GUILD, user_id: user, channel_id: channel, member: { user: author(user), roles: [] } });
+    bot.discord.state.extra = [['PATCH', /^\/guilds\/\d+\/members\/\d+$/, () => new Response(JSON.stringify({ code: 50013 }), { status: 403 })]];
+    await voice(TARGET, HUB);
+    assert.equal(bot.db._raw.prepare('SELECT COUNT(*) AS n FROM temp_voice').get().n, 0, 'not moved: no room kept');
+    assert.equal(bot.discord.state.gone.length, 1);
+    bot.discord.state.extra = [];
+    await voice(MOD, HUB);
+    const room = bot.db._raw.prepare('SELECT * FROM temp_voice').get();
+    await voice(MOD, room.channel_id);
+    // the bot is away; the member leaves; the server arrives again with no one in voice
+    await bot.send('GUILD_CREATE', { ...guildWithRanks(), voice_states: [] });
+    assert.ok(bot.discord.state.gone.includes(room.channel_id));
+    assert.equal(bot.db._raw.prepare('SELECT COUNT(*) AS n FROM temp_voice').get().n, 0);
+    assert.deepEqual(bot.cache.inVoice(GUILD), [], 'and the cache holds no one who left meanwhile');
+  } finally {
+    bot.restore();
+  }
+});
+
 test('invites: the invite whose count rose is the one a new member used', async () => {
   const REPORTS = '900000000000000072';
   const bot = await standGateway({ invites: { channel: REPORTS } });
@@ -287,6 +310,26 @@ test('races: two draws of one giveaway at once draw once, and a double press ope
     await Promise.all([open(), open()]);
     await Promise.all(pending.splice(0));
     assert.equal(bot.db._raw.prepare('SELECT COUNT(*) AS n FROM tickets').get().n, 1);
+  } finally {
+    bot.restore();
+  }
+});
+
+test('mentions: winners, birthdays and level-ups ping the member only while the server\'s setting says so', async () => {
+  const bot = await standGateway({ giveaways: { channel: TEXT_CHANNEL, pingWinners: false }, birthdays: { channel: TEXT_CHANNEL, pingMember: false } });
+  try {
+    await startGiveaway(bot.ctx, GUILD, { prize: 'Gold', durationS: 60, winners: 1, channelId: TEXT_CHANNEL, role: '', hostId: OWNER });
+    await enter(bot, 1, TARGET);
+    await endGiveaway(bot.ctx, GUILD, 1, false);
+    const told = bot.posts(TEXT_CHANNEL).at(-1);
+    assert.match(told.content, /won \*\*Gold\*\*/);
+    assert.deepEqual(told.allowed_mentions, { users: [] }, 'named, not pinged');
+    await birthdaysModule.command(bot.ctx, interactionFrom(TARGET, { name: 'birthday', options: [{ type: 1, name: 'set', options: [{ type: 4, name: 'month', value: 11 }, { type: 4, name: 'day', value: 18 }] }] }), {});
+    bot.clock.now = Date.UTC(2026, 10, 18, 9, 1);
+    await birthdaysModule.minute(bot.ctx);
+    const wished = bot.posts(TEXT_CHANNEL).at(-1);
+    assert.equal(wished.embeds[0].description, `Happy birthday, <@${TARGET}>!`);
+    assert.deepEqual([wished.content, wished.allowed_mentions], [undefined, { users: [] }], 'wished, not pinged');
   } finally {
     bot.restore();
   }

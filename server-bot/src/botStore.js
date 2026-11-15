@@ -1,7 +1,7 @@
 // @ts-check
 // The bot's database reads and writes: module settings, the servers the Gateway has seen, and the audit log.
 
-import { defaults, validate } from '../../src/bot/botConfigLaw.js';
+import { defaults, salvage } from '../../src/bot/botConfigLaw.js';
 import { moduleOf } from '../../src/bot/botModules.js';
 
 /** The most audit rows one read returns. */
@@ -39,10 +39,9 @@ export async function readConfig(db, guildId, moduleId) {
   if (!row) {
     return { config: defaults(mod.schema), enabled: !!mod.alwaysOn, rev: 0, updatedAt: 0, updatedBy: '' };
   }
-  // A setting saved under an older schema may no longer fit; the module still runs on the defaults rather than fail.
-  const checked = validate(mod.schema, parse(row.config, {}));
+  // A setting saved under an older schema may no longer fit: what still can is kept, and only the rest is defaulted.
   return {
-    config: checked.ok ? checked.value : defaults(mod.schema),
+    config: salvage(mod.schema, parse(row.config, {})),
     enabled: !!mod.alwaysOn || row.enabled === 1,
     rev: Number(row.rev),
     updatedAt: Number(row.updated_at),

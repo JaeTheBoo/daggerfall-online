@@ -11,6 +11,7 @@ import { validate } from '../../src/bot/botConfigLaw.js';
 import { MODERATION_SHAPE } from '../../src/bot/moderationShape.js';
 import {
   ADMIN_ROLE,
+  BOT_ROLE,
   GUILD,
   LOG_CHANNEL,
   MEMBER,
@@ -172,6 +173,53 @@ test('moderation: a temporary ban ends on the clock, with a case of its own', as
     const rows = bot.cases();
     assert.deepEqual(rows.map((c) => [c.action, c.active]), [['ban', 0], ['unban', 1]]);
     assert.ok(bot.discord.state.posts.some((p) => p.embeds?.[0]?.title === 'Case 2 | Unban'));
+  } finally {
+    bot.restore();
+  }
+});
+
+test('moderation: a ban ends the ban cases before it, so an old time limit never lifts it', async () => {
+  const bot = await standModeration();
+  try {
+    const ban = (options) => interactionFrom(OWNER, { perms: ALL, name: 'ban', options: [member(TARGET), ...options], resolved: { users: { [TARGET]: { id: TARGET, username: 'target' } } } });
+    await bot.send(ban([{ type: 3, name: 'duration', value: '1d' }]));
+    await bot.send(ban([]));
+    assert.deepEqual(bot.cases().map((c) => [c.action, c.active]), [['ban', 0], ['ban', 1]]);
+    await tick(bot.env, Date.now() + 2 * 86_400_000);
+    assert.ok(bot.discord.state.bans.has(TARGET), 'still banned, for good');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('moderation: a member is told of a ban only once the bot holds Ban Members, and told again if Discord refuses', async () => {
+  const bot = await standModeration();
+  try {
+    const ban = interactionFrom(OWNER, { perms: ALL, name: 'ban', options: [member(TARGET)], resolved: { users: { [TARGET]: { id: TARGET, username: 'target' } } } });
+    await createDispatcher({ db: bot.db, now: () => Date.now() }).dispatch('GUILD_ROLE_UPDATE', { guild_id: GUILD, role: { id: BOT_ROLE, name: 'DFO Bot', color: 0, position: 4, permissions: '0', managed: true } });
+    assert.match(bot.said(await bot.send(ban)), /lacks the permission/);
+    assert.equal(bot.discord.state.dms.length, 0, 'nothing reached the member');
+    await createDispatcher({ db: bot.db, now: () => Date.now() }).dispatch('GUILD_ROLE_UPDATE', { guild_id: GUILD, role: { id: BOT_ROLE, name: 'DFO Bot', color: 0, position: 4, permissions: String(1n << 3n), managed: true } });
+    bot.discord.state.extra = [['PUT', /^\/guilds\/\d+\/bans\/\d+$/, () => new Response(JSON.stringify({ code: 50013, message: 'Missing Permissions' }), { status: 403 })]];
+    assert.match(bot.said(await bot.send(ban)), /lacks the permission/);
+    assert.equal(bot.discord.state.dms.length, 2);
+    assert.match(JSON.stringify(bot.discord.state.dms.at(-1)), /Ignore the last message: you were not banned/);
+  } finally {
+    bot.restore();
+  }
+});
+
+test('moderation: a temporary ban the bot cannot lift waits an hour, and does not hold the line for the rest', async () => {
+  const bot = await standModeration();
+  try {
+    const ban = interactionFrom(OWNER, { perms: ALL, name: 'ban', options: [member(TARGET), { type: 3, name: 'duration', value: '1d' }], resolved: { users: { [TARGET]: { id: TARGET, username: 'target' } } } });
+    await bot.send(ban);
+    bot.discord.state.extra = [['DELETE', /^\/guilds\/\d+\/bans\/\d+$/, () => new Response(JSON.stringify({ code: 50013, message: 'Missing Permissions' }), { status: 403 })]];
+    const at = Date.now() + 2 * 86_400_000;
+    await tick(bot.env, at);
+    const [row] = bot.cases();
+    assert.equal(row.active, 1);
+    assert.ok(row.expires_at >= Math.floor(at / 1000) + 3500, 'pushed an hour on');
   } finally {
     bot.restore();
   }

@@ -21,6 +21,10 @@ The clock checks the Gateway each minute (`tick`) without cutting short a planne
 token, refused intents) stop it with the reason in its status until an owner restarts it. Every other close resumes or
 identifies again, backing off from one second to a minute. Two starts at once share one attempt.
 
+Events are handled one after another, in Discord's order, so no module's read and write runs beside another event's.
+The heartbeat and the socket's own frames never wait behind them. An event held past `DISPATCH_HOLD_MS` (thirty
+seconds) is logged and the next ones go on. The stored sequence only moves forward.
+
 **Intents.** `BOT_INTENTS`: servers, members, moderation, invites, voice, messages and reactions, message content,
 scheduled events and AutoMod actions. Presences are left out. The deploy turns on the two privileged intents (Server
 Members, Message Content) through Discord's API, which allows it for a bot in fewer than 100 servers.
@@ -85,9 +89,12 @@ rules screening, since Discord refuses roles to a member still pending (`welcome
 and for each minute in voice (counted when a member leaves or moves, at most six hours a stay). Each level needs
 5L² + 50L + 100 more than the last. No-experience channels and roles, and boosts for some roles. A level reached is
 said once (in the channel, a set channel, or a direct message) and its reward roles given; rewards stack or only the
-highest is kept. `/rank` and `/leaderboard` answer in Discord. The leaderboard is public on the website
+highest is kept.
+
+`/rank` and `/leaderboard` answer in Discord. The leaderboard is public on the website
 (`panel/index.html#lb=<server id>`, read from `/v1/public/levels/<server id>`) where the settings allow, with names and
 levels and no user ids. Managers can give, take and reset experience from the panel; a grant there is never announced.
+Whether the level-up post mentions the member is a setting.
 The cooldown is held in the Gateway object's memory, so most messages cost no database read.
 
 **Role menus** (`server-bot/src/botRoleMenus.js`). Buttons, a list or reactions that members use to pick roles: any
@@ -104,7 +111,8 @@ but one more than a quarter hour late is skipped. It mentions only the role or e
 **Giveaways** (`server-bot/src/botGiveaways.js`). `/giveaway start | end | reroll`, or the panel: a card with an Enter
 button (pressed again to leave), an optional role required to enter, ended by the clock or by hand. Winners are drawn
 with the platform's secure random source, each entry equally likely; a reroll leaves out the last winners where
-enough entered. Only the winners are mentioned.
+enough entered. Only the winners are mentioned, and only where the setting says so. One draw is taken: the clock and
+a manager's End at once draw once.
 
 **Polls and suggestions** (`server-bot/src/botPolls.js`). `/poll` and the panel post Discord's own poll, two to ten
 answers. `/suggest` posts a card with two votes; staff (Manage Messages) press Take it or Decline, and the card shows
@@ -119,11 +127,13 @@ the member, the staff roles and the bot, up to a set number open a member. `/tic
 The member or staff close it: its messages go to the log channel as a file, then the channel is deleted.
 
 **Birthdays** (`server-bot/src/botBirthdays.js`). `/birthday set | remove`. On the day, at the set hour in UTC, the bot
-wishes the member well, mentioning only them, and gives the day's role, taken back the next day. 29 February is kept on
+wishes the member well, mentioning only them where the setting says so, and gives the day's role, taken back the next
+day. 29 February is kept on
 the 28th in other years.
 
 **Voice rooms** (`server-bot/src/botTempVoice.js`). Joining the hub channel makes the member a voice room they manage
-and moves them in; the room is deleted when the Gateway's cache shows it empty (`temp_voice`).
+and moves them in; the room is deleted when the Gateway's cache shows it empty (`temp_voice`). A room no one could be
+moved into goes at once, and one left empty while the bot was away goes when the server arrives again.
 
 **Invites** (`server-bot/src/botInvites.js`). Each invite's use count is kept in the Gateway's cache; on a join the one
 whose count rose is the one used (`invite_joins`). `/invites` counts a member's; the panel lists the top inviters.
@@ -152,7 +162,12 @@ roles are trusted for a minute, so a role taken away in Discord takes the panel 
 **Settings** (`src/bot/botModules.js`, `src/bot/botConfigLaw.js`). Each module names its group, the levels that may see
 and change it, and the shape of its settings. The panel draws its form from that shape (`src/panel/panelForm.js`) and
 the bot checks every save against the same shape (`server-bot/src/botPanel.js`). A save carries the revision it read;
-a newer one wins and the person is told to reload.
+a newer one wins and the person is told to reload. A saved setting that no longer fits a changed shape is kept as far
+as it can be (`salvage`): cut to a lowered limit, brought inside a range, or defaulted alone.
+
+**Roles in settings** (`roleRefusal`). A role a save names for the first time is held to Discord's own rule for giving
+it: the server's own and givable, and below the highest role of a person who holds Manage Roles. The server's owner and
+`BOT_OWNERS` are held only to the first. So no setting hands out a role its author could not hand out in Discord.
 
 **Tables and acts** (`src/panel/panelParts.js`). A module's tables page with the bot's own cursor; its acts are forms
 drawn from their inputs' shape and checked by the bot against it. An act needs both its panel level and the Discord

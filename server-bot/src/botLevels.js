@@ -99,14 +99,13 @@ export async function award(ctx, guildId, user, amount, config, how = {}) {
       name: escapeText(name),
       level: reached,
     }).slice(0, 2000);
+    // the member is pinged only where the server's setting says so
+    const mentions = { users: config.levelUpPing === false ? [] : [String(user.id)] };
     if (config.announce === 'dm') await directMessage(ctx.rest, String(user.id), { content: words });
     else if (config.announce === 'channel')
-      await postTo(ctx.rest, config.announceChannel, {
-        content: words,
-        allowed_mentions: { users: [String(user.id)] },
-      });
+      await postTo(ctx.rest, config.announceChannel, { content: words, allowed_mentions: mentions });
     else if (config.announce === 'same' && how.channelId)
-      await postTo(ctx.rest, how.channelId, { content: words, allowed_mentions: { users: [String(user.id)] } });
+      await postTo(ctx.rest, how.channelId, { content: words, allowed_mentions: mentions });
   }
   return row;
 }

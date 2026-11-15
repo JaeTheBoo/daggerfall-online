@@ -34,6 +34,9 @@ export function routeKey(method, path) {
   return `${method} ${out.join('/')}`;
 }
 
+/** A route key's major parameters - the channel, guild or webhook id Discord limits each bucket by. @param {string} key */
+export const majorOf = (key) => (key.match(/(?:channels|guilds|webhooks)\/\d+/g) ?? []).join(',');
+
 /** A path fit for a log line: every id folded. @param {string} path */
 export const logPath = (path) =>
   path
@@ -58,12 +61,17 @@ export function createRest(opts) {
   const log = opts.log ?? ((line) => console.warn(line));
   /** route key -> Discord's bucket id */
   const bucketOf = new Map();
-  /** bucket id (or route key until named) -> { remaining, resetAt } */
+  /** a bucket id with its major parameters (or the route key until named) -> { remaining, resetAt } */
   const buckets = new Map();
   let globalUntil = 0;
 
+  /** Discord shares one bucket id across channels and servers, but counts each one apart. @param {string} key */
+  const stateKey = (key) => {
+    const bucket = bucketOf.get(key);
+    return bucket ? `${bucket}|${majorOf(key)}` : key;
+  };
   /** @param {string} key */
-  const stateOf = (key) => buckets.get(bucketOf.get(key) ?? key);
+  const stateOf = (key) => buckets.get(stateKey(key));
 
   /** @param {string} key @param {Response} res */
   function learn(key, res) {
@@ -72,7 +80,7 @@ export function createRest(opts) {
     const resetAfter = Number(res.headers.get('x-ratelimit-reset-after'));
     if (bucket) bucketOf.set(key, bucket);
     if (Number.isFinite(remaining) && Number.isFinite(resetAfter)) {
-      buckets.set(bucket ?? key, { remaining, resetAt: now() + Math.ceil(resetAfter * 1000) });
+      buckets.set(stateKey(key), { remaining, resetAt: now() + Math.ceil(resetAfter * 1000) });
     }
   }
 
@@ -104,7 +112,7 @@ export function createRest(opts) {
       if (res.status === 429) {
         const retryMs = Math.ceil(1000 * (Number(json?.retry_after) || Number(res.headers.get('retry-after')) || 1));
         if (json?.global || res.headers.get('x-ratelimit-global')) globalUntil = now() + retryMs;
-        else buckets.set(bucketOf.get(key) ?? key, { remaining: 0, resetAt: now() + retryMs });
+        else buckets.set(stateKey(key), { remaining: 0, resetAt: now() + retryMs });
         if (attempt === 0 && retryMs <= WAIT_MAX_MS) continue;
         return fail(429, Number(json?.code) || 0, true, retryMs, 'Rate limited.');
       }

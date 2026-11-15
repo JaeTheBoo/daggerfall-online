@@ -140,7 +140,9 @@ export async function endGiveaway(ctx, guildId, id, reroll) {
   const words = winners.length
     ? `${winners.map((userId) => `<@${userId}>`).join(', ')} won **${escapeText(String(row.prize))}**!`
     : `No one entered the giveaway for **${escapeText(String(row.prize))}**.`;
-  await postTo(ctx.rest, String(row.channel_id), { content: words, allowed_mentions: { users: winners } });
+  // the winners are pinged only where the server's setting says so
+  const ping = (await ctx.config(guildId, 'giveaways'))?.config?.pingWinners !== false;
+  await postTo(ctx.rest, String(row.channel_id), { content: words, allowed_mentions: { users: ping ? winners : [] } });
   return {
     ok: true,
     message: winners.length ? `Drawn: ${winners.length} winner${winners.length === 1 ? '' : 's'}.` : 'No one entered.',
@@ -183,7 +185,8 @@ async function onCommand(ctx, interaction, config) {
         prize: String(optionOf(interaction, 'prize') ?? ''),
         durationS: parseDuration(String(optionOf(interaction, 'duration') ?? '')) ?? 0,
         winners: Number(optionOf(interaction, 'winners') ?? 1),
-        channelId: String(optionOf(interaction, 'channel') ?? config.channel ?? interaction.channel_id ?? ''),
+        // the channel named, else the default set in the panel, else this one ('' is "none set")
+        channelId: String(optionOf(interaction, 'channel') || config.channel || interaction.channel_id || ''),
         role: String(optionOf(interaction, 'role') ?? ''),
         hostId: String(interaction.member?.user?.id ?? ''),
       });

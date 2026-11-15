@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { LEVELS, PERM, ROLE_REFUSALS, atLeast, basePermissions, levelOf, missing, roleRefusal } from '../../src/bot/botAccessLaw.js';
-import { defaults, referencedIds, validate } from '../../src/bot/botConfigLaw.js';
+import { defaults, referencedIds, salvage, validate } from '../../src/bot/botConfigLaw.js';
 import { BOT_MODULES, moduleOf } from '../../src/bot/botModules.js';
 
 const G = '900000000000000001';
@@ -123,4 +123,18 @@ test('access law: naming a role is held to Discord\'s rule - Manage Roles and be
   assert.deepEqual(roleRefusal(guild, roler, ['gone']), { role: 'gone', why: 'missing' });
   assert.equal(roleRefusal(guild, { user_id: 'm', roles: [] }, []), null, 'naming no role asks nothing');
   for (const why of ['missing', 'managed', 'permission', 'above']) assert.ok(ROLE_REFUSALS[why]);
+});
+
+test('config law: a saved config read under a tighter schema keeps all it can - cut, brought inside, or defaulted field by field', () => {
+  const schema = {
+    on: { type: 'bool', label: 'On', default: false },
+    count: { type: 'int', label: 'Count', min: 1, max: 10, default: 3 },
+    words: { type: 'text', label: 'Words', max: 5, default: '' },
+    roles: { type: 'list', label: 'Roles', max: 2, default: [], of: { type: 'role', label: 'Role', default: '' } },
+    channel: { type: 'channel', label: 'Channel', default: '' },
+  };
+  const saved = { on: true, count: 50, words: 'too many words', roles: ['900000000000000001', '900000000000000002', '900000000000000003'], channel: 'not-an-id', gone: 1 };
+  assert.equal(validate(schema, saved).ok, false, 'a save is still refused');
+  assert.deepEqual(salvage(schema, saved), { on: true, count: 10, words: 'too m', roles: ['900000000000000001', '900000000000000002'], channel: '' });
+  assert.deepEqual(salvage(schema, 'junk'), defaults(schema));
 });

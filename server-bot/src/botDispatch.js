@@ -55,10 +55,15 @@ export function createDispatcher(deps, handlers = {}) {
       if (data?.unavailable) return;
       await save(snapshotOfGuild(data, nowS()));
       const guildId = String(data.id);
-      for (const state of Array.isArray(data.voice_states) ? data.voice_states : []) {
-        if (state.channel_id)
-          deps.cache?.putVoice(guildId, String(state.user_id), String(state.channel_id), deps.now());
+      // The server arrives with everyone in voice now: whoever the cache holds beyond that left while the bot was away,
+      // and everyone's time counts from now, so none is paid for an outage.
+      const states = (Array.isArray(data.voice_states) ? data.voice_states : []).filter((state) => state.channel_id);
+      const present = new Set(states.map((state) => String(state.user_id)));
+      for (const held of deps.cache?.inVoice(guildId) ?? []) {
+        if (!present.has(held.userId)) deps.cache?.dropVoice(guildId, held.userId);
       }
+      for (const state of states)
+        deps.cache?.putVoice(guildId, String(state.user_id), String(state.channel_id), deps.now());
       for (const member of Array.isArray(data.members) ? data.members : []) {
         if (member.user?.id) deps.cache?.putMember(guildId, String(member.user.id), memberOf(member));
       }

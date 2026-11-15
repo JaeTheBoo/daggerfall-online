@@ -56,8 +56,17 @@ export function validate(schema, value) {
   return errors.length ? { ok: false, errors } : { ok: true, value: out };
 }
 
-/** @param {Schema} schema @param {unknown} value @param {string} at @param {FieldError[]} errors */
-function checkGroup(schema, value, at, errors) {
+/**
+ * A saved config read under today's schema, keeping all it can: a list or a text past a lowered limit is cut to it, a
+ * number past its range is brought inside, and only a field that cannot be read takes its default. Never refuses.
+ * @param {Schema} schema @param {unknown} value @returns {Record<string, any>}
+ */
+export function salvage(schema, value) {
+  return checkGroup(schema, value, '', [], true);
+}
+
+/** @param {Schema} schema @param {unknown} value @param {string} at @param {FieldError[]} errors @param {boolean} [lenient] */
+function checkGroup(schema, value, at, errors, lenient = false) {
   /** @type {Record<string, any>} */
   const out = {};
   if (value !== undefined && (value === null || typeof value !== 'object' || Array.isArray(value))) {
@@ -67,13 +76,17 @@ function checkGroup(schema, value, at, errors) {
   const given = /** @type {Record<string, unknown>} */ (value ?? {});
   for (const [k, field] of Object.entries(schema)) {
     const path = at ? `${at}.${k}` : k;
-    out[k] = Object.hasOwn(given, k) ? checkField(field, given[k], path, errors) : fieldDefault(field);
+    out[k] = Object.hasOwn(given, k) ? checkField(field, given[k], path, errors, lenient) : fieldDefault(field);
   }
   return out;
 }
 
-/** @param {Field} field @param {unknown} value @param {string} path @param {FieldError[]} errors @returns {any} */
-function checkField(field, value, path, errors) {
+/**
+ * @param {Field} field @param {unknown} value @param {string} path @param {FieldError[]} errors
+ * @param {boolean} [lenient] reading a saved config (salvage): cut and bring inside rather than refuse
+ * @returns {any}
+ */
+function checkField(field, value, path, errors, lenient = false) {
   const bad = (/** @type {string} */ message) => {
     errors.push({ path, message });
     return fieldDefault(field);
@@ -83,16 +96,18 @@ function checkField(field, value, path, errors) {
       return typeof value === 'boolean' ? value : bad('Must be on or off.');
     case 'int':
       if (!Number.isSafeInteger(value)) return bad('Must be a whole number.');
+      if (lenient) return Math.min(field.max, Math.max(field.min, /** @type {number} */ (value)));
       return /** @type {number} */ (value) < field.min || /** @type {number} */ (value) > field.max
         ? bad(`Must be from ${field.min} to ${field.max}.`)
         : value;
     case 'text': {
       if (typeof value !== 'string') return bad('Must be text.');
       const max = Math.min(field.max, TEXT_HARD_MAX);
-      if (value.length > max) return bad(`At most ${max} characters.`);
-      if (field.pattern && value !== '' && !new RegExp(`^(?:${field.pattern})$`).test(value))
+      const text = lenient ? value.slice(0, max) : value;
+      if (text.length > max) return bad(`At most ${max} characters.`);
+      if (field.pattern && text !== '' && !new RegExp(`^(?:${field.pattern})$`).test(text))
         return bad(field.patternHelp ?? 'Not the right form.');
-      return value;
+      return text;
     }
     case 'channel':
     case 'role':
@@ -105,11 +120,12 @@ function checkField(field, value, path, errors) {
     case 'list': {
       if (!Array.isArray(value)) return bad('Must be a list.');
       const max = Math.min(field.max, LIST_HARD_MAX);
-      if (value.length > max) return bad(`At most ${max} entries.`);
-      return value.map((item, i) => checkField(field.of, item, `${path}[${i}]`, errors));
+      const items = lenient ? value.slice(0, max) : value;
+      if (items.length > max) return bad(`At most ${max} entries.`);
+      return items.map((item, i) => checkField(field.of, item, `${path}[${i}]`, errors, lenient));
     }
     case 'group':
-      return checkGroup(field.fields, value, path, errors);
+      return checkGroup(field.fields, value, path, errors, lenient);
     default:
       return bad('Unknown setting.');
   }

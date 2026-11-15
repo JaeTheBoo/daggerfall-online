@@ -118,6 +118,21 @@ test('rest: an empty bucket waits for its reset before calling', async () => {
   assert.deepEqual(c.slept, [2000]);
 });
 
+test('rest: one bucket id over two channels is counted for each apart - an empty one holds only its own channel', async () => {
+  const c = clock();
+  const rest = createRest({
+    token: 'tok',
+    now: c.now,
+    sleep: c.sleep,
+    fetchFn: async (url) => res(200, {}, { 'x-ratelimit-bucket': 'shared', 'x-ratelimit-remaining': url.includes('111111111111111111') ? '0' : '4', 'x-ratelimit-reset-after': '2' }),
+  });
+  await rest.get('/channels/111111111111111111/messages');
+  await rest.get('/channels/222222222222222222/messages');
+  assert.deepEqual(c.slept, [], 'the other channel does not wait for the empty one');
+  await rest.get('/channels/111111111111111111/messages');
+  assert.deepEqual(c.slept, [2000], 'the empty one waits');
+});
+
 test('rest: a refusal says Discord\'s code; an unreachable Discord is down; neither throws or logs the token', async () => {
   const lines = [];
   const refused = createRest({ token: 'secret-tok', log: (l) => lines.push(l), fetchFn: async () => res(403, { code: 50013, message: 'Missing Permissions' }) });

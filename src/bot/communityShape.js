@@ -135,6 +135,7 @@ export const LEVELS_SHAPE = {
       ],
     },
     announceChannel: text('Level-up channel'),
+    levelUpPing: { type: 'bool', label: 'Mention the member in the post', default: true },
     levelMessage: {
       type: 'text',
       label: 'Level-up message',

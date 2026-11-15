@@ -876,11 +876,12 @@ const HARDCODED = {
   // The DFO bot's settings and the website's panel that draws them: a Discord server's owners' and moderators' tool, in
   // English as Discord's own server settings are, and never a screen of the game's.
   'src/bot/antiraidShape.js': 18,
+  'src/bot/botAccessLaw.js': 4,   // why a role cannot be named in the settings, said on the panel
   'src/bot/automodShape.js': 29,
   'src/bot/botConfigLaw.js': 12,
   'src/bot/botModules.js': 12,
-  'src/bot/communityShape.js': 80,
-  'src/bot/engagementShape.js': 66,
+  'src/bot/communityShape.js': 81,
+  'src/bot/engagementShape.js': 68,
   'src/bot/logsShape.js': 7,
   'src/bot/moderationShape.js': 23,
   'src/panel/panelApi.js': 1,

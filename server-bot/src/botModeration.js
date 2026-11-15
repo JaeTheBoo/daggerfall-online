@@ -19,6 +19,9 @@ import {
   topPosition,
 } from './botKit.js';
 
+/** How long a temporary ban the bot could not lift waits before it is tried again. */
+export const UNBAN_RETRY_S = 3600;
+
 export const MOD_PERM = Object.freeze({
   KICK_MEMBERS: 1n << 1n,
   BAN_MEMBERS: 1n << 2n,
@@ -253,8 +256,24 @@ function caseCard(act, caseNo) {
 }
 
 /**
+ * Whether the bot holds the permission an act needs, from the server's roles and its own. A bot whose roles cannot be
+ * read is let try: Discord answers for it.
+ * @param {import('./botKit.js').BotCtx} ctx @param {any} snap @param {Act} act
+ */
+async function botMay(ctx, snap, act) {
+  if (!snap) return true;
+  const botId = await botUserId(ctx.rest, String(ctx.env.DISCORD_BOT_TOKEN ?? ''));
+  const self = botId ? await ctx.rest.get(`/guilds/${act.guildId}/members/${botId}`) : null;
+  if (!self?.ok) return true;
+  const permsOf = new Map(snap.roles.map((/** @type {any} */ role) => [role.id, role.permissions]));
+  let perms = BigInt(String(permsOf.get(act.guildId) ?? '0'));
+  for (const id of self.json?.roles ?? []) perms |= BigInt(String(permsOf.get(String(id)) ?? '0'));
+  return holds(String(perms), ACT_PERM[/** @type {'kick'} */ (act.action)]);
+}
+
+/**
  * Do one act: Discord first, then the case, the member's message and the log line. A member is told before a kick
- * or a ban, while a direct message can still reach them.
+ * or a ban, while a direct message can still reach them - and only once the bot holds the permission for it.
  * @param {import('./botKit.js').BotCtx} ctx @param {Act} act
  * @returns {Promise<{ ok: boolean, caseNo: number, message: string }>}
  */
@@ -276,10 +295,21 @@ export async function moderate(ctx, act) {
         ],
       }
     : null;
-  if (told && (act.action === 'kick' || act.action === 'ban')) await directMessage(ctx.rest, act.user.id, told);
+  const toldFirst = !!told && (act.action === 'kick' || act.action === 'ban');
+  if (toldFirst) {
+    if (!(await botMay(ctx, snap, act)))
+      return { ok: false, caseNo: 0, message: 'The bot lacks the permission for that.' };
+    await directMessage(ctx.rest, act.user.id, told);
+  }
   const done = await applyToDiscord(ctx, act);
   if (!done.ok) {
     const refused = /** @type {any} */ (done);
+    // Discord refused after the member was told: they are still here, so the message is taken back
+    if (toldFirst) {
+      await directMessage(ctx.rest, act.user.id, {
+        content: `Ignore the last message: you were not ${DONE_WORDS[act.action]} in ${server}.`,
+      });
+    }
     return {
       ok: false,
       caseNo: 0,
@@ -289,7 +319,8 @@ export async function moderate(ctx, act) {
   }
   if (told && act.action !== 'kick' && act.action !== 'ban') await directMessage(ctx.rest, act.user.id, told);
   const nowS = Math.floor(ctx.now() / 1000);
-  if (act.action === 'unban') {
+  // An unban ends every ban case; a new ban ends the ones before it, so an old time limit never lifts it.
+  if (act.action === 'unban' || act.action === 'ban') {
     await ctx.db
       .prepare("UPDATE mod_cases SET active = 0 WHERE guild_id = ? AND user_id = ? AND action = 'ban' AND active = 1")
       .bind(act.guildId, act.user.id)
@@ -575,7 +606,15 @@ async function minute(ctx) {
     const lifted = await ctx.rest.del(`/guilds/${guildId}/bans/${row.user_id}`, {
       reason: `Case ${row.case_no} ended`,
     });
-    // An unknown ban was lifted by hand already; a refusal for any other reason waits for the next tick.
+    // An unknown ban was lifted by hand already. A refusal (the bot lost Ban Members, or left the server) is tried
+    // again in an hour, so it never holds the head of the line for every other server; anything else, next tick.
+    if (!lifted.ok && lifted.status === 403) {
+      await ctx.db
+        .prepare('UPDATE mod_cases SET expires_at = ? WHERE guild_id = ? AND case_no = ?')
+        .bind(nowS + UNBAN_RETRY_S, guildId, row.case_no)
+        .run();
+      continue;
+    }
     if (!lifted.ok && lifted.status !== 404) continue;
     await ctx.db
       .prepare('UPDATE mod_cases SET active = 0 WHERE guild_id = ? AND case_no = ?')

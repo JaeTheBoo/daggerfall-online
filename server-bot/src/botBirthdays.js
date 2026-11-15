@@ -90,10 +90,11 @@ async function minute(ctx) {
           user: `<@${userId}>`,
           name: escapeText(String(user.global_name || user.username || userId)),
         });
+        const ping = config.pingMember !== false;
         await postTo(ctx.rest, config.channel, {
           embeds: [embed({ description: words.slice(0, 2000), color: 0xd9a33c })],
-          allowed_mentions: { users: [userId] },
-          content: `<@${userId}>`,
+          allowed_mentions: { users: ping ? [userId] : [] },
+          ...(ping ? { content: `<@${userId}>` } : {}),
         });
         if (config.role)
           await ctx.rest.put(`/guilds/${guildId}/members/${userId}/roles/${config.role}`, undefined, {

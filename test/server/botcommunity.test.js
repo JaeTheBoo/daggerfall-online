@@ -87,6 +87,20 @@ test('levels: a message earns once a cooldown; a level-up is said where it happe
   }
 });
 
+test('levels: with mentions off in the settings, a level-up names the member and pings no one', async () => {
+  const bot = await standGateway({ levels: { ...LEVELS_ON, levelUpPing: false } });
+  try {
+    await chat(bot, '100000000000000001');
+    bot.clock.now += 61_000;
+    await chat(bot, '100000000000000002');
+    const said = bot.posts(TEXT_CHANNEL).at(-1);
+    assert.equal(said.content, `<@${TARGET}> reached level 1!`);
+    assert.deepEqual(said.allowed_mentions, { users: [] });
+  } finally {
+    bot.restore();
+  }
+});
+
 test('levels: voice earns by the minute up to a cap; a no-experience channel earns nothing', async () => {
   const bot = await standGateway({ levels: { ...LEVELS_ON, voiceXp: 5, noXpChannels: ['900000000000000079'] } });
   try {

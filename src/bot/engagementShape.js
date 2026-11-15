@@ -41,7 +41,10 @@ export const GIVEAWAYS_SHAPE = {
   group: 'Engagement',
   view: 'moderator',
   edit: 'manager',
-  schema: { channel: text('Default channel', 'Where /giveaway posts when no channel is named.') },
+  schema: {
+    channel: text('Default channel', 'Where /giveaway posts when no channel is named.'),
+    pingWinners: { type: 'bool', label: 'Mention the winners', default: true },
+  },
   views: [
     {
       id: 'list',
@@ -210,6 +213,7 @@ export const BIRTHDAYS_SHAPE = {
     },
     role: { type: 'role', label: 'Role for the day', default: '' },
     hour: { type: 'int', label: 'Hour to wish them (UTC)', min: 0, max: 23, default: 9 },
+    pingMember: { type: 'bool', label: 'Mention the member', default: true },
   },
 };
 
