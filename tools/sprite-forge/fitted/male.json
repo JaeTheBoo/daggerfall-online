@@ -28,7 +28,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -105,7 +104,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -185,7 +183,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -396,8 +393,11 @@
    "wrap_plated"
   ],
   "cb53813e096b": [
+   "boots_knights",
    "casual_pants",
+   "face_khajiit",
    "hair_tied_cloaked",
+   "helm_chain",
    "scabbard_dagger_daedric_l",
    "short_skirt_plated",
    "slung_shield_buckler_daedric"
@@ -421,7 +421,6 @@
    "boots_elven",
    "boots_fighters",
    "boots_iron",
-   "boots_knights",
    "boots_laced",
    "boots_leather",
    "boots_mages",
@@ -498,7 +497,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -568,7 +566,6 @@
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
-   "helm_chain",
    "helm_daedric",
    "helm_dark",
    "helm_dwarven",
@@ -707,8 +704,11 @@
    "wrap_plated"
   ],
   "8475f7f25435": [
+   "boots_knights",
    "casual_pants",
+   "face_khajiit",
    "hair_tied_cloaked",
+   "helm_chain",
    "short_skirt_plated"
   ]
  },

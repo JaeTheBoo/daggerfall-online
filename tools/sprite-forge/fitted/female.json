@@ -7,6 +7,7 @@
    "flail_daedric",
    "greaves_brotherhood",
    "helm_horned",
+   "pauldrons_mages",
    "sheath_dagger_iron_l",
    "shirt_long_deep"
   ],
@@ -252,7 +253,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -632,7 +632,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -721,6 +720,7 @@
    "cuirass_adamantium",
    "greaves_brotherhood",
    "helm_horned",
+   "pauldrons_mages",
    "shirt_long_deep"
   ]
  },
