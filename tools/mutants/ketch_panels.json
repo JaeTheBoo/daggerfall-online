@@ -92,8 +92,8 @@
   {
     "name": "KTP-the-cabin-keep-dropped",
     "file": "src/scenes/ketch/ketchShares.js",
-    "old": "        keep: KT_SPOILS_KEEP,\n        roll: () => ketchSpoilsList(e.c, lv(e)),",
-    "new": "        roll: () => ketchSpoilsList(e.c, lv(e)),",
+    "old": "          keep: KT_SPOILS_KEEP,\n          roll,",
+    "new": "          roll,",
     "note": "A throw out of the cabin's door and over the bridge's rail.",
     "tests": [
       "test/world/ketch_panels.test.js"

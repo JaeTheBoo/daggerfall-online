@@ -16,7 +16,9 @@ export const VAULT_RENOWN_PATH = '/v1/vault/renown';
 export const VAULT_RENOWN_KILLS_MAX = 256;
 /** The guilds' regard a home's commit holds, which the Roll follows while the guilds are the server's (rollServed.js). */
 export const VAULT_ROLL_PATH = '/v1/vault/roll';
-export const VAULT_PATHS = Object.freeze([VAULT_CHECKOUT_PATH, VAULT_COMMIT_PATH, VAULT_RELEASE_PATH, VAULT_PEEK_PATH, VAULT_RENOWN_PATH, VAULT_ROLL_PATH]);
+/** A floor's leftovers a home proved against the spoils it rolled, into the Lost and Found (server/src/homeLost.js). */
+export const VAULT_LOST_PATH = '/v1/vault/lost';
+export const VAULT_PATHS = Object.freeze([VAULT_CHECKOUT_PATH, VAULT_COMMIT_PATH, VAULT_RELEASE_PATH, VAULT_PEEK_PATH, VAULT_RENOWN_PATH, VAULT_ROLL_PATH, VAULT_LOST_PATH]);
 
 /** The homes' door, as the account service's HOME_DOOR sets it where homes run. `refuse`, the default, refuses what
  *  goes around a home: a tab's join of a character with a save, a tab's save past the first, and a device's copy that

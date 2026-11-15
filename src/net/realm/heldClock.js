@@ -5,12 +5,13 @@
 // marks of the last night, raise and training, each producer's last sequence (`at`), the last change numbered (`tn`),
 // the changes told and not yet held (`tl`, homeChange.js), the motion pace (`pr`, practicePace.js), the sessions judged
 // (`ts`), which seed each roll, a refused raise's uses (`ro`), passed on first, the money acts kept by id (`ma`), each
-// run once, the crossing (`dx`), station fees (`sv`), the last journey (`jv`), the claim, piece, leap, quest, proof and law books.
+// run once, the crossing (`dx`), station fees (`sv`), the last journey (`jv`), the claim, piece, leap, quest, proof, law and spoils books.
 import { handPlacesOf } from './handPlace.js';
 import { toldOf } from './homeChange.js';
 import { claimBookOf } from './claimBook.js';
 import { leapBookOf } from './leapLaw.js';
 import { questBookOf } from './questBook.js';
+import { spoilBookOf } from './spoilBookShape.js';
 import { pieceBookOf } from './pieceBookShape.js';
 import { proofBookOf } from './proofBook.js';
 import { practiceOf } from './practicePace.js';
@@ -150,6 +151,8 @@ function sequencesOf(o) {
   if (lp) /** @type {any} */ (out).lp = lp;
   const qb = questBookOf(o.qb);
   if (qb) /** @type {any} */ (out).qb = qb;
+  const sb = spoilBookOf(o.sb);
+  if (sb) /** @type {any} */ (out).sb = sb;
   const pv = proofBookOf(o.pv);
   if (pv) /** @type {any} */ (out).pv = pv;
   // where the character put things down for others: a hand-over is given up only there (handPlace.js)

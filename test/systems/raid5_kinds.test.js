@@ -392,7 +392,7 @@ test('RAID5 the hosts by source: the world host hands the raids its sites - the 
   assert.match(rh.slice(at, rh.indexOf('\n  });', at)), /sites: \(\) => host\.raidSites,/);
   assert.match(w, /const rk = raidWireWord\(\), ro = raidObjWord\(\); if \(rk\) frame\.rk = rk; if \(ro\) frame\.ro = ro;/);
   assert.match(w, /exteriorFoes\.setOnRaids\(\(from, rk, at, ro\) => raidPeerWord\(from, rk, at, ro\)\);/);
-  assert.match(w, /raidSpoilsList\(c\.c, level, c\.y, typeof entry\.hd === 'boolean' \? entry\.hd : raidWasHeld\(c\.w\)\)/);   // PIN MOVED (AUDIT WORLD-EVENTS L3-14): held as the receipt came, for the character that fought
+  assert.match(w, /held = typeof entry\.hd === 'boolean' \? entry\.hd : raidWasHeld\(c\.w\);[\s\S]{0,200}raidSpoilsList\(c\.c, level, c\.y, held\)/);   // PIN MOVED (AUDIT WORLD-EVENTS L3-14): held as the receipt came, for the character that fought
   const x = rd('src/scenes/exteriorFoes.js');
   assert.match(x, /if \(data\.rk !== undefined \|\| data\.ro !== undefined\) _onRaids\?\.\(from, data\.rk, _now\(\), data\.ro\);/);
   assert.match(x, /refugees = validAlliedIds\(data\.rf\)/);

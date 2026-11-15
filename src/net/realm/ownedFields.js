@@ -200,6 +200,10 @@ export function ownEventValid(ev) {
       useMarksValid(ev)
     );
   }
+  // a hunter's mark's kill says so, and nothing else (server/src/homeEarned.js)
+  if (ev.k === 'kill' && ev.hm !== undefined && ev.hm !== 1) return false;
+  // and a worn Tribute's gold on it, a whole number past 0 (game-server/src/seatTribute.js)
+  if (ev.k === 'kill' && ev.tg !== undefined && !(Number.isSafeInteger(ev.tg) && ev.tg > 0)) return false;
   if (ev.k === 'kill' && !killRenownOk(ev)) return false;
   if (ev.k === 'kill') return whole(ev.t) && whole(ev.l) && eventKillFieldsOk(ev);
   if (SEAT_EVENT_KINDS.includes(ev.k)) return seatEventValid(ev);

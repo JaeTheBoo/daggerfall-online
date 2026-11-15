@@ -53,6 +53,7 @@ import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 import { dungeonStartDoorFor } from '../../src/systems/save/save.js';
 import { respawnFlavorText } from '../../src/systems/deathRespawn.js';
 import { SD_FIGHT_TEXT as FIGHT_WORDS } from '../../src/net/superDungeon/sdFightLink.js';
+import { servedGrant } from '../../src/systems/spoilHome.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ');
@@ -384,7 +385,7 @@ function receiptHost() {
   const grants = [];
   const env = {
     readSdReceipt, isSdRoom, modes: { sdRealmSlot: () => slot }, spoilsLevel, playerEntity: { level: 30 }, spoilsLock: (f) => Promise.resolve().then(f),
-    sdSpoilsPool: { grant: (o) => { grants.push(o); return true; } }, sdSpoilsDay, sdSpoilsList, SD_SPOILS_TEXT, _sdReceipts: new Map(),
+    sdSpoilsPool: { grant: (o) => { grants.push(o); return true; } }, sdSpoilsDay, sdSpoilsList, SD_SPOILS_TEXT, _sdReceipts: new Map(), servedGrant,
   };
   const body = `${fnOf('sdSpoilsReceipt')}\n${fnOf('grantSdSpoils')}\n${fnOf('sdReceiptsLeft')}\nreturn { sdSpoilsReceipt, sdReceiptsLeft };`;
   const api = new Function(...Object.keys(env), body)(...Object.values(env));

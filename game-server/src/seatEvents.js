@@ -20,6 +20,7 @@ import { swingFloorOf } from './seatHands.js';
 import { foeStrikers } from '../../src/systems/party/partyScale.js';
 import { eventKillFieldsOk, EVENT_STRIKERS_MAX, EVENT_HEALTH_MAX } from '../../src/net/eventKillLaw.js';
 import { exerted } from './poolDue.js';
+import { tributeOnKill } from './seatTribute.js';
 import { RENOWN_PARTY_COUNT_MAX } from '../../src/net/renown.js';
 
 /** The least time between two use events of one seat. */
@@ -434,8 +435,12 @@ export function tellKill(/** @type {any} */ seat, /** @type {any} */ f, unstruck
   if (!e) return;
   const t = Number.isInteger(f?.t) && f.t >= 0 ? f.t : 0;
   const l = Math.max(0, Math.trunc(Number(f?.entity?.level) || 0));
+  // a hunter's mark's kill is said as one: the mark's purse is paid on it (server/src/homeEarned.js)
+  const hm = f?.hunt === 1 || f?.rec?.street?.ownDrop === true ? { hm: 1 } : {};
+  // and what the seat's worn Tributes pay on it, which the home pays (seatTribute.js)
+  const tg = unstruck ? 0 : tributeOnKill(seat, f, l);
   const p = unstruck ? 1 : partyOfKill(seat, f, nowMs);
-  e.onEvent({ ci: seat.ci, k: 'kill', t, l, ...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}), ...eventOfKill(seat, f, unstruck, nowMs) });
+  e.onEvent({ ci: seat.ci, k: 'kill', t, l, ...hm, ...(tg > 0 ? { tg } : {}), ...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}), ...eventOfKill(seat, f, unstruck, nowMs) });
 }
 
 /**

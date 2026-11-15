@@ -34,6 +34,7 @@ import { compiledPass, parallelCompile } from '../../render/glProgram.js';   // 
 import { gateArchProfile } from '../../world/gate/gateModel.js';
 import { ONLINE_MINUTES_PER_MS, GATE_HEAL_ROWS_MAX, GATE_HEAL_WIRE_MAX } from '../../net/wire.js';   // WBX7: a soul trap's rounds on the shared world's clock; GATE-HEAL: the heal word's bounds
 import { spoilsLevel } from '../spoilsPool.js';   // AUDIT WBX S2: the spoils never rolled past the level the fight admitted
+import { spoilsNow } from '../../systems/spoilHome.js';
 import { bossBarModel, drawGateBossBar, BOSS_BAR_TEXT } from '../../ui/gate/gateBossBar.js';
 import { titleCardModel, drawGateTitleCard, TITLE_HOLD_MS } from '../../ui/gate/gateTitleCard.js';   // WB13e: the fight's beats, large
 import { marksCardModel, drawGateMarksCard } from '../../ui/gate/gateMarksView.js';   // WB9a: the night's marks over the screen as a fighter steps in
@@ -43,7 +44,7 @@ import { vanguardLine } from './gateVanguard.js';   // WB14c: the Vanguard's wor
 import { createGateFlame, flameOf, FLAME_I } from './gateFlame.js';   // WB14d: his Flame, the Sundering's second body
 import { createGateCaptive } from './gateCaptive.js';   // WB14f: the Captive - his body, his chains, his words
 import { hasPortent } from '../../net/gate/gateMods.js';   // WB14d: a Sundering night's own cards
-import { titheList } from '../../systems/gate/gateSpoils.js';   // WB14e: a Tithe-Imp's tithe, off its seed
+import { titheList, gateSpoilsList } from '../../systems/gate/gateSpoils.js';   // WB14e: a Tithe-Imp's tithe, off its seed
 import { TITHE_GOLD } from '../../world/gate/gateBoss.js';   // WB14e: its gold
 import { cueTargetPlaces } from '../../world/gate/gateBoss.js';   // GATE-MIX: a cue at its targets, thinned
 import { t } from '../../systems/textManager.js';   // WB14d: its words in the player's language (L10N4)
@@ -768,12 +769,17 @@ export function createGateCourt({
       if (!spoilsSaid && t >= s.fell.at + RECEIPT_WAIT_MS) { spoilsSaid = true; say(COURT_STRIKE_TEXT.noSpoils()); }
       return;
     }
+    // the home rolls them where it holds the rules: the burst waits for its answer, and a refusal throws nothing
+    const level = spoilsLevel(player()?.level ?? 1, claims.l);
+    const roll = spoilsNow('gate', r, () => gateSpoilsList(claims.c, level, claims));
+    if (roll === undefined) return;
     spewed = true;
+    if (!roll) return;
     const [x, z] = bossPlace(s, s.fell.at);
     const at = courtToDungeon(x, profileOf(s).bossH * 0.55, z), f = feet();   // his chest - WB8b: Colossal's stands higher
     const bearing = f ? Math.atan2(f[0] - at[0], f[2] - at[2]) : s.yaw;
     const keep = spoilsKeep(x, z);   // WB9f: on the floor of the court he fell in, never off its edge into the fire
-    if (spoils.spew({ day: s.day, seed: claims.c, level: spoilsLevel(player()?.level ?? 1, claims.l), at, bearing, acct: claims.s, keep, claims })) {   // WB12d: and the rite's ember   // AUDIT WBX S2: never past the level the fight admitted   // AUDIT WB A9: once a receipt - its day and account
+    if (spoils.spew({ day: s.day, seed: claims.c, level, at, bearing, acct: claims.s, keep, claims, roll })) {   // WB12d: and the rite's ember   // AUDIT WBX S2: never past the level the fight admitted   // AUDIT WB A9: once a receipt - its day and account
       say(claims.x === 'rite' ? COURT_STRIKE_TEXT.spilledRite() : COURT_STRIKE_TEXT.spilled());   // WBX3: and said to be theirs; AUDIT WB12d (D20): the rite's ember by its own
       addBurst(at, t, FX_KINDS.spoils, SPOILS_BURST_COLOR, keep.floorY);   // WB9f: his chest bursts in gold as they leave it
     }

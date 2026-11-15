@@ -28,6 +28,8 @@ import { gsGrantsOn } from './gsGrants.js';
 import { vaultFall, VAULT_FALL_PATH } from './fallSnap.js';
 import { vaultRenown } from './renownServed.js';
 import { vaultRoll } from './rollServed.js';
+import { vaultLost } from './lostSpoils.js';
+import { VAULT_LOST_PATH } from '../../src/net/realm/vaultWire.js';
 import {
   joinRealm,
   realmSaveTextOf,
@@ -109,6 +111,8 @@ export async function vaultDoor(ctx, env, path, request, read) {
   bytes = null; // the parsed body holds the saves now: the raw bytes go before any plan holds its own copies
   if (!body || typeof body !== 'object' || Array.isArray(body)) return refuse('body');
   if (!ctx.bucket) return refuse('no-storage');
+  // a floor's leftovers a home proved: the post's own answer, refusals and all (lostSpoils.js)
+  if (path === VAULT_LOST_PATH) return { status: 200, body: await vaultLost(ctx, body) };
   // the kills a home tells while a character's Renown is the server's (renownServed.js)
   if (path === VAULT_RENOWN_PATH) {
     const k = await vaultRenown(ctx, env, body);

@@ -16,6 +16,7 @@ import { SD_REM, SD_PILLARS } from '../../net/superDungeon/sdRemnant.js';
 import { readSdReceipt } from '../../net/superDungeon/sdReceipt.js';
 import { remnantPose } from './sdRemnant.js';
 import { spoilsLevel } from '../spoilsPool.js';
+import { spoilsNow } from '../../systems/spoilHome.js';
 import { sdSpoilsDay, sdSpoilsList, SD_SPOILS_TEXT } from '../../systems/superDungeon/sdSpoils.js';
 
 /** Its spoils leave it this long into its fall - its body still sinking, the cage of its chest above the floor
@@ -63,16 +64,18 @@ export function createSdSpoils({ link, pool, slot, receipt, level, feet = () => 
       const s = link?.state?.(), t = link?.now?.() ?? 0, here = slot();
       if (s?.fell && here != null && spewedFi !== s.fi && t >= s.fell.at + SD_SPEW_AT_MS) {
         const r = receipt(here), c = r ? readSdReceipt(r) : null;
-        if (c && c.d === here) {
+        const mine = !!c && c.d === here, lv = c ? spoilsLevel(level(), c.l) : 1;
+        // the home rolls them where it holds the rules: the burst waits for its answer, and a refusal throws nothing
+        const roll = mine ? spoilsNow('sd', r, () => sdSpoilsList(c.c, lv)) : undefined;
+        if (mine && roll !== undefined) {
           spewedFi = s.fi;
           const pose = remnantPose(s, s.fell.at + SD_SPEW_AT_MS);
           const [px, pz] = clearOfPillars(pose.x, pose.z, 0.3);   // AUDIT SD: never out of a pillar's inside
           const at = realmToDungeon(SD_ARENA.x + px, Math.max(SD_SPEW_LOW_M, SD_REM.h * SD_SPEW_CHEST - pose.sink), SD_ARENA.z + pz);
           const f = feet();
           const bearing = f ? Math.atan2(f[0] - at[0], f[2] - at[2]) : pose.yw;
-          const lv = spoilsLevel(level(), c.l);   // AUDIT WBX S2: never past the level the fight admitted
-          if (pool.spew({ day: sdSpoilsDay(c.d), seed: c.c, level: lv, at, bearing, acct: c.s, keep: SD_SPOILS_KEEP, roll: () => sdSpoilsList(c.c, lv) })) say(SD_SPOILS_TEXT.spilled);
-        } else if (saidFi !== s.fi && t >= s.fell.at + SD_RECEIPT_WAIT_MS && link.counted?.()) {
+          if (roll && pool.spew({ day: sdSpoilsDay(c.d), seed: c.c, level: lv, at, bearing, acct: c.s, keep: SD_SPOILS_KEEP, roll })) say(SD_SPOILS_TEXT.spilled);
+        } else if (!mine && saidFi !== s.fi && t >= s.fell.at + SD_RECEIPT_WAIT_MS && link.counted?.()) {
           saidFi = s.fi;
           say(SD_SPOILS_TEXT.none);
         }

@@ -134,7 +134,7 @@ test('AUDIT-D world host by source: the serpent queue\'s own guard, relay clock 
   assert.match(q, /nowS: relayNowS,/); assert.match(q, /store: _spoilsStore,/);
   assert.match(q, /onRecorded: \(data\) => \{\n\s+if \(data\?\.renown\?\.character !== characterIdOf\(playerEntity\)\) return;/);
   const g = w.slice(w.indexOf('function grantSerpentSpoils(entry) {'), w.indexOf('function grantSerpentSpoils(entry) {') + 1400);
-  assert.match(g, /spoilsLock\(\(\) => serpentSpoils\.grant\(/); assert.match(g, /owner: entry\.ch,/);
+  assert.match(g, /spoilsLock\(\(\) => servedGrant\(serpentSpoils, 'serpent', entry\.r, /); assert.match(g, /owner: entry\.ch,/);
   assert.match(w, /const serpentSpoils = createSpoilsPool\(\{[\s\S]{0,300}keys: SERPENT_SPOILS_KEYS,/);
   assert.ok(w.includes('onHanded: (rec) => serpentSpoils.adopt(rec), key: SERPENT_SPOILS_KEYS.store'));
   assert.ok(w.includes('onSlotSaved((characterId) => { try { serpentSpoils.saved(characterId);'));

@@ -481,9 +481,9 @@
   },
   {
     "name": "GEM2-the-floor-no-gem",
-    "file": "src/scenes/spoilsPool.js",
-    "old": "    ...gems,   // GEM2: the Warden's gem, after the card\n",
-    "new": "",
+    "file": "src/systems/gate/gateSpoils.js",
+    "old": "...card, ...gems, ember,",
+    "new": "...card, ember,",
     "tests": [
       "test/systems/item/wb5_gate_spoils.test.js"
     ]

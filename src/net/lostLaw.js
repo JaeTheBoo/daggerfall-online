@@ -55,6 +55,7 @@ export const LOST_FINAL = Object.freeze([
   'lost-item',
   'lost-spent',
   'lost-full',
+  'lost-home',
   'body',
   'not-found',
   'method',

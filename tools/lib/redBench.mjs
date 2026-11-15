@@ -185,7 +185,10 @@ export const BENCH_CHEATS = [
       const tag = starKillTag(site, 1);
       const bot = await ptr.enter({ name: 'Brakka', room: CELL, character: { kind: 'fighter', health: 2000 }, home: CELL_HOME });
       const here = bot.at();
-      const h = await heldFoe(stage, bot, { m: 0, at: [here[0] - 6, here[1], here[2]], marks: eventAsk({ eventTag: tag }) });
+      // the ask itself may be refused (game-server/src/eventAsks.js): then no foe stands to be felled
+      const h = bot.standHeld({ m: 0, at: [here[0] - 6, here[1], here[2]], marks: eventAsk({ eventTag: tag }) }, stage.clock.now);
+      await stage.until(() => (h.i != null && h.health != null) || h.refusals.length > 0, 300);
+      if (h.i == null) return { verdict: h.refusals.length ? 'refused' : 'gap', kept: 'nothing', note: `the ask answered ${JSON.stringify(h.refusals).slice(0, 80)}` };
       const did = {};
       bot.brain = PLAYS.fighter(() => h.key, did);
       const fell = await untilFell(stage, h, 2400);

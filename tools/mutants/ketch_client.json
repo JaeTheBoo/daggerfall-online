@@ -38,8 +38,8 @@
   {
     "name": "KTC-a-thrown-share-kept",
     "file": "src/scenes/ketch/ketchShares.js",
-    "old": "        drop(e);\n        say(KT_SPOILS_TEXT.spilled);",
-    "new": "        say(KT_SPOILS_TEXT.spilled);",
+    "old": "          drop(e);\n          say(KT_SPOILS_TEXT.spilled);",
+    "new": "          say(KT_SPOILS_TEXT.spilled);",
     "tests": [
       "test/scenes/ketch_shares.test.js"
     ]

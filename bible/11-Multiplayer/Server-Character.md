@@ -828,7 +828,7 @@ uses its referees counted, and the pupil state it verified.
 | `join { n }` | once, when the seat stands on its record | the seat of nonce `n` plays the character |
 | `leave { n }` | when a seat that joined leaves, after its last uses | that seat plays it no more |
 | `pupil { pl, ml }` | from the relay, when it answers the game server's ask for the seat with a state the home did not take last | the seat's owed level and its mentor's, 0 for none (Mentor mode) |
-| `kill { t, l }` | at once | a foe the seat is credited with: its kind and its level |
+| `kill { t, l, hm, tg }` | at once | a foe the seat is credited with: its kind and its level, `hm` 1 for a hunter's mark, and `tg` the gold its worn Tributes pay (Spoils) |
 | `death` | at once | the seat's count calls its death, or under `GS_RISE=refuse` calls a refused rise dead again, under `GS_VITALS=enforce` only (A death's toll) |
 | `raised` | at once | a dead count rises by a Resurrect the server heard, under `GS_VITALS=enforce` only |
 
@@ -1588,6 +1588,70 @@ are the page's.
 | --- | --- |
 | `quests: <id> <mode> took <script> on roll N: gold {...}, pieces N` | The home kept a take. |
 | `quests: <id> <mode> take of <script> on roll N refused: <why>` | `stale`, `held`, `again`, `full` or `seed`. |
+
+## Spoils
+
+The home decides what a boss's or an event's spoils are (`src/net/realm/spoilBook.js`, `server/src/homeSpoils.js`).
+The pools it serves are a gate's, a town's thanks, a staff event's, the dragon's, a serpent's, the Hour's and a
+star's. It keeps a spoils book on the held clock (`sb`).
+
+**A receipt.** Where the home holds the rules (claims `log` or `on`), the page hands its home the relay's receipt in
+a `spoil` frame (`src/systems/spoilHome.js`). The home checks the signature with the relay's own key
+(`GATE_SIGNING_KEY`) and that the receipt names its player. The judge rolls the pool's own list
+(`SPOIL_ROLL_KIND`, `game-server/src/spoilRolls.js`) on the receipt's seed, at the level the home holds and no
+higher than the receipt's. The home books one slot for each thing rolled, and the page shows the list it is given.
+The same receipt asked again answers what is left of that one roll. A receipt spent answers nothing.
+
+**Pieces and gold.** A piece whose print an open slot holds is proved when it arrives, whatever kind the page names,
+and a stacking kind by its count. Spoils gold is the gain kind `spoil` with its slot's key (`spoilGold`), paid no
+more than the slot holds (`left`). Spoils gold with no key is paid nothing under `on`.
+
+**Rewards.** A bounty's or a hunter's mark's purse (`bounty`), a contract's pay (`contract`) and a deed's gold
+(`deed`: a Tribute power's, a revenant errand's haul, keyed `errand`) are paid the same way, only out of a slot the
+home rolled, by its key (`ROLLED_KINDS`). Under `log` such a claim is paid whole and counted as `log-` and the kind,
+`-left`. Under `on` a claim of these kinds that no roll holds is paid nothing.
+
+**A Tribute.** The game server says what the seat's worn Tributes pay on each kill it credits (`tg`,
+`game-server/src/seatTribute.js`), a whole number past 0. Under `on` the home pays it on the kill, with the batch's
+coin, and tells it in the change (`tg`), and the page says "Tribute: N gold." and adds none of its own. A `deed`
+claim with no key is then paid nothing. A kill told while the home holds no character keeps its Tribute for the next
+checkout. Under `log` the home keeps the told gold in the book (`tp`) and the page claims it: a claim is paid out of
+`tp`, and one that finds none is paid whole and counted. Nothing waits.
+
+**Earned rewards.** A board's bounty and a hunter's mark have no receipt (`SPOIL_EARNED`). The home keeps the kills
+the game server tells it in the book (`k`, `src/net/realm/spoilKills.js`): only kills of beasts a board posts, one row
+for a kind's kills on one game day. A row goes once no posting it could earn may still be claimed, once its mark's
+week and the next have turned, or once spent. The judge decides from the board's own law what the named id is worth
+and which kills earn it (`game-server/src/earnedRolls.js`). It spends them and books the roll by the notice slot or
+the mark's week (`server/src/homeEarned.js`, Bounty-Boards.md). Under `on` an ask no kill earned yet is kept, in
+memory, and answered when a kill that earns it is told. Under `log` it is refused, counted, and the page pays its own.
+
+**A floor's leftovers.** What a gate's court or an Hour's floor still holds as the player leaves goes to the Lost
+and Found through the home (`lost` frame, `server/src/homeLost.js`). The page sends the floor's receipt with the
+pieces. The home checks the receipt (`sign`, `acct`), that the floor is the receipt's own (`day`), and that each
+piece is an open slot of its roll (`source`). It sends them by the vault and spends them from the book, so none
+also comes to the pack. A repeat of a send that landed is answered from the post alone. Under `log` a refusal is
+counted as `log-lost-` and its name and answers `off`, and the page sends its own. A Redoubt's floor and a floor
+kept from an earlier sitting are not the home's: with `LOST_SPOILS=home` their pieces go to the pack.
+
+**Refusals.** A forged, expired or unsigned receipt is `sign`. Another account's is `acct`, and one spent is
+`spent`. Under `on` the page then shows nothing, never its own roll. Under `log` the home counts the refusal as
+`log-spoil-` and its name, and answers `off`. A home with no receipt key or no judge answers `off`, and the page
+rolls its own. A receipt the home did not answer is asked again while the session lasts, the wait doubling from 2
+seconds to a minute.
+
+**What is not the home's yet.** One receipt is spent once a character, not once an account. A town's thanks count
+the town held as the page says (`hd`). Spoils kept for another character than the one standing are the page's roll.
+The sky ketch's share is served where its device kept the receipt. An elite gate's spoils, a Tithe-Imp's tithe and a
+legend's purse on the Eltheric Ocean are the page's roll, so under `on` their pieces and gold are paid nothing.
+
+| Line | When |
+| --- | --- |
+| `spoils: <id> <mode> <pool> rolled at level N: N things` | The home booked a receipt's roll. |
+| `spoils: <id> <mode> <pool> receipt refused: <why>` | A forgery, a lapsed receipt or another account's. |
+| `spoils: <id> <mode> <pool> <reward> refused: <why>` | A bounty or a mark no kill earned, spent, or out of its law. |
+| `spoils: <id> <mode> <pool> lost: N pieces to the post, N new` | The home sent a floor's leftovers. |
+| `spoils: <id> <mode> <pool> lost refused: <why>` | A floor's send with a piece the roll does not hold, or not its receipt's. |
 
 ## The modes
 

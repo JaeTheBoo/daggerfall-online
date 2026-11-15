@@ -15,6 +15,7 @@ export function ptrProcess() {
   process.env.GS_PLACES ??= 'on';
   // and a cell's body on its character's own pace, a journey's only while one stands (game-server/src/cellPace.js)
   process.env.GS_CELL_PACE ??= 'own';
+  process.env.GS_EVENT_ASKS ??= 'server';
 }
 
 /**

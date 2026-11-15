@@ -646,7 +646,7 @@
   },
   {
     "name": "WB12d-the-rite-alone-paid-full-spoils",
-    "file": "src/scenes/spoilsPool.js",
+    "file": "src/systems/gate/gateSpoils.js",
     "old": "if (claims?.x === 'rite') return [{ kind: 'item', item: sigilStone(), tier: SIGIL_TIER, record: flat() }];",
     "new": "",
     "tests": [
@@ -655,7 +655,7 @@
   },
   {
     "name": "WB12d-r-unpaid",
-    "file": "src/scenes/spoilsPool.js",
+    "file": "src/systems/gate/gateSpoils.js",
     "old": "...(claims?.r === 1 ? [{ ...ember, item: sigilStone() }] : []),",
     "new": "",
     "tests": [
@@ -664,7 +664,7 @@
   },
   {
     "name": "WB12d-the-gold-s-dress-moved-by-r",
-    "file": "src/scenes/spoilsPool.js",
+    "file": "src/systems/gate/gateSpoils.js",
     "old": "...(claims?.r === 1 ? [{ ...ember, item: sigilStone() }] : []),",
     "new": "...(claims?.r === 1 ? [{ ...ember, item: sigilStone(), record: flat() }] : []),",
     "tests": [
@@ -3069,7 +3069,7 @@
   },
   {
     "name": "AUDIT-WB12d-T-spoils-rite-ember-unglowing",
-    "file": "src/scenes/spoilsPool.js",
+    "file": "src/systems/gate/gateSpoils.js",
     "old": "if (claims?.x === 'rite') return [{ kind: 'item', item: sigilStone(), tier: SIGIL_TIER, record: flat() }];",
     "new": "if (claims?.x === 'rite') return [{ kind: 'item', item: sigilStone(), tier: 'common', record: flat() }];",
     "tests": [

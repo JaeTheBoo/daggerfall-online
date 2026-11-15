@@ -42,7 +42,8 @@ black circle on both maps (`src/ui/bounty/bountyMapMark.js`); green is the party
 3. *Counted* as bodies fall; a beast lost to a cull or a reload is no kill, and only what is left stands again.
 4. *Two groups*: an open pack of 6 to 8 is hunted as two halves, the second at its own spot on the pixel once the
    hunter is within 150 m.
-5. *Paid* on the last kill: gold, the piece, and a payday notice queued until no window holds the screen.
+5. *Paid* on the last kill: gold, the piece, and a payday notice queued until no window holds the screen. Where a
+   character's home holds the rules, the purse and the piece are its roll (The server's word, below).
 6. *In the journal* as a side quest with its clock, the kills, the place and the last way named; **Abandon** (pressed
    twice) and, in a party, **Share** (`src/systems/bounty/bountyJournal.js`).
 
@@ -70,6 +71,17 @@ header and the Standing page, online and for registered accounts only.
 beast of the reader's tier, the same at every board, an elite raid leader with the week's two boss traits. Slain, it
 pays three full packs' purse and a mounted trophy, never kit; one a week per character. Anyone who sees it reads its
 name; only the hunter is paid.
+
+**The server's word.** Where a character's home holds the rules (claims `log` or `on`), a bounty's or a mark's purse
+and piece are the home's (`server/src/homeEarned.js`). The home keeps the kills the game server tells it. The page
+names the bounty's id with its pack's size and purse. The judge rebuilds the posting from the id over the land's own
+wild, read off its own maps as the page reads them (`game-server/src/earnedRolls.js`): the beast is the posting's, the
+size must be the id's own, the purse is held to the posting's, and the level and the day must fit.
+
+A kill of that beast from the day before the posting's on earns it and is spent. A mark needs a kill of the week's
+beast that the game server stood as the mark (`hm`), made in its week. Each pays once: a bounty by its notice slot, a mark by its
+week. Under `on` an ask whose kill the home has not heard is kept, and answered when the kill comes; a bounty no kill
+earned pays nothing. Under `log` it is counted and the page pays its own.
 
 **Trophies** (`src/net/trophyLaw.js` `TROPHY_TEMPLATE` 601). The beast's front frame on a dark wooden shield with a
 brass plate, hung in a home as its own mount (`src/scenes/decor/trophyArt.js`).
@@ -113,6 +125,7 @@ and Bane of the Deep at 10 and 40 Sea Serpents.
 - `test/net/bayleftsea_bounty.test.js` - boards near the Bay's edge
 - `test/systems/revenant/lairworld.test.js` - boards past the Bay
 - `test/systems/quarryworld.test.js` - the land's wild per tier
+- `test/tooling/playtour_spoils.test.js` - a bounty and a mark paid by the home under claims, and the cheats refused
 - `test/server/huntersmark_service.test.js`, `test/scenes/huntersmark_client.test.js`,
   `test/systems/huntersmark_trophies.test.js`, `test/scenes/huntersmark2_wire.test.js` - rank, mark, trophies, wire
 
@@ -120,3 +133,4 @@ and Bane of the Deep at 10 and 40 Sea Serpents.
 
 - FLAGGED: the fixed-city bench (`scenes/exterior.js`) stands no town panel, so it has no bounty board, rank or marks.
 - Two mates who take the same week's mark each stand their own copy.
+- Under claims `on`, a mate who landed no killing blow on the pack is paid nothing for the party's clear.

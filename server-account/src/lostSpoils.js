@@ -72,6 +72,24 @@ export const lostLeftBy = (/** @type {{ kind: string }} */ kill, /** @type {any}
   !isGunTemplate(item?.templateIndex) &&
   ((item?.gilded == null && item?.rarity !== GILDED) || item?.gilded === LOST_GILDED[kill.kind]);
 
+/** Whether a page's own send is refused (`lost-home`): LOST_SPOILS=home, where the character's home proves each
+ *  piece against the spoils the server rolled and sends it by the vault (vaultLost). The default, `page`, takes it. */
+export const lostByHome = (/** @type {any} */ env) => env?.LOST_SPOILS === 'home';
+
+/**
+ * The homes' send (server/src/homeLost.js): `{ player, day, pieces }`, each piece proved by the home, for `player`'s
+ * account. Answers as mailLostSpoils does, or `body`, or `post-needs-account` for a guest's. `there`: pieces the home
+ * no longer holds open, answered yes only where the post already has every one (a send whose answer was lost).
+ * @param {{ db: any, nowS: number }} ctx @param {any} body
+ */
+export async function vaultLost(ctx, body) {
+  const player = typeof body?.player === 'string' && body.player.length <= 128 ? body.player : null;
+  const row = player ? await ctx.db.prepare('SELECT id, handle FROM players WHERE id = ?1').bind(player).first() : null;
+  if (!row) return { error: 'body' };
+  if (!row.handle) return { error: 'post-needs-account' };
+  return mailLostSpoils(ctx, row, { day: body.day, pieces: body.pieces, onlyThere: body.there === true });
+}
+
 /** The kill's row for this account, as the service recorded it: its `at`, or null. A Redoubt's only where it paid. */
 async function killAt(db, account, kill) {
   const row =
@@ -90,11 +108,11 @@ async function killAt(db, account, kill) {
  * A FLOOR'S LEFTOVERS INTO THE POST: `{ day, pieces: [{ i, item }] }` - `day` the spoils pool's key for the receipt
  * (lostLaw.js lostKillOf), each piece its place and its item. Answers `{ ok, sent, kept }` (`sent` written now, `kept`
  * every piece asked, now or before), or a refusal: `lost-pieces` (not a send's shape), `lost-item` (an item the law
- * refuses - `i` which), `lost-no-kill`, `lost-spent`, `lost-full` (the account's waiting pieces past LOST_WAITING_MAX).
- * @param {{ db: any, nowS: number }} ctx @param {any} reader the session's player row
- * @param {{ day?: unknown, pieces?: unknown }} body
+ * refuses - `i` which), `lost-no-kill`, `lost-spent`, `lost-full` (the account's waiting pieces past LOST_WAITING_MAX),
+ * `lost-not-there` (`onlyThere` asked and a piece not in the post).
+ * @param {{ db: any, nowS: number }} ctx @param {any} reader the session's player row @param {{ day?: unknown, pieces?: unknown, onlyThere?: boolean }} body
  */
-export async function mailLostSpoils({ db, nowS }, reader, { day, pieces } = {}) {
+export async function mailLostSpoils({ db, nowS }, reader, { day, pieces, onlyThere = false } = {}) {
   const kill = lostKillOf(day);
   if (!kill) return { error: 'lost-pieces' };
   const asked = lostPiecesOf(pieces);
@@ -110,6 +128,7 @@ export async function mailLostSpoils({ db, nowS }, reader, { day, pieces } = {})
   const there = new Set(had.map((r) => r.batch));
   const fresh = asked.pieces.filter((p, k) => !there.has(batches[k]));
   if (!fresh.length) return { ok: true, sent: 0, kept: asked.pieces.length };
+  if (onlyThere) return { error: 'lost-not-there' };
   const at = await killAt(db, reader.id, kill);
   if (at == null) return { error: 'lost-no-kill' };
   if (at < nowS - LOST_WINDOW_S) return { error: 'lost-spent' };

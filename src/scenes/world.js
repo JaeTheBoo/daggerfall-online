@@ -487,6 +487,7 @@ import { sdScoreSongs, createHourScore, sdScorePlace, SD_SCORE_SILENCE } from '.
 import { createSpireScoreHost } from '../systems/eliteGates/egScore.js';   // EG-G2: the Spire's own score (Elite-Gates.md section 26)
 import { egHallFog } from '../world/eliteGates/egHall.js';   // EG-G2: the Spire's haze, its sky's gain (EG-LOOK: its band's own)
 import { createSpoilsPool, spoilsStore, recoverSpoils, spoilsLevel, spoilsLock, SPOILS_TEXT, SPOILS_SPENT_RESEND_MS } from './spoilsPool.js';   // STAR7: the spoils' one lock, the pool's own home
+import { servedGrant, spoilGold } from '../systems/spoilHome.js';   // a receipt's spoils, rolled by the server where a home holds the rules
 import { breachBookFor, BREACH_BOOK_TEXT } from '../systems/breachBook.js';   // WB12c: the first ember brings the Guild's book
 import { bossPlace } from '../world/gate/gateBoss.js';   // AUDIT WBX F3: where he fell - a charge's head, a leap's flight - frozen by the link's fold   // WB5: a fallen boss's spoils, spewed, glowing and taken
 import { itemIconColor32 } from '../ui/item/itemIconColor32.js';   // WBX3: a spoil's own picture on the court's floor
@@ -21923,7 +21924,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  dungeon context's door as any foe's blow is. */
   /** WB5: a spoil into the pack - the gold to the purse, an item to the items (the one door the spew, the gather and
    *  a crash's recovery all take). */
-  const takeSpoil = (p) => { if (p.kind === 'gold') addGoldPieces(playerEntity, p.gold, 'spoil'); else if (p.item) addItem(playerEntity.items, p.item); };
+  const takeSpoil = (p) => { if (p.kind === 'gold') addGoldPieces(playerEntity, p.gold, spoilGold(p)); else if (p.item) addItem(playerEntity.items, p.item); };
   /** WB12c: a breach's spoil into the pack - and the first ember brings On the Burning Doors (systems/breachBook.js).
    *  SERPENT-SET: a serpent's hoard pays the gate's embers too, and takes its spoils by this door - a first ember won at
    *  sea brings the book as a breach's does. */
@@ -22022,7 +22023,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   function grantSpoilsOutside(r) {
     const c = readReceipt(r);
     if (!c || !spoilsPool || modes?.gateArenaDay?.() === c.d) return;
-    spoilsLock(() => spoilsPool.grant({ day: c.d, seed: c.c, level: spoilsLevel(playerEntity.level ?? 1, c.l), acct: c.s, claims: c, text: c.x === 'rite' ? SPOILS_TEXT.rite : SPOILS_TEXT.granted }))   // AUDIT WBX S2: never past the level the fight admitted; WB12d: the rite's ember
+    spoilsLock(() => servedGrant(spoilsPool, 'gate', r, { day: c.d, seed: c.c, level: spoilsLevel(playerEntity.level ?? 1, c.l), acct: c.s, claims: c, text: c.x === 'rite' ? SPOILS_TEXT.rite : SPOILS_TEXT.granted }))   // AUDIT WBX S2: never past the level the fight admitted; WB12d: the rite's ember
       .catch((e) => console.warn('[gate] spoils', e?.message ?? e));
   }
   /** RAID4b: A TOWN'S THANKS, off a receipt the relay signed at the cleanse - AUDIT RAID R4: given when the account
@@ -22033,9 +22034,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   function grantRaidSpoils(entry) {
     const c = readRaidReceipt(entry?.r);
     if (!c) return;
-    const level = Math.max(1, Math.floor(Number(entry.lv) || playerEntity.level || 1));
-    spoilsLock(() => raidSpoils.grant({ day: raidSpoilsDay(c.w), acct: c.s, roll: () => raidSpoilsList(c.c, level, c.y, typeof entry.hd === 'boolean' ? entry.hd : raidWasHeld(c.w)), text: RAID_SPOILS_TEXT.granted,
-      owner: entry.ch, kept: RAID_SPOILS_TEXT.kept(entry.nm) }))   // AUDIT WORLD-EVENTS L3-14: held as the receipt came, for the character that fought (`hd`)
+    const level = Math.max(1, Math.floor(Number(entry.lv) || playerEntity.level || 1)), held = typeof entry.hd === 'boolean' ? entry.hd : raidWasHeld(c.w);
+    spoilsLock(() => servedGrant(raidSpoils, 'raid', entry.r, { day: raidSpoilsDay(c.w), acct: c.s, roll: () => raidSpoilsList(c.c, level, c.y, held), text: RAID_SPOILS_TEXT.granted,
+      owner: entry.ch, kept: RAID_SPOILS_TEXT.kept(entry.nm) }, held))   // AUDIT WORLD-EVENTS L3-14: held as the receipt came, for the character that fought (`hd`)
       .catch((e) => console.warn('[raid] spoils', e?.message ?? e));
   }
   /** SERPENT1: THE OLD COIL'S HOARD, off a receipt the relay signed at the kill - given when the account service says
@@ -22052,18 +22053,18 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT SD II (L1 F4, L5 C2): a receipt for the Hour I stand in waits for its throw WHICHEVER link handed it - the
     // hub's (my realm's socket blinking at the kill) went straight into the pack, and the floor then said "No spoils"
     if (modes?.sdRealmSlot?.() === c.d) { _sdReceipts.set(c.d, r); return; }
-    grantSdSpoils(c);
+    grantSdSpoils(c, r);
   }
   /** Its spoils straight into the pack - once a receipt and account (the pool refuses one already thrown or given). */
-  function grantSdSpoils(c) {
+  function grantSdSpoils(c, r) {
     const level = spoilsLevel(playerEntity.level ?? 1, c.l);
-    spoilsLock(() => sdSpoilsPool.grant({ day: sdSpoilsDay(c.d), acct: c.s, roll: () => sdSpoilsList(c.c, level), text: SD_SPOILS_TEXT.granted }))
+    spoilsLock(() => servedGrant(sdSpoilsPool, 'sd', r, { day: sdSpoilsDay(c.d), acct: c.s, roll: () => sdSpoilsList(c.c, level), text: SD_SPOILS_TEXT.granted }))
       .catch((e) => console.warn('[sd] spoils', e?.message ?? e));
   }
   /** AUDIT SD: OUT OF THE REALM, a receipt kept for a burst that never came (left before it - the way back, a death, the
    *  Hour's end) is its spoils straight into the pack, not a week's wait for the hub's next hello. */
   function sdReceiptsLeft() {
-    for (const r of _sdReceipts.values()) { const c = readSdReceipt(r); if (c) grantSdSpoils(c); }
+    for (const r of _sdReceipts.values()) { const c = readSdReceipt(r); if (c) grantSdSpoils(c, r); }
     _sdReceipts.clear();
   }
   function grantSerpentSpoils(entry) {
@@ -22073,7 +22074,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const level = spoilsLevel(entry.ch === characterIdOf(playerEntity) ? playerEntity.level ?? 1 : Number(entry.lv) || c.l || 1, c.l);
     // AUDIT SERPENT D6: its promise is the carrier's - a grant that fails leaves the receipt unsettled, asked again
     const boss = serpentBossById(c.b);
-    return spoilsLock(() => serpentSpoils.grant({ day: serpentSpoilsDay(c.d), acct: c.s, roll: () => serpentSpoilsList(c.c, level, c.x), text: SERPENT_SPOILS_TEXT.granted(boss),
+    return spoilsLock(() => servedGrant(serpentSpoils, 'serpent', entry.r, { day: serpentSpoilsDay(c.d), acct: c.s, roll: () => serpentSpoilsList(c.c, level, c.x), text: SERPENT_SPOILS_TEXT.granted(boss),
       owner: entry.ch, kept: SERPENT_SPOILS_TEXT.kept(entry.nm, boss) }));
   }
   /** WB5: THE CRASH'S DOOR (scenes/spoilsPool.js recoverSpoils) - asked once for each character that stands up in this

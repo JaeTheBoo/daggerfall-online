@@ -957,6 +957,32 @@ export function createHomeSession({
       return f.ok === true ? f : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused', ...(Number.isSafeInteger(f.n) ? { n: f.n } : {}) };
     },
     /**
+     * A relay's receipt handed to the home for its spoils (net/realm/spoilBook.js). Answers `{ ok: true, s, ls }`, the
+     * receipt's id and the list the game server rolled, or `{ ok: false, why }` as `gain` does.
+     * @param {{ p: string, r: string, hd?: number }} word
+     */
+    async spoil(word) {
+      if (lost || !link) return { ok: false, why: 'offline' };
+      const q = ++gainN;
+      link.send({ t: 'spoil', q, ...word });
+      const f = await waitFor((/** @type {any} */ g) => g.t === 'spoiled' && g.q === q, HOME_ANSWER_MS, true);
+      if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
+      return f.ok === true && Array.isArray(f.ls) ? { ok: true, s: f.s, ls: f.ls } : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+    },
+    /**
+     * A floor's leftovers handed to the home for the Lost and Found (server/src/homeLost.js), with the receipt whose
+     * roll they are. Answers `{ ok: true, sent, kept }` or `{ ok: false, why }` as `spoil` does.
+     * @param {{ p: string, r: string, day: unknown, pieces: any[] }} word
+     */
+    async leftovers(word) {
+      if (lost || !link) return { ok: false, why: 'offline' };
+      const q = ++gainN;
+      link.send({ t: 'lost', q, ...word });
+      const f = await waitFor((/** @type {any} */ g) => g.t === 'losted' && g.q === q, HOME_ANSWER_MS, true);
+      if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
+      return f.ok === true ? { ok: true, sent: f.sent, kept: f.kept } : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+    },
+    /**
      * A portal the character opened, told to the home (net/realm/leapLaw.js): the far end's map pixel, with the
      * count of the last save taken before the stone was spent (`n`, which a second ask hands back), so the home
      * takes the stone out of a save that old. Answers `{ ok, n }`, or `{ ok: false, why, n }`.
