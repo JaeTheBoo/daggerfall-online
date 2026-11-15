@@ -217,7 +217,8 @@ test('SIGIL1 the drink and the words: the weapon in my hand drinks the Renown XP
 test('SIGIL1 the item field: a sigil rides a won item across the wire as a copy, and a forged one is no item at all (mutants: the field undeclared)', () => {
   assert.deepEqual(validItemField('sigil', { power: 5, party: 2, xp: 10 }), { power: 5, party: 2, xp: 10 });
   assert.equal(validItemField('sigil', { power: 50, party: 2, xp: 10 }), undefined);
-  const sword = { templateIndex: 120, group: 'Weapons', name: 'Longsword', material: 0, value: 1, rarity: 'magic', affixes: [], sigil: { power: 5, party: 2, xp: 10 } };
+  // a Magic piece as a producer mints it: one line in its band (the item law loads with the realm's acts)
+  const sword = { templateIndex: 120, group: 'Weapons', name: 'Longsword', material: 0, value: 1, rarity: 'magic', affixes: [{ id: 'damage', value: 8 }], sigil: { power: 5, party: 2, xp: 10 } };
   const got = validLootItem(sword);
   assert.deepEqual(got.sigil, { power: 5, party: 2, xp: 10 });
   assert.notEqual(got.sigil, sword.sigil, 'a copy, never the sender\'s record');
