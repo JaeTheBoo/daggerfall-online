@@ -5112,7 +5112,9 @@
  },
  "climb": {
   "7853f773f540": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven"
@@ -5185,7 +5187,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -5316,7 +5317,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -5663,7 +5663,6 @@
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -5804,7 +5803,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -6126,7 +6124,9 @@
   ],
   "9c9cd1cb3fa1": [
    "dagger_mithril_l",
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven",
@@ -6233,7 +6233,6 @@
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -6374,7 +6373,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -6696,7 +6694,9 @@
   ],
   "fcdcfc6301cf": [
    "dagger_mithril_l",
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven",
@@ -6705,7 +6705,10 @@
   ]
  },
  "dance": {
-  "194280081d0e": [],
+  "194280081d0e": [
+   "day_gown_drape",
+   "long_skirt"
+  ],
   "f05790f01427": [
    "belt",
    "boots",
@@ -6714,7 +6717,6 @@
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
-   "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
@@ -6729,7 +6731,6 @@
    "hair_short_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
-   "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
    "plain_robes",
@@ -6750,7 +6751,9 @@
  },
  "death": {
   "ae38a231f726": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "sheath_dagger_adamantium_l",
    "shield_tower_steel",
@@ -6873,7 +6876,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -7014,7 +7016,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -7361,7 +7362,10 @@
   ]
  },
  "drink": {
-  "c2b3569358ad": [],
+  "c2b3569358ad": [
+   "day_gown_drape",
+   "long_skirt"
+  ],
   "cfb1951fe70d": [
    "belt",
    "boots",
@@ -7370,7 +7374,6 @@
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
-   "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
@@ -7385,7 +7388,6 @@
    "hair_short_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
-   "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
    "plain_robes",
@@ -7521,7 +7523,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -7662,7 +7663,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -8008,7 +8008,9 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "sheath_dagger_adamantium_l",
    "shield_tower_steel",
@@ -8026,7 +8028,6 @@
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
-   "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
@@ -8041,7 +8042,6 @@
    "hair_short_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
-   "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
    "plain_robes",
@@ -8059,7 +8059,10 @@
    "tights",
    "vest"
   ],
-  "a7dd9e873ceb": []
+  "a7dd9e873ceb": [
+   "day_gown_drape",
+   "long_skirt"
+  ]
  },
  "guard": {
   "3392db89e4ae": [
@@ -8762,7 +8765,9 @@
  },
  "gunreload": {
   "7f7c811c7bc3": [
-   "loin_panels"
+   "day_gown_drape",
+   "loin_panels",
+   "long_skirt"
   ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
@@ -8832,7 +8837,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -8963,7 +8967,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -9068,7 +9071,9 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "slung_shield_buckler_dwarven"
   ],
@@ -9140,7 +9145,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -9271,7 +9275,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -9496,7 +9499,9 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
-   "loin_panels"
+   "day_gown_drape",
+   "loin_panels",
+   "long_skirt"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9566,7 +9571,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -9697,7 +9701,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -9802,7 +9805,9 @@
  },
  "gunwalk": {
   "590a085e4006": [
-   "loin_panels"
+   "day_gown_drape",
+   "loin_panels",
+   "long_skirt"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -9872,7 +9877,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -10003,7 +10007,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -10108,7 +10111,9 @@
  },
  "hang": {
   "8c1599982389": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven"
@@ -10181,7 +10186,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -10312,7 +10316,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -10558,7 +10561,10 @@
   ]
  },
  "hold": {
-  "80579ff5850c": [],
+  "80579ff5850c": [
+   "day_gown_drape",
+   "long_skirt"
+  ],
   "b2e42ffc1286": [
    "belt",
    "boots",
@@ -10567,7 +10573,6 @@
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
-   "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
@@ -10582,7 +10587,6 @@
    "hair_short_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
-   "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
    "plain_robes",
@@ -10671,7 +10675,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -10807,7 +10810,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -11040,7 +11042,9 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven"
@@ -11115,7 +11119,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -11251,7 +11254,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -11484,7 +11486,9 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven"
@@ -11492,7 +11496,9 @@
  },
  "horsewalk": {
   "70b676917710": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven"
@@ -11565,7 +11571,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -11701,7 +11706,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -11936,7 +11940,9 @@
  },
  "hurt": {
   "d70800b47753": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven",
@@ -12031,7 +12037,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -12172,7 +12177,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -12561,7 +12565,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -12692,7 +12695,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -12868,7 +12870,9 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven"
   ]
@@ -12942,7 +12946,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -13073,7 +13076,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -13184,7 +13186,9 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "staff_daedric"
   ]
  },
@@ -13278,7 +13282,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -13419,7 +13422,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -13708,7 +13710,9 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven",
@@ -13810,7 +13814,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -13941,7 +13944,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -14117,14 +14119,18 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "staff_daedric"
   ],
   "977d439dfd97": [
@@ -14195,7 +14201,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -14326,7 +14331,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -14446,7 +14450,6 @@
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
-   "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
@@ -14461,7 +14464,6 @@
    "hair_short_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
-   "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
    "plain_robes",
@@ -14480,12 +14482,17 @@
    "tights",
    "vest"
   ],
-  "dbfe10da5e71": []
+  "dbfe10da5e71": [
+   "day_gown_drape",
+   "long_skirt"
+  ]
  },
  "jump": {
   "30c6916ff8c9": [
    "dagger_mithril_l",
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven",
@@ -14590,7 +14597,6 @@
    "dagger_steel",
    "dagger_steel_l",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -14731,7 +14737,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -15061,7 +15066,6 @@
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
-   "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
@@ -15076,7 +15080,6 @@
    "hair_short_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
-   "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
    "plain_robes",
@@ -15094,10 +15097,16 @@
    "tights",
    "vest"
   ],
-  "fac77681811a": []
+  "fac77681811a": [
+   "day_gown_drape",
+   "long_skirt"
+  ]
  },
  "lean_cane": {
-  "0bbe3e9b965e": [],
+  "0bbe3e9b965e": [
+   "day_gown_drape",
+   "long_skirt"
+  ],
   "be63c05ff1ac": [
    "belt",
    "boots",
@@ -15106,7 +15115,6 @@
    "casual_dress",
    "casual_dress_drape",
    "day_gown",
-   "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
@@ -15121,7 +15129,6 @@
    "hair_short_cloaked",
    "hair_tails",
    "hair_tails_cloaked",
-   "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
    "plain_robes",
@@ -15146,7 +15153,9 @@
  },
  "mantle": {
   "550cfaf8ba65": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven"
@@ -15219,7 +15228,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -15350,7 +15358,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -15597,7 +15604,9 @@
  },
  "march": {
   "85f67ae39cb3": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "shield_tower_steel",
    "sword_orcish_short"
   ],
@@ -15679,7 +15688,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -15810,7 +15818,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -16078,7 +16085,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -16219,7 +16225,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -16401,7 +16406,9 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_dagger_adamantium_l",
    "staff_daedric",
    "sword_orcish_short"
@@ -16502,7 +16509,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -16633,7 +16639,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -16735,12 +16740,16 @@
    "wrap_plated"
   ],
   "4a8723633048": [
-   "loin_panels"
+   "day_gown_drape",
+   "loin_panels",
+   "long_skirt"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven"
   ],
@@ -16812,7 +16821,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -16943,7 +16951,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -17189,7 +17196,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -17320,7 +17326,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -17497,14 +17502,18 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_crossbow_silver_round",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven"
@@ -17577,7 +17586,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -17708,7 +17716,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -17958,7 +17965,9 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven"
   ],
@@ -18030,7 +18039,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -18161,7 +18169,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -18407,7 +18414,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -18538,7 +18544,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -18715,14 +18720,18 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
+   "day_gown_drape",
    "loin_panels",
+   "long_skirt",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_dwarven"
   ]
  },
  "play_flute": {
   "72e8db036753": [
-   "loin_panels"
+   "day_gown_drape",
+   "loin_panels",
+   "long_skirt"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -18792,7 +18801,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -18924,7 +18932,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
@@ -19027,7 +19034,9 @@
  },
  "play_lute": {
   "24e817ffc740": [
-   "loin_panels"
+   "day_gown_drape",
+   "loin_panels",
+   "long_skirt"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19097,7 +19106,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -19228,7 +19236,6 @@
    "loincloth_long_drape",
    "loincloth_long_plated",
    "loincloth_plated",
-   "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
