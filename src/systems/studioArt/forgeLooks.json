@@ -70402,17 +70402,6 @@
      }
     },
     "priest_robes_drape": {
-     "block": {
-      "cell": [
-       76,
-       112
-      ],
-      "frames": 1,
-      "root": [
-       37,
-       108
-      ]
-     },
      "bow": {
       "cell": [
        117,
@@ -70437,7 +70426,7 @@
      },
      "bracewalk": {
       "cell": [
-       71,
+       70,
        115
       ],
       "frames": 4,
@@ -70525,7 +70514,7 @@
      },
      "gunwalk": {
       "cell": [
-       71,
+       70,
        115
       ],
       "frames": 4,
@@ -70536,13 +70525,24 @@
      },
      "horseidle": {
       "cell": [
-       73,
+       71,
        104
       ],
       "frames": 1,
       "root": [
-       38,
+       36,
        155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       78,
+       106
+      ],
+      "frames": 8,
+      "root": [
+       43,
+       156
       ]
      },
      "idle_bow": {
@@ -70569,7 +70569,7 @@
      },
      "march": {
       "cell": [
-       71,
+       70,
        115
       ],
       "frames": 4,
@@ -70591,7 +70591,7 @@
      },
      "twinmarch": {
       "cell": [
-       71,
+       70,
        115
       ],
       "frames": 4,
@@ -117342,26 +117342,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "breathe_bow",
-     "warcry_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -117370,12 +117369,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "priest_robes_plated": [
      "walk",
@@ -118525,8 +118525,8 @@
     "scabbard_dagger_orcish": [
      "walk",
      "attack_sword",
-     "idle",
      "hurt",
+     "idle",
      "spell",
      "death",
      "fallen",
@@ -118543,10 +118543,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "scabbard_dagger_orcish_l": [
      "walk",
@@ -226959,13 +226959,13 @@
      "bow",
      "death",
      "fallen",
+     "xbowrun",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "xbowrun"
+     "breathe_bow"
     ],
     "crossbow_silver": [
      "bow",
@@ -241716,8 +241716,8 @@
     "scabbard_dagger_silver": [
      "walk",
      "attack_sword",
-     "idle",
      "hurt",
+     "idle",
      "spell",
      "death",
      "fallen",
@@ -241734,10 +241734,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "scabbard_dagger_silver_l": [
      "walk",
