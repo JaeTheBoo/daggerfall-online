@@ -1182,7 +1182,15 @@ block falls back to its simplest form (one room, the edge contract's corridors),
 - Everything is computed on the player's machine from code: the repository holds the generator and its hand-written
   style tables, nothing derived from ARENA2.
 
-## 17.6 Phases
+## 17.6 As built
+
+Phases 1 to 3 stand, and phase 6 has begun: the grid law with rectangles, Ls and cave ellipses; stairs, pillars and
+doorway frames; the block with its markers, torches and exit door; the dungeon laid on its source's squares, served
+through a block family and the model registry, and opened in the bench (`?dungeon=<name>&region=<region>&forge`).
+Phase 4's plan and print, and phase 5 (game-made dungeons by default, the Features row, the room tag), wait on
+decision D11 and the batched relay release. Action doors, water, levers and set pieces are phase 6's next.
+
+## 17.7 Phases
 
 1. The grid law, the edge contracts, rooms, ways and storeys (pure, tested).
 2. The mesh: walls, floors, ceilings, doorways, stairs, pillars, trims; the model family.
