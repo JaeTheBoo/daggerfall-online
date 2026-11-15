@@ -975,7 +975,8 @@ claim book in memory, with no judge and no save sent. It answers `gained`, one a
 a set time on the held clock, or for good. Every gain together stays under a ceiling for an hour of held play
 (`hourCeiling`), which drains as the clock runs. A claim over a cap or the ceiling is paid short. A claim asked again
 by its id pays nothing more. A `lone` kind is its own key, whatever the page names: starting gold (`start`) pays once
-a character. Gold from a source nobody named (`misc`: the console's and the probes' door) caps at nothing, so it is
+a character, at most what creation can hand anyone (`START_GOLD_MOST`). The page claims a tick's start gold as one
+claim (`src/systems/gainGate.js`), so creation's purse, its biography's and its kit's all pass. Gold from a source nobody named (`misc`: the console's and the probes' door) caps at nothing, so it is
 paid only where the home watches.
 
 **What it writes.** The coin is one numbered change. It waits in the owned copy, as the game server's coin does,

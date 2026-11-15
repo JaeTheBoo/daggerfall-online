@@ -25,6 +25,11 @@ export const FLAG_RE = /^[a-z-]{1,24}$/;
 export const GAINS_PER_MINUTE = 120;
 /** The most the purse's room to rise holds. */
 export const ROOM_MOST = 1_000_000_000_000;
+/**
+ * The most gold creation hands a character: its 100 (startingGear.js STARTING_GOLD), the most a biography's answers add
+ * (its GP lines, at most 1,000 in any of the game's files), and the realism kit's two purses, at most 400 and 100.
+ */
+export const START_GOLD_MOST = 1_600;
 
 /**
  * The kinds of gain. `cap(level, claim)` is the most coin one claim is paid. `life` says how its key is spent: null
@@ -52,7 +57,7 @@ export const CLAIM_KINDS = Object.freeze({
   // the sea's sales no home prices yet where the server holds the fleet: a prize, a ship it never sold, crew, plunder
   sea: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },
   wager: { cap: (lv) => 20_000 + 10_000 * lv, life: null, soft: true },
-  start: { cap: () => 20_000, life: 0, lone: true, soft: true },
+  start: { cap: () => START_GOLD_MOST, life: 0, lone: true, soft: true },
 });
 
 /** The most coin every gain together pays in an hour of held play at `level`. @param {number} level */

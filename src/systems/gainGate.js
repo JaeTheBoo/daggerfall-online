@@ -4,7 +4,7 @@
 // change, and the page then takes its own count off: the purse ends at what the home paid. A save leaves out the
 // gold whose answer has not come (gainPending). Gold paid out is told to the home too, as it goes (goldRead). With
 // no home, or its door off, the gold stands as it was written.
-import { CLAIMS_MAX, CLAIM_KEY_MAX, CLAIM_KIND_RE, CLAIM_KINDS } from '../net/realm/claimBook.js';
+import { CLAIMS_MAX, CLAIM_KEY_MAX, CLAIM_KIND_RE, CLAIM_KINDS, CLAIM_COIN_MOST } from '../net/realm/claimBook.js';
 import { countGold } from '../net/realm/homeChange.js';
 import { questWholeKey } from '../net/realm/questBook.js';
 
@@ -41,6 +41,8 @@ const FINAL = ['off', 'shape', 'hello'];
 let gate = null;
 /** How many `toldWhile` runs are open. */
 let told = 0;
+/** The claims a frame has carried: their amounts are the home's to answer by id, so nothing more is added to them. */
+const sent = new WeakSet();
 
 /** A wait that never keeps a process open by itself. @param {() => void} fn @param {number} ms */
 const waitFor = (fn, ms) => {
@@ -118,6 +120,14 @@ export function gainTold(entity, amount, from = null) {
   if (source?.kind === TOLD.kind) return;
   const kind = typeof source?.kind === 'string' && CLAIM_KIND_RE.test(source.kind) ? source.kind : 'misc';
   const key = source?.key == null ? '' : String(source.key).slice(0, CLAIM_KEY_MAX);
+  // a kind paid once a character (`lone`) is one claim however many of its sources pay in a tick: creation's gold,
+  // its biography's and its kit's are one start
+  const lone = Object.hasOwn(CLAIM_KINDS, kind) && CLAIM_KINDS[kind].lone === true;
+  const same = lone ? g.queue.find((c) => c.k === kind && !sent.has(c)) : null;
+  if (same && source?.pf === undefined && same.c + amount <= CLAIM_COIN_MOST) {
+    same.c += amount;
+    return;
+  }
   /** @type {Claim} */
   const claim = { i: idOf(g.rand), k: kind, ...(key ? { key } : {}), c: amount, ...(source?.pf !== undefined ? { pf: source.pf } : {}) };
   g.pending.set(claim.i, claim);
@@ -156,6 +166,7 @@ async function flush(g) {
   await null;
   while (gate === g && (g.queue.length || g.spent > 0)) {
     const cs = g.queue.slice(0, CLAIMS_MAX);
+    for (const c of cs) sent.add(c);
     const sp = g.spent;
     g.spent = 0;
     /** @type {any} */
