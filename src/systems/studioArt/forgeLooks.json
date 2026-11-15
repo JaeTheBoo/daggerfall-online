@@ -60669,7 +60669,7 @@
      "horsegallop": {
       "cell": [
        177,
-       157
+       158
       ],
       "frames": 8,
       "root": [
@@ -64091,13 +64091,13 @@
      },
      "jump": {
       "cell": [
-       170,
-       124
+       159,
+       116
       ],
       "frames": 3,
       "root": [
-       85,
-       121
+       80,
+       113
       ]
      },
      "march": {
@@ -147210,7 +147210,7 @@
      },
      "twinguard": {
       "cell": [
-       68,
+       71,
        111
       ],
       "frames": 1,
@@ -147221,12 +147221,12 @@
      },
      "twinmarch": {
       "cell": [
-       74,
+       70,
        114
       ],
       "frames": 4,
       "root": [
-       34,
+       35,
        109
       ]
      }
@@ -192825,7 +192825,7 @@
      },
      "twinmarch": {
       "cell": [
-       71,
+       70,
        114
       ],
       "frames": 4,
@@ -194989,17 +194989,6 @@
      }
     },
     "sheath_axe": {
-     "bracerun": {
-      "cell": [
-       91,
-       104
-      ],
-      "frames": 4,
-      "root": [
-       45,
-       98
-      ]
-     },
      "crouch_idle": {
       "cell": [
        87,
@@ -195045,17 +195034,6 @@
       ]
      },
      "gunrun": {
-      "cell": [
-       91,
-       104
-      ],
-      "frames": 4,
-      "root": [
-       45,
-       98
-      ]
-     },
-     "pistolrun": {
       "cell": [
        91,
        104
@@ -244755,12 +244733,12 @@
      "run"
     ],
     "shield_round_elven": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen",
      "run"
     ],
     "shield_round_iron": [
