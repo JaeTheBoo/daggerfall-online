@@ -77,6 +77,7 @@ import { leapBookHeld, clockLeapt, clockJourneyed, landingPixel, landed, anchorL
 import { portalOpened } from './portalRing.js';
 import { stockFrameOk, searchSource, stockLawOf } from '../../src/net/realm/stockBook.js';
 import { stockCoinClaims, stockCoinsPaid } from './homeStockCoin.js';
+import { counterHaggle, counterTermsHeard, salePricesAsked, salesTrimmed } from './homeCounter.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
 import { journeyLed, journeyRode } from './journeyRide.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
@@ -1059,6 +1060,7 @@ export class Character {
       let soldWorth = 0;
       // the realism kit's bandages used up: gone for nowhere, and each a use of Medical (homeSkills.js)
       let bandaged = 0;
+      const priced = await salePricesAsked(this, h, m.of ?? [], (o) => soldPiece(o, hands, lawfulItem), stockLawNow(this.env));
       for (const o of m.of ?? []) {
         if (o.g === undefined) {
           const offered = offerVerdict(book, hands, o);
@@ -1070,7 +1072,7 @@ export class Character {
           if (!sold || !giveVerdict(book, sold.give).ok) continue;
           book = giveVerdict(book, sold.give).book;
           // a piece bought at a counter fetches no more than the home took for it
-          const room = soldRoomOf(book, sold.give, itemWorth(sold.worthOf));
+          const room = soldRoomOf(book, sold.give, priced.get(o) ?? itemWorth(sold.worthOf));
           book = room.book;
           soldWorth += room.room;
         } else {
@@ -1109,13 +1111,13 @@ export class Character {
       /** @type {{ i: string, ask: any, got: boolean | null, cost: number }[]} each ask with the stock's word: null where it did not answer */
       const wants = [];
       for (const [group, at, wide] of stockSeatsOf(asks, seat, seatFor(h.owned.rooms ?? [], 'any'))) {
-        const answer = await askStock(this.env, { id: h.id, seat: at, take: group.map((w) => w.ask), ...funds, ...(wide ? { wide: true } : {}) });
+        const answer = await askStock(this.env, { id: h.id, seat: at, take: group.map((w) => w.ask), ...funds, ...(wide ? { wide: true } : {}), ...counterHaggle(this, h, stockLawNow(this.env)) });
         const got = Array.isArray(answer?.got) ? answer.got : null;
         for (const [n, w] of group.entries()) wants.push({ ...w, got: got ? got[n] === true : null, cost: got && Number.isSafeInteger(answer.cost?.[n]) && answer.cost[n] > 0 ? answer.cost[n] : 0 });
       }
       // a piece bought just before the door is taken off the shelf of the building it was bought in (homeLeftRooms.js)
       const goldNow = log ? 0 : Math.max(0, this._goldHeld(h));
-      await askLeftRooms(wants, leftSeatsOf(this.leftRooms, seat, Date.now()), (at, take, gold) => askStock(this.env, { id: h.id, seat: at, take, ...(log ? {} : { gold }) }), goldNow);
+      await askLeftRooms(wants, leftSeatsOf(this.leftRooms, seat, Date.now()), (at, take, gold) => askStock(this.env, { id: h.id, seat: at, take, ...(log ? {} : { gold }), ...counterHaggle(this, h, stockLawNow(this.env)) }), goldNow);
       /** @type {Set<string>} */
       const stocked = new Set(quested.proved);
       /** @type {Map<string, { cost: number, key?: string, n?: number }>} what each arrival off a shelf costs */
@@ -1307,7 +1309,7 @@ export class Character {
     const out = await askStock(this.env, { id: h.id, seat, lv: Number.isSafeInteger(lv) && lv >= 1 ? lv : 1, g: m.g === 'female' ? 'female' : 'male', asks: m.s });
     if (!Array.isArray(out?.lists)) return no('stock');
     // `os`: what each search came to (a foe, a find, nothing), for the page to act out
-    return this._tellOne(ws, { t: 'rolled', q, ok: true, seat, ls: out.lists, ...(Array.isArray(out.outs) ? { os: out.outs } : {}) });
+    return this._tellOne(ws, { t: 'rolled', q, ok: true, seat, ls: out.lists, ...(Array.isArray(out.outs) ? { os: out.outs } : {}), ...counterTermsHeard(out, stockLawNow(this.env)) });
   }
 
   /**
@@ -1369,6 +1371,7 @@ export class Character {
       if (unsold.length && mode === 'on') m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== 'trade');
       // coin off one of the server's lists is the stock's to give up (homeStockCoin.js)
       const coins = stockCoinClaims(m, mode, stockLawNow(this.env));
+      salesTrimmed(m, heldOf(h.heldClock), mode, stockLawNow(this.env));
       const w = claimsWorked(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs.filter((/** @type {any} */ c) => c.k !== 'pile'), { level, log: mode === 'log', waited: this.saleWaits });
       if (unsold.length && mode === 'on') for (const c of unsold) w.rs.push({ i: c.i, c: 0, why: 'kind' });
       if (unsold.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'trade-held' : 'log-trade-held');

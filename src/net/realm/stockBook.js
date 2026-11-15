@@ -184,6 +184,22 @@ export function stockFloorOf(e, ask) {
   return Math.max(...at.map((i) => e.floors[i])) * need;
 }
 
+/** The most a skill or an attribute a home names for a counter's haggle reads. */
+export const HAGGLE_MOST = 200;
+/**
+ * The piece `ask` would take out of the list, as a counter prices it: a single piece left, or the whole count of a
+ * stack kind as one stack of its first piece. Null where the list has none.
+ * @param {StockEntry} e @param {{ p?: string, s?: string, n?: number }} ask
+ */
+export function stockPieceOf(e, ask) {
+  if (typeof ask.p === 'string') {
+    const i = e.prints.findIndex((p, at) => p === ask.p && e.left[at] > 0);
+    return i < 0 ? null : e.items[i];
+  }
+  const i = e.kinds.findIndex((k, at) => k === ask.s && e.left[at] > 0);
+  return i < 0 || !((ask.n ?? 0) > 0) ? null : { ...e.items[i], stackCount: ask.n };
+}
+
 /**
  * Takes `ask` out of the list, or answers false and takes nothing: a single piece that is left, or the whole count
  * of a stack kind over the pieces of it. A piece that never sells out stays as it was.
@@ -212,10 +228,13 @@ export function stockTake(e, ask) {
 /**
  * The stock's law past what the stock itself proves, as the relay's `stockLaw` names it: words joined by commas, or
  * `all`. `takes`: coin a page takes off a container names the list it came off, or the home pays it nothing.
- * `sales`: a counter pays what the home prices a sold piece at. `buys`: a shelf's piece costs what the home prices it
- * at. `wagers`: a game's winnings are paid off the home's record of its stake. Unset, none of them holds.
+ * `sales`: a counter pays what the stock prices a sold piece at. `buys`: a shelf's piece costs what the stock prices
+ * it at. `wagers` and `sea`: a game's winnings and a sea sale, which no server holds yet, pay nothing; the stake or
+ * the goods paid for come back as the purse's own room. Unset, none of them holds.
  */
-export const STOCK_LAW_WORDS = Object.freeze(['takes', 'sales', 'buys', 'wagers']);
+export const STOCK_LAW_WORDS = Object.freeze(['takes', 'sales', 'buys', 'wagers', 'sea']);
+/** The claim kind each word refuses where no list or record proves it. */
+export const STOCK_LAW_BARE = Object.freeze({ takes: 'take', wagers: 'wager', sea: 'sea' });
 /** The words of the law `text` names. @param {unknown} text @returns {Set<string>} */
 export function stockLawOf(text) {
   const words = String(text ?? '')

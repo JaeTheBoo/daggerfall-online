@@ -65,6 +65,10 @@ import { FlatAnim } from '../render/flatAnimation.js';
 import { GLOBAL_SCALE } from '../player/activate.js';
 import { FIRE_FLAT, TENT_MODEL, FIRE_LIGHT_RANGE } from '../systems/survival/camp.js';
 import { riteChestItems, riteChestOpened, markRiteChest, riteMemory, riteSeen } from '../systems/riteChest.js';
+import { stockPile } from '../systems/stockLists.js';
+
+/** The source the day's chest is asked by: one a character a day, wherever the circle stands (stockBook.js). */
+const RITE_STOCK = Object.freeze({ k: 'rite', i: 0 });
 import { trs } from '../world/mat4.js';
 
 const listOf = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : (xs[0] ?? ''));
@@ -630,7 +634,11 @@ export function createRiteHost({
     if (!loot || !C.known || !brokenHere() || riteChestOpened(C.day) || d > RITE_CHEST_SEED_M) return;
     const c = C.layout.casket,
       p = sceneAt(c.x, c.z);
-    C.pile = loot.seed(riteChestItems(level(), rolls), [p[0], p[1] + 0.6, p[2]], `${C.px},${C.py}`); // dies with its pixel
+    // the day's chest is the server's, rolled once a day for this character; it is marked as it was once its pieces come
+    const mark = (/** @type {any[]} */ got) => {
+      if (C.pile?.items === got) C.snap = got.map((it) => [it, it.stackCount ?? 1]);
+    };
+    C.pile = loot.seed(stockPile(RITE_STOCK, [], () => riteChestItems(level(), rolls), mark) ?? riteChestItems(level(), rolls), [p[0], p[1] + 0.6, p[2]], `${C.px},${C.py}`); // dies with its pixel
     C.snap = (C.pile?.items ?? NONE).map((it) => [it, it.stackCount ?? 1]);
   }
 

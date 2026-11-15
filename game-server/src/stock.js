@@ -6,14 +6,34 @@
 // stands each list as it was; with none, it stocks every place anew.
 import { TextEncoder } from 'node:util';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
+import { counterPriceOf } from '../../src/systems/counterPrice.js';
 import { openStockKeep } from './stockKeep.js';
 import { judgeTheft } from './stockTheft.js';
 import { shopQuality } from './stockRolls.js';
-import { stockSourceOk, stockAskOk, stockKey, stockEntry, stockShown, stockTake, stockFloorOf, searchSource, stockPeriodOf, stockKindOf, stockAtAlone, STOCK_ASKS_MAX, STOCK_ROLL_KIND, STOCK_KINDS } from '../../src/net/realm/stockBook.js';
+import { salePrices, haggleOk } from './stockSale.js';
+import { stockSourceOk, stockAskOk, stockKey, stockEntry, stockShown, stockTake, stockFloorOf, stockPieceOf, searchSource, stockPeriodOf, stockKindOf, stockAtAlone, STOCK_ASKS_MAX, STOCK_ROLL_KIND, STOCK_KINDS } from '../../src/net/realm/stockBook.js';
 
 /** The buildings whose lists are kept, the ones asked longest ago let go first. */
 export const STOCK_SEATS_MAX = 4000;
 const DAY_MINUTES = 1440;
+
+/** The counter terms of the first shelf among lists `found`, for the page to price its trade window by. @param {any[]} found */
+const termsOf = (found) => {
+  const t = found.find((e) => Array.isArray(e?.terms))?.terms;
+  return t ? { qy: t[0], pa: t[1] } : {};
+};
+/**
+ * What a shelf's counter asks the character whose haggle `hg` names (`[mercantile, personality]`) for take `t`, at
+ * the list's terms: 0 where either is missing or the list has no such piece left.
+ * @param {any} e @param {any} t @param {unknown} hg
+ */
+function shelfPriceOf(e, t, hg) {
+  if (!haggleOk(hg) || !Array.isArray(e.terms)) return 0;
+  const it = stockPieceOf(e, t);
+  if (!it) return 0;
+  const [mercantile, personality] = /** @type {number[]} */ (hg);
+  return counterPriceOf('Buy', it, { quality: e.terms[0], priceAdjustment: e.terms[1], mercantile, personality });
+}
 /** A building's seat, or a town's, as the relay keys it (server/src/homeSeats.js). A search is asked at any place
  *  the character sits: a dungeon and a cell of the road too. */
 const SEAT_RE = /^(interior|town):[\w.:~-]{1,160}$/;
@@ -35,8 +55,9 @@ export const copiedSource = (s) => {
 
 /**
  * The stock over `run`, which answers a roll's body on a judge's thread (actPool.js run). `ask(m)` answers one
- * request of a home: `{ seat, lv, g, asks }` the lists it asks to see, or `{ seat, take, gold }` the pieces it asks
- * the building's lists to give up and the gold its character holds to pay for them.
+ * request of a home: `{ seat, lv, g, asks }` the lists it asks to see, `{ seat, take, gold }` the pieces it asks
+ * the building's lists to give up and the gold its character holds to pay for them, or `{ seat, sell, hg }` the
+ * pieces its character sold at the building's counter, to be priced.
  * With `keepDir` every list is kept on disk there and read back at the start (stockKeep.js).
  * @param {{ run: (bytes: Uint8Array) => Promise<any>, clock?: () => number, seatsMax?: number, keepDir?: string | null, log?: (line: string) => void }} deps
  */
@@ -69,6 +90,8 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
         const entry = a?.body?.ok === true && Array.isArray(a.body.items) ? stockEntry(a.body.items, (_, i) => a.body.endless?.[i] === true, (_, i) => a.body.floors?.[i] ?? 0) : null;
         // what the search came to rides the list, for the page to act it out
         if (entry && typeof a.body.o === 'string') /** @type {any} */ (entry).o = a.body.o;
+        // a shelf's counter terms ride it too: its pieces are priced at them (counterPrice.js)
+        if (entry && Number.isSafeInteger(a.body.qy) && Number.isSafeInteger(a.body.pa)) /** @type {any} */ (entry).terms = [a.body.qy, a.body.pa];
         if (entry) lists.set(at, { day, entry, ...kept });
         if (entry) keep?.put(kept.seat ?? m.seat, at, lists.get(at));
         else lists.delete(at);
@@ -121,6 +144,11 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
       const lists = listsOf(m.seat, day);
       // a theft the home asks judged, on the character's own copies and the shop's quality today (stockTheft.js)
       if (m.theft !== undefined) return judgeTheft(m, lists, { quality: shopQuality(m.seat, day), put: (l, key) => keep?.put(m.seat, key, l) });
+      // what the building's counter pays for the pieces a character sold there (stockSale.js)
+      if (m.sell !== undefined) {
+        const sp = salePrices(m, lists);
+        return sp ? { status: 200, body: { ok: true, sp } } : SHAPE;
+      }
       if (Array.isArray(m.take)) {
         if (!m.take.length || m.take.length > STOCK_ASKS_MAX || !m.take.every(stockAskOk)) return SHAPE;
         // the newest lists first: a piece bought as the day turned is still yesterday's
@@ -148,7 +176,8 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
             const floor = stockFloorOf(l.entry, t);
             if (floor < 0) continue;
             // a cupboard's piece is taken for nothing; a counter's costs its floor at least, and what the page paid past it
-            const due = l.paid ? Math.max(floor, t.pay ?? 0) : 0;
+            // or, where the home names the character's haggle, what the counter asks this character
+            const due = l.paid ? Math.max(floor, t.pay ?? 0, shelfPriceOf(l.entry, t, m.hg)) : 0;
             cost.push(due);
             // short of gold: nothing is taken, and the cost says why
             if (due > gold || !stockTake(l.entry, t)) return false;
@@ -165,7 +194,7 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
       if (!Array.isArray(m.asks) || !m.asks.length || m.asks.length > STOCK_ASKS_MAX || !m.asks.every(stockSourceOk)) return SHAPE;
       const found = await Promise.all(m.asks.map((/** @type {any} */ s) => listOf(m, s, day, lists)));
       const outs = m.asks.some(searchSource) ? { outs: found.map((e) => /** @type {any} */ (e)?.o ?? null) } : {};
-      return { status: 200, body: { ok: true, day, lists: found.map((e) => (e ? stockShown(e) : null)), ...outs } };
+      return { status: 200, body: { ok: true, day, lists: found.map((e) => (e ? stockShown(e) : null)), ...outs, ...termsOf(found) } };
     },
     /** How many buildings and lists are kept, for the log. */
     size: () => ({ seats: seats.size, lists: [...seats.values()].reduce((n, l) => n + l.size, 0) }),

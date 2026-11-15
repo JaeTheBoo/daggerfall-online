@@ -2,37 +2,35 @@
 // Coin taken off one of the server's lists (a search's find, a treasure pile, a camp's pile, a rite's chest): the page
 // claims it by the list it came off (src/systems/stockOrigin.js), and the home asks the stock to give that many coins
 // up there, as it asks for a piece (homeStock.js). What the stock gives is paid, once a claim. Where the home only
-// watches, every such claim is paid whole and a refusal is counted. Under the stock's law `takes`, coin a page says
-// it took off a container it names no list of is no claim at all.
+// watches, every such claim is paid whole and a refusal is counted. Under the stock's law (stockBook.js
+// STOCK_LAW_BARE), coin no list or record proves pays nothing and gives the purse no room.
 import { askStock, stockSeatsOf } from './homeStock.js';
 import { seatFor } from './homeSeats.js';
 import { askLeftRooms, leftSeatsOf } from './homeLeftRooms.js';
-import { stockCoinAskOf, stockAtOk } from '../../src/net/realm/stockBook.js';
+import { stockCoinAskOf, stockAtOk, STOCK_LAW_BARE } from '../../src/net/realm/stockBook.js';
 import { claimKept, flagsWith } from '../../src/net/realm/claimBook.js';
 import { STOCK_COIN_KIND } from '../../src/systems/stockOrigin.js';
 
-/** The kind a page claims bare coin off a container by (gainGate.js coinTaken). */
-const BARE_TAKE = 'take';
-
 /**
  * The claims of gain frame `m` that only the stock answers, taken out of it: coin off a list of the server's, and,
- * under the law's `takes` where the rules are held, a bare take. Answers both, for stockCoinsPaid.
+ * where the rules are held, each kind the law's words refuse bare. Answers both, for stockCoinsPaid.
  * @param {any} m @param {string} mode @param {Set<string>} law
  */
 export function stockCoinClaims(m, mode, law) {
-  const bare = law.has('takes') && mode === 'on';
+  const kinds = new Set([...law].flatMap((w) => (Object.hasOwn(STOCK_LAW_BARE, w) ? [/** @type {any} */ (STOCK_LAW_BARE)[w]] : [])));
+  const bare = (/** @type {any} */ c) => kinds.has(c.k);
   const coins = m.cs.filter((/** @type {any} */ c) => c.k === STOCK_COIN_KIND);
-  const takes = bare ? m.cs.filter((/** @type {any} */ c) => c.k === BARE_TAKE) : [];
-  if (coins.length || takes.length) m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== STOCK_COIN_KIND && !(bare && c.k === BARE_TAKE));
-  // where the home only watches, the bare takes are paid as before and counted
-  const watched = law.has('takes') && mode === 'log' ? m.cs.filter((/** @type {any} */ c) => c.k === BARE_TAKE).length : 0;
+  const takes = mode === 'on' ? m.cs.filter(bare) : [];
+  if (coins.length || takes.length) m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== STOCK_COIN_KIND && !(mode === 'on' && bare(c)));
+  // where the home only watches, the bare claims are paid as before and counted
+  const watched = mode === 'log' ? m.cs.filter(bare).length : 0;
   return { coins, takes, watched };
 }
 
 /**
  * The claims stockCoinClaims took out, answered on worked claims `w` (claimBook.js claimsWorked) in place: each coin
- * claim the stock gives up is paid, and a claim asked again says what it paid. A bare take the law refuses pays
- * nothing; where the home only watches, the law counts each bare take and pays it as before.
+ * claim the stock gives up is paid, and a claim asked again says what it paid. A bare claim the law refuses pays
+ * nothing; where the home only watches, the law counts each bare claim and pays it as before.
  * A coin taken just before the door is asked of the building left, as a piece is (homeLeftRooms.js).
  * @param {any} home the character's home @param {any} h the held character @param {any} w
  * @param {ReturnType<typeof stockCoinClaims>} claims @param {string} mode
@@ -43,9 +41,9 @@ export async function stockCoinsPaid(home, h, w, { coins, takes, watched }, mode
   const rooms = h.owned?.rooms ?? [];
   for (const c of takes) {
     w.rs.push({ i: c.i, c: 0, why: 'proof' });
-    w.flags = flagsWith(w.flags, 'take-proof');
+    w.flags = flagsWith(w.flags, 'no-proof');
   }
-  if (watched > 0) w.flags = flagsWith(w.flags, 'log-take-proof');
+  if (watched > 0) w.flags = flagsWith(w.flags, 'log-no-proof');
   for (const c of coins) {
     const before = (w.held.cb?.ri ?? []).find((/** @type {any} */ e) => e[0] === c.i);
     if (before) {

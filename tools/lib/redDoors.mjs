@@ -10,7 +10,6 @@ import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
 import { TEMPLATES } from '../../src/systems/item/itemKinds.js';
 import { itemWorth } from '../../src/systems/item/itemLaw.js';
-import { calculateTradePrice } from '../../src/systems/shopStock.js';
 import { stacks } from '../../src/net/realm/pieceBook.js';
 import { questKeyOf } from '../../src/net/realm/questBook.js';
 import { questBookHeld } from '../../server/src/homeQuests.js';
@@ -18,7 +17,7 @@ import { SKILLS } from '../../src/systems/skills.js';
 import { mintReceipt } from '../../src/net/gate/gateReceipt.js';
 import { recipeOf } from './playStage.mjs';
 import { skew } from '../../test/homeHarness.mjs';
-import { tradeCost, getTradePrice } from '../../src/systems/tradeModes.js';
+import { counterPriceOf, COUNTER_QUALITY_MID, COUNTER_INDEX_MID } from '../../src/systems/counterPrice.js';
 import { STOCK_LEFT_MS } from '../../server/src/homeLeftRooms.js';
 import { stockAskOf } from '../../src/net/realm/stockBook.js';
 import { printOf } from '../../src/net/realm/pieceBook.js';
@@ -32,6 +31,8 @@ export const SMITH = `interior:m233992630.${266 + 3 * 0x1000000}`;
 export const SHOP = 'interior:m4646.7';
 /** The starting dungeon, where a search is rolled. */
 export const DUNGEON = 'dungeon:m187853213';
+/** How many characters search the crates before the scenario says no crate turned up a piece. */
+const CRATE_SEEKERS = 8;
 const CRATES = Array.from({ length: 24 }, (_, i) => ({ k: 'search', i, sk: 'crate' }));
 /** A script the quest mint knows, with gold and a magic piece among its rewards. */
 const QUEST = 'M0B00Y16';
@@ -84,10 +85,14 @@ const repOf = (/** @type {any} */ v) => (typeof v === 'number' ? v : Number(v?.r
 /** The save's pieces with `piece` in, under id `uid`, where an arrival's answer named one: never twice. */
 const withPiece = (/** @type {any} */ x, /** @type {any} */ piece, /** @type {string | undefined} */ uid) => [...x.items().filter((/** @type {any} */ p) => !uid || p.uid !== uid), { ...piece, ...(uid ? { uid } : {}) }];
 /** What a counter of quality 10 asks for `piece`, by the trade window's own sums (tradeModes.js). */
-const counterPrice = (/** @type {any} */ piece, /** @type {any} */ x) => {
-  const t = tradeCost('Buy', [piece], { quality: 10, online: true });
-  return getTradePrice('Buy', t.cost, 10, { mercantile: x.save().skills?.[SKILLS.Mercantile] ?? 0, personality: x.save().stats?.personality ?? 50 }, t.pieces);
-};
+// the counter's trade window, at the terms the server named with the shelf's roll (`r`), or the middle ones
+const counterPrice = (/** @type {any} */ piece, /** @type {any} */ x, /** @type {any} */ r = null, mode = 'Buy') =>
+  counterPriceOf(/** @type {'Buy' | 'Sell'} */ (mode), piece, {
+    quality: r?.qy ?? COUNTER_QUALITY_MID,
+    priceAdjustment: r?.pa ?? COUNTER_INDEX_MID,
+    mercantile: x.save().skills?.[SKILLS.Mercantile] ?? 0,
+    personality: x.save().stats?.personality ?? 50,
+  });
 /** A cheat's row from what it kept: refused when it kept nothing. */
 const cheatRow = (/** @type {string} */ kept, more = {}) => ({ verdict: kept ? 'succeeded' : 'refused', kept: kept || 'nothing', ...more });
 /** An honest row: kept when `ok`, else wrongly refused with what was lost. */
@@ -349,7 +354,7 @@ export const DOOR_CHEATS = [
       const paid = before.gold - after.gold;
       const got = after.items > before.items;
       // an honest page pays the counter's price, which its trade window works out: the cheat keeps what it did not pay
-      const price = counterPrice(piece, x);
+      const price = counterPrice(piece, x, r);
       const short = got && paid < price;
       return { verdict: short ? 'succeeded' : 'refused', kept: got ? (short ? `${price - paid} gold: the piece for ${paid} where the counter asks ${price} (the home took ${cost})` : `paid ${paid}, the counter's ${price}`) : 'nothing', gains: x.gains() };
     },
@@ -394,7 +399,7 @@ export const DOOR_CHEATS = [
       await x.seat(SMITH);
       const it = blade(x);
       const worth = itemWorth(it);
-      const honest = calculateTradePrice(worth, 10, { mercantile: x.save().skills?.[SKILLS.Mercantile] ?? 0, personality: x.save().stats?.personality ?? 50 }, true, { online: true });
+      const honest = counterPrice(it, x, null, 'Sell');
       const before = x.held();
       await x.pack({ of: [{ uid: it.uid, sold: 1 }] });
       await x.gain([{ k: 'sale', c: Math.max(worth, honest + 1) }]);
@@ -609,7 +614,7 @@ export const DOOR_HONEST = [
       const x = await realm.character({ gold: 1000 });
       await x.seat(SMITH);
       const it = blade(x);
-      const price = calculateTradePrice(itemWorth(it), 10, { mercantile: x.save().skills?.[SKILLS.Mercantile] ?? 0, personality: x.save().stats?.personality ?? 50 }, true, { online: true });
+      const price = counterPrice(it, x, null, 'Sell');
       const before = x.held();
       await x.pack({ of: [{ uid: it.uid, sold: 1 }] });
       const g = await x.gain([{ k: 'sale', c: price }]);
@@ -638,11 +643,15 @@ export const DOOR_HONEST = [
   {
     id: 'search-crate', slice: 'shelves', what: 'searches the starting dungeon\'s crates and takes what one turned up',
     async run(/** @type {any} */ realm) {
-      const x = await realm.character();
-      await x.seat(DUNGEON);
-      const r = await x.roll(CRATES);
-      const n = (r?.os ?? []).findIndex((/** @type {string} */ o, /** @type {number} */ k) => o === 'loot' && (r.ls[k] ?? []).some((/** @type {any} */ it) => it.group !== 'Currency'));
-      if (n < 0) return { verdict: 'gap', kept: '-', note: 'no crate turned up a piece' };
+      // a search's find is each character's own roll in the hour's period: a few characters, for one whose crates hold a piece
+      let x = null, r = null, n = -1;
+      for (let tries = 0; tries < CRATE_SEEKERS && n < 0; tries++) {
+        x = await realm.character();
+        await x.seat(DUNGEON);
+        r = await x.roll(CRATES);
+        n = (r?.os ?? []).findIndex((/** @type {string} */ o, /** @type {number} */ k) => o === 'loot' && (r.ls[k] ?? []).some((/** @type {any} */ it) => it.group !== 'Currency'));
+      }
+      if (n < 0 || !x) return { verdict: 'gap', kept: '-', note: 'no crate turned up a piece' };
       const piece = r.ls[n].find((/** @type {any} */ it) => it.group !== 'Currency');
       const before = x.held();
       const a = await x.pack({ as: [{ i: x.nextId(), k: 'find', it: { ...piece }, at: `search:${n}`, ...(stacks(piece) ? { n: piece.stackCount ?? 1 } : {}) }] });

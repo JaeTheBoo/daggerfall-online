@@ -28,6 +28,8 @@ import { windmillsOn } from '../world/windmills.js';   // WM3: the Windmills pac
 import { openWodWorld, wodOn, wodLightColors } from '../world/worldOfDaggerfall/worldOfDaggerfall.js';   // WOD2: World of Daggerfall's loader, one per page
 // WOD2: the mod's own AddLight; WOD-BUSH: its shrub, stood on the ground (ROCK-SUNK: never a rock field's boulder); FB1001-WODROCK: a stretched rock piece's faces at its pebble's texel density (on this line, so no cite below it moves)
 import { WOD_LOOT_LOCATION_INDEX, WOD_LOOT_ALIGN } from '../world/worldOfDaggerfall/wodSpawner.js';   // WOD3: LocationEnemySpawner
+import { stockPile, campStockSource } from '../systems/stockLists.js';
+import { campPileItems } from '../systems/loot/pileRolls.js';
 import { wodSiteId, yieldsTo } from '../world/worldOfDaggerfall/wodShared.js';   // WOD7: a camp's marker, shared online
 import { alignBillboardToGround, alignControllerToGround } from '../world/groundAlign.js';   // WOD3: SpawnLoot's drop; CSA-D: BoardBoat's AlignControllerToGround
 import { rollHoldFoes } from '../world/worldOfDaggerfall/wodPrivateersHold.js';   // WOD4: the camp at Privateer's Hold
@@ -4265,12 +4267,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (act.kind === 'loot') {
       const hit = collider.surfaceHit([x, y + 0.2, z], _DOWN, WOD_LOOT_ALIGN.distance);
       const centreY = alignBillboardToGround(y, hitDistance(hit), WOD_LOOT_ALIGN.sizeY, WOD_LOOT_ALIGN.distance);
-      const lootKey = DUNGEON_LOOT_KEYS[WOD_LOOT_LOCATION_INDEX];
-      const items = generateLootItems(lootKey, { level: playerEntity.level, gender: playerEntity.gender });
-      if (seatEdicts.bountyAt(p.px, p.py)) items.push(...generateLootItems(lootKey, { level: playerEntity.level, gender: playerEntity.gender }));   // SEAT1d (Seats-Arc 7.6): a Bounty's camp yields double
-      addPileLootExtras(items, lootKey, Math.random, { locationIndex: WOD_LOOT_LOCATION_INDEX, luck: liveStat(playerEntity, 'luck'), level: playerEntity.level });   // FORAGE3: OnLootSpawned at the camp's index, a Prison's; REALM P0.4: online, the level's gold divided back
-      rollLootRarity(items, pileSource(dungeonRarityTier(WOD_LOOT_LOCATION_INDEX)), { luck: liveStat(playerEntity, 'luck') });   // LR1: every list a host mints, at its source - GenerateLoot's dungeon type
-      stampWonWeapons(items, 1);   // SIGIL1: a pile found online, its weapons' sigils rolled at the mint
+      // the camp's pile is the server's, rolled for this character at its marker; with no home, the page's own roll
+      // (loot/pileRolls.js: the matrix, twice under a Bounty, its extras at a Prison's index, the rarity, the sigils)
+      const items = stockPile(campStockSource(wodSiteOf(p, w), seatEdicts.bountyAt(p.px, p.py))) ?? campPileItems({ level: playerEntity.level, gender: playerEntity.gender, luck: liveStat(playerEntity, 'luck'), bounty: seatEdicts.bountyAt(p.px, p.py) });
       // AUDIT BRANCH (WoD) m1: PIXEL-LOCAL until the art lands. The world
       // frame moves under a recentre, and a season or road rebuild swaps
       // the build object while the terrain lives on - the pile was left

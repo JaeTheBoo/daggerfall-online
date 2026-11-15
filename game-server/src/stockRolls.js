@@ -12,6 +12,7 @@ import { raiseContainerLootSpawned } from '../../src/systems/containerLoot.js';
 import { LOOT_CONTAINER_TYPES } from '../../src/systems/sceneCache.js';
 import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
 import { seededRolls } from '../../src/systems/seededRolls.js';
+import { COUNTER_INDEX_MID, COUNTER_QUALITY_MID } from '../../src/systems/counterPrice.js';
 import { actPlaceOf } from '../../src/systems/actPlace.js';
 import { rollSearchOutcome, mintSearchFind, SEARCH_KINDS, SEARCH_LOOT_MAX } from '../../src/systems/searchables.js';
 import { dungeonRarityTier, dungeonFamily } from '../../src/systems/loot/lootRarity.js';
@@ -20,6 +21,7 @@ import { asOnlinePage } from './lootRolls.js';
 import { treasurePileItems, campPileItems, treasureHall } from '../../src/systems/loot/pileRolls.js';
 import { riteChestItems } from '../../src/systems/riteChest.js';
 import { isCellRoom } from '../../src/net/wire.js';
+import { worldRegionPrice } from '../../src/systems/worldTick.js';
 
 const STOCK_LUCK = 50;
 const GRAVEYARD_TYPE = 18;
@@ -34,7 +36,7 @@ export function shelfFloor(it, quality) {
 }
 /** A shop's quality is the stock's own word: the middle on most days, and one day in STOCK_QUALITY_ODD_DAYS a
  *  better or a poorer day, within STOCK_QUALITY_SPREAD of it. Every shelf of a shop reads the same day. */
-export const STOCK_QUALITY_MID = 10;
+export const STOCK_QUALITY_MID = COUNTER_QUALITY_MID;
 export const STOCK_QUALITY_SPREAD = 5;
 export const STOCK_QUALITY_ODD_DAYS = 4;
 /** One model record for each of a house container's five loot tables (shopStock.js stockHouseContainer). */
@@ -49,6 +51,8 @@ export function shopQuality(seat, day) {
   if (Math.floor(rolls() * STOCK_QUALITY_ODD_DAYS) !== 0) return STOCK_QUALITY_MID;
   return STOCK_QUALITY_MID - STOCK_QUALITY_SPREAD + Math.floor(rolls() * (2 * STOCK_QUALITY_SPREAD + 1));
 }
+/** The classic minutes of the stock's day. */
+const DAY_MINUTES = 1440;
 const SHAPE = Object.freeze({ ok: false, why: 'shape' });
 const FAILED = Object.freeze({ ok: false, why: 'error' });
 
@@ -148,7 +152,18 @@ export function rollStock(m) {
   // a cupboard's piece is taken, never bought; a yard prices at its own quality and never sells out
   const yard = m.s.k === 'yard';
   const floors = list.map((it) => (m.s.k === 'house' ? 0 : shelfFloor(it, yard ? YARD_QUALITY : quality)));
-  return { items: list, endless: yard ? list.map(() => true) : list.map(neverOut(type, m.s)), floors };
+  return { items: list, endless: yard ? list.map(() => true) : list.map(neverOut(type, m.s)), floors, ...counterTerms(m, quality, place) };
+}
+
+/**
+ * The terms a shop's counter trades at on the list's day, for a shelf's list: its quality and the region's price
+ * index on the world's walk (worldTick.js worldRegionPrice), which the page's trade window takes as its own. None
+ * for a cupboard or a yard, which a yard's own index prices. @param {any} m @param {number} quality @param {any} place
+ */
+export function counterTerms(m, quality, place) {
+  if (m.s.k !== 'shelf' && m.s.k !== 'guild') return {};
+  const region = Number.isSafeInteger(place?.regionIndex) ? place.regionIndex : null;
+  return { qy: quality, pa: region == null ? COUNTER_INDEX_MID : worldRegionPrice(region, m.day * DAY_MINUTES) };
 }
 
 /**

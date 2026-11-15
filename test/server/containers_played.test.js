@@ -208,11 +208,24 @@ test('coin off a server list where the home only watches: paid as before, and a 
   assert.equal(A.H.home.held.flags['log-stock-coin'], 1, 'and counts the stock\'s word');
   const bare = await A.gained([{ i: U(31), k: 'take', c: 50 }]);
   assert.equal(bare.rs[0].c, 50);
-  assert.equal(A.H.home.held.flags['log-take-proof'], 1, 'a bare take is counted under the law');
+  assert.equal(A.H.home.held.flags['log-no-proof'], 1, 'a bare take is counted under the law');
   // without the law, a bare take is the soft claim it was
   const C = await seated('on', TAVERN);
   const soft = await C.gained([{ i: U(32), k: 'take', c: 50 }]);
   assert.equal(soft.rs[0].c, 50, 'no law: the bare take stands as before');
+});
+
+test('a sea sale and a wager no server holds pay nothing under the law, and give the purse no room; the page\'s own stake comes back as its room', { skip }, async () => {
+  const A = await seated('on', CELL, { law: 'sea,wagers', gold: 1000 });
+  const r = await A.gained([{ i: U(35), k: 'sea', c: 50_000 }, { i: U(36), k: 'wager', c: 5_000 }]);
+  assert.deepEqual(r.rs.map((x) => [x.c, x.why]), [[0, 'proof'], [0, 'proof']]);
+  assert.equal(A.H.home.held.heldClock?.cb?.rf ?? 0, 0, 'no room for a checkpoint to settle');
+  // the stake a table took out of the purse is room for it to come back
+  await A.H.send({ t: 'gain', q: 90, cs: [], sp: 200 });
+  assert.equal(A.H.home.held.heldClock.cb.rf, 200, 'the stake paid out is the purse\'s own room');
+  // without the words a wager is the soft claim it was
+  const B = await seated('on', CELL, { law: 'takes' });
+  assert.equal((await B.gained([{ i: U(37), k: 'wager', c: 500 }])).rs[0].c, 500);
 });
 
 test('coin off a body\'s bulk take and a search\'s find is claimed by its list', { skip }, async () => {

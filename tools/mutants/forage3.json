@@ -163,9 +163,9 @@
   },
   {
     "name": "FORAGE3-19-the-interior-pile-has-no-index",
-    "file": "src/scenes/interiorContext.js",
-    "old": "lootKey, Math.random, { locationIndex: locationType, luck, level })",
-    "new": "lootKey, Math.random, { luck, level })",
+    "file": "src/systems/loot/pileRolls.js",
+    "old": "lootKey, rolls, { locationIndex: locationType, luck, level })",
+    "new": "lootKey, rolls, { luck, level })",
     "tests": [
       "test/systems/foraging/forage3_loot.test.js",
       "test/systems/lr1_lootrarity.test.js"
