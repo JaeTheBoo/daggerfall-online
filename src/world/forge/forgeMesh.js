@@ -136,6 +136,55 @@ function wallFace(mesh, set, wallRec, x, z, side, y0, y1, { foot = false, head =
   if (head) band(hi, y1, ROLE.trim);
 }
 
+/** A pillar's half width (m), and the room size (cells, each way) that takes a row of them. */
+export const PILLAR_HALF_M = 0.35;
+export const PILLAR_ROOM_CELLS = 4;
+
+/** A square pillar at a cell corner, floor to ceiling, its four faces outward with trim at its foot and head. */
+function pillarFaces(mesh, set, wallRec, cornerX, cornerZ, y0, y1) {
+  const half = PILLAR_HALF_M;
+  for (const [faceDx, faceDz] of SIDES) {
+    // the face's two ends, left to right as one facing it sees them
+    const faceX = cornerX + faceDx * half,
+      faceZ = cornerZ + faceDz * half;
+    const leftX = faceX + faceDz * half,
+      leftZ = faceZ - faceDx * half,
+      rightX = faceX - faceDz * half,
+      rightZ = faceZ + faceDx * half;
+    const along = (atX, atZ) => (faceDx !== 0 ? atZ : atX) / TILE_M;
+    const band = (lo, hi, rec) => {
+      if (!(hi - lo > 1e-4)) return;
+      const corners = [
+        [leftX, lo, leftZ],
+        [rightX, lo, rightZ],
+        [rightX, hi, rightZ],
+        [leftX, hi, leftZ],
+      ];
+      mesh.quad(
+        [set, rec],
+        corners,
+        [faceDx, 0, faceDz],
+        corners.map(([atX, atY, atZ]) => [along(atX, atZ), -(y1 - atY) / TILE_M]),
+      );
+    };
+    band(y0, y0 + BASE_M, ROLE.trim);
+    band(y0 + BASE_M, y1 - HEAD_M, wallRec);
+    band(y1 - HEAD_M, y1, ROLE.trim);
+  }
+}
+
+/** The corners a room's pillars stand on: every second inner corner of a room at least PILLAR_ROOM_CELLS each way, all
+ *  four cells round it the room's own (no stairwell, no doorway). */
+export function pillarCorners(block, area) {
+  if (area.w < PILLAR_ROOM_CELLS || area.d < PILLAR_ROOM_CELLS) return [];
+  const own = (x, z) => block.room[area.storey][at(x, z)] === area.id;
+  const out = [];
+  for (let z = area.z + 2; z < area.z + area.d - 1; z += 2)
+    for (let x = area.x + 2; x < area.x + area.w - 1; x += 2)
+      if (own(x, z) && own(x - 1, z) && own(x, z - 1) && own(x - 1, z - 1)) out.push([x * CELL_M, z * CELL_M]);
+  return out;
+}
+
 /** Which stair a cell is a landing of, on its storey, and the stair's own cell beside it. */
 function landingOf(block, level, x, z) {
   for (const stair of block.stairs) {
@@ -278,6 +327,18 @@ export function forgeMeshes(block, { sets = { room: () => 122, corridor: 122 }, 
         }
       }
     for (const stair of block.stairs) if (stair.top === level) stairFaces(mesh, block, stair, sets.corridor);
+    for (const area of block.rooms)
+      if (area.storey === level)
+        for (const [cornerX, cornerZ] of pillarCorners(block, area))
+          pillarFaces(
+            mesh,
+            sets.room(area.id),
+            alt(area.id) ? ROLE.wallAlt : ROLE.wall,
+            cornerX,
+            cornerZ,
+            y,
+            y + area.h,
+          );
     out.push(mesh.model());
   }
   return out;

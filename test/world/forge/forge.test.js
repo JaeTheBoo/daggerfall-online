@@ -17,8 +17,9 @@ import {
   forgeLayoutError,
   forgeComponents,
 } from '../../../src/world/forge/forgeGrid.js';
-import { forgeMeshes, ROLE, TILE_M, STAIR_STEPS } from '../../../src/world/forge/forgeMesh.js';
+import { forgeMeshes, pillarCorners, ROLE, TILE_M, STAIR_STEPS, PILLAR_HALF_M } from '../../../src/world/forge/forgeMesh.js';
 import { forgeBlockRecord, soundLayout, MARK, TORCH_FLAT, EXIT_TEXTURE } from '../../../src/world/forge/forgeBlock.js';
+import { GLOBAL_SCALE } from '../../../src/world/meshReader.js';
 import {
   forgeDungeonSpec,
   forgeLocation,
@@ -137,6 +138,30 @@ test('the mesh: only the swappable archives, each by its role; UVs in world metr
       assert.ok(Math.abs(m.uvs[v * 2 + 1] - m.positions[v * 3 + 2] / TILE_M) < 1e-5);
     }
   assert.ok(STAIR_STEPS > 0 && FORGE.storeyM / STAIR_STEPS <= 0.5, 'a step a body climbs (the collider\'s 0.5 m step)');
+});
+
+test('a great room stands pillars at its inner corners, faced outward, and no marker or torch stands in one', () => {
+  const style = { rooms: [1, 2], roomCells: [5, 7], roomH: [4.8, 5.6], minLeaf: 7 };
+  let pillars = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const spec = { seed, storeys: 1, style, start: seed % 2 === 0 };
+    const rec = forgeBlockRecord(spec, { models: (level) => 10 + level, exitModel: 19 });
+    const corners = rec.layout.rooms.flatMap((area) => pillarCorners(rec.layout, area));
+    pillars += corners.length;
+    const col = new Collider(() => -1000);
+    col.addMesh('dungeon', rec.models[0][1].positions, rec.models[0][1].indices, IDENTITY);
+    for (const [cx, cz] of corners) {
+      const hit = col.raycastHit([cx + 1.2, 1, cz + 0.1], [-1, 0, 0], 2);
+      assert.ok(hit && Math.abs(hit.dist - (1.2 - PILLAR_HALF_M)) < 1e-3 && !hit.back, 'the pillar\'s face, seen from the room');
+    }
+    for (const o of rec.rdbBlock.objectRootList[0].rdbObjects) {
+      if (o.type === RDB_RESOURCE_TYPES.Model) continue;
+      const x = o.xPos * GLOBAL_SCALE,
+        z = o.zPos * GLOBAL_SCALE;
+      for (const [cx, cz] of corners) assert.ok(Math.hypot(x - cx, z - cz) > PILLAR_HALF_M + 0.4, `seed ${seed}: an object clear of the pillar`);
+    }
+  }
+  assert.ok(pillars > 20, `pillars stood (${pillars})`);
 });
 
 test('the block: its storeys\' models, Daggerfall\'s markers on quiet floor, torches and their lights; the way in\'s exit door', () => {
