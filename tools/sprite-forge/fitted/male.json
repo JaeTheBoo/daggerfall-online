@@ -10425,7 +10425,12 @@
   "a01e5dba24d1": []
  },
  "horsegallop": {
-  "312691a9d61e": [],
+  "312691a9d61e": [
+   "cuffed_boots",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_sword_l",
+   "slung_shield_kite_dwarven"
+  ],
   "634ab4339d1b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10476,7 +10481,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -10703,7 +10707,6 @@
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
-   "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
@@ -10765,7 +10768,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -10795,7 +10797,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -10912,7 +10913,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -11139,7 +11139,6 @@
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
-   "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
@@ -11201,7 +11200,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -11231,7 +11229,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -11296,7 +11293,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "203178d76e23": []
+  "203178d76e23": [
+   "cuffed_boots",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_sword_l",
+   "slung_shield_kite_dwarven"
+  ]
  },
  "horsewalk": {
   "09c2fffc0d1f": [
@@ -11349,7 +11351,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -11576,7 +11577,6 @@
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
-   "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
@@ -11638,7 +11638,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -11668,7 +11667,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -11733,10 +11731,21 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ab1365579849": []
+  "ab1365579849": [
+   "cuffed_boots",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_sword_l",
+   "slung_shield_kite_dwarven"
+  ]
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "cuffed_boots",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_sword_l",
+   "slung_shield_kite_dwarven"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11798,7 +11807,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -12027,7 +12035,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -12077,7 +12084,6 @@
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
-   "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
@@ -12139,7 +12145,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -12169,7 +12174,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -12261,7 +12265,12 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "bow_short_daedric",
+   "cuffed_boots",
+   "sheath_sword_l",
+   "slung_shield_kite_dwarven"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12299,7 +12308,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -12338,7 +12346,6 @@
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -12565,7 +12572,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -12593,7 +12599,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -12661,7 +12666,9 @@
   ]
  },
  "hurt_staff": {
-  "537db983e46c": [],
+  "537db983e46c": [
+   "cuffed_boots"
+  ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12712,7 +12719,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -12969,7 +12975,13 @@
   ]
  },
  "idle": {
-  "87e1f6bba91c": [],
+  "87e1f6bba91c": [
+   "cuffed_boots",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_sword_l",
+   "slung_shield_kite_dwarven"
+  ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -13031,7 +13043,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -13258,7 +13269,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -13308,7 +13318,6 @@
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
-   "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
@@ -13370,7 +13379,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -13400,7 +13408,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -13526,7 +13533,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -13565,7 +13571,6 @@
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -13792,7 +13797,6 @@
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -13820,7 +13824,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -13886,7 +13889,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "bow_short_daedric",
+   "cuffed_boots",
+   "sheath_sword_l",
+   "slung_shield_kite_dwarven"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -13939,7 +13947,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -14194,7 +14201,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "cuffed_boots"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
@@ -14299,7 +14308,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -14482,7 +14490,6 @@
    "mace_adamantium",
    "mace_adamantium_l",
    "mace_daedric",
-   "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
    "mace_ebony",
@@ -14546,7 +14553,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -14595,7 +14601,6 @@
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
-   "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
@@ -14657,7 +14662,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -14687,7 +14691,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -14798,7 +14801,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "cuffed_boots",
+   "mace_daedric_l",
+   "scabbard_dagger_adamantium",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_sword_l",
+   "slung_shield_kite_dwarven"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -14935,7 +14945,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -15169,7 +15178,6 @@
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
-   "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
@@ -15231,7 +15239,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -15261,7 +15268,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -15326,7 +15332,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "cuffed_boots",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_sword_l",
+   "slung_shield_kite_dwarven"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -15379,7 +15390,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -15595,7 +15605,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
@@ -15649,7 +15658,6 @@
    "shield_tower_mithril",
    "shield_tower_orcish",
    "shield_tower_plain",
-   "shield_tower_silver",
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -15712,10 +15720,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "cuffed_boots",
+   "scabbard_dagger_adamantium",
+   "shield_tower_silver"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "cuffed_boots",
+   "scabbard_dagger_adamantium",
+   "sheath_sword_l"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15777,7 +15793,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -16005,7 +16020,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
@@ -16041,7 +16055,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -16127,7 +16140,10 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "bow_short_daedric",
+   "cuffed_boots"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16165,7 +16181,6 @@
    "bow_long_silver",
    "bow_long_steel",
    "bow_short_adamantium",
-   "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
    "bow_short_elven",
@@ -16204,7 +16219,6 @@
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -16451,7 +16465,11 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "cuffed_boots",
+   "sheath_sword_l",
+   "slung_shield_kite_dwarven"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16502,7 +16520,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -16731,7 +16748,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -16759,7 +16775,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -16826,7 +16841,11 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "cuffed_boots",
+   "sheath_sword_l",
+   "slung_shield_kite_dwarven"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16877,7 +16896,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -17106,7 +17124,6 @@
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
-   "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -17134,7 +17151,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -17251,7 +17267,6 @@
    "coif",
    "coif_neck",
    "collar",
-   "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -17488,7 +17503,6 @@
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
-   "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
@@ -17550,7 +17564,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
@@ -17580,7 +17593,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -17645,7 +17657,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c20c7171abef": []
+  "c20c7171abef": [
+   "cuffed_boots",
+   "sheath_crossbow_dwarven_tower",
+   "sheath_sword_l",
+   "slung_shield_kite_dwarven"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
