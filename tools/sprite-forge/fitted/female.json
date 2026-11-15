@@ -723,7 +723,10 @@
   "94050953c0b3": []
  },
  "attack_sword": {
-  "bd396df9966b": [],
+  "bd396df9966b": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ],
   "eeef87aae44e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -792,7 +795,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -998,7 +1000,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -1147,7 +1148,10 @@
   ]
  },
  "block": {
-  "4bc4bf9eb9a9": [],
+  "4bc4bf9eb9a9": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1216,7 +1220,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -1420,7 +1423,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
@@ -1538,7 +1540,9 @@
   ]
  },
  "bow": {
-  "7ee6c56825c3": [],
+  "7ee6c56825c3": [
+   "bow_long_iron"
+  ],
   "f2103e76977f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1572,7 +1576,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -3465,7 +3468,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -3682,7 +3684,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -3801,10 +3802,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f659c465e880": []
+  "f659c465e880": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ]
  },
  "breathe_bow": {
-  "d6666a1ae54d": [],
+  "d6666a1ae54d": [
+   "bow_long_iron"
+  ],
   "e2e189d5420a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3837,7 +3843,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -4677,7 +4682,10 @@
   "f2ceb88f3f6b": []
  },
  "chop": {
-  "22c3e1a03739": [],
+  "22c3e1a03739": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ],
   "9bffab3d669e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4757,7 +4765,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -4974,7 +4981,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -5628,7 +5634,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
-   "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
@@ -5863,7 +5868,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -6114,7 +6118,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c9cd1cb3fa1": []
+  "9c9cd1cb3fa1": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ]
  },
  "crouch_walk": {
   "a3820ae6be25": [
@@ -6197,7 +6204,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
-   "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
@@ -6432,7 +6438,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -6683,7 +6688,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fcdcfc6301cf": []
+  "fcdcfc6301cf": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ]
  },
  "dance": {
   "194280081d0e": [],
@@ -6730,7 +6738,11 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "bow_long_iron",
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6774,7 +6786,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -6836,7 +6847,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -7054,7 +7064,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -7429,7 +7438,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -7491,7 +7499,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -7709,7 +7716,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -7994,7 +8000,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "bow_long_iron",
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
@@ -8109,7 +8119,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -8313,7 +8322,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
@@ -8430,7 +8438,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "48698fee878d": []
+  "48698fee878d": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ]
  },
  "gunready": {
   "0338ce357503": [
@@ -11904,7 +11915,10 @@
   ]
  },
  "hurt": {
-  "d70800b47753": [],
+  "d70800b47753": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ],
   "dbe018189fec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11984,7 +11998,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -12202,7 +12215,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -12467,7 +12479,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -12838,7 +12849,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fd438e367f5": []
+  "4fd438e367f5": [
+   "bow_long_iron"
+  ]
  },
  "hurt_staff": {
   "4615f7e769f2": [
@@ -13234,7 +13247,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -13450,7 +13462,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -13678,7 +13689,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a218c694ec9c": []
+  "a218c694ec9c": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ]
  },
  "idle_bow": {
   "1cfb45cffc0f": [
@@ -13713,7 +13727,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -14084,7 +14097,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6f3eb095c020": []
+  "6f3eb095c020": [
+   "bow_long_iron"
+  ]
  },
  "idle_staff": {
   "2414b0cc63ad": [],
@@ -14446,7 +14461,10 @@
   "dbfe10da5e71": []
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14527,7 +14545,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
-   "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
@@ -14762,7 +14779,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -15557,7 +15573,10 @@
   ]
  },
  "march": {
-  "85f67ae39cb3": [],
+  "85f67ae39cb3": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15626,7 +15645,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -15830,7 +15848,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
@@ -16028,7 +16045,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -16245,7 +16261,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -16364,7 +16379,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d76b7acb77d0": []
+  "d76b7acb77d0": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ]
  },
  "parry_bow": {
   "3d48d4252cc3": [
@@ -16399,7 +16417,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -16694,7 +16711,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4a8723633048": []
+  "4a8723633048": [
+   "bow_long_iron"
+  ]
  },
  "pistolready": {
   "1aeb5b199b81": [],
@@ -20014,7 +20033,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
-   "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
@@ -20249,7 +20267,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -20544,7 +20561,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -21006,7 +21026,10 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21075,7 +21098,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -21279,7 +21301,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_ebony",
    "scabbard_dagger_elven",
@@ -21523,7 +21544,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -21741,7 +21761,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -21982,7 +22001,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22030,7 +22052,10 @@
   "935fcebc7e47": []
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22110,7 +22135,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -22327,7 +22351,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -22527,7 +22550,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -22744,7 +22766,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -22869,7 +22890,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -22941,7 +22965,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
-   "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
@@ -23165,7 +23188,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -23273,10 +23295,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23346,7 +23374,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
-   "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
@@ -23570,7 +23597,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -23749,7 +23775,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
-   "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
@@ -23973,7 +23998,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -24081,7 +24105,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ]
  },
  "vault": {
   "91eb88113a05": [],
@@ -24613,7 +24640,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -24829,7 +24855,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -25057,7 +25082,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25092,7 +25120,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
@@ -25463,7 +25490,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "bow_long_iron"
+  ]
  },
  "walk_staff": {
   "6474815df1d7": [],
@@ -25859,7 +25888,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -26076,7 +26104,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -26195,10 +26222,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "dagger_daedric",
+   "scabbard_dagger_daedric"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "bow_long_iron"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26231,7 +26263,6 @@
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
-   "bow_long_iron",
    "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",

@@ -22164,12 +22164,12 @@
      },
      "jump": {
       "cell": [
-       136,
+       124,
        116
       ],
       "frames": 3,
       "root": [
-       68,
+       62,
        113
       ]
      },
@@ -104608,10 +104608,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "dagger_daedric_l": [
      "twinguard",
@@ -118141,8 +118141,8 @@
     "scabbard_dagger_daedric": [
      "walk",
      "attack_sword",
-     "idle",
      "hurt",
+     "idle",
      "spell",
      "death",
      "fallen",
@@ -118159,10 +118159,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "scabbard_dagger_daedric_l": [
      "walk",
@@ -192394,23 +192394,23 @@
      },
      "climb": {
       "cell": [
-       67,
+       66,
        140
       ],
       "frames": 4,
       "root": [
-       36,
+       35,
        138
       ]
      },
      "crouch_idle": {
       "cell": [
-       91,
+       92,
        75
       ],
       "frames": 1,
       "root": [
-       47,
+       48,
        63
       ]
      },
@@ -192449,7 +192449,7 @@
      },
      "guard": {
       "cell": [
-       69,
+       68,
        111
       ],
       "frames": 1,
@@ -192491,25 +192491,14 @@
        109
       ]
      },
-     "horseidle": {
-      "cell": [
-       71,
-       104
-      ],
-      "frames": 1,
-      "root": [
-       36,
-       155
-      ]
-     },
      "horsewalk": {
       "cell": [
-       71,
+       77,
        105
       ],
       "frames": 8,
       "root": [
-       36,
+       42,
        156
       ]
      },
@@ -192582,12 +192571,12 @@
      "slash": {
       "cell": [
        78,
-       117
+       116
       ],
       "frames": 6,
       "root": [
        38,
-       113
+       112
       ]
      },
      "swing2h": {
@@ -240337,26 +240326,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -240365,12 +240353,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "priest_robes": [
      "walk",
@@ -244733,12 +244722,12 @@
      "run"
     ],
     "shield_kite_elven": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen",
      "run"
     ],
     "shield_kite_iron": [
