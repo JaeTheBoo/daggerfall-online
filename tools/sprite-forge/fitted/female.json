@@ -2,6 +2,7 @@
  "attack_axe": {
   "721ec7148ab1": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round"
@@ -145,7 +146,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -528,7 +528,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -719,6 +718,7 @@
   ],
   "94050953c0b3": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shirt_short_round",
    "staff"
@@ -727,6 +727,7 @@
  "attack_sword": {
   "bd396df9966b": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round"
@@ -859,7 +860,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -1153,6 +1153,7 @@
  "block": {
   "4bc4bf9eb9a9": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shield_buckler_orcish",
    "shirt_short_round"
@@ -1285,7 +1286,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -1545,6 +1545,7 @@
  "bow": {
   "7ee6c56825c3": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round"
@@ -1694,7 +1695,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -1940,6 +1940,7 @@
  "braceready": {
   "a5323fbaadd4": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round"
@@ -2062,7 +2063,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -2274,6 +2274,7 @@
  "bracerun": {
   "d86bc5c5894d": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -2397,7 +2398,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -2730,6 +2730,7 @@
  "braceshot": {
   "34ea586bcbed": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round"
@@ -2852,7 +2853,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -3064,6 +3064,7 @@
  "bracewalk": {
   "595256e52960": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round"
@@ -3186,7 +3187,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -3545,7 +3545,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -3808,6 +3807,7 @@
   ],
   "f659c465e880": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round",
@@ -3817,6 +3817,7 @@
  "breathe_bow": {
   "d6666a1ae54d": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shirt_short_round"
   ],
@@ -3964,7 +3965,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -4310,7 +4310,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -4638,6 +4637,7 @@
   ],
   "d374dc3b2496": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -4694,6 +4694,7 @@
  "chop": {
   "22c3e1a03739": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round",
@@ -4848,7 +4849,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -5113,6 +5113,7 @@
  "climb": {
   "7853f773f540": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -5236,7 +5237,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -5724,7 +5724,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -6127,6 +6126,7 @@
   ],
   "9c9cd1cb3fa1": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -6294,7 +6294,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -6697,6 +6696,7 @@
   ],
   "fcdcfc6301cf": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -6752,6 +6752,7 @@
  "death": {
   "ae38a231f726": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -6934,7 +6935,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -7583,7 +7583,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -8011,6 +8010,7 @@
   ],
   "b5cf31265077": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -8193,7 +8193,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -8452,6 +8451,7 @@
   ],
   "48698fee878d": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shield_buckler_orcish",
    "shirt_short_round"
@@ -8576,7 +8576,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -8759,6 +8758,7 @@
   ],
   "73fe240fde53": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shirt_short_round"
   ]
@@ -8766,6 +8766,7 @@
  "gunreload": {
   "7f7c811c7bc3": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shirt_short_round"
   ],
@@ -8887,7 +8888,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -9072,6 +9072,7 @@
  "gunrun": {
   "7cbaf511a6cb": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_thunderlock",
    "shirt_short_round"
@@ -9194,7 +9195,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -9500,6 +9500,7 @@
  "gunshot": {
   "07c57a8cc3cd": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shirt_short_round"
   ],
@@ -9621,7 +9622,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -9806,6 +9806,7 @@
  "gunwalk": {
   "590a085e4006": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shirt_short_round"
   ],
@@ -9927,7 +9928,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -10112,6 +10112,7 @@
  "hang": {
   "8c1599982389": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -10235,7 +10236,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -10725,7 +10725,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -11043,6 +11042,7 @@
   ],
   "c7f0f8e07691": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "horse_automaton",
    "sheath_dagger_steel_l",
@@ -11169,7 +11169,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -11487,6 +11486,7 @@
   ],
   "4fbcaae78a7c": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "horse_automaton",
    "sheath_dagger_steel_l",
@@ -11497,6 +11497,7 @@
  "horsewalk": {
   "70b676917710": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "horse_automaton",
    "sheath_dagger_steel_l",
@@ -11621,7 +11622,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -11941,6 +11941,7 @@
  "hurt": {
   "d70800b47753": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -12095,7 +12096,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -12615,7 +12615,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -12872,6 +12871,7 @@
   ],
   "4fd438e367f5": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round"
@@ -12996,7 +12996,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -13187,6 +13186,7 @@
   ],
   "ecf0ee16e9ab": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shirt_short_round",
    "staff"
@@ -13342,7 +13342,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -13713,6 +13712,7 @@
   ],
   "a218c694ec9c": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -13864,7 +13864,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -14121,6 +14120,7 @@
   ],
   "6f3eb095c020": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round"
@@ -14129,6 +14129,7 @@
  "idle_staff": {
   "2414b0cc63ad": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shirt_short_round",
    "staff"
@@ -14251,7 +14252,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -14490,6 +14490,7 @@
  "jump": {
   "30c6916ff8c9": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -14655,7 +14656,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -15154,6 +15154,7 @@
  "mantle": {
   "550cfaf8ba65": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -15277,7 +15278,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -15605,6 +15605,7 @@
  "march": {
   "85f67ae39cb3": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shield_buckler_orcish",
    "shirt_short_round"
@@ -15737,7 +15738,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -16145,7 +16145,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -16408,6 +16407,7 @@
   ],
   "d76b7acb77d0": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round",
@@ -16559,7 +16559,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -16741,6 +16740,7 @@
   ],
   "4a8723633048": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shirt_short_round"
   ]
@@ -16748,6 +16748,7 @@
  "pistolready": {
   "1aeb5b199b81": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round"
@@ -16870,7 +16871,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -17246,7 +17246,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -17504,6 +17503,7 @@
   ],
   "fe5ddaddaca8": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round"
@@ -17512,6 +17512,7 @@
  "pistolrun": {
   "bb446894e200": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -17635,7 +17636,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -17966,6 +17966,7 @@
  "pistolshot": {
   "05e53c1fd1c9": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round"
@@ -18088,7 +18089,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -18464,7 +18464,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -18722,6 +18721,7 @@
   ],
   "bf0647f3b1d7": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "shirt_short_round"
@@ -18730,6 +18730,7 @@
  "play_flute": {
   "72e8db036753": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shirt_short_round"
   ],
@@ -18852,7 +18853,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -19035,6 +19035,7 @@
  "play_lute": {
   "24e817ffc740": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shirt_short_round"
   ],
@@ -19156,7 +19157,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -19456,7 +19456,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -19638,6 +19637,7 @@
   ],
   "bb5e40e65380": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shirt_short_round"
   ]
@@ -19761,7 +19761,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -19943,6 +19942,7 @@
   ],
   "f651f34257c8": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shirt_short_round"
   ]
@@ -20152,7 +20152,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -20598,6 +20597,7 @@
   ],
   "b804342195f0": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -20728,7 +20728,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -21054,6 +21053,7 @@
   ],
   "f7d58f0aff03": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -21069,6 +21069,7 @@
  "slash": {
   "33462e2b6e62": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "shield_buckler_orcish",
    "shirt_short_round"
@@ -21201,7 +21202,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -21656,7 +21656,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -22041,6 +22040,7 @@
   ],
   "a3b92f7534b9": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
    "sheath_thunderlock",
@@ -22085,19 +22085,22 @@
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
-   "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
    "vest"
   ],
-  "935fcebc7e47": []
+  "935fcebc7e47": [
+   "shirt_short_round"
+  ]
  },
  "swing2h": {
   "b9a8a6eb15aa": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
+   "shirt_short_round",
    "staff"
   ],
   "c0f7abf9d6f9": [
@@ -22249,7 +22252,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -22434,7 +22436,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -22662,7 +22663,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -22853,7 +22853,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -22932,8 +22931,10 @@
   ],
   "c8137b46c1c6": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
+   "shirt_short_round",
    "staff"
   ]
  },
@@ -23076,7 +23077,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -23269,7 +23269,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -23338,15 +23337,19 @@
   ],
   "df0773cc99f5": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
-   "sheath_dagger_steel_l"
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
-   "sheath_dagger_steel_l"
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23486,7 +23489,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -23679,7 +23681,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -23886,7 +23887,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -24079,7 +24079,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -24148,16 +24147,20 @@
   ],
   "ea21ae12d7ba": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
-   "sheath_dagger_steel_l"
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ]
  },
  "vault": {
   "91eb88113a05": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24277,7 +24280,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -24515,7 +24517,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -24753,7 +24754,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -25014,7 +25014,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -25125,9 +25124,11 @@
   ],
   "f0aaa5871baf": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ]
  },
  "walk_bow": {
@@ -25275,7 +25276,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -25443,7 +25443,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -25533,14 +25532,18 @@
   ],
   "e61815c64dc6": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
-   "sheath_dagger_steel_l"
+   "sheath_dagger_steel_l",
+   "shirt_short_round"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
+   "shirt_short_round",
    "staff"
   ],
   "eb540caaaabf": [
@@ -25661,7 +25664,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -25798,7 +25800,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -26002,7 +26003,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -26187,7 +26187,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -26266,15 +26265,19 @@
   ],
   "cc97d6d9a937": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
    "sheath_dagger_steel_l",
+   "shirt_short_round",
    "staff"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
    "cuffed_boots",
-   "helm_adamantium"
+   "gauntlets_brotherhood",
+   "helm_adamantium",
+   "shirt_short_round"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26420,7 +26423,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -26558,7 +26560,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -26727,7 +26728,6 @@
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
-   "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
    "gauntlets_dwarven",
@@ -26941,7 +26941,6 @@
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
-   "shirt_short_round",
    "shirt_short_v",
    "shoes",
    "short_skirt_drape",
@@ -27030,8 +27029,10 @@
   ],
   "f8e80bbf79ef": [
    "cuffed_boots",
+   "gauntlets_brotherhood",
    "helm_adamantium",
-   "sheath_thunderlock"
+   "sheath_thunderlock",
+   "shirt_short_round"
   ]
  }
 }
