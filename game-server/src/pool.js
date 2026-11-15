@@ -26,6 +26,8 @@ export const REREAD = 5;
 export const PUPIL_LOST = 6;
 /** The stop's ask: the worker reads every entry before it, then hands back its whole turn and says it is drained. */
 export const DRAIN = 7;
+/** The server's own word for a seat, by its character: a judged act's gift or a verified Renown (seatWords.js). */
+export const WORD = 8;
 /** A worker-to-main entry with this code is a frame to send; any other code closes the socket. */
 export const SENT = 0;
 /** What a seat is closed with when its worker dies: the standard "service restart", which the client retries. */
@@ -328,6 +330,9 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
         },
         pupilLost: () => {
           if (sockets.has(id)) post(PUPIL_LOST, null);
+        },
+        word: (/** @type {any} */ word) => {
+          if (sockets.has(id)) post(WORD, word);
         },
       };
     },

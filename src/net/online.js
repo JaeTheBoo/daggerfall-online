@@ -3183,6 +3183,13 @@ export class OnlineSession {
     return this._flushRenown(this._now()) > 0;
   }
 
+  /** The newest renown order this page holds while the relay would still take it, `{ order, lv }`, or null: the game
+   *  server's socket carries it too (net/gsRenownUp.js). */
+  heldRenown(now = this._now()) {
+    const o = this._rnOrder;
+    return o && now < o.until ? { order: o.order, lv: o.lv } : null;
+  }
+
   /** AUDIT RENOWN1 WIRE-2: a socket's renown state, made fresh with the socket (a WeakMap on the socket itself, so a
    *  halo promoted to the primary, or the primary demoted to a halo, keeps its own). */
   _rnOf(ws) {

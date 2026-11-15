@@ -35,6 +35,7 @@ import { WEAR_REREAD_MS, WEAR_WAIT_MS } from './seatWear.js';
 import { ARTIFACTS, hasArtifactSubtype, isWearingArtifact } from '../../src/systems/artifactEffects.js';
 import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { placeGift } from './placeUses.js';
+import { notePast } from './judgedGifts.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -676,6 +677,8 @@ export class RoomVitals {
     L.pastMost = Math.max(L.pastMost, n);
     if (L.pastN === 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose ${Math.round(n)} health past what the server can account for`);
     if (!this.enforce) return;
+    // kept a while, for a judged act's gift that comes after the report its rounds raised (judgedGifts.js)
+    notePast(L, this.room.nowMs, n);
     L.owed += n;
     if (L.owed < VIT_CUT_MIN) return;
     const c = Math.round(L.owed * 100) / 100;
@@ -1180,6 +1183,7 @@ export class RoomVitals {
     const P = L[which];
     P.past += n;
     if (P.pastN++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose ${Math.round(n)} ${which === 'm' ? 'magicka' : 'fatigue'} past what the server can account for: cut`);
+    notePast(P, this.room.nowMs, n);
     this._poolSend(L, seat, which, n);
   }
 

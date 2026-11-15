@@ -12,6 +12,8 @@ parentPort.on('message', (msg) => {
   const sheet = told.has('chapters') ? { sheet: told.get('chapters')?.rev ?? null } : {};
   // `trip` answers a journey's trip for the character it names, as the judge's journey does (actVerdict.js)
   const trip = m.trip ? { id: m.trip.id, trip: { minutes: m.trip.minutes, cautious: m.trip.cautious } } : { id: '-' };
-  setTimeout(() => parentPort.postMessage({ n, status: 200, body: { ok: true, set: { heard: m.k ?? null, ...sheet } }, k: m.k ?? '?', ...trip }), m.wait ?? 0);
+  // `gift` a session's hours for the character it names, as the judge's session answers them (actVerdict.js), `no` a refusal
+  const gift = m.gift ? { id: m.gift.id, gift: { minutes: m.gift.minutes } } : {};
+  setTimeout(() => parentPort.postMessage({ n, status: 200, body: { ok: !m.no, set: { heard: m.k ?? null, ...sheet } }, k: m.k ?? '?', ...trip, ...gift }), m.wait ?? 0);
 });
 parentPort.postMessage({ ready: true });
