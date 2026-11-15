@@ -152739,12 +152739,12 @@
      },
      "climb": {
       "cell": [
-       68,
+       67,
        140
       ],
       "frames": 4,
       "root": [
-       37,
+       36,
        138
       ]
      },
@@ -152794,12 +152794,12 @@
      },
      "gunready": {
       "cell": [
-       67,
+       66,
        112
       ],
       "frames": 1,
       "root": [
-       31,
+       30,
        110
       ]
      },
@@ -152847,36 +152847,14 @@
        138
       ]
      },
-     "horsegallop": {
-      "cell": [
-       72,
-       113
-      ],
-      "frames": 8,
-      "root": [
-       36,
-       156
-      ]
-     },
-     "horseidle": {
-      "cell": [
-       72,
-       104
-      ],
-      "frames": 1,
-      "root": [
-       37,
-       155
-      ]
-     },
      "horsewalk": {
       "cell": [
-       75,
+       71,
        105
       ],
       "frames": 8,
       "root": [
-       40,
+       36,
        156
       ]
      },
@@ -228633,19 +228611,18 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -228654,12 +228631,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "day_gown_drape": [
      "walk",
@@ -228758,26 +228736,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "breathe_bow",
-     "walk_bow",
-     "warcry_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -228786,12 +228763,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "dwynnen_surcoat": [
      "walk",
