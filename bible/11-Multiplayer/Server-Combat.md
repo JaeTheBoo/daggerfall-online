@@ -2219,8 +2219,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   words it refuses. `test/scenes/gsselfheal.test.js` - what the page sends of it and what it lands.
   `test/tooling/playtour_unheld.test.js` plays it under `refuse`.
 - `test/server/gameserver_seatpowers.test.js` - Earthshaker, Open Hand and Ruhn's Cleave on a blow the server
-  rolled, their reach, and the thorns and Spite on a foe's blow it counted. `test/systems/servedpowers.test.js` - the
-  page pays no thorns or Spite on a blow the server rolled, and its strike's follow-ups are the server's function.
+  rolled, their reach, and the thorns and Spite on a foe's blow it counted.
+  `test/server/gameserver_shotpowers.test.js` - Chain Lightning off a shaft the server flew, and the thorns on a
+  foe's shaft. `test/systems/servedpowers.test.js` - the page pays no thorns or Spite on a blow the server rolled,
+  and its strike's follow-ups are the server's function.
   `test/tooling/playtour_powers.test.js` plays a quake, thorns, the Cleave and Spite under `refuse`.
 - `test/server/gameserver_plaintraits.test.js` - a plain foe and a mini boss stood with the traits their ask names.
   `test/server/gameserver_namedlevel.test.js` - a dungeon's foe built at the level its ask names, near its asker's.
