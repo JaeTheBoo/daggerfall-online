@@ -6,7 +6,7 @@
 // numbered change; under `log` it is only counted. A piece is held to the save's copy by its id; one the save does not
 // hold yet is the arrival law's.
 import { possessedItemLists } from '../../src/systems/item/possessedItems.js';
-import { itemIsIdentified } from '../../src/systems/tradeModes.js';
+import { itemIsIdentified } from '../../src/systems/item/itemKnown.js';
 import { skillsAllHeld } from '../../src/net/realm/saveOwners.js';
 import { flagsWith } from '../../src/net/realm/claimBook.js';
 import { SERVED_MARK } from './homeServedPieces.js';

@@ -1,16 +1,16 @@
 // @ts-check
 // What the game server rolled that lays a piece, or a mark on one, in the save the character's home holds
 // (src/net/realm/servedPieceLaw.js): a soul the trapper's Soul Trap took as its foe fell goes in the first empty gem,
-// Azura's Star first, as the page's kill door fills it (mysticism.js fillEmptyTrap). The gem is laid on the save at
+// Azura's Star first, as the page's kill door fills it (soulTraps.js fillEmptyTrap). The gem is laid on the save at
 // once and told as a numbered change, so a page that missed the frame is told it again; a checkpoint the page took
 // before it heard the change carries it too (servedPiecesCaught), so the empty gem it sent is no soul spent. The page
 // fills no gem of its own for such a foe. A Create Item's piece is minted here, under an id of the home's, for the row
 // the page picked, and told as a change that adds it (`m`). A gem or a piece the page makes itself is put back.
-import { fillEmptyTrap } from '../../src/systems/mysticism.js';
+import { fillEmptyTrap } from '../../src/systems/soulTraps.js';
 import { createTempItem } from '../../src/systems/createItem.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
 import { servedPiecesAdded } from '../../src/net/realm/servedPieceLaw.js';
-import { itemIsIdentified } from '../../src/systems/tradeModes.js';
+import { itemIsIdentified } from '../../src/systems/item/itemKnown.js';
 import { lawfulItem } from '../../src/systems/item/itemLaw.js';
 import { DWARVEN_DRAGON_ID } from '../../src/characters/dwarvenDragonId.js';
 import { placePieces } from '../../src/net/realm/pieceBook.js';

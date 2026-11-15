@@ -56,7 +56,7 @@ import {
 } from './item/itemTemplates.js'; // MAC-N1: SetItem's name + value, the one export
 import { customItemsForGroup } from './item/itemTemplates.js'; // AUDIT-RR F3: GetCustomItemsForGroup - the shelf's second loop (DaggerfallLoot.cs:255-287); FORAGE1: every mod's, from its one home
 import { createRandomBook, createShelfBook } from './books.js'; // B1; A2: CreateRandomBook whole, priced off the book FILE
-import { isLeather, isPlate } from './armorMaterials.js';
+import { randomizeArmorVariant } from './item/armorVariant.js';   // a leaf, so a conjured piece is minted without the shop
 import { CLOTHING_DYES } from '../characters/dyes.js';
 import { BUILDING_TYPES } from '../world/buildingNames.js';
 import { MINUTES_PER_DAY, dayOfYear } from './gameDate.js'; // X6: the soul-gem stock's daily seed; A2: CreateStockedDate's day term
@@ -363,20 +363,7 @@ export { BOOK_TEMPLATE };
  *  applies at DRAW time; every range below is already inside the
  *  template's variant count, so SetVariant's out-of-range early-out
  *  can never fire here. */
-export function randomizeArmorVariant(templateIndex, material, rolls = Math.random) {
-  const range = (lo, hi) => lo + Math.floor(rolls() * (hi - lo)); // UnityEngine.Random.Range(int, int)
-  if (templateIndex === 102 && isPlate(material)) return range(1, 4); // Cuirass
-  if (templateIndex === 104) {
-    // Greaves
-    if (isLeather(material)) return range(0, 2);
-    if (isPlate(material)) return range(2, 6);
-    return 0;
-  }
-  if ((templateIndex === 105 || templateIndex === 106) && isPlate(material)) return range(1, 4); // Pauldrons
-  if (templateIndex === 108 && isPlate(material)) return range(1, 3); // Boots
-  if (templateIndex === 107) return range(0, ITEM_TEMPLATES[107]?.variants ?? 0); // Helm
-  return 0;
-}
+export { randomizeArmorVariant };
 
 /**
  * A2 - DaggerfallLoot.CreateStockedDate (:68-71), verbatim:
