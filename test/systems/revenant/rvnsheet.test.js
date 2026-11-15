@@ -79,7 +79,7 @@ test('revenant sheet: the server’s stand from an ask’s terms is the page’s
   assert.deepEqual([warm.maxHealth, warm.health], [140, Math.round(140 * U.HUNT.HEALTH)]);
 });
 
-test('revenant sheet: a body stood as a revenant is told from one that only took the name, and only a stood one is named in an ask', () => {
+test('revenant sheet: a body stood as a revenant is told from one that only took the name, and each is named in an ask by what it wears', () => {
   const r = record({ rank: 2, learned: ['mailed'] });
   const stood = fresh();
   N.applyRevenant(stood, r);
@@ -91,7 +91,13 @@ test('revenant sheet: a body stood as a revenant is told from one that only took
   // a killer that takes the name as it stands was never stood as one; nor was a puppet, nor another record's body
   for (const body of [{ revenant: { id: 'rv-a', rank: 1 } }, { revenant: { id: null, name: 'x' }, revStood: SH.standTerms({ id: '' }) }, { revenant: { id: 'other' }, revStood: SH.standTerms({ id: 'rv-a' }) }, {}, null]) {
     assert.equal(SH.stoodRevenant(body), false, JSON.stringify(body));
-    assert.deepEqual(SH.revenantAsk(body), {});
+  }
+  // one that took the name says so, with its stamp's rank, lessons and weakness alone; a body with no name says nothing
+  const named = { revenant: { id: 'rv-a', rank: 2, learned: ['mailed'], weak: 'fire', dread: true }, wrath: 3 };
+  assert.deepEqual([SH.namedRevenant(named), SH.namedRevenant(stood), SH.revenantAsk(named)], [true, false, { rv: { id: 'rv-a', rk: 2, ad: F.adaptMask(['mailed']), wq: F.weakIndex('fire'), nm: 1 } }]);
+  assert.deepEqual(SH.revenantAsk({ revenant: { id: 'other' }, revStood: SH.standTerms({ id: 'rv-a' }) }), { rv: { id: 'other', rk: 1, nm: 1 } });
+  for (const body of [{ revenant: { id: null, name: 'x' }, revStood: SH.standTerms({ id: '' }) }, { revenant: { id: '' } }, { revenant: { id: 7 } }, {}, null]) {
+    assert.deepEqual([SH.namedRevenant(body), SH.revenantAsk(body)], [false, {}], JSON.stringify(body));
   }
   // the ask says only what the body stood with
   assert.deepEqual(SH.revenantAsk(Object.assign(fresh(), { revenant: { id: 'p' }, revStood: SH.standTerms({ id: 'p', rank: 1, weak: 'nothing' }) })), { rv: { id: 'p', rk: 1 } });
@@ -144,7 +150,7 @@ test('revenant sheet: a last stand’s share and count are one rule: none under 
   assert.deepEqual([SH.standHealth(200, 3), SH.standHealth(200, 5, 2, true), SH.standHealth(1, 3), SH.standHealth(0, 3)], [60, 50, 1, 1]);
   // a class foe stood as a revenant is built its rank's levels higher; a monster at its kind's own
   assert.deepEqual([SH.revenantLevel(10, 3), SH.revenantLevel(0, 0)], [10 + 3 * SH.REVENANT_LEVEL_PER_RANK, 1]);
-  assert.deepEqual([SH.builtLevel(M.Mage, 10, { rank: 2 }), SH.builtLevel(M.Orc, 10, { rank: 2 }), SH.builtLevel(M.Mage, 10, null)], [16, 10, 10]);
+  assert.deepEqual([SH.builtLevel(M.Mage, 10, { rank: 2 }), SH.builtLevel(M.Orc, 10, { rank: 2 }), SH.builtLevel(M.Mage, 10, null), SH.builtLevel(M.Mage, 10, { rank: 2, named: true })], [16, 10, 10, 10]);
   assert.equal(N.revenantSpawnOptions(record({ mobileType: M.Mage, rank: 2 }), 10).level, SH.builtLevel(M.Mage, 10, { rank: 2 }), 'as the page stands it');
 });
 
@@ -163,4 +169,16 @@ test('revenant sheet: what a standing revenant takes from a blow reads the sky i
   assert.equal(blowTakenScale(player, body([], 'daylight'), saber, { kind: 'spell' }), F.WEAK.DAYLIGHT, 'by day, on a spell too');
   assert.equal(blowTakenScale(player, {}, saber, { kind: 'melee' }), 1, 'and nothing of any other body');
   assert.equal(blowTakenScale(player, body([], 'fire'), saber, { kind: 'melee' }), 1, 'an element’s weakness is the saving throw’s');
+});
+
+test('revenant sheet: a body that took the name wears the name’s stamp alone, as the page’s deed stamps it: its lessons and weakness, on its kind’s own health and blows', () => {
+  const r = record({ rank: 2, learned: ['mailed'], weak: 'fire' });
+  const page = fresh();
+  page.revenant = { id: r.id, rank: 2, learned: ['mailed'], weak: 'fire', edge: F.adaptEdge(['mailed'], 'fire'), dread: false };
+  const server = SH.stampRevenant(fresh(), SH.askTerms({ id: r.id, rank: 2, lessons: F.adaptMask(['mailed']), weak: F.weakIndex('fire') }, r.mobileType));
+  assert.deepEqual([server.maxHealth, server.health, server.healthMult, server.damageScale, server.revStood ?? null], [100, 100, 2, 1.25, null]);
+  assert.deepEqual([server.revenant.edge, server.revenant.learned, server.revenant.weak, SH.namedRevenant(server)], [page.revenant.edge, ['mailed'], 'fire', true]);
+  assert.equal(server._mods?.resist?.fire, F.WEAK.RESIST, 'its weakness folded into its resists at once');
+  const peer = { isPlayer: true, peer: true };
+  assert.equal(blowTakenScale(peer, server, { templateIndex: 120, material: 0 }, { kind: 'melee' }), blowTakenScale(peer, page, { templateIndex: 120, material: 0 }, { kind: 'melee' }));
 });

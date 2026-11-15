@@ -5,12 +5,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { loadGameFiles, fieldLevel } from '../../game-server/src/levels.js';
+import { loadGameFiles, fieldLevel, dungeonLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { FieldBody } from '../../game-server/src/fieldBody.js';
 import { ledSwing, ledClock } from '../../game-server/src/ledFoes.js';
 import { FATE_STAND, FATE_KNEEL, revenantDown, revenantRoars, heldRevenant, streetRevenant } from '../../game-server/src/ledRevenant.js';
 import { seatFrame } from '../../game-server/src/seats.js';
+import { readGsStand } from '../../src/net/gsWire.js';
 import { blowTakenNames, blowTakenScale } from '../../src/systems/blowTaken.js';
 import { standHealth, REVENANT_HEALTH_PER_RANK, REVENANT_DAMAGE_PER_RANK, REVENANT_LEVEL_PER_RANK, serveRevenantRules } from '../../src/systems/revenant/revenantSheet.js';
 import { LAST_STAND_ROAR, PHASE_TWO, WEAK, ADAPT, FESTER, adaptMask, weakIndex } from '../../src/systems/revenant/revenantFeud.js';
@@ -241,4 +242,85 @@ test('gs revenant: a held revenant goes with its character over a cell’s edge 
   back.ledLeft(seat, true);
   const plain = await next.askStand(seat, ask(1, at(1)), 60_000).stood;
   assert.deepEqual([plain.rev, plain.entity.revenant], [undefined, undefined]);
+});
+
+test('gs revenant: a held foe that took the name as it stood keeps its health and its kind’s sheet, wears the name’s stamp, and goes down at no health; the word is its asker’s, once', { skip }, async () => {
+  const foes = await room();
+  const carry = { events: { carry: { foes: null } } };
+  const seat = seatAt(HERE, 'acct-1', carry);
+  const other = seatAt(HERE, 'acct-other');
+  const foe = await foes.askStand(seat, ask(1, at(1), { elite: true, traits: 0 }), 1000).stood;
+  const e = foe.entity;
+  foes._land(foe, seat, 5, 1500, MELEE);
+  const was = [e.health, e.maxHealth, e.healthMult, e.damageScale, e.level];
+  const said = terms({ id: 'rv-n', rank: 1, lessons: adaptMask(['mailed']), weak: weakIndex('axe'), named: true });
+  assert.equal(foes.named(other, { i: foe.i, revenant: said }, 1600), false, 'another seat’s word is refused');
+  assert.equal(foes.named(seat, { i: 999, revenant: said }, 1600), false);
+  assert.equal(foes.seats.get(other).refused, 1, 'and counted on its seat');
+  // a copy the server's own brain runs is no page's to name
+  foe.led = false;
+  assert.equal(foes.named(seat, { i: foe.i, revenant: said }, 1600), false);
+  foe.led = true;
+  assert.equal(foes.named(seat, { i: foe.i, revenant: said }, 1600), true);
+  assert.deepEqual([e.revenant.id, e.revenant.rank, e.revenant.learned, e.revenant.weak, e.revStood ?? null], ['rv-n', 1, ['mailed'], 'axe', null]);
+  assert.deepEqual([e.health, e.maxHealth, e.healthMult, e.damageScale, e.level], was, 'its health and its sheet are its kind’s, as on its page');
+  assert.deepEqual([foe.rev, foe.rec.street.revenant.named, foe.rec.street.eliteFoe], [heldRevenant({ id: 'rv-n', rank: 1, dread: false }), true, true]);
+  assert.equal(foes.named(seat, { i: foe.i, revenant: said }, 1700), false, 'told once');
+  // the name's lessons and weakness weigh a blow, as its page's body takes them
+  const axe = { templateIndex: 127, material: 0 };
+  const saber = { templateIndex: 120, material: 0 };
+  serveRevenantRules({ isDay: () => false });
+  assert.deepEqual([blowTakenScale({ isPlayer: true }, e, axe, { kind: 'melee' }), blowTakenScale({ isPlayer: true }, e, saber, { kind: 'melee' })], [WEAK.STRUCK, ADAPT.TAKEN.mailed[1]]);
+  // at no health it is down, with no body, and its asker's kneel is taken
+  foes._land(foe, seat, 99999, 2000, MELEE);
+  assert.deepEqual([foe.dead, foe.rev.down, foes.loot.boxes.has(`enc:${foe.i}`), recordOf(foes, foe).dn], [false, 1, false, 1]);
+  assert.equal(foes.fate(seat, { i: foe.i, k: FATE_KNEEL }, 2100), true);
+  // over a cell's edge its name goes with it, worn as the stamp again on its kind's sheet
+  foes.ledLeft(seat, true);
+  const next = await room(NEXT);
+  const again = await next.askStand(seat, ask(1, at(1), { elite: true, traits: 0, revenant: said }), 20_000).stood;
+  assert.deepEqual([again.entity.revenant.id, again.entity.revStood ?? null, again.rev.down, again.entity.health, again.entity.maxHealth], ['rv-n', null, 1, 0, was[1]]);
+  // a dead foe takes no name, nor does a raid's leader, which no ask names with a revenant's terms
+  const plain = await next.askStand(seat, ask(2, at(2)), 21_000).stood;
+  next._land(plain, null, 99999, 21_100, MELEE);
+  assert.equal(next.named(seat, { i: plain.i, revenant: said }, 21_200), false);
+  const leader = await next.askStand(seat, ask(3, at(3), { elite: true, traits: 0, leader: 1 }), 21_300).stood;
+  assert.deepEqual([!!leader.entity.raidLeader, next.named(seat, { i: leader.i, revenant: said }, 21_400), leader.rev ?? null], [true, false, null]);
+  const boss = await next.askStand(seat, ask(4, at(4), { boss: { hp: 900 } }), 21_500).stood;
+  assert.deepEqual([!!boss.entity.staffBoss, next.named(seat, { i: boss.i, revenant: said }, 21_600), boss.rev ?? null], [true, false, null]);
+});
+
+test('gs revenant: a class foe that took the name as it stood is built at its plain level, and a `named` frame reaches the room; a bad one closes the seat', { skip }, async () => {
+  const foes = await room();
+  foes.level.field = false;
+  const { foe: mage } = await stood(foes, 3, { id: 'rv-3', rank: 2, named: true }, { t: M.Mage });
+  const { foe: plainMage } = await stood(foes, 4, {}, { t: M.Mage, revenant: undefined });
+  assert.deepEqual([mage.entity.level, mage.entity.revStood ?? null, mage.entity.revenant.id, !!mage.rev], [plainMage.entity.level, null, 'rv-3', true]);
+  const seat = seatAt(HERE, 'acct-f');
+  const foe = await foes.askStand(seat, ask(8, at(8)), 1000).stood;
+  const rooms = new Map([[CELL, { foes }]]);
+  const closed = [];
+  Object.assign(seat, { roomKey: CELL, close: (code, why) => closed.push(why) });
+  seatFrame(rooms, seat, JSON.stringify({ t: 'named', i: foe.i, rv: { id: 'rv-f', rk: 1, nm: 1 } }));
+  assert.deepEqual([foe.entity.revenant?.id, !!foe.rev], ['rv-f', true]);
+  for (const bad of [{ rv: { id: 'x', rk: 1 } }, { rv: { id: 'x', rk: 1, nm: 1, wr: 1 } }, { rv: { id: 'x', rk: 1, nm: 1, dr: 1 } }, { rv: { id: 'x', rk: 1, nm: 2 } }, { i: 0, rv: { id: 'x', rk: 1, nm: 1 } }]) seatFrame(rooms, seat, JSON.stringify({ t: 'named', i: foe.i, ...bad }));
+  assert.deepEqual(closed, ['bad named', 'bad named', 'bad named', 'bad named', 'bad named']);
+  // an ask may name a body that took the name as it stood, never with what a stand wears
+  const base = { t: 'stand', n: 1, m: RAT, p: [1, 2, 3], ld: 1 };
+  assert.equal(readGsStand({ ...base, rv: { id: 'x', rk: 2, nm: 1 } }).revenant.named, true);
+  assert.equal(readGsStand({ ...base, rv: { id: 'x', rk: 2, nm: 1, wd: 1 } }), null);
+});
+
+test('gs revenant: a class revenant a dungeon stood is built at its rank’s level over its asker’s with no scaling, as its page builds it; a monster takes the dungeon’s', { skip }, async () => {
+  const foes = new RoomFoes({ level: dungeonLevel(files, 'dungeon:m131233'), log: () => {} });
+  await foes.stand(5);
+  const spot = [...foes.foes[0].ai.feet];
+  const seat = { ...seatAt(spot, 'acct-d'), level: 10 };
+  const standing = async (n, m, rv) => (await foes.askStand(seat, ask(n, spot, { t: m, ...(rv ? { revenant: terms(rv) } : {}) }), 1000).stood);
+  const mage = await standing(1, M.Mage, { id: 'rv-m', rank: 2 });
+  assert.deepEqual([mage.entity.level, mage.rec.street.dungeon ?? null, mage.entity.revStood.id], [10 + 2 * REVENANT_LEVEL_PER_RANK, null, 'rv-m']);
+  const rat = await standing(2, RAT, { id: 'rv-r', rank: 2 });
+  assert.ok(rat.rec.street.dungeon, 'a monster stood as one takes the dungeon’s scaling, as its page’s build does');
+  const named = await standing(3, M.Mage, { id: 'rv-n', rank: 2, named: true });
+  assert.deepEqual([named.entity.level, !!named.rec.street.dungeon], [10, true], 'one named as it stood was built as any');
 });

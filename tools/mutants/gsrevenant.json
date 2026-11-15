@@ -140,8 +140,8 @@
  {
   "name": "GSREV-a-monster-built-higher",
   "file": "src/systems/revenant/revenantSheet.js",
-  "old": "(terms && isClassEnemyId(mobileType) ? revenantLevel(level, terms.rank) : level)",
-  "new": "(terms ? revenantLevel(level, terms.rank) : level)",
+  "old": "(terms && !terms.named && isClassEnemyId(mobileType) ? revenantLevel(level, terms.rank) : level)",
+  "new": "(terms && !terms.named ? revenantLevel(level, terms.rank) : level)",
   "tests": [
    "test/systems/revenant/rvnsheet.test.js"
   ]
@@ -312,27 +312,27 @@
  {
   "name": "GSREV-page-a-dungeons-revenant-is-held",
   "file": "src/scenes/gsLedHost.js",
-  "old": "stoodRevenant(f.entity) && f.src == null;",
-  "new": "stoodRevenant(f.entity);",
+  "old": "  const level = f.src?.level != null && !stoodRevenant(e) ?",
+  "new": "  const level = f.src?.level != null ?",
   "tests": [
-   "test/scenes/gsrevenant.test.js"
+   "test/scenes/gsrevenant.test.js",
+   "test/scenes/gsdungeonled.test.js"
   ]
  },
  {
   "name": "GSREV-page-a-name-taken-is-held",
   "file": "src/scenes/gsLedHost.js",
-  "old": "stoodRevenant(f.entity) && f.src == null;",
-  "new": "f.src == null;",
+  "old": "const heldRevenantKind = (f) => stoodRevenant(f.entity) || namedRevenant(f.entity);",
+  "new": "const heldRevenantKind = (f) => stoodRevenant(f.entity);",
   "tests": [
-   "test/scenes/gsrevenant.test.js",
-   "test/scenes/gsled.test.js"
+   "test/scenes/gsrevenant.test.js"
   ]
  },
  {
   "name": "GSREV-page-an-ask-names-no-terms",
   "file": "src/scenes/gsLedHost.js",
-  "old": ", ...revenantAsk(f.entity) });",
-  "new": " });",
+  "old": ": revenantAsk(f.entity)) });",
+  "new": ": {}) });",
   "tests": [
    "test/scenes/gsrevenant.test.js"
   ]
@@ -430,8 +430,8 @@
  {
   "name": "GSREV-page-a-new-hold-keeps-the-old-falls",
   "file": "src/scenes/gsLedHost.js",
-  "old": "    f._gsDown = null;\n",
-  "new": "",
+  "old": "    f._gsDown = f._gsRevId = null;\n",
+  "new": "    f._gsRevId = null;\n",
   "tests": [
    "test/scenes/gsrevenant.test.js"
   ]
@@ -502,8 +502,8 @@
  {
   "name": "GSREV-server-a-fate-refused-is-not-counted",
   "file": "game-server/src/foes.js",
-  "old": "    if (!taken) this._seat(seat, nowMs).refused++;\n",
-  "new": "",
+  "old": "    const taken = revenantFate(this.rest.get(fate.i), seat, fate, nowMs);\n    if (!taken) this._seat(seat, nowMs).refused++;\n",
+  "new": "    const taken = revenantFate(this.rest.get(fate.i), seat, fate, nowMs);\n",
   "tests": [
    "test/server/gameserver_revenant.test.js"
   ]
@@ -592,7 +592,7 @@
  {
   "name": "GSREV-server-the-marks-wear-no-revenant",
   "file": "src/systems/dungeon/foeMarks.js",
-  "old": "  if (e?.revenant && entity) standRevenant(entity, e.revenant);\n",
+  "old": "  if (e?.revenant && entity) (e.revenant.named === true ? stampRevenant : standRevenant)(entity, e.revenant);\n",
   "new": "",
   "tests": [
    "test/server/gameserver_revenant.test.js"
@@ -610,8 +610,8 @@
  {
   "name": "GSREV-server-the-asks-sky",
   "file": "game-server/src/ledRevenant.js",
-  "old": "{ ...askTerms(ask, mobileType), night: nightAt(wallMs) }",
-  "new": "{ ...askTerms(ask, mobileType), night: false }",
+  "old": "night: nightAt(wallMs), ...(ask?.named",
+  "new": "night: false, ...(ask?.named",
   "tests": [
    "test/server/gameserver_revenant.test.js"
   ]

@@ -209,7 +209,7 @@
  {
   "name": "GSDLED-a-levelled-stand-is-held",
   "file": "src/scenes/gsLedHost.js",
-  "old": "  if (f.src?.level != null && (e.eliteFoe || e.champion != null)) return false;\n",
+  "old": "  if (f.src?.level != null && !stoodRevenant(e) && (e.eliteFoe || e.champion != null)) return false;\n",
   "new": "",
   "tests": [
    "test/scenes/gsdungeonled.test.js"

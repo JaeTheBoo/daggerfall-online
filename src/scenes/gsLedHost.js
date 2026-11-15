@@ -24,7 +24,7 @@ import { isAlly, allyKind, allyMarks } from './gsAllies.js';
 import { createGsMauls } from './gsMaulHost.js';
 import { createGsFoeCasts } from './gsFoeCasts.js';
 import { setServedFoeCasts } from '../systems/servedCasts.js';
-import { stoodRevenant, revenantAsk } from '../systems/revenant/revenantSheet.js';
+import { stoodRevenant, namedRevenant, revenantAsk } from '../systems/revenant/revenantSheet.js';
 import { countServedKill, servedTraits } from './gsLedWord.js';
 
 export { LED_NUMBERS, ledNumberOf, ledWatchNumberOf };
@@ -52,28 +52,29 @@ export function ledKind(f) {
   if (!f || !e || f.companion != null) return false;
   // a team that is not its kind's own is an ally's (above), or a side a spawner or a quest set, which the ask names
   if (e.team != null && e.team !== kindTeam(f) && !(MOBILE_TEAMS.indexOf(e.team) >= 0)) return false;
-  // a revenant is held where it was stood as one, on the street or in a building: one that took the name as it
-  // stood, and a dungeon's, stay the page's own
-  if (e.revenant && !heldRevenantKind(f)) return false;
+  // a revenant is held as it was stood or as it took the name, but beside a leader's mark or a boss's, which no ask
+  // names with a revenant's
+  if (e.revenant && (!heldRevenantKind(f) || e.raidLeader || e.staffBoss)) return false;
   if (e.zoneGiant != null || e.wildGiant || e.bout || e.villainHunter) return false;
   // a leader and a mini boss are elites underneath: one that is no elite is no kind an ask names
   if ((e.raidLeader || e.staffBoss) && e.eliteFoe !== true) return false;
-  // a dungeon's stand at a level its page named (a revenant's band, a diver) is named by its level, a plain one alone
-  if (f.src?.level != null && (e.eliteFoe || e.champion != null)) return false;
+  // a dungeon's stand at a level its page named (a revenant's band, a diver) is named by its level, a plain one alone;
+  // a revenant stood there is named by its terms
+  if (f.src?.level != null && !stoodRevenant(e) && (e.eliteFoe || e.champion != null)) return false;
   return e.eliteFoe === true || e.champion == null || !(Array.isArray(e.bossTraits) && e.bossTraits.length > 0);
 }
 /** The team a foe's kind stands on. */
 const kindTeam = (f) => ENEMY_BASICS[f.mobileType]?.team ?? 'PlayerEnemy';
-/** Whether a foe that carries a revenant's name is one the server holds: stood as that revenant, outside a dungeon. */
-const heldRevenantKind = (f) => stoodRevenant(f.entity) && f.src == null;
+/** Whether a foe that carries a revenant's name is one the server holds: stood as that revenant, or named as it stood. */
+const heldRevenantKind = (f) => stoodRevenant(f.entity) || namedRevenant(f.entity);
 /** The fate a held revenant's page tells the server (net/gsWire.js readGsFate): it rose for a last stand, or knelt. */
 const FATE_STAND = 1;
 const FATE_KNEEL = 2;
 /** A foe's marks as one word, to tell when they change after its ask. */
 const markKey = (f) => JSON.stringify(ledMarks(f));
-/** Whether my own held foe is no longer the foe the server built: crowned or taken since its ask, so the
- *  server's copy is let go and its record is not this foe's to wear. */
-const outgrown = (f) => f._gsOwn === true && !f.dead && (!ledKind(f) || markKey(f) !== f._gsMarks);
+/** Whether my own held foe is no longer the foe the server built: crowned or taken since its ask, or the name
+ *  the server's copy was told is not the one it wears, so that copy is let go and its record is not this foe's. */
+const outgrown = (f) => f._gsOwn === true && !f.dead && (!ledKind(f) || markKey(f) !== f._gsMarks || (f._gsRevId != null && f.entity?.revenant?.id !== f._gsRevId));
 /** Whether the server may be asked to hold this foe now: one of this page's own that stands, of a kind it holds. */
 export const ledEligible = (f) => !!f && !isPuppet(f) && !f.dead && ledKind(f);
 /** Whether another page stands this foe: a pool's puppet, or a dungeon's puppet of a party member's own foe. */
@@ -88,14 +89,16 @@ export function ledMarks(f) {
   const leader = e.raidLeader ? { rl: e.colossus ? 2 : 1, ...(f.huntMark != null ? { hm: 1 } : {}) } : {};
   const traits = bossTraitMask(e.bossTraits) > 0 ? { bt: bossTraitMask(e.bossTraits) } : {};
   const kind = e.staffBoss ? { sb: 1, ...traits } : e.eliteFoe ? { z: 1, bt: bossTraitMask(e.bossTraits), ...leader } : cp >= 0 ? { cp } : traits;
-  const level = f.src?.level != null ? { lv: Math.max(1, Math.min(FOE_LEVEL_MAX, Math.round(f.src.level) || 1)) } : {};
+  // a dungeon's revenant is stood at its rank's level, which its terms name: never beside them
+  const level = f.src?.level != null && !stoodRevenant(e) ? { lv: Math.max(1, Math.min(FOE_LEVEL_MAX, Math.round(f.src.level) || 1)) } : {};
   const side = e.team != null && e.team !== kindTeam(f) ? { sd: MOBILE_TEAMS.indexOf(e.team) } : {};
   return { ...kind, ...level, ...side, ...(f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 } : {}) };
 }
 /** What an ask says beside a foe's marks, read as it is sent and never compared after: the health a mini boss
  *  stands on here, and the terms a revenant was stood on. The server's word of a boss's health may come back
- *  changed, and a revenant may learn as it stands: neither is a new mark. */
-const ledTerms = (f) => ({ ...(f.entity.staffBoss ? { hp: Math.max(1, Math.min(GS_STAND_BOSS_HP_MAX, Math.round(f.entity.maxHealth) || 1)) } : {}), ...revenantAsk(f.entity) });
+ *  changed, and a revenant may learn as it stands: neither is a new mark. A foe named at a level of its page's
+ *  is asked for at that level, and told its name once held (`named`), since no ask names both. */
+const ledTerms = (f) => ({ ...(f.entity.staffBoss ? { hp: Math.max(1, Math.min(GS_STAND_BOSS_HP_MAX, Math.round(f.entity.maxHealth) || 1)) } : {}), ...(ledMarks(f).lv != null ? {} : revenantAsk(f.entity)) });
 
 /** The mode a room's pools step in: a building's room is the interior's, a cell of the open world the exterior's,
  *  a dungeon's the dungeon's. Null for a room no pool's foes are held in. */
@@ -156,13 +159,13 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     if (f._gsPool?.encId !== false) f._encId = null;
     f._gs = f._gsAsk = f._gsPool = null;
     f._gsOwn = f._gsDead = false;
-    f._gsDown = null;
+    f._gsDown = f._gsRevId = null;
     // held again, it takes the health the server holds whole: a copy weaker than the server's would fall first,
     // while the server's foe stood, and leave a body with no list
     f._gsHealth = false;
   };
-  /** Whether `f` is a revenant of mine the server holds. */
-  const myRevenant = (f) => f?._gsOwn === true && held.get(f._gs) === f && stoodRevenant(f.entity);
+  /** Whether `f` is a revenant of mine the server holds as one: its ask or its `named` word told the name it wears. */
+  const myRevenant = (f) => f?._gsOwn === true && held.get(f._gs) === f && f._gsRevId != null && f._gsRevId === f.entity?.revenant?.id;
   /** How much of the server's blow `d` lands on `f` here: all of it, but for my revenant's last health, which the
    *  server's word of its fall takes. The server alone says when it has none. */
   const lands = (f, d) => (myRevenant(f) ? Math.min(d, Math.max(0, f.entity.health - 1)) : d);
@@ -206,6 +209,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
       if (!send(frame)) return false;
       f._gsEvent = eventKey(f);
       f._gsMarks = markKey(f);
+      f._gsRevId = frame.rv?.id ?? null;
       f._gsAsk = n;
       f._gsPool = pool;
       asked.set(n, f);
@@ -494,7 +498,11 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
           letGo(f);
           // the copy the server builds of what it is now is taken whole, its health with it
           f._gsHealth = false;
-        } else if (f._gsOwn && !f.dead) rows.push([i, ...inRoom(f.ai.feet), f.ai.yaw ?? 0]);
+        } else if (f._gsOwn && !f.dead) {
+          // my held foe took a revenant's name as it stood: the server's copy takes it too, and goes down as it does
+          if (f._gsRevId == null && namedRevenant(f.entity) && send({ t: 'named', i, ...revenantAsk(f.entity) })) f._gsRevId = f.entity.revenant.id;
+          rows.push([i, ...inRoom(f.ai.feet), f.ai.yaw ?? 0]);
+        }
       }
       for (let k = 0; k < rows.length; k += GS_LED_MAX) send({ t: 'led', f: rows.slice(k, k + GS_LED_MAX) });
       return rows.length;

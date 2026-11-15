@@ -87,6 +87,19 @@ export function standRevenant(entity, terms) {
 
 /** Whether `entity` was stood as the revenant whose name it carries, by `wearRevenant`. */
 export const stoodRevenant = (entity) => !!entity?.revenant?.id && entity.revStood?.id === entity.revenant.id;
+/** Whether `entity` took a revenant's name as it stood (a deed's birth), so wears its kind's own sheet under it. */
+export const namedRevenant = (entity) => typeof entity?.revenant?.id === 'string' && entity.revenant.id !== '' && !stoodRevenant(entity);
+
+/**
+ * Puts the stamp of the terms on a body that took the name as it stood, as the page's deed stamps it: its lessons
+ * and its weakness, which its blows taken and its resists read. Its health and its blows stay its kind's, since
+ * only a stand changes them (`wearRevenant`). This is how the game server's copy takes the name.
+ */
+export function stampRevenant(entity, terms) {
+  entity.revenant = sheetStamp(terms);
+  computeEntityMods(entity);
+  return entity;
+}
 
 /** A class foe's level as a revenant of `rank`, over the level its player gives it. */
 export const revenantLevel = (level, rank) => Math.max(1, (level | 0) + (rank | 0) * REVENANT_LEVEL_PER_RANK);
@@ -137,9 +150,11 @@ export const maskWounds = (mask) => WOUND_KEYS.filter((_, i) => ((Number(mask) >
 /**
  * What an ask says of a body stood as a revenant (net/gsWire.js readGsRevenant), under `rv`: `id` its record's id,
  * `rk` its rank, and what it stood with where it has any: `wr` its wrath, `wd` its wounds, `ad` its lessons, `wq`
- * its weakness, `dr` 1 the Dread. Empty for any other body.
+ * its weakness, `dr` 1 the Dread. A body that took the name as it stood says `nm` 1, with its stamp's rank, lessons
+ * and weakness alone. Empty for any other body.
  */
 export function revenantAsk(entity) {
+  if (namedRevenant(entity)) return namedAsk(standTerms(entity.revenant));
   if (!stoodRevenant(entity)) return {};
   const t = entity.revStood;
   const wd = woundMask(t.wounds);
@@ -147,6 +162,13 @@ export function revenantAsk(entity) {
   const wq = weakIndex(t.weak);
   return { rv: { id: t.id, rk: t.rank, ...(t.wrath ? { wr: t.wrath } : {}), ...(wd ? { wd } : {}), ...(ad ? { ad } : {}), ...(wq >= 0 ? { wq } : {}), ...(t.dread ? { dr: 1 } : {}) } };
 }
+
+/** The ask of a body named as it stood, from its stamp's terms: never a wrath, a wound or the Dread, which a stand wears. */
+const namedAsk = (t) => {
+  const ad = adaptMask(t.learned);
+  const wq = weakIndex(t.weak);
+  return { rv: { id: t.id, rk: t.rank, ...(ad ? { ad } : {}), ...(wq >= 0 ? { wq } : {}), nm: 1 } };
+};
 
 /**
  * The terms the game server stands its copy on, from an ask's own (`{ id, rank, wrath, wounds, lessons, weak, dread }`,
@@ -159,5 +181,6 @@ export function askTerms(ask, mobileType) {
   return standTerms({ id: ask?.id, rank: ask?.rank, wrath: ask?.wrath, wounds: maskWounds(ask?.wounds ?? 0), learned: maskAdapt(ask?.lessons ?? 0), weak, dread: ask?.dread === true });
 }
 
-/** A foe's level on the server for the record it is built from: a class foe stood as a revenant, its rank's higher. */
-export const builtLevel = (mobileType, level, terms) => (terms && isClassEnemyId(mobileType) ? revenantLevel(level, terms.rank) : level);
+/** A foe's level on the server for the record it is built from: a class foe stood as a revenant, its rank's higher.
+ *  One that took the name as it stood was built at its plain level. */
+export const builtLevel = (mobileType, level, terms) => (terms && !terms.named && isClassEnemyId(mobileType) ? revenantLevel(level, terms.rank) : level);

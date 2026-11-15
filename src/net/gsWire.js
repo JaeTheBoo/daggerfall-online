@@ -396,6 +396,9 @@ export function readGsRevenant(/** @type {any} */ frame) {
   if (rv.ad != null && !maskOf(rv.ad, GS_REV_LESSONS_MASK, Math.min(rv.rk, GS_REV_KEPT_MAX))) return null;
   if (rv.wq != null && !(count(rv.wq) && rv.wq <= GS_REV_WEAK_MAX)) return null;
   if (rv.dr != null && !(rv.dr === 1 && rv.rk === GS_REV_RANK_MAX)) return null;
+  // `nm` 1: a body that took the name as it stood, on its kind's own sheet: no wrath, wound or Dread, which a stand wears
+  if (rv.nm != null && !(rv.nm === 1 && rv.wr == null && rv.wd == null && rv.dr == null)) return null;
+  if (rv.nm === 1) return { id: rv.id, rank: rv.rk, wrath: 0, wounds: 0, lessons: rv.ad ?? 0, weak: rv.wq ?? -1, dread: false, named: true };
   return { id: rv.id, rank: rv.rk, wrath: rv.wr ?? 0, wounds: rv.wd ?? 0, lessons: rv.ad ?? 0, weak: rv.wq ?? -1, dread: rv.dr === 1 };
 }
 
@@ -408,6 +411,17 @@ export function readGsFate(/** @type {any} */ frame) {
   if (!frame || !encounterNumber(frame.i) || (frame.k !== 1 && frame.k !== 2)) return null;
   if (frame.rk != null && !(count(frame.rk) && frame.rk >= 1 && frame.rk <= GS_REV_RANK_MAX)) return null;
   return { i: frame.i, k: frame.k, ...(frame.rk != null ? { rank: frame.rk } : {}) };
+}
+
+/**
+ * A page's word that its held foe `i` took a revenant's name as it stood (`named`): `rv` the name's terms, as an
+ * ask names them with `nm` 1 (readGsRevenant). Null for any other shape.
+ * @returns {{ i: number, revenant: any }|null}
+ */
+export function readGsNamed(/** @type {any} */ frame) {
+  if (!frame || !encounterNumber(frame.i)) return null;
+  const revenant = readGsRevenant(frame);
+  return revenant?.named === true ? { i: frame.i, revenant } : null;
 }
 
 /** Whether `n` numbers one of a room's encounters. */

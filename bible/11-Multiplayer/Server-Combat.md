@@ -1636,11 +1636,11 @@ champion, and a plain foe with boss traits, such as a hold's captain where no el
 season's Colossus, a hunter's mark and a staff event's mini boss are held too: each is an elite underneath. So is an
 ally: a summon, a raid's refugee, a road fight's ally and a town's defender (An ally). A defender turned back by a
 crime is held as the watch. So is a foe a spawner or a quest set on a side that is not its kind's own (A side). A
-revenant stood from its record on the street or in a building is held (A revenant).
+revenant is held, stood from its record or named as it stood, in a dungeon too (A revenant).
 
 **Which foes stay the page's.** A giant of the zone, a bout's fighter, a villain's hunter and a companion are each
-the page's own, as they always were: no ask names their terms. So is a dungeon's own ally, and an elite or a
-champion its page stood at a level of its own.
+the page's own, as they always were: no ask names their terms. So is a dungeon's own ally, an elite or a champion
+its page stood at a level of its own, and a raid's leader or a mini boss that carries a revenant's name.
 
 **The marks.** An ask names what its foe stands as (`ledMarks`, `gsWire.js` `readGsStand`): `z` an elite with `bt`
 the mask of the traits its page drew, or `cp` a champion's trait, and `q` a quest's foe. `bt` without `z` names the
@@ -1807,8 +1807,20 @@ kind cannot draw is drawn again from its id. The server wears them over every ot
 own stand calls (`src/systems/revenant/revenantSheet.js` `wearRevenant`, `standRevenant`), under its sky, and
 builds a class foe its rank's levels higher. The terms are never compared, so a lesson learned as it stands
 starts no new ask. Every seat's blow on it is weighed by its copy's lessons and weakness
-(`serveRevenantRules`). A body that took the name as it stood, a dungeon's revenant and a sworn one stay the
-page's own.
+(`serveRevenantRules`). A sworn one stays the page's own.
+
+**A dungeon's revenant.** A dungeon's revenant is asked for by its terms and never `lv`. A class foe of it takes
+no dungeon scaling, since its page builds it at its rank's level with none (`restEncounters.js` `ranked`). A
+monster of it takes the dungeon's, as its page's build does.
+
+**A name taken as it stands.** A foe that kills its player, or fells a companion, may take a revenant's name
+where it stands (`revenant.js` `revenantDeed`). Its page stamps the name on it and leaves its health and its
+kind's sheet as they were (`namedRevenant`). A held one keeps its copy: the page tells the server once with
+`named`, the name's `id`, `rk`, `ad` and `wq` under `rv` with `nm` 1 (`gsWire.js` `readGsNamed`). The server
+stamps its copy the same way (`stampRevenant`, `ledRevenant.js` `revenantNamed`), and from then on the copy goes
+down at no health. Another seat's word, a second word, or one for a dead copy is refused and counted. An ask
+for such a body names `nm` 1 too. One stood at a level of its page's is asked for with `lv`, and `named`
+follows once it is held. A copy told another name is let go (`outgrown`).
 
 **A revenant's falls.** A revenant does not die of a blow: its page plays a last stand, a tearing away or a
 kneel. So the server's copy is never dead (`game-server/src/ledRevenant.js`). At no health it is down: no body is
@@ -2057,6 +2069,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `fu` | down | a power's follow-up the server rolled on a blow it rolled, to its seat alone: `i` (and `xs`) the foe, `d` what it took, `w` the power's name, at most `GS_FOLLOW_UP_WORD_MAX` letters. The client shows it as its own follow-up and lands nothing (`readGsFollowUp`). |
 | `maul` | down | the verdict on a `swing` with `at`, to the seat that asked: `i` the swinger, `at` the struck foe, `d` the damage that reached its health (0 a miss) and `far` 1 for a blow that did not reach. The client leaves a malformed one unplayed (`readGsMaul`). |
 | `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. `sh` 1 for a shaft, or `sp` a spell's stock index under `GS_SPELL_INDEX_MAX`, never both. It carries no damage. The server reads it with `readGsAllyBlow`, and a malformed one closes the socket with 4002. |
+| `named` | up | `i` a held foe of the seat's, and `rv` the revenant's name it took as it stood: `id`, `rk`, `ad` and `wq` as an ask names them, with `nm` 1 and never `wr`, `wd` or `dr`. A malformed one closes the socket with 4002 (`readGsNamed`). |
 | `fcast` | up | a held foe's spell, from the page that leads it: `i` the caster, `sp` the spell's stock index, `on` the held foes its area met, each once, never `i`, at most `GS_FOE_CAST_ON_MAX`. `rf` 1 with no foes for a spell turned back off the player's Spell Reflection. `me` 1 with no foes and no `rf` for a spell the caster cast on itself. A malformed one closes the socket with 4002 (`readGsFoeCast`). |
 | `charge` | up | a rider's charge: `i` the held foe the mount ran into. A malformed one closes the socket with 4002 (`readGsCharge`). |
 | `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. A Volley's shaft that met a held foe carries no `c` and no `r`: `v` its Volley's number, 1 to `GS_SHOT_ID_MAX`, and `k` its place, under `n`. |
@@ -2373,6 +2386,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   `test/server/gameserver_sides.test.js` - a foe stood on the side its ask names, never the players' ally's.
   `test/scenes/gsturnedallies.test.js` - a quest's bodyguard asked for as a plain ally, whatever it stood as.
   `test/tooling/playtour_unheld.test.js` plays each foe the server holds now that it once left to its page.
+- `test/server/gameserver_revenant.test.js` - a held revenant's sheet, its falls, its stands, its carry, and a
+  name taken as it stands: the stamp, the refusals, the `named` frame and a dungeon's class revenant unscaled.
+  `test/scenes/gsrevenant.test.js` - what the page asks, tells and plays of one, a named one's kneel and spare
+  among them. `test/tooling/playtour_revenants.test.js` plays a named orc and a dungeon's revenant under
+  `refuse`.
 - `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn
   item, a saved entry held to what the record casts on itself, and a curse held to its own table.
 - `test/server/gameserver_savedward.test.js` - a saved Spell Reflection or Comprehend Languages held to the record's
@@ -2561,8 +2579,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   the quest's doors and credit read no authority. A quest foe's Stealth check goes up as a `sneak`, once a game
   minute.
 - `test/scenes/gsdungeonled.test.js` - a dungeon's loose stands the server holds (`gsDungeonLed.js`): which are
-  asked for and by what number, the server's health, a swing, a shaft, a spell and any other damage on one, its
-  blow at the player, its body, and the dungeon's wiring by source. `test/net/partyloot_wire.test.js` runs the
+  asked for and by what number, a revenant's terms and its fall, the server's health, a swing, a shaft, a spell
+  and any other damage on one, its blow at the player, its body, and the dungeon's wiring by source. `test/net/partyloot_wire.test.js` runs the
   dungeon's own damage and loot doors over the module's door.
 - `test/scenes/gsfoecast_client.test.js` - a server foe's streamed cast drawn and landing nothing here, at this
   player or at a peer, against a client host's cast at this player.
@@ -2755,7 +2773,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   set off: the Warden's Nova, a martial path's rider, a revenant's art, and a loot follow-up or Ruhn's Cleave off a
   blow the page resolved. Each is told, and refused under `refuse`. So is a blow or a spell by a foe the
   server does not hold on one it holds: an ally that is also an elite or a champion, a dungeon's own ally, a
-  revenant that took its name as it stood, a champion with boss traits.
+  champion with boss traits.
 - **What a blow the server rolled does not carry.** A set's strike state (Constrict's coils, Bound in Silk's
   strands, the Discipline's return) and a technique's rider on a blow that landed (`martialLanded`). The page keeps
   them for its own blows alone.

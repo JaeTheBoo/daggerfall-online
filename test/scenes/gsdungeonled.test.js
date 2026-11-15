@@ -12,7 +12,7 @@ import { servedSwings, _resetServedSwings } from '../../src/scenes/gsBlowHost.js
 import { gsRollsFoe, gsLandsShaft } from '../../src/scenes/foeShaft.js';
 import { serverHoldsFoesIn, setStoodRoom, ledHeld } from '../../src/systems/ledDoor.js';
 import { setActHome } from '../../src/systems/realmActs.js';
-import { GS_FOE_OWNER, GS_TOLD_WHY } from '../../src/net/gsWire.js';
+import { GS_FOE_OWNER, GS_TOLD_WHY, readGsStand } from '../../src/net/gsWire.js';
 import { toldPower } from '../../src/scenes/gsToldHost.js';
 import { audio } from '../../src/systems/audio.js';
 import { setPlayerAttackHook } from '../../src/combat/formulas.js';
@@ -114,6 +114,37 @@ test('gs dungeon led: the server is asked to hold the dungeon’s loose stands a
   assert.equal(serverHoldsFoesIn(ROOM), false);
   D.host.welcome(false, ROOM);
   assert.equal(serverHoldsFoesIn(ROOM), false);
+});
+
+test('gs dungeon led: a revenant the dungeon stood at its rank’s level is asked for by its terms and no level, and its fall is the server’s word through the dungeon’s own door; a levelled stand that takes the name is told it once held', (t) => {
+  const revStood = { id: 'rv-hold', rank: 2, wrath: 0, wounds: [], learned: [], weak: null, dread: false };
+  const stood = foe({ _loose: true, src: { level: 16 }, entity: { health: 20, maxHealth: 20, items: [], revenant: { id: 'rv-hold', rank: 2, learned: [], weak: null }, revStood } });
+  const killer = foe({ _loose: true, src: { level: 9 } });
+  const named = foe({ _loose: true, src: { level: 7 }, entity: { health: 20, maxHealth: 20, items: [], revenant: { id: 'rv-low', rank: 1, learned: [], weak: null } } });
+  const D = dungeon(t, [stood, killer, named]);
+  D.host.welcome(true, ROOM);
+  D.step();
+  const stands = D.sent.filter((f) => f.t === 'stand');
+  assert.deepEqual(stands, [
+    { t: 'stand', n: dungeonLedNumber(1), m: 0, p: [5, 0, 9], y: 0, g: 0, ld: 1, rv: { id: 'rv-hold', rk: 2 } },
+    { t: 'stand', n: dungeonLedNumber(2), m: 0, p: [5, 0, 9], y: 0, g: 0, ld: 1, lv: 9 },
+    { t: 'stand', n: dungeonLedNumber(3), m: 0, p: [5, 0, 9], y: 0, g: 0, ld: 1, lv: 7 },
+  ]);
+  assert.ok(stands.every((f) => readGsStand(f)), 'the wire reads each: a name taken at a level of the page’s is told once held');
+  D.host.stood({ t: 'stood', n: dungeonLedNumber(1), i: 5 });
+  D.host.stood({ t: 'stood', n: dungeonLedNumber(2), i: 6 });
+  D.host.foes({ x: [{ i: 5, ld: 1, an: dungeonLedNumber(1), ao: ME, h: 30, k: 30, d: 0, sn: 0 }, { i: 6, ld: 1, an: dungeonLedNumber(2), ao: ME, h: 30, k: 30, d: 0 }] });
+  // the server's verdict leaves it its last health, and the server's word that it is down lands it through the door
+  D.host.blow({ t: 'blow', i: 5, xs: 1, d: 99999, q: 3 });
+  assert.deepEqual([stood.entity.health, stood.dead], [1, false]);
+  D.host.foes({ x: [{ i: 5, h: 0, d: 0, dn: 1, sn: 0 }] });
+  assert.deepEqual(D.hits.at(-1), [0, 1, { fromPlayer: false, bypassShield: true, whole: false }, false]);
+  // the levelled stand takes a name as it stands: asked for at its level, it is told the name now it is held
+  killer.entity.revenant = { id: 'rv-new', rank: 1, learned: [], weak: null };
+  D.step();
+  D.step();
+  assert.deepEqual(D.sent.filter((f) => f.t === 'named'), [{ t: 'named', i: 6, rv: { id: 'rv-new', rk: 1, nm: 1 } }]);
+  assert.equal(D.sent.some((f) => f.t === 'gone' && f.i === 6), false);
 });
 
 test('gs dungeon led: the health of a held stand is the server’s - taken whole as it is first held, never raised after, its death the server’s word - and a party member’s is its owner’s stream’s', (t) => {

@@ -5,6 +5,7 @@
 import { SIM_TICK_HZ } from '../../src/sim/index.js';
 import { isStaff } from '../../src/net/staffCommands.js';
 import { readGsAllyBlow, readGsFoeCast, readGsCharge } from '../../src/net/gsWire.js';
+import { readGsNamed } from '../../src/net/gsWire.js';
 import { readInputBatch, readStats, readGsHit, readGsRest, readGsStand, readGsLed, readGsSwing, readGsFate, readGsGone, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsStaff, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { readStandGrant } from '../../src/net/standGrant.js';
 import { whoIdOf } from '../../src/net/wire.js';
@@ -342,6 +343,12 @@ function readFrame(rooms, seat, text) {
     if (!fate) return seat.close(CLOSE_BAD_FRAME, 'bad fate');
     if (!seat.shadow) return undefined;
     return rooms.get(seat.roomKey)?.foes?.fate(seat, fate);
+  }
+  if (m.t === 'named') {
+    const named = readGsNamed(m);
+    if (!named) return seat.close(CLOSE_BAD_FRAME, 'bad named');
+    if (!seat.shadow) return undefined;
+    return rooms.get(seat.roomKey)?.foes?.named(seat, named);
   }
   if (m.t === 'swing') {
     const swing = readGsSwing(m);

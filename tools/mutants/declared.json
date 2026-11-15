@@ -744,8 +744,8 @@
  {
   "name": "UNHELD-a-named-level-scaled",
   "file": "game-server/src/restEncounters.js",
-  "old": "    const dungeon = led && named == null && !this.room.led",
-  "new": "    const dungeon = led && !this.room.led",
+  "old": "    const dungeon = led && named == null && !ranked && !this.room.led",
+  "new": "    const dungeon = led && !ranked && !this.room.led",
   "tests": [
    "test/server/gameserver_namedlevel.test.js"
   ]
@@ -753,7 +753,7 @@
  {
   "name": "UNHELD-page-a-level-unasked",
   "file": "src/scenes/gsLedHost.js",
-  "old": "  const level = f.src?.level != null ? { lv: Math.max(1, Math.min(FOE_LEVEL_MAX, Math.round(f.src.level) || 1)) } : {};",
+  "old": "  const level = f.src?.level != null && !stoodRevenant(e) ? { lv: Math.max(1, Math.min(FOE_LEVEL_MAX, Math.round(f.src.level) || 1)) } : {};",
   "new": "  const level = {};",
   "tests": [
    "test/scenes/gsled.test.js"
@@ -937,6 +937,337 @@
   "new": "        if (f._gsHealed && !isPuppet(f)",
   "tests": [
    "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-wire-what-a-stand-wears",
+  "file": "src/net/gsWire.js",
+  "old": "  if (rv.nm != null && !(rv.nm === 1 && rv.wr == null && rv.wd == null && rv.dr == null)) return null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-wire-the-flag",
+  "file": "src/net/gsWire.js",
+  "old": "dread: false, named: true };",
+  "new": "dread: false };",
+  "tests": [
+   "test/server/gameserver_revenant.test.js",
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-wire-the-number",
+  "file": "src/net/gsWire.js",
+  "old": "  if (!frame || !encounterNumber(frame.i)) return null;\n  const revenant = readGsRevenant(frame);",
+  "new": "  if (!frame) return null;\n  const revenant = readGsRevenant(frame);",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-server-another-seats-word",
+  "file": "game-server/src/ledRevenant.js",
+  "old": " || f.asker !== (seat.account ?? seat)) return false;\n  if (f.entity.raidLeader",
+  "new": ") return false;\n  if (f.entity.raidLeader",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-server-told-twice",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "if (!f || f.dead || f.rev || f.led !== true",
+  "new": "if (!f || f.dead || f.led !== true",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-server-a-dead-copy",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "if (!f || f.dead || f.rev || f.led",
+  "new": "if (!f || f.rev || f.led",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-server-a-copy-not-led",
+  "file": "game-server/src/ledRevenant.js",
+  "old": " || f.led !== true || f.asker",
+  "new": " || f.asker",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-server-a-leader",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "  if (f.entity.raidLeader || f.entity.staffBoss) return false;\n",
+  "new": "  if (f.entity.staffBoss) return false;\n",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-server-a-mini-boss",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "  if (f.entity.raidLeader || f.entity.staffBoss) return false;\n",
+  "new": "  if (f.entity.raidLeader) return false;\n",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-server-no-stamp",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "  stampRevenant(f.entity, terms);\n  f.rev = heldRevenant(terms);",
+  "new": "  f.rev = heldRevenant(terms);",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-server-no-down",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "  stampRevenant(f.entity, terms);\n  f.rev = heldRevenant(terms);",
+  "new": "  stampRevenant(f.entity, terms);",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-server-no-carry",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "  if (f.rec) f.rec.street = { ...(f.rec.street ?? {}), revenant: terms };\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-server-the-carry-forgets-its-marks",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "{ ...(f.rec.street ?? {}), revenant: terms }",
+  "new": "{ revenant: terms }",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-server-the-terms-forget-the-name",
+  "file": "game-server/src/ledRevenant.js",
+  "old": ", ...(ask?.named === true ? { named: true } : {}) });",
+  "new": " });",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-server-a-refusal-uncounted",
+  "file": "game-server/src/foes.js",
+  "old": "    const taken = revenantNamed(this.rest.get(named.i), seat, named.revenant, this.loot.clock());\n    if (!taken) this._seat(seat, nowMs).refused++;\n",
+  "new": "    const taken = revenantNamed(this.rest.get(named.i), seat, named.revenant, this.loot.clock());\n",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-seat-the-frame-unheard",
+  "file": "game-server/src/seats.js",
+  "old": "    return rooms.get(seat.roomKey)?.foes?.named(seat, named);\n",
+  "new": "    return undefined;\n",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-seat-a-bad-frame-kept",
+  "file": "game-server/src/seats.js",
+  "old": "    if (!named) return seat.close(CLOSE_BAD_FRAME, 'bad named');\n",
+  "new": "    if (!named) return undefined;\n",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-marks-a-name-worn-as-a-stand",
+  "file": "src/systems/dungeon/foeMarks.js",
+  "old": "(e.revenant.named === true ? stampRevenant : standRevenant)(entity, e.revenant)",
+  "new": "standRevenant(entity, e.revenant)",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-sheet-a-name-raises-the-level",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "(terms && !terms.named && isClassEnemyId(mobileType)",
+  "new": "(terms && isClassEnemyId(mobileType)",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js",
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-sheet-any-id-is-a-name",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "typeof entity?.revenant?.id === 'string' && entity.revenant.id !== '' && !stoodRevenant(entity)",
+  "new": "!!entity?.revenant?.id && !stoodRevenant(entity)",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-sheet-an-empty-id-is-a-name",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "typeof entity?.revenant?.id === 'string' && entity.revenant.id !== '' && !stoodRevenant",
+  "new": "typeof entity?.revenant?.id === 'string' && !stoodRevenant",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-sheet-a-name-unasked",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "  if (namedRevenant(entity)) return namedAsk(standTerms(entity.revenant));\n",
+  "new": "",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js",
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-sheet-an-ask-not-flagged",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "...(wq >= 0 ? { wq } : {}), nm: 1 } };",
+  "new": "...(wq >= 0 ? { wq } : {}) } };",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js",
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-sheet-the-stamp-unfolded",
+  "file": "src/systems/revenant/revenantSheet.js",
+  "old": "  entity.revenant = sheetStamp(terms);\n  computeEntityMods(entity);\n",
+  "new": "  entity.revenant = sheetStamp(terms);\n",
+  "tests": [
+   "test/systems/revenant/rvnsheet.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-dungeon-a-class-revenant-scaled",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    const ranked = !!ask.revenant && ask.revenant.named !== true && isClassEnemyId(ask.t);\n",
+  "new": "    const ranked = false;\n",
+  "tests": [
+   "test/server/gameserver_revenant.test.js",
+   "test/server/gameserver_namedlevel.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-dungeon-a-named-one-unscaled",
+  "file": "game-server/src/restEncounters.js",
+  "old": "!!ask.revenant && ask.revenant.named !== true && isClassEnemyId",
+  "new": "!!ask.revenant && isClassEnemyId",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-dungeon-a-monster-unscaled",
+  "file": "game-server/src/restEncounters.js",
+  "old": "ask.revenant.named !== true && isClassEnemyId(ask.t);",
+  "new": "ask.revenant.named !== true;",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-page-never-told",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "          if (f._gsRevId == null && namedRevenant(f.entity) && send({ t: 'named', i, ...revenantAsk(f.entity) })) f._gsRevId = f.entity.revenant.id;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsrevenant.test.js",
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-page-told-each-report",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "          if (f._gsRevId == null && namedRevenant(f.entity) && send(",
+  "new": "          if (namedRevenant(f.entity) && send(",
+  "tests": [
+   "test/scenes/gsrevenant.test.js",
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-page-a-lost-word-unsaid",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "send({ t: 'named', i, ...revenantAsk(f.entity) })) f._gsRevId",
+  "new": "(send({ t: 'named', i, ...revenantAsk(f.entity) }) || true)) f._gsRevId",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-page-a-named-copy-is-no-revenant-of-mine",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "held.get(f._gs) === f && f._gsRevId != null && f._gsRevId === f.entity?.revenant?.id;",
+  "new": "held.get(f._gs) === f && stoodRevenant(f.entity);",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-page-another-name-kept",
+  "file": "src/scenes/gsLedHost.js",
+  "old": " || (f._gsRevId != null && f.entity?.revenant?.id !== f._gsRevId));",
+  "new": ");",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-page-the-asks-name-forgotten",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "      f._gsRevId = frame.rv?.id ?? null;\n",
+  "new": "      f._gsRevId = null;\n",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-page-a-named-leader-asked",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "(!heldRevenantKind(f) || e.raidLeader || e.staffBoss)",
+  "new": "!heldRevenantKind(f)",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-page-a-stood-champion-at-a-level-unheld",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "f.src?.level != null && !stoodRevenant(e) && (e.eliteFoe",
+  "new": "f.src?.level != null && (e.eliteFoe",
+  "tests": [
+   "test/scenes/gsrevenant.test.js"
+  ]
+ },
+ {
+  "name": "NAMED-page-a-name-beside-a-level",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "...(ledMarks(f).lv != null ? {} : revenantAsk(f.entity))",
+  "new": "...revenantAsk(f.entity)",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
   ]
  }
 ]

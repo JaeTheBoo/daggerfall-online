@@ -76,6 +76,7 @@ import { senseBag } from './seatSenses.js';
 import { unveil } from './seatConceal.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
 import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire } from './ledRevenant.js';
+import { revenantNamed } from './ledRevenant.js';
 import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
 import { armHeldReflect } from './heldReflect.js';
 import { heldCastAt } from './heldCasts.js';
@@ -730,6 +731,13 @@ export class RoomFoes {
   /** A seat's word of what its held revenant did at no health (ledRevenant.js). A word refused is counted on the seat. */
   fate(seat, fate, nowMs = this.nowMs) {
     const taken = revenantFate(this.rest.get(fate.i), seat, fate, nowMs);
+    if (!taken) this._seat(seat, nowMs).refused++;
+    return taken;
+  }
+
+  /** A seat's word that its held foe took a revenant's name as it stood (ledRevenant.js). A word refused is counted on the seat. */
+  named(seat, named, nowMs = this.nowMs) {
+    const taken = revenantNamed(this.rest.get(named.i), seat, named.revenant, this.loot.clock());
     if (!taken) this._seat(seat, nowMs).refused++;
     return taken;
   }

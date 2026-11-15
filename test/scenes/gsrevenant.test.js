@@ -29,7 +29,7 @@ const { resetBlows } = await import('../../src/ai/foeBlows.js');
 const { Collider } = await import('../../src/player/collider.js');
 const { setWorldMinutes } = await import('../../src/systems/worldTick.js');
 const { championIndex } = await import('../../src/systems/champions.js');
-const { readGsStand, readGsFate } = await import('../../src/net/gsWire.js');
+const { readGsStand, readGsFate, readGsNamed } = await import('../../src/net/gsWire.js');
 const { audio } = await import('../../src/systems/audio.js');
 
 const me = (id = 'char-gsrev') => ({ isPlayer: true, name: 'Ayla Stormwind', characterId: id, level: 10, reflexes: 2, health: 80, maxHealth: 80, stats: { strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 }, skills: new Array(40).fill(40), skillUses: new Array(40).fill(0), items: [], activeEffects: [], career: {} });
@@ -109,7 +109,7 @@ async function held(S, pool, p, rank, i, more = {}) {
 }
 const noFate = (f) => [f.roaring ?? null, f.yielded ?? null, f.leaving ?? null, f.dead];
 
-test('gs revenant page: a revenant stood from its record is the server’s to hold, asked with the terms it stood on; one that only took the name, a dungeon’s and a sworn one stay the page’s own', async (t) => {
+test('gs revenant page: a revenant stood from its record is the server’s to hold, asked with the terms it stood on, as are one that took the name as it stood and a dungeon’s; a sworn one and a leader stay the page’s own', async (t) => {
   const p = me();
   const pool = rig(p);
   const S = served(pool, t);
@@ -123,11 +123,15 @@ test('gs revenant page: a revenant stood from its record is the server’s to ho
   f.entity.revenant = { ...f.entity.revenant, rank: 4, learned: ['mailed', 'braced'] };
   S.step();
   assert.deepEqual([S.of('gone').length, S.of('stand').length, S.host.door.held(f)], [0, 1, true]);
-  // a body that only took the name, a dungeon's stand and a sworn one are no kind the server holds
+  // a body that took the name as it stood and a dungeon's stand are held; a sworn one, and a leader or a mini boss
+  // with a name, which no ask names together, are not
   const body = { seq: 9, mobileType: 2, ai: {}, puppet: null, dead: false, companion: null };
-  assert.equal(ledKind({ ...body, entity: { revenant: { id: 'k', rank: 1 } } }), false, 'a killer that took the name as it stood');
-  assert.equal(ledKind({ ...body, entity: f.entity, src: { mobileType: 2 } }), false, 'a dungeon’s');
+  assert.equal(ledKind({ ...body, entity: { revenant: { id: 'k', rank: 1 } } }), true, 'a killer that took the name as it stood');
+  assert.deepEqual([ledKind({ ...body, entity: f.entity, src: { mobileType: 2, level: 16 } }), ledMarks({ ...body, entity: f.entity, src: { mobileType: 2, level: 16 } })], [true, { cp: championIndex('mighty') }], 'a dungeon’s, at its rank’s level, which its terms name');
+  assert.deepEqual(ledMarks({ ...body, entity: { revenant: { id: 'k', rank: 1 } }, src: { level: 9 } }), { lv: 9 }, 'one named at a level of its page’s is asked for at it');
   assert.equal(ledKind({ ...body, entity: f.entity, companion: 1 }), false, 'a sworn one at my side');
+  assert.equal(ledKind({ ...body, entity: { eliteFoe: true, raidLeader: {}, revenant: { id: 'k', rank: 1 } } }), false, 'a leader');
+  assert.equal(ledKind({ ...body, entity: { eliteFoe: true, staffBoss: {}, revenant: { id: 'k', rank: 1 } } }), false, 'a mini boss');
   assert.deepEqual([ledKind({ ...body, entity: f.entity }), ledEligible({ ...body, entity: f.entity, puppet: 'bob-0002' })], [true, false]);
   // a plain held foe takes the server's blow whole, and dies of it here as ever
   const rat = await pool.spawnFoe(2, [111, 0, 210], { feetGiven: true, level: 6, champion: null, eliteFoe: false });
@@ -136,13 +140,54 @@ test('gs revenant page: a revenant stood from its record is the server’s to ho
   // a swing's verdict names its number: one that names none answers a number the page told, and lands nothing
   S.host.blow({ t: 'blow', i: 7, xs: 1, d: 99999, q: 11 });
   assert.equal(rat.dead, true);
-  // a held elite that takes the name as it stands is let go, and never asked for as a revenant
+  // a held elite that takes the name as it stands keeps the server's copy, which is told the name once
   const elite = await pool.spawnFoe(2, [112, 0, 210], { feetGiven: true, level: 6, eliteFoe: true });
   S.host.stood({ t: 'stood', n: S.last('stand').n, i: 8 });
   elite.entity.revenant = { id: 'took-the-name', rank: 1 };
   S.step();
   S.step();
-  assert.deepEqual([S.last('gone'), S.host.door.held(elite), S.of('stand').length], [{ t: 'gone', i: 8 }, false, 3]);
+  assert.deepEqual([S.of('gone').filter((g) => g.i === 8).length, S.host.door.held(elite), S.of('stand').length], [0, true, 3]);
+  assert.deepEqual(S.of('named'), [{ t: 'named', i: 8, rv: { id: 'took-the-name', rk: 1, nm: 1 } }]);
+  // a name it no longer wears, or another's, is no foe the copy was told of: the copy is let go
+  elite.entity.revenant = { id: 'another', rank: 1 };
+  S.step();
+  assert.deepEqual([S.last('gone'), S.host.door.held(elite)], [{ t: 'gone', i: 8 }, false]);
+});
+
+test('gs revenant page: my held foe that takes a revenant’s name as it stands tells the server once, keeps its health, and the server’s word of its fall plays the kneel and the spare; a word that did not go is said again', async (t) => {
+  const p = me();
+  const pool = rig(p);
+  const S = served(pool, t);
+  const f = await pool.spawnFoe(2, HERE, { feetGiven: true, level: 6, eliteFoe: true });
+  const n = S.last('stand').n;
+  assert.equal(S.last('stand').rv, undefined, 'a plain elite as it is asked for');
+  S.host.stood({ t: 'stood', n, i: 4 });
+  S.host.foes({ x: [{ i: 4, ld: 1, an: n, ao: ME, h: 500, k: 500, d: 0 }] });
+  // it kills me: a born revenant, its name on the body that did it, which stays as it was built
+  f.entity.unquiet = true;
+  const r = N.revenantDeed(p, f.entity, 'slew', { mobileType: 2, rolls: () => 0 });
+  assert.ok(r && SH.namedRevenant(f.entity) && !SH.stoodRevenant(f.entity), 'named as it stood');
+  S.drop = 'named';
+  S.step();
+  assert.deepEqual([S.of('named').length, S.host.door.held(f)], [0, true]);
+  S.drop = null;
+  S.step();
+  S.step();
+  const word = { t: 'named', i: 4, rv: { id: r.id, rk: 1, ...(F.adaptMask(r.learned) ? { ad: F.adaptMask(r.learned) } : {}), ...(F.weakIndex(r.weak) >= 0 ? { wq: F.weakIndex(r.weak) } : {}), nm: 1 } };
+  assert.deepEqual([S.of('named'), S.of('gone').length, S.of('stand').length], [[word], 0, 1], 'said once, and the copy stays');
+  assert.deepEqual(readGsNamed(word), { i: 4, revenant: { id: r.id, rank: 1, wrath: 0, wounds: 0, lessons: word.rv.ad ?? 0, weak: word.rv.wq ?? -1, dread: false, named: true } });
+  // the server's blow leaves it its last health: its fall is the server's word
+  S.host.blow({ t: 'blow', i: 4, xs: 1, d: 99999, q: 21 });
+  assert.deepEqual([f.entity.health, f.dead, f.yielded ?? null], [1, false, null]);
+  S.host.foes({ x: [{ i: 4, h: 0, d: 0, dn: 1, sn: 0 }] });
+  assert.deepEqual([!!f.yielded, f.dead, S.of('fate')], [true, false, [{ t: 'fate', i: 4, k: 2 }]]);
+  // spared: it steps into its portal, and the server is told it is gone, with no body
+  assert.equal(pool.chooseFate(f, 'spare'), true);
+  f.sparing.at -= 5000;
+  S.step();
+  S.step();
+  assert.deepEqual([S.last('gone'), S.of('claim').length, S.host.door.held(f)], [{ t: 'gone', i: 4 }, 0, false]);
+  assert.equal(N.revenantById(r.id).sworn, true);
 });
 
 test('gs revenant page: the server’s blow leaves it its last health, and the server’s word that it is down plays its last stand once, said to the server with its rank; the next fall is its will’s, and it is gone with no claim', async (t) => {
