@@ -24714,8 +24714,10 @@
  },
  "walk_bow": {
   "a3f4fbd6d31d": [
+   "crossbow_steel",
    "formal_cloak_hooded_skirted",
-   "sash"
+   "sash",
+   "slung_shield_tower_silver"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -24792,7 +24794,6 @@
    "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
-   "crossbow_steel",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -25075,7 +25076,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -25424,6 +25424,7 @@
  },
  "warcry": {
   "0ab63d1e110b": [
+   "flail_dwarven",
    "formal_cloak_hooded_skirted",
    "sash"
   ],
@@ -25555,7 +25556,6 @@
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -25911,7 +25911,6 @@
    "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
-   "crossbow_steel",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -26156,14 +26155,18 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
+   "crossbow_steel",
    "formal_cloak_hooded_skirted",
    "sash"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "crossbow_steel",
    "formal_cloak_hooded_skirted",
-   "sash"
+   "sash",
+   "sheath_bow_long_iron",
+   "slung_shield_tower_silver"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26220,7 +26223,6 @@
    "crossbow_iron",
    "crossbow_mithril",
    "crossbow_silver",
-   "crossbow_steel",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -26422,7 +26424,6 @@
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
-   "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
@@ -26549,7 +26550,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
