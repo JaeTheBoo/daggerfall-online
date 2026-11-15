@@ -153,7 +153,7 @@ test('QL11 THE SWEEP, both ways: every kind has a producer in src/; every produc
     'elite-foe-slain': ['src/systems/questlines/qlEliteFoe.js'],
     'fish-caught': ['src/scenes/deepWater/deepWatersFish.js', 'src/scenes/fishHost.js', 'src/systems/foraging/foragingInstall.js'],
     'gambit-won': ['src/scenes/gambitTableGame.js'],
-    'gem-socketed': ['src/systems/reforge.js'],
+    'gem-socketed': ['src/systems/item/craftAsk.js', 'src/systems/reforge.js'],
     'herb-gathered': ['src/scenes/herbHost.js', 'src/systems/foraging/foragingInstall.js'],
     'heart-star-held': ['src/net/starfall/starClaims.js'],   // T-A: the Heart-Star held, beside its `star-held` in one turn (test/net/starfall/star7_claims.test.js)
     'hour-broken': ['src/net/superDungeon/sdClaims.js'],
@@ -161,7 +161,7 @@ test('QL11 THE SWEEP, both ways: every kind has a producer in src/; every produc
     'ketch-cell-banked': ['src/scenes/ketch/ketchClient.js'],   // KETCH: my cell set, the ship's room's word
     'ore-mined': ['src/scenes/mineHost.js'],
     'piece-crafted': ['src/net/profBook.js'],
-    'piece-reforged': ['src/systems/reforge.js'],
+    'piece-reforged': ['src/systems/item/craftAsk.js', 'src/systems/reforge.js'],
     'port-reached': ['src/scenes/harbourOffice.js'],
     'raid-repelled': ['src/systems/raidingParties.js'],
     'redoubt-taken': ['src/scenes/eliteGates/egClient.js'],

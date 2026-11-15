@@ -20,6 +20,9 @@ import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { craftLaid } from '../../src/net/realm/craftBook.js';
 import { stacks, countOf } from '../../src/net/realm/pieceBook.js';
 import { mintGem } from '../../src/systems/gems.js';
+import { setActHome } from '../../src/systems/realmActs.js';
+import { craftPresses, craftServed } from '../../src/systems/item/craftAsk.js';
+import { setCraftDoor, craftDoorPresses } from '../../src/systems/item/craftDoor.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -274,4 +277,55 @@ test('fletch: a twig off the pack, two arrows into it, at the home; wood the pac
     assert.equal(twig.stackCount, 2);
     assert.equal(shafts, 2);
   });
+});
+
+/** The page's session for `X`'s home, as realmHome.js asks: each act sent as a frame, the home's gold change placed on
+ *  `me` as the session places it, and the answer settled. */
+function sessionOf(/** @type {any} */ X, /** @type {any} */ me) {
+  let n = 500;
+  return {
+    act: async (/** @type {string} */ k, /** @type {any} */ a, /** @type {any} */ settled) => {
+      n += 1;
+      await X.send({ t: 'do', n, k, a });
+      await settle();
+      const did = X.ws.all('did').find((f) => f.n === n);
+      me.goldPieces += did?.own?.c ?? 0;
+      return settled(did, false);
+    },
+  };
+}
+
+test("the Reforge's presses played: offline they are the window's own; through a home each asks the realm and the page lays the server's pieces (mutants: a press that rolls on the page)", { skip }, async (t) => {
+  t.after(() => {
+    setActHome(null);
+    setCraftDoor(null);
+  });
+  const own = { reforge: () => ({ ok: true }), salvage: () => ({ ok: true }), payer: () => null };
+  assert.equal(craftDoorPresses(own), own, 'with no door the presses are the host\'s');
+  setCraftDoor({ served: craftServed, presses: craftPresses });
+  assert.equal(craftDoorPresses(own), own, 'and offline too');
+  const X = await homeIn([graded('magic', U(1)), graded('magic', U(2), 30), socketed(U(3)), mintGem('ruby'), welkyndShards(10)]);
+  const me = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }), structuredClone(X.page));
+  setActHome(sessionOf(X, me), me);
+  const presses = craftDoorPresses({ payer: () => me, reforge: () => ({ ok: false }), salvage: () => ({ ok: false }) });
+  const honed = await presses.hone(pieceOf(me, U(1)), 0);
+  assert.equal(honed.ok, true, JSON.stringify(honed));
+  assert.deepEqual(pieceOf(me, U(1)), pieceOf(X.kept(), U(1)), "the page's blade is the one the server honed");
+  const set = await presses.setGem(pieceOf(me, U(3)), 'ruby', null);
+  assert.equal(set.ok, true, JSON.stringify(set));
+  assert.deepEqual(LR.socketGems(pieceOf(me, U(3))), ['ruby']);
+  assert.equal(gemsOf(me, 'ruby'), 0, 'the stone left the page\'s pack too');
+  const broke = await presses.salvageAll([pieceOf(me, U(2))]);
+  assert.equal(broke.count, 1, JSON.stringify(broke));
+  assert.equal(pieceOf(me, U(2)), null);
+  assert.equal(shardsOf(me), shardsOf(X.kept()), "the page's shards are the home's count");
+  const after = await X.checkpoint(me);
+  const pieces = (/** @type {any} */ s) => JSON.stringify((s.items ?? []).filter((it) => it?.group !== 'Currency').map((it) => ({ ...it, equipSlot: undefined })));
+  assert.equal(pieces(after), pieces(X.kept()), "the page's checkpoint keeps every piece the server made");
+  assert.equal(X.home.held.flags ?? null, null, 'no rule spoke');
+  // a press the craft refuses on the page is never asked
+  const before = X.asked.length;
+  const none = await presses.imbue(pieceOf(me, U(1)));
+  assert.equal(none.ok, false);
+  assert.equal(X.asked.length, before, 'the realm was not asked');
 });

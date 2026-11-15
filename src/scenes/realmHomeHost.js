@@ -20,6 +20,8 @@ import { t } from '../systems/textManager.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { applyServerFields } from '../systems/serverFields.js';
 import { setActHome } from '../systems/realmActs.js';
+import { setCraftDoor } from '../systems/item/craftDoor.js';
+import { craftServed, craftPresses } from '../systems/item/craftAsk.js';
 import { setGainHome, goldPlaced, gainLeft } from '../systems/gainGate.js';
 import { setPackHome, packTold, packLeft } from '../systems/packWatch.js';
 import { setSheetHome, sheetLeft } from '../systems/sheetWatch.js';
@@ -169,6 +171,8 @@ export function createRealmSession(o, { entity = playerEntity, toHome = reloadTh
     deathChangeTold(ch);
   };
   setActHome(s, entity);
+  // the pack's and the Reforge's crafts are asked of the realm while acts go through the home (craftAsk.js)
+  setCraftDoor({ served: craftServed, presses: craftPresses });
   setGainHome(s, entity);
   setPackHome(s, entity);
   // the pieces worn and the effects on the character, told as the character's pace moves (sheetWatch.js)
