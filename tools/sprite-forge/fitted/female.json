@@ -1147,7 +1147,9 @@
   ]
  },
  "block": {
-  "4bc4bf9eb9a9": [],
+  "4bc4bf9eb9a9": [
+   "shield_round_adamantium"
+  ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1453,7 +1455,6 @@
    "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
-   "shield_round_adamantium",
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
@@ -6730,7 +6731,9 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "shield_round_adamantium"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7189,7 +7192,6 @@
    "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
-   "shield_round_adamantium",
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
@@ -7844,7 +7846,6 @@
    "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
-   "shield_round_adamantium",
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
@@ -7994,7 +7995,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "shield_round_adamantium"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
@@ -8346,7 +8349,6 @@
    "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
-   "shield_round_adamantium",
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
@@ -8430,7 +8432,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "48698fee878d": []
+  "48698fee878d": [
+   "shield_round_adamantium"
+  ]
  },
  "gunready": {
   "0338ce357503": [
@@ -15557,7 +15561,9 @@
   ]
  },
  "march": {
-  "85f67ae39cb3": [],
+  "85f67ae39cb3": [
+   "shield_round_adamantium"
+  ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15863,7 +15869,6 @@
    "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
-   "shield_round_adamantium",
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
@@ -20383,7 +20388,6 @@
    "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
-   "shield_round_adamantium",
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
@@ -20544,7 +20548,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "shield_round_adamantium"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -21006,7 +21012,9 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "shield_round_adamantium"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21312,7 +21320,6 @@
    "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
-   "shield_round_adamantium",
    "shield_round_daedric",
    "shield_round_dwarven",
    "shield_round_ebony",
