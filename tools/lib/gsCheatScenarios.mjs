@@ -269,6 +269,8 @@ async function standByPile(bot, ctx, settle = true) {
   if (!spot) return null;
   bot.placeAt(spot);
   if (!settle) {
+    // the placement's batch goes first, so the server has read it when the bot's next word comes
+    await bot.until(() => !bot.anchor, 1000);
     await sleep(120);
     return spot;
   }

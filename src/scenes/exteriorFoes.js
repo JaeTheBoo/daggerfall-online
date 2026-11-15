@@ -661,6 +661,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // ever. The record's own word is what the record's word is compared to.
       f.builtLevel = builtLevel;
       if (gm) _net?.grants?.stood(gm.gr, gm.i, f);   // GRANT3: its grant's member, on its record from here
+      if (grantAsk && !gm) _net?.grants?.owed?.(f, grantAsk);   // its member is owed it: asked again, and laid on it when it comes
       // AUDIT FOES FOE6: the LAST build to land holds the key, and removePuppet
       // deletes only when the key still names it - so a stale build cannot evict
       // the record that is actually standing.
@@ -1065,6 +1066,8 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // RVN10 (bible/12-Enhanced-AI/Feud-Arc.md 21.1): and whose blow it was that knocked him down (a later blow on the
       // body down is nobody's felling) - the layer hands it on, a felling's striker
       if (f.companion != null) { f.entity.health = 1; if (!f._knockedOut) f._knockedBy = striker; f._knockedOut = true; return; }
+      // a world event's foe waits for the server's hold before it can die (gsEventTag.js): its death is the server's to count
+      if (_led?.eventKept?.(f)) { f.entity.health = 1; return; }
       // REVENANT-FATE: one of the player's revenants beaten is never killed outright - it YIELDS (whoever struck: the
       // revenant is the player's own), its fate the player's; MY kill (a Disintegrate's whole) passes its stand and will
       // and still kneels it (RVN-OWNERS-CHOICE, RVN-OWN-KNEEL: anyone else's is a killing blow like any - ownersWholeKill)

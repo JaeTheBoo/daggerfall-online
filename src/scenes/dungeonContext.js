@@ -1807,7 +1807,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (ask && !gm && grants?.()?.enforcing()) return null;
     const f = await buildFoeAt(e, false);
     if (!f) return null;
-    if (gm) grants?.()?.stood(gm.gr, gm.i, f);
+    grants?.()?.member(f, ask, gm);   // its grant's member on it, or owed it: asked again, and laid on it when it comes
     if (yawRad != null && f.ai) f.ai.yaw = yawRad;
     if (bout) { f.entity.bout = bout; f.entity.items = []; f._bout = true; return f; }
     f._loose = true;   // SUMMON-SYNC: a loose stand - it rides the room's own lane to everyone in the room (ownLoose)

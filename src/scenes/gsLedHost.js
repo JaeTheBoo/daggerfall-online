@@ -18,6 +18,7 @@ import { setMidScreenText } from '../ui/midScreenText.js';
 import { setServedLingering } from '../systems/servedSpell.js';
 import { ledGrant } from '../net/standGrant.js';
 import { eventAsk, eventKey, eventRetagged, eventTagAwaited } from './gsEventTag.js';
+import { eventHoldKept, eventHoldMet } from './gsEventTag.js';
 import { isAlly, allyKind, allyMarks } from './gsAllies.js';
 import { createGsMauls } from './gsMaulHost.js';
 import { stoodRevenant, revenantAsk } from '../systems/revenant/revenantSheet.js';
@@ -139,6 +140,7 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
     f._gsPool = pool;
     f._gsOwn = own;
     held.set(i, f);
+    eventHoldMet(f);
   };
   const letGo = (f) => {
     if (f._gs != null && held.get(f._gs) === f) held.delete(f._gs);
@@ -178,10 +180,14 @@ export function createGsLedHost(modes, { send, selfId = () => null, frameOf = ()
   const door = {
     /** Whether the server holds this foe: its blows, and the blows on it, are the server's to roll. */
     held: (f) => live && f?._gs != null && held.get(f._gs) === f,
+    /** Whether a world event's foe of mine is kept from dying here until the server holds it (gsEventTag.js). */
+    eventKept: (f) => eventHoldKept(f, here() && ledEligible(f) && !door.held(f) && !waits.has(f), now()),
     /** An own foe of `pool` just stood: the server is asked to hold it. Answers whether it was asked. */
     stand(f, pool) {
       // a world event's foe is tagged just after it stands: its ask waits for the next report, and carries the tag
       if (eventTagAwaited(f)) return false;
+      // a marked foe whose grant is still owed waits for it (grantOwed.js): an ask with none would be refused
+      if (f._grantDue && !f._grant) return false;
       // the server places a foe by its asker's body, so no foe is asked for before the body was told
       const p = here() && pool && ledEligible(f) && f._gsAsk == null && bodyTold() && now() >= (waits.get(f)?.at ?? 0) ? inRoom(f.ai.feet) : null;
       if (!p) return false;

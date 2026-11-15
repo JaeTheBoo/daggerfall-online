@@ -59,6 +59,7 @@ export async function runBots({
   seconds = 60,
   quick = false,
   say = () => {},
+  hand = null,
 }) {
   const ctx = { ...room, kit, seconds, quick, rids: {} };
   const started = Date.now();
@@ -76,6 +77,7 @@ export async function runBots({
       copy: room.copy,
       WebSocketImpl,
       pass: who.pass ?? null,
+      hand,
     });
     ctx.rids[s.id] = bot.rid;
     const row = { id: s.id, name: who.name, ran: null, wire: bot.seen };
@@ -905,6 +907,12 @@ export async function runLocal({
     // the seats count their uses as the beta's do, for the homes this run has none of
     onEvent: () => {},
   });
+  // THE TEST'S HAND: a bot placed for its scenario's setup stands where a page that walked there would, so the server
+  // here is told it as a placement it ordered (game-server/src/placeCause.js grant), which stands under GS_PLACES=on.
+  // A cheat's own move is never a placement: a jump the batch replays, a take, a blow, a claim.
+  const hand = (/** @type {string} */ rid, /** @type {number[]} */ pos) => {
+    for (const r of gs.rooms?.rooms?.values() ?? []) for (const seat of r.players.values()) if (seat.rid === rid) seat.shadow?.causes?.grant(pos, performance.now());
+  };
   try {
     const room = { key: dungeon, ...(await roomOf(arena2, dungeon)) };
     const identity = async (_s, k) => {
@@ -942,6 +950,7 @@ export async function runLocal({
       seconds,
       quick,
       say,
+      hand,
     });
     return { run, lines, rows: judgeRun(run, lines) };
   } finally {

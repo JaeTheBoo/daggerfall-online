@@ -1671,6 +1671,14 @@ plain: it rolls no elite and no champion of its own (`exteriorFoes.js` `spawnFoe
 foe whose elite its caller decided asks `kept`. A fallen star's master is one: its waves ask the star's own kind,
 whose marks the relay rolls, and the master does not (`starfallHost.js` `stand`).
 
+**A grant owed.** A stand whose grant did not come in time is owed one (`src/scenes/grantOwed.js`). Its kind is
+asked again, alone, with a longer wait, up to `GRANT_OWED_TRIES` times, and the member is laid on the foe when it
+comes. So a searched grave's elite or a delve's captain in a dungeon stands on a grant like a street foe. A plain
+encounter asks none, since its grant names its species. While a marked foe's grant is owed, its page asks the server
+for none of it (`gsLedHost.js` `stand`), so no ask is refused for the want of it. A marked foe taken over from a
+player who left waits the same way: for the grant handed to it, and for one asked anew at once as `kept`. The first
+to come is laid on it.
+
 **A foe of the wilds.** The street's build makes a foe of the wilderness tougher by the hour, the place, its kind
 and its player's standing (`exteriorFoes.js` `spawnFoe`). The server works the same scaling out for a foe it holds
 in a cell (`game-server/src/wilds.js`), and wears it between an elite's mark and a champion's, as that build does.
@@ -1792,7 +1800,9 @@ it is not its asker's alone): then it lies on for that seat.
 
 **A carried foe asked for.** In the next room the page asks by the same number, and the server stands the
 carried foe in place of a new one (`restEncounters.js` `stand`). It does so only for an ask of the same species
-and marks, and only within `LED_CARRY_MS`. A character carries `LED_CARRY_MAX` at most.
+and marks. A body is kept within `LED_CARRY_MS`. A foe that stands is kept until its page asks for it or newer
+ones push it out, so one at a player's heels comes back with its wounds after any stay in a building. Its grant
+was judged where it first stood, so no grant is asked again. A character carries `LED_CARRY_MAX` at most.
 
 **Carried over a restart.** Under `GS_MEMORY=on` the stop writes every character's carries once, after each worker
 drained and each seat handed its carries back (`game-server/src/carryMemory.js`, `carries.log` in the rooms'

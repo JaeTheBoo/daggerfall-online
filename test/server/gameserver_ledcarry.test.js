@@ -53,12 +53,13 @@ test('led carry: a leaving seat carries the foes it asked for that stand, and it
 
 test('led carry: what the character carried before and never asked for is kept while it is young, the newest first, and no more than the most', () => {
   const seat = carrier();
-  const old = { n: 50, at: WALL - LED_CARRY_MS, dead: false };
-  const young = { n: 51, at: WALL - LED_CARRY_MS + 1, dead: false };
+  const old = { n: 50, at: WALL - LED_CARRY_MS, dead: true };
+  const young = { n: 51, at: WALL - LED_CARRY_MS + 1, dead: true };
   const again = { n: 1, at: WALL - 5, dead: false, health: 99 };
-  seat.events.carry.foes = [old, young, again];
+  const standing = { n: 52, at: WALL - 5 * LED_CARRY_MS, dead: false };
+  seat.events.carry.foes = [old, young, again, standing];
   parkLed(plainRoom([ledFoe(1), ledFoe(2)]), seat, true, WALL);
-  assert.deepEqual(seat.events.carry.foes.map((e) => [e.n, e.health ?? null]), [[1, 7], [2, 7], [51, null]], 'the room’s own first, the same number once, the old one dropped');
+  assert.deepEqual(seat.events.carry.foes.map((e) => [e.n, e.health ?? null]), [[1, 7], [2, 7], [51, null], [52, null]], 'the room’s own first, the same number once, the old body dropped and a foe that stands kept however old');
   // the most a character carries
   const many = Array.from({ length: LED_CARRY_MAX + 3 }, (_, k) => ledFoe(k + 1));
   assert.equal(parkLed(plainRoom(many), seat, true, WALL), LED_CARRY_MAX);
@@ -67,9 +68,10 @@ test('led carry: what the character carried before and never asked for is kept w
 
 test('led carry: a carried foe is taken out by its ask’s number once, one kept too long is none, and one put back is found first', () => {
   const seat = carrier();
-  seat.events.carry.foes = [{ n: 1, at: WALL }, { n: 2, at: WALL - LED_CARRY_MS }, { n: 3, at: WALL }];
+  seat.events.carry.foes = [{ n: 1, at: WALL }, { n: 2, at: WALL - LED_CARRY_MS, dead: true }, { n: 3, at: WALL }, { n: 4, at: WALL - 5 * LED_CARRY_MS, dead: false }];
   assert.equal(takeCarried(seat, 9, WALL), null);
-  assert.equal(takeCarried(seat, 2, WALL), null, 'kept too long');
+  assert.equal(takeCarried(seat, 2, WALL), null, 'a body kept too long');
+  assert.equal(takeCarried(seat, 4, WALL)?.n, 4, 'a foe that stands is taken however long it was carried');
   assert.deepEqual(seat.events.carry.foes.map((e) => e.n), [1, 3], 'and gone all the same');
   const one = takeCarried(seat, 1, WALL + LED_CARRY_MS - 1);
   assert.equal(one.n, 1);
@@ -141,7 +143,7 @@ test('led carry: a wounded foe stands in the next room at the health it had, and
   assert.equal(carry.foes.length, 0);
 });
 
-test('led carry: a carried foe the room cannot place yet stays carried for the next ask, and one carried too long ago stands whole', { skip: !files }, async () => {
+test('led carry: a carried foe the room cannot place yet stays carried for the next ask, and one carried however long stands with its wounds', { skip: !files }, async () => {
   const first = await roomAt();
   const spot = [...HERE];
   const store = new Map();
@@ -155,13 +157,13 @@ test('led carry: a carried foe the room cannot place yet stays carried for the n
   assert.equal(next.askStand(there, ask(4, [spot[0] + 5000, spot[1], spot[2]]), 1000).refused, 'too far from the asker');
   assert.deepEqual(carry.foes.map((e) => [e.n, e.health]), [[4, 3]], 'still carried');
   assert.equal((await next.askStand(there, ask(4, spot), 1000).stood).entity.health, 3);
-  // kept too long: the ask stands a new foe
+  // carried longer than a body is kept: a foe that stands stands again with its wounds
   const again = next.rest.get(1);
   again.entity.health = 2;
   next.ledLeft(there, true);
   const late = await roomAt(WALL + LED_CARRY_MS);
-  const fresh = await late.askStand(seatAt(spot, store), ask(4, spot), 1000).stood;
-  assert.deepEqual([fresh.entity.health === fresh.entity.maxHealth, carry.foes.length], [true, 0]);
+  const kept = await late.askStand(seatAt(spot, store), ask(4, spot), 1000).stood;
+  assert.deepEqual([kept.entity.health, carry.foes.length], [2, 0]);
   // a visitor's seat has no carries: its foes go with the room, as they did
   const visitor = seatAt(spot, null, 'acct-2');
   const theirs = await late.askStand(visitor, ask(7, spot), 1000).stood;

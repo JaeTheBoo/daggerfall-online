@@ -4,7 +4,8 @@
 // tagged for a world event is handed on from that door to the room that keeps the event's ledger: the cell the
 // foe fell in. The ledger credits it by the setting `eventKills`: not at all (`page`), beside the page's word and
 // only to compare (`log`), or in place of the page's word (`server`). A room that does not take a kill is tried
-// once more and then the kill is dropped and logged: a character's other events never wait on an event's room.
+// once more; then its characters' homes are answered as failed, so the game server keeps the kill and sends it again
+// (characterHome.js gsEvDoor): a home and a ledger each take an event once by its sequence.
 import { eventKillOf, eventKindOfTag, EVENT_ROOM_MAX } from '../../src/net/eventKillLaw.js';
 import { isCellRoom } from './relay.js';
 import { eventKillsMode } from './eventKillsMode.js';
@@ -33,17 +34,18 @@ async function tellRoom(env, cell, body) {
       why = String(/** @type {any} */ (e)?.message ?? e);
     }
   }
-  console.warn(`[event kills] ${cell} did not take its kills (${why}): dropped`);
+  console.warn(`[event kills] ${cell} did not take its kills (${why}): kept to be sent again`);
   return false;
 }
 
 /**
  * The Worker's half: the tagged kills of one batch of the game server's events, handed to the cells they fell in.
  * Nothing is handed on under `page`, for a tag no ledger reads, or for a room that is no cell: every ledger read
- * here is a cell's. Answers how many kills were handed on.
+ * here is a cell's. Answers how many kills were handed on; `untold` takes the character of each kill a room did not.
  * @param {any} env @param {string} producer the batch's @param {any[]} evs its events, each one valid
+ * @param {number} [now] @param {Set<string>|null} [untold]
  */
-export async function tellEventKills(env, producer, evs, now = Date.now()) {
+export async function tellEventKills(env, producer, evs, now = Date.now(), untold = null) {
   /** @type {Map<string, any[]>} */
   const byCell = new Map();
   for (const ev of evs) {
@@ -53,6 +55,7 @@ export async function tellEventKills(env, producer, evs, now = Date.now()) {
   }
   if (!byCell.size || (await eventKillsMode(env, now)) === 'page') return 0;
   const told = await Promise.all([...byCell].map(([cell, kills]) => tellRoom(env, cell, { p: producer, q: cell, kills }).then((ok) => (ok ? kills.length : 0))));
+  [...byCell.values()].forEach((kills, i) => told[i] || kills.forEach((k) => untold?.add(k.ci)));
   return told.reduce((n, k) => n + k, 0);
 }
 

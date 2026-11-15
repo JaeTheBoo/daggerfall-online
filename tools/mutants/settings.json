@@ -244,5 +244,115 @@
     "tests": [
       "test/tooling/betastack_env.test.js"
     ]
+  },
+  {
+    "name": "SET-CARRY-a-standing-foe-dropped-with-age",
+    "file": "game-server/src/ledCarry.js",
+    "old": "  for (const e of carry.foes ?? []) if (!named.has(e.n) && !e.dead && wallMs - e.at >= LED_CARRY_MS) out.push(e);",
+    "new": "  for (const e of carry.foes ?? []) void e;",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js",
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-CARRY-a-standing-foe-taken-only-young",
+    "file": "game-server/src/ledCarry.js",
+    "old": "  if (!entry.dead) return entry;",
+    "new": "  if (false) return entry;",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js",
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-OWED-a-marked-stand-owes-nothing",
+    "file": "src/scenes/grantOwed.js",
+    "old": "      if (marked) owe(f);",
+    "new": "      void marked;",
+    "tests": [
+      "test/scenes/settings_grants.test.js"
+    ]
+  },
+  {
+    "name": "SET-OWED-asked-with-none-owed",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "      if (f._grantDue && !f._grant) return false;",
+    "new": "      if (false) return false;",
+    "tests": [
+      "test/scenes/settings_grants.test.js"
+    ]
+  },
+  {
+    "name": "SET-OWED-an-heir-asks-no-grant",
+    "file": "src/scenes/grantHost.js",
+    "old": "    owing.owe(f);\n    owing.ask(f, 'kept');",
+    "new": "    owing.owe(f);",
+    "tests": [
+      "test/scenes/settings_grants.test.js"
+    ]
+  },
+  {
+    "name": "SET-HOLD-an-event-foe-dies-unheld",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "      if (_led?.eventKept?.(f)) { f.entity.health = 1; return; }",
+    "new": "      if (false) { f.entity.health = 1; return; }",
+    "tests": [
+      "test/scenes/settings_eventhold.test.js"
+    ]
+  },
+  {
+    "name": "SET-HOLD-the-wait-not-renewed-on-a-hold",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "    held.set(i, f);\n    eventHoldMet(f);",
+    "new": "    held.set(i, f);",
+    "tests": [
+      "test/scenes/settings_eventhold.test.js"
+    ]
+  },
+  {
+    "name": "SET-HOLD-a-refused-foe-kept",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "here() && ledEligible(f) && !door.held(f) && !waits.has(f), now())",
+    "new": "here() && ledEligible(f) && !door.held(f), now())",
+    "tests": [
+      "test/scenes/settings_eventhold.test.js"
+    ]
+  },
+  {
+    "name": "SET-HOLD-kept-for-good",
+    "file": "src/scenes/gsEventTag.js",
+    "old": "  return nowMs - keptSince.get(f) < EVENT_HOLD_WAIT_MS;",
+    "new": "  return true;",
+    "tests": [
+      "test/scenes/settings_eventhold.test.js"
+    ]
+  },
+  {
+    "name": "SET-EVK-a-home-ok-though-its-kill-was-dropped",
+    "file": "server/src/characterHome.js",
+    "old": "answers[i]?.ok === true && !untold.has(character) ? answers[i] : { ok: false }",
+    "new": "answers[i]?.ok === true ? answers[i] : { ok: false }",
+    "tests": [
+      "test/server/settings_eventraid.test.js"
+    ]
+  },
+  {
+    "name": "SET-EVK-a-dropped-kill-unnoted",
+    "file": "server/src/eventKills.js",
+    "old": "  [...byCell.values()].forEach((kills, i) => told[i] || kills.forEach((k) => untold?.add(k.ci)));",
+    "new": "  void untold;",
+    "tests": [
+      "test/server/settings_eventraid.test.js"
+    ]
+  },
+  {
+    "name": "SET-CHEAT-no-hand",
+    "file": "tools/lib/gsCheatBot.mjs",
+    "old": "    this.hand?.(this.rid, Array.from(this.motor.pos));",
+    "new": "    void this.hand;",
+    "tests": [
+      "test/server/settings_cheatplaces.test.js"
+    ]
   }
 ]

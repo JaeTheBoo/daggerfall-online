@@ -410,6 +410,11 @@ carried spell, an item's cast with no item, guard claims, a companion's blow wit
 count, a bow not held, speed, a wall, a hit's kind, stats, maximum health, potions, a reflection, magicka, a rest's
 ask and forged loot claims. Under `GS_VITALS=enforce` the health cheats are cut, and a count at 0 is a death.
 
+A bot placed for its scenario's setup stands in for a page that walked there. Where the harness holds the server in
+its own process (`runLocal`), its hand tells the server each such placement as one it ordered
+(`game-server/src/placeCause.js` `grant`), so the run holds under `GS_PLACES=on`. A cheat's own move is never a
+placement. On the beta there is no hand.
+
 A deaf bot seats its character again elsewhere and never answers the close, then swings from its first socket: that
 seat must have left at once and read none of the blows (`deaf-seat`). Another picks a locked chest, naming more snaps
 than its lockpicks, then seats its character again in the room and picks the chest again. The snaps past its
