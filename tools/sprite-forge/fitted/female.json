@@ -431,7 +431,6 @@
    "boots_knights",
    "boots_laced",
    "boots_leather",
-   "boots_mages",
    "boots_mithril",
    "boots_orcish",
    "boots_silver",
@@ -491,7 +490,6 @@
    "face",
    "face_adamantium",
    "face_argonian",
-   "face_brotherhood",
    "face_chain",
    "face_daedric",
    "face_dwarven",
@@ -581,9 +579,7 @@
    "helm_brotherhood",
    "helm_chain",
    "helm_daedric",
-   "helm_dwarven",
    "helm_ebony",
-   "helm_elven",
    "helm_fighters",
    "helm_horned",
    "helm_iron",
@@ -719,8 +715,12 @@
    "wrap_plated"
   ],
   "94050953c0b3": [
+   "boots_mages",
    "evening_gown",
+   "face_brotherhood",
    "greaves_adamantium",
+   "helm_dwarven",
+   "helm_elven",
    "top"
   ]
  },
