@@ -842,8 +842,8 @@
   {
     "name": "GSUSES-referee-use-unmarked",
     "file": "server/src/refereeCredit.js",
-    "old": "{ ci, k: 'use', u: creditUses(cr), r: 1, m, c: cr }",
-    "new": "{ ci, k: 'use', u: creditUses(cr), m, c: cr }",
+    "old": "{ ci, k: 'use', u: creditUses(cr, x), r: 1, m,",
+    "new": "{ ci, k: 'use', u: creditUses(cr, x), m,",
     "tests": [
       "test/server/refereecredit.test.js"
     ]
@@ -1465,7 +1465,7 @@
   {
     "name": "GSUSES-referee-credit-no-level",
     "file": "server/src/refereeCredit.js",
-    "old": "due.push([blowSkillOf(r, w) ?? -1, Math.min(LEVEL_MAX, Math.max(0, Math.trunc(Number(lv) || 0)))]);",
+    "old": "due.push([blowSkillOf(r, w) ?? -1, levelOf(lv)]);",
     "new": "due.push([blowSkillOf(r, w) ?? -1, 0]);",
     "tests": [
       "test/server/refereecredit.test.js"
@@ -1546,8 +1546,8 @@
   {
     "name": "GSUSES-home-relay-undrawn",
     "file": "src/net/realm/ownUses.js",
-    "old": "    const got = drawSwingCredits(t.swing, m, ev.c.length, SWING_PAIR_FLOOR_S, HOME_SWING_BANK);",
-    "new": "    const got = ev.c.length;",
+    "old": "    const got = Array.isArray(ev.c) ? drawSwingCredits(t.swing, m, ev.c.length, SWING_PAIR_FLOOR_S, HOME_SWING_BANK) : 0;",
+    "new": "    const got = Array.isArray(ev.c) ? ev.c.length : 0;",
     "tests": [
       "test/net/ownuses.test.js"
     ]
@@ -1636,7 +1636,7 @@
   {
     "name": "GSUSES-marks-credit-skill",
     "file": "src/net/realm/ownSeats.js",
-    "old": "CREDIT_SKILLS.has(x[0])",
+    "old": "skills.has(x[0])",
     "new": "Number.isSafeInteger(x[0])",
     "tests": [
       "test/net/ownuses.test.js"
@@ -1654,7 +1654,7 @@
   {
     "name": "GSUSES-marks-credits-unbounded",
     "file": "src/net/realm/ownSeats.js",
-    "old": "  ev.c.length <= REFEREE_CREDITS_MAX &&",
+    "old": "  ev[key].length <= REFEREE_CREDITS_MAX &&",
     "new": "",
     "tests": [
       "test/net/ownuses.test.js"
@@ -3083,8 +3083,8 @@
   {
     "name": "GSUSES-dragon-weapon-unread",
     "file": "server/src/refereeCredit.js",
-    "old": "  const w = r === BLOW_KINDS.Melee && a?.ci ? await leadWeaponOf(room, a) : null;",
-    "new": "  const w = null;",
+    "old": "export async function creditDragonBlow(room, a, r, now, lv) {\n  const w = r === BLOW_KINDS.Melee && a?.ci ? await leadWeaponOf(room, a) : null;",
+    "new": "export async function creditDragonBlow(room, a, r, now, lv) {\n  const w = null;",
     "tests": [
       "test/server/refereecredit.test.js"
     ]

@@ -353,8 +353,8 @@
   {
     "name": "MOTION-train-no-seed",
     "file": "src/systems/skillActs.js",
-    "old": "  if (!sessionSeed(a.r) || trainWhy(entity, a.g, a.k, minutesOf(entity)) || hallSeatRefusal(a)) return refused();",
-    "new": "  if (trainWhy(entity, a.g, a.k, minutesOf(entity)) || hallSeatRefusal(a)) return refused();",
+    "old": "  if (!sessionSeed(a.r) || trainWhy(entity, a.g, a.k, minutesOf(entity)) || hallSeatRefusal(a) || untypedSeat(a)) return refused();",
+    "new": "  if (trainWhy(entity, a.g, a.k, minutesOf(entity)) || hallSeatRefusal(a) || untypedSeat(a)) return refused();",
     "tests": [
       "test/server/gameserver_actjudge.test.js"
     ],

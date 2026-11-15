@@ -95,7 +95,7 @@
   {
     "name": "LV-renown-assist-none",
     "file": "game-server/src/foes.js",
-    "old": "    tellAssists(this.bodies ?? [], seat, f, nowMs);",
+    "old": "    tellAssists(this.bodies ?? [], seat, f, nowMs, rg);",
     "new": "    void tellAssists;",
     "tests": [
       "test/server/gameserver_killrenown.test.js",
@@ -159,8 +159,8 @@
   {
     "name": "LV-renown-home-parties",
     "file": "server/src/characterHome.js",
-    "old": "      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, parties);",
-    "new": "      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills);",
+    "old": "      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, parties, regions);",
+    "new": "      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, [], regions);",
     "tests": [
       "test/server/homerenown.test.js"
     ]
@@ -204,8 +204,8 @@
   {
     "name": "LV-renown-parties-shape",
     "file": "server-account/src/renownServed.js",
-    "old": "  if (!killPartiesOk(p, l.length)) return { error: 'body' };",
-    "new": "  void killPartiesOk;",
+    "old": "  if (!killPartiesOk(p, l.length) || !killRegionsOk(g, l.length)) return { error: 'body' };",
+    "new": "  if (!killRegionsOk(g, l.length)) return { error: 'body' };",
     "tests": [
       "test/server/homerenown.test.js"
     ]
@@ -227,6 +227,188 @@
     "new": "      void lessonUnowed;",
     "tests": [
       "test/server/homelessons.test.js"
+    ]
+  },
+  {
+    "name": "LV-region-kill-none",
+    "file": "game-server/src/foes.js",
+    "old": "    const rg = regionOfLevel(this.level);",
+    "new": "    const rg = null;",
+    "tests": [
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-region-cell-middle",
+    "file": "game-server/src/killRegion.js",
+    "old": "    const x = Number(cell[1]) * WORLD_CELL + WORLD_CELL / 2;",
+    "new": "    const x = Number(cell[1]);",
+    "tests": [
+      "test/server/levels_eventrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-region-bound",
+    "file": "game-server/src/killRegion.js",
+    "old": "  known.set(level, seatRegionOk(r) ? r : null);",
+    "new": "  known.set(level, r ?? null);",
+    "tests": [
+      "test/server/levels_eventrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-region-feed",
+    "file": "game-server/src/homeFeed.js",
+    "old": "      if (ev.rg !== undefined) rec.rg = ev.rg;",
+    "new": "      void 0;",
+    "tests": [
+      "test/server/gameserver_eventkills.test.js",
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-region-share-none",
+    "file": "server-account/src/renownServed.js",
+    "old": "  if (g && r.credited > 0 && !r.repeat) await regionShares(ctx, env, player.id, id, each, g, r.credited);",
+    "new": "  void regionShares;",
+    "tests": [
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-raid-strike-any",
+    "file": "server/src/raidKills.js",
+    "old": "export const raidStrikeSeen = (led, mode, acct) => mode === 'server' || (mode === 'log' && led.sk?.s?.[acct] === 1);",
+    "new": "export const raidStrikeSeen = (led, mode, acct) => true;",
+    "tests": [
+      "test/server/levels_eventrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-raid-unmarked-paid",
+    "file": "server-account/src/raids.js",
+    "old": "  const xp = served && c.v !== 1 ? 0 : renownRaidXp(before?.level ?? 1);",
+    "new": "  const xp = renownRaidXp(before?.level ?? 1);",
+    "tests": [
+      "test/server/levels_eventrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-cast-siege",
+    "file": "server/src/index.js",
+    "old": "    if (res.ok && m.k === 'cast') creditCast(this, a, heal, now, targetLevelOf(target, to.lv));",
+    "new": "    void creditCast;",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-dodge-siege",
+    "file": "server/src/index.js",
+    "old": "        creditDodge(this, sk[1], (b.npcs ?? []).find((x) => x.id === e.n)?.lv ?? 0);   // a blow in reach: the fighter's Dodging",
+    "new": "        void creditDodge;",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-backstab-none",
+    "file": "server/src/refereeCredit.js",
+    "old": "  if (behind && r === BLOW_KINDS.Melee) creditOther(room, ci, REFEREE_SKILLS.Backstabbing, lv);",
+    "new": "  void behind;",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-backstab-face",
+    "file": "server/src/index.js",
+    "old": "      const behind = !f.sd && m.r === BLOW_KINDS.Melee && !!at && backTurned(f.yaw, f.pos[0], f.pos[1], at.x, at.z);",
+    "new": "      const behind = !f.sd && m.r === BLOW_KINDS.Melee && !!at;",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-heal-target",
+    "file": "server/src/index.js",
+    "old": "        if (got > 0) creditCast(this, this._courtIdFirst(by)?.[1], true, now, me.lv);",
+    "new": "        if (got > 0) creditCast(this, a, true, now, me.lv);",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-cast-bank",
+    "file": "server/src/refereeCredit.js",
+    "old": "  if (!takeSwingCredit(bank, now, CAST_CREDIT_FLOOR_S)) return false;",
+    "new": "  void takeSwingCredit;",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-x-law",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  if (ev.x !== undefined && !creditsValid(ev, 'x', OTHER_SKILLS)) return false;",
+    "new": "  void OTHER_SKILLS;",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-x-unweighed",
+    "file": "src/net/realm/ownUses.js",
+    "old": "    for (const [skill, lv] of ev.x ?? []) {",
+    "new": "    for (const [skill, lv] of []) {",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-hall-untyped",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (!sessionSeed(a.r) || trainWhy(entity, a.g, a.k, minutesOf(entity)) || hallSeatRefusal(a) || untypedSeat(a)) return refused();",
+    "new": "  if (!sessionSeed(a.r) || trainWhy(entity, a.g, a.k, minutesOf(entity)) || hallSeatRefusal(a)) return refused();",
+    "tests": [
+      "test/tooling/levels_hallseat.test.js",
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "LV-quest-renown-none",
+    "file": "server/src/characterHome.js",
+    "old": "        if (m.ok === 1) renownQuest((path, body) => vaultAsk(this.env, path, body), h, take, this._fieldsOf(h).level);",
+    "new": "        void renownQuest;",
+    "tests": [
+      "test/server/levels_questrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-quest-renown-unseen",
+    "file": "server/src/homeSkills.js",
+    "old": "  if (!questStepsSeen(take, (heldOf(h.heldClock) ?? newHeld()).seconds)) return false;",
+    "new": "  void questStepsSeen;",
+    "tests": [
+      "test/server/levels_questrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-quest-renown-untaken",
+    "file": "server/src/homeSkills.js",
+    "old": "  if (!skillsAllHeld() || !h?.id || !h.lease || !take) return false;",
+    "new": "  if (!skillsAllHeld() || !h?.id || !h.lease) return false;",
+    "tests": [
+      "test/server/levels_questrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-quest-renown-unpriced",
+    "file": "server-account/src/renownServed.js",
+    "old": "  const xp = each.reduce((n, x) => n + x, 0) + (qs ?? []).reduce((n, lv) => n + renownQuestXp(lv, renown), 0);",
+    "new": "  const xp = each.reduce((n, x) => n + x, 0);",
+    "tests": [
+      "test/server/levels_questrenown.test.js"
     ]
   }
 ]

@@ -376,8 +376,8 @@
   {
     "name": "SETTINGS3-raid-kept-under-log-uncounted",
     "file": "server/src/raidKills.js",
-    "old": "logDeath(led);\n  }\n  return credited;",
-    "new": "void 0;\n  }\n  return credited;",
+    "old": "    else logKill(led, kill);\n  }\n  return credited;",
+    "new": "    else void 0;\n  }\n  return credited;",
     "tests": [
       "test/server/settings_raidkept.test.js"
     ]
