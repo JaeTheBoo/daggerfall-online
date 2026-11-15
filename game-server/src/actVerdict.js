@@ -37,6 +37,8 @@ import { setShopSky } from '../../src/systems/spell/spellPrices.js';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
 import { judgePlacesSetup } from './judgePlaces.js';
 import { setChapterSheet } from '../../src/systems/chapterAct.js';
+import { craftKind } from '../../src/net/realm/actKinds.js';
+import { craftRead, craftMoved } from '../../src/net/realm/craftBook.js';
 
 const SERVER_KEYS = Object.freeze(Object.keys(SERVER_FIELDS));
 const SHAPE = Object.freeze({ ok: false, why: 'shape' });
@@ -249,15 +251,18 @@ function judged(m, k, id, boot, spellsByIndex) {
       return { status: 200, body: { ok: true, set: bootSet(entity, spellsByIndex), ...(Object.keys(own).length ? { own } : {}), report }, k, id };
     }
     if (typeof m.id === 'string' && m.id) entity.characterId = m.id;
+    // a craft's pieces are read before its rule runs, so its answer carries what the rule moved (craftBook.js)
+    const pieces = craftKind(m.k) ? craftRead(entity) : null;
     const r = runActRule(entity, m.k, m.a);
     if (!r.ok) return { status: 200, body: { ok: false, why: r.text }, k, id, refused: true };
     const own = goldKind(m.k) ? goldMove(before, countGold(entity)) : {};
+    const pc = pieces ? craftMoved(pieces, entity) : null;
     const set = actSet(snapshotPlayer(entity, {}), ACT_KINDS[m.k].keys);
     // a journey's minutes, which the home puts on the held clock
     const hm = m.k === 'journey' && Number.isSafeInteger(r.minutes) ? { hm: r.minutes } : {};
     // and the journey the rooms hear of beside the answer: its minutes, and whether it rested at inns (actJudge.js)
     const trip = hm.hm !== undefined ? { trip: { minutes: hm.hm, cautious: m.a?.sp === 1 } } : {};
-    return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}), ...hm }, k, id, ...trip };
+    return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}), ...hm, ...(pc ? { pc } : {}) }, k, id, ...trip };
   } catch (e) {
     return { status: 500, body: FAILED, k, id, note: e?.name ?? 'Error' };
   }

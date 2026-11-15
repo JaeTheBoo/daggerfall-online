@@ -1,0 +1,277 @@
+// The crafts the page once rolled with its own dice, played through a character's home with `claims` on and the real
+// judge behind it (net/realm/actKinds.js CRAFT_KINDS, systems/item/itemActs.js, net/realm/craftBook.js,
+// server/src/homeCrafts.js). An honest player asks the craft as the page does and keeps what the server rolled: the home
+// lays it on its save at once, the page lays the same answer, and the next frame and checkpoint keep it. A cheating
+// player that changes the roll, keeps its gold or its materials, crafts what it cannot pay for or tells a changed
+// piece is refused. The home's state and sockets are fakes; the vault, the account service and the judge are real.
+import '../modsOff.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
+import { playerEntity } from '../../src/characters/playerEntity.js';
+import { snapshotPlayer } from '../../src/systems/save/save.js';
+import { claimModeNow } from '../../server/src/characterHome.js';
+import { standHome } from '../homeHarness.mjs';
+import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
+import * as LR from '../../src/systems/loot/lootRarity.js';
+import { welkyndShards, isWelkyndShard } from '../../src/systems/gate/gateSpoils.js';
+import { createWeapon } from '../../src/combat/enemyEquipment.js';
+import { craftLaid } from '../../src/net/realm/craftBook.js';
+import { stacks, countOf } from '../../src/net/realm/pieceBook.js';
+import { mintGem } from '../../src/systems/gems.js';
+
+const ARENA2 = process.env.ARENA2_PATH;
+const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
+const judgeCtx = skip ? null : await judgeSetup({ arena2: ARENA2 });
+const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
+/** A building of a Bay town, where the Reforge's works are asked (homeservices.test.js's shop). */
+const SHOP = `interior:m233992630.${266 + 3 * 0x1000000}`;
+const settle = async () => {
+  for (let n = 0; n < 40; n++) await new Promise((r) => setImmediate(r));
+};
+const lcg = (/** @type {number} */ seed) => () => {
+  seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+  return (seed >>> 8) / 0x800000;
+};
+/** A known Magic or Rare longsword, every line under its band's top, with the id `uid`. */
+function graded(/** @type {string} */ tier, /** @type {string} */ uid, from = 1) {
+  for (let seed = from; seed < from + 400; seed++) {
+    const it = Object.assign(LR.applyRarity(createWeapon(120, 1), tier, lcg(seed)), { isIdentified: true, uid });
+    if (LR.honeableLines(it).length === it.affixes.length) return it;
+  }
+  throw new Error('no piece wholly under its tops');
+}
+const shardsOf = (/** @type {any} */ save) => (save.items ?? []).filter(isWelkyndShard).reduce((n, it) => n + countOf(it), 0);
+const pieceOf = (/** @type {any} */ save, /** @type {string} */ uid) => (save.items ?? []).find((it) => it?.uid === uid && !stacks(it)) ?? null;
+
+/** A home with `claims` on, holding `items` and `gold`, its character seated in a shop, the real judge behind it. Each
+ *  judge request is kept (`asked`), so a test reads what the judge was handed. */
+async function homeIn(/** @type {any[]} */ items, gold = 10_000) {
+  _resetForTests();
+  setPref('lootRarity', true);
+  const sheet = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }), { goldPieces: gold, items });
+  const A = await standHome('on', snapshotPlayer(sheet));
+  claimModeNow(A.env);
+  A.env.GS_JUDGE_KEY = 'k'.repeat(40);
+  /** @type {any[]} */
+  const asked = [];
+  A.env.JUDGE = {
+    fetch: async (/** @type {Request} */ req) => {
+      const bytes = new Uint8Array(await req.arrayBuffer());
+      asked.push(JSON.parse(Buffer.from(bytes).toString('utf8')));
+      return Response.json(judgeBody(bytes, /** @type {any} */ (judgeCtx)).body);
+    },
+  };
+  await A.home._seat(SHOP, true);
+  let n = 0;
+  const ask = async (/** @type {string} */ k, /** @type {any} */ a) => {
+    n += 1;
+    await A.send({ t: 'do', n, k, a: { i: U(1000 + n), ...a } });
+    await settle();
+    return A.ws.all('did').find((f) => f.n === n);
+  };
+  /** The page's copy of the save, as it played up to now: the home's save before any act. */
+  const page = structuredClone(A.kept());
+  /** The page's half of an answer: its pieces laid on the page's copy and its gold placed, as realmActs.js lays them. */
+  const lay = (/** @type {any} */ did) => {
+    if (did?.pc) craftLaid(page, did.pc);
+    page.goldPieces += did?.own?.c ?? 0;
+  };
+  return { ...A, ask, asked, page, lay };
+}
+
+test('hone: the honest page asks it and keeps the server\'s roll; the home lays it at once and its checkpoint stands (mutants: the pieces not laid at the home; the seed the page\'s)', { skip }, async () => {
+  const blade = graded('magic', U(1));
+  const X = await homeIn([blade, welkyndShards(10)]);
+  const before = blade.affixes[0].value;
+  // the page's own seed is never the one the judge rolls on
+  const did = await X.ask('hone', { u: U(1), x: 0, r: 'f'.repeat(64) });
+  assert.equal(did?.ok, true, JSON.stringify(did));
+  assert.match(X.asked.at(-1).a.r, /^[0-9a-f]{64}$/);
+  assert.notEqual(X.asked.at(-1).a.r, 'f'.repeat(64), "the home's seed, never the page's");
+  const held = X.kept();
+  const honed = pieceOf(held, U(1));
+  assert.ok(honed.affixes[0].value > before, `the line rose: ${before} -> ${honed.affixes[0].value}`);
+  assert.equal(honed.honed, 1);
+  assert.equal(shardsOf(held), 9, 'one shard spent at the home');
+  assert.equal(held.goldPieces, 9_950, 'and the hone\'s 50 gold');
+  assert.deepEqual(did.pc.b.map((it) => it.uid), [U(1)], 'the answer names the piece it changed');
+  // the page lays the same answer, and its checkpoint keeps the honed piece as the server rolled it
+  X.lay(did);
+  assert.deepEqual(pieceOf(X.page, U(1)).affixes, honed.affixes);
+  const after = await X.checkpoint(X.page);
+  assert.deepEqual(pieceOf(after, U(1)).affixes, honed.affixes, 'the honed piece stands');
+  assert.equal(shardsOf(after), 9);
+  assert.equal(after.goldPieces, 9_950);
+  assert.equal(X.home.held.flags ?? null, null, 'no rule spoke');
+  // and the page's frame telling the piece's new power is the home's own copy
+  await X.send({ t: 'pack', q: 1, us: [{ i: U(50), it: pieceOf(X.page, U(1)) }] });
+  assert.deepEqual(X.ws.last('packed').us, [{ i: U(50), ok: true }]);
+});
+
+test('hone: a cheating page is refused - a hone it cannot pay for, a roll it changed, the shards and the gold it kept (mutants: the shards not spent; the price not read)', { skip }, async () => {
+  const blade = graded('magic', U(1), 50);
+  const X = await homeIn([blade, welkyndShards(1)], 30);
+  // 30 gold, and a Magic's first hone costs 50: refused, nothing moved
+  const poor = await X.ask('hone', { u: U(1), x: 0 });
+  assert.equal(poor?.ok, false, JSON.stringify(poor));
+  assert.deepEqual(pieceOf(X.kept(), U(1)).affixes, blade.affixes, 'the line as it was');
+  assert.equal(shardsOf(X.kept()), 1);
+  // a piece the pack does not hold
+  const none = await X.ask('hone', { u: U(9), x: 0 });
+  assert.equal(none?.ok, false);
+  // the page writes the line's top on its own, tells the home, and saves it
+  const forged = structuredClone(pieceOf(X.page, U(1)));
+  forged.affixes[0].value = LR.affixBand(forged, 0)[1];
+  await X.send({ t: 'pack', q: 1, us: [{ i: U(51), it: forged }] });
+  assert.equal(X.ws.last('packed').us[0].ok, false, 'the forged roll is refused');
+  X.page.items = X.page.items.map((it) => (it?.uid === U(1) ? forged : it));
+  const after = await X.checkpoint(X.page);
+  assert.deepEqual(pieceOf(after, U(1)).affixes, blade.affixes, 'and put back as the home holds it');
+});
+
+test('hone: a page that keeps its shards and its gold after an honest hone is held to the home\'s count', { skip }, async () => {
+  const blade = graded('rare', U(1), 7);
+  const X = await homeIn([blade, welkyndShards(5)]);
+  const did = await X.ask('hone', { u: U(1), x: 0 });
+  assert.equal(did?.ok, true, JSON.stringify(did));
+  // the page lays the honed piece and keeps the shards and the gold the hone spent
+  craftLaid(X.page, { b: did.pc.b });
+  const after = await X.checkpoint(X.page);
+  assert.equal(shardsOf(after), 3, "a Rare's first hone spent two shards, and the save holds the home's count");
+  assert.equal(after.goldPieces, 9_850, "and the home's gold");
+  assert.equal(pieceOf(after, U(1)).honed, 1);
+});
+
+/** A Magic blade with one socket, empty or with `gem` set. */
+function socketed(/** @type {string} */ uid, /** @type {string | null} */ gem = null) {
+  const it = graded('magic', uid, 20);
+  it.sockets = [LR.SOCKET_EMPTY];
+  if (gem) LR.setGem(it, gem);
+  return it;
+}
+const gemsOf = (/** @type {any} */ save, /** @type {string} */ gem) =>
+  (save.items ?? []).filter((it) => it?.group === 'Gems' && it.templateIndex === mintGem(gem)?.templateIndex).reduce((n, it) => n + countOf(it), 0);
+
+/**
+ * One craft played honestly: asked as the page asks it, the home's save checked by `held`, then the page lays the
+ * answer and its checkpoint keeps the server's result whole, with no rule speaking.
+ * @param {any} X @param {string} k @param {any} a @param {(save: any, did: any) => void} held
+ */
+async function honest(X, k, a, held) {
+  const flags = JSON.stringify(X.home.held.flags ?? null);
+  const did = await X.ask(k, a);
+  assert.equal(did?.ok, true, JSON.stringify(did));
+  held(X.kept(), did);
+  const home = X.kept();
+  X.lay(did);
+  const after = await X.checkpoint(X.page);
+  const mine = (/** @type {any} */ s) => JSON.stringify((s.items ?? []).filter((it) => it?.group !== 'Currency').map((it) => ({ ...it, equipSlot: undefined })));
+  assert.equal(mine(after), mine(home), `${k}: the page's checkpoint keeps the home's pieces`);
+  assert.equal(after.goldPieces, home.goldPieces, `${k}: and its gold`);
+  assert.equal(JSON.stringify(X.home.held.flags ?? null), flags, `${k}: no rule spoke`);
+  return did;
+}
+
+test('reforge: a line replaced on the home\'s seed, its shards and gold spent at the home; one the purse cannot pay is refused (mutants: the line not rolled on the seed)', { skip }, async () => {
+  const blade = graded('magic', U(1), 3);
+  const line = LR.reforgeableLines(blade)[0];
+  const X = await homeIn([blade, welkyndShards(2)]);
+  await honest(X, 'reforge', { u: U(1), x: line }, (held) => {
+    const it = pieceOf(held, U(1));
+    assert.equal(LR.reforgeCount(it), 1);
+    assert.notDeepEqual(it.affixes[line], blade.affixes[line], 'the line is another');
+    assert.equal(shardsOf(held), 0);
+    assert.equal(held.goldPieces, 9_900);
+  });
+  // the next costs twice: four shards the pack no longer has
+  const again = await X.ask('reforge', { u: U(1), x: line });
+  assert.equal(again?.ok, false, JSON.stringify(again));
+});
+
+test('imbue: a plain piece raised to Magic at the home, at its price; a page that rolls its own Magic lines is put back (mutants: the tier not rolled at the judge)', { skip }, async () => {
+  const plain = Object.assign(createWeapon(120, 1), { uid: U(1) });
+  const X = await homeIn([plain, welkyndShards(2)]);
+  // the page's own roll, told before any act: refused
+  const mine = Object.assign(LR.applyRarity(structuredClone(plain), 'magic', lcg(4)), { isIdentified: true });
+  await X.send({ t: 'pack', q: 1, us: [{ i: U(60), it: mine }] });
+  assert.equal(X.ws.last('packed').us[0].ok, false, "the page's own Imbue is refused");
+  const did = await honest(X, 'imbue', { u: U(1) }, (held) => {
+    const it = pieceOf(held, U(1));
+    assert.equal(it.rarity, 'magic');
+    assert.equal(it.imbued, true);
+    assert.equal(shardsOf(held), 0);
+    assert.equal(held.goldPieces, 7_500);
+  });
+  assert.equal(did.own.c, -2_500);
+});
+
+test('gems: one set from the pack, one shattered out, one extracted whole at the Reforge - each the home\'s; a gem the pack does not hold is refused, and a kept setting is put back (mutants: the gem not taken; the extracted gem not laid)', { skip }, async () => {
+  const X = await homeIn([socketed(U(1)), mintGem('ruby'), socketed(U(2), 'emerald'), socketed(U(3), 'diamond')]);
+  const no = await X.ask('gemSet', { u: U(1), g: 'sapphire' });
+  assert.equal(no?.ok, false, 'a gem the pack does not hold');
+  await honest(X, 'gemSet', { u: U(1), g: 'ruby' }, (held) => {
+    assert.deepEqual(LR.socketGems(pieceOf(held, U(1))), ['ruby']);
+    assert.equal(gemsOf(held, 'ruby'), 0, 'the stone went into the socket');
+  });
+  await honest(X, 'gemUnset', { u: U(2) }, (held) => {
+    assert.deepEqual(LR.socketGems(pieceOf(held, U(2))), [], 'shattered');
+    assert.equal(gemsOf(held, 'emerald'), 0);
+  });
+  const old = structuredClone(pieceOf(X.page, U(3)));
+  await honest(X, 'gemExtract', { u: U(3) }, (held) => {
+    assert.deepEqual(LR.socketGems(pieceOf(held, U(3))), []);
+    assert.equal(gemsOf(held, 'diamond'), 1, 'the diamond whole in the pack');
+    assert.equal(held.goldPieces, 9_800, "a plain gem's extraction is 200 gold");
+  });
+  // a cheat keeps the piece as it was, the diamond still set, beside the diamond it was paid out
+  X.page.items = X.page.items.map((it) => (it?.uid === U(3) ? old : it));
+  const after = await X.checkpoint(X.page);
+  assert.deepEqual(LR.socketGems(pieceOf(after, U(3))), [], 'the setting is put back empty');
+  assert.equal(gemsOf(after, 'diamond'), 1);
+});
+
+test('curse: lifted at the home for its price; a curse the purse cannot pay for stands (mutants: the price not taken)', { skip }, async () => {
+  const cursed = graded('rare', U(1), 11);
+  assert.ok(LR.cursePiece(cursed, lcg(2)), 'cursed');
+  const X = await homeIn([structuredClone(cursed)], 200);
+  const poor = await X.ask('curseLift', { u: U(1) });
+  assert.equal(poor?.ok, false, 'the floor is 300');
+  assert.ok(LR.isCursed(pieceOf(X.kept(), U(1))));
+  const Y = await homeIn([structuredClone(cursed)]);
+  await honest(Y, 'curseLift', { u: U(1) }, (held) => {
+    assert.ok(!LR.isCursed(pieceOf(held, U(1))), 'lifted');
+    assert.ok(held.goldPieces < 10_000);
+  });
+});
+
+test('salvage: the pieces out and their shards in at the home; a page that keeps a salvaged piece loses it at its checkpoint, and one that tells shards from nothing is held to the count (mutants: the pieces not taken out; the shards not laid)', { skip }, async () => {
+  const X = await homeIn([graded('magic', U(1), 5), graded('rare', U(2), 9), welkyndShards(1)]);
+  const kept = structuredClone(pieceOf(X.page, U(1)));
+  await honest(X, 'salvage', { u: [U(1), U(2)] }, (held) => {
+    assert.equal(pieceOf(held, U(1)), null);
+    assert.equal(pieceOf(held, U(2)), null);
+    assert.equal(shardsOf(held), 5, "one held, and a Magic's one and a Rare's three");
+  });
+  // the page puts the salvaged blade back and tells ten shards more
+  X.page.items.push(kept);
+  for (const it of X.page.items) if (isWelkyndShard(it)) it.stackCount += 10;
+  const after = await X.checkpoint(X.page);
+  assert.equal(pieceOf(after, U(1)), null, 'the salvaged blade is gone for good');
+  assert.equal(shardsOf(after), 5, "and the shards are the home's count");
+  const gone = await X.ask('salvage', { u: [U(1)] });
+  assert.equal(gone?.ok, false, 'a piece salvaged is salvaged once');
+});
+
+test('fletch: a twig off the pack, two arrows into it, at the home; wood the pack does not hold makes none (mutants: the arrows not laid; the wood not taken)', { skip }, async () => {
+  const X = await homeIn([{ group: 'PlantIngredients1', templateIndex: 8, stackCount: 3 }]);
+  const none = await X.ask('fletch', { t: 14, w: 'i' });
+  assert.equal(none?.ok, false, 'no pine branch');
+  await honest(X, 'fletch', { t: 8, w: 'i' }, (held) => {
+    const twig = held.items.find((it) => it.templateIndex === 8);
+    const shafts = held.items.filter((it) => it.group === 'Weapons' && stacks(it)).reduce((n, it) => n + countOf(it), 0);
+    assert.equal(twig.stackCount, 2);
+    assert.equal(shafts, 2);
+  });
+});

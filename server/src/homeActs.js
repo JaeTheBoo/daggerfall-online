@@ -4,6 +4,8 @@
 // and the home keeps only the ones the act may change. A relay with no judge refuses every act and boots nothing.
 import { ACTS_PER_MINUTE, ACT_MARK_RE, JUDGE_WAIT_MS, JUDGE_KEY_HEADER, JUDGE_PATH, JOURNEY_MINUTES_MOST, actValid, actSetOf, actFrameMax } from '../../src/net/realm/actKinds.js';
 import { GOLD_CHANGE_MOST } from '../../src/net/realm/homeChange.js';
+import { craftKind } from '../../src/net/realm/actKinds.js';
+import { craftAnswerOk } from '../../src/net/realm/craftBook.js';
 
 /** Whether the relay can reach a judge: its binding (or address) and its key. @param {any} env */
 export const judgeOn = (env) =>
@@ -26,7 +28,7 @@ export const goldAnswerOk = (v) => {
  * gold it moved (`own`, coin and paper), a journey's minutes (`hm`) and a boot's `report`, or `{ ok: false, why }`.
  * The body is built around the save's text, so a large save is not escaped a second time.
  * @param {any} env @param {string} id @param {string} k @param {unknown} a @param {string} text
- * @returns {Promise<{ ok: true, set: Record<string, unknown>, own?: { c?: number, p?: number }, hm?: number, report?: Record<string, number> } | { ok: false, why: string }>}
+ * @returns {Promise<{ ok: true, set: Record<string, unknown>, own?: { c?: number, p?: number }, hm?: number, report?: Record<string, number>, pc?: import('../../src/net/realm/craftBook.js').CraftPieces } | { ok: false, why: string }>}
  */
 export async function askJudge(env, id, k, a, text) {
   if (!judgeOn(env)) return { ok: false, why: 'judge' };
@@ -50,9 +52,12 @@ export async function askJudge(env, id, k, a, text) {
     // a gold answer or a journey's minutes outside their bounds are no answer: the judge is not believed at all
     if (!set || (out.own !== undefined && !goldAnswerOk(out.own)) || (out.hm !== undefined && !minutesOk(out.hm)))
       return { ok: false, why: 'judge' };
+    // a craft's pieces as the judge moved them, and only a craft's (craftBook.js)
+    if (out.pc !== undefined && !(craftKind(k) && craftAnswerOk(out.pc))) return { ok: false, why: 'judge' };
+    const pc = out.pc !== undefined ? { pc: out.pc } : {};
     const report = out.report && typeof out.report === 'object' && !Array.isArray(out.report) ? { report: out.report } : {};
     const hm = out.hm !== undefined ? { hm: out.hm } : {};
-    return { ok: true, set, ...(out.own ? { own: { ...(out.own.c ? { c: out.own.c } : {}), ...(out.own.p ? { p: out.own.p } : {}) } } : {}), ...hm, ...report };
+    return { ok: true, set, ...(out.own ? { own: { ...(out.own.c ? { c: out.own.c } : {}), ...(out.own.p ? { p: out.own.p } : {}) } } : {}), ...hm, ...report, ...pc };
   } catch {
     return { ok: false, why: 'judge' };
   }
@@ -96,6 +101,8 @@ export async function seededArgs(env, id, k, a, ts) {
   return { ...(a ?? {}), r };
 }
 
+/** A craft's seed: 32 bytes the home draws, in hex (actKinds.js sessionSeed). */
+const craftSeed = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, '0')).join('');
 /** A new ship's number: the wall clock's ms in thousands and a draw within the ms (fleet.js mints `Date.now() * 1000 + n`). */
 const shipNumberNow = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
 
@@ -131,6 +138,8 @@ export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minu
   }
   // a ship bought gets her number from the home, as Come Sail Away mints one, never the page's
   if (k === 'shipyardBuy') own.u = shipNumberNow();
+  // a craft rolls on a seed the home draws for it alone, so no page knows its roll ahead or rolls it again
+  if (craftKind(k)) own.r = craftSeed();
   return seededArgs(env, id, k, own, Object.hasOwn(BOOK_SEEDED, k) ? bookCountOf(k, book) : ts);
 }
 

@@ -56,6 +56,7 @@ import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
 import { roundsLaid } from './homeRounds.js';
 import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { arrivalsLaid } from './homeArrivals.js';
+import { craftOnSave, craftBooked } from './homeCrafts.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
 import { questStanding } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
@@ -2386,6 +2387,9 @@ export class Character {
           console.log(`acts: ${h.id} ${m.k} again: the save no longer covers ${JSON.stringify(gold)}`);
           return tell({ t: 'did', n, ...said, ...id, ok: false, why: 'again' });
         }
+        // a craft's pieces go on the save as it stands now, each new one under an id of the home's (homeCrafts.js)
+        const crafted = craftOnSave(save, 'pc' in r ? r.pc : undefined);
+        if (!crafted) return tell({ t: 'did', n, ...said, ...id, ok: false, why: 'again' });
         const judged = slotted ? parsed(job.text) : null;
         const { next, set, own } = this._actWrite(h, save, judged, r.set, gold);
         // a fee with no change numbered is not taken, so no voucher goes out for it
@@ -2395,6 +2399,9 @@ export class Character {
         // a repair the judge priced is a mend paid: each piece it named may rise to its whole once (pieceBook.js)
         if (m.k === 'repair') this._pieceBookSet(h, mendsPaid(this._pieceBook(h), save, m.a.u));
         if (m.k === 'repair') next.held = h.heldClock;
+        // and the piece book lets go of any older word for what the craft took out or changed
+        if (crafted.pc) this._pieceBookSet(h, craftBooked(this._pieceBook(h), crafted.pc, this.arrived));
+        if (crafted.pc) next.held = h.heldClock;
         // a journey's minutes pass on the held clock, as the trip's days pass on the traveller's own; it is kept as the
         // last journey, which a failed arrival asks back
         if (m.k === 'journey' && Number.isSafeInteger(r.hm)) next.held = h.heldClock = heldJourneyKept(heldJourneyed(next.held, /** @type {number} */ (r.hm)), m.a.i, gold, /** @type {number} */ (r.hm), String(job.at), Date.now());
@@ -2412,6 +2419,7 @@ export class Character {
         h.dirty = true;
         h.stuck = null;
         const told = { set, ...(own ? { own } : {}), ...('v' in r && r.v ? { v: r.v } : {}) };
+        if (crafted.pc) Object.assign(told, { pc: crafted.pc });
         // the last act kept for a page, said again when it asks whether the home kept it (_last); kept with the record
         if (mark) h.did = { n, m: mark, ...id, ...told };
         await this._keep(true);
@@ -2468,7 +2476,7 @@ export class Character {
     if (this.acting?.n === n && this.acting.m === mark) return;
     ws.serializeAttachment({ ...at, lastN: n });
     const d = this.held.did;
-    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ...(d.i ? { i: d.i } : {}), ok: true, set: d.set, ...(d.own ? { own: d.own } : {}), ...(d.v ? { v: d.v } : {}) });
+    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ...(d.i ? { i: d.i } : {}), ok: true, set: d.set, ...(d.own ? { own: d.own } : {}), ...(d.v ? { v: d.v } : {}), ...(d.pc ? { pc: d.pc } : {}) });
     else this._tellOne(ws, { t: 'did', n, m: mark, ok: false, why: 'unkept' });
   }
 
@@ -2509,7 +2517,7 @@ export class Character {
     if (!e) return null;
     const fields = this._fieldsOf(h);
     const set = Object.fromEntries(ACT_KINDS[k].keys.filter((key) => fields[key] !== undefined).map((key) => [key, fields[key]]));
-    return { ok: true, set, ...(e.c ? { own: e.c } : {}) };
+    return { ok: true, set, ...(e.c ? { own: e.c } : {}), ...(h.did?.i === i && h.did.pc ? { pc: h.did.pc } : {}) };
   }
   /** The held clock with money act `i` kept, and the change it told, the oldest let go past KEPT_ACTS_MAX. @param {any} h @param {string} i @param {any} own */
   _keptMark(h, i, own) {
