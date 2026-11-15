@@ -499,6 +499,10 @@ clock (`loanHeldDue`). The row's `loanDueDate` shows that day on the sky's clock
 loan off and is a yes. A defaulter's deposit goes to the Empire (the garnish). The bank's refusals are its own words,
 in the bank's window, and the page refuses nothing before it asks.
 
+**Where a bank stands.** An act stands only in a building of the account's region that the judge types as a bank, in a
+classic town, a town pack's layout or a made town. A building of no type, a dungeon, a temple or another region's
+account is refused.
+
 **The boot's loan pass** (`game-server/src/actVerdict.js` `bootBank`, `bootLoans`). At each checkout the judge runs the
 amnesty once, folds every branch's gold into the Empire's account, and crosses the deeds once (below). A loan from
 before the held clock falls due as many held minutes on as it had sky minutes left. The Empire calls in what it would
@@ -536,8 +540,11 @@ the room it read as `at` and strikes the page's own. A seat left while the judge
 **What the judge reads of a building** (`game-server/src/judgePlaces.js` `buildingOf`). A building in a town laid
 out from its classic blocks gives its type from its block, and the Order of the Raven's block is a guild hall. Its
 guild and quality are the town's draw (`talkTopics.js` `mergeNamedBuildings`), so they stay unread (`null`). A
-building in a town pack's layout, and every building past the Bay, gives none. A rule reads `null` as the page's
-word.
+building in a town pack's layout gives the type of its block under the packs its key's tag names, and a building of a
+town the port made past the Bay (a capital, an Arena place, a country place) gives its made town's type
+(`game-server/src/judgeLaidPlaces.js`). Both are the game server's own room's type. A capital and an Arena place are
+found by the pixel their id names. A building the reader cannot read gives no type, and a rule reads that as its own
+rule says: the bank refuses it, most others take the page's word.
 
 **A journey** (`src/systems/travel/journeyAct.js`, `06-Systems/Travel-Options.md`) takes any seat: a place room, or the
 world cell the relay told. The judge prices it from that seat, never the page's pixel. Each thread reads the places and

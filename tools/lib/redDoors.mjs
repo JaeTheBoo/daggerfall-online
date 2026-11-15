@@ -27,6 +27,8 @@ import { recordStats } from '../../game-server/src/character.js';
 const { subtle } = globalThis.crypto;
 /** A Bay town's building whose shop quality the judge reads off the files (test/server/homeservices.test.js). */
 export const SMITH = `interior:m233992630.${266 + 3 * 0x1000000}`;
+/** Charing's bank as a page with both town packs keys it. */
+const PACK_BANK = `interior:m4326545.${131857 + 3 * 0x1000000}`;
 /** A shop the stock stands shelves in for any building type the page names. */
 export const SHOP = 'interior:m4646.7';
 /** The starting dungeon, where a search is rolled. */
@@ -695,8 +697,7 @@ export const DOOR_HONEST = [
     id: 'bank-deposit', slice: 'claims', what: "deposits 2,000 gold at Charing's bank and takes 1,000 back out",
     async run(/** @type {any} */ realm) {
       const x = await realm.character({ gold: 5000 });
-      // a classic block's bank: SMITH is a building a town pack lays out, which bank-untyped tries as a cheat
-      await x.seat('interior:m4326545.66833');
+      await x.seat(PACK_BANK);
       const before = x.held();
       const d = await x.act('deposit', { r: 17, g: 2000 });
       const w = await x.act('withdraw', { r: 17, g: 1000 });

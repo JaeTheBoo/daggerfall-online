@@ -85,6 +85,13 @@ function townOf(at, id) {
   return null;
 }
 
+/** The pixel a capital's or an Arena place's map id names, as its page stands it, or null. @param {number} id */
+export function madePlacePixel(id) {
+  if (isCapitalPlaceId(id)) return capitalPixelOf(id);
+  const p = isArenaPlaceId(id) ? (arenaPixels()?.stood ?? []).find((/** @type {any} */ s) => arenaPlaceId(s) === id) : null;
+  return p ? { x: p.bx, y: p.by } : null;
+}
+
 /** Whether a room is a building of a town the port made past the Bay, which this reader types. @param {unknown} key */
 export function madeTownRoom(key) {
   const m = INTERIOR_KEY.exec(String(key ?? ''));

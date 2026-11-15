@@ -202,3 +202,11 @@ test('JUDGE-PLACES on the game files: world cells in the Bay and past it, a jour
   assert.equal(r.ok, true, r.text);
   assert.ok(r.minutes > 0 && e.goldPieces < 100000, 'from past the Bay into it');
 });
+
+test("JUDGE-PLACES on the game files: a made town's building laid under a pack's layout is typed as the game server's room types it", { skip }, async () => {
+  const { judgeSetup } = await import('../../game-server/src/actVerdict.js');
+  await judgeSetup({ arena2: ARENA2 });
+  // two Arena places' tavern and general store under the villages' pack, a capital's house under the cities'
+  const rooms = ['interior:m175612212.16777226', 'interior:m175612211.16908288', 'interior:m873988097.33751814'];
+  assert.deepEqual(rooms.map((at) => actPlaceOf({ at }).building?.type), [SERVICE_BUILDINGS.tavern, 9, 18]);
+});
