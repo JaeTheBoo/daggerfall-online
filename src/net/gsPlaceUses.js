@@ -1,10 +1,11 @@
-// The services of a building that give a page's pools at once: a temple's free heal for its own (guild/
-// guildServiceFlow.js onPushEffects) and a tavern's drink (survival/tavernMenu.js tavernRefresh). The vitals host hears
+// The services of a building that give a page's pools at once: a temple's free heal for its own and a Mages Guild's
+// recharge for its Sorcerers (guild/guildServiceFlow.js onPushEffects), and a tavern's drink (survival/tavernMenu.js
+// tavernRefresh). The vitals host hears
 // each and names it in its next report (scenes/gsVitalsHost.js), so a game server that counts this player's pools
 // credits it by the same rule, where its room is that building and its record is owed it (game-server/src/placeUses.js).
 
 /** The services a report may name, by their code. */
-export const GS_VIT_PLACES = Object.freeze({ heal: 1, drink: 2 });
+export const GS_VIT_PLACES = Object.freeze({ heal: 1, drink: 2, recharge: 3 });
 const CODES = Object.freeze(Object.values(GS_VIT_PLACES));
 
 /** @type {((code: number) => void) | null} */

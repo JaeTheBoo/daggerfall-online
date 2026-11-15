@@ -758,10 +758,11 @@ holds it the credit stands. One still unheld after `WEAR_WAIT_MS` is logged once
 credit and then cut (`_usedWaits`, run each tick).
 
 **A building’s service.** The page names in its report each service that filled its pools at once (`pl`,
-`src/net/gsPlaceUses.js`): a temple’s free heal for its own (`onPushEffects`) and a tavern’s drink
-(`tavernRefresh`). The server credits it only where the room’s classic block makes it that building
-(`game-server/src/placeUses.js` `buildingTypeOf`). A heal fills the health of a record ranked at or past its
-divine’s healing rank (`templeHeals`). A drink gives the strongest pour’s magicka and fatigue, and the record’s
+`src/net/gsPlaceUses.js`): a temple’s free heal for its own and a Mages Guild’s recharge (`onPushEffects`), and a
+tavern’s drink (`tavernRefresh`). The server credits it only where the room’s block makes it that building
+(`game-server/src/placeUses.js` `buildingTypeOf`, `buildingFactionOf`). A heal fills the health of a record ranked
+at or past its divine’s healing rank (`templeHeals`). A recharge fills the magicka of a member whose career cannot
+regenerate it, in the guild’s own hall (`guildRecharges`, DFU `MagesGuild.FreeMagickaRecharge`). A drink gives the strongest pour’s magicka and fatigue, and the record’s
 rounds for its quarter hour. Any other is logged once and pays nothing.
 
 **A building past the Bay.** A town the port made past the Bay, an Arena place’s or a country place’s, has no block
@@ -2111,7 +2112,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. A foe's spell carries `rf` where the server rolled the player's Spell Reflection: 1 it reflects, 0 it does not. `w` the word of the seat's count the blow changed, and `ev` the seed its door rolls on, for a seat that reports. |
 | `harm` with `sv` | down | a foe's spell the server landed itself: `dmg` the health it took, and `sv`: `o` its word, bits of `GS_SPELL_WORD` (saved, resisted, absorbed, reflected, chance failed, held); `m` and `f` the magicka and fatigue it took; `fx` what lingers on the seat now, each `[code, rounds]` by `GS_LINGER`. It carries no `rf`, and `w` and `ev` when it took health. |
 | `fx` | down | a round the server ran on what a foe's spell left on the seat: `l` what lingers now, as `sv.fx`; `f`, `m` and `dmg` the fatigue, magicka and health the round took, with `w` and `ev` for the health. An empty `l` ends every marker. |
-| `vit` `pl` | up | on a `vit` report: the building’s services used since the last report that filled the pools at once, at most `DECLARES_PER_REPORT`: 1 a temple’s free heal, 2 a tavern’s drink. A malformed list makes the report malformed. |
+| `vit` `pl` | up | on a `vit` report: the building’s services used since the last report that filled the pools at once, at most `DECLARES_PER_REPORT`: 1 a temple’s free heal, 2 a tavern’s drink, 3 a Mages Guild’s recharge. A malformed list makes the report malformed. |
 | `vit` `p` | up | on a `vit` report: the recipe of each bottle the player drank since its last report, at most `DECLARES_PER_REPORT`, each a potion recipe's key and never 0. A malformed list makes the report malformed. |
 | `vit` | up | the player’s vitals: `n` the report’s number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. `it` the templates of the tonics, candle kneels and forage foods used since, as many at most. `g` the door’s claims, at most `GS_VIT_CLAIMS_MAX`, each `[w, code, n]`: the blow’s word, a registry (1 to 5) or a step of `GS_DOOR_STEP`, and the points kept, or the registry an evasion or a save names. |
 | `vit` | down | the count’s word `w`, with `c` the health cut off the player, or `d` 1: the server called this player dead. Under `GS_VITALS=all`, `cm` and `cf` cut magicka and fatigue. |

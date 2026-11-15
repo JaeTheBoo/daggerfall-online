@@ -66,10 +66,11 @@ export function madeTown(files, id) {
 }
 
 /**
- * The type of the building room `roomKey` names in a town the port made past the Bay, or null: a Bay town's, a capital's,
- * a town pack's layout, or one its page would not stand. @param {any} files @param {string} roomKey
+ * The building room `roomKey` names in a town the port made past the Bay, its type and its faction, or null: a Bay
+ * town's, a capital's, a town pack's layout, or one its page would not stand. @param {any} files @param {string} roomKey
+ * @returns {{ type: number, factionId: number | null } | null}
  */
-export function madeBuildingType(files, roomKey) {
+export function madeBuilding(files, roomKey) {
   const m = INTERIOR_KEY.exec(String(roomKey));
   const raw = m ? Number(m[2]) : NaN;
   if (!m || Math.floor(raw / TAG_UNIT) !== 0) return null;
@@ -81,6 +82,9 @@ export function madeBuildingType(files, roomKey) {
   const x = (raw >> 16) & 0xff, y = (raw >> 8) & 0xff, record = raw & 0xff;
   if (x >= grid.width || y >= grid.height) return null;
   const block = files.blocks.getBlockByName(files.blocks.checkName(at.maps.getRmbBlockName(town, x, y)));
-  const t = block?.rmbBlock?.fldHeader?.buildingDataList?.[record]?.buildingType;
-  return Number.isInteger(t) ? t : null;
+  const b = block?.rmbBlock?.fldHeader?.buildingDataList?.[record];
+  return Number.isInteger(b?.buildingType) ? { type: b.buildingType, factionId: Number.isInteger(b.factionId) ? b.factionId : null } : null;
 }
+
+/** The type of the building madeBuilding reads, or null. @param {any} files @param {string} roomKey */
+export const madeBuildingType = (files, roomKey) => madeBuilding(files, roomKey)?.type ?? null;

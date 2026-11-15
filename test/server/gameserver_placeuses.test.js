@@ -8,7 +8,11 @@ import { loadGameFiles } from '../../game-server/src/levels.js';
 import { interiorLevel } from '../../game-server/src/interiors.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { stockSheet } from '../../game-server/src/character.js';
-import { placeGift, buildingTypeOf, templeHeals, STRONGEST_POUR } from '../../game-server/src/placeUses.js';
+import { placeGift, buildingTypeOf, buildingFactionOf, templeHeals, guildRecharges, STRONGEST_POUR } from '../../game-server/src/placeUses.js';
+import { freeMagickaRecharge } from '../../src/systems/guild/guildServices.js';
+import { GUILDS } from '../../src/systems/guild/guilds.js';
+import { GUILD_FACTION_IDS } from '../../src/systems/guild/guildFactions.js';
+import { SPECIAL_ABILITY } from '../../src/systems/rest/rest.js';
 import { PACK_BLOCKS } from '../../game-server/src/packBlocks.js';
 import { hasInteriorModels } from '../../src/world/interior/interiorLayout.js';
 import { createGsVitalsHost } from '../../src/scenes/gsVitalsHost.js';
@@ -61,6 +65,15 @@ async function firstOf(/** @type {number} */ type) {
   for (const key of buildingsOf(type)) if (buildingTypeOf(await interiorLevel(files, key, ROOT).catch(() => null)) === type) { found = key; break; }
   built.set(type, found);
   return found;
+}
+
+/** The first guild hall whose faction `of` takes that this server builds walls for, as a room key. */
+async function hallOf(/** @type {(faction: number | null) => boolean} */ of) {
+  for (const key of buildingsOf(BUILDING_TYPES.GuildHall)) {
+    const level = await interiorLevel(files, key, ROOT).catch(() => null);
+    if (buildingTypeOf(level) === BUILDING_TYPES.GuildHall && of(buildingFactionOf(level))) return key;
+  }
+  return null;
 }
 
 /** A room of building `key` counting one record's seat under all, and its page's vitals host beside it. */
@@ -214,4 +227,33 @@ test('places: past the Bay a made town’s temple heals its own and its tavern p
   tavernRefresh(drunk.entity, tavernDrink({ thirst: 0, drunk: 0 }, STRONGEST_POUR, { endurance: 100 }));
   drunk.report(1500);
   assert.deepEqual([drunk.entity.magicka, drunk.entity.fatigue], [STRONGEST_POUR, STRONGEST_POUR * FATIGUE_MULTIPLIER], 'the drink is kept');
+});
+
+/** A Mages Guild member's record whose career cannot regenerate spell points (a Sorcerer's), or one that can. */
+const magus = (/** @type {boolean} */ noRegen) => pilgrim({
+  career: { ...stockSheet().career, abilityFlagsAndSpellPointsBitfield: 0x1000 | (noRegen ? SPECIAL_ABILITY.NoRegenSpellPoints : 0) },
+  guildMemberships: { mortal: { 40: { guild: 'MagesGuild', rank: 0, factionId: 40 } }, vampire: {} },
+});
+
+test('places: a Mages Guild hall fills a Sorcerer member’s magicka under all; unsaid, elsewhere or for another career it is cut', { skip }, async () => {
+  const mages = await hallOf((f) => f === GUILD_FACTION_IDS.MagesGuild);
+  const other = await hallOf((f) => f !== GUILD_FACTION_IDS.MagesGuild);
+  const temple = await firstOf(BUILDING_TYPES.Temple);
+  assert.ok(mages && other && temple, `${mages} ${other} ${temple}`);
+  assert.deepEqual([guildRecharges(magus(true)), guildRecharges(magus(false)), guildRecharges(pilgrim({ career: magus(true).career }))], [true, false, false]);
+  // the page's own rule reads the career's bit: a Sorcerer member is offered it, another career is not
+  assert.deepEqual([freeMagickaRecharge(GUILDS.MagesGuild, { rank: 0 }, magus(true)), freeMagickaRecharge(GUILDS.MagesGuild, { rank: 0 }, magus(false))], [true, false]);
+  for (const [key, sheet, told, kept] of [[mages, magus(true), true, true], [mages, magus(true), false, false], [temple, magus(true), true, false], [other, magus(true), true, false], [mages, magus(false), true, false]]) {
+    const { entity, report } = await served(key, sheet);
+    report(1000);
+    entity.magicka = 0;
+    report(1250);
+    // the hall's window opens; a page that recharges what its own rule refuses is not believed
+    if (told) onPushEffects(entity, GUILDS.MagesGuild, {}, null, 0, { freeMagickaRecharge: true });
+    else entity.magicka = entity.maxMagicka;
+    assert.equal(entity.magicka, sheet.maxMagicka, 'the page recharged it');
+    report(1500);
+    if (kept) assert.equal(entity.magicka, sheet.maxMagicka, 'nothing is taken back');
+    else assert.ok(entity.magicka < sheet.maxMagicka, `cut to ${entity.magicka}`);
+  }
 });

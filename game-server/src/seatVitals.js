@@ -795,7 +795,7 @@ export class RoomVitals {
     const book = this._poolBook(L, seat);
     const sky = (rounds * L.max * (this._book(L, seat).sky?.regen ?? 0)) / 1000;
     this._credit(L, (gift.whole ? L.max : 0) + sky + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S), nowMs);
-    this._poolCredit(L.m, gift.m + roundGift(book.round.m, L.m.v, L.m.max, rounds * ROUND_S), nowMs);
+    this._poolCredit(L.m, (gift.mFull ? L.m.max : 0) + gift.m + roundGift(book.round.m, L.m.v, L.m.max, rounds * ROUND_S), nowMs);
     this._poolCredit(L.f, gift.f + roundGift(book.round.f, L.f.v, L.f.max, rounds * ROUND_S), nowMs);
   }
 

@@ -13,6 +13,7 @@ import {
 import { GUILDS, MEMBER_TRAINING_COST, NON_MEMBER_TRAINING_COST, DEFAULT_TRAINING_MAX } from '../../../src/systems/guild/guilds.js';
 import { templeOf, orderOf, TEMPLE_DATA } from '../../../src/systems/guild/guildVariants.js';
 import { SKILLS } from '../../../src/systems/skills.js';
+import { SPECIAL_ABILITY } from '../../../src/systems/rest/rest.js';
 
 const at = (rank) => ({ guild: 'x', rank, lastRankChange: 0 });
 
@@ -168,12 +169,12 @@ test('services: free healing follows the divine own healing rank', () => {
 });
 
 test('services: the Mages Guild recharge exists FOR the Sorcerer', () => {
-  // FreeMagickaRecharge is gated on Career.NoRegenSpellPoints - the
-  // very career flag U20b writes and S23-era work found live. The perk
-  // is for the one career that cannot regenerate at all.
+  // FreeMagickaRecharge is gated on Career.NoRegenSpellPoints (MagesGuild.cs), the special ability bit U20b
+  // writes into the career's bitfield. The perk is for the one career that cannot regenerate at all.
   const mg = GUILDS.MagesGuild;
-  const sorcerer = { career: { noRegenSpellPoints: true } };
-  const mage = { career: { noRegenSpellPoints: false } };
+  const sorcerer = { career: { abilityFlagsAndSpellPointsBitfield: 0x1000 | SPECIAL_ABILITY.NoRegenSpellPoints } };
+  const mage = { career: { abilityFlagsAndSpellPointsBitfield: 0x1000 } };
+  assert.equal(freeMagickaRecharge(mg, at(0), { career: { noRegenSpellPoints: true } }), false, 'a field no career is read from');
   assert.equal(freeMagickaRecharge(mg, at(0), sorcerer), true);
   assert.equal(freeMagickaRecharge(mg, at(9), mage), false, 'a career that regenerates gets nothing');
   assert.equal(freeMagickaRecharge(mg, null, sorcerer), false, 'and it needs membership');
