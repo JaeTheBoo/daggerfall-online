@@ -91,7 +91,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -249,7 +248,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -400,7 +398,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cb53813e096b": []
+  "cb53813e096b": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "attack_staff": {
   "13b184045a97": [
@@ -483,7 +484,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -631,7 +631,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -708,10 +707,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8475f7f25435": []
+  "8475f7f25435": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "attack_sword": {
-  "e61effc2884e": [],
+  "e61effc2884e": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "fbd776ce262a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -802,7 +807,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -960,7 +964,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -1215,7 +1218,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -1373,7 +1375,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -1507,10 +1508,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a5001c3ffbd0": []
+  "a5001c3ffbd0": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "bow": {
-  "4b0e95192224": [],
+  "4b0e95192224": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "5ed550f99b77": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1618,7 +1625,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -1766,7 +1772,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -1898,7 +1903,10 @@
   ]
  },
  "braceready": {
-  "45b69af8335c": [],
+  "45b69af8335c": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1979,7 +1987,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -2127,7 +2134,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
@@ -2225,7 +2231,10 @@
   ]
  },
  "bracerun": {
-  "57a236e1cfc3": [],
+  "57a236e1cfc3": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "cdc212493a0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2306,7 +2315,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -2454,7 +2462,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
@@ -2674,7 +2681,10 @@
   ]
  },
  "braceshot": {
-  "09ac727a4bf1": [],
+  "09ac727a4bf1": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2755,7 +2765,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -2903,7 +2912,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
@@ -3081,7 +3089,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -3229,7 +3236,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "pistolet_gilded_l",
@@ -3325,10 +3331,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "885aa121e547": []
+  "885aa121e547": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "breathe": {
-  "4ca54fa9870f": [],
+  "4ca54fa9870f": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3430,7 +3442,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -3598,7 +3609,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -3846,7 +3856,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -3994,7 +4003,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -4061,7 +4069,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8489418765b8": []
+  "8489418765b8": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "carry": {
   "147ad2406b1c": [
@@ -4105,7 +4116,10 @@
   "4466782b9d0a": []
  },
  "cast": {
-  "29446f8315d4": [],
+  "29446f8315d4": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4186,7 +4200,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -4334,7 +4347,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -4694,7 +4706,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -4862,7 +4873,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -5002,7 +5012,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c12ecafe74cc": []
+  "c12ecafe74cc": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "climb": {
   "062f152f4ddc": [
@@ -5085,7 +5098,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -5233,7 +5245,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -5446,7 +5457,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d11249bc916c": []
+  "d11249bc916c": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "crouch": {
   "d81d788f0c27": []
@@ -5563,7 +5577,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -5741,7 +5754,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -6012,10 +6024,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "5088905a12a6": []
+  "5088905a12a6": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "crouch_walk": {
-  "904ebb38b668": [],
+  "904ebb38b668": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6127,7 +6145,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -6305,7 +6322,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -6745,7 +6761,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -6913,7 +6928,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -7220,7 +7234,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7264,7 +7281,10 @@
   "43badc39eaa8": []
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7392,7 +7412,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -7560,7 +7579,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -7999,7 +8017,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -8157,7 +8174,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -8292,10 +8308,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "af84c8638649": []
+  "af84c8638649": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "gunready": {
-  "21f1433630e6": [],
+  "21f1433630e6": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "515a39e48d95": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8376,7 +8398,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -8524,7 +8545,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -8594,7 +8614,10 @@
   ]
  },
  "gunreload": {
-  "20c6b6b4d6f8": [],
+  "20c6b6b4d6f8": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8675,7 +8698,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -8823,7 +8845,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -8973,7 +8994,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -9121,7 +9141,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -9311,7 +9330,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f60ba0107871": []
+  "f60ba0107871": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
@@ -9394,7 +9416,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -9542,7 +9563,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -9610,7 +9630,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "72d1b26b5cd3": []
+  "72d1b26b5cd3": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "gunwalk": {
   "52383aa33faf": [
@@ -9693,7 +9716,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -9841,7 +9863,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -9909,10 +9930,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "582e054ad6dc": []
+  "582e054ad6dc": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "hang": {
-  "0a596047685f": [],
+  "0a596047685f": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9993,7 +10020,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -10141,7 +10167,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -10397,7 +10422,10 @@
   "a01e5dba24d1": []
  },
  "horsegallop": {
-  "312691a9d61e": [],
+  "312691a9d61e": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "634ab4339d1b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10478,7 +10506,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -10631,7 +10658,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -10914,7 +10940,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -11067,7 +11092,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -11268,7 +11292,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "203178d76e23": []
+  "203178d76e23": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "horsewalk": {
   "09c2fffc0d1f": [
@@ -13567,7 +13594,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -13715,7 +13741,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -13858,7 +13883,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -13941,7 +13969,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -14089,7 +14116,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -14166,7 +14192,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
@@ -14321,7 +14350,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -14499,7 +14527,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -14770,7 +14797,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -14937,7 +14967,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -15085,7 +15114,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -15298,7 +15326,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -15391,7 +15422,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -15549,7 +15579,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -15684,10 +15713,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15789,7 +15824,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -15957,7 +15991,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -16099,7 +16132,10 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16206,7 +16242,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -16354,7 +16389,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -16423,7 +16457,10 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16504,7 +16541,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -16652,7 +16688,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -16798,7 +16833,10 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16879,7 +16917,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -17027,7 +17064,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -17253,7 +17289,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -17401,7 +17436,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -17617,7 +17651,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c20c7171abef": []
+  "c20c7171abef": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
@@ -17700,7 +17737,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -17848,7 +17884,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -17992,10 +18027,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "76f53b9b1836": []
+  "76f53b9b1836": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "pistolwalk": {
-  "35fb4c6f8696": [],
+  "35fb4c6f8696": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "6f6e6797252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18076,7 +18117,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -18224,7 +18264,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
    "plain_robes",
@@ -18370,7 +18409,10 @@
   ]
  },
  "play_flute": {
-  "038105065a7c": [],
+  "038105065a7c": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18451,7 +18493,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -18600,7 +18641,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -18748,7 +18788,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -18897,7 +18936,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -18963,7 +19001,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "be984b07b23c": []
+  "be984b07b23c": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
@@ -19046,7 +19087,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -19194,7 +19234,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -19261,7 +19300,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
@@ -19344,7 +19386,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -19492,7 +19533,6 @@
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -19559,7 +19599,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d6e9bcf6edb6": []
+  "d6e9bcf6edb6": [
+   "evening_gown_plated",
+   "peasant_blouse"
+  ]
  },
  "pray": {
   "69b0d2b953e7": [

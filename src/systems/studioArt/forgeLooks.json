@@ -154014,7 +154014,7 @@
      },
      "bracerun": {
       "cell": [
-       113,
+       112,
        107
       ],
       "frames": 4,
@@ -154080,12 +154080,12 @@
      },
      "climb": {
       "cell": [
-       68,
+       67,
        140
       ],
       "frames": 4,
       "root": [
-       37,
+       36,
        138
       ]
      },
@@ -154157,7 +154157,7 @@
      },
      "gunrun": {
       "cell": [
-       113,
+       112,
        107
       ],
       "frames": 4,
@@ -154186,28 +154186,6 @@
       "root": [
        27,
        138
-      ]
-     },
-     "horsegallop": {
-      "cell": [
-       72,
-       113
-      ],
-      "frames": 8,
-      "root": [
-       36,
-       156
-      ]
-     },
-     "horseidle": {
-      "cell": [
-       72,
-       104
-      ],
-      "frames": 1,
-      "root": [
-       37,
-       155
       ]
      },
      "horsewalk": {
@@ -154257,7 +154235,7 @@
      "jump": {
       "cell": [
        115,
-       118
+       119
       ],
       "frames": 3,
       "root": [
@@ -154267,12 +154245,12 @@
      },
      "mantle": {
       "cell": [
-       108,
+       107,
        124
       ],
       "frames": 4,
       "root": [
-       55,
+       54,
        114
       ]
      },
@@ -154333,7 +154311,7 @@
      },
      "pistolrun": {
       "cell": [
-       113,
+       112,
        107
       ],
       "frames": 4,
@@ -229385,13 +229363,18 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -229400,18 +229383,13 @@
      "climb",
      "mantle",
      "vault",
+     "cast",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "run",
-     "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "breathe_bow"
     ],
     "face": [
      "walk",
@@ -239842,19 +239820,18 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -239863,12 +239840,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "pistolet": [
      "hurt",
