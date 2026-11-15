@@ -328,8 +328,8 @@
   {
     "name": "HUNTERS-MARK-mark-trophy-unnamed",
     "file": "src/scenes/huntersMark.js",
-    "old": "    giveTrophy(entity, p.foe, { nameIndex: p.nameIndex, day: Math.floor(wallNow() / 86_400_000) });",
-    "new": "    giveTrophy(entity, p.foe, { nameIndex: null, day: Math.floor(wallNow() / 86_400_000) });",
+    "old": "      const trophy = mintTrophy(p.foe, { nameIndex: p.nameIndex });",
+    "new": "      const trophy = mintTrophy(p.foe, { nameIndex: null });",
     "tests": [
       "test/scenes/huntersmark_client.test.js"
     ]

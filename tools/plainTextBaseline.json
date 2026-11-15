@@ -1219,7 +1219,7 @@
   "src/scenes/snowGround.js": 3,
   "src/scenes/soundscapeHost.js": 32,
   "src/scenes/spawnGroundHost.js": 3,
-  "src/scenes/spoilsPool.js": 112,
+  "src/scenes/spoilsPool.js": 111,
   "src/scenes/staffFlatMapHost.js": 2,
   "src/scenes/staffFollowHost.js": 6,
   "src/scenes/staffViewHost.js": 24,

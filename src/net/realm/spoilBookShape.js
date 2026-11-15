@@ -32,10 +32,9 @@ const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /**
- * A slot: `[key, n]` where key is `g` (coin, n its amount), `p:<print>` (a piece) or `s:<stack key>` (n of a stacking
- * kind), or 0 once spent. An open receipt: `[id, until (epoch seconds), level, slots]`. A spent one: `[id, until]`.
- * A kill the game server told and no reward spent yet: `[kind, level, flags, epoch second]`. `tp`: the gold the
- * game server told the kills' worn Tributes paid, not yet claimed.
+ * A slot: `[key, n]`, key `g` (coin), `p:<print>` (a piece) or `s:<stack key>` (n of a stacking kind), 0 once spent.
+ * An open receipt: `[id, until (epoch seconds), level, slots]`; a spent one: `[id, until]`. A kill the game server
+ * told, no reward spent yet: `[kind, level, flags, epoch second]`. `tp`: the kills' Tribute gold, not yet claimed.
  * @typedef {[string, number] | 0} SpoilSlot
  * @typedef {[number, number, number, number]} SpoilKill
  * @typedef {{ o?: [string, number, number, SpoilSlot[]][], d?: [string, number][], k?: SpoilKill[], tp?: number }} SpoilBook
