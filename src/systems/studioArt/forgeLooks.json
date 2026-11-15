@@ -36700,17 +36700,6 @@
        105
       ]
      },
-     "shimmy": {
-      "cell": [
-       74,
-       141
-      ],
-      "frames": 4,
-      "root": [
-       36,
-       139
-      ]
-     },
      "slash": {
       "cell": [
        75,
@@ -146943,7 +146932,7 @@
      "death": {
       "cell": [
        225,
-       128
+       124
       ],
       "frames": 6,
       "root": [
@@ -146954,12 +146943,12 @@
      "fallen": {
       "cell": [
        225,
-       54
+       51
       ],
       "frames": 1,
       "root": [
        112,
-       36
+       35
       ]
      },
      "hang": {
@@ -226163,13 +226152,18 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -226178,18 +226172,13 @@
      "climb",
      "mantle",
      "vault",
+     "cast",
      "walk_bow",
      "idle_bow",
      "hurt_bow",
      "parry_bow",
      "warcry_bow",
-     "breathe_bow",
-     "run",
-     "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "breathe_bow"
     ],
     "casual_cloak_short_skirted": [
      "walk",
@@ -248030,19 +248019,18 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -248051,12 +248039,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "straps_disc": [
      "walk",
