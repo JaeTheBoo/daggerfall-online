@@ -4,6 +4,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "fb4cc0536e57": [
@@ -276,7 +277,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -729,6 +729,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "eeef87aae44e": [
@@ -1003,7 +1004,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -1941,6 +1941,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "cac0799deecd": [
@@ -2196,7 +2197,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -2275,6 +2275,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "ee813d5095cc": [
@@ -2531,7 +2532,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -2731,6 +2731,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "e87747f68c34": [
@@ -2986,7 +2987,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -3065,6 +3065,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "9c667722981c": [
@@ -3320,7 +3321,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -3689,7 +3689,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -3810,6 +3809,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -4440,7 +4440,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -4639,6 +4638,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -4693,6 +4693,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "9bffab3d669e": [
@@ -4989,7 +4990,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -5112,6 +5112,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "7f7faf5aac49": [
@@ -5364,7 +5365,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -5875,7 +5875,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -6128,6 +6127,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -6445,7 +6445,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -6698,6 +6697,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -6750,6 +6750,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "d23254f981fe": [
@@ -7073,7 +7074,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -7724,7 +7724,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -8011,6 +8010,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -10108,6 +10108,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "965fdb90a374": [
@@ -10360,7 +10361,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -11936,6 +11936,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "dbe018189fec": [
@@ -12233,7 +12234,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -13479,7 +13479,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -13709,6 +13708,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -14484,6 +14484,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "c4804f800aa5": [
@@ -14799,7 +14800,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -15146,6 +15146,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "a803ad28321b": [
@@ -15398,7 +15399,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -16280,7 +16280,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -16401,6 +16400,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -16740,6 +16740,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "620a57d3ed74": [
@@ -16993,7 +16994,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -17369,7 +17369,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -17496,6 +17495,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -17504,6 +17504,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "c8cb06555b83": [
@@ -17758,7 +17759,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -17958,6 +17958,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "6fc7b2d3b303": [
@@ -18211,7 +18212,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -18587,7 +18587,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -18714,6 +18713,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -20295,7 +20295,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -20592,6 +20591,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -20849,7 +20849,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -21046,6 +21045,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -21790,7 +21790,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -22033,6 +22032,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -22086,6 +22086,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "c0f7abf9d6f9": [
@@ -22382,7 +22383,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -22795,7 +22795,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -22922,6 +22921,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -23217,7 +23217,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -23327,6 +23326,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -23335,6 +23335,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "44a40a4d1720": [
@@ -23628,7 +23629,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -24027,7 +24027,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -24137,6 +24136,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -24145,6 +24145,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ],
   "b5d1f95a1dd8": [
@@ -24397,7 +24398,6 @@
    "sandals",
    "sash",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony_l",
    "scabbard_dagger_elven_l",
@@ -24885,7 +24885,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -25115,6 +25114,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },
@@ -26135,7 +26135,6 @@
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
-   "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
@@ -26256,6 +26255,7 @@
    "brassiere",
    "mage_robes",
    "mage_top",
+   "scabbard_dagger_daedric_l",
    "shirt_short_long_hem"
   ]
  },

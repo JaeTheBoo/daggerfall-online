@@ -66,7 +66,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "prop_snake_basket",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -76,7 +75,9 @@
    "tall_boots",
    "vest"
   ],
-  "aecef836c306": []
+  "aecef836c306": [
+   "prop_snake_basket"
+  ]
  },
  "dance": {
   "8d87344deebf": [],
