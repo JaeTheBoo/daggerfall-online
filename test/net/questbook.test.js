@@ -98,9 +98,10 @@ test('quest book: a quest pays the moment the server holds its steps: the kill, 
   assert.deepEqual([giant.t[0].fo, giant.t[0].tr, giant.t[0].st], [[16], HALL, steps], 'the kinds its steps name, its seat');
   const claim = [{ i: id(1), k: 'quest', key, c: 400 }];
   const paid = (/** @type {any} */ qb, /** @type {string[]} */ rooms) => claimsWorked({ ...newHeld(), seconds: 99_999, qb }, null, claim, { level: 3, rooms });
-  // no giant slain: however long it stands, the gold is asked again, and nothing of it is spent
+  // no giant slain: however long it stands, the claim is kept on its take, and nothing of it is spent
   const before = paid(giant, [HALL]);
-  assert.deepEqual([before.c, before.rs, before.flags], [0, [{ i: id(1), c: 0, why: 'wait' }], { 'quest-steps': 1 }]);
+  assert.deepEqual([before.c, before.rs, before.flags], [0, [{ i: id(1), c: 0, why: 'kept' }], { 'quest-steps': 1 }]);
+  assert.deepEqual(before.held.qb.t[0].kc, [[id(1), '_gold_', 400]]);
   assert.equal(questGoldLeft(before.held.qb, key), 400);
   // the giant slain, the gold is the questor's to pay: away from the hall it waits, back in it it is paid at once
   const slain = questKilled(giant, 16);

@@ -12,7 +12,11 @@ import { stockCoinOf } from './stockOrigin.js';
 /** How long before claims that did not go are sent again, doubling to the most. */
 export const GAIN_RETRY_MS = 2_000;
 export const GAIN_RETRY_MAX_MS = 30_000;
-/** How long between asks for gold another character put down and has not let go yet, and how many asks at most. */
+/**
+ * How long between asks for gold the home answers `wait`, and how many asks at most: a pile another character has not
+ * let go yet, a sale whose pieces it has not heard, a stock that did not answer. A quest's gold is never one: the home
+ * keeps it and pays it by a change (net/realm/questKept.js).
+ */
 export const PILE_WAIT_MS = 5_000;
 export const PILE_WAIT_TRIES = 72;
 /** A source the server already paid or moved: written to the purse, never claimed. */

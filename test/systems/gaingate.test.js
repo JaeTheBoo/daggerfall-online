@@ -225,6 +225,20 @@ test('gain gate: a named source is paid to its own cap, and a soft kind\'s gold 
   assert.deepEqual(home.held.flags, { cap: 3, purse: 1 });
 });
 
+test('gain gate: quest gold asked before its kill is asked once, comes off, and the home\'s change pays it when the kill comes', async () => {
+  const { home, entity, page, timers, checkpoint, settled } = await stood('on');
+  const key = 'M0B00Y16|0|_gold_';
+  const steps = { _gold_: [['k16']] };
+  home.held.heldClock = { ...home.held.heldClock, qb: questTaken(questBookSeeded(null, () => '00000000000000aa'), { s: 'M0B00Y16', n: 0, at: 0, gold: { _gold_: 400 }, steps }) };
+  addGoldPieces(entity, 400, questGold(400, key));
+  await settled();
+  assert.deepEqual([entity.goldPieces, gainPending(entity), timers.length, page.sent], [100, 0, 0, 1], 'kept by the home: no ask again');
+  await home._events('f'.repeat(16), [{ s: 1, ci: home.held.id, k: 'kill', t: 16, l: 9 }]);
+  assert.equal(entity.goldPieces, 500, 'paid by the home\'s change on the kill');
+  assert.equal(page.sent, 1);
+  assert.equal((await checkpoint()).goldPieces, 500);
+});
+
 test('gain gate: gold paid out is told to the home as it goes, beside a gain of the same moment, and a change the home told is no payment', async () => {
   const { home, entity, checkpoint, settled } = await stood('on');
   assert.equal(goldRead(), 0, 'the first read only takes the purse as it stands');
