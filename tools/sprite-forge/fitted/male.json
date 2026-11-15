@@ -20716,7 +20716,8 @@
    "eodoric",
    "formal_cloak_hooded_plated_skirted",
    "pauldrons_orcish",
-   "shield_buckler_plain"
+   "shield_buckler_plain",
+   "under_ebony"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -21079,7 +21080,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -21640,7 +21640,6 @@
    "under_chain",
    "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -21673,6 +21672,7 @@
    "pauldrons_orcish",
    "sheath_bow_long_steel",
    "slung_shield_tower_elven",
+   "under_ebony",
    "warhammer_dwarven"
   ]
  },
@@ -26165,6 +26165,7 @@
    "crossbow_silver",
    "eodoric",
    "formal_cloak_hooded_plated_skirted",
+   "pauldrons_orcish",
    "sheath_bow_long_steel",
    "slung_shield_tower_elven"
   ],
@@ -26395,7 +26396,6 @@
    "pauldrons_leather",
    "pauldrons_mages",
    "pauldrons_mithril",
-   "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
