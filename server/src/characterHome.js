@@ -70,6 +70,7 @@ import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, que
 import { questStanding, questEndAsk, questLineAsk } from './homeQuests.js';
 import { questGoldDue } from './homeQuestGold.js';
 import { giftsStamped } from './homeGifts.js';
+import { estateStamped } from './homeEstate.js';
 import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsTribute } from './homeSpoils.js';
 import { spoilKillsTold } from './homeEarned.js';
 import { lostAsked } from './homeLost.js';
@@ -1686,6 +1687,8 @@ export class Character {
       };
       // the load gifts the checked-out save has not had are owed from here (homeGifts.js)
       this.held.heldClock = giftsStamped(this.held.heldClock, booted);
+      // and the estate its line holds for it, which its first save was paid (homeEstate.js)
+      if (claimModeNow(this.env) !== 'off') this.held.heldClock = await estateStamped(this.env, this.held);
       // the uses heard while no character was held go in before the page reads the save
       const late = await this._takeLate(this.held);
       if (late) this._fold(this.held);

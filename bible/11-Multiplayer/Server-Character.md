@@ -1111,6 +1111,13 @@ page asks for each piece under the kind `gift`, by the gift's name (`src/systems
 the gifts the checked-out save's marks owe into the prover's own book. The home takes in an owed gift's piece once,
 and a stack by the gift's own count. A newborn's save carries every mark, so it is owed nothing.
 
+**An heir's estate** (`server/src/homeEstate.js`, `server-account/src/estateServed.js`). The estate paid at an heir's
+birth is in its first save. One the line pays later (the mantle passing to a member already played) is a letter of
+credit, claimed of the home as `estate`. The account service answers the estate the line's record holds for the
+person the character was bound to at birth (`VAULT_ESTATE_PATH`). A home's first checkout writes that estate as paid
+in the prover's own book. A claim is paid what the estate grew past the book, and the book moves to it. With nothing
+grown the page asks again, since the line's write may not have landed. A character of no line holds no estate.
+
 **What it writes.** The coin is one numbered change. It waits in the owned copy, as the game server's coin does,
 until a fold writes it into the save. The home stores its record and the copy in one write and leaves the save's
 parts alone. The book rides the held clock as `cb`, so the vault's save holds it.

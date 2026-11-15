@@ -32,6 +32,8 @@ import { vaultLost } from './lostSpoils.js';
 import { VAULT_LOST_PATH } from '../../src/net/realm/vaultWire.js';
 import { VAULT_ENCHANT_PATH } from '../../src/net/realm/vaultWire.js';
 import { vaultEnchant } from './enchantServed.js';
+import { VAULT_ESTATE_PATH } from '../../src/net/realm/vaultWire.js';
+import { vaultEstate } from './estateServed.js';
 import {
   joinRealm,
   realmSaveTextOf,
@@ -128,6 +130,11 @@ export async function vaultDoor(ctx, env, path, request, read) {
   // and the guild share an enchant at that home is priced with (enchantServed.js)
   if (path === VAULT_ENCHANT_PATH) {
     const k = await vaultEnchant(ctx, env, body);
+    return 'error' in k ? refuse(/** @type {any} */ (k.error)) : { status: 200, body: k };
+  }
+  // and an heir's estate as its line's record holds it (estateServed.js)
+  if (path === VAULT_ESTATE_PATH) {
+    const k = await vaultEstate(ctx, env, body);
     return 'error' in k ? refuse(/** @type {any} */ (k.error)) : { status: 200, body: k };
   }
   const r =
