@@ -19082,7 +19082,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -19090,7 +19089,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -19307,7 +19305,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "day_gown_drape",
+   "evening_gown"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
@@ -19380,7 +19381,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -19388,7 +19388,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -19605,7 +19604,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d6e9bcf6edb6": []
+  "d6e9bcf6edb6": [
+   "day_gown_drape",
+   "evening_gown"
+  ]
  },
  "pray": {
   "69b0d2b953e7": [
@@ -24190,7 +24192,10 @@
   ]
  },
  "walk": {
-  "609d37c2adb9": [],
+  "609d37c2adb9": [
+   "day_gown_drape",
+   "evening_gown"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24282,7 +24287,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -24290,7 +24294,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -24710,7 +24713,10 @@
   ]
  },
  "walk_bow": {
-  "a3f4fbd6d31d": [],
+  "a3f4fbd6d31d": [
+   "day_gown_drape",
+   "evening_gown"
+  ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24807,7 +24813,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -24815,7 +24820,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -25110,7 +25114,10 @@
   ]
  },
  "walk_staff": {
-  "3fd93f1d2e62": [],
+  "3fd93f1d2e62": [
+   "day_gown_drape",
+   "evening_gown"
+  ],
   "63302d6fd213": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25181,7 +25188,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -25189,7 +25195,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -25418,7 +25423,10 @@
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "day_gown_drape",
+   "evening_gown"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25510,7 +25518,6 @@
    "dagger_silver",
    "dagger_steel",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -25518,7 +25525,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -25926,7 +25932,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -25934,7 +25939,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
@@ -26151,10 +26155,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "day_gown_drape",
+   "evening_gown"
+  ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "day_gown_drape",
+   "evening_gown"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26231,7 +26241,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
-   "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
@@ -26239,7 +26248,6 @@
    "eodoric",
    "eodoric_drape",
    "eodoric_plated",
-   "evening_gown",
    "evening_gown_drape",
    "evening_gown_plated",
    "face",
