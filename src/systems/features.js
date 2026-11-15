@@ -527,8 +527,8 @@ export const FEATURES = Object.freeze([
     get title() { return t('features.enhancedAi.title', 'Enhanced AI'); },
     get note() { return t('features.enhancedAi.note', 'Enemies take turns, back off when hurt, and archers keep their distance. Big attacks are marked on the '
       + 'ground: hit hard to stagger them or dodge. Red, hatched attacks can’t be stopped. Trees, rocks and crates block '
-      + 'sight and missiles. Pathfinding works in dungeons only for now; towns, interiors and doors come later. Off keeps '
-      + 'the classic behavior.'); },
+      + 'sight and missiles. Enemies route through dungeons, buildings and unlocked doors. Towns come later. Off keeps the '
+      + 'classic behavior.'); },
     get effect() { return t('features.enhancedAi.effect', 'Takes effect at once; pathfinding from the next dungeon you enter.'); },   // AUDIT TACT D7: the tactics, cover and blows read the switch live
     kinds: Object.freeze(['enhanced']),
     control: Object.freeze({

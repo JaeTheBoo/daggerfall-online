@@ -303,7 +303,7 @@ import { worldHoverFrame, destroyWorldPlaque } from '../ui/worldPlaque.js';   //
 import { quickLootTake, plaqueActionFor } from '../systems/quickLoot.js'; import { showPickups } from '../ui/pickupFeed.js';   // QUICK-LOOT B4: the take, through the window's own door; PICKUP-FEED: what a take moved, as cards (the take's `took`)
 import { combatVisualsOn, foeDraw, markConcealedHit } from '../systems/combatVisuals.js';   // ECV1: what the enhanced skin draws for a concealed foe
 import { UnderwaterFog } from '../render/underwaterFog.js';   // ROAD-B (b3): UnderwaterFog.cs, called from PlayerEnterExit.Update's dungeon guard
-import { NavClient } from '../ai/nav/navClient.js';   // ENHANCED AI 3b
+import { createDungeonNav } from './dungeonNav.js';   // the dungeon's navmesh bake, and its bake again on a door's lock
 import { reachableFrom } from '../ai/nav/navmesh.js';   // LAIR-WALK: the floor a walk reaches from the way in (the port's own query, over the body's locate)
 import { getPref } from '../systems/uiPrefs.js';
 import { createHostNpcBodies, npcBodiesOn } from '../characters/npcBodies.js';   // MWNPC5b: the foes in their Morrowind bodies
@@ -7174,20 +7174,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (playerFeet) { lastPlayerFeet = [...playerFeet]; lastPlayerHeight = playerHeight; }
     if (sdEnd) sdEndFrame(playerFeet);   // SD4b: a Super dungeon's Rift and Return - stood, the Return's boss asked, the step
     if (_blockWaterOverride && playerFeet && blockAtXZ(playerFeet[0], playerFeet[2]) !== _blockWaterOverride.block) _blockWaterOverride = null;   // OH-D: a new block reads its own level   // ROAD-H H2: the enemy AoC blast reads the player's live capsule through castEnemySpell
-    // ENHANCED AI 3b: ONE BAKE PER DUNGEON, off the frame, once the
-    // player's feet are known - they are the anchor, the component the
-    // enemies live in. Only when the Enhanced tab's switch is on; the
-    // classic motor never sees this. The bake lands on enhancedNav.chf
-    // for the motor (ENHANCED AI 4) and its stats on the console.
-    if (playerFeet && !enhancedNav.requested && getPref('enhancedAI')) {
-      enhancedNav.requested = true;
-      enhancedNav.anchor = [playerFeet[0], playerFeet[1], playerFeet[2]];   // LAIR-WALK: the way in a walk is measured from
-      enhancedNav.client = new NavClient();
-      enhancedNav.client.bake({ collider, anchor: [playerFeet[0], playerFeet[1], playerFeet[2]], anchors: enemies.map((e) => floorLanding(collider, [e.x, e.y + 0.2, e.z])), exclude: new Set([...actions.objects.values()].filter((o) => isActionDoorObject(o) && !(o.currentLockValue > 0)).map((o) => o.key)), key: _locationKey })   // 2026-09-27 (the degenerate bake of m1204685): the soup leaves out every door a foe opens - an unlocked action door, openDoorsStep's own test; a special or a locked one stays a wall - and the mesh keeps every place agents live: the player's feet and each layout foe's, floor-landed as buildFoeAt lands one (:1107). One line, so no cite into this file moves
-        .then((bake) => { if (bake) { enhancedNav.chf = bake.chf; console.log(`[enhanced-ai] navmesh: ${bake.stats.polys} polys, cs ${bake.stats.cs}${bake.cached ? ', cached' : `, ${bake.stats.ms}ms`}`); } })
-        .catch((e) => console.warn('[enhanced-ai] navmesh bake failed - classic motor stands:', e?.message ?? e))
-        .finally(() => { enhancedNav.settled = true; });   // LAIR-WALK: landed or failed, the lair waits no longer
-    }
+    dungeonNav.frame(dt, playerFeet);   // the navmesh: baked once the feet are known, and again when a door's lock changes
     // RVN7d (bible/12-Enhanced-AI/Feud-Arc.md 18.4): a revenant at home - asked once, the first frame I stand here (the
     // layout stood, every seam this host builds made); LAIR-WALK: once the navmesh a walk is measured on has landed, when
     // one is coming - LAIR_WALK_WAIT_MS at most
@@ -10471,6 +10458,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   }
   for (const [i, p] of lootPiles.entries()) if (p.stopKey && _deepCleared.has(p.stopKey) && !p.items.length) settleLootFlat(i);
   const _aurumCache = standAurumCache(api, dfLocation, lootPiles, { meshes: deps });   // AURUM-CACHES: stood once the level and its piles are, beside one of them - CHEST3D: a model, through the pipeline's door
+  const dungeonNav = createDungeonNav({ nav: enhancedNav, collider, enemies, actions, key: _locationKey });   // the Enhanced AI's navmesh (scenes/dungeonNav.js)
   const dungeonEngine = createDungeonEngine({ api, deps, location: dfLocation, blocks: dungeon.blocks, made: _made, hearths: dungeonHearths, fires: dungeonFires, delveSites: () => delve.sites, player: () => playerEntity, rollPile: rollPileItems, online: onlineRoom, peers: () => opts.peers?.() ?? [], hud: hudText, lockpick, minute: () => classicMinutesRef.value, legibility: { sensePulse, senseGlow } }, DUNGEON_ENGINE_PARTS);
   // DELVE II (DLV2): THE DUNGEON'S ENCOUNTERS - the site law on the built collider, the fire plan's doors and fires, the
   // dungeon's own pile roll; its targets and plaque through the api's own doors (scenes/delve/delveHost.js)

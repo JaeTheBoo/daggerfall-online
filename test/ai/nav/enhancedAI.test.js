@@ -245,13 +245,12 @@ test('DEGENERATE-BAKE ROOT: a door a foe opens is left out of the soup, and the 
   assert.equal(navPath(shut, L.A, L.B), null, 'a closed door the soup keeps is a wall');
   const open = await client.bake({ collider, anchor: L.A, exclude: new Set(['act:0:7']), key: 'dungeon:door' });
   assert.ok(navPath(open, L.A, L.B), 'left out, its doorway is a passage (EnemyMotor.OpenDoors opens it)');
-  const src = readFileSync('src/scenes/dungeonContext.js', 'utf8');
-  const call = src.slice(src.indexOf('enhancedNav.client.bake({ collider, anchor: [playerFeet[0], playerFeet[1], playerFeet[2]], '));
-  const args = call.slice(0, call.indexOf('key: _locationKey })'));
-  assert.ok(args.length > 0 && args.length < 400, 'the host\u2019s one bake call');
-  assert.match(args, /exclude: new Set\(\[\.\.\.actions\.objects\.values\(\)\]\.filter\(\(o\) => isActionDoorObject\(o\) && !\(o\.currentLockValue > 0\)\)\.map\(\(o\) => o\.key\)\)/,
-    'the host leaves out the doors openDoorsStep would open: action doors (not special ones), unlocked');
-  assert.match(args, /anchors: enemies\.map\(\(e\) => floorLanding\(collider, \[e\.x, e\.y \+ 0\.2, e\.z\]\)\)/, 'and names every layout foe, floor-landed');
+  const src = readFileSync('src/scenes/dungeonNav.js', 'utf8');
+  assert.match(src, /nav\.client\.bake\(\{ collider, anchor: nav\.anchor, anchors, exclude: doorsOutOfSoup\(actions\), key \}\)/,
+    'the dungeon\u2019s one bake call leaves out the doors openDoorsStep would open (interiorNav.js doorsOutOfSoup)');
+  assert.match(readFileSync('src/scenes/interiorNav.js', 'utf8'), /if \(isActionDoorObject\(o\) && !\(o\.currentLockValue > 0\)\) out\.add\(o\.key\);/,
+    'action doors (not special ones), unlocked');
+  assert.match(src, /const foeFloors = \(\) => \(enemies \?\? \[\]\)\.map\(\(e\) => floorLanding\(collider, \[e\.x, e\.y \+ 0\.2, e\.z\]\)\);/, 'and names every layout foe, floor-landed');
 });
 
 test('DEGENERATE-BAKE ROOT: every place agents live is kept - a foe’s room with no walk to the player survives the cull, and an anchor over no floor elects nothing', async () => {
@@ -435,7 +434,7 @@ test('ENHANCED AI 3b: the client bakes without a worker, caches, and a hydrated 
   assert.notEqual(k, navCacheKey({ key: 'dungeon:test', tris: 11, minY: -5, maxY: -2 }), 'a different soup is a different key');
   assert.notEqual(k, navCacheKey({ key: 'dungeon:other', tris: 10, minY: -5, maxY: -2 }), 'a different dungeon');
   const src = readFileSync('src/scenes/dungeonContext.js', 'utf8');
-  assert.match(src, /if \(playerFeet && !enhancedNav\.requested && getPref\('enhancedAI'\)\) \{/, 'the host asks once, with the switch on, once the feet are known');
+  assert.match(readFileSync('src/scenes/dungeonNav.js', 'utf8'), /if \(!playerFeet \|\| !getPref\('enhancedAI'\)\) return;\n[^]*?if \(!nav\.requested\) \{/, 'the bake asked once, with the switch on, once the feet are known');
   assert.match(src, /nav: \(\) => enhancedNav\.chf,/, 'and hands the bake to the motor through a thunk');   // AUDIT 68 S19-dead-api-exports: `api.enhancedNav` had no reader - the motor reads this
 });
 

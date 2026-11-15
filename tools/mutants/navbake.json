@@ -64,11 +64,12 @@
   },
   {
     "name": "NAVBAKE-host-passes-no-doors",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "exclude: new Set([...actions.objects.values()].filter((o) => isActionDoorObject(o) && !(o.currentLockValue > 0)).map((o) => o.key)), key: _locationKey })",
-    "new": "exclude: null, key: _locationKey })",
+    "file": "src/scenes/dungeonNav.js",
+    "old": "exclude: doorsOutOfSoup(actions), key })",
+    "new": "exclude: null, key })",
     "tests": [
-      "test/ai/nav/enhancedAI.test.js"
+      "test/ai/nav/enhancedAI.test.js",
+      "test/scenes/dungeonNav.test.js"
     ]
   },
   {

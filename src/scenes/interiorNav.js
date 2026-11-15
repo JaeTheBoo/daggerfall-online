@@ -115,7 +115,7 @@ const DOWN = [0, -1, 0];
 const _meshInfo = new WeakMap();
 
 /** The bucket keys the soup leaves out: every action door a foe opens - an unlocked one (openDoorsStep's IsLocked) and
- *  not a special one (isActionDoorObject) - the dungeon's own rule (dungeonContext.js:"isActionDoorObject(o) && !(o.currentLockValue > 0)"). */
+ *  not a special one (isActionDoorObject). The dungeon's bake reads it too (scenes/dungeonNav.js). */
 export function doorsOutOfSoup(actions) {
   const out = new Set();
   for (const o of actions?.objects?.values?.() ?? [])

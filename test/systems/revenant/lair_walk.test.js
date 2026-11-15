@@ -93,9 +93,10 @@ test('LAIR-WALK the end a walk reaches: the farthest candidate the walk reaches,
 
 test('LAIR-WALK the host: the bake anchored where I came in and said landed or failed; the lair asked once that has happened - or at once with no bake coming, or past LAIR_WALK_WAIT_MS; its end the farthest on the walk\'s floor - SD-REACH\'s candidates, then every layout marker - else SD-REACH\'s; the spot it stands on on that floor, else the marker itself; the Rift\'s end never the walk\'s (mutants: the lair not waiting; no bound; never landed; no anchor; the walk unasked; the spot unasked; the Rift on a client\'s own walk)', () => {
   const D = read('src/scenes/dungeonContext.js');
-  assert.match(D, /enhancedNav\.requested = true;\n\s*enhancedNav\.anchor = \[playerFeet\[0\], playerFeet\[1\], playerFeet\[2\]\];/);
-  assert.match(D, /\.catch\(\(e\) => console\.warn\('\[enhanced-ai\] navmesh bake failed - classic motor stands:', e\?\.message \?\? e\)\)\n\s*\.finally\(\(\) => \{ enhancedNav\.settled = true; \}\);/);
-  const bakeAt = D.indexOf('enhancedNav.requested = true;'), askAt = D.indexOf('{ _lairAsked = true; standLairRevenant().catch(() => null); }');
+  const N = read('src/scenes/dungeonNav.js');
+  assert.match(N, /nav\.requested = true;\n\s*nav\.anchor = \[playerFeet\[0\], playerFeet\[1\], playerFeet\[2\]\];/);
+  assert.match(N, /\.catch\(\(e\) => console\.warn\('\[enhanced-ai\] navmesh bake failed - classic motor stands:', e\?\.message \?\? e\)\)\n\s*\.finally\(\(\) => \{\n\s*nav\.settled = true;/);
+  const bakeAt = D.indexOf('dungeonNav.frame(dt, playerFeet);'), askAt = D.indexOf('{ _lairAsked = true; standLairRevenant().catch(() => null); }');
   assert.ok(bakeAt > 0 && askAt > bakeAt, 'the lair asked after the bake is asked for, in the frame');
   assert.match(D, /if \(playerFeet && !_lairAsked && \(!enhancedNav\.requested \|\| enhancedNav\.settled \|\| Date\.now\(\) - \(_lairWaitFrom \?\?= Date\.now\(\)\) > LAIR_WALK_WAIT_MS\)\) \{ _lairAsked = true; standLairRevenant\(\)\.catch\(\(\) => null\); \}/);
   assert.equal(D.match(/standLairRevenant\(\)\.catch/g)?.length, 1, 'asked in one place');

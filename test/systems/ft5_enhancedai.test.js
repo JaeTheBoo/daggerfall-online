@@ -39,8 +39,8 @@ test('FT5: the note says what ships and names what it is not', () => {
   const f = FEATURES.find((x) => x.id === 'enhanced-ai');
   assert.equal(f.note, 'Enemies take turns, back off when hurt, and archers keep their distance. Big attacks are marked on the '
     + 'ground: hit hard to stagger them or dodge. Red, hatched attacks can’t be stopped. Trees, rocks and crates block '
-    + 'sight and missiles. Pathfinding works in dungeons only for now; towns, interiors and doors come later. Off keeps '
-    + 'the classic behavior.');   // PIN MOVED (PLAIN TEXT SWEEP): the note in plain words; DFU's "Smarter Enemies" stays unrowed below
+    + 'sight and missiles. Enemies route through dungeons, buildings and unlocked doors. Towns come later. Off keeps the '
+    + 'classic behavior.');   // PIN MOVED (PLAIN TEXT SWEEP): the note in plain words; DFU's "Smarter Enemies" stays unrowed below
   // ...and the DFU key it names IS unavailable, in Settings, under that label
   assert.equal(tierOf('Enhancements/EnhancedCombatAI'), 'unavailable');
   assert.match(read('src/ui/settings/settingsCopy.js'), /'Enhancements\/EnhancedCombatAI': 'Smarter Enemies',/);
@@ -50,7 +50,7 @@ test('FT5: the note says what ships and names what it is not', () => {
 test('FT5: "still to come" is checked against the arc, not remembered - the claim dies the day the arc ships it', () => {
   const f = FEATURES.find((x) => x.id === 'enhanced-ai');
   // the note promises nothing the arc has not reached, and names as ahead only what the arc lists as ahead
-  for (const [claim, slice] of [['doors', /ENHANCED AI 4b - doors and the crowd/], ['towns, interiors', /ENHANCED AI 5 - exteriors and interiors/]]) {   // TACT2/TACT3 (Tactics-Arc): 'bunch up' died - the tokens, the ring and the spacing across pools shipped it
+  for (const claim of ['Towns come later']) {   // a building routes on its own mesh and a dungeon's doors bake again when a lock changes
     assert.match(f.note, new RegExp(claim.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `the note names ${claim}`);
   }
 });

@@ -1,0 +1,92 @@
+[
+  {
+    "name": "NAV-never-again",
+    "file": "src/scenes/dungeonNav.js",
+    "old": "      if (nav.client && doorWord() !== word) bake(false);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeonNav.test.js"
+    ]
+  },
+  {
+    "name": "NAV-again-without-the-feet",
+    "file": "src/scenes/dungeonNav.js",
+    "old": "const anchors = first ? foeFloors() : [...foeFloors(), [feet[0], feet[1], feet[2]]];",
+    "new": "const anchors = foeFloors();",
+    "tests": [
+      "test/scenes/dungeonNav.test.js"
+    ]
+  },
+  {
+    "name": "NAV-routes-kept-on-a-new-mesh",
+    "file": "src/scenes/dungeonNav.js",
+    "old": "        if (!first && nav.world) nav.world.navEpoch++;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeonNav.test.js"
+    ]
+  },
+  {
+    "name": "NAV-a-waiting-change-dropped",
+    "file": "src/scenes/dungeonNav.js",
+    "old": "        if (again) bake(false);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeonNav.test.js"
+    ]
+  },
+  {
+    "name": "NAV-two-bakes-at-once",
+    "file": "src/scenes/dungeonNav.js",
+    "old": "    if (flying) {\n      again = true;\n      return;\n    }\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeonNav.test.js"
+    ]
+  },
+  {
+    "name": "NAV-doors-read-every-frame",
+    "file": "src/scenes/dungeonNav.js",
+    "old": "      if ((checkT += dt || 0) < DOOR_CHECK_S) return;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/dungeonNav.test.js"
+    ]
+  },
+  {
+    "name": "NAV-baked-with-the-switch-off",
+    "file": "src/scenes/dungeonNav.js",
+    "old": "      if (!playerFeet || !getPref('enhancedAI')) return;",
+    "new": "      if (!playerFeet) return;",
+    "tests": [
+      "test/scenes/dungeonNav.test.js"
+    ]
+  },
+  {
+    "name": "NAV-baked-after-teardown",
+    "file": "src/scenes/dungeonNav.js",
+    "old": "    if (!nav.client) return;   // the dungeon torn down: its client is gone\n",
+    "new": "    if (!nav.client) nav.client = makeClient();\n",
+    "tests": [
+      "test/scenes/dungeonNav.test.js"
+    ]
+  },
+  {
+    "name": "NAV-the-way-in-moved",
+    "file": "src/scenes/dungeonNav.js",
+    "old": "    Promise.resolve(nav.client.bake({ collider, anchor: nav.anchor,",
+    "new": "    Promise.resolve(nav.client.bake({ collider, anchor: feet,",
+    "tests": [
+      "test/scenes/dungeonNav.test.js"
+    ]
+  },
+  {
+    "name": "NAV-host-never-bakes",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "    dungeonNav.frame(dt, playerFeet);   // the navmesh",
+    "new": "    void dt;   // the navmesh",
+    "tests": [
+      "test/scenes/dungeonNav.test.js"
+    ]
+  }
+]

@@ -82,17 +82,17 @@
   },
   {
     "name": "LAIR-WALK-never-landed",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "\n        .finally(() => { enhancedNav.settled = true; });   // LAIR-WALK: landed or failed, the lair waits no longer",
-    "new": ";",
+    "file": "src/scenes/dungeonNav.js",
+    "old": "        nav.settled = true;   // the lair's walk waits no longer, landed or failed\n",
+    "new": "",
     "tests": [
       "test/systems/revenant/lair_walk.test.js"
     ]
   },
   {
     "name": "LAIR-WALK-no-anchor",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "      enhancedNav.anchor = [playerFeet[0], playerFeet[1], playerFeet[2]];   // LAIR-WALK: the way in a walk is measured from\n",
+    "file": "src/scenes/dungeonNav.js",
+    "old": "        nav.anchor = [playerFeet[0], playerFeet[1], playerFeet[2]];\n",
     "new": "",
     "tests": [
       "test/systems/revenant/lair_walk.test.js"
