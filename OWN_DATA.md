@@ -1,0 +1,106 @@
+# DFO - Own Data
+
+## Leaving ARENA2: the plan
+
+**Project:** DFO Online
+**Status:** Planned. Phase 1 (the dungeons) is under way: the Forge lays 4,229 of the Bay's 4,232 dungeons.
+**Measured on:** the freeware ARENA2 (`tools/fetch-data.sh`), with the game's own readers.
+**Label:** OWN1.
+
+---
+
+# 1. The goal and the rule
+
+The owner: "No need for daggerfall data anymore." DFO Online boots and plays with no ARENA2 folder at all. Each part
+of the game that reads ARENA2 today is replaced, one part at a time, until `REQUIRED_ARENA2`
+(`src/scenes/dataSource.js`) is empty and the folder picker is gone.
+
+**The rule: a replacement is original, by role, never a copy.** A replacement stands where Daggerfall's piece stood and
+does its job: the same record, the same footprint, the same place in a quest or a layout. Its shape, its picture and
+its sound are DFO Online's own. A 1:1 recreation of a Daggerfall model, texture, sprite, sound or text is that piece
+in another file. The Port Doctrine's non-negotiables keep it out of the repo ("a render of game data is game data"),
+and it would ship Bethesda's art. The chest is the precedent (`bible/03-World/Chests.md`): the owner's own model
+stands where ARCH3D's chest stood, fitted to the box the classic chest filled, and keeps its record.
+
+What a replacement may know of Daggerfall: ids, counts, boxes, factions, positions and rules - the numbers a layout,
+a quest or a save addresses things by. Those are facts the game's logic runs on, as DFU's own tables are. What it may
+not carry: geometry, pictures, sound or prose taken from ARENA2.
+
+# 2. What ARENA2 supplies
+
+Measured with the game's readers on the freeware set: 1,591 files, 517 MB.
+
+| Part | Files | Measure | Read by |
+|---|---|---|---|
+| Dungeon layouts | `BLOCKS.BSA` (RDB) | 187 dungeon blocks; 914 models placed only in dungeons | `blocksFile.js`, `rdbLayout.js` |
+| Interiors | `BLOCKS.BSA` (RMB interiors) | 882 models, 226,268 placements | `blocksFile.js`, `world/interior/` |
+| Towns | `BLOCKS.BSA` (RMB exteriors) | 920 town blocks; 725 models, 19,135 placements | `blocksFile.js`, `rmbFlats.js` |
+| Models | `ARCH3D.BSA` | 10,251 records; 2,489 placed by any block | `arch3dFile.js`, `meshReader.js` |
+| The map | `MAPS.BSA`, `CLIMATE.PAK`, `POLITIC.PAK`, `WOODS.WLD` | 62 regions, every Bay place and its heights | `mapsFile.js`, `pakFile.js`, `woodsFile.js` |
+| Pictures | `TEXTURE.*` | 472 files, 47.5 MB: walls, ground, flats, people and creatures | `textureFile.js` |
+| Interface art | `.IMG`, `.CIF`, `.RCI`, `.CFA`, `.BSS`, `.GFX`, `.FNT` | 353 files, 14.7 MB: menus, faces, weapons, fonts | `imgFile.js`, `cifRciFile.js`, `fntFile.js` |
+| Skies | `SKY00`-`SKY31.DAT` | 32 files, 248 MB | `skyFile.js` |
+| Video | `ANIM*.VID`, `*.FLC` | 33 files, 97 MB: the splash, death, dreams, the Daedra | `vidFile.js`, `flcFile.js` |
+| Sound | `DAGGER.SND` | 459 sounds | `sndFile.js` |
+| Music | `MIDI.BSA` | 131 songs | `hmiFile.js` |
+| Creatures | `MONSTER.BSA` | 103 records | `bsaFile.js` |
+| Text | `TEXT.RSC`, `FACTION.TXT`, `BIOG*.TXT`, `RUMOR.DAT`, `NAMEGEN.DAT`, `PAINT.DAT` | 1,408 RSC records and the tables | `textRsc.js`, `factionFile.js`, `biogFile.js` |
+| Rules tables | `SPELLS.STD`, `MAGIC.DEF`, `CLASS*.CFG`, `FLATS.CFG` | spells, effects, classes, flat roles | `spellsStd.js`, `magicDef.js`, `classFile.js`, `flatsFile.js` |
+| Quests | `*.QRC`, `*.QBN` | 609 files (the game reads DFU's quest sources in `vendor/`) | `systems/quest/` |
+
+Placements are steep. The 200 most-placed interior models hold 87.1% of interior placements, and 400 hold 96.6%. The
+200 most-placed town models hold 74.0% of town placements, and 400 hold 93.3%. A family that covers the most-placed
+models first changes most of what a player sees.
+
+# 3. The routes
+
+| Route | What it makes | Who makes it |
+|---|---|---|
+| **The Forge** (`src/world/forge/`) | Layouts and geometry from code: dungeons now; rooms, buildings and town blocks next | Code, here |
+| **The Prop Forge** | Furniture, props and fittings by role, each fitted to the box its classic model filled | Code, here |
+| **The owner's Blender models** | Characters, creatures, set pieces, hero props; baked by the `tools/bake*.mjs` tools | The owner; baked here |
+| **Licensed packs** | Pictures, sounds and music under a licence that allows them in the repo | The owner; each a Port Doctrine exception |
+| **Code tables** | Rules data DFU already keeps in C# (enemy stats, formulas) | Code, here, from DFU (MIT) |
+| **Our own writing** | Books, rumours, letters, quest prose, in the 13 languages | The owner and the text core |
+
+There is no Blender in the build environment. Code-made geometry is built and tested here; the owner's Blender work
+comes in as files the bake tools turn into the game's models.
+
+# 4. Phases
+
+A phase is done when the game boots and plays with its files gone from the folder, a test holds that, and the
+census of its part (section 5) is zero.
+
+1. **Dungeons.** The Forge lays every dungeon. Left: the three Bay palaces and the capitals' castles (their courts
+   carried, as Medora and Gortwog are), the arena's undercroft, and the Mantellan Crux's riddles as a set piece.
+   Then no RDB block and none of the 914 dungeon-only models is read.
+2. **Props by role.** The Prop Forge's families in the order of placements: beds, tables, chairs, benches, shelves,
+   barrels, crates, chests, candles, bookcases, cupboards, wardrobes. Each id names its family in a hand-written
+   table and its box; the classic model is no longer read where a family stands.
+3. **Rooms and towns.** Building interiors and town blocks from the Forge: rooms on the block's footprint, the doors
+   where the quests and the map put them, the buildings' shells and their walls. Then no RMB block is read.
+4. **Pictures.** Materials by role, made in code (stone, wood, plaster, earth, metal), and the licensed packs the owner
+   approves. People and creatures move to the 3D characters the Port Doctrine already plans. The interface keeps its
+   enhanced skin and drops the classic one's art.
+5. **Sound and music.** Sounds by role from a licensed library; music from the owner or a licensed set.
+6. **The map.** The Bay's places, regions, climates and heights as DFO Online's own world data, the way the provinces
+   past the Bay are already made.
+7. **Text.** Our own books, rumours and letters; the rules tables in code; quest prose in the text core.
+8. **No folder.** `REQUIRED_ARENA2` empty, the picker removed, `fetch-data.sh` kept for the readers' corpus gates.
+
+# 5. How progress is measured
+
+- **A census a part.** A tool counts, for one boot and one walk of every place, what each part still reads from
+  ARENA2: the RDB and RMB blocks, the ARCH3D records, the TEXTURE records, the sounds. It writes a baseline that only
+  goes down, as `tools/tamrielWideBaseline.json` does.
+- **A boot without the files.** For each finished phase a test boots the game's builders with that phase's files
+  removed and requires no read of them.
+- **Never a copy.** Each new family is checked against its classic model: it fits the box, and its triangles are its
+  own. `test/tooling/doctrine.test.js` keeps holding every committed picture to the Port Doctrine.
+
+# 6. What needs the owner
+
+- Blender models for the people and creatures, and for any set piece wanted by hand rather than by code.
+- The choice of licensed packs for pictures, sounds and music, each written into the Port Doctrine as an exception.
+- The writing that replaces Daggerfall's text, or the order to have it drafted for review.
+- Decisions as each phase reaches them: the classic interface skin's future, and the Bay's place names.
