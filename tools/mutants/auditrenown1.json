@@ -2,8 +2,8 @@
   {
     "name": "AUDIT-RENOWN1-hour-window-steps-back",
     "file": "server-account/src/renownTracks.js",
-    "old": "         renown_hour = MAX(renown_hour, ?6)",
-    "new": "         renown_hour = ?6",
+    "old": "         renown_hour = CASE WHEN ?9 = 0 THEN renown_hour ELSE MAX(renown_hour, ?6) END",
+    "new": "         renown_hour = CASE WHEN ?9 = 0 THEN renown_hour ELSE ?6 END",
     "tests": [
       "test/net/auditrenown1.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "AUDIT-RENOWN1-late-report-own-window",
     "file": "server-account/src/renownTracks.js",
-    "old": "  const room = 'CASE WHEN renown_hour >= ?6 THEN MAX(0, ?5 - renown_hour_xp) ELSE ?5 END';",
-    "new": "  const room = 'CASE WHEN renown_hour = ?6 THEN MAX(0, ?5 - renown_hour_xp) ELSE ?5 END';",
+    "old": "  const room = 'CASE WHEN ?9 = 0 THEN ?3 WHEN renown_hour >= ?6 THEN MAX(0, ?5 - renown_hour_xp) ELSE ?5 END';",
+    "new": "  const room = 'CASE WHEN ?9 = 0 THEN ?3 WHEN renown_hour = ?6 THEN MAX(0, ?5 - renown_hour_xp) ELSE ?5 END';",
     "tests": [
       "test/net/auditrenown1.test.js"
     ]

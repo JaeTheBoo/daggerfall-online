@@ -73,5 +73,160 @@
     "tests": [
       "test/tooling/playtour_levels.test.js"
     ]
+  },
+  {
+    "name": "LV-renown-party-none",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  const p = unstruck ? 1 : partyOfKill(seat, f, nowMs);",
+    "new": "  const p = 1;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-kin-any",
+    "file": "game-server/src/seatEvents.js",
+    "old": "filter((a) => a !== seat.account && kin.has(a))",
+    "new": "filter((a) => a !== seat.account)",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-assist-none",
+    "file": "game-server/src/foes.js",
+    "old": "    tellAssists(this.bodies ?? [], seat, f, nowMs);",
+    "new": "    void tellAssists;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js",
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-assist-killer",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    if (seat === killer || !seat?.events || !strikers.includes(seat.account)) continue;",
+    "new": "    if (!seat?.events || !strikers.includes(seat.account)) continue;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-assist-old",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    if (seat === killer || !seat?.events || !strikers.includes(seat.account)) continue;",
+    "new": "    if (seat === killer || !seat?.events) continue;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-feed-party",
+    "file": "game-server/src/homeFeed.js",
+    "old": "      if (ev.p !== undefined) rec.p = ev.p;",
+    "new": "      void 0;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-feed-assist",
+    "file": "game-server/src/homeFeed.js",
+    "old": "      if (ev.as === 1) rec.as = 1;",
+    "new": "      void 0;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-law-party",
+    "file": "src/net/realm/killRenown.js",
+    "old": "  if (ev.p !== undefined && !(Number.isSafeInteger(ev.p) && ev.p >= 2 && ev.p <= RENOWN_PARTY_COUNT_MAX)) return false;",
+    "new": "  void 0;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-assist-kill",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "  if (ev.k === 'kill' && ev.as === 1) return [];",
+    "new": "  void 0;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-home-parties",
+    "file": "server/src/characterHome.js",
+    "old": "      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, parties);",
+    "new": "      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills);",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-told-parties",
+    "file": "server/src/homeSkills.js",
+    "old": "...(p.some((n) => n > 1) ? { p } : {})",
+    "new": "...{}",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-vault-unpriced",
+    "file": "server-account/src/renownServed.js",
+    "old": "renownPartyXp(renownKillXp(lv, renown), p?.[i] ?? 1)",
+    "new": "renownKillXp(lv, renown)",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-report-bound",
+    "file": "server-account/src/renownServed.js",
+    "old": "{ character: id, xp, rid, hourly: false }",
+    "new": "{ character: id, xp, rid }",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-hour-bound",
+    "file": "server-account/src/renownTracks.js",
+    "old": "CASE WHEN ?9 = 0 THEN ?3 WHEN renown_hour >= ?6",
+    "new": "CASE WHEN renown_hour >= ?6",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-parties-shape",
+    "file": "server-account/src/renownServed.js",
+    "old": "  if (!killPartiesOk(p, l.length)) return { error: 'body' };",
+    "new": "  void killPartiesOk;",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-lesson-let-through",
+    "file": "server/src/homeSkills.js",
+    "old": "skillsHeldBy(modes) && k === 'lesson'",
+    "new": "skillsHeldBy(modes) && k === 'never'",
+    "tests": [
+      "test/server/homelessons.test.js",
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-lesson-door",
+    "file": "server/src/characterHome.js",
+    "old": "      if (lessonUnowed(ownModesNow(this.env), m.k)) return no('lesson');",
+    "new": "      void lessonUnowed;",
+    "tests": [
+      "test/server/homelessons.test.js"
+    ]
   }
 ]

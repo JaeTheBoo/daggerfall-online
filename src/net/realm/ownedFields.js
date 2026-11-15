@@ -13,6 +13,7 @@ import { countGold } from './homeChange.js';
 import { eventKillFieldsOk } from '../eventKillLaw.js';
 import { wornListOk } from './sheetSlice.js';
 import { seatNonceOk } from './ownSeats.js';
+import { killRenownOk } from './killRenown.js';
 
 /** The copy's shape; a stored copy of another is read again from the record. */
 export const OWN_V = 2;
@@ -196,6 +197,7 @@ export function ownEventValid(ev) {
       useMarksValid(ev)
     );
   }
+  if (ev.k === 'kill' && !killRenownOk(ev)) return false;
   if (ev.k === 'kill') return whole(ev.t) && whole(ev.l) && eventKillFieldsOk(ev);
   if (SEAT_EVENT_KINDS.includes(ev.k)) return seatEventValid(ev);
   // the set the seat wears now, by its pieces' ids, and the seat that wore it
@@ -236,6 +238,8 @@ export function applyOwn(own, ev, nowMs = Date.now(), read = null) {
     }
     return ['skills'];
   }
+  // a foe the seat fought that another's blow felled pays its Renown alone, and is no kill of the character's
+  if (ev.k === 'kill' && ev.as === 1) return [];
   // a death told for the seat that asked for the foe (`nb`) is no kill of the character's
   if (ev.k === 'kill') own.seen.kills += ev.nb === 1 ? 0 : 1;
   else if (ev.k === 'death') own.seen.deaths++;

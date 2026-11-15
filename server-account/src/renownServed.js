@@ -6,7 +6,8 @@
 // nothing: it is answered with the track as it stands, so its bar and level show the server's count.
 import { VAULT_RENOWN_KILLS_MAX } from '../../src/net/realm/vaultWire.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
-import { renownKillXp, renownForXp, renownRidOf, RENOWN_XP_REPORT_MAX } from '../../src/net/renown.js';
+import { renownKillXp, renownForXp, renownRidOf, renownPartyXp, RENOWN_XP_REPORT_MAX } from '../../src/net/renown.js';
+import { killPartiesOk } from '../../src/net/realm/killRenown.js';
 import { reportRenownXp, renownTrackOf, renownCharacterOk } from './renownTracks.js';
 
 // realm.js's lease shape, as fallSnap.js restates it
@@ -49,19 +50,21 @@ export async function renownPageReport(ctx, player, character) {
 }
 
 /**
- * THE KILLS A HOME TELLS: `{ id, lease, epoch, l, rid }`, `l` the level of each foe the game server credited the
- * character with. Credited as a report is (the hour's bound, the cap, a repeat by `rid`), to the account that holds
- * the checkout. Answers `{ ok, credited, level, rose }`, or `{ error }`: 'not-found' while the Renown is the page's,
+ * THE KILLS A HOME TELLS: `{ id, lease, epoch, l, p?, rid }`, `l` the level of each foe the game server credited the
+ * character with, `p` the party each paid for (1 alone). Each is priced as the page prices it (renownPartyXp), and
+ * credited with no bound of a report or an hour, since the server saw every one; the cap and a repeat by `rid` stand.
+ * To the account that holds the checkout. Answers `{ ok, credited, level, rose }`, or `{ error }`: 'not-found' while the Renown is the page's,
  * 'body', or 'stale' once the checkout no longer stands.
  * @param {any} ctx `{ db, nowS }` @param {any} env @param {any} body
  */
 export async function vaultRenown(ctx, env, body) {
   if (!renownServed(env)) return { error: 'not-found' };
-  const { id, lease, epoch, l, rid } = body ?? {};
+  const { id, lease, epoch, l, p, rid } = body ?? {};
   if (!renownRealmOf(id) || typeof lease !== 'string' || !LEASE_RE.test(lease) || !Number.isSafeInteger(epoch) || epoch < 0)
     return { error: 'body' };
   if (!Array.isArray(l) || !l.length || l.length > VAULT_RENOWN_KILLS_MAX) return { error: 'body' };
   if (!l.every((v) => Number.isSafeInteger(v) && v >= 0 && v <= KILL_LEVEL_MAX) || !renownRidOf(rid)) return { error: 'body' };
+  if (!killPartiesOk(p, l.length)) return { error: 'body' };
   const row = await ctx.db
     .prepare('SELECT player FROM realm_characters WHERE id = ?1 AND lease = ?2 AND lease_epoch = ?3 AND lease_home = 1 AND dead_at IS NULL')
     .bind(id, lease, epoch)
@@ -69,9 +72,9 @@ export async function vaultRenown(ctx, env, body) {
   if (!row) return { error: 'stale' };
   const player = { id: String(row.player) };
   const renown = renownForXp((await renownTrackOf(ctx, player.id, id))?.xp ?? 0);
-  const xp = Math.min(RENOWN_XP_REPORT_MAX, l.reduce((n, lv) => n + renownKillXp(lv, renown), 0));
+  const xp = l.reduce((n, lv, i) => n + renownPartyXp(renownKillXp(lv, renown), p?.[i] ?? 1), 0);
   if (xp < 1) return { ok: true, credited: 0 };
-  const r = await reportRenownXp(ctx, player, { character: id, xp, rid });
+  const r = await reportRenownXp(ctx, player, { character: id, xp, rid, hourly: false });
   if ('error' in r) return { ok: true, credited: 0, full: true };
   return { ok: true, credited: r.credited, level: r.level, rose: r.rose };
 }
