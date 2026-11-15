@@ -207,7 +207,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -284,7 +283,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
-   "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
@@ -320,7 +318,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -400,7 +397,10 @@
    "wrap_plated"
   ],
   "cb53813e096b": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "sheath_dagger_adamantium_l",
+   "slung_shield_buckler_silver"
   ]
  },
  "attack_staff": {
@@ -590,7 +590,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -672,7 +671,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -709,12 +707,17 @@
    "wrap_plated"
   ],
   "8475f7f25435": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "staff_silver"
   ]
  },
  "attack_sword": {
   "e61effc2884e": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "sheath_dagger_adamantium_l",
+   "sword_orcish"
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
@@ -912,7 +915,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -1012,7 +1014,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
-   "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
@@ -1053,7 +1054,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -1324,7 +1324,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -1434,7 +1433,6 @@
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
-   "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
@@ -1477,7 +1475,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -1510,12 +1507,18 @@
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "shield_round_orcish",
+   "sword_orcish"
   ]
  },
  "bow": {
   "4b0e95192224": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "sheath_dagger_adamantium_l",
+   "slung_shield_buckler_silver"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1730,7 +1733,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -1796,7 +1798,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
-   "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
@@ -1832,7 +1833,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -1904,7 +1904,9 @@
  },
  "braceready": {
   "45b69af8335c": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "sheath_dagger_adamantium_l"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -2092,7 +2094,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -2168,7 +2169,6 @@
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
@@ -2232,7 +2232,12 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "sheath_bow_short_mithril",
+   "sheath_dagger_adamantium_l",
+   "sheath_dagger_elven",
+   "slung_shield_buckler_silver"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2420,7 +2425,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -2514,7 +2518,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -2549,14 +2552,12 @@
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
-   "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
@@ -2610,7 +2611,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -14080,7 +14080,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -14162,7 +14161,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -14199,7 +14197,9 @@
    "wrap_plated"
   ],
   "8579bc792d24": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "staff_silver"
   ]
  },
  "juggle": {
@@ -14229,7 +14229,6 @@
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
-   "prop_balls",
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
@@ -14241,7 +14240,9 @@
    "tall_boots",
    "vest"
   ],
-  "7f57338682b3": []
+  "7f57338682b3": [
+   "prop_balls"
+  ]
  },
  "jump": {
   "9f690b1c6519": [
@@ -14471,7 +14472,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -14592,7 +14592,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -14627,14 +14626,12 @@
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
-   "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
@@ -14688,7 +14685,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -14732,7 +14728,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -14756,7 +14751,6 @@
    "sword_l",
    "sword_mithril",
    "sword_mithril_l",
-   "sword_orcish",
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
@@ -14804,7 +14798,14 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "sheath_bow_short_mithril",
+   "sheath_dagger_adamantium_l",
+   "sheath_dagger_elven",
+   "slung_shield_buckler_silver",
+   "staff_silver",
+   "sword_orcish"
   ]
  },
  "kneel": {
@@ -15078,7 +15079,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -15167,7 +15167,6 @@
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
-   "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
@@ -15202,14 +15201,12 @@
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
-   "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
@@ -15263,7 +15260,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -15333,7 +15329,12 @@
    "wrap_plated"
   ],
   "69c8e4d03a68": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "sheath_bow_short_mithril",
+   "sheath_dagger_adamantium_l",
+   "sheath_dagger_elven",
+   "slung_shield_buckler_silver"
   ]
  },
  "march": {
@@ -15533,7 +15534,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -15643,7 +15643,6 @@
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
-   "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
@@ -15686,7 +15685,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -15720,12 +15718,19 @@
    "wrap_plated"
   ],
   "a6cc1b050d80": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "shield_round_orcish",
+   "sword_orcish"
   ]
  },
  "parry": {
   "2de141161334": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "sheath_dagger_adamantium_l",
+   "staff_silver",
+   "sword_orcish"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -15944,7 +15949,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -16039,7 +16043,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
@@ -16075,7 +16078,6 @@
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
-   "staff_silver",
    "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -16091,7 +16093,6 @@
    "sword_elven",
    "sword_iron",
    "sword_mithril",
-   "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
    "sword_steel",
@@ -16138,7 +16139,8 @@
  },
  "parry_bow": {
   "b3c4e9347098": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
@@ -16352,7 +16354,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -16463,7 +16464,10 @@
  },
  "pistolready": {
   "1d545656b352": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "sheath_dagger_adamantium_l",
+   "slung_shield_buckler_silver"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16651,7 +16655,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -16731,7 +16734,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
-   "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
@@ -16767,7 +16769,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -16839,7 +16840,10 @@
  },
  "pistolreload": {
   "6d0472c32d03": [
-   "casual_cloak_hooded_skirted"
+   "casual_cloak_hooded_skirted",
+   "loin_panels",
+   "sheath_dagger_adamantium_l",
+   "slung_shield_buckler_silver"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -17027,7 +17031,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "loin_panels",
    "loincloth",
    "loincloth_drape",
    "loincloth_long",
@@ -17107,7 +17110,6 @@
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
-   "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
@@ -17143,7 +17145,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -19694,7 +19695,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -20254,13 +20254,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "casual_cloak_hooded_skirted"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
  },
  "shimmy": {
-  "7b84cc294ea3": [],
+  "7b84cc294ea3": [
+   "casual_cloak_hooded_skirted"
+  ],
   "fe96252c9358": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20294,7 +20298,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -20710,7 +20713,9 @@
   "35d72cf3ec45": []
  },
  "slash": {
-  "0cbd10c22e0a": [],
+  "0cbd10c22e0a": [
+   "casual_cloak_hooded_skirted"
+  ],
   "4486ad844a02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20744,7 +20749,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -21182,7 +21186,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
@@ -21670,7 +21673,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "casual_cloak_hooded_skirted"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21714,7 +21719,9 @@
   "f6c1057c71b3": []
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "casual_cloak_hooded_skirted"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21759,7 +21766,6 @@
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
-   "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
