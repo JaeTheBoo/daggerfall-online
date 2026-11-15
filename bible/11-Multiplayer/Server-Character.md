@@ -141,12 +141,14 @@ attempt, and an unseen cupboard theft. The windows act out the answer (`src/syst
 the basket while it waits, so a window shut meanwhile still moves it: into the pack unseen, back on the shelf
 caught or with no answer.
 
-**What the server does not see yet.** Under `skills:server` a use only the page sees still counts nothing. Those are
-a cargo's trade (Mercantile), and a page's own foe, the city watch: its blows, dodges and talk. The hour of a
-collapse from exhaustion trains no Medical. In a duel, the Wild Zone and the arena the referees credit a weapon's
+**What the server does not see yet.** Under `skills:server` a use only the page sees counts nothing. The hour of a
+collapse from exhaustion trains no Medical: the server keeps no record of a collapse. A plain watchman is a held foe,
+so his blows, a dodge of his and his first meeting (`tg`) are the server's. One met before his page hears that hold,
+or one the server refused, stays the page's. In a duel, the Wild Zone and the arena the referees credit a weapon's
 blow and its Critical Strike alone. A gate's and a breach's blows on a player are judged on the player's machine and
-earn no Dodging. So is every use outside a room the game server runs, where no `deed` frame goes. `skills:measure` logs where the page's count and the
-server's part, and keeps the page's.
+earn no Dodging. So is every use outside a room the game server runs. A cargo's trade at an exchange trains no
+Mercantile on the page either. `skills:measure` logs where the page's count and the server's part, and keeps the
+page's.
 
 **Renown.** Under `skills:server` the home also tells the vault, under the checkout it holds, each kill the game
 server credited its character with: the foe's level and the party it paid for, `p` (`renownKills`,
