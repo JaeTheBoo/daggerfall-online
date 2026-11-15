@@ -6279,7 +6279,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -6362,7 +6361,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -6438,7 +6436,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -6694,7 +6691,10 @@
   ],
   "fcdcfc6301cf": [
    "axe_silver",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_drape",
    "mace_dwarven_l",
+   "reversible_tunic",
    "scabbard_greatsword",
    "scabbard_sword_l",
    "sheath_staff_dwarven",
@@ -10707,7 +10707,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -10795,7 +10794,6 @@
    "horse_warhorse",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -10852,7 +10850,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -11039,6 +11036,9 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_drape",
+   "reversible_tunic",
    "sheath_staff_dwarven",
    "slung_shield_round_elven"
   ]
@@ -11151,7 +11151,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -11239,7 +11238,6 @@
    "horse_warhorse",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -11296,7 +11294,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -11483,6 +11480,9 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_drape",
+   "reversible_tunic",
    "sheath_staff_dwarven",
    "slung_shield_round_elven"
   ]
@@ -12978,7 +12978,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -13061,7 +13060,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -13117,7 +13115,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -13182,7 +13179,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ecf0ee16e9ab": []
+  "ecf0ee16e9ab": [
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_drape",
+   "reversible_tunic"
+  ]
  },
  "idle": {
   "81c782c62fea": [
@@ -13322,7 +13323,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -13405,7 +13405,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -13472,7 +13471,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -13705,6 +13703,9 @@
   ],
   "a218c694ec9c": [
    "axe_silver",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_drape",
+   "reversible_tunic",
    "scabbard_greatsword",
    "scabbard_sword_l",
    "sheath_staff_dwarven",
@@ -13844,7 +13845,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -13927,7 +13927,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -13984,7 +13983,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -14115,11 +14113,18 @@
   ],
   "6f3eb095c020": [
    "crossbow_silver",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_drape",
+   "reversible_tunic",
    "slung_shield_round_elven"
   ]
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_drape",
+   "reversible_tunic"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14227,7 +14232,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -14310,7 +14314,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -14366,7 +14369,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -14480,7 +14482,10 @@
  "jump": {
   "30c6916ff8c9": [
    "axe_silver",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_drape",
    "mace_dwarven_l",
+   "reversible_tunic",
    "scabbard_greatsword",
    "scabbard_sword_l",
    "sheath_staff_dwarven",
@@ -14633,7 +14638,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -14716,7 +14720,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -14792,7 +14795,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -15141,6 +15143,9 @@
  },
  "mantle": {
   "550cfaf8ba65": [
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_drape",
+   "reversible_tunic",
    "scabbard_sword_l",
    "sheath_staff_dwarven",
    "slung_shield_round_elven"
@@ -15252,7 +15257,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -15335,7 +15339,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -15392,7 +15395,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
