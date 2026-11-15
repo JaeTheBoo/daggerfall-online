@@ -25267,7 +25267,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -25534,13 +25533,15 @@
   "e61815c64dc6": [
    "bow_long_mithril",
    "coif_neck",
+   "formal_cloak_skirted",
    "slung_shield_buckler_steel",
    "slung_shield_tower_orcish"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
-   "coif_neck"
+   "coif_neck",
+   "formal_cloak_skirted"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25652,7 +25653,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -25995,7 +25995,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -26269,13 +26268,15 @@
   ],
   "cc97d6d9a937": [
    "coif_neck",
+   "formal_cloak_skirted",
    "warhammer_elven"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
    "bow_long_mithril",
-   "coif_neck"
+   "coif_neck",
+   "formal_cloak_skirted"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26412,7 +26413,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -26720,7 +26720,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -27030,6 +27029,7 @@
   ],
   "f8e80bbf79ef": [
    "coif_neck",
+   "formal_cloak_skirted",
    "sheath_bow_long_daedric",
    "slung_shield_buckler_steel",
    "slung_shield_tower_orcish"
