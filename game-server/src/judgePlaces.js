@@ -27,6 +27,7 @@ import { setSeaTide } from '../../src/systems/travel/travel.js';
 import { tideAt, TIDE_EFFECTS } from '../../src/net/tideLaw.js';
 import { seatWeekOf, seasonOf, seasonZeroOf } from '../../src/net/townSeatLaw.js';
 import { setStockFiles } from './stockPlaces.js';
+import { yardCapitalsSetup } from './yardCapitals.js';
 
 const PLACE_KEY = /^(town|interior|dungeon):(?:m(\d{1,10})|(\d{1,2})\.[a-z0-9-]{1,64})/;
 const CELL_KEY = /^world:(-?\d{1,3}),(-?\d{1,3})$/;
@@ -189,6 +190,8 @@ export function judgePlacesSetup({ arena2 = null, env = process.env } = {}) {
   // what a place's own shelves, cupboards and searchable things are, for its stock (stockPlaces.js)
   setStockFiles(files);
   setJourneyGround(places.ground);
+  // the exchange's ports take their crown from the capitals on these maps (yardCapitals.js)
+  yardCapitalsSetup(files.maps);
   const realm = { zero: seasonZeroOf(env?.SEASON_ZERO_WEEK), open: String(env?.SEATS_OPEN ?? '').trim() === 'on' };
   // the page reads the Tide's land off the composed maps' region as it stands, the Eltheric Ocean's too
   setSeaTide(judgeSeaTide((x, y) => files.maps.getRegionIndexAt(x, y), realm));

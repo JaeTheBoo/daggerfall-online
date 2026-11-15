@@ -36,6 +36,12 @@ own page (`Eltheric-Ocean.md`).
 - **Treasure charts** (`src/systems/naval/treasureCharts.js`). Now and then a chart among a pirate's papers, read and
   marked, its cache floated and raised.
 
+**The exchange where the server holds the fleet** (`ownMode` `fleet:server`). At a port of the Bay or past it, a good
+bought goes into the server's record and is paid by the home's change. A sale sells the record's part by the act, at a
+price the judge holds between the port's least and most for the day, its crown the nearest capital's. The rest of the
+sale (plunder, a prize's hold, an isle's goods) and the crew signed off are paid as the sea's gain. An Eltheric isle's
+dealings stay the page's.
+
 ## Rules
 
 - Make the naval experience rewarding and deep without overcomplicating it; replace observable ship names with a

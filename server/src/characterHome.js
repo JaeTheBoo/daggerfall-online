@@ -62,6 +62,9 @@ import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills
 import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
 import { bandageUsed, bandageUses } from './homeSkills.js';
 import { serviceUses } from './homeSkills.js';
+import { yardUses } from './homeSkills.js';
+import { holdGroups, groupHeld, groupsSaid } from '../../src/net/realm/heldGroups.js';
+import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals } from './homeTheft.js';
 import { theftFrameOk } from '../../src/net/realm/theftLaw.js';
 import { sheetFrameOk, sheetApplied, wornApplied } from '../../src/net/realm/sheetSlice.js';
@@ -285,6 +288,7 @@ export function ownModesNow(env) {
   }
   // the skill slots the server holds follow the same word, read here as every home's door reads its modes
   skillsHeldBy(ownModesOf(relayCfgValue(cfgHeld.cfg, env, 'ownMode')));
+  holdGroups(heldGroupsOf(relayCfgValue(cfgHeld.cfg, env, 'ownMode')));
   return ownModesOf(relayCfgValue(cfgHeld.cfg, env, 'ownMode'));
 }
 
@@ -777,6 +781,9 @@ export class Character {
   _told(h) {
     if (!h) return {};
     const w = Object.entries(heldWaits(this._heldNow(h).clock)).filter(([, s]) => s > 0);
+    // and the groups the server holds (heldGroups.js), so the page asks their acts and writes their fields as told
+    const hg = groupsSaid();
+    if (hg.hg) return { ...(w.length ? { w: Object.fromEntries(w) } : {}), ...skillsSaid(), ...hg };
     // and whether every skill slot is the server's, so the page tallies none of them and writes each one told
     const ss = skillsSaid();
     if (ss.ss) return w.length ? { w: Object.fromEntries(w), ...ss } : ss;
@@ -1340,7 +1347,13 @@ export class Character {
       const o = h.owned;
       const lv = this._fieldsOf(h).level;
       const level = Number.isSafeInteger(lv) && /** @type {number} */ (lv) >= 1 ? /** @type {number} */ (lv) : 1;
+      // where the server holds the fleet its yard and exchange sell by their acts: a trade the page claims is none of
+      // them, refused, or paid and counted where the home only watches
+      const unsold = groupHeld('fleet') ? m.cs.filter((/** @type {any} */ c) => c.k === 'trade') : [];
+      if (unsold.length && mode === 'on') m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== 'trade');
       const w = claimsWorked(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs.filter((/** @type {any} */ c) => c.k !== 'pile'), { level, log: mode === 'log', waited: this.saleWaits });
+      if (unsold.length && mode === 'on') for (const c of unsold) w.rs.push({ i: c.i, c: 0, why: 'kind' });
+      if (unsold.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'trade-held' : 'log-trade-held');
       // a sale that waits for its sold pieces: the page asks again, and where the home only watches the next ask is paid
       if (this.saleWaits.size > 512) this.saleWaits.clear();
       for (const r of w.rs) if (r.why === 'wait') this.saleWaits.add(r.i);
@@ -2371,6 +2384,10 @@ export class Character {
         const served = judgedCredit(this, h, serviceUses(m.k, m.a));
         if (served) this._tell({ t: 'own', ...served });
         if (served) await this._keepOwn();
+        // a ship the yard's haggle priced is a trade the home judged too
+        const yard = judgedCredit(this, h, yardUses(m.k));
+        if (yard) this._tell({ t: 'own', ...yard });
+        if (yard) await this._keepOwn();
         tell({ t: 'did', n, ...said, ...id, ok: true, ...told });
         await this._arm();
       } finally {

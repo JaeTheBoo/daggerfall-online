@@ -772,5 +772,195 @@
     "tests": [
       "test/server/homemends.test.js"
     ]
+  },
+  {
+    "name": "US-yard-price-not-read",
+    "file": "src/systems/yardActs.js",
+    "old": "    deductGold(entity, price);",
+    "new": "    deductGold(entity, 0);",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-record-worth-not-read",
+    "file": "src/systems/yardActs.js",
+    "old": "    const offer = shipSalePrice(shipWorth(yardRecOf(s), a.s / 1000), yardSkills(entity));",
+    "new": "    const offer = shipSalePrice(shipWorth({ hull: s.h, value: HULL_PRICES[s.h], upgrades: {} }, a.s / 1000), yardSkills(entity));",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-sale-keeps-record",
+    "file": "src/systems/yardActs.js",
+    "old": "    entity.yardShips = yardShipsOf(entity).filter((x) => x.u !== s.u);",
+    "new": "    entity.yardShips = yardShipsOf(entity);",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-refit-tier-not-read",
+    "file": "src/systems/yardActs.js",
+    "old": "    const tier = s.r?.[a.l] ?? 0;",
+    "new": "    const tier = 0;",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-cargo-count-not-read",
+    "file": "src/systems/yardActs.js",
+    "old": "    if ((cargo[a.g] ?? 0) < a.n) return refused(unknown());",
+    "new": "    if (false) return refused(unknown());",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-cargo-least-not-read",
+    "file": "src/systems/yardActs.js",
+    "old": "      if (a.p < r.sell) return refused(moved());",
+    "new": "      if (false) return refused(moved());",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-cargo-most-not-read",
+    "file": "src/systems/yardActs.js",
+    "old": "      if (a.p > r.buy) return refused(moved());",
+    "new": "      if (false) return refused(moved());",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-port-ring-not-read",
+    "file": "src/systems/yardActs.js",
+    "old": "return Math.max(Math.abs(at.x - p.x), Math.abs(at.y - p.y)) <= SEA_RING;",
+    "new": "return true;",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-cell-ring-not-read",
+    "file": "src/systems/yardActs.js",
+    "old": "  return near(p.x, cx) && near(p.y, cy);",
+    "new": "  return true;",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-number-the-pages",
+    "file": "server/src/homeActs.js",
+    "old": "  if (k === 'shipyardBuy') own.u = shipNumberNow();",
+    "new": "  if (k === 'shipyardBuy') own.u = own.u ?? shipNumberNow();",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-groups-not-told",
+    "file": "server/src/characterHome.js",
+    "old": "    if (hg.hg) return {",
+    "new": "    if (false) return {",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-trade-gain-paid",
+    "file": "server/src/characterHome.js",
+    "old": "      if (unsold.length && mode === 'on') m.cs = m.cs.filter(",
+    "new": "      if (false) m.cs = m.cs.filter(",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-sea-kind-unknown",
+    "file": "src/net/realm/claimBook.js",
+    "old": "  sea: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },",
+    "new": "",
+    "tests": [
+      "test/server/homefleet.test.js",
+      "test/net/claimbook.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-use-not-given",
+    "file": "server/src/homeSkills.js",
+    "old": "(k === 'shipyardBuy' || k === 'shipyardSell')",
+    "new": "(k === 'never')",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-held-words-refused",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "  if (own.length < String(text ?? '').split(',').length) text = own.join(',') || 'page';",
+    "new": "  if (false) text = own.join(',') || 'page';",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-buy-paid-on-page",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "      if (yardHeld()) return yardBuy(hull).then(",
+    "new": "      if (false) return yardBuy(hull).then(",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-sale-paid-twice",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "      const paidHere = !yardSold.has(uid);",
+    "new": "      const paidHere = true;",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-unrecorded-sale-a-trade",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "      if (yardHeld()) return said(true, SHIPYARD_TEXT.sold(name, offer), { gold: offer });",
+    "new": "      if (yardHeld() && !paidHere) return said(true, SHIPYARD_TEXT.sold(name, offer), { gold: offer });",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-cargo-buy-paid-on-page",
+    "file": "src/scenes/harbourOffice.js",
+    "old": "    if (yardHeld() && !port.ether) return yardCargoBuy(",
+    "new": "    if (false) return yardCargoBuy(",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-cargo-record-not-asked",
+    "file": "src/scenes/harbourOffice.js",
+    "old": "    if (yardHeld() && held > 0) return yardCargoSell(",
+    "new": "    if (false) return yardCargoSell(",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-cargo-rest-a-trade",
+    "file": "src/scenes/harbourOffice.js",
+    "old": "    if (got > held) deps.credit?.((got - held) * r.buy, 'sea');",
+    "new": "    if (got > held) deps.credit?.((got - held) * r.buy);",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
   }
 ]

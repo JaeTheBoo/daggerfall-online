@@ -1382,6 +1382,15 @@ is the log: the page's skills still stand, the copy counts the game server's use
 each place where the two counts part is logged as `skills u<slot>` or `skills v<slot>`. `skills:server` keeps the
 server's count of every slot (The skills the server keeps). The measure is read before `server` is set.
 
+**The held groups.** `fleet:server` and `guilds:server` (`OWN_HELD_GROUPS`, `src/net/realm/heldGroups.js`) hold a
+system whole, with no count in the copy, and are off by default. The home tells the page which it holds (`hg`). Under
+`fleet` the yard and the exchange go by acts (`src/systems/yardActs.js`). A ship
+bought by `shipyardBuy` gets her number from the home and enters the home's record (`yardShips`, with her value and
+refits). She is refitted by `shipRefit` and sold back by `shipyardSell` at that record's worth. A good bought by
+`cargoBuy` at a port's exchange enters `yardCargo`, and `cargoSell` sells it out of the record at a price within the
+port's least and most for the day. Each moves its gold as the home's change. The home then refuses a `trade` gain
+(`trade-held`). A sale no record holds (a prize, an older ship, crew, plunder) is claimed as `sea`.
+
 ## The switches
 
 - The game server: `GS_GRANT_KEY` signs, `GS_GRANT_AUDIENCE` names the environment, and `GS_HOME_URL` is the relay's

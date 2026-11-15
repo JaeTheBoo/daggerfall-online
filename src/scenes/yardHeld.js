@@ -1,0 +1,66 @@
+// @ts-check
+// The yard's and the exchange's page half where the server holds the fleet (`ownMode` `fleet:server`, told on each
+// answer: net/realm/heldGroups.js). A ship bought at the yard is the home's act, her number the home's; a ship of that
+// record is sold back and refitted by its act, at the record's worth; a good bought at a Bay port's exchange goes into
+// the record and is sold out of it by its act. Their gold is the home's numbered change, so the page pays and credits
+// none of it. A sale the record does not hold (a prize, a ship from before, crew, plunder, an isle's goods) is paid
+// here as the sea's gain (claimBook.js `sea`), which the home caps; a `trade` gain it refuses. The shipyard's host and
+// the harbour office ask here (scenes/shipyardHost.js, harbourOffice.js).
+import { doAct, actThroughHome, actEntity } from '../systems/realmActs.js';
+import { groupHeld } from '../net/realm/heldGroups.js';
+import { yardShipsOf, yardShipOf, yardCargoOf } from '../systems/yardActs.js';
+import { addGold } from '../systems/court.js';
+import { goldEarned, carriedWeight } from '../systems/inventory.js';
+import { entityMaxEncumbrance } from '../combat/formulas.js';
+import { sellProceeds } from '../systems/tradeModes.js';
+import { t } from '../systems/textManager.js';
+
+/** The page's half of a priced act: the window did its own part, or does it after the answer. */
+const noHalf = () => ({ ok: true, text: '' });
+
+/** Whether the yard and the exchange go by the home's acts now. */
+export const yardHeld = () => groupHeld('fleet') && actThroughHome() && !!actEntity();
+/** Whether ship `uid` is one the server sold the character. @param {unknown} uid */
+export const yardRecorded = (uid) => yardHeld() && !!yardShipOf(actEntity(), uid);
+/** How many of good `id` the server's record holds. @param {string} id */
+export const yardGoodHeld = (id) => (yardHeld() ? (yardCargoOf(actEntity())[id] ?? 0) : 0);
+
+/** A ship of hull `hull` bought by the act: `{ ok, uid }`, her number the home's, or `{ ok: false, text }`. @param {number} hull */
+export async function yardBuy(hull) {
+  const entity = actEntity();
+  const had = new Set(yardShipsOf(entity).map((s) => s.u));
+  const r = await doAct(entity, 'shipyardBuy', { h: hull }, { half: noHalf });
+  if (!r.ok) return { ok: false, text: r.text };
+  const s = yardShipsOf(entity).find((x) => !had.has(x.u) && x.h === hull);
+  return s ? { ok: true, uid: s.u } : { ok: false, text: r.text || t('realm.act.partly', 'The realm made this change, but part of it could not be applied.') };
+}
+/** Ship `uid` of the record sold back by the act, `share` her hull against its whole (0 to 1). @param {number} uid @param {number} share */
+export async function yardSell(uid, share) {
+  const s = Math.round(1000 * Math.max(0, Math.min(1, Number.isFinite(share) ? share : 1)));
+  const r = await doAct(actEntity(), 'shipyardSell', { u: uid, s }, { half: noHalf });
+  return { ok: r.ok, text: r.text };
+}
+/** Ship `uid` of the record refitted on `line` by the act: `run` the page's refit, its gold put back (realmActs.js). @param {number} uid @param {string} line @param {() => any} run */
+export async function yardRefit(uid, line, run) {
+  const r = await doAct(actEntity(), 'shipRefit', { u: uid, l: line }, { half: run });
+  if (!r.ok) return { ok: false, text: r.text };
+  return r.half && typeof r.half === 'object' ? r.half : { ok: true, text: r.text };
+}
+/** `n` of good `id` bought at the exchange of `port` at `price` a unit, into the record. @param {any} port @param {string} id @param {number} n @param {number} price */
+export async function yardCargoBuy(port, id, n, price) {
+  const r = await doAct(actEntity(), 'cargoBuy', { g: id, n, p: price, k: String(port?.key ?? '') }, { half: noHalf });
+  return { ok: r.ok, text: r.text };
+}
+/** `n` of good `id` of the record sold at the exchange of `port` at `price` a unit. @param {any} port @param {string} id @param {number} n @param {number} price */
+export async function yardCargoSell(port, id, n, price) {
+  const r = await doAct(actEntity(), 'cargoSell', { g: id, n, p: price, k: String(port?.key ?? '') }, { half: noHalf });
+  return { ok: r.ok, text: r.text };
+}
+/** A sale no record holds paid as the sea's gain: coin, or a letter of credit when the pack cannot carry it. @param {number} n */
+export function seaPaid(n) {
+  const entity = actEntity();
+  if (!entity || !(n > 0)) return;
+  const carry = { carriedWeightKg: carriedWeight(entity), maxEncumbranceKg: entityMaxEncumbrance(entity) };
+  if (sellProceeds(n, carry).kind === 'letterOfCredit') goldEarned(entity, n, 'sea');
+  else addGold(entity, n, 'sea');
+}

@@ -77,6 +77,12 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     // a counter's service: the window checked its purse and its lot already
     repair: () => null,
     identify: () => null,
+    // the yard's and the exchange's: their windows checked the purse and the hold already
+    shipyardBuy: () => null,
+    shipRefit: () => null,
+    shipyardSell: () => null,
+    cargoBuy: () => null,
+    cargoSell: () => null,
   })
 );
 

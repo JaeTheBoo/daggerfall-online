@@ -15,6 +15,7 @@ import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
 import { LOCKED_SAID_MAX } from '../net/realm/realmTradeLaw.js';
 import { ownGroupsApart } from '../net/realm/ownedFields.js';
 import { mergeServerFields, serverFieldsOf, holdAllSkills } from '../net/realm/saveOwners.js';
+import { groupsHeard } from '../net/realm/heldGroups.js';
 import { changeValid, TOLD_MAX } from '../net/realm/homeChange.js';
 import { readTheftAnswer } from '../net/realm/theftLaw.js';
 import {
@@ -206,6 +207,7 @@ export function helloHome({ url, tok, WS, later = defaultLater, waitMs = HOME_AN
       if (done) { if (ears) ears.onFrame(f); else queued.push(f); return; }
       if (f.t !== 'ready') return;
       // the slots the server holds, before the boot reads the save
+      groupsHeard(f);
       holdAllSkills(f.ss === 1);
       const text = reader.take(f);
       if (text == null) return;
@@ -519,6 +521,7 @@ export function createHomeSession({
   const onFrame = (/** @type {any} */ f) => {
     // each answer says whether every skill slot is the server's, before the fields it tells are written
     if (f.t === 'ckd' || f.t === 'did') holdAllSkills(f.ss === 1);
+    if (f.t === 'ckd' || f.t === 'did') groupsHeard(f);
     if (f.t === 'own' && Number.isSafeInteger(f.n)) takeChange(f);
     if ((f.t === 'ckd' || f.t === 'did' || f.t === 'gained') && f.own && typeof f.own === 'object') takeChange(f.own);
     if (f.t === 'ckd' && f.set && typeof f.set === 'object' && !Array.isArray(f.set)) {

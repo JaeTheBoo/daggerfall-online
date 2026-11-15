@@ -96,6 +96,9 @@ export async function seededArgs(env, id, k, a, ts) {
   return { ...(a ?? {}), r };
 }
 
+/** A new ship's number: the wall clock's ms in thousands and a draw within the ms (fleet.js mints `Date.now() * 1000 + n`). */
+const shipNumberNow = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
+
 /**
  * Act `k`'s arguments as the judge reads them: the page's, with the home's word where only the home may speak. A raise
  * carries the uses the held clock refused (`o`), a session its mentor's level (`u`) and seed, a borrow the held minutes
@@ -126,6 +129,8 @@ export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minu
     delete own.u;
     if (mentor > 0) own.u = mentor;
   }
+  // a ship bought gets her number from the home, as Come Sail Away mints one, never the page's
+  if (k === 'shipyardBuy') own.u = shipNumberNow();
   return seededArgs(env, id, k, own, Object.hasOwn(BOOK_SEEDED, k) ? bookCountOf(k, book) : ts);
 }
 

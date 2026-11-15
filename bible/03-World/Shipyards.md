@@ -42,6 +42,12 @@ fittings.
 - **Found.** Each place is a row of the town's talk directory, drawn and lettered on the town map and marked on the
   Overworld, as the yards are.
 
+**Where the server holds the fleet** (`ownMode` `fleet:server`, `src/scenes/yardHeld.js`). A ship bought here is
+the server's act, and her number is the home's. A ship it sold is refitted and sold back by its acts, priced off the
+server's record of her: her hull, her value and her refits. Only her hull's state is still the page's word, and it
+moves her worth by at most two fifths. A ship the record lacks is paid as the sea's gain. Mercantile is the home's
+for each ship bought or sold while it holds every skill.
+
 ## Rules
 
 - Ports get the same treatment as wagons and horses: a detailed shipmaster and crew recruitment, ship upgrading and

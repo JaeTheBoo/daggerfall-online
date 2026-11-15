@@ -70,6 +70,14 @@ export const SERVICE_PIECES_MOST = 16;
 const pieceIds = (v) => Array.isArray(v) && v.length >= 1 && v.length <= SERVICE_PIECES_MOST && v.every((u) => typeof u === 'string' && PIECE_UID_RE.test(u));
 /** A port flag: 1 a port town, 0 or none not. @param {unknown} v */
 const flag = (v) => v === undefined || v === 0 || v === 1;
+/** A ship's number as Come Sail Away mints one: a whole number past 0. @param {unknown} v */
+const shipNumber = (v) => whole(v, 1, Number.MAX_SAFE_INTEGER);
+/** The most of a good one dealing moves, and the dearest unit an exchange asks. */
+const CARGO_DEAL_MOST = 10_000;
+const CARGO_PRICE_MOST = 1_000_000;
+/** A dealing at the exchange: a good, its count, its price a unit, and the port's key (its map pixel). @param {any} a */
+const cargoAsk = (a) =>
+  pathWord(a?.g) && whole(a.n, 1, CARGO_DEAL_MOST) && whole(a.p, 1, CARGO_PRICE_MOST) && typeof a.k === 'string' && /^-?\d{1,5},-?\d{1,5}$/.test(a.k);
 /** The most minutes a journey's answer may put on the held clock: the longest walk over the world (two bounds of
  *  pixels), at most 512 minutes a pixel. */
 export const JOURNEY_MINUTES_MOST = 2 * 8192 * 512;
@@ -300,6 +308,14 @@ export const ACT_KINDS = Object.freeze({
   // `x` 1 for a lot's later part, which earns no use of its own
   repair: money([], (a) => pieceIds(a?.u) && whole(a.g, 0, BANK_GOLD_MOST) && flag(a.x), ACT_FRAME_MAX),
   identify: money([], (a) => pieceIds(a?.u) && whole(a.g, 0, BANK_GOLD_MOST) && flag(a.x), ACT_FRAME_MAX),
+  // the yard's and the exchange's where the server holds the fleet (systems/yardActs.js): `h` a hull, `u` a ship's
+  // number (the home's on a purchase), `s` her hull's share in thousandths, `l` a refit line; `g` a good, `n` its count,
+  // `p` its price a unit and `k` the port's key
+  shipyardBuy: money(['yardShips'], (a) => whole(a?.h, 0, 4) && (a.u === undefined || shipNumber(a.u))),
+  shipRefit: money(['yardShips'], (a) => shipNumber(a?.u) && pathWord(a.l)),
+  shipyardSell: money(['yardShips'], (a) => shipNumber(a?.u) && whole(a.s, 0, 1000)),
+  cargoBuy: money(['yardCargo'], (a) => cargoAsk(a)),
+  cargoSell: money(['yardCargo'], (a) => cargoAsk(a)),
 });
 /** The money acts: their gold goes by the home's numbered change, each asked once by its id. */
 export const MONEY_KINDS = Object.freeze(Object.keys(ACT_KINDS).filter((k) => ACT_KINDS[k].gold === true));
@@ -325,6 +341,11 @@ export const SEAT_OF = Object.freeze({
   donate: 'building',
   repair: 'building',
   identify: 'building',
+  shipyardBuy: 'any',
+  shipRefit: 'any',
+  shipyardSell: 'any',
+  cargoBuy: 'any',
+  cargoSell: 'any',
   rentRoom: 'building',
 });
 /** The acts whose seat the home checks. */

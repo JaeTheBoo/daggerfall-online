@@ -190,6 +190,13 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
       if (book) entity.rewardBook = book;
       else delete entity.rewardBook;
     },
+    // the yard's record (systems/yardActs.js): each ship and the goods' counts a fresh copy, an empty one for none
+    yardShips: (entity, v) => {
+      entity.yardShips = Array.isArray(v) ? v.filter((s) => s && typeof s === 'object').map((s) => ({ ...s, ...(s.r ? { r: { ...s.r } } : {}) })) : [];
+    },
+    yardCargo: (entity, v) => {
+      entity.yardCargo = v && typeof v === 'object' && !Array.isArray(v) ? { ...v } : {};
+    },
   })
 );
 
