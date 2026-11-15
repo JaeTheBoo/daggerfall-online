@@ -92,7 +92,7 @@
  {
   "name": "TOLD-a-companions-swing-told",
   "file": "src/scenes/gsToldHost.js",
-  "old": "if (ownCompanion(striker) && kind === 'melee' && !how?.round) {",
+  "old": "if (ownCompanion(striker) && (kind === 'melee' || kind === 'arrow') && !how?.round) {",
   "new": "if (false) {",
   "tests": [
    "test/scenes/gstold.test.js"
@@ -155,8 +155,8 @@
  {
   "name": "TOLD-a-dungeon-copy-keeps-it",
   "file": "src/scenes/gsDungeonLed.js",
-  "old": "told(f, damage, kind, striker, { fromPlayer, peer, round }) ? 0 : damage",
-  "new": "told(f, damage, kind, striker, { fromPlayer, peer, round }) ? damage : damage",
+  "old": "told(f, damage, kind, striker, { fromPlayer, peer, round }, cause) ? 0 : damage",
+  "new": "told(f, damage, kind, striker, { fromPlayer, peer, round }, cause) ? damage : damage",
   "tests": [
    "test/scenes/gsdungeonled.test.js"
   ]
@@ -232,6 +232,276 @@
   "new": "room._land(f, null, n, nowMs,",
   "tests": [
    "test/tooling/playtour_refuse.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-the-roster-unread",
+  "file": "game-server/src/allyBlows.js",
+  "old": "    for (const hand of Array.isArray(hands) ? hands : []) if (Number.isInteger(hand?.mobile) && !kinds.includes(hand.mobile)) kinds.push(hand.mobile);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_allies.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-the-oath-unread",
+  "file": "game-server/src/allyBlows.js",
+  "old": ", ...(seat.oaths ?? [])]",
+  "new": "]",
+  "tests": [
+   "test/server/gameserver_allies.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-no-oath-noted-at-a-kneel",
+  "file": "game-server/src/ledRevenant.js",
+  "old": "    noteOath(seat, f.t);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_revenant.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-log-refuses-an-unlisted-kind",
+  "file": "game-server/src/allyBlows.js",
+  "old": "(declaredMode() === 'refuse' || !foe.led)",
+  "new": "true",
+  "tests": [
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-refuse-takes-an-unlisted-kind",
+  "file": "game-server/src/allyBlows.js",
+  "old": "(declaredMode() === 'refuse' || !foe.led)",
+  "new": "!foe.led",
+  "tests": [
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-shaft-from-any-kind",
+  "file": "game-server/src/allyBlows.js",
+  "old": "    if (shaft && !hasBowAttack(ENEMY_BASICS[blow.m])) return this._refuse(seat, state, 'a shaft from a kind with no bow', nowMs);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_allies.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-spell-at-any-reach",
+  "file": "game-server/src/allyBlows.js",
+  "old": "    if (!this._bursts(blow.f, foe)) return this._refuse(seat, state, 'out of its spell’s reach', nowMs);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_allies.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-spell-of-any-kind",
+  "file": "game-server/src/allyBlows.js",
+  "old": "s?.index === blow.sp && s.rangeType === 3",
+  "new": "s?.rangeType === 3",
+  "tests": [
+   "test/server/gameserver_allies.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-cast-from-any-page",
+  "file": "game-server/src/heldCasts.js",
+  "old": "f.dead || f.asker !== (seat.account ?? seat)) return null;",
+  "new": "f.dead) return null;",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-cast-of-any-spell",
+  "file": "game-server/src/heldCasts.js",
+  "old": "f.entity.spells?.find((s) => s?.index === cast.sp)",
+  "new": "f.entity.spells?.find((s) => s != null)",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-turn-with-no-ward",
+  "file": "game-server/src/heldCasts.js",
+  "old": "turned ? !turnsBack(room, seat, f, nowMs) :",
+  "new": "turned ? false :",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-cast-at-any-reach",
+  "file": "game-server/src/heldCasts.js",
+  "old": "apart(middleOf(t), from) > reach || ",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-casts-unpaced",
+  "file": "game-server/src/heldCasts.js",
+  "old": "  if (!take(bank, nowMs, 1 / CAST_FLOOR_S, CAST_BANK)) return null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-cast-for-free",
+  "file": "game-server/src/heldCasts.js",
+  "old": "  f.entity.magicka = Math.max(",
+  "new": "  f.entity.magickaSpent = Math.max(",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-an-ally-cast-is-nobodys",
+  "file": "game-server/src/heldCasts.js",
+  "old": "    const by = heldAlly(f) && !heldAlly(t) ? seat : null;\n",
+  "new": "    const by = null;\n",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-charge-again",
+  "file": "game-server/src/seatCharge.js",
+  "old": "f.dead || f.charged || !body",
+  "new": "f.dead || !body",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-charge-on-foot",
+  "file": "game-server/src/seatCharge.js",
+  "old": "  if (!(paceSeen(seat.trail, nowMs) > paceOfSheet(seat.sheet).foot * CHARGE_PACE_SLACK) || !passed(",
+  "new": "  if (!passed(",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js",
+   "test/tooling/playtour_strict.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-a-charge-at-any-reach",
+  "file": "game-server/src/seatCharge.js",
+  "old": "<= RR_TRAMPLE_REACH + CHARGE_SLACK_M &&",
+  "new": "<= Infinity &&",
+  "tests": [
+   "test/server/gameserver_foecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-companion-asked-twice",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "        if (asked(striker, f)) return null;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-an-unheld-round-dropped",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "      if (how?.peer) return null;\n",
+  "new": "      if (how?.peer || how?.round) return null;\n",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-charge-told-as-a-number",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "      if (cause === 'charge') return send({ t: 'charge', i: f._gs }) ? 'charge' : null;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gstold.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-power-untold",
+  "file": "src/scenes/gsToldHost.js",
+  "old": "cause === 'power' ? { wy: GS_TOLD_WHY.indexOf('other') } : gsToldWhyPart(kind, how, striker)",
+  "new": "gsToldWhyPart(kind, how, striker)",
+  "tests": [
+   "test/scenes/gstold.test.js",
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-dungeon-power-flown",
+  "file": "src/scenes/gsDungeonLed.js",
+  "old": "(cause !== 'power' && flown(f, fromPlayer, kind))",
+  "new": "flown(f, fromPlayer, kind)",
+  "tests": [
+   "test/scenes/gsdungeonled.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-cast-another-page-leads",
+  "file": "src/scenes/gsFoeCasts.js",
+  "old": "if (!leads(caster) || caster === target) return false;",
+  "new": "if (caster === target) return false;",
+  "tests": [
+   "test/scenes/gsfoecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-blast-not-gathered",
+  "file": "src/scenes/gsFoeCasts.js",
+  "old": "        if (area.on.length < GS_FOE_CAST_ON_MAX && !area.on.includes(target._gs)) area.on.push(target._gs);\n        return true;\n",
+  "new": "        send({ t: 'fcast', i: caster._gs, sp, on: [target._gs] });\n        return true;\n",
+  "tests": [
+   "test/scenes/gsfoecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-turn-not-told",
+  "file": "src/scenes/gsFoeCasts.js",
+  "old": "      return sp != null && leads(caster) && send({ t: 'fcast', i: caster._gs, sp, on: [], rf: 1 });",
+  "new": "      return sp != null && leads(caster);",
+  "tests": [
+   "test/scenes/gsfoecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-engine-lands-a-served-foe-cast",
+  "file": "src/scenes/hostMagic.js",
+  "old": "    if (!mine && servedFoeCasts()?.spell(caster?.foe, foe, spell)) return null;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsfoecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-power-unnamed",
+  "file": "src/scenes/hostMagic.js",
+  "old": "      toldPower(t);\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsfoecasts.test.js"
+  ]
+ },
+ {
+  "name": "STRICT-page-a-companion-round-asked",
+  "file": "src/scenes/gsToldHost.js",
+  "old": " && !how?.round) {",
+  "new": ") {",
+  "tests": [
+   "test/scenes/gstold.test.js"
   ]
  }
 ]
