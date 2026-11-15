@@ -34,7 +34,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -244,7 +243,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -399,8 +397,10 @@
    "wrap_plated"
   ],
   "cb53813e096b": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "attack_staff": {
@@ -427,7 +427,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -627,7 +626,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -708,14 +706,18 @@
    "wrap_plated"
   ],
   "8475f7f25435": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "attack_sword": {
   "e61effc2884e": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
@@ -740,7 +742,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -960,7 +961,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -1151,7 +1151,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -1371,7 +1370,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -1509,14 +1507,18 @@
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "bow": {
   "4b0e95192224": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1541,7 +1543,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow",
@@ -1768,7 +1769,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -1904,8 +1904,10 @@
  },
  "braceready": {
   "45b69af8335c": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -1930,7 +1932,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -2130,7 +2131,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -2232,8 +2232,10 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2258,7 +2260,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -2458,7 +2459,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -2682,8 +2682,10 @@
  },
  "braceshot": {
   "09ac727a4bf1": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2708,7 +2710,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -2908,7 +2909,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -3032,7 +3032,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -3232,7 +3231,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -3332,14 +3330,18 @@
    "wrap_plated"
   ],
   "885aa121e547": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3375,7 +3377,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -3605,7 +3606,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -3773,7 +3773,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -3999,7 +3998,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -4070,8 +4068,10 @@
    "wrap_plated"
   ],
   "8489418765b8": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "carry": {
@@ -4117,8 +4117,10 @@
  },
  "cast": {
   "29446f8315d4": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4143,7 +4145,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -4343,7 +4344,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -4639,7 +4639,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -4869,7 +4868,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -5013,8 +5011,10 @@
    "wrap_plated"
   ],
   "c12ecafe74cc": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "climb": {
@@ -5041,7 +5041,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -5241,7 +5240,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -5458,8 +5456,10 @@
    "wrap_plated"
   ],
   "d11249bc916c": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "crouch": {
@@ -5500,7 +5500,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -5750,7 +5749,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -6025,14 +6023,18 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6068,7 +6070,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -6318,7 +6319,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -6668,7 +6668,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -6924,7 +6923,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -7235,8 +7233,10 @@
    "wrap_plated"
   ],
   "cf86871f0b4a": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "drink": {
@@ -7282,8 +7282,10 @@
  },
  "fallen": {
   "9ef7a7f312f0": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7319,7 +7321,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -7575,7 +7576,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -7950,7 +7950,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -8170,7 +8169,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -8309,14 +8307,18 @@
    "wrap_plated"
   ],
   "af84c8638649": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "gunready": {
   "21f1433630e6": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "515a39e48d95": [
    "anticlere_surcoat",
@@ -8341,7 +8343,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -8541,7 +8542,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -8615,8 +8615,10 @@
  },
  "gunreload": {
   "20c6b6b4d6f8": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
@@ -8641,7 +8643,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -8841,7 +8842,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -8937,7 +8937,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -9137,7 +9136,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -9331,8 +9329,10 @@
    "wrap_plated"
   ],
   "f60ba0107871": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "gunshot": {
@@ -9359,7 +9359,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -9559,7 +9558,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -9631,8 +9629,10 @@
    "wrap_plated"
   ],
   "72d1b26b5cd3": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "gunwalk": {
@@ -9659,7 +9659,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -9859,7 +9858,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -9931,14 +9929,18 @@
    "wrap_plated"
   ],
   "582e054ad6dc": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "hang": {
   "0a596047685f": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -9963,7 +9965,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -10163,7 +10164,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -10423,8 +10423,10 @@
  },
  "horsegallop": {
   "312691a9d61e": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10449,7 +10451,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -10654,7 +10655,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -10883,7 +10883,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -11088,7 +11087,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -11293,8 +11291,10 @@
    "wrap_plated"
   ],
   "203178d76e23": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "horsewalk": {
@@ -11321,7 +11321,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -11526,7 +11525,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -11731,14 +11729,18 @@
    "wrap_plated"
   ],
   "ab1365579849": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -11774,7 +11776,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -12004,7 +12005,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -12263,8 +12263,10 @@
  },
  "hurt_bow": {
   "2b3ab81cf6d4": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12289,7 +12291,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -12515,7 +12516,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -12664,8 +12664,10 @@
  },
  "hurt_staff": {
   "537db983e46c": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "61c35fddce1a": [
    "anticlere_surcoat",
@@ -12690,7 +12692,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -12890,7 +12891,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -12973,8 +12973,10 @@
  },
  "idle": {
   "87e1f6bba91c": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13010,7 +13012,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -13240,7 +13241,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -13516,7 +13516,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -13742,7 +13741,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -13889,8 +13887,10 @@
    "wrap_plated"
   ],
   "ce2e2d8384a1": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "idle_staff": {
@@ -13917,7 +13917,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -14117,7 +14116,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -14198,8 +14196,10 @@
    "wrap_plated"
   ],
   "8579bc792d24": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "juggle": {
@@ -14278,7 +14278,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -14528,7 +14527,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -14803,8 +14801,10 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "kneel": {
@@ -14915,7 +14915,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -15115,7 +15114,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -15332,8 +15330,10 @@
    "wrap_plated"
   ],
   "69c8e4d03a68": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "march": {
@@ -15360,7 +15360,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -15580,7 +15579,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -15719,14 +15717,18 @@
    "wrap_plated"
   ],
   "a6cc1b050d80": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "parry": {
   "2de141161334": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -15762,7 +15764,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -15992,7 +15993,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -16138,8 +16138,10 @@
  },
  "parry_bow": {
   "b3c4e9347098": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
@@ -16164,7 +16166,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -16390,7 +16391,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -16463,8 +16463,10 @@
  },
  "pistolready": {
   "1d545656b352": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16489,7 +16491,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -16689,7 +16690,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -16839,8 +16839,10 @@
  },
  "pistolreload": {
   "6d0472c32d03": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -16865,7 +16867,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -17065,7 +17066,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -17237,7 +17237,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -17437,7 +17436,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -17657,8 +17655,10 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "pistolshot": {
@@ -17685,7 +17685,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -17885,7 +17884,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -18033,14 +18031,18 @@
    "wrap_plated"
   ],
   "76f53b9b1836": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18065,7 +18067,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -18265,7 +18266,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -18415,8 +18415,10 @@
  },
  "play_flute": {
   "038105065a7c": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
@@ -18441,7 +18443,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -18642,7 +18643,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -18736,7 +18736,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -18937,7 +18936,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -19007,8 +19005,10 @@
    "wrap_plated"
   ],
   "be984b07b23c": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "play_recorder": {
@@ -19035,7 +19035,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -19235,7 +19234,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -19306,8 +19304,10 @@
    "wrap_plated"
   ],
   "ef27fd77abbb": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "play_tambourine": {
@@ -19334,7 +19334,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -19534,7 +19533,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -19605,8 +19603,10 @@
    "wrap_plated"
   ],
   "d6e9bcf6edb6": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "pray": {
@@ -19684,7 +19684,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -19934,7 +19933,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -20253,8 +20251,10 @@
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "serve": {
@@ -20262,8 +20262,10 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20288,7 +20290,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -20488,7 +20489,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -20713,8 +20713,10 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -20739,7 +20741,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -20959,7 +20960,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -21175,7 +21175,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -21405,7 +21404,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -21672,8 +21670,10 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "sweep": {
@@ -21719,8 +21719,10 @@
  },
  "swing2h": {
   "89df409f8c6f": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -21756,7 +21758,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -21986,7 +21987,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -22132,8 +22132,10 @@
  },
  "thrust": {
   "88277e6e9dec": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22169,7 +22171,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -22399,7 +22400,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -22551,8 +22551,10 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22577,7 +22579,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -22817,7 +22818,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -22950,8 +22950,10 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -22976,7 +22978,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -23216,7 +23217,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -23349,8 +23349,10 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23375,7 +23377,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -23615,7 +23616,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -23748,8 +23748,10 @@
  },
  "vault": {
   "29441398ea80": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -23774,7 +23776,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -23974,7 +23975,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -24193,8 +24193,10 @@
  },
  "walk": {
   "609d37c2adb9": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24230,7 +24232,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -24460,7 +24461,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -24714,8 +24714,10 @@
  },
  "walk_bow": {
   "a3f4fbd6d31d": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -24740,7 +24742,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -24966,7 +24967,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -25115,8 +25115,10 @@
  },
  "walk_staff": {
   "3fd93f1d2e62": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
@@ -25141,7 +25143,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -25341,7 +25342,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -25424,8 +25424,10 @@
  },
  "warcry": {
   "0ab63d1e110b": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25461,7 +25463,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -25691,7 +25692,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -25859,7 +25859,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
@@ -26085,7 +26084,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
@@ -26156,14 +26154,18 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "boots_silver",
    "face_orcish",
-   "greaves_orcish"
+   "greaves_orcish",
+   "pauldrons_silver"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26188,7 +26190,6 @@
    "boots_mages",
    "boots_mithril",
    "boots_orcish",
-   "boots_silver",
    "boots_steel",
    "boots_thieves",
    "bracers",
@@ -26394,7 +26395,6 @@
    "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
-   "pauldrons_silver",
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
