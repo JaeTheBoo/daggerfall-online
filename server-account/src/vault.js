@@ -32,6 +32,8 @@ import { vaultLost } from './lostSpoils.js';
 import { VAULT_LOST_PATH } from '../../src/net/realm/vaultWire.js';
 import { VAULT_ENCHANT_PATH } from '../../src/net/realm/vaultWire.js';
 import { vaultEnchant } from './enchantServed.js';
+import { VAULT_EG_PATH } from '../../src/net/realm/vaultWire.js';
+import { vaultEg } from './egServed.js';
 import {
   joinRealm,
   realmSaveTextOf,
@@ -115,6 +117,8 @@ export async function vaultDoor(ctx, env, path, request, read) {
   if (!ctx.bucket) return refuse('no-storage');
   // a floor's leftovers a home proved: the post's own answer, refusals and all (lostSpoils.js)
   if (path === VAULT_LOST_PATH) return { status: 200, body: await vaultLost(ctx, body) };
+  // and an Elite Breach claim's rows, which a home rolls its spoils by (egServed.js)
+  if (path === VAULT_EG_PATH) return { status: 200, body: await vaultEg(ctx, body) };
   // the kills a home tells while a character's Renown is the server's (renownServed.js)
   if (path === VAULT_RENOWN_PATH) {
     const k = await vaultRenown(ctx, env, body);

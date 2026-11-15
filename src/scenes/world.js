@@ -487,7 +487,7 @@ import { sdScoreSongs, createHourScore, sdScorePlace, SD_SCORE_SILENCE } from '.
 import { createSpireScoreHost } from '../systems/eliteGates/egScore.js';   // EG-G2: the Spire's own score (Elite-Gates.md section 26)
 import { egHallFog } from '../world/eliteGates/egHall.js';   // EG-G2: the Spire's haze, its sky's gain (EG-LOOK: its band's own)
 import { createSpoilsPool, spoilsStore, recoverSpoils, spoilsLevel, spoilsLock, SPOILS_TEXT, SPOILS_SPENT_RESEND_MS } from './spoilsPool.js';   // STAR7: the spoils' one lock, the pool's own home
-import { servedGrant, spoilGold } from '../systems/spoilHome.js';   // a receipt's spoils, rolled by the server where a home holds the rules
+import { servedGrant, servedSpoils, spoilGold } from '../systems/spoilHome.js';   // a receipt's spoils, rolled by the server where a home holds the rules
 import { breachBookFor, BREACH_BOOK_TEXT } from '../systems/breachBook.js';   // WB12c: the first ember brings the Guild's book
 import { bossPlace } from '../world/gate/gateBoss.js';   // AUDIT WBX F3: where he fell - a charge's head, a leap's flight - frozen by the link's fold   // WB5: a fallen boss's spoils, spewed, glowing and taken
 import { itemIconColor32 } from '../ui/item/itemIconColor32.js';   // WBX3: a spoil's own picture on the court's floor
@@ -22273,7 +22273,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       peerAt: (sub) => egPeers().find((q) => q.sub === sub)?.pos ?? null,   // EG-FULL: a tether's far end on a companion
     }),
     peers: () => egPeers(),   // EG-FULL: the witness's eye follows a living companion
-    paid: (c, d) => egSpoilsPaid(c, d),   // EG-E: what a Redoubt paid - its spoils, its Marks and deed
+    paid: (c, d, r) => egSpoilsPaid(c, d, r),   // EG-E: what a Redoubt paid - its spoils, its Marks and deed; `r` the receipt the home rolls them by
     redoubt: () => spireRedoubtTaken(),   // EG15: a Redoubt taken - every death save held to it recovers (Elite-Gates.md section 15)
     board: () => egBoardDoor(),   // EG-E2: `/breach board` - EG-ZM: through the boards' one door
     accountOf: (id) => social?.accountOfPeer?.(id) ?? null,   // EG-ZP (Elite-Gates.md section 15): a heal word's healer by account - its Lifeline (the company is my party, as egPeers reads it)
@@ -22342,10 +22342,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  AUDIT EG III (section 16.3): an END's claim (`q` 'x') opens its Reliquaries - those the service answered (`rl`), each a
    *  roll at its Redoubt's depth off the seed the end's claim answered (systems/eliteGates/egSpoils.js egReliquaryGrant), straight into the pack
    *  through the same pool, once an end and account. */
-  function egSpoilsPaid(c, d) {
+  function egSpoilsPaid(c, d, r) {
     if (c?.q === 'x') {
       const g = egReliquaryGrant(c, d, spoilsLevel(playerEntity.level ?? 1, c.l));
-      if (g) spoilsLock(() => sdSpoilsPool.grant({ day: g.day, acct: c.s, roll: g.roll, text: g.text })).catch((e) => console.warn('[eg] reliquaries', e?.message ?? e));
+      if (g) spoilsLock(() => servedGrant(sdSpoilsPool, 'eg', r, { day: g.day, acct: c.s, roll: g.roll, text: g.text })).catch((e) => console.warn('[eg] reliquaries', e?.message ?? e));
       return;
     }
     if (!c || !Number.isSafeInteger(c.c) || !Number.isSafeInteger(c.w)) return;
@@ -22359,10 +22359,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const at = egClient?.beaconAt?.(c.h) ?? null;
     if (at) {
       const f = player.feetAt(), bearing = Math.atan2(f[0] - at.at[0], f[2] - at.at[2]);
-      if (sdSpoilsPool.spew({ day, seed, level, at: at.at, bearing, acct: c.s, keep: at.keep, roll })) chatNotice(goldOnly ? text : EG_SPOILS_TEXT.spilled);
+      spoilsLock(() => servedSpoils('eg', r, roll).then((got) => got && sdSpoilsPool.spew({ day, seed, level, at: at.at, bearing, acct: c.s, keep: at.keep, roll: got }) && chatNotice(goldOnly ? text : EG_SPOILS_TEXT.spilled))).catch((e) => console.warn('[eg] spoils', e?.message ?? e));   // the home's roll, thrown once it answers
       return;
     }
-    spoilsLock(() => sdSpoilsPool.grant({ day, acct: c.s, roll, text })).catch((e) => console.warn('[eg] spoils', e?.message ?? e));
+    spoilsLock(() => servedGrant(sdSpoilsPool, 'eg', r, { day, acct: c.s, roll, text })).catch((e) => console.warn('[eg] spoils', e?.message ?? e));
   }
   /** The host frame's breach lines, out of it (PERF-V8): with no online frame the breach's fight and tracker put away (EG-H2:
    *  the court's law in a breach is the made level's - the frame's one setCourtRules). */

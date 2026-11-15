@@ -313,7 +313,7 @@ test('AUDIT EG V L8-2 / L8-5 THE SPOILS A CLAIM PAYS (sections 16.1, 16.3 and 19
   assert.notDeepEqual(JSON.stringify(g.roll().map((q) => q.gold ?? 0)), JSON.stringify(egReliquaryList(777, 20, [1, 2]).map((q) => q.gold ?? 0)), 'never the receipt\'s own');
   // the host's half (scenes/world.js egSpoilsPaid): the claim's seed and its embers into the Redoubt's spoils
   const host = readFileSync(new URL('../../../src/scenes/world.js', import.meta.url), 'utf8');
-  const fn = host.slice(host.indexOf('function egSpoilsPaid(c, d) {'), host.indexOf('function egSpoilsPaid(c, d) {') + 2200);
+  const fn = host.slice(host.indexOf('function egSpoilsPaid(c, d, r) {'), host.indexOf('function egSpoilsPaid(c, d, r) {') + 2200);
   assert.match(fn, /embers: Number\.isSafeInteger\(d\?\.embers\) \? d\.embers : 0 \}/, 'the embers the claim paid');
   assert.match(fn, /const seed = egSpoilsSeedOf\(c, d\), day = egSpoilsDay\(c\.b, c\.w\), roll = \(\) => egSpoilsList\(seed, level, c\.w, o\);/, 'rolled on the claim\'s seed');
   assert.match(fn, /sdSpoilsPool\.spew\(\{ day, seed, level,/, 'thrown on it');

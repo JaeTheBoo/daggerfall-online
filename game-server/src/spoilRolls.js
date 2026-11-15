@@ -10,6 +10,8 @@ import { serpentSpoilsList } from '../../src/systems/serpent/serpentSpoils.js';
 import { ketchSpoilsList } from '../../src/systems/ketch/ketchSpoils.js';
 import { sdSpoilsList } from '../../src/systems/superDungeon/sdSpoils.js';
 import { starSpoilsList } from '../../src/systems/starfall/starSpoils.js';
+import { egSpoilsList, egReliquaryList, EG_EMBERS_MAX, EG_RELIQUARIES_MAX } from '../../src/systems/eliteGates/egSpoils.js';
+import { egSpoilsPasses } from '../../src/net/eliteGates/egPay.js';
 import { starOk } from '../../src/net/starfall/starfallLaw.js';
 import { RAID_TYPES } from '../../src/net/raid/raidLaw.js';
 import { STAFF_EVENT_BOARD_MAX } from '../../src/net/staffEvent/staffEventLaw.js';
@@ -36,7 +38,17 @@ const ROLLS = {
   ketch: { ok: () => true, roll: (seed, lv) => ketchSpoilsList(seed, lv) },
   sd: { ok: () => true, roll: (seed, lv) => sdSpoilsList(seed, lv) },
   star: { ok: (t) => starOk(t.n, t.k), roll: (seed, lv, t) => starSpoilsList(seed, lv, t.n, t.k) },
+  eg: { ok: (t) => egTermsOk(t), roll: (seed, lv, t) => (t.q === 'x' ? egReliquaryList(seed, lv, t.rl) : egSpoilsList(seed, lv, t.w, { lord: t.lk, pity: t.pi, goldOnly: t.go === 1, embers: t.em })) },
 };
+
+/** An Elite Breach's terms, as the home reads them off the account service's claim (server/src/homeEgSpoils.js): a
+ *  Redoubt's number, lord, forced passes, gold alone and embers, or an end's opened circles. @param {any} t */
+function egTermsOk(t) {
+  if (t.q === 'x') return Array.isArray(t.rl) && t.rl.length >= 1 && t.rl.length <= EG_RELIQUARIES_MAX && t.rl.every((/** @type {unknown} */ w) => whole(w, 1, 19_999));
+  if (t.q !== 'w' || !whole(t.w, 1, 19_999) || typeof t.lk !== 'string' || !/^[a-z]{0,16}$/.test(t.lk)) return false;
+  const passes = egSpoilsPasses(t.w);
+  return Array.isArray(t.pi) && t.pi.every((/** @type {unknown} */ p) => whole(p, 0, passes - 1)) && (t.go === 0 || t.go === 1) && whole(t.em, 0, EG_EMBERS_MAX);
+}
 
 /** Whether `m` asks a roll: a pool, its seed, the level and the pool's terms. @param {any} m */
 const askOk = (m) =>

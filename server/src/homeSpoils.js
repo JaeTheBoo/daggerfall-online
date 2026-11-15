@@ -20,8 +20,10 @@ import { verifySerpentReceipt } from '../../src/net/serpent/serpentReceipt.js';
 import { verifyKetchReceipt } from '../../src/net/ketch/ketchReceipt.js';
 import { verifySdReceipt } from '../../src/net/superDungeon/sdReceipt.js';
 import { verifyStarReceipt } from '../../src/net/starfall/starReceipt.js';
+import { verifyEgReceipt } from '../../src/net/eliteGates/egReceipt.js';
 import { judgeOn } from './homeActs.js';
 import { earnedAsked } from './homeEarned.js';
+import { egTermsOf } from './homeEgSpoils.js';
 
 /** Each pool's verifier: the relay's own, as the account service reads it. */
 const VERIFIERS = Object.freeze({
@@ -33,6 +35,7 @@ const VERIFIERS = Object.freeze({
   ketch: verifyKetchReceipt,
   sd: verifySdReceipt,
   star: verifyStarReceipt,
+  eg: verifyEgReceipt,
 });
 /** The same, for the Lost and Found's door (homeLost.js). */
 export const SPOIL_VERIFIERS = VERIFIERS;
@@ -142,7 +145,11 @@ export function spoilAsked(home, ws, m, mode) {
     const id = spoilIdOf(m.p, m.r);
     let book = spoilsTidied(spoilBookHeld(h), nowS);
     if (spoilDone(book, id)) return refused('spent', 'spent');
-    const terms = spoilTermsOf(m.p, v.claims, { hd: m.hd });
+    // an Elite Breach's terms are the account service's claim's: its seed, its pity, the week's pay and its embers
+    const eg = m.p === 'eg' ? await egTermsOf(home.env, h.player, v.claims) : null;
+    if (home.held !== h) return;
+    if (eg && 'no' in eg) return eg.no === 'server' ? no('judge') : refused('terms', eg.no);
+    const terms = eg ?? spoilTermsOf(m.p, v.claims, { hd: m.hd });
     if (!terms) return refused('sign', 'terms');
     const open = spoilOpen(book, id);
     const lv = home._fieldsOf(h).level;

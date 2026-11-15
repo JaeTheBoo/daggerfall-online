@@ -482,7 +482,7 @@
   {
     "name": "LOST-3-the-day-is-not-read",
     "file": "server/src/homeLost.js",
-    "old": "    if (v.claims.d !== lostDayOf(m.p, m.day)) return refused('day');",
+    "old": "    if (m.p !== 'eg' && v.claims.d !== lostDayOf(m.p, m.day)) return refused('day');",
     "new": "    if (false) return refused('day');",
     "tests": [
       "test/tooling/playtour_spoils.test.js"

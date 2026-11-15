@@ -517,7 +517,7 @@ export const egMenderOf = (E, me, sub) => (sub && sub !== me ? egVOf(egRunOfMemb
  *   say: (text: string) => void, mid?: (text: string) => void, veil?: () => any, site: () => any, wire: () => any, landAt: (l: any) => boolean,
  *   hurt: (n: number) => void, store?: any, saved?: () => void, hudHidden?: () => boolean, fight?: (link: any) => any, renderer?: any, audio?: any,
  *   peers?: () => { sub: string, pos: number[] }[], heal?: ((p: number, why: string) => void) | null,
- *   paid?: ((c: any, data: any) => void) | null, win?: any, redoubt?: ((rd: number) => void) | null, board?: (() => any) | null,
+ *   paid?: ((c: any, data: any, r?: string) => void) | null, win?: any, redoubt?: ((rd: number) => void) | null, board?: (() => any) | null,
  *   keyFacts?: (() => any) | null, startWindow?: ((o: any) => any) | null, party?: () => { sub: string, name: string, h?: number, hm?: number }[], questDue?: () => boolean,
  *   callPortal?: any, arches?: any, prompt?: any, windowUp?: () => boolean, feet?: () => (number[]|null), probes?: () => any, Session?: any,
  *   accountOf?: (peer: string) => (string|null) }} deps
@@ -1014,12 +1014,12 @@ export function createEgClient({ modes, online, hub, account, now: hostNow, enti
         // AUDIT EG IV (lane3 #2): the Marks and the deed handed on with the claim that struck them alone (`recorded`) - a
         // receipt carried again answers its pay again (`again`), and the host showed its Marks' card and lines once more for
         // every re-claim; its spoils go on (the host's pool takes each once)
-        if (a?.ok && c.q === 'w' && c.rh !== 1 && (a.data?.recorded || a.data?.again || a.data?.why === 'guest')) paid?.(c, a.data?.recorded ? a.data : { ...a.data, marks: null, deed: null });
+        if (a?.ok && c.q === 'w' && c.rh !== 1 && (a.data?.recorded || a.data?.again || a.data?.why === 'guest')) paid?.(c, a.data?.recorded ? a.data : { ...a.data, marks: null, deed: null }, r);
         if (a?.ok && c.q === 'x' && a.data?.board) boardHeard(c.b, a.data.board);   // EG-ZF (section 27.6): the board's line on the recap
         // AUDIT EG III (section 16.3): an end's Reliquaries - those the service opens (`rl`) rolled and given (`paid`, the host's
         // pool), the recap's count theirs; a Redoubt the service paid already this week (`paid` false) told the room, whose
         // circle's Reliquaries then give 20 lumen each (net/eliteGates/egBrain.js `wkpaid`)
-        if (a?.ok && c.q === 'x' && Array.isArray(a.data?.rl)) { openedHeard(c.b, a.data.rl.length); if (a.data.rl.length) paid?.(c, a.data); }
+        if (a?.ok && c.q === 'x' && Array.isArray(a.data?.rl)) { openedHeard(c.b, a.data.rl.length); if (a.data.rl.length) paid?.(c, a.data, r); }
         if (a?.ok && c.q === 'w' && a.data?.paid === false && (a.data.recorded || a.data.again) && link.state().b === c.b && !link.state().end) online()?.sendEg?.('wkpaid', { w: c.w });
         if (egClaimDone(a)) { drop(); countedAdd(c); hub()?.sendEg?.('claimed', { b: c.b, q: c.q, w: c.q === 'w' ? c.w : 0 }); }   // EG-ZA: the hub forgets its held copy; AUDIT EG IV (lane3 #2): and this device remembers it counted
       }

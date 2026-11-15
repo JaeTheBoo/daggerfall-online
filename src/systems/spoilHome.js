@@ -18,15 +18,19 @@ let home = null;
 /** @type {Map<string, { roll?: (() => any[]) | null, asking?: Promise<any> }>} a receipt's answer, by its text */
 const answers = new Map();
 const ANSWERS_KEPT = 64;
-/** The key a floor's leftovers go by (net/lostLaw.js lostKillOf), for the pools whose floors leave pieces. */
-const FLOOR_OF = Object.freeze({ gate: (/** @type {number} */ d) => d, sd: (/** @type {number} */ d) => `sd:${d}` });
+/** The key a floor's leftovers go by (net/lostLaw.js lostKillOf), for the pools whose floors leave pieces, from the
+ *  receipt's claims: a gate's day, an Hour's slot, a Redoubt's breach and number. */
+const FLOOR_OF = Object.freeze({
+  gate: (/** @type {any} */ c) => (Number.isSafeInteger(c?.d) ? c.d : null),
+  sd: (/** @type {any} */ c) => (Number.isSafeInteger(c?.d) ? `sd:${c.d}` : null),
+  eg: (/** @type {any} */ c) => (c?.q === 'w' && typeof c.b === 'string' && Number.isSafeInteger(c.w) ? `eg:${c.b}:${c.w}` : null),
+});
 /** @type {Map<string, { p: string, r: string }>} a floor's receipt, by the floor's key */
 const floors = new Map();
-/** The day a receipt's claims name, read off the page's own receipt with no key: it only says which floor is whose. */
-function dayOf(/** @type {string} */ receipt) {
+/** A receipt's claims, read off the page's own receipt with no key: they only say which floor is whose. */
+function claimsOf(/** @type {string} */ receipt) {
   try {
-    const d = JSON.parse(globalThis.atob(String(receipt.split('.')[1]).replace(/-/g, '+').replace(/_/g, '/')))?.d;
-    return Number.isSafeInteger(d) ? d : null;
+    return JSON.parse(globalThis.atob(String(receipt.split('.')[1]).replace(/-/g, '+').replace(/_/g, '/')));
   } catch {
     return null;
   }
@@ -63,8 +67,8 @@ export const spoilsServed = () => !!home;
 export function servedSpoils(pool, receipt, local, page = {}) {
   const h = home;
   if (!h || !SPOIL_POOLS.includes(pool) || typeof receipt !== 'string' || !receipt) return Promise.resolve(local);
-  const d = Object.hasOwn(FLOOR_OF, pool) ? dayOf(receipt) : null;
-  if (d != null) floors.set(String(/** @type {any} */ (FLOOR_OF)[pool](d)), { p: pool, r: receipt });
+  const d = Object.hasOwn(FLOOR_OF, pool) ? /** @type {any} */ (FLOOR_OF)[pool](claimsOf(receipt)) : null;
+  if (d != null) floors.set(String(d), { p: pool, r: receipt });
   if (floors.size > ANSWERS_KEPT) floors.delete(floors.keys().next().value ?? '');
   const had = answers.get(receipt);
   if (had?.asking) return had.asking;
