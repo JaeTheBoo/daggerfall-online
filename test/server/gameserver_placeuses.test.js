@@ -24,7 +24,7 @@ import { templeOf, TEMPLE_DATA } from '../../src/systems/guild/guildVariants.js'
 import { tavernDrink, tavernRefresh, DRINK_ALCOHOL } from '../../src/systems/survival/tavernMenu.js';
 import { maxFatigue, FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
 import { tamrielReady } from '../../game-server/src/serverTamriel.js';
-import { madeTown, madeBuildingType } from '../../game-server/src/madeBuildings.js';
+import { madeTown, madeBuilding, madeBuildingType } from '../../game-server/src/madeBuildings.js';
 import { arenaPixels } from '../../src/world/arenaPlaces.js';
 import { arenaPlaceId } from '../../src/world/arenaLocations.js';
 import { countryPlaceId, countryOrdinal } from '../../src/world/tamrielCountry.js';
@@ -199,7 +199,10 @@ function madeOf(/** @type {number[]} */ types, /** @type {number[]} */ ids) {
 
 test('places: past the Bay a made town’s temple heals its own and its tavern pours, as its page stands the town', { skip, timeout: 300_000 }, async () => {
   assert.equal(await tamrielReady(files), true, 'the continent stands');
-  const [temple, tavern] = madeOf([BUILDING_TYPES.Temple, BUILDING_TYPES.Tavern], (arenaPixels()?.stood ?? []).map(arenaPlaceId));
+  const [temple, tavern, hall] = madeOf([BUILDING_TYPES.Temple, BUILDING_TYPES.Tavern, BUILDING_TYPES.GuildHall], (arenaPixels()?.stood ?? []).map(arenaPlaceId));
+  // a guild hall's room carries its faction, as a Bay hall's block does
+  const faction = madeBuilding(files, hall)?.factionId;
+  assert.ok(Number.isInteger(faction) && buildingFactionOf(await interiorLevel(files, hall, ROOT)) === faction, `${hall} ${faction}`);
   // a country town's tavern, from the pixels round one its page rolls
   const near = [];
   for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) near.push(countryPlaceId(countryOrdinal(328 + dx, -179 + dy)));
@@ -240,7 +243,8 @@ test('places: a Mages Guild hall fills a Sorcerer member’s magicka under all; 
   const other = await hallOf((f) => f !== GUILD_FACTION_IDS.MagesGuild);
   const temple = await firstOf(BUILDING_TYPES.Temple);
   assert.ok(mages && other && temple, `${mages} ${other} ${temple}`);
-  assert.deepEqual([guildRecharges(magus(true)), guildRecharges(magus(false)), guildRecharges(pilgrim({ career: magus(true).career }))], [true, false, false]);
+  const fighter = pilgrim({ career: magus(true).career, guildMemberships: { mortal: { 41: { guild: 'FightersGuild', rank: 5, factionId: 41 } }, vampire: {} } });
+  assert.deepEqual([guildRecharges(magus(true)), guildRecharges(magus(false)), guildRecharges(pilgrim({ career: magus(true).career })), guildRecharges(fighter)], [true, false, false, false]);
   // the page's own rule reads the career's bit: a Sorcerer member is offered it, another career is not
   assert.deepEqual([freeMagickaRecharge(GUILDS.MagesGuild, { rank: 0 }, magus(true)), freeMagickaRecharge(GUILDS.MagesGuild, { rank: 0 }, magus(false))], [true, false]);
   for (const [key, sheet, told, kept] of [[mages, magus(true), true, true], [mages, magus(true), false, false], [temple, magus(true), true, false], [other, magus(true), true, false], [mages, magus(false), true, false]]) {
