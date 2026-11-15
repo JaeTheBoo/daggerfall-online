@@ -135,5 +135,18 @@ export function questRegardTold(quest, p, f, v) {
     .catch(() => null);
 }
 
+/**
+ * A `legal repute` line of `quest` that ran, told to the home: `v` the amount. Where the server holds the legal
+ * standing it gives the line the script names, and the next checkpoint says it.
+ * @param {any} quest @param {unknown} v
+ */
+export function questLawTold(quest, v) {
+  const h = home;
+  if (!h || typeof quest?.questName !== 'string' || !Number.isSafeInteger(v) || v === 0) return;
+  void Promise.resolve()
+    .then(() => h.session.quest({ k: 'law', s: quest.questName, v }))
+    .catch(() => null);
+}
+
 /** For the tests: the next roll's number the page holds, or null with no home. */
 export const _questRollNext = () => home?.n ?? null;

@@ -41,6 +41,8 @@ const NAME_RE = QUEST_NAME_RE;
 /** A person's symbol as a script's `change repute with` line names it, and the most such a line moves. */
 export const QUEST_SYMBOL_RE = /^[\w.-]{1,48}$/;
 export const QUEST_REGARD_MOST = 100;
+/** The most a script's `legal repute` line moves the legal standing (lawBook.js's room for a charge below). */
+export const QUEST_LEGAL_MOST = 1000;
 /** A questline's ending, as its sheet names it (systems/questlines/qlSheets.js). */
 export const QUEST_OUTCOME_RE = /^[\w-]{1,48}$/;
 const KEY_RE = /^([\w$-]{1,48})\|(-?\d{1,9})\|([\w$*-]{1,48})$/;
@@ -76,7 +78,7 @@ export function questKeyParts(key) {
  * A take: script `s`, roll `n`, held second `at`, gold `g` (symbol, minted, paid), pieces not yet packed `p` (symbol,
  * print, count), foe kinds `fo`, regard lines given `r`; of its play, each reward's steps `st`, the kinds slain `kt`,
  * its seat `tr`, `sb` and `sd` once sat in another building or a dungeon, gold claims kept for its steps `kc`, pieces kept for them `kq`. The book: seed `sd`, next roll `n`, takes `t`, ended keys `dn`, `ad`.
- * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number, fo?: number[], st?: Record<string, string[][]>, kt?: number[], tr?: string, sb?: 1, sd?: 1, r?: [string, number, number][], kc?: [string, string, number][], kq?: [string, any][] }} Take
+ * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number, fo?: number[], st?: Record<string, string[][]>, kt?: number[], tr?: string, sb?: 1, sd?: 1, r?: [string, number, number][], kc?: [string, string, number][], kq?: [string, any][], lg?: [number, number][], lk?: [number, string][] }} Take
  * @typedef {{ sd?: string, n?: number, ad?: 1, t?: Take[], dn?: string[] }} QuestBook
  */
 /** @param {unknown} v @returns {Take | null} */
@@ -102,6 +104,9 @@ function takeOf(v) {
   const r = (Array.isArray(o.r) ? o.r : [])
     .filter((e) => Array.isArray(e) && e.length === 3 && QUEST_SYMBOL_RE.test(e[0]) && regardOk(e[1]) && within(e[2], 1000))
     .slice(0, QUEST_ITEMS_MAX);
+  // a script's `legal repute` lines given by amount and how often, and the gains kept for the take's steps (questLegal.js)
+  const lg = (Array.isArray(o.lg) ? o.lg : []).filter((e) => Array.isArray(e) && e.length === 2 && legalOk(e[0]) && within(e[1], 1000)).slice(0, QUEST_ITEMS_MAX);
+  const lk = (Array.isArray(o.lk) ? o.lk : []).filter((e) => Array.isArray(e) && e.length === 2 && legalOk(e[0]) && e[0] > 0 && typeof e[1] === 'string' && e[1].length > 0 && e[1].length <= ROOM_MAX).slice(0, QUEST_ITEMS_MAX);
   return {
     s: o.s,
     n: o.n,
@@ -120,6 +125,8 @@ function takeOf(v) {
     ...(r.length ? { r: r.map((e) => /** @type {[string, number, number]} */ ([e[0], e[1], e[2]])) } : {}),
     ...(keptOf(o.kc).length ? { kc: keptOf(o.kc) } : {}),
     ...(keptPiecesOf(o.kq).length ? { kq: keptPiecesOf(o.kq) } : {}),
+    ...(lg.length ? { lg: lg.map((e) => /** @type {[number, number]} */ ([e[0], e[1]])) } : {}),
+    ...(lk.length ? { lk: lk.map((e) => /** @type {[number, string]} */ ([e[0], e[1]])) } : {}),
   };
 }
 /** `v` as the pieces a take keeps for its steps (questKeptPieces.js): symbol, the piece under the id it was answered.
@@ -186,13 +193,15 @@ export const questBookSeeded = (book, mint) => {
 /** What a page says of the questor's guild: its group, the character's rank in it and its power. @param {any} g */
 /** A script line's amount of regard: whole, never nothing. @param {unknown} v */
 const regardOk = (v) => Number.isSafeInteger(v) && v !== 0 && Math.abs(/** @type {number} */ (v)) <= QUEST_REGARD_MOST;
+/** A script's `legal repute` amount: whole, never nothing. @param {unknown} v */
+const legalOk = (v) => Number.isSafeInteger(v) && v !== 0 && Math.abs(/** @type {number} */ (v)) <= QUEST_LEGAL_MOST;
 const guildOk = (g) =>
   record(g) && within(g.gg, 1_000_000) && within(g.rk, QUEST_RANK_MOST) && within(g.pw, QUEST_POWER_MOST);
 /**
  * Whether `m` is a quest frame: its number and `take` (script `s`, roll `n`, the questor's faction `f`, its guild `g`
  * where the character is a member, the region's prices `rp`), `end` (script `s`, its success `ok`, a questline's
  * ending `o`) or `rep` (a `change repute with` line of script `s` that ran: person `p`, amount `v`, the faction `f` the
- * page's person stands in). @param {any} m
+ * page's person stands in), or `law` (a `legal repute` line of script `s` that ran, by `v`). @param {any} m
  */
 export const questFrameOk = (m) =>
   record(m) &&
@@ -200,6 +209,7 @@ export const questFrameOk = (m) =>
   NAME_RE.test(m.s) &&
   ((m.k === 'end' && (m.ok === undefined || m.ok === 0 || m.ok === 1) && (m.o === undefined || QUEST_OUTCOME_RE.test(m.o))) ||
     (m.k === 'rep' && QUEST_SYMBOL_RE.test(m.p) && regardOk(m.v) && within(m.f, 1_000_000) && m.f > 0) ||
+    (m.k === 'law' && legalOk(m.v)) ||
     (m.k === 'take' &&
       count(m.n) &&
       within(m.f, 1_000_000) &&

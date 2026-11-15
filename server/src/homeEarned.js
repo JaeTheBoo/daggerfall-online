@@ -9,6 +9,7 @@ import { flagsWith, keyOf } from '../../src/net/realm/claimBook.js';
 import { spoilFrameOk, spoilSlotsOf, spoilOpen, spoilDone, spoilTaken, spoilShown, spoilsTidied, spoilKillsHeard, spoilKillsSpent } from '../../src/net/realm/spoilBook.js';
 import { judgeOn } from './homeActs.js';
 import { spoilBookHeld, spoilBookSet, spoilJudged } from './homeSpoils.js';
+import { lawContracted } from './homeLegal.js';
 
 const saidHello = (/** @type {any} */ ws) => Boolean(ws?.deserializeAttachment?.()?.hello);
 /** The refusals the judge answers that no later ask changes. */
@@ -112,6 +113,8 @@ function earnedJudged(home, ws, m, mode, kept) {
       await home._keepLight();
       await home._arm();
       console.log(`spoils: ${h.id} ${mode} ${m.p} ${m.r} rolled at level ${level}: ${out.ls.length} things, ${out.sp.length} kill rows`);
+      // a bounty's contract betters its board's region's law, once, where the home holds the standing (homeLegal.js)
+      await lawContracted(home, h, m.p, out.rg);
     }
     asks?.delete(parkKey(m));
     const entry = spoilOpen(book, id);

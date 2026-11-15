@@ -193,12 +193,15 @@ test('BG1/ROAD-B: the bash flag is CLOSED - the input landed and both arms with 
   // :570-583 - "Classic makes a roll whether it is locked or not":
   // FailedRoll(25 - lock) ends the activation, and 10% of those are
   // noticed as the ATTEMPT.
-  assert.match(arm, /if \(isBash && !opened\) \{\n\s*if \(!dice100\(25 - lockValue, Math\.random\(\)\)\) \{/);
-  assert.match(arm, /CRIMES\.Attempted_Breaking_And_Entering/);
+  // Both arms are scenes/doorBash.js's (the server's rolls where it holds the law), the rule
+  // itself gsBashLaw.js bashRolled - read there; the host hands it the lock and the door and calls the watch once
+  const law = read('src/net/gsBashLaw.js');
+  assert.match(law, /if \(!opened && !dice100\(BASH_LOCK_BASE - lock, rand\(\)\)\) \{\n\s*return \{ open: false, crime: dice100\(BASH_NOTICE_CHANCE, rand\(\)\) \? CRIMES\.Attempted_Breaking_And_Entering : 0 \};/);
   // :621-627 - a flat 10% on a bash that DID open, and the full crime.
-  assert.match(arm, /if \(isBash && dice100\(10, Math\.random\(\)\)\) \{\n\s*setCrimeCommitted\(playerEntity, CRIMES\.Breaking_And_Entering\);/);
-  // both call the watch, through the host's one entry
-  assert.equal((arm.match(/host\.spawnCityGuards\?\.\(true\);/g) ?? []).length, 2);
+  assert.match(law, /return \{ open: true, crime: dice100\(BASH_NOTICE_CHANCE, rand\(\)\) \? CRIMES\.Breaking_And_Entering : 0 \};/);
+  assert.match(arm, /if \(isBash && !\(await doorBash\(\{ lock: lockValue, opened,/);
+  // the watch is called through the host's one entry
+  assert.equal((arm.match(/host\.spawnCityGuards\?\.\(true\);/g) ?? []).length, 1);
 });
 
 test('AUDIT 28 W6: the shop-quality HUD lines stay up for ShopQualityHUDDelay seconds (PlayerActivate :1382)', () => {

@@ -1,16 +1,17 @@
 // @ts-check
 // The law book: the crimes the home holds of a realm character where the server holds its legal standing
 // (`law:server`, ownedFields.js OWN_HELD_GROUPS). A crime the server saw is kept with the seat it was done at: a theft
-// its stock caught, a pocket its room saw fail, a blow on a watchman it holds. The court's acts (systems/courtActs.js)
-// try only a crime kept here, or a name the home holds below the watch's line, and the trial they open is kept here
-// until its plea, or until the character leaves its place and the home passes sentence. It rides the held clock as
-// `lb` (heldClock.js).
+// its stock caught, a pocket its room saw fail, a blow on a watchman it holds, a door's bash it noticed. The court's
+// acts (systems/courtActs.js) try only a crime kept here, or a name the home holds below the watch's line, and the
+// trial they open is kept here until its plea, or until the character leaves its place and the home passes sentence.
+// It rides the held clock as `lb` (heldClock.js).
 import { CRIMES } from '../../systems/crimes.js';
 import { REGION_NAMES } from '../../formats/mapsTables.js';
 
-/** The crimes the server sees, the lightest first: a graver one takes the place of the one kept, a lighter one does not.
+/** The crimes the server sees, the lightest first by the court's base penalty (court.js BASE_PENALTY): a graver one
+ *  takes the place of the one kept, a lighter one does not. A door's bash (seatBash.js) is the two breakings in.
  *  @type {readonly number[]} */
-export const LAW_CRIMES = Object.freeze([CRIMES.Pickpocketing, CRIMES.Theft, CRIMES.Assault, CRIMES.Murder]);
+export const LAW_CRIMES = Object.freeze([CRIMES.Pickpocketing, CRIMES.Theft, CRIMES.Attempted_Breaking_And_Entering, CRIMES.Breaking_And_Entering, CRIMES.Assault, CRIMES.Murder]);
 /** The crimes a court may try: the ones the server sees, and the watch's own charge on a name it knows.
  *  @type {readonly number[]} */
 export const TRIED_CRIMES = Object.freeze([...LAW_CRIMES, CRIMES.Criminal_Conspiracy]);

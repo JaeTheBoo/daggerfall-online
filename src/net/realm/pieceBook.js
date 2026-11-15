@@ -631,6 +631,8 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
           back.push({ ...it });
         }
       }
+      // the theft's mark the home holds stays: a page may mark a piece stolen, never clear it (stolenSeized.js)
+      if (mine?.stolen === true && record(list[i]) && list[i].stolen !== true) list[i].stolen = true;
       seen.add(id);
       // a piece offered that stands in the save again was taken back
       offered.delete(id);

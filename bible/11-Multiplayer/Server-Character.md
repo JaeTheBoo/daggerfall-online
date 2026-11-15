@@ -1869,8 +1869,8 @@ the commit that holds it lets it go.
 **The law held.** Under `law:server` the legal standing (`legalRep`) is the server's. The home keeps a law book on
 the held clock (`lb`, `src/net/realm/lawBook.js`, `server/src/homeLaw.js`): the crime the server saw, with the town
 seat it was done at. A graver crime takes a lighter one's place. A theft the stock caught is the home's own sight. A
-townsperson's pocket that failed, a blow on a watchman the game server holds and his death are the game server's
-`crime` events (`game-server/src/seatCrimes.js`). A crime clears at a release, on a journey, and when the character
+townsperson's pocket that failed, a door's bash it noticed, a blow on a watchman the game server holds and his death
+are the game server's `crime` events (`game-server/src/seatCrimes.js`). A crime clears at a release, on a journey, and when the character
 sits down in another place. A crime on the road is none.
 
 **The court held.** The court is two judged money acts (`src/systems/courtActs.js`). `arrest` charges the crime kept,
@@ -1899,9 +1899,35 @@ court's banishment ends on the world's calendar. The watch's fine, a temple's pe
 banishment the save carries stands beside the book's. Each week of the world's calendar gives a standing below zero
 a point back at the home's fold, as an absence does.
 
-**What the law held leaves.** A crime only the page sees (a townsperson struck, a door forced) is not tried, as the
-game server holds no townsfolk and rolls no bash. A quest's legal repute, raids, contracts, road reports, a loan's
-default and the court's confiscation of stolen goods still move only on the page, so the group stays off.
+**The law's other movers.** Each is a cause the server knows, and the judge moves the standing by the page's own
+rule on the home's save (`server/src/homeLegal.js`, `game-server/src/legalStood.js`). A quest script's `legal repute`
+line the page says ran is given for a take the home holds, no more often than the script says it, in the region of
+the newest seat. A penalty is charged at once. A gain waits on the take until the server holds its steps, then is
+given (`src/net/realm/questLegal.js`). A bounty the game server's kills earned gives its board's region two points,
+once. A raid's cleanse the town cell credited gives +5, once a raid. A loan the boot defaults is charged once.
+
+**The court's confiscation.** A guilty exit, the court's or the home's own sentence, takes every stolen piece of
+the home's save, pack and Materials Bag, by the page's own rule (`src/net/realm/stolenSeized.js`,
+`server/src/homeLaw.js` `lawSeized`). A worn piece goes with its slot. The lit light stays on its own record, and the
+bag's goods go in the pack when no bag is left. The page is told the ids dropped as numbered changes. The theft's
+mark the home holds stays through a checkpoint: a page may mark a piece stolen, never clear it. A counter's piece the
+stock judged stolen is marked at the home whatever the page sent.
+
+**A door bashed.** Where the server holds the law and its game server runs the street, a weapon's swing at a
+building's front door is a `deed` `bs` (`src/net/gsBashLaw.js`, `src/scenes/doorBash.js`). The game server rolls DFU's
+two arms on its own dice (`game-server/src/seatBash.js`): `FailedRoll(25 - lock)` on a door not standing open, a
+failure noticed 10 in 100 as Attempted Breaking and Entering; a door that gave or stood open noticed 10 in 100 as
+Breaking and Entering, unless a shop's quality box defers the roll. The crime noticed is a `crime` event, and the
+court tries it.
+
+The door must be one the street's files hold. Its lock and kind are read off MAPS.BSA where the
+classic file draws the whole town (`frontDoors.js` `frontDoorLock`); in a town a pack lays, the page's lock is used.
+The page shows the answer, and no answer is a swing that did nothing. Elsewhere the page rolls both arms.
+
+**What the law held leaves.** A crime only the page sees (a townsperson struck) is not tried, as the game server
+holds no townsfolk. A town held in a raid (+3 more) and road reports at sea still move
+only on the page, so the group stays off. A cupboard's, a caravan's or a ship's stolen piece is marked by the page
+alone, and a stack carries no id, so its mark is the page's word.
 
 ## The switches
 

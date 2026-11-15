@@ -48,6 +48,7 @@ import { liveStat, FATIGUE_LOSS } from '../statMods.js';   // Q5: WhenAttributeL
 import { CRIMES } from '../court.js';   // Q5: SetPlayerCrime's enum
 import { makeItemPermanent } from './item.js';
 import { questRegardTold } from '../questHome.js'; // a line of regard told to the character's home, which gives it
+import { questLawTold } from '../questHome.js'; // and a line of legal repute, which the home gives where it holds the law
 import { isGoldPieces } from '../inventory.js';   // E4: GetItem's IsOfTemplate(Currency, Gold_pieces) test, one spelling
 import { QUEST_MESSAGES } from './quest.js';
 import { customParseInt, isPlayerAtBuildingType, isPlayerAtDungeonType, MARKER_PREFERENCE } from './place.js';
@@ -1406,6 +1407,7 @@ export class LegalRepute extends ActionTemplate {
   }
   update(_caller) {
     this.parentQuest.hooks?.changeLegalRep?.(this.amount);
+    questLawTold(this.parentQuest, this.amount);
     this.setComplete();
   }
 }

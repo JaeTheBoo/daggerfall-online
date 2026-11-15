@@ -373,7 +373,7 @@
   {
     "name": "COURT-warning-not-asked",
     "file": "src/scenes/arrestFlow.js",
-    "old": "    if (lawAskHeld() && !beast && !playerEntity.haveShownSurrenderDialogue && warnsFirst() && warnRefused !== crimeId() && WARNABLE_CRIMES.includes(crimeId())) return heldWarn();\n",
+    "old": "    if (lawAskHeld() && !beast && !playerEntity.haveShownSurrenderDialogue && warnsFirst() && warnRefused !== warnKey() && WARNABLE_CRIMES.includes(crimeId())) return heldWarn();\n",
     "new": "",
     "tests": [
       "test/systems/lawheld.test.js"
@@ -382,7 +382,7 @@
   {
     "name": "COURT-warning-asked-again",
     "file": "src/scenes/arrestFlow.js",
-    "old": "      tried: () => { warnAsking = false; warnRefused = crime; },\n",
+    "old": "      tried: () => { warnAsking = false; warnRefused = key; },\n",
     "new": "      tried: () => { warnAsking = false; },\n",
     "tests": [
       "test/systems/lawheld.test.js"
@@ -494,6 +494,330 @@
     "new": "  }\n  say(",
     "tests": [
       "test/scenes/courtheld.test.js"
+    ]
+  },
+  {
+    "name": "COURT-legal-count-not-read",
+    "file": "game-server/src/legalStood.js",
+    "old": "  if (!lines || legalLinesOf(lines, q.v) <= q.c) return false;\n",
+    "new": "  if (!lines) return false;\n",
+    "tests": [
+      "test/server/homelegal.test.js"
+    ]
+  },
+  {
+    "name": "COURT-legal-region-not-read",
+    "file": "game-server/src/legalStood.js",
+    "old": "  changeLegalRep(player, region, q.v);\n",
+    "new": "  changeLegalRep(player, 0, q.v);\n",
+    "tests": [
+      "test/server/homelegal.test.js"
+    ]
+  },
+  {
+    "name": "COURT-contract-not-given",
+    "file": "game-server/src/legalStood.js",
+    "old": "  if (a.ct !== undefined && regionOk(a.ct)) rewardContract(player, a.ct);\n",
+    "new": "",
+    "tests": [
+      "test/server/homelegal.test.js"
+    ]
+  },
+  {
+    "name": "COURT-raid-not-given",
+    "file": "game-server/src/legalStood.js",
+    "old": "  if (a.rd !== undefined && regionOk(a.rd)) raidLegal(player, a.rd);\n",
+    "new": "",
+    "tests": [
+      "test/server/homelegal.test.js"
+    ]
+  },
+  {
+    "name": "COURT-default-not-charged",
+    "file": "game-server/src/legalStood.js",
+    "old": "  for (const r of Array.isArray(a.df) ? a.df.filter(regionOk) : []) lowerRepForCrime(player, r, CRIMES.LoanDefault);\n",
+    "new": "",
+    "tests": [
+      "test/server/homelegal.test.js"
+    ]
+  },
+  {
+    "name": "COURT-legal-nothing-moved-given",
+    "file": "game-server/src/legalStood.js",
+    "old": "  if (JSON.stringify(player.legalRep) === before) return { status: 200, body: REFUSED, k: LEGAL_KIND, id, refused: true };\n",
+    "new": "",
+    "tests": [
+      "test/server/homelegal.test.js"
+    ]
+  },
+  {
+    "name": "COURT-quest-take-not-read",
+    "file": "server/src/homeLegal.js",
+    "old": "  if (!take) return { book, why: 'take' };\n",
+    "new": "",
+    "tests": [
+      "test/server/homelegal.test.js"
+    ]
+  },
+  {
+    "name": "COURT-quest-steps-not-read",
+    "file": "server/src/homeLegal.js",
+    "old": "  if (m.v > 0 && !questStepsDone(take, '*', rooms)) return { book: questLegalKept(book, take, m.v, at), why: null };\n",
+    "new": "",
+    "tests": [
+      "test/server/homelegal.test.js"
+    ]
+  },
+  {
+    "name": "COURT-quest-kept-not-paid",
+    "file": "server/src/homeLegal.js",
+    "old": "      text = r.text;\n",
+    "new": "",
+    "tests": [
+      "test/server/homelegal.test.js"
+    ]
+  },
+  {
+    "name": "COURT-raid-given-twice",
+    "file": "server/src/homeLegal.js",
+    "old": "  if (!lawHeld() || done.includes(key)) return true;\n",
+    "new": "  if (!lawHeld()) return true;\n",
+    "tests": [
+      "test/server/homelegal.test.js"
+    ]
+  },
+  {
+    "name": "COURT-default-rise-not-read",
+    "file": "server/src/homeLegal.js",
+    "old": "  const df = now.flatMap((a, r) => (a?.hasDefaulted === true && was[r]?.hasDefaulted !== true ? [r] : []));\n",
+    "new": "  const df = now.flatMap((a, r) => (a?.hasDefaulted === true ? [r] : []));\n",
+    "tests": [
+      "test/server/homelegal.test.js"
+    ]
+  },
+  {
+    "name": "COURT-quest-count-not-kept",
+    "file": "src/net/realm/questLegal.js",
+    "old": "  withTake(book, take, (t) => ({ ...t, lg: [...(t.lg ?? []).filter((e) => e[0] !== v), [v, questLegalGiven(t, v) + 1]] }));\n",
+    "new": "  withTake(book, take, (t) => t);\n",
+    "tests": [
+      "test/server/homelegal.test.js"
+    ]
+  },
+  {
+    "name": "COURT-quest-kept-not-cleared",
+    "file": "src/net/realm/questLegal.js",
+    "old": "    delete t.lk;\n",
+    "new": "",
+    "tests": [
+      "test/server/homelegal.test.js"
+    ]
+  },
+  {
+    "name": "COURT-seized-bag-not-swept",
+    "file": "src/net/realm/stolenSeized.js",
+    "old": "  for (const key of ['items', 'bagItems']) {\n",
+    "new": "  for (const key of ['items']) {\n",
+    "tests": [
+      "test/server/homeseized.test.js"
+    ]
+  },
+  {
+    "name": "COURT-seized-light-not-kept",
+    "file": "src/net/realm/stolenSeized.js",
+    "old": "      else if (key === 'items' && lit > i) save.lightSourceIndex = lit - 1;\n",
+    "new": "",
+    "tests": [
+      "test/server/homeseized.test.js"
+    ]
+  },
+  {
+    "name": "COURT-seized-torch-left-lit",
+    "file": "src/net/realm/stolenSeized.js",
+    "old": "      if (key === 'items' && lit === i) save.lightSourceIndex = -1;\n",
+    "new": "      if (key === 'items' && lit === i) save.lightSourceIndex = lit;\n",
+    "tests": [
+      "test/server/homeseized.test.js"
+    ]
+  },
+  {
+    "name": "COURT-seized-exit-not-read",
+    "file": "server/src/homeLaw.js",
+    "old": "  if (!lawHeld() || !GUILTY_EXITS.includes(cr?.o)) return null;\n",
+    "new": "  if (!lawHeld()) return null;\n",
+    "tests": [
+      "test/server/homeseized.test.js"
+    ]
+  },
+  {
+    "name": "COURT-seized-page-not-told",
+    "file": "server/src/characterHome.js",
+    "old": "        for (const ch of seized) this._tell({ t: 'own', ...ch });\n",
+    "new": "",
+    "tests": [
+      "test/server/homeseized.test.js"
+    ]
+  },
+  {
+    "name": "COURT-sentence-takes-nothing",
+    "file": "server/src/homeSentence.js",
+    "old": "  const seized = home._seized(h, next, r.cr);\n",
+    "new": "  const seized = [];\n",
+    "tests": [
+      "test/server/homeseized.test.js"
+    ]
+  },
+  {
+    "name": "COURT-stolen-mark-cleared",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      if (mine?.stolen === true && record(list[i]) && list[i].stolen !== true) list[i].stolen = true;\n",
+    "new": "",
+    "tests": [
+      "test/server/homeseized.test.js"
+    ]
+  },
+  {
+    "name": "COURT-shoplift-not-marked",
+    "file": "server/src/homeTheft.js",
+    "old": "    a.it.stolen = true;\n",
+    "new": "",
+    "tests": [
+      "test/server/homeseized.test.js"
+    ]
+  },
+  {
+    "name": "COURT-bash-lock-not-bounded",
+    "file": "src/net/gsBashLaw.js",
+    "old": "  if (!count(lv) || lv > DEED_LOCK_MOST) return null;\n",
+    "new": "  if (!count(lv)) return null;\n",
+    "tests": [
+      "test/server/doorbash.test.js"
+    ]
+  },
+  {
+    "name": "COURT-bash-box-not-read",
+    "file": "src/net/gsBashLaw.js",
+    "old": "  if (deferred) return { open: true, crime: 0 };\n",
+    "new": "",
+    "tests": [
+      "test/server/doorbash.test.js"
+    ]
+  },
+  {
+    "name": "COURT-bash-attempt-unnoticed",
+    "file": "src/net/gsBashLaw.js",
+    "old": "    return { open: false, crime: dice100(BASH_NOTICE_CHANCE, rand()) ? CRIMES.Attempted_Breaking_And_Entering : 0 };\n",
+    "new": "    return { open: false, crime: 0 };\n",
+    "tests": [
+      "test/server/doorbash.test.js"
+    ]
+  },
+  {
+    "name": "COURT-bash-door-not-proved",
+    "file": "game-server/src/seatBash.js",
+    "old": "  const held = !!room.level?.field && frontDoorHeld(room.level, d.m);\n",
+    "new": "  const held = !!room.level?.field;\n",
+    "tests": [
+      "test/server/doorbash.test.js"
+    ]
+  },
+  {
+    "name": "COURT-bash-server-lock-not-read",
+    "file": "game-server/src/seatBash.js",
+    "old": "  const lock = read ? read.lock : d.lv;\n",
+    "new": "  const lock = d.lv;\n",
+    "tests": [
+      "test/server/doorbash.test.js"
+    ]
+  },
+  {
+    "name": "COURT-bash-box-read-on-a-house",
+    "file": "game-server/src/seatBash.js",
+    "old": "  const deferred = d.g === 1 && (read ? read.shop : true);\n",
+    "new": "  const deferred = d.g === 1;\n",
+    "tests": [
+      "test/server/doorbash.test.js"
+    ]
+  },
+  {
+    "name": "COURT-bash-crime-not-told",
+    "file": "game-server/src/seatBash.js",
+    "old": "  if (r.crime) tellCrime(seat, r.crime);\n",
+    "new": "",
+    "tests": [
+      "test/server/doorbash.test.js"
+    ]
+  },
+  {
+    "name": "COURT-bash-pack-grid-not-read",
+    "file": "game-server/src/frontDoors.js",
+    "old": "    if (!grid || x >= grid.width || y >= grid.height || !sameGrid(files, location, packRow(files, region, towns[0]))) return null;\n",
+    "new": "    if (!grid || x >= grid.width || y >= grid.height) return null;\n",
+    "tests": [
+      "test/server/doorbash.test.js"
+    ]
+  },
+  {
+    "name": "COURT-bash-quality-not-halved",
+    "file": "game-server/src/frontDoors.js",
+    "old": "    return b ? { lock: buildingLockValue(b.quality), shop: isShop(b.buildingType) } : null;\n",
+    "new": "    return b ? { lock: b.quality, shop: isShop(b.buildingType) } : null;\n",
+    "tests": [
+      "test/server/doorbash.test.js"
+    ]
+  },
+  {
+    "name": "COURT-bash-answer-not-shown",
+    "file": "src/scenes/doorBash.js",
+    "old": "    if (a?.noticed) noticed(a.open ? CRIMES.Breaking_And_Entering : CRIMES.Attempted_Breaking_And_Entering);\n",
+    "new": "",
+    "tests": [
+      "test/server/doorbash.test.js"
+    ]
+  },
+  {
+    "name": "COURT-bash-page-rolls-where-served",
+    "file": "src/scenes/doorBash.js",
+    "old": "    return a?.open === true;\n",
+    "new": "    if (a) return a.open === true;\n",
+    "tests": [
+      "test/server/doorbash.test.js"
+    ]
+  },
+  {
+    "name": "COURT-bash-law-not-read",
+    "file": "src/scenes/doorBash.js",
+    "old": "export const bashServed = () => groupHeld('law') && deedServed();\n",
+    "new": "export const bashServed = () => deedServed();\n",
+    "tests": [
+      "test/server/doorbash.test.js"
+    ]
+  },
+  {
+    "name": "COURT-breaking-in-not-kept",
+    "file": "src/net/realm/lawBook.js",
+    "old": "export const LAW_CRIMES = Object.freeze([CRIMES.Pickpocketing, CRIMES.Theft, CRIMES.Attempted_Breaking_And_Entering, CRIMES.Breaking_And_Entering, CRIMES.Assault, CRIMES.Murder]);\n",
+    "new": "export const LAW_CRIMES = Object.freeze([CRIMES.Pickpocketing, CRIMES.Theft, CRIMES.Assault, CRIMES.Murder]);\n",
+    "tests": [
+      "test/server/doorbash.test.js"
+    ]
+  },
+  {
+    "name": "COURT-warning-refused-by-crime-alone",
+    "file": "src/scenes/arrestFlow.js",
+    "old": "  const warnKey = () => `${region()}:${crimeId()}`;\n",
+    "new": "  const warnKey = () => `${crimeId()}`;\n",
+    "tests": [
+      "test/systems/lawheld.test.js"
+    ]
+  },
+  {
+    "name": "COURT-temple-late-not-shown",
+    "file": "src/systems/lawHeld.js",
+    "old": "  doAct(entity, k, {}, { half: none, shown: () => true, onLate: (out) => done(out) }).then(done, () => answer([lineBox('')]));\n",
+    "new": "  doAct(entity, k, {}, { half: none, shown: () => true, onLate: () => false }).then(done, () => answer([lineBox('')]));\n",
+    "tests": [
+      "test/systems/lawheld.test.js"
     ]
   }
 ]

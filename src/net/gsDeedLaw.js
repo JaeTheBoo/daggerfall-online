@@ -4,8 +4,10 @@
 //   pp  a pocket: `m` the page's mark for a person, or `i` a held foe (`xs` a rest's); `q` its answer's number
 //   tk  a question in a tone: `m` the person, `c` the conversation's number, `o` the tone (0 polite, 2 blunt)
 //   pl  a Not Guilty plea: `c` the court's number, `o` 0 debate (Etiquette) or 2 lie (Streetwise)
-//   dr  a front door's lock opened: `m` the door, `sn` the picks that snapped on it
+//   dr  a front door's lock opened: `m` the door, `sn` the picks that snapped on it (`bs`, below, the door bashed)
 //   tg  a held foe met the player first (only its page sees it detect): `i` the foe (`xs` a rest's), `q` its answer
+
+import { readGsBash } from './gsBashLaw.js';
 
 import { CREATE_ITEM_ROWS } from '../systems/createItemRows.js';
 
@@ -39,6 +41,7 @@ const uidsOk = (u) => Array.isArray(u) && u.length >= 1 && u.length <= DEED_IDEN
 export function readGsDeed(frame) {
   if (frame?.k === DEED_CONJURE) return count(frame.x) && frame.x < CREATE_ITEM_ROWS.length ? { k: DEED_CONJURE, q: 0, x: frame.x } : null;
   if (frame?.k === DEED_IDENTIFY) return uidsOk(frame.u) ? { k: DEED_IDENTIFY, q: 0, u: [...frame.u] } : null;
+  if (frame?.k === 'bs') return readGsBash(frame);
   if (!frame || typeof frame !== 'object' || !DEED_KINDS.includes(frame.k)) return null;
   const q = frame.q === undefined ? 0 : frame.q;
   if (!count(q)) return null;

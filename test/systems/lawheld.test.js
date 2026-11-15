@@ -129,6 +129,42 @@ test('a temple\'s penance and pardon where the home holds the standing: asked, t
   assert.deepEqual([isBanished(c, REGION, 9000), c.goldPieces], [true, 10_000]);
 });
 
+test("a temple's answer that comes after the ask timed out is still the home's: the window shows it, the points and counts land, a pardon lifts the page's banishment (mutants: the late answer not shown)", async (t) => {
+  t.after(free);
+  /** A home that times out first, then answers `r` late, as a session settles a slow home. */
+  const slow = (/** @type {any} */ p, /** @type {string} */ k, /** @type {any} */ r) => {
+    const home = { lost: false, ca: 0, asked: /** @type {any[]} */ ([]),
+      async act(/** @type {string} */ kind, /** @type {any} */ a, /** @type {any} */ settle) {
+        home.asked.push({ k: kind, a });
+        setImmediate(() => {
+          placeChange(p, r.own);
+          home.ca = r.own.n;
+          settle(r, true);
+        });
+        return settle({ ok: false, why: 'timeout', text: 'The realm is slow to answer.' }, false);
+      } };
+    holdGroups(['law']);
+    setActHome(home, p);
+    return home;
+  };
+  const p = charged();
+  slow(p, 'penance', { ok: true, set: { legalRep: { [REGION]: -15 } }, own: { c: -200, n: 1 }, cr: { o: 'penance', f: 200, rg: REGION, x: 5, n: 3 } });
+  const win = temple(p);
+  win.input('KeyY');
+  await tick();
+  assert.match(words(win), /Your penance is accepted \(\+5\)\./, 'the late answer shown');
+  assert.deepEqual([p.goldPieces, p.legalRep[REGION], standingOf(p).penance[REGION]], [10_000 - 200, -15, 3]);
+  assert.equal(getReputation(p.factionRep, PEOPLE), -10 + 3);
+  const b = { ...charged(), legalRep: { [REGION]: 0 } };
+  banish(b, REGION, 9000);
+  slow(b, 'pardon', { ok: true, own: { c: -2500, n: 1 }, cr: { o: 'pardoned', f: 2500, rg: REGION, n: 1 } });
+  const pw = temple(b);
+  pw.input('KeyY');
+  await tick();
+  assert.match(words(pw), /You are pardoned\./);
+  assert.deepEqual([isBanished(b, REGION, 9000), standingOf(b).pardons[REGION], b.goldPieces], [false, 1, 10_000 - 2500]);
+});
+
 const talkHost = () => createTownTalk({
   renderer: { uploadTexture: () => ({}) }, canvas: { width: 640, height: 400 },
   fetchBytes: async () => { throw new Error('this pin loads no ARENA2'); },
@@ -166,6 +202,25 @@ test('the watch\'s warning where the home holds the standing: the home says whet
   assert.match(Y.townTalk.overlay.lines.join(' '), /surrender/i, 'the watch\'s box');
   assert.deepEqual(no.asked.map((q) => q.k), ['arrest'], 'asked once');
   assert.equal(blows, 0);
+});
+
+test("a warning the home refused in one region is not the refusal of another's: the same crime done there is asked again (mutants: the refusal kept by its crime alone)", async (t) => {
+  t.after(free);
+  const X = pocketed();
+  let at = 17;
+  const player = X.player;
+  const flow = createArrestFlow({ townTalk: X.townTalk, playerEntity: player, regionIndex: () => at, guildRankOf: () => null, warnsFirst: () => true,
+    rolls: () => { throw new Error('the page rolled a court the home holds'); }, advanceDays: () => {}, advanceMinutes: () => {}, say: () => {} });
+  const home = hold(player, { arrest: (a) => (a.wa === 1 ? { ok: false, why: 'refused', text: '' } : null) });
+  flow.onGuardHit(5, () => {});
+  await tick();
+  at = 18;
+  flow.onGuardHit(5, () => {});
+  await tick();
+  assert.deepEqual(home.asked.map((q) => [q.k, q.a.wa]), [['arrest', 1], ['arrest', 1]], 'asked again in the other region');
+  assert.equal(player.haveShownSurrenderDialogue, false, 'no box yet');
+  flow.onGuardHit(5, () => {});
+  assert.match(X.townTalk.overlay.lines.join(' '), /surrender/i, "the box, once the home refused this region's too");
 });
 
 test('a banishment the home\'s court passed runs to the home\'s end on the page, so the watch and the priest read the home\'s term (mutants: the page\'s own term kept)', async (t) => {
