@@ -18749,7 +18749,6 @@
    "casual_dress_plated",
    "casual_pants",
    "challenger_straps",
-   "champion_straps",
    "coif",
    "coif_neck",
    "collar",
@@ -18816,7 +18815,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -18998,7 +18996,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "be984b07b23c": []
+  "be984b07b23c": [
+   "champion_straps",
+   "formal_cloak_skirted"
+  ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
