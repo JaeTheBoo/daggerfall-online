@@ -1,6 +1,12 @@
 {
  "attack_axe": {
-  "721ec7148ab1": [],
+  "721ec7148ab1": [
+   "coif_neck",
+   "formal_cloak_skirted",
+   "slung_shield_buckler_steel",
+   "slung_shield_tower_orcish",
+   "warhammer_elven"
+  ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -60,7 +66,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -133,7 +138,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -328,7 +332,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -358,7 +361,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -398,7 +400,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -457,7 +458,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -520,7 +520,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -720,10 +719,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "94050953c0b3": []
+  "94050953c0b3": [
+   "coif_neck",
+   "formal_cloak_skirted"
+  ]
  },
  "attack_sword": {
-  "bd396df9966b": [],
+  "bd396df9966b": [
+   "coif_neck",
+   "formal_cloak_skirted"
+  ],
   "eeef87aae44e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -772,7 +777,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -845,7 +849,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -1102,7 +1105,9 @@
   ]
  },
  "beg": {
-  "0c5a2a4d71d6": [],
+  "0c5a2a4d71d6": [
+   "formal_cloak_skirted"
+  ],
   "c600a45f11ad": [
    "belt",
    "boots",
@@ -1115,7 +1120,6 @@
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "hair_braid",
@@ -1147,7 +1151,10 @@
   ]
  },
  "block": {
-  "4bc4bf9eb9a9": [],
+  "4bc4bf9eb9a9": [
+   "coif_neck",
+   "formal_cloak_skirted"
+  ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1196,7 +1203,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -1269,7 +1275,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -1538,7 +1543,13 @@
   ]
  },
  "bow": {
-  "7ee6c56825c3": [],
+  "7ee6c56825c3": [
+   "bow_long_mithril",
+   "coif_neck",
+   "formal_cloak_skirted",
+   "slung_shield_buckler_steel",
+   "slung_shield_tower_orcish"
+  ],
   "f2103e76977f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1573,7 +1584,6 @@
    "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
-   "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
@@ -1608,7 +1618,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
@@ -1677,7 +1686,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -1861,7 +1869,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -1891,7 +1898,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -1932,7 +1938,10 @@
   ]
  },
  "braceready": {
-  "a5323fbaadd4": [],
+  "a5323fbaadd4": [
+   "coif_neck",
+   "formal_cloak_skirted"
+  ],
   "cac0799deecd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1981,7 +1990,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -2044,7 +2052,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -2265,7 +2272,13 @@
   ]
  },
  "bracerun": {
-  "d86bc5c5894d": [],
+  "d86bc5c5894d": [
+   "coif_neck",
+   "formal_cloak_skirted",
+   "sheath_bow_long_daedric",
+   "slung_shield_buckler_steel",
+   "slung_shield_tower_orcish"
+  ],
   "ee813d5095cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2314,7 +2327,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -2377,7 +2389,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -2537,7 +2548,6 @@
    "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
-   "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
@@ -2649,7 +2659,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -2679,7 +2688,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -2720,7 +2728,10 @@
   ]
  },
  "braceshot": {
-  "34ea586bcbed": [],
+  "34ea586bcbed": [
+   "coif_neck",
+   "formal_cloak_skirted"
+  ],
   "e87747f68c34": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2769,7 +2780,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -2832,7 +2842,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -3053,7 +3062,9 @@
   ]
  },
  "bracewalk": {
-  "595256e52960": [],
+  "595256e52960": [
+   "coif_neck"
+  ],
   "9c667722981c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3102,7 +3113,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -3445,7 +3455,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -3792,7 +3801,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -3801,10 +3809,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f659c465e880": []
+  "f659c465e880": [
+   "coif_neck",
+   "warhammer_elven"
+  ]
  },
  "breathe_bow": {
-  "d6666a1ae54d": [],
+  "d6666a1ae54d": [
+   "bow_long_mithril",
+   "coif_neck"
+  ],
   "e2e189d5420a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3838,7 +3852,6 @@
    "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
-   "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
@@ -3873,7 +3886,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
@@ -4134,7 +4146,9 @@
   ]
  },
  "carry": {
-  "1ac93e583748": [],
+  "1ac93e583748": [
+   "prop_yoke"
+  ],
   "2e2d3136d68f": [
    "belt",
    "boots",
@@ -4167,7 +4181,6 @@
    "plain_robes_hooded_drape",
    "priestess_robes",
    "priestess_robes_drape",
-   "prop_yoke",
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
@@ -4227,7 +4240,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -4445,7 +4457,6 @@
    "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
-   "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
@@ -4557,7 +4568,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -4587,7 +4597,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -4628,7 +4637,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d374dc3b2496": []
+  "d374dc3b2496": [
+   "coif_neck",
+   "sheath_bow_long_daedric",
+   "slung_shield_buckler_steel",
+   "slung_shield_tower_orcish"
+  ]
  },
  "charm": {
   "36530c59e27e": [
@@ -4677,7 +4691,10 @@
   "f2ceb88f3f6b": []
  },
  "chop": {
-  "22c3e1a03739": [],
+  "22c3e1a03739": [
+   "coif_neck",
+   "warhammer_elven"
+  ],
   "9bffab3d669e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4737,7 +4754,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -5084,7 +5100,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -5095,7 +5110,12 @@
   ]
  },
  "climb": {
-  "7853f773f540": [],
+  "7853f773f540": [
+   "coif_neck",
+   "sheath_bow_long_daedric",
+   "slung_shield_buckler_steel",
+   "slung_shield_tower_orcish"
+  ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5144,7 +5164,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -5362,7 +5381,6 @@
    "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
-   "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
@@ -5474,7 +5492,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -5504,7 +5521,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -5607,7 +5623,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -5887,7 +5902,6 @@
    "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
-   "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
@@ -5999,7 +6013,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -6029,7 +6042,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -6105,7 +6117,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -6114,7 +6125,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c9cd1cb3fa1": []
+  "9c9cd1cb3fa1": [
+   "coif_neck",
+   "sheath_bow_long_daedric",
+   "slung_shield_buckler_steel",
+   "slung_shield_tower_orcish",
+   "warhammer_elven"
+  ]
  },
  "crouch_walk": {
   "a3820ae6be25": [
@@ -6176,7 +6193,6 @@
    "casual_pants",
    "challenger_straps",
    "champion_straps",
-   "coif_neck",
    "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
@@ -6456,7 +6472,6 @@
    "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
-   "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
@@ -6568,7 +6583,6 @@
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
-   "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
@@ -6598,7 +6612,6 @@
    "slung_shield_tower_elven",
    "slung_shield_tower_iron",
    "slung_shield_tower_mithril",
-   "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
@@ -6674,7 +6687,6 @@
    "warhammer_daedric",
    "warhammer_dwarven",
    "warhammer_ebony",
-   "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
    "warhammer_orcish",
@@ -6683,7 +6695,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fcdcfc6301cf": []
+  "fcdcfc6301cf": [
+   "coif_neck",
+   "sheath_bow_long_daedric",
+   "slung_shield_buckler_steel",
+   "slung_shield_tower_orcish",
+   "warhammer_elven"
+  ]
  },
  "dance": {
   "194280081d0e": [],
@@ -6730,7 +6748,9 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "formal_cloak_skirted"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6899,7 +6919,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -7341,7 +7360,9 @@
   ]
  },
  "drink": {
-  "c2b3569358ad": [],
+  "c2b3569358ad": [
+   "formal_cloak_skirted"
+  ],
   "cfb1951fe70d": [
    "belt",
    "boots",
@@ -7354,7 +7375,6 @@
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "hair_braid",
@@ -7554,7 +7574,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -7994,7 +8013,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "formal_cloak_skirted"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
@@ -8009,7 +8030,6 @@
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "hair_braid",
@@ -8038,7 +8058,9 @@
    "tights",
    "vest"
   ],
-  "a7dd9e873ceb": []
+  "a7dd9e873ceb": [
+   "formal_cloak_skirted"
+  ]
  },
  "guard": {
   "3392db89e4ae": [
@@ -8162,7 +8184,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -8430,7 +8451,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "48698fee878d": []
+  "48698fee878d": [
+   "formal_cloak_skirted"
+  ]
  },
  "gunready": {
   "0338ce357503": [
@@ -8544,7 +8567,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -8735,10 +8757,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "73fe240fde53": []
+  "73fe240fde53": [
+   "formal_cloak_skirted"
+  ]
  },
  "gunreload": {
-  "7f7c811c7bc3": [],
+  "7f7c811c7bc3": [
+   "formal_cloak_skirted"
+  ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8850,7 +8876,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -9043,7 +9068,9 @@
   ]
  },
  "gunrun": {
-  "7cbaf511a6cb": [],
+  "7cbaf511a6cb": [
+   "formal_cloak_skirted"
+  ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9155,7 +9182,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -9470,7 +9496,9 @@
   ]
  },
  "gunshot": {
-  "07c57a8cc3cd": [],
+  "07c57a8cc3cd": [
+   "formal_cloak_skirted"
+  ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9582,7 +9610,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -9775,7 +9802,9 @@
   ]
  },
  "gunwalk": {
-  "590a085e4006": [],
+  "590a085e4006": [
+   "formal_cloak_skirted"
+  ],
   "7730b84702aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9887,7 +9916,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -10080,7 +10108,9 @@
   ]
  },
  "hang": {
-  "8c1599982389": [],
+  "8c1599982389": [
+   "formal_cloak_skirted"
+  ],
   "965fdb90a374": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10192,7 +10222,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -10530,7 +10559,9 @@
   ]
  },
  "hold": {
-  "80579ff5850c": [],
+  "80579ff5850c": [
+   "formal_cloak_skirted"
+  ],
   "b2e42ffc1286": [
    "belt",
    "boots",
@@ -10543,7 +10574,6 @@
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "hair_braid",
@@ -14087,7 +14117,9 @@
   "6f3eb095c020": []
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "formal_cloak_skirted"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14199,7 +14231,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -14413,7 +14444,6 @@
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "hair_braid",
@@ -14443,10 +14473,14 @@
    "tights",
    "vest"
   ],
-  "dbfe10da5e71": []
+  "dbfe10da5e71": [
+   "formal_cloak_skirted"
+  ]
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "formal_cloak_skirted"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14599,7 +14633,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -15027,7 +15060,6 @@
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "hair_braid",
@@ -15056,10 +15088,14 @@
    "tights",
    "vest"
   ],
-  "fac77681811a": []
+  "fac77681811a": [
+   "formal_cloak_skirted"
+  ]
  },
  "lean_cane": {
-  "0bbe3e9b965e": [],
+  "0bbe3e9b965e": [
+   "formal_cloak_skirted"
+  ],
   "be63c05ff1ac": [
    "belt",
    "boots",
@@ -15072,7 +15108,6 @@
    "evening_gown",
    "evening_gown_drape",
    "face_hooded",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "hair_braid",
@@ -15107,7 +15142,9 @@
   "138b8d4a9a80": []
  },
  "mantle": {
-  "550cfaf8ba65": [],
+  "550cfaf8ba65": [
+   "formal_cloak_skirted"
+  ],
   "a803ad28321b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15219,7 +15256,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -15557,7 +15593,9 @@
   ]
  },
  "march": {
-  "85f67ae39cb3": [],
+  "85f67ae39cb3": [
+   "formal_cloak_skirted"
+  ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15679,7 +15717,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -16091,7 +16128,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -16364,7 +16400,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d76b7acb77d0": []
+  "d76b7acb77d0": [
+   "formal_cloak_skirted"
+  ]
  },
  "parry_bow": {
   "3d48d4252cc3": [
@@ -16504,7 +16542,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -16694,10 +16731,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4a8723633048": []
+  "4a8723633048": [
+   "formal_cloak_skirted"
+  ]
  },
  "pistolready": {
-  "1aeb5b199b81": [],
+  "1aeb5b199b81": [
+   "formal_cloak_skirted"
+  ],
   "620a57d3ed74": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16809,7 +16850,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -17189,7 +17229,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
@@ -17456,10 +17495,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe5ddaddaca8": []
+  "fe5ddaddaca8": [
+   "formal_cloak_skirted"
+  ]
  },
  "pistolrun": {
-  "bb446894e200": [],
+  "bb446894e200": [
+   "formal_cloak_skirted"
+  ],
   "c8cb06555b83": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17571,7 +17614,6 @@
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
