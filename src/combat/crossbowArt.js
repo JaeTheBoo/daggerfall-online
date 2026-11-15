@@ -66,7 +66,7 @@ function crossbowArtOf(renderer, strip, { magic, tip, key }) {
     unionBox: { x: 0, y: 0, w: union.w * scale, h: union.h * scale },
     native: { w: union.w, h: union.h },
     muzzle,
-    pose: { widthPct: anchorW / 320, raise: CROSSBOW_FEEL.raise, offset: CROSSBOW_FEEL.offset },
+    pose: { widthPct: anchorW / 320, raise: CROSSBOW_FEEL.raise, offset: CROSSBOW_FEEL.offset, designScale: true },
   };
 }
 

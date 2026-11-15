@@ -145,6 +145,6 @@ export function sprintOfStrip(renderer, strip, spec, key, tint = null) {
     anchor: canvas,
     unionBox: { ...canvas },
     native: { w: spec.cellW, h: spec.cellH },
-    pose: { widthPct: spec.cellW / 320, raise: SPRINT_RAISE, offset: 0 },
+    pose: { widthPct: spec.cellW / 320, raise: SPRINT_RAISE, offset: 0, designScale: true },
   };
 }

@@ -245,8 +245,17 @@
   {
     "name": "DROP-the-loader-forgets-the-long-blade-s-drop",
     "file": "src/combat/fpsWeapon.js",
-    "old": "            place: [place.at[0], place.at[1] + forgeDropOf(fileName)],",
+    "old": "            place: r === 0 ? [place.at[0] + forgeShiftOf(fileName), place.at[1] + forgeDropOf(fileName)] : place.at,",
     "new": "            place: place.at,",
+    "tests": [
+      "test/combat/forge_placed.test.js"
+    ]
+  },
+  {
+    "name": "DROP-the-long-blade-s-strikes-dropped-too",
+    "file": "src/combat/fpsWeapon.js",
+    "old": "            place: r === 0 ? [place.at[0] + forgeShiftOf(fileName), place.at[1] + forgeDropOf(fileName)] : place.at,",
+    "new": "            place: [place.at[0] + forgeShiftOf(fileName), place.at[1] + forgeDropOf(fileName)],",
     "tests": [
       "test/combat/forge_placed.test.js"
     ]

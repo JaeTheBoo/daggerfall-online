@@ -117,6 +117,7 @@ export function createPistolLane() {
         raise: art.pose.raise,
         heightPx: art.anchor.h,
         flip: flipFor(pistols, h, leftHanded),
+        designScale: !!art.pose.designScale,
       });
     },
     /** The hands drawn, in the pair's order: the hand that fired last over the other. */

@@ -274,6 +274,7 @@ export function gunFrameRect({
   align = ALIGN.Right,
   offset = 0,
   raise = GUN_FEEL.raise,
+  designScale = false,
 }) {
   // Under the mirror the whole composite flips, so the gun's box flips
   // with it inside the union box - otherwise the flash would swap
@@ -290,6 +291,7 @@ export function gunFrameRect({
     offset,
     flip,
     offsetHeight,
+    designScale,
   });
   const anchorRect = widgetTransformRect(base, {
     position: rig.position,
@@ -303,5 +305,5 @@ export function gunFrameRect({
     sy = canvasH / 200;
   anchorRect.x += kick.x * sx * (flip ? -1 : 1);
   anchorRect.y += kick.y * sy;
-  return { rect: unionDrawRect(anchorRect, anc, union), anchorRect };
+  return { rect: unionDrawRect(anchorRect, anc, union, designScale), anchorRect };
 }

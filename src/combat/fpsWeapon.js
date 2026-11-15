@@ -40,7 +40,7 @@ import { isHandWraps } from '../characters/handWrapsIds.js'; // HAND-WRAPS: the 
 import { THUNDERLOCK_STRIP } from './gun/thunderlockStrip.js'; // THUNDERLOCK-ART2: each gun's cycle its strip's own frame count - leaves both
 import { PISTOL_STRIP } from './gun/pistolStrip.js';
 import { applyDyeToIndex, DYE_TARGETS } from '../characters/dyes.js';
-import { forgeBitmaps, LEFT_HAND, oneCanvas, rowPlace, forgeDropOf } from './forgeFrames.js'; // the game's own frames, the forge's, under any a mod answers
+import { forgeBitmaps, LEFT_HAND, oneCanvas, rowPlace, forgeDropOf, forgeShiftOf } from './forgeFrames.js'; // the game's own frames, the forge's, under any a mod answers
 import { forgeLayerFrames, BARE_HAND_DYE } from './handLayers.js';
 import { forgeSwayFrames } from './forgeSway.js'; // a flail's idle swung, for the walk
 import { weaponWearer, wearMark } from './weaponWear.js'; // the forge frames worn as the weapon's condition falls
@@ -612,7 +612,7 @@ export async function loadFpsWeaponArt(
         ? {
             width: place.width,
             height: place.height,
-            place: [place.at[0], place.at[1] + forgeDropOf(fileName)],
+            place: r === 0 ? [place.at[0] + forgeShiftOf(fileName), place.at[1] + forgeDropOf(fileName)] : place.at,
             ...(place.box ? { box: place.box } : {}),
           }
         : { width: size.width, height: size.height }),

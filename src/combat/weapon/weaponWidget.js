@@ -343,6 +343,9 @@ export function createWeaponWidget({
   function customTexture(record, frame) {
     const classic = weaponFileName(w.currentWeaponType);
     if (!classic || !ctx?.renderer) return null;
+    // a record the forge draws (fpsWeapon.js `place`) is drawn as forged: the loader already let an attached mod's frame
+    // stand over it, and no mod's texture replaces it here
+    if (w.art?.records?.[record]?.place) return null;
     // DW1: the name is the per-template one under Diverse Weapons' flag
     // (FPSWeapon.cs:637-644 - the clone reads the same static), and
     // under DoubleScaleTextures the `w_` ask falls through to the plain
