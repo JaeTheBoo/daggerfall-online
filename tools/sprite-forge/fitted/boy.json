@@ -231,7 +231,9 @@
   "4c88b8677342": []
  },
  "juggle": {
-  "63155174ca89": [],
+  "63155174ca89": [
+   "prop_balls"
+  ],
   "860e9e814112": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -245,7 +247,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "prop_balls",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
