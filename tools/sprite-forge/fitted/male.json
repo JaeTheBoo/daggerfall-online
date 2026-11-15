@@ -195,7 +195,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -399,6 +398,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_dwarven"
   ]
@@ -578,7 +578,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -709,6 +708,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "staff_dwarven"
   ]
  },
@@ -717,6 +717,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "sword_orcish_short"
   ],
@@ -904,7 +905,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -1312,7 +1312,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -1509,6 +1508,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "shield_tower_orcish",
    "sword_orcish_short"
   ]
@@ -1518,6 +1518,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_dwarven"
   ],
@@ -1722,7 +1723,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -1907,6 +1907,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l"
   ],
   "f58e4a2583ed": [
@@ -2083,7 +2084,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -2235,6 +2235,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -2414,7 +2415,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -2685,6 +2685,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l"
   ],
   "ef9403cf45c8": [
@@ -2861,7 +2862,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -3183,7 +3183,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -3333,6 +3332,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l"
   ]
  },
@@ -3341,6 +3341,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "staff_dwarven",
    "sword_orcish_short"
@@ -3550,7 +3551,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -3950,7 +3950,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -4071,7 +4070,8 @@
   "8489418765b8": [
    "casual_cloak_short_drape",
    "greaves_dwarven",
-   "helm_dark"
+   "helm_dark",
+   "helm_mithril"
   ]
  },
  "carry": {
@@ -4121,6 +4121,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -4300,7 +4301,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -4811,7 +4811,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -5013,6 +5012,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "staff_dwarven",
    "sword_orcish_short"
@@ -5193,7 +5193,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -5457,6 +5456,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -5682,7 +5682,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -6022,6 +6021,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -6035,6 +6035,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -6257,7 +6258,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -6866,7 +6866,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -7231,6 +7230,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -7286,6 +7286,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -7525,7 +7526,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -8112,7 +8112,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -8310,6 +8309,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "shield_tower_orcish",
    "sword_orcish_short"
   ]
@@ -8318,7 +8318,8 @@
   "21f1433630e6": [
    "casual_cloak_short_drape",
    "greaves_dwarven",
-   "helm_dark"
+   "helm_dark",
+   "helm_mithril"
   ],
   "515a39e48d95": [
    "anticlere_surcoat",
@@ -8494,7 +8495,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -8618,7 +8618,8 @@
   "20c6b6b4d6f8": [
    "casual_cloak_short_drape",
    "greaves_dwarven",
-   "helm_dark"
+   "helm_dark",
+   "helm_mithril"
   ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
@@ -8794,7 +8795,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -9089,7 +9089,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -9331,6 +9330,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "slung_shield_buckler_dwarven"
@@ -9511,7 +9511,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -9633,7 +9632,8 @@
   "72d1b26b5cd3": [
    "casual_cloak_short_drape",
    "greaves_dwarven",
-   "helm_dark"
+   "helm_dark",
+   "helm_mithril"
   ]
  },
  "gunwalk": {
@@ -9811,7 +9811,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -9933,7 +9932,8 @@
   "582e054ad6dc": [
    "casual_cloak_short_drape",
    "greaves_dwarven",
-   "helm_dark"
+   "helm_dark",
+   "helm_mithril"
   ]
  },
  "hang": {
@@ -9941,6 +9941,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -10120,7 +10121,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -10427,6 +10427,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -10606,7 +10607,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -11035,7 +11035,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -11292,6 +11291,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -11473,7 +11473,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -11730,6 +11729,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -11741,6 +11741,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -11952,7 +11953,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -12267,6 +12267,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_dwarven"
@@ -12471,7 +12472,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -12668,6 +12668,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "staff_dwarven"
   ],
   "61c35fddce1a": [
@@ -12844,7 +12845,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -12977,6 +12977,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -13188,7 +13189,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -13694,7 +13694,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -13889,6 +13888,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_dwarven"
@@ -14069,7 +14069,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -14200,6 +14199,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "staff_dwarven"
   ]
  },
@@ -14460,7 +14460,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -14800,6 +14799,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -15067,7 +15067,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -15331,6 +15330,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -15522,7 +15522,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -15720,6 +15719,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "shield_tower_orcish",
    "sword_orcish_short"
   ]
@@ -15729,6 +15729,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "staff_dwarven",
    "sword_orcish_short"
@@ -15938,7 +15939,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -16141,7 +16141,8 @@
   "b3c4e9347098": [
    "casual_cloak_short_drape",
    "greaves_dwarven",
-   "helm_dark"
+   "helm_dark",
+   "helm_mithril"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
@@ -16343,7 +16344,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -16467,6 +16467,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_dwarven"
   ],
@@ -16644,7 +16645,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -16843,6 +16843,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_dwarven"
   ],
@@ -17020,7 +17021,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -17389,7 +17389,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -17656,6 +17655,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -17837,7 +17837,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -18034,6 +18033,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_dwarven"
   ]
@@ -18043,6 +18043,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_dwarven"
   ],
@@ -18220,7 +18221,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -18418,7 +18418,8 @@
   "038105065a7c": [
    "casual_cloak_short_drape",
    "greaves_dwarven",
-   "helm_dark"
+   "helm_dark",
+   "helm_mithril"
   ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
@@ -18595,7 +18596,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -18888,7 +18888,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -19009,7 +19008,8 @@
   "be984b07b23c": [
    "casual_cloak_short_drape",
    "greaves_dwarven",
-   "helm_dark"
+   "helm_dark",
+   "helm_mithril"
   ]
  },
  "play_recorder": {
@@ -19187,7 +19187,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -19308,7 +19307,8 @@
   "ef27fd77abbb": [
    "casual_cloak_short_drape",
    "greaves_dwarven",
-   "helm_dark"
+   "helm_dark",
+   "helm_mithril"
   ]
  },
  "play_tambourine": {
@@ -19486,7 +19486,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -19607,7 +19606,8 @@
   "d6e9bcf6edb6": [
    "casual_cloak_short_drape",
    "greaves_dwarven",
-   "helm_dark"
+   "helm_dark",
+   "helm_mithril"
   ]
  },
  "pray": {
@@ -19866,7 +19866,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -20249,6 +20248,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -20266,6 +20266,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -20445,7 +20446,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -20717,6 +20717,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "shield_tower_orcish",
    "sword_orcish_short"
   ],
@@ -20904,7 +20905,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -21347,7 +21347,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -21669,6 +21668,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -21723,6 +21723,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "staff_dwarven",
    "sword_orcish_short"
@@ -21932,7 +21933,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -22136,6 +22136,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "staff_dwarven",
    "sword_orcish_short"
@@ -22345,7 +22346,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -22555,6 +22555,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "sword_orcish_short"
   ],
@@ -22752,7 +22753,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -22954,6 +22954,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "sword_orcish_short"
   ],
@@ -23151,7 +23152,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -23353,6 +23353,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "sword_orcish_short"
   ],
@@ -23550,7 +23551,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -23752,6 +23752,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -23931,7 +23932,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -24197,6 +24197,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
@@ -24408,7 +24409,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -24718,6 +24718,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_mithril",
    "sheath_dagger_orcish_l",
    "slung_shield_buckler_dwarven"
@@ -24922,7 +24923,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -25119,6 +25119,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "staff_dwarven"
   ],
   "63302d6fd213": [
@@ -25295,7 +25296,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -25428,6 +25428,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_dagger_orcish_l",
    "staff_dwarven",
    "sword_orcish_short"
@@ -25637,7 +25638,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -26037,7 +26037,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",
@@ -26158,7 +26157,8 @@
   "b763902ca1ec": [
    "casual_cloak_short_drape",
    "greaves_dwarven",
-   "helm_dark"
+   "helm_dark",
+   "helm_mithril"
   ]
  },
  "xbowrun": {
@@ -26166,6 +26166,7 @@
    "casual_cloak_short_drape",
    "greaves_dwarven",
    "helm_dark",
+   "helm_mithril",
    "sheath_bow_short_ebony",
    "sheath_dagger_mithril",
    "slung_shield_buckler_dwarven"
@@ -26350,7 +26351,6 @@
    "helm_knights",
    "helm_leather",
    "helm_mages",
-   "helm_mithril",
    "helm_orcish",
    "helm_silver",
    "helm_steel",

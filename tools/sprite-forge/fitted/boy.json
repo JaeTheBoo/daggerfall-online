@@ -373,7 +373,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "recorder",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -383,7 +382,9 @@
    "tall_boots",
    "vest"
   ],
-  "e9f985599761": []
+  "e9f985599761": [
+   "recorder"
+  ]
  },
  "play_tambourine": {
   "77cbd218dd2b": [
