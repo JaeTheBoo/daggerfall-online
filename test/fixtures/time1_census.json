@@ -2,6 +2,12 @@
  "_": "TIME1 (bible/06-Systems/Online-Time-Arc.md section 8): every line in src/ that reads a shared clock, the clock it means and why. test/scenes/time1_census.test.js holds src/ to it both ways.",
  "rows": [
   {
+   "file": "src/systems/yardActs.js",
+   "has": "const today = Math.floor(sharedClassicMinutes(Date.now()) / 1440);",
+   "clock": "event",
+   "why": "the exchange's day - the judge holds a good's price between that day's least and most, the same day for every player and the judge"
+  },
+  {
    "file": "src/net/crewSignLaw.js",
    "has": "export const crewDayAt = (/** @type {number} */ nowMs) => Math.floor(sharedClassicMinutes(nowMs) / 1440);",
    "clock": "event",

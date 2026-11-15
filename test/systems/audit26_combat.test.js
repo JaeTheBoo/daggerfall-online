@@ -120,7 +120,7 @@ test('F035/F041: the FALL arms - and MT-ii\'s foe-source door - pass fromPlayer 
   for (const f of files) {
     const s = src(f);
     // PIN MOVED (AUDIT CC-E1): the foe-source door now names the striking foe, `{ fromPlayer: false, striker }` - still sourceless
-    const hits = [...s.matchAll(/\{ fromPlayer: false(?:, striker)? \}/g)];
+    const hits = [...s.matchAll(/\{ fromPlayer: false(?:, striker)?(?:, kind)? \}/g)];
     // MT-ii gave the two EXTERIOR pools a SECOND sourceless caller:
     // `hurtFromFoe`, the cross-pool door another enemy's blow lands
     // through. Another enemy's blow is not the player's either, and

@@ -16749,6 +16749,11 @@
   "tr": "9dcf451063ba",
   "by": "claude-in-session"
  },
+ "guild.act.notTaken": {
+  "en": "141474d977a9",
+  "tr": "ad63e659bfef",
+  "by": "claude-in-session"
+ },
  "guild.banker.shut": {
   "en": "36533b32d8d7",
   "tr": "5dd275b9bc37",
@@ -45612,6 +45617,61 @@
  "wild.zone.unstuckOut": {
   "en": "83c6a3eab9ec",
   "tr": "e5d83f683620",
+  "by": "claude-in-session"
+ },
+ "yard.cargoShort": {
+  "en": "b1b5b02b29de",
+  "tr": "0683de690d79",
+  "by": "claude-in-session"
+ },
+ "yard.exchange.moved": {
+  "en": "e65ff711db95",
+  "tr": "ec81ff6a403c",
+  "by": "claude-in-session"
+ },
+ "yard.exchange.notPort": {
+  "en": "2c8b7f300ba3",
+  "tr": "8b79ddd8ca4d",
+  "by": "claude-in-session"
+ },
+ "yard.noHull": {
+  "en": "51fb3002a272",
+  "tr": "7bfdc3add679",
+  "by": "claude-in-session"
+ },
+ "yard.refitAll": {
+  "en": "0de18e3ba8c1",
+  "tr": "581eb5876fd2",
+  "by": "claude-in-session"
+ },
+ "yard.refitPort": {
+  "en": "05d6b88f888b",
+  "tr": "ca7e73a709cf",
+  "by": "claude-in-session"
+ },
+ "yard.refitShort": {
+  "en": "3d7362e9b15e",
+  "tr": "7bd7bd2864af",
+  "by": "claude-in-session"
+ },
+ "yard.soldOut": {
+  "en": "b30cd8bf3ce6",
+  "tr": "b4e539da2804",
+  "by": "claude-in-session"
+ },
+ "yard.takesNone": {
+  "en": "e1d72757393b",
+  "tr": "b652eb27f9cb",
+  "by": "claude-in-session"
+ },
+ "yard.thatGood": {
+  "en": "2206e09b7c4f",
+  "tr": "7bf000c910ba",
+  "by": "claude-in-session"
+ },
+ "yard.unknown": {
+  "en": "1c3d4fec231c",
+  "tr": "dc50f4ddd089",
   "by": "claude-in-session"
  }
 }
