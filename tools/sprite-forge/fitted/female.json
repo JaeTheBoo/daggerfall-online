@@ -25215,7 +25215,6 @@
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
-   "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
@@ -25250,7 +25249,6 @@
    "fancy_armbands",
    "formal_brassiere",
    "formal_cloak_drape",
-   "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
@@ -25522,7 +25520,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "dwynnen_surcoat",
+   "formal_cloak_hooded_drape"
+  ]
  },
  "walk_staff": {
   "6474815df1d7": [],

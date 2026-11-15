@@ -10423,10 +10423,12 @@
  },
  "horsegallop": {
   "312691a9d61e": [
+   "casual_cloak_short_plated",
    "sheath_bow_short_orcish",
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "straps"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10465,7 +10467,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -10827,7 +10828,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "tall_boots",
@@ -10897,7 +10897,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -11259,7 +11258,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "tall_boots",
@@ -11291,10 +11289,12 @@
    "wrap_plated"
   ],
   "203178d76e23": [
+   "casual_cloak_short_plated",
    "sheath_bow_short_orcish",
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "straps"
   ]
  },
  "horsewalk": {
@@ -18039,8 +18039,10 @@
  },
  "pistolwalk": {
   "35fb4c6f8696": [
+   "casual_cloak_short_plated",
    "sheath_dagger_daedric_l",
-   "slung_shield_buckler_mithril"
+   "slung_shield_buckler_mithril",
+   "straps"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18079,7 +18081,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -18381,7 +18382,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "tall_boots",
