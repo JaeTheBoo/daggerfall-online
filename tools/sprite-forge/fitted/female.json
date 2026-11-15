@@ -21485,7 +21485,6 @@
    "hair_tails_cloaked",
    "long_skirt",
    "long_skirt_drape",
-   "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -21503,7 +21502,9 @@
    "tights",
    "vest"
   ],
-  "e60b2ecd8366": []
+  "e60b2ecd8366": [
+   "peasant_blouse"
+  ]
  },
  "spell": {
   "59b9623459b2": [
