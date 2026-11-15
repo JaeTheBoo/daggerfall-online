@@ -104,6 +104,8 @@ test('quest book: a quest pays once the server saw its steps: a kill of a foe it
   const two = questTaken(questKilled(giant, 16), { s: 'B', n: 1, at: 20, foes: [16] });
   assert.deepEqual(two.t?.map((t) => t.ks), [1, undefined]);
   assert.deepEqual(questKilled(two, 16)?.t?.map((t) => t.ks), [1, 1], 'the next kill is the next take\'s');
+  const both = questTaken(giant, { s: 'B', n: 1, at: 20, foes: [16] });
+  assert.deepEqual(questKilled(both, 16)?.t?.map((t) => t.ks), [1, undefined], 'two takes open, one giant is one take\'s');
   const after = claimsWorked({ ...newHeld(), seconds: 11, qb: questKilled(giant, 16) }, null, claim, { level: 3 });
   assert.deepEqual([after.c, after.flags], [400, null]);
   // a script that names no foe pays once it has stood its time

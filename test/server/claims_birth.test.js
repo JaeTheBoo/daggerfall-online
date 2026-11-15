@@ -16,12 +16,13 @@ import { standHome } from '../homeHarness.mjs';
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 /** A page over the home: its entity, and the gate's session answered by the home's own `gained`. */
-async function paged(A) {
+async function paged(A, first = Promise.resolve()) {
   const entity = { goldPieces: A.kept().goldPieces, items: [], skillUses: [], skills: [] };
   let q = 0;
   const session = {
     gain: async (/** @type {any[]} */ cs, sp = 0) => {
       const n = ++q;
+      if (n === 1) await first;
       await A.sendOnce({ t: 'gain', q: n, cs, ...(sp > 0 ? { sp } : {}) });
       const f = A.ws.frames.filter((/** @type {any} */ x) => x.t === 'gained' && x.q === n).at(-1);
       if (f?.own) placeChange(entity, f.own);
@@ -63,6 +64,22 @@ test('starting gold, claims on: a second start, and one past what creation hands
   await settled();
   assert.deepEqual(A.ws.last('gained').rs.map((/** @type {any} */ r) => [r.c, r.why]), [[0, 'paid']]);
   assert.equal((await A.checkpoint({ ...A.kept(), goldPieces: entity.goldPieces })).goldPieces, START_GOLD_MOST);
+});
+
+test('starting gold, claims log: a purse paid while the start is on its way is asked of the home too, never folded into it', async (t) => {
+  t.after(() => setGainHome(null));
+  const A = await standHome('log', { items: [], goldPieces: 0 });
+  /** @type {() => void} */
+  let go = () => {};
+  const { entity, settled } = await paged(A, new Promise((r) => (go = () => r(undefined))));
+  addGoldPieces(entity, 100, 'start');
+  await tick();
+  addGoldPieces(entity, 50, 'start');
+  go();
+  await settled();
+  const paid = A.ws.frames.filter((/** @type {any} */ f) => f.t === 'gained').map((/** @type {any} */ f) => f.rs.map((/** @type {any} */ r) => r.c));
+  assert.deepEqual(paid, [[100], [50]], 'the home\'s books hold every coin the page put in');
+  assert.equal(entity.goldPieces, 150);
 });
 
 const ARENA2 = process.env.ARENA2_PATH ?? '';
