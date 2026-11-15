@@ -1,6 +1,8 @@
 {
  "attack_axe": {
-  "721ec7148ab1": [],
+  "721ec7148ab1": [
+   "wrap_plated"
+  ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -404,8 +406,7 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "attack_staff": {
@@ -717,13 +718,16 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "94050953c0b3": []
+  "94050953c0b3": [
+   "wrap_plated"
+  ]
  },
  "attack_sword": {
-  "bd396df9966b": [],
+  "bd396df9966b": [
+   "wrap_plated"
+  ],
   "eeef87aae44e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1097,8 +1101,7 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "beg": {
@@ -1147,7 +1150,9 @@
   ]
  },
  "block": {
-  "4bc4bf9eb9a9": [],
+  "4bc4bf9eb9a9": [
+   "wrap_plated"
+  ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1533,12 +1538,13 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "bow": {
-  "7ee6c56825c3": [],
+  "7ee6c56825c3": [
+   "wrap_plated"
+  ],
   "f2103e76977f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1927,12 +1933,13 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "braceready": {
-  "a5323fbaadd4": [],
+  "a5323fbaadd4": [
+   "wrap_plated"
+  ],
   "cac0799deecd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2260,12 +2267,13 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "bracerun": {
-  "d86bc5c5894d": [],
+  "d86bc5c5894d": [
+   "wrap_plated"
+  ],
   "ee813d5095cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2715,12 +2723,13 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "braceshot": {
-  "34ea586bcbed": [],
+  "34ea586bcbed": [
+   "wrap_plated"
+  ],
   "e87747f68c34": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3048,12 +3057,13 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "bracewalk": {
-  "595256e52960": [],
+  "595256e52960": [
+   "wrap_plated"
+  ],
   "9c667722981c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3381,8 +3391,7 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "breathe": {
@@ -3798,13 +3807,16 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "f659c465e880": []
+  "f659c465e880": [
+   "wrap_plated"
+  ]
  },
  "breathe_bow": {
-  "d6666a1ae54d": [],
+  "d6666a1ae54d": [
+   "wrap_plated"
+  ],
   "e2e189d5420a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4129,8 +4141,7 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "carry": {
@@ -4625,10 +4636,11 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "d374dc3b2496": []
+  "d374dc3b2496": [
+   "wrap_plated"
+  ]
  },
  "charm": {
   "36530c59e27e": [
@@ -4677,7 +4689,9 @@
   "f2ceb88f3f6b": []
  },
  "chop": {
-  "22c3e1a03739": [],
+  "22c3e1a03739": [
+   "wrap_plated"
+  ],
   "9bffab3d669e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5090,12 +5104,13 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "climb": {
-  "7853f773f540": [],
+  "7853f773f540": [
+   "wrap_plated"
+  ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5540,8 +5555,7 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "crouch": {
@@ -6111,10 +6125,11 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "9c9cd1cb3fa1": []
+  "9c9cd1cb3fa1": [
+   "wrap_plated"
+  ]
  },
  "crouch_walk": {
   "a3820ae6be25": [
@@ -6680,10 +6695,11 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "fcdcfc6301cf": []
+  "fcdcfc6301cf": [
+   "wrap_plated"
+  ]
  },
  "dance": {
   "194280081d0e": [],
@@ -6730,7 +6746,9 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "wrap_plated"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7336,8 +7354,7 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "drink": {
@@ -7991,10 +8008,11 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "wrap_plated"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
@@ -8427,10 +8445,11 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "48698fee878d": []
+  "48698fee878d": [
+   "wrap_plated"
+  ]
  },
  "gunready": {
   "0338ce357503": [
@@ -8732,13 +8751,16 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "73fe240fde53": []
+  "73fe240fde53": [
+   "wrap_plated"
+  ]
  },
  "gunreload": {
-  "7f7c811c7bc3": [],
+  "7f7c811c7bc3": [
+   "wrap_plated"
+  ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9038,12 +9060,13 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "gunrun": {
-  "7cbaf511a6cb": [],
+  "7cbaf511a6cb": [
+   "wrap_plated"
+  ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9465,12 +9488,13 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "gunshot": {
-  "07c57a8cc3cd": [],
+  "07c57a8cc3cd": [
+   "wrap_plated"
+  ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9770,12 +9794,13 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "gunwalk": {
-  "590a085e4006": [],
+  "590a085e4006": [
+   "wrap_plated"
+  ],
   "7730b84702aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10075,12 +10100,13 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "hang": {
-  "8c1599982389": [],
+  "8c1599982389": [
+   "wrap_plated"
+  ],
   "965fdb90a374": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10525,8 +10551,7 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "hold": {
@@ -11012,10 +11037,11 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "c7f0f8e07691": []
+  "c7f0f8e07691": [
+   "wrap_plated"
+  ]
  },
  "horseidle": {
   "1666cee2b5a8": [
@@ -11455,13 +11481,16 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "4fbcaae78a7c": []
+  "4fbcaae78a7c": [
+   "wrap_plated"
+  ]
  },
  "horsewalk": {
-  "70b676917710": [],
+  "70b676917710": [
+   "wrap_plated"
+  ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11899,12 +11928,13 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "hurt": {
-  "d70800b47753": [],
+  "d70800b47753": [
+   "wrap_plated"
+  ],
   "dbe018189fec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12430,8 +12460,7 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "hurt_bow": {
@@ -12835,10 +12864,11 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "4fd438e367f5": []
+  "4fd438e367f5": [
+   "wrap_plated"
+  ]
  },
  "hurt_staff": {
   "4615f7e769f2": [
@@ -13149,10 +13179,11 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "ecf0ee16e9ab": []
+  "ecf0ee16e9ab": [
+   "wrap_plated"
+  ]
  },
  "idle": {
   "81c782c62fea": [
@@ -13675,10 +13706,11 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "a218c694ec9c": []
+  "a218c694ec9c": [
+   "wrap_plated"
+  ]
  },
  "idle_bow": {
   "1cfb45cffc0f": [
@@ -14081,13 +14113,16 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "6f3eb095c020": []
+  "6f3eb095c020": [
+   "wrap_plated"
+  ]
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "wrap_plated"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14396,8 +14431,7 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "juggle": {
@@ -14446,7 +14480,9 @@
   "dbfe10da5e71": []
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "wrap_plated"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15010,8 +15046,7 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "kneel": {
@@ -15107,7 +15142,9 @@
   "138b8d4a9a80": []
  },
  "mantle": {
-  "550cfaf8ba65": [],
+  "550cfaf8ba65": [
+   "wrap_plated"
+  ],
   "a803ad28321b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15552,12 +15589,13 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "march": {
-  "85f67ae39cb3": [],
+  "85f67ae39cb3": [
+   "wrap_plated"
+  ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15944,8 +15982,7 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "parry": {
@@ -16361,10 +16398,11 @@
    "warhammer_orcish",
    "warhammer_silver",
    "warhammer_steel",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "d76b7acb77d0": []
+  "d76b7acb77d0": [
+   "wrap_plated"
+  ]
  },
  "parry_bow": {
   "3d48d4252cc3": [
@@ -16691,13 +16729,16 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
-  "4a8723633048": []
+  "4a8723633048": [
+   "wrap_plated"
+  ]
  },
  "pistolready": {
-  "1aeb5b199b81": [],
+  "1aeb5b199b81": [
+   "wrap_plated"
+  ],
   "620a57d3ed74": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17073,8 +17114,7 @@
    "under_thieves",
    "vest",
    "waist_sash",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  },
  "pistolreload": {
