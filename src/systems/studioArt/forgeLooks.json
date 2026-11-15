@@ -146907,26 +146907,15 @@
      }
     },
     "casual_cloak_short_plated_skirted": {
-     "breathe": {
+     "climb": {
       "cell": [
-       62,
-       112
+       65,
+       140
       ],
       "frames": 4,
       "root": [
-       33,
-       108
-      ]
-     },
-     "breathe_bow": {
-      "cell": [
-       63,
-       112
-      ],
-      "frames": 4,
-      "root": [
-       31,
-       108
+       34,
+       138
       ]
      },
      "death": {
@@ -146964,12 +146953,12 @@
      },
      "play_recorder": {
       "cell": [
-       61,
+       64,
        114
       ],
       "frames": 4,
       "root": [
-       32,
+       33,
        112
       ]
      }
