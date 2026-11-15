@@ -323,9 +323,9 @@ export const SEAT_OF = Object.freeze({
   journeyBack: 'any',
   summon: 'indoors',
   donate: 'building',
-  rentRoom: 'building',
   repair: 'building',
   identify: 'building',
+  rentRoom: 'building',
 });
 /** The acts whose seat the home checks. */
 export const SEATED_KINDS = Object.freeze(Object.keys(SEAT_OF));
