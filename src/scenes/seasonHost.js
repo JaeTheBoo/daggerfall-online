@@ -44,6 +44,7 @@ import { audio as defaultAudio } from '../systems/audio.js';
 import { betterAmbience } from '../systems/betterAmbience.js';
 import { lateSolidsOf } from '../player/lateSolid.js';
 import { trs } from '../world/mat4.js';
+import { colossusKillTag, attachMaulHearer, readMaulProof } from '../net/maulProof.js';   // the Colossus's kill, proved by the relay
 
 /** A fissure is built for a player this near, and let go past a fifth more. */
 export const SEASON_BUILD_M = 700;
@@ -384,6 +385,7 @@ export function createSeasonHost(host) {
     e.passConstruct = true;
     if (campId != null) { fo.campId = campId; e.campId = campId; fo.campAlertRadius = SEASON_ALERT_M; }
     if (!colossus) return;
+    fo.eventTag = colossusKillTag(F.f.px, F.f.py); // the game server tells its kill to the relay, which proves its strikers
     promoteColossus(e, { name: COLOSSUS_TEXT.name() });
     giveBossTraits(e, [...COLOSSUS_TRAITS]);
     F.colossus = fo;
@@ -463,10 +465,10 @@ export function createSeasonHost(host) {
   /** The Maul asked of the service with one ask's id, asked again while no answer comes back (a lost answer is a yes to
    *  the same id, seasonClaim.js). Answers true when it was taken, false for a refusal, null for no answer. AUDIT-STOREFRONT
    *  II (lane D 2): held on the device from the mint until a save made after it lands (`held`, letGo). */
-  async function claimMaul(rid = ridOf()) {
+  async function claimMaul(rid = ridOf(), proof = null) {
     for (let i = 0; i < SEASON_MAUL_ASKS; i++) {
       if (i) await wait(SEASON_MAUL_ASK_MS);
-      const a = await maulApi.claim(rid);
+      const a = await maulApi.claim(rid, proof);
       if (a?.ok) {
         const item = mintResonantMaul();
         if (!item) return false;
@@ -483,6 +485,12 @@ export function createSeasonHost(host) {
     }
     return null;
   }
+  // A relay's proof that the game server saw me strike a fallen Colossus: the Maul asked with it, its id the proof's
+  // own, so where the service asks one (EVENT_KILLS=server) this kill pays its Maul once, whatever the page saw
+  attachMaulHearer((proof) => {
+    const c = readMaulProof(proof);
+    if (c && online()) void claimMaul(c.n, proof).catch((e) => console.warn('[season] the Maul', e?.message ?? e));
+  });
   const takenRids = () => [...held].filter(([, h]) => h.taken).map(([rid]) => rid);
   /** AUDIT-STOREFRONT II (lane D 2): held Mauls a landed save holds, let go. */
   function letGo(/** @type {string[]} */ rids) {

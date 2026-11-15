@@ -10,6 +10,7 @@ import { RAID_KEY_RE } from './raid/raidLaw.js';
 import { STAR_KILL_TAG_RE } from './starfall/starfallLaw.js';
 import { RITE_KILL_TAG_RE } from './gate/gateRite.js';
 import { DELVE_KILL_TAG_RE } from './delve/delveLaw.js';
+import { COLOSSUS_KILL_TAG_RE } from './maulProof.js';
 
 /** The setting's modes: `page` credits the page's word as it always did, `log` does too and logs where the game
  *  server's kills disagree, `server` credits the game server's kills alone. */
@@ -45,13 +46,14 @@ export const EVENT_STANDING_MAX = 41;
 export const EVENT_ASKS_PER_WINDOW = 3 * EVENT_STANDING_MAX;
 export const EVENT_ASKS_WINDOW_MS = 10_000;
 
-/** The event a tag names, by its shape: `staff`, `star`, `rite`, `delve`, `raid`, or null for a tag no ledger reads yet. @param {unknown} tag */
+/** The event a tag names, by its shape: `staff`, `star`, `rite`, `delve`, `colossus`, `raid`, or null for a tag no ledger reads yet. @param {unknown} tag */
 export function eventKindOfTag(tag) {
   if (typeof tag !== 'string') return null;
   if (STAFF_EVENT_KEY_RE.test(tag)) return 'staff';
   if (STAR_KILL_TAG_RE.test(tag)) return 'star';
   if (RITE_KILL_TAG_RE.test(tag)) return 'rite';
   if (DELVE_KILL_TAG_RE.test(tag)) return 'delve';
+  if (COLOSSUS_KILL_TAG_RE.test(tag)) return 'colossus';
   return RAID_KEY_RE.test(tag) ? 'raid' : null;
 }
 

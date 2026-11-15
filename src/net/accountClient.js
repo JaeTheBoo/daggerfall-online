@@ -2246,7 +2246,8 @@ export function accountBattlePass({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS
  */
 export function accountSeasonMaul({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   const post = waitedPost({ fetch, storage }, waitMs);
-  return { claim: (/** @type {string} */ rid) => post('/v1/season/maul', { rid }) };
+  // with the relay's proof that the game server saw this account strike the Colossus, where one came (net/maulProof.js)
+  return { claim: (/** @type {string} */ rid, /** @type {string|null} */ proof = null) => post('/v1/season/maul', { rid, ...(proof ? { proof } : {}) }) };
 }
 
 /** AURUM-CACHES (bible/06-Systems/Aurum.md section 3a): AN AURUM CACHE CLAIMED by its id (server-account/src/aurumCache.js),
