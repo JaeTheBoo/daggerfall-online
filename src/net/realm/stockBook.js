@@ -230,11 +230,12 @@ export function stockTake(e, ask) {
  * `all`. `takes`: coin a page takes off a container names the list it came off, or the home pays it nothing.
  * `sales`: a counter pays what the stock prices a sold piece at. `buys`: a shelf's piece costs what the stock prices
  * it at. `wagers` and `sea`: a game's winnings and a sea sale, which no server holds yet, pay nothing; the stake or
- * the goods paid for come back as the purse's own room. Unset, none of them holds.
+ * the goods paid for come back as the purse's own room. `prizes`: a sea fight's prize and a chart's cache, which no
+ * server sees, pay nothing. Unset, none of them holds.
  */
-export const STOCK_LAW_WORDS = Object.freeze(['takes', 'sales', 'buys', 'wagers', 'sea']);
-/** The claim kind each word refuses where no list or record proves it. */
-export const STOCK_LAW_BARE = Object.freeze({ takes: 'take', wagers: 'wager', sea: 'sea' });
+export const STOCK_LAW_WORDS = Object.freeze(['takes', 'sales', 'buys', 'wagers', 'sea', 'prizes']);
+/** The claim kinds each word refuses where no list or record proves them. */
+export const STOCK_LAW_BARE = Object.freeze({ takes: ['take'], wagers: ['wager'], sea: ['sea'], prizes: ['prize', 'cache'] });
 /** The words of the law `text` names. @param {unknown} text @returns {Set<string>} */
 export function stockLawOf(text) {
   const words = String(text ?? '')

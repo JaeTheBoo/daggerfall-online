@@ -712,7 +712,7 @@ import { createVeilParty } from './naval/veilParty.js';   // VEIL-PARTY: a party
 import { mulberry32 } from '../combat/blood/bloodArt.js';   // CAPT-BOARD: a site's point off its seed
 import { CHART_TEMPLATE } from '../systems/naval/treasureCharts.js';   // CAPT-CHARTS: a treasure chart read   // CAPT-BOARD: the harbourmaster's board, the contracts, the letters
 import { mintDeed } from '../systems/comeSailAway/comeSailAwayItems.js';   // CAPT-BOARD: the Admiralty's carrack's deed, the shelf's own mint   // CAPT-LOG: the captain's ledger - the log, the crowns' regard, the ranks, the letter of marque
-import { navalLootWorth } from '../systems/naval/navalTransfer.js';   // CAPT-LOG: what plunder is worth to the log
+import { navalLootWorth, prizeMarked } from '../systems/naval/navalTransfer.js';   // CAPT-LOG: what plunder is worth to the log
 import { watersOf } from '../systems/naval/navalDirector.js';   // CAPT-WATERS: the coast's waters, the open and the deep
 import { draftOf as navalDraftOf } from '../systems/naval/shipLife.js';   // AUDIT GN2-PF6: a hull's draft, hull 2's off her keel as she stands
 import { createNavalFlames } from './naval/navalFlames.js';   // NAV-B: a burning ship's deck fires
@@ -8868,7 +8868,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       prepareHold: () => {
         // DISC10-E L3: a beast's refusal is the pack door's own (its DFU box, said there) - never a host's copy; refused, it is null
         if (!inventoryDoorReady()) return 'Inventory is still loading. Please try again.';
-        hold = makeInventoryWindow({ loot: { items: () => model.items, containerImage: () => CONTAINER_IMAGES.Chest, playerOwned: false } });
+        hold = makeInventoryWindow({ loot: { items: () => prizeMarked(model.items), containerImage: () => CONTAINER_IMAGES.Chest, playerOwned: false } });
         return hold ? null : 'The hold could not be opened.';
       },
       onClose: (reason) => { why = reason; if (reason !== 'hold' && model.raid && !model.fated()) model.fate('sail'); if (reason === 'leave') model.leave?.(); },   // a voyage's raid never waits on a window shut; AUDIT NAV1 (B11): Leave her - back to my own helm
@@ -9106,7 +9106,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       addPileLootExtras(items, key, undefined, { level: playerEntity.level });   // THE MERGE (REALM P0.4): a hold is a pile - online, the level's gold divided back
       rollLootRarity(items, pileSource(tier), { luck: liveStat(playerEntity, 'luck') });   // LR1: every list a host mints, at its source
       stampWonWeapons(items, 1);   // NAV-D: a hold taken online - SIGIL1's sigils rolled at the mint, as a found pile's
-      return items;
+      return prizeMarked(items);   // its gold a prize's, claimed so (systems/prizeOrigin.js)
     },
     get online() {
       if (!online || online.status !== 'open' || !isCellRoom(online.room)) return null;

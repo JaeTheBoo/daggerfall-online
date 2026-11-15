@@ -146,6 +146,8 @@ export const YARD_VALUE_MOST = 10_000_000;
 const YARD_TIERS_MOST = 16;
 export const YARD_GOODS_MOST = 64;
 export const YARD_GOOD_MOST = 1_000_000;
+/** The most men the record holds aboard one ship: past any hull's whole. */
+const YARD_CREW_MOST = 1_000;
 const YARD_KEY_RE = /^[a-z]{1,24}$/;
 const tierCount = (/** @type {unknown} */ n) => Number.isInteger(n) && /** @type {number} */ (n) >= 0 && /** @type {number} */ (n) <= YARD_TIERS_MOST;
 /** A ship of the yard's record: her number, her hull, the value her sale reads, and her refits by line. @param {unknown} v */
@@ -156,6 +158,7 @@ const yardShip = (v) => {
     Number.isSafeInteger(s.u) && s.u > 0 &&
     Number.isInteger(s.h) && s.h >= 0 && s.h <= 4 &&
     Number.isSafeInteger(s.v) && s.v >= 0 && s.v <= YARD_VALUE_MOST &&
+    (s.c === undefined || (Number.isSafeInteger(s.c) && s.c >= 0 && s.c <= YARD_CREW_MOST)) &&
     (s.r === undefined || (record(s.r) && Object.entries(s.r).every(([k, n]) => YARD_KEY_RE.test(k) && tierCount(n))))
   );
 };

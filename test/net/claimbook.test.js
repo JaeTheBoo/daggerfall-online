@@ -147,14 +147,16 @@ test('claim book: a soft kind gives the purse room and pays no coin, and the pur
   }
   assert.equal(purseMoved({ rf: 10, fv: ['a'] }, 10).book.fv[0], 'a', 'the rest of the book stands');
   // the kinds the game names: each has a cap for a new character, and the soft ones are the ones own gold can come back through
-  for (const [k, rule] of Object.entries(CLAIM_KINDS)) if (k !== 'quest' && k !== 'misc' && k !== 'start') assert.ok(rule.cap(1, {}) > 0, k);
+  for (const [k, rule] of Object.entries(CLAIM_KINDS)) if (k !== 'quest' && k !== 'misc' && k !== 'start' && k !== 'cache') assert.ok(rule.cap(1, {}) > 0, k);
   // creation's gold is the first save's: a start asked of a home pays nothing
   assert.equal(CLAIM_KINDS.start.cap(99, { c: 5 }), 0);
+  // a chart's cache pays its chart's own sum, and nothing for a key that names no chart
+  assert.deepEqual([CLAIM_KINDS.cache.cap(1, {}), CLAIM_KINDS.cache.cap(1, { key: 'chart:x' }), CLAIM_KINDS.cache.cap(1, { key: 'chart:7' }) > 0], [0, 0, true]);
   // a source nobody named is the page's word alone, and pays nothing where the rules are held
   assert.equal(CLAIM_KINDS.misc.cap(99, { c: 5 }), 0);
   // a quest's gold is its take's (questBook.js): what the home's own book says is left, and nothing with no take
   assert.deepEqual([CLAIM_KINDS.quest.cap(1, {}), CLAIM_KINDS.quest.cap(1, { left: 700 })], [0, 700]);
-  assert.deepEqual(Object.keys(CLAIM_KINDS).filter((k) => CLAIM_KINDS[k].soft).sort(), ['sale', 'sea', 'start', 'take', 'trade', 'wager']);
+  assert.deepEqual(Object.keys(CLAIM_KINDS).filter((k) => CLAIM_KINDS[k].soft).sort(), ['cache', 'prize', 'sale', 'sea', 'start', 'take', 'trade', 'wager']);
   // a start pays nothing where the rules are held, whatever key the page names; where the home only watches it is paid
   const began = claimVerdict(null, { i: id(40), k: 'start', c: 100 }, { level: 1, seconds: 5 });
   const twice = claimVerdict(began.book, { i: id(41), k: 'start', key: 'another', c: 100 }, { level: 1, seconds: 9_000_000 });

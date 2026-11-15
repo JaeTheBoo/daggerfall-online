@@ -6,6 +6,13 @@
 import { questBookOf, questGoldLeft, questGoldPaid, questTakeOf, questStepsDone, questKeyParts } from './questBook.js';
 import { proofValid } from './proofBook.js';
 import { questClaimKept } from './questKept.js';
+import { cacheGold, CHART_SITE } from '../../systems/naval/cacheGold.js';
+
+/** A chart's cache's gold for a captain of level `lv`, read off its site's key (`chart:<seed>`): 0 for no chart. */
+const cacheGoldOf = (/** @type {unknown} */ key, /** @type {number} */ lv) => {
+  const m = typeof key === 'string' ? new RegExp(`^${CHART_SITE}(0|[1-9][0-9]{0,9})$`).exec(key) : null;
+  return m && Number(m[1]) <= 0xffffffff ? cacheGold(Number(m[1]), lv) : 0;
+};
 
 /** The most claims one frame carries. */
 export const CLAIMS_MAX = 16;
@@ -55,6 +62,10 @@ export const CLAIM_KINDS = Object.freeze({
   // the sea's sales no home prices yet where the server holds the fleet: a prize, a ship it never sold, crew, plunder
   sea: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },
   wager: { cap: (lv) => 20_000 + 10_000 * lv, life: null, soft: true },
+  // a sea fight's prize, which no server sees: a taken ship's hold, a sunk ship's cask, a prize ship sold, her crew
+  prize: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },
+  // a treasure chart's cache: once a chart, and its gold the chart's own (treasureCharts.js cacheGold)
+  cache: { cap: (lv, claim) => cacheGoldOf(claim?.key, lv), life: 0, soft: true },
   // creation's gold: a character is made before any home holds it, and its purse is in the first save the vault took
   // (server-account/src/realm.js firstSaveRefusal), so a start asked of a home has no cause the server holds
   start: { cap: () => 0, life: 0, lone: true, soft: true },

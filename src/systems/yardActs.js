@@ -1,11 +1,10 @@
 // @ts-check
-// The shipyard's and the exchange's money acts where the server holds the fleet (`ownMode` `fleet:server`,
-// net/realm/heldGroups.js). The yard's ships the character bought this way are the server's record (`yardShips`, each
-// with the number the home gave it at the purchase, its hull, the value its sale reads and its refits), and so are the
-// goods it bought at an exchange (`yardCargo`, a count of each). A ship is bought, refitted and sold back at the
-// counter's own law (systems/shipyards.js), read off the save's skills and that record. A good is bought and sold at the
-// price the page's exchange asks, held between the port's least and most for the day (naval/tradeGoods.js exchangeOf):
-// the captain's stars and the town's economy are the page's, so the judge reads their whole range. Pure.
+// The yard's and the exchange's money acts where the server holds the fleet (`ownMode` `fleet:server`). The ships the
+// character bought this way are the server's record (`yardShips`: the home's number, hull, value, refits and the men
+// aboard, `c`, her whole where unset), and so are the goods bought at an exchange (`yardCargo`). A ship is bought,
+// refitted and sold at the counter's own law (systems/shipyards.js). A good or a man is dealt at the price the page's
+// exchange asks, held between the port's least and most for the day (naval/tradeGoods.js exchangeOf), an isle's port
+// past the Veil too: the captain's stars and the town's economy are the page's, so the judge reads their range. Pure.
 import { totalGoldAmount, deductGold, addGold } from './court.js';
 import { goldEarned, carriedWeight } from './inventory.js';
 import { entityMaxEncumbrance } from '../combat/formulas.js';
@@ -17,7 +16,11 @@ import { SHIPYARD_HULLS, SHIPYARD_TEXT, shipSpec, shipBuyPrice, shipSalePrice, s
 import { upgradeCost, UPGRADE_LINES, UPGRADE_TIERS } from './fleet.js';
 import { HULL_PRICES } from './comeSailAway/comeSailAwayHulls.js';
 import { exchangeOf, goodById, TRADE_MOST } from './naval/tradeGoods.js';
-import { crownOf } from './naval/navalShips.js';
+import { crownOf, hullBuild } from './naval/navalShips.js';
+import { CREW } from './naval/tradeGoods.js';
+import { crewPayMost, CREW_TRADE_TEXT } from './naval/crewTrade.js';
+import { isleAt } from '../world/ethericSea.js';
+import { ETHER_REGION } from '../world/etherPlaces.js';
 import { townBuyFactor, townSaleFactor, TOWN_BASE, TOWN_PROSPERITY_MAX } from '../net/townEconLaw.js';
 import { sharedClassicMinutes, cellOfRoom, WORLD_CELL } from '../net/wire.js';
 import { SEA_RING } from '../net/fortLaw.js';
@@ -31,7 +34,7 @@ const ASK_LEAST = townBuyFactor(TOWN_PROSPERITY_MAX);
 const ASK_MOST = townBuyFactor(0);
 const PAY_MOST = townSaleFactor(TOWN_BASE);
 
-/** @typedef {{ u: number, h: number, v: number, r?: Record<string, number> }} YardShip */
+/** @typedef {{ u: number, h: number, v: number, r?: Record<string, number>, c?: number }} YardShip */
 
 /** The three capitals' map pixels, which name a port's crown (navalShips.js crownOf): the judge's maps set them. */
 /** @type {{ region: number, x: number, y: number }[] | null} */
@@ -51,6 +54,10 @@ export const yardShipsOf = (entity) => (Array.isArray(entity?.yardShips) ? entit
 export const yardCargoOf = (entity) => (entity?.yardCargo && typeof entity.yardCargo === 'object' && !Array.isArray(entity.yardCargo) ? { ...entity.yardCargo } : {});
 /** A ship of the record by her number, or null. @param {any} entity @param {unknown} uid */
 export const yardShipOf = (entity, uid) => yardShipsOf(entity).find((s) => s.u === uid) ?? null;
+/** A hull's whole crew, as a player's boat of it is launched (navalShips.js hullBuild). @param {number} h */
+export const hullCrew = (h) => Math.max(0, Math.floor(Number(hullBuild(h)?.crew) || 0));
+/** The men the record holds aboard ship `s`: her whole where no crew act has run on her. @param {YardShip} s */
+export const yardCrewOf = (s) => (Number.isSafeInteger(s?.c) ? /** @type {number} */ (s.c) : hullCrew(s?.h ?? 0));
 /** A record's ship as the counter's law reads her (shipyards.js shipWorth). @param {YardShip} s */
 export const yardRecOf = (s) => ({ hull: s.h, value: s.v, upgrades: { hold: 0, rigging: 0, hull: 0, guns: 0, ...(s.r ?? {}) } });
 
@@ -101,22 +108,27 @@ function portNear(place, p) {
 export function portOfPlace(place, k) {
   const p = keyPixel(k);
   if (!p || !portNear(place, p)) return null;
+  // an isle's port past the Veil, as the page reads one (scenes/world.js etherPortOf): no crown's writ runs there
+  const isle = isleAt(p.x, p.y);
+  if (isle?.kind === 'port' && isle.px === p.x && isle.py === p.y) return { key: `${p.x},${p.y}`, px: p.x, py: p.y, region: ETHER_REGION, crown: null, ether: true };
   const crown = crownOf(p.x, p.y, capitals, place.regionIndex ?? -1);
   return { key: `${p.x},${p.y}`, px: p.x, py: p.y, region: place.regionIndex ?? -1, crown: crown.name };
 }
 
-/** The good's row at `port` over the days about the judge's, at each extreme: `[least sell, most buy, stock]`. @param {any} port @param {string} g */
+/** The good's row at `port` over the days about the judge's, at each extreme: `[least sell, most buy, stock]`. Crew's
+ *  row pays a man under the shipwright's price at no discount (crewTrade.js crewRowOf). @param {any} port @param {string} g */
 function goodRange(port, g) {
   const today = Math.floor(sharedClassicMinutes(Date.now()) / 1440);
+  const crew = g === CREW.id;
   let sell = Infinity;
   let buy = 0;
   let row = null;
   for (let d = today - DAY_SLACK; d <= today + DAY_SLACK; d++) {
-    const low = exchangeOf(port, d, {}, TRADE_MOST, { ask: ASK_LEAST, pay: PAY_MOST }).find((r) => r.id === g);
-    const high = exchangeOf(port, d, {}, TRADE_MOST, { ask: ASK_MOST, pay: PAY_MOST }).find((r) => r.id === g);
+    const low = exchangeOf(port, d, {}, TRADE_MOST, { ask: ASK_LEAST, pay: PAY_MOST }, crew).find((r) => r.id === g);
+    const high = exchangeOf(port, d, {}, TRADE_MOST, { ask: ASK_MOST, pay: PAY_MOST }, crew).find((r) => r.id === g);
     if (!low || !high) return null;
     sell = Math.min(sell, low.sell);
-    buy = Math.max(buy, high.buy);
+    buy = Math.max(buy, crew ? Math.min(high.buy, crewPayMost(0)) : high.buy);
     row = low;
   }
   return row ? { sell, buy, sells: row.sells, buys: row.buys, exotic: row.exotic } : null;
@@ -212,4 +224,45 @@ export const YARD_RULES = Object.freeze({
     paid(entity, a.n * a.p);
     return done();
   },
+  /** `n` men signed on to ship `u` of the record at the exchange of port `k` at `p` a man. The men she lost at sea no
+   *  server saw, so the record counts her full at her whole however many she signs on past it. */
+  crewBuy: (/** @type {any} */ entity, /** @type {any} */ a) => {
+    const seat = townSeat(a);
+    if (!seat.ok) return refused(notPort());
+    const s = yardShipOf(entity, a.u);
+    if (!s || hullCrew(s.h) <= 0) return refused(CREW_TRADE_TEXT.noCrew);
+    if (a.n > hullCrew(s.h)) return refused(CREW_TRADE_TEXT.full);
+    const r = seat.place ? crewAt(seat.place, a.k) : null;
+    if (seat.place && !r) return refused(notPort());
+    if (r && a.n > r.sells) return refused(CREW_TRADE_TEXT.noneToday);
+    if (r && a.p < r.sell) return refused(moved());
+    const cost = a.n * a.p;
+    if (totalGoldAmount(entity) < cost) return refused(CREW_TRADE_TEXT.short(a.p));
+    deductGold(entity, cost);
+    entity.yardShips = crewMoved(entity, s, a.n);
+    return done();
+  },
+  /** `n` of the men the record holds aboard ship `u` signed off at the exchange of port `k` at `p` a man. */
+  crewSell: (/** @type {any} */ entity, /** @type {any} */ a) => {
+    const seat = townSeat(a);
+    if (!seat.ok) return refused(notPort());
+    const s = yardShipOf(entity, a.u);
+    if (!s || yardCrewOf(s) < a.n) return refused(unknown());
+    const r = seat.place ? crewAt(seat.place, a.k) : null;
+    if (seat.place && !r) return refused(notPort());
+    if (r && a.n > r.buys) return refused(CREW_TRADE_TEXT.noneWanted);
+    if (r && a.p > r.buy) return refused(moved());
+    entity.yardShips = crewMoved(entity, s, -a.n);
+    paid(entity, a.n * a.p);
+    return done();
+  },
 });
+
+/** Crew's row at the exchange of the port `k` names, where `place` stands by it, or null. @param {any} place @param {unknown} k */
+function crewAt(place, k) {
+  const port = portOfPlace(place, k);
+  return port ? goodRange(port, CREW.id) : null;
+}
+/** The record's ships with `n` more men aboard ship `s`, none past her whole. @param {any} entity @param {YardShip} s @param {number} n */
+const crewMoved = (entity, s, n) =>
+  yardShipsOf(entity).map((x) => (x.u === s.u ? { ...x, c: Math.min(hullCrew(x.h), Math.max(0, yardCrewOf(x) + n)) } : x));

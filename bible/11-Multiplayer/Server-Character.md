@@ -1376,8 +1376,17 @@ waits, and the page asks again. Where the home only watches, it pays and counts 
 **The stock's law.** `stockLaw` (`STOCK_LAW`) names words joined by commas, or `all`; unset, none holds. `takes`:
 coin taken off a container no list names pays nothing and gives the purse no room. `wagers` and `sea`: a game's
 winnings and a sea sale, which no server holds yet, pay nothing; the stake or the goods paid out come back as the
-purse's own room. `buys` and `sales` price a counter (below). Where the home only watches, each bare claim is paid
-and counted (`log-no-proof`); where it holds the rules, it is refused (`no-proof`).
+purse's own room. `prizes`: a sea fight's prize and a chart's cache pay nothing (below). `buys` and `sales` price a
+counter (below). Where the home only watches, each bare claim is paid and counted (`log-no-proof`); where it holds
+the rules, it is refused (`no-proof`).
+
+**A sea fight's prize.** No server sees a sea fight: the page that stands a sea sails its ships and reports a prize.
+So a taken ship's hold, a sunk ship's cask and a cache's lots are the page's word. Their gold is claimed as `prize`
+(`src/systems/prizeOrigin.js`), never as a container's `take`, and goes into the purse even at the helm. A prize
+ship sold at a yard is claimed so too. `prize` is a soft kind, bounded only by its ceiling and the hour's. A
+treasure chart's cache is claimed as `cache` with its chart's key: paid once a chart, at the chart's own sum
+(`src/systems/naval/cacheGold.js`). Whether the chart was found is the page's word. A hold's pieces are `find`
+arrivals, which `claims on` refuses.
 
 **A realm character's wagers.** A realm character plays a tavern's regulars for fun (Hold'em, Iliac Hand and The
 King's Gambit: `friendly` wherever the realm acts), so no stake leaves its purse and no `wager` is claimed there. Gold
@@ -1787,7 +1796,14 @@ bought by `shipyardBuy` gets her number from the home and enters the home's reco
 refits). She is refitted by `shipRefit` and sold back by `shipyardSell` at that record's worth. A good bought by
 `cargoBuy` at a port's exchange enters `yardCargo`, and `cargoSell` sells it out of the record at a price within the
 port's least and most for the day. Each moves its gold as the home's change. The home then refuses a `trade` gain
-(`trade-held`). A sale no record holds (a prize, an older ship, crew, plunder) is claimed as `sea`.
+(`trade-held`). A prize ship's sale is claimed as `prize`; any other sale no record holds is claimed as `sea`.
+
+**The crew and the isles held.** Under `fleet` the record counts the men aboard each of its ships (`c`). A ship with
+no count has her hull's whole crew. `crewBuy` signs men on at an exchange's crew row and `crewSell` signs them off, at
+a price within that row's least and most. A sale is never more men than the record holds. No server sees the men a
+ship loses at sea, so a buy fills her up to her whole and no further. Men the yard or a press put aboard are not in
+the record, so their sale is claimed as `sea`. A port of the Eltheric isles trades its goods and its men by the same
+acts: the judge knows an isle's port by its pixel (`src/world/ethericSea.js`).
 
 **The guilds held.** Under `guilds:server` the memberships and the regard of the twenty-two factions a rank reads
 (the guilds, the Divines and the orders: `src/net/realm/guildReps.js`) are the server's. The rest of the faction store
@@ -1873,7 +1889,7 @@ default and the court's confiscation of stolen goods still move only on the page
   With no key there is no judge, and a relay with no address has no `JUDGE`.
   `infra/beta/beta-stack.sh` mints the key into both env files and never prints it.
 - The relay's `stockLaw` (`STOCK_LAW`): the stock's law past what the stock proves, `takes`, `sales`, `buys`,
-  `wagers` and `sea`, or `all`. Unset, none holds (A place's stock).
+  `wagers`, `sea` and `prizes`, or `all`. Unset, none holds (A place's stock).
 
 ## Code and tests
 
