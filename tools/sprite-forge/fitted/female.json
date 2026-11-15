@@ -1,7 +1,9 @@
 {
  "attack_axe": {
   "721ec7148ab1": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -83,7 +85,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -286,7 +287,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -479,7 +479,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -684,7 +683,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -721,12 +719,17 @@
    "wrap_plated"
   ],
   "94050953c0b3": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "staff_steel"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sword_silver"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -807,7 +810,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -1023,7 +1025,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -1072,7 +1073,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -1152,7 +1152,10 @@
  },
  "block": {
   "4bc4bf9eb9a9": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "shield_kite_orcish",
+   "sword_silver"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1233,7 +1236,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -1454,7 +1456,6 @@
    "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
-   "shield_kite_orcish",
    "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
@@ -1510,7 +1511,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -1544,7 +1544,9 @@
  },
  "bow": {
   "7ee6c56825c3": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1642,7 +1644,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -1824,7 +1825,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -1939,6 +1939,7 @@
  },
  "braceready": {
   "a5323fbaadd4": [
+   "day_gown_plated",
    "hair_long_cloaked"
   ],
   "cac0799deecd": [
@@ -2010,7 +2011,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -2273,7 +2273,10 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2344,7 +2347,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -2564,7 +2566,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -2575,7 +2576,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -2729,6 +2729,7 @@
  },
  "braceshot": {
   "34ea586bcbed": [
+   "day_gown_plated",
    "hair_long_cloaked"
   ],
   "e87747f68c34": [
@@ -2800,7 +2801,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -3063,6 +3063,7 @@
  },
  "bracewalk": {
   "595256e52960": [
+   "day_gown_plated",
    "hair_long_cloaked"
   ],
   "9c667722981c": [
@@ -3134,7 +3135,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -3486,7 +3486,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -3750,7 +3749,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -3767,7 +3765,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -3811,11 +3808,15 @@
    "wrap_plated"
   ],
   "f659c465e880": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "staff_steel",
+   "sword_silver"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
+   "day_gown_plated",
    "hair_long_cloaked"
   ],
   "e2e189d5420a": [
@@ -3913,7 +3914,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -4261,7 +4261,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -4476,7 +4475,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -4487,7 +4485,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -4641,7 +4638,10 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler"
   ]
  },
  "charm": {
@@ -4693,7 +4693,10 @@
  },
  "chop": {
   "22c3e1a03739": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "staff_steel",
+   "sword_silver"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -4785,7 +4788,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -5049,7 +5051,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -5066,7 +5067,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -5112,7 +5112,10 @@
  },
  "climb": {
   "7853f773f540": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5183,7 +5186,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -5398,7 +5400,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -5409,7 +5410,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -5665,7 +5665,6 @@
    "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -5922,7 +5921,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -5933,7 +5931,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -6059,7 +6056,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -6086,7 +6082,6 @@
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
-   "sword_silver",
    "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
@@ -6131,7 +6126,12 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler",
+   "staff_steel",
+   "sword_silver"
   ]
  },
  "crouch_walk": {
@@ -6235,7 +6235,6 @@
    "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -6492,7 +6491,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -6503,7 +6501,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -6629,7 +6626,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -6656,7 +6652,6 @@
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
-   "sword_silver",
    "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
@@ -6701,7 +6696,12 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler",
+   "staff_steel",
+   "sword_silver"
   ]
  },
  "dance": {
@@ -6751,7 +6751,13 @@
  },
  "death": {
   "ae38a231f726": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler",
+   "shield_kite_orcish",
+   "staff_steel",
+   "sword_silver"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -6869,7 +6875,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -7119,7 +7124,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -7130,7 +7134,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -7206,7 +7209,6 @@
    "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
-   "shield_kite_orcish",
    "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
@@ -7300,7 +7302,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -7317,7 +7318,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -7524,7 +7524,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -7774,7 +7773,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -7785,7 +7783,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -7861,7 +7858,6 @@
    "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
-   "shield_kite_orcish",
    "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
@@ -7955,7 +7951,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -7972,7 +7967,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -8016,7 +8010,13 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler",
+   "shield_kite_orcish",
+   "staff_steel",
+   "sword_silver"
   ]
  },
  "gesture": {
@@ -8144,7 +8144,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -8365,7 +8364,6 @@
    "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
-   "shield_kite_orcish",
    "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
@@ -8421,7 +8419,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -8454,7 +8451,10 @@
    "wrap_plated"
   ],
   "48698fee878d": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "shield_kite_orcish",
+   "sword_silver"
   ]
  },
  "gunready": {
@@ -8527,7 +8527,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -8760,11 +8759,13 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
+   "day_gown_plated",
    "hair_long_cloaked"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
+   "day_gown_plated",
    "hair_long_cloaked"
   ],
   "d7d804a18aaa": [
@@ -8836,7 +8837,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -9071,7 +9071,10 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9142,7 +9145,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -9345,7 +9347,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -9356,7 +9357,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -9499,6 +9499,7 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
+   "day_gown_plated",
    "hair_long_cloaked"
   ],
   "b4bc1bf069fc": [
@@ -9570,7 +9571,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -9805,6 +9805,7 @@
  },
  "gunwalk": {
   "590a085e4006": [
+   "day_gown_plated",
    "hair_long_cloaked"
   ],
   "7730b84702aa": [
@@ -9876,7 +9877,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -10111,7 +10111,10 @@
  },
  "hang": {
   "8c1599982389": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10182,7 +10185,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -10397,7 +10399,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -10408,7 +10409,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -10676,7 +10676,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -10884,7 +10883,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -10895,7 +10893,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -11047,7 +11044,10 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler"
   ]
  },
  "horseidle": {
@@ -11120,7 +11120,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -11328,7 +11327,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -11339,7 +11337,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -11491,12 +11488,18 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler"
   ]
  },
  "horsewalk": {
   "70b676917710": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11567,7 +11570,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -11775,7 +11777,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -11786,7 +11787,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -11940,7 +11940,11 @@
  },
  "hurt": {
   "d70800b47753": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler",
+   "sword_silver"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12032,7 +12036,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -12282,7 +12285,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -12293,7 +12295,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -12425,7 +12426,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -12566,7 +12566,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -12748,7 +12747,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -12874,7 +12872,9 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven"
   ]
  },
  "hurt_staff": {
@@ -12947,7 +12947,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -13152,7 +13151,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -13189,7 +13187,9 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "staff_steel"
   ]
  },
  "idle": {
@@ -13283,7 +13283,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -13531,7 +13530,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -13542,7 +13540,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -13674,7 +13671,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -13716,7 +13712,11 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler",
+   "sword_silver"
   ]
  },
  "idle_bow": {
@@ -13815,7 +13815,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -13997,7 +13996,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -14123,12 +14121,16 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "staff_steel"
   ],
   "977d439dfd97": [
    "anticlere_surcoat",
@@ -14199,7 +14201,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -14404,7 +14405,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -14489,7 +14489,12 @@
  },
  "jump": {
   "30c6916ff8c9": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler",
+   "staff_steel",
+   "sword_silver"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14591,7 +14596,6 @@
    "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -14848,7 +14852,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -14859,7 +14862,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -14985,7 +14987,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -15012,7 +15013,6 @@
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
-   "sword_silver",
    "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
@@ -15153,7 +15153,10 @@
  },
  "mantle": {
   "550cfaf8ba65": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15224,7 +15227,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -15439,7 +15441,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -15450,7 +15451,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -15604,7 +15604,10 @@
  },
  "march": {
   "85f67ae39cb3": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "shield_kite_orcish",
+   "sword_silver"
   ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
@@ -15685,7 +15688,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -15906,7 +15908,6 @@
    "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
-   "shield_kite_orcish",
    "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
@@ -15962,7 +15963,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -16086,7 +16086,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -16350,7 +16349,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -16367,7 +16365,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -16411,7 +16408,10 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "staff_steel",
+   "sword_silver"
   ]
  },
  "parry_bow": {
@@ -16510,7 +16510,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -16742,12 +16741,15 @@
    "wrap_plated"
   ],
   "4a8723633048": [
+   "day_gown_plated",
    "hair_long_cloaked"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -16818,7 +16820,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -17014,7 +17015,6 @@
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -17197,7 +17197,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -17393,7 +17392,6 @@
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -17506,12 +17504,17 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17582,7 +17585,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -17800,7 +17802,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -17811,7 +17812,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -17965,7 +17965,9 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18036,7 +18038,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -18232,7 +18233,6 @@
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -18415,7 +18415,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -18611,7 +18610,6 @@
    "scabbard_pistolet",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -18724,11 +18722,14 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven"
   ]
  },
  "play_flute": {
   "72e8db036753": [
+   "day_gown_plated",
    "hair_long_cloaked"
   ],
   "d00923ffaee3": [
@@ -18800,7 +18801,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -19034,6 +19034,7 @@
  },
  "play_lute": {
   "24e817ffc740": [
+   "day_gown_plated",
    "hair_long_cloaked"
   ],
   "4d8a17a2fee4": [
@@ -19105,7 +19106,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -19407,7 +19407,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -19639,6 +19638,7 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
+   "day_gown_plated",
    "hair_long_cloaked"
   ]
  },
@@ -19712,7 +19712,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -19944,6 +19943,7 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
+   "day_gown_plated",
    "hair_long_cloaked"
   ]
  },
@@ -20093,7 +20093,6 @@
    "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -20350,7 +20349,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -20361,7 +20359,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -20437,7 +20434,6 @@
    "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
-   "shield_kite_orcish",
    "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
@@ -20531,7 +20527,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -20558,7 +20553,6 @@
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
-   "sword_silver",
    "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
@@ -20603,7 +20597,13 @@
    "wrap_plated"
   ],
   "b804342195f0": [
-   "hair_long_cloaked"
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler",
+   "shield_kite_orcish",
+   "staff_steel",
+   "sword_silver"
   ]
  },
  "serve": {
@@ -20679,7 +20679,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -20767,7 +20766,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -20895,7 +20893,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -20906,7 +20903,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -21057,7 +21053,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -21066,7 +21067,12 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "shield_kite_orcish",
+   "sword_silver"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21146,7 +21152,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -21234,7 +21239,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -21368,7 +21372,6 @@
    "shield_kite_elven",
    "shield_kite_iron",
    "shield_kite_mithril",
-   "shield_kite_orcish",
    "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
@@ -21424,7 +21427,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -21476,7 +21478,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -21501,7 +21502,9 @@
    "tights",
    "vest"
   ],
-  "e60b2ecd8366": []
+  "e60b2ecd8366": [
+   "hair_long_cloaked"
+  ]
  },
  "spell": {
   "59b9623459b2": [
@@ -21594,7 +21597,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -21692,7 +21694,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -21844,7 +21845,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -21855,7 +21855,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -21982,7 +21981,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -21999,7 +21997,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -22042,7 +22039,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler",
+   "staff_steel",
+   "sword_silver"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22063,7 +22067,6 @@
    "hair_braid",
    "hair_braid_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_short",
    "hair_short_cloaked",
    "hair_tails",
@@ -22087,10 +22090,17 @@
    "tights",
    "vest"
   ],
-  "935fcebc7e47": []
+  "935fcebc7e47": [
+   "hair_long_cloaked"
+  ]
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "staff_steel",
+   "sword_silver"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22181,7 +22191,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -22279,7 +22288,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -22446,7 +22454,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -22463,7 +22470,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -22598,7 +22604,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -22696,7 +22701,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -22826,7 +22830,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -22869,7 +22872,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -22886,7 +22888,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -22929,7 +22930,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "staff_steel",
+   "sword_silver"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -23021,7 +23028,6 @@
    "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -23109,7 +23115,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -23300,7 +23305,6 @@
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
-   "sword_silver",
    "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
@@ -23333,10 +23337,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sword_silver"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sword_silver"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23426,7 +23438,6 @@
    "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -23514,7 +23525,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -23705,7 +23715,6 @@
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
-   "sword_silver",
    "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
@@ -23829,7 +23838,6 @@
    "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -23917,7 +23925,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -24108,7 +24115,6 @@
    "sword_orcish_l",
    "sword_orcish_short",
    "sword_orcish_short_l",
-   "sword_silver",
    "sword_silver_l",
    "sword_steel",
    "sword_steel_l",
@@ -24141,10 +24147,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sword_silver"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24214,7 +24229,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -24302,7 +24316,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -24430,7 +24443,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -24441,7 +24453,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -24684,7 +24695,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -24782,7 +24792,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -24933,7 +24942,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -24944,7 +24952,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -25076,7 +25083,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -25117,7 +25123,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler",
+   "sword_silver"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25215,7 +25227,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -25303,7 +25314,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -25398,7 +25408,6 @@
    "reversible_tunic_plated",
    "sandals",
    "sash",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
@@ -25523,10 +25532,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "staff_steel"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25596,7 +25613,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -25684,7 +25700,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -25802,7 +25817,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -25930,7 +25944,6 @@
    "dagger_steel",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -26028,7 +26041,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -26195,7 +26207,6 @@
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
-   "staff_steel",
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
@@ -26212,7 +26223,6 @@
    "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
-   "sword_silver",
    "sword_steel",
    "tall_boots",
    "thigh_plates",
@@ -26255,10 +26265,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "staff_steel",
+   "sword_silver"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "day_gown_plated",
+   "hair_long_cloaked"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26354,7 +26372,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -26442,7 +26459,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -26663,7 +26679,6 @@
    "cuirass_thieves",
    "day_gown",
    "day_gown_drape",
-   "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
@@ -26751,7 +26766,6 @@
    "hair_braid_plated",
    "hair_braid_plated_cloaked",
    "hair_long",
-   "hair_long_cloaked",
    "hair_long_plated",
    "hair_long_plated_cloaked",
    "hair_short",
@@ -26867,7 +26881,6 @@
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
-   "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
@@ -26878,7 +26891,6 @@
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
    "sheath_crossbow_iron",
-   "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
@@ -27016,6 +27028,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "day_gown_plated",
+   "hair_long_cloaked",
+   "sheath_crossbow_dwarven",
+   "sheath_crossbow_iron_buckler"
+  ]
  }
 }
