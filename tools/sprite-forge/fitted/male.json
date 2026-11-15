@@ -22132,8 +22132,11 @@
  },
  "thrust": {
   "88277e6e9dec": [
+   "axe_daedric",
    "kimono_drape",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_elven_l"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22143,7 +22146,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -22426,7 +22428,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
@@ -22456,7 +22457,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -22551,8 +22551,11 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "dagger_orcish_l",
    "kimono_drape",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_elven_l"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22638,7 +22641,6 @@
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
-   "dagger_orcish_l",
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
@@ -22842,7 +22844,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
@@ -22866,7 +22867,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -22950,8 +22950,11 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "dagger_orcish_l",
    "kimono_drape",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_elven_l"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23037,7 +23040,6 @@
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
-   "dagger_orcish_l",
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
@@ -23241,7 +23243,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
@@ -23265,7 +23266,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -23349,8 +23349,11 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "dagger_orcish_l",
    "kimono_drape",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_elven_l"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23436,7 +23439,6 @@
    "dagger_mithril",
    "dagger_mithril_l",
    "dagger_orcish",
-   "dagger_orcish_l",
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
@@ -23640,7 +23642,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
@@ -23664,7 +23665,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -23749,7 +23749,9 @@
  "vault": {
   "29441398ea80": [
    "kimono_drape",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_silver_tower",
+   "sheath_dagger_elven_l"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24053,7 +24055,6 @@
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
-   "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
@@ -24068,7 +24069,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -24193,8 +24193,12 @@
  },
  "walk": {
   "609d37c2adb9": [
+   "axe_daedric",
    "kimono_drape",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_crossbow_silver_tower",
+   "sheath_dagger_elven_l"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24204,7 +24208,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -24486,7 +24489,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
@@ -24552,7 +24554,6 @@
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
-   "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
@@ -24567,7 +24568,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -24715,7 +24715,8 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "kimono_drape",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_dagger_elven_l"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -25003,7 +25004,6 @@
    "sheath_dagger_ebony",
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
@@ -25424,8 +25424,11 @@
  },
  "warcry": {
   "0ab63d1e110b": [
+   "axe_daedric",
    "kimono_drape",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "scabbard_dagger_dwarven",
+   "sheath_dagger_elven_l"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25435,7 +25438,6 @@
    "armbands",
    "axe",
    "axe_adamantium",
-   "axe_daedric",
    "axe_dwarven",
    "axe_ebony",
    "axe_elven",
@@ -25718,7 +25720,6 @@
    "scabbard_dagger_adamantium_l",
    "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
-   "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
    "scabbard_dagger_ebony",
    "scabbard_dagger_ebony_l",
@@ -25742,7 +25743,6 @@
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony_l",
-   "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
@@ -26163,7 +26163,8 @@
  "xbowrun": {
   "6a030c12be43": [
    "kimono_drape",
-   "mage_loincloth_plated"
+   "mage_loincloth_plated",
+   "sheath_crossbow_silver_tower"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26461,7 +26462,6 @@
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
-   "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
