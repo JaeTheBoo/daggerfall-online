@@ -65,7 +65,7 @@ interior blocks, and the legibility tools, which DFU does not have.
 ## Code and tests
 
 - `src/systems/dungeon/dungeonSense.js`, `src/systems/dungeon/dungeonEcho.js`, `src/systems/wayOut.js` - read by
-  `src/scenes/dungeonContext.js`
+  `src/scenes/dungeonLegibilityHost.js`, which the dungeon host wires
 - `src/systems/quest/questGuidance.js` - the tiers, fed by `src/scenes/worldModes.js` and `src/scenes/world.js`
 - `src/world/smallerDungeons.js`, `src/systems/quest/questRepair.js` - sizes and re-lays
 - `test/systems/sense1_dungeonsense.test.js`, `test/systems/echo1_dungeonecho.test.js`,

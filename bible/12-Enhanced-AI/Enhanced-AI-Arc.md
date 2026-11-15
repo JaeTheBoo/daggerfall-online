@@ -26,9 +26,12 @@ the soup, asks IndexedDB, else the worker, and hydrates the compact heightfield 
 main thread. `NAV_BAKE_VERSION` (4) keys the cache. A worker that dies on a large soup does not fall back to a
 main-thread bake; the classic motor stands.
 
-**Dungeons** (`src/scenes/dungeonContext.js`). The host asks once the player's feet are known and hands the bake to
-the motor as a thunk (`nav: () => enhancedNav.chf`), with `navGoal`. A foe built before the bake lands is classic
-until it does.
+**Dungeons** (`src/scenes/dungeonNav.js` `createDungeonNav`, wired by `src/scenes/dungeonContext.js`). The bake is
+asked once the player's feet are known, anchored where they came in and on every layout foe's floor, with the doors a
+foe opens left out by the buildings' own rule (`doorsOutOfSoup`). The host hands it to the motor as a thunk
+(`nav: () => enhancedNav.chf`), with `navGoal`. A foe built before the bake lands is classic until it does. When a
+door's lock changes, the mesh is baked again with the player's feet among the anchors, one bake at a time, and the nav
+epoch moves so every held route is solved again.
 
 **Buildings** (`src/scenes/interiorNav.js` `createInteriorNav`, mounted by `src/scenes/worldModes.js`). Both interior
 pools (the building's foes and the watch called in) get the mesh. The bake is asked on need (the first frame a motor
@@ -61,6 +64,7 @@ routes on a baked mesh, and the cut-off watchman stood past a locked door (DFU's
 - `src/ai/enhancedMotor.js` - the motor
 - `src/ai/nav/navmesh.js`, `src/ai/nav/navBake.js`, `src/ai/triRaster.js` - the mesh and the bake
 - `src/ai/nav/navWorker.js`, `src/ai/nav/navClient.js` - worker and cache
+- `src/scenes/dungeonNav.js` - dungeons; `test/scenes/dungeonNav.test.js`
 - `src/scenes/interiorNav.js` - buildings
 - `test/ai/nav/enhancedAI.test.js` - the digest, the voxelizer, holes, the soup bake
 - `test/ai/nav/enhancedAI4.test.js` - the motor, the switch's readers

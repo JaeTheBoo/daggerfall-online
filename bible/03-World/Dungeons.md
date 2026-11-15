@@ -1,0 +1,129 @@
+# Dungeons
+
+Daggerfall's dungeons keep their layouts: every block stands where Daggerfall lays it. Beside the layout, the dungeon
+engine runs DFO Online's own systems, each a part that makes a dungeon read and play better without moving a block.
+The design and its decisions are in `DUNGEONS_2.0.md` at the repository's root.
+
+## The plan and its print
+
+`src/world/dungeon/plan/dungeonPlan.js` `dungeonPlanOf(location)` names a dungeon: its map and location ids, its kind
+(Daggerfall's own, a lair past the Bay, a spawned or an Abyss Hollow), its type, its tier, its size and its blocks.
+`planHash` is the SHA-256 of its canonical JSON. `dungeonPrint(plan, blocks)` adds `layoutDigest`: every model, action
+door, flat and marker the layout stood. Two clients with one print stand the same dungeon.
+
+The print guards what a dungeon remembers. A save's engine record and the room's shared memory each carry the print
+they were made under. A record under another print is never laid back: the player is moved to the entrance with a line
+that says why (`dungeonEngine.movedText`), as a change of the size setting already did.
+
+Every new draw uses its own lane (`src/world/dungeon/plan/seedLanes.js` `dungeonLaneSeed`, `laneRandom`), seeded by the
+dungeon's ids and the lane's name. A lane never touches DFRandom, so nothing new moves a classic roll.
+
+`tools/dungeonParity.mjs` compiles every dungeon of the game's own locations and proves the parsers agree: the plan,
+the layout, the print, the markers, the quest markers both ways, the foes at three levels, the lights, the water, the
+fires, the flora and the encounters. Its census (`tools/dungeonParity.json`) is a ratchet: 10,518 dungeons, no quest
+marker that disagrees.
+
+## The engine
+
+`src/scenes/dungeon/dungeonEngine.js` `createDungeonEngine(ctx, parts)` is built once by the dungeon host, after its
+api, from the parts in `src/scenes/dungeon/dungeonParts.js`. The host calls it at a handful of doors: the frame, the
+draw, a press on an `engine:` key, a key's contents, the save, the room's memory, the ambient, a due respawn, the wake
+spot of an online death and the teardown. Each part answers only the doors it needs and frees what it made.
+
+A rule the room agrees on reads its switch alone (`getPref`), never the screen's skin, so every client plays it the
+same. A look reads the skin too, and is each player's own.
+
+## The parts
+
+| Part | What the player sees | Law | Row |
+|---|---|---|---|
+| Traps | A trap can be noticed and disarmed; poison traps poison | `systems/dungeon/trapLaw.js` | `dungeon-traps` |
+| Landmarks | Each block a name, said on first entry | `systems/dungeon/landmarkLaw.js` | `dungeon-landmarks` |
+| Moods | Each light its flame's hue, each type a tone | `systems/dungeon/moodLaw.js` | `dungeon-moods` |
+| Dressing | A few more of the dungeon's own scenery flats | `world/dungeon/dungeonDressing.js` | `dungeon-dressing` |
+| The heart | A guarded cache at the dungeon's end | `systems/dungeon/heartLaw.js` | `dungeon-heart` |
+| The director | Foes that hear, patrol, rally and never pop in | `systems/dungeon/directorLaw.js` | `dungeon-director` |
+| Last fire | Online, a death wakes the player by their last fire | `systems/dungeon/lastFireLaw.js` | `dungeon-last-fire` |
+
+Traps have a page of their own: `Dungeon-Traps.md`.
+
+### Landmarks
+
+Each interior block gets a name from the dungeon's type and the block's kind: "the Hall of Ash", "the Cistern of
+Bones". The start block is always the Entrance; a border block gets none. The words are nouns, so a translation never
+needs agreement. A name is drawn on the dungeon's landmark lane and is never given twice in one dungeon. The player hears
+it once a visit, on first walking in. A name says which part of the maze this is, never which way to go.
+
+### Moods
+
+DFU lights every dungeon light the same white. Here a light takes the hue of the light flat within 2.5 m: a torch
+burns warm, a candle pale, a Turkis lamp teal. The hues are DFU's own, from the colours `DaggerfallInterior.AddLight`
+gives each light record indoors. The records DFU leaves white take the colour of the record their art shows; an unlit
+chandelier gives none. Every light and the ambient lean toward the type's tone: a volcanic cave reddens, a crypt goes
+cold. Each hue is scaled to a luma of one, so no light gets brighter or darker. A light the layout did not hang, such
+as a player's campfire, keeps the host's colour. Palaces, made levels and the arena take no mood.
+
+### Dressing
+
+74 dungeons share a block with another. Dressing stands up to three more of the dungeon's own scenery flats in each
+interior block, so two dungeons that share a block look different. The set is the decorative records the dungeon's
+blocks already use (Art, Buildings, Death, Misc, Outdoor, Plants, cave formations): never a light, a person, a container,
+treasure or anything that reads as a thing to take. A record stands only where most of its flats stand on a floor, so
+a chain or a stalactite stays where Daggerfall hung it.
+
+A spot is on a flat dry floor, against a wall with the way past it open, at least 0.6 m from every wall, and clear of
+every door, marker, mover, fire, flat and the way in. Candidates lie on a 1.6 m grid, a quarter of Daggerfall's 6.4 m
+cell, asked in the block's own lane order. The plan is made once at the build; the first frame drops any spot inside a
+Delve encounter. Dressing has no body and no cover.
+
+### The heart
+
+The layout foe farthest from the way in, across the floor plan, guards the dungeon's heart: an elite with its own trait
+(the dungeon's one elite, unless it is an Elite dungeon). Beside it stands a sealed cache. A player who saw the guardian
+stand for 10 s or more wins the cache when it falls: the Delve vault's own roll at their level. Emptied, the cache
+carries them back to the entrance. When the guardian stands again, the heart is sealed again. Main-story dungeons, made
+levels, the arena, Abyss Hollows and palaces have no heart.
+
+### The director
+
+The director runs only where this machine runs the foes: offline, or the room's host. It moves foes only by their
+motors' own doors (`walkTo`, `makeHostileToPlayer`), and every walk it starts it also ends:
+
+- **Noise.** A blow or a death is heard by idle foes within 24 m of walking (20 m in a straight line, one floor). They
+  walk to look. With no navmesh, only through open air within 12 m.
+- **Patrols.** In each block, at most two random-marker foes walk a round between markers within 25 m on their floor,
+  at half pace, only within 40 m of a player.
+- **Kin.** Idle foes of the same kind within 8 m of a foe that has seen the player come to it.
+- **No pop-in.** A due respawn waits while a player within 40 m stands in the marker's block or has a clear line to it.
+
+A walk ends on arrival, on a blow, after 20 s, or when the foe sees the player: its own senses take over.
+
+### Last fire
+
+Online, a death in a dungeon took the player to the door, with the dungeon respawning behind them. Now, after standing
+4 s within 3 m of one of the dungeon's fires, that fire is theirs, and a death wakes them beside it on its floor. The
+gold penalty and the death screen are unchanged. Offline a death still loads the save.
+
+## The navmesh
+
+`src/scenes/dungeonNav.js` bakes the Enhanced AI's navmesh once the player's feet are known, anchored where they came in
+and on every layout foe's floor. The doors a foe opens are left out of the soup by the building's own rule
+(`src/scenes/interiorNav.js` `doorsOutOfSoup`). When a door's lock changes, the mesh is baked again with the player's
+feet among the anchors, and every held route is solved again.
+
+## Daggerfall Unity
+
+DFU is the reference. Each departure is named here and in its law:
+
+- Poison traps poison: DFU's `DaggerfallAction` poison arm is empty.
+- Lights take a hue: DFU's dungeon lights are all white at 0.8 (`RDBLayout.AddLight`).
+- The director's walks, kin and respawn hold, the heart, the landmarks, the dressing and the last fire are DFO Online's
+  own. DFU's spawn band still sleeps far foes.
+
+## Code and tests
+
+- `src/world/dungeon/plan/` - the plan, the print, the lanes; `test/world/dungeon/plan.test.js`
+- `src/scenes/dungeon/` - the engine and its parts; `test/scenes/dungeon/engine.test.js`
+- `test/systems/dungeon/` - each part's law and part
+- `tools/dungeonParity.mjs`, `tools/dungeonDressingProbe.mjs` - the real-data censuses
+- `tools/mutants/dungeon_*.json` - the mutants
