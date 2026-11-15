@@ -20724,9 +20724,12 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "boots",
    "coif_neck",
+   "formal_eodoric_drape",
    "hair_shoulder",
-   "mace_orcish"
+   "mace_orcish",
+   "shirt_long_deep"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -20735,7 +20738,6 @@
    "arm_plate",
    "armbands",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -20852,7 +20854,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -21047,7 +21048,6 @@
    "shield_tower_plain",
    "shield_tower_silver",
    "shield_tower_steel",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -21114,7 +21114,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "belt",
-   "boots",
    "boots_laced",
    "breeches",
    "casual_cloak_hooded_drape",
@@ -21138,7 +21137,6 @@
    "prop_anvil",
    "prop_hammer",
    "sandals",
-   "shirt_long_deep",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
@@ -21149,7 +21147,9 @@
    "vest"
   ],
   "8b66a6f39ab9": [
-   "hair_shoulder"
+   "boots",
+   "hair_shoulder",
+   "shirt_long_deep"
   ]
  },
  "spell": {

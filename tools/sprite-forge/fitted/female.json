@@ -6635,7 +6635,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -6686,7 +6685,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -6701,10 +6699,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fcdcfc6301cf": []
+  "fcdcfc6301cf": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "dance": {
-  "194280081d0e": [],
+  "194280081d0e": [
+   "vest"
+  ],
   "f05790f01427": [
    "belt",
    "boots",
@@ -6743,12 +6746,14 @@
    "shirt_short_round",
    "shoes",
    "tall_boots",
-   "tights",
-   "vest"
+   "tights"
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "straps_cross",
+   "vest"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7302,7 +7307,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -7342,7 +7346,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -7359,7 +7362,9 @@
   ]
  },
  "drink": {
-  "c2b3569358ad": [],
+  "c2b3569358ad": [
+   "vest"
+  ],
   "cfb1951fe70d": [
    "belt",
    "boots",
@@ -7399,8 +7404,7 @@
    "shirt_short_round",
    "shoes",
    "tall_boots",
-   "tights",
-   "vest"
+   "tights"
   ]
  },
  "fallen": {
