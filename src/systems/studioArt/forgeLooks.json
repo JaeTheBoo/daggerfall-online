@@ -72337,7 +72337,7 @@
      },
      "idle": {
       "cell": [
-       77,
+       74,
        112
       ],
       "frames": 1,
@@ -128289,17 +128289,6 @@
      }
     },
     "casual_dress_drape": {
-     "beg": {
-      "cell": [
-       59,
-       58
-      ],
-      "frames": 1,
-      "root": [
-       29,
-       55
-      ]
-     },
      "charm": {
       "cell": [
        49,
@@ -129499,6 +129488,7 @@
      "play_flute",
      "play_recorder",
      "play_tambourine",
+     "horseidle",
      "kneel",
      "beg",
      "lean_cane",
@@ -129511,8 +129501,7 @@
      "juggle",
      "smith",
      "sweep",
-     "charm",
-     "horseidle"
+     "charm"
     ],
     "day_gown": [
      "idle",

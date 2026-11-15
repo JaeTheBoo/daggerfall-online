@@ -1,11 +1,12 @@
 {
  "beg": {
-  "5812304518e0": [],
+  "5812304518e0": [
+   "casual_dress_drape"
+  ],
   "ac8443142020": [
    "belt",
    "boots",
    "casual_dress",
-   "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
    "evening_gown",
@@ -25,12 +26,13 @@
   ]
  },
  "carry": {
-  "2895cbfc5eb8": [],
+  "2895cbfc5eb8": [
+   "casual_dress_drape"
+  ],
   "375d8f25cfdf": [
    "belt",
    "boots",
    "casual_dress",
-   "casual_dress_drape",
    "day_gown",
    "day_gown_drape",
    "evening_gown",
