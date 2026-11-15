@@ -76,7 +76,7 @@ import { killRenownOf } from '../../src/net/realm/killRenown.js';
 import { holdGroups, groupHeld, groupsSaid } from '../../src/net/realm/heldGroups.js';
 import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals } from './homeTheft.js';
-import { lawOf, lawKind, lawCaught, lawEventsKept, lawSeated, lawJourneyed, lawKept } from './homeLaw.js';
+import { lawOf, lawKind, lawCaught, lawEventsKept, lawSeated, lawJourneyed, lawKept, lawDrifted } from './homeLaw.js';
 import { theftFrameOk } from '../../src/net/realm/theftLaw.js';
 import { sheetFrameOk, sheetApplied, wornApplied } from '../../src/net/realm/sheetSlice.js';
 import { PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
@@ -718,6 +718,8 @@ export class Character {
     const debited = this._debit(h);
     const f = this._folded(h, whole);
     if (!f) return debited;
+    // the legal standing's drift on the world's calendar, where the home holds it (homeLaw.js)
+    lawDrifted(f);
     h.heldClock = f.held;
     h.save = JSON.stringify(f.save);
     this._sheetSet(h.save, f.save);

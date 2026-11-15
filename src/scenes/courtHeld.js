@@ -84,6 +84,14 @@ export function runHeldCourt(d) {
   }));
 }
 
+/** A banishment the home passed: the arrest flow's exit, and the term the home keeps (lawBook.js `bn`) on the page's
+ *  region, so the watch and the priest read the home's end. @param {CourtDoors} d @param {any} result @param {any} court @param {unknown} bu */
+function banishedHeld(d, result, court, bu) {
+  d.finish(result, court);
+  const r = d.entity.regionConditions?.[d.region()];
+  if (r && Number.isSafeInteger(bu)) r.banishedUntil = bu;
+}
+
 /** Plea `p` asked once, and its verdict shown on the arrest flow's exits. @param {CourtDoors} d @param {any} court @param {number} p */
 function plead(d, court, p) {
   if (court.asked) return;
@@ -107,7 +115,8 @@ function plead(d, court, p) {
       return;
     }
     const result = v.o === 'prison' ? { outcome: 'prison', days: v.d } : { outcome: v.o };
-    if (p === PLEAS.guilty || v.o === 'banished') return d.finish(result, court);
+    if (v.o === 'banished') return banishedHeld(d, result, court, v.bu);
+    if (p === PLEAS.guilty) return d.finish(result, court);
     d.box(new ChoiceWindow({ lines: d.lines(TEXT_FOUND_GUILTY, 'The court finds you guilty.', court) }), d.step(() => d.finish(result, court)));
   }));
 }

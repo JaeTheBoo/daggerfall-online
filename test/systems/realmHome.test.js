@@ -2542,3 +2542,17 @@ test("the world's session places each change the home tells on the player as the
   assert.equal(entity.skillUses[21], 4);
   await s.leave();
 });
+
+test('a court act\'s record rides its answer (`cr`), a record that is no object is dropped (mutants: the record not carried)', async () => {
+  const { home, s } = await booted();
+  home.hold.add('do');
+  const p = s.act('master', { id: 3 });
+  await flush();
+  home.last().say({ t: 'did', n: 1, m: MARK, ok: true, set: {}, cr: { c: 12, y: 2, f: 100, d: 4 } });
+  assert.deepEqual(await settled(p), { ok: true, set: {}, cr: { c: 12, y: 2, f: 100, d: 4 } });
+  await flush();
+  const q = s.act('master', { id: 4 });
+  await flush();
+  home.last().say({ t: 'did', n: 2, m: MARK, ok: true, set: {}, cr: [1, 2] });
+  assert.deepEqual(await settled(q), { ok: true, set: {} });
+});

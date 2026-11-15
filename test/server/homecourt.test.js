@@ -78,7 +78,7 @@ test('a crime clears as its page\'s does: out of the place it was done in, or on
   const X = await courtHome('law:server');
   await X.home._seat('world:100,200', true);
   await X.crime(CRIMES.Theft);
-  assert.equal(lawOf(X.home.held), null, 'a crime on the road is none');
+  assert.equal(lawOf(X.home.held)?.c, undefined, 'a crime on the road is none');
   await X.home._seat(HALL, true);
   await X.crime(CRIMES.Theft);
   assert.equal(lawOf(X.home.held)?.s, HALL);
@@ -87,7 +87,7 @@ test('a crime clears as its page\'s does: out of the place it was done in, or on
   const back = await X.restart();
   assert.equal(lawOf(back.home.held)?.c, CRIMES.Theft, 'the book rides the held clock');
   await back.home._seat('dungeon:m1.0', true);
-  assert.equal(lawOf(back.home.held), null, 'out of the place, the crime clears');
+  assert.equal(lawOf(back.home.held)?.c, undefined, 'out of the place, the crime clears');
   const K = await courtHome('law:server', Object.assign(sheetOf(40), { legalRep: { [X.region]: -30 } }));
   const stop = await K.ask('arrest');
   assert.equal(stop?.ok, true, JSON.stringify(stop));
@@ -109,7 +109,7 @@ test('a watchman fallen in the chase: the watch takes only a criminal who yields
   t.after(free);
   const X = await courtHome('law:server');
   await X.crime(CRIMES.Murder, true);
-  assert.deepEqual(lawOf(X.home.held), { c: CRIMES.Murder, s: TOWN, w: 1 });
+  assert.deepEqual([lawOf(X.home.held)?.c, lawOf(X.home.held)?.s, lawOf(X.home.held)?.w], [CRIMES.Murder, TOWN, 1]);
   assert.equal((await X.ask('arrest'))?.ok, false, 'a blow that fells it is no surrender');
   assert.equal(X.rep(), 0);
   const took = await X.ask('arrest', { v: 1 });

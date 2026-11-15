@@ -5,6 +5,7 @@
 // try only a crime kept here, or a name the home holds below the watch's line, and the trial they open is kept here
 // until its plea. It rides the held clock as `lb` (heldClock.js).
 import { CRIMES } from '../../systems/crimes.js';
+import { REGION_NAMES } from '../../formats/mapsTables.js';
 
 /** The crimes the server sees, the lightest first: a graver one takes the place of the one kept, a lighter one does not.
  *  @type {readonly number[]} */
@@ -20,13 +21,28 @@ const DAYS_MOST = 900;
 /** A legal standing as the court reads it (court.js LEGAL_REP_MIN, LEGAL_REP_MAX), with room for a charge below. */
 const REP_MOST = 1000;
 
+/** The regions a law book's maps may name: every region of Tamriel (regionConditions.js REGION_COUNT). */
+const REGIONS = REGION_NAMES.length;
+/** The book's maps by region: `bn` a banishment's end (the world's minute), `pd` the pardons and `pn` the penances paid
+ *  (each price's step), `wr` 1 where the watch has warned a first offence. */
+export const LAW_MAPS = Object.freeze(['bn', 'pd', 'pn', 'wr']);
+const regionKeyOk = (/** @type {string} */ k) => String(Number(k)) === k && Number(k) >= 0 && Number(k) < REGIONS;
+/** Whether `v` is such a map: each region named once, each with a whole number above 0. @param {unknown} v */
+const lawMapOk = (v) =>
+  !!v && typeof v === 'object' && !Array.isArray(v) && Object.entries(v).every(([k, n]) => regionKeyOk(k) && count(n) && n > 0);
+/** `v` as such a map, a fresh copy, or null when it is none or names none. @param {unknown} v @returns {Record<string, number> | null} */
+export const lawMapOf = (v) => (lawMapOk(v) && Object.keys(/** @type {object} */ (v)).length ? { .../** @type {Record<string, number>} */ (v) } : null);
+/** Whether every map and the world's minute `wn` an act carries has its shape. @param {any} a */
+export const lawMapsOk = (a) => LAW_MAPS.every((k) => a?.[k] === undefined || lawMapOk(a[k])) && (a?.wn === undefined || count(a.wn));
+
 /**
  * The book: `c` the crime on record and `s` the seat it was done at (both left out for none), `w` 1 when a watchman
  * fell to the character in its chase, `n` the courts opened so far, which seeds each one's rolls, and `t` the trial
  * open: its count `n`, the crime `c` and its seat `s`, the punishment's kind `y` (2 a fine and days, 0 banishment),
- * the fine `f` and the days `d`, and `fr` the standing it was charged on.
+ * the fine `f` and the days `d`, and `fr` the standing it was charged on. The maps by region (LAW_MAPS), and `dm` the
+ * world's minute the drift was last paid to.
  * @typedef {{ n: number, c: number, s: string, y: number, f: number, d: number, fr: number }} LawTrial
- * @typedef {{ c?: number, s?: string, w?: 1, n?: number, t?: LawTrial }} LawBook
+ * @typedef {{ c?: number, s?: string, w?: 1, n?: number, t?: LawTrial, bn?: Record<string, number>, pd?: Record<string, number>, pn?: Record<string, number>, wr?: Record<string, number>, dm?: number }} LawBook
  */
 
 const count = (/** @type {unknown} */ v, most = Number.MAX_SAFE_INTEGER) =>
@@ -63,6 +79,11 @@ export function lawBookOf(v) {
   if (count(b.n) && b.n > 0) out.n = b.n;
   const t = lawTrialOf(b.t);
   if (t) out.t = t;
+  for (const k of LAW_MAPS) {
+    const m = lawMapOf(b[k]);
+    if (m) /** @type {any} */ (out)[k] = m;
+  }
+  if (count(b.dm)) out.dm = b.dm;
   return Object.keys(out).length ? out : null;
 }
 
@@ -92,10 +113,25 @@ export const seatPlaceOf = (room) => (typeof room === 'string' ? (/^(?:town|inte
  */
 export const lawSeatLeaves = (book, room) => !!book?.s && seatPlaceOf(room) !== seatPlaceOf(book.s);
 
+/** The drift's week: a standing below zero recovers a point each one (court.js RECOVERY_INTERVAL_MINUTES, pinned by
+ *  test). */
+export const LAW_DRIFT_MINUTES = 7 * 1440;
+/**
+ * Legal standing `rep` after the drift from the world's minute `from` to `to`: a point back toward zero for a standing
+ * below it at each week's boundary crossed, as an absence pays it (worldTick.js normalizeAcross). A standing above zero
+ * is kept. @param {Record<string, number>} rep @param {number} from @param {number} to @returns {Record<string, number>}
+ */
+export function lawDrift(rep, from, to) {
+  const steps = Math.max(0, Math.floor((to - 1) / LAW_DRIFT_MINUTES) - Math.floor((from - 1) / LAW_DRIFT_MINUTES));
+  if (!steps) return rep;
+  return Object.fromEntries(Object.entries(rep).map(([k, v]) => [k, v < 0 ? v + Math.min(steps, -v) : v]));
+}
+
 /** `book` with its crime and its chase cleared, the open trial with them: what a release leaves. @param {LawBook | null} book @returns {LawBook} */
 export function lawCleared(book) {
-  const n = lawBookOf(book)?.n;
-  return n ? { n } : {};
+  const kept = /** @type {any} */ ({ ...(lawBookOf(book) ?? {}) });
+  for (const k of ['c', 's', 'w', 't']) delete kept[k];
+  return kept;
 }
 
 /** `book` with trial `t` open, and the courts counted. @param {LawBook | null} book @param {LawTrial} t @returns {LawBook} */

@@ -1563,9 +1563,17 @@ puts the days and the release's four hours on the held clock. Every exit but an 
 judge's gift `fill`, `game-server/src/judgedGifts.js` `judgedFill`). The page's courtroom asks both and shows the
 answer (`src/scenes/courtHeld.js`). A refusal ends the trial with nothing done, and the page's crime with it.
 
-**What the law held leaves.** A crime only the page sees (a townsperson struck, a door forced, trespass) is not tried.
-Penance, a pardon, the street fine, quests, raids, contracts and the drift still move the standing only on the page,
-so the group stays off.
+**The law outside the court.** The book also keeps, by region, a banishment's end, the pardons and penances paid
+and the watch's warnings (`bn`, `pd`, `pn`, `wr`), and the world's minute the drift was last paid to (`dm`). The
+court's banishment ends on the world's calendar. The watch's fine, a temple's penance and its pardon are money acts
+(`src/systems/lawActs.js`) priced on the book and taken from the home's purse; the page shows their answers
+(`src/systems/lawHeld.js`). The watch warns a first minor offence once a region (`arrest` with `wa`), on the book. A
+banishment the save carries stands beside the book's. Each week of the world's calendar gives a standing below zero
+a point back at the home's fold, as an absence does.
+
+**What the law held leaves.** A crime only the page sees (a townsperson struck, a door forced) is not tried, as the
+game server holds no townsfolk and rolls no bash. A quest's legal repute, raids, contracts, road reports, a loan's
+default and the court's confiscation of stolen goods still move only on the page, so the group stays off.
 
 ## The switches
 

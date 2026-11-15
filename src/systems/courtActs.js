@@ -9,20 +9,19 @@ import {
   CRIMES, lowerRepForCrime, startCourt, guildRescue, pleaGuilty, pleaNotGuilty, resolveGuiltyVerdict, raiseRepForSentence,
   legalRepOf,
 } from './court.js';
-import { sentenceMends, KNOWN_CRIMINAL_BELOW } from './standing.js';
+import { sentenceMends, knownCriminal, warningDue, banishmentEnd } from './standing.js';
 import { guildOfFaction, membershipOf, activeMemberships } from './guild/guilds.js';
 import { actPlaceOf } from './actPlace.js';
 import { seededRolls } from './seededRolls.js';
-import { sessionSeed } from '../net/realm/actKinds.js';
 import { lawCrimeOk, lawSeatOk, lawTrialOf } from '../net/realm/lawBook.js';
-import { t } from './textManager.js';
+import { lawRefused, lawHomeSaid, bookOnSheet } from './lawActs.js';
 
 /** ReleaseFromPrison's RaiseTime: four hours on every release (scenes/arrestFlow.js RELEASE_MINUTES). */
 export const COURT_RELEASE_MINUTES = 240;
 /** The pleas: guilty, Not Guilty by debate (Etiquette), Not Guilty by a lie (Streetwise). */
 export const PLEAS = Object.freeze({ guilty: 0, debate: 1, lie: 2 });
 
-const refused = () => ({ ok: false, text: t('realm.act.refused', 'The realm refused this change. Try again later.') });
+const refused = lawRefused;
 
 /** A member's rank in the guild of `factionId`, or null for none (GuildManager.GetGuild(...).IsMember()/Rank). @param {any} entity */
 const rankOf = (entity) => (/** @type {number} */ factionId) => {
@@ -39,8 +38,8 @@ function regionOf(a, seat) {
   return court.regionIndex;
 }
 
-/** What a court's seat and seed must be: the home's. @param {any} a */
-const homeSaid = (a) => a?.lh === 1 && sessionSeed(a.r) && typeof a.at === 'string';
+/** What a court's seat and seed must be: the home's. */
+const homeSaid = lawHomeSaid;
 
 /**
  * The arrest: the crime the home kept charged on its region's standing, or with none kept a name below the watch's line
@@ -50,6 +49,7 @@ const homeSaid = (a) => a?.lh === 1 && sessionSeed(a.r) && typeof a.at === 'stri
  */
 export function courtArrest(entity, a) {
   if (!homeSaid(a)) return refused();
+  bookOnSheet(entity, a);
   const open = a.t === undefined ? null : lawTrialOf(a.t);
   if (a.t !== undefined && !open) return refused();
   if (open) {
@@ -64,12 +64,15 @@ export function courtArrest(entity, a) {
   if (crime === undefined) {
     // no crime on record: the watch stops a name it knows, and the stop's charge is the one tried
     const at = actPlaceOf(a);
-    if (!at || !(legalRepOf(entity, at.regionIndex) < KNOWN_CRIMINAL_BELOW)) return refused();
+    if (!at || !knownCriminal(entity, at.regionIndex, { worldNow: a.wn })) return refused();
     crime = CRIMES.Criminal_Conspiracy;
     seat = a.at;
   } else if (!lawCrimeOk(crime) || !lawSeatOk(seat)) return refused();
   const region = regionOf(a, seat);
   if (region == null) return refused();
+  // the watch's first word for a first minor offence (`wa`, standing.js warningDue): charged and let go; with none due
+  // nothing is done, and the watch's own box comes
+  if (a.wa === 1) return warningDue(entity, region, crime, { worldNow: a.wn }) ? warned(entity, region, crime) : refused();
   const rolls = seededRolls(`court:${a.r}`);
   const from = legalRepOf(entity, region);
   lowerRepForCrime(entity, region, crime);
@@ -86,6 +89,12 @@ export function courtArrest(entity, a) {
   return { ok: true, text: '', court: { c: crime, y: trial.y, f: trial.f, d: trial.d, fr: from }, trial };
 }
 
+/** A first minor offence warned: charged on the region's standing, and let go. @param {any} entity @param {number} region @param {number} crime */
+function warned(entity, region, crime) {
+  lowerRepForCrime(entity, region, crime);
+  return { ok: true, text: '', court: { o: 'warned', c: crime, rg: region } };
+}
+
 /**
  * The plea `p` (0 guilty, 1 debate, 2 lie) on the trial the home opened, rolled on the held skills and standing, its
  * fine taken from the purse: answered as `court` `{ o, f, d, m }`, the outcome (`free`, `prison`, `released`,
@@ -94,6 +103,7 @@ export function courtArrest(entity, a) {
 export function courtPlea(entity, a) {
   const trial = lawTrialOf(a?.t);
   if (!homeSaid(a) || !trial || !Object.values(PLEAS).includes(a.p)) return refused();
+  bookOnSheet(entity, a);
   const region = regionOf(a, trial.s);
   if (region == null) return refused();
   const court = { punishmentType: trial.y, fine: trial.f, daysInPrison: trial.d, crime: trial.c, regionIndex: region, factor: 1, from: trial.fr };
@@ -109,13 +119,20 @@ export function courtPlea(entity, a) {
     }
     result = v.outcome === 'guilty' ? resolveGuiltyVerdict(court, entity) : v;
   }
-  if (result.outcome === 'banished') return answered('banished', court, 0);
+  if (result.outcome === 'banished') return banishedFrom(court, region, a.wn);
   if (result.outcome === 'executed') return { ok: true, text: '', court: { o: 'executed', f: court.fine, d: 0, m: COURT_RELEASE_MINUTES } };
   const days = result.outcome === 'prison' ? (result.days ?? 0) : 0;
   // a sentence served credits the charge at its start (state 3), and mends the name once its days are done
   if (days > 0) raiseRepForSentence(entity, court);
   sentenceMends(entity, region, { from: trial.fr });
   return answered(days > 0 ? 'prison' : 'released', court, days);
+}
+
+/** A banishment, as the court's state 4: its region and its end on the world's calendar (standing.js banish) for the
+ *  home's book. @param {any} court @param {number} region @param {number} wn */
+function banishedFrom(court, region, wn) {
+  const out = answered('banished', court, 0);
+  return { ...out, court: { ...out.court, rg: region, bu: banishmentEnd(wn) } };
 }
 
 /** An exit that refills, as DFU's FillVitalSigns does at each but the execution. @param {string} o @param {any} court @param {number} days */

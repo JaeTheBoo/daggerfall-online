@@ -94,6 +94,10 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     // the court's: the home says whether there is a crime or a trial to answer (courtHeld.js shows its refusal)
     arrest: () => null,
     plea: () => null,
+    // the fine, the penance and the pardon: priced on the home's book, which the page does not hold (lawHeld.js)
+    lawFine: () => null,
+    penance: () => null,
+    pardon: () => null,
   })
 );
 

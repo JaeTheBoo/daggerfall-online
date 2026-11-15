@@ -37,6 +37,7 @@ import { trainingMax } from '../systems/guild/guildServices.js';   // RR2: the c
 import { rrTrainingCost, rrIntensiveCost, rrIntensiveOffered, RR_WEEK_BUTTON, RR_INTENSIVE_DAYS, RR_INTENSIVE_SKILL_POINTS, RR_TRAINING_LINES } from '../systems/roleplayRealism/rrRealism.js';   // RR2: GuildServiceTrainingRR's laws
 import { goldAmount, totalGoldAmount, deductGold } from '../systems/court.js';   // AUDIT-RR F24: GetGoldAmount (PlayerEntity.cs:1313-1316) counts letters of credit
 import { isBanished, pardonPrice, grantPardon, penanceHelps, penancePrice, doPenance, banishmentLeft, banishmentDaysLeft } from '../systems/standing.js';   // REP3/REP4: the temple speaks for a bad name
+import { lawAskHeld, heldTemple } from '../systems/lawHeld.js';   // the home's penance and pardon where it holds the standing
 import { raceDisplayName, honorificOf } from '../systems/talk/talkSession.js';
 import { getDivineLocalized } from '../systems/guild/guildVariants.js';   // L10N3d: the boxes' %god
 import { localizedText } from '../systems/textManager.js';
@@ -458,7 +459,7 @@ export function buildDonationFlow(entity, store, divineFactionId, deps) {
       return said(r.textId, amount);
     },
   };
-  win = new ServiceFlowWindow(standingOffers(entity, deps, [donation]), { onClose });
+  win = new ServiceFlowWindow(standingOffers(entity, { ...deps, answer: (b) => !!win && win.answer(b) }, [donation]), { onClose });
   return win;
 }
 
@@ -475,12 +476,13 @@ export function buildDonationFlow(entity, store, divineFactionId, deps) {
  *  never the field; only a No goes on to it. Answers the chain's first boxes; `tail` is what a No past the last offer
  *  opens. */
 function standingOffers(entity, deps, tail) {
-  const { regionIndex = null, regionName = 'this region', ownNow = () => 0, worldNow = ownNow, worldWords = () => null } = deps;
+  const { regionIndex = null, regionName = 'this region', ownNow = () => 0, worldNow = ownNow, worldWords = () => null, answer = () => false } = deps;
   if (regionIndex == null) return tail;
   const offers = [];
   const now = worldNow();   // AUDIT WAITS B8: one reading of the world's calendar for the whole offer
   if (isBanished(entity, regionIndex, now)) {
     const price = pardonPrice(entity, regionIndex);
+    const pardoned = () => line(`You are pardoned. You may walk the streets of ${regionName} again.`);
     const left = banishmentLeft(entity, regionIndex, now);
     const days = banishmentDaysLeft(entity, regionIndex, now);   // BANISH-SKY: the days of the calendar the player sees
     const real = Number.isFinite(left) ? worldWords(left) : null;   // BANISH-SKY: online, what those days are on the wall
@@ -490,16 +492,21 @@ function standingOffers(entity, deps, tail) {
       rows: [...line(Number.isFinite(left) ? `You are banished from ${regionName} for ${days} more day${days === 1 ? '' : 's'}.` : `You are banished from ${regionName}.`),
         ...(real ? line(`(${real})`) : []),
         ...line(`For ${price} gold the temple will plead for your pardon. Will you pay?`)],
-      grant: () => { grantPardon(entity, regionIndex, ownNow()); return line(`You are pardoned. You may walk the streets of ${regionName} again.`); },
+      kind: 'pardon',
+      grant: () => { grantPardon(entity, regionIndex, ownNow()); return pardoned(); },
+      told: () => pardoned(),
     });
   }
   if (penanceHelps(entity, regionIndex)) {
     const price = penancePrice(entity, regionIndex);
+    const accepted = (points) => line(`Your penance is accepted (+${points}).`);
     offers.push({
       price,
       rows: [...line(`Your name stands ill with the law of ${regionName}.`),
         ...line(`For ${price} gold the temple will do penance on your behalf. Will you pay?`)],
-      grant: () => { const points = doPenance(entity, regionIndex); return line(`Your penance is accepted (+${points}).`); },
+      kind: 'penance',
+      grant: () => { const points = doPenance(entity, regionIndex); return accepted(points); },
+      told: (cr) => accepted(cr.x ?? 0),
     });
   }
   const ask = (i, after) => {
@@ -510,6 +517,8 @@ function standingOffers(entity, deps, tail) {
       buttons: 'YesNo',
       onYes: () => {
         if (totalGoldAmount(entity) < o.price) return [{ rows: line('You do not have enough gold.') }, ...ask(i + 1, [])];
+        // where the server holds the legal standing the home prices it and takes the coin (systems/lawHeld.js)
+        if (lawAskHeld()) return heldTemple(entity, o.kind, regionIndex, { answer, ownNow, told: (cr) => [{ rows: o.told(cr) }] });
         deductGold(entity, o.price);
         return [{ rows: o.grant() }];
       },
