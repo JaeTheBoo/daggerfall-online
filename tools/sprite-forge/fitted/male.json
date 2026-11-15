@@ -714,8 +714,12 @@
  },
  "attack_sword": {
   "e61effc2884e": [
+   "long_skirt_slit",
+   "open_tunic",
    "scabbard_dagger_iron",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
@@ -924,7 +928,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -947,7 +950,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -1030,7 +1032,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -1059,7 +1060,6 @@
    "sword_steel",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -1335,7 +1335,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -1358,7 +1357,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -1454,7 +1452,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -1483,7 +1480,6 @@
    "sword_steel",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -1510,11 +1506,20 @@
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
-   "scabbard_dagger_iron"
+   "long_skirt_slit",
+   "open_tunic",
+   "scabbard_dagger_iron",
+   "shirt_short_long_hem",
+   "toga"
   ]
  },
  "bow": {
-  "4b0e95192224": [],
+  "4b0e95192224": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ],
   "5ed550f99b77": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1739,7 +1744,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -1752,7 +1756,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -1813,7 +1816,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -1874,7 +1876,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -1903,7 +1904,11 @@
  },
  "braceready": {
   "45b69af8335c": [
-   "scabbard_dagger_steel_l"
+   "long_skirt_slit",
+   "open_tunic",
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -2102,7 +2107,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -2115,7 +2119,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -2185,7 +2188,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -2202,7 +2204,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -2231,7 +2232,11 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
-   "scabbard_dagger_steel_l"
+   "long_skirt_slit",
+   "open_tunic",
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2430,7 +2435,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -2443,7 +2447,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -2591,7 +2594,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -2652,7 +2654,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -2681,7 +2682,11 @@
  },
  "braceshot": {
   "09ac727a4bf1": [
-   "scabbard_dagger_steel_l"
+   "long_skirt_slit",
+   "open_tunic",
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2880,7 +2885,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -2893,7 +2897,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -2963,7 +2966,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -2980,7 +2982,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -3205,7 +3206,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -3218,7 +3218,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -3288,7 +3287,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -3305,7 +3303,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -3332,14 +3329,22 @@
    "wrap_plated"
   ],
   "885aa121e547": [
-   "scabbard_dagger_steel_l"
+   "long_skirt_slit",
+   "open_tunic",
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
    "axe_orcish",
+   "long_skirt_slit",
+   "open_tunic",
    "scabbard_dagger_iron",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3568,7 +3573,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -3591,7 +3595,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -3669,7 +3672,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -3711,7 +3713,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -3972,7 +3973,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -3985,7 +3985,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -4027,7 +4026,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -4044,7 +4042,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -4070,7 +4067,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8489418765b8": []
+  "8489418765b8": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ]
  },
  "carry": {
   "147ad2406b1c": [
@@ -4115,7 +4117,11 @@
  },
  "cast": {
   "29446f8315d4": [
-   "scabbard_dagger_steel_l"
+   "long_skirt_slit",
+   "open_tunic",
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4314,7 +4320,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -4327,7 +4332,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -4470,7 +4474,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -4532,7 +4535,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -4830,7 +4832,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -4853,7 +4854,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -4931,7 +4931,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -4973,7 +4972,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -5011,8 +5009,12 @@
   ],
   "c12ecafe74cc": [
    "axe_orcish",
+   "long_skirt_slit",
+   "open_tunic",
    "scabbard_dagger_iron",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ]
  },
  "climb": {
@@ -5213,7 +5215,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -5226,7 +5227,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -5369,7 +5369,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -5430,7 +5429,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -5457,7 +5455,11 @@
    "wrap_plated"
   ],
   "d11249bc916c": [
-   "scabbard_dagger_steel_l"
+   "long_skirt_slit",
+   "open_tunic",
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ]
  },
  "crouch": {
@@ -5701,7 +5703,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -5734,7 +5735,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -5888,7 +5888,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -5984,7 +5983,6 @@
    "sword_steel_l",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -6023,15 +6021,23 @@
   ],
   "5088905a12a6": [
    "axe_orcish",
+   "long_skirt_slit",
+   "open_tunic",
    "scabbard_dagger_iron",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
    "axe_orcish",
+   "long_skirt_slit",
+   "open_tunic",
    "scabbard_dagger_iron",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6270,7 +6276,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -6303,7 +6308,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -6457,7 +6461,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -6553,7 +6556,6 @@
    "sword_steel_l",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -6885,7 +6887,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -6908,7 +6909,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -7109,7 +7109,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -7195,7 +7194,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -7233,8 +7231,12 @@
   ],
   "cf86871f0b4a": [
    "axe_orcish",
+   "long_skirt_slit",
+   "open_tunic",
    "scabbard_dagger_iron",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ]
  },
  "drink": {
@@ -7281,8 +7283,12 @@
  "fallen": {
   "9ef7a7f312f0": [
    "axe_orcish",
+   "long_skirt_slit",
+   "open_tunic",
    "scabbard_dagger_iron",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7537,7 +7543,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -7560,7 +7565,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -7761,7 +7765,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -7847,7 +7850,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -8132,7 +8134,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -8155,7 +8156,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -8251,7 +8251,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -8280,7 +8279,6 @@
    "sword_steel",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -8308,11 +8306,20 @@
    "wrap_plated"
   ],
   "af84c8638649": [
-   "scabbard_dagger_iron"
+   "long_skirt_slit",
+   "open_tunic",
+   "scabbard_dagger_iron",
+   "shirt_short_long_hem",
+   "toga"
   ]
  },
  "gunready": {
-  "21f1433630e6": [],
+  "21f1433630e6": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ],
   "515a39e48d95": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8510,7 +8517,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -8523,7 +8529,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -8564,7 +8569,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -8583,7 +8587,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -8611,7 +8614,12 @@
   ]
  },
  "gunreload": {
-  "20c6b6b4d6f8": [],
+  "20c6b6b4d6f8": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8809,7 +8817,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -8822,7 +8829,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -8863,7 +8869,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -8882,7 +8887,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -9107,7 +9111,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -9120,7 +9123,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -9239,7 +9241,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -9302,7 +9303,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -9328,7 +9328,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f60ba0107871": []
+  "f60ba0107871": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
@@ -9528,7 +9533,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -9541,7 +9545,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -9582,7 +9585,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -9601,7 +9603,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -9627,7 +9628,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "72d1b26b5cd3": []
+  "72d1b26b5cd3": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ]
  },
  "gunwalk": {
   "52383aa33faf": [
@@ -9827,7 +9833,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -9840,7 +9845,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -9881,7 +9885,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -9900,7 +9903,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -9926,11 +9928,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "582e054ad6dc": []
+  "582e054ad6dc": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ]
  },
  "hang": {
   "0a596047685f": [
-   "scabbard_dagger_steel_l"
+   "long_skirt_slit",
+   "open_tunic",
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10129,7 +10140,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -10142,7 +10152,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -10285,7 +10294,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -10346,7 +10354,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -10415,7 +10422,12 @@
   "a01e5dba24d1": []
  },
  "horsegallop": {
-  "312691a9d61e": [],
+  "312691a9d61e": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ],
   "634ab4339d1b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10618,7 +10630,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -10631,7 +10642,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -10763,7 +10773,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -10824,7 +10833,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -11054,7 +11062,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -11067,7 +11074,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -11199,7 +11205,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -11260,7 +11265,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -11286,7 +11290,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "203178d76e23": []
+  "203178d76e23": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ]
  },
  "horsewalk": {
   "09c2fffc0d1f": [
@@ -11491,7 +11500,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -11504,7 +11512,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -11636,7 +11643,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -11697,7 +11703,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -11723,13 +11728,22 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ab1365579849": []
+  "ab1365579849": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ]
  },
  "hurt": {
   "980b5b2ee452": [
    "axe_orcish",
+   "long_skirt_slit",
+   "open_tunic",
    "scabbard_dagger_iron",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -11958,7 +11972,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -11981,7 +11994,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -12138,7 +12150,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -12213,7 +12224,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -12252,7 +12262,12 @@
   ]
  },
  "hurt_bow": {
-  "2b3ab81cf6d4": [],
+  "2b3ab81cf6d4": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ],
   "a29acd541ab9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12476,7 +12491,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -12489,7 +12503,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -12562,7 +12575,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -12623,7 +12635,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "torch_l",
@@ -12652,7 +12663,12 @@
   ]
  },
  "hurt_staff": {
-  "537db983e46c": [],
+  "537db983e46c": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12850,7 +12866,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -12863,7 +12878,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -12904,7 +12918,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -12932,7 +12945,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -12962,8 +12974,12 @@
  "idle": {
   "87e1f6bba91c": [
    "axe_orcish",
+   "long_skirt_slit",
+   "open_tunic",
    "scabbard_dagger_iron",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13192,7 +13208,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -13215,7 +13230,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -13370,7 +13384,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -13443,7 +13456,6 @@
    "sword_steel",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -15714,8 +15726,12 @@
  "parry": {
   "2de141161334": [
    "axe_orcish",
+   "long_skirt_slit",
+   "open_tunic",
    "scabbard_dagger_iron",
-   "scabbard_dagger_steel_l"
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -15944,7 +15960,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
@@ -15967,7 +15982,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -16045,7 +16059,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -16087,7 +16100,6 @@
    "thunderlock",
    "thunderlock_gilded",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -16125,7 +16137,12 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16349,7 +16366,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -16362,7 +16378,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -16404,7 +16419,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -16421,7 +16435,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -16450,7 +16463,11 @@
  },
  "pistolready": {
   "1d545656b352": [
-   "scabbard_dagger_steel_l"
+   "long_skirt_slit",
+   "open_tunic",
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16649,7 +16666,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -16662,7 +16678,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -16736,7 +16751,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -16797,7 +16811,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -16826,7 +16839,11 @@
  },
  "pistolreload": {
   "6d0472c32d03": [
-   "scabbard_dagger_steel_l"
+   "long_skirt_slit",
+   "open_tunic",
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -17025,7 +17042,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -17038,7 +17054,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -17112,7 +17127,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -17173,7 +17187,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -17398,7 +17411,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -17411,7 +17423,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -17557,7 +17568,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -17618,7 +17628,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -17645,7 +17654,11 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
-   "scabbard_dagger_steel_l"
+   "long_skirt_slit",
+   "open_tunic",
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ]
  },
  "pistolshot": {
@@ -17846,7 +17859,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -17859,7 +17871,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -17933,7 +17944,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -17994,7 +18004,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -18021,12 +18030,20 @@
    "wrap_plated"
   ],
   "76f53b9b1836": [
-   "scabbard_dagger_steel_l"
+   "long_skirt_slit",
+   "open_tunic",
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
-   "scabbard_dagger_steel_l"
+   "long_skirt_slit",
+   "open_tunic",
+   "scabbard_dagger_steel_l",
+   "shirt_short_long_hem",
+   "toga"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18225,7 +18242,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -18238,7 +18254,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -18312,7 +18327,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -18373,7 +18387,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -18401,7 +18414,12 @@
   ]
  },
  "play_flute": {
-  "038105065a7c": [],
+  "038105065a7c": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18600,7 +18618,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -18613,7 +18630,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -18654,7 +18670,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -18671,7 +18686,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -18896,7 +18910,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "lute",
@@ -18910,7 +18923,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -18951,7 +18963,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -18968,7 +18979,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -18994,7 +19004,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "be984b07b23c": []
+  "be984b07b23c": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
@@ -19194,7 +19209,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -19207,7 +19221,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -19249,7 +19262,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -19266,7 +19278,6 @@
    "straps_disc",
    "tall_boots",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -19292,7 +19303,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
@@ -19492,7 +19508,6 @@
    "long_skirt",
    "long_skirt_drape",
    "long_skirt_plated",
-   "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mage_belt",
@@ -19505,7 +19520,6 @@
    "mage_robes_plated",
    "mage_top",
    "mail",
-   "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
@@ -19546,7 +19560,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -19564,7 +19577,6 @@
    "tall_boots",
    "tambourine",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "under_adamantium",
@@ -19590,7 +19602,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d6e9bcf6edb6": []
+  "d6e9bcf6edb6": [
+   "long_skirt_slit",
+   "open_tunic",
+   "shirt_short_long_hem",
+   "toga"
+  ]
  },
  "pray": {
   "69b0d2b953e7": [
