@@ -820,7 +820,14 @@ this server lays out, so its building’s room has no walls (`interiors.js` `ope
 as its page stands the town: `game-server/src/madeBuildings.js` `madeBuildingType` asks the page’s own place host
 (`tamrielPlacesHost.js`) for the town, on the page’s composed maps and heights, and reads the type off the block at
 the key’s grid cell. A room source stands the continent in its thread before it builds such a room
-(`levels.js` `createLevelSource`, `madeTownRoom`). A capital’s building and a town pack’s layout are not typed.
+(`levels.js` `createLevelSource`, `madeTownRoom`). A block is read only up to its record count.
+
+**A capital and a pack.** A capital’s slice is found by its place id, on its town’s classic rows
+(`tamrielCapitals.js` `capitalBase`, `cityBlockNames`). A block of the Imperial City’s own fabric is typed as the
+page’s census types it (`imperialFabricBuildings.js` `fabricCellBuildings`). A capital’s port block that the game’s
+files do not hold, a wall or a garden, is no building. A key’s tag above its 24 bits names the town packs its page
+laid (`LAYOUT_ROOM_MODS`). The town is read under those packs alone (`setLayoutPinOracle`), so a pack’s tavern
+pours where the classic block beneath it has none. A tag of no pack is typed nowhere.
 
 **Under all.** A rise of magicka or fatigue past the credit is cut, gathered to `VIT_CUT_MIN`, in a `vit` frame with
 `cm` or `cf` (`_poolsHeld`). The page lowers the pool by it, never below 0, so it shows the server’s count. A report

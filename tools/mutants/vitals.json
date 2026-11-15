@@ -1480,11 +1480,12 @@
   {
     "name": "MADE-pack-layout-read",
     "file": "game-server/src/madeBuildings.js",
-    "old": "  if (!m || Math.floor(raw / TAG_UNIT) !== 0) return null;",
-    "new": "  if (!m) return null;",
+    "old": "const packsOf = (tag) => LAYOUT_ROOM_MODS.filter((_, i) => tag & (1 << i));",
+    "new": "const packsOf = (tag) => [];",
     "tests": [
       "test/server/gameserver_placeuses.test.js",
-      "test/server/gameserver_madebuildings.test.js"
+      "test/server/gameserver_madebuildings.test.js",
+      "test/server/gameserver_madecapitals.test.js"
     ]
   },
   {
@@ -1500,7 +1501,7 @@
   {
     "name": "MADE-any-room-made",
     "file": "game-server/src/madeBuildings.js",
-    "old": "  return !!m && (isCountryPlaceId(Number(m[1])) || isArenaPlaceId(Number(m[1])));",
+    "old": "  return !!m && (isCountryPlaceId(Number(m[1])) || isArenaPlaceId(Number(m[1])) || isCapitalPlaceId(Number(m[1])));",
     "new": "  return !!m;",
     "tests": [
       "test/server/gameserver_placeuses.test.js",
@@ -2139,6 +2140,78 @@
     "new": "new RoomVitals(this, { mode: vitals, rise });",
     "tests": [
       "test/server/gameserver_vitbank_stage.test.js"
+    ]
+  },
+  {
+    "name": "MADE-capital-unread",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  if (isCapitalPlaceId(id)) {\n    const p = capitalPixelOf(id);",
+    "new": "  if (false) {\n    const p = capitalPixelOf(id);",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-capital-slice",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "return c?.k === k && capitalSliceOrdinal(cap, c.s) === so;",
+    "new": "return c?.k === k && c.s === so;",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-capital-rows",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "const _capitalBase = capitalBase(rows, isMainStoryDungeon);",
+    "new": "const _capitalBase = null;",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-fabric-unread",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "const f = own.kind === 'own' ? fabricCellBuildings(own.r, own.c)[record] : null;",
+    "new": "const f = null;",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-record-count",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "const b = record < (fh?.numBlockDataRecords ?? 0) ? fh.buildingDataList?.[record] : null;",
+    "new": "const b = fh?.buildingDataList?.[record];",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-tag-bound",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "if (!m || tag >= 1 << LAYOUT_ROOM_MODS.length) return null;",
+    "new": "if (!m) return null;",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-pack-unpinned",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  setLayoutPinOracle(() => pin);\n  try {",
+    "new": "  void pin;\n  try {",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-packs-unopened",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  if (vendors.length) openTownPacks(files);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_madecapitals.test.js"
     ]
   }
 ]
