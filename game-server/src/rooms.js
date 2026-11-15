@@ -35,17 +35,18 @@ export const roomAccepted = (key, reach = 'bay') => isWorldRoom(key) || (isCellR
  */
 export class CharacterSeats {
   constructor() {
-    /** @type {Map<string, { ws: { close: (code: number, why: string) => void }, leave: () => void, reread: ((nonce: string) => void) | null, pupilLost: (() => void) | null }>} */
+    /** @type {Map<string, { ws: { close: (code: number, why: string) => void }, leave: () => void, reread: ((nonce: string) => void) | null, pupilLost: (() => void) | null, word?: ((word: any) => void) | null }>} */
     this.held = new Map();
   }
 
   /**
    * Socket `ws` takes character `ci`'s seat, which `leave` gives up, `reread` reads its record again and `pupilLost`
-   * tells its home's pupil state lost; the seat that held it leaves, and its socket is closed.
+   * tells its home's pupil state lost, and `word` hands the server's word to (seatWords.js); the seat that held it
+   * leaves, and its socket is closed.
    */
-  take(ci, ws, leave, reread = null, pupilLost = null) {
+  take(ci, ws, leave, reread = null, pupilLost = null, word = null) {
     const older = this.held.get(ci);
-    this.held.set(ci, { ws, leave, reread, pupilLost });
+    this.held.set(ci, { ws, leave, reread, pupilLost, word });
     if (!older || older.ws === ws) return;
     older.leave();
     older.ws.close(CLOSE_REPLACED, 'seated elsewhere');
@@ -59,6 +60,14 @@ export class CharacterSeats {
   /** Character `ci`'s home holds no pupil state, so its seat has the relay tell it again (seatKin.js pupilLost). */
   pupilLost(ci) {
     this.held.get(ci)?.pupilLost?.();
+  }
+
+  /** The server's word for character `ci`'s live seat (seatWords.js). Answers whether a seat holds it to hear it. */
+  word(ci, word) {
+    const held = this.held.get(ci)?.word;
+    if (!held) return false;
+    held(word);
+    return true;
   }
 
   /** Socket `ws` closed: its character's seat is free, unless a newer socket holds it. */

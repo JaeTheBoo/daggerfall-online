@@ -608,3 +608,36 @@ test("act judge: a session is asked in its hall: the seat's building is the hall
     setChapterSheet(null);
   }
 });
+
+test('act judge: a session answers the hours it spent beside its answer, for the rooms - a lesson and a hall’s three, none on a refusal or another act (mutants: the gift unsaid)', async () => {
+  const fresh = skillSave({}, { timeOfLastSkillTraining: 0 });
+  assert.deepEqual(act('lesson', { k: AR, r: SEED }, fresh).gift, { minutes: 180 }, 'TrainPc’s three hours');
+  assert.deepEqual(act('train', { g: 'Akatosh', k: AR, r: SEED }, fresh).gift, { minutes: 180 }, 'a hall’s session');
+  assert.equal(act('lesson', { k: AR }, fresh).gift, undefined, 'a lesson refused spends none');
+  assert.equal(act('train', { g: 'Akatosh', k: AR, r: SEED }, skillSave({}, { timeOfLastSkillTraining: NOW - 10 })).gift, undefined, 'nor a session too soon');
+  assert.equal(act('raise', {}, fresh).gift, undefined);
+  assert.equal(JSON.stringify(act('lesson', { k: AR, r: SEED }, fresh).body).includes('minutes'), false, 'the home’s answer carries no hours: the rooms hear them');
+});
+
+test('act judge: the door hands a session’s hours to the rooms for the character it names, and nothing for a refusal (mutants: the gift unheard)', async () => {
+  const gifts = [];
+  const judge = await createActJudge({ key: KEY, port: 0, workers: 1, worker: STUB, log: () => {}, onGift: (ci, gift) => gifts.push([ci, gift]) });
+  try {
+    const post = (body) =>
+      new Promise((resolve, reject) => {
+        const data = JSON.stringify(body);
+        const req = request({ host: judge.host, port: judge.port, method: 'POST', path: JUDGE_PATH, headers: { 'content-type': 'application/json', [JUDGE_KEY_HEADER]: KEY, 'content-length': Buffer.byteLength(data) } }, (res) => {
+          res.resume();
+          res.on('end', resolve);
+        });
+        req.on('error', reject);
+        req.end(data);
+      });
+    await post({ k: 'lesson', gift: { id: 'r1', minutes: 180 } });
+    await post({ k: 'lesson', no: 1, gift: { id: 'r2', minutes: 180 } });
+    await post({ k: 'repair' });
+    assert.deepEqual(gifts, [['r1', { minutes: 180 }]]);
+  } finally {
+    await judge.close();
+  }
+});

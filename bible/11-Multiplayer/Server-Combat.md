@@ -702,10 +702,28 @@ the count as magic rounds, as the page’s tick walks them on arrival: what ling
 the way’s regeneration is the trip’s. A cautious journey rests at inns, so the arrival is counted full, as its page
 heals it (DFU `DaggerfallTravelPopUp`).
 
+**A session’s hours.** A hall’s training session spends three hours on its character’s clock, an intensive one four
+days more, and a quest’s lesson TrainPc’s three hours (DFU `TrainPc.cs`). The judge answers those minutes beside its
+answer (`actVerdict.js` `sessionMinutes`), and hands them to the character’s live seat (`actJudge.js` `onGift`,
+`seatWords.js`). The seat’s count is credited their magic rounds, as its page’s tick runs them: the sky’s
+regeneration, a career’s Regenerate Health, a Regenerate still running and the record’s round gifts
+(`judgedGifts.js` `judgedGift`). A hall’s page spends the hours after the answer, so the credit pays its rise. TrainPc
+raises them at once, so its report can come first and be cut. A gift then gives back what the count cut in the
+`VIT_DUE_MS` before it, never more than the gift, and sends the page a `gain` (`notePast`). A character with no live
+seat hears no gift.
+
 **A layer that moved.** The count carries the maximum it stood under and the online layer’s share of it. Where the
 next room’s sheet wears another layer (a Renown level, the sky’s stars, the level’s floor), health and magicka keep
 their fraction of the new maximum, as the page’s `setRenownLayer` keeps them (`vitalsCarry.js` `layerMoved`). They
-only rise by it, never past the new maximum. A layer that moves inside a room waits for the next join.
+only rise by it, never past the new maximum.
+
+**A Renown level inside a room.** The account service signs a Renown level that rises while its player is in a room,
+and its page carries the order to the game server too, once a socket and a level (`src/net/gsRenownUp.js`). The main
+thread holds the identity key, so it reads that one frame after the hello (`seatRenown.js` `renownHearer`). It
+believes an order signed for the seat’s own account whose level rises, and hands the level to the seat’s thread
+(`seatWords.js` `renowned`). The seat stands at it, its record wears the new layer, its books are read again, and its
+count keeps health and magicka at their fraction of the new maximums. Every other frame goes to the seat’s thread
+unread. The sky’s stars and the level’s floor moving inside a room still wait for the next join.
 
 **A rise where it fell.** The starting dungeon's respawn, an ally's raising and a respawn in the open country
 leave the character in the room, so its seat never joins again. Its client says so: a player whose health comes
@@ -2587,6 +2605,12 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `test/server/gameserver_placeuses.test.js` - a temple’s heal and a tavern’s drink, played through the page’s own
   service into a room that counts under `all`, in the Bay and past it.
 - `test/server/gameserver_madebuildings.test.js` - a room source types a made town’s building, standing the continent.
+- `game-server/src/judgedGifts.js` - `judgedGift`: a session’s hours as rounds on its seat’s count, and a cut its late
+  answer gives back; `game-server/src/seatWords.js` - the main thread’s word for a seat: a gift or a Renown level.
+- `game-server/src/seatRenown.js`, `src/net/gsRenownUp.js` - a Renown order read on the main thread, and the page’s
+  half that sends it.
+- `test/server/gameserver_judgedgifts.test.js` - TrainPc’s hours cut and given back, a hall’s paid, the gift’s bounds,
+  and a Renown level signed mid-room, over a real socket too.
 - `test/server/gameserver_pools.test.js`, `test/tooling/playpools.test.js` - the gifts, the items, the cuts under
   `all`, and the band’s dues, played by a bot that runs.
 - `game-server/src/seatGuards.js` - what a record's powers keep off a blow: each claim held to its bound.
