@@ -1,6 +1,9 @@
 {
  "attack_axe": {
-  "721ec7148ab1": [],
+  "721ec7148ab1": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -130,14 +133,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -517,14 +518,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -720,10 +719,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "94050953c0b3": []
+  "94050953c0b3": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ]
  },
  "attack_sword": {
-  "bd396df9966b": [],
+  "bd396df9966b": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "eeef87aae44e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -842,14 +847,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -1147,7 +1150,10 @@
   ]
  },
  "block": {
-  "4bc4bf9eb9a9": [],
+  "4bc4bf9eb9a9": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1266,14 +1272,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -1538,7 +1542,10 @@
   ]
  },
  "bow": {
-  "7ee6c56825c3": [],
+  "7ee6c56825c3": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "f2103e76977f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1674,14 +1681,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -1932,7 +1937,10 @@
   ]
  },
  "braceready": {
-  "a5323fbaadd4": [],
+  "a5323fbaadd4": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "cac0799deecd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2041,14 +2049,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -2265,7 +2271,10 @@
   ]
  },
  "bracerun": {
-  "d86bc5c5894d": [],
+  "d86bc5c5894d": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "ee813d5095cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2374,14 +2383,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -2720,7 +2727,10 @@
   ]
  },
  "braceshot": {
-  "34ea586bcbed": [],
+  "34ea586bcbed": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "e87747f68c34": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2829,14 +2839,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -6730,7 +6738,10 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6896,14 +6907,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -7551,14 +7560,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -7994,7 +8001,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
@@ -8159,14 +8169,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -8430,7 +8438,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "48698fee878d": []
+  "48698fee878d": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ]
  },
  "gunready": {
   "0338ce357503": [
@@ -8541,14 +8552,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -8735,10 +8744,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "73fe240fde53": []
+  "73fe240fde53": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ]
  },
  "gunreload": {
-  "7f7c811c7bc3": [],
+  "7f7c811c7bc3": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8847,14 +8862,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -9043,7 +9056,10 @@
   ]
  },
  "gunrun": {
-  "7cbaf511a6cb": [],
+  "7cbaf511a6cb": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9152,14 +9168,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -9470,7 +9484,10 @@
   ]
  },
  "gunshot": {
-  "07c57a8cc3cd": [],
+  "07c57a8cc3cd": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9579,14 +9596,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -9775,7 +9790,10 @@
   ]
  },
  "gunwalk": {
-  "590a085e4006": [],
+  "590a085e4006": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "7730b84702aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9884,14 +9902,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -10080,7 +10096,10 @@
   ]
  },
  "hang": {
-  "8c1599982389": [],
+  "8c1599982389": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "965fdb90a374": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10189,14 +10208,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -13815,14 +13832,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -14084,10 +14099,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6f3eb095c020": []
+  "6f3eb095c020": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ]
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14196,14 +14217,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -14446,7 +14465,10 @@
   "dbfe10da5e71": []
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14596,14 +14618,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -15107,7 +15127,10 @@
   "138b8d4a9a80": []
  },
  "mantle": {
-  "550cfaf8ba65": [],
+  "550cfaf8ba65": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "a803ad28321b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15216,14 +15239,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -15557,7 +15578,10 @@
   ]
  },
  "march": {
-  "85f67ae39cb3": [],
+  "85f67ae39cb3": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15676,14 +15700,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -16088,14 +16110,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -16364,7 +16384,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d76b7acb77d0": []
+  "d76b7acb77d0": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ]
  },
  "parry_bow": {
   "3d48d4252cc3": [
@@ -16501,14 +16524,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -16694,10 +16715,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4a8723633048": []
+  "4a8723633048": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ]
  },
  "pistolready": {
-  "1aeb5b199b81": [],
+  "1aeb5b199b81": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "620a57d3ed74": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16806,14 +16833,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -17186,14 +17211,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -17456,10 +17479,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe5ddaddaca8": []
+  "fe5ddaddaca8": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ]
  },
  "pistolrun": {
-  "bb446894e200": [],
+  "bb446894e200": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "c8cb06555b83": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17568,14 +17597,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
@@ -17912,7 +17939,10 @@
   ]
  },
  "pistolshot": {
-  "05e53c1fd1c9": [],
+  "05e53c1fd1c9": [
+   "formal_cloak_hooded_skirted",
+   "formal_tunic"
+  ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18021,14 +18051,12 @@
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
-   "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "formal_eodoric_plated",
-   "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
    "gauntlets_adamantium",
