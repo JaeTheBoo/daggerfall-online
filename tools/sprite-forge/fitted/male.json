@@ -367,7 +367,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -400,7 +399,8 @@
    "casual_cloak_short_skirted",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "attack_staff": {
@@ -687,7 +687,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -709,7 +708,8 @@
   "8475f7f25435": [
    "casual_cloak_short_skirted",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "attack_sword": {
@@ -717,7 +717,8 @@
    "casual_cloak_short_skirted",
    "dagger_iron",
    "sheath_pistolet_l",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
@@ -1066,7 +1067,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -1487,7 +1487,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -1510,7 +1509,8 @@
    "casual_cloak_short_skirted",
    "dagger_iron",
    "shield_round_daedric",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "bow": {
@@ -1518,7 +1518,8 @@
    "casual_cloak_short_skirted",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1882,7 +1883,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -1906,7 +1906,8 @@
   "45b69af8335c": [
    "casual_cloak_short_skirted",
    "sheath_pistolet_l",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -2210,7 +2211,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -2237,7 +2237,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2660,7 +2661,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -2684,7 +2684,8 @@
   "09ac727a4bf1": [
    "casual_cloak_short_skirted",
    "sheath_pistolet_l",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2988,7 +2989,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -3311,7 +3311,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -3333,7 +3332,8 @@
   "885aa121e547": [
    "casual_cloak_short_skirted",
    "sheath_pistolet_l",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "breathe": {
@@ -3342,7 +3342,8 @@
    "dagger_iron",
    "sheath_pistolet_l",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3719,7 +3720,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -4050,7 +4050,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -4071,7 +4070,8 @@
   ],
   "8489418765b8": [
    "casual_cloak_short_skirted",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "carry": {
@@ -4122,7 +4122,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4542,7 +4543,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -4980,7 +4980,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -5014,7 +5013,8 @@
    "dagger_iron",
    "sheath_pistolet_l",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "climb": {
@@ -5434,7 +5434,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -5459,7 +5458,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "crouch": {
@@ -5989,7 +5989,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -6026,7 +6025,8 @@
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "crouch_walk": {
@@ -6038,7 +6038,8 @@
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6563,7 +6564,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -7198,7 +7198,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -7236,7 +7235,8 @@
    "shield_round_daedric",
    "slung_shield_buckler_adamantium",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "drink": {
@@ -7290,7 +7290,8 @@
    "shield_round_daedric",
    "slung_shield_buckler_adamantium",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7856,7 +7857,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -8287,7 +8287,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -8310,13 +8309,15 @@
    "casual_cloak_short_skirted",
    "dagger_iron",
    "shield_round_daedric",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "gunready": {
   "21f1433630e6": [
    "casual_cloak_short_skirted",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "515a39e48d95": [
    "anticlere_surcoat",
@@ -8593,7 +8594,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -8616,7 +8616,8 @@
  "gunreload": {
   "20c6b6b4d6f8": [
    "casual_cloak_short_skirted",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
@@ -8893,7 +8894,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -9308,7 +9308,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -9332,7 +9331,8 @@
    "sheath_bow_short_daedric",
    "sheath_dagger_ebony",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "gunshot": {
@@ -9611,7 +9611,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -9632,7 +9631,8 @@
   ],
   "72d1b26b5cd3": [
    "casual_cloak_short_skirted",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "gunwalk": {
@@ -9911,7 +9911,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -9932,7 +9931,8 @@
   ],
   "582e054ad6dc": [
    "casual_cloak_short_skirted",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "hang": {
@@ -9942,7 +9942,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10360,7 +10361,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -10428,7 +10428,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10839,7 +10840,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -11269,7 +11269,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -11294,7 +11293,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "horsewalk": {
@@ -11707,7 +11707,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -11732,7 +11731,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "hurt": {
@@ -11743,7 +11743,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -12231,7 +12232,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -12267,7 +12267,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12642,7 +12643,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -12666,7 +12666,8 @@
   "537db983e46c": [
    "casual_cloak_short_skirted",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "61c35fddce1a": [
    "anticlere_surcoat",
@@ -12951,7 +12952,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -12979,7 +12979,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13462,7 +13463,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -13866,7 +13866,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -13890,7 +13889,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "idle_staff": {
@@ -14177,7 +14177,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -14199,7 +14198,8 @@
   "8579bc792d24": [
    "casual_cloak_short_skirted",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "juggle": {
@@ -14767,7 +14767,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -14804,7 +14803,8 @@
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "kneel": {
@@ -15309,7 +15309,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -15334,7 +15333,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "march": {
@@ -15698,7 +15698,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -15721,7 +15720,8 @@
    "casual_cloak_short_skirted",
    "dagger_iron",
    "shield_round_daedric",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "parry": {
@@ -15730,7 +15730,8 @@
    "dagger_iron",
    "sheath_pistolet_l",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -16107,7 +16108,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -16140,7 +16140,8 @@
  "parry_bow": {
   "b3c4e9347098": [
    "casual_cloak_short_skirted",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
@@ -16442,7 +16443,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -16467,7 +16467,8 @@
    "casual_cloak_short_skirted",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16818,7 +16819,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -16843,7 +16843,8 @@
    "casual_cloak_short_skirted",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -17194,7 +17195,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -17634,7 +17634,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -17659,7 +17658,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "pistolshot": {
@@ -18012,7 +18012,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -18035,7 +18034,8 @@
    "casual_cloak_short_skirted",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "pistolwalk": {
@@ -18043,7 +18043,8 @@
    "casual_cloak_short_skirted",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18394,7 +18395,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -18417,7 +18417,8 @@
  "play_flute": {
   "038105065a7c": [
    "casual_cloak_short_skirted",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
@@ -18693,7 +18694,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -18988,7 +18988,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -19009,7 +19008,8 @@
   ],
   "be984b07b23c": [
    "casual_cloak_short_skirted",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "play_recorder": {
@@ -19287,7 +19287,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -19308,7 +19307,8 @@
   ],
   "ef27fd77abbb": [
    "casual_cloak_short_skirted",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "play_tambourine": {
@@ -19586,7 +19586,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -19607,7 +19606,8 @@
   ],
   "d6e9bcf6edb6": [
    "casual_cloak_short_skirted",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "pray": {
@@ -20217,7 +20217,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -20255,7 +20254,8 @@
    "shield_round_daedric",
    "slung_shield_buckler_adamantium",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "serve": {
@@ -20268,7 +20268,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20686,7 +20687,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -20717,7 +20717,8 @@
    "casual_cloak_short_skirted",
    "dagger_iron",
    "shield_round_daedric",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -21079,7 +21080,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -21637,7 +21637,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -21674,7 +21673,8 @@
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "sweep": {
@@ -21724,7 +21724,8 @@
    "dagger_iron",
    "sheath_pistolet_l",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -22101,7 +22102,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -22137,7 +22137,8 @@
    "dagger_iron",
    "sheath_pistolet_l",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22520,7 +22521,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -22555,7 +22555,8 @@
    "casual_cloak_short_skirted",
    "dagger_iron",
    "sheath_pistolet_l",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22929,7 +22930,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -22954,7 +22954,8 @@
    "casual_cloak_short_skirted",
    "dagger_iron",
    "sheath_pistolet_l",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23328,7 +23329,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -23353,7 +23353,8 @@
    "casual_cloak_short_skirted",
    "dagger_iron",
    "sheath_pistolet_l",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23727,7 +23728,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -23754,7 +23754,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24172,7 +24173,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -24200,7 +24200,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24683,7 +24684,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -24719,7 +24719,8 @@
    "sheath_dagger_ebony",
    "sheath_pistolet_l",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -25094,7 +25095,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -25118,7 +25118,8 @@
   "3fd93f1d2e62": [
    "casual_cloak_short_skirted",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
@@ -25403,7 +25404,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -25429,7 +25429,8 @@
    "dagger_iron",
    "sheath_pistolet_l",
    "staff_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25806,7 +25807,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -26137,7 +26137,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
@@ -26158,7 +26157,8 @@
   ],
   "b763902ca1ec": [
    "casual_cloak_short_skirted",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ]
  },
  "xbowrun": {
@@ -26167,7 +26167,8 @@
    "sheath_bow_short_daedric",
    "sheath_dagger_ebony",
    "slung_shield_buckler_adamantium",
-   "straps_disc"
+   "straps_disc",
+   "under_dwarven"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26567,7 +26568,6 @@
    "under_brotherhood",
    "under_chain",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
    "under_elven",
    "under_fighters",
