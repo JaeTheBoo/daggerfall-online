@@ -46,7 +46,11 @@ import * as LR from '../../src/systems/loot/lootRarity.js';
 import { equipItem } from '../../src/systems/equip.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
 import { stockSheet } from '../../game-server/src/character.js';
-import { tellKill } from '../../game-server/src/seatEvents.js';
+import { tellKill, tellAssists, openSeatEvents } from '../../game-server/src/seatEvents.js';
+import { createHomeFeed } from '../../game-server/src/homeFeed.js';
+import { gsEvDoor } from '../../server/src/characterHome.js';
+import { sealGsEvs, GS_EV_PATH, GS_EV_SIG_HEADER } from '../../src/net/gsEvLaw.js';
+import { noteFighter } from '../../src/systems/party/partyScale.js';
 import { tributeOnKill } from '../../game-server/src/seatTribute.js';
 import { judgePlaceFiles, composeMaps } from '../../game-server/src/judgePlaces.js';
 import { bountyLandWild } from '../../src/systems/bounty/bountyQuarry.js';
@@ -89,10 +93,10 @@ const MINT = {
 /**
  * A real home under `claims`, the real judge behind it, the relay's key in its environment, and a page over it: the
  * page's own pack watch and gain door, a pool that takes the spoils into the page's pack, and the spoils door.
- * @param {string} claims @param {Record<string, unknown>} [save]
+ * @param {string} claims @param {Record<string, unknown>} [save] @param {any} [o] standHome's: a home `beside` another's realm
  */
-async function stand(claims = 'on', save = {}) {
-  const H = await standHome(claims, save);
+async function stand(claims = 'on', save = {}, o = {}) {
+  const H = await standHome(claims, save, o);
   Object.assign(H.env, {
     GATE_SIGNING_KEY: RELAY_KEY,
     GS_JUDGE_KEY: 'k'.repeat(40),
@@ -388,7 +392,7 @@ pageMaps.getFaunaBand = faunaBandAt;
 const wildAt = bountyLandWild(pageMaps);
 
 /** A bounty board on today's game day at `level`: its host over the page's own entity, and a posting of one group. */
-function boardOf(/** @type {any} */ P, level = 5) {
+function boardOf(/** @type {any} */ P, level = 5, /** @type {any} */ more = {}) {
   const day = huntGameDayAt(Date.now());
   let found = null;
   for (let px = 300; px < 340 && !found; px++) {
@@ -410,6 +414,7 @@ function boardOf(/** @type {any} */ P, level = 5) {
       return { foes: Promise.resolve(foes), dx: 0, dz: 80 };
     },
     foePool: () => pool, say: (/** @type {string} */ l) => said.push(l), showNotice: () => true, openBoardWindow: (/** @type {any} */ d) => { board = d; }, rolls: () => 0.3,
+    ...more,
   });
   host.openBoard(town);
   /** The pack stood and every beast of it felled on the page. */
@@ -661,6 +666,219 @@ test("a hunter's mark played under claims on: the server's kill of the week's ma
   // a purse of its own, keyed by the mark: nothing
   assert.deepEqual((await P.session.gain([{ i: id(50), k: 'bounty', key: posting.id, c: 600 }])).rs.map((/** @type {any} */ x) => x.c), [0]);
   assert.equal(P.purse(), had + huntMarkGold(16));
+});
+
+/**
+ * The game server's fight as it tells it: each seat's events (game-server/src/seatEvents.js) through its feed
+ * (homeFeed.js), signed with its grant key, through the relay's door to each character's home. `fell` fells a foe of
+ * kind `t` by `killer`'s blow, `struck` the others whose blows struck it, `bodies` the cell's seats and where each stands.
+ * @param {any} env the homes' environment
+ */
+async function fightOf(env) {
+  const gs = /** @type {CryptoKeyPair} */ (await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']));
+  env.GS_GRANT_PUBLIC_KEY = Buffer.from(new Uint8Array(await subtle.exportKey('raw', gs.publicKey))).toString('base64url');
+  env.GS_GRANT_AUDIENCE = 'beta';
+  const door = (/** @type {any} */ init) => gsEvDoor(new Request(`https://relay${GS_EV_PATH}`, { method: 'POST', headers: init.headers, body: init.body }), env);
+  const feed = createHomeFeed({ url: 'http://relay', key: gs.privateKey, audience: 'beta', fetch: async (/** @type {string} */ _u, /** @type {any} */ init) => door(init), log: () => {}, waitMs: 5, reportMs: 0, retryMs: 5 });
+  /** @type {any[]} every event the game server told */
+  const told = [];
+  const seatOf = (/** @type {any} */ H) => {
+    const seat = /** @type {any} */ ({ account: H.a.id, name: H.a.id, ci: H.home.held.id, sheet: stockSheet(), sheetFrom: 'record', nonce: '0123456789abcdef' });
+    openSeatEvents(seat, (/** @type {any} */ ev) => {
+      told.push(ev);
+      feed.push(ev);
+    });
+    seat.events.kin = new Set();
+    return seat;
+  };
+  /** the relay's word to each seat of a party: its mates */
+  const party = (/** @type {any[]} */ ...seats) => {
+    for (const s of seats) s.events.kin = new Set(seats.filter((o) => o !== s).map((o) => o.account));
+  };
+  let now = 100_000;
+  const fell = async (/** @type {number} */ t, /** @type {any} */ killer, /** @type {[any, number[]][]} */ bodies, /** @type {{ struck?: any[], mark?: any }} */ o = {}) => {
+    now += 1000;
+    const f = { t, entity: { level: 5 }, ai: { feet: [0, 0, 0] }, ...(o.mark ? { hunt: 1, asker: o.mark.account } : {}) };
+    for (const s of [...(o.struck ?? []), killer]) noteFighter(f, s.account, now - 500);
+    tellKill(killer, f, false, now);
+    tellAssists(bodies.map(([seat, feet]) => ({ seat, feet })), killer, f, now);
+    await feed.flush();
+    await settle();
+  };
+  return { seatOf, party, fell, told, feed, gs };
+}
+
+/** What the game server told seat `s`, by kind and its mark. */
+const toldTo = (/** @type {any} */ G, /** @type {any} */ s) => G.told.filter((ev) => ev.ci === s.ci).map((ev) => `${ev.k}${ev.as ? ' as' : ''}${ev.hm ? ' hm' : ''}`);
+/** The kill rows a home keeps, as `[kind, flags, count]`. */
+const rowsOf = (/** @type {any} */ H) => (spoilBookHeld(H.home.held)?.k ?? []).map((/** @type {any} */ k) => [k[0], k[1], k[3]]);
+/** A page's ask of an earned reward over a home's own socket, as the page sends it, and the answer once it came. */
+let raw = 9000;
+async function askRaw(/** @type {any} */ H, /** @type {any} */ word, ms = 3000) {
+  const q = ++raw;
+  await H.sendOnce({ t: 'spoil', q, ...word });
+  const got = () => H.ws.frames.find((/** @type {any} */ g) => g.t === 'spoiled' && g.q === q) ?? null;
+  await until(() => !!got(), ms);
+  return { q, f: got(), now: got };
+}
+/** A gold claim keyed by the reward's slot, over a home's own socket: what it paid. */
+async function claimRaw(/** @type {any} */ H, /** @type {any} */ c) {
+  const q = ++raw;
+  await H.send({ t: 'gain', q, cs: [{ i: id(q), k: 'bounty', ...c }] });
+  return H.ws.frames.find((/** @type {any} */ g) => g.t === 'gained' && g.q === q)?.rs?.map((/** @type {any} */ x) => x.c);
+}
+
+test("a party's bounty played under claims on: one mate lands every killing blow, the other stood in the fight and struck none; both held the posting and both are paid the board's purse, each once, the mate's one ask, made before the kill, answered when the game server's word came (mutants: a mate beside is told nothing; the feed drops it; the home does not hear it)", async (t) => {
+  t.after(after);
+  const K = await standHome('on', { level: 5 }, { name: 'Bran' });
+  const P = await stand('on', { level: 5 }, { beside: K });
+  const G = await fightOf(P.H.env);
+  t.after(() => G.feed.close(10));
+  const ann = G.seatOf(P.H);
+  const bran = G.seatOf(K);
+  G.party(ann, bran);
+  const clear = { at: 0 };
+  /** @type {any} */
+  let B = null;
+  B = boardOf(P, 5, { social: () => ({ acct: P.H.a.id, inParty: true, mates: [{ acct: K.a.id, name: 'Bran', p: clear.at ? { bq: [{ i: B.p.id, c: 1, t: clear.at }] } : {} }] }) });
+  const had = P.purse();
+  assert.equal(B.board().take(B.p.id).ok, true);
+  // Bran's pose says he cleared it: Aldric's page asks its home before the game server's word of the kills
+  clear.at = B.day * 1440 + 61;
+  B.host.tick(1);
+  assert.ok(await until(() => P.asked.length === 1), 'the page asks on its mate\'s clear');
+  await settle();
+  assert.deepEqual(P.H.ws.all('spoiled'), [], 'kept for the kill');
+  // Bran fells the pack; Aldric stands twenty metres off, healing, striking none of it
+  for (let n = 0; n < B.p.count; n++) await G.fell(B.p.mobileType, bran, [[bran, [2, 0, 1]], [ann, [20, 0, 15]]]);
+  assert.deepEqual(toldTo(G, ann), Array(B.p.count).fill('beside'), 'told beside, never a kill of hers: no Renown, no quest step');
+  assert.ok(await until(() => B.said.some((l) => l.startsWith('Bounty fulfilled'))), JSON.stringify(B.said));
+  await P.read();
+  assert.equal(P.purse(), had + B.p.gold, "the board's purse, paid by her home");
+  assert.ok(P.H.ws.all('packed').flatMap((f) => f.rs).every((x) => !x.no));
+  await new Promise((r) => setTimeout(r, 300));
+  assert.equal(P.asked.length, 1, 'her one ask, answered: no ask again');
+  // Bran's own kills pay him, once
+  const was = K.home._goldHeld(K.home.held);
+  const his = await askRaw(K, { p: 'bounty', r: B.p.id, w: { g: B.p.gold, n: B.p.count, b: B.p.mobileType, u: 0 } });
+  assert.equal(his.f?.ok, true, JSON.stringify(his.f));
+  const gold = his.f.ls.find((/** @type {any} */ x) => x.kind === 'gold');
+  assert.deepEqual(await claimRaw(K, { key: gold.key, c: gold.gold }), [B.p.gold]);
+  assert.deepEqual(await claimRaw(K, { key: gold.key, c: gold.gold }), [0], 'paid once');
+  assert.equal(K.home._goldHeld(K.home.held), was + B.p.gold);
+  assert.deepEqual(rowsOf(K), [], 'his kills spent');
+  // her ask was answered at the first kill told, which it spent; the kills told after it are hers for another posting
+  assert.deepEqual(rowsOf(P.H), [[B.p.mobileType, 0, B.p.count - 1]]);
+});
+
+/** Another posting of beast `t` on the open ground, at another board, on the same game day. */
+function postingOfBeast(/** @type {number} */ t, /** @type {string} */ not, level = 5) {
+  const day = huntGameDayAt(Date.now());
+  for (let px = 300; px < 600; px++) {
+    const p = boardPostings({ day, px, py: 200, level, sites: bountySites(px, 200, () => true), wild: wildAt(px, 200) }).find((q) => q.kind !== 'dungeon' && q.mobileType === t && q.id !== not);
+    if (p) return p;
+  }
+  return null;
+}
+
+test("a party's bounty, cheated under claims on: a character in no party with the killer, one who joined after the kill, one far off, one in another cell, a mate of one side only and a kill of another beast earn nothing; a forged assist from the page's side is refused at the door; one mate's kill pays one posting once (mutants: the party, the reach, the cell or one side's kin not asked; the beast not matched; a row spent twice)", async (t) => {
+  t.after(after);
+  const K = await standHome('on', { level: 5 }, { name: 'Bran' });
+  const P = await stand('on', { level: 5 }, { beside: K });
+  const G = await fightOf(P.H.env);
+  t.after(() => G.feed.close(10));
+  const cyra = G.seatOf(P.H);
+  const bran = G.seatOf(K);
+  const B = boardOf(P);
+  const p = B.p;
+  const said = { g: p.gold, n: p.count, b: p.mobileType, u: 0 };
+  const other = bountyTierFor(5).foes.find((x) => x !== p.mobileType);
+  const near = /** @type {[any, number[]]} */ ([cyra, [10, 0, 10]]);
+  const by = /** @type {[any, number[]]} */ ([bran, [1, 0, 1]]);
+  // in no party with the killer, beside the fight: told nothing; she joins after, and the kill is still none of hers
+  await G.fell(p.mobileType, bran, [by, near]);
+  G.party(cyra, bran);
+  // a mate far off, three hundred metres and more from the beast
+  await G.fell(p.mobileType, bran, [by, [cyra, [250, 0, 250]]]);
+  // a mate in another cell: not among the bodies of the cell that felled it
+  await G.fell(p.mobileType, bran, [by]);
+  // a mate on one side's word only: the relay says Bran's party holds her, hers does not hold him
+  cyra.events.kin = new Set();
+  await G.fell(p.mobileType, bran, [by, near]);
+  G.party(cyra, bran);
+  // a mate beside the kill of another beast
+  await G.fell(other, bran, [by, near]);
+  assert.deepEqual(toldTo(G, cyra), ['beside'], 'only the other beast');
+  // a forged assist: the page's own socket writes no event of the game server's, and a batch it signs is refused
+  const ev = { s: 1, ci: cyra.ci, k: 'kill', t: p.mobileType, l: 5, as: 1 };
+  await P.H.sendOnce({ t: 'ev', p: 'ab'.repeat(8), evs: [ev] });
+  const mine = /** @type {CryptoKeyPair} */ (await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']));
+  const sealed = await sealGsEvs([ev], mine.privateKey, { subtle, nowMs: Date.now(), producer: 'ab'.repeat(8), audience: 'beta' });
+  const res = await gsEvDoor(new Request(`https://relay${GS_EV_PATH}`, { method: 'POST', headers: { [GS_EV_SIG_HEADER]: sealed.sig }, body: sealed.body }), P.H.env);
+  assert.equal(res.status, 403);
+  await settle();
+  assert.deepEqual(rowsOf(P.H), [[other, 0, 1]], 'no row of the posted beast');
+  const first = await askRaw(P.H, { p: 'bounty', r: p.id, w: said }, 300);
+  assert.equal(first.f, null, 'kept: no kill of hers earned it');
+  // standing in the fight, in the party, near: the kept ask is answered, so each refusal above was the rule's
+  await G.fell(p.mobileType, bran, [by, near]);
+  assert.ok(await until(() => !!first.now()), 'answered when the kill came');
+  assert.equal(first.now().ok, true, JSON.stringify(first.now()));
+  const gold = first.now().ls.find((/** @type {any} */ x) => x.kind === 'gold');
+  assert.deepEqual(await claimRaw(P.H, { key: gold.key, c: gold.gold }), [p.gold]);
+  assert.deepEqual(await claimRaw(P.H, { key: gold.key, c: gold.gold }), [0], 'paid once');
+  // the one kill is spent: another posting of the same beast is not earned by it
+  const second = postingOfBeast(p.mobileType, p.id);
+  assert.ok(second, 'another posting of the beast');
+  const again = await askRaw(P.H, { p: 'bounty', r: second.id, w: { g: second.gold, n: second.count, b: second.mobileType, u: 0 } }, 300);
+  assert.equal(again.f, null, JSON.stringify(again.f));
+  assert.deepEqual(rowsOf(P.H), [[other, 0, 1]]);
+});
+
+test("a hunter's mark played by a party under claims on: the holder whose own copy a mate felled is paid its purse and trophy, struck or standing by; a copy of another's pays nothing (mutants: the mark's flag not on an assist; nor beside; a mark that is not the seat's own pays it)", async (t) => {
+  t.after(after);
+  const K = await standHome('on', { level: 16 }, { name: 'Bran' });
+  const P = await stand('on', { level: 16 }, { beside: K });
+  const G = await fightOf(P.H.env);
+  t.after(() => G.feed.close(10));
+  const ann = G.seatOf(P.H);
+  const bran = G.seatOf(K);
+  G.party(ann, bran);
+  const M = markOf(P);
+  await M.mark.book.refresh();
+  const week = huntWeekAt(Date.now());
+  const { foe } = huntMarkOf(week, 16);
+  const posting = M.mark.boardMark({ px: 300, py: 200 }).posting;
+  assert.equal(M.mark.take(posting.id).ok, true);
+  M.at.here = { x: posting.target.px, y: posting.target.py };
+  M.mark.tick(1);
+  await settle();
+  const early = await askRaw(P.H, { p: 'mark', r: posting.id }, 300);
+  const brans = await askRaw(K, { p: 'mark', r: huntMarkId(week, 310, 210, 16) }, 300);
+  assert.equal(early.f, null);
+  assert.equal(brans.f, null);
+  // Bran fells Aldric's copy, which Aldric struck: hers is the mark's kill, his is no mark of his
+  await G.fell(foe, bran, [[bran, [1, 0, 1]], [ann, [4, 0, 3]]], { struck: [ann], mark: ann });
+  assert.deepEqual([toldTo(G, ann), toldTo(G, bran)], [['kill as hm'], ['kill']]);
+  assert.ok(await until(() => early.now()?.ok === true), JSON.stringify(early.now()));
+  await settle();
+  assert.equal(brans.now(), null, "another's copy pays Bran nothing");
+  // her page sees its copy fall and takes the purse and the trophy the home rolled
+  const had = P.purse();
+  Object.assign(M.pool[0], { dead: true, corpse: true });
+  M.mark.tick(1);
+  assert.ok(await until(() => M.notices.length === 1), JSON.stringify(M.said));
+  await P.read();
+  assert.equal(P.purse(), had + huntMarkGold(16), "the mark's purse");
+  assert.ok(P.entity.items.some((it) => it.templateIndex === TROPHY_TEMPLATE), 'the trophy');
+  // Aldric fells Bran's copy while Bran stands by, striking none: his copy, so his mark
+  await G.fell(foe, ann, [[ann, [1, 0, 1]], [bran, [30, 0, 0]]], { mark: bran });
+  assert.deepEqual(toldTo(G, bran), ['kill', 'beside hm']);
+  assert.ok(await until(() => brans.now()?.ok === true), JSON.stringify(brans.now()));
+  const gold = brans.now().ls.find((/** @type {any} */ x) => x.kind === 'gold');
+  assert.deepEqual(await claimRaw(K, { key: gold.key, c: gold.gold }), [huntMarkGold(16)]);
+  // her kill of his copy is no mark of hers: the week's mark is spent once, and nothing of his is left to her
+  assert.deepEqual(rowsOf(P.H), [[foe, 0, 1]]);
 });
 
 /** A record's sheet as the game server restores it, wearing a Legendary of power `id`. @param {string} id */

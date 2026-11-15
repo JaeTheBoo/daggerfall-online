@@ -35,7 +35,8 @@ export const killRowsLive = (rows, today) => rows.filter((r) => killRowLive(r, t
 
 /**
  * `rows` with the kills the game server told, at wall instant `ms`: each event's kind, and whether it was stood as a
- * hunter's mark. A kill of a beast no board posts earns nothing, and is not kept.
+ * hunter's mark. A kill of a beast no board posts earns nothing, and is not kept. The seat's own blow's, a kill it
+ * fought (`as`) and a mate's it stood in the fight of (`beside`) are one each: the game server tells one a foe.
  * @param {KillRow[]} rows @param {any[]} kills @param {number} ms @returns {KillRow[]}
  */
 export function killRowsHeard(rows, kills, ms) {

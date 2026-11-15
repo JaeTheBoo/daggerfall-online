@@ -436,7 +436,7 @@ export function tellKill(/** @type {any} */ seat, /** @type {any} */ f, unstruck
   const t = Number.isInteger(f?.t) && f.t >= 0 ? f.t : 0;
   const l = Math.max(0, Math.trunc(Number(f?.entity?.level) || 0));
   // a hunter's mark's kill is said as one: the mark's purse is paid on it (server/src/homeEarned.js)
-  const hm = f?.hunt === 1 || f?.rec?.street?.ownDrop === true ? { hm: 1 } : {};
+  const hm = markOf(seat, f);
   // and what the seat's worn Tributes pay on it, which the home pays (seatTribute.js)
   const tg = unstruck ? 0 : tributeOnKill(seat, f, l);
   const p = unstruck ? 1 : partyOfKill(seat, f, nowMs);
@@ -461,8 +461,9 @@ export const KILL_STRIKERS_MAX = 64;
 /**
  * Foe `f` died, by `killer`'s blow or by none: each other seat of `bodies` whose blow struck it within RENOWN_ASSIST_MS
  * is told the kill for its Renown alone (`as`), as its page pays every player who fought a foe that fell (net/
- * renownTracker.js renownFoeDied). It carries no world event's tag, so no ledger counts it, and no blow's kill.
- * @param {{ seat: any }[]} bodies the room's seats in the fight @param {any} killer @param {any} f @param {number} nowMs
+ * renownTracker.js renownFoeDied). It carries no world event's tag, so no ledger counts it, and no blow's kill. A mate
+ * of the killer who stood in the fight and struck none of it is told it `beside` (killBeside).
+ * @param {{ seat: any, feet?: ArrayLike<number> }[]} bodies the room's seats in the fight @param {any} killer @param {any} f @param {number} nowMs
  * @param {number|null} [rg] the room's region, as tellKill's
  */
 export function tellAssists(bodies, killer, f, nowMs, rg = null) {
@@ -470,11 +471,43 @@ export function tellAssists(bodies, killer, f, nowMs, rg = null) {
   if (!strikers.length) return;
   const t = Number.isInteger(f?.t) && f.t >= 0 ? f.t : 0;
   const l = Math.max(0, Math.trunc(Number(f?.entity?.level) || 0));
-  for (const { seat } of bodies) {
-    if (seat === killer || !seat?.events || !strikers.includes(seat.account)) continue;
+  for (const { seat, feet } of bodies) {
+    if (seat === killer || !seat?.events) continue;
+    // a mate who stood in the fight and struck none of it: its bounty's and its own mark's kill, never its Renown's
+    if (!strikers.includes(seat.account)) {
+      if (killBeside(seat, feet, killer, f)) seat.events.onEvent({ ci: seat.ci, k: 'beside', t, l, ...markOf(seat, f) });
+      continue;
+    }
     const p = partyOfKill(seat, f, nowMs);
-    seat.events.onEvent({ ci: seat.ci, k: 'kill', t, l, as: 1, ...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}) });
+    seat.events.onEvent({ ci: seat.ci, k: 'kill', t, l, as: 1, ...markOf(seat, f), ...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}) });
   }
+}
+
+/**
+ * Whether foe `f` is a hunter's mark stood for the seat: its own copy of the week's beast, which pays it whoever's
+ * blow felled it, as its page paid the mark when its own copy fell. Another's copy pays it nothing.
+ * @param {any} seat @param {any} f @returns {{ hm?: 1 }}
+ */
+export function markOf(seat, f) {
+  const mark = f?.hunt === 1 || f?.rec?.street?.ownDrop === true;
+  return mark && f.asker !== undefined && f.asker === (seat?.account ?? seat) ? { hm: 1 } : {};
+}
+
+/** How far from the felled foe a mate's body stands to have stood in its fight: the reach a cell tells a seat
+ *  another's held foe, so its page showed the fight (restEncounters.js LED_TOLD_M). */
+export const KILL_BESIDE_M = 300;
+
+/**
+ * Whether the seat stood in the fight that felled `f`: a mate of the killer on the relay's word, both ways, at the kill
+ * (seatKin.js), with its body in the cell within KILL_BESIDE_M of the foe. A bounty held by the party paid every holder
+ * on its page; a seat in no party with the killer, or far off, or in another cell, stood in none of it.
+ * @param {any} seat @param {ArrayLike<number> | undefined} feet the seat's body @param {any} killer @param {any} f
+ */
+export function killBeside(seat, feet, killer, f) {
+  if (!killer?.account || !seat?.account || !killer.events?.kin?.has(seat.account) || !seat.events?.kin?.has(killer.account)) return false;
+  const at = f?.ai?.feet;
+  if (!feet || !at) return false;
+  return Math.hypot(feet[0] - at[0], feet[2] - at[2]) <= KILL_BESIDE_M;
 }
 
 /** The seat died: on the server's count under enforce, or by its client's own word. */

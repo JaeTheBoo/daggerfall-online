@@ -4,7 +4,8 @@
 // home's law carry both (game-server/src/homeFeed.js, src/net/realm/ownedFields.js, killRenown.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openSeatEvents, tellKill, tellAssists, partyOfKill } from '../../game-server/src/seatEvents.js';
+import { openSeatEvents, tellKill, tellAssists, partyOfKill, killBeside, markOf, KILL_BESIDE_M } from '../../game-server/src/seatEvents.js';
+import { LED_TOLD_M } from '../../game-server/src/restEncounters.js';
 import { createHomeFeed } from '../../game-server/src/homeFeed.js';
 import { stockSheet } from '../../game-server/src/character.js';
 import { noteFighter, PARTY_FIGHT_WINDOW_MS } from '../../src/systems/party/partyScale.js';
@@ -109,5 +110,67 @@ test('the feed carries a kill\'s party and an assist to the home (mutants: the p
   assert.deepEqual(batches[0].evs, [
     { s: 1, ci, k: 'kill', t: 7, l: 3, p: 3 },
     { s: 2, ci, k: 'kill', t: 7, l: 3, as: 1, p: 2 },
+  ]);
+});
+
+test('a mate of the killer who stood in the fight and struck none of it is told the kill beside it, for its bounty and its own mark alone; a seat in no party, of one side\'s word, far off or struck is not (mutants: the reach not asked; one side\'s kin enough; a striker told beside too; another\'s mark paid)', () => {
+  assert.equal(KILL_BESIDE_M, LED_TOLD_M, "the reach a cell tells a seat another's foe");
+  const got = /** @type {any[]} */ ([]);
+  const [ann, bob, cid, dee, eve, fay, gus] = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((c) => seated(`acct-${c}`, c, got));
+  // Ann, Bob, Dee and Fay are a party; Eve only on Ann's side's word, Gus only on his own; Cid in none
+  for (const s of [ann, bob, dee, fay]) s.events.kin = new Set([ann, bob, dee, fay].filter((o) => o !== s).map((o) => o.account));
+  ann.events.kin.add('acct-e');
+  eve.events.kin = new Set();
+  gus.events.kin = new Set(['acct-a']);
+  const f = { t: 7, entity: { level: 12 }, ai: { feet: [100, 5, 100] }, hunt: 1, asker: 'acct-b' };
+  const now = 100_000;
+  noteFighter(f, 'acct-d', now - 1000);
+  noteFighter(f, 'acct-a', now);
+  const bodies = [[ann, [100, 5, 100]], [bob, [100 + KILL_BESIDE_M * 0.6, 0, 100 + KILL_BESIDE_M * 0.79]], [cid, [101, 5, 101]], [dee, [99, 5, 99]], [eve, [101, 5, 99]], [fay, [100 + KILL_BESIDE_M * 0.8, 0, 100 + KILL_BESIDE_M * 0.61]], [gus, [99, 5, 101]]];
+  tellKill(ann, f, false, now);
+  tellAssists(bodies.map(([seat, feet]) => ({ seat, feet })), ann, f, now);
+  assert.deepEqual(got, [
+    { ci: ann.ci, k: 'kill', t: 7, l: 12, p: 2 },
+    { ci: bob.ci, k: 'beside', t: 7, l: 12, hm: 1 },
+    { ci: dee.ci, k: 'kill', t: 7, l: 12, as: 1, p: 2 },
+  ]);
+  assert.ok(got.every(ownEventValid));
+  assert.equal(killBeside(bob, [100, 0, 100], null, f), false, 'a foe no blow felled is no mate\'s');
+  // the mark's flag goes to its own holder alone, by any blow, and to no seat for a copy not asked by anyone
+  assert.deepEqual(markOf(bob, f), { hm: 1 });
+  assert.deepEqual(markOf(ann, f), {});
+  assert.deepEqual(markOf(bob, { hunt: 1 }), {});
+  assert.deepEqual(markOf(bob, { rec: { street: { ownDrop: true } }, asker: 'acct-b' }), { hm: 1 });
+  assert.deepEqual(markOf(bob, { asker: 'acct-b' }), {});
+});
+
+test('the home\'s law for a kill beside: its kind, its level and its own mark only; it is no kill of the character\'s and pays no Renown, and the feed carries it (mutants: a forged field taken; it counted a kill; the feed drops it)', async (t) => {
+  const ci = ciOf('a');
+  for (const [ev, ok] of /** @type {[any, boolean][]} */ ([
+    [{ ci, k: 'beside', t: 1, l: 2 }, true],
+    [{ ci, k: 'beside', t: 1, l: 2, hm: 1 }, true],
+    [{ ci, k: 'beside', t: 1, l: 2, hm: 2 }, false],
+    [{ ci, k: 'beside', t: 1.5, l: 2 }, false],
+    [{ ci, k: 'beside', t: 1, l: -1 }, false],
+  ])) assert.equal(ownEventValid(ev), ok, JSON.stringify(ev));
+  const own = ownOf({});
+  assert.deepEqual(applyOwn(own, { ci, k: 'beside', t: 1, l: 2 }), []);
+  assert.equal(own.seen.kills, 0);
+  assert.equal(killRenownOf({ ci, k: 'beside', t: 1, l: 2 }), null);
+  const kp = await globalThis.crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  const batches = /** @type {any[]} */ ([]);
+  const fetch = async (/** @type {string} */ _url, /** @type {any} */ init) => {
+    const opened = await openGsEvs(init.body, init.headers[GS_EV_SIG_HEADER], kp.publicKey, { subtle: globalThis.crypto.subtle, nowMs: Date.now(), audience: 'beta' });
+    batches.push(opened.batch);
+    return new Response(JSON.stringify({ ok: true, homes: 1, applied: opened.batch.evs.length, unheld: 0, bad: 0 }), { status: 200 });
+  };
+  const feed = createHomeFeed({ url: 'http://relay', key: kp.privateKey, audience: 'beta', fetch, log: () => {}, waitMs: 5, reportMs: 0, retryMs: 5 });
+  t.after(() => feed.close(10));
+  feed.push({ ci, k: 'beside', t: 7, l: 3, hm: 1 });
+  feed.push({ ci, k: 'beside', t: 7, l: 3 });
+  await feed.flush();
+  assert.deepEqual(batches[0].evs, [
+    { s: 1, ci, k: 'beside', t: 7, l: 3, hm: 1 },
+    { s: 2, ci, k: 'beside', t: 7, l: 3 },
   ]);
 });

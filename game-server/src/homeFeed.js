@@ -88,6 +88,8 @@ export function createHomeFeed(options) {
       // a world event's foe: its tag and what the event's ledger reads of the kill (src/net/eventKillLaw.js)
       if (ev.e !== undefined) Object.assign(rec, { e: ev.e, r: ev.r, q: ev.q, a: ev.a, h: ev.h, w: [...ev.w], ...(ev.nb === 1 ? { nb: 1 } : {}) });
     }
+    // a mate's kill the seat stood in the fight of, for the bounty and the mark it holds (seatEvents.js killBeside)
+    else if (ev.k === 'beside') Object.assign(rec, { t: ev.t, l: ev.l, ...(ev.hm === 1 ? { hm: 1 } : {}) });
     return rec;
   };
   /** @type {import('./laneFeed.js').LaneSpec} */

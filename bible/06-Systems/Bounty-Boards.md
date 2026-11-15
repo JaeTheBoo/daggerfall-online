@@ -83,6 +83,12 @@ beast that the game server stood as the mark (`hm`), made in its week. Each pays
 week. Under `on` an ask whose kill the home has not heard is kept, and answered when the kill comes; a bounty no kill
 earned pays nothing. Under `log` it is counted and the page pays its own.
 
+**A party under the server's word.** The game server tells each seat in a fight one row for each foe that falls: its
+own kill, an assist when its blow struck the foe, or `beside` when it is a mate of the killer on the relay's party
+word, in the same cell, within 300 m, and struck none of it. Each row earns a bounty of that beast, so every holder
+who fought or stood in the party's fight is paid, each once. A mark's row counts only for the holder the mark was
+stood for, whoever felled it (`game-server/src/seatEvents.js`).
+
 **Trophies** (`src/net/trophyLaw.js` `TROPHY_TEMPLATE` 601). The beast's front frame on a dark wooden shield with a
 brass plate, hung in a home as its own mount (`src/scenes/decor/trophyArt.js`).
 
@@ -133,4 +139,5 @@ and Bane of the Deep at 10 and 40 Sea Serpents.
 
 - FLAGGED: the fixed-city bench (`scenes/exterior.js`) stands no town panel, so it has no bounty board, rank or marks.
 - Two mates who take the same week's mark each stand their own copy.
-- Under claims `on`, a mate who landed no killing blow on the pack is paid nothing for the party's clear.
+- Under claims `on`, a holder far from the party's fight, in another cell, dead at the kill, or in a party the relay
+  has not yet told the game server of, is paid nothing for the party's clear; its page asks again all session.
