@@ -4651,7 +4651,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -5011,6 +5010,7 @@
    "wrap_plated"
   ],
   "c12ecafe74cc": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_dagger_dwarven_l",
    "staff_iron",
@@ -5053,7 +5053,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -5455,6 +5454,7 @@
    "wrap_plated"
   ],
   "d11249bc916c": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_dwarven_l",
@@ -5512,7 +5512,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -6020,6 +6019,7 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_dwarven_l",
@@ -6031,6 +6031,7 @@
  },
  "crouch_walk": {
   "904ebb38b668": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_dwarven_l",
@@ -6085,7 +6086,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -6700,7 +6700,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -7229,6 +7228,7 @@
    "wrap_plated"
   ],
   "cf86871f0b4a": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_dwarven_l",
@@ -7282,6 +7282,7 @@
  },
  "fallen": {
   "9ef7a7f312f0": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_dwarven_l",
@@ -7357,7 +7358,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -7962,7 +7962,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -8308,6 +8307,7 @@
    "wrap_plated"
   ],
   "af84c8638649": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "shield_tower_ebony",
    "sword_adamantium"
@@ -8315,6 +8315,7 @@
  },
  "gunready": {
   "21f1433630e6": [
+   "casual_cloak_plated_skirted",
    "pauldrons"
   ],
   "515a39e48d95": [
@@ -8352,7 +8353,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -8615,6 +8615,7 @@
  },
  "gunreload": {
   "20c6b6b4d6f8": [
+   "casual_cloak_plated_skirted",
    "pauldrons"
   ],
   "6c15aa280ea9": [
@@ -8652,7 +8653,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -8949,7 +8949,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -9329,6 +9328,7 @@
    "wrap_plated"
   ],
   "f60ba0107871": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_iron",
@@ -9371,7 +9371,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -9632,6 +9631,7 @@
    "wrap_plated"
   ],
   "72d1b26b5cd3": [
+   "casual_cloak_plated_skirted",
    "pauldrons"
   ]
  },
@@ -9671,7 +9671,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -9932,11 +9931,13 @@
    "wrap_plated"
   ],
   "582e054ad6dc": [
+   "casual_cloak_plated_skirted",
    "pauldrons"
   ]
  },
  "hang": {
   "0a596047685f": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_dwarven_l",
@@ -9978,7 +9979,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -10423,6 +10423,7 @@
  },
  "horsegallop": {
   "312691a9d61e": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_dwarven_l",
@@ -10464,7 +10465,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -10895,7 +10895,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -11290,6 +11289,7 @@
    "wrap_plated"
   ],
   "203178d76e23": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_dwarven_l",
@@ -11333,7 +11333,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -11728,6 +11727,7 @@
    "wrap_plated"
   ],
   "ab1365579849": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_dwarven_l",
@@ -11737,6 +11737,7 @@
  },
  "hurt": {
   "980b5b2ee452": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_dwarven_l",
@@ -11790,7 +11791,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -12263,6 +12263,7 @@
  },
  "hurt_bow": {
   "2b3ab81cf6d4": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_iron",
@@ -12323,7 +12324,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -12664,6 +12664,7 @@
  },
  "hurt_staff": {
   "537db983e46c": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "staff_iron"
   ],
@@ -12702,7 +12703,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -12973,6 +12973,7 @@
  },
  "idle": {
   "87e1f6bba91c": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_dwarven_l",
@@ -13026,7 +13027,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -13548,7 +13548,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -13887,6 +13886,7 @@
    "wrap_plated"
   ],
   "ce2e2d8384a1": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_iron",
@@ -13929,7 +13929,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -14198,6 +14197,7 @@
    "wrap_plated"
   ],
   "8579bc792d24": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "staff_iron"
   ]
@@ -14290,7 +14290,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -14798,6 +14797,7 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_dwarven_l",
@@ -14927,7 +14927,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -15329,6 +15328,7 @@
    "wrap_plated"
   ],
   "69c8e4d03a68": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_bow_short_elven",
    "sheath_dagger_dwarven_l",
@@ -15372,7 +15372,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -15718,6 +15717,7 @@
    "wrap_plated"
   ],
   "a6cc1b050d80": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "shield_tower_ebony",
    "sword_adamantium"
@@ -15725,6 +15725,7 @@
  },
  "parry": {
   "2de141161334": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_dagger_dwarven_l",
    "staff_iron",
@@ -15776,7 +15777,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -16138,6 +16138,7 @@
  },
  "parry_bow": {
   "b3c4e9347098": [
+   "casual_cloak_plated_skirted",
    "pauldrons"
   ],
   "e4f9708fad49": [
@@ -16195,7 +16196,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
@@ -16463,6 +16463,7 @@
  },
  "pistolready": {
   "1d545656b352": [
+   "casual_cloak_plated_skirted",
    "pauldrons",
    "sheath_dagger_dwarven_l",
    "slung_shield_buckler_iron"
@@ -16502,7 +16503,6 @@
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
-   "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
