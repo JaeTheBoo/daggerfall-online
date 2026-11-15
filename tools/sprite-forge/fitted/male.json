@@ -318,7 +318,6 @@
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
-   "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
@@ -400,6 +399,7 @@
   "cb53813e096b": [
    "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
+   "slung_shield_buckler_plain",
    "waist_sash"
   ]
  },
@@ -20713,6 +20713,7 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
   ],
@@ -20888,7 +20889,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -21334,7 +21334,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -21672,6 +21671,7 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
+   "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
   ]
@@ -21719,6 +21719,7 @@
  },
  "swing2h": {
   "89df409f8c6f": [
+   "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
   ],
@@ -21915,7 +21916,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -22132,6 +22132,7 @@
  },
  "thrust": {
   "88277e6e9dec": [
+   "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
   ],
@@ -22328,7 +22329,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -22551,6 +22551,7 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
   ],
@@ -22736,7 +22737,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -22950,6 +22950,7 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "hair_tied_plated_cloaked",
    "mage_loincloth_drape",
    "waist_sash"
   ],
@@ -23135,7 +23136,6 @@
    "hair_tied",
    "hair_tied_cloaked",
    "hair_tied_plated",
-   "hair_tied_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
