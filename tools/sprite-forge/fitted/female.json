@@ -1,8 +1,14 @@
 {
  "attack_axe": {
   "721ec7148ab1": [
+   "boots_brotherhood",
+   "gauntlets_mages",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
+   "shirt_long_round",
+   "under_daedric",
+   "under_ebony",
    "warhammer_daedric"
   ],
   "fb4cc0536e57": [
@@ -26,7 +32,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -155,7 +160,6 @@
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
-   "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
@@ -242,7 +246,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -308,7 +311,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -380,9 +382,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -420,7 +420,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -539,7 +538,6 @@
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
-   "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
@@ -626,7 +624,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -662,7 +659,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -701,9 +697,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -721,14 +715,26 @@
    "wrap_plated"
   ],
   "94050953c0b3": [
-   "pauldrons"
+   "boots_brotherhood",
+   "gauntlets_mages",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric",
+   "under_ebony"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
+   "boots_brotherhood",
+   "gauntlets_mages",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sword_iron"
+   "shirt_long_round",
+   "sword_iron",
+   "under_daedric",
+   "under_ebony"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -740,7 +746,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -869,7 +874,6 @@
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
-   "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
@@ -966,7 +970,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1045,7 +1048,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -1084,9 +1086,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -1105,7 +1105,9 @@
   ]
  },
  "beg": {
-  "0c5a2a4d71d6": [],
+  "0c5a2a4d71d6": [
+   "shirt_long_round"
+  ],
   "c600a45f11ad": [
    "belt",
    "boots",
@@ -1141,7 +1143,6 @@
    "prop_bowl",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
@@ -1151,9 +1152,15 @@
  },
  "block": {
   "4bc4bf9eb9a9": [
+   "boots_brotherhood",
+   "gauntlets_mages",
    "pauldrons",
+   "pauldrons_adamantium",
    "shield_round_elven",
-   "sword_iron"
+   "shirt_long_round",
+   "sword_iron",
+   "under_daedric",
+   "under_ebony"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1165,7 +1172,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -1294,7 +1300,6 @@
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
-   "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
@@ -1391,7 +1396,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1482,7 +1486,6 @@
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -1521,9 +1524,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
-   "under_ebony",
    "under_elven",
    "under_fighters",
    "under_iron",
@@ -1543,8 +1544,13 @@
  },
  "bow": {
   "7ee6c56825c3": [
+   "boots_brotherhood",
+   "gauntlets_mages",
    "pauldrons",
-   "sheath_dagger_silver_l"
+   "pauldrons_adamantium",
+   "sheath_dagger_silver_l",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1556,7 +1562,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -1702,7 +1707,6 @@
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
-   "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
@@ -1789,7 +1793,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1844,7 +1847,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -1916,7 +1918,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -1938,8 +1939,13 @@
  },
  "braceready": {
   "a5323fbaadd4": [
+   "boots_brotherhood",
+   "gauntlets_mages",
    "pauldrons",
-   "sheath_dagger_silver_l"
+   "pauldrons_adamantium",
+   "sheath_dagger_silver_l",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "cac0799deecd": [
    "anticlere_surcoat",
@@ -1951,7 +1957,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2070,7 +2075,6 @@
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
-   "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
@@ -2157,7 +2161,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -2222,7 +2225,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -2250,7 +2252,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -2272,9 +2273,14 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
+   "boots_brotherhood",
+   "gauntlets_mages",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sheath_pistolet_gilded"
+   "sheath_pistolet_gilded",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2286,7 +2292,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2405,7 +2410,6 @@
    "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
-   "gauntlets_mages",
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
@@ -2492,7 +2496,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -2634,7 +2637,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -2706,7 +2708,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -2728,8 +2729,12 @@
  },
  "braceshot": {
   "34ea586bcbed": [
+   "boots_brotherhood",
    "pauldrons",
-   "sheath_dagger_silver_l"
+   "pauldrons_adamantium",
+   "sheath_dagger_silver_l",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -2741,7 +2746,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -2947,7 +2951,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -3012,7 +3015,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -3040,7 +3042,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -3062,8 +3063,12 @@
  },
  "bracewalk": {
   "595256e52960": [
+   "boots_brotherhood",
    "pauldrons",
-   "sheath_dagger_silver_l"
+   "pauldrons_adamantium",
+   "sheath_dagger_silver_l",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3075,7 +3080,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -3281,7 +3285,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -3346,7 +3349,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -3374,7 +3376,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -3416,7 +3417,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -3652,7 +3652,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -3726,7 +3725,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -3778,7 +3776,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -3807,15 +3804,23 @@
    "wrap_plated"
   ],
   "f659c465e880": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
-   "pauldrons"
+   "boots_brotherhood",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -3827,7 +3832,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -4059,7 +4063,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -4096,7 +4099,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -4124,7 +4126,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -4145,7 +4146,9 @@
   ]
  },
  "carry": {
-  "1ac93e583748": [],
+  "1ac93e583748": [
+   "shirt_long_round"
+  ],
   "2e2d3136d68f": [
    "belt",
    "boots",
@@ -4181,7 +4184,6 @@
    "prop_yoke",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
@@ -4200,7 +4202,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -4406,7 +4407,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -4543,7 +4543,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -4617,7 +4616,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -4637,9 +4635,13 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sheath_pistolet_gilded"
+   "sheath_pistolet_gilded",
+   "shirt_long_round",
+   "under_daedric"
   ]
  },
  "charm": {
@@ -4679,20 +4681,25 @@
    "prop_snake_basket",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
    "vest"
   ],
-  "f2ceb88f3f6b": []
+  "f2ceb88f3f6b": [
+   "shirt_long_round"
+  ]
  },
  "chop": {
   "22c3e1a03739": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ],
   "9bffab3d669e": [
@@ -4716,7 +4723,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -4952,7 +4958,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -5026,7 +5031,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -5078,7 +5082,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -5109,9 +5112,13 @@
  },
  "climb": {
   "7853f773f540": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sheath_pistolet_gilded"
+   "sheath_pistolet_gilded",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5123,7 +5130,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -5329,7 +5335,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -5466,7 +5471,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -5538,7 +5542,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -5583,7 +5586,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -5838,7 +5840,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -5987,7 +5988,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -6094,7 +6094,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -6123,11 +6122,15 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
+   "boots_brotherhood",
    "mace_steel_l",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
    "sheath_pistolet_gilded",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ]
  },
@@ -6153,7 +6156,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -6408,7 +6410,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -6557,7 +6558,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -6664,7 +6664,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -6693,16 +6692,22 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
+   "boots_brotherhood",
    "mace_steel_l",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
    "sheath_pistolet_gilded",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ]
  },
  "dance": {
-  "194280081d0e": [],
+  "194280081d0e": [
+   "shirt_long_round"
+  ],
   "f05790f01427": [
    "belt",
    "boots",
@@ -6737,7 +6742,6 @@
    "priestess_robes_drape",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
@@ -6747,11 +6751,15 @@
  },
  "death": {
   "ae38a231f726": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
    "sheath_pistolet_gilded",
    "shield_round_elven",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ],
   "d23254f981fe": [
@@ -6775,7 +6783,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -7037,7 +7044,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -7232,7 +7238,6 @@
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -7328,7 +7333,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -7358,7 +7362,9 @@
   ]
  },
  "drink": {
-  "c2b3569358ad": [],
+  "c2b3569358ad": [
+   "shirt_long_round"
+  ],
   "cfb1951fe70d": [
    "belt",
    "boots",
@@ -7394,7 +7400,6 @@
    "prop_bottle",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
@@ -7424,7 +7429,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -7686,7 +7690,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -7881,7 +7884,6 @@
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -7977,7 +7979,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -8006,11 +8007,15 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
    "sheath_pistolet_gilded",
    "shield_round_elven",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ]
  },
@@ -8049,14 +8054,15 @@
    "priestess_robes_drape",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
    "vest"
   ],
-  "a7dd9e873ceb": []
+  "a7dd9e873ceb": [
+   "shirt_long_round"
+  ]
  },
  "guard": {
   "3392db89e4ae": [
@@ -8069,7 +8075,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -8295,7 +8300,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -8386,7 +8390,6 @@
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -8426,7 +8429,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -8446,9 +8448,13 @@
    "wrap_plated"
   ],
   "48698fee878d": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "shield_round_elven",
-   "sword_iron"
+   "shirt_long_round",
+   "sword_iron",
+   "under_daedric"
   ]
  },
  "gunready": {
@@ -8462,7 +8468,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -8668,7 +8673,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -8704,7 +8708,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -8734,7 +8737,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -8754,12 +8756,20 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
-   "pauldrons"
+   "boots_brotherhood",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
-   "pauldrons"
+   "boots_brotherhood",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
@@ -8771,7 +8781,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -8977,7 +8986,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -9013,7 +9021,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -9043,7 +9050,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -9065,8 +9071,12 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
+   "boots_brotherhood",
    "pauldrons",
-   "sheath_pistolet_gilded"
+   "pauldrons_adamantium",
+   "sheath_pistolet_gilded",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9078,7 +9088,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -9284,7 +9293,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -9397,7 +9405,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -9471,7 +9478,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -9493,7 +9499,11 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
-   "pauldrons"
+   "boots_brotherhood",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9505,7 +9515,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -9711,7 +9720,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -9747,7 +9755,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -9777,7 +9784,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -9799,7 +9805,11 @@
  },
  "gunwalk": {
   "590a085e4006": [
-   "pauldrons"
+   "boots_brotherhood",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -9811,7 +9821,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -10017,7 +10026,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -10053,7 +10061,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -10083,7 +10090,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -10105,9 +10111,13 @@
  },
  "hang": {
   "8c1599982389": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sheath_pistolet_gilded"
+   "sheath_pistolet_gilded",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10119,7 +10129,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -10325,7 +10334,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -10462,7 +10470,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -10534,7 +10541,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -10555,7 +10561,9 @@
   ]
  },
  "hold": {
-  "80579ff5850c": [],
+  "80579ff5850c": [
+   "shirt_long_round"
+  ],
   "b2e42ffc1286": [
    "belt",
    "boots",
@@ -10591,7 +10599,6 @@
    "prop_bowl",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
@@ -10610,7 +10617,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -10821,7 +10827,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -10946,7 +10951,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -11018,7 +11022,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -11038,9 +11041,13 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sheath_pistolet_gilded"
+   "sheath_pistolet_gilded",
+   "shirt_long_round",
+   "under_daedric"
   ]
  },
  "horseidle": {
@@ -11054,7 +11061,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -11265,7 +11271,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -11390,7 +11395,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -11462,7 +11466,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -11482,16 +11485,24 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sheath_pistolet_gilded"
+   "sheath_pistolet_gilded",
+   "shirt_long_round",
+   "under_daedric"
   ]
  },
  "horsewalk": {
   "70b676917710": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sheath_pistolet_gilded"
+   "sheath_pistolet_gilded",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11503,7 +11514,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -11714,7 +11724,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -11839,7 +11848,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -11911,7 +11919,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -11933,10 +11940,14 @@
  },
  "hurt": {
   "d70800b47753": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
    "sheath_pistolet_gilded",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ],
   "dbe018189fec": [
@@ -11960,7 +11971,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -12196,7 +12206,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -12348,7 +12357,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -12434,7 +12442,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -12474,7 +12481,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -12706,7 +12712,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -12773,7 +12778,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -12846,7 +12850,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -12866,8 +12869,12 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
+   "boots_brotherhood",
    "pauldrons",
-   "sheath_dagger_silver_l"
+   "pauldrons_adamantium",
+   "sheath_dagger_silver_l",
+   "shirt_long_round",
+   "under_daedric"
   ]
  },
  "hurt_staff": {
@@ -12881,7 +12888,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -13087,7 +13093,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -13123,7 +13128,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -13162,7 +13166,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -13182,7 +13185,11 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
-   "pauldrons"
+   "boots_brotherhood",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric"
   ]
  },
  "idle": {
@@ -13207,7 +13214,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -13443,7 +13449,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -13593,7 +13598,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -13676,7 +13680,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -13705,10 +13708,14 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
    "sheath_pistolet_gilded",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ]
  },
@@ -13723,7 +13730,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -13955,7 +13961,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -14022,7 +14027,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -14095,7 +14099,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -14115,13 +14118,21 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
+   "boots_brotherhood",
    "pauldrons",
-   "sheath_dagger_silver_l"
+   "pauldrons_adamantium",
+   "sheath_dagger_silver_l",
+   "shirt_long_round",
+   "under_daedric"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
-   "pauldrons"
+   "boots_brotherhood",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "977d439dfd97": [
    "anticlere_surcoat",
@@ -14133,7 +14144,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -14339,7 +14349,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -14375,7 +14384,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -14414,7 +14422,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -14470,22 +14477,27 @@
    "prop_balls",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
    "vest"
   ],
-  "dbfe10da5e71": []
+  "dbfe10da5e71": [
+   "shirt_long_round"
+  ]
  },
  "jump": {
   "30c6916ff8c9": [
+   "boots_brotherhood",
    "mace_steel_l",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
    "sheath_pistolet_gilded",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ],
   "c4804f800aa5": [
@@ -14509,7 +14521,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -14764,7 +14775,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -14913,7 +14923,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -15020,7 +15029,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -15084,17 +15092,20 @@
    "priestess_robes_drape",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
    "vest"
   ],
-  "fac77681811a": []
+  "fac77681811a": [
+   "shirt_long_round"
+  ]
  },
  "lean_cane": {
-  "0bbe3e9b965e": [],
+  "0bbe3e9b965e": [
+   "shirt_long_round"
+  ],
   "be63c05ff1ac": [
    "belt",
    "boots",
@@ -15130,7 +15141,6 @@
    "prop_cane",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
@@ -15143,9 +15153,13 @@
  },
  "mantle": {
   "550cfaf8ba65": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sheath_pistolet_gilded"
+   "sheath_pistolet_gilded",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15157,7 +15171,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -15363,7 +15376,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -15500,7 +15512,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -15572,7 +15583,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -15594,9 +15604,13 @@
  },
  "march": {
   "85f67ae39cb3": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "shield_round_elven",
-   "sword_iron"
+   "shirt_long_round",
+   "sword_iron",
+   "under_daedric"
   ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
@@ -15608,7 +15622,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -15834,7 +15847,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -15925,7 +15937,6 @@
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -15965,7 +15976,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -16007,7 +16017,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -16243,7 +16252,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -16317,7 +16325,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -16369,7 +16376,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -16398,9 +16404,13 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ]
  },
@@ -16415,7 +16425,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -16647,7 +16656,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -16684,7 +16692,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -16712,7 +16719,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -16732,13 +16738,21 @@
    "wrap_plated"
   ],
   "4a8723633048": [
-   "pauldrons"
+   "boots_brotherhood",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
+   "boots_brotherhood",
    "pauldrons",
-   "sheath_dagger_silver_l"
+   "pauldrons_adamantium",
+   "sheath_dagger_silver_l",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -16750,7 +16764,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -16956,7 +16969,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -17025,7 +17037,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -17097,7 +17108,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -17128,7 +17138,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -17334,7 +17343,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -17403,7 +17411,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -17475,7 +17482,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -17495,15 +17501,23 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
+   "boots_brotherhood",
    "pauldrons",
-   "sheath_dagger_silver_l"
+   "pauldrons_adamantium",
+   "sheath_dagger_silver_l",
+   "shirt_long_round",
+   "under_daedric"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sheath_pistolet_gilded"
+   "sheath_pistolet_gilded",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17515,7 +17529,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -17721,7 +17734,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -17861,7 +17873,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -17933,7 +17944,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -17955,8 +17965,12 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
+   "boots_brotherhood",
    "pauldrons",
-   "sheath_dagger_silver_l"
+   "pauldrons_adamantium",
+   "sheath_dagger_silver_l",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -17968,7 +17982,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -18174,7 +18187,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -18243,7 +18255,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -18315,7 +18326,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -18346,7 +18356,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -18552,7 +18561,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -18621,7 +18629,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -18693,7 +18700,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -18713,13 +18719,21 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
+   "boots_brotherhood",
    "pauldrons",
-   "sheath_dagger_silver_l"
+   "pauldrons_adamantium",
+   "sheath_dagger_silver_l",
+   "shirt_long_round",
+   "under_daedric"
   ]
  },
  "play_flute": {
   "72e8db036753": [
-   "pauldrons"
+   "boots_brotherhood",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -18731,7 +18745,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -18938,7 +18951,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -18974,7 +18986,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -19002,7 +19013,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -19024,7 +19034,11 @@
  },
  "play_lute": {
   "24e817ffc740": [
-   "pauldrons"
+   "boots_brotherhood",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19036,7 +19050,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -19243,7 +19256,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -19279,7 +19291,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -19307,7 +19318,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -19338,7 +19348,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -19544,7 +19553,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -19581,7 +19589,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -19609,7 +19616,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -19629,7 +19635,11 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
-   "pauldrons"
+   "boots_brotherhood",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric"
   ]
  },
  "play_tambourine": {
@@ -19643,7 +19653,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -19849,7 +19858,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -19885,7 +19893,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -19914,7 +19921,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -19934,11 +19940,17 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
-   "pauldrons"
+   "boots_brotherhood",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric"
   ]
  },
  "pray": {
-  "af52b9f9d4a6": [],
+  "af52b9f9d4a6": [
+   "shirt_long_round"
+  ],
   "b736f6dae3b8": [
    "belt",
    "boots",
@@ -19973,7 +19985,6 @@
    "priestess_robes_drape",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
@@ -20003,7 +20014,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -20258,7 +20268,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -20450,7 +20459,6 @@
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -20557,7 +20565,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -20586,12 +20593,16 @@
    "wrap_plated"
   ],
   "b804342195f0": [
+   "boots_brotherhood",
    "mace_steel_l",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
    "sheath_pistolet_gilded",
    "shield_round_elven",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ]
  },
@@ -20609,7 +20620,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -20815,7 +20825,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -20952,7 +20961,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -21024,7 +21032,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -21044,9 +21051,13 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sheath_pistolet_gilded"
+   "sheath_pistolet_gilded",
+   "shirt_long_round",
+   "under_daedric"
   ]
  },
  "sit": {
@@ -21057,9 +21068,13 @@
  },
  "slash": {
   "33462e2b6e62": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "shield_round_elven",
-   "sword_iron"
+   "shirt_long_round",
+   "sword_iron",
+   "under_daedric"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21071,7 +21086,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -21297,7 +21311,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -21388,7 +21401,6 @@
    "shield_tower_steel",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -21428,7 +21440,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -21484,7 +21495,6 @@
    "prop_anvil",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
@@ -21492,7 +21502,8 @@
    "vest"
   ],
   "e60b2ecd8366": [
-   "prop_hammer"
+   "prop_hammer",
+   "shirt_long_round"
   ]
  },
  "spell": {
@@ -21517,7 +21528,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -21753,7 +21763,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -21904,7 +21913,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -22001,7 +22009,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -22030,10 +22037,14 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
    "sheath_pistolet_gilded",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ]
  },
@@ -22073,20 +22084,25 @@
    "prop_broom",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
    "tights",
    "vest"
   ],
-  "935fcebc7e47": []
+  "935fcebc7e47": [
+   "shirt_long_round"
+  ]
  },
  "swing2h": {
   "b9a8a6eb15aa": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ],
   "c0f7abf9d6f9": [
@@ -22110,7 +22126,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -22346,7 +22361,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -22420,7 +22434,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -22472,7 +22485,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -22523,7 +22535,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -22759,7 +22770,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -22839,7 +22849,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -22891,7 +22900,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -22920,9 +22928,13 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ]
  },
@@ -22937,7 +22949,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -23182,7 +23193,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -23254,7 +23264,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -23305,7 +23314,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -23325,18 +23333,26 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "boots_brotherhood",
    "mace_steel_l",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sword_iron"
+   "shirt_long_round",
+   "sword_iron",
+   "under_daedric"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
+   "boots_brotherhood",
    "mace_steel_l",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sword_iron"
+   "shirt_long_round",
+   "sword_iron",
+   "under_daedric"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23348,7 +23364,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -23593,7 +23608,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -23665,7 +23679,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -23716,7 +23729,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -23747,7 +23759,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -23992,7 +24003,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -24064,7 +24074,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -24115,7 +24124,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -24135,17 +24143,25 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "boots_brotherhood",
    "mace_steel_l",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sword_iron"
+   "shirt_long_round",
+   "sword_iron",
+   "under_daedric"
   ]
  },
  "vault": {
   "91eb88113a05": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
-   "sheath_pistolet_gilded"
+   "sheath_pistolet_gilded",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24157,7 +24173,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -24363,7 +24378,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -24500,7 +24514,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -24572,7 +24585,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -24614,7 +24626,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -24850,7 +24861,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -25000,7 +25010,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -25083,7 +25092,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -25112,10 +25120,14 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
    "sheath_pistolet_gilded",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ]
  },
@@ -25130,7 +25142,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -25362,7 +25373,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -25429,7 +25439,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -25502,7 +25511,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -25522,13 +25530,21 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
+   "boots_brotherhood",
    "pauldrons",
-   "sheath_dagger_silver_l"
+   "pauldrons_adamantium",
+   "sheath_dagger_silver_l",
+   "shirt_long_round",
+   "under_daedric"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
-   "pauldrons"
+   "boots_brotherhood",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25540,7 +25556,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -25746,7 +25761,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -25782,7 +25796,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -25821,7 +25834,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -25863,7 +25875,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -26099,7 +26110,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -26173,7 +26183,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -26225,7 +26234,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -26254,15 +26262,23 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
+   "boots_brotherhood",
    "pauldrons",
+   "pauldrons_adamantium",
    "sheath_dagger_silver_l",
+   "shirt_long_round",
    "sword_iron",
+   "under_daedric",
    "warhammer_daedric"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
-   "pauldrons"
+   "boots_brotherhood",
+   "pauldrons",
+   "pauldrons_adamantium",
+   "shirt_long_round",
+   "under_daedric"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26274,7 +26290,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -26506,7 +26521,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -26543,7 +26557,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -26571,7 +26584,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -26602,7 +26614,6 @@
    "bodice",
    "boots",
    "boots_adamantium",
-   "boots_brotherhood",
    "boots_chain",
    "boots_daedric",
    "boots_dwarven",
@@ -26814,7 +26825,6 @@
    "mage_robes_plated",
    "mage_top",
    "open_tunic",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -26927,7 +26937,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -26999,7 +27008,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -27019,8 +27027,12 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
+   "boots_brotherhood",
    "pauldrons",
-   "sheath_pistolet_gilded"
+   "pauldrons_adamantium",
+   "sheath_pistolet_gilded",
+   "shirt_long_round",
+   "under_daedric"
   ]
  }
 }

@@ -63,7 +63,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -371,7 +370,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -398,9 +396,11 @@
   "cb53813e096b": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "long_skirt_drape",
    "scabbard_pistolet_l",
-   "slung_shield_round_plain"
+   "slung_shield_round_plain",
+   "under_knights"
   ]
  },
  "attack_staff": {
@@ -456,7 +456,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -692,7 +691,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -709,16 +707,20 @@
   "8475f7f25435": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "cuirass_chain",
+   "long_skirt_drape",
+   "under_knights"
   ]
  },
  "attack_sword": {
   "e61effc2884e": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
    "long_skirt_drape",
-   "scabbard_pistolet_l"
+   "scabbard_pistolet_l",
+   "under_knights"
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
@@ -772,7 +774,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -1071,7 +1072,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -1181,7 +1181,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -1493,7 +1492,6 @@
    "under_elven",
    "under_fighters",
    "under_iron",
-   "under_knights",
    "under_leather",
    "under_mages",
    "under_mithril",
@@ -1510,8 +1508,10 @@
   "a5001c3ffbd0": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "dagger_dwarven",
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "under_knights"
   ]
  },
  "bow": {
@@ -1519,6 +1519,7 @@
    "bow_long_ebony",
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "long_skirt_drape",
    "slung_shield_round_plain"
   ],
@@ -1600,7 +1601,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -1907,6 +1907,7 @@
   "45b69af8335c": [
    "breeches",
    "casual_cloak_hooded_drape",
+   "cuirass_chain",
    "long_skirt_drape",
    "scabbard_pistolet_l"
   ],
@@ -1962,7 +1963,6 @@
    "cuirass",
    "cuirass_adamantium",
    "cuirass_brotherhood",
-   "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
    "cuirass_ebony",
@@ -22147,7 +22147,10 @@
   "88277e6e9dec": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "dagger_dwarven",
+   "long_skirt_drape",
+   "scabbard_pistolet_l",
+   "thunderlock_gilded"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22229,7 +22232,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -22456,7 +22458,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
@@ -22523,7 +22524,6 @@
    "sword_steel",
    "tall_boots",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -22566,7 +22566,10 @@
   "6af05c73da28": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "dagger_dwarven",
+   "long_skirt_drape",
+   "scabbard_pistolet_l",
+   "sword_adamantium_l"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22639,7 +22642,6 @@
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
-   "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
@@ -22872,7 +22874,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
@@ -22910,7 +22911,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
@@ -22965,7 +22965,10 @@
   "45ef831691d3": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "dagger_dwarven",
+   "long_skirt_drape",
+   "scabbard_pistolet_l",
+   "sword_adamantium_l"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23038,7 +23041,6 @@
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
-   "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
@@ -23271,7 +23273,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
@@ -23309,7 +23310,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
@@ -23364,7 +23364,10 @@
   "2b811a952727": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "dagger_dwarven",
+   "long_skirt_drape",
+   "scabbard_pistolet_l",
+   "sword_adamantium_l"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23437,7 +23440,6 @@
    "dagger_adamantium_l",
    "dagger_daedric",
    "dagger_daedric_l",
-   "dagger_dwarven",
    "dagger_dwarven_l",
    "dagger_ebony",
    "dagger_ebony_l",
@@ -23670,7 +23672,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
@@ -23708,7 +23709,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
@@ -23763,7 +23763,10 @@
   "29441398ea80": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "scabbard_pistolet_l",
+   "sheath_thunderlock",
+   "slung_shield_round_plain"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24019,7 +24022,6 @@
    "scabbard_dagger_orcish_l",
    "scabbard_dagger_silver_l",
    "scabbard_dagger_steel_l",
-   "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_axe",
    "sheath_bow_long_adamantium",
@@ -24109,7 +24111,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -24155,7 +24156,6 @@
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
-   "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
@@ -24208,7 +24208,11 @@
   "609d37c2adb9": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "dagger_dwarven",
+   "long_skirt_drape",
+   "scabbard_pistolet_l",
+   "sheath_thunderlock",
+   "slung_shield_round_plain"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24290,7 +24294,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -24517,7 +24520,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet",
-   "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_axe",
@@ -24608,7 +24610,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -24654,7 +24655,6 @@
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
-   "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
@@ -24727,9 +24727,11 @@
  },
  "walk_bow": {
   "a3f4fbd6d31d": [
+   "bow_long_ebony",
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "slung_shield_round_plain"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -24760,7 +24762,6 @@
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
-   "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
@@ -25076,7 +25077,6 @@
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
-   "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
@@ -25439,7 +25439,10 @@
   "0ab63d1e110b": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "dagger_dwarven",
+   "long_skirt_drape",
+   "scabbard_pistolet_l",
+   "thunderlock_gilded"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25521,7 +25524,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_daedric",
-   "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
    "dagger_iron",
@@ -25748,7 +25750,6 @@
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
-   "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_dagger_adamantium_l",
@@ -25809,7 +25810,6 @@
    "sword_steel",
    "tall_boots",
    "thunderlock",
-   "thunderlock_gilded",
    "tights",
    "toga",
    "toga_drape",
@@ -25878,7 +25878,6 @@
    "bow_long_adamantium",
    "bow_long_daedric",
    "bow_long_dwarven",
-   "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
    "bow_long_mithril",
@@ -26168,6 +26167,7 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
+   "bow_long_ebony",
    "breeches",
    "casual_cloak_hooded_drape",
    "long_skirt_drape"
@@ -26177,7 +26177,9 @@
   "6a030c12be43": [
    "breeches",
    "casual_cloak_hooded_drape",
-   "long_skirt_drape"
+   "long_skirt_drape",
+   "sheath_thunderlock",
+   "slung_shield_round_plain"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26504,7 +26506,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -26550,7 +26551,6 @@
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
-   "slung_shield_round_plain",
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
