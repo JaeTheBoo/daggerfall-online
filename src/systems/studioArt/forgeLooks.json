@@ -4393,13 +4393,13 @@
      },
      "jump": {
       "cell": [
-       186,
-       134
+       182,
+       116
       ],
       "frames": 3,
       "root": [
-       93,
-       131
+       91,
+       113
       ]
      },
      "run": {
@@ -42186,34 +42186,34 @@
     "greaves_adamantium": {
      "horsegallop": {
       "cell": [
-       71,
+       70,
        113
       ],
       "frames": 8,
       "root": [
-       36,
+       35,
        156
       ]
      },
      "horseidle": {
       "cell": [
-       71,
+       70,
        104
       ],
       "frames": 1,
       "root": [
-       36,
+       35,
        155
       ]
      },
      "horsewalk": {
       "cell": [
-       71,
+       70,
        106
       ],
       "frames": 8,
       "root": [
-       36,
+       35,
        156
       ]
      }
@@ -62432,13 +62432,13 @@
      },
      "jump": {
       "cell": [
-       170,
-       123
+       159,
+       116
       ],
       "frames": 3,
       "root": [
-       85,
-       120
+       80,
+       113
       ]
      },
      "march": {
@@ -64915,12 +64915,12 @@
      },
      "jump": {
       "cell": [
-       171,
+       165,
        116
       ],
       "frames": 3,
       "root": [
-       85,
+       82,
        113
       ]
      },
@@ -79771,7 +79771,7 @@
      "death": {
       "cell": [
        219,
-       124
+       126
       ],
       "frames": 6,
       "root": [
@@ -79782,7 +79782,7 @@
      "fallen": {
       "cell": [
        219,
-       50
+       52
       ],
       "frames": 1,
       "root": [
@@ -82260,7 +82260,7 @@
       ],
       "frames": 4,
       "root": [
-       56,
+       55,
        79
       ]
      },
@@ -82299,7 +82299,7 @@
      },
      "hang": {
       "cell": [
-       92,
+       97,
        138
       ],
       "frames": 1,
@@ -82354,7 +82354,7 @@
      },
      "jump": {
       "cell": [
-       124,
+       129,
        128
       ],
       "frames": 3,
@@ -82365,7 +82365,7 @@
      },
      "mantle": {
       "cell": [
-       129,
+       132,
        134
       ],
       "frames": 4,
@@ -105573,19 +105573,18 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -105594,12 +105593,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "evening_gown_drape": [
      "walk",
@@ -109705,40 +109705,39 @@
      "parry",
      "warcry",
      "breathe",
-     "block",
-     "braceready",
-     "braceshot",
-     "bracewalk",
+     "thrust",
      "chop",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
-     "horsegallop",
-     "horseidle",
-     "horsewalk",
-     "march",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
-     "play_flute",
+     "swing2h",
      "play_lute",
+     "play_flute",
      "play_recorder",
      "play_tambourine",
+     "guard",
+     "march",
      "slash",
-     "swing2h",
-     "thrust",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "gunrun",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "pistolrun",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -109747,12 +109746,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "greaves_brotherhood": [
      "walk",
@@ -129552,6 +129552,7 @@
      "play_flute",
      "play_recorder",
      "play_tambourine",
+     "horseidle",
      "kneel",
      "beg",
      "lean_cane",
@@ -129564,8 +129565,7 @@
      "juggle",
      "smith",
      "sweep",
-     "charm",
-     "horseidle"
+     "charm"
     ],
     "evening_gown": [
      "idle",
@@ -183890,12 +183890,12 @@
      },
      "xbowrun": {
       "cell": [
-       105,
+       103,
        103
       ],
       "frames": 4,
       "root": [
-       57,
+       56,
        97
       ]
      }
