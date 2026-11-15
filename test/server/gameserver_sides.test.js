@@ -36,3 +36,13 @@ test('sides: the server\'s copy of a foe stood on a side stands on it, its kind\
   const plain = await foes.askStand(seatAt(spot), readGsStand({ t: 'stand', n: 5, m: ORC, p: spot, ld: 1 }), 1000).stood;
   assert.equal(plain.entity.team, ENEMY_BASICS[ORC].team);
 });
+
+test('sides: a dungeon\'s stand at a level its page named takes no scaling, and its side alone stands it on that side', { skip: !files }, async () => {
+  const foes = new RoomFoes({ level: dungeonLevel(files, 'dungeon:m131233'), log: () => {} });
+  await foes.stand(5);
+  const spot = [...foes.foes[0].ai.feet];
+  const guard = await foes.askStand(seatAt(spot), readGsStand({ t: 'stand', n: 4, m: ORC, p: spot, ld: 1, lv: 9, sd: UNDEAD }), 1000).stood;
+  assert.equal(guard?.entity.team, 'Undead');
+  assert.equal(guard.rec.street?.dungeon, null, 'no scaling for a named level');
+  assert.equal(guard.rec.street?.side, UNDEAD, 'the side is carried as the build it was asked with');
+});

@@ -209,7 +209,7 @@
  {
   "name": "GSDLED-a-levelled-stand-is-held",
   "file": "src/scenes/gsLedHost.js",
-  "old": "  if (f.src?.level != null) return false;\n",
+  "old": "  if (f.src?.level != null && (e.eliteFoe || e.champion != null)) return false;\n",
   "new": "",
   "tests": [
    "test/scenes/gsdungeonled.test.js"
@@ -447,8 +447,8 @@
  {
   "name": "GSDLED-a-dungeons-terms-are-dropped-with-no-marks",
   "file": "game-server/src/restEncounters.js",
-  "old": "if (ask.elite || ask.champion != null || wilds || dungeon || ask.boss) record.street",
-  "new": "if (ask.elite || ask.champion != null || wilds || ask.boss) record.street",
+  "old": "if (ask.elite || ask.champion != null || ask.traits || ask.side != null || wilds || dungeon || ask.boss) record.street",
+  "new": "if (ask.elite || ask.champion != null || ask.traits || ask.side != null || wilds || ask.boss) record.street",
   "tests": [
    "test/server/gameserver_challenge.test.js"
   ]

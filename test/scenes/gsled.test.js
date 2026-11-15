@@ -146,6 +146,8 @@ test('gs led: a foe of the page’s own is the server’s to hold where its kind
   const boss = (maxHealth) => ({ ...plain(), entity: { eliteFoe: true, staffBoss: { size: 2 }, maxHealth } });
   assert.deepEqual([ledEligible(boss(900)), ledMarks(boss(900)), ledMarks(boss(40_000))], [true, { sb: 1 }, { sb: 1 }]);
   assert.equal(ledEligible({ ...plain(), entity: { bossTraits: [] } }), true);
+  // an elite is held whatever else it wears: a champion's crown with its traits as well
+  assert.deepEqual([ledEligible({ ...plain(), entity: { eliteFoe: true, champion: 'stalwart', bossTraits: ['warded'] } }), ledMarks({ ...plain(), entity: { eliteFoe: true, champion: 'stalwart', bossTraits: ['warded'] } })], [true, { z: 1, bt: 1 }]);
   // a side a spawner or a quest set is named by its index among the teams
   assert.deepEqual([ledEligible({ ...plain(), mobileType: 7, entity: { team: 'Undead' } }), ledMarks({ ...plain(), mobileType: 7, entity: { team: 'Undead' } }), ledMarks({ ...plain(), mobileType: 7, entity: { team: 'Orcs' } })], [true, { sd: 13 }, {}]);
   // a dungeon's plain stand at a level its page named is held at it; an elite or a champion at one stays the page's
