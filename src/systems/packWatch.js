@@ -72,7 +72,8 @@ export function packPut(item, n) {
     offers.push({ g: count });
     goldPlaced(-count);
   } else if (isPurse(item)) return;
-  else if (stacks(item)) offers.push({ key: stackKeyOf(item), n: count });
+  // a stack goes with its record, so the home gives up a count of its power (pieceBook.js offerVerdict)
+  else if (stacks(item)) offers.push({ key: stackKeyOf(item), n: count, it: { ...item, stackCount: 1 } });
   else if (typeof item.uid === 'string' && PIECE_UID_RE.test(item.uid)) {
     // the piece goes with its word, so the home offers it as it was put down: a poison spent since the last save
     offers.push({ uid: item.uid, it: item });

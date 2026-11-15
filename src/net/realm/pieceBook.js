@@ -23,6 +23,7 @@ import {
 } from './pieceBookShape.js';
 import { MENDS_PAID_MAX, UNPROVED_MAX } from './pieceBookShape.js';
 import { skillsAllHeld } from './saveOwners.js';
+import { splitStack } from '../../systems/inventory.js';
 
 export { PIECE_UID_RE, ARRIVALS_MAX, ACCEPTED_MAX, AWAY_MAX, STACK_ROOMS_MAX, pieceBookOf };
 /** The most pieces one frame tells the wear of. */
@@ -117,6 +118,10 @@ export const stackKeyOf = (it) =>
       '|',
     ),
   );
+/** What a stack is beyond its kind's key: a Potent brew's share and a conjured stack's end, the two the pack's own rule
+ *  keeps apart (inventory.js stacksWith) that change what it does. A merge or a split keeps both. @param {any} it */
+export const stackPowerOf = (it) =>
+  keyOf('s', [stackKeyOf(it), it?.potent ?? 0, it?.timeForItemToDisappear ?? 0].join('|'));
 
 /** An arrival as a log line names it: what the page calls the piece, its template and its count, in plain letters.
  *  @param {{ it: any, n?: number }} a */
@@ -383,6 +388,10 @@ export function offerVerdict(book, held, o) {
   if (late > (b.uk?.[o.key] ?? 0)) return no();
   b.os = { ...(b.os ?? {}), [o.key]: (b.os?.[o.key] ?? 0) + n };
   b.on = { ...(b.on ?? {}), [o.key]: (b.on?.[o.key] ?? 0) + n - late };
+  // put down with its record, the count is noted by its power too, so the save gives up that power first (handedOut)
+  const power = record(o.it) && stacks(o.it) && stackKeyOf(o.it) === o.key ? stackPowerOf(o.it) : null;
+  const put = /** @type {any} */ (b);
+  if (power && n - late > 0) put.ot = { ...(put.ot ?? {}), [power]: (put.ot?.[power] ?? 0) + n - late };
   if (late > 0) b.uk = { ...(b.uk ?? {}), [o.key]: (b.uk?.[o.key] ?? 0) - late };
   return { book: pieceBookOf(b), ok: true };
 }
@@ -625,6 +634,7 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
       offered.delete(id);
     }
   }
+  stackPowersKept(paged, held, b, { on, room, say, out });
   decorKept(paged, out, swap);
   // what left with no word is gone: a single piece by its id, a stack by its count
   const gone = [...was.by]
@@ -655,7 +665,118 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
   delete b.up;
   delete b.gv;
   delete b.on;
+  delete (/** @type {any} */ (b).ot);
   return { book: pieceBookOf(b), said, dropped, back, laid };
+}
+
+/** Whether a page may change field `k` of a stack with no word: a free field, its name, or a time it carries. @param {string} k */
+const stackFree = (k) => FREE_FIELDS.has(k) || (k.startsWith('time') && k !== 'timeForItemToDisappear');
+/** A stack's record as the home judges its power: its print with no count and no name. @param {any} it */
+const shapeOf = (it) => printOf({ ...it, name: undefined });
+/** The record a split of `it` mints (inventory.js splitStack): the fresh mint an honest page holds beside it. @param {any} it */
+function splitOf(it) {
+  const two = { ...it, stackCount: 2 };
+  try {
+    return splitStack([two], two, 1) ?? it;
+  } catch {
+    return it;
+  }
+}
+/** `it` laid over, in place, as `like` (a record the home holds) with `n` of it: the fields a page may change stay its own.
+ *  @param {any} it @param {any} like @param {number} n */
+function heldLaid(it, like, n) {
+  for (const k of Object.keys(it)) if (!stackFree(k)) delete it[k];
+  for (const [k, v] of Object.entries(like)) if (!stackFree(k)) it[k] = structuredClone(v);
+  it.stackCount = n;
+}
+
+/**
+ * Each stack of a page's save held to the power the home holds, in place (packSettled): the count of each power
+ * (stackPowerOf) at most the home's, past what the room it gave the kind and a rise the count rule spoke of cover; each
+ * record one the home holds of its power, or what a split of one mints. Where the home holds the rules, a record of
+ * another make is laid as the home's, and units past their power's count as a power of the kind the save leaves
+ * unused, or cut. Where it only watches, each is counted and marked as the page's word.
+ * @param {any} paged @param {any} held @param {any} b @param {{ on: boolean, room: Record<string, number>, say: (k: string) => void, out: Set<any> }} at
+ */
+function stackPowersKept(paged, held, b, { on, room, say, out }) {
+  /** @type {Map<string, { k: string, n: number, recs: any[], shapes: Set<string> }>} each power the home holds */
+  const have = new Map();
+  /** @type {Map<string, number>} */
+  const heldKey = new Map();
+  for (const list of possessedItemLists(held, { crossed: true }))
+    for (const it of list) {
+      if (!record(it) || isPurse(it) || !stacks(it)) continue;
+      const p = stackPowerOf(it);
+      const e = have.get(p) ?? { k: stackKeyOf(it), n: 0, recs: [], shapes: new Set() };
+      e.n += countOf(it);
+      if (!e.shapes.has(shapeOf(it))) e.recs.push(it);
+      e.shapes.add(shapeOf(it)).add(shapeOf(splitOf(it)));
+      have.set(p, e);
+      heldKey.set(e.k, (heldKey.get(e.k) ?? 0) + countOf(it));
+    }
+  /** @type {{ it: any, list: any[], k: string, p: string }[]} */
+  const rows = [];
+  /** @type {Map<string, number>} */
+  const pageKey = new Map();
+  for (const list of possessedItemLists(paged, { crossed: true }))
+    for (const it of list) {
+      if (!record(it) || isPurse(it) || !stacks(it) || out.has(it)) continue;
+      const k = stackKeyOf(it);
+      rows.push({ it, list, k, p: stackPowerOf(it) });
+      pageKey.set(k, (pageKey.get(k) ?? 0) + countOf(it));
+    }
+  const left = new Map([...have].map(([p, e]) => [p, e.n]));
+  // the room the home gave a kind, and a rise its count rule spoke of already, are no power's
+  const blind = new Map([...pageKey].map(([k, n]) => [k, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0))]));
+  /** @type {{ it: any, list: any[], k: string, x: number }[]} */
+  const over = [];
+  for (const r of rows) {
+    const n = countOf(r.it);
+    const mine = Math.min(n, left.get(r.p) ?? 0);
+    left.set(r.p, (left.get(r.p) ?? 0) - mine);
+    const free = Math.min(n - mine, blind.get(r.k) ?? 0);
+    blind.set(r.k, (blind.get(r.k) ?? 0) - free);
+    const e = have.get(r.p);
+    if (e && !e.shapes.has(shapeOf(r.it))) {
+      say('stack-power');
+      if (on) heldLaid(r.it, e.recs[0], n);
+      else unprovedCount(b, r.k, n);
+    }
+    if (n - mine - free > 0) over.push({ it: r.it, list: r.list, k: r.k, x: n - mine - free });
+  }
+  for (const { it, list, k, x } of over) {
+    say('stack-power');
+    if (!on) {
+      unprovedCount(b, k, x);
+      continue;
+    }
+    // the units past their power's count stand as a power of their kind the home holds and this save leaves unused
+    /** @type {any[]} */
+    const laid = [];
+    let owed = x;
+    for (const [p, e] of have) {
+      const spare = left.get(p) ?? 0;
+      if (owed <= 0 || e.k !== k || spare <= 0) continue;
+      const m = Math.min(owed, spare);
+      left.set(p, spare - m);
+      owed -= m;
+      const row = { ...it };
+      heldLaid(row, e.recs[0], m);
+      delete row.equipSlot;
+      laid.push(row);
+    }
+    const keep = countOf(it) - x;
+    const first = keep > 0 ? null : laid.shift();
+    if (keep > 0) it.stackCount = keep;
+    else if (first) heldLaid(it, first, countOf(first));
+    else {
+      const i = list.indexOf(it);
+      if (i >= 0) list.splice(i, 1);
+      out.add(it);
+    }
+    if (laid.length && !Array.isArray(paged.items)) paged.items = [];
+    if (laid.length) paged.items.push(...laid);
+  }
 }
 
 /**
@@ -694,6 +815,20 @@ export function handedOut(save, book) {
   const out = new Set();
   let n = 0;
   const lists = possessedItemLists(save, { crossed: true });
+  // a count put down with its record leaves the records of its power first (offerVerdict), the rest by its kind
+  const told = { .../** @type {any} */ (b).ot };
+  for (let l = lists.length - 1; l >= 0; l--)
+    for (let i = lists[l].length - 1; i >= 0; i--) {
+      const it = lists[l][i];
+      if (!record(it) || isPurse(it) || !stacks(it)) continue;
+      const take = Math.min(countOf(it), told[stackPowerOf(it)] ?? 0, over[stackKeyOf(it)] ?? 0);
+      if (take <= 0) continue;
+      told[stackPowerOf(it)] -= take;
+      over[stackKeyOf(it)] -= take;
+      if (take >= countOf(it)) out.add(lists[l].splice(i, 1)[0]);
+      else it.stackCount = countOf(it) - take;
+      n++;
+    }
   for (let l = lists.length - 1; l >= 0; l--)
     for (let i = lists[l].length - 1; i >= 0; i--) {
       const it = lists[l][i];
@@ -713,6 +848,7 @@ export function handedOut(save, book) {
     }
   decorKept(save, out);
   delete b.on;
+  delete (/** @type {any} */ (b).ot);
   return { book: pieceBookOf(b), n };
 }
 
