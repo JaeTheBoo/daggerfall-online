@@ -13,6 +13,7 @@ const DOORS_A_REALM = 12;
 /** The settings the game server reads off its process when its modules load: set before any is imported. */
 export function ptrProcess() {
   process.env.GS_PLACES ??= 'on';
+  process.env.GS_EVENT_ASKS ??= 'server';
 }
 
 /**

@@ -46,6 +46,13 @@ word past that floor holds the star. The owner's word then says neither a wave's
 (`starWordUnderServer`), but still the wave's clear, the blows on the star and who stands. Under `log` the word counts,
 with the kills counted beside it and a count that differs logged once.
 
+**The game server's foes** (`game-server/src/eventAsks.js`). A foe a page asks for with a star's tag is told as the
+star's kill, so under the game server setting `GS_EVENT_ASKS=server` the tag is held only for a star that is down and
+not yet lost, whose pixel is in the asker's cell, and for a kind the star's own rolls stand in the wave the tag names:
+a wave's foes (`starWaveFoes`), or for wave 0 the master and its circle, at any band. Any other ask is refused. Under
+`log` the refusal is only said; the default, `page`, holds any tag. Tested in
+`test/tooling/playtour_spoils_star.test.js`.
+
 **A defender's level.** A word says its speaker's level. The cell counts it no higher than the level the speaker's
 token signs (`starLevelBound` in `src/net/starfall/starfallLaw.js`), and as said where the token signs none. The foes'
 band and the receipt's level read that count.

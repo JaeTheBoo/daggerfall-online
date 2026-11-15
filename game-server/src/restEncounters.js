@@ -26,6 +26,7 @@ import { EVENT_STANDING_MAX, EVENT_ASKS_PER_WINDOW, EVENT_ASKS_WINDOW_MS, EVENT_
 import { streetRevenant, heldRevenant, revenantCarried } from './ledRevenant.js';
 import { undercroftHallNear } from '../../src/world/arena/arenaUndercroft.js';
 import { drownedSpawn, abyssFires } from './abyssFoes.js';
+import { eventAskRefusal } from './eventAsks.js';
 
 /** How far an ask's feet may stand from where the server believes the asker's body: a resting body stands still. */
 export const ASK_FEET_SLACK_M = 2;
@@ -311,6 +312,9 @@ export class RestEncounters {
     // A foe its character carried in was counted where it was first asked for. A player who fights at a cell's
     // edge crosses it again and again, and each crossing asks for every foe at its heels.
     if (carried) return null;
+    // a world event's foe is one the event itself stood (eventAsks.js)
+    const wrong = eventAskRefusal(ask, this.room.key, Date.now());
+    if (wrong) return wrong;
     if (ask.event) return this._eventAsksRefusal(who, nowMs);
     const lately = (this.standsAt.get(who) ?? []).filter((at) => nowMs - at < ASKED_WINDOW_MS);
     if (lately.length >= ASKED_PER_WINDOW) return 'too many asks';
