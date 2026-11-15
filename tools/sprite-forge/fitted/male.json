@@ -10424,7 +10424,11 @@
  "horsegallop": {
   "312691a9d61e": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "horse_dawnfire",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10609,7 +10613,6 @@
    "hood",
    "horse",
    "horse_automaton",
-   "horse_dawnfire",
    "horse_spectral",
    "horse_warhorse",
    "khajiit_suit",
@@ -10703,11 +10706,9 @@
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
-   "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
-   "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
@@ -10806,7 +10807,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -11043,7 +11043,6 @@
    "hood",
    "horse",
    "horse_automaton",
-   "horse_dawnfire",
    "horse_spectral",
    "horse_warhorse",
    "khajiit_suit",
@@ -11137,11 +11136,9 @@
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
-   "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
-   "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
@@ -11240,7 +11237,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -11294,7 +11290,11 @@
   ],
   "203178d76e23": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "horse_dawnfire",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ]
  },
  "horsewalk": {
@@ -11481,7 +11481,6 @@
    "hood",
    "horse",
    "horse_automaton",
-   "horse_dawnfire",
    "horse_spectral",
    "horse_warhorse",
    "khajiit_suit",
@@ -11575,11 +11574,9 @@
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
-   "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
-   "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
@@ -11678,7 +11675,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -11732,13 +11728,21 @@
   ],
   "ab1365579849": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "horse_dawnfire",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
+   "dagger_daedric",
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -11821,7 +11825,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -12080,11 +12083,9 @@
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
-   "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
-   "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
@@ -12183,7 +12184,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -12264,7 +12264,9 @@
  "hurt_bow": {
   "2b3ab81cf6d4": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12539,7 +12541,6 @@
    "sash",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -12608,7 +12609,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -12973,8 +12973,12 @@
  },
  "idle": {
   "87e1f6bba91c": [
+   "dagger_daedric",
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13057,7 +13061,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -13314,11 +13317,9 @@
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
-   "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
-   "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
@@ -13417,7 +13418,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -13766,7 +13766,6 @@
    "sash",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -13835,7 +13834,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -13890,7 +13888,9 @@
   ],
   "ce2e2d8384a1": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ]
  },
  "idle_staff": {
@@ -14326,7 +14326,6 @@
    "cuirass_thieves",
    "dagger_adamantium",
    "dagger_adamantium_l",
-   "dagger_daedric",
    "dagger_daedric_l",
    "dagger_dwarven",
    "dagger_dwarven_l",
@@ -14601,11 +14600,9 @@
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
-   "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
-   "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
@@ -14704,7 +14701,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -14803,8 +14799,12 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
+   "dagger_daedric",
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ]
  },
  "kneel": {
@@ -15176,11 +15176,9 @@
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
-   "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
-   "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
@@ -15279,7 +15277,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -15333,7 +15330,10 @@
   ],
   "69c8e4d03a68": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ]
  },
  "march": {
@@ -15407,7 +15407,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -15619,7 +15618,6 @@
    "shield_buckler_ebony",
    "shield_buckler_elven",
    "shield_buckler_iron",
-   "shield_buckler_mithril",
    "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
@@ -15719,12 +15717,15 @@
    "wrap_plated"
   ],
   "a6cc1b050d80": [
+   "dagger_daedric",
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "shield_buckler_mithril"
   ]
  },
  "parry": {
   "2de141161334": [
+   "dagger_daedric",
    "day_gown_drape",
    "evening_gown"
   ],
@@ -15809,7 +15810,6 @@
    "cuirass_steel",
    "cuirass_thieves",
    "dagger_adamantium",
-   "dagger_daedric",
    "dagger_dwarven",
    "dagger_ebony",
    "dagger_elven",
@@ -16464,7 +16464,9 @@
  "pistolready": {
   "1d545656b352": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16727,7 +16729,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -16784,7 +16785,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -16840,7 +16840,9 @@
  "pistolreload": {
   "6d0472c32d03": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -17103,7 +17105,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -17160,7 +17161,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -17501,11 +17501,9 @@
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
-   "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
-   "sheath_crossbow_iron",
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
@@ -17604,7 +17602,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -17658,7 +17655,10 @@
   ],
   "c20c7171abef": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "sheath_crossbow_elven_buckler",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ]
  },
  "pistolshot": {
@@ -17923,7 +17923,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -17980,7 +17979,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
@@ -18034,13 +18032,17 @@
   ],
   "76f53b9b1836": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "sheath_crossbow_iron",
+   "slung_shield_round_elven"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18303,7 +18305,6 @@
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
-   "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
    "sheath_crossbow_steel",
@@ -18360,7 +18361,6 @@
    "slung_shield_round_daedric",
    "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
-   "slung_shield_round_elven",
    "slung_shield_round_iron",
    "slung_shield_round_mithril",
    "slung_shield_round_orcish",
