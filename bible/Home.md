@@ -129,6 +129,20 @@ number.
 - `11-Multiplayer/` - the relay, rooms, Elite Gates, world bosses, scale
 - `12-Enhanced-AI/` - NPC and foe behaviour beyond DFU
 
+## Dev server
+
+`npm run dev` serves every page at `http://localhost:5173/`. It reads the ARENA2 folder from `ARENA2_PATH`, set in the
+environment or in a gitignored `.env.local` beside `vite.config.js`. Play in a full browser: an embedded preview can
+refuse the pointer lock the look needs. What keeps the server quick on a checkout this size (`vite.config.js`):
+
+- The watcher holds what a page loads as code. It passes by the tests, the relay and account servers, the bible,
+  `tools/mutants`, `public/art` outside the studio and the pictures and sounds under `vendor/`. A file changed there is
+  served fresh on the next load; one added is served after a restart.
+- No dependency scan (`optimizeDeps.noDiscovery`): no page imports a package from `node_modules`.
+- The URLs of an eager `?url` glob are written into its module (`scripts/devGlobUrls.mjs`), so a page does not ask for
+  each of its thousands of pictures and sounds as a module of its own.
+- The studio's listing is made on a thread of its own and kept (`07-Rendering/Studio-Art.md`).
+
 ## Deploy
 
 Production is GitHub Pages via `.github/workflows/deploy.yml`, gated on CI's `verify`. Builds contain no game data.

@@ -1,13 +1,15 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import { createReadStream, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { landingHtml, readBuildSha } from './scripts/landingHtml.mjs';
-import { studioArtIndex } from './scripts/studioArtIndex.mjs';   // the studio's listing read off its folder at each ask and at the build, so a picture dropped in needs no code
+import { studioArtIndex } from './scripts/studioArtIndex.mjs';   // the studio's listing kept by the dev server and written by the build, so a picture dropped in needs no code
 import { artIndex } from './scripts/artIndex.mjs';   // the site's pictures outside the studio, listed for the forge viewer
 import { forgeWebp } from './scripts/forgeWebp.mjs';   // the forge's strips shipped as WebP, when FORGE_WEBP_CACHE names the encoded cache
 import { firstVisitPinsPlugin } from './scripts/firstVisitPins.mjs';   // FIRST-VISIT: the kept answers' pins, computed by the build and the dev server
 import { noImportedTopLevelAwait } from './scripts/noTopLevelAwait.mjs';   // WEBKIT-TLA (AUDIT FB1029g TLA-1): no imported chunk awaits at its top level
 import { limitOpenFiles } from './scripts/openFileLimit.mjs';   // FOUNDATION F5: the assets' reads held under Windows' open-file limit (EMFILE)
+import { devGlobUrls } from './scripts/devGlobUrls.mjs';   // the dev server's eager ?url globs written into their modules, not asked for one by one
 
 limitOpenFiles();
 
@@ -29,7 +31,7 @@ function floraPlaygroundAlias() {
 // Dev-only: serve ARENA2 game data at /arena2/*. The data is freeware but
 // never committed or bundled (Port-Doctrine); builds contain no game files.
 function arena2DevServer() {
-  const root = process.env.ARENA2_PATH || '/home/claude/dfdata/arena2';
+  let root = process.env.ARENA2_PATH || '/home/claude/dfdata/arena2';
   // ARENA2 FOLDERS IN THE WILD ARE MIXED CASE. The retail data was
   // written on a filesystem that did not care, and real installs prove
   // it: the DaggerfallSetup build carries INVE00I0.img beside
@@ -64,6 +66,11 @@ function arena2DevServer() {
   // the other is the mixed-case bug above in a new coat.
   return {
     name: 'arena2-dev-server',
+    configResolved(config) {
+      // the data's folder from ARENA2_PATH in the environment, or else in a gitignored .env.local beside this file, so a
+      // machine whose data sits elsewhere names it once
+      root = loadEnv(config.mode, config.envDir || config.root, 'ARENA2_').ARENA2_PATH || root;
+    },
     configureServer(server) {
       for (const mount of ['/arena2', '/play/arena2', '/2d-playground/arena2']) server.middlewares.use(mount, (req, res, next) => {
         const name = decodeURIComponent(req.url.slice(1).split('?')[0]);
@@ -133,15 +140,29 @@ function buildTagMeta() {
   };
 }
 
+// The dev server's watcher holds what a page loads as code. It passes by the trees no page loads (the tests, the relay
+// and account servers, the bible, the mutants) and the pictures, sounds and data a page fetches by URL (public/art outside
+// the studio, vendor/'s media): its first walk of them held the first page for over a minute on Windows. A file changed
+// there is served fresh on the next load; one added is served after a restart.
+const ROOT = fileURLToPath(new URL('.', import.meta.url));
+const UNWATCHED = [/^(test|server|server-account|bible|\.github|tools\/mutants)(\/|$)/, /^public\/art\/(?!studio(\/|$))/, /^vendor\/.+\.(png|mp3|ogg|wav|bin|gz|nif)$/i];
+const unwatched = (path) => {
+  const rel = relative(ROOT, path).split(sep).join('/');
+  return UNWATCHED.some((re) => re.test(rel));
+};
+
 // base is './' - RELATIVE, so the same build serves from a project path
 // (lattymoy.github.io/daggerfall-js-source/) and from the apex of the
 // custom domain (daggerfalljs.dev, U64) without a rebuild.
 export default defineConfig({
   base: './',
   // the dev server's watcher reloads on a module's change; the forge's renders are some 24,000 pictures no module imports,
-  // and watching them ran a machine out of file watchers. The studio's listing is read at every ask
-  // (scripts/studioArtIndex.mjs), so a picture dropped in there is still served on the next load.
-  server: { watch: { ignored: ['**/public/art/studio/forge/**'] } },
+  // and watching them ran a machine out of file watchers. The studio's listing is made again after every ask
+  // (scripts/studioArtIndex.mjs), so a picture dropped in there is still served on a later load.
+  server: { watch: { ignored: ['**/public/art/studio/forge/**', unwatched] } },
+  // no page imports a package from node_modules, so the dev server's scan of every page for one would find nothing; a
+  // package a page comes to import is named in `include`
+  optimizeDeps: { noDiscovery: true, include: [] },
   build: {
     target: 'es2022',
     // AUDIT DEPS1 (the review): Vite 8 minifies CSS with Lightning CSS -
@@ -321,7 +342,7 @@ export default defineConfig({
       },
     },
   },
-  plugins: [forgeWebp(), arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), artIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), noImportedTopLevelAwait()],
+  plugins: [forgeWebp(), arena2DevServer(), buildTagMeta(), landingHtml(), studioArtIndex(), artIndex(), firstVisitPinsPlugin(), floraPlaygroundAlias(), devGlobUrls(), noImportedTopLevelAwait()],
   // every worker is a module worker, so they build as ES modules: a dynamic import in a worker's graph (the studio's
   // placed-people rules) becomes its own chunk, which an IIFE bundle cannot hold
   worker: { format: 'es' },

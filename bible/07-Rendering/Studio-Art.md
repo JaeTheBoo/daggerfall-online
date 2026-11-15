@@ -25,8 +25,11 @@ mod.
 
 ### How the game finds the pictures
 
-- The dev server answers `art/studio/index.json` by reading the folder on every ask, so a dropped picture is worn on
-  the next load. The build writes the same listing beside the copied pictures for the site and the desktop app.
+- The dev server keeps the listing (`scripts/studioArtIndex.mjs` `studioListingKept`). A worker thread makes it when
+  the server starts, reading many pictures at once, and the server answers `art/studio/index.json` with the last one
+  made, so no ask waits on the folder. The worker makes it again after every ask and every change the watcher sees in
+  the folder, and opens again only a picture whose size or time changed. A dropped picture is worn on the load after
+  that. The build writes the same listing beside the copied pictures for the site and the desktop app.
 - The forge's layer strips are not listed one by one. The listing's `layers` names those the forge's index
   (`forgeLooks.json`) names and the folder lacks, or those it holds, whichever is shorter
   (`src/systems/studioArt/forgeLayers.js` `forgeLayerListing`). The install reads every shipped strip back
@@ -34,6 +37,7 @@ mod.
 - The deployed site ships the strips as lossless WebP under the same listing: `studioUrl` asks for a strip's `.webp`
   where the build set `FORGE_WEBP` (`src/systems/studioArt/forgeWebp.js`; `Home.md`, Deploy).
 - The dev server's watcher passes the forge's renders by (`vite.config.js` `server.watch`): no module imports them.
+  The listing made after each ask still finds a changed render.
 - `installStudioArt` runs once from `src/scenes/shared.js` `ensureAudio`. It registers every picture on the texture
   door's vendor tier. An archive's first load waits for that registration at most `STUDIO_HOLD_MS` (3 s), so a slow
   network costs the art, never the world. Pictures of archives past TEXTURE.511 are decoded up front for the painted
