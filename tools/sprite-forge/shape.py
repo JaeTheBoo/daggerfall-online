@@ -21,7 +21,7 @@ DEFAULT = {
     'bow_flex': 0.0,   # radians more each limb's tip turns a metre the string is drawn
     # a factor a cross-section of the body (anatomy.py's rows), eased between: the torso's width and depth, the arms'
     # and the legs' girth
-    'torso_pw': [1.0] * len(TORSO), 'torso_pd': [1.0] * len(TORSO), 'torso_pb': [1.0] * len(TORSO), 'leg_pb': [1.0] * len(LEG), 'arm_p': [1.0] * len(ARM), 'leg_p': [1.0] * len(LEG),
+    'torso_pw': [1.0] * len(TORSO), 'torso_pd': [1.0] * len(TORSO), 'arm_p': [1.0] * len(ARM), 'leg_p': [1.0] * len(LEG),
 }
 SHAPE = dict(DEFAULT)
 # a shape file's `pinned` keys are set by hand and never fitted: the woman's head, which her archive's helm hides, so
