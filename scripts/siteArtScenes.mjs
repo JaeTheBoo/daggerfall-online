@@ -6,7 +6,7 @@ import {
   nearGround, pine, range, road, serpent, signpost, sky, stall, standard, stars, sun, tent, tower, trebuchet, wanderer, water, woods,
 } from './siteArtParts.mjs';
 import { tamrielChartSheet } from './siteArtChart.mjs';
-import { logoSheet } from './siteArtLogo.mjs';
+import { logoSheet, logoIcon, withLogo } from './siteArtLogo.mjs';
 
 /** The lights a picture can stand in: the sky's hues from its top down, and the tones of what lies under it. */
 export const ART_LIGHTS = Object.freeze({
@@ -492,6 +492,9 @@ function footRidge() {
 let heroOnce = null;
 const hero = () => (heroOnce ??= heroLayers());
 
+/** The name over the picture a link's preview shows: how wide it is, and how far from the top. */
+const SHARE_NAME = Object.freeze({ width: 760, top: 96 });
+
 /** Every picture the site shows, by the name a page asks for it with. The home page's layers are one each. */
 export const SITE_ART = Object.freeze({
   'hero-back': () => hero().layers.back,
@@ -502,11 +505,13 @@ export const SITE_ART = Object.freeze({
   'hero-near': () => hero().layers.near,
   'hero-spark-a': () => hero().extras.sparkA,
   'hero-spark-b': () => hero().extras.sparkB,
-  'share': () => grown(flat(hero()), 2),
+  'share': () => withLogo(grown(flat(hero()), 2), 'wordmark', SHARE_NAME.width, 640, SHARE_NAME.top),
   'foot-ridge': footRidge,
-  'logo-bar': () => logoSheet(120),
-  'logo-foot': () => logoSheet(240),
-  'logo-mark': () => logoSheet(480),
+  'logo-bar': () => logoSheet('emblem', 96),
+  'logo-foot': () => logoSheet('wordmark', 360),
+  'logo-mark': () => logoSheet('wordmark', 640, 128),
+  'icon-tab': () => logoIcon('emblem', 64),
+  'icon-touch': () => logoIcon('emblem', 180, ink(ART_LIGHTS.night.sky[0])),
   'chart-tamriel': tamrielChartSheet,
   'mast-game': gameMast,
   'mast-world': worldMast,

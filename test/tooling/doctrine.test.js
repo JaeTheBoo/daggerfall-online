@@ -58,6 +58,8 @@ const PUBLIC_ALLOWLIST = new Map([
   ['src/assets/intro/nexus.webp', 'U65 credit artwork identifying Nexus Mods; recovered unchanged'],
   ['src/assets/intro/theme.mp3', 'U65 original theme recording; recovered unchanged at Mac\'s request'],
   ['src/assets/branding/dfo-online.png', 'BR6: Mac\'s supplied DFO Online dragon logo, 2026-10-26 (BR5\'s mark before it), his own file with alpha, cut to its painted bounds and scaled to 1232 x 1034 at his word; no ARENA2 data'],
+  ['src/assets/branding/dfo-emblem.png', 'the logo\'s mark, a letter D in a ribbon that reads ONLINE: supplied by the owner as the project\'s own picture, kept as given; no ARENA2 data'],
+  ['src/assets/branding/dfo-wordmark.png', 'the logo\'s name written out over a ribbon: supplied by the owner as the project\'s own picture, kept as given; no ARENA2 data'],
   // THE SITE'S PICTURES (U60c) WERE RETIRED with the DA site cleanup
   // (Mac, 2026-08-31): the landing page carries no raster at all now -
   // landing.test.js pins <img> absent - so the three menu screens,

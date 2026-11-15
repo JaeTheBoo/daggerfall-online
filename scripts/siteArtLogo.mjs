@@ -1,12 +1,16 @@
-// The site's logo at the sizes its pages draw it. The logo is the owner's own picture, kept whole in the tree; a
-// page that shows it 50 px high has no use for all of it, so the build reads it once, makes it smaller and writes
-// it with a palette. This is the one site picture read from a file, and the one file it reads.
+// The site's logos at the sizes its pages draw them. A logo is the owner's own picture, kept whole in the tree; a
+// page that shows one 50 px high has no use for all of it. So the build reads each once, cuts its clear margin
+// away, makes it smaller and writes it with a palette. These are the only site pictures read from files.
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
-import { makeSheet } from './siteArtCanvas.mjs';
+import { box, lay, makeSheet } from './siteArtCanvas.mjs';
 
-/** The logo's file, from the tree's root. */
-export const LOGO_FILE = 'src/assets/branding/dfo-online.png';
+/** The logos' files, from the tree's root: the mark, a letter in its ribbon, and the name written out. */
+export const LOGO_FILES = Object.freeze({ emblem: 'src/assets/branding/dfo-emblem.png', wordmark: 'src/assets/branding/dfo-wordmark.png' });
+/** A cell with less cover than this is the picture's clear margin. */
+const MARGIN_COVER = 8;
+/** How much of an icon's square its logo fills. */
+const ICON_FILL = 0.86;
 /** The most inks a small logo is written in: one short of a palette's most, the clear one being the last. */
 const LOGO_INKS = 255;
 /** The steps a cell's cover is kept at, so a soft edge stays soft in a palette. */
@@ -115,10 +119,65 @@ export function fewInks(sheet, most = LOGO_INKS) {
   return sheet;
 }
 
-let whole = null;
+/** The part of a sheet that holds anything: its clear margin cut away. @param {import('./siteArtCanvas.mjs').Sheet} sheet */
+export function trimmed(sheet) {
+  let [left, top, right, foot] = [sheet.width, sheet.height, -1, -1];
+  for (let row = 0; row < sheet.height; row++)
+    for (let col = 0; col < sheet.width; col++) {
+      if (sheet.data[(row * sheet.width + col) * 4 + 3] < MARGIN_COVER) continue;
+      left = Math.min(left, col);
+      right = Math.max(right, col);
+      top = Math.min(top, row);
+      foot = Math.max(foot, row);
+    }
+  if (right < 0) return makeSheet(1, 1);
+  const out = makeSheet(right - left + 1, foot - top + 1);
+  for (let row = 0; row < out.height; row++) out.data.set(sheet.data.subarray(((top + row) * sheet.width + left) * 4, ((top + row) * sheet.width + right + 1) * 4), row * out.width * 4);
+  return out;
+}
 
-/** The logo `width` cells wide, in a palette. @param {number} width */
-export function logoSheet(width) {
-  whole ??= sheetOfPng(readFileSync(new URL(`../${LOGO_FILE}`, import.meta.url)));
-  return fewInks(shrunk(whole, width));
+const whole = new Map();
+
+/** A logo as its file holds it, less its margin. @param {'emblem'|'wordmark'} which */
+function logoWhole(which) {
+  if (!Object.hasOwn(LOGO_FILES, which)) throw new Error(`site logo: no logo is called "${which}"`);
+  if (!whole.has(which)) whole.set(which, trimmed(sheetOfPng(readFileSync(new URL(`../${LOGO_FILES[which]}`, import.meta.url)))));
+  return whole.get(which);
+}
+
+/** A logo `width` cells wide, in a palette of `inks`. @param {'emblem'|'wordmark'} which @param {number} width */
+export function logoSheet(which, width, inks = LOGO_INKS) {
+  return fewInks(shrunk(logoWhole(which), width), inks);
+}
+
+/**
+ * A logo in the middle of a square: an icon. With a `ground` the square is filled, for a device that would lay a
+ * clear icon on a colour of its own. @param {'emblem'|'wordmark'} which @param {number} size @param {number[]|null} [ground]
+ */
+export function logoIcon(which, size, ground = null) {
+  const from = logoWhole(which);
+  const fits = (size * ICON_FILL) / Math.max(from.width, from.height);
+  const small = shrunk(from, Math.max(1, Math.round(from.width * fits)));
+  const out = makeSheet(size, size);
+  if (ground) box(out, 0, 0, size, size, ground);
+  lay(out, small, Math.round((size - small.width) / 2), Math.round((size - small.height) / 2));
+  return fewInks(out);
+}
+
+/**
+ * A logo laid over a picture, centred on `x`, its top at `y`. The picture keeps its own inks; the part under the
+ * logo is cut to `inks`, which is what keeps the file small.
+ * @param {import('./siteArtCanvas.mjs').Sheet} sheet @param {'emblem'|'wordmark'} which @param {number} width
+ */
+export function withLogo(sheet, which, width, x, y, inks = 96) {
+  const small = shrunk(logoWhole(which), width);
+  const left = Math.max(0, Math.min(sheet.width - small.width, Math.round(x - small.width / 2)));
+  const top = Math.max(0, Math.min(sheet.height - small.height, y));
+  const part = makeSheet(small.width, small.height);
+  const rowOf = (/** @type {number} */ row) => ((top + row) * sheet.width + left) * 4;
+  for (let row = 0; row < part.height; row++) part.data.set(sheet.data.subarray(rowOf(row), rowOf(row) + part.width * 4), row * part.width * 4);
+  lay(part, small);
+  fewInks(part, inks);
+  for (let row = 0; row < part.height; row++) sheet.data.set(part.data.subarray(row * part.width * 4, (row + 1) * part.width * 4), rowOf(row));
+  return sheet;
 }

@@ -18,7 +18,7 @@ import { makeSheet, box, ink, inkAt, pngOf, grown, seededRandom, ridge, patternO
 import { SITE_ART } from '../../scripts/siteArtScenes.mjs';
 import { tamrielChartSheet, chartHeights, CHART_SEA_LEVEL } from '../../scripts/siteArtChart.mjs';
 import { transformSitePage, fillSiteKeys, siteArt, shareTags, siteTop, siteFoot, SITE_ART_DIR, SITE_FONTS_URL } from '../../scripts/siteHtml.mjs';
-import { sheetOfPng, shrunk, fewInks, logoSheet, LOGO_FILE } from '../../scripts/siteArtLogo.mjs';
+import { sheetOfPng, shrunk, fewInks, trimmed, logoSheet, logoIcon, withLogo, LOGO_FILES } from '../../scripts/siteArtLogo.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
@@ -69,19 +69,20 @@ test('SITE-ART the same seed draws the same picture, and the pattern shades by i
 
 test('SITE-ART every picture is drawn the same twice, in its size, and is small', () => {
   const sizes = { hero: [640, 360], mast: [640, 220], view: [320, 200], share: [1280, 720], foot: [640, 44], chart: [RELIEF_DATA.w, RELIEF_DATA.h] };
-  const logos = { 'logo-bar': [120, 101], 'logo-foot': [240, 201], 'logo-mark': [480, 403] };
+  const logos = { 'logo-bar': [96, 123], 'logo-foot': [360, 122], 'logo-mark': [640, 216], 'icon-tab': [64, 64], 'icon-touch': [180, 180] };
   let all = 0;
   for (const name of Object.keys(SITE_ART)) {
     const art = siteArt(name);
     assert.ok(art, name);
     assert.deepEqual([art.width, art.height], logos[name] ?? sizes[name.split('-')[0]], `${name}: its size`);
     assert.match(art.mark, /^[0-9a-f]{8}$/);
-    assert.ok(art.png.length < 64 * 1024, `${name} is ${art.png.length} bytes`);
+    // a link's preview alone fetches the share picture, and it carries the name: it may weigh more than a page's own
+    assert.ok(art.png.length < (name === 'share' ? 160 : 64) * 1024, `${name} is ${art.png.length} bytes`);
     const again = pngOf(SITE_ART[name]());
     assert.ok(again.equals(art.png), `${name} is the same at every build`);
-    all += art.png.length;
+    if (name !== 'share') all += art.png.length;
   }
-  assert.ok(all < 400 * 1024, `the pictures together are ${all} bytes`);
+  assert.ok(all < 400 * 1024, `the pictures the pages show are ${all} bytes together`);
   assert.equal(siteArt('nothing'), null);
   assert.equal(siteArt('constructor'), null, 'a name is looked up among the pictures alone');
 });
@@ -91,6 +92,12 @@ test('SITE-ART no picture of the site is a file in the tree: each is made by the
   assert.equal(tracked, '');
   for (const file of ['scripts/siteArtCanvas.mjs', 'scripts/siteArtParts.mjs', 'scripts/siteArtScenes.mjs'])
     assert.equal(/readFileSync|ARENA2|from '\.\.\/src\/formats/.test(read(file)), false, `${file} reads no file and nothing of the game's data`);
+  // the logos are the owner's own pictures, the only files a site picture is read from
+  const logo = read('scripts/siteArtLogo.mjs');
+  assert.equal((logo.match(/readFileSync\(/g) ?? []).length, 1);
+  assert.match(logo, /readFileSync\(new URL\(`\.\.\/\$\{LOGO_FILES\[which\]\}`, import\.meta\.url\)\)/);
+  assert.deepEqual(LOGO_FILES, { emblem: 'src/assets/branding/dfo-emblem.png', wordmark: 'src/assets/branding/dfo-wordmark.png' });
+  assert.equal(/ARENA2|from '\.\.\/src\/formats/.test(logo), false);
 });
 
 test('SITE-ART a page names its pictures by name, and the seam gives each its file, its size and an empty alt', () => {
@@ -103,6 +110,12 @@ test('SITE-ART a page names its pictures by name, and the seam gives each its fi
   const used = new Set();
   for (const source of [...SITE_PAGES.map(pageHtml), siteTop(SITE_PAGES[0]), siteFoot('x')]) for (const [, name] of source.matchAll(/\sdata-art="([^"]*)"/g)) used.add(name);
   for (const name of used) assert.ok(Object.hasOwn(SITE_ART, name), `${name} is a picture`);
+  // the two icons are named in every page's head, the share picture in a live page's, the chart by the World page's seam
+  const head = transformSitePage(pageHtml(SITE_PAGES[0]), SITE_PAGES[0]).tags.filter((tag) => tag.tag === 'link').map((tag) => `${tag.attrs.rel} ${tag.attrs.href}`);
+  for (const [rel, name] of [['icon', 'icon-tab'], ['apple-touch-icon', 'icon-touch']]) {
+    assert.ok(head.includes(`${rel} ../${SITE_ART_DIR}/${name}.png?v=${siteArt(name).mark}`), `${name} is the page's ${rel}`);
+    used.add(name);
+  }
   for (const name of Object.keys(SITE_ART)) {
     if (['share', 'chart-tamriel'].includes(name)) continue;
     assert.ok(used.has(name), `${name} is shown by some page`);
@@ -199,7 +212,7 @@ test('SITE-ART a live page carries its card for a shared link and its one addres
   assert.ok(live.some((tag) => tag.attrs?.rel === 'canonical' && tag.attrs.href === `${SITE_ORIGIN}/world/`));
 });
 
-test('SITE-ART the logo is shown from small copies the build makes: no page carries the whole picture', () => {
+test('SITE-ART the logos are shown from small copies the build makes: no page carries a whole picture', () => {
   // the reader, against a sheet this file's own writer wrote in full colour, cell for cell
   const made = makeSheet(40, 30);
   for (let at = 0; at < 1200; at++) box(made, at % 40, Math.floor(at / 40), 1, 1, [(at * 7) % 256, (at * 3) % 256, at % 256, 55 + (at % 200)]);
@@ -215,16 +228,56 @@ test('SITE-ART the logo is shown from small copies the build makes: no page carr
   const inks = new Set();
   for (let at = 0; at < few.data.length; at += 4) inks.add(few.data.subarray(at, at + 4).join(','));
   assert.ok(inks.size <= 17, `${inks.size} inks`);
-  const mark = logoSheet(120);
-  assert.deepEqual([mark.width, mark.height], [120, 101]);
-  assert.equal(readPng(pngOf(mark)).kind, 3, 'the small logo is written with a palette');
-  const whole = readFileSync(join(ROOT, LOGO_FILE)).length;
-  for (const name of ['logo-bar', 'logo-foot', 'logo-mark']) assert.ok(siteArt(name).png.length < whole / 12, `${name} is a small part of the whole file's weight`);
+  // a picture's clear margin is cut away, so a logo fills the room a page gives it
+  const roomy = makeSheet(20, 12);
+  box(roomy, 6, 3, 9, 4, ink('#c04020'));
+  const cut = trimmed(roomy);
+  assert.deepEqual([cut.width, cut.height, inkAt(cut, 0, 0), inkAt(cut, 8, 3)], [9, 4, [192, 64, 32, 255], [192, 64, 32, 255]]);
+  assert.deepEqual([trimmed(makeSheet(5, 5)).width, trimmed(makeSheet(5, 5)).height], [1, 1], 'a clear sheet has nothing to keep');
+  // the mark is the bar's and the icons'; the name written out is Home's and the foot's
+  const mark = logoSheet('emblem', 96);
+  assert.deepEqual([mark.width, mark.height], [96, 123]);
+  assert.equal(readPng(pngOf(mark)).kind, 3, 'a small logo is written with a palette');
+  const inked = (/** @type {number[]} */ cols, /** @type {number[]} */ rows) => cols.some((col) => rows.some((row) => inkAt(mark, col, row)[3] > 0));
+  const span = (/** @type {number} */ count) => Array.from({ length: count }, (_, at) => at);
+  for (const [side, cols, rows] of [['left', [0, 1, 2], span(123)], ['right', [93, 94, 95], span(123)], ['top', span(96), [0, 1, 2]], ['foot', span(96), [120, 121, 122]]])
+    assert.ok(inked(cols, rows), `the mark reaches the sheet's ${side}: no margin is left round it`);
+  const name = logoSheet('wordmark', 360);
+  assert.deepEqual([name.width, name.height], [360, 122]);
+  assert.throws(() => logoSheet('nothing', 10), /no logo is called "nothing"/);
+  assert.throws(() => logoSheet('constructor', 10), /no logo is called/);
+  const tab = logoIcon('emblem', 64);
+  assert.deepEqual([tab.width, tab.height, inkAt(tab, 0, 0)[3], inkAt(tab, 63, 63)[3]], [64, 64, 0, 0], 'the tab\'s icon is the mark on nothing');
+  let drawn = 0;
+  for (let at = 3; at < tab.data.length; at += 4) if (tab.data[at]) drawn += 1;
+  assert.ok(drawn > 64 * 64 * 0.25, `the mark fills ${drawn} of the icon's cells`);
+  const touch = logoIcon('emblem', 180, ink('#05070f'));
+  for (const corner of [inkAt(touch, 0, 0), inkAt(touch, 179, 179)]) {
+    assert.equal(corner[3], 255);
+    assert.ok(Math.abs(corner[0] - 5) + Math.abs(corner[1] - 7) + Math.abs(corner[2] - 15) <= 6, `a home screen's icon is the mark on the night: ${corner}`);
+  }
+  let clear = 0;
+  for (let at = 3; at < touch.data.length; at += 4) if (touch.data[at] < 255) clear += 1;
+  assert.equal(clear, 0, 'with no clear cell for a device to fill');
+  // the share picture carries the name over the scene, and the scene beside it is left as it was drawn
+  const scene = makeSheet(900, 400);
+  box(scene, 0, 0, 900, 400, ink('#102040'));
+  const named = withLogo(scene, 'wordmark', 600, 450, 60, 32);
+  assert.deepEqual([inkAt(named, 5, 5), inkAt(named, 890, 390)], [[16, 32, 64, 255], [16, 32, 64, 255]]);
+  const under = new Set();
+  for (let row = 60; row < 60 + Math.round((600 * 687) / 2033); row++) for (let col = 150; col < 750; col++) under.add(inkAt(named, col, row).join(','));
+  assert.ok(under.size > 8 && under.size <= 32, `${under.size} inks under the name`);
+  for (const [which, file] of Object.entries(LOGO_FILES)) {
+    const whole = readFileSync(join(ROOT, file)).length;
+    for (const picture of which === 'emblem' ? ['logo-bar', 'icon-tab', 'icon-touch'] : ['logo-foot', 'logo-mark']) assert.ok(siteArt(picture).png.length < whole / 20, `${picture} is a small part of its file's weight`);
+  }
   for (const page of SITE_PAGES) {
     const built = transformSitePage(pageHtml(page), page).html;
-    assert.equal(built.includes(LOGO_FILE.split('/').at(-1)), false, `${page.dir} does not ask for the whole logo`);
-    assert.match(built, /site-art\/logo-bar\.png\?v=[0-9a-f]{8}" width="120" height="101"/, `${page.dir}: the bar's logo`);
+    for (const file of Object.values(LOGO_FILES)) assert.equal(built.includes(file.split('/').at(-1)), false, `${page.dir} does not ask for a whole logo`);
+    assert.match(built, /site-art\/logo-bar\.png\?v=[0-9a-f]{8}" width="96" height="123"/, `${page.dir}: the bar's mark`);
+    assert.match(built, /site-art\/logo-foot\.png\?v=[0-9a-f]{8}" width="360" height="122"/, `${page.dir}: the foot's name`);
   }
+  assert.match(transformSitePage(pageHtml(sitePage('home')), sitePage('home')).html, /class="hero-mark"[^>]*site-art\/logo-mark\.png\?v=[0-9a-f]{8}" width="640" height="216"/);
   assert.equal(/Cormorant|Barlow/.test(SITE_FONTS_URL), false, 'the site asks only for the faces its sheet sets');
   assert.match(SITE_FONTS_URL, /Jacquard\+12/);
   assert.match(SITE_FONTS_URL, /Pixelify\+Sans/);

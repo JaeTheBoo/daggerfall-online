@@ -43,7 +43,7 @@ tones. Headings are set in the skin's pixel blackletter, text in its pixel face.
 alone (`SITE_FONTS_URL`), not the skin's whole request.
 
 **The pictures** (`scripts/siteArtCanvas.mjs`, `scripts/siteArtParts.mjs`, `scripts/siteArtScenes.mjs`). Every
-picture but the logo is drawn by code at build time, cell by cell, and written as a PNG: a sheet of inks, the parts
+picture but the logos is drawn by code at build time, cell by cell, and written as a PNG: a sheet of inks, the parts
 a scene is made of (sky, moons, ranges, woods, water, a walled city, ships, figures), and each scene by name in
 `SITE_ART`. A seed fixes every random choice, so a picture is the same at every build. The build emits each as
 `site-art/<name>.png` (`SITE_ART_DIR`) and the dev server answers the same address; no picture is a file in the
@@ -51,9 +51,11 @@ tree. An address carries a mark of the picture's bytes, so a browser asks again 
 eight layers (`heroLayers`): the sky, two sheets of stars that twinkle, the far ranges, an airship that drifts, the
 bay and its city, a glow that pulses, and the near ground.
 
-**The logo** (`scripts/siteArtLogo.mjs`). The logo is the game's own file. The build reads it, makes it smaller and
-writes three copies with few inks: the bar's, the foot's and Home's (`logo-bar`, `logo-foot`, `logo-mark`). No page
-asks for the whole file.
+**The logos** (`scripts/siteArtLogo.mjs`). Two pictures are the owner's own files (`LOGO_FILES`): the mark, a letter
+in its ribbon, and the name written out. The build reads each, cuts its clear margin away, makes it smaller and
+writes copies with few inks. The mark is the bar's and the two icons': the tab's, and a home screen's on the night's
+colour (`logo-bar`, `icon-tab`, `icon-touch`). The name is Home's and the foot's (`logo-mark`, `logo-foot`), and it
+is laid over the picture a link's preview shows (`share`). No page asks for a whole file.
 
 **The glyphs** (`src/site/siteGlyphs.js`). A 12 by 12 glyph typed as rows, drawn in the text's own colour as a mask,
 the way the game types its menu glyphs (`src/ui/menu/menuGlyphs.js`); where the game has the picture the site shows
@@ -123,7 +125,8 @@ that throws stops no other. Off, it asks the database nothing.
 - Every word goes through `t()`.
 - The site shows no picture of the game's data (`01-Overview/Port-Doctrine.md`): the logo, pictures its own code
   draws, the shipped relief and authored geometry only. A site picture is never a file in the tree.
-- A page stays light: its markup and every sheet laid into it stay under 96 KB, and each picture under 64 KB.
+- A page stays light: its markup and every sheet laid into it stay under 96 KB, and each picture under 64 KB. The
+  share picture, which a link's preview alone fetches, stays under 160 KB.
 - Every link and button shows where the focus is.
 - The site keeps no schedule: a time on it is a law's answer.
 - `SITE_FEEDS` in `server-account/wrangler.toml` is `off` until the owner turns it on. Off, both reads answer 503

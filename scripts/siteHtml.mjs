@@ -10,7 +10,7 @@ import { siteKitCss } from '../src/ui/enhanced/enhancedFrame.js';
 import { SUPPORT_MARKS_CSS } from '../src/ui/supportAsks.js';
 import { parseStringTableCsv } from '../src/systems/textManager.js';
 import { fontsUrl, FONT_PIXEL_BRAND, FONT_PIXEL_DATA } from '../src/ui/enhanced/enhancedStyle.js';
-import { groundCss, iconTag, readBuildSha } from './landingHtml.mjs';
+import { groundCss, readBuildSha } from './landingHtml.mjs';
 import {
   SITE_PAGES,
   SITE_NAV,
@@ -186,6 +186,15 @@ const NAV_WORDS = Object.freeze({
 });
 const FOOT_HEADS = Object.freeze({ play: 'footPlay', game: 'footGame', help: 'footHelp', about: 'footAbout' });
 
+/** The tab's icon and a home screen's: the mark, drawn small by the build. */
+function iconTags() {
+  const address = (/** @type {string} */ name) => `../${SITE_ART_DIR}/${name}.png?v=${siteArt(name).mark}`;
+  return [
+    { tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '64x64', href: address('icon-tab') }, injectTo: 'head' },
+    { tag: 'link', attrs: { rel: 'apple-touch-icon', href: address('icon-touch') }, injectTo: 'head' },
+  ];
+}
+
 /**
  * The top of every page: the night behind it, the skip link, and the bar with the logo, the menu, Account and Play.
  * On a narrow screen the menu folds behind a tick box and its label, so it folds with no script and nothing jumps
@@ -300,7 +309,6 @@ export function transformSitePage(html, page, { sha = '', tokens = ENHANCED_TOKE
   // a page carries the glyphs its own markup names and the few its scripts draw, not the whole set
   const glyphs = [...SCRIPT_GLYPHS, ...[...laid.matchAll(/\sdata-glyph="([a-z-]+)"/g)].map((found) => found[1])];
   const ink = tokens.match(/--ink:\s*(#[0-9a-fA-F]{6})/)?.[1];
-  const icon = iconTag(tokens);
   return {
     html: fillSiteKeys(laid),
     tags: [
@@ -315,7 +323,7 @@ export function transformSitePage(html, page, { sha = '', tokens = ENHANCED_TOKE
       { tag: 'style', attrs: { id: 'site-kit' }, children: siteKitCss(SITE_KIT_ROLES), injectTo: 'head' },
       ...(live ? shareTags(page) : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head' }]),
       ...(ink ? [{ tag: 'meta', attrs: { name: 'theme-color', content: ink }, injectTo: 'head' }] : []),
-      ...(icon ? [icon] : []),
+      ...iconTags(),
       { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' }, injectTo: 'head' },
       { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }, injectTo: 'head' },
       { tag: 'link', attrs: { rel: 'stylesheet', href: fonts }, injectTo: 'head' },
