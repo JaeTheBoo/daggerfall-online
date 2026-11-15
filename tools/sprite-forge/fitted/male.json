@@ -3046,7 +3046,6 @@
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
-   "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
    "casual_cloak_skirted",
@@ -3301,7 +3300,6 @@
    "strapless_dress",
    "strapless_dress_drape",
    "strapless_dress_plated",
-   "straps",
    "straps_cross",
    "straps_disc",
    "tall_boots",
@@ -3333,7 +3331,9 @@
    "wrap_plated"
   ],
   "885aa121e547": [
-   "sheath_dagger_daedric_l"
+   "casual_cloak_short_plated",
+   "sheath_dagger_daedric_l",
+   "straps"
   ]
  },
  "breathe": {
