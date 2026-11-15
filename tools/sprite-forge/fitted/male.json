@@ -19951,7 +19951,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -19985,7 +19984,6 @@
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
-   "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
@@ -20254,7 +20252,9 @@
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
-   "loincloth_plated"
+   "loincloth_plated",
+   "quiver",
+   "sheath_bow_long_ebony"
   ]
  },
  "serve": {
@@ -20262,7 +20262,9 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
-   "loincloth_plated"
+   "loincloth_plated",
+   "quiver",
+   "sheath_bow_long_ebony"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20504,7 +20506,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -20526,7 +20527,6 @@
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
-   "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
@@ -21424,7 +21424,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -21458,7 +21457,6 @@
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
-   "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
@@ -21673,7 +21671,9 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
-   "loincloth_plated"
+   "loincloth_plated",
+   "quiver",
+   "sheath_bow_long_ebony"
   ]
  },
  "sweep": {
@@ -23748,7 +23748,9 @@
  },
  "vault": {
   "29441398ea80": [
-   "loincloth_plated"
+   "loincloth_plated",
+   "quiver",
+   "sheath_bow_long_ebony"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -23990,7 +23992,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -24012,7 +24013,6 @@
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
-   "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
@@ -24193,7 +24193,9 @@
  },
  "walk": {
   "609d37c2adb9": [
-   "loincloth_plated"
+   "loincloth_plated",
+   "quiver",
+   "sheath_bow_long_ebony"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24476,7 +24478,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -24511,7 +24512,6 @@
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
-   "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
@@ -24714,7 +24714,8 @@
  },
  "walk_bow": {
   "a3f4fbd6d31d": [
-   "loincloth_plated"
+   "loincloth_plated",
+   "quiver"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -24982,7 +24983,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -26102,7 +26102,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -26157,12 +26156,15 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
-   "loincloth_plated"
+   "loincloth_plated",
+   "quiver"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
-   "loincloth_plated"
+   "loincloth_plated",
+   "quiver",
+   "sheath_bow_long_ebony"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26410,7 +26412,6 @@
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
-   "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
@@ -26420,7 +26421,6 @@
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
-   "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
