@@ -14,6 +14,9 @@ import { VIT_RISE_MS, VIT_UNRISEN_MS } from '../../game-server/src/seatVitals.js
 import { PlaceCauses } from '../../game-server/src/placeCause.js';
 import { fieldMps } from '../../game-server/src/fieldBody.js';
 import { openRealm } from './redHome.mjs';
+import { gsEvDoor } from '../../server/src/characterHome.js';
+import { sealGsEvs, GS_EV_PATH, GS_EV_SIG_HEADER, GS_EV_BATCH_MAX } from '../../src/net/gsEvLaw.js';
+import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
 
 const ORC = 7;
 /** Mantellan Crux, a maze of teleporters. */
@@ -30,7 +33,10 @@ let files = /** @type {any} */ (null);
 export async function ptrStage(/** @type {string} */ arena2, more = {}) {
   files ??= loadGameFiles(arena2);
   const stage = await openStage({ arena2, files, ...PTR_STAGE, ...more });
-  const realm = await openRealm({ arena2 });
+  // the judge on a thread of its own, as the game server runs it: this one opens the town packs, which a judge here
+  // would read a classic building through
+  const realm = await openRealm({ arena2, judge: 'thread' });
+  const feed = await feedKeys();
   /** each bot's home, and how far its server word has been handed on */
   const homes = new Map();
   const ptr = {
@@ -60,14 +66,14 @@ export async function ptrStage(/** @type {string} */ arena2, more = {}) {
       h.events = stage.events.length;
       const loot = grants.map((g) => lootEventOf(g));
       const goldBefore = h.c.gold();
-      if (loot.length || evs.length) await h.c.told([...loot, ...evs].map(({ ci: _ci, s: _s, ...ev }) => ev));
+      const door = loot.length || evs.length ? await viaDoor(realm, feed, h.c, [...loot, ...evs].map(({ ci: _ci, s: _s, ...ev }) => ev)) : null;
       const pieces = loot.flatMap((l) => (l.item ? [l.item] : []));
       const rs = [];
       for (const it of pieces) rs.push(...((await h.c.pack({ as: [{ i: h.c.nextId(), k: 'find', it }] }))?.rs ?? []));
       const gold = loot.reduce((n, l) => n + (l.gold ?? 0), 0);
       await h.c.checkpoint({ goldPieces: goldBefore + gold, items: [...h.c.items().filter((/** @type {any} */ p) => !pieces.some((q) => q.uid === p.uid)), ...pieces] });
       h.told.push(...pieces);
-      return { gold, pieces, rs, evs: evs.length };
+      return { gold, pieces, rs, evs: evs.length, door };
     },
     async done() {
       realm.release();
@@ -75,6 +81,34 @@ export async function ptrStage(/** @type {string} */ arena2, more = {}) {
     },
   };
   return ptr;
+}
+
+/** The producer the stage's feed signs as: the one a home's `told` numbers its events under too. */
+const FEED_PRODUCER = 'aa00bb11cc22dd33';
+/** A key pair the stage's feed signs its batches with, as the game server signs with its grant key. */
+async function feedKeys() {
+  const { subtle } = globalThis.crypto;
+  const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+  return { priv: kp.privateKey, pub: Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url') };
+}
+/**
+ * Events of character `c`'s home, sealed as the game server's feed seals a batch and posted to the relay's own door
+ * (characterHome.js gsEvDoor), which hands them to the home and a world event's kills to the rooms of `realm.env.ROOMS`.
+ * The stage's bot and the home's character are two ids, so each event is named for the home's. Answers the door's
+ * answer to the last batch.
+ */
+async function viaDoor(/** @type {any} */ realm, /** @type {any} */ keys, /** @type {any} */ c, /** @type {any[]} */ evs) {
+  realm.env.GS_GRANT_PUBLIC_KEY = keys.pub;
+  c.seq = c.seq ?? 0;
+  let said = null;
+  for (let k = 0; k < evs.length; k += GS_EV_BATCH_MAX) {
+    const batch = evs.slice(k, k + GS_EV_BATCH_MAX).map((ev) => ({ ...ev, s: ++c.seq, ci: c.id }));
+    const sealed = await sealGsEvs(batch, keys.priv, { subtle: globalThis.crypto.subtle, nowMs: Date.now(), producer: FEED_PRODUCER, audience: gsGrantAudienceOf(realm.env) });
+    if (!sealed) return { status: 0, error: 'seal' };
+    const res = await gsEvDoor(new Request(`https://relay.invalid${GS_EV_PATH}`, { method: 'POST', headers: { [GS_EV_SIG_HEADER]: sealed.sig }, body: sealed.body }), realm.env);
+    said = { status: res.status, ...(await res.json().catch(() => ({}))) };
+  }
+  return said;
 }
 
 /** Whether the home holds every piece `pieces` names, by its id. */

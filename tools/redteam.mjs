@@ -48,7 +48,12 @@ export async function campaign({ arena2, part = 'all', only = null, said = () =>
     rows.push(...(await runAll(STAGE_SCENARIOS, { arena2 }, { only, said })));
     const { WALK_SCENARIOS } = await import('./lib/redWalks.mjs');
     rows.push(...(await runAll(WALK_SCENARIOS, { arena2 }, { only, said })));
+    const { BENCH_SCENARIOS } = await import('./lib/redBench.mjs');
+    rows.push(...(await runAll(BENCH_SCENARIOS, { arena2 }, { only, said })));
   }
+  // the judge's threads the stage started end with the campaign
+  const { closeJudges } = await import('./lib/redHome.mjs');
+  await closeJudges();
   return rows;
 }
 

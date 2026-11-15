@@ -10,6 +10,7 @@ export const SLICES = Object.freeze({
   spoils: 'spoils, rewards',
   crafts: 'page-rolled crafts',
   court: 'crimes the server saw, the arrest and the court',
+  places: 'where a building is read: by its classic block or a town pack',
   made: 'the account service\'s products, mends',
   shelves: 'containers, prices, wagers',
   levels: 'skills, levels, Renown',
