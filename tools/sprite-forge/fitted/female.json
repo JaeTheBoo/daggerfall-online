@@ -7961,7 +7961,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -8001,7 +8000,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -8016,7 +8014,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
@@ -8057,10 +8058,11 @@
    "shirt_short_round",
    "shoes",
    "tall_boots",
-   "tights",
-   "vest"
+   "tights"
   ],
-  "a7dd9e873ceb": []
+  "a7dd9e873ceb": [
+   "vest"
+  ]
  },
  "guard": {
   "3392db89e4ae": [
@@ -8408,7 +8410,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -8447,12 +8448,14 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "48698fee878d": []
+  "48698fee878d": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "gunready": {
   "0338ce357503": [
@@ -8724,7 +8727,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -8752,15 +8754,20 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "73fe240fde53": []
+  "73fe240fde53": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "gunreload": {
-  "7f7c811c7bc3": [],
+  "7f7c811c7bc3": [
+   "straps_cross",
+   "vest"
+  ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9030,7 +9037,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -9058,14 +9064,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "gunrun": {
-  "7cbaf511a6cb": [],
+  "7cbaf511a6cb": [
+   "straps_cross",
+   "vest"
+  ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9457,7 +9465,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -9485,14 +9492,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "gunshot": {
-  "07c57a8cc3cd": [],
+  "07c57a8cc3cd": [
+   "straps_cross",
+   "vest"
+  ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9762,7 +9771,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -9790,14 +9798,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "gunwalk": {
-  "590a085e4006": [],
+  "590a085e4006": [
+   "straps_cross",
+   "vest"
+  ],
   "7730b84702aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10067,7 +10077,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -10095,14 +10104,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "hang": {
-  "8c1599982389": [],
+  "8c1599982389": [
+   "straps_cross",
+   "vest"
+  ],
   "965fdb90a374": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10519,7 +10530,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -10545,14 +10555,15 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "hold": {
-  "80579ff5850c": [],
+  "80579ff5850c": [
+   "vest"
+  ],
   "b2e42ffc1286": [
    "belt",
    "boots",
@@ -10592,8 +10603,7 @@
    "shirt_short_round",
    "shoes",
    "tall_boots",
-   "tights",
-   "vest"
+   "tights"
   ]
  },
  "horsegallop": {
@@ -11006,7 +11016,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -11032,12 +11041,14 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f0f8e07691": []
+  "c7f0f8e07691": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "horseidle": {
   "1666cee2b5a8": [
@@ -11449,7 +11460,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -11475,15 +11485,20 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fbcaae78a7c": []
+  "4fbcaae78a7c": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "horsewalk": {
-  "70b676917710": [],
+  "70b676917710": [
+   "straps_cross",
+   "vest"
+  ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11893,7 +11908,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -11919,14 +11933,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "hurt": {
-  "d70800b47753": [],
+  "d70800b47753": [
+   "straps_cross",
+   "vest"
+  ],
   "dbe018189fec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12399,7 +12415,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -12440,7 +12455,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -12828,7 +12842,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -12855,12 +12868,14 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fd438e367f5": []
+  "4fd438e367f5": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "hurt_staff": {
   "4615f7e769f2": [
@@ -13143,7 +13158,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -13169,12 +13183,14 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "ecf0ee16e9ab": []
+  "ecf0ee16e9ab": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "idle": {
   "81c782c62fea": [
@@ -13647,7 +13663,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -13685,7 +13700,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -13700,7 +13714,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a218c694ec9c": []
+  "a218c694ec9c": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "idle_bow": {
   "1cfb45cffc0f": [
@@ -14074,7 +14091,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -14101,15 +14117,20 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "6f3eb095c020": []
+  "6f3eb095c020": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "straps_cross",
+   "vest"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14390,7 +14411,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -14416,7 +14436,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
@@ -14462,13 +14481,17 @@
    "shirt_short_round",
    "shoes",
    "tall_boots",
-   "tights",
-   "vest"
+   "tights"
   ],
-  "dbfe10da5e71": []
+  "dbfe10da5e71": [
+   "vest"
+  ]
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "straps_cross",
+   "vest"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14969,7 +14992,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -15020,7 +15042,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -15075,13 +15096,16 @@
    "shirt_short_round",
    "shoes",
    "tall_boots",
-   "tights",
-   "vest"
+   "tights"
   ],
-  "fac77681811a": []
+  "fac77681811a": [
+   "vest"
+  ]
  },
  "lean_cane": {
-  "0bbe3e9b965e": [],
+  "0bbe3e9b965e": [
+   "vest"
+  ],
   "be63c05ff1ac": [
    "belt",
    "boots",
@@ -15121,15 +15145,17 @@
    "shirt_short_round",
    "shoes",
    "tall_boots",
-   "tights",
-   "vest"
+   "tights"
   ]
  },
  "lie": {
   "138b8d4a9a80": []
  },
  "mantle": {
-  "550cfaf8ba65": [],
+  "550cfaf8ba65": [
+   "straps_cross",
+   "vest"
+  ],
   "a803ad28321b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15546,7 +15572,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -15572,14 +15597,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "march": {
-  "85f67ae39cb3": [],
+  "85f67ae39cb3": [
+   "straps_cross",
+   "vest"
+  ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15925,7 +15952,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -15964,7 +15990,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
@@ -16331,7 +16356,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -16371,7 +16395,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -16386,7 +16409,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d76b7acb77d0": []
+  "d76b7acb77d0": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "parry_bow": {
   "3d48d4252cc3": [
@@ -16685,7 +16711,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -16711,15 +16736,20 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "4a8723633048": []
+  "4a8723633048": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "pistolready": {
-  "1aeb5b199b81": [],
+  "1aeb5b199b81": [
+   "straps_cross",
+   "vest"
+  ],
   "620a57d3ed74": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17067,7 +17097,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -17093,7 +17122,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
@@ -17447,7 +17475,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -17473,15 +17500,20 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "fe5ddaddaca8": []
+  "fe5ddaddaca8": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "pistolrun": {
-  "bb446894e200": [],
+  "bb446894e200": [
+   "straps_cross",
+   "vest"
+  ],
   "c8cb06555b83": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17901,7 +17933,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -17927,14 +17958,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "pistolshot": {
-  "05e53c1fd1c9": [],
+  "05e53c1fd1c9": [
+   "straps_cross",
+   "vest"
+  ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18282,7 +18315,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -18308,7 +18340,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
@@ -18662,7 +18693,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -18688,15 +18718,20 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "bf0647f3b1d7": []
+  "bf0647f3b1d7": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "play_flute": {
-  "72e8db036753": [],
+  "72e8db036753": [
+   "straps_cross",
+   "vest"
+  ],
   "d00923ffaee3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18967,7 +19002,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -18993,14 +19027,16 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ]
  },
  "play_lute": {
-  "24e817ffc740": [],
+  "24e817ffc740": [
+   "straps_cross",
+   "vest"
+  ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19271,7 +19307,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -19297,7 +19332,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
@@ -19574,7 +19608,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -19600,12 +19633,14 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "bb5e40e65380": []
+  "bb5e40e65380": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "play_tambourine": {
   "0a409ea0181d": [
@@ -19877,7 +19912,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "tambourine",
@@ -19904,15 +19938,19 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "f651f34257c8": []
+  "f651f34257c8": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "pray": {
-  "af52b9f9d4a6": [],
+  "af52b9f9d4a6": [
+   "vest"
+  ],
   "b736f6dae3b8": [
    "belt",
    "boots",
@@ -19951,8 +19989,7 @@
    "shirt_short_round",
    "shoes",
    "tall_boots",
-   "tights",
-   "vest"
+   "tights"
   ]
  },
  "run": {
@@ -20500,7 +20537,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -20551,7 +20587,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -20566,7 +20601,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -20988,7 +21026,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -21014,12 +21051,14 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -21028,7 +21067,10 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "straps_cross",
+   "vest"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21374,7 +21416,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -21413,7 +21454,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
@@ -21460,10 +21500,11 @@
    "shirt_short_round",
    "shoes",
    "tall_boots",
-   "tights",
-   "vest"
+   "tights"
   ],
-  "e60b2ecd8366": []
+  "e60b2ecd8366": [
+   "vest"
+  ]
  },
  "spell": {
   "59b9623459b2": [
@@ -21949,7 +21990,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -21989,7 +22029,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -22004,7 +22043,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22046,13 +22088,17 @@
    "shirt_short_round",
    "shoes",
    "tall_boots",
-   "tights",
-   "vest"
+   "tights"
   ],
-  "935fcebc7e47": []
+  "935fcebc7e47": [
+   "vest"
+  ]
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "straps_cross",
+   "vest"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22413,7 +22459,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -22453,7 +22498,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -22836,7 +22880,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -22876,7 +22919,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -22891,7 +22933,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -23240,7 +23285,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -23290,15 +23334,20 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "straps_cross",
+   "vest"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23645,7 +23694,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -23695,7 +23743,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
@@ -24048,7 +24095,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -24098,15 +24144,20 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "straps_cross",
+   "vest"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24523,7 +24574,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -24549,7 +24599,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
@@ -25026,7 +25075,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -25064,7 +25112,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -25079,7 +25126,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25453,7 +25503,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -25480,15 +25529,20 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "straps_cross",
+   "vest"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25769,7 +25823,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -25795,7 +25848,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
@@ -26162,7 +26214,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "sword",
    "sword_adamantium",
@@ -26202,7 +26253,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "warhammer_adamantium",
    "warhammer_daedric",
@@ -26217,10 +26267,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "straps_cross",
+   "vest"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "straps_cross",
+   "vest"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26517,7 +26573,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -26543,7 +26598,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
@@ -26947,7 +27001,6 @@
    "strapless_dress_drape",
    "strapless_dress_plated",
    "straps",
-   "straps_cross",
    "straps_disc",
    "tall_boots",
    "thigh_plates",
@@ -26973,11 +27026,13 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "straps_cross",
+   "vest"
+  ]
  }
 }

@@ -21170,7 +21170,6 @@
    "axe_orcish",
    "axe_silver",
    "belt",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -21297,7 +21296,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -21552,7 +21550,6 @@
    "sheath_sword_l",
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
-   "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
    "shirt_long_v",
@@ -21681,10 +21678,13 @@
   ],
   "c318dd7d1e8c": [
    "axe_steel",
+   "boots",
    "coif_neck",
+   "formal_eodoric_drape",
    "hair_shoulder",
    "mace_orcish",
    "sheath_crossbow_iron_kite",
+   "shirt_long_deep",
    "slung_shield_kite_steel"
   ]
  },
