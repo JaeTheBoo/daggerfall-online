@@ -7,7 +7,16 @@
 //   dr  a front door's lock opened: `m` the door, `sn` the picks that snapped on it
 //   tg  a held foe met the player first (only its page sees it detect): `i` the foe (`xs` a rest's), `q` its answer
 
+import { CREATE_ITEM_ROWS } from '../systems/createItemRows.js';
+
 export const DEED_KINDS = Object.freeze(['pp', 'tk', 'pl', 'dr', 'tg']);
+/** A Create Item's piece picked: `x` its row (createItemRows.js), one for each cast the server saw land (seatDeeds.js). */
+export const DEED_CONJURE = 'ci';
+/** An Identify's pass: `u` the ids of the pieces staged, once each, one pass for each cast the server saw land. */
+export const DEED_IDENTIFY = 'id';
+/** The most pieces one pass names (servedPieceLaw.js IDENTIFY_PIECES_MOST). */
+export const DEED_IDENTIFY_MOST = 256;
+const UID = /^[0-9a-f]{16}$/;
 /** The tones a question or a plea counts a skill in: 0 polite or debate (Etiquette), 2 blunt or lie (Streetwise). */
 export const DEED_TONES = Object.freeze([0, 2]);
 /** The longest mark a page may name: a person's, a door's. */
@@ -19,13 +28,17 @@ export const DEED_ANSWER_MS = 4000;
 
 const MARK = /^[\w:.,|-]{1,96}$/;
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
+/** Piece ids, 1 to DEED_IDENTIFY_MOST of them, each once. @param {unknown} u */
+const uidsOk = (u) => Array.isArray(u) && u.length >= 1 && u.length <= DEED_IDENTIFY_MOST && new Set(u).size === u.length && u.every((x) => typeof x === 'string' && UID.test(x));
 
 /**
  * A `deed` frame as the server takes it, or null for anything malformed.
  * @param {any} frame
- * @returns {{ k: string, q: number, m?: string, i?: number, xs?: boolean, c?: number, o?: number, sn?: number } | null}
+ * @returns {{ k: string, q: number, m?: string, i?: number, xs?: boolean, c?: number, o?: number, sn?: number, x?: number, u?: string[] } | null}
  */
 export function readGsDeed(frame) {
+  if (frame?.k === DEED_CONJURE) return count(frame.x) && frame.x < CREATE_ITEM_ROWS.length ? { k: DEED_CONJURE, q: 0, x: frame.x } : null;
+  if (frame?.k === DEED_IDENTIFY) return uidsOk(frame.u) ? { k: DEED_IDENTIFY, q: 0, u: [...frame.u] } : null;
   if (!frame || typeof frame !== 'object' || !DEED_KINDS.includes(frame.k)) return null;
   const q = frame.q === undefined ? 0 : frame.q;
   if (!count(q)) return null;

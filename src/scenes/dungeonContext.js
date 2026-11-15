@@ -193,16 +193,19 @@ import { getNearbyObjects } from '../systems/nearbyObjects.js';   // X9: the dis
 import { preloadBookArt } from '../ui/bookReader.js'; import { makeOpenBookHook } from '../ui/bookDoor.js';   // B1; EB1: the reader's ONE door
 import { worldMinutes, skyMinutes, ownMinutes, setOwnMinutes, advanceOwnMinutes, sharedClockOn } from '../systems/worldTick.js';   // WORLD8: the relay's clock stamps a death and a take
 import { ListPickerWindow, listPickerArtLoaded, preloadListPickerArt } from '../ui/listPicker.js';   // X11b: the Create Item picker
-import { createItemLabels, grantCreatedItem, lastCreateItemIndex, setLastCreateItemIndex } from '../systems/createItem.js';   // X11b
+import { createItemLabels, lastCreateItemIndex, setLastCreateItemIndex } from '../systems/createItem.js';   // X11b
+import { conjurePicked } from '../systems/createItemAsk.js';   // a pick the game server's cast owes: the home mints it
+import { identifyCast } from '../systems/identifyAsk.js';   // the pass the game server's cast owes: it rolls, the home lays it
 import {
   missileArchive, MISSILE_SPEED, ARROW_FLIGHT_SPEED, missileReach,   // ROAD-H tail: the reach along the normalised direction; BAL-ARCHERY: a shaft's speed
   MISSILE_LIFESPAN_S, sweepFrom,   // AUDIT WALL-SHAFT W1
   missileHitsFoe, missileHitsCapsule, playerShotOrigin, PLAYER_BODY_RADIUS, dungeonMissileBodies,   // TRUNK-FOES: the bodies a flight strikes (AUDIT FB1031 F2: each missile its own)   // FIELD-GUN17: playerMuzzleOrigin - the gun's own barrel, where GetAimPosition speaks for the bow   // AUDIT 62 F21: the capsule contact test DFU spherecasts against   // ROAD-H H1c: GetAimPosition's player arrow arm (DaggerfallMissile.cs:540-550)   // AUDIT 65 CV-2: measured at the player's own controller radius
 } from '../systems/spellcast.js';
 import { silenceBlocksCast, attemptSoulTrap, peerSoulTrapOf, SOUL_TRAP_TEXT, dispelNearby, fillEmptyTrap, liveBundles, dispelBundle, dispellableBundles, DISPEL_MAGIC_TEXT } from '../systems/mysticism.js';   // S27; X5 the soul trap's kill intercept; DR1: X10's bundle picker, in this host too
+import { soulLeftToHome } from '../systems/soulHome.js';   // a held foe's soul: the home fills the gem, where it holds the rules
 import { preloadTradeArt } from '../ui/native/nativeTrade.js';   // DR1: X7's Identify window - the SPELL's, castable underground
 import { createTradeWindow, tradeDoorReady } from '../ui/tradeDoor.js';   // the enhanced/native fork, same law as ui/inventoryDoor.js
-import { identifySpellPass, identifiedTallyText, notEnoughSpellPointsText } from '../systems/tradeModes.js';   // DR1: DoModeAction's spell arm (:954-995)
+import { identifiedTallyText, notEnoughSpellPointsText } from '../systems/tradeModes.js';   // DR1: DoModeAction's spell arm (:954-995)
 import { isEquipped } from '../systems/equip.js';   // DR1: FilterLocalItems' `!item.IsEquipped` (:693); PARTY-LOOT: a claimed piece taken back off
 import { totalGoldAmount } from '../systems/court.js';   // DR1: the trade screen's gold strip - AUDIT 58: PlayerEntity.GetGoldAmount (:1313-1316), coins PLUS letters
 import { isAzurasStarEquipped, registerFoeDoor } from '../systems/artifactEffects.js';   // V3: the Star's kill capture; AUDIT PSCALE1 DOORS-2: Namira's reflection through this pool's door
@@ -3431,12 +3434,11 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
           surfacePlayer();
           return false;
         }
-        const pass = identifySpellPass(staged, chance, Math.random);
-        for (const it of pass.identified) it.isIdentified = true;
+        const pass = identifyCast(staged, chance);
         if (pass.spendMagicka) {
           playerEntity.magicka = Math.max(0, (playerEntity.magicka ?? 0) - cost);
         }
-        hudText.add(identifiedTallyText(pass.successCount, pass.total));
+        if (pass.said) hudText.add(identifiedTallyText(pass.successCount, pass.total));
         surfacePlayer();
         return true;
       },
@@ -3558,7 +3560,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         selectedIndex: lastCreateItemIndex(),   // the static (:29)
         onPick: (i) => {
           setLastCreateItemIndex(i);
-          const made = grantCreatedItem(playerEntity, i, {
+          const made = conjurePicked(playerEntity, i, {
             gender: playerEntity.gender ?? 'male',
             nowMinutes: Math.floor(classicMinutesRef.value),
             rounds: rounds ?? 0,
@@ -5745,8 +5747,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // STRIKE-SHARED: MY SOUL TRAP WAS ON IT AS IT FELL - the soul is mine to roll for, into my own pack, as
     // EnemyEntity.AttemptSoulTrap rolls it at the kill (the gate court's own arm, WBX7), with no tether: the foe fell on
     // its runner's machine. Once, and only on a foe I sent a trap to - the name alone fills no gem of mine unasked - or
-    // on a foe the game server runs, which lays my cast's trap there and names me itself.
-    if (r.d === 1 && !f.dead && r.j !== undefined && (f._trapSent || (f._ownFrom ?? _foesFrom) === GS_FOE_OWNER) && r.j === (opts.selfId?.() ?? null)) {
+    // on a foe the game server runs, which rolls my trap there (`q` 100 or 0); where my home holds the rules, it fills the gem.
+    if (r.d === 1 && !f.dead && r.j !== undefined && (f._trapSent || (f._ownFrom ?? _foesFrom) === GS_FOE_OWNER) && r.j === (opts.selfId?.() ?? null) && !soulLeftToHome((f._ownFrom ?? _foesFrom) === GS_FOE_OWNER)) {
       f._trapSent = false;
       const res = attemptSoulTrap({ activeEffects: [{ kind: 'soulTrap', chance: r.q }] }, f.mobileType, playerEntity.items ?? [], Math.random());
       if (res.alert && SOUL_TRAP_TEXT[res.alert]) hudText.add(SOUL_TRAP_TEXT[res.alert]);

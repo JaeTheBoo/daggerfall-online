@@ -4,7 +4,7 @@
 // and the home keeps only the ones the act may change. A relay with no judge refuses every act and boots nothing.
 import { ACTS_PER_MINUTE, ACT_MARK_RE, JUDGE_WAIT_MS, JUDGE_KEY_HEADER, JUDGE_PATH, JOURNEY_MINUTES_MOST, actValid, actSetOf, actFrameMax } from '../../src/net/realm/actKinds.js';
 import { GOLD_CHANGE_MOST } from '../../src/net/realm/homeChange.js';
-import { craftKind } from '../../src/net/realm/actKinds.js';
+import { craftKind, piecesAnswered } from '../../src/net/realm/actKinds.js';
 import { craftAnswerOk } from '../../src/net/realm/craftBook.js';
 import { lawArgs, lawKind, lawAnswerOf } from './homeLaw.js';
 import { enchantArgs } from './homeEnchant.js';
@@ -54,8 +54,8 @@ export async function askJudge(env, id, k, a, text) {
     // a gold answer or a journey's minutes outside their bounds are no answer: the judge is not believed at all
     if (!set || (out.own !== undefined && !goldAnswerOk(out.own)) || (out.hm !== undefined && !minutesOk(out.hm)))
       return { ok: false, why: 'judge' };
-    // a craft's pieces as the judge moved them, and only a craft's (craftBook.js)
-    if (out.pc !== undefined && !(craftKind(k) && craftAnswerOk(out.pc))) return { ok: false, why: 'judge' };
+    // a craft's pieces as the judge moved them, and only an act's that moves pieces (craftBook.js)
+    if (out.pc !== undefined && !(piecesAnswered(k) && craftAnswerOk(out.pc))) return { ok: false, why: 'judge' };
     const pc = out.pc !== undefined ? { pc: out.pc } : {};
     const report = out.report && typeof out.report === 'object' && !Array.isArray(out.report) ? { report: out.report } : {};
     const hm = out.hm !== undefined ? { hm: out.hm } : {};

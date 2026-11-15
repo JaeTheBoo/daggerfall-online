@@ -54,7 +54,8 @@
 //    modes onto their own three records.
 
 import { calculateCost, calculateTradePrice, essentialPrice } from './shopStock.js'; // ESSENTIALS-HALF: online, a potion costs half
-import { GOLD_PIECE_WEIGHT_KG, isEnchanted } from './inventory.js';
+import { GOLD_PIECE_WEIGHT_KG } from './inventory.js';
+import { itemIsIdentified } from './item/itemKnown.js';   // a leaf, so the character's home reads it without this window
 import { calculateItemRepairCost, repairRefusal } from './repairService.js';
 import { itemValueOf, conditionPercentage, isAmmunition } from './item/itemTemplates.js';
 import { plateMetal } from './armorMaterials.js'; // DAEDRIC-SALE: a plate piece's metal, one decode
@@ -144,7 +145,7 @@ export const IDENTIFY_COST_MULTIPLIER = 25;
  *  destination was a null and the mode could not be opened; X7 opened
  *  it, so the derivation had to be right first. Both paths run at
  *  worldModes.js:"function commitTrade" now (commitTrade) - the paid service and the spell. */
-export const itemIsIdentified = (item) => !isEnchanted(item) || item?.isIdentified === true;
+export { itemIsIdentified };
 
 /** FormulaHelper.CalculateItemIdentifyCost (:1935-1955). FREE on the
  *  Witches Festival, and the guild discount applies after the shift.

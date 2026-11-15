@@ -75,6 +75,9 @@ import { giftsStamped } from './homeGifts.js';
 import { estateStamped } from './homeEstate.js';
 import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsTribute } from './homeSpoils.js';
 import { spoilKillsTold } from './homeEarned.js';
+import { servedPiecesLaid, servedPiecesCaught } from './homeServedPieces.js';
+import { identifiedHeld } from './homeIdentified.js';
+import { SERVED_PIECE_KINDS } from '../../src/net/realm/servedPieceLaw.js';
 import { lostAsked } from './homeLost.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
 import { questStepsDone, questBookOf, questSeated, questRegarded } from '../../src/net/realm/questBook.js';
@@ -2017,6 +2020,8 @@ export class Character {
       let wear = null;
       /** @type {any[]} each death's toll and each Resurrect's give-back, a change of its own */
       const tolls = [];
+      /** @type {any[]} what the game server rolled that lays a piece in the save (homeServedPieces.js) */
+      const made = [];
       this._readNow(h);
       for (const ev of fresh) {
         // a use from a seat that no longer reads the record, a join, a leave and a pupil state move no value
@@ -2043,6 +2048,7 @@ export class Character {
           if (ev.k === 'beside' && Number.isSafeInteger(ev.t)) killed.push(ev.t);
           // a death the server called costs the purse the home holds at once, and a raise it heard gives that back
           if (ev.k === 'death' || ev.k === 'raised') tolls.push(this._deathToll(h, o, ev.k, c));
+          if (SERVED_PIECE_KINDS.includes(ev.k)) made.push(ev);
         }
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
@@ -2059,6 +2065,7 @@ export class Character {
       if (lawEventsKept(h, fresh)) await this._keep();
       if (wear) this._wornLaid(h, wear.worn);
       spoilKillsTold(this, h, heard, claimModeNow(this.env));
+      if (made.length) await servedPiecesLaid(this, h, made, claimModeNow(this.env));
       o.pc += c;
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
       // the page says what of the coin its Tributes paid
@@ -2311,6 +2318,9 @@ export class Character {
     else this.stoneSaid = null;
     const packed = heldSave ? this._packed(h, paged, heldSave, mode, m.n) : null;
     if (packed) caught.moved = true;
+    // a piece known with no identification the server judged or rolled is known no more (homeIdentified.js)
+    const unknown = heldSave ? identifiedHeld(this, h, paged, heldSave, mode) : null;
+    if (unknown) caught.moved = true;
     this._anchorSeen(h, paged);
     const fields = caught.uses ? { ...this._fieldsOf(h), skillUses: caught.uses } : this._fieldsOf(h);
     const nightWas = heldOf(h.heldClock)?.night;
@@ -2338,11 +2348,12 @@ export class Character {
     h.stuck = null;
     await this._keep(true);
     // a copy stored before its save would say a use is in the save that is not; one left behind reads right (_load)
-    if (measured || cut || packed?.cut) await this._keepOwn();
+    if (measured || cut || packed?.cut || unknown) await this._keepOwn();
     const told = Object.keys(merged.told).length ? { set: merged.told } : {};
     this._tellOne(ws, { t: 'ckd', n: m.n, ...told, ...(caught.own ? { own: caught.own } : {}), ...this._told(h) });
     if (cut) this._tell({ t: 'own', ...cut });
     if (packed?.cut) this._tell({ t: 'own', ...packed.cut });
+    if (unknown) this._tell({ t: 'own', ...unknown });
     if (rested) this._tell({ t: 'own', ...rested });
     if (rested) await this._keepOwn();
     // a room is judging this character's steps: its pace is read again off the save that just came
@@ -2396,6 +2407,7 @@ export class Character {
     const from = Number.isSafeInteger(ca) ? /** @type {number} */ (ca) : o.tn;
     const after = changesAfter(o.tl, from);
     for (const c of after) placeChange(paged, c, SERVER_SKILL_SLOTS);
+    servedPiecesCaught(paged, after);
     this._heard(h, from);
     this._practised(h, o, paged);
     const uses = this._usesHeld(h);

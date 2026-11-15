@@ -4,6 +4,7 @@
 // A missile flies on the room's flight core (spellFlight.js), which hands each landing back here (`landAt`, `foeLandAt`).
 import { calculateCastCost, castSchool } from '../../src/systems/spellcost.js';
 import { applySpell, isSpellReflectionEffect, isComprehendLanguages, rollDuration, chanceValue } from '../../src/systems/effects.js';
+import { isCreateItem, isIdentifyEffect } from '../../src/systems/effects.js';
 import { tellSpellLanded, schoolMult } from '../../src/systems/spell/spellPower.js';
 import { dice100 } from '../../src/combat/formulas.js';
 import { near } from '../../src/systems/loot/lootPowers.js';
@@ -30,7 +31,8 @@ import { bookKey, carriedSpell } from './spellBook.js';
 import { asSeat } from './seatRolls.js';
 import { usedItem, liveTrap } from './itemSpells.js';
 import { VIT_ALLY_M } from './seatVitals.js';
-import { tallyCast, noteChallenge } from './seatEvents.js';
+import { tallyCast, noteChallenge, tellSoul } from './seatEvents.js';
+import { DWARVEN_DRAGON_ID } from '../../src/characters/dwarvenDragonId.js';
 import { SeatMagic, SPELL_WORD } from './seatMagic.js';
 
 /** The quickest one cast follows another: the cast's recovery at the fastest cast speed. */
@@ -314,6 +316,10 @@ export class RoomSpells {
    */
   _self(seat, s, spell, level, nowMs) {
     for (const e of spell.effects ?? []) {
+      // a Create Item the server saw land is one piece its seat may pick, for the rounds its page's picker reads
+      if (e && isCreateItem(e)) (s.conj ??= []).push(Math.max(0, rollDuration(e, level) - 1));
+      // and an Identify one pass over the pieces its page stages, at the chance the cast froze
+      if (e && isIdentifyEffect(e)) (s.idfy ??= []).push(chanceValue(e, level));
       if (e && isComprehendLanguages(e)) this._tongue(seat, s, e, level, nowMs);
       if (!e || !isSpellReflectionEffect(e)) continue;
       const rounds = rollDuration(e, level);
@@ -321,6 +327,21 @@ export class RoomSpells {
       renew(s.mirror, rounds, nowMs, () => savedEntry(seat.sheet, 'spellReflection', nowMs, this.book, true) ?? { chance: ownWardChance(seat.sheet, spell, e, level), until: -Infinity });
     }
     return { landed: 0 };
+  }
+
+  /**
+   * One Create Item the seat cast and has not picked yet (`_self`), taken: its rounds, or null for none.
+   * @param {any} seat @returns {number | null}
+   */
+  conjureTaken(seat) {
+    const conj = this.seats.get(casterKeyOf(seat))?.conj;
+    return conj?.length ? conj.shift() : null;
+  }
+
+  /** One Identify the seat cast and has not used yet (`_self`), taken: its chance, or null for none. @param {any} seat */
+  identifyTaken(seat) {
+    const idfy = this.seats.get(casterKeyOf(seat))?.idfy;
+    return idfy?.length ? idfy.shift() : null;
   }
 
   /**
@@ -525,13 +546,19 @@ export class RoomSpells {
   }
 
   /**
-   * Whose Soul Trap `foe` held as it fell, and its chance, for its record's `j` and `q` (foes.js `_record`): the
-   * seat whose spell laid it, whoever struck the last blow. That seat's client rolls the trap against its own pack.
+   * Whose Soul Trap `foe` held as it fell, for its record's `j` and `q` (foes.js `_record`): the seat whose spell laid
+   * it, whoever struck the last blow. The trap is rolled here, at the kill, against the chance its cast froze
+   * (mysticism.js attemptSoulTrap), and `q` carries the roll settled: 100 taken, 0 failed, so a page that fills its
+   * own gem fills it by this roll. The trapper's home hears it and fills the gem it holds (homeServedPieces.js).
    */
   fell(foe) {
     const trap = liveTrap(foe.entity);
     foe.trapBy = (trap && this.traps.get(trap)) ?? null;
-    foe.trapQ = foe.trapBy ? Math.max(0, Math.min(100, Math.trunc(Number(trap.chance) || 0))) : 0;
+    if (!foe.trapBy) return void (foe.trapQ = 0);
+    const chance = Math.max(0, Math.min(100, Math.trunc(Number(trap.chance) || 0)));
+    const ok = foe.t !== DWARVEN_DRAGON_ID && Math.floor(this.room.rolls() * 100) < chance;
+    foe.trapQ = ok ? 100 : 0;
+    tellSoul(foe.trapBy, foe, ok);
   }
 
   /**

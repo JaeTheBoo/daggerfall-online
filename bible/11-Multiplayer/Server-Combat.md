@@ -1309,11 +1309,31 @@ condition in the record or as granted and drops `DURABILITY_LOSS_ON_USE` a use, 
 
 **Soul Trap.** A seat's Soul Trap lands on the server's foe by a cast or a strike. When it is laid anew
 (`trapActive`), the server notes the seat whose spell laid it (`RoomSpells.traps`). A second trap renews the first
-and keeps its caster, as the effect does. When the foe dies with a live trap on it, `fell` names that seat and the
-trap's chance. The foe's record carries them as `j`, the seat's relay id, and `q`, for `KILLED_BY_MS`, as it carries
-the killer (`v`). The client `j` names rolls the soul against its own pack (`attemptSoulTrap`), as for a party
-member's trap: an empty gem fills, Azura's Star first, or it says it has none. No other client fills a gem. The soul
-is the trapper's whoever struck, as `EnemyEntity.cs` has it.
+and keeps its caster, as the effect does. When the foe dies with a live trap on it, `fell` rolls the trap against
+the chance its cast froze, as `EnemyEntity.cs` rolls it at the kill; a Dwarven Dragon has no soul. The foe's record
+names the trapper as `j`, the seat's relay id, and the roll settled as `q` (100 taken, 0 failed), for `KILLED_BY_MS`,
+as it carries the killer (`v`). The soul is the trapper's whoever struck.
+
+The server tells the trapper's home a `soul` event (`tellSoul`). Where the home holds the rules (`claims` `log` or
+`on`), it fills the first empty gem of the save it holds, Azura's Star first (`server/src/homeServedPieces.js`). It
+tells the gem as a numbered change and says the result (`served`), which the page shows. A checkpoint the page took
+before it heard the change is read with the gem laid. The page fills no gem of its own for such a foe
+(`src/systems/soulHome.js`), and a gem it fills is a change of power, put back. With no such home, the client `j`
+names fills its own gem by the settled roll (`attemptSoulTrap`), or says it has none. No other client fills a gem.
+
+**Create Item.** A self cast of Create Item that lands on the server owes its seat one piece, for the rounds the
+server rolled (`RoomSpells.conjureTaken`). The page's picker sends its row as a `ci` deed (`src/systems/createItemAsk.js`
+`conjurePicked`), which spends one owed piece and tells the seat's home a `conj` event. A deed with nothing owed does
+nothing. The home mints the piece as the picker mints it (`createTempItem`), at the save's classic minute, under an id
+of its own. It tells the piece as a numbered change that adds it, and the page lays it and says it. Where no game
+server runs the room, or the home holds no rules, the page mints the piece itself.
+
+**Identify.** A self cast of Identify that lands on the server owes its seat one pass, at the chance the cast froze
+(`RoomSpells.identifyTaken`). The trade window sends the staged pieces' ids as an `id` deed
+(`src/systems/identifyAsk.js` `identifyCast`), which spends the pass and rolls each piece on the room's dice. The seat's
+home hears an `idfy` event naming the pieces and the ones the roll took. It marks those known on the save it holds,
+tells them as a numbered change, and says the tally (`served`), which the page shows. A deed with nothing owed does
+nothing. Where no game server runs the room, or the home holds no rules, the page rolls the pass itself.
 
 **The client.** `src/scenes/gsMagicHost.js` is wired by `gsShadowHost.js`, so no host grows. While the server runs
 the room's foes, it opens `src/systems/servedCasts.js` to the cast engine (`src/scenes/hostMagic.js`):
@@ -2214,7 +2234,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `hello` | up | adds `id`, the player's relay id, so a foe's target names this seat, and `pass`, the relay's pass for that id in this room (`gp`), when the page has it. Adds `sheet`: `sk` the skills of the weapon in hand, HandToHand, CriticalStrike and Dodging, `st` Strength, Agility and Luck, `w` the weapon in hand as [template, material] (absent for a bare hand). The server reads it only for a seat with no record, and only where it is weaker than the raised sheet. A malformed one is no claim. `vt` 1: this client reports its health (A seat's vitals). |
 | `welcome` | down | adds `id`, the relay id the seat answers to, or null when it answers to none. Adds `foes: true` when the server runs this room's foes. With it comes `loot`, the dungeon's key (`dungeon:<locationId>`): the server owns this room's loot. `lb` is 1 when the server rolls this seat a bonus there: a realm character whose record's read answered or is still coming. `vt` 1 when the server counts this seat's health. |
 | `stats` | down | `stats`, the motor stats the seat's body runs on from now: a record read after the welcome (Waiting for the record). |
-| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's chance, for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. A live foe that is not hostile carries `pc` 1: a passive one from its build, and one a language check or a spell calmed. |
+| `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's roll settled (100 taken, 0 failed), for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. A live foe that is not hostile carries `pc` 1: a passive one from its build, and one a language check or a spell calmed. |
 | `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. `q`, 1 to 65535, is the swing's number, which the verdict says back. `w`, `u` or `bh` name the piece the swing struck with (The hand's piece). `sw`, `oh`, `tc` and `tu` are the swing's terms, and `wy` says why a number is told, with `fl` 1 for a fall and `qk` 1 for a quest's kill. The server refuses a `hit` of kind arrow or spell. |
 | `blow` | down | the verdict on a `hit` or on a shot's shaft, to its seat alone: `i` (and `xs`) the foe, `d` the damage that reached its health, `no` 1 for a blow refused, `pz` 1 for a dose spent, and the hit's `q` or the shot's number `sh`. The client leaves a malformed one unplayed (`readGsBlow`). |
 | `files` | down | `gf`, the mark of the server's copy of each game file a dungeon is built from (`GS_MARKED_FILES`), each `[name, mark]`: the first sixteen hex digits of the file's SHA-256 (`fileMarksOf`). Sent after the welcome of a room built from the game's files. |
@@ -2535,7 +2555,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A spell's `hit` | None | **Departure.** Refused: a spell lands from its `cast` alone. |
 | A weapon's strike spell | `CastWhenStrikes.cs`: a hit that deals damage casts the weapon's spell on its target, saves rolled, and the weapon loses 10 | Kept, on the server's foe, from the record's weapon: the piece a melee blow names, else the right hand's, and the named bow for a shot. **Departure.** A weapon the record does not hold casts nothing. |
 | An item's spell | `CastWhenUsed.cs`: a use casts the spell free and the item loses 10; a broken one casts nothing | Kept: the `cast` names the piece, and the server lands its spell free. One on its user lands on the client, and its heal or Shield is credited to the count. **Departure.** The record, or the room's grant since, must hold the piece with that spell. Its uses come off a meter from the piece's condition there that refuses nothing, and the piece does not wear. |
-| Soul Trap | `SoulTrap.cs`, `EnemyEntity.cs`: the trap is rolled when the foe dies, whoever struck, and fills its caster's gem | Kept: the server names the trapper and its chance on the dead foe's record, and that client rolls the trap against its own pack. **Departure.** No trap holds a foe at 1 health for want of a gem: the server's foe dies, and the client says it has no empty gem. |
+| Soul Trap | `SoulTrap.cs`, `EnemyEntity.cs`: the trap is rolled when the foe dies, whoever struck, and fills its caster's gem | Kept: the server rolls the trap at the kill and the trapper's home fills its gem; with no home, the record's settled roll fills the client's own. **Departure.** No trap holds a foe at 1 health for want of a gem: the server's foe dies, and the client says it has no empty gem. |
 | A foe's cast | `EnemyMotor.cs` `DoTouchSpell` and `CanCastRangedSpell` | Kept: the client's `EnemyCaster`, deciding on the server, its cost priced from the seat's sheet as a client prices it from its player. |
 | A foe's touch | `DaggerfallMissile.cs` `DoTouch`, a sphere cast | Kept: the server casts it at the seat's capsule. The client flies a foe's touch as a short missile. |
 | A foe's area | `DoAreaOfEffect` on every entity in the sphere | Kept: it lands on each seat and each other foe in it, under the wall rule above. |

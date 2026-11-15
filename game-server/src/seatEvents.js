@@ -521,3 +521,10 @@ export function tellRaised(/** @type {any} */ seat) {
   const e = seat?.events;
   if (e) e.onEvent({ ci: seat.ci, k: 'raised' });
 }
+
+/** The seat's Soul Trap on foe `f` was rolled as it fell: `ok` a soul of its kind taken, which the home lays in a gem. */
+export function tellSoul(/** @type {any} */ seat, /** @type {any} */ f, /** @type {boolean} */ ok) {
+  const e = seat?.events;
+  const t = Number.isInteger(f?.t) && f.t >= 0 ? f.t : -1;
+  if (e && t >= 0) e.onEvent({ ci: seat.ci, k: 'soul', t, ok: ok ? 1 : 0 });
+}
