@@ -12469,6 +12469,816 @@
   "tr": "8d20912f660f",
   "by": "claude-in-session"
  },
+ "dungeon.heart.cache": {
+  "en": "85a6a2694141",
+  "tr": "af0eeb3047f5",
+  "by": "claude-in-session"
+ },
+ "dungeon.heart.holds": {
+  "en": "7a64186a15c5",
+  "tr": "4f0e41fdf4d0",
+  "by": "claude-in-session"
+ },
+ "dungeon.heart.opened": {
+  "en": "de5c251463d2",
+  "tr": "7c77b1479412",
+  "by": "claude-in-session"
+ },
+ "dungeon.heart.returned": {
+  "en": "c263f32a3799",
+  "tr": "8fe3249bca18",
+  "by": "claude-in-session"
+ },
+ "dungeon.heart.sealed": {
+  "en": "3c20d58d7655",
+  "tr": "28bf4ff8429e",
+  "by": "claude-in-session"
+ },
+ "dungeon.heart.stone": {
+  "en": "465fd2f38fa4",
+  "tr": "fd1467406020",
+  "by": "claude-in-session"
+ },
+ "dungeon.heart.stoneHint": {
+  "en": "e8b7efa303b5",
+  "tr": "e69dfb22c076",
+  "by": "claude-in-session"
+ },
+ "dungeon.heart.wonBefore": {
+  "en": "4e78dcbc11fb",
+  "tr": "b0225d8135bf",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.barbarianStronghold.antlers": {
+  "en": "216d0c247204",
+  "tr": "7e975c9330de",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.barbarianStronghold.clans": {
+  "en": "8b32a75affb5",
+  "tr": "9c6d81087495",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.barbarianStronghold.feasts": {
+  "en": "573441e4e971",
+  "tr": "e223aacab9cb",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.barbarianStronghold.furs": {
+  "en": "b4106d1c6055",
+  "tr": "4d4c1df9ee6a",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.barbarianStronghold.war": {
+  "en": "f3c59920b109",
+  "tr": "2625908ccba0",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.barbarianStronghold.wolves": {
+  "en": "f9ddd07645ea",
+  "tr": "f73cecbf08fa",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.cemetery.graves": {
+  "en": "a5e87ccf8b65",
+  "tr": "f1171a57ac11",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.cemetery.lanterns": {
+  "en": "c1c725d3da63",
+  "tr": "d9b1a4034e77",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.cemetery.mourners": {
+  "en": "c8e1fddd0766",
+  "tr": "0946159622cb",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.cemetery.rest": {
+  "en": "b79e5f48220d",
+  "tr": "58315ef16f8c",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.cemetery.tears": {
+  "en": "19cf4a301984",
+  "tr": "0833ea5a54fc",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.cemetery.yews": {
+  "en": "34c91ebeb5cd",
+  "tr": "cd6557eed070",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.coven.hags": {
+  "en": "fcfa67671e76",
+  "tr": "0e5a7cdd2248",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.coven.hemlock": {
+  "en": "efa1213b4a47",
+  "tr": "1e387186e797",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.coven.moonlight": {
+  "en": "f61a85a3123e",
+  "tr": "7b0859e569ed",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.coven.thorns": {
+  "en": "7ae2a0cd241e",
+  "tr": "c12fda80f1bd",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.coven.veils": {
+  "en": "77918b729b8d",
+  "tr": "f13d38f26248",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.coven.whispers": {
+  "en": "6b5ca3c3b744",
+  "tr": "864421467d6b",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.crypt.ash": {
+  "en": "1273827574a8",
+  "tr": "56030e8f838d",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.crypt.bones": {
+  "en": "58fad162b74c",
+  "tr": "0a0bc549af4b",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.crypt.dust": {
+  "en": "f596e6062c48",
+  "tr": "e040e9b90ec4",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.crypt.seals": {
+  "en": "0cdf5cb18950",
+  "tr": "98d340af233a",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.crypt.shadows": {
+  "en": "446d99fcaae5",
+  "tr": "627220894b67",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.crypt.silence": {
+  "en": "0d18b4610c43",
+  "tr": "384a864842d3",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.desecratedTemple.blasphemy": {
+  "en": "0905eae63cbc",
+  "tr": "f0c73fd35e07",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.desecratedTemple.defilement": {
+  "en": "0319449e6227",
+  "tr": "ce792187ac09",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.desecratedTemple.penance": {
+  "en": "f46a53a994cb",
+  "tr": "24f28d128f97",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.desecratedTemple.ruin": {
+  "en": "c6e31145c428",
+  "tr": "ca08e0c65626",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.desecratedTemple.shadows": {
+  "en": "446d99fcaae5",
+  "tr": "627220894b67",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.desecratedTemple.sorrow": {
+  "en": "19b311a2aa79",
+  "tr": "cc7370aa1833",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.dragonsDen.cinders": {
+  "en": "903d70a2cad0",
+  "tr": "543a2a51a54c",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.dragonsDen.embers": {
+  "en": "f95951bd6069",
+  "tr": "ec053cf04489",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.dragonsDen.flame": {
+  "en": "245eb6d90c4a",
+  "tr": "dbda5495fbb5",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.dragonsDen.gold": {
+  "en": "c57604db5869",
+  "tr": "b4c25106e345",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.dragonsDen.scales": {
+  "en": "0b414bdcb7b9",
+  "tr": "b63d5d5302fd",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.dragonsDen.smoke": {
+  "en": "028f2cb637bd",
+  "tr": "142e400ccfcd",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.enter": {
+  "en": "a36dcf78f343",
+  "tr": "e6b7daebfe7d",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.entrance": {
+  "en": "d1e3a4918aaa",
+  "tr": "1f6cd222f0fa",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.giantStronghold.bones": {
+  "en": "58fad162b74c",
+  "tr": "0a0bc549af4b",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.giantStronghold.boulders": {
+  "en": "86535e393090",
+  "tr": "eeeb79d3bce7",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.giantStronghold.clubs": {
+  "en": "1be893ca34c5",
+  "tr": "e6c28092bff2",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.giantStronghold.giants": {
+  "en": "97c1dd4dbe26",
+  "tr": "f8b41a9553b8",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.giantStronghold.hides": {
+  "en": "2edf6ea17fd7",
+  "tr": "0e46b6140dbb",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.giantStronghold.thunder": {
+  "en": "134e9305305a",
+  "tr": "4aa778e560dd",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.harpyNest.carrion": {
+  "en": "9dd24d5e54de",
+  "tr": "cc59d4b83ee2",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.harpyNest.feathers": {
+  "en": "5bdb7fa2223d",
+  "tr": "a80484beea07",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.harpyNest.nests": {
+  "en": "fe9355f0b2fa",
+  "tr": "f8df9f7bf79f",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.harpyNest.screeches": {
+  "en": "02146053d271",
+  "tr": "cdad3ceb0c46",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.harpyNest.talons": {
+  "en": "b0ca5a1e6fe4",
+  "tr": "e81aed901cab",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.harpyNest.winds": {
+  "en": "ea9e098212e0",
+  "tr": "b5cda5494581",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.humanStronghold.arms": {
+  "en": "047072f53ca8",
+  "tr": "5c31be9f2a5c",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.humanStronghold.banners": {
+  "en": "b64085ed689f",
+  "tr": "354fd1e16116",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.humanStronghold.captains": {
+  "en": "3c6ecf7f15be",
+  "tr": "42755b2c5c33",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.humanStronghold.guards": {
+  "en": "67de3c63a9bd",
+  "tr": "28a22f1b0db9",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.humanStronghold.spears": {
+  "en": "ee200b3d8ae2",
+  "tr": "1fa9c879276e",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.humanStronghold.stone": {
+  "en": "029690b00bcd",
+  "tr": "1b9d8a82cf94",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.laboratory.alchemy": {
+  "en": "ae436cd86487",
+  "tr": "423ff7d4023b",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.laboratory.brass": {
+  "en": "601f6786f167",
+  "tr": "d4cef1b4bbb9",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.laboratory.fumes": {
+  "en": "0ef9aecfa0cb",
+  "tr": "dc17632adec4",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.laboratory.glass": {
+  "en": "745b5a481804",
+  "tr": "952621dacd65",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.laboratory.retorts": {
+  "en": "5d05c85572f1",
+  "tr": "1fccfabba143",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.laboratory.sigils": {
+  "en": "9495787c0b2e",
+  "tr": "828438748a5a",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.mine.copper": {
+  "en": "392696b69184",
+  "tr": "fa3d48a15825",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.mine.gems": {
+  "en": "029041565efb",
+  "tr": "b8f5937fa69b",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.mine.ore": {
+  "en": "fc36b77a2afe",
+  "tr": "d980c200e310",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.mine.rubble": {
+  "en": "7bdb09781a3f",
+  "tr": "c0e7ea2c2916",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.mine.shafts": {
+  "en": "2ab67dad3c76",
+  "tr": "0df3bff2e4bf",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.mine.timbers": {
+  "en": "e47cf0a47bf5",
+  "tr": "4d555cc25bea",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.name": {
+  "en": "7ad40bebd391",
+  "tr": "0b5e33cfe5ea",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.naturalCave.bats": {
+  "en": "4ffae2ebb579",
+  "tr": "64e6f88acbed",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.naturalCave.dripstone": {
+  "en": "6ed1f9277a07",
+  "tr": "2925d3181e1f",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.naturalCave.echoes": {
+  "en": "0e141105cc27",
+  "tr": "ccfc99b4cd05",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.naturalCave.frost": {
+  "en": "6032a672e309",
+  "tr": "095b65ca7b5d",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.naturalCave.moss": {
+  "en": "752fbb365785",
+  "tr": "2773d1e0781b",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.naturalCave.roots": {
+  "en": "4d78ec7d1178",
+  "tr": "04c433203c01",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.normal.chamber": {
+  "en": "e6ab5c4f1c37",
+  "tr": "faf2481d5a05",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.normal.cloister": {
+  "en": "ecd373c9f27c",
+  "tr": "8fbb63c2c361",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.normal.crossing": {
+  "en": "606e4664f28e",
+  "tr": "55d388564f9f",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.normal.gallery": {
+  "en": "9c30a3485a58",
+  "tr": "55ff234628a5",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.normal.hall": {
+  "en": "a3b092bbf0db",
+  "tr": "985259baa04c",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.normal.passage": {
+  "en": "9e4ccf3ab7dc",
+  "tr": "c900f744d9c6",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.normal.stair": {
+  "en": "d311e28a9221",
+  "tr": "a32c87b2dc9f",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.normal.undercroft": {
+  "en": "2814a07fe430",
+  "tr": "21971185a0a2",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.normal.vault": {
+  "en": "fb46e3745fd3",
+  "tr": "ef6b09554c50",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.normal.warren": {
+  "en": "f4c01a41f3e7",
+  "tr": "5281a4d08681",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.orcStronghold.blood": {
+  "en": "24652e28b940",
+  "tr": "13f9acd19f2e",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.orcStronghold.iron": {
+  "en": "8564fe3b4b67",
+  "tr": "b8d2cd698e70",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.orcStronghold.raiders": {
+  "en": "a587acd7c961",
+  "tr": "100aa59d971a",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.orcStronghold.skulls": {
+  "en": "c785d2089f59",
+  "tr": "9524e18dffbb",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.orcStronghold.smoke": {
+  "en": "028f2cb637bd",
+  "tr": "142e400ccfcd",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.orcStronghold.tusks": {
+  "en": "650d83b1bb60",
+  "tr": "306a4350f896",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.prison.chains": {
+  "en": "2b8130803271",
+  "tr": "b2830511ad18",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.prison.damp": {
+  "en": "ff04c5a40ed1",
+  "tr": "3577c3c8cb55",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.prison.debtors": {
+  "en": "685bc7023f33",
+  "tr": "0607af68f667",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.prison.rust": {
+  "en": "e2ae20d9ae7f",
+  "tr": "b22591e58ad6",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.prison.shackles": {
+  "en": "9a81db48a5e0",
+  "tr": "bc48355af7d2",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.prison.wardens": {
+  "en": "e4fc3c4acb67",
+  "tr": "9a94ac43d6f4",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.quest.chancel": {
+  "en": "91bc49660fc3",
+  "tr": "6d77294dfed4",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.quest.court": {
+  "en": "65dfd1c042b3",
+  "tr": "84f025800edc",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.quest.keep": {
+  "en": "466fc492747c",
+  "tr": "3a6519b7cefd",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.quest.sanctum": {
+  "en": "665b3810c6ec",
+  "tr": "fdd5ba213a33",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.ruinedCastle.ages": {
+  "en": "31ac1df6b78d",
+  "tr": "444dff3823c8",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.ruinedCastle.crowns": {
+  "en": "769c17fa9353",
+  "tr": "9dd2c6ff07be",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.ruinedCastle.ivy": {
+  "en": "f3742ddc65dd",
+  "tr": "754e782d9993",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.ruinedCastle.lords": {
+  "en": "ee7acf27debb",
+  "tr": "3963b3085d0e",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.ruinedCastle.pennants": {
+  "en": "97cf171afb1d",
+  "tr": "50554718ac47",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.ruinedCastle.rubble": {
+  "en": "7bdb09781a3f",
+  "tr": "c0e7ea2c2916",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.scorpionNest.burrows": {
+  "en": "ff09525fa62d",
+  "tr": "0d9c6bcb8b15",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.scorpionNest.chitin": {
+  "en": "8a2f4b2b3d66",
+  "tr": "f39b1518f981",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.scorpionNest.dunes": {
+  "en": "19df5eba45aa",
+  "tr": "c86de32de2d2",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.scorpionNest.sand": {
+  "en": "b36fbc6e8df6",
+  "tr": "9b9a347f0e43",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.scorpionNest.stings": {
+  "en": "51ceb25a102c",
+  "tr": "c7b6f99c0885",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.scorpionNest.venom": {
+  "en": "ac41b9c84502",
+  "tr": "2369e80805a0",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.spiderNest.darkness": {
+  "en": "33a95938e362",
+  "tr": "35b238ae2c53",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.spiderNest.eggs": {
+  "en": "2d52658f23e1",
+  "tr": "385df3f6b5cb",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.spiderNest.husks": {
+  "en": "a9dc88e33ecf",
+  "tr": "f18ca2a7c293",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.spiderNest.silk": {
+  "en": "b9ccbc4571cb",
+  "tr": "4014d2f60347",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.spiderNest.venom": {
+  "en": "ac41b9c84502",
+  "tr": "2369e80805a0",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.spiderNest.webs": {
+  "en": "742881b142c4",
+  "tr": "ba3088456fea",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.tomb.boneyard": {
+  "en": "95d2a3dc2c6e",
+  "tr": "6ea472fcb50e",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.tomb.catacomb": {
+  "en": "7612be290582",
+  "tr": "152713418582",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.tomb.mausoleum": {
+  "en": "d8e4c1b9aeae",
+  "tr": "d8e4c1b9aeae",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.tomb.ossuary": {
+  "en": "24182286e48c",
+  "tr": "634a1d866f8a",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.vampireHaunt.blood": {
+  "en": "24652e28b940",
+  "tr": "13f9acd19f2e",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.vampireHaunt.coffins": {
+  "en": "17ef1800abc6",
+  "tr": "ece54a095692",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.vampireHaunt.midnight": {
+  "en": "558287ddcc35",
+  "tr": "d8d8d270d53d",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.vampireHaunt.pallor": {
+  "en": "9b49871cb97b",
+  "tr": "d57dbef13ca9",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.vampireHaunt.thirst": {
+  "en": "5282dc904aa5",
+  "tr": "84e411c9c448",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.vampireHaunt.velvet": {
+  "en": "50c8e9195e5e",
+  "tr": "f6dc3f493c9b",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.volcanicCaves.ashfall": {
+  "en": "71656606aa5c",
+  "tr": "0c8487866c83",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.volcanicCaves.basalt": {
+  "en": "c2c8846d5cbd",
+  "tr": "93917859b7f2",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.volcanicCaves.cinders": {
+  "en": "903d70a2cad0",
+  "tr": "543a2a51a54c",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.volcanicCaves.magma": {
+  "en": "3548c9250892",
+  "tr": "3548c9250892",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.volcanicCaves.obsidian": {
+  "en": "24c869802c3e",
+  "tr": "24c869802c3e",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.volcanicCaves.sulphur": {
+  "en": "06fa85591ef9",
+  "tr": "1b37331d77c9",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.wet.cistern": {
+  "en": "774ea74805b3",
+  "tr": "a78ca24546c9",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.wet.floodway": {
+  "en": "1ba6a6576c5d",
+  "tr": "7449f3208d55",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.wet.grotto": {
+  "en": "5d1617afae6f",
+  "tr": "7005a96e6612",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.wet.mere": {
+  "en": "757a7f7d1167",
+  "tr": "9c2e2cdd630a",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.wet.sluice": {
+  "en": "2ace7481a2db",
+  "tr": "d002c135062b",
+  "by": "claude-in-session"
+ },
+ "dungeon.landmark.wet.sump": {
+  "en": "b73317561017",
+  "tr": "ca3c938c7021",
+  "by": "claude-in-session"
+ },
+ "dungeon.lastFire.claimed": {
+  "en": "a79b77ff023c",
+  "tr": "970c4d3abe8c",
+  "by": "claude-in-session"
+ },
+ "dungeon.lastFire.woke": {
+  "en": "c4d1ba07d701",
+  "tr": "aa7ef8abb6bf",
+  "by": "claude-in-session"
+ },
+ "dungeon.moved.layout": {
+  "en": "7df5eeee7ba2",
+  "tr": "5ea307e76fdb",
+  "by": "claude-in-session"
+ },
+ "dungeon.moved.size": {
+  "en": "7d4e3a3b82b9",
+  "tr": "d3cfe369f60e",
+  "by": "claude-in-session"
+ },
+ "dungeon.trap.disarmHint": {
+  "en": "d5ea75f36fee",
+  "tr": "4c8f44a69d14",
+  "by": "claude-in-session"
+ },
+ "dungeon.trap.disarmed": {
+  "en": "41761cc9d6de",
+  "tr": "114174990320",
+  "by": "claude-in-session"
+ },
+ "dungeon.trap.name": {
+  "en": "e3a545cea7fb",
+  "tr": "6cca0b3443e4",
+  "by": "claude-in-session"
+ },
+ "dungeon.trap.noticed.drain": {
+  "en": "463f28434639",
+  "tr": "46cc24dab3fb",
+  "by": "claude-in-session"
+ },
+ "dungeon.trap.noticed.hurt": {
+  "en": "07085a5d7b25",
+  "tr": "e8238128896f",
+  "by": "claude-in-session"
+ },
+ "dungeon.trap.noticed.poison": {
+  "en": "d27f6dfecf04",
+  "tr": "9636f2c80eac",
+  "by": "claude-in-session"
+ },
+ "dungeon.trap.noticed.spell": {
+  "en": "64ddd4f14b76",
+  "tr": "79b85507c114",
+  "by": "claude-in-session"
+ },
+ "dungeon.trap.poisoned": {
+  "en": "43b8d152f904",
+  "tr": "aed8d7e68dcb",
+  "by": "claude-in-session"
+ },
+ "dungeon.trap.what": {
+  "en": "e6d307367af5",
+  "tr": "a1cd892e557e",
+  "by": "claude-in-session"
+ },
  "effect.kill.ashen": {
   "en": "8b232b82b193",
   "tr": "66b54508164c",
@@ -13384,6 +14194,26 @@
   "tr": "9ac24a219ae1",
   "by": "claude-in-session"
  },
+ "features.dungeonDirector.note": {
+  "en": "ebc22d37a4aa",
+  "tr": "ef20123198ec",
+  "by": "claude-in-session"
+ },
+ "features.dungeonDirector.title": {
+  "en": "abb82b138db3",
+  "tr": "0366dd5b8983",
+  "by": "claude-in-session"
+ },
+ "features.dungeonDressing.note": {
+  "en": "8da53699f7da",
+  "tr": "aee5399770c8",
+  "by": "claude-in-session"
+ },
+ "features.dungeonDressing.title": {
+  "en": "88b442f4d9b8",
+  "tr": "b747d16cb422",
+  "by": "claude-in-session"
+ },
  "features.dungeonEncounters.note": {
   "en": "3ebac791d784",
   "tr": "57a1c645497b",
@@ -13394,6 +14224,36 @@
   "tr": "46f6a7ecea10",
   "by": "claude-in-session"
  },
+ "features.dungeonHeart.note": {
+  "en": "9f16b8af483f",
+  "tr": "1e93ba59632f",
+  "by": "claude-in-session"
+ },
+ "features.dungeonHeart.title": {
+  "en": "767b08ebe2fb",
+  "tr": "226b4324ffb9",
+  "by": "claude-in-session"
+ },
+ "features.dungeonLandmarks.note": {
+  "en": "06242363606f",
+  "tr": "fd6ae7fa078a",
+  "by": "claude-in-session"
+ },
+ "features.dungeonLandmarks.title": {
+  "en": "663c1b246e8e",
+  "tr": "e41ac717eb2e",
+  "by": "claude-in-session"
+ },
+ "features.dungeonLastFire.note": {
+  "en": "19a8b718b978",
+  "tr": "4b4661e51eb8",
+  "by": "claude-in-session"
+ },
+ "features.dungeonLastFire.title": {
+  "en": "cee4b2c2022e",
+  "tr": "0e8de764c811",
+  "by": "claude-in-session"
+ },
  "features.dungeonMap3d.note": {
   "en": "f3f5f71ea0e6",
   "tr": "e1597877d6d4",
@@ -13402,6 +14262,26 @@
  "features.dungeonMap3d.title": {
   "en": "7c4ac7adfe6a",
   "tr": "dd19ac7899ee",
+  "by": "claude-in-session"
+ },
+ "features.dungeonMoods.note": {
+  "en": "415acdc15068",
+  "tr": "1b07a8fb5c85",
+  "by": "claude-in-session"
+ },
+ "features.dungeonMoods.title": {
+  "en": "1a83ff45cbbf",
+  "tr": "13f5d277e17e",
+  "by": "claude-in-session"
+ },
+ "features.dungeonTraps.note": {
+  "en": "b969450a3767",
+  "tr": "e448eef18e41",
+  "by": "claude-in-session"
+ },
+ "features.dungeonTraps.title": {
+  "en": "8bb9bac754c3",
+  "tr": "3f047dc3a43e",
   "by": "claude-in-session"
  },
  "features.dungeonWallStyle.note": {

@@ -154,16 +154,16 @@
   },
   {
     "name": "ECHO1-the-press-heard-as-its-echo",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "if (triggerType === 'ActionObject' && _echoPlayed.length < 64) _echoPlayed.push([o, echoState(o)]);",
-    "new": "if (_echoPlayed.length < 64) _echoPlayed.push([o, echoState(o)]);",
+    "file": "src/scenes/dungeonLegibilityHost.js",
+    "old": "  actions.onPlayed = (o, triggerType) => { if (triggerType === 'ActionObject' && _echoPlayed.length < 64) _echoPlayed.push([o, echoState(o)]); };",
+    "new": "  actions.onPlayed = (o, triggerType) => { if (_echoPlayed.length < 64) _echoPlayed.push([o, echoState(o)]); };",
     "tests": [
       "test/systems/echo1_dungeonecho.test.js"
     ]
   },
   {
     "name": "ECHO1-a-line-a-mover",
-    "file": "src/scenes/dungeonContext.js",
+    "file": "src/scenes/dungeonLegibilityHost.js",
     "old": "          if (!said) { hudText.add(echoLine(o, eye, at)); said = true; }",
     "new": "          hudText.add(echoLine(o, eye, at));",
     "tests": [
@@ -172,18 +172,18 @@
   },
   {
     "name": "ECHO1-the-seen-echoed",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "          if (inPlainSight(collider, eye, box, { skip: o.key, noSurface: senseFlat(null, o) })) continue;   // AUDIT DELVE C3: a flat's box against a wall is the wall\n",
-    "new": "",
+    "file": "src/scenes/dungeonLegibilityHost.js",
+    "old": "          if (inPlainSight(collider, eye, box, { skip: o.key, noSurface: senseFlat(null, o) })) continue;   // A flat's box against a wall is the wall\n          echoBook.add(o.key, at);",
+    "new": "          echoBook.add(o.key, at);",
     "tests": [
       "test/systems/echo1_dungeonecho.test.js"
     ]
   },
   {
     "name": "ECHO1-found-anywhere",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "return !box || (boxDistance(box, eye) <= ECHO_FIND_M && inPlainSight(collider, eye, box, { skip: e.key, noSurface: senseFlat(null, o) }));",
-    "new": "return !box || inPlainSight(collider, eye, box, { skip: e.key, noSurface: senseFlat(null, o) });",
+    "file": "src/scenes/dungeonLegibilityHost.js",
+    "old": "      return !box || (boxDistance(box, eye) <= ECHO_FIND_M && inPlainSight(collider, eye, box, { skip: e.key, noSurface: senseFlat(null, o) }));",
+    "new": "      return !box || inPlainSight(collider, eye, box, { skip: e.key, noSurface: senseFlat(null, o) });",
     "tests": [
       "test/systems/echo1_dungeonecho.test.js"
     ]
@@ -208,7 +208,7 @@
   },
   {
     "name": "ECHO1-on-the-classic-skin",
-    "file": "src/scenes/dungeonContext.js",
+    "file": "src/scenes/dungeonLegibilityHost.js",
     "old": "  const echoesOn = () => isEnhanced() && getPref(ECHO_PREF) !== false;",
     "new": "  const echoesOn = () => getPref(ECHO_PREF) !== false;",
     "tests": [
@@ -226,7 +226,7 @@
   },
   {
     "name": "AUDIT-DELVE-B4-the-unmoved-echoed",
-    "file": "src/scenes/dungeonContext.js",
+    "file": "src/scenes/dungeonLegibilityHost.js",
     "old": "          if (!isEchoMover(o) || !echoMoved(o, before)) continue;",
     "new": "          if (!isEchoMover(o)) continue;",
     "tests": [
@@ -289,9 +289,9 @@
   },
   {
     "name": "AUDIT-DELVE-B7-found-while-off",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "if (!eye || !echoesOn() || !echoBook.size || t - _echoLookT < ECHO_LOOK_S) return;",
-    "new": "if (!eye || !echoBook.size || t - _echoLookT < ECHO_LOOK_S) return;",
+    "file": "src/scenes/dungeonLegibilityHost.js",
+    "old": "    if (!eye || !echoesOn() || !echoBook.size || t - _echoLookT < ECHO_LOOK_S) return;",
+    "new": "    if (!eye || !echoBook.size || t - _echoLookT < ECHO_LOOK_S) return;",
     "tests": [
       "test/systems/echo1_dungeonecho.test.js"
     ]

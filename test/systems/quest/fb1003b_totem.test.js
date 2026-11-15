@@ -155,6 +155,17 @@ test('TOTEM-CAGE: S0000008\'s own `place item _totem_ at _daggerfall_ marker 5` 
   const twice = laidOut(daggerfall([[ENTRY, 0, true], [TREASURY, 1, false], [TREASURY, 2, false]]));
   assert.equal(sceneMarkerOf(twice, TOTEM_ID), null, 'two treasuries: no parent');
   assert.equal(sceneMarkerMover(twice, sceneActions(twice), TOTEM_ID), null, 'and nothing to ride');
+  // the quest's marker carries its block's address: a block laid twice still names its own copy (a departure from DFU)
+  for (const x of [1, 2]) {
+    const own = sceneMarkerOf(twice, TOTEM_ID, { dungeonX: x, dungeonZ: 0 });
+    assert.equal(own?.index, x, `the treasury at x ${x}`);
+    assert.equal(own.marker.position, TOTEM_OBJECT);
+    assert.equal(sceneMarkerMover(twice, sceneActions(twice), TOTEM_ID, { dungeonX: x, dungeonZ: 0 })?.key, `act:${x}:${TOTEM_OBJECT}`, 'and its mover');
+  }
+  assert.equal(sceneMarkerOf(twice, TOTEM_ID, { dungeonX: 0, dungeonZ: 0 }), null, 'an address where no copy stands names none');
+  assert.equal(sceneMarkerOf(twice, TOTEM_ID, { dungeonX: 1 }), null, 'half an address is none');
+  assert.equal(sceneMarkerOf(twice, TOTEM_ID, { dungeonX: 1, dungeonZ: 5 }), null, 'the row counts as the column does');
+  assert.equal(sceneMarkerOf(blocks, sel.markerID, { dungeonX: 9, dungeonZ: 9 })?.index, 1, 'a unique marker needs no address');
 });
 
 test('TOTEM-CAGE: the cage raised by its own trigger carries the Totem - the stand and its activation box ride the marker, and a batch minted after the follow draws through the same travel (mutants: no ride; the box reads the placed point; the fill draws from the start; the kind check; objectAt)', () => {
@@ -238,7 +249,7 @@ test('TOTEM-CAGE: the hosts wire it - the dungeon adapter hands its item stand t
   // stand no dungeon quest item of their own (their mount routes here); the standalone ?dungeon host stands no quest
   const dungeonAdapter = wm.slice(wm.indexOf('const dungeonQuestAdapter = {'), wm.indexOf('standFoe:', wm.indexOf('const dungeonQuestAdapter = {')));
   assert.match(dungeonAdapter, /standItem: \(\{ item, marker, position, behaviour \}\) => \{/, 'the item arm takes the marker');
-  assert.match(dungeonAdapter, /host\?\.follow\(dungeonCtx\?\.questMarkerMover\?\.\(marker\?\.markerID\)\?\.offset\);/, 'and hands the stand the marker\'s travel');
+  assert.match(dungeonAdapter, /host\?\.follow\(dungeonCtx\?\.questMarkerMover\?\.\(marker\?\.markerID, marker\)\?\.offset\);/, 'and hands the stand the marker\'s travel');
   const interiorAdapter = wm.slice(wm.indexOf('const questAdapter = {'), wm.indexOf('standFoe:', wm.indexOf('const questAdapter = {')));
   assert.match(interiorAdapter, /standItem: \(\{ quest, item, marker, position, behaviour \}\) => \{/);   // QUEST-MARKERS: the marker for the backstop's spots, never a follow
   assert.doesNotMatch(interiorAdapter, /follow\(/, 'a building has no DaggerfallMarker: its quest item never rides');
@@ -250,7 +261,7 @@ test('TOTEM-CAGE: the hosts wire it - the dungeon adapter hands its item stand t
   const targets = sm.slice(sm.indexOf('export function questFlatTargets(list) {'), sm.indexOf('\n}\n', sm.indexOf('export function questFlatTargets(list) {')));
   assert.match(targets, /aabb: questStandBox\(s\),/, 'the ray meets the stand where it is');
   assert.doesNotMatch(targets, /s\.x - s\.width \/ 2/, 'and never at its placed point');
-  assert.match(dc, /questMarkerMover: \(markerID\) => sceneMarkerMover\(dungeon\.blocks, actions, markerID\),/, 'the context names the mover');
+  assert.match(dc, /questMarkerMover: \(markerID, address = null\) => sceneMarkerMover\(dungeon\.blocks, actions, markerID, address\),/, 'the context names the mover, by its block when one is laid twice');
   // the key the mover reads is the key the acting marker was registered under: block instance, object position
   assert.match(rd('src/scenes/dungeonBlocksHost.js'), /await registerFlatAction\(bi, m\.position, m\.action, m\.x \+ b\.originX, m\.y, m\.z \+ b\.originZ, m\.archive \?\? 199, m\.record, false\);/);
   assert.match(dc, /const o = actions\.addMoveFlat\(ns, position, action, \[x, y, z\], aabb\);/);

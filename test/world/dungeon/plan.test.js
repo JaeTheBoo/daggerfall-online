@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { sha256Hex } from '../../../src/world/dungeon/plan/sha256.js';
 import {
   PLAN_VERSION,
-  canonicalJson,
+  planJson,
   dungeonPlanOf,
   planCore,
   planHash,
@@ -15,7 +15,7 @@ import {
   printAgrees,
   planKind,
 } from '../../../src/world/dungeon/plan/dungeonPlan.js';
-import { withDfSeed, laneSeed, laneId, laneRandom } from '../../../src/world/dungeon/plan/seedLanes.js';
+import { withDfSeed, dungeonLaneSeed, laneId, laneRandom } from '../../../src/world/dungeon/plan/seedLanes.js';
 import { getSeed, setSeed, srand, rand } from '../../../src/formats/dfRandom.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
@@ -42,11 +42,11 @@ test('SHA-256 answers the standard vectors', () => {
   }
 });
 
-test('canonicalJson writes one text for one value: keys sorted, undefined left out, non-finite refused', () => {
-  assert.equal(canonicalJson({ b: 1, a: [2, { d: null, c: 'x' }], u: undefined }), '{"a":[2,{"c":"x","d":null}],"b":1}');
-  assert.equal(canonicalJson({ a: 1, b: 2 }), canonicalJson({ b: 2, a: 1 }));
-  assert.throws(() => canonicalJson({ a: Number.NaN }), RangeError);
-  assert.throws(() => canonicalJson([Infinity]), RangeError);
+test('planJson writes one text for one value: keys sorted, undefined left out, non-finite refused', () => {
+  assert.equal(planJson({ b: 1, a: [2, { d: null, c: 'x' }], u: undefined }), '{"a":[2,{"c":"x","d":null}],"b":1}');
+  assert.equal(planJson({ a: 1, b: 2 }), planJson({ b: 2, a: 1 }));
+  assert.throws(() => planJson({ a: Number.NaN }), RangeError);
+  assert.throws(() => planJson([Infinity]), RangeError);
 });
 
 /** A location with the fields MapsFile's reader gives a dungeon. */
@@ -170,12 +170,12 @@ test('withDfSeed puts DFRandom back, also when the law throws', () => {
 
 test('a lane is its dungeon and its name: the same on every client, apart from every other lane', () => {
   const ids = { mapId: 1234567, locationId: 4321 };
-  assert.equal(laneSeed(ids, 'director'), laneSeed({ id: ids }, 'director'), 'a plan or its ids');
-  assert.notEqual(laneSeed(ids, 'director'), laneSeed(ids, 'heart'));
-  assert.notEqual(laneSeed(ids, 'director'), laneSeed({ ...ids, mapId: 1234568 }, 'director'));
-  assert.notEqual(laneSeed(ids, 'director', 1), laneSeed(ids, 'director', 2));
+  assert.equal(dungeonLaneSeed(ids, 'director'), dungeonLaneSeed({ id: ids }, 'director'), 'a plan or its ids');
+  assert.notEqual(dungeonLaneSeed(ids, 'director'), dungeonLaneSeed(ids, 'heart'));
+  assert.notEqual(dungeonLaneSeed(ids, 'director'), dungeonLaneSeed({ ...ids, mapId: 1234568 }, 'director'));
+  assert.notEqual(dungeonLaneSeed(ids, 'director', 1), dungeonLaneSeed(ids, 'director', 2));
   assert.equal(laneId('director'), laneId('director'));
-  const a = laneRandom(laneSeed(ids, 'patrol')), b = laneRandom(laneSeed(ids, 'patrol'));
+  const a = laneRandom(dungeonLaneSeed(ids, 'patrol')), b = laneRandom(dungeonLaneSeed(ids, 'patrol'));
   const xs = Array.from({ length: 8 }, () => a.next());
   assert.deepEqual(Array.from({ length: 8 }, () => b.next()), xs);
   for (const x of xs) assert.ok(x >= 0 && x < 1);
@@ -213,7 +213,7 @@ test('real dungeons: the plan and print of every size, and a print that moves wi
   assert.equal(dungeonPlanOf(hold).id.kind, 'classic');
 });
 
-test('the parity census: the sample of every corpus the world lays still lays what it laid (ARENA2)', needsData, async () => {
+test('the parity census: the sample of every corpus the world lays still lays what it laid, and the quest machine reads the markers the layout laid (ARENA2)', needsData, async () => {
   const { loadData } = await import('../../../tools/climbDungeonProbe.mjs');
   const { hostFlatSize } = await import('../../../tools/dungeonFireProbe.mjs');
   const { parityCensus, parityDiff, readParity, SAMPLE_EVERY } = await import('../../../tools/dungeonParity.mjs');
@@ -223,4 +223,5 @@ test('the parity census: the sample of every corpus the world lays still lays wh
   const now = parityCensus(data, { every: SAMPLE_EVERY });
   assert.deepEqual(parityDiff(kept, now), []);
   assert.deepEqual(Object.keys(now), ['full', 'small', 'medium', 'spawned', 'lair']);
+  for (const [corpus, c] of Object.entries(now)) assert.equal(c.questDisagree, 0, `${corpus}: the quest machine's markers are the layout's`);
 });

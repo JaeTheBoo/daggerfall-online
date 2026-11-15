@@ -1,0 +1,36 @@
+// The landmarks part of the dungeon engine: says a block's name the first time the player walks into it on a visit.
+// The names are the landmark law's - the same on every client and every visit - so two players can say where they are.
+import { isEnhanced } from '../../systems/uiSkin.js';
+import { getPref } from '../../systems/uiPrefs.js';
+import { LANDMARK_PREF, landmarkNames, landmarkLine, blockAt } from '../../systems/dungeon/landmarkLaw.js';
+
+/** The engine part, or null where no block has a name. */
+export function landmarksPart(engine) {
+  const blocks = engine.ctx.blocks ?? [];
+  const names = landmarkNames(engine.plan, blocks);
+  if (!names.some(Boolean)) return null;
+  const on = () => isEnhanced() && getPref(LANDMARK_PREF) !== false;
+  // the start block is where the player comes in: never announced
+  const told = new Set(blocks.flatMap((b, i) => (b.isStartingBlock ? [i] : [])));
+  let at = -1;
+  return {
+    name: 'landmarks',
+    frame(dt, feet) {
+      if (!feet || !on()) return;
+      const bi = blockAt(blocks, feet[0], feet[2]);
+      if (bi === at) return;
+      at = bi;
+      if (bi < 0 || !names[bi] || told.has(bi)) return;
+      told.add(bi);
+      engine.ctx.hud?.add?.(landmarkLine(names[bi]));
+    },
+    /** The name of the block a point stands over, or null. */
+    nameAt: (x, z) => names[blockAt(blocks, x, z)] ?? null,
+    names: () => names.slice(),
+    snapshot: () => ({ told: [...told] }),
+    restore(rec) {
+      if (!Array.isArray(rec?.told)) return;
+      for (const i of rec.told) if (Number.isInteger(i) && i >= 0 && i < names.length) told.add(i);
+    },
+  };
+}

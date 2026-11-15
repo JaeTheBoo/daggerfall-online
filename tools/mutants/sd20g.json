@@ -82,9 +82,9 @@
   },
   {
     "name": "SD20G-D1-the-way-steps-unread",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "_wayAt = wayOut.aim(automapRec.trail, automapWaySteps(automapRec),",
-    "new": "_wayAt = wayOut.aim(automapRec.trail, automapRec.teleporters?.values?.() ?? null,",
+    "file": "src/scenes/dungeonLegibilityHost.js",
+    "old": "    _wayAt = wayOut.aim(dc.automapRec.trail, automapWaySteps(dc.automapRec), [sm.x, sm.y, sm.z], feet, sees, t, wayStepClear);",
+    "new": "    _wayAt = wayOut.aim(dc.automapRec.trail, dc.automapRec.teleporters?.values?.() ?? null, [sm.x, sm.y, sm.z], feet, sees, t, wayStepClear);",
     "tests": [
       "test/systems/quest/sd20g_delve.test.js",
       "test/systems/wayout1_wayout.test.js"

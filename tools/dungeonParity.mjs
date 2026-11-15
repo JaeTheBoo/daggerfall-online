@@ -27,19 +27,39 @@ import { generateSmallerDungeon, generateMediumDungeon } from '../src/world/smal
 import { isMainStoryDungeon } from '../src/world/dungeon/dungeonTextures.js';
 import { lairTemplates, lairPools, lairLayout, lairBlockCount, synthesizeLairLocation, lairPlaceId } from '../src/world/tamrielDungeons.js';
 import { spawnTemplates, pickTemplate, synthesizeDungeonLocation } from '../src/world/spawnedDungeons.js';
-import { dungeonPlanOf, planHash, layoutDigest, dungeonPrint, canonicalJson } from '../src/world/dungeon/plan/dungeonPlan.js';
+import { dungeonPlanOf, planHash, layoutDigest, dungeonPrint, planJson } from '../src/world/dungeon/plan/dungeonPlan.js';
 import { sha256Hex } from '../src/world/dungeon/plan/sha256.js';
 import { withDfSeed } from '../src/world/dungeon/plan/seedLanes.js';
+import { Place } from '../src/systems/quest/place.js';
+import { RDB_SIDE } from '../src/world/rdbLayout.js';
 
 /** The committed digests. */
 export const PARITY_FILE = 'tools/dungeonParity.json';
 /** The player levels the random foes are drawn at: the bottom of the table, its middle and its top band. */
 export const FOE_LEVELS = Object.freeze([1, 10, 20]);
 /** The stages, in the order the build runs them. */
-export const STAGES = Object.freeze(['plan', 'layout', 'print', 'markers', 'foes', 'lights', 'water', 'fires', 'flora', 'delve']);
+export const STAGES = Object.freeze(['plan', 'layout', 'print', 'markers', 'quest', 'foes', 'lights', 'water', 'fires', 'flora', 'delve']);
 
 const r3 = (v) => Math.round((Number(v) || 0) * 1000);
 const seedOf = (loc) => (loc?.dungeon?.recordElement?.header?.locationId ?? 0) >>> 0;
+
+/** The quest machine's own marker enumeration (place.js), run on its real body with a bare marker for its one helper. */
+const QUEST_MARKER_OF = { _createQuestMarker: (markerType, flatPosition, dungeonX, dungeonZ, markerID) => ({ markerType, flatPosition, dungeonX, dungeonZ, markerID }) };
+const byRow = (a, b) => (a.join(',') < b.join(',') ? -1 : a.join(',') > b.join(',') ? 1 : 0);
+
+/**
+ * The quest markers two ways: as the quest machine enumerates them off the raw blocks, and as the layout laid them
+ * (199.11 and 199.18, their LoadID, their block's address). Answers the machine's rows and whether the two agree.
+ */
+export function questMarkersBothWays(loc, blocksFile, laid) {
+  const qm = Place.prototype._enumerateDungeonQuestMarkersOf.call(QUEST_MARKER_OF, { getBlock: (n) => blocksFile.getBlockByName(n) }, loc, false);
+  const machine = [...(qm.questSpawnMarkers ?? []), ...(qm.questItemMarkers ?? [])]
+    .map((m) => [m.markerType, m.markerID, m.dungeonX, m.dungeonZ, r3(m.flatPosition.x), r3(m.flatPosition.y), r3(m.flatPosition.z)]);
+  const layout = laid.flatMap((b) => (b.layout.markers ?? [])
+    .filter((m) => (m.archive ?? 199) === 199 && (m.record === 11 || m.record === 18))
+    .map((m) => [m.record, m.loadID, Math.round(b.originX / RDB_SIDE), Math.round(b.originZ / RDB_SIDE), r3(m.x), r3(m.y), r3(m.z)]));
+  return { machine, agree: JSON.stringify([...machine].sort(byRow)) === JSON.stringify([...layout].sort(byRow)) };
+}
 
 /** One dungeon's records, stage by stage, as the host lays it. `data` is loadData's; `fast` skips the collider stages. */
 export function compileForParity(loc, data, { getModel, sizeOf, fast = false } = {}) {
@@ -51,6 +71,7 @@ export function compileForParity(loc, data, { getModel, sizeOf, fast = false } =
     layout: layoutDigest(blocks),
     print: dungeonPrint(plan, blocks),
     markers: blocks.map((b, bi) => (b.layout.markers ?? []).map((m) => [bi, m.archive ?? 199, m.record, m.position ?? -1, m.loadID ?? -1, r3(m.x + b.originX), r3(m.y), r3(m.z + b.originZ)])),
+    quest: questMarkersBothWays(loc, data.blocks, blocks),
     foes: FOE_LEVELS.map((playerLevel) =>
       withDfSeed(() =>
         collectDungeonEnemies(
@@ -77,7 +98,7 @@ export function compileForParity(loc, data, { getModel, sizeOf, fast = false } =
 }
 
 /** The stage digests of one dungeon's records. */
-export const stageDigests = (records) => Object.fromEntries(Object.entries(records).map(([k, v]) => [k, typeof v === 'string' ? v : sha256Hex(canonicalJson(v))]));
+export const stageDigests = (records) => Object.fromEntries(Object.entries(records).map(([k, v]) => [k, typeof v === 'string' ? v : sha256Hex(planJson(k === 'quest' ? v.machine : v))]));
 
 /** Every corpus the world lays, as `[corpus, label, location]` triples, in a fixed order. `every` keeps every nth. */
 export function* parityCorpus(data, { every = 1 } = {}) {
@@ -118,15 +139,17 @@ export function parityCensus(data, { every = 1, fast = false, onDungeon = null }
   const sizeOf = data.sizeOf ?? (() => null);
   const acc = new Map();
   for (const [corpus, label, loc] of parityCorpus(data, { every })) {
-    const d = stageDigests(compileForParity(loc, data, { getModel, sizeOf, fast }));
+    const records = compileForParity(loc, data, { getModel, sizeOf, fast });
+    const d = stageDigests(records);
     onDungeon?.(corpus, label, d);
-    if (!acc.has(corpus)) acc.set(corpus, { count: 0, rows: Object.fromEntries(Object.keys(d).map((k) => [k, []])) });
+    if (!acc.has(corpus)) acc.set(corpus, { count: 0, disagree: 0, rows: Object.fromEntries(Object.keys(d).map((k) => [k, []])) });
     const a = acc.get(corpus);
     a.count++;
+    if (!records.quest.agree) a.disagree++;
     for (const [k, v] of Object.entries(d)) a.rows[k].push(v);
   }
   const out = {};
-  for (const [corpus, a] of acc) out[corpus] = { count: a.count, ...Object.fromEntries(Object.entries(a.rows).map(([k, v]) => [k, sha256Hex(v.join('\n'))])) };
+  for (const [corpus, a] of acc) out[corpus] = { count: a.count, questDisagree: a.disagree, ...Object.fromEntries(Object.entries(a.rows).map(([k, v]) => [k, sha256Hex(v.join('\n'))])) };
   return out;
 }
 

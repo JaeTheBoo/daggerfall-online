@@ -354,7 +354,7 @@
   {
     "name": "AF-H2-fights-kept",
     "file": "src/scenes/worldModes.js",
-    "old": "                endPlayerFights();   // AUDIT FEUD (RVN10): the death ended every fight\n",
+    "old": "              endPlayerFights();   // AUDIT FEUD (RVN10): the death ended every fight\n",
     "new": "",
     "tests": [
       "test/systems/auditfeud.test.js"
@@ -363,8 +363,8 @@
   {
     "name": "AF-H2-no-theft",
     "file": "src/scenes/worldModes.js",
-    "old": "                const took = online ? revenantTakes(playerEntity, { online: true }) : null;",
-    "new": "                const took = null;",
+    "old": "              const took = online ? revenantTakes(playerEntity, { online: true }) : null;",
+    "new": "              const took = null;",
     "tests": [
       "test/systems/auditfeud.test.js"
     ],
@@ -373,7 +373,7 @@
   {
     "name": "AF-H2-unsaid",
     "file": "src/scenes/worldModes.js",
-    "old": "                if (took?.line) say(took.line);\n",
+    "old": "              if (took?.line) say(took.line);\n",
     "new": "",
     "tests": [
       "test/systems/auditfeud.test.js"

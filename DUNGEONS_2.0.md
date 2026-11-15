@@ -561,12 +561,12 @@ This is how the migration avoids a flag day.
 Every random draw in the compiler and in the new modules comes from a named lane:
 
 ```js
-laneSeed(plan, 'fires')      // hash32(plan.id.mapId, plan.id.locationId, LANE_FIRES)
+dungeonLaneSeed(plan, 'fires')      // hash32(plan.id.mapId, plan.id.locationId, LANE_FIRES)
 withDfSeed(seed, () => …)    // DFRandom setSeed / srand, saved and restored around fn
 ```
 
 - **Classic outputs stay DFU-exact.** The texture table and the classic foe table still use `srand(locationId)`. The size re-lay still uses `setSeed(mapId)`. Each now runs inside `withDfSeed`, which restores the generator after, as `lairLayout` already does. Their outputs don't change, but order dependence goes away.
-- **Every new draw uses `laneSeed`,** never DFRandom and never `Math.random`. A test sweeps the new folders for `Math.random` and for `srand` or `setSeed` outside `withDfSeed`.
+- **Every new draw uses `dungeonLaneSeed`,** never DFRandom and never `Math.random`. A test sweeps the new folders for `Math.random` and for `srand` or `setSeed` outside `withDfSeed`.
 
 ## 10.3 Which id is which
 
@@ -638,7 +638,7 @@ Each feature is a Features row with an id, a default, an online rule, the invari
 
 ## 13.1 Landmarks (I1) - `dungeon-landmarks`, on, the player's
 
-- **What:** each interior block instance gets a name from its type and kind, such as "the Flooded Gallery" for a W block in a Mine or "the Ossuary Stair" for an N block in a Crypt. The name is drawn by `laneSeed(plan, 'landmarks')` from a bank per dungeon type.
+- **What:** each interior block instance gets a name from its type and kind, such as "the Flooded Gallery" for a W block in a Mine or "the Ossuary Stair" for an N block in a Crypt. The name is drawn by `dungeonLaneSeed(plan, 'landmarks')` from a bank per dungeon type.
   - It shows once as a HUD line the first time you enter the block.
   - It also shows as a label on the held map's 3D sheet and in Information mode.
 - **Why:** Daggerfall's mazes have no names inside them. A name per block gives the player "I've been in the Flooded Gallery" without spoiling a route.
@@ -656,7 +656,7 @@ The Director keeps Daggerfall's populations and makes them act like they live th
 - Dormant foes on other floors stay dormant unless the noise reaches them, so DFU's spawn band, and its feel, holds.
 
 **A few foes walk:**
-- In each block, `laneSeed(plan, 'patrol')` picks at most two random-marker foes.
+- In each block, `dungeonLaneSeed(plan, 'patrol')` picks at most two random-marker foes.
 - Each walks a loop between its marker and up to two markers within 25 m of path, on the navmesh, at the motor's walk speed.
 - Fixed foes (199.16) and passive foes (`actionByte 99`) never patrol.
 
@@ -694,7 +694,7 @@ The distances and counts above (25 m, 8 m, two patrols a block) are starting val
 
 DFU's trap actions stay exactly as DFU runs them (Hurt 21-25, CastSpell, DrainMagicka). What is new:
 
-- **Notice.** Look round (`dungeonSense.js`) gains a fifth kind, "danger", for trap triggers within `SENSE_M` and in sight. It is told apart by shape and colour, like the other four kinds. A trap is also noticed passively at 3 m with a Luck check rolled once per trap per visit, on `laneSeed`.
+- **Notice.** Look round (`dungeonSense.js`) gains a fifth kind, "danger", for trap triggers within `SENSE_M` and in sight. It is told apart by shape and colour, like the other four kinds. A trap is also noticed passively at 3 m with a Luck check rolled once per trap per visit, on `dungeonLaneSeed`.
 - **Disarm.** A noticed trap's trigger takes the lockpick minigame (`src/scenes/lockpickHost.js`) at a difficulty from its magnitude. Success stops the trap until the dungeon's respawn; failure springs it.
 - **Poison.** DFU's action 0x1A is an empty stub. DUN2 makes it apply the classic poison the effect's magnitude names. It is a named departure from `DaggerfallAction.cs:786-789` (decision D6).
 - **Bible:** a page of its own, `bible/03-World/Dungeon-Traps.md`.

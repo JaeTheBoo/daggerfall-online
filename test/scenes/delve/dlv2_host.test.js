@@ -562,7 +562,7 @@ test('DLV2 THE WIRING (HOST-SPLIT): the context builds it after its api and befo
   assert.match(ctx, /opts\.lateWorldDraw\?\.\(\);\n {4}senseFrame\(eye\);[^\n]*\n {4}delve\.drawPass\(proj, view, eye\);/);
   assert.match(ctx, /if \(kind === 'delve'\) return delve\.press\(key, mode\);/);
   assert.match(ctx, /if \(kind === 'delve'\) return delve\.contents\(key\);/);
-  assert.match(ctx, /world: \{ \.\.\.collectWorld\(\), outerCamps: opts\.outerCampsSave\?\.\(\) \?\? null, delve: delve\.snapshot\(\) \},/);
+  assert.match(ctx, /world: \{ \.\.\.collectWorld\(\), outerCamps: opts\.outerCampsSave\?\.\(\) \?\? null, delve: delve\.snapshot\(\)(?:, engine: dungeonEngine\.snapshot\(\))? \},/);
   assert.doesNotMatch(ctx, /^\s+delve: delve\.snapshot\(\),/m, 'never beside the world record: snapshotPlayer drops a name it does not know');
   assert.match(ctx, /if \(extras\.locationKey === _locationKey && !otherLayout\) delve\.restore\(extras\.world\?\.delve\);/);
   assert.match(ctx, /function takeRoomPlace\(old, rec\) \{\n(?: {4}[^\n]*\n){3} {4}rec\._delve = old\._delve;/);

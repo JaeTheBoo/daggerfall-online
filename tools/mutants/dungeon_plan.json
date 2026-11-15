@@ -44,7 +44,7 @@
   {
     "name": "PLAN-print-without-the-plan",
     "file": "src/world/dungeon/plan/dungeonPlan.js",
-    "old": "return sha256Hex(`${canonicalJson(planCore(plan))}|${layoutDigest(blocks)}`);",
+    "old": "return sha256Hex(`${planJson(planCore(plan))}|${layoutDigest(blocks)}`);",
     "new": "return sha256Hex(`|${layoutDigest(blocks)}`);",
     "tests": ["test/world/dungeon/plan.test.js"]
   },

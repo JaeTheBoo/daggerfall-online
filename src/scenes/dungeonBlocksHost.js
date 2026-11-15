@@ -196,7 +196,7 @@ export async function standDungeonBlocks(dc) {
       }
       // Ambient sources: a burning torch (RDBLayout.IsTorchFlat) loops near by; an animal flat (201) calls on the classic
       // random cadence.
-      if (f.archive === IIL_LIGHT_ARCHIVE) iilLightFlats.push({ x: f.x + b.originX, y: f.y, z: f.z + b.originZ });   // Every light billboard's centre (an RDB flat's y is its centre)
+      if (f.archive === IIL_LIGHT_ARCHIVE) iilLightFlats.push({ x: f.x + b.originX, y: f.y, z: f.z + b.originZ, record: f.record });   // Every light billboard's centre (an RDB flat's y is its centre)
       if (f.archive === TORCH_ARCHIVE && TORCH_RECORDS.has(f.record)) {
         torches.push({ pos: [f.x + b.originX, f.y, f.z + b.originZ], handle: null });
       } else if (f.archive === ANIMALS_ARCHIVE && ANIMAL_SOUND_BY_RECORD[f.record] != null) {

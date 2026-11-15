@@ -1,0 +1,335 @@
+[
+  {
+    "name": "HEART-not-marked",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "  markDungeonHeart(enemies, dfLocation, dungeon.blocks, dungeon.enterMarker ?? dungeon.startMarker ?? null, { allowed:",
+    "new": "  void (enemies, dfLocation, dungeon.blocks, dungeon.enterMarker ?? dungeon.startMarker ?? null, { allowed:",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-switched-off-still-marks",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "  if (getPref(HEART_PREF) === false || !heartStands(location, blocks)) return -1;",
+    "new": "  if (!heartStands(location, blocks)) return -1;",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-witness-ignored",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "      if (now && !wasDown && seenStanding >= HEART_WITNESS_S) {",
+    "new": "      if (now && !wasDown) {",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-stands-again-keeps-share",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "        items = null;\n        mine = false;",
+    "new": "        mine = false;",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-opens-while-standing",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "      if (!down()) {\n        hud?.add?.(HEART_TEXT.sealed());",
+    "new": "      if (false) {\n        hud?.add?.(HEART_TEXT.sealed());",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-rolled-twice",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "      if (items == null) {\n        const lv = level();",
+    "new": "      if (true) {\n        const lv = level();",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-no-way-back",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "        api.actions?.onTeleport?.({ pos, yawDeg: 0 });",
+    "new": "        void pos;",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-loser-opens",
+    "file": "src/scenes/dungeon/heartPart.js",
+    "old": "      if (items == null && !mine) {",
+    "new": "      if (items == null && false) {",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-guardian-first-not-farthest",
+    "file": "src/systems/dungeon/heartLaw.js",
+    "old": "  return end ? end.i : -1;",
+    "new": "  return marks.length ? marks[0].i : -1;",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-regular-keeps-two-elites",
+    "file": "src/systems/dungeon/heartLaw.js",
+    "old": "  if (!eliteDungeon) enemies.forEach(",
+    "new": "  if (false) enemies.forEach(",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-in-a-main-story-dungeon",
+    "file": "src/systems/dungeon/heartLaw.js",
+    "old": "  if (isMainStoryDungeon(location.mapTableData?.mapId) || madeLevelOf(location) != null || isArenaFloor(location)) return false;",
+    "new": "  if (madeLevelOf(location) != null || isArenaFloor(location)) return false;",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "HEART-guards-a-copy",
+    "file": "src/systems/dungeon/heartLaw.js",
+    "old": "const mayGuard = (e) => !!e && !e.allied && e.reaction !== 'passive' && !e.eliteCopy && !e.questSpawn;",
+    "new": "const mayGuard = (e) => !!e && !e.allied && e.reaction !== 'passive' && !e.questSpawn;",
+    "tests": [
+      "test/systems/dungeon/heart.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-hears-through-rock",
+    "file": "src/systems/dungeon/directorLaw.js",
+    "old": "  return walkLength(source, pathTo(source, feet)) <= NOISE_PATH_M;",
+    "new": "  return true;",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-hears-other-floors",
+    "file": "src/systems/dungeon/directorLaw.js",
+    "old": "  if (Math.abs(feet[1] - source[1]) > NOISE_FLOOR_M || dist(feet, source) > NOISE_STRAIGHT_M) return false;",
+    "new": "  if (dist(feet, source) > NOISE_STRAIGHT_M) return false;",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-respawn-blind-to-block",
+    "file": "src/systems/dungeon/directorLaw.js",
+    "old": "    if (bi >= 0 && blockOf(blocks, p[0], p[2]) === bi) return true;\n",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-too-many-patrols",
+    "file": "src/systems/dungeon/directorLaw.js",
+    "old": "    for (let n = 0; n < PATROLS_PER_BLOCK && pool.length; n++) {",
+    "new": "    for (let n = 0; pool.length; n++) {",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-fixed-foe-patrols",
+    "file": "src/systems/dungeon/directorLaw.js",
+    "old": "  !!e && e.fixed !== true && e.reaction !== 'passive'",
+    "new": "  !!e && e.reaction !== 'passive'",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-moves-puppets",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "!!f?.ai && !f.dead && !api.isPuppetFoe?.(f) &&",
+    "new": "!!f?.ai && !f.dead &&",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-runs-on-a-joiner",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "      if (!on() || !runsFoes()) {",
+    "new": "      if (!on()) {",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-walks-forever",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "        if (w.kind === 'wake' && clock - w.t > WAKE_WALK_S) end(f);\n",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-struck-keeps-walking",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "          if (walks.has(f)) end(f);\n",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-patrol-one-leg",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "            w.leg = (w.leg + 1) % w.route.length;",
+    "new": "            w.leg = 0;",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-destroy-leaves-walks",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "    destroy() {\n      for (const f of [...walks.keys()]) end(f);",
+    "new": "    destroy() {\n      walks.clear();",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-busy-foe-woken",
+    "file": "src/scenes/dungeon/directorPart.js",
+    "old": "      if (g === by || !mine(g) || !idle(g)) continue;",
+    "new": "      if (g === by || !mine(g)) continue;",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-host-ignores-the-watch",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "respawnDue(f._diedAt, now) && !dungeonEngine.respawnHeld(f) && respawnFoe(i)",
+    "new": "respawnDue(f._diedAt, now) && respawnFoe(i)",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "DIRECTOR-host-no-peers",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "online: onlineRoom, peers: () => opts.peers?.() ?? [],",
+    "new": "online: onlineRoom,",
+    "tests": [
+      "test/systems/dungeon/director.test.js"
+    ]
+  },
+  {
+    "name": "LASTFIRE-claimed-at-once",
+    "file": "src/scenes/dungeon/lastFirePart.js",
+    "old": "      if (held < LAST_FIRE_HOLD_S) return;\n",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/lastfire.test.js"
+    ]
+  },
+  {
+    "name": "LASTFIRE-wakes-in-the-fire",
+    "file": "src/scenes/dungeon/lastFirePart.js",
+    "old": "[f[0] + dx * LAST_FIRE_WAKE_M, f[1] + 1.08, f[2] + dz * LAST_FIRE_WAKE_M]",
+    "new": "[f[0], f[1] + 1.08, f[2]]",
+    "tests": [
+      "test/systems/dungeon/lastfire.test.js"
+    ]
+  },
+  {
+    "name": "LASTFIRE-out-fire-wakes",
+    "file": "src/scenes/dungeon/lastFirePart.js",
+    "old": "      if (!on() || mine < 0 || !Array.isArray(fires[mine])) return null;",
+    "new": "      if (!on() || mine < 0) return null;",
+    "tests": [
+      "test/systems/dungeon/lastfire.test.js"
+    ]
+  },
+  {
+    "name": "LASTFIRE-restores-any-fire",
+    "file": "src/scenes/dungeon/lastFirePart.js",
+    "old": "rec.fire >= 0 && rec.fire < fires.length ? rec.fire : -1;",
+    "new": "rec.fire >= 0 ? rec.fire : -1;",
+    "tests": [
+      "test/systems/dungeon/lastfire.test.js"
+    ]
+  },
+  {
+    "name": "LASTFIRE-switched-off-wakes",
+    "file": "src/scenes/dungeon/lastFirePart.js",
+    "old": "      if (!on() || mine < 0 || !Array.isArray(fires[mine])) return null;",
+    "new": "      if (mine < 0 || !Array.isArray(fires[mine])) return null;",
+    "tests": [
+      "test/systems/dungeon/lastfire.test.js"
+    ]
+  },
+  {
+    "name": "LASTFIRE-door-always",
+    "file": "src/scenes/worldModes.js",
+    "old": ": online && !legacyRise ? ctx.wakeSpot?.() ?? null : null;",
+    "new": ": null;",
+    "tests": [
+      "test/systems/dungeon/lastfire.test.js"
+    ]
+  },
+  {
+    "name": "LASTFIRE-host-no-wake",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "    wakeSpot: () => dungeonEngine.wakeSpot(),",
+    "new": "    wakeSpot: () => null,",
+    "tests": [
+      "test/systems/dungeon/lastfire.test.js"
+    ]
+  },
+  {
+    "name": "ENGINE-mode-machine-drops-engine-keys",
+    "file": "src/scenes/worldModes.js",
+    "old": "key.startsWith('aurum:') || key.startsWith('engine:')) {   // the dungeon engine",
+    "new": "key.startsWith('aurum:')) {   // the dungeon engine",
+    "tests": [
+      "test/scenes/dungeon/engine.test.js"
+    ]
+  },
+  {
+    "name": "ENGINE-scene-drops-engine-keys",
+    "file": "src/scenes/dungeon.js",
+    "old": "key.startsWith('aurum:') || key.startsWith('engine:'))) {",
+    "new": "key.startsWith('aurum:'))) {",
+    "tests": [
+      "test/scenes/dungeon/engine.test.js"
+    ]
+  },
+  {
+    "name": "ENGINE-press-not-routed",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "      if (kind === 'engine') return dungeonEngine.press(key, mode);",
+    "new": "      if (kind === 'engine') return null;",
+    "tests": [
+      "test/scenes/dungeon/engine.test.js"
+    ]
+  },
+  {
+    "name": "ENGINE-contents-not-routed",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "      if (kind === 'engine') return dungeonEngine.contents(key);",
+    "new": "      if (kind === 'engine') return null;",
+    "tests": [
+      "test/scenes/dungeon/engine.test.js"
+    ]
+  }
+]

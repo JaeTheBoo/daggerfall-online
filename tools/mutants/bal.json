@@ -407,8 +407,8 @@
   {
     "name": "BAL4-privateers-hold-rise-is-free",
     "file": "src/scenes/worldModes.js",
-    "old": "                const goldLost = applyDeathPenalty(playerEntity);   // DEATH-PENALTY: Privateer's Hold",
-    "new": "                const goldLost = (host.dungeonOnline?.() ?? false) ? applyDeathPenalty(playerEntity) : 0;   // DEATH-PENALTY: Privateer's Hold",
+    "old": "              const goldLost = applyDeathPenalty(playerEntity);   // DEATH-PENALTY: Privateer's Hold",
+    "new": "              const goldLost = (host.dungeonOnline?.() ?? false) ? applyDeathPenalty(playerEntity) : 0;   // DEATH-PENALTY: Privateer's Hold",
     "tests": [
       "test/systems/deathpenalty.test.js",
       "test/systems/legacy/auditlegacy.test.js"

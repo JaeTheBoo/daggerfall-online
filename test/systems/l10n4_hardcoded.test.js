@@ -293,7 +293,7 @@ const HARDCODED = {
   'src/scenes/decor/decorTool.js': 45,
   'src/scenes/livingWorld/deepRemains.js': 2,
   'src/scenes/dungeon.js': 3,
-  'src/scenes/dungeonContext.js': 13,
+  'src/scenes/dungeonContext.js': 12,
   'src/scenes/dungeonDivers.js': 15,
   'src/scenes/eliteGates/egArch.js': 2,
   'src/scenes/eliteGates/egCall.js': 1,

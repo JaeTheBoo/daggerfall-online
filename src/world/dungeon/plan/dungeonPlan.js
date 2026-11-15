@@ -14,14 +14,14 @@ import { isMainStoryDungeon } from '../dungeonTextures.js';
 export const PLAN_VERSION = 1;
 
 /** A JSON text with sorted keys and no space: the same value always writes the same text. */
-export function canonicalJson(value) {
+export function planJson(value) {
   if (value === null || typeof value !== 'object') {
-    if (typeof value === 'number' && !Number.isFinite(value)) throw new RangeError(`canonicalJson: ${value} is not finite`);
+    if (typeof value === 'number' && !Number.isFinite(value)) throw new RangeError(`planJson: ${value} is not finite`);
     return JSON.stringify(value ?? null);
   }
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (Array.isArray(value)) return `[${value.map(planJson).join(',')}]`;
   const keys = Object.keys(value).filter((k) => value[k] !== undefined).sort();
-  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(',')}}`;
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${planJson(value[k])}`).join(',')}}`;
 }
 
 /** What kind of place laid this dungeon. Informational: it never enters the hash. */
@@ -82,7 +82,7 @@ export function planCore(plan) {
 }
 
 /** The plan's hash: SHA-256 of its core, 64 hex. Cheap - nothing is laid to name it. */
-export const planHash = (plan) => sha256Hex(canonicalJson(planCore(plan)));
+export const planHash = (plan) => sha256Hex(planJson(planCore(plan)));
 
 const r3 = (v) => Math.round((Number(v) || 0) * 1000);
 const markerRow = (m) => [m.archive ?? 199, m.record, m.position ?? -1, r3(m.x), r3(m.y), r3(m.z), m.flags ?? 0, m.factionOrMobileId ?? 0];
@@ -106,12 +106,12 @@ export function layoutDigest(blocks) {
       (l.markers ?? []).map(markerRow),
     ];
   });
-  return sha256Hex(canonicalJson(rows));
+  return sha256Hex(planJson(rows));
 }
 
 /** The print a save and the room's memory carry: the plan's core and what its blocks laid, one SHA-256. */
 export function dungeonPrint(plan, blocks) {
-  return sha256Hex(`${canonicalJson(planCore(plan))}|${layoutDigest(blocks)}`);
+  return sha256Hex(`${planJson(planCore(plan))}|${layoutDigest(blocks)}`);
 }
 
 /**

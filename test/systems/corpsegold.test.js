@@ -89,6 +89,7 @@ function restoreHarness(foes) {
     rollCorpseKit: () => [], addCorpseFood: () => {}, stampWonWeapons: () => {}, capFoeLoot: () => [],   // the body's kit, food, sigils and cap (AUDIT 625 L5): rolled on the copy, not this seam
     dropFoeCard: () => null,   // PIN MOVED (AUDIT CARDS-6 A3): and its card, the copy's own draw - not this seam either
     spawnCorpseNow: async () => {},   // the flat's mint; the corpse FLAG is spawnCorpse's own, raised before it
+    dungeonEngine: { memory: () => null, applyMemory: () => false, agrees: () => true },   // the engine's half of the memory, none in this room
     applyCampMemory: () => {}, clearOwnPuppets: () => {}, respawnFoe: () => false, dropCandidate: () => {}, damageFoe: () => {}, settleLootFlat: () => {},
     forgetDelveRun: () => {},   // THE DELVE ARC (AUDIT DELVE B3/E8): the restore puts the delve's own state away first - not this seam
     actions: { restoreSaveData: () => {} },

@@ -310,8 +310,8 @@
   {
     "name": "AURUM-CACHES-the-modal-ladders-arm-dropped",
     "file": "src/scenes/worldModes.js",
-    "old": "key.startsWith('delve:') || key.startsWith('aurum:')) {   // AURUM-CACHES",
-    "new": "key.startsWith('delve:')) {   // AURUM-CACHES",
+    "old": "key.startsWith('delve:') || key.startsWith('aurum:') || key.startsWith('engine:')) {   // the dungeon engine",
+    "new": "key.startsWith('delve:') || key.startsWith('engine:')) {   // the dungeon engine",
     "tests": [
       "test/scenes/aurum_cache_world.test.js"
     ]
@@ -319,8 +319,8 @@
   {
     "name": "AURUM-CACHES-the-benchs-arm-dropped",
     "file": "src/scenes/dungeon.js",
-    "old": "key.startsWith('delve:') || key.startsWith('aurum:'))) {",
-    "new": "key.startsWith('delve:'))) {",
+    "old": "key.startsWith('delve:') || key.startsWith('aurum:') || key.startsWith('engine:'))) {",
+    "new": "key.startsWith('delve:') || key.startsWith('engine:'))) {",
     "tests": [
       "test/scenes/aurum_cache_world.test.js"
     ]

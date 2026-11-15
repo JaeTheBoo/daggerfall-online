@@ -228,8 +228,8 @@
   {
     "name": "DEATH-PENALTY-5-privateers-hold-is-free",
     "file": "src/scenes/worldModes.js",
-    "old": "                const goldLost = applyDeathPenalty(playerEntity);   // DEATH-PENALTY: Privateer's Hold",
-    "new": "                const goldLost = 0;   // DEATH-PENALTY: Privateer's Hold",
+    "old": "              const goldLost = applyDeathPenalty(playerEntity);   // DEATH-PENALTY: Privateer's Hold",
+    "new": "              const goldLost = 0;   // DEATH-PENALTY: Privateer's Hold",
     "tests": [
       "test/systems/deathpenalty.test.js",
       "test/scenes/donline1_respawn.test.js",

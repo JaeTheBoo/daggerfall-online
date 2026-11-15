@@ -139,7 +139,7 @@ test('GUIDE8: the host hands the Exact tier\'s marks to the dungeon, which draws
   const ctx = src('src/scenes/dungeonContext.js');
   assert.match(ctx, /quests: \(\) => opts\.questMarks\?\.\(\) \?\? null,/);
   assert.match(ctx, /quest: questCompassMark\(playerFeet\),/);
-  assert.match(ctx, /return questCompassPick\(feet \? opts\.questMarks\?\.\(\) \?\? null : null, feet\);/, 'the followed quest\'s first, else the nearest (questGuidance.js questCompassPick)');
+  assert.match(src('src/scenes/dungeonLegibilityHost.js'), /return questCompassPick\(feet \? opts\.questMarks\?\.\(\) \?\? null : null, feet\);/, 'the followed quest\'s first, else the nearest (questGuidance.js questCompassPick)');
   assert.match(src('src/ui/automap/automapDoor.js'), /quests: deps\.quests \?\? null,/);
 });
 

@@ -199,7 +199,7 @@ test('ROAD-B B4: LoadID is blockData.Position + obj.Position, and it reaches the
   const rdb = SRC('world/rdbLayout.js');
   assert.match(rdb, /const blockPosition = dfBlock\.position \?\? 0;/);
   assert.match(rdb, /loadID: blockPosition \+ obj\.position,/);
-  assert.match(SRC('scenes/dungeonContext.js'), /loadID: d\.loadID,/,
+  assert.match(SRC('scenes/dungeonBlocksHost.js'), /loadID: d\.loadID,/,
     'the dungeon host hands the layout\'s id to the runtime door');
   // ...and the runtime keeps it, defaulting to DFU's not-serialized 0.
   const a = new ActionSystem(stubCollider());

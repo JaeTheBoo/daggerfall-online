@@ -333,11 +333,11 @@ test('SENSE1: the asks are counted where the press is read, changed or not', () 
 });
 
 test('SENSE1: the context looks round at an ask and draws after the last opaque flat; the glow ends with it', () => {
-  const s = src('src/scenes/dungeonContext.js');
+  const s = src('src/scenes/dungeonContext.js') + src('src/scenes/dungeonLegibilityHost.js');   // HOST-SPLIT: the host and its legibility module
   assert.match(s, /opts\.lateWorldDraw\?\.\(\);\n    senseFrame\(eye\);/);
   assert.match(s, /if \(asks !== _infoAsks\) \{ _infoAsks = asks; senseLookRound\(eye, t\); \}/);
   assert.match(s, /if \(!isEnhanced\(\) \|\| tier === 'off' \|\| !eye\) return 0;/);
-  assert.match(s, /senseFinds\(api\.dungeonActivationTargets\(\), eye, \{ nameOf, sees \}\)/, 'the press\'s own list');
+  assert.match(s, /senseFinds\((?:dc\.)?api\.dungeonActivationTargets\(\), eye, \{ nameOf, sees \}\)/, 'the press\'s own list');
   assert.match(s, /actionObjectName\(actions\.objects\.get\(key\) \?\? null, \{ hideInteract: hide \}\)/, 'the author\'s hide kept');
   assert.match(s, /const secrets = tier === 'secrets' \? senseSecrets\(actions\.objects\.values\(\), actions\.chainTargets\(\), eye, \{ boxOf: objectAabb, sees: \(o, box\) => inPlainSight\(collider, eye, box, \{ skip: o\.key, noSurface: senseFlat\(null, o\) \}\) \}\) : \[\];/);
   assert.match(s, /return sensePulse\.pulse\(t, senseRound\(finds, secrets\)\);/, 'C5: the one round');
@@ -351,7 +351,7 @@ test('SENSE1: the context looks round at an ask and draws after the last opaque 
 
 test('AUDIT DELVE B5: a namer that throws - the look round answers nothing and the frame goes on', async () => {
   // the host's guard, by its shape: everything the round reads is inside the try
-  const s = src('src/scenes/dungeonContext.js');
+  const s = src('src/scenes/dungeonLegibilityHost.js');   // HOST-SPLIT: the look round's module
   const lr = s.slice(s.indexOf('function senseLookRound(eye, t) {'), s.indexOf('function senseFrame(eye) {'));
   const tryAt = lr.indexOf('try {');
   for (const read of ['hideInteractTooltip()', '_namer(key, null)', 'api.dungeonActivationTargets()', 'actions.chainTargets()']) assert.ok(lr.indexOf(read) > tryAt, `${read} inside the guard`);

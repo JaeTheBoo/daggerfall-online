@@ -177,7 +177,7 @@ test('AUDIT DELVE B4: an echo is of a mover that MOVED - the state Receive saw b
 });
 
 test('ECHO1: the dungeon hears the cascade alone, says one line a press, marks and finds - and the examine keeps the author\'s hide', () => {
-  const s = src('src/scenes/dungeonContext.js');
+  const s = src('src/scenes/dungeonContext.js') + src('src/scenes/dungeonLegibilityHost.js');   // HOST-SPLIT: the host and its legibility module
   assert.match(s, /actions\.onPlayed = \(o, triggerType\) => \{ if \(triggerType === 'ActionObject' && _echoPlayed\.length < 64\) _echoPlayed\.push\(\[o, echoState\(o\)\]\); \};/);
   assert.match(s, /if \(!isEchoMover\(o\) \|\| !echoMoved\(o, before\)\) continue;/, 'B4: only what moved');
   assert.match(s, /if \(Math\.hypot\(at\[0\] - eye\[0\], at\[1\] - eye\[1\], at\[2\] - eye\[2\]\) <= ECHO_NEAR_M\) continue;\n\s+if \(inPlainSight\(collider, eye, box, \{ skip: o\.key, noSurface: senseFlat\(null, o\) \}\)\) continue;[^\n]*\n\s+echoBook\.add\(o\.key, at\);\n\s+if \(!said\) \{ hudText\.add\(echoLine\(o, eye, at\)\); said = true; \}/);

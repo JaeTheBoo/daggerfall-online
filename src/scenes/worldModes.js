@@ -86,6 +86,7 @@ import { bowDamageArrow } from '../combat/enemyEquipment.js';   // MAC-N1: the r
 import { DOOR_TYPE } from '../world/meshReader.js';
 import { getGroundArchive } from '../world/climateSwaps.js';
 import { DUNGEON_LIGHT_COLOR, DUNGEON_LIGHT_BLOCK_RANGE } from '../world/dungeon/dungeonLights.js';   // A10: the block-range cut
+import { moodColor } from '../systems/dungeon/moodLaw.js';   // a dungeon light's hue, where the moods part hung one
 import { createCamps } from './camps.js';   // HEARTH1: not to STAND a camp indoors - nothing may be - but to answer the room's own fires
 import { CAMP_TEXT } from '../systems/survival/camp.js';   // AUDIT REST II H4: the carried-out word, said on the HUD outside
 import { collectHearths } from '../systems/survival/hearth.js';   // AUDIT HEARTH1 F4: the law's own collection, rather than a fourth hand-written copy of its test
@@ -3229,7 +3230,7 @@ export function createWorldModes(host) {
       // to action marker translates correctly" (GameObjectHelper.cs:1144-1148). An acting marker moves (the Totem's, in
       // Castle Daggerfall's treasury cage); the item rides it - the cage this player raised, a peer's raise heard live,
       // the raise the castle room remembers.
-      host?.follow(dungeonCtx?.questMarkerMover?.(marker?.markerID)?.offset);
+      host?.follow(dungeonCtx?.questMarkerMover?.(marker?.markerID, marker)?.offset);
       return host;
     },
     standFoe: ({ foe, gender, position, behaviour }) => {
@@ -9634,26 +9635,26 @@ export function createWorldModes(host) {
             // never a city or temple a fresh character has not walked to (D-ONLINE2's own reason)
             const legacyRise = host.legacyWillRise?.() ?? false;
             const online = host.dungeonOnline?.() ?? false;
-            if (isPrivateersHold && (online || legacyRise)) {
-              // preferEnterMarker: true - the SAME marker a fresh classic
-              // start opens on (dungeon.js/tryEnterDungeon's own default),
-              // which is what "where you started" means for this one dungeon.
-              const spawn = ctx.startSpawn({ preferEnterMarker: true });
-              if (spawn) {
-                player.spawn(spawn[0], spawn[1], spawn[2]);
-                player.stopAutorun();   // AUDIT 27h S2: SEA-RISE's law for every rise
-                reviveForPlay(playerEntity, { force: true });   // DEATHLOOP1: the drains go with the heal
-                surfacePlayer();
-                const goldLost = applyDeathPenalty(playerEntity);   // DEATH-PENALTY: Privateer's Hold is an online death like any other; BAL4: and an offline Legacy rise pays the same tenth (the screen stated it)
-                endPlayerFights();   // AUDIT FEUD (RVN10): the death ended every fight
-                const took = online ? revenantTakes(playerEntity, { online: true }) : null;   // AUDIT FEUD (RVN8, Feud-Arc.md 19): its killer's theft, once a death - the world host's respawn's own
-                const rise = legacyRise ? host.legacyRiseLine?.() ?? null : null;   // AUDIT LEGACY B5: the toll's word, the outcome presented
-                ctx.clearDeathOverlay?.();
-                if (goldLost > 0) say(deathPenaltyText(goldLost));
-                if (took?.line) say(took.line);
-                if (rise) say(rise);
-                return true;
-              }
+            // preferEnterMarker: true - the SAME marker a fresh classic
+            // start opens on (dungeon.js/tryEnterDungeon's own default),
+            // which is what "where you started" means for this one dungeon.
+            // anywhere else online, the last fire the player stood by (scenes/dungeon/lastFirePart.js), where they have one;
+            // with none, the door below
+            const spawn = isPrivateersHold && (online || legacyRise) ? ctx.startSpawn({ preferEnterMarker: true }) : online && !legacyRise ? ctx.wakeSpot?.() ?? null : null;
+            if (spawn) {
+              player.spawn(spawn[0], spawn[1], spawn[2]);
+              player.stopAutorun();   // AUDIT 27h S2: SEA-RISE's law for every rise
+              reviveForPlay(playerEntity, { force: true });   // DEATHLOOP1: the drains go with the heal
+              surfacePlayer();
+              const goldLost = applyDeathPenalty(playerEntity);   // DEATH-PENALTY: Privateer's Hold is an online death like any other; BAL4: and an offline Legacy rise pays the same tenth (the screen stated it)
+              endPlayerFights();   // AUDIT FEUD (RVN10): the death ended every fight
+              const took = online ? revenantTakes(playerEntity, { online: true }) : null;   // AUDIT FEUD (RVN8, Feud-Arc.md 19): its killer's theft, once a death - the world host's respawn's own
+              const rise = legacyRise ? host.legacyRiseLine?.() ?? null : null;   // AUDIT LEGACY B5: the toll's word, the outcome presented
+              ctx.clearDeathOverlay?.();
+              if (goldLost > 0) say(deathPenaltyText(goldLost));
+              if (took?.line) say(took.line);
+              if (rise) say(rise);
+              return true;
             }
             return host.onlineRespawn?.() ?? false;
           },
@@ -10160,7 +10161,7 @@ export function createWorldModes(host) {
     if (key.startsWith('plaque:')) { readPlaque(key); return true; }   // ARENA5: a plaque in the Hall of Champions reads its champion
     // U26: droppedLoot: is the player's own pile - the same three-way
     // arm the standalone dungeon scene carries, kept in step here.
-    if (key.startsWith('loot:') || key.startsWith('corpse:') || key.startsWith('droppedLoot:') || key.startsWith('droppedTorch:') || key.startsWith('camp:') || key.startsWith('hearth:') || key.startsWith('search:') || key.startsWith('delve:') || key.startsWith('aurum:')) {   // AURUM-CACHES: today's coffer, answered by the context's takeLoot; SEARCH1: a searchable takes the mode (Steal picks its lock); AUDIT-WH2 L2-F1: hearth: - HEARTH1's fourth host, stood and named down here since it shipped and never answered
+    if (key.startsWith('loot:') || key.startsWith('corpse:') || key.startsWith('droppedLoot:') || key.startsWith('droppedTorch:') || key.startsWith('camp:') || key.startsWith('hearth:') || key.startsWith('search:') || key.startsWith('delve:') || key.startsWith('aurum:') || key.startsWith('engine:')) {   // the dungeon engine's own keys; AURUM-CACHES: today's coffer, answered by the context's takeLoot; SEARCH1: a searchable takes the mode (Steal picks its lock); AUDIT-WH2 L2-F1: hearth: - HEARTH1's fourth host, stood and named down here since it shipped and never answered
       dungeonCtx.takeLoot(key, getInteractionMode());   // SURV3: a camp's fire takes the mode too   // opens the inventory with the pile as the remote target; HT1: a dropped torch takes the mode
       return true;
     }
@@ -10894,7 +10895,7 @@ export function createWorldModes(host) {
       // LA-AUDIT A5: on the lane, one torch past the cap, for the cap's fade (capFadePairs; the court's braziers ride
       // after every light, so the gate's court keeps the cut)
       const _dgFade = !!renderer.lightingLane && !isGateArena(dungeonLoc);
-      const _dgNear = _iilDg ? nearestLights(_iilDg.lights, cam.pos, renderer.maxPointLights, _iilDg.ranges, _iilDg.colorOf) : nearestLights(dungeonCtx.lights, cam.pos, renderer.maxPointLights + (_dgFade ? 1 : 0), dungeonCtx.flicker.ranges, () => _dgColor, DUNGEON_LIGHT_BLOCK_RANGE);
+      const _dgNear = _iilDg ? nearestLights(_iilDg.lights, cam.pos, renderer.maxPointLights, _iilDg.ranges, _iilDg.colorOf) : nearestLights(dungeonCtx.lights, cam.pos, renderer.maxPointLights + (_dgFade ? 1 : 0), dungeonCtx.flicker.ranges, (l) => moodColor(_dgColor, l), DUNGEON_LIGHT_BLOCK_RANGE);
       const _dgLit = withPlayerLights(
         // A10: DungeonLightHandler's XZ block range culls first, the
         // 16-slot shader cap picks from what survives (dungeonLights.js

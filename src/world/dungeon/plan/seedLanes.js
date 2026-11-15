@@ -23,7 +23,7 @@ export const laneId = (lane) => fnv1a(utf8(String(lane)));
  * The seed of a named lane for a dungeon: a plan (`plan.id`), or any object with `mapId` and `locationId`. Extra
  * integers split a lane further (a block, a marker).
  */
-export function laneSeed(dungeon, lane, ...more) {
+export function dungeonLaneSeed(dungeon, lane, ...more) {
   const ids = dungeon?.id ?? dungeon ?? {};
   return hash32(ids.mapId >>> 0, ids.locationId >>> 0, laneId(lane), ...more.map((n) => n >>> 0));
 }

@@ -1,0 +1,84 @@
+// The dressing part of the dungeon engine: plans the dungeon's dressing once at the build (world/dungeon/
+// dungeonDressing.js), from the collider as the layout stands it, and draws it while the row is on - one billboard batch
+// per record, minted as the layout's own flats are, with no body and no cover. The Delve stands its encounters after
+// the engine is built, so the first frame drops any dressing inside one of its sites before a batch is minted.
+import { isEnhanced } from '../../systems/uiSkin.js';
+import { getPref } from '../../systems/uiPrefs.js';
+import { armFlatAnim } from '../../render/flatAnimation.js';
+import { billboardSize } from '../../world/rmbFlats.js';
+import { colliderFireProbe, fireLayoutInputs } from '../../world/dungeon/dungeonFires.js';
+import { dressPalette, dressingPlan, colliderDressProbe } from '../../world/dungeon/dungeonDressing.js';
+
+export const DRESS_PREF = 'dungeonDressing';
+/** Dressing keeps this far (m) outside an encounter site's own disc. */
+const SITE_MARGIN_M = 1;
+
+/** The plan less every dressing inside a site's disc and margin (`sites` the Delve's: x, y, z and r). */
+export function clearOfSites(plan, sites) {
+  return plan.filter(({ at }) =>
+    (sites ?? []).every((s) => Math.hypot(at[0] - s.x, at[2] - s.z) >= s.r + SITE_MARGIN_M || Math.abs(at[1] - s.y) > 3),
+  );
+}
+
+/** The engine part, or null where nothing can be drawn or nothing is planned. */
+export function dressingPart(engine) {
+  const { api, deps, blocks, hearths, fires } = engine.ctx;
+  const renderer = deps?.renderer;
+  if (!api?.collider || !deps?.getTexture || !renderer?.createBillboardBatch || !Array.isArray(api.billboardBatches)) return null;
+  const probe = colliderDressProbe(api.collider, colliderFireProbe(api.collider).floor);
+  const palette = dressPalette(blocks, probe.gap);
+  const { doors, existing } = fireLayoutInputs(blocks, hearths);
+  const plan = dressingPlan({ plan: engine.plan, blocks, palette, probe, doors, fires: [...existing, ...(fires ?? [])] });
+  if (!plan.length) return null;
+  const on = () => isEnhanced() && getPref(DRESS_PREF) !== false;   // a look, this screen's own
+  const batches = [];
+  let shown = false,
+    dead = false,
+    minted = null;
+  const show = (want) => {
+    for (const b of batches) {
+      const k = api.billboardBatches.indexOf(b);
+      if (want && k < 0) api.billboardBatches.push(b);
+      if (!want && k >= 0) api.billboardBatches.splice(k, 1);
+    }
+    shown = want;
+  };
+  /** One batch for each record the plan stands, once the Delve's sites are known. */
+  function mint() {
+    const groups = new Map();
+    for (const d of clearOfSites(plan, engine.ctx.delveSites?.())) {
+      const key = `${d.archive}_${d.record}`;
+      if (!groups.has(key)) groups.set(key, { archive: d.archive, record: d.record, feet: [] });
+      groups.get(key).feet.push(d.at);
+    }
+    return Promise.all(
+      [...groups.values()].map(async ({ archive, record, feet }) => {
+        const t = await deps.getTexture(archive);
+        if (dead || !t || record >= t.recordCount) return;
+        deps.uploadRecord?.(archive, record);
+        const batch = renderer.createBillboardBatch(archive, record, billboardSize(t, record), feet.map((p) => [p[0], p[1], p[2]]));
+        armFlatAnim(batch, t, archive, record, api.flatAnims, deps.uploadRecordFrame);
+        batches.push(batch);
+        if (shown) api.billboardBatches.push(batch);
+      }),
+    ).catch(() => {});
+  }
+  return {
+    name: 'dressing',
+    frame() {
+      minted ??= mint();
+      if (on() !== shown) show(!shown);
+    },
+    /** For a test: the plan, and when every batch is minted. */
+    state: () => ({ plan, palette, shown, batches, minted }),
+    destroy() {
+      dead = true;
+      show(false);
+      for (const b of batches) {
+        api.flatAnims?.remove?.(b);
+        renderer.destroyBillboardBatch?.(b);
+      }
+      batches.length = 0;
+    },
+  };
+}

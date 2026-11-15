@@ -152,7 +152,7 @@ test('AUDIT 28 W4: the save stamps the layout, and a load at the other size warp
   assert.ok(!/\? 2 : 1|=== 2;/.test(ctx), 'no enum literal in the host - ONE DFU MEMBER, ONE EXPORT');
   // AUDIT DELVE E2 (PIN MOVED): the law is read once, before the world record - a load at another size leaves that
   // record unapplied as well as warping - and the warp arm reads it
-  assert.match(ctx, /const otherLayout = extras\.locationKey === _locationKey && needsStartWarp\(extras\.smallerDungeonsState, dfLocation\);/, 'a different dungeon never warps; the rest of the law is needsStartWarp\'s (ft1_smallerdungeons.test.js)');
+  assert.match(ctx, /const otherLayout = extras\.locationKey === _locationKey && \(needsStartWarp\(extras\.smallerDungeonsState, dfLocation\) \|\| !dungeonEngine\.agrees\(extras\.world\?\.engine\?\.print\)\);/, 'a different dungeon never warps; the rest of the law is needsStartWarp\'s (ft1_smallerdungeons.test.js)');
   assert.match(ctx, /const settled = extras\.world && extras\.locationKey === _locationKey && !otherLayout \? applyWorld\(extras\.world\) : null;/, 'saved at another size, the world record is another layout\'s: left unapplied');
   const arm = ctx.slice(ctx.indexOf('if (otherLayout && setPlayerPos) {'));
   assert.ok(arm.length > 100, 'the warp arm exists');

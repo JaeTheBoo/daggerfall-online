@@ -211,3 +211,23 @@ test('HOST-SPLIT (AUDIT, 2026-10-31) the short names a module unpacks off its ha
   assert.equal(reboundShort('export function f(boot) { const { ab } = boot; }', 'boot'), 1);
   assert.equal(reboundShort('export function f(boot) { const { ab } = boot; }'), 0, 'another handle');
 });
+
+test('HOST-SPLIT a let the group declares moves with it while the host reads none of it; one the host still reads is refused (mutants: every group let refused; a read one let through)', () => {
+  const dir = scratch();
+  try {
+    const hostFile = join(dir, 'lets.js');
+    writeFileSync(hostFile, [
+      'export function host() {',
+      '  let seen = 0;',
+      '  function look() { seen++; return seen; }',
+      '  let shown = 0;',
+      '  function show() { shown++; }',
+      '  return [look(), shown, show];',
+      '}',
+      '',
+    ].join('\n'));
+    const plan = (names) => planMove({ hostFile, fn: 'host', names, toFile: join(dir, 'lets_mod.js'), ctor: 'createLets' }).refuse ?? [];
+    assert.deepEqual(plan(['seen', 'look']), [], 'a let only its own group reads and writes moves as a plain let');
+    assert.deepEqual(plan(['shown', 'show']), ['shown: a group-declared let the host reads would need a live export - move its readers with it']);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

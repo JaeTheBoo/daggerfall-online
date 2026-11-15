@@ -1,0 +1,227 @@
+[
+  {
+    "name": "TRAP-a-mover-is-a-trap",
+    "file": "src/systems/dungeon/trapLaw.js",
+    "old": "  if (o.kind !== 'effect' && o.kind !== 'door') return null;",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAP-poison-is-hurt",
+    "file": "src/systems/dungeon/trapLaw.js",
+    "old": "  if (f === ACTION_FLAGS.Poison) return 'poison';",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAP-notice-luck-unread",
+    "file": "src/systems/dungeon/trapLaw.js",
+    "old": "  const c = Math.round(50 + ((Number(luck) || 0) - 50) + (Number(lockpicking) || 0) / 4);",
+    "new": "  const c = Math.round(50 + (Number(lockpicking) || 0) / 4);",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAP-notice-unbounded",
+    "file": "src/systems/dungeon/trapLaw.js",
+    "old": "  return Math.max(TRAP_NOTICE_MIN, Math.min(TRAP_NOTICE_MAX, c));",
+    "new": "  return c;",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAP-notice-not-per-trap",
+    "file": "src/systems/dungeon/trapLaw.js",
+    "old": "  const r = laneRandom(hash32(visitSeed >>> 0, fnv1a(utf8(String(trapKey))))).next();",
+    "new": "  const r = laneRandom(hash32(visitSeed >>> 0)).next();",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAP-lock-held-by-magic",
+    "file": "src/systems/dungeon/trapLaw.js",
+    "old": "  return Math.max(2, Math.min(TRAP_LOCK_MAX, Math.round(bite * 2)));",
+    "new": "  return Math.max(2, Math.round(bite * 2));",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAP-poison-any-type",
+    "file": "src/systems/dungeon/trapLaw.js",
+    "old": "export const trapPoisonType = (o) => POISON_START_VALUE + (Math.abs(o?.isFlat ? o.magnitude ?? 0 : o?.axisRaw ?? o?.magnitude ?? 0) % 8);",
+    "new": "export const trapPoisonType = (o) => POISON_START_VALUE + Math.abs(o?.isFlat ? o.magnitude ?? 0 : o?.axisRaw ?? o?.magnitude ?? 0);",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAPS-gate-ignores-disarm",
+    "file": "src/scenes/dungeon/trapsPart.js",
+    "old": "  actions.effectGate = (o) => !(on() && disarmed.has(o.key));",
+    "new": "  actions.effectGate = () => true;",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAPS-gate-ignores-the-row",
+    "file": "src/scenes/dungeon/trapsPart.js",
+    "old": "  actions.effectGate = (o) => !(on() && disarmed.has(o.key));",
+    "new": "  actions.effectGate = (o) => !disarmed.has(o.key);",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAPS-no-look-round",
+    "file": "src/scenes/dungeon/trapsPart.js",
+    "old": "        if (lookRound && d <= SENSE_M && seen(o, eye)) notice(o);",
+    "new": "        if (false) notice(o);",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAPS-disarm-outside-steal",
+    "file": "src/scenes/dungeon/trapsPart.js",
+    "old": "    if (!on() || getInteractionMode() !== 'steal') return [];",
+    "new": "    if (!on()) return [];",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAPS-seams-left-standing",
+    "file": "src/scenes/dungeon/trapsPart.js",
+    "old": "      if (actions.effectGate) actions.effectGate = null;",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAPS-restore-takes-strangers",
+    "file": "src/scenes/dungeon/trapsPart.js",
+    "old": "      for (const k of rec?.disarmed ?? []) if (byKey.has(k)) disarmed.add(k);",
+    "new": "      for (const k of rec?.disarmed ?? []) disarmed.add(k);",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "ACTIONS-gate-unread",
+    "file": "src/world/actionSystem.js",
+    "old": "    if (this.effectGate && !this.effectGate(o)) return;\n",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "ACTIONS-poison-sink-unread",
+    "file": "src/world/actionSystem.js",
+    "old": "    else if (o.actionFlag === F.Poison) this.poisonPlayer?.(o);",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "LANDMARK-border-named",
+    "file": "src/systems/dungeon/landmarkLaw.js",
+    "old": "    if (isBorder(b.name)) return null;",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/landmarks.test.js"
+    ]
+  },
+  {
+    "name": "LANDMARK-names-twice",
+    "file": "src/systems/dungeon/landmarkLaw.js",
+    "old": "      if (!used.has(`${word}.${place}`)) {",
+    "new": "      if (true) {",
+    "tests": [
+      "test/systems/dungeon/landmarks.test.js"
+    ]
+  },
+  {
+    "name": "LANDMARK-one-lane-for-all",
+    "file": "src/systems/dungeon/landmarkLaw.js",
+    "old": "    const r = laneRandom(dungeonLaneSeed(plan, 'landmark', bi));",
+    "new": "    const r = laneRandom(dungeonLaneSeed(plan, 'landmark'));",
+    "tests": [
+      "test/systems/dungeon/landmarks.test.js"
+    ]
+  },
+  {
+    "name": "LANDMARK-kind-unread",
+    "file": "src/systems/dungeon/landmarkLaw.js",
+    "old": "    const places = LANDMARK_PLACES[kindOf(b.name)];",
+    "new": "    const places = LANDMARK_PLACES.N;",
+    "tests": [
+      "test/systems/dungeon/landmarks.test.js"
+    ]
+  },
+  {
+    "name": "LANDMARK-type-unread",
+    "file": "src/systems/dungeon/landmarkLaw.js",
+    "old": "  const words = LANDMARK_WORDS[plan?.type] ?? LANDMARK_WORDS[0];",
+    "new": "  const words = LANDMARK_WORDS[0];",
+    "tests": [
+      "test/systems/dungeon/landmarks.test.js"
+    ]
+  },
+  {
+    "name": "LANDMARKS-said-every-time",
+    "file": "src/scenes/dungeon/landmarksPart.js",
+    "old": "      if (bi < 0 || !names[bi] || told.has(bi)) return;",
+    "new": "      if (bi < 0 || !names[bi]) return;",
+    "tests": [
+      "test/systems/dungeon/landmarks.test.js"
+    ]
+  },
+  {
+    "name": "LANDMARKS-entrance-said",
+    "file": "src/scenes/dungeon/landmarksPart.js",
+    "old": "  const told = new Set(blocks.flatMap((b, i) => (b.isStartingBlock ? [i] : [])));",
+    "new": "  const told = new Set();",
+    "tests": [
+      "test/systems/dungeon/landmarks.test.js"
+    ]
+  },
+  {
+    "name": "TRAPS-disarm-without-the-pick",
+    "file": "src/scenes/dungeon/trapsPart.js",
+    "old": "      lockpick?.begin?.({",
+    "new": "      disarmed.add(o.key);\n      lockpick?.begin?.({",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAPS-passing-unrolled",
+    "file": "src/scenes/dungeon/trapsPart.js",
+    "old": "        else if (d <= TRAP_NOTICE_M && trapNoticed(seed, o.key, chance) && seen(o, eye)) notice(o);",
+    "new": "        else if (d <= TRAP_NOTICE_M && seen(o, eye)) notice(o);",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAPS-passing-reach-unread",
+    "file": "src/scenes/dungeon/trapsPart.js",
+    "old": "        else if (d <= TRAP_NOTICE_M && trapNoticed(seed, o.key, chance) && seen(o, eye)) notice(o);",
+    "new": "        else if (trapNoticed(seed, o.key, chance) && seen(o, eye)) notice(o);",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  }
+]

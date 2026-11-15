@@ -191,7 +191,7 @@
   {
     "name": "S2-hold-rise-comes-up-running",
     "file": "src/scenes/worldModes.js",
-    "old": "                player.stopAutorun();   // AUDIT 27h S2: SEA-RISE's law for every rise\n",
+    "old": "              player.stopAutorun();   // AUDIT 27h S2: SEA-RISE's law for every rise\n",
     "new": "",
     "tests": [
       "test/ui/enhanced/audit27h.test.js"

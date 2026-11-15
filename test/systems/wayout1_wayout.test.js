@@ -290,10 +290,10 @@ test('AUDIT DELVE B2: the field is built again only when the player stands off i
 });
 
 test('WAYOUT1: the dungeon hands the compass its way out once the way in is found; both HUD doors carry it', () => {
-  const s = src('src/scenes/dungeonContext.js');
-  assert.match(s, /if \(!isEnhanced\(\) \|\| getPref\(WAY_PREF\) === false \|\| !feet \|\| !eye \|\| !sm \|\| !automapRec\?\.entranceDiscovered\) \{ _wayAt = null; return null; \}/);
+  const s = src('src/scenes/dungeonContext.js') + src('src/scenes/dungeonLegibilityHost.js');   // HOST-SPLIT: the host and its legibility module
+  assert.match(s, /if \(!isEnhanced\(\) \|\| getPref\(WAY_PREF\) === false \|\| !feet \|\| !eye \|\| !sm \|\| !(?:dc\.)?automapRec\?\.entranceDiscovered\) \{ _wayAt = null; return null; \}/);
   // AUDIT SD III (D1, PIN MOVED): the walked teleporters and the drops taken, each a one-way step (automap.js automapWaySteps)
-  assert.match(s, /_wayAt = wayOut\.aim\(automapRec\.trail, automapWaySteps\(automapRec\), \[sm\.x, sm\.y, sm\.z\], feet, sees, t, wayStepClear\);/);
+  assert.match(s, /_wayAt = wayOut\.aim\((?:dc\.)?automapRec\.trail, automapWaySteps\((?:dc\.)?automapRec\), \[sm\.x, sm\.y, sm\.z\], feet, sees, t, wayStepClear\);/);
   // AUDIT DELVE C9: a step asked of the dungeon's own geometry alone, waist high - a door or a mover walked through is no wall
   assert.match(s, /return !stepHitCuts\(collider\.raycast\(a, \[dx \/ len, dy \/ len, dz \/ len\], len, PROF_VEIN_ONLY\), len\);/);
   assert.match(s, /const PROF_VEIN_ONLY = Object\.freeze\(\{ only: Object\.freeze\(\['dungeon'\]\) \}\);/);

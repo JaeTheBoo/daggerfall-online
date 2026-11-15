@@ -271,29 +271,36 @@ function addQuestItem(machine, adapter, siteType, quest, marker, item) {
  *  `blocks`): the ONE quest or item marker - archive 199 records 11/18, the two RDBLayout.cs:359-366 gives a
  *  DaggerfallMarker - whose MarkerID is `markerID`. The ID is block position + object position on both sides: the
  *  layout's `loadID` (world/rdbLayout.js) and the quest marker's `markerID` (place.js _enumerateDungeonQuestMarkers).
- *  Null when none is, and null when MORE than one is - DFU's workaround: a block laid twice mints its IDs twice, and
- *  the marker must be unique or null ("to prevent bad parenting behaviour"). A fixed-treasure (216) record carries no
- *  `loadID`, so it never answers. Answers `{ index, marker }`: the block instance and its layout marker record. */
-export function sceneMarkerOf(blocks, markerID) {
-  let found = null;
+ *  A block laid twice mints its IDs twice: then `at`, the quest marker's own block address, names the copy, and with
+ *  no address the answer is null, DFU's workaround. A fixed-treasure (216) record carries no `loadID`, so it never
+ *  answers. Answers `{ index, marker }`: the block instance and its layout marker record. */
+export function sceneMarkerOf(blocks, markerID, at = null) {
+  const found = [];
   for (let index = 0; index < (blocks?.length ?? 0); index++) {
     for (const marker of blocks[index]?.layout?.markers ?? []) {
       if (marker.record !== MARKER_TYPES.QuestSpawn && marker.record !== MARKER_TYPES.QuestItem) continue;
-      if (marker.loadID !== markerID) continue;
-      if (found) return null;
-      found = { index, marker };
+      if (marker.loadID === markerID) found.push({ index, marker });
     }
   }
-  return found;
+  if (found.length <= 1) return found[0] ?? null;
+  // A departure from DFU's workaround: a quest's marker carries the block it was enumerated in (dungeonX, dungeonZ),
+  // so a block laid twice still names one of its two copies. Without the address it stays unique or null.
+  const mine = at ? found.filter(({ index }) => blockAddressIs(blocks[index], at)) : [];
+  return mine.length === 1 ? mine[0] : null;
 }
+
+/** Does a laid block stand at a quest marker's block address? A block's origin is its address times its side. */
+const blockAddressIs = (block, at) =>
+  Number.isInteger(at?.dungeonX) && Number.isInteger(at?.dungeonZ)
+  && Math.round((block?.originX ?? NaN) / RDB_SIDE) === at.dungeonX && Math.round((block?.originZ ?? NaN) / RDB_SIDE) === at.dungeonZ;
 
 /** The scene marker's MOTION, which is all the parenting carries: the ActionSystem object the dungeon host registered
  *  for the acting marker (dungeonContext.js registers it under its block instance and object position, the chain's
  *  own key) - answered only when it MOVES (a move-flag flat; its `offset` is the travel, written in place by the
  *  tween, a remote act and a restore alike). A marker with no action, or one that only relays a chain, carries the item
  *  nowhere: null. */
-export function sceneMarkerMover(blocks, actions, markerID) {
-  const at = sceneMarkerOf(blocks, markerID);
+export function sceneMarkerMover(blocks, actions, markerID, address = null) {
+  const at = sceneMarkerOf(blocks, markerID, address);
   const o = at ? (actions?.objectAt?.(at.index, at.marker.position) ?? null) : null;
   return o?.kind === 'moveFlat' ? o : null;
 }

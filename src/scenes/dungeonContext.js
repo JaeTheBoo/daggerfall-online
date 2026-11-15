@@ -29,7 +29,7 @@ import { standDungeonFlora } from '../world/dungeon/dungeonFlora.js';   // the s
 import { withFireMarks } from '../ui/nodeMarks.js';   // REST3: the campfires on the compass
 import { expandMacros } from '../systems/talk/talkSession.js';   // MACRO1: the global symbols every TEXT.RSC box passes through (MacroHelper)
 import { executeConsoleCommand } from '../systems/consoleCommands.js';   // E3: the probe door runs the real database
-import { enterDungeonAutomap, exitDungeonAutomap, detachedAutomapRecord, buildRevealIndex, bindAutomapLayout, automapRevealTick, automapEntranceTick, automapTrailTick, automapWaySteps, capsuleCentreFromEye, SCAN_INTERVAL_S, recordTeleporterConnection, teleporterConnection, registerAutomapConsoleCommands } from '../systems/automap/automap.js';   // A1; ROAD-C c2/S8 the teleport listener + the three console verbs, ROAD-E E3 on the command database
+import { enterDungeonAutomap, exitDungeonAutomap, detachedAutomapRecord, buildRevealIndex, bindAutomapLayout, automapRevealTick, automapEntranceTick, automapTrailTick, capsuleCentreFromEye, SCAN_INTERVAL_S, recordTeleporterConnection, teleporterConnection, registerAutomapConsoleCommands } from '../systems/automap/automap.js';   // A1; ROAD-C c2/S8 the teleport listener + the three console verbs, ROAD-E E3 on the command database
 import { automapKeyOf } from '../systems/automap/automap.js';   // TESA8: a dungeon's automap key by its location - a lair past the Bay its own
 import { automapWaterLevel } from '../systems/automap/automapModel.js';   // ROAD-C c2/S1
 import { signalAutomapReset } from '../ui/automap/automapWindow.js';   // A1: the M window; ROAD-C c2/S5: its native art + the reset signal
@@ -80,12 +80,8 @@ import { carriedPieces } from '../systems/item/itemIds.js';   // AUDIT AUTO-HOLD
 import { addItem, spendAmmoFor, isEnchanted } from '../systems/inventory.js';   // PARTY-LOOT: a claim's piece out of the pack and back on its grant
 import { useQuickslot, swapQuickslot, offHandQuickslot, spellQuickslotPress, offHandOffersSwap, tickQuickslotHold } from '../systems/quickslots.js';   // QS2/QS4: the diamond's performers   // QS6: the spell slot, the off hand's swap question, and the hold machine
 import { worldAabb, objectAabb, peacefulFoePass, doorDistanceOf } from '../player/activate.js';   // AUDIT 63 F37/F38: objectAabb is the LIVE box a ray or a collision meets
-import { getInteractionMode, interactionModeAsks } from '../player/interactionMode.js';   // AUDIT TACT C5: a pickpocket's plaque names the mark; SENSE1: the asks for Info, the look round's cue
-import { SENSE_PREF, senseTier, senseFinds, senseSecrets, senseRound, senseMarks, senseFlat, inPlainSight, createSensePulse, senseCard, boxDistance } from '../systems/dungeon/dungeonSense.js';   // SENSE1 (the delve arc): the look round
-import { WAY_PREF, createWayOut, stepHitCuts } from '../systems/wayOut.js';   // WAYOUT1 (the delve arc): the way out on the compass
-import { ECHO_PREF, ECHO_NEAR_M, ECHO_FIND_M, ECHO_LOOK_S, isEchoMover, echoState, echoMoved, echoLine, examineLine, boxMiddle, createEchoBook } from '../systems/dungeon/dungeonEcho.js';   // ECHO1 (the delve arc): the chain's echo, and its examine
-import { questCompassPick } from '../systems/quest/questGuidance.js';   // AUDIT DELVE C6: the Exact tier's compass pick
-import { createNodeGlowPass } from '../render/nodeGlow.js';   // SENSE1: the professions' glow, for what the look round finds
+import { getInteractionMode } from '../player/interactionMode.js';   // AUDIT TACT C5: a pickpocket's plaque names the mark; SENSE1: the asks for Info, the look round's cue
+import { examineLine } from '../systems/dungeon/dungeonEcho.js';   // ECHO1 (the delve arc): the chain's echo, and its examine
 import { createWeaponRig, envAttack, sheetHolderOf } from '../combat/weapon/weaponRig.js';   // C10: the shared FP-weapon surface; MW-MAP1: the held map's holder
 import { mwViewFirstPerson } from '../player/mwView.js';   // MW-MAP1: the automap is read in the head (MAP-POV's law), underground too
 import { weaponPoseOf, applyWeaponPose } from '../combat/playerWeapon.js';   // HARD2c: the sheath+hand pair as ONE law (SerializablePlayer.cs:175-176 / :420-421)
@@ -286,6 +282,9 @@ import { createHitEffects, bloodCentre } from './hitEffects.js';
 import { orbArchiveFor, ORB_RECORD, noteOrbColour, ORB_SCALE } from '../characters/thunderlockIds.js';   // FIELD-GUN14: what this weapon's shot LOOKS like - the leaf, so no cycle   // FIELD-GUN17: ...and its colour   // FIELD-GUN18: ...and how big it is drawn
 import { bloodHit } from '../combat/blood/bloodDecals.js';   // BLOOD1b: the blow, in the shape the mark's ladder reads
 import { createDroppedTorches } from './droppedTorches.js';
+import { createDungeonEngine } from './dungeon/dungeonEngine.js';   // the dungeon's own systems: its print, its parts
+import { DUNGEON_ENGINE_PARTS } from './dungeon/dungeonParts.js';
+import { markDungeonHeart } from './dungeon/heartPart.js';   // the heart's guardian, marked on the foe records
 import { createDelveHost } from './delve/delveHost.js';   // DELVE II (DLV2, bible/03-World/Delve-II.md): the dungeon's encounters, in a module of their own
 import { isDelveCrystal, dungeonCrystals } from './delve/delveBodies.js';   // DELVE II (DLV4): the encounters' pieces on the crystal seam, and a blow on one to its host
 import { createCamps, FIRE_LIGHT_UP } from './camps.js';   // REST3: a placed fire's light stands where a camp's does   // SURV3: a fire on the dungeon floor (no tent below - the camp law says so)
@@ -358,6 +357,7 @@ import { dungeonIdentity } from './dungeonIdentity.js';   // AUDIT TAMRIEL-WIDE 
 import { standAurumCache } from './aurumCacheHost.js';   // AURUM-CACHES: today's Aurum coffer, where this dungeon holds one
 import { bowShotAim, bowShotExtra } from '../ui/bowBloomRing.js';   // BOW-BLOOM: the player's bow shot inside its circle; BOW-FAST: its stacks
 import { standDungeonBlocks } from './dungeonBlocksHost.js';   // HOST-SPLIT
+import { createDungeonLegibility } from './dungeonLegibilityHost.js';   // HOST-SPLIT
 
 
 
@@ -762,7 +762,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       if (!flatGroups.has(key)) flatGroups.set(key, []);
       flatGroups.get(key).push([p[0], cy, p[2]]);
       torches.push({ pos: [p[0], cy, p[2]], handle: null });
-      iilLightFlats.push({ x: p[0], y: cy, z: p[2] });
+      iilLightFlats.push({ x: p[0], y: cy, z: p[2], record });
       lights.push({ x: p[0], y: p[1] + FIRE_LIGHT_UP, z: p[2], range: FIRE_LIGHT_RANGE });
       dungeonHearths.push({ x: p[0], y: cy, z: p[2], foot: p[1], w: size.w, h: size.h, placed: true, archive, record });
     }
@@ -885,6 +885,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // AUDIT BAL (Balance-Arc.md section 10): offline, ELITE-FLOOR reads the level this dungeon's class foes are built at
   const _eliteOnline = isOnlinePage() || opts.selfId?.() != null;
   if (elitesAllowed({ onlinePage: isOnlinePage(), inRoom: opts.selfId?.() != null })) pickDungeonElites(enemies, dfLocation?.dungeon?.recordElement?.header?.locationId ?? dfLocation?.name ?? '', { elite: !!dfLocation?.elite, count: _superTier ? SUPER_ELITE_FOES : null, classLevel: _eliteOnline ? Infinity : (_superTier ? superFoeLevel(effectiveLevel(playerEntity)) : effectiveLevel(playerEntity)) });   // SD4a: a Super dungeon's six
+  markDungeonHeart(enemies, dfLocation, dungeon.blocks, dungeon.enterMarker ?? dungeon.startMarker ?? null, { allowed: elitesAllowed({ onlinePage: isOnlinePage(), inRoom: opts.selfId?.() != null }) });   // the heart's guardian: after the elite pick, before a foe is built
   hearEliteFoesIn(dfLocation);   // QL11: an elite foe slain by my blow in an ELITE-tier dungeon - the condition the act's own module's (systems/questlines/qlEliteFoe.js; AUDIT QUESTLINES ACTS-8: HOST-SPLIT)
   // C8 E1 (?foes): CLASS enemies (mobileType > 43, human morphology)
   // spawn as canonical rigs instead of their C3 billboards - one rig
@@ -6005,7 +6006,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     _respawnSweptAt = nowSeconds;
     const now = _wallNow();
     if (now == null) return;
-    if (_authority) { let n = 0; for (let i = 0; i < Math.min(_layoutFoes, foes.length) && n < RESPAWN_BURST; i++) { const f = foes[i]; if (f?.dead && respawnDue(f._diedAt, now) && respawnFoe(i)) n++; } }   // B9: a room cleared in one sitting comes back over a few seconds, not in one
+    if (_authority) { let n = 0; for (let i = 0; i < Math.min(_layoutFoes, foes.length) && n < RESPAWN_BURST; i++) { const f = foes[i]; if (f?.dead && respawnDue(f._diedAt, now) && !dungeonEngine.respawnHeld(f) && respawnFoe(i)) n++; } }   // B9: a room cleared in one sitting comes back over a few seconds, not in one
     for (const canon of [..._lootSeen]) {
       if (canon === _lootOpenKey) continue;   // a window I have open is mine until I close it (AUDIT WORLD4 C1); AUDIT WORLD7/8 C6: asked before the room's word is forgotten
       if (!respawnDue(_lootAt.get(canon), now)) continue;
@@ -7081,6 +7082,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     camps.tick(dt);   // SURV3: the fires burn down
     sweepColdPeers(dt);   // AUDIT REST-PARTY B3: a room's cold fire whose owner left the room goes with them (AUDIT REST II F9: once a second, while a peer's camp stands)
     delve.frame(dt, playerFeet, _fpYaw, playerWeapon);   // DELVE II: the encounters' clock and ledgers - waits under a window, as the foes do; a carried piece held before me, my weapon put up
+    dungeonEngine.frame(dt, playerFeet, eye);
     // PX21c / WORLD-HOVER: THE HOVER PLAQUE, from the frame function
     // both dungeon hosts already call - the splash clock's reasoning,
     // one slice on. It runs the SAME pick the take runs, so it cannot
@@ -7858,6 +7860,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     opts.lateWorldDraw?.();
     senseFrame(eye);   // SENSE1: the look round - asked for (Info mode), then lit; after the last opaque flat, as the nodes' glow is
     delve.drawPass(proj, view, eye);   // DELVE II: the wards' and plates' marks on their floors, after the last opaque flat (the look round's glow before them)
+    dungeonEngine.drawPass(proj, view, eye);
     // WATER-D1 (2026-09-21, LostMyLeg: "you can see 2 Watertiles/textures
     // floating around ... the console says 2 Water in every dungeon";
     // Mac's AIWATER report before it: "shown well below the floor, in
@@ -8344,132 +8347,12 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     }
     return null;
   }
-  // SENSE1 (the delve arc, bible/03-World/Delve-Arc.md): THE LOOK ROUND (systems/dungeon/dungeonSense.js). An ask for Info mode
-  // - its key, the HUD's cycle, the pad's, changed or not (player/interactionMode.js interactionModeAsks) - lights for a
-  // few seconds what is within SENSE_M of the eye and in plain sight that the plaque would name: THE PRESS'S OWN LIST
-  // (dungeonActivationTargets) through THE PLAQUE'S OWN LADDER (`_namer`; the action objects by the mod's own two bands,
-  // asked as though the mod were on - a player who turned the plaque off still looks round - with the author's
-  // HideDefaultInteractTooltip kept). The secrets tier adds the walls and doors only a chain moves. Enhanced skin only,
-  // the `dungeon-sense` row's tier; the glow is the context's own pass, freed with the context (destroy).
-  const sensePulse = createSensePulse();
-  const senseGlow = createNodeGlowPass(renderer);
-  let _infoAsks = interactionModeAsks('info');
-  function senseLookRound(eye, t) {
-    const tier = senseTier(getPref(SENSE_PREF));
-    if (!isEnhanced() || tier === 'off' || !eye) return 0;
-    // AUDIT DELVE B5: the namers include the extensions' door (addActivationNamer); one that throws costs the look
-    // round, never the frame - the hover plaque's own guard (worldPlaque.js worldHoverFrame), said once
-    try {
-      const hide = hideInteractTooltip();
-      const nameOf = (key) => ((key.startsWith('act:') || key.startsWith('door:'))
-        ? actionObjectName(actions.objects.get(key) ?? null, { hideInteract: hide })?.title
-        : _namer(key, null)?.title) ?? null;
-      // AUDIT DELVE B8/C3: a flat has no surface of its own (FIX-D) - a loot pile, a body, an acting flat
-      const sees = (tg) => inPlainSight(collider, eye, tg.aabb, { skip: actions.objects.has(tg.key) ? tg.key : null, noSurface: senseFlat(tg, actions.objects.get(tg.key)) });
-      const finds = senseFinds(api.dungeonActivationTargets(), eye, { nameOf, sees });
-      const secrets = tier === 'secrets' ? senseSecrets(actions.objects.values(), actions.chainTargets(), eye, { boxOf: objectAabb, sees: (o, box) => inPlainSight(collider, eye, box, { skip: o.key, noSurface: senseFlat(null, o) }) }) : [];
-      return sensePulse.pulse(t, senseRound(finds, secrets));   // AUDIT DELVE C5: the one round, merged
-    } catch (e) {
-      if (!_senseWarned) { _senseWarned = true; console.warn('[sense] the look round failed', e?.message ?? e); }
-      return 0;
-    }
-  }
-  let _senseWarned = false;
-  function senseFrame(eye) {
-    const t = performance.now() / 1000;
-    const asks = interactionModeAsks('info');
-    if (asks !== _infoAsks) { _infoAsks = asks; senseLookRound(eye, t); }
-    echoFrame(eye, t);
-    const a = sensePulse.lit(t), b = echoPulse.lit(t);
-    senseMarks(b ? echoPulse.marks(t) : null, a ? sensePulse.marks(t) : null, _senseMarks);   // AUDIT DELVE B9/D5: the echo's found first, a key once
-    senseGlow.draw(_senseMarks.length ? _senseMarks : null);
-  }
-  const _senseMarks = [];
-  // WAYOUT1 (the delve arc, systems/wayOut.js): THE WAY OUT ON THE COMPASS - the walked trail (the held map's record)
-  // walked back to the way in (the start marker, the map's own beacon), once the way in has been found; the farthest
-  // cell along it the eye can see, a few times a second. Enhanced skin only, the `dungeon-way-out` row.
-  const wayOut = createWayOut();
-  let _wayAt = null, _wayT = -Infinity;
-  function wayOutMark(feet, eye) {
-    const sm = dungeon.startMarker;
-    if (!isEnhanced() || getPref(WAY_PREF) === false || !feet || !eye || !sm || !automapRec?.entranceDiscovered) { _wayAt = null; return null; }
-    const t = performance.now() / 1000;
-    if (t - _wayT < 0.25) return _wayAt;
-    _wayT = t;
-    const sees = (p) => {
-      const dx = p[0] - eye[0], dy = p[1] + 1 - eye[1], dz = p[2] - eye[2], len = Math.hypot(dx, dy, dz);
-      if (!(len > 1e-3)) return true;
-      return !(collider.raycast(eye, [dx / len, dy / len, dz / len], len) < len - 0.1);
-    };
-    _wayAt = wayOut.aim(automapRec.trail, automapWaySteps(automapRec), [sm.x, sm.y, sm.z], feet, sees, t, wayStepClear);   // AUDIT SD III (D1): the walked teleporters and the drops taken - each a one-way step
-    return _wayAt;
-  }
-  /** AUDIT DELVE C9: a step between two trail cells crosses no wall - a waist-high ray against the dungeon's own
-   *  geometry alone (its 'dungeon' bucket: a door or a mover the player walked through is no wall), each step asked
-   *  once (systems/wayOut.js createWayOut). */
-  function wayStepClear(p, q) {
-    const a = [p[0], p[1] + 0.9, p[2]];
-    const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], len = Math.hypot(dx, dy, dz);
-    if (!(len > 1e-3)) return true;
-    return !stepHitCuts(collider.raycast(a, [dx / len, dy / len, dz / len], len, PROF_VEIN_ONLY), len);   // a wall at either end is the cell's own
-  }
-  /** GUIDE8 (the delve arc): the Exact tier's mark on the compass - of the host's quest marks standing here
-   *  (opts.questMarks, the quest debugger's knowledge), the followed quest's nearest, else the nearest. */
-  function questCompassMark(feet) {
-    return questCompassPick(feet ? opts.questMarks?.() ?? null : null, feet);   // AUDIT DELVE C6: the pick's one home
-  }
-  // ECHO1 (the delve arc, systems/dungeon/dungeonEcho.js): THE CHAIN'S ECHO. Every Receive the action system lets through
-  // (`onPlayed`) is heard; a cascade's play (ActionObject - what a press set going, never what was pressed) of a mover
-  // farther than ECHO_NEAR_M from the eye and out of plain sight is said once a press (the first such, in chain order),
-  // goes in the book the held map draws (`echoes`), and is FOUND - glowing in the secrets' colour for the hold - when it
-  // stands in plain sight within ECHO_FIND_M. Another player's change comes through applyRemote, not Receive, and is
-  // not heard. Enhanced skin only, the `dungeon-echoes` row.
-  const echoBook = createEchoBook();
-  const echoPulse = createSensePulse();
-  const _echoPlayed = [];
-  let _echoLookT = -Infinity;
-  const echoesOn = () => isEnhanced() && getPref(ECHO_PREF) !== false;
-  // AUDIT DELVE B4: each play heard with what its mover was BEFORE it (Receive tells the observer before it plays), so
-  // the frame can tell a mover that moved from a door a chain only unlocked
-  actions.onPlayed = (o, triggerType) => { if (triggerType === 'ActionObject' && _echoPlayed.length < 64) _echoPlayed.push([o, echoState(o)]); };
-  function echoFrame(eye, t) {
-    if (_echoPlayed.length) {
-      if (eye && echoesOn()) {
-        let said = false;
-        for (const [o, before] of _echoPlayed) {
-          if (!isEchoMover(o) || !echoMoved(o, before)) continue;
-          const box = objectAabb(o);
-          if (!box) continue;
-          const at = boxMiddle(box);
-          if (Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]) <= ECHO_NEAR_M) continue;
-          if (inPlainSight(collider, eye, box, { skip: o.key, noSurface: senseFlat(null, o) })) continue;   // AUDIT DELVE C3: a flat's box against a wall is the wall
-          echoBook.add(o.key, at);
-          if (!said) { hudText.add(echoLine(o, eye, at)); said = true; }
-        }
-      }
-      _echoPlayed.length = 0;
-    }
-    if (!eye || !echoesOn() || !echoBook.size || t - _echoLookT < ECHO_LOOK_S) return;   // AUDIT DELVE B7: switched off, the book is kept for when it is on
-    _echoLookT = t;
-    const found = echoBook.take((e) => {
-      const o = actions.objects.get(e.key), box = o ? objectAabb(o) : null;
-      return !box || (boxDistance(box, eye) <= ECHO_FIND_M && inPlainSight(collider, eye, box, { skip: e.key, noSurface: senseFlat(null, o) }));
-    });
-    const lit = [];
-    for (const e of found) {
-      const o = actions.objects.get(e.key), box = o ? objectAabb(o) : null;
-      if (box) lit.push({ key: e.key, kind: 'secret', d: boxDistance(box, eye), ...senseCard(box) });
-    }
-    if (lit.length) echoPulse.pulse(t, lit);
-  }
-  /** AUDIT DELVE B3/E8: A LOAD IS ANOTHER RUN. The context is reused for a load in its own dungeon (and a joiner's
-   *  memory restores its walls), so what the abandoned run heard, lit and walked is put away: its echo marks (a wall
-   *  the load shut again would glow "found"), a play heard on the frame the load landed, the look round's glow, and the
-   *  way out's field. */
-  function forgetDelveRun({ way = true } = {}) {
-    echoBook.clear(); echoPulse.clear(); _echoPlayed.length = 0; sensePulse.clear();
-    if (way) { wayOut.reset(); _wayAt = null; _wayT = -Infinity; }
-  }
+  const { echoBook, echoPulse, echoesOn, forgetDelveRun, questCompassMark, senseFrame, senseGlow, sensePulse, wayOut, wayOutMark } = createDungeonLegibility({   // HOST-SPLIT: src/scenes/dungeonLegibilityHost.js
+    PROF_VEIN_ONLY, actions, collider, dungeon, hudText, opts, renderer,
+    get _namer() { return _namer; },
+    get api() { return api; },
+    get automapRec() { return automapRec; },
+  });
 
   /**
    * AUDIT-WH M10: THE EXTENSION NAMERS RUN FIRST, and the mod's own
@@ -8573,7 +8456,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
      *  doNotPlayInCastle both had it hardcoded false. */
     get inCastle() { return lastPlayerFeet ? castleBlockAt(lastPlayerFeet[0], lastPlayerFeet[2]) : false; },
     /** F183: the ambient this block takes - the host applies it. */
-    get ambient() { return ambientAt(lastPlayerFeet); },
+    get ambient() { return dungeonEngine.ambient(ambientAt(lastPlayerFeet)); },   // the engine's parts may tone it (the moods)
     musicSeed: dungeonKey(
       (dfLocation?.dungeon?.recordElement?.header?.unknown2 ?? 0) & 0xffff,
       dfLocation?.regionIndex ?? 0),
@@ -9021,7 +8904,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     floorAt: (x, y, z) => floorLanding(collider, [x, y + 0.2, z]),
     clearLine: (a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; const len = Math.hypot(d[0], d[1], d[2]); if (!(len > 0)) return true; const hit = collider.raycast([a[0], a[1] + 1.2, a[2]], [d[0] / len, d[1] / len, d[2] / len], len); return !Number.isFinite(hit) || hit >= len - 0.5; },
     pileNear: (feet, r) => droppedLoot._piles.some((p) => Math.hypot(p.pos[0] - feet[0], p.pos[2] - feet[2]) <= r && Math.abs(p.pos[1] - feet[1]) <= 2),
-    questMarkerMover: (markerID) => sceneMarkerMover(dungeon.blocks, actions, markerID),   // TOTEM-CAGE: the acting marker a quest item rides (AddQuestItem's parenting), or null
+    questMarkerMover: (markerID, address = null) => sceneMarkerMover(dungeon.blocks, actions, markerID, address),   // TOTEM-CAGE: the acting marker a quest item rides (AddQuestItem's parenting), or null
     replaceFoe: replaceFoeInPool,   // AUDIT 58 (review): the hosted route's enchant mount routes the Wabbajack here by pool membership
     drawFoes,
     playerAttackInput,
@@ -9067,6 +8950,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
      *  source - both hosts spawn through this (the standalone's raw
      *  marker spawn put the EYE at the marker, feet under the floor:
      *  Mac spawned wedged in the under-geometry shaft). */
+    wakeSpot: () => dungeonEngine.wakeSpot(),   // where an online death wakes the player, or null for the door
     startSpawn({ preferEnterMarker = true } = {}) {
       // DE1 (Mac: "entering a dungeon places you at the end of the
       // dungeon instead of the entrance") - THERE ARE TWO DFU MEMBERS
@@ -9308,7 +9192,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // no longer exist. FT1: the size BUILT, not the raw setting - the
         // departure and its reason are on the export.
         smallerDungeonsState: smallerDungeonsStamp(dfLocation),
-        world: { ...collectWorld(), outerCamps: opts.outerCampsSave?.() ?? null, delve: delve.snapshot() },   // AUDIT REST II H6: and my camps outside, the world host's; DELVE II: the won sites' vaults, in the dungeon's own record (the envelope keeps only what it names)
+        world: { ...collectWorld(), outerCamps: opts.outerCampsSave?.() ?? null, delve: delve.snapshot(), engine: dungeonEngine.snapshot() },   // AUDIT REST II H6: and my camps outside, the world host's; DELVE II: the won sites' vaults, in the dungeon's own record (the envelope keeps only what it names)
         // AUDIT HCC H3: DFU's per-mod save data rides a dungeon save too - Horse Cart and Cargo's record (the horse,
         // its name, the parked wagon, the entrance it waits at) from the world host that runs the mod
         // WA1: DFU's per-mod slot - HCC's record through its own seam (AUDIT HCC H3), every mod after it through the
@@ -9419,9 +9303,10 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // in the layout, its acts by their place in it, its dropped loot by position - so it is left unapplied and the
       // dungeon stands as built, beside the start-marker warp below (which says why). Foe i of the small build took the
       // whole dungeon's foe i - species, dead flag and feet - and stood it in a wall.
-      const otherLayout = extras.locationKey === _locationKey && needsStartWarp(extras.smallerDungeonsState, dfLocation);
+      const otherLayout = extras.locationKey === _locationKey && (needsStartWarp(extras.smallerDungeonsState, dfLocation) || !dungeonEngine.agrees(extras.world?.engine?.print));   // a save made under another layout's print is that layout's
       const settled = extras.world && extras.locationKey === _locationKey && !otherLayout ? applyWorld(extras.world) : null;   // AUDIT OH-F B1: the rebuilds, handed back
       if (!settled && extras.world && !otherLayout) hudText.add('(different dungeon - world state left as built)');   // cross-location travel-on-load pends in the STANDALONE scene alone - a world-hosted dungeon hands such a save up before this (quickLoad, CASTLE1)
+      if (extras.locationKey === _locationKey && !otherLayout) dungeonEngine.restore(extras.world?.engine);
       if (extras.locationKey === _locationKey && !otherLayout) delve.restore(extras.world?.delve);   // DELVE II: the save's won sites, under its own plan alone - a save from before them, none
       // A1: restorePlayer replaced the automap store, so the live
       // record reference is stale. Re-fetch on the LOAD arm
@@ -9454,7 +9339,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         const p = this.startSpawn({ preferEnterMarker: false });
         if (p) {
           setPlayerPos(p);
-          hudText.add('The dungeon size setting changed, so you were moved to the entrance.');
+          hudText.add(dungeonEngine.movedText(needsStartWarp(extras.smallerDungeonsState, dfLocation)));
         }
       }
       // F222/F101 + AUDIT 63 F25: Sheathed and UsingRightHand as ONE
@@ -9522,6 +9407,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // AUDIT WORLD34 C2: the memory's action records are the SHARED half, as an act's are (AUDIT WORLD3 B1) - the
       // save record carried the picker's per-player latch, so one host's failed pick silenced every joiner's attempt
       w.actions = (w.actions ?? []).map(sharedRecord);
+      w.engine = dungeonEngine.memory();   // the engine's shared half, under its print
       w.camps = campMemory();   // SURV3: every camp standing, with its owner - the save's own rows never ride (they are this player's frame)
       return { locationKey: _locationKey, stamp: _sharedStamp, world: w };
     },
@@ -9529,7 +9415,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
      *  foe past the layout's run left standing (applyWorld without its cut), the piles and the actions as the room
      *  remembers them; once per context (B7), never its own (B1). */
     restoreSharedWorld(shared) {
-      if (!shared || shared.locationKey !== _locationKey || !shared.world || typeof shared.world !== 'object') return false;
+      if (!shared || shared.locationKey !== _locationKey || !shared.world || typeof shared.world !== 'object' || !dungeonEngine.agrees(shared.world.engine?.print)) return false;
       if (shared.stamp === _sharedStamp) return false;
       // PARTY-LOOT: a later memory still carries the room's words about room containers - one this client has heard
       // nothing of (a pile's terms minted since, a body that fell while a frame was dropped) lands whole; one it holds
@@ -9570,6 +9456,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         applyWorld({ ...shared.world, piles: undefined, actions: acts, foes: sfoes }, { truncate: false, wire: true });
         applyLoot(shared.world.loot);   // WORLD4: the containers the room has opened, through the live door
       } finally { _roomMintHold--; }
+      dungeonEngine.applyMemory(shared.world.engine);
       applyCampMemory(shared.world.camps);   // SURV3: the room's fires, through validCampRecord; mine are refused by applyOwner (the save carries them)
       _sharedApplied = true;
       return true;
@@ -10279,6 +10166,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       if (kind === 'droppedLoot') return droppedLoot.contents?.(key) ?? null;
       if (kind === 'spoil') return opts.spoilContents?.(key) ?? null;   // WB9f: a piece of the Burning Court's spoils (the outer host's pool)
       if (kind === 'delve') return delve.contents(key);   // DELVE II: a won vault's list (a sealed one names, never lists)
+      if (kind === 'engine') return dungeonEngine.contents(key);
       return null;
     },
     /** U26: PlayerActivate's loot handling, verbatim in shape - the
@@ -10309,6 +10197,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // outdoors and indoors.
       if (kind === 'camp' || kind === 'hearth') return camps.activate(key, mode, plaqueActionFor(key)) ? 1 : 0;   // REST2: the plaque's lit row
       if (kind === 'delve') return delve.press(key, mode);   // DELVE II: a vault - sealed, said; won, opened
+      if (kind === 'engine') return dungeonEngine.press(key, mode);   // the dungeon engine's own keys: a trap's disarm, the heart's cache and stone
       if (kind === 'aurum') return _aurumCache?.press(key) ? 1 : 0;   // AURUM-CACHES: today's coffer, claimed (scenes/aurumCacheHost.js)
       if (kind === 'search') return activateSearchable(i, mode);   // SEARCH1
       let source = null;
@@ -10513,6 +10402,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // position override (AUDIT 66 F8).
       uninstallSurvivalGate(_survivalGate, unregisterPreventRestCondition);   // AUDIT SURV B/C: a dead dungeon's handler was refusing the outdoor fire
       delve.destroy();   // DELVE II: its targets, its chests and its pass
+      dungeonEngine.destroy();
       camps.packOwnFires();   // AUDIT REST F1: the dungeon keeps nothing of mine once I leave - my Campfire comes with me
       camps.destroyAll();   // SURV3: a fire's batch is this context's too
       droppedTorches.destroyAll();
@@ -10581,6 +10471,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   }
   for (const [i, p] of lootPiles.entries()) if (p.stopKey && _deepCleared.has(p.stopKey) && !p.items.length) settleLootFlat(i);
   const _aurumCache = standAurumCache(api, dfLocation, lootPiles, { meshes: deps });   // AURUM-CACHES: stood once the level and its piles are, beside one of them - CHEST3D: a model, through the pipeline's door
+  const dungeonEngine = createDungeonEngine({ api, deps, location: dfLocation, blocks: dungeon.blocks, made: _made, hearths: dungeonHearths, fires: dungeonFires, delveSites: () => delve.sites, player: () => playerEntity, rollPile: rollPileItems, online: onlineRoom, peers: () => opts.peers?.() ?? [], hud: hudText, lockpick, minute: () => classicMinutesRef.value, legibility: { sensePulse, senseGlow } }, DUNGEON_ENGINE_PARTS);
   // DELVE II (DLV2): THE DUNGEON'S ENCOUNTERS - the site law on the built collider, the fire plan's doors and fires, the
   // dungeon's own pile roll; its targets and plaque through the api's own doors (scenes/delve/delveHost.js)
   const delve = createDelveHost({ api, deps, location: dfLocation, blocks: dungeon.blocks, hearths: dungeonHearths, fires: dungeonFires, player: () => playerEntity, rollPile: rollPileItems, online: onlineRoom });

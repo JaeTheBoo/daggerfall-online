@@ -175,6 +175,7 @@ function visit(net, { id, player, seed, host, partners, seat, clock }) {
     carriedPieces: () => ({ keys: new Set(), stowed: new Set(), keyOf: () => null }),
     freeLodgedFeet: () => {}, collider: null, ownMinutes: () => 0, addCorpseFood: () => {}, dropFoeCard: () => null,
     questPoolOps: { removeFoe: () => {} }, dropCandidate: () => {}, clearOwnPuppets: () => {}, forgetDelveRun: () => {},
+    dungeonEngine: { memory: () => null, applyMemory: () => false, agrees: () => true },   // the engine's half of the memory, none in this room
     applyCampMemory: () => {}, campMemory: () => [], searchRoom: { records: () => [], ours: () => true, fields: () => ({}), whose: () => null },
   };
   const h = mount(`

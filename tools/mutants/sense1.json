@@ -262,7 +262,7 @@
   },
   {
     "name": "SENSE1-on-the-classic-skin",
-    "file": "src/scenes/dungeonContext.js",
+    "file": "src/scenes/dungeonLegibilityHost.js",
     "old": "    if (!isEnhanced() || tier === 'off' || !eye) return 0;",
     "new": "    if (tier === 'off' || !eye) return 0;",
     "tests": [

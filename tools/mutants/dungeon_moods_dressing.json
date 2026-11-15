@@ -1,0 +1,326 @@
+[
+  {
+    "name": "MOOD-torch-left-white",
+    "file": "src/systems/dungeon/moodLaw.js",
+    "old": "  16: 6, // a torch: the skull torch's flame\n",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "MOOD-unlit-chandelier-lights",
+    "file": "src/systems/dungeon/moodLaw.js",
+    "old": "  if (!Number.isInteger(record) || UNLIT.has(record)) return null;",
+    "new": "  if (!Number.isInteger(record)) return null;",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "MOOD-hue-changes-the-level",
+    "file": "src/systems/dungeon/moodLaw.js",
+    "old": "  return y > 0 ? Float32Array.from(c, (v) => v / y) : Float32Array.of(1, 1, 1);",
+    "new": "  return Float32Array.from(c);",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "MOOD-farthest-flat",
+    "file": "src/systems/dungeon/moodLaw.js",
+    "old": "      if (d > best) continue;\n      best = d;",
+    "new": "      if (d > MOOD_SOURCE_M) continue;",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "MOOD-no-type-lean",
+    "file": "src/systems/dungeon/moodLaw.js",
+    "old": "    return src ? hueOf([src[0] * tone[0], src[1] * tone[1], src[2] * tone[2]]) : tone;",
+    "new": "    return src ?? tone;",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "MOOD-color-ignores-level",
+    "file": "src/systems/dungeon/moodLaw.js",
+    "old": "  const y = luma(base);\n  _out[0] = y * h[0];",
+    "new": "  const y = 1;\n  _out[0] = y * h[0];",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "MOOD-ambient-not-toned",
+    "file": "src/systems/dungeon/moodLaw.js",
+    "old": "  return [y * hue[0], y * hue[1], y * hue[2]];",
+    "new": "  return [y, y, y];",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "MOOD-volcano-not-red",
+    "file": "src/systems/dungeon/moodLaw.js",
+    "old": "  [1.2, 0.9, 0.7], // VolcanicCaves: red",
+    "new": "  [1.0, 1.0, 1.0], // VolcanicCaves: red",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "MOOD-part-never-off",
+    "file": "src/scenes/dungeon/moodsPart.js",
+    "old": "      if (on() !== applied) hang(!applied);",
+    "new": "      if (!applied) hang(true);",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "MOOD-part-hues-every-light",
+    "file": "src/scenes/dungeon/moodsPart.js",
+    "old": "    for (const [l, h] of hued) l.moodHue = want ? h : null;",
+    "new": "    for (const l of api.lights) l.moodHue = want ? hued.get(l) ?? hues[0] : null;",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "MOOD-ambient-when-off",
+    "file": "src/scenes/dungeon/moodsPart.js",
+    "old": "    ambient: (rgb) => (applied && rgb ? moodAmbient(rgb, tone) : rgb),",
+    "new": "    ambient: (rgb) => (rgb ? moodAmbient(rgb, tone) : rgb),",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "MOOD-in-a-palace",
+    "file": "src/scenes/dungeon/moodsPart.js",
+    "old": "  return madeLevelOf(location) == null && !isArenaFloor(location) && !isPalaceLayout(blocks);",
+    "new": "  return madeLevelOf(location) == null && !isArenaFloor(location);",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "MOOD-host-ambient-untoned",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "    get ambient() { return dungeonEngine.ambient(ambientAt(lastPlayerFeet)); },",
+    "new": "    get ambient() { return ambientAt(lastPlayerFeet); },",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "MOOD-mode-machine-white",
+    "file": "src/scenes/worldModes.js",
+    "old": "dungeonCtx.flicker.ranges, (l) => moodColor(_dgColor, l), DUNGEON_LIGHT_BLOCK_RANGE);",
+    "new": "dungeonCtx.flicker.ranges, () => _dgColor, DUNGEON_LIGHT_BLOCK_RANGE);",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "MOOD-block-flats-without-record",
+    "file": "src/scenes/dungeonBlocksHost.js",
+    "old": "z: f.z + b.originZ, record: f.record });",
+    "new": "z: f.z + b.originZ });",
+    "tests": [
+      "test/systems/dungeon/moods.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-takes-the-lights",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "export const isDressFlat = (f) => !!f && DRESS_SET.has(f.archive) && !f.action && !f.npc;",
+    "new": "export const isDressFlat = (f) => !!f && f.archive !== 199 && !f.action && !f.npc;",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-takes-acting-flats",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "export const isDressFlat = (f) => !!f && DRESS_SET.has(f.archive) && !f.action && !f.npc;",
+    "new": "export const isDressFlat = (f) => !!f && DRESS_SET.has(f.archive) && !f.npc;",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-stands-hanging-things",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "    .filter((t) => t.stood * 2 > t.n)",
+    "new": "    .filter((t) => t.n > 0)",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-in-water",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "  if (pos[1] < water + DRESS.dryM) return null;\n",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-on-a-door",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "  if (near(doors, DRESS.doorM) || near(fires, DRESS.fireM) || nearOnStorey(markers, DRESS.markerM)) return null;",
+    "new": "  if (near(fires, DRESS.fireM) || nearOnStorey(markers, DRESS.markerM)) return null;",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-on-a-marker",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "  if (near(doors, DRESS.doorM) || near(fires, DRESS.fireM) || nearOnStorey(markers, DRESS.markerM)) return null;",
+    "new": "  if (near(doors, DRESS.doorM) || near(fires, DRESS.fireM)) return null;",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-in-the-way-in",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "  if (start && d2(start, pos) < DRESS.startM * DRESS.startM) return null;\n",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-on-a-flat",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "  if (nearOnStorey(flats, DRESS.flatM) || near(taken, DRESS.spacingM)) return null;",
+    "new": "  if (near(taken, DRESS.spacingM)) return null;",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-crowded",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "  if (nearOnStorey(flats, DRESS.flatM) || near(taken, DRESS.spacingM)) return null;",
+    "new": "  if (nearOnStorey(flats, DRESS.flatM)) return null;",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-on-a-mover",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "  if ((probe.pieces ?? []).some((b) => boxNear(b, pos, DRESS.moverM))) return null;\n",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-into-the-rock",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "  if (AXES.some(([dx, dz]) => probe.wall(pos, dx, dz, DRESS.clearM) < DRESS.clearM)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-in-the-way",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "&& !(probe.wall(pos, -dx, -dz, DRESS.wayM) < DRESS.wayM));",
+    "new": ");",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-mid-room",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "  return against ? pos : null;",
+    "new": "  return pos;",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-too-many",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "mine.length < DRESS.perBlock; k++) {",
+    "new": "mine.length < 99; k++) {",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-in-a-palace",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "  if (!palette?.length || !probe || isPalaceLayout(blocks)) return [];",
+    "new": "  if (!palette?.length || !probe) return [];",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-same-everywhere",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "    const r = laneRandom(dungeonLaneSeed(plan, 'dressing', bi));",
+    "new": "    const r = laneRandom(dungeonLaneSeed({ id: { mapId: 0, locationId: 0 } }, 'dressing', bi));",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-in-a-border-block",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "    if (!lay || lay.castleBlock || isBorderBlock(b.name)) return;",
+    "new": "    if (!lay || lay.castleBlock) return;",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-in-an-encounter",
+    "file": "src/scenes/dungeon/dressingPart.js",
+    "old": "    (sites ?? []).every((s) => Math.hypot(at[0] - s.x, at[2] - s.z) >= s.r + SITE_MARGIN_M || Math.abs(at[1] - s.y) > 3),",
+    "new": "    true,",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-never-off",
+    "file": "src/scenes/dungeon/dressingPart.js",
+    "old": "      if (on() !== shown) show(!shown);",
+    "new": "      if (!shown) show(true);",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-left-standing",
+    "file": "src/scenes/dungeon/dressingPart.js",
+    "old": "    destroy() {\n      dead = true;\n      show(false);",
+    "new": "    destroy() {\n      dead = true;",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-host-no-sites",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "fires: dungeonFires, delveSites: () => delve.sites, player:",
+    "new": "fires: dungeonFires, player:",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  }
+]

@@ -1768,6 +1768,89 @@ export const FEATURES = Object.freeze([
     kinds: Object.freeze(['enhanced']),
     control: Object.freeze({ store: 'prefs', key: 'dungeonWayOut', initial: true, online: 'player' }),   // systems/wayOut.js WAY_PREF
   }),
+  // A trap can be seen coming (systems/dungeon/trapLaw.js, run by the dungeon engine's traps part). Forced on online: it
+  // also gives poison traps their bite, and a room plays one rule.
+  Object.freeze({
+    id: 'dungeon-traps',
+    group: 'interface',
+    get title() { return t('features.dungeonTraps.title', 'Fair traps'); },
+    get note() { return t('features.dungeonTraps.note', 'A trap can be noticed before it springs: by chance as you come near, and always when you '
+      + 'look round. Disarm one in Steal mode. Poison traps now poison.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'dungeonTraps', initial: true, online: true }),   // systems/dungeon/trapLaw.js TRAP_PREF
+  }),
+  // Each block of a dungeon's maze has a name of its own, said as the player first walks in (systems/dungeon/landmarkLaw.js,
+  // run by the dungeon engine's landmarks part). It names where the player is, never which way to go.
+  Object.freeze({
+    id: 'dungeon-landmarks',
+    group: 'interface',
+    get title() { return t('features.dungeonLandmarks.title', 'Dungeon landmarks'); },
+    get note() { return t('features.dungeonLandmarks.note', 'Each part of a dungeon has a name, such as the Grotto of Moss, said when you first walk into it.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'dungeonLandmarks', initial: true, online: 'player' }),   // systems/dungeon/landmarkLaw.js LANDMARK_PREF
+  }),
+  // The dungeon's foes act as though they live there (systems/dungeon/directorLaw.js, the engine's director part). Forced
+  // on online: the room's host runs the foes, and every player meets the same ones.
+  Object.freeze({
+    id: 'dungeon-director',
+    group: 'world',
+    get title() { return t('features.dungeonDirector.title', 'Living dungeons'); },
+    get note() { return t('features.dungeonDirector.note', 'Monsters hear a fight down the corridors and come to look, a few walk their rounds, and '
+      + 'their kin join a fight. A monster never reappears where you can see it.'); },
+    get effect() { return t('features.effect.nextDungeon', 'Takes effect on the next dungeon you enter.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'dungeonDirector', initial: true, online: true }),   // systems/dungeon/directorLaw.js DIRECTOR_PREF
+  }),
+  // A reason to reach a dungeon's bottom (systems/dungeon/heartLaw.js, the engine's heart part). Forced on online: the
+  // guardian is one of the room's foes.
+  Object.freeze({
+    id: 'dungeon-heart',
+    group: 'world',
+    get title() { return t('features.dungeonHeart.title', 'Dungeon hearts'); },
+    get note() { return t('features.dungeonHeart.note', 'The deepest part of a dungeon is guarded. Defeat its guardian to open a cache of gold, a '
+      + 'Magic or better piece and treasure. Empty, the cache takes you back to the entrance.'); },
+    get effect() { return t('features.effect.nextDungeon', 'Takes effect on the next dungeon you enter.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'dungeonHeart', initial: true, online: true }),   // systems/dungeon/heartLaw.js HEART_PREF
+  }),
+  // Online, a death in a dungeon wakes the player by the last of its fires they stood by (systems/dungeon/lastFireLaw.js,
+  // the engine's last-fire part). Forced on online, where it acts; offline a death loads the save, as it always has.
+  Object.freeze({
+    id: 'dungeon-last-fire',
+    group: 'world',
+    get title() { return t('features.dungeonLastFire.title', 'Last fire'); },
+    get note() { return t('features.dungeonLastFire.note', 'Online, if you die in a dungeon, you wake by the last of its campfires you stood by, '
+      + 'not outside the door.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'dungeonLastFire', initial: true, online: true }),   // systems/dungeon/lastFireLaw.js LAST_FIRE_PREF
+  }),
+  // Each dungeon light takes the hue of the flame it hangs beside, and each kind of dungeon its own tone
+  // (systems/dungeon/moodLaw.js, the engine's moods part). Only the hue moves, never the level. A look: each player's own.
+  Object.freeze({
+    id: 'dungeon-moods',
+    group: 'sight',
+    get title() { return t('features.dungeonMoods.title', 'Dungeon moods'); },
+    get note() { return t('features.dungeonMoods.note', 'Each dungeon light takes the colour of the flame beside it. Each kind of dungeon has '
+      + 'its own tone, such as the red of a volcanic cave. Brightness does not change.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'dungeonMoods', initial: true, online: 'player' }),   // systems/dungeon/moodLaw.js MOOD_PREF
+  }),
+  // A few more of the dungeon's own decorative flats in each block, at spots its layout left bare (world/dungeon/
+  // dungeonDressing.js, the engine's dressing part). Nothing to take and nothing in the way. A look: each player's own.
+  Object.freeze({
+    id: 'dungeon-dressing',
+    group: 'sight',
+    get title() { return t('features.dungeonDressing.title', 'Dungeon dressing'); },
+    get note() { return t('features.dungeonDressing.note', 'Each part of a dungeon gets a few more of its own skulls, roots, stones and statues, so '
+      + 'dungeons that share a layout look different.'); },
+    get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
+    kinds: Object.freeze(['enhanced']),
+    control: Object.freeze({ store: 'prefs', key: 'dungeonDressing', initial: true, online: 'player' }),   // scenes/dungeon/dressingPart.js DRESS_PREF
+  }),
   // CAMP1 (2026-09-17, Mac: camps and roaming packs in the wilderness):
   // an original addition, not a DFU classic feature - the classic game
   // spawns wandering monsters one at a time. This is a second roll

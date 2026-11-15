@@ -255,9 +255,6 @@ export function planMove({ hostFile, fn, names, toFile, ctor, handle = 'host' })
   const first = group[0],
     last = group[group.length - 1];
   const own = new Set(group.flatMap((m) => m.names));
-  for (const m of group)
-    if (m.isLet)
-      refuse.push(`${m.names.join(', ')}: a group-declared let would need a live export - move its writers with it`);
 
   // every host-scope name: where declared, how
   const params = host.fn.params.flatMap((p) => bound(p));
@@ -374,6 +371,11 @@ export function planMove({ hostFile, fn, names, toFile, ctor, handle = 'host' })
   }
   for (const m of members)
     if (!group.includes(m)) for (const n of m.wrote) if (own.has(n)) refuse.push(`${n} is assigned outside the group`);
+  // A let the group declares stays a plain let in the module while nothing outside the group reads it; one the host
+  // still reads would need a live export, which this tool does not write.
+  for (const m of group)
+    if (m.isLet && m.names.some((n) => exported.has(n)))
+      refuse.push(`${m.names.join(', ')}: a group-declared let the host reads would need a live export - move its readers with it`);
 
   // the text: the group's span, with its doc comment above
   let start = first.stmt.start;

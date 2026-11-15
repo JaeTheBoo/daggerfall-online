@@ -1,0 +1,66 @@
+[
+  {
+    "name": "ENGINE-a-save-under-any-print",
+    "file": "src/scenes/dungeon/dungeonEngine.js",
+    "old": "      if (!rec || rec.print !== print) return false;",
+    "new": "      if (!rec) return false;",
+    "tests": [
+      "test/scenes/dungeon/engine.test.js"
+    ]
+  },
+  {
+    "name": "ENGINE-a-memory-under-any-print",
+    "file": "src/scenes/dungeon/dungeonEngine.js",
+    "old": "      if (!mem || mem.print !== print) return false;",
+    "new": "      if (!mem) return false;",
+    "tests": [
+      "test/scenes/dungeon/engine.test.js"
+    ]
+  },
+  {
+    "name": "ENGINE-torn-down-first-first",
+    "file": "src/scenes/dungeon/dungeonEngine.js",
+    "old": "      for (const p of live.splice(0).reverse()) p.destroy?.();",
+    "new": "      for (const p of live.splice(0)) p.destroy?.();",
+    "tests": [
+      "test/scenes/dungeon/engine.test.js"
+    ]
+  },
+  {
+    "name": "ENGINE-moved-text-one-word",
+    "file": "src/scenes/dungeon/dungeonEngine.js",
+    "old": "    movedText: (sizeMoved) => (sizeMoved ? movedForSizeText() : movedForLayoutText()),",
+    "new": "    movedText: () => movedForSizeText(),",
+    "tests": [
+      "test/scenes/dungeon/engine.test.js"
+    ]
+  },
+  {
+    "name": "ENGINE-host-save-print-unread",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "(needsStartWarp(extras.smallerDungeonsState, dfLocation) || !dungeonEngine.agrees(extras.world?.engine?.print));",
+    "new": "(needsStartWarp(extras.smallerDungeonsState, dfLocation));",
+    "tests": [
+      "test/scenes/dungeon/engine.test.js"
+    ]
+  },
+  {
+    "name": "ENGINE-host-memory-print-unread",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "typeof shared.world !== 'object' || !dungeonEngine.agrees(shared.world.engine?.print)) return false;",
+    "new": "typeof shared.world !== 'object') return false;",
+    "tests": [
+      "test/scenes/dungeon/engine.test.js",
+      "test/net/world1.test.js"
+    ]
+  },
+  {
+    "name": "ENGINE-host-memory-not-carried",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "      w.engine = dungeonEngine.memory();",
+    "new": "      w.engine = null;",
+    "tests": [
+      "test/scenes/dungeon/engine.test.js"
+    ]
+  }
+]

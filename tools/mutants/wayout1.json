@@ -118,9 +118,9 @@
   },
   {
     "name": "WAYOUT1-before-the-way-in-is-found",
-    "file": "src/scenes/dungeonContext.js",
-    "old": " || !sm || !automapRec?.entranceDiscovered) { _wayAt = null; return null; }",
-    "new": " || !sm) { _wayAt = null; return null; }",
+    "file": "src/scenes/dungeonLegibilityHost.js",
+    "old": "    if (!isEnhanced() || getPref(WAY_PREF) === false || !feet || !eye || !sm || !dc.automapRec?.entranceDiscovered) { _wayAt = null; return null; }",
+    "new": "    if (!isEnhanced() || getPref(WAY_PREF) === false || !feet || !eye || !sm) { _wayAt = null; return null; }",
     "tests": [
       "test/systems/wayout1_wayout.test.js"
     ]
@@ -298,9 +298,9 @@
   },
   {
     "name": "AUDIT-DELVE-C9-the-host-cuts-at-the-ends",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "return !stepHitCuts(collider.raycast(a, [dx / len, dy / len, dz / len], len, PROF_VEIN_ONLY), len);",
-    "new": "return !(collider.raycast(a, [dx / len, dy / len, dz / len], len, PROF_VEIN_ONLY) < len);",
+    "file": "src/scenes/dungeonLegibilityHost.js",
+    "old": "    return !stepHitCuts(collider.raycast(a, [dx / len, dy / len, dz / len], len, PROF_VEIN_ONLY), len);   // a wall at either end is the cell's own",
+    "new": "    return !(collider.raycast(a, [dx / len, dy / len, dz / len], len, PROF_VEIN_ONLY) < len);   // a wall at either end is the cell's own",
     "tests": [
       "test/systems/wayout1_wayout.test.js"
     ]

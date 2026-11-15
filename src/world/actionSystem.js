@@ -64,8 +64,8 @@ import { moverSteps, meetBody } from '../player/moverBody.js';   // MOVER-BODY: 
 //     the 20th activation.
 //   Hurt22-25 (0x16-0x19): every activation, damage =
 //     (IsFlat ? Magnitude : ActionAxisRawValue) * max(level, 1).
-//   Poison (0x1a): a VERBATIM NO-OP - DFU's own delegate body is
-//     empty (a Debug.Log stub); preserved as-is.
+//   Poison (0x1a): DFU's own delegate body is empty (a Debug.Log
+//     stub); it stays so unless the dungeon engine sets poisonPlayer.
 //   DrainMagicka (0x1c): verbatim max(1, IsFlat ? Magnitude :
 //     AxisRaw) off current magicka.
 export const EFFECT_ACTION_FLAGS = new Set([
@@ -450,6 +450,11 @@ constructor(collider, { damagePlayer = null, drainMagicka = null, castSpell = nu
     this._damagePlayer = damagePlayer;
     this._drainMagicka = drainMagicka;
     this._castSpell = castSpell;
+    // The dungeon engine's two seams over a trap's bite, both off unless it sets them: `effectGate(o)` answering false
+    // keeps one effect from landing (a trap this player disarmed - its chain still plays), and `poisonPlayer(o)` gives
+    // Poison the bite DFU's empty delegate never had.
+    this.effectGate = null;
+    this.poisonPlayer = null;
     // SetGlobalVar (0x1f): DFU reaches the 64 classic globals through
     // the ambient GameManager.Instance.PlayerEntity.GlobalVars; the
     // port hands the store in, exactly as it does the damage/magicka
@@ -649,6 +654,7 @@ constructor(collider, { damagePlayer = null, drainMagicka = null, castSpell = nu
   }
 
   _runEffect(o) {
+    if (this.effectGate && !this.effectGate(o)) return;
     // activationCount is incremented by Receive, BEFORE Play dispatches
     // the delegate - Hurt21 reads the already-incremented value.
     const lvl = Math.max(1, this._playerLevel());
@@ -684,7 +690,9 @@ constructor(collider, { damagePlayer = null, drainMagicka = null, castSpell = nu
       const drain = Math.max(1, o.isFlat ? o.magnitude : o.axisRaw);
       if (this._drainMagicka) this._drainMagicka(drain);
     }
-    // Poison: verbatim DFU no-op stub (preserved).
+    // Poison: DFU's delegate is an empty stub (DaggerfallAction.cs:786-789). A departure: with the engine's sink set, the
+    // trap poisons the player as its flag says; without it, it does nothing, as DFU.
+    else if (o.actionFlag === F.Poison) this.poisonPlayer?.(o);
   }
 
   /** The delegated-relay delegates (P10/U6): Teleport, the text
