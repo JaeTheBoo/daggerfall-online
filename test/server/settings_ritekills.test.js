@@ -102,7 +102,7 @@ test('settings, rite kills: under server the Summoner’s kill breaks the rite a
   assert.deepEqual([circle().f, circle().cl ?? 0], [0, 0], 'the Summoner stands, and one of the faithful');
   await tell([kill(50, RITE_SUMMONER_CAREER)]);
   assert.equal(circle().f, 1, 'the Summoner’s kill breaks the rite');
-  assert.equal(circle().told, 0, 'and the hub is told');
+  assert.equal(circle().told, 1, 'and the hub is told, with the one account the kills named');
   await tell([kill(50, RITE_SUMMONER_CAREER), kill(51, rest[1].career)]);
   assert.equal(circle().cl ?? 0, 0, 'a kill sent again, and one more of a career already counted, open nothing');
   await tell([kill(52, rest[0].career)]);

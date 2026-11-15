@@ -450,6 +450,7 @@ import { raidKeptFold } from './raidKills.js';   // a raid's kills the game serv
 import { raidStrikeSeen } from './raidKills.js';   // whose part in a cleanse the game server saw, for its Renown
 import { starWordUnderServer } from '../../src/net/starfall/starfallLaw.js';   // a star's word under the server's count
 import { riteWordUnderServer } from '../../src/net/gate/gateRite.js';   // a rite's word under the server's count
+import { riteWordCompared } from './riteKills.js';   // a rite's word under log, against the kills' strikers
 import { CHAR_HOME_PREFIX, GS_REC_PATH } from '../../src/net/realm/charHome.js';
 export { Character, VaultLine } from './characterHome.js';
 
@@ -10859,6 +10860,7 @@ export class Room {
     if (m.f === 1 && !c.f) { c.f = 1; c.at = now; moved = true; }
     // BROKER-CAGE: every one of the faithful seen to fall - the Summoner among them, so the rite is broken by it too
     if (m.c === 1 && !c.cl) { c.cl = 1; c.clAt = now; if (!c.f) { c.f = 1; c.at = now; } moved = true; }
+    await riteWordCompared(this, c, m.d, now);
     if (!moved) return;   // AUDIT WB12d (R4): a word that moves nothing tells nothing - the alarm tells what is owed
     await this._riteSave(led);
     await this._riteTellHub(now);

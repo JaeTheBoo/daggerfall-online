@@ -205,5 +205,6 @@ export function foldRiteKill(c, career, day, nowMs) {
   return moved;
 }
 
-/** A rite's word as its cell hears it where the game server's kills are credited: who struck, never who fell. @param {any} w */
-export const riteWordUnderServer = (w) => ({ ...w, f: 0, c: 0 });
+/** A rite's word as its cell hears it where the game server's kills are credited: neither who struck nor who fell,
+ *  both the kills' (server/src/riteKills.js). @param {any} w */
+export const riteWordUnderServer = (w) => ({ ...w, s: 0, f: 0, c: 0 });
