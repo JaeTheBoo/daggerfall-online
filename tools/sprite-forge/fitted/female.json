@@ -13949,7 +13949,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
@@ -14084,10 +14083,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6f3eb095c020": []
+  "6f3eb095c020": [
+   "priest_robes_plated"
+  ]
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "priest_robes_plated"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14330,7 +14333,6 @@
    "plain_robes_plated",
    "priest_robes",
    "priest_robes_drape",
-   "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
