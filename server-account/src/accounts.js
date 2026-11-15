@@ -266,6 +266,14 @@ export async function openSession({ db, subtle, rand, nowS }, playerId, deviceLa
     await db.prepare(`${into} VALUES (?, ?, ?, ?, ?, ?)`).bind(sessionId, playerId, hash, label, nowS, nowS).run();
     return { sessionId, secret };
   }
+  // A session a Discord link admits stands on the link: written only while that Discord account is still this one's.
+  if (guard.discord != null) {
+    const linked = await db
+      .prepare(`${into} SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM discord_links WHERE discord_id = ? AND player_id = ?)`)
+      .bind(sessionId, playerId, hash, label, nowS, nowS, guard.discord, playerId)
+      .run();
+    return linked?.meta?.changes ? { sessionId, secret } : null;
+  }
   const stands = guard.session != null
     ? db.prepare(`${into} SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM sessions WHERE id = ? AND player_id = ?)`).bind(sessionId, playerId, hash, label, nowS, nowS, guard.session, playerId)
     : db.prepare(`${into} SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM players WHERE id = ? AND password = ?)`).bind(sessionId, playerId, hash, label, nowS, nowS, playerId, guard.password ?? null);
@@ -949,6 +957,8 @@ export async function register({ db, subtle, rand, nowS }, playerId, { handle, p
     // THE UNIQUE INDEX IS THE AUTHORITY ON WHETHER A NAME IS TAKEN, not
     // a SELECT before the write - two registrations in the same instant
     // both see it free and one of them is wrong.
+    // A name an erased account held is retired, and the table refuses it in this same write (the trigger on
+    // players' handle_lc): it is taken, in the same word, for good.
     if (/UNIQUE|constraint/i.test(String(e?.message ?? e))) return { error: 'handle-taken' };
     throw e;
   }
@@ -1023,7 +1033,7 @@ export async function login({ db, subtle, rand, nowS }, { handle, password, devi
  * replaces whatever the row held (AUDIT RECOVERY-SET A2 - it can show no
  * other, and a set it cannot show is a set its player does not have).
  */
-export async function recover({ db, subtle, rand, nowS }, { handle, code, password, set = false }) {
+export async function recover({ db, subtle, rand, nowS }, { handle, code, password, set = false, also = null }) {
   const lc = String(handle ?? '').toLowerCase();
   if (await overRate({ db, nowS }, `recover:${lc}`)) return { error: 'rate' };
   const pRefusal = passwordRefusal(password);
@@ -1046,7 +1056,15 @@ export async function recover({ db, subtle, rand, nowS }, { handle, code, passwo
   ]);
   // AUDIT 68 S01-register-recover-lost-update: the code is SPENT by the write that replaces it - two recoveries racing
   // on one code both verified it, and the first one's new code and session were dead on arrival
-  const spent = await db.prepare('UPDATE players SET password = ?, recovery_hash = ? WHERE id = ? AND recovery_hash = ?').bind(pw, rc, player.id, player.recovery_hash).run();
+  const write = db.prepare('UPDATE players SET password = ?, recovery_hash = ? WHERE id = ? AND recovery_hash = ?').bind(pw, rc, player.id, player.recovery_hash);
+  let spent;
+  // `also` is the caller's share of this write: its statements run in one batch with it, so the account's other ways
+  // in (site.js recoveryClearing) go with the old password, or the recovery does not happen.
+  if (also) {
+    const [first, ...rest] = await db.batch([write, ...also.statements(player.id, pw)]);
+    spent = first;
+    also.took(rest);
+  } else spent = await write.run();
   // AUDIT RECOVERY-SET A4: a code that WAS right and lost the race (two of one set's codes typed at once) is told to try
   // again, not that it was wrong - the caller has already shown a code, so the word leaks nothing
   if (!spent.meta.changes) return { error: 'codes-moved' };

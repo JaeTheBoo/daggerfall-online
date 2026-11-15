@@ -10,12 +10,19 @@
   <!--site:top-->
   <main id="main">
     <header class="mast">
-      <h1 data-t="news.head"></h1>
-      <div class="rule"><i class="gem"></i></div>
-      <p data-t="news.lede"></p>
+      <img class="mast-art" data-art="mast-news" />
+      <div class="wrap mast-in">
+        <p class="eyebrow" data-glyph="scroll"><span data-t="shell.brand"></span></p>
+        <h1 data-t="news.head"></h1>
+        <p class="lede" data-t="news.lede"></p>
+      </div>
     </header>
-    <p class="lede" id="news-said" role="status" data-t="news.noScript"></p>
-    <div class="posts long" id="posts"></div>
+    <section class="sec">
+      <div class="wrap">
+        <p class="lede" id="news-said" role="status" data-t="news.noScript"></p>
+        <div class="posts long" id="posts"></div>
+      </div>
+    </section>
   </main>
   <!--site:foot-->
   <script type="module" src="../src/site/pages/newsPage.js"></script>

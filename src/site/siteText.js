@@ -2,6 +2,7 @@
 // The site in the reader's language. A page arrives in English, filled at build; this puts the chosen language's
 // words over it. The words are the game's own catalog (every string is a `t()` in `src/site/words/`), and each
 // language's site strings are fetched as one small file.
+import { askLimit } from './siteApi.js';
 import {
   registerLocale,
   patchLocaleTable,
@@ -61,6 +62,9 @@ export function keepLocale(storage, code) {
   }
 }
 
+/** How long a page waits for its language before it reads on in English, ms. */
+export const SITE_LOCALE_WAIT_MS = 6000;
+
 /**
  * Fetch `code`'s site words and make it the language `t()` answers in. A language that will not load leaves English
  * standing, and the page is still whole.
@@ -72,7 +76,8 @@ export async function loadSiteLocale(code, { fetch: ask = globalThis.fetch, base
     return BASE_LOCALE;
   }
   try {
-    const answer = await ask(`${base}${SITE_LOCALE_DIR}/${code}.json`);
+    // a language that will not come stands aside for English: no page waits on it for long
+    const answer = await ask(`${base}${SITE_LOCALE_DIR}/${code}.json`, { signal: askLimit(SITE_LOCALE_WAIT_MS) });
     if (!answer.ok) throw new Error(`status ${answer.status}`);
     const table = await answer.json();
     const entry = LOCALE_CATALOG.find((item) => item.code === code);

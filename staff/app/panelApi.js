@@ -1,6 +1,7 @@
 // @ts-check
 // The panel's calls to the account service. Every staff route is a POST of JSON, with the staff session in a header
 // of its own; an answer is `{ ok, data }` or `{ ok: false, error, status }`, and a failure is never a throw.
+import { STAFF_SESSION_KEY } from '../../src/net/staffBridge.js';
 
 // The account service the panel asks: the game's own, and no other. The game lets a device name another service;
 // the panel does not, because whatever that named would be handed a staff sign-in. The page's own policy
@@ -8,8 +9,10 @@
 export const ACCOUNT_SERVICE = 'https://daggerfall-accounts.mackcothran.workers.dev';
 /** The header a staff session rides in (server-account/src/staff.js STAFF_SESSION_HEADER). */
 export const SESSION_HEADER = 'x-staff-session';
-/** Where the panel keeps its session for this tab. */
-export const SESSION_KEY = 'dfo.staff.session';
+/** Where the panel keeps its session for this tab: the key a game tab the panel opened drops from its own copy. */
+export const SESSION_KEY = STAFF_SESSION_KEY;
+/** What a sign-out says when the service was not reached (server-account/src/staff.js STAFF_IDLE_S, in minutes). */
+export const NOT_TOLD = 'The service was not told. This session ends by itself after 30 minutes without use.';
 /** How long a call is given, ms. */
 export const CALL_MS = 20_000;
 
@@ -21,6 +24,7 @@ export const REFUSALS = Object.freeze({
   body: 'The service did not accept those fields.',
   maintenance: 'The servers are down for maintenance.',
   'staff-login': 'That handle, password or device key was not accepted.',
+  'staff-key': 'This browser\'s key is no longer accepted.',
   'staff-session': 'Your staff session has ended. Sign in again.',
   'staff-admin': 'Only an Admin can do that.',
   'staff-owner': 'Only an owner can do that.',
@@ -120,7 +124,7 @@ export function createStaffApi({ fetch: ask = globalThis.fetch.bind(globalThis),
       keep({ token: said.session, handle: said.handle ?? form.handle, role: said.role, owner: said.owner === true, expiresAt: said.expiresAt, keyId: said.keyId });
       return answer;
     },
-    /** Sign out: this session, or every session of the account. */
+    /** Sign out: this session, or every session of the account. The tab lets go of it whatever the service answers. */
     async close(all = false) {
       const answer = held ? await post('/v1/staff/logout', { all }) : { ok: true };
       keep(null);

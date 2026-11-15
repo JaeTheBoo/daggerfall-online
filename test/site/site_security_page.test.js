@@ -84,13 +84,13 @@ test('SITE-SECURITY the desk has tabs, and a device\'s code opens the security t
 
 test('SITE-SECURITY the service says what it has on, and asks its database nothing to say it', async () => {
   const off = await standService();
-  assert.deepEqual((await readSiteConfig(ioOf(off))).data, { passkeys: false, device: false, appeals: false, deletion: false, discord: false, discordSignIn: false, gifts: false, push: false, pages: false });
+  assert.deepEqual((await readSiteConfig(ioOf(off))).data, { passkeys: false, device: false, appeals: false, deletion: false, discord: false, discordSignIn: false, gifts: false, push: false, pages: false, exportData: false });
   const on = await standService(ALL_ON);
   const res = await on.fetch(`https://accounts.invalid${SITE_CONFIG_PATH}`);
   assert.equal(res.headers.get('cache-control'), `public, max-age=${SITE_CONFIG_KEPT_S}`);
-  assert.deepEqual(await res.json(), { passkeys: true, device: true, appeals: false, deletion: false, discord: false, discordSignIn: false, gifts: false, push: false, pages: false });
+  assert.deepEqual(await res.json(), { passkeys: true, device: true, appeals: false, deletion: false, discord: false, discordSignIn: false, gifts: false, push: false, pages: false, exportData: false });
   assert.equal((await on.call(SITE_CONFIG_PATH, {})).status, 405);
-  assert.deepEqual(siteConfig({ DEVICE_SIGN_IN: 'on', APPEALS: 'on' }), { passkeys: false, device: true, appeals: true, deletion: false, discord: false, discordSignIn: false, gifts: false, push: false, pages: false });
+  assert.deepEqual(siteConfig({ DEVICE_SIGN_IN: 'on', APPEALS: 'on' }), { passkeys: false, device: true, appeals: true, deletion: false, discord: false, discordSignIn: false, gifts: false, push: false, pages: false, exportData: false });
 });
 
 test('SITE-SECURITY the page offers only what the service has on and the browser can do', async () => {
@@ -184,6 +184,14 @@ test('SITE-SECURITY a device is approved by the code its link carries, after its
   assert.equal(doc.getElementById('device-for').textContent, 'This code is for: Desktop app');
   assert.deepEqual((await stood.call(DEVICE_POLL_PATH, { device: started.device })).body, { pending: true }, 'a look approves nothing');
 
+  // approving opens a new way in, so the account's password is asked: a wrong one approves nothing and keeps the code waiting
+  doc.getElementById('device-password').value = 'not it at all';
+  await doc.getElementById('device-approve').fire('click');
+  assert.equal(doc.getElementById('said-device').textContent, siteRefusalText('bad-login'));
+  assert.equal(doc.getElementById('device-found').hidden, false);
+  assert.equal(doc.getElementById('device-password').value, '', 'the password typed is not kept on the page');
+  assert.deepEqual((await stood.call(DEVICE_POLL_PATH, { device: started.device })).body, { pending: true });
+  doc.getElementById('device-password').value = PASSWORD;
   await doc.getElementById('device-approve').fire('click');
   assert.equal(doc.getElementById('said-device').textContent, 'The device is signed in.');
   assert.equal(doc.getElementById('device-found').hidden, true);

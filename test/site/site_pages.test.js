@@ -69,7 +69,7 @@ test('SITE a built page has every key filled, a title, a description, its menus 
     assert.match(html, /<meta name="description"[^>]* content="[^"]{40,}"/, `${page.dir}: description`);
     assert.match(html, new RegExp(`<body data-page="${page.id}">`), `${page.dir}: the body names its page`);
     assert.match(html, new RegExp(`<script type="module" src="\\.\\./src/site/pages/${page.entry.replace('.', '\\.')}"></script>`));
-    assert.match(html, /<header class="bar">/);
+    assert.match(html, /<header class="bar" id="bar">/);
     assert.match(html, /<footer class="foot">/);
     assert.match(html, /abc1234/, `${page.dir}: the build is named at the foot`);
     assert.equal((html.match(/<main\b/g) ?? []).length, 1, `${page.dir}: one main`);
@@ -164,13 +164,19 @@ test('SITE a word\'s name is its catalog key\'s last part, under its page', () =
   assert.equal(siteWord('nowhere.play'), null);
 });
 
-test('SITE every word a page defines is read by some page, and every page reads only its own and the shell\'s', () => {
+test('SITE every word a page defines is read by some page, and a page reads only the words its entry loads', () => {
   const used = new Set();
-  const sources = [...SITE_PAGES.map((page) => [page.id, pageHtml(page)]), ['shell', siteTop(SITE_PAGES[0]) + siteFoot('x')]];
-  for (const [id, source] of sources) {
+  const sources = [...SITE_PAGES.map((page) => [page.id, pageHtml(page), page]), ['shell', siteTop(SITE_PAGES[0]) + siteFoot('x'), null]];
+  for (const [id, source, page] of sources) {
+    // a page that is all words loads every page's; any other loads its own and the ones it names in `reads`
+    const loads = page?.entry === 'plainPage.js' ? Object.keys(SITE_WORDS) : [id, 'shell', ...(page?.reads ?? [])];
+    const entry = page && page.entry !== 'plainPage.js' ? read(`src/site/pages/${page.entry}`) : '';
+    for (const other of page?.reads ?? []) {
+      if (page.entry === 'plainPage.js') continue;
+      assert.match(entry, new RegExp(`\\b${other}: \\w+Words\\b`), `${id}'s entry loads the words of ${other}`);
+    }
     for (const [, ref] of source.matchAll(/\sdata-t(?:-[a-z-]+)?="([^"]*)"/g)) {
-      const [page] = ref.split('.');
-      assert.ok(page === id || page === 'shell', `${id} reads ${ref}`);
+      assert.ok(loads.includes(ref.split('.')[0]), `${id} reads ${ref}`);
       used.add(ref);
     }
   }

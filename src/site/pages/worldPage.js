@@ -2,6 +2,7 @@
 // The World page's entry: the shared clock in its four lists, and the chart with the Sky-Ketch's stations lit.
 import { startSite } from '../siteShell.js';
 import { worldWords } from '../words/worldPageWords.js';
+import { homeWords } from '../words/homePageWords.js';
 import { provinceNames } from '../worldChart.js';
 import { worldClock } from '../siteClock.js';
 import { runClock } from '../clockView.js';
@@ -20,7 +21,7 @@ export function nameProvinces(doc) {
 }
 
 if (typeof document !== 'undefined') {
-  startSite({ words: { world: worldWords } }).then(() => {
+  startSite({ words: { world: worldWords, home: homeWords } }).then(() => {
     const doc = document;
     nameProvinces(doc);
     doc.getElementById('clock-off')?.remove();

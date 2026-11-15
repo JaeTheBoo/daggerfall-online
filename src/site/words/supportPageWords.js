@@ -44,4 +44,11 @@ export const supportWords = () => ({
   privacyText: t('site.support.privacyText', 'The Privacy Policy says what the game keeps and why.'),
   privacyGo: t('site.support.privacyGo', 'Privacy Policy'),
   termsGo: t('site.support.termsGo', 'Terms of Service'),
+
+  faqHead: t('site.support.faqHead', 'Common questions'),
+  faqFree: t('site.support.faqFree', 'Is it free?'),
+  faqEmail: t('site.support.faqEmail', 'Do I need an email address?'),
+  faqAlone: t('site.support.faqAlone', 'Can I play alone?'),
+  faqSaves: t('site.support.faqSaves', 'Where are my saves kept?'),
+  faqPhone: t('site.support.faqPhone', 'Does it run on a phone?'),
 });

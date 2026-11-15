@@ -10,258 +10,364 @@
   <!--site:top-->
   <main id="main">
     <header class="mast">
-      <h1 data-t="game.head"></h1>
-      <div class="rule"><i class="gem"></i></div>
-      <p data-t="game.lede"></p>
+      <img class="mast-art" data-art="mast-game" />
+      <div class="wrap mast-in">
+        <p class="eyebrow" data-glyph="sword"><span data-t="shell.brand"></span></p>
+        <h1 data-t="game.head"></h1>
+        <p class="lede" data-t="game.lede"></p>
+      </div>
     </header>
     <nav class="jump" data-t-aria-label="game.jump">
-      <a href="#world" data-t="game.worldHead"></a>
-      <a href="#character" data-t="game.charHead"></a>
-      <a href="#combat" data-t="game.fightHead"></a>
-      <a href="#events" data-t="game.eventsHead"></a>
-      <a href="#guilds" data-t="game.guildHead"></a>
-      <a href="#economy" data-t="game.tradeHead"></a>
-      <a href="#social" data-t="game.socialHead"></a>
-      <a href="#where" data-t="game.whereHead"></a>
+      <a href="#world" data-glyph="globe"><span data-t="game.worldHead"></span></a>
+      <a href="#character" data-glyph="helm"><span data-t="game.charHead"></span></a>
+      <a href="#combat" data-glyph="swords"><span data-t="game.fightHead"></span></a>
+      <a href="#events" data-glyph="gate"><span data-t="game.eventsHead"></span></a>
+      <a href="#guilds" data-glyph="banner"><span data-t="game.guildHead"></span></a>
+      <a href="#economy" data-glyph="coin"><span data-t="game.tradeHead"></span></a>
+      <a href="#social" data-glyph="people"><span data-t="game.socialHead"></span></a>
+      <a href="#where" data-glyph="monitor"><span data-t="game.whereHead"></span></a>
     </nav>
 
-    <section class="win" id="world" aria-labelledby="world-h">
-      <h2 class="win-head" id="world-h" data-t="game.worldHead"></h2>
-      <div class="grid c3">
-        <div class="panel">
-          <h3 data-t="game.tamriel"></h3>
-          <p data-t="game.tamrielText"></p>
+    <section class="sec" id="world" aria-labelledby="world-h">
+      <div class="wrap with-art">
+        <div>
+        <header class="sec-head left">
+          <p class="eyebrow" data-glyph="globe" aria-hidden="true"></p>
+          <h2 id="world-h" data-t="game.worldHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="globe" aria-hidden="true"></i>
+            <h3 data-t="game.tamriel"></h3>
+            <p data-t="game.tamrielText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="house" aria-hidden="true"></i>
+            <h3 data-t="game.towns"></h3>
+            <p data-t="game.townsText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="signpost" aria-hidden="true"></i>
+            <h3 data-t="game.roads"></h3>
+            <p data-t="game.roadsText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="ship" aria-hidden="true"></i>
+            <h3 data-t="game.sailing"></h3>
+            <p data-t="game.sailingText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="skull" aria-hidden="true"></i>
+            <h3 data-t="game.dungeons"></h3>
+            <p data-t="game.dungeonsText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="fire" aria-hidden="true"></i>
+            <h3 data-t="game.survival"></h3>
+            <p data-t="game.survivalText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="horse" aria-hidden="true"></i>
+            <h3 data-t="game.horses"></h3>
+            <p data-t="game.horsesText"></p>
+          </div>
         </div>
-        <div class="panel">
-          <h3 data-t="game.towns"></h3>
-          <p data-t="game.townsText"></p>
         </div>
-        <div class="panel">
-          <h3 data-t="game.roads"></h3>
-          <p data-t="game.roadsText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.sailing"></h3>
-          <p data-t="game.sailingText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.dungeons"></h3>
-          <p data-t="game.dungeonsText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.survival"></h3>
-          <p data-t="game.survivalText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.horses"></h3>
-          <p data-t="game.horsesText"></p>
+        <figure class="frame"><img data-art="view-sea" loading="lazy" /></figure>
+      </div>
+    </section>
+
+    <section class="sec band" id="character" aria-labelledby="character-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="helm" aria-hidden="true"></p>
+          <h2 id="character-h" data-t="game.charHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="helm" aria-hidden="true"></i>
+            <h3 data-t="game.classes"></h3>
+            <p data-t="game.classesText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="lineage" aria-hidden="true"></i>
+            <h3 data-t="game.family"></h3>
+            <p data-t="game.familyText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="sword" aria-hidden="true"></i>
+            <h3 data-t="game.gear"></h3>
+            <p data-t="game.gearText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="scales" aria-hidden="true"></i>
+            <h3 data-t="game.ceiling"></h3>
+            <p data-t="game.ceilingText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="tunic" aria-hidden="true"></i>
+            <h3 data-t="game.looks"></h3>
+            <p data-t="game.looksText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="star" aria-hidden="true"></i>
+            <h3 data-t="game.paths"></h3>
+            <p data-t="game.pathsText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="crown" aria-hidden="true"></i>
+            <h3 data-t="game.renown"></h3>
+            <p data-t="game.renownText"></p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="win" id="character" aria-labelledby="character-h">
-      <h2 class="win-head" id="character-h" data-t="game.charHead"></h2>
-      <div class="grid c3">
-        <div class="panel">
-          <h3 data-t="game.classes"></h3>
-          <p data-t="game.classesText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.family"></h3>
-          <p data-t="game.familyText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.gear"></h3>
-          <p data-t="game.gearText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.ceiling"></h3>
-          <p data-t="game.ceilingText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.looks"></h3>
-          <p data-t="game.looksText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.paths"></h3>
-          <p data-t="game.pathsText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.renown"></h3>
-          <p data-t="game.renownText"></p>
+    <section class="sec" id="combat" aria-labelledby="combat-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="swords" aria-hidden="true"></p>
+          <h2 id="combat-h" data-t="game.fightHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="book" aria-hidden="true"></i>
+            <h3 data-t="game.rules"></h3>
+            <p data-t="game.rulesText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="eye" aria-hidden="true"></i>
+            <h3 data-t="game.foes"></h3>
+            <p data-t="game.foesText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="ghost" aria-hidden="true"></i>
+            <h3 data-t="game.revenants"></h3>
+            <p data-t="game.revenantsText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="shield" aria-hidden="true"></i>
+            <h3 data-t="game.traits"></h3>
+            <p data-t="game.traitsText"></p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="win" id="combat" aria-labelledby="combat-h">
-      <h2 class="win-head" id="combat-h" data-t="game.fightHead"></h2>
-      <div class="grid c2">
-        <div class="panel">
-          <h3 data-t="game.rules"></h3>
-          <p data-t="game.rulesText"></p>
+    <section class="sec band" id="events" aria-labelledby="events-h">
+      <div class="wrap with-art">
+        <div>
+        <header class="sec-head left">
+          <p class="eyebrow" data-glyph="gate" aria-hidden="true"></p>
+          <h2 id="events-h" data-t="game.eventsHead"></h2>
+          <p class="lede" data-t="game.eventsLede"></p>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="gate" aria-hidden="true"></i>
+            <h3 data-t="game.breach"></h3>
+            <p data-t="game.breachText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="skull" aria-hidden="true"></i>
+            <h3 data-t="game.elite"></h3>
+            <p data-t="game.eliteText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="stairs" aria-hidden="true"></i>
+            <h3 data-t="game.abyss"></h3>
+            <p data-t="game.abyssText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="wave" aria-hidden="true"></i>
+            <h3 data-t="game.serpent"></h3>
+            <p data-t="game.serpentText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="airship" aria-hidden="true"></i>
+            <h3 data-t="game.ketch"></h3>
+            <p data-t="game.ketchText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="dragon" aria-hidden="true"></i>
+            <h3 data-t="game.dragon"></h3>
+            <p data-t="game.dragonText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="swords" aria-hidden="true"></i>
+            <h3 data-t="game.arena"></h3>
+            <p data-t="game.arenaText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="flag" aria-hidden="true"></i>
+            <h3 data-t="game.pvp"></h3>
+            <p data-t="game.pvpText"></p>
+          </div>
         </div>
-        <div class="panel">
-          <h3 data-t="game.foes"></h3>
-          <p data-t="game.foesText"></p>
         </div>
-        <div class="panel">
-          <h3 data-t="game.revenants"></h3>
-          <p data-t="game.revenantsText"></p>
+        <figure class="frame"><img data-art="view-sky" loading="lazy" /></figure>
+      </div>
+    </section>
+
+    <section class="sec" id="guilds" aria-labelledby="guilds-h">
+      <div class="wrap with-art">
+        <div>
+        <header class="sec-head left">
+          <p class="eyebrow" data-glyph="banner" aria-hidden="true"></p>
+          <h2 id="guilds-h" data-t="game.guildHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="banner" aria-hidden="true"></i>
+            <h3 data-t="game.guilds"></h3>
+            <p data-t="game.guildsText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="scroll" aria-hidden="true"></i>
+            <h3 data-t="game.charters"></h3>
+            <p data-t="game.chartersText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="crown" aria-hidden="true"></i>
+            <h3 data-t="game.rule"></h3>
+            <p data-t="game.ruleText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="siege" aria-hidden="true"></i>
+            <h3 data-t="game.sieges"></h3>
+            <p data-t="game.siegesText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="castle" aria-hidden="true"></i>
+            <h3 data-t="game.castles"></h3>
+            <p data-t="game.castlesText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="book" aria-hidden="true"></i>
+            <h3 data-t="game.chapters"></h3>
+            <p data-t="game.chaptersText"></p>
+          </div>
         </div>
-        <div class="panel">
-          <h3 data-t="game.traits"></h3>
-          <p data-t="game.traitsText"></p>
+        </div>
+        <figure class="frame"><img data-art="view-hold" loading="lazy" /></figure>
+      </div>
+    </section>
+
+    <section class="sec band" id="economy" aria-labelledby="economy-h">
+      <div class="wrap with-art">
+        <div>
+        <header class="sec-head left">
+          <p class="eyebrow" data-glyph="coin" aria-hidden="true"></p>
+          <h2 id="economy-h" data-t="game.tradeHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="hammer" aria-hidden="true"></i>
+            <h3 data-t="game.crafts"></h3>
+            <p data-t="game.craftsText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="scales" aria-hidden="true"></i>
+            <h3 data-t="game.market"></h3>
+            <p data-t="game.marketText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="key" aria-hidden="true"></i>
+            <h3 data-t="game.homes"></h3>
+            <p data-t="game.homesText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="coin" aria-hidden="true"></i>
+            <h3 data-t="game.aurum"></h3>
+            <p data-t="game.aurumText"></p>
+          </div>
+        </div>
+        </div>
+        <figure class="frame"><img data-art="view-trade" loading="lazy" /></figure>
+      </div>
+    </section>
+
+    <section class="sec" id="social" aria-labelledby="social-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="people" aria-hidden="true"></p>
+          <h2 id="social-h" data-t="game.socialHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="talk" aria-hidden="true"></i>
+            <h3 data-t="game.chat"></h3>
+            <p data-t="game.chatText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="people" aria-hidden="true"></i>
+            <h3 data-t="game.friends"></h3>
+            <p data-t="game.friendsText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="heart" aria-hidden="true"></i>
+            <h3 data-t="game.mentor"></h3>
+            <p data-t="game.mentorText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="cards" aria-hidden="true"></i>
+            <h3 data-t="game.cards"></h3>
+            <p data-t="game.cardsText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="shield" aria-hidden="true"></i>
+            <h3 data-t="game.safety"></h3>
+            <p data-t="game.safetyText"></p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="win" id="events" aria-labelledby="events-h">
-      <h2 class="win-head" id="events-h" data-t="game.eventsHead"></h2>
-      <p class="lede" data-t="game.eventsLede"></p>
-      <div class="grid c3">
-        <div class="panel">
-          <h3 data-t="game.breach"></h3>
-          <p data-t="game.breachText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.elite"></h3>
-          <p data-t="game.eliteText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.abyss"></h3>
-          <p data-t="game.abyssText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.serpent"></h3>
-          <p data-t="game.serpentText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.ketch"></h3>
-          <p data-t="game.ketchText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.dragon"></h3>
-          <p data-t="game.dragonText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.arena"></h3>
-          <p data-t="game.arenaText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.pvp"></h3>
-          <p data-t="game.pvpText"></p>
+    <section class="sec band" id="where" aria-labelledby="where-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="monitor" aria-hidden="true"></p>
+          <h2 id="where-h" data-t="game.whereHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="browser" aria-hidden="true"></i>
+            <h3 data-t="game.browser"></h3>
+            <p data-t="game.browserText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="phone" aria-hidden="true"></i>
+            <h3 data-t="game.phone"></h3>
+            <p data-t="game.phoneText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="monitor" aria-hidden="true"></i>
+            <h3 data-t="game.desktop"></h3>
+            <p data-t="game.desktopText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="plug" aria-hidden="true"></i>
+            <h3 data-t="game.offline"></h3>
+            <p data-t="game.offlineText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="globe" aria-hidden="true"></i>
+            <h3 data-t="game.languages"></h3>
+            <p data-t="game.languagesText"></p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="win" id="guilds" aria-labelledby="guilds-h">
-      <h2 class="win-head" id="guilds-h" data-t="game.guildHead"></h2>
-      <div class="grid c3">
-        <div class="panel">
-          <h3 data-t="game.guilds"></h3>
-          <p data-t="game.guildsText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.charters"></h3>
-          <p data-t="game.chartersText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.rule"></h3>
-          <p data-t="game.ruleText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.sieges"></h3>
-          <p data-t="game.siegesText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.castles"></h3>
-          <p data-t="game.castlesText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.chapters"></h3>
-          <p data-t="game.chaptersText"></p>
-        </div>
+    <section class="call" aria-labelledby="go-h">
+      <img class="mast-art" data-art="mast-credits" loading="lazy" />
+      <h2 id="go-h" data-t="home.tagline"></h2>
+      <p data-t="home.need"></p>
+      <div class="btns center">
+        <a class="btn primary big" data-to="play" data-t="game.play"></a>
+        <a class="btn big" data-to="guide" data-glyph="compass"><span data-t="game.guide"></span></a>
       </div>
     </section>
-
-    <section class="win" id="economy" aria-labelledby="economy-h">
-      <h2 class="win-head" id="economy-h" data-t="game.tradeHead"></h2>
-      <div class="grid c2">
-        <div class="panel">
-          <h3 data-t="game.crafts"></h3>
-          <p data-t="game.craftsText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.market"></h3>
-          <p data-t="game.marketText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.homes"></h3>
-          <p data-t="game.homesText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.aurum"></h3>
-          <p data-t="game.aurumText"></p>
-        </div>
-      </div>
-    </section>
-
-    <section class="win" id="social" aria-labelledby="social-h">
-      <h2 class="win-head" id="social-h" data-t="game.socialHead"></h2>
-      <div class="grid c3">
-        <div class="panel">
-          <h3 data-t="game.chat"></h3>
-          <p data-t="game.chatText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.friends"></h3>
-          <p data-t="game.friendsText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.mentor"></h3>
-          <p data-t="game.mentorText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.cards"></h3>
-          <p data-t="game.cardsText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.safety"></h3>
-          <p data-t="game.safetyText"></p>
-        </div>
-      </div>
-    </section>
-
-    <section class="win" id="where" aria-labelledby="where-h">
-      <h2 class="win-head" id="where-h" data-t="game.whereHead"></h2>
-      <div class="grid c3">
-        <div class="panel">
-          <h3 data-t="game.browser"></h3>
-          <p data-t="game.browserText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.phone"></h3>
-          <p data-t="game.phoneText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.desktop"></h3>
-          <p data-t="game.desktopText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.offline"></h3>
-          <p data-t="game.offlineText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="game.languages"></h3>
-          <p data-t="game.languagesText"></p>
-        </div>
-      </div>
-    </section>
-
-    <p class="btns center">
-      <a class="btn primary" data-to="play" data-t="game.play"></a>
-      <a class="btn" data-to="guide" data-t="game.guide"></a>
-    </p>
   </main>
   <!--site:foot-->
   <script type="module" src="../src/site/pages/plainPage.js"></script>

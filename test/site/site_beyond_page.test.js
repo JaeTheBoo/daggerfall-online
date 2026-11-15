@@ -221,15 +221,17 @@ test('SITE-BEYOND the push worker is a plain file beside the Account page, and s
   assert.equal(PUSH_WORKER_FILE, 'account/push-sw.js');
   const source = readFileSync(new URL(`../../${PUSH_WORKER_FILE}`, import.meta.url), 'utf8');
   assert.equal(/\bimport\b|importScripts|fetch\(/.test(source), false, 'it loads nothing and asks nothing');
-  assert.match(source, /new URL\(event\.notification\.data\?\.url\)\.origin === self\.location\.origin/, 'a press opens this site alone, by its whole origin');
+  assert.match(source, /asked\.origin === self\.location\.origin/, 'a press opens this site alone, by its whole origin');
   assert.equal(/startsWith\(self\.location\.origin\)/.test(source), false, 'an address that only begins like the site\'s is not the site\'s');
-  // the worker's own check, run: this site's addresses and nobody else's
+  // the worker's own check, run: this site's addresses open as asked, and anything else opens the Account page itself
   const opened = [];
   const ears = {};
-  const self = { location: { origin: 'https://daggerfallonline.com' }, addEventListener: (type, fn) => { ears[type] = fn; }, clients: { openWindow: (url) => opened.push(url) }, registration: {} };
+  const home = 'https://daggerfallonline.com/account/';
+  const self = { location: { origin: 'https://daggerfallonline.com' }, addEventListener: (type, fn) => { ears[type] = fn; }, clients: { openWindow: (url) => opened.push(url) }, registration: { scope: home } };
   new Function('self', 'caches', source)(self, {});
-  for (const url of ['https://daggerfallonline.com/account/#privacy', 'https://daggerfallonline.com.evil.example/', 'https://daggerfallonline.com@evil.example/', 'javascript:alert(1)', undefined, 7])
+  for (const url of ['https://daggerfallonline.com/account/#privacy', '/account/#privacy', 'https://daggerfallonline.com.evil.example/', 'https://daggerfallonline.com@evil.example/', 'javascript:alert(1)', undefined, 7])
     ears.notificationclick({ notification: { close() {}, data: { url } }, waitUntil() {} });
-  assert.deepEqual(opened, ['https://daggerfallonline.com/account/#privacy']);
+  assert.deepEqual(opened, ['https://daggerfallonline.com/account/#privacy', 'https://daggerfallonline.com/account/#privacy', home, home, home, home, `${home}7`]);
+  assert.ok(opened.every((url) => new URL(url).origin === 'https://daggerfallonline.com'), 'no press ever opens another site');
   for (const key of Object.keys(pushWords())) assert.ok(source.includes(`'${key}'`) || source.includes(`${key}:`), `the worker has English for ${key}`);
 });

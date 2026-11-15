@@ -8,23 +8,27 @@
  */
 export const SITE_LIVE = false;
 
+/** The site's own address once it is live: what a shared link's card and a page's canonical address are built on. */
+export const SITE_ORIGIN = 'https://daggerfallonline.com';
+
 /**
  * @typedef {object} SitePage
  * @property {string} id      the page's name in code and in its words' keys (`site.<id>.title`)
  * @property {string} dir     its folder at the site's root; the page is `<dir>/index.html`
  * @property {string} entry   the module under `src/site/pages/` the page loads
+ * @property {readonly string[]} [reads] the other pages whose words this page also says, which its entry loads
  */
 
 /** Every page of the site. Each is one folder deep, so a link between two of them is always `../<dir>/`. */
 export const SITE_PAGES = /** @type {readonly SitePage[]} */ (
   Object.freeze([
-    { id: 'home', dir: 'home', entry: 'homePage.js' },
+    { id: 'home', dir: 'home', entry: 'homePage.js', reads: ['game', 'guide'] },
     { id: 'game', dir: 'game', entry: 'plainPage.js' },
     { id: 'guide', dir: 'guide', entry: 'plainPage.js' },
     { id: 'download', dir: 'download', entry: 'downloadPage.js' },
-    { id: 'world', dir: 'world', entry: 'worldPage.js' },
+    { id: 'world', dir: 'world', entry: 'worldPage.js', reads: ['home'] },
     { id: 'news', dir: 'news', entry: 'newsPage.js' },
-    { id: 'account', dir: 'account', entry: 'accountPage.js' },
+    { id: 'account', dir: 'account', entry: 'accountPage.js', reads: ['guide'] },
     { id: 'support', dir: 'support', entry: 'plainPage.js' },
     { id: 'status', dir: 'status', entry: 'statusPage.js' },
     { id: 'credits', dir: 'credits', entry: 'plainPage.js' },

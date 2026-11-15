@@ -4,11 +4,13 @@
 // own list of staff routes (test/staff/panel_catalogue.test.js), so a route the service gains is a tool the panel owes.
 //
 // `role` is the least role: 'mod' any staff member, 'admin', or 'owner'. `kind` 'act' changes something; `danger`
-// asks for a second press. `oneOf` names fields of which one is needed. `paging` says how the next page is asked.
+// asks for a second press. `oneOf` names fields of which one is needed. `paging` says how the next page is asked:
+// 'from/next' and 'before/next' send the answer's `next` back; 'before/id' is a route that answers no `next`, paged
+// by its last row's id while a page comes back full (`page` rows, or the `limit` asked).
 
 /**
  * @typedef {{ name: string, type: 'id'|'string'|'int'|'bool'|'enum'|'object'|'array'|'text', required?: boolean, enum?: (string|number)[], note?: string }} ToolField
- * @typedef {{ path: string, group: string, title: string, what: string, role: 'mod'|'admin'|'owner', kind: 'read'|'act', danger?: boolean, paging?: string, oneOf?: string[], body: ToolField[], notes: string }} StaffTool
+ * @typedef {{ path: string, group: string, title: string, what: string, role: 'mod'|'admin'|'owner', kind: 'read'|'act', danger?: boolean, paging?: string, page?: number, oneOf?: string[], body: ToolField[], notes: string }} StaffTool
  */
 
 /** The groups, in the order the Tools page shows them, each with its heading. */
@@ -87,7 +89,7 @@ export const STAFF_TOOLS = Object.freeze([
     notes: 'Page of 25. `kind` is ban or mute; `status` open, granted or upheld. `sanction` is what stands now: null or {kind, until, reason}. `mine` true: you set the ban, so you may grant it but not uphold it.',
   },
   {
-    path: '/v1/staff/audit', group: 'team', title: 'Audit log', what: 'Reads the staff audit log, newest first, with optional filters.', role: 'owner', kind: 'read', paging: 'before/next',
+    path: '/v1/staff/audit', group: 'team', title: 'Audit log', what: 'Reads the staff audit log, newest first, with optional filters.', role: 'owner', kind: 'read', paging: 'before/id', page: 100,
     body: [
       { name: 'actor', type: 'id', note: 'Account id of the staff member who acted (a team row\'s id).' },
       { name: 'target', type: 'string', note: 'Account id (or other target word) the row is about. Cut to 64.' },
@@ -95,7 +97,7 @@ export const STAFF_TOOLS = Object.freeze([
       { name: 'before', type: 'int', note: 'Row id: answers rows with a smaller id.' },
       { name: 'limit', type: 'int', note: '1 to 100. Default 100.' },
     ],
-    notes: 'No `next` key is answered: page with `before` = the last row\'s id; fewer rows than `limit` is the end. `outcome` is ok, denied or failed. Rows are kept 30 days. Never through /v1/staff/order.',
+    notes: 'No `next` key is answered: Next page asks with `before` = the last row\'s id, and fewer rows than `limit` is the end. `outcome` is ok, denied or failed. Rows are kept 30 days. Never through /v1/staff/order.',
   },
   {
     path: '/v1/staff/ban', group: 'reports', title: 'Ban a player', what: 'Bans an account for some days or for good, and closes the case.', role: 'mod', kind: 'act', danger: true, oneOf: ['target'],
@@ -192,7 +194,7 @@ export const STAFF_TOOLS = Object.freeze([
     notes: 'A freeze\'s thread closes only with /v1/staff/unfreeze (freeze-thread).',
   },
   {
-    path: '/v1/staff/chat-send', group: 'freeze', title: 'Send a chat line', what: 'Sends a staff line in the open chat thread with a player.', role: 'mod', kind: 'act', oneOf: ['target'],
+    path: '/v1/staff/chat-send', group: 'freeze', title: 'Send a chat line', what: 'Sends a staff line in the open chat thread with a player.', role: 'mod', kind: 'act', danger: true, oneOf: ['target'],
     body: [
       { name: 'target', type: 'id', note: 'Account id. Send target or name: one is required. A valid id is looked up by id alone.' },
       { name: 'name', type: 'string', note: 'Handle (any case) or a guest name, max 64. Used when target is not a valid id.' },
@@ -232,13 +234,13 @@ export const STAFF_TOOLS = Object.freeze([
     notes: 'Only a member on CLAUDE_ORDER_HANDLES; anyone else answers staff-admin. `counts` is [{kind, urgency, status, n}]. `top` holds 10 at most, urgent first. A Moderator on the list gets report suggestions only.',
   },
   {
-    path: '/v1/staff/claude/list', group: 'claude', title: 'Claude\'s suggestions', what: 'Lists Claude\'s suggestions for staff, newest first.', role: 'mod', kind: 'read', paging: 'before/next',
+    path: '/v1/staff/claude/list', group: 'claude', title: 'Claude\'s suggestions', what: 'Lists Claude\'s suggestions for staff, newest first.', role: 'mod', kind: 'read', paging: 'before/id', page: 50,
     body: [
       { name: 'status', type: 'enum', enum: ['pending', 'accepted', 'dismissed'], note: 'Default: every status.' },
       { name: 'before', type: 'int', note: 'Suggestion id: answers those with a smaller id.' },
       { name: 'limit', type: 'int', note: '1 to 50. Default 50.' },
     ],
-    notes: 'No `next` key is answered: page with `before` = the last id; fewer than `limit` is the end. A Moderator sees kind report only; an Admin every kind (report, bot-ring, net, monster, dupe, gains, hold, reactions). `urgency` is urgent or normal. `action` is the suggested act, or null.',
+    notes: 'No `next` key is answered: Next page asks with `before` = the last id, and fewer than `limit` is the end. A Moderator sees kind report only; an Admin every kind (report, bot-ring, net, monster, dupe, gains, hold, reactions). `urgency` is urgent or normal. `action` is the suggested act, or null.',
   },
   {
     path: '/v1/staff/contested', group: 'census', title: 'Contested pieces', what: 'Lists item copies the ledger flagged, unchecked ones first.', role: 'admin', kind: 'read', paging: 'before/next',
@@ -275,7 +277,7 @@ export const STAFF_TOOLS = Object.freeze([
     notes: 'Ends their panel and game sessions, deletes their invites, and suspends the role until an owner invites them again. `relay` false means the relay did not take every close order.',
   },
   {
-    path: '/v1/staff/dismiss', group: 'reports', title: 'Dismiss a case', what: 'Closes an account\'s open case with no action.', role: 'mod', kind: 'act', oneOf: ['target'],
+    path: '/v1/staff/dismiss', group: 'reports', title: 'Dismiss a case', what: 'Closes an account\'s open case with no action.', role: 'mod', kind: 'act', danger: true, oneOf: ['target'],
     body: [
       { name: 'target', type: 'id', note: 'Account id. Send target or name: one is required. A valid id is looked up by id alone.' },
       { name: 'name', type: 'string', note: 'Handle (any case) or a guest name, max 64. Used when target is not a valid id.' },
@@ -618,7 +620,7 @@ export const STAFF_TOOLS = Object.freeze([
     notes: '`role` is \'admin\' or \'moderator\'. On ANY session route, `poll: true` in the body means the request does not count as activity (idleAt does not move): use it for timers. A dead session answers staff-session (401); over 120 requests a minute answers rate (429).',
   },
   {
-    path: '/v1/staff/message', group: 'message', title: 'Message on screen', what: 'Shows a short message in the middle of one player\'s screen.', role: 'mod', kind: 'act',
+    path: '/v1/staff/message', group: 'message', title: 'Message on screen', what: 'Shows a short message in the middle of one player\'s screen.', role: 'mod', kind: 'act', danger: true,
     body: [
       { name: 'target', type: 'id', required: true, note: 'Account id. A name is not accepted here.' },
       { name: 'text', type: 'text', required: true, note: '1 to 200 characters, one line (white space is collapsed).' },
@@ -709,7 +711,7 @@ export const STAFF_TOOLS = Object.freeze([
     notes: '`note` is {id, at, by, byName, text}. A note cannot be edited or removed.',
   },
   {
-    path: '/v1/staff/notice', group: 'desk', title: 'Post a server notice', what: 'Posts a server notice on every notice board for 1 to 14 days.', role: 'admin', kind: 'act',
+    path: '/v1/staff/notice', group: 'desk', title: 'Post a server notice', what: 'Posts a server notice on every notice board for 1 to 14 days.', role: 'admin', kind: 'act', danger: true,
     body: [
       { name: 'subject', type: 'text', required: true, note: 'Max 60 characters.' },
       { name: 'body', type: 'text', required: true, note: 'Max 800 characters and 40 lines.' },
@@ -730,7 +732,7 @@ export const STAFF_TOOLS = Object.freeze([
     notes: 'No session header. The answer is the named route\'s own answer or error. Canonical JSON: object keys sorted, undefined dropped, no spaces. The member must be staff, on CLAUDE_ORDER_HANDLES and not banned. An order is never an owner. Forbidden paths: login, enroll, logout, keys, key/forget, invite, claim, release, order, order-key/*, hide, follow. The whole request stays under 4096 bytes. Not for the panel UI itself.',
   },
   {
-    path: '/v1/staff/order-key/add', group: 'orders', title: 'Add an order key', what: 'Enrolls a public key that may sign orders as this member.', role: 'mod', kind: 'act',
+    path: '/v1/staff/order-key/add', group: 'orders', title: 'Add an order key', what: 'Enrolls a public key that may sign orders as this member.', role: 'mod', kind: 'act', danger: true,
     body: [
       { name: 'publicKey', type: 'string', required: true, note: 'Ed25519 public key: raw 32 bytes, base64url, no padding.' },
       { name: 'label', type: 'text', required: true, note: 'A name for the key, 1 to 40 characters.' },
@@ -850,7 +852,7 @@ export const STAFF_TOOLS = Object.freeze([
     body: [
       { name: 'settings', type: 'object', required: true, note: 'The whole document. Allowed keys only: home, lists, order, look, window, alerts, nameplates. At most 4000 bytes of JSON.' },
     ],
-    notes: 'Shapes: home {watches: [{id (max 40), top?: 3|5|10, show?: bool}] max 40}; order {menu|tabs|lists: \'urgent\'|\'usual\'}; look \'ember\'|\'iliac\'|\'8bit\'; lists, window, alerts, nameplates any object. Any other key answers settings-bad. The whole request body must stay under 4096 bytes.',
+    notes: 'Shapes: home {watches: [{id (max 40), top?: 3|5|10, show?: bool}] max 40}; order {menu|tabs|lists: \'urgent\'|\'usual\'}; look \'ember\'|\'iliac\'|\'8bit\'; lists, window, alerts, nameplates any object. The game\'s staff view reads nameplates {dist: 50|100|200|350, esp: bool, lines: bool}. Any other key answers settings-bad. The whole request body must stay under 4096 bytes.',
   },
   {
     path: '/v1/staff/status', group: 'status', title: 'Server status', what: 'Reads the server status tiles: players, load, activity and health.', role: 'admin', kind: 'read',

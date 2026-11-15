@@ -79,7 +79,11 @@ export function profileNode(ctx, target, opened) {
   return make('div', null, opened.card ? answerNode(opened.card) : null, make('h3', null, 'Profile tabs'), bar, body);
 }
 
-/** One account's card. @param {{ call: (path: string, body?: object) => Promise<any>, session: () => any }} ctx @param {string} target */
+/**
+ * One account's card. The profile is an Admin's to read, so it is asked only for a member who may: a Moderator's
+ * card is the record and the notes, and asks for nothing the service would write down as refused.
+ * @param {{ call: (path: string, body?: object) => Promise<any>, session: () => any }} ctx @param {string} target
+ */
 export function playerView(ctx, target) {
   const root = make('div');
   if (!ID_RE.test(target)) return fill(root, make('p', { class: 'said bad' }, 'That is not an account id.'));
@@ -87,10 +91,15 @@ export function playerView(ctx, target) {
     const tool = toolOf(path);
     return tool && mayUse(tool, ctx.session());
   });
+  const profileTool = toolOf('/v1/staff/player');
+  const reads = !!profileTool && mayUse(profileTool, ctx.session());
   const load = async () => {
-    const [profile, record, notes] = await Promise.all([ctx.call('/v1/staff/player', { target }), ctx.call('/v1/staff/strikes', { target }), ctx.call('/v1/staff/notes', { target })]);
-    const name = record.ok ? record.data.record.name : profile.ok ? (profile.data.card?.name ?? target) : target;
-    const chips = profile.ok ? ['banned', 'muted', 'frozen'].filter((key) => profile.data.card?.[key] === true).map((key) => make('span', { class: 'chip high' }, key)) : [];
+    const [profile, record, notes] = await Promise.all([reads ? ctx.call('/v1/staff/player', { target }) : null, ctx.call('/v1/staff/strikes', { target }), ctx.call('/v1/staff/notes', { target })]);
+    const name = record.ok ? record.data.record.name : profile?.ok ? (profile.data.card?.name ?? target) : target;
+    const chips = profile?.ok ? ['banned', 'muted', 'frozen'].filter((key) => profile.data.card?.[key] === true).map((key) => make('span', { class: 'chip high' }, key)) : [];
+    const profileCard = !profile
+      ? make('p', { class: 'note' }, 'The profile is for Admins.')
+      : profile.ok ? profileNode(ctx, target, profile.data) : make('p', { class: 'said bad' }, refusalText(profile));
     fill(root,
       make('p', null, make('a', { href: '#/players' }, 'Players'), ` / ${name}`),
       make('h1', null, name, ' ', ...chips),
@@ -101,7 +110,7 @@ export function playerView(ctx, target) {
         ...tools.map(([path, words]) => make('a', { class: `btn${toolOf(path)?.danger ? ' danger' : ''}`, href: toolLink(path, { target }) }, words)))),
       make('div', { class: 'cols' },
         make('div', null,
-          make('div', { class: 'card' }, make('h2', null, 'Profile'), profile.ok ? profileNode(ctx, target, profile.data) : make('p', { class: 'said bad' }, refusalText(profile)))),
+          make('div', { class: 'card' }, make('h2', null, 'Profile'), profileCard)),
         make('div', null,
           make('div', { class: 'card' }, make('h2', null, 'Record'), record.ok ? recordNode(record.data.record) : make('p', { class: 'said bad' }, refusalText(record))),
           make('div', { class: 'card' }, make('h2', null, 'Notes'), notes.ok ? (notes.data.notes?.length ? answerNode({ notes: notes.data.notes }) : make('p', { class: 'note' }, 'No notes.')) : make('p', { class: 'said bad' }, refusalText(notes))))));

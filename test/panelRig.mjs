@@ -1,5 +1,8 @@
-// Stand-ins for the Staff Panel's pins: a key store, a tab's storage, and pages that post to one another as a
-// browser's windows do.
+// Stand-ins for the Staff Panel's pins: a key store, a tab's storage, pages that post to one another as a browser's
+// windows do, the window the panel starts on, and the panel's import graph as a browser loads it.
+import { readFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { parse } from 'acorn';
 
 /** A key store in memory, as the browser's database is to the panel. */
 export function memoryKeyStore() {
@@ -44,10 +47,12 @@ export function pagesFake(origin = 'https://play.example.test') {
     return views.get(key);
   };
   let made = 0;
-  const page = ({ search = '', parent = null, opener = null, at = origin } = {}) => {
+  // a frame shares its tab's storage with the page that frames it; a tab a page opened starts with a copy of that page's
+  const page = ({ search = '', parent = null, opener = null, at = origin, session = {} } = {}) => {
     const held = { id: ++made, ears: new Set(), spoken: [], opened: [], self: /** @type {any} */ (null) };
     held.self = {
       location: { origin: at, search },
+      sessionStorage: parent ? parent.self.sessionStorage : memoryStorage({ ...(opener ? Object.fromEntries(opener.self.sessionStorage.kept) : {}), ...session }),
       closed: false,
       addEventListener: (type, fn) => type === 'message' && held.ears.add(fn),
       removeEventListener: (type, fn) => type === 'message' && held.ears.delete(fn),
@@ -76,4 +81,66 @@ export function pagesFake(origin = 'https://play.example.test') {
       }
     },
   };
+}
+
+/**
+ * The window the panel starts on: an address whose hash can be set (a `hashchange` follows, as in a browser), the
+ * tab's and the browser's storage, and timers that are kept and never run by themselves. `move(hash)` is the address
+ * changed from outside the panel; `timers` holds what the panel set, to be run by a pin.
+ */
+export function panelWindowFake({ hash = '', session = {}, local = {} } = {}) {
+  const ears = new Map();
+  const timers = [];
+  let at = hash;
+  const fire = async (type, event = {}) => {
+    for (const fn of [...(ears.get(type) ?? [])]) await fn(event);
+  };
+  const win = /** @type {any} */ ({
+    location: {
+      origin: 'https://play.example.test',
+      get hash() {
+        return at;
+      },
+      set hash(value) {
+        const next = String(value).startsWith('#') ? String(value) : `#${value}`;
+        if (next === at) return;
+        at = next;
+        fire('hashchange');
+      },
+    },
+    sessionStorage: memoryStorage(session),
+    localStorage: memoryStorage(local),
+    indexedDB: null,
+    crypto: globalThis.crypto,
+    addEventListener: (type, fn) => void (ears.get(type) ?? ears.set(type, new Set()).get(type)).add(fn),
+    removeEventListener: (type, fn) => void ears.get(type)?.delete(fn),
+    setInterval: (fn, ms) => timers.push({ fn, ms }),
+    clearInterval: () => {},
+    open: () => null,
+  });
+  win.top = win;
+  win.self = win;
+  return { win, timers, fire, move: (next) => void (win.location.hash = next) };
+}
+
+/** The relative modules a file imports as it is read: an import or a re-export, and never an `import()` that waits. */
+function staticSpecifiers(file) {
+  if (!/\.m?js$/.test(file)) return [];
+  const tree = parse(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), { ecmaVersion: 'latest', sourceType: 'module' });
+  return tree.body
+    .filter((node) => ['ImportDeclaration', 'ExportAllDeclaration', 'ExportNamedDeclaration'].includes(node.type) && typeof node.source?.value === 'string')
+    .map((node) => node.source.value)
+    .filter((spec) => spec.startsWith('.'));
+}
+
+/** Every module a page loads before it can run its entry: the entry's static imports, to any depth, each file once. */
+export function staticGraph(entry) {
+  const seen = [];
+  const walk = (file) => {
+    if (seen.includes(file)) return;
+    seen.push(file);
+    for (const spec of staticSpecifiers(file)) walk(relative('.', join(dirname(file), spec)).split('\\').join('/'));
+  };
+  walk(entry);
+  return seen;
 }

@@ -7,6 +7,7 @@ import { openSession, displayName, accountKind, overRate } from './accounts.js';
 import { passwordRefused } from './passwordProof.js';
 import { isBanned } from './sanctions.js';
 import { toBase64Url, fromBase64Url } from './siteKeys.js';
+import { switchWarning } from './siteSwitches.js';
 import { PASSKEY_ALGS, FLAG_PRESENT, FLAG_VERIFIED, readAuthData, attestedAuthData, readClientData, coseToJwk, verifyAssertion } from './webauthn.js';
 
 /** The most passkeys one account holds. */
@@ -26,17 +27,37 @@ export const PASSKEY_SWEEP_A_START = 5;
 // PIN, a fingerprint, a face) as well as that somebody is there.
 const CHECKED = FLAG_PRESENT | FLAG_VERIFIED;
 
+/** A site's name as a browser checks it: a bare host, with no scheme, port or path. */
+export const PASSKEY_HOST_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/;
+/** An origin as a browser says its own: https, a host, perhaps a port, and nothing after. */
+export const PASSKEY_ORIGIN_RE = /^https:\/\/[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$/;
+
 /**
- * The site passkeys belong to: `{ id, origins }`, or null where the service is told none.
+ * The site passkeys belong to: `{ id, origins }`, or null where the service is told none. A name or an origin that
+ * no browser would ever say (a scheme in the name, a path or a closing slash on an origin) makes every ceremony
+ * fail, so one such entry reads as no site at all, and is said.
  * @param {any} env
  */
 export function passkeySite(env) {
   const id = String(env?.PASSKEY_RP_ID ?? '').trim().toLowerCase();
   const origins = String(env?.PASSKEY_ORIGINS ?? '')
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().toLowerCase())
     .filter(Boolean);
-  return id && origins.length ? { id, origins } : null;
+  if (!id && !origins.length) return null;
+  if (!id || !origins.length) {
+    switchWarning(id ? 'PASSKEY_ORIGINS' : 'PASSKEY_RP_ID', 'passkeys need both PASSKEY_RP_ID and PASSKEY_ORIGINS');
+    return null;
+  }
+  if (!PASSKEY_HOST_RE.test(id)) {
+    switchWarning('PASSKEY_RP_ID', 'it is the site\'s host alone, such as example.com, with no scheme, port or path');
+    return null;
+  }
+  if (!origins.every((origin) => PASSKEY_ORIGIN_RE.test(origin))) {
+    switchWarning('PASSKEY_ORIGINS', 'each entry is https://host or https://host:port, with no path and no closing slash');
+    return null;
+  }
+  return { id, origins };
 }
 
 const utf8 = (/** @type {string} */ text) => new TextEncoder().encode(text);
@@ -84,14 +105,16 @@ export async function passkeysOf(ctx, env, player) {
 }
 
 /**
- * Begin adding a passkey. An account with a password proves it first, so a borrowed session adds no key of its own.
- * An account holds one unanswered challenge: a new one takes the place of the last.
- * Answers what the browser's ceremony needs, or `passkeys-off`, `rate`, `bad-login`, `passkeys-full`.
+ * Begin adding a passkey. The account proves its password first, so a borrowed session adds no key of its own. A
+ * guest has no password to prove and adds none: a key left on a guest's row would still open it once somebody
+ * registered on that row. An account holds one unanswered challenge: a new one takes the place of the last.
+ * Answers what the browser's ceremony needs, or `passkeys-off`, `not-registered`, `rate`, `bad-login`, `passkeys-full`.
  * @param {any} ctx @param {any} env @param {any} player @param {{ password?: unknown }} body
  */
 export async function passkeyAddStart(ctx, env, player, body) {
   const site = passkeySite(env);
   if (!site) return { error: 'passkeys-off' };
+  if (!player?.password) return { error: 'not-registered' };
   if (await overRate(ctx, `pkadd:${player.id}`, PASSKEY_ADDS_MAX, PASSKEY_ADDS_WINDOW_S)) return { error: 'rate' };
   const refused = await passwordRefused(ctx, player, body?.password);
   if (refused) return { error: refused };
@@ -117,6 +140,7 @@ export async function passkeyAddStart(ctx, env, player, body) {
 export async function passkeyAddFinish(ctx, env, player, body) {
   const site = passkeySite(env);
   if (!site) return { error: 'passkeys-off' };
+  if (!player?.password) return { error: 'not-registered' };
   const client = await spendClientData(ctx, site, body?.clientData, 'add', player.id);
   const attestation = fromBase64Url(body?.attestation, 8192);
   const authData = client && attestation ? attestedAuthData(attestation) : null;

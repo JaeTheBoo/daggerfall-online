@@ -16,7 +16,7 @@ import { BAN_FOREVER } from '../../src/net/safety/safetyLaw.js';
 import { ERASE_GRACE_DAYS } from '../../server-account/src/accountErase.js';
 import { APPEAL_MAX } from '../../server-account/src/appeals.js';
 
-const ON = { APPEALS: 'on', ACCOUNT_DELETE: 'on' };
+const ON = { APPEALS: 'on', ACCOUNT_DELETE: 'on', ACCOUNT_EXPORT: 'on' };
 const PASSWORD = 'a good long one';
 const WORDS = 'I did not say what the report says. Please read the lines again.';
 const nowS = () => Math.floor(Date.now() / 1000);
@@ -118,7 +118,7 @@ test('SITE-PRIVACY a banned account still signed in reads its standing and appea
   await fill(again, 'form-appeal', { text: 'short' });
   assert.equal(again.getElementById('said-appeal').textContent, siteRefusalText('appeal-short'));
   await fill(again, 'form-appeal', { text: WORDS });
-  assert.equal(again.getElementById('said-appeal').textContent, 'Your appeal is sent. The answer appears on this page.');
+  assert.equal(again.getElementById('said-desk').textContent, 'Your appeal is sent. The answer appears on this page.', 'said outside the form, which the answer hides');
   assert.equal(again.getElementById('form-appeal').hidden, true);
   assert.equal(again.getElementById('desk-appeal').querySelector('h3').textContent, 'Waiting for an answer');
   assert.equal(again.getElementById('desk-appeal').querySelector('.quote').textContent, WORDS);
@@ -137,7 +137,7 @@ test('SITE-PRIVACY a banned account at the sign-in door reads its ban and appeal
   assert.deepEqual(shown(doc), ['banned'], 'another tab signing in or out does not take the view away');
 
   await fill(doc, 'form-banned-appeal', { text: WORDS });
-  assert.equal(doc.getElementById('said-banned-appeal').textContent, 'Your appeal is sent. The answer appears on this page.');
+  assert.equal(doc.getElementById('said-banned').textContent, 'Your appeal is sent. The answer appears on this page.', 'said outside the form, which the answer hides');
   assert.equal(doc.getElementById('form-banned-appeal').hidden, true);
   assert.equal(doc.getElementById('banned-appeal').querySelector('h3').textContent, 'Waiting for an answer');
   assert.equal(doc.getElementById('form-banned-appeal').querySelector('[name]').value, '');

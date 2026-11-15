@@ -5,6 +5,7 @@ import { mintId, displayName, overRate } from './accounts.js';
 import { aurumOpenFor, AURUM_BALANCE_SQL } from './aurum.js';
 import { toBase64Url } from './siteKeys.js';
 import { DEVICE_ALPHABET } from './deviceSignIn.js';
+import { switchOn } from './siteSwitches.js';
 
 /** A code's letters: three fives, from the alphabet with no letter that reads as another. */
 export const GIFT_CODE_SIZE = 15;
@@ -21,7 +22,7 @@ export const GIFTS_PAGE = 50;
 export { GIFT_ROUTES, GIFT_STATUS } from './siteRoutes.js';
 
 /** Whether gift codes are made and redeemed: the `GIFT_CODES` switch. @param {any} env */
-export const giftsOn = (env) => env?.GIFT_CODES === 'on';
+export const giftsOn = (env) => switchOn(env, 'GIFT_CODES');
 
 const hashOf = async (/** @type {SubtleCrypto} */ subtle, /** @type {string} */ text) =>
   toBase64Url(new Uint8Array(await subtle.digest('SHA-256', new TextEncoder().encode(`dfo-gift:${text}`))));

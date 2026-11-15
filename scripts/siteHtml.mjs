@@ -3,6 +3,7 @@
 // skin's tokens and fonts, the menu's night, the stone-and-brass kit. So a page never spells a path, a colour or an
 // English sentence, and the site cannot drift from the game it opens onto.
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { ENHANCED_TOKENS } from '../src/ui/enhanced/enhancedStyle.js';
 import { PIXELIFY_FIVE_FACE } from '../src/ui/pixelifyFive.js';
 import { siteKitCss } from '../src/ui/enhanced/enhancedFrame.js';
@@ -14,6 +15,7 @@ import {
   SITE_NAV,
   SITE_FOOT,
   SITE_LIVE,
+  SITE_ORIGIN,
   SITE_LINKS,
   DOWNLOADS,
   sitePageOfPath,
@@ -23,6 +25,9 @@ import { SITE_WORDS, siteWord } from '../src/site/words/siteWords.js';
 import { SITE_LOCALES, SITE_LOCALE_DIR, SITE_KEY_PREFIXES } from '../src/site/siteLocales.js';
 import { SITE_WORD_ATTRS } from '../src/site/siteText.js';
 import { worldChartSvg } from '../src/site/worldChart.js';
+import { SCRIPT_GLYPHS, siteGlyphCss } from '../src/site/siteGlyphs.js';
+import { pngOf } from './siteArtCanvas.mjs';
+import { SITE_ART } from './siteArtScenes.mjs';
 
 /** The kit's roles on the new site's own selectors (the landing page keeps its own, in enhancedFrame.js). */
 export const SITE_KIT_ROLES = Object.freeze({
@@ -54,6 +59,26 @@ export const SITE_CONTENT_POLICY = [
 /** The site's one stylesheet, as a page one folder deep asks for it. */
 export const SITE_CSS_HREF = '../src/site/site.css';
 
+/** The folder of a build that holds the site's pictures (`site-art/hero-back.png`). */
+export const SITE_ART_DIR = 'site-art';
+
+const drawn = new Map();
+
+/**
+ * A picture by its name: its PNG bytes, its size, and a short mark of its bytes that a page puts on the address,
+ * so a browser asks again only when the picture changed.
+ * @param {string} name @returns {{ png: Buffer, width: number, height: number, mark: string }|null}
+ */
+export function siteArt(name) {
+  if (!Object.hasOwn(SITE_ART, name)) return null;
+  if (!drawn.has(name)) {
+    const sheet = SITE_ART[name]();
+    const png = pngOf(sheet);
+    drawn.set(name, { png, width: sheet.width, height: sheet.height, mark: createHash('sha256').update(png).digest('hex').slice(0, 8) });
+  }
+  return drawn.get(name);
+}
+
 const escapeHtml = (text) =>
   String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -67,7 +92,8 @@ function wordOf(ref) {
 /** Set `name="value"` on a tag's text, replacing the attribute where the tag already has it. */
 function setAttr(tag, name, value) {
   const has = new RegExp(`\\s${name}="[^"]*"`);
-  if (has.test(tag)) return tag.replace(has, ` ${name}="${value}"`);
+  // the value goes in through a function: laid in as a pattern, a `$` in a word would be read as part of one
+  if (has.test(tag)) return tag.replace(has, () => ` ${name}="${value}"`);
   return tag.replace(/\s*(\/?)>$/, (_all, slash) => ` ${name}="${value}"${slash ? ' /' : ''}>`);
 }
 
@@ -81,11 +107,12 @@ function hrefOf(to) {
 
 /**
  * Fill a page's keys. `data-t="page.name"` on an empty element gives it its words; `data-t-<attr>="page.name"` sets
- * an attribute; `data-to="page"` and `data-dl="windows"` give a link its address.
+ * an attribute; `data-to="page"` and `data-dl="windows"` give a link its address; `data-art="hero-back"` gives a
+ * picture its file and its size.
  * @param {string} html
  */
 export function fillSiteKeys(html) {
-  let out = html.replace(/<[a-zA-Z][^>]*\sdata-(?:to|dl|t-[a-z-]+)="[^"]*"[^>]*>/g, (tag) => {
+  let out = html.replace(/<[a-zA-Z][^>]*\sdata-(?:to|dl|art|t-[a-z-]+)="[^"]*"[^>]*>/g, (tag) => {
     let next = tag;
     for (const [, attr, ref] of tag.matchAll(/\sdata-t-([a-z-]+)="([^"]*)"/g)) {
       if (!SITE_WORD_ATTRS.includes(attr)) throw new Error(`site page: words cannot go into the attribute "${attr}"`);
@@ -102,6 +129,15 @@ export function fillSiteKeys(html) {
       const address = /** @type {Record<string, string>} */ (DOWNLOADS)[file];
       if (!address) throw new Error(`site page: no download named "${file}"`);
       next = setAttr(setAttr(next, 'href', address), 'rel', 'noopener');
+    }
+    const picture = /\sdata-art="([^"]*)"/.exec(tag)?.[1];
+    if (picture) {
+      const art = siteArt(picture);
+      if (!art) throw new Error(`site page: no picture named "${picture}"`);
+      next = setAttr(next, 'src', `../${SITE_ART_DIR}/${picture}.png?v=${art.mark}`);
+      next = setAttr(setAttr(next, 'width', String(art.width)), 'height', String(art.height));
+      if (!/\salt="/.test(next)) next = setAttr(next, 'alt', '');
+      next = setAttr(next, 'decoding', 'async');
     }
     return next;
   });
@@ -151,7 +187,7 @@ export function siteTop(page) {
   const links = SITE_NAV.map((id) => menuLink(id, NAV_WORDS[id], { current: id === page.id })).join('\n      ');
   return `<div class="night" aria-hidden="true"></div>
   <a class="skip" href="#main" data-t="shell.skip"></a>
-  <header class="bar">
+  <header class="bar" id="bar">
     <a class="bar-brand" data-to="home" data-t-aria-label="shell.brand">
       <img src="../src/assets/branding/dfo-online.png" alt="" width="1232" height="1034" />
     </a>
@@ -161,12 +197,15 @@ export function siteTop(page) {
     </nav>
     <div class="bar-acts">
 ${menuLink('account', 'navAccount', { cls: 'btn small bar-account' })}
-      ${menuLink('play', 'navPlay', { cls: 'btn primary small' })}
+      ${menuLink('play', 'navPlay', { cls: 'btn primary small bar-play' })}
     </div>
   </header>`;
 }
 
-/** The foot of every page: four columns of links, the language, the support asks, the fan-project line, the build. */
+/**
+ * The foot of every page: a line of dark woods, the logo and what the game is, four columns of links, the ways to
+ * support it, the language, the fan-project line and the build.
+ */
 export function siteFoot(sha = '') {
   const columns = SITE_FOOT.map(
     (column) => `<div>
@@ -178,19 +217,56 @@ export function siteFoot(sha = '') {
   ).join('\n      ');
   const build = sha ? `<span class="foot-build"><span data-t="shell.footBuild"></span> ${escapeHtml(sha)}</span>` : '';
   return `<footer class="foot">
-    <nav class="foot-cols" data-t-aria-label="shell.footLabel">
+    <img class="foot-ridge" data-art="foot-ridge" />
+    <div class="foot-in">
+      <div class="foot-top">
+        <div class="foot-brand">
+          <img src="../src/assets/branding/dfo-online.png" alt="" width="1232" height="1034" loading="lazy" />
+          <p data-t="shell.footAbout2"></p>
+          <div class="foot-asks">
+            <a class="btn small" href="${SITE_LINKS.discord}" rel="noopener" data-glyph="talk"><span data-t="shell.navDiscord"></span></a>
+            <a class="btn small" href="${SITE_LINKS.patreon}" rel="noopener"><i class="supmark supmark-patreon" aria-hidden="true"></i><span data-t="shell.supportPatreon"></span></a>
+            <a class="btn small" href="${SITE_LINKS.kofi}" rel="noopener"><i class="supmark supmark-kofi" aria-hidden="true"></i><span data-t="shell.supportKofi"></span></a>
+          </div>
+        </div>
+        <nav class="foot-cols" data-t-aria-label="shell.footLabel">
       ${columns}
-    </nav>
-    <div class="foot-asks">
-      <a class="btn small" href="${SITE_LINKS.patreon}" rel="noopener"><i class="supmark supmark-patreon" aria-hidden="true"></i><span data-t="shell.supportPatreon"></span></a>
-      <a class="btn small" href="${SITE_LINKS.kofi}" rel="noopener"><i class="supmark supmark-kofi" aria-hidden="true"></i><span data-t="shell.supportKofi"></span></a>
-      <label class="foot-lang"><span data-t="shell.footLanguage"></span>
-        <select id="site-lang"></select>
-      </label>
+        </nav>
+      </div>
+      <div class="foot-end">
+        <p class="foot-fan" data-t="shell.footFan"></p>
+        <label class="foot-lang"><span data-t="shell.footLanguage"></span>
+          <select id="site-lang"></select>
+        </label>
+      </div>
+      <p class="foot-line"><span data-t="shell.brand"></span>${build}</p>
     </div>
-    <p class="foot-fan" data-t="shell.footFan"></p>
-    <p class="foot-line"><span data-t="shell.brand"></span>${build}</p>
   </footer>`;
+}
+
+/**
+ * What a live page tells a search engine and a chat that shows a link as a card: its one true address, its name,
+ * what it is, and the site's picture. A page that is not live says none of it.
+ * @param {import('../src/site/siteMap.js').SitePage} page
+ */
+export function shareTags(page) {
+  const address = `${SITE_ORIGIN}/${page.dir}/`;
+  const picture = siteArt('share');
+  const said = [
+    ['og:type', 'website'],
+    ['og:site_name', siteWord('shell.brand')],
+    ['og:title', siteWord(`${page.id}.title`)],
+    ['og:description', siteWord(`${page.id}.desc`)],
+    ['og:url', address],
+    ['og:image', `${SITE_ORIGIN}/${SITE_ART_DIR}/share.png?v=${picture.mark}`],
+    ['og:image:width', String(picture.width)],
+    ['og:image:height', String(picture.height)],
+  ];
+  return [
+    { tag: 'link', attrs: { rel: 'canonical', href: address }, injectTo: 'head' },
+    ...said.map(([property, content]) => ({ tag: 'meta', attrs: { property, content: String(content ?? '') }, injectTo: 'head' })),
+    { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' },
+  ];
 }
 
 /**
@@ -209,8 +285,10 @@ export function transformSitePage(html, page, { sha = '', tokens = ENHANCED_TOKE
   const laid = html
     .replace('<!--site:top-->', siteTop(page))
     .replace('<!--site:foot-->', siteFoot(sha))
-    .replace('<!--site:chart-->', () => worldChartSvg())
+    .replace('<!--site:chart-->', () => worldChartSvg(`../${SITE_ART_DIR}/chart-tamriel.png?v=${siteArt('chart-tamriel').mark}`))
     .replace(/<body(\s[^>]*)?>/, (_all, rest = '') => `<body${rest} data-page="${page.id}">`);
+  // a page carries the glyphs its own markup names and the few its scripts draw, not the whole set
+  const glyphs = [...SCRIPT_GLYPHS, ...[...laid.matchAll(/\sdata-glyph="([a-z-]+)"/g)].map((found) => found[1])];
   const ink = tokens.match(/--ink:\s*(#[0-9a-fA-F]{6})/)?.[1];
   const icon = iconTag(tokens);
   return {
@@ -221,10 +299,11 @@ export function transformSitePage(html, page, { sha = '', tokens = ENHANCED_TOKE
       { tag: 'style', attrs: { id: 'pixel-five' }, children: PIXELIFY_FIVE_FACE, injectTo: 'head' },
       { tag: 'style', attrs: { id: 'pixel-ground' }, children: groundCss(1920, 1080), injectTo: 'head' },
       { tag: 'style', attrs: { id: 'support-marks' }, children: SUPPORT_MARKS_CSS, injectTo: 'head' },
+      { tag: 'style', attrs: { id: 'site-glyphs' }, children: siteGlyphCss(glyphs), injectTo: 'head' },
       { tag: 'link', attrs: { rel: 'stylesheet', href: SITE_CSS_HREF }, injectTo: 'head' },
       // after the site's own sheet: the page gives each box its edge and room, the kit its stone and brass
       { tag: 'style', attrs: { id: 'site-kit' }, children: siteKitCss(SITE_KIT_ROLES), injectTo: 'head' },
-      ...(live ? [] : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head' }]),
+      ...(live ? shareTags(page) : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head' }]),
       ...(ink ? [{ tag: 'meta', attrs: { name: 'theme-color', content: ink }, injectTo: 'head' }] : []),
       ...(icon ? [icon] : []),
       { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' }, injectTo: 'head' },
@@ -243,7 +322,7 @@ export function siteLocaleTable(csvText) {
 }
 
 /** The site's words in `code`, read off the tree; a language with no table yet answers none. */
-export function readSiteLocale(code, read = (path) => readFileSync(path, 'utf8')) {
+export function readSiteLocale(code, read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')) {
   try {
     return siteLocaleTable(read(`locales/${code}/Port_Strings.csv`));
   } catch {
@@ -283,13 +362,24 @@ export function siteHtml() {
     // each language's site words as a small file of its own, so a page fetches a few kilobytes and not the game's table
     buildStart() {
       if (!building) return;
-      for (const code of SITE_LOCALES)
-        this.emitFile({ type: 'asset', fileName: `${SITE_LOCALE_DIR}/${code}.json`, source: JSON.stringify(readSiteLocale(code)) });
+      for (const code of SITE_LOCALES) {
+        const table = readSiteLocale(code);
+        // a language the site offers ships with its words, or the build stops: an empty file would show English under its name
+        if (!Object.keys(table).length) throw new Error(`site locale: ${code} is offered and has no words`);
+        this.emitFile({ type: 'asset', fileName: `${SITE_LOCALE_DIR}/${code}.json`, source: JSON.stringify(table) });
+      }
+      for (const name of Object.keys(SITE_ART)) this.emitFile({ type: 'asset', fileName: `${SITE_ART_DIR}/${name}.png`, source: siteArt(name).png });
       // the Account page's push worker, as it is written: a worker's address must not change with its bytes
       this.emitFile({ type: 'asset', fileName: PUSH_WORKER_FILE, source: readFileSync(new URL(`../${PUSH_WORKER_FILE}`, import.meta.url), 'utf8') });
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
+        const art = siteArt(new RegExp(`^/${SITE_ART_DIR}/([a-z0-9-]+)\\.png(?:\\?.*)?$`).exec(req.url ?? '')?.[1] ?? '');
+        if (art) {
+          res.setHeader('content-type', 'image/png');
+          res.end(art.png);
+          return;
+        }
         const code = new RegExp(`^/${SITE_LOCALE_DIR}/([A-Za-z-]+)\\.json(?:\\?.*)?$`).exec(req.url ?? '')?.[1];
         if (!code || !SITE_LOCALES.includes(code)) return next();
         res.setHeader('content-type', 'application/json; charset=utf-8');

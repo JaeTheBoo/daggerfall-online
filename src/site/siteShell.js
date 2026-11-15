@@ -8,6 +8,7 @@ import { shellWords } from './words/shellWords.js';
 import { SITE_LOCALES, siteLocaleName } from './siteLocales.js';
 import { wantedLocale, loadSiteLocale, applySiteWords, keepLocale } from './siteText.js';
 import { readSession } from './account/siteSession.js';
+import { followRoll } from './siteMotion.js';
 
 /** The site's storage: the game's own, through the game's one door to it, or null where it is switched off. */
 export const siteStorage = () => appStorage();
@@ -72,6 +73,7 @@ export async function startSite({ words = {} } = {}) {
   const storage = siteStorage();
   const all = { shell: shellWords, ...words };
   foldMenu(doc);
+  followRoll(doc, window);
   const wanted = wantedLocale({
     asked: pageParam('lang'),
     storage,

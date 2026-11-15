@@ -11,7 +11,7 @@ export const PROOF_BITS_MIN = 12;
 export const PROOF_BITS_MAX = 26;
 /** The bits asked of a first account from an address, where the service names no other figure. */
 export const PROOF_BITS_DEFAULT = 18;
-/** How long a challenge is good for, seconds. */
+/** How long a challenge at the base bits is good for, seconds. The service gives a harder one longer. */
 export const PROOF_TTL_S = 300;
 /** A nonce: lower-case hex, a few characters. */
 export const PROOF_NONCE_RE = /^[0-9a-f]{1,16}$/;

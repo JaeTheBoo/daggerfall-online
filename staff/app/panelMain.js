@@ -2,7 +2,7 @@
 // The Staff Panel's entry: the session this tab holds, the bar, and the view its address names. A view is a
 // function of the panel's context that answers a node, or `{ node, leave }` where it holds something to let go of.
 import { make, fill, say } from './panelDom.js';
-import { createStaffApi, refusalText } from './panelApi.js';
+import { createStaffApi, refusalText, NOT_TOLD } from './panelApi.js';
 import { browserKeyStore } from './panelKey.js';
 import { readHash } from './panelRouter.js';
 import { signInView } from './panelSignIn.js';
@@ -28,6 +28,12 @@ export const NAV = Object.freeze([
 /** How often the bar's counts are read, ms. A read of them is a poll: it does not keep the session alive. */
 export const COUNTS_EVERY_MS = 60_000;
 
+/** The link an event's target stands in, or null. @param {any} node */
+const linkOf = (node) => {
+  for (let at = node; at; at = at.parentNode) if (at.tagName === 'A') return at;
+  return null;
+};
+
 /** Home: each watch the service keeps for this role, most urgent first. @param {any} ctx */
 function homeView(ctx) {
   const root = make('div', null, make('h1', null, 'Home'));
@@ -46,7 +52,11 @@ function homeView(ctx) {
   return root;
 }
 
-/** The view for an address. @param {any} ctx @param {ReturnType<typeof readHash>} at */
+/**
+ * The view for an address. `own` says a link of the panel itself led here: only then does a view act by itself on
+ * what the address names (a read tool asked at once, a player followed).
+ * @param {any} ctx @param {ReturnType<typeof readHash> & { own?: boolean }} at
+ */
 export function viewFor(ctx, at) {
   const [head, ...rest] = at.parts;
   if (head === 'home') return homeView(ctx);
@@ -56,9 +66,9 @@ export function viewFor(ctx, at) {
   if (head === 'player' && rest[0]) return playerView(ctx, rest[0]);
   if (head === 'appeals') return appealsView(ctx, at.query);
   if (head === 'map') return mapView(ctx);
-  if (head === 'eyes') return eyesView(ctx, at.query);
+  if (head === 'eyes') return eyesView(ctx, at.query, at.own === true);
   if (head === 'tools') return toolsView(ctx);
-  if (head === 'tool') return toolView(ctx, `/${rest.join('/')}`, at.query);
+  if (head === 'tool') return toolView(ctx, `/${rest.join('/')}`, at.query, at.own === true);
   return make('p', { class: 'note' }, 'There is no such page.');
 }
 
@@ -74,6 +84,15 @@ export function startPanel(doc, win) {
   let leave = () => {};
   let bridge = /** @type {any} */ (null);
   let counts = 0;
+  /** The bar's counts as last read, by path, so a bar drawn again for a new view still shows them. */
+  let counted = /** @type {Record<string, string>} */ ({});
+  // The address the panel itself is going to: set when a link of the panel is pressed or a view moves the panel,
+  // and held in memory alone. An address that arrives any other way (typed, kept, or set by another page) is not it.
+  let going = /** @type {string|null} */ (null);
+  doc.addEventListener('click', (/** @type {any} */ event) => {
+    const href = linkOf(event.target)?.getAttribute('href');
+    if (typeof href === 'string' && href.startsWith('#')) going = href;
+  }, true);
 
   const api = createStaffApi({ storage: win.sessionStorage, onEnded: () => draw() });
   const io = { api, store: browserKeyStore(win.indexedDB), subtle: win.crypto.subtle };
@@ -103,6 +122,7 @@ export function startPanel(doc, win) {
     call: api.call,
     storage: win.localStorage,
     go: (/** @type {string} */ hash) => {
+      going = hash;
       win.location.hash = hash;
     },
     hide,
@@ -112,15 +132,25 @@ export function startPanel(doc, win) {
     },
   };
 
+  const showCounts = () => {
+    for (const [path, count] of Object.entries(counted)) {
+      const link = nav.querySelector(`[data-path="${path}"]`);
+      link?.querySelector('.count')?.remove();
+      if (link && count) link.append(make('span', { class: 'count' }, count));
+    }
+  };
   const drawCounts = async () => {
     const session = api.session();
     if (!session) return;
     const [cases, appeals] = await Promise.all([api.call('/v1/staff/cases', { poll: true }), api.call('/v1/staff/appeals', { poll: true })]);
-    for (const [path, count] of [['/reports', cases.ok ? cases.data.high : 0], ['/appeals', appeals.ok ? appeals.data.appeals.length : 0]]) {
-      const link = nav.querySelector(`[data-path="${path}"]`);
-      link?.querySelector('.count')?.remove();
-      if (link && count) link.append(make('span', { class: 'count' }, String(count)));
-    }
+    if (api.session()?.token !== session.token) return;
+    // a page of appeals is the first of more where the service names a next one: the count then says so
+    const waiting = appeals.ok ? appeals.data.appeals.length : 0;
+    counted = {
+      '/reports': cases.ok && cases.data.high ? String(cases.data.high) : '',
+      '/appeals': waiting ? `${waiting}${appeals.data.next != null ? '+' : ''}` : '',
+    };
+    showCounts();
   };
 
   const draw = () => {
@@ -128,11 +158,18 @@ export function startPanel(doc, win) {
     leave = () => {};
     const session = api.session();
     top.hidden = !session;
+    // only the address the panel was going to is its own: the mark is read once, and never outlives a draw
+    const own = going !== null && going === win.location.hash;
+    going = null;
     if (!session) {
       bridge?.close();
       bridge = null;
+      counted = {};
       win.clearInterval(counts);
-      return fill(view, signInView(io, () => draw()));
+      return fill(view, signInView(io, () => {
+        banner.hidden = true;
+        draw();
+      }));
     }
     if (!bridge) {
       bridge = createPanelBridge({ call: api.call, win });
@@ -140,11 +177,12 @@ export function startPanel(doc, win) {
       drawCounts();
       counts = win.setInterval(drawCounts, COUNTS_EVERY_MS);
     }
-    const at = readHash(win.location.hash);
+    const at = { ...readHash(win.location.hash), own };
     /** @type {HTMLElement} */ (doc.getElementById('me-name')).textContent = session.handle;
     /** @type {HTMLElement} */ (doc.getElementById('me-role')).textContent = session.owner ? 'owner' : session.role;
     fill(nav, ...NAV.filter(([, , role]) => role === 'moderator' || session.role === 'admin').map(([path, words]) =>
       make('a', { href: `#${path}`, 'data-path': path, 'aria-current': at.path.startsWith(path) ? 'page' : null }, words)));
+    showCounts();
     const made = viewFor(ctx, at);
     const node = made instanceof Node ? made : made.node;
     leave = made instanceof Node ? () => {} : made.leave;
@@ -154,8 +192,15 @@ export function startPanel(doc, win) {
   };
 
   doc.getElementById('sign-out')?.addEventListener('click', async () => {
-    await api.close(false);
+    const answer = await api.close(false);
     draw();
+    // The tab has let go of the session either way. Where the service did not hear of it, the session stands there
+    // until it runs out, and the member is told so. A session the service no longer knew needed no telling.
+    if (!answer.ok && answer.error !== 'staff-session') {
+      banner.textContent = NOT_TOLD;
+      banner.className = 'banner bad';
+      banner.hidden = false;
+    }
   });
   win.addEventListener('hashchange', draw);
   draw();

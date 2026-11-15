@@ -10,7 +10,7 @@ import {
 } from '../../server-account/src/webauthn.js';
 import { passkeySite, sweepPasskeyChallenges, PASSKEY_MAX, PASSKEY_TTL_S, PASSKEY_RP_NAME } from '../../server-account/src/passkeys.js';
 import { LOGIN_MAX } from '../../server-account/src/accounts.js';
-import { siteAfterRecover } from '../../server-account/src/site.js';
+import { siteAfterRecover, siteAfterRegister, recoveryClearing } from '../../server-account/src/site.js';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
 import {
   PASSKEYS_PATH, PASSKEY_ADD_START_PATH, PASSKEY_ADD_FINISH_PATH, PASSKEY_REMOVE_PATH, PASSKEY_LOGIN_START_PATH, PASSKEY_LOGIN_FINISH_PATH,
@@ -122,7 +122,8 @@ test('WEBAUTHN a signature holds for its own ceremony alone, in each kind of key
   }
 });
 
-test('PASSKEY the service takes none until it is told its site', async () => {
+test('PASSKEY the service takes none until it is told its site', async (t) => {
+  t.mock.method(console, 'warn', () => {});
   assert.equal(passkeySite({}), null);
   assert.equal(passkeySite({ PASSKEY_RP_ID: RP }), null, 'a name and no origin');
   assert.deepEqual(passkeySite(SITE), { id: RP, origins: [ORIGIN, 'https://www.example.test'] });
@@ -249,14 +250,64 @@ test('PASSKEY a counter that does not rise is a copy answering', async () => {
   assert.equal((await signIn(stood, key)).status, 200);
 });
 
-test('PASSKEY a guest holds one without a password, and a banned account is told its ban', async () => {
+test('PASSKEY a guest adds none: a key left on a guest\'s row would open the account somebody registers on it', async () => {
   const stood = await standService(SITE);
   const guest = await stood.guest();
   const key = await softAuthenticator({ rpId: RP });
-  assert.equal((await add(stood, guest.secret, key, { password: undefined })).status, 200);
+  assert.deepEqual(await stood.call(PASSKEY_ADD_START_PATH, {}, guest.secret), { status: 400, body: { error: 'not-registered' } });
+  assert.deepEqual(await stood.call(PASSKEY_ADD_START_PATH, { password: PASSWORD }, guest.secret), { status: 400, body: { error: 'not-registered' } });
+  // nor does an answer to a challenge made for the row by other means add one
+  const raw = stood.env.DB._raw;
+  const challenge = globalThis.crypto.getRandomValues(new Uint8Array(32));
+  raw.prepare("INSERT INTO passkey_challenges (id, kind, player_id, expires_at) VALUES (?, 'add', ?, 9999999999)").run(b64u(new Uint8Array(await subtle.digest('SHA-256', challenge))), guest.id);
+  assert.deepEqual(await stood.call(PASSKEY_ADD_FINISH_PATH, { ...(await key.attest(b64u(challenge), ORIGIN)), label: 'x' }, guest.secret), { status: 400, body: { error: 'not-registered' } });
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM passkeys').get().n, 0);
+  assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key LIKE 'pkadd:%'").get().n, 0, 'and a guest\'s asks are not counted as tries');
+});
+
+test('PASSKEY registering a guest\'s row clears every way in the row held: nothing made on it as a guest\'s opens the named account', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const stood = await standService({ ...SITE, DEVICE_SIGN_IN: 'on' });
+  const raw = stood.env.DB._raw;
+  const guest = await stood.guest();
+  const bystander = await stood.registered('Bystander');
+  const mine = await softAuthenticator({ rpId: RP });
+  assert.equal((await add(stood, bystander.secret, mine)).status, 200);
+  // a planter left these on the row before anybody named it: a passkey, a challenge, an approved device code, a push
+  // subscription. The row had no password to ask for.
+  const planted = await softAuthenticator({ rpId: RP });
+  const started = await stood.call(PASSKEY_LOGIN_START_PATH, {});
+  const answer = await planted.assert(started.body.challenge, ORIGIN);
+  const made = await softAuthenticator({ rpId: RP });
+  raw.prepare("INSERT INTO passkeys (id, player_id, public_key, alg, created_at) VALUES ('planted', ?, '{}', -7, 1)").run(guest.id);
+  raw.prepare("INSERT INTO passkey_challenges (id, kind, player_id, expires_at) VALUES ('ch', 'add', ?, 9999999999)").run(guest.id);
+  raw.prepare("INSERT INTO auth_device_codes (code_hash, device_hash, created_at, expires_at, player_id, approved_by, approved_at) VALUES ('c', 'd', 1, 9999999999, ?, 's', 1)").run(guest.id);
+  raw.prepare("INSERT INTO push_subs (endpoint_hash, player_id, endpoint, p256dh, auth, made_at) VALUES ('e', ?, 'https://fcm.googleapis.com/x', 'k', 'a', 1)").run(guest.id);
+  assert.ok(answer && made);
+
+  const named = await stood.call('/v1/auth/register', { handle: 'Named', password: PASSWORD, ...ACCEPTED }, guest.secret);
+  assert.equal(named.status, 200);
+  for (const table of ['passkeys', 'passkey_challenges', 'auth_device_codes', 'push_subs', 'discord_links'])
+    assert.equal(raw.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE player_id = ?`).get(guest.id).n, 0, table);
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM passkeys WHERE player_id = ?').get(bystander.id).n, 1, 'nobody else\'s');
+  assert.equal((await stood.call('/v1/auth/session', {}, guest.secret)).status, 200, 'the session that registered stands');
+  // a registration that is refused clears nothing
+  const other = await stood.guest();
+  raw.prepare("INSERT INTO passkeys (id, player_id, public_key, alg, created_at) VALUES ('kept', ?, '{}', -7, 1)").run(other.id);
+  assert.equal((await stood.call('/v1/auth/register', { handle: 'Named', password: PASSWORD, ...ACCEPTED }, other.secret)).body.error, 'handle-taken');
+  assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM passkeys WHERE id = 'kept'").get().n, 1);
+  // and a clean-up that fails is logged, never thrown: the registration is done
+  await siteAfterRegister({ db: { batch: async () => { throw new Error('D1_ERROR'); }, prepare: () => ({ bind: () => ({}) }) } }, stood.env, other.id);
+});
+
+test('PASSKEY a banned account is told its ban', async () => {
+  const stood = await standService(SITE);
+  const guest = await stood.registered('Barred');
+  const key = await softAuthenticator({ rpId: RP });
+  assert.equal((await add(stood, guest.secret, key)).status, 200);
   const session = await signIn(stood, key);
   assert.equal(session.body.id, guest.id);
-  assert.equal(session.body.kind, 'guest');
+  assert.equal(session.body.kind, 'linked');
 
   stood.env.DB._raw.prepare('UPDATE players SET banned_until = ?, ban_reason = ? WHERE id = ?').run(Math.floor(Date.now() / 1000) + 3600, 'testing', guest.id);
   const banned = await signIn(stood, key);
@@ -292,27 +343,68 @@ test('PASSKEY the password asked to add one is the sign-in\'s own allowance, and
   assert.equal((await stood.call('/v1/auth/login', { handle: 'Guessed', password: PASSWORD })).status, 429, 'one password, one allowance, whichever door');
 });
 
-test('PASSKEY a recovery takes the passkeys and the Discord link with the old password, and what slipped in while it ran', async () => {
-  const stood = await standService(SITE);
+test('PASSKEY a recovery takes every other way in with the old password, in the write that spends its code', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const roles = { DISCORD_GUILD_ID: '900000000000000001', DISCORD_LINKED_ROLE: '900000000000000002', DISCORD_BOT_TOKEN: 'bot-token' };
+  const stood = await standService({ ...SITE, ...roles });
+  const raw = stood.env.DB._raw;
   const guest = await stood.guest();
   const made = (await stood.call('/v1/auth/register', { handle: 'Retaken', password: PASSWORD, set: true, ...ACCEPTED }, guest.secret)).body;
   const key = await softAuthenticator({ rpId: RP });
   assert.equal((await add(stood, guest.secret, key)).status, 200);
-  stood.env.DB._raw.prepare("INSERT INTO discord_links (discord_id, player_id, discord_name, linked_at) VALUES ('313131313131', ?, 'taker_d', 1)").run(guest.id);
+  raw.prepare("INSERT INTO discord_links (discord_id, player_id, discord_name, linked_at) VALUES ('313131313131', ?, 'taker_d', 1)").run(guest.id);
+  raw.prepare("INSERT INTO auth_device_codes (code_hash, device_hash, created_at, expires_at, player_id, approved_by, approved_at) VALUES ('c', 'd', 1, 9999999999, ?, 'discord:313131313131', 1)").run(guest.id);
+  raw.prepare("INSERT INTO push_subs (endpoint_hash, player_id, endpoint, p256dh, auth, made_at) VALUES ('e', ?, 'https://fcm.googleapis.com/x', 'k', 'a', 1)").run(guest.id);
+  await stood.call(PASSKEY_ADD_START_PATH, { password: PASSWORD }, guest.secret);
   const slipped = (await signIn(stood, key)).body;
   assert.equal((await stood.call('/v1/auth/session', {}, slipped.secret)).status, 200);
+  const ways = ['passkeys', 'passkey_challenges', 'discord_links', 'auth_device_codes', 'push_subs'];
+  const held = () => ways.map((table) => raw.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE player_id = ?`).get(guest.id).n);
+  assert.deepEqual(held(), [1, 1, 1, 1, 1]);
 
-  const back = (await stood.call('/v1/auth/recover', { handle: 'Retaken', code: made.recoveryCodes[0], password: 'the owner has it back', set: true })).body;
+  // a wrong code clears nothing
+  assert.equal((await stood.call('/v1/auth/recover', { handle: 'Retaken', code: 'AAAA-BBBB-CCCC-DDDD', password: 'somebody guessing here', set: true })).status, 401);
+  assert.deepEqual(held(), [1, 1, 1, 1, 1]);
+  // a recovery whose clean-up cannot be written does not happen: the old password, the code and the ways in all stand
+  const real = stood.env.DB.prepare.bind(stood.env.DB);
+  stood.env.DB.prepare = (sql) => {
+    if (sql.startsWith('DELETE FROM push_subs')) throw new Error('the write was refused');
+    return real(sql);
+  };
+  assert.equal((await stood.call('/v1/auth/recover', { handle: 'Retaken', code: made.recoveryCodes[0], password: 'the owner has it back', set: true })).status, 500);
+  stood.env.DB.prepare = real;
+  assert.deepEqual(held(), [1, 1, 1, 1, 1]);
+  assert.equal((await stood.call('/v1/auth/login', { handle: 'Retaken', password: PASSWORD })).status, 200, 'the password did not move');
+
+  const role = [];
+  const fetchWas = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    role.push([init.method, String(url)]);
+    return new Response(null, { status: 204 });
+  };
+  let back;
+  try {
+    back = (await stood.call('/v1/auth/recover', { handle: 'Retaken', code: made.recoveryCodes[0], password: 'the owner has it back', set: true })).body;
+  } finally {
+    globalThis.fetch = fetchWas;
+  }
   assert.equal((await stood.call('/v1/auth/session', {}, back.secret)).status, 200, 'the owner is in');
   assert.equal((await stood.call('/v1/auth/session', {}, slipped.secret)).status, 401);
-  for (const table of ['passkeys', 'discord_links']) assert.equal(stood.env.DB._raw.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE player_id = ?`).get(guest.id).n, 0, table);
+  assert.deepEqual(held(), [0, 0, 0, 0, 0], 'every way in went with the old password');
   assert.equal((await signIn(stood, key)).status, 401, 'the passkey its taker added opens nothing');
-  // one session of the account's that is not the recovery's own is closed by the second sign-out, and only while the recovery's stands
-  stood.env.DB._raw.prepare("INSERT INTO sessions (id, player_id, secret_hash, created_at, last_seen) VALUES ('late', ?, 'x', 1, 1)").run(guest.id);
-  await siteAfterRecover({ db: stood.env.DB }, stood.env, { id: guest.id, sessionId: 'not-standing' });
-  assert.equal(stood.env.DB._raw.prepare("SELECT COUNT(*) AS n FROM sessions WHERE id = 'late'").get().n, 1, 'a recovery whose own session is gone closes nothing');
-  await siteAfterRecover({ db: stood.env.DB }, stood.env, { id: guest.id, sessionId: back.sessionId });
-  assert.deepEqual(stood.env.DB._raw.prepare('SELECT id FROM sessions WHERE player_id = ?').all(guest.id).map((row) => row.id), [back.sessionId]);
+  assert.deepEqual(role.map(([method, url]) => [method, url.endsWith('/members/313131313131/roles/900000000000000002')]), [['DELETE', true]], 'and the role the link gave is taken back');
+  assert.deepEqual(raw.prepare('SELECT id FROM sessions WHERE player_id = ?').all(guest.id).map((row) => row.id), [back.sessionId]);
+
+  // the statements stand on the password the recovery wrote: on any other hash they clear nothing
+  const other = await stood.registered('Untouched');
+  raw.prepare("INSERT INTO passkeys (id, player_id, public_key, alg, created_at) VALUES ('theirs', ?, '{}', -7, 1)").run(other.id);
+  const clearing = recoveryClearing(stood.env.DB);
+  clearing.took(await stood.env.DB.batch(clearing.statements(other.id, 'not-the-hash-the-row-holds')));
+  assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM passkeys WHERE id = 'theirs'").get().n, 1);
+  assert.equal(clearing.discordId(), null);
+  // a role that cannot be taken back stops nothing, and no link is no call
+  await siteAfterRecover({ ...roles }, '313131313131', async () => { throw new Error('Discord is down'); });
+  await siteAfterRecover({ ...roles }, null, async () => { throw new Error('never asked'); });
 });
 
 test('PASSKEY one removed while its sign-in ran opens nothing', async () => {

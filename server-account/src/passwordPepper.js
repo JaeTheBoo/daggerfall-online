@@ -34,12 +34,17 @@ const unbase64 = (/** @type {string} */ text) => {
   }
 };
 
-/** A configured secret, read: `{ kid, secret }`, or null for one that is unset or malformed. @param {unknown} value */
+/**
+ * A configured secret, read: `{ kid, secret }`, or null for one that is unset or malformed. White space round the
+ * value is not part of it: a secret pasted with a line's end after it is the secret all the same.
+ * @param {unknown} value
+ */
 export function readPepper(value) {
   if (typeof value !== 'string') return null;
-  const cut = value.indexOf(':');
-  const kid = value.slice(0, cut);
-  const secret = value.slice(cut + 1);
+  const text = value.trim();
+  const cut = text.indexOf(':');
+  const kid = text.slice(0, cut);
+  const secret = text.slice(cut + 1);
   return cut > 0 && PEPPER_KID_RE.test(kid) && secret.length >= PEPPER_MIN_CHARS ? { kid, secret } : null;
 }
 
@@ -49,6 +54,8 @@ let held = { current: /** @type {{ kid: string, secret: string }|null} */ (null)
 const keys = new Map();
 let warned = '';
 let unread = '';
+/** The mark, in `unread`, that two secrets under one name were said. */
+const SAME_NAME = 'one-name-twice';
 
 /**
  * Take the service's secrets from its configuration. Called at the top of every request and firing: the
@@ -57,12 +64,21 @@ let unread = '';
  */
 export function usePeppers(env) {
   const current = readPepper(env?.PASSWORD_PEPPER);
-  const old = readPepper(env?.PASSWORD_PEPPER_OLD);
+  let old = readPepper(env?.PASSWORD_PEPPER_OLD);
   // A secret that is set and cannot be read seals nothing. That is said once, loudly: silence reads as sealed.
   for (const [name, read] of /** @type {Array<[string, any]>} */ ([['PASSWORD_PEPPER', current], ['PASSWORD_PEPPER_OLD', old]])) {
     if (!env?.[name] || read || unread.includes(name)) continue;
     unread += ` ${name}`;
     console.error(`[password] ${name} is set and cannot be read: it is <name>:<secret>, the name lower case, the secret ${PEPPER_MIN_CHARS} characters or more. Nothing is sealed under it.`);
+  }
+  // A row names its secret by the name alone, so two secrets under one name cannot both be held: the rows sealed
+  // under the older one would be checked against the newer and open for nobody. The older is not read at all.
+  if (old && current && old.kid === current.kid && old.secret !== current.secret) {
+    if (!unread.includes(SAME_NAME)) {
+      unread += ` ${SAME_NAME}`;
+      console.error(`[password] PASSWORD_PEPPER_OLD has the name of PASSWORD_PEPPER ("${current.kid}") and another secret. A name is used once: give the new secret a new name. Rows sealed under the old secret open for nobody until then.`);
+    }
+    old = null;
   }
   const byKid = new Map();
   if (old) byKid.set(old.kid, old.secret);

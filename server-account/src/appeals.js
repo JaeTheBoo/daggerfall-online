@@ -5,9 +5,11 @@
 import { mintId, displayName, overRate, clearRate } from './accounts.js';
 import { verifyPassword } from './passwordPepper.js';
 import { modAct } from './safety.js';
-import { isBanned, bannedUntil, HISTORY_MAX } from './sanctions.js';
-import { sendCard, md } from './discord.js';
+import { isBanned, bannedUntil, HISTORY_MAX, OWN_REASON_SQL } from './sanctions.js';
+import { sendCard, md, discordOn } from './discord.js';
 import { siteUrl } from './discordSite.js';
+import { eraseOn } from './accountErase.js';
+import { switchOn, switchWarning } from './siteSwitches.js';
 import { visibleText } from '../../src/net/wire.js';
 
 /** An appeal's fewest and most characters. */
@@ -25,7 +27,14 @@ export const APPEALS_TOLD_A_FIRING = 3;
 export { APPEAL_ROUTES, APPEAL_STATUS } from './siteRoutes.js';
 
 /** Whether appeals are taken: the `APPEALS` switch. @param {any} env */
-export const appealsOn = (env) => env?.APPEALS === 'on';
+export const appealsOn = (env) => switchOn(env, 'APPEALS');
+/** Whether the moderators' channel is told of an appeal: its own switch, appeals themselves, and the channel. @param {any} env */
+export function appealsToldOn(env) {
+  if (!switchOn(env, 'APPEALS_DISCORD')) return false;
+  if (appealsOn(env) && discordOn(env)) return true;
+  switchWarning('APPEALS_DISCORD', 'it needs APPEALS on, DISCORD_MOD_CHANNEL and DISCORD_BOT_TOKEN');
+  return false;
+}
 
 const mutedUntil = (/** @type {any} */ row) => (Number.isSafeInteger(row?.muted_until) ? row.muted_until : 0);
 
@@ -57,13 +66,16 @@ const lastAction = (/** @type {any} */ db, /** @type {string} */ playerId, /** @
 
 /**
  * An account's standing, for its own eyes: what stands against it, its record without the names of who acted, its
- * newest appeal, whether it may appeal now, and whether it asked to be deleted.
+ * newest appeal, whether it may appeal now, and whether it asked to be deleted. A record's line says its reason only
+ * for a ban a person made. It answers while appeals or deletion is on, since it carries the notice of both; with
+ * both off it answers `appeals-off`, before it asks the database anything.
  * @param {any} ctx @param {any} env @param {any} player
  */
 export async function standingOf(ctx, env, player) {
   const { db, nowS } = ctx;
+  if (!appealsOn(env) && !eraseOn(env)) return { error: 'appeals-off' };
   const [history, appeal, deletion] = await db.batch([
-    db.prepare("SELECT kind, at, until, reason FROM mod_actions WHERE target = ? AND void_at IS NULL AND kind != 'dismiss' ORDER BY id DESC LIMIT ?").bind(player.id, HISTORY_MAX),
+    db.prepare(`SELECT kind, at, until, ${OWN_REASON_SQL} AS reason FROM mod_actions WHERE target = ? AND void_at IS NULL AND kind != 'dismiss' ORDER BY id DESC LIMIT ?`).bind(player.id, HISTORY_MAX),
     db.prepare('SELECT * FROM appeals WHERE player_id = ? ORDER BY created_at DESC LIMIT 1').bind(player.id),
     db.prepare('SELECT due_at FROM account_deletions WHERE player_id = ? AND erased_at IS NULL').bind(player.id),
   ]);
@@ -114,11 +126,13 @@ export async function fileAppeal(ctx, env, player, body) {
 /**
  * THE DOOR A BANNED ACCOUNT KNOCKS AT. A banned account is given no session, so it proves its username and password
  * here, as a sign-in does and under the same count of tries. Answers its standing; with `text`, files its appeal
- * first. An account that is not banned is told to sign in (`not-banned`).
+ * first. An account that is not banned is told to sign in (`not-banned`). While appeals are off the door answers
+ * `appeals-off` and reads no password.
  * @param {any} ctx @param {any} env @param {{ handle?: unknown, password?: unknown, text?: unknown }} body
  */
 export async function bannedDoor(ctx, env, body) {
   const { db, nowS } = ctx;
+  if (!appealsOn(env)) return { error: 'appeals-off' };
   const lower = String(body?.handle ?? '').toLowerCase();
   if (await overRate(ctx, `login:${lower}`)) return { error: 'rate' };
   const player = lower ? await db.prepare('SELECT * FROM players WHERE handle_lc = ?').bind(lower).first() : null;
@@ -134,8 +148,10 @@ export async function bannedDoor(ctx, env, body) {
 }
 
 /**
- * THE PANEL'S APPEAL DOORS (behind a staff session, staff.js). The list is every member's to read. An answer grants
- * or upholds: granting lifts the sanction through the moderators' one act, so who may lift what is asked there.
+ * THE PANEL'S APPEAL DOORS (behind a staff session, staff.js). The list is every member's to read, and a read is
+ * written to the audit log unless it is the panel's own poll. An answer grants or upholds: granting lifts the sanction
+ * through the moderators' one act, so who may lift what is asked there. A ban is lifted by the id of the act that was
+ * appealed, in the statement that lifts it. A lift that fails or throws gives the appeal back while the sanction stands.
  * @param {any} ctx @param {any} env @param {string} path @param {any} body @param {{ player: any, role: string }} who
  * @param {(act: string, target?: string|null, detail?: object|null, how?: object) => any} audit
  */
@@ -156,7 +172,8 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
           .bind(all ? 1 : 0, APPEALS_PAGE + 1, from)
           .all()
       )?.results ?? [];
-    await audit('appeals-read', null, { all }, { onceIn: 10 * 60 }).run();
+    // The panel asks once a minute for its count (`poll`). That is the page keeping itself up, not a person reading.
+    if (body.poll !== true) await audit('appeals-read', null, { all }, { onceIn: 10 * 60 }).run();
     return {
       appeals: rows.slice(0, APPEALS_PAGE).map((/** @type {any} */ row) => ({
         ...appealShown(row),
@@ -185,23 +202,40 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
   if (!body.grant && row.kind === 'ban' && maker === me.id) return { error: 'appeal-own' };
   const status = body.grant ? 'granted' : 'upheld';
   // The appeal is claimed before anything is lifted, so of two answers sent at once one is made and one finds none.
+  // An answered appeal is nothing the moderators' channel is still to hear of, so it is marked as told.
   const claimed = await db
-    .prepare("UPDATE appeals SET status = ?2, answered_at = ?3, answered_by = ?4, answered_name = ?5, answer = ?6 WHERE id = ?1 AND status = 'open'")
+    .prepare("UPDATE appeals SET status = ?2, answered_at = ?3, answered_by = ?4, answered_name = ?5, answer = ?6, told = 1 WHERE id = ?1 AND status = 'open'")
     .bind(row.id, status, nowS, me.id, displayName(me), answer || null)
     .run();
   if (!claimed?.meta?.changes) return { error: 'no-appeal' };
-  const lifts = body.grant && same;
+  let lifts = body.grant && same;
   if (lifts) {
-    const act = row.kind === 'ban' ? { act: /** @type {'unban'} */ ('unban') } : { act: /** @type {'mute'} */ ('mute'), minutes: 0 };
-    const lifted = await modAct(ctx, me, env, { ...act, target: row.player_id, actorName: `${displayName(me)} (appeal)`, from: 'staff panel' }, { audit });
+    // this answer's own claim undone, and only while the sanction still stands: a lift that landed keeps its grant
+    const standing = row.kind === 'ban' ? 'banned_until' : 'muted_until';
+    const giveBack = () =>
+      db
+        .prepare(
+          `UPDATE appeals SET status = 'open', answered_at = NULL, answered_by = NULL, answered_name = NULL, answer = NULL, told = ?5
+           WHERE id = ?1 AND answered_at = ?2 AND answered_by = ?3 AND EXISTS (SELECT 1 FROM players WHERE id = ?4 AND ${standing} > ?2)`,
+        )
+        .bind(row.id, nowS, me.id, row.player_id, row.told ? 1 : 0)
+        .run();
+    const act = row.kind === 'ban' ? { act: /** @type {'unban'} */ ('unban'), only: row.action_id } : { act: /** @type {'mute'} */ ('mute'), minutes: 0 };
+    /** @type {any} */
+    let lifted;
+    try {
+      lifted = await modAct(ctx, me, env, { ...act, target: row.player_id, actorName: `${displayName(me)} (appeal)`, from: 'staff panel' }, { audit });
+    } catch (err) {
+      await giveBack().catch(() => {});
+      throw err;
+    }
     // A sanction that ran out while the appeal waited is lifted already. Any other refusal gives the appeal back.
     if ('error' in lifted && lifted.error !== 'not-banned' && lifted.error !== 'not-muted') {
-      await db
-        .prepare("UPDATE appeals SET status = 'open', answered_at = NULL, answered_by = NULL, answered_name = NULL, answer = NULL WHERE id = ? AND answered_at = ? AND answered_by = ?")
-        .bind(row.id, nowS, me.id)
-        .run();
+      await giveBack();
       return lifted;
     }
+    // a newer ban fell between the read above and the lift: the appeal is answered, and that ban stands
+    if (lifted.newer) lifts = false;
   }
   await audit('appeal-answer', row.player_id, { id: row.id, kind: row.kind, grant: body.grant, lifted: lifts }, { okIf: { sql: 'EXISTS (SELECT 1 FROM appeals WHERE id = ? AND answered_at = ? AND answered_by = ?)', args: [row.id, nowS, me.id] } }).run();
   return { ok: true, id: row.id, status, lifted: lifts };
@@ -223,19 +257,26 @@ export function appealCard(/** @type {any} */ row, /** @type {string|null} */ si
 }
 
 /**
- * The clock's step: tell the moderators' channel of the appeals it has not heard of, a few a firing. It runs only
- * while `APPEALS_DISCORD` is on. A card Discord refuses is not tried again; one it could not take waits.
+ * The clock's step: tell the moderators' channel of the open appeals it has not heard of, a few a firing. An appeal
+ * answered before the channel heard of it is never told: the switch turned on late tells of what waits, not of what
+ * is done. It runs only while `APPEALS_DISCORD` is on. A card Discord could not take waits, and so does every card
+ * while Discord refuses the bot itself (401, 403): that is the bot's token or its leave in the channel, and no card
+ * is at fault. Any other card Discord refuses is not tried again.
  * @param {any} ctx @param {any} env @param {(url: string, init: any) => Promise<Response>} [fetchFn]
  */
 export async function tellAppeals(ctx, env, fetchFn = (url, init) => globalThis.fetch(url, init)) {
-  if (!appealsOn(env) || env?.APPEALS_DISCORD !== 'on') return 0;
+  if (!appealsToldOn(env)) return 0;
   const rows =
-    (await ctx.db.prepare('SELECT a.id, a.kind, a.created_at, p.handle, p.guest_name FROM appeals a JOIN players p ON p.id = a.player_id WHERE a.told = 0 ORDER BY a.created_at LIMIT ?').bind(APPEALS_TOLD_A_FIRING).all())
-      ?.results ?? [];
+    (
+      await ctx.db
+        .prepare("SELECT a.id, a.kind, a.created_at, p.handle, p.guest_name FROM appeals a JOIN players p ON p.id = a.player_id WHERE a.told = 0 AND a.status = 'open' ORDER BY a.created_at LIMIT ?")
+        .bind(APPEALS_TOLD_A_FIRING)
+        .all()
+    )?.results ?? [];
   let told = 0;
   for (const row of rows) {
     const sent = await sendCard(env, fetchFn, appealCard(row, siteUrl(env)), null, { nonce: `appeal-${row.id}`.slice(0, 25) });
-    if ('down' in sent) break;
+    if ('down' in sent || ('refused' in sent && (sent.refused === 401 || sent.refused === 403))) break;
     await ctx.db.prepare('UPDATE appeals SET told = 1 WHERE id = ?').bind(row.id).run();
     told += 1;
   }

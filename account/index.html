@@ -9,14 +9,31 @@
 <body>
   <!--site:top-->
   <main id="main">
-    <header class="mast">
-      <h1 data-t="account.head"></h1>
-      <div class="rule"><i class="gem"></i></div>
+    <header class="mast low">
+      <img class="mast-art" data-art="mast-account" />
+      <div class="wrap mast-in">
+        <p class="eyebrow" data-glyph="key"><span data-t="shell.brand"></span></p>
+        <h1 data-t="account.head"></h1>
+      </div>
     </header>
+
+    <section class="sec tight">
+      <div class="wrap">
     <p class="lede warn" id="account-off" data-t="account.noScript"></p>
 
+    <div class="gate">
+      <aside class="gate-side">
+        <figure class="frame"><img data-art="view-hold" loading="lazy" /></figure>
+        <ul class="perks">
+          <li><i class="tile" data-glyph="person" aria-hidden="true"></i><span><strong data-t="guide.registered"></strong><span data-t="guide.registeredText"></span></span></li>
+          <li><i class="tile" data-glyph="globe" aria-hidden="true"></i><span><strong data-t="guide.onlineSaves"></strong><span data-t="guide.onlineSavesText"></span></span></li>
+          <li><i class="tile" data-glyph="scroll" aria-hidden="true"></i><span><strong data-t="guide.codes"></strong><span data-t="guide.codesText"></span></span></li>
+        </ul>
+      </aside>
+      <div class="gate-door">
+
     <section class="win narrow" id="sign-in" data-view="sign-in" aria-labelledby="sign-in-h" hidden>
-      <h2 class="win-head" id="sign-in-h" data-t="account.signInHead"></h2>
+      <h2 class="win-head" id="sign-in-h" data-glyph="key" data-t="account.signInHead"></h2>
       <form class="form" id="form-sign-in" novalidate>
         <label class="field"><span data-t="account.handle"></span>
           <input class="input" name="handle" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="24" required />
@@ -36,7 +53,7 @@
     </section>
 
     <section class="win narrow" id="create" data-view="create" aria-labelledby="create-h" hidden>
-      <h2 class="win-head" id="create-h" data-t="account.createHead"></h2>
+      <h2 class="win-head" id="create-h" data-glyph="scroll" data-t="account.createHead"></h2>
       <p class="lede" data-t="account.createLede"></p>
       <p class="lede note" id="create-guest" data-t="account.guestKept" hidden></p>
       <form class="form" id="form-create" novalidate>
@@ -64,7 +81,7 @@
     </section>
 
     <section class="win narrow" id="recover" data-view="recover" aria-labelledby="recover-h" hidden>
-      <h2 class="win-head" id="recover-h" data-t="account.recoverHead"></h2>
+      <h2 class="win-head" id="recover-h" data-glyph="compass" data-t="account.recoverHead"></h2>
       <p class="lede" data-t="account.recoverLede"></p>
       <form class="form" id="form-recover" novalidate>
         <label class="field"><span data-t="account.handle"></span>
@@ -86,18 +103,19 @@
     </section>
 
     <section class="win narrow" data-view="codes" aria-labelledby="codes-h" hidden>
-      <h2 class="win-head" id="codes-h" data-t="account.codesHead"></h2>
+      <h2 class="win-head" id="codes-h" data-glyph="scroll" data-t="account.codesHead"></h2>
       <p class="lede" data-t="account.codesLede"></p>
       <ol class="codes" id="codes"></ol>
       <p class="btns center">
         <button class="btn small" id="codes-copy" type="button" data-t="account.codesCopy"></button>
         <button class="btn small" id="codes-file" type="button" data-t="account.codesFile"></button>
       </p>
+      <p class="said center" id="said-shown" role="status"></p>
       <p class="btns center"><button class="btn primary" id="codes-done" type="button" data-t="account.codesDone"></button></p>
     </section>
 
     <section class="win narrow" data-view="banned" aria-labelledby="banned-h" hidden>
-      <h2 class="win-head" id="banned-h" data-t="account.bannedHead"></h2>
+      <h2 class="win-head" id="banned-h" data-glyph="warn" data-t="account.bannedHead"></h2>
       <div id="banned-standing"></div>
       <div id="banned-appeal"></div>
       <form class="form" id="form-banned-appeal" novalidate hidden>
@@ -108,14 +126,18 @@
         <button class="btn primary" type="submit" data-t="account.appealSend"></button>
         <p class="said" id="said-banned-appeal" role="alert"></p>
       </form>
+      <p class="said center" id="said-banned" role="status"></p>
       <p class="links center"><a href="#sign-in" id="banned-back" data-t="account.bannedBack"></a></p>
     </section>
 
+      </div>
+    </div>
+
     <div data-view="desk" hidden>
       <nav class="tabs" data-t-aria-label="account.tabs" aria-label="">
-        <a href="#overview" data-tab-link="overview" data-t="account.tabOverview"></a>
-        <a href="#security" data-tab-link="security" data-t="account.tabSecurity"></a>
-        <a href="#privacy" data-tab-link="privacy" data-t="account.tabPrivacy"></a>
+        <a href="#overview" data-tab-link="overview" data-glyph="person" data-t="account.tabOverview"></a>
+        <a href="#security" data-tab-link="security" data-glyph="lock" data-t="account.tabSecurity"></a>
+        <a href="#privacy" data-tab-link="privacy" data-glyph="scales" data-t="account.tabPrivacy"></a>
       </nav>
       <p class="said center" id="said-desk" role="alert"></p>
       <div class="win narrow" id="leaving" hidden>
@@ -126,29 +148,29 @@
       <div data-tab="overview" id="overview">
         <div class="grid c2">
           <section class="win" aria-labelledby="profile-h">
-            <h2 class="win-head" id="profile-h" data-t="account.profileHead"></h2>
+            <h2 class="win-head" id="profile-h" data-glyph="person" data-t="account.profileHead"></h2>
             <dl class="facts" id="desk-profile"></dl>
             <p class="btns center"><a class="btn primary small" data-to="play" data-t="account.play"></a></p>
           </section>
           <section class="win" aria-labelledby="chars-h">
-            <h2 class="win-head" id="chars-h" data-t="account.charsHead"></h2>
+            <h2 class="win-head" id="chars-h" data-glyph="helm" data-t="account.charsHead"></h2>
             <div class="stack" id="desk-chars"></div>
           </section>
         </div>
 
         <section class="win" data-for="guest" aria-labelledby="register-h" hidden>
-          <h2 class="win-head" id="register-h" data-t="account.registerHead"></h2>
+          <h2 class="win-head" id="register-h" data-glyph="scroll" data-t="account.registerHead"></h2>
           <p class="lede" data-t="account.registerText"></p>
           <p class="btns center"><a class="btn primary" href="#create" data-t="account.register"></a></p>
         </section>
 
         <section class="win" aria-labelledby="links-h">
-          <h2 class="win-head" id="links-h" data-t="account.linksHead"></h2>
+          <h2 class="win-head" id="links-h" data-glyph="outward" data-t="account.linksHead"></h2>
           <ul class="live" id="desk-links"></ul>
         </section>
 
         <section class="win" data-for="linked" aria-labelledby="store-h" hidden>
-          <h2 class="win-head" id="store-h" data-t="account.storeHead"></h2>
+          <h2 class="win-head" id="store-h" data-glyph="coin" data-t="account.storeHead"></h2>
           <p class="lede" data-t="account.storeText"></p>
           <ul class="live" id="desk-store"></ul>
           <div data-feature="gifts" hidden>
@@ -163,20 +185,20 @@
         </section>
 
         <section class="win" data-feature="pages" aria-labelledby="pages-h" hidden>
-          <h2 class="win-head" id="pages-h" data-t="account.pagesHead"></h2>
+          <h2 class="win-head" id="pages-h" data-glyph="eye" data-t="account.pagesHead"></h2>
           <p class="lede" data-t="account.pagesText"></p>
           <ul class="live" id="desk-pages"></ul>
         </section>
 
         <section class="win" data-for="linked" aria-labelledby="saves-h" hidden>
-          <h2 class="win-head" id="saves-h" data-t="account.savesHead"></h2>
+          <h2 class="win-head" id="saves-h" data-glyph="cloud" data-t="account.savesHead"></h2>
           <ul class="live" id="desk-saves"></ul>
         </section>
       </div>
 
       <div data-tab="security" id="security" hidden>
         <section class="win" data-for="linked" aria-labelledby="security-h" hidden>
-          <h2 class="win-head" id="security-h" data-t="account.securityHead"></h2>
+          <h2 class="win-head" id="security-h" data-glyph="lock" data-t="account.securityHead"></h2>
           <div class="grid c2">
             <div class="panel">
               <h3 data-t="account.changeHead"></h3>
@@ -212,12 +234,13 @@
         </section>
 
         <section class="win" data-feature="passkeys" aria-labelledby="passkeys-h" hidden>
-          <h2 class="win-head" id="passkeys-h" data-t="account.passkeysHead"></h2>
+          <h2 class="win-head" id="passkeys-h" data-glyph="key" data-t="account.passkeysHead"></h2>
           <p class="lede" data-t="account.passkeysText"></p>
           <ul class="live" id="desk-passkeys"></ul>
-          <form class="form narrow" id="form-passkey" novalidate>
-            <label class="field" data-for="linked" hidden><span data-t="account.password"></span>
-              <input class="input" name="password" type="password" autocomplete="current-password" maxlength="200" />
+          <p class="lede note" data-for="guest" data-t="account.guestFirst" hidden></p>
+          <form class="form narrow" id="form-passkey" data-for="linked" novalidate hidden>
+            <label class="field"><span data-t="account.password"></span>
+              <input class="input" name="password" type="password" autocomplete="current-password" maxlength="200" required />
             </label>
             <label class="field"><span data-t="account.passkeyLabel"></span>
               <input class="input" name="label" type="text" autocomplete="off" maxlength="64" />
@@ -228,7 +251,7 @@
         </section>
 
         <section class="win" aria-labelledby="devices-h">
-          <h2 class="win-head" id="devices-h" data-t="account.devicesHead"></h2>
+          <h2 class="win-head" id="devices-h" data-glyph="monitor" data-t="account.devicesHead"></h2>
           <p class="lede" data-t="account.devicesText"></p>
           <ul class="live" id="desk-devices"></ul>
           <p class="btns center">
@@ -238,9 +261,10 @@
         </section>
 
         <section class="win narrow" id="device" data-feature="device" aria-labelledby="device-h" hidden>
-          <h2 class="win-head" id="device-h" data-t="account.deviceHead"></h2>
+          <h2 class="win-head" id="device-h" data-glyph="phone" data-t="account.deviceHead"></h2>
           <p class="lede" data-t="account.deviceText"></p>
-          <form class="form" id="form-device" novalidate>
+          <p class="lede note" data-for="guest" data-t="account.guestFirst" hidden></p>
+          <form class="form" id="form-device" data-for="linked" novalidate hidden>
             <label class="field"><span data-t="account.deviceCode"></span>
               <input class="input" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" required />
             </label>
@@ -250,14 +274,17 @@
           <div id="device-found" hidden>
             <p class="lede" id="device-for"></p>
             <p class="lede warn" data-t="account.deviceWarn"></p>
+            <label class="field form"><span data-t="account.password"></span>
+              <input class="input" id="device-password" type="password" autocomplete="current-password" maxlength="200" />
+            </label>
             <p class="btns center"><button class="btn primary" id="device-approve" type="button" data-t="account.deviceApprove"></button></p>
           </div>
         </section>
       </div>
 
       <div data-tab="privacy" id="privacy" hidden>
-        <section class="win" aria-labelledby="standing-h">
-          <h2 class="win-head" id="standing-h" data-t="account.standingHead"></h2>
+        <section class="win" data-feature="standing" aria-labelledby="standing-h" hidden>
+          <h2 class="win-head" id="standing-h" data-glyph="scales" data-t="account.standingHead"></h2>
           <div id="desk-standing"></div>
           <div id="desk-appeal"></div>
           <form class="form" id="form-appeal" novalidate hidden>
@@ -271,21 +298,21 @@
         </section>
 
         <section class="win narrow" data-feature="push" aria-labelledby="push-h" hidden>
-          <h2 class="win-head" id="push-h" data-t="account.pushHead"></h2>
+          <h2 class="win-head" id="push-h" data-glyph="bell" data-t="account.pushHead"></h2>
           <p class="lede" data-t="account.pushText"></p>
           <p class="btns center"><button class="btn" id="push-toggle" type="button" data-t="account.pushOn"></button></p>
           <p class="said center" id="said-push" role="alert"></p>
         </section>
 
-        <section class="win narrow" aria-labelledby="data-h">
-          <h2 class="win-head" id="data-h" data-t="account.dataHead"></h2>
+        <section class="win narrow" data-feature="exportData" aria-labelledby="data-h" hidden>
+          <h2 class="win-head" id="data-h" data-glyph="download" data-t="account.dataHead"></h2>
           <p class="lede" data-t="account.dataText"></p>
           <p class="btns center"><button class="btn" id="data-get" type="button" data-t="account.dataGet"></button></p>
           <p class="said center" id="said-data" role="alert"></p>
         </section>
 
         <section class="win narrow" data-feature="deletion" aria-labelledby="delete-h" hidden>
-          <h2 class="win-head" id="delete-h" data-t="account.deleteHead"></h2>
+          <h2 class="win-head" id="delete-h" data-glyph="warn" data-t="account.deleteHead"></h2>
           <p class="lede" data-t="account.deleteText"></p>
           <p class="lede" data-t="account.deleteWhat"></p>
           <form class="form" id="form-delete" novalidate>
@@ -298,6 +325,8 @@
         </section>
       </div>
     </div>
+      </div>
+    </section>
   </main>
   <!--site:foot-->
   <script type="module" src="../src/site/pages/accountPage.js"></script>

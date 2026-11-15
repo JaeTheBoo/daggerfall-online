@@ -5,8 +5,9 @@
 import { displayName } from './accounts.js';
 import { isBanned } from './sanctions.js';
 import { siteKey, toBase64Url, fromBase64Url } from './siteKeys.js';
-import { deviceOn, deviceCodeOf, deviceHashOf, devicePoll } from './deviceSignIn.js';
+import { deviceOn, deviceCodeOf, deviceHashOf, devicePoll, DISCORD_APPROVER } from './deviceSignIn.js';
 import { passwordRefused } from './passwordProof.js';
+import { switchOn, switchWarning, settingSet } from './siteSwitches.js';
 import { DISCORD_API, DISCORD_USER_AGENT, DISCORD_POST_MS } from './discord.js';
 import { DISCORD_CALLBACK_PATH } from '../../src/net/sitePaths.js';
 
@@ -34,13 +35,26 @@ export function siteUrl(env) {
 }
 
 /** Whether accounts may be linked: the switch, the application's id and secret, and the site's address. @param {any} env */
-export const discordLinkOn = (env) =>
-  env?.DISCORD_LINK === 'on' && SNOWFLAKE_RE.test(String(env?.DISCORD_CLIENT_ID ?? '')) && typeof env?.DISCORD_CLIENT_SECRET === 'string' && env.DISCORD_CLIENT_SECRET.length > 0 && !!siteUrl(env);
+export function discordLinkOn(env) {
+  if (!switchOn(env, 'DISCORD_LINK')) return false;
+  if (SNOWFLAKE_RE.test(String(env?.DISCORD_CLIENT_ID ?? '')) && settingSet(env, 'DISCORD_CLIENT_SECRET') && siteUrl(env)) return true;
+  switchWarning('DISCORD_LINK', 'it needs DISCORD_CLIENT_ID (the application\'s id), the DISCORD_CLIENT_SECRET secret, and SITE_URL as an https address');
+  return false;
+}
 /** Whether a link signs its account in: its own switch, on top of the link's and the device code's. @param {any} env */
-export const discordSignInOn = (env) => discordLinkOn(env) && env?.DISCORD_SIGN_IN === 'on' && deviceOn(env);
+export function discordSignInOn(env) {
+  if (!switchOn(env, 'DISCORD_SIGN_IN')) return false;
+  if (discordLinkOn(env) && deviceOn(env)) return true;
+  switchWarning('DISCORD_SIGN_IN', 'it needs DISCORD_LINK and DEVICE_SIGN_IN on');
+  return false;
+}
 /** Whether the bot gives a linked member a role: the server's id, the role's, and the bot's token. @param {any} env */
-export const linkedRoleOn = (env) =>
-  SNOWFLAKE_RE.test(String(env?.DISCORD_GUILD_ID ?? '')) && SNOWFLAKE_RE.test(String(env?.DISCORD_LINKED_ROLE ?? '')) && typeof env?.DISCORD_BOT_TOKEN === 'string' && env.DISCORD_BOT_TOKEN.length > 0;
+export function linkedRoleOn(env) {
+  const role = SNOWFLAKE_RE.test(String(env?.DISCORD_LINKED_ROLE ?? ''));
+  if (role && SNOWFLAKE_RE.test(String(env?.DISCORD_GUILD_ID ?? '')) && settingSet(env, 'DISCORD_BOT_TOKEN')) return true;
+  if (settingSet(env, 'DISCORD_LINKED_ROLE')) switchWarning('DISCORD_LINKED_ROLE', 'it is a role\'s id, and it needs DISCORD_GUILD_ID and the DISCORD_BOT_TOKEN secret');
+  return false;
+}
 
 /** Words the service marks under the key for `info`, good for `life` seconds. Null where it has no key to mark with. */
 async function marked(/** @type {any} */ ctx, /** @type {any} */ env, /** @type {string} */ info, /** @type {object} */ what, /** @type {number} */ life) {
@@ -99,12 +113,15 @@ export async function discordLinkOf(ctx, env, player) {
 }
 
 /**
- * Begin linking the signed-in account: the address to send its browser to. A link is a way in, so an account with a
- * password proves it first, as it does to add a passkey.
+ * Begin linking the signed-in account: the address to send its browser to. A link is a way in, so the account proves
+ * its password first, as it does to add a passkey. A guest has no password to prove and links nothing: a way in
+ * left on a guest's row would still open it once somebody registered on that row.
+ * Answers `{ url }`, or `discord-off`, `not-registered`, `rate`, `bad-login`.
  * @param {any} ctx @param {any} env @param {any} player @param {{ password?: unknown }} body @param {string} origin
  */
 export async function discordLinkStart(ctx, env, player, body, origin) {
   if (!discordLinkOn(env)) return { error: 'discord-off' };
+  if (!player?.password) return { error: 'not-registered' };
   const refused = await passwordRefused(ctx, player, body?.password);
   if (refused) return { error: refused };
   const state = await mintState(ctx, env, { kind: 'link', player: player.id });
@@ -200,8 +217,9 @@ const linkStands = (/** @type {any} */ db, /** @type {string} */ discordId, /** 
 
 /**
  * The end of a sign-in with Discord: the page shows the ticket its trip came back with and the secret of the device
- * code it began with. The code is approved for the linked account and handed over as any device's is. A link that
- * went while this ran takes its session with it.
+ * code it began with. The code is approved for the linked account, in the link's own name, and handed over as any
+ * device's is. The session is written only while the link still stands (deviceSignIn.js devicePoll), so a code left
+ * approved opens nothing once its account is recovered, unlinked or erased.
  * @param {any} ctx @param {any} env @param {{ ticket?: unknown, device?: unknown }} body
  */
 export async function discordLoginFinish(ctx, env, body) {
@@ -212,16 +230,15 @@ export async function discordLoginFinish(ctx, env, body) {
   const { db, nowS, subtle } = ctx;
   const approved = await db
     .prepare(
-      `UPDATE auth_device_codes SET player_id = ?1, approved_at = ?2 WHERE code_hash = ?3 AND device_hash = ?4 AND player_id IS NULL AND expires_at > ?2
+      `UPDATE auth_device_codes SET player_id = ?1, approved_by = ?6, approved_at = ?2 WHERE code_hash = ?3 AND device_hash = ?4 AND player_id IS NULL AND expires_at > ?2
          AND EXISTS (SELECT 1 FROM discord_links WHERE discord_id = ?5 AND player_id = ?1)`,
     )
-    .bind(String(what.player), nowS, await deviceHashOf(subtle, code), await deviceHashOf(subtle, body.device), String(what.discord))
+    .bind(String(what.player), nowS, await deviceHashOf(subtle, code), await deviceHashOf(subtle, body.device), String(what.discord), `${DISCORD_APPROVER}${what.discord}`)
     .run();
   if (!approved?.meta?.changes) return { error: 'discord-failed' };
   const opened = await devicePoll(ctx, body);
-  if (opened.error || (await linkStands(db, String(what.discord), String(what.player)))) return opened;
-  await db.prepare('DELETE FROM sessions WHERE id = ?').bind(opened.sessionId).run();
-  return { error: 'discord-failed' };
+  // the link went between the approval and the session: the code is spent, and the trip came to nothing
+  return opened.error === 'device-gone' ? { error: 'discord-failed' } : opened;
 }
 
 /**
@@ -232,6 +249,7 @@ export async function discordLoginFinish(ctx, env, body) {
  */
 export async function discordLinkFinish(ctx, env, player, body, fetchFn = (url, init) => globalThis.fetch(url, init)) {
   if (!discordLinkOn(env)) return { error: 'discord-off' };
+  if (!player?.password) return { error: 'not-registered' };
   const what = await readTicket(ctx, env, body?.ticket);
   if (!what || what.kind !== 'link' || what.player !== player.id || !SNOWFLAKE_RE.test(String(what.discord))) return { error: 'discord-failed' };
   const user = { id: String(what.discord), name: String(what.name ?? '').slice(0, 64) };

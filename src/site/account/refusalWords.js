@@ -29,13 +29,19 @@ const REFUSALS = /** @type {Record<string, () => string>} */ ({
   offline: () => t('account.refusal.offline', 'Could not reach the account service. Check your connection.'),
   maintenance: () => t('site.account.maintenance', 'The servers are down for maintenance. Try again in a few minutes.'),
   mismatch: () => t('site.account.mismatch', 'The two passwords are not the same.'),
+  'not-kept': () => t('site.account.notKept', 'This browser would not keep you signed in. Allow site data for this address and try again.'),
   'password-breached': () => t('account.refusal.passwordBreached', 'That password has appeared in a data breach. Choose another.'),
   ...SITE_REFUSAL_WORDS,
 });
 
+/** The time, in seconds, at or past which a ban has no end. */
+export const BAN_FOR_GOOD_S = 253402300799;
+
 /** A ban as a sentence: its end where it has one, and its reason where one was given. @param {{ until?: number, reason?: string|null }} ban @param {string} locale */
 export function siteBannedText(ban, locale = 'en') {
-  const until = Number.isSafeInteger(ban?.until) && /** @type {number} */ (ban.until) > 0 ? /** @type {number} */ (ban.until) : 0;
+  const asked = Number.isSafeInteger(ban?.until) && /** @type {number} */ (ban.until) > 0 ? /** @type {number} */ (ban.until) : 0;
+  // a ban with no end is written as the last second a calendar holds, and is said as a ban with no end
+  const until = asked >= BAN_FOR_GOOD_S ? 0 : asked;
   let day = '';
   if (until) {
     try {

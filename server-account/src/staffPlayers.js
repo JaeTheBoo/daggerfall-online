@@ -690,6 +690,8 @@ export async function staffPlayers(ctx, env, path, body, who, audit) {
   if (to === p.handle) return fail('rename-same', detail);
   if (canModerate(p, env) || listed.has(p.handle_lc) || listed.has(to.toLowerCase())) return fail('rename-listed', detail);
   if (await db.prepare('SELECT 1 AS taken FROM players WHERE handle_lc = ?1 AND id != ?2').bind(to.toLowerCase(), p.id).first()) return fail('rename-taken', detail);
+  // a name an erased account held is taken for good; the table's own trigger refuses it in the write below as well
+  if (await db.prepare('SELECT 1 AS retired FROM retired_handles WHERE handle_lc = ?1').bind(to.toLowerCase()).first()) return fail('rename-taken', detail);
   // migration 0134's way, in one batch: the handle (the unique index the authority on a name taken), and every copy of it
   // matched on the old one - on this account's own rows wherever the table names the account (NAME_COPIES).
   // shortcut: each copy is matched by a scan of its table, as 0134's were - a staff act done rarely; give a table an index

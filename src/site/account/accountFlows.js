@@ -11,10 +11,27 @@ import { handleProblem, passwordProblem } from './accountLaw.js';
 
 /**
  * @typedef {import('./accountApi.js').AccountIo} AccountIo
- * @typedef {{ ok: boolean, codes?: string[], name?: string, error?: string, until?: number, reason?: string|null }} FlowAnswer
+ * @typedef {{ ok: boolean, codes?: string[], name?: string, error?: string, until?: number, reason?: string|null, unkept?: boolean }} FlowAnswer
  */
 
 const failed = (/** @type {any} */ answer) => ({ ok: false, error: String(answer.error), ...(answer.until !== undefined ? { until: answer.until, reason: answer.reason ?? null } : {}) });
+
+/** A session this browser would not store: the device is not signed in, and saying so beats a silent loop. */
+const NOT_KEPT = Object.freeze({ ok: false, error: 'not-kept' });
+
+/** Whether this browser can keep a session at all, asked before the service is made to open one. @param {any} storage */
+function canKeep(storage) {
+  try {
+    storage.setItem(KEEP_PROBE_KEY, '1');
+    storage.removeItem(KEEP_PROBE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The key the probe above writes and removes. */
+export const KEEP_PROBE_KEY = 'dagger.site.keep-probe';
 
 /**
  * Sign in with a username and a password. The session is kept on success.
@@ -23,7 +40,7 @@ const failed = (/** @type {any} */ answer) => ({ ok: false, error: String(answer
 export async function signIn(via, storage, { handle, password, label = null }) {
   const answer = await askSignIn(via, String(handle ?? '').trim(), String(password ?? ''), label);
   if (!answer.ok) return failed(answer);
-  keepSiteSession(storage, answer.data);
+  if (!keepSiteSession(storage, answer.data)) return NOT_KEPT;
   return { ok: true, name: answer.data.name };
 }
 
@@ -41,11 +58,13 @@ export async function createAccount(via, storage, { handle, password, again, ter
   let session = readSession(storage);
   if (session && session.kind !== 'guest') return { ok: false, error: 'already-registered' };
   if (!session) {
+    // a browser that keeps nothing is told before a guest is made for it, or each press would leave one behind
+    if (!canKeep(storage)) return NOT_KEPT;
     const guest = await askGuest(via, label);
     if (!guest.ok) return failed(guest);
-    keepSiteSession(storage, guest.data);
+    if (!keepSiteSession(storage, guest.data)) return NOT_KEPT;
     session = readSession(storage);
-    if (!session) return { ok: false, error: 'server' };
+    if (!session) return NOT_KEPT;
   }
   const named = await askRegister({ ...via, secret: session.secret }, handle.trim(), password);
   if (!named.ok) {
@@ -68,21 +87,25 @@ export async function recoverAccount(via, storage, { handle, code, password, aga
   if (problem) return { ok: false, error: problem };
   const answer = await askRecover(via, String(handle ?? '').trim(), String(code ?? '').trim(), password);
   if (!answer.ok) return failed(answer);
-  keepSiteSession(storage, { id: answer.data.id, name: answer.data.name, kind: 'linked', sessionId: answer.data.sessionId, secret: answer.data.secret });
+  const kept = keepSiteSession(storage, { id: answer.data.id, name: answer.data.name, kind: 'linked', sessionId: answer.data.sessionId, secret: answer.data.secret });
   const codes = Array.isArray(answer.data.recoveryCodes) ? answer.data.recoveryCodes : typeof answer.data.recoveryCode === 'string' ? [answer.data.recoveryCode] : [];
-  return { ok: true, codes, name: answer.data.name };
+  // the codes are answered even where the session was not kept: they are the only copy there will be
+  return { ok: true, codes, name: answer.data.name, unkept: !kept };
 }
 
 /**
- * Sign this device out, or every device. The session is forgotten whatever the service answers: a device that asked
- * to be signed out is signed out.
+ * Sign this device out, or every device. This device is signed out whatever the service answers, and `unsaid` tells
+ * the page when the service was not told. Signing out everywhere is the service's act alone: when it cannot be
+ * reached nothing is signed out, the session stays, and the refusal is answered.
  * @param {AccountIo} via @param {any} storage @param {boolean} [all]
+ * @returns {Promise<{ ok: boolean, unsaid?: string, error?: string }>}
  */
 export async function signOut(via, storage, all = false) {
   const session = readSession(storage);
   const answer = session ? await askSignOut({ ...via, secret: session.secret }, all) : { ok: true, data: {} };
+  if (all && !answer.ok && answer.error !== 'auth') return failed(answer);
   forgetSiteSession(storage);
-  return answer.ok ? { ok: true } : { ok: true, unsaid: answer.error };
+  return answer.ok || answer.error === 'auth' ? { ok: true } : { ok: true, unsaid: answer.error };
 }
 
 /**
@@ -114,7 +137,7 @@ export async function signInWithPasskey(via, storage, credentials, label = null)
   if (!used.ok) return { ok: false, error: String(used.error) };
   const answer = await finishPasskeyLogin(via, used.body);
   if (!answer.ok) return failed(answer);
-  keepSiteSession(storage, answer.data);
+  if (!keepSiteSession(storage, answer.data)) return NOT_KEPT;
   return { ok: true, name: answer.data.name };
 }
 
@@ -137,14 +160,14 @@ export async function addPasskey(via, storage, credentials, { password = '', lab
 
 /**
  * Look at a device's code, or approve it. A look answers the device's own label, to be read before the approval.
- * @param {AccountIo} via @param {any} storage @param {string} code @param {boolean} approve
+ * @param {AccountIo} via @param {any} storage @param {string} code @param {boolean} approve @param {string} [password]
  * @returns {Promise<{ ok: boolean, label?: string|null, error?: string }>}
  */
-export async function deviceCode(via, storage, code, approve) {
+export async function deviceCode(via, storage, code, approve, password = '') {
   const session = readSession(storage);
   if (!session) return { ok: false, error: 'auth' };
   const mine = { ...via, secret: session.secret };
-  const answer = approve ? await approveDevice(mine, String(code ?? '')) : await lookDevice(mine, String(code ?? ''));
+  const answer = approve ? await approveDevice(mine, String(code ?? ''), String(password ?? '')) : await lookDevice(mine, String(code ?? ''));
   return answer.ok ? { ok: true, label: answer.data.label ?? null } : failed(answer);
 }
 
@@ -159,6 +182,8 @@ export const discordAddressOk = (url) => typeof url === 'string' && url.startsWi
  * @returns {Promise<{ ok: boolean, url?: string, error?: string }>}
  */
 export async function beginDiscordSignIn(via, tab, label = null) {
+  // without the tab's storage the trip could only come back to a page that cannot end it
+  if (!canKeep(tab)) return NOT_KEPT;
   const device = await startDevice(via, label);
   if (!device.ok) return failed(device);
   const trip = await startDiscordLogin(via, device.data.code);
@@ -179,17 +204,29 @@ export async function beginDiscordSignIn(via, tab, label = null) {
  */
 export async function finishDiscordSignIn(via, storage, tab, ticket) {
   let device = null;
+  const forget = () => {
+    try {
+      tab?.removeItem?.(DISCORD_DEVICE_KEY);
+    } catch {
+      // a tab that will not forget keeps a secret the service has already spent
+    }
+  };
   try {
     device = tab?.getItem?.(DISCORD_DEVICE_KEY) ?? null;
-    tab?.removeItem?.(DISCORD_DEVICE_KEY);
   } catch {
     device = null;
   }
-  if (!device || !ticket) return { ok: false, error: 'discord-failed' };
+  if (!device || !ticket) {
+    forget();
+    return { ok: false, error: 'discord-failed' };
+  }
   const answer = await pollDevice(via, device, ticket);
+  // a call that never reached the service spends nothing: the tab keeps its secret for the next try
+  if (!answer.ok && (answer.error === 'offline' || answer.error === 'server')) return failed(answer);
+  forget();
   if (!answer.ok) return failed(answer);
   if (!answer.data.secret) return { ok: false, error: 'discord-failed' };
-  keepSiteSession(storage, answer.data);
+  if (!keepSiteSession(storage, answer.data)) return NOT_KEPT;
   return { ok: true, name: answer.data.name };
 }
 

@@ -64,15 +64,21 @@ export async function keysSupported(subtle) {
   }
 }
 
+/** How far a signed second may stand from the service's clock, s (server-account/src/staff.js STAFF_SIG_S). */
+export const SIG_WINDOW_S = 5 * 60;
+
 /**
  * The device's key for one staff handle. `held()` says whether there is one; `make()` makes it (a device not yet
  * enrolled); `proof(what)` signs a login or an enrolment, each on a second later than the last, as the service asks.
- * A key made for an enrolment the service refused is kept and used for the next try.
- * @param {string} handle @param {{ store: KeyStore, subtle: SubtleCrypto, now?: () => number }} via
+ * A second signed far ahead of the clock is not counted on from (`SIG_WINDOW_S`).
+ * A key made for an enrolment the service refused is kept and used for the next try. `spare` is a second key under a
+ * name of its own, for enrolling again: the handle's own key stays until `replaceOwn()` puts the spare in its place.
+ * @param {string} handle @param {{ store: KeyStore, subtle: SubtleCrypto, now?: () => number, spare?: boolean }} via
  */
-export function deviceKey(handle, { store, subtle, now = () => Date.now() }) {
+export function deviceKey(handle, { store, subtle, now = () => Date.now(), spare = false }) {
   const lower = String(handle).trim().toLowerCase();
-  const name = `key:${lower}`;
+  const own = `key:${lower}`;
+  const name = spare ? `spare:${lower}` : own;
   return {
     handle: lower,
     held: async () => !!(await store.get(name))?.pair,
@@ -84,16 +90,36 @@ export function deviceKey(handle, { store, subtle, now = () => Date.now() }) {
       await store.put(name, { pair, pub, last: 0, enrolled: false });
       return pub;
     },
-    markEnrolled: async () => {
+    /** The service took this key's proof of `second`: the key is enrolled, and that second is the last one it holds. @param {number} second */
+    markEnrolled: async (second) => {
       const kept = await store.get(name);
-      if (kept?.pair && kept.enrolled !== true) await store.put(name, { ...kept, enrolled: true });
+      if (kept?.pair) await store.put(name, { ...kept, enrolled: true, unanswered: false, took: second });
+    },
+    /** Whether an enrolment with this key was sent and never answered: the service may hold the key all the same. */
+    unanswered: async () => (await store.get(name))?.unanswered === true,
+    /** Note that an enrolment with this key is being sent, or that the service answered it with a refusal. @param {boolean} on */
+    noteSent: async (on) => {
+      const kept = await store.get(name);
+      if (kept?.pair && (kept.unanswered === true) !== on) await store.put(name, { ...kept, unanswered: on });
+    },
+    /** Put this key in the place of the handle's own, as one the service has taken by its proof of `second`. @param {number} second */
+    replaceOwn: async (second) => {
+      const kept = await store.get(name);
+      if (!kept?.pair) return;
+      await store.put(own, { ...kept, enrolled: true, unanswered: false, took: second });
+      if (name !== own) await store.remove(name);
     },
     forget: () => store.remove(name),
     /** @param {'login'|'enroll'} what */
     proof: async (what) => {
       const kept = await store.get(name);
       if (!kept?.pair) return null;
-      const second = Math.max(Math.floor(now() / 1000), (kept.last ?? 0) + 1);
+      const nowS = Math.floor(now() / 1000);
+      // A second kept from a clock that ran ahead is past what the service takes, so the service never took it, and
+      // counting on from it would sign ahead for as long as the clock had been wrong. The count goes on from the
+      // last second the service did take.
+      const last = (kept.last ?? 0) > nowS + SIG_WINDOW_S ? (kept.took ?? 0) : (kept.last ?? 0);
+      const second = Math.max(nowS, last + 1);
       await store.put(name, { ...kept, last: second });
       const sig = toBase64Url(await subtle.sign({ name: 'Ed25519' }, kept.pair.privateKey, new TextEncoder().encode(staffWords(what, lower, second))));
       return { pub: kept.pub, ts: second, sig };

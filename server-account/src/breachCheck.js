@@ -3,6 +3,7 @@
 // that starts with the same five characters as this password's, and looks for the rest among the answers: the
 // password never leaves the service, and neither does its whole hash. A list that does not answer refuses nothing.
 import { normalise } from './password.js';
+import { switchOn } from './siteSwitches.js';
 
 /** The list, asked by a hash's first five characters. */
 export const BREACH_RANGE_URL = 'https://api.pwnedpasswords.com/range/';
@@ -11,8 +12,8 @@ export const BREACH_WAIT_MS = 1500;
 /** The routes that set a password. */
 export const PASSWORD_SET_ROUTES = new Set(['/v1/auth/register', '/v1/account/password', '/v1/auth/recover']);
 
-/** Whether the service checks: the `PASSWORD_BREACH` switch, `on` or anything else. @param {any} env */
-export const breachOn = (env) => String(env?.PASSWORD_BREACH ?? '').toLowerCase() === 'on';
+/** Whether the service checks: the `PASSWORD_BREACH` switch. @param {any} env */
+export const breachOn = (env) => switchOn(env, 'PASSWORD_BREACH');
 
 /**
  * Whether `password` is on the list, in the form the service keeps it: the letters as they are stored, not as they

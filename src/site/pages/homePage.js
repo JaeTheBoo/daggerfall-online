@@ -2,6 +2,8 @@
 // The home page's entry: the shell, the next moments of the shared clock, and the newest news.
 import { startSite } from '../siteShell.js';
 import { homeWords } from '../words/homePageWords.js';
+import { gameWords } from '../words/gamePageWords.js';
+import { guideWords } from '../words/guidePageWords.js';
 import { clockHeadlines } from '../siteClock.js';
 import { runClock } from '../clockView.js';
 import { siteGet, siteServiceBase } from '../siteApi.js';
@@ -12,7 +14,7 @@ export const HOME_POSTS = 3;
 export const HOME_POST_LINES = 5;
 
 if (typeof document !== 'undefined') {
-  startSite({ words: { home: homeWords } }).then(async ({ locale, storage }) => {
+  startSite({ words: { home: homeWords, game: gameWords, guide: guideWords } }).then(async ({ locale, storage }) => {
     const doc = document;
     const list = doc.getElementById('live');
     if (list) {

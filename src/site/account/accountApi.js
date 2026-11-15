@@ -1,7 +1,7 @@
 // @ts-check
 // The site's calls to the account service that carry a session. One door sends a credential, and only in the
 // Authorization header; every answer has the same shape, and a failure is an answer, never a throw.
-import { ACCOUNT_SERVICE, SITE_ASK_MS } from '../siteApi.js';
+import { ACCOUNT_SERVICE, SITE_ASK_MS, askLimit } from '../siteApi.js';
 import { ACCEPTED } from '../../net/legalLaw.js';
 import { provenGuest } from '../../net/admitProof.js';
 import {
@@ -11,20 +11,23 @@ import {
   DEVICE_START_PATH, DEVICE_POLL_PATH, PUBLIC_CHARS_PATH, GIFT_PATH, PUSH_PATH,
 } from '../../net/sitePaths.js';
 
+/** How long a call whose answer carries codes shown once may take: its answer lost is the codes lost. */
+export const CODES_ASK_MS = 60_000;
+
 /**
  * Ask the service. A `body` makes it a POST; none, a GET. Answers `{ ok: true, data }`, or `{ ok: false, error }`
  * with the service's own word, `offline` when it could not be reached, `server` when its answer could not be read.
- * @param {AccountIo} via @param {string} path @param {object|null} [body] @param {{ method?: string }} [how]
+ * @param {AccountIo} via @param {string} path @param {object|null} [body] @param {{ method?: string, waitMs?: number }} [how]
  * @returns {Promise<AccountAnswer>}
  */
-export async function accountAsk({ fetch: ask = globalThis.fetch, base = ACCOUNT_SERVICE, secret = null }, path, body = null, { method = body ? 'POST' : 'GET' } = {}) {
+export async function accountAsk({ fetch: ask = globalThis.fetch, base = ACCOUNT_SERVICE, secret = null }, path, body = null, { method = body ? 'POST' : 'GET', waitMs = SITE_ASK_MS } = {}) {
   /** @type {Record<string, string>} */
   const headers = { accept: 'application/json' };
   if (body) headers['content-type'] = 'application/json';
   if (secret) headers.authorization = `Bearer ${secret}`;
   let answer;
   try {
-    answer = await ask(`${base}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(SITE_ASK_MS) });
+    answer = await ask(`${base}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: askLimit(waitMs) });
   } catch {
     return { ok: false, error: 'offline' };
   }
@@ -50,18 +53,18 @@ export const askGuest = (/** @type {AccountIo} */ via, /** @type {string|null} *
   provenGuest((path, body) => accountAsk(via, path, body), { label, ...ACCEPTED });
 /** Name the account this session belongs to. Answers its recovery codes, readable this once. */
 export const askRegister = (/** @type {AccountIo} */ via, /** @type {string} */ handle, /** @type {string} */ password) =>
-  accountAsk(via, '/v1/auth/register', { handle, password, set: true, ...ACCEPTED });
+  accountAsk(via, '/v1/auth/register', { handle, password, set: true, ...ACCEPTED }, { waitMs: CODES_ASK_MS });
 export const askSignIn = (/** @type {AccountIo} */ via, /** @type {string} */ handle, /** @type {string} */ password, /** @type {string|null} */ label) =>
   accountAsk(via, '/v1/auth/login', { handle, password, label });
 export const askRecover = (/** @type {AccountIo} */ via, /** @type {string} */ handle, /** @type {string} */ code, /** @type {string} */ password) =>
-  accountAsk(via, '/v1/auth/recover', { handle, code, password, set: true });
+  accountAsk(via, '/v1/auth/recover', { handle, code, password, set: true }, { waitMs: CODES_ASK_MS });
 export const askAccount = (/** @type {AccountIo} */ via) => accountAsk(via, '/v1/account');
 export const readCharacters = (/** @type {AccountIo} */ via) => accountAsk(via, '/v1/realm');
 export const readSaves = (/** @type {AccountIo} */ via) => accountAsk(via, '/v1/saves');
 export const askPassword = (/** @type {AccountIo} */ via, /** @type {string} */ oldPassword, /** @type {string} */ password) =>
   accountAsk(via, '/v1/account/password', { oldPassword, password });
 export const askRecoveryCodes = (/** @type {AccountIo} */ via, /** @type {string} */ password, /** @type {string} */ code) =>
-  accountAsk(via, '/v1/account/recovery-codes', { password, code });
+  accountAsk(via, '/v1/account/recovery-codes', { password, code }, { waitMs: CODES_ASK_MS });
 export const askSignOut = (/** @type {AccountIo} */ via, all = false) => accountAsk(via, '/v1/auth/logout', { all });
 export const askPatreonUnlink = (/** @type {AccountIo} */ via) => accountAsk(via, '/v1/patreon/unlink', {});
 /** Take one save out of the cloud. The slot is named in the path, each part escaped. */
@@ -74,7 +77,7 @@ export const readSiteConfig = (/** @type {AccountIo} */ via) => accountAsk(via, 
 export const closeDevice = (/** @type {AccountIo} */ via, /** @type {string} */ sessionId) => accountAsk(via, SESSION_CLOSE_PATH, { sessionId });
 /** What a typed device code is for, and the approval that signs that device in. */
 export const lookDevice = (/** @type {AccountIo} */ via, /** @type {string} */ code) => accountAsk(via, DEVICE_LOOK_PATH, { code });
-export const approveDevice = (/** @type {AccountIo} */ via, /** @type {string} */ code) => accountAsk(via, DEVICE_APPROVE_PATH, { code });
+export const approveDevice = (/** @type {AccountIo} */ via, /** @type {string} */ code, /** @type {string} */ password = '') => accountAsk(via, DEVICE_APPROVE_PATH, password ? { code, password } : { code });
 /** An account's passkeys, and the two halves of adding one. */
 export const readPasskeys = (/** @type {AccountIo} */ via) => accountAsk(via, PASSKEYS_PATH, {});
 export const startPasskey = (/** @type {AccountIo} */ via, /** @type {string} */ password) => accountAsk(via, PASSKEY_ADD_START_PATH, { password });

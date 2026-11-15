@@ -3,6 +3,7 @@
 // names in its titles, and a character's page, which exists only where its owner turned it on. Each read is kept in
 // the isolate a while, so a page many people open costs the database one read a window.
 import { displayName, wornNameRefusal } from './accounts.js';
+import { keptSlot, keptRead } from './siteKept.js';
 
 /** The seasons each hall answers, and how long an isolate keeps the halls and one character, seconds. */
 export const HALL_SEASONS = 12;
@@ -28,13 +29,13 @@ export const publicRace = (race) => {
 /** A record's class as a page says it, or null. @param {unknown} name */
 export const publicClass = (name) => (typeof name === 'string' && PUBLIC_CLASSES.includes(name) ? name : null);
 
-let halls = /** @type {{ at: number, body: any }|null} */ (null);
-/** @type {Map<string, { at: number, body: any }>} */
+let halls = keptSlot();
+/** @type {Map<string, import('./siteKept.js').KeptSlot<any>>} */
 const chars = new Map();
 
 /** Tests stand fresh isolates. */
 export function _resetSiteHallsForTests() {
-  halls = null;
+  halls = keptSlot();
   chars.clear();
 }
 
@@ -46,78 +47,96 @@ const named = (/** @type {any} */ answer) => (answer?.results ?? []).map((/** @t
  * The halls: each season's champion of the Arena, of Iliac Hand and of the King's Gambit, and the Elite Gates'
  * champions by bracket. @param {{ db: any, nowS: number }} ctx
  */
-export async function siteHalls({ db, nowS }) {
-  if (halls && nowS - halls.at < HALLS_KEPT_S) return halls.body;
-  const [arena, hand, gambit, gates] = await db.batch([
-    champions(db, 'arena_champions', 'player'),
-    champions(db, 'iliac_champions', 'player'),
-    champions(db, 'gambit_champions', 'player'),
-    db.prepare('SELECT c.season, c.bracket, p.handle, p.guest_name FROM eg_champions c LEFT JOIN players p ON p.id = c.account ORDER BY c.season DESC, c.bracket LIMIT ?').bind(HALL_SEASONS * 4),
-  ]);
-  const body = {
-    arena: named(arena),
-    hand: named(hand),
-    gambit: named(gambit),
-    gates: (gates?.results ?? []).map((/** @type {any} */ row) => ({ season: row.season, bracket: row.bracket, name: row.handle || row.guest_name ? displayName(row) : null })),
-  };
-  halls = { at: nowS, body };
-  return body;
+export function siteHalls({ db, nowS }) {
+  return keptRead(halls, nowS, HALLS_KEPT_S, async () => {
+    const [arena, hand, gambit, gates] = await db.batch([
+      champions(db, 'arena_champions', 'player'),
+      champions(db, 'iliac_champions', 'player'),
+      champions(db, 'gambit_champions', 'player'),
+      db.prepare('SELECT c.season, c.bracket, p.handle, p.guest_name FROM eg_champions c LEFT JOIN players p ON p.id = c.account ORDER BY c.season DESC, c.bracket LIMIT ?').bind(HALL_SEASONS * 4),
+    ]);
+    return {
+      arena: named(arena),
+      hand: named(hand),
+      gambit: named(gambit),
+      gates: (gates?.results ?? []).map((/** @type {any} */ row) => ({ season: row.season, bracket: row.bracket, name: row.handle || row.guest_name ? displayName(row) : null })),
+    };
+  });
 }
 
 const text = (/** @type {unknown} */ value, /** @type {number} */ most) => (typeof value === 'string' && value ? value.slice(0, most) : null);
 
+/** A character's page as its row says it, or null where the row is none or its name may not be read out. */
+function pageOf(/** @type {any} */ row) {
+  if (!row || wornNameRefusal(row.name)) return null;
+  let summary = /** @type {any} */ ({});
+  try {
+    summary = JSON.parse(row.summary ?? '{}') ?? {};
+  } catch {
+    summary = {};
+  }
+  return {
+    id: row.id,
+    name: String(row.name),
+    level: Number.isSafeInteger(summary.level) && summary.level >= 1 ? summary.level : null,
+    race: publicRace(summary.race),
+    className: publicClass(summary.className),
+    guild: row.guild ? { name: String(row.guild), tag: text(row.tag, 8) } : null,
+    fallen: row.dead_at != null,
+    since: row.created_at,
+  };
+}
+
 /**
  * A character's public page, or null where its owner has not turned it on (or it is no character). What it says:
- * the name, level, race and class the character's own record says, and its guild's name and tag.
+ * the name, level, race and class the character's own record says, and its guild's name and tag. An account that is
+ * banned shows no page while its ban stands: the read answers as for a page that is off.
  * @param {{ db: any, nowS: number }} ctx @param {unknown} id
  */
 export async function publicCharacter({ db, nowS }, id) {
   if (typeof id !== 'string' || !CHAR_ID_RE.test(id)) return null;
-  const kept = chars.get(id);
-  if (kept && nowS - kept.at < CHAR_KEPT_S) return kept.body;
-  const row = await db
-    .prepare(
-      `SELECT c.id, c.name, c.summary, c.dead_at, c.created_at, g.name AS guild, g.tag FROM site_public_chars s
-       JOIN realm_characters c ON c.id = s.char_id AND c.player = s.player_id
-       LEFT JOIN guild_members m ON m.player = c.player AND m.char_id = c.id LEFT JOIN guilds g ON g.id = m.guild_id WHERE s.char_id = ?`,
-    )
-    .bind(id)
-    .first();
-  let summary = /** @type {any} */ ({});
-  try {
-    summary = JSON.parse(row?.summary ?? '{}') ?? {};
-  } catch {
-    summary = {};
+  let slot = chars.get(id);
+  if (!slot) {
+    if (chars.size >= CHARS_KEPT_MAX) chars.clear();
+    slot = keptSlot();
+    chars.set(id, slot);
   }
-  const body =
-    row && !wornNameRefusal(row.name)
-    ? {
-        id: row.id,
-        name: String(row.name),
-        level: Number.isSafeInteger(summary.level) && summary.level >= 1 ? summary.level : null,
-        race: publicRace(summary.race),
-        className: publicClass(summary.className),
-        guild: row.guild ? { name: String(row.guild), tag: text(row.tag, 8) } : null,
-        fallen: row.dead_at != null,
-        since: row.created_at,
-      }
-    : null;
-  if (chars.size >= CHARS_KEPT_MAX) chars.clear();
-  chars.set(id, { at: nowS, body });
-  return body;
-}
-
-/** The characters of an account, each with whether its page is on. @param {{ db: any }} ctx @param {any} player */
-export async function publicCharsOf({ db }, player) {
-  const rows =
-    (await db.prepare('SELECT c.id, c.name, s.char_id AS open FROM realm_characters c LEFT JOIN site_public_chars s ON s.char_id = c.id WHERE c.player = ? AND c.dead_at IS NULL ORDER BY c.updated_at DESC LIMIT 20').bind(player.id).all())
-      ?.results ?? [];
-  return { characters: rows.map((/** @type {any} */ row) => ({ id: row.id, name: row.name, open: !!row.open })) };
+  // "no page" is an answer too, and is kept as one: asking after a page that is off costs one read a window
+  return keptRead(slot, nowS, CHAR_KEPT_S, async () => {
+    const row = await db
+      .prepare(
+        `SELECT c.id, c.name, c.summary, c.dead_at, c.created_at, g.name AS guild, g.tag FROM site_public_chars s
+         JOIN realm_characters c ON c.id = s.char_id AND c.player = s.player_id
+         JOIN players p ON p.id = s.player_id AND (p.banned_until IS NULL OR p.banned_until <= ?2)
+         LEFT JOIN guild_members m ON m.player = c.player AND m.char_id = c.id LEFT JOIN guilds g ON g.id = m.guild_id WHERE s.char_id = ?1`,
+      )
+      .bind(id, nowS)
+      .first();
+    return pageOf(row);
+  });
 }
 
 /**
- * Turn a character's page on or off. Only its own account does, and only for a character that lives and whose name
- * may be read out to everyone.
+ * The characters of an account, each with whether its page is on. A fallen character is listed only while its page
+ * is on, so its owner can turn the page off. @param {{ db: any }} ctx @param {any} player
+ */
+export async function publicCharsOf({ db }, player) {
+  const rows =
+    (
+      await db
+        .prepare(
+          `SELECT c.id, c.name, c.dead_at, s.char_id AS open FROM realm_characters c LEFT JOIN site_public_chars s ON s.char_id = c.id
+           WHERE c.player = ? AND (c.dead_at IS NULL OR s.char_id IS NOT NULL) ORDER BY c.updated_at DESC LIMIT 20`,
+        )
+        .bind(player.id)
+        .all()
+    )?.results ?? [];
+  return { characters: rows.map((/** @type {any} */ row) => ({ id: row.id, name: row.name, open: !!row.open, ...(row.dead_at != null ? { fallen: true } : {}) })) };
+}
+
+/**
+ * Turn a character's page on or off. Only its own account does. A page is turned on only for a character that lives
+ * and whose name may be read out to everyone; it is turned off for any character, fallen or not.
  * @param {{ db: any, nowS: number }} ctx @param {any} player @param {{ character?: unknown, open?: unknown }} body
  */
 export async function setPublicChar({ db, nowS }, player, body) {

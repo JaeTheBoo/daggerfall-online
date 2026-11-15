@@ -39,6 +39,9 @@ export const accountPageWords = () => ({
   codesCopy: t('site.account.codesCopy', 'Copy'),
   codesFile: t('site.account.codesFile', 'Save as a file'),
   codesDone: t('site.account.codesDone', 'I have written them down'),
+  codesCopied: t('site.account.codesCopied', 'The codes are copied.'),
+  codesNotCopied: t('site.account.codesNotCopied', 'The codes could not be copied. Write them down.'),
+  codesSaved: t('site.account.codesSaved', 'The codes are saved as a file.'),
 
   profileHead: t('site.account.profileHead', 'Profile'),
   charsHead: t('site.account.charsHead', 'Online characters'),
@@ -53,6 +56,8 @@ export const accountPageWords = () => ({
   devicesText: t('site.account.devicesText', 'Every device that is signed in to this account.'),
   signOut: t('site.account.signOut', 'Sign out'),
   signOutAll: t('site.account.signOutAll', 'Sign out everywhere'),
+  signedOutUnsaid: t('site.account.signedOutUnsaid', 'You are signed out on this device. The service could not be reached, so sign out everywhere when you next sign in.'),
+  guestFirst: t('site.account.guestFirst', 'Register this account first. A guest has no password to prove itself with.'),
   savesHead: t('site.account.savesHead', 'Cloud saves'),
   linksHead: t('site.account.linksHead', 'Linked services'),
   registerHead: t('site.account.registerHead', 'Register this account'),

@@ -1,26 +1,46 @@
 // @ts-check
 // The proof of work a new account pays (src/net/admitProof.js is the law both ends read). The service marks each
 // challenge with a key of its own, so it keeps nothing until one is spent; a spent one is kept until it would have
-// lapsed, so one proof makes one account. Each account an address makes in an hour doubles the work of its next.
+// lapsed, so one proof makes one account. Each account an address makes in an hour doubles the work of its next, up
+// to a few doublings: an address many people share (a school, a carrier) is slowed and never priced out.
 import { readChallenge, proofAnswers, PROOF_BITS_DEFAULT, PROOF_BITS_MIN, PROOF_BITS_MAX, PROOF_TTL_S } from '../../src/net/admitProof.js';
 import { siteKey, toBase64Url, fromBase64Url } from './siteKeys.js';
+import { switchOn, switchWarning, settingSet } from './siteSwitches.js';
 
 /** The use the challenge key is drawn for. */
 export const PROOF_KEY_INFO = 'dfo-admit-proof-v1';
 /** The window an address's accounts are counted in, seconds. */
 export const PROOF_MADE_WINDOW_S = 3600;
 
-/** Whether the service asks a proof: the `ADMIT_PROOF` switch, `on` or anything else. @param {any} env */
-export const proofOn = (env) => String(env?.ADMIT_PROOF ?? '').toLowerCase() === 'on';
+/** The most bits an address's own accounts add to the base: sixteen times the work, and no more. */
+export const PROOF_STEP_MAX = 4;
+
+/** Whether the service asks a proof: the `ADMIT_PROOF` switch, and the identity key its challenges are marked with. @param {any} env */
+export function proofOn(env) {
+  if (!switchOn(env, 'ADMIT_PROOF')) return false;
+  if (settingSet(env, 'IDENTITY_PRIVATE_KEY')) return true;
+  switchWarning('ADMIT_PROOF', 'the service has no IDENTITY_PRIVATE_KEY to mark a challenge with');
+  return false;
+}
 
 /**
- * The bits asked of an address that has made `made` accounts this hour: the service's base, one more for each.
- * @param {any} env @param {number} made
+ * The bits asked of an address that has made `made` accounts this hour: the service's base, one more for each, up to
+ * PROOF_STEP_MAX more. @param {any} env @param {number} made
  */
 export function proofBitsFor(env, made) {
   const named = Number(env?.ADMIT_PROOF_BITS);
   const base = Number.isInteger(named) && named >= PROOF_BITS_MIN && named <= PROOF_BITS_MAX ? named : PROOF_BITS_DEFAULT;
-  return Math.min(PROOF_BITS_MAX, base + Math.max(0, Math.floor(made) || 0));
+  return Math.min(PROOF_BITS_MAX, base + Math.min(PROOF_STEP_MAX, Math.max(0, Math.floor(made) || 0)));
+}
+
+/**
+ * How long a challenge of `bits` is good for, seconds. Harder work is given longer: the life grows with each bit past
+ * the base and is twice as long at the most bits an address is asked, so a slow device finishes what it was handed.
+ * @param {any} env @param {number} bits
+ */
+export function proofLifeFor(env, bits) {
+  const step = Math.min(PROOF_STEP_MAX, Math.max(0, Math.floor(bits) - proofBitsFor(env, 0)));
+  return PROOF_TTL_S + Math.floor((PROOF_TTL_S * step) / PROOF_STEP_MAX);
 }
 
 /**
@@ -46,8 +66,8 @@ async function madeBy(db, address, nowS) {
   return row && row.window_start >= windowStart(nowS) ? Number(row.count) || 0 : 0;
 }
 
-/** What the mark is over: the challenge's three parts and the address it was handed to. */
-const markedText = (/** @type {string} */ signed, /** @type {string} */ address) => new TextEncoder().encode(`${signed}|${address}`);
+/** What the mark is over: the challenge's three parts and the block of the address it was handed to. */
+const markedText = (/** @type {string} */ signed, /** @type {string} */ address) => new TextEncoder().encode(`${signed}|${addressBlock(address)}`);
 
 /**
  * A challenge for `address`: `{ challenge, bits, expires }`, or `{ off: true }` where the service asks none.
@@ -57,7 +77,7 @@ export async function mintChallenge(ctx, env, address) {
   const key = proofOn(env) ? await siteKey(env, ctx.subtle, PROOF_KEY_INFO) : null;
   if (!key) return { off: true };
   const bits = proofBitsFor(env, await madeBy(ctx.db, address, ctx.nowS));
-  const expires = ctx.nowS + PROOF_TTL_S;
+  const expires = ctx.nowS + proofLifeFor(env, bits);
   const signed = `${toBase64Url(ctx.rand(new Uint8Array(16)))}.${bits}.${expires}`;
   const mark = new Uint8Array(await ctx.subtle.sign('HMAC', key, markedText(signed, address)));
   return { challenge: `${signed}.${toBase64Url(mark)}`, bits, expires };
@@ -65,7 +85,7 @@ export async function mintChallenge(ctx, env, address) {
 
 /**
  * Spend the proof a request to make an account carries. Null when the account may be made; else `proof-needed`,
- * `proof-bad` (not this service's, lapsed, another address's or unanswered), `proof-weak` (fewer bits than the
+ * `proof-bad` (not this service's, lapsed, another block's or unanswered), `proof-weak` (fewer bits than the
  * address owes now) or `proof-spent`. The address's count is raised first and read back from that one write, so
  * proofs sent at once are each weighed against their own place in the line; a refused one gives its place back.
  * @param {{ db: any, nowS: number, subtle: SubtleCrypto }} ctx @param {any} env @param {string} address @param {any} proof
@@ -77,7 +97,7 @@ export async function spendProof(ctx, env, address, proof) {
   if (!proof || typeof proof !== 'object') return 'proof-needed';
   const read = readChallenge(proof.challenge);
   if (!read) return 'proof-bad';
-  if (read.expires <= ctx.nowS || read.expires > ctx.nowS + PROOF_TTL_S) return 'proof-bad';
+  if (read.expires <= ctx.nowS || read.expires > ctx.nowS + proofLifeFor(env, read.bits)) return 'proof-bad';
   const mark = fromBase64Url(read.mark, 64);
   if (!mark || !(await ctx.subtle.verify('HMAC', key, mark, markedText(read.signed, address)))) return 'proof-bad';
   if (!proofAnswers(proof.challenge, proof.nonce)) return 'proof-bad';

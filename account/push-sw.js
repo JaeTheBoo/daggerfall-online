@@ -9,6 +9,8 @@ self.addEventListener('push', (event) => {
   } catch {
     said = {};
   }
+  // a push that carries nothing a notice can be made of is shown as the plain notice, never as an error
+  if (!said || typeof said !== 'object') said = {};
   event.waitUntil(
     (async () => {
       let words = WORDS;
@@ -27,12 +29,15 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  // An address that only begins like this site's is another site's: the origins are compared whole.
-  let own = false;
+  // The address is read against this worker's own page, so one the service sent without the site's name still
+  // opens. An address that only begins like this site's is another site's: the origins are compared whole, and
+  // anything else opens the Account page itself.
+  let to = self.registration.scope;
   try {
-    own = new URL(event.notification.data?.url).origin === self.location.origin;
+    const asked = new URL(event.notification.data?.url ?? './', self.registration.scope);
+    if (asked.origin === self.location.origin) to = asked.href;
   } catch {
-    own = false;
+    to = self.registration.scope;
   }
-  if (own) event.waitUntil(self.clients.openWindow(event.notification.data.url));
+  event.waitUntil(self.clients.openWindow(to));
 });

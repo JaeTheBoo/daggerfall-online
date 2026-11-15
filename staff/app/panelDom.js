@@ -72,7 +72,8 @@ export const NOTHING_DONE = 'Nothing was done: the service had already answered 
 
 /**
  * A button that asks once more before it acts: the first press changes its words, the second calls `act`. The
- * second press of a double-click is not a second press, and the first is forgotten after a few seconds.
+ * second press of a double-click is not a second press, and the first is forgotten after a few seconds. A key held
+ * down is one press: the presses a keyboard repeats while Enter is held are stopped before they reach the button.
  * @param {string} text @param {(button: HTMLButtonElement) => any} act @param {{ cls?: string, sure?: string }} [how]
  */
 export function sureButton(text, act, { cls = 'btn danger', sure = 'Press again to confirm' } = {}) {
@@ -80,6 +81,9 @@ export function sureButton(text, act, { cls = 'btn danger', sure = 'Press again 
   const button = make('button', {
     class: cls,
     type: 'button',
+    onkeydown: (/** @type {any} */ event) => {
+      if (event.repeat) event.preventDefault();
+    },
     onclick: () => {
       const since = panelClock.now() - armed;
       if (armed && since < SURE_AFTER_MS) return undefined;

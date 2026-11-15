@@ -1,22 +1,38 @@
 // @ts-check
 // What the bot says by the clock: each release's news in the news channel, once, and the week's Reckoning as a
-// scheduled event of the server. Each step is bounded, runs only while its switch is on, and never tries again what
-// Discord refused. Nothing here reads a player.
+// scheduled event of the server. Each step is bounded, runs only while its switch is on, and never tries again a
+// post Discord refused. A refusal of the bot itself (401, 403) is no post's fault: the step stops and tries again.
+// Nothing here reads a player.
 import { discordAsBot, siteUrl } from './discordSite.js';
+import { switchOn, switchWarning, settingSet } from './siteSwitches.js';
 import { seatWeekOf, seatWeekStartMs, SEAT_RECKONING_MS } from '../../src/net/townSeatLaw.js';
 
 /** The posts of news one step sends, and the most characters of notes a post carries. */
 export const NEWS_A_STEP = 2;
 export const NEWS_TEXT_MAX = 1800;
+/** How old a release's news may be and still be posted, seconds. Older news is the site's to show, not the channel's. */
+export const NEWS_FRESH_S = 2 * 86400;
 /** How far ahead an event is put on the server's calendar, seconds. */
 export const EVENT_AHEAD_S = 6 * 86400;
 
 const SNOWFLAKE_RE = /^\d{5,25}$/;
-const botOn = (/** @type {any} */ env) => typeof env?.DISCORD_BOT_TOKEN === 'string' && env.DISCORD_BOT_TOKEN.length > 0;
+const botOn = (/** @type {any} */ env) => settingSet(env, 'DISCORD_BOT_TOKEN');
+/** Whether Discord refused the bot itself, whatever it was asked: its token, or its leave in the channel or server. */
+const botRefused = (/** @type {number} */ status) => status === 401 || status === 403;
 /** Whether the news is posted: the switch, a channel and the bot. @param {any} env */
-export const discordNewsOn = (env) => env?.DISCORD_NEWS === 'on' && SNOWFLAKE_RE.test(String(env?.DISCORD_NEWS_CHANNEL ?? '')) && botOn(env);
+export function discordNewsOn(env) {
+  if (!switchOn(env, 'DISCORD_NEWS')) return false;
+  if (SNOWFLAKE_RE.test(String(env?.DISCORD_NEWS_CHANNEL ?? '')) && botOn(env)) return true;
+  switchWarning('DISCORD_NEWS', 'it needs DISCORD_NEWS_CHANNEL (a channel\'s id) and the DISCORD_BOT_TOKEN secret');
+  return false;
+}
 /** Whether events are put on the calendar: the switch, the server and the bot. @param {any} env */
-export const discordEventsOn = (env) => env?.DISCORD_EVENTS === 'on' && SNOWFLAKE_RE.test(String(env?.DISCORD_GUILD_ID ?? '')) && botOn(env);
+export function discordEventsOn(env) {
+  if (!switchOn(env, 'DISCORD_EVENTS')) return false;
+  if (SNOWFLAKE_RE.test(String(env?.DISCORD_GUILD_ID ?? '')) && botOn(env)) return true;
+  switchWarning('DISCORD_EVENTS', 'it needs DISCORD_GUILD_ID (the server\'s id) and the DISCORD_BOT_TOKEN secret');
+  return false;
+}
 
 /** A post of news as the channel reads it: the release's own title and notes, cut to fit, and where to read the rest. */
 export function newsPost(/** @type {any} */ row, /** @type {string|null} */ site) {
@@ -29,17 +45,21 @@ export function newsPost(/** @type {any} */ row, /** @type {string|null} */ site
 }
 
 /**
- * Post the news the channel has not been told. Answers how many were posted. A post Discord refuses is marked told,
- * so it is not sent again; one Discord could not take waits for the next step.
- * @param {{ db: any }} ctx @param {any} env @param {(url: string, init?: any) => Promise<any>} [fetchFn]
+ * Post the news the channel has not been told. Answers how many were posted. Only news newer than NEWS_FRESH_S is
+ * posted: older rows are marked told unsent, so a channel switched on late hears the newest release and not every
+ * one before it. A post Discord refuses is marked told, so it is not sent again; one Discord could not take waits
+ * for the next step, and so does every post while Discord refuses the bot itself.
+ * @param {{ db: any, nowS: number }} ctx @param {any} env @param {(url: string, init?: any) => Promise<any>} [fetchFn]
  */
 export async function discordNewsStep(ctx, env, fetchFn = (url, init) => globalThis.fetch(url, init)) {
   if (!discordNewsOn(env)) return 0;
-  const rows = (await ctx.db.prepare('SELECT id, at, title, notes FROM site_news WHERE told = 0 ORDER BY at LIMIT ?').bind(NEWS_A_STEP).all())?.results ?? [];
+  const fresh = ctx.nowS - NEWS_FRESH_S;
+  await ctx.db.prepare('UPDATE site_news SET told = 1 WHERE told = 0 AND at < ?').bind(fresh).run();
+  const rows = (await ctx.db.prepare('SELECT id, at, title, notes FROM site_news WHERE told = 0 AND at >= ? ORDER BY at LIMIT ?').bind(fresh, NEWS_A_STEP).all())?.results ?? [];
   let posted = 0;
   for (const row of rows) {
     const said = await discordAsBot(env, fetchFn, 'POST', `/channels/${env.DISCORD_NEWS_CHANNEL}/messages`, newsPost(row, siteUrl(env)));
-    if (said.status === 0 || said.status === 429 || said.status >= 500) break;
+    if (said.status === 0 || said.status === 429 || said.status >= 500 || botRefused(said.status)) break;
     await ctx.db.prepare('UPDATE site_news SET told = 1 WHERE id = ?').bind(row.id).run();
     if (said.status < 300) posted += 1;
     else console.warn('[discord] a post of news was refused:', said.status);
@@ -59,7 +79,8 @@ export function reckoningEvent(nowS) {
 }
 
 /**
- * Put the next Reckoning on the server's calendar, once. Answers 1 when an event was made.
+ * Put the next Reckoning on the server's calendar, once. Answers 1 when an event was made. An event Discord refuses
+ * is kept as refused and not tried again; one it could not take, or refused the bot itself over, is tried next step.
  * @param {{ db: any, nowS: number }} ctx @param {any} env @param {(url: string, init?: any) => Promise<any>} [fetchFn]
  */
 export async function discordEventsStep(ctx, env, fetchFn = (url, init) => globalThis.fetch(url, init)) {
@@ -76,7 +97,7 @@ export async function discordEventsStep(ctx, env, fetchFn = (url, init) => globa
     scheduled_start_time: new Date(event.starts * 1000).toISOString(),
     scheduled_end_time: new Date(event.ends * 1000).toISOString(),
   });
-  if (said.status === 0 || said.status === 429 || said.status >= 500) return 0;
+  if (said.status === 0 || said.status === 429 || said.status >= 500 || botRefused(said.status)) return 0;
   const made = said.status < 300 && typeof said.data?.id === 'string' ? said.data.id : null;
   if (!made) console.warn('[discord] an event was refused:', said.status);
   await ctx.db.prepare('INSERT OR IGNORE INTO discord_events (key, discord_id, starts_at, made_at) VALUES (?, ?, ?, ?)').bind(event.key, made, event.starts, ctx.nowS).run();

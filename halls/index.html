@@ -10,13 +10,20 @@
   <!--site:top-->
   <main id="main">
     <header class="mast">
-      <h1 data-t="halls.head"></h1>
-      <div class="rule"><i class="gem"></i></div>
-      <p data-t="halls.lede"></p>
+      <img class="mast-art" data-art="mast-halls" />
+      <div class="wrap mast-in">
+        <p class="eyebrow" data-glyph="crown"><span data-t="shell.brand"></span></p>
+        <h1 data-t="halls.head"></h1>
+        <p class="lede" data-t="halls.lede"></p>
+      </div>
     </header>
-    <p class="lede warn" id="halls-off" data-t="halls.noScript"></p>
-    <p class="lede note" id="halls-said" role="status" hidden></p>
-    <div class="grid c2" id="halls"></div>
+    <section class="sec">
+      <div class="wrap">
+        <p class="lede warn" id="halls-off" data-t="halls.noScript"></p>
+        <p class="lede note" id="halls-said" role="status" hidden></p>
+        <div class="grid c2" id="halls"></div>
+      </div>
+    </section>
   </main>
   <!--site:foot-->
   <script type="module" src="../src/site/pages/hallsPage.js"></script>

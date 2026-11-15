@@ -8,17 +8,42 @@ import { STAFF_BRIDGE_MARK } from '../../src/net/staffBridge.js';
 /** How long the tags a game asks for are kept before the panel reads them again, ms. */
 export const TAGS_KEPT_MS = 30_000;
 
+/** The rows of a tags answer the game reads, at most (src/net/staffHook.js TAGS_MAX). */
+export const TAG_ROWS_MAX = 200;
+/** The pages of open cases one tags answer reads, at most: enough for every row the game reads. */
+export const CASE_PAGES_MAX = 8;
+
+/** Every open case this member may see, a page at a time, until the service names no next page. */
+async function openCases(/** @type {(path: string, body?: object) => Promise<any>} */ call) {
+  const rows = [];
+  let from = 0;
+  for (let i = 0; i < CASE_PAGES_MAX; i++) {
+    const page = await call('/v1/staff/cases', { poll: true, ...(from ? { from } : {}) });
+    if (!page.ok) break;
+    rows.push(...(page.data.cases ?? []));
+    if (!Number.isSafeInteger(page.data.next) || page.data.next <= from) break;
+    from = page.data.next;
+  }
+  return rows;
+}
+
 /**
- * The tags the game draws over players: every open case's account at its level, and every watched account.
+ * The tags the game draws over players: every open case's account at its level, and every watched account, with the
+ * member's own view settings (the `nameplates` part of Your settings: `dist`, `esp`, `lines`, as the game reads them).
+ * A watched account is never cut for a case: the cases fill what the watchlist leaves of the rows the game reads.
  * @param {(path: string, body?: object) => Promise<any>} call
  */
 export async function staffTags(call) {
-  const [cases, watch, settings] = await Promise.all([call('/v1/staff/cases', { poll: true }), call('/v1/staff/watch', { poll: true }), call('/v1/staff/settings', { poll: true })]);
+  const [cases, watch, settings] = await Promise.all([openCases(call), call('/v1/staff/watch', { poll: true }), call('/v1/staff/settings', { poll: true })]);
+  const watched = [];
+  for (const each of watch.ok ? (watch.data.watch ?? []) : []) {
+    const sub = each?.sub ?? each?.target;
+    if (sub) watched.push({ sub, level: null, why: '', watch: true });
+  }
   const list = [];
-  for (const each of cases.ok ? (cases.data.cases ?? []) : []) if (each?.target) list.push({ sub: each.target, level: each.level ?? null, why: String(each.why ?? '').slice(0, 80), watch: false });
-  for (const each of watch.ok ? (watch.data.watch ?? watch.data.list ?? []) : []) if (each?.target) list.push({ sub: each.target, level: null, why: '', watch: true });
-  const kept = settings.ok ? (settings.data.settings ?? settings.data) : {};
-  return { dist: kept?.dist, esp: kept?.esp !== false, lines: kept?.lines !== false, list };
+  for (const each of cases.slice(0, TAG_ROWS_MAX - watched.length)) if (each?.target) list.push({ sub: each.target, level: each.level ?? null, why: String(each.why ?? '').slice(0, 80), watch: false });
+  const plates = settings.ok ? settings.data.settings?.nameplates : null;
+  return { dist: plates?.dist, esp: plates?.esp !== false, lines: plates?.lines !== false, list: [...list, ...watched] };
 }
 
 /**

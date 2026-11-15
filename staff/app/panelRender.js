@@ -15,7 +15,7 @@ export const ROWS_MAX = 500;
 
 /** Whether a key names a moment in seconds. @param {string} key @param {unknown} value */
 export const isMoment = (key, value) =>
-  typeof value === 'number' && value > 1_000_000_000 && value < 300_000_000_000 && /(^at$|At$|_at$|^until$|Until$|^ts$|^since$|^seen$|expires|^day$)/.test(key) && key !== 'day';
+  typeof value === 'number' && value > 1_000_000_000 && value < 300_000_000_000 && /(^at$|At$|_at$|^until$|Until$|^ts$|^since$|^seen$|expires|^day$|^asOf$|^lastUsed$|^lastSeen$)/.test(key) && key !== 'day';
 
 /** A label from a key: `lastSeen` and `last_seen` both read "last seen". @param {string} key */
 export const labelOf = (key) =>

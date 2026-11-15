@@ -30,6 +30,7 @@ export const shellWords = () => ({
   footGame: t('site.shell.footGame', 'The game'),
   footHelp: t('site.shell.footHelp', 'Help'),
   footAbout: t('site.shell.footAbout', 'About'),
+  footAbout2: t('site.shell.footAbout2', 'A free online RPG across all of Tamriel. You bring your own copy of Daggerfall.'),
   footLabel: t('site.shell.footLabel', 'More pages'),
   footLanguage: t('site.shell.footLanguage', 'Language'),
   footBuild: t('site.shell.footBuild', 'Build'),

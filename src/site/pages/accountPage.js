@@ -5,6 +5,7 @@ import { tabStorage } from '../../systems/appStorage.js';
 import { pageParam } from '../../systems/pageQuery.js';
 import { startSite, nameAccount } from '../siteShell.js';
 import { accountPageWords } from '../words/accountPageWords.js';
+import { guideWords } from '../words/guidePageWords.js';
 import { siteServiceBase } from '../siteApi.js';
 import { readSession, SITE_SESSION_KEY } from '../account/siteSession.js';
 import {
@@ -26,6 +27,9 @@ import { drawPasskeys, deviceForText, deviceCodeOfHash } from '../account/deskSe
 import { siteRefusalText } from '../account/refusalWords.js';
 import { deviceLabel, passwordProblem } from '../account/accountLaw.js';
 import { drawProfile, drawCharacters, drawDevices, drawSaves, drawLinks, drawCodes, codesFileText, drawDiscordLink } from '../account/accountDesk.js';
+
+/** How long a saved file's link and its address are kept after the press, ms. */
+export const SAVE_LINK_MS = 1000;
 
 /** The page's views, by the hash that asks for each. */
 export const ACCOUNT_VIEWS = Object.freeze(['sign-in', 'create', 'recover', 'codes', 'banned', 'desk']);
@@ -82,8 +86,13 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
   const words = accountPageWords();
   let codesFor = '';
   let shownCodes = /** @type {string[]} */ ([]);
+  /** The device code last looked up, waiting for its approval. */
+  let checked = '';
+  /** The session the desk is drawn for, and the count of its draws: an older draw's late answers are dropped. */
+  let deskOf = '';
+  let drawing = 0;
   /** What the service has on. Until it answers, nothing optional is offered. */
-  let features = { passkeys: false, device: false, appeals: false, deletion: false, discord: false, discordSignIn: false, gifts: false, push: false, pages: false };
+  let features = { passkeys: false, device: false, appeals: false, deletion: false, discord: false, discordSignIn: false, gifts: false, push: false, pages: false, exportData: false };
   /** The username and password a banned account just proved, held in memory alone, for its appeal. */
   let banned = /** @type {{ handle: string, password: string }|null} */ (null);
   const mine = () => ({ ...via, secret: readSession(storage)?.secret ?? null });
@@ -92,7 +101,7 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
   const showFeatures = () => {
     const on = /** @type {Record<string, boolean>} */ ({
       passkeys: features.passkeys && !!credentials, device: features.device, deletion: features.deletion, discordSignIn: features.discordSignIn, gifts: features.gifts,
-      pages: features.pages, push: features.push && !!scope,
+      pages: features.pages, push: features.push && !!scope, exportData: features.exportData, standing: features.appeals || features.deletion,
     });
     for (const part of doc.querySelectorAll('[data-feature]')) part.hidden = !on[part.getAttribute('data-feature')];
   };
@@ -117,7 +126,10 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       const sent = fields(form);
       const answer = await flow(sent);
       button?.removeAttribute('disabled');
-      if (!answer.ok && refused && (await refused(answer, sent))) return say(`said-${name}`, '');
+      if (!answer.ok && refused && (await refused(answer, sent))) {
+        for (const input of form.querySelectorAll('input')) if (input.getAttribute('type') === 'password') input.value = '';
+        return say(`said-${name}`, '');
+      }
       if (!answer.ok) return say(`said-${name}`, siteRefusalText(answer, locale), 'bad');
       say(`said-${name}`, '');
       for (const input of form.querySelectorAll('input')) if (input.getAttribute('type') === 'password') input.value = '';
@@ -126,11 +138,48 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     });
   };
 
+  /** A press runs once at a time: its button is held while its act runs, and given back whatever comes of it. */
+  const press = (/** @type {string} */ id, /** @type {(button: any) => any} */ act) => {
+    const button = doc.getElementById(id);
+    button?.addEventListener('click', async () => {
+      if (button.hasAttribute('disabled')) return;
+      button.setAttribute('disabled', '');
+      try {
+        await act(button);
+      } finally {
+        button.removeAttribute('disabled');
+      }
+    });
+  };
+
+  /** A row's button gives itself back when its act was refused, and says why on the desk's line. */
+  const refusedRow = (/** @type {any} */ button, /** @type {any} */ answer, line = 'said-desk') => {
+    button?.removeAttribute?.('disabled');
+    return say(line, siteRefusalText(answer, locale), 'bad');
+  };
+
+  /** Empty the desk: what one account's desk showed is never left for the next to see or press. */
+  const clearDesk = () => {
+    drawing += 1;
+    for (const id of DESK_PARTS) doc.getElementById(id)?.replaceChildren();
+    for (const id of DESK_LINES) say(id, '');
+    checked = '';
+    for (const id of ['device-found', 'leaving', 'form-appeal']) {
+      const part = doc.getElementById(id);
+      if (part) part.hidden = true;
+    }
+  };
+
+  /** The language picker is held while the codes show: choosing a language reads the page again, and they would be gone. */
+  const holdPicker = (/** @type {boolean} */ held) => doc.getElementById('site-lang')?.toggleAttribute?.('disabled', held);
+
   const showCodes = (/** @type {string[]} */ codes, /** @type {string} */ name) => {
     if (!codes?.length) return refresh();
     shownCodes = codes;
     codesFor = name ?? '';
     drawCodes(doc, doc.getElementById('codes'), codes);
+    say('said-shown', '');
+    holdPicker(true);
     showView(doc, 'codes');
   };
 
@@ -165,7 +214,16 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
   };
 
   const drawDesk = async () => {
+    const turn = ++drawing;
+    const stale = () => turn !== drawing;
+    /** A read that failed is said, and its part of the desk is left as it was: nothing is drawn as if it were so. */
+    const read = async (/** @type {Promise<any>} */ asked) => {
+      const answer = await asked;
+      if (!answer.ok && !stale()) say('said-desk', siteRefusalText(answer, locale), 'bad');
+      return answer;
+    };
     const loaded = await loadAccount(via, storage);
+    if (stale()) return undefined;
     if (!loaded.ok) {
       if (loaded.error === 'auth') return refresh();
       say('said-desk', siteRefusalText(loaded, locale), 'bad');
@@ -173,7 +231,7 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       // a banned account still signed in reads its standing and appeals from its privacy tab
       showTab(doc, 'privacy');
       const standing = await askStanding(mine());
-      return drawPrivacy(standing.ok ? standing.data : null);
+      return stale() || !standing.ok ? undefined : drawPrivacy(standing.data);
     }
     say('said-desk', '');
     const session = readSession(storage);
@@ -183,7 +241,7 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     drawDevices(doc, doc.getElementById('desk-devices'), loaded.data.devices, session?.sessionId ?? null, locale, async (device, button) => {
       button.setAttribute('disabled', '');
       const gone = await closeDevice(withSecret, device.sessionId);
-      if (!gone.ok) return say('said-desk', siteRefusalText(gone, locale), 'bad');
+      if (!gone.ok) return refusedRow(button, gone);
       return drawDesk();
     });
     drawLinks(doc, doc.getElementById('desk-links'), loaded.data.patreon, async () => {
@@ -194,19 +252,22 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     for (const section of doc.querySelectorAll('[data-for]')) section.hidden = section.getAttribute('data-for') !== (registered ? 'linked' : 'guest');
     drawStore(doc, doc.getElementById('desk-store'), loaded.data.shop, via.base ?? ACCOUNT_SERVICE, locale);
     if (features.pages) {
-      const pages = await readPublicChars(withSecret);
+      const pages = await read(readPublicChars(withSecret));
+      if (stale()) return undefined;
       const drawPages = (/** @type {any} */ list) =>
         drawPublicChars(doc, doc.getElementById('desk-pages'), list, async (character, button) => {
           button.setAttribute('disabled', '');
           const set = await setPublicChar(withSecret, character.id, !character.open);
-          if (!set.ok) return say('said-desk', siteRefusalText(set, locale), 'bad');
+          if (!set.ok) return refusedRow(button, set);
           return drawPages(set.data.characters);
         });
-      drawPages(pages.ok ? pages.data.characters : []);
+      if (pages.ok) drawPages(pages.data.characters);
     }
     if (features.push && scope) drawPush();
-    if (features.discord) {
+    // a guest has no password to prove itself with, so it links nothing: it registers first
+    if (features.discord && registered) {
       const link = await readDiscord(withSecret);
+      if (stale()) return undefined;
       drawDiscordLink(doc, doc.getElementById('desk-links'), link.ok ? link.data : null, {
         password: readSession(storage)?.kind !== 'guest',
         onLink: async (password) => {
@@ -221,27 +282,42 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
         },
       });
     }
-    const standing = await askStanding(withSecret);
-    drawPrivacy(standing.ok ? standing.data : null);
-    if (features.passkeys && credentials) {
-      const held = await readPasskeys(withSecret);
-      drawPasskeys(doc, doc.getElementById('desk-passkeys'), held.ok ? held.data.passkeys : [], locale, async (passkey, button) => {
-        button.setAttribute('disabled', '');
-        const gone = await removePasskey(withSecret, passkey.id);
-        if (!gone.ok) return say('said-passkey', siteRefusalText(gone, locale), 'bad');
-        return drawDesk();
-      });
+    // the standing is asked only where the service keeps one to answer: its appeals or its deletions are on
+    if (features.appeals || features.deletion) {
+      const standing = await read(askStanding(withSecret));
+      if (stale()) return undefined;
+      if (standing.ok) drawPrivacy(standing.data);
     }
-    const characters = await readCharacters(withSecret);
-    drawCharacters(doc, doc.getElementById('desk-chars'), characters.ok ? characters.data.characters : []);
+    if (features.passkeys && credentials) {
+      const held = await read(readPasskeys(withSecret));
+      if (stale()) return undefined;
+      if (held.ok)
+        drawPasskeys(doc, doc.getElementById('desk-passkeys'), held.data.passkeys, locale, async (passkey, button) => {
+          button.setAttribute('disabled', '');
+          const gone = await removePasskey(withSecret, passkey.id);
+          if (!gone.ok) return refusedRow(button, gone, 'said-passkey');
+          return drawDesk();
+        });
+    }
+    const characters = await read(readCharacters(withSecret));
+    if (stale()) return undefined;
+    if (characters.ok) drawCharacters(doc, doc.getElementById('desk-chars'), characters.data.characters);
     if (!registered) return undefined;
-    const saves = await readSaves(withSecret);
-    return drawSaves(doc, doc.getElementById('desk-saves'), saves.ok ? saves.data.saves : [], locale, async (save, button) => {
+    const saves = await read(readSaves(withSecret));
+    if (stale() || !saves.ok) return undefined;
+    return drawSaves(doc, doc.getElementById('desk-saves'), saves.data.saves, locale, async (save, button) => {
       button.setAttribute('disabled', '');
       const gone = await askSaveDelete(withSecret, save.characterId, save.saveName);
-      if (!gone.ok) return say('said-desk', siteRefusalText(gone, locale), 'bad');
+      if (!gone.ok) return refusedRow(button, gone);
       return drawDesk();
     });
+  };
+
+  /** After a sign-in the page goes to its desk, and a device's code the address carried goes with it. */
+  const toDesk = () => {
+    const code = deviceCodeOfHash(hash());
+    go(code ? `device=${code}` : '');
+    return refresh();
   };
 
   /** A code carried by the address fills the device form, so its owner only reads and approves. */
@@ -257,12 +333,14 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     // whoever sits down next. The service forgets the subscription the first time its push finds it gone.
     if (scope && !readSession(storage)) unsubscribePush(scope).catch(() => {});
     // the recovery codes are shown once: nothing but their own Done takes the page off them
-    if (shownCodes.length && readSession(storage)) return undefined;
-    shownCodes = [];
+    if (shownCodes.length) return undefined;
     // a banned account stays on its own view until it goes back to the door, and its password is then forgotten
     if (banned && !readSession(storage) && hash() !== '#sign-in') return showView(doc, 'banned');
     banned = null;
     const view = showView(doc, accountViewFor(hash(), readSession(storage)));
+    const who = view === 'desk' ? (readSession(storage)?.secret ?? '') : '';
+    if (who !== deskOf) clearDesk();
+    deskOf = who;
     const guest = doc.getElementById('create-guest');
     if (guest) guest.hidden = readSession(storage)?.kind !== 'guest';
     showFeatures();
@@ -272,13 +350,22 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     return drawDesk();
   };
 
+  /**
+   * The address changed. A desk already drawn for this session only turns to the tab the address names: its
+   * forms keep what was typed in them. Anything else is drawn afresh.
+   */
+  const turnTo = () => {
+    const session = readSession(storage);
+    if (!deskOf || shownCodes.length || session?.secret !== deskOf || accountViewFor(hash(), session) !== 'desk') return refresh();
+    showTab(doc, tabFor(hash()));
+    fillDeviceCode();
+    return undefined;
+  };
+
   submit(
     'sign-in',
     (form) => signIn(via, storage, { handle: form.handle, password: form.password, label }),
-    () => {
-      go('');
-      return refresh();
-    },
+    () => toDesk(),
     async (answer, form) => {
       if (answer.error !== 'banned' || !features.appeals) return false;
       const standing = await bannedStanding(via, form.handle.trim(), form.password);
@@ -294,7 +381,7 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     (form) => (banned ? bannedStanding(via, banned.handle, banned.password, form.text) : Promise.resolve({ ok: false, error: 'auth' })),
     (answer) => {
       drawBanned(answer.data);
-      say('said-banned-appeal', words.appealSent, 'good');
+      say('said-banned', words.appealSent, 'good');
     },
   );
   submit(
@@ -302,7 +389,7 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     (form) => sendAppeal(mine(), form.text),
     async () => {
       await drawDesk();
-      say('said-appeal', words.appealSent, 'good');
+      say('said-desk', words.appealSent, 'good');
     },
   );
   submit(
@@ -318,8 +405,7 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       say('said-gift', t('site.desk.giftDone', 'You received {n} Aurum.', { n: answer.data.aurum }), 'good');
     },
   );
-  doc.getElementById('push-toggle')?.addEventListener('click', async (/** @type {any} */ event) => {
-    const button = event.target;
+  press('push-toggle', async (button) => {
     if (button.getAttribute('data-on') === '1') {
       const endpoint = await unsubscribePush(scope);
       if (endpoint) await forgetPush(mine(), endpoint);
@@ -335,13 +421,13 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     say('said-push', '');
     return drawPush();
   });
-  doc.getElementById('leaving-keep')?.addEventListener('click', async () => {
+  press('leaving-keep', async () => {
     const kept = await cancelDelete(mine());
     if (!kept.ok) return say('said-desk', siteRefusalText(kept, locale), 'bad');
     await drawDesk();
     return say('said-desk', words.deleteKept, 'good');
   });
-  doc.getElementById('data-get')?.addEventListener('click', async () => {
+  press('data-get', async () => {
     say('said-data', words.busy);
     const copy = await exportData(mine());
     if (!copy.ok) return say('said-data', siteRefusalText(copy, locale), 'bad');
@@ -373,7 +459,6 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       return drawDesk();
     },
   );
-  let checked = '';
   submit(
     'device',
     (form) => deviceCode(via, storage, form.code, false).then((answer) => ({ ...answer, code: form.code })),
@@ -385,8 +470,12 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       if (found) found.hidden = false;
     },
   );
-  doc.getElementById('device-approve')?.addEventListener('click', async () => {
-    const answer = await deviceCode(via, storage, checked, true);
+  press('device-approve', async () => {
+    const proof = doc.getElementById('device-password');
+    const answer = await deviceCode(via, storage, checked, true, proof?.value ?? '');
+    if (proof) proof.value = '';
+    // a wrong password leaves the code waiting, so its owner types it again; anything else ends this look
+    if (!answer.ok && answer.error === 'bad-login') return say('said-device', siteRefusalText(answer, locale), 'bad');
     const found = doc.getElementById('device-found');
     if (found) found.hidden = true;
     checked = '';
@@ -396,36 +485,48 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     say('said-device', words.deviceApproved, 'good');
     return drawDesk();
   });
-  doc.getElementById('sign-in-discord')?.addEventListener('click', async () => {
+  press('sign-in-discord', async () => {
     say('said-sign-in', words.busy);
     const trip = await beginDiscordSignIn(via, tab, label);
     if (!trip.ok) return say('said-sign-in', siteRefusalText(trip, locale), 'bad');
     return leaveTo(String(trip.url));
   });
-  doc.getElementById('sign-in-passkey')?.addEventListener('click', async () => {
+  press('sign-in-passkey', async () => {
     say('said-sign-in', words.busy);
     const answer = await signInWithPasskey(via, storage, credentials, label);
     if (!answer.ok) return say('said-sign-in', siteRefusalText(answer, locale), 'bad');
     say('said-sign-in', '');
-    go('');
-    return refresh();
+    return toDesk();
   });
 
-  doc.getElementById('codes-copy')?.addEventListener('click', () => copy(shownCodes.join('\n')));
-  doc.getElementById('codes-file')?.addEventListener('click', () => saveFile('dfo-online-recovery-codes.txt', codesFileText(shownCodes, codesFor)));
+  press('codes-copy', async () => {
+    const done = await Promise.resolve()
+      .then(() => copy(shownCodes.join('\n')))
+      .then(() => true, () => false);
+    say('said-shown', done ? words.codesCopied : words.codesNotCopied, done ? 'good' : 'bad');
+  });
+  press('codes-file', () => {
+    saveFile('dfo-online-recovery-codes.txt', codesFileText(shownCodes, codesFor));
+    say('said-shown', words.codesSaved, 'good');
+  });
   doc.getElementById('codes-done')?.addEventListener('click', () => {
     shownCodes = [];
     drawCodes(doc, doc.getElementById('codes'), []);
+    say('said-shown', '');
+    holdPicker(false);
     refresh();
   });
   for (const [id, all] of /** @type {Array<[string, boolean]>} */ ([['sign-out', false], ['sign-out-all', true]]))
-    doc.getElementById(id)?.addEventListener('click', async () => {
+    press(id, async () => {
       // while the session still stands, the service is told to forget this browser's subscription
       const endpoint = scope ? await unsubscribePush(scope).catch(() => null) : null;
       if (endpoint) await forgetPush(mine(), endpoint);
-      await signOut(via, storage, all);
+      const out = await signOut(via, storage, all);
+      // signing out everywhere is the service's act: where it was not reached nobody is signed out, and that is said
+      if (!out.ok) return say('said-desk', siteRefusalText(out, locale), 'bad');
       go('');
-      refresh();
+      await refresh();
+      return out.unsaid ? say('said-sign-in', words.signedOutUnsaid, 'bad') : undefined;
     });
   /** Ask the service what it has on, once, and show what that adds. A service that does not answer adds nothing. */
   const learn = async () => {
@@ -435,6 +536,7 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       features = {
         passkeys: on.passkeys === true, device: on.device === true, appeals: on.appeals === true, deletion: on.deletion === true, discord: on.discord === true,
         discordSignIn: on.discordSignIn === true, gifts: on.gifts === true, push: on.push === true, pages: on.pages === true,
+        exportData: on.exportData === true,
       };
     }
     showFeatures();
@@ -449,9 +551,8 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     if (!word) return undefined;
     if (word === 'signed') {
       const answer = await finishDiscordSignIn(via, storage, tab, ticket);
-      if (!answer.ok) return say('said-sign-in', siteRefusalText(answer, locale), 'bad');
-      go('');
-      return refresh();
+      if (!answer.ok) return say(readSession(storage) ? 'said-desk' : 'said-sign-in', siteRefusalText(answer, locale), 'bad');
+      return toDesk();
     }
     if (word === 'linked') {
       const kept = await endDiscordLink(via, storage, ticket);
@@ -462,12 +563,26 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     const refused = word === 'banned' ? 'banned' : 'discord-failed';
     return say(readSession(storage) ? 'said-desk' : 'said-sign-in', siteRefusalText(refused, locale), 'bad');
   };
-  return { refresh, learn, fromDiscord };
+  return { refresh, turnTo, learn, fromDiscord, codesShown: () => shownCodes.length > 0 };
 }
+
+/** The parts of the desk a draw fills, and the lines its acts speak on: what `clearDesk` empties. */
+const DESK_PARTS = Object.freeze(['desk-profile', 'desk-chars', 'desk-devices', 'desk-links', 'desk-store', 'desk-pages', 'desk-saves', 'desk-passkeys', 'desk-standing', 'desk-appeal', 'banned-standing', 'banned-appeal']);
+const DESK_LINES = Object.freeze(['said-desk', 'said-password', 'said-codes', 'said-passkey', 'said-device', 'said-appeal', 'said-push', 'said-data', 'said-delete', 'said-gift']);
 
 // The page does not start inside another page's frame: there, that page could steer a press.
 if (typeof document !== 'undefined' && window.top === window.self) {
-  startSite({ words: { account: accountPageWords } }).then(({ locale, storage }) => {
+  // Back from Discord, the address carries a word and a ticket. Both are read and taken out of the address before
+  // anything else is waited for, so the ticket is in no history entry and no later address.
+  const word = pageParam('discord');
+  const back = discordReturn(location.hash);
+  if (word || back.ticket) {
+    const clean = new URL(location.href);
+    clean.searchParams.delete('discord');
+    clean.hash = back.view;
+    window.history.replaceState(null, '', `${clean.pathname}${clean.search}${clean.hash}`);
+  }
+  startSite({ words: { account: accountPageWords, guide: guideWords } }).then(({ locale, storage }) => {
     const doc = document;
     doc.getElementById('account-off')?.remove();
     const page = mountAccount(doc, {
@@ -481,26 +596,28 @@ if (typeof document !== 'undefined' && window.top === window.self) {
       scope: pushHere(window) ? window : null,
       hash: () => location.hash,
       go: (next) => window.history.replaceState(null, '', next ? `#${next}` : location.pathname + location.search),
-      copy: (text) => navigator.clipboard?.writeText(text),
+      copy: (text) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject(new Error('no clipboard'))),
       saveFile: (name, text) => {
         const link = doc.createElement('a');
         link.href = URL.createObjectURL(new Blob([text], { type: name.endsWith('.json') ? 'application/json' : 'text/plain' }));
         link.download = name;
+        // the link stands in the page while it is pressed, and its address outlives the press: some browsers need both
+        link.hidden = true;
+        doc.body.append(link);
         link.click();
-        URL.revokeObjectURL(link.href);
+        setTimeout(() => {
+          link.remove();
+          URL.revokeObjectURL(link.href);
+        }, SAVE_LINK_MS);
       },
     });
-    // Back from Discord, the address carries a word and a ticket. Both are read and taken out of the address before
-    // anything is drawn, so the ticket is in no history entry and no later address.
-    const word = pageParam('discord');
-    const back = discordReturn(location.hash);
-    if (word || back.ticket) {
-      const clean = new URL(location.href);
-      clean.searchParams.delete('discord');
-      clean.hash = back.view;
-      window.history.replaceState(null, '', `${clean.pathname}${clean.search}${clean.hash}`);
-    }
-    window.addEventListener('hashchange', () => page.refresh());
+    // leaving while the recovery codes show would lose them for good, so the browser asks first
+    window.addEventListener('beforeunload', (event) => {
+      if (!page.codesShown()) return;
+      event.preventDefault();
+      event.returnValue = '';
+    });
+    window.addEventListener('hashchange', () => page.turnTo());
     // a sign-in or sign-out in the game or another tab moves this page too; nothing else kept there does
     window.addEventListener('storage', (event) => (event.key === null || event.key === SITE_SESSION_KEY ? page.refresh() : undefined));
     page.refresh();

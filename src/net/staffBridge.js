@@ -11,6 +11,8 @@ import { pageHas } from '../systems/pageQuery.js';
 export const STAFF_BRIDGE_MARK = 'dfoStaffBridge';
 /** The words the bridge remembers having spoken, at most, so it never carries its own words back. */
 export const BRIDGE_ECHO_MAX = 64;
+/** Where the panel keeps its staff session in its own tab's storage. The game reads it nowhere. */
+export const STAFF_SESSION_KEY = 'dfo.staff.session';
 
 /** The window that asked for this page: the one that frames it, else the one that opened it, else null. @param {any} win */
 export function bridgePeer(win) {
@@ -32,10 +34,26 @@ export function staffBridgeWanted(win) {
 }
 
 /**
+ * A tab the panel opened starts with a copy of the panel's tab storage, the staff session in it. The game has no use
+ * for it and would hold it after the panel is closed, so the copy is dropped. A framed page shares the panel's own
+ * storage, which is left alone.
+ * @param {any} win
+ */
+export function dropCopiedSession(win) {
+  try {
+    const framed = !!win?.parent && win.parent !== win;
+    if (!framed && win?.opener) win.sessionStorage?.removeItem?.(STAFF_SESSION_KEY);
+  } catch {
+    /* a tab with no storage holds no copy */
+  }
+}
+
+/**
  * Start the bridge on a game window. Answers `stop()`, or null where no window asked for this page.
  * @param {any} win
  */
 export function startStaffBridge(win) {
+  dropCopiedSession(win);
   const origin = win?.location?.origin;
   const peer = bridgePeer(win);
   if (!peer || typeof origin !== 'string' || !origin || origin === 'null') return null;

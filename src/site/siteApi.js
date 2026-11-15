@@ -27,6 +27,13 @@ export function siteServiceBase(storage, host = globalThis.location?.hostname ??
 }
 
 /**
+ * A signal that ends a call after `ms`, or none in a browser that has no such signal: there a call waits as long
+ * as the browser lets it, which is better than a call that is never made.
+ * @param {number} ms
+ */
+export const askLimit = (ms) => (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(ms) : undefined);
+
+/**
  * Ask the service a public read. Answers `{ ok: true, data }`, or `{ ok: false, error }` with the service's own word,
  * `offline` when it could not be reached, or `server` when its answer could not be read. Never throws.
  * @param {string} path @param {{ fetch?: typeof fetch, base?: string, timeoutMs?: number }} [io]
@@ -35,7 +42,7 @@ export function siteServiceBase(storage, host = globalThis.location?.hostname ??
 export async function siteGet(path, { fetch: ask = globalThis.fetch, base = ACCOUNT_SERVICE, timeoutMs = SITE_ASK_MS } = {}) {
   let answer;
   try {
-    answer = await ask(`${base}${path}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(timeoutMs) });
+    answer = await ask(`${base}${path}`, { headers: { accept: 'application/json' }, signal: askLimit(timeoutMs) });
   } catch {
     return { ok: false, error: 'offline' };
   }

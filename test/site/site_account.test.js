@@ -238,7 +238,10 @@ test('SITE-ACCOUNT the page: create, write the codes down, the desk, a new passw
   assert.ok(codes.every((code) => /^[0-9A-Z]{5}(-[0-9A-Z]{5}){3}$/.test(code)), codes[0]);
   assert.equal(doc.getElementById('form-create').querySelector('[name="password"]').value, '', 'a password does not stay in its field');
   doc.getElementById('codes-copy').dispatch('click');
+  await new Promise((done) => setTimeout(done, 0));
   assert.deepEqual(copied, [codes.join('\n')]);
+  assert.equal(doc.getElementById('said-shown').textContent, 'The codes are copied.', 'a copy says that it was made');
+  assert.equal(page.codesShown(), true, 'the page knows the codes are showing, so leaving it asks first');
   doc.getElementById('codes-file').dispatch('click');
   assert.equal(files[0][0], 'dfo-online-recovery-codes.txt');
   assert.ok(files[0][1].includes('Nystul') && files[0][1].includes(codes[7]));
@@ -261,7 +264,8 @@ test('SITE-ACCOUNT the page: create, write the codes down, the desk, a new passw
   assert.equal(devices[0].querySelector('.state').textContent, 'This device');
   assert.match(doc.getElementById('desk-chars').textContent, /No online characters yet/);
   assert.match(doc.getElementById('desk-saves').textContent, /no saves in the cloud/);
-  assert.deepEqual(doc.querySelectorAll('[data-for]').filter((section) => !section.hidden).map((section) => section.getAttribute('data-for')), ['linked', 'linked', 'linked', 'linked', 'linked']);
+  const forWhom = doc.querySelectorAll('[data-for]').filter((section) => !section.hidden).map((section) => section.getAttribute('data-for'));
+  assert.ok(forWhom.length >= 5 && forWhom.every((who) => who === 'linked'), 'only what is a registered account\'s shows');
 
   await fill(doc, 'form-password', { oldPassword: 'not it', password: 'another long one', again: 'another long one' });
   assert.equal(doc.getElementById('said-password').textContent, accountRefusalText('bad-login'));
@@ -297,7 +301,10 @@ test('SITE-ACCOUNT the page for a guest: its desk offers to register, and creati
   const page = mountAccount(doc, { via: ioOf(stood), storage, hash: () => hash, go: (next) => { hash = next ? `#${next}` : ''; } });
   await page.refresh();
   assert.deepEqual(shown(doc), ['desk']);
-  assert.deepEqual(doc.querySelectorAll('[data-for]').filter((section) => !section.hidden).map((section) => section.getAttribute('data-for')), ['guest']);
+  const forWhom = doc.querySelectorAll('[data-for]').filter((section) => !section.hidden).map((section) => section.getAttribute('data-for'));
+  assert.ok(forWhom.length > 0 && forWhom.every((who) => who === 'guest'), 'only what is a guest\'s shows');
+  assert.equal(doc.getElementById('form-passkey').hidden, true, 'a guest is offered no passkey form: it has no password to prove itself with');
+  assert.equal(doc.getElementById('form-device').hidden, true, 'nor a device to approve');
   hash = '#create';
   await page.refresh();
   assert.deepEqual(shown(doc), ['create']);
@@ -369,4 +376,105 @@ test('SITE-ACCOUNT the account read the page asks is the service\'s, for the ses
   const answer = await askAccount({ ...ioOf(stood), secret: who.secret });
   assert.equal(answer.ok, true);
   assert.deepEqual(Object.keys(answer.data).sort(), ['account', 'aurum', 'devices', 'pass', 'patreon', 'shop', 'wardrobe']);
+});
+
+test('SITE-ACCOUNT a browser that keeps nothing is told, and no guest is made for it', async () => {
+  const stood = await standService();
+  const closed = { getItem: () => null, setItem() { throw new Error('quota'); }, removeItem() {} };
+  const before = stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM players').get().n;
+  const made = await createAccount(ioOf(stood), closed, { ...GOOD, label: 'Website' });
+  assert.deepEqual(made, { ok: false, error: 'not-kept' });
+  assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM players').get().n, before, 'no guest was left behind');
+  await stood.registered('Nystul');
+  assert.deepEqual(await signIn(ioOf(stood), closed, { handle: 'Nystul', password: GOOD.password }), { ok: false, error: 'not-kept' });
+  assert.match(siteRefusalText('not-kept'), /would not keep you signed in/);
+});
+
+test('SITE-ACCOUNT signing out everywhere that never reached the service signs nobody out, and says so', async () => {
+  const stood = await standService();
+  const who = await stood.registered('Nystul');
+  const storage = siteStorageFake();
+  const session = stood.env.DB._raw.prepare('SELECT id FROM sessions WHERE player_id = ?').get(who.id);
+  keepSiteSession(storage, { id: who.id, name: 'Nystul', kind: 'linked', sessionId: session.id, secret: who.secret });
+  const dead = { fetch: () => Promise.reject(new Error('no network')), base: 'https://accounts.invalid' };
+  assert.deepEqual(await signOut(dead, storage, true), { ok: false, error: 'offline' });
+  assert.ok(readSession(storage), 'the session stays: the page can try again');
+  assert.deepEqual(await signOut(dead, storage, false), { ok: true, unsaid: 'offline' });
+  assert.equal(readSession(storage), null, 'this device is signed out all the same');
+
+  keepSiteSession(storage, { id: who.id, name: 'Nystul', kind: 'linked', sessionId: session.id, secret: who.secret });
+  const doc = pageDoc('account');
+  let hash = '';
+  let via = ioOf(stood);
+  const page = mountAccount(doc, { via: { fetch: (url, init) => via.fetch(url, init), base: via.base }, storage, hash: () => hash, go: (next) => { hash = next ? `#${next}` : ''; } });
+  await page.refresh();
+  assert.deepEqual(shown(doc), ['desk']);
+  via = dead;
+  await doc.getElementById('sign-out-all').fire('click');
+  assert.deepEqual(shown(doc), ['desk'], 'the desk stays');
+  assert.equal(doc.getElementById('said-desk').textContent, siteRefusalText('offline'));
+  await doc.getElementById('sign-out').fire('click');
+  assert.deepEqual(shown(doc), ['sign-in']);
+  assert.match(doc.getElementById('said-sign-in').textContent, /^You are signed out on this device\. The service could not be reached/);
+});
+
+test('SITE-ACCOUNT one account\'s desk is never left for the next, and a read that failed is not drawn as a fact', async () => {
+  const stood = await standService();
+  const alice = await stood.registered('Alice');
+  const bob = await stood.registered('Bobbin');
+  const storage = siteStorageFake();
+  const sessionOf = (who) => stood.env.DB._raw.prepare('SELECT id FROM sessions WHERE player_id = ?').get(who.id).id;
+  keepSiteSession(storage, { id: alice.id, name: 'Alice', kind: 'linked', sessionId: sessionOf(alice), secret: alice.secret });
+  const doc = pageDoc('account');
+  let hash = '';
+  let failing = null;
+  const via = { base: 'https://accounts.invalid', fetch: (url, init) => (failing && failing.test(String(url)) ? Promise.resolve(new Response('{"error":"rate"}', { status: 429 })) : stood.fetch(url, init)) };
+  const page = mountAccount(doc, { via, storage, hash: () => hash, go: (next) => { hash = next ? `#${next}` : ''; } });
+  await page.refresh();
+  assert.match(doc.getElementById('desk-profile').textContent, /Alice/);
+  // Bob signs in on the same browser while his own account read fails: Alice's rows are gone, not shown as his
+  keepSiteSession(storage, { id: bob.id, name: 'Bobbin', kind: 'linked', sessionId: sessionOf(bob), secret: bob.secret });
+  failing = /\/v1\/account$/;
+  await page.refresh();
+  assert.equal(doc.getElementById('desk-profile').textContent, '', 'the desk was emptied for the new session');
+  assert.equal(doc.getElementById('said-desk').textContent, siteRefusalText('rate'));
+  failing = /\/v1\/saves|\/v1\/realm/;
+  await page.refresh();
+  assert.match(doc.getElementById('desk-profile').textContent, /Bobbin/);
+  assert.equal(doc.getElementById('desk-saves').textContent, '', 'a failed read draws nothing, not "there are no saves"');
+  assert.equal(doc.getElementById('said-desk').textContent, siteRefusalText('rate'), 'and it is said');
+  // the address turning to another tab redraws nothing: what was typed in a form stays
+  failing = null;
+  await page.refresh();
+  const typed = doc.getElementById('form-password').querySelector('[name="oldPassword"]');
+  typed.value = 'half typed';
+  const asked = [];
+  const real = via.fetch;
+  via.fetch = (url, init) => {
+    asked.push(String(url));
+    return real(url, init);
+  };
+  hash = '#security';
+  await page.turnTo();
+  assert.equal(doc.getElementById('security').hidden, false);
+  assert.equal(typed.value, 'half typed');
+  assert.deepEqual(asked, [], 'a tab is turned to without asking the service again');
+});
+
+test('SITE-ACCOUNT a code the address carried is kept through the sign-in, and a ban with no end is said as one', async () => {
+  const stood = await standService();
+  await stood.registered('Nystul');
+  const storage = siteStorageFake();
+  const doc = pageDoc('account');
+  let hash = '#device=ABCD-EFGH';
+  const page = mountAccount(doc, { via: ioOf(stood), storage, hash: () => hash, go: (next) => { hash = next ? `#${next}` : ''; } });
+  await page.refresh();
+  assert.deepEqual(shown(doc), ['sign-in']);
+  await fill(doc, 'form-sign-in', { handle: 'Nystul', password: GOOD.password });
+  assert.deepEqual(shown(doc), ['desk']);
+  assert.equal(hash, '#device=ABCD-EFGH', 'the code is still in the address');
+  assert.equal(doc.getElementById('security').hidden, false, 'and the desk opens where the code is entered');
+  assert.equal(siteBannedText({ until: 253402300799 }), 'This account is banned.');
+  assert.match(siteBannedText({ until: 1_900_000_000 }), /^This account is banned until /);
+  assert.equal(deskDay(Number.NaN, 'en'), '');
 });

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
-import { websiteSignIn, DEVICE_ASK_MS, learnWebsiteSignIn, websiteSignInOffered, websiteDeviceUrl, _resetWebsiteSignInForTests } from '../../src/net/websiteSignIn.js';
+import { websiteSignIn, DEVICE_ASK_MS, learnWebsiteSignIn, websiteSignInOffered, websiteSignInAsked, websiteDeviceUrl, _resetWebsiteSignInForTests } from '../../src/net/websiteSignIn.js';
 import { websiteSignInBox } from '../../src/ui/enhanced/websiteSignInBox.js';
 import { accountCard } from '../../src/ui/enhanced/enhancedAccount.js';
 import { AccountFlow } from '../../src/ui/accountFlow.js';
@@ -50,7 +50,7 @@ test('WEBSITE-SIGNIN the game is handed a session once its code is approved on t
   assert.equal(websiteDeviceUrl('ABCD-EFGH').endsWith('/account/#device=ABCD-EFGH'), true);
   const waiting = flow.until();
   await tick();
-  assert.equal((await stood.call(DEVICE_APPROVE_PATH, { code: started.code }, owner.secret)).status, 200);
+  assert.equal((await stood.call(DEVICE_APPROVE_PATH, { code: started.code, password: 'a good long one' }, owner.secret)).status, 200);
   const answer = await waiting;
   assert.equal(answer.ok, true);
   assert.deepEqual([answer.data.id, answer.data.kind], [owner.id, 'linked']);
@@ -63,7 +63,7 @@ test('WEBSITE-SIGNIN the game is handed a session once its code is approved on t
   const code = (await fast.start()).code;
   const asking = fast.until();
   await tick();
-  assert.equal((await stood.call(DEVICE_APPROVE_PATH, { code }, owner.secret)).status, 200);
+  assert.equal((await stood.call(DEVICE_APPROVE_PATH, { code, password: 'a good long one' }, owner.secret)).status, 200);
   assert.equal((await asking).ok, true);
   assert.ok(DEVICE_ASK_MS > 600_000, 'this side stops asking only after any code has lapsed');
 });
@@ -129,9 +129,36 @@ test('WEBSITE-SIGNIN the account window gains its button only where the service 
   for (let i = 0; i < 20 && !/[A-Z2-9]{4}-[A-Z2-9]{4}/.test(card.root.text); i++) await tick();
   const code = /[A-Z2-9]{4}-[A-Z2-9]{4}/.exec(card.root.text)[0];
   assert.equal(buttonOf(card.root, 'Sign in with the website'), undefined, 'one box at a time');
-  assert.equal((await stood.call(DEVICE_APPROVE_PATH, { code }, owner.secret)).status, 200);
+  // the window is drawn again and again: the box is the flow's, so a new drawing shows the same box and code
+  const redrawn = accountCard(fakeDoc(), flow);
+  assert.ok(redrawn.root.text.includes(code), 'a new drawing of the window still shows the code');
+  assert.equal(buttonOf(redrawn.root, 'Sign in with the website'), undefined, 'and offers no second box');
+  assert.equal(typeof flow.websiteBox?.cancel, 'function');
+  assert.equal((await stood.call(DEVICE_APPROVE_PATH, { code, password: 'a good long one' }, owner.secret)).status, 200);
   assert.equal(typeof flow.adopt, 'function');
   await flow.adopt((await stood.call('/v1/auth/login', { handle: 'Owner', password: 'a good long one' })).body);
   assert.equal(flow.stage, 'in');
   assert.equal(storedSession(storage).id, owner.id);
+  flow.websiteBox?.cancel();
+});
+
+test('WEBSITE-SIGNIN the box says why it failed on the sign-in form, and leaving the form or the window ends it', async () => {
+  const stood = await standService({ DEVICE_SIGN_IN: 'on' });
+  _resetWebsiteSignInForTests();
+  const flow = AccountFlow({ io: ioOf(stood), storage: memory() });
+  await flow.start();
+  flow.go('login');
+  flow.sayAtDoor('The code ran out. Try again.', true);
+  assert.equal(flow.error, 'The code ran out. Try again.', 'a failure is said where the box lives');
+  flow.say('Copied.', false);
+  assert.equal(flow.note, '', 'the codes\' own line is still said only over the codes');
+  let cancelled = 0;
+  flow.websiteBox = { root: fakeDoc().createElement('div'), cancel: () => { cancelled += 1; } };
+  flow.go('register');
+  accountCard(fakeDoc(), flow);
+  assert.equal(cancelled, 1, 'off the sign-in form the box is cancelled');
+  assert.equal(flow.websiteBox, null);
+  assert.equal(websiteSignInAsked(), false);
+  await learnWebsiteSignIn(ioOf(stood));
+  assert.equal(websiteSignInAsked(), true, 'the service is asked once a page, however often the window is drawn');
 });

@@ -9,10 +9,14 @@ import { TERMS_URL } from './legalLaw.js';
 
 /** Whether the service has this way of signing in on. Learned once a page; until then it is not offered. */
 let offered = false;
+/** Whether the service was asked already: the question goes out once a page, however often a window is drawn. */
+let asked = false;
 export const websiteSignInOffered = () => offered;
+export const websiteSignInAsked = () => asked;
 /** Tests stand fresh pages. */
 export function _resetWebsiteSignInForTests() {
   offered = false;
+  asked = false;
 }
 
 /** The longest this side goes on asking after one code, ms: a little past the life the service gives a code. */
@@ -20,6 +24,7 @@ export const DEVICE_ASK_MS = 11 * 60 * 1000;
 
 /** Ask the service whether a device may be signed in from the website. @param {any} via how the service is asked */
 export async function learnWebsiteSignIn(via) {
+  asked = true;
   const said = await call(via, SITE_CONFIG_PATH);
   offered = said.ok && said.data?.device === true;
   return offered;

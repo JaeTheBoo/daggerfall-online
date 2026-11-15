@@ -5,12 +5,14 @@
 import { PLAY_GRACE_S } from '../../src/net/playClock.js';
 import { overAccountRate } from './accounts.js';
 import { SITE_NEWS_PATH } from './siteRoutes.js';
-
+import { switchOn } from './siteSwitches.js';
+import { keptSlot, keptRead } from './siteKept.js';
+import { addressBlock } from './proofDoor.js';
 
 /** The feeds answer only while the owner has them on. */
-export const siteFeedsOn = (/** @type {any} */ env) => env?.SITE_FEEDS === 'on';
+export const siteFeedsOn = (/** @type {any} */ env) => switchOn(env, 'SITE_FEEDS');
 /** The count of accounts at play is a figure of its own to publish. */
-export const siteOnlineOn = (/** @type {any} */ env) => env?.SITE_ONLINE === 'on';
+export const siteOnlineOn = (/** @type {any} */ env) => switchOn(env, 'SITE_ONLINE');
 
 /** The newest posts one read answers. */
 export const SITE_NEWS_MAX = 30;
@@ -32,13 +34,13 @@ export const STATUS_DB_SLOW_MS = 1500;
 export const STATUS_RELAY_MS = 3000;
 
 const DAY_S = 86400;
-const kept = { news: /** @type {{ until: number, body: any }|null} */ (null), status: /** @type {{ until: number, body: any }|null} */ (null) };
+const kept = { news: keptSlot(), status: keptSlot() };
 let sampled = -1;
 
 /** Tests stand fresh isolates. */
 export function _resetSiteFeedsForTests() {
-  kept.news = null;
-  kept.status = null;
+  kept.news = keptSlot();
+  kept.status = keptSlot();
   sampled = -1;
 }
 
@@ -136,13 +138,10 @@ export async function siteStatus({ db, nowS }, env) {
 export async function siteFeedDoor(ctx, env, path, { method, address }) {
   if (method !== 'GET') return { error: 'method', status: 405 };
   if (!siteFeedsOn(env)) return { error: 'site-closed', status: 503 };
-  if (overAccountRate(`site:${address}`, ctx.nowS, SITE_READS_MAX, 60)) return { error: 'rate', status: 429 };
+  if (overAccountRate(`site:${addressBlock(address)}`, ctx.nowS, SITE_READS_MAX, 60)) return { error: 'rate', status: 429 };
   const slot = path === SITE_NEWS_PATH ? 'news' : 'status';
   const maxAge = slot === 'news' ? SITE_NEWS_KEPT_S : SITE_STATUS_KEPT_S;
-  const held = kept[slot];
-  if (held && held.until > ctx.nowS) return { body: held.body, maxAge };
-  const body = slot === 'news' ? await siteNews(ctx.db) : await siteStatus(ctx, env);
-  kept[slot] = { until: ctx.nowS + maxAge, body };
+  const body = await keptRead(kept[slot], ctx.nowS, maxAge, () => (slot === 'news' ? siteNews(ctx.db) : siteStatus(ctx, env)));
   return { body, maxAge };
 }
 

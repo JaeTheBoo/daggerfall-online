@@ -33,6 +33,7 @@ export const SITE_REFUSAL_WORDS = /** @type {Readonly<Record<string, () => strin
   'aurum-closed': () => t('site.account.aurumClosed', 'Aurum is not open right now.'),
   'push-denied': () => t('site.account.pushDenied', 'This browser did not allow notifications.'),
   'push-sub': () => t('site.account.pushDenied', 'This browser did not allow notifications.'),
+  'push-full': () => t('account.refusal.pushFull', 'This account has notifications on the most browsers it can. Turn them off on another browser first.'),
   'no-page': () => t('site.account.noCharacter', 'That character cannot be shown.'),
   'discord-off': () => t('site.account.discordOff', 'Discord is not available here right now.'),
   'discord-failed': () => t('site.account.discordFailed', 'Discord did not finish. Try again.'),

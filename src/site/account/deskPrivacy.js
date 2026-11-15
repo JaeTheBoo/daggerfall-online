@@ -88,4 +88,4 @@ export function deletionText(deletion, locale) {
 }
 
 /** The name of the file a copy of the data is saved as. @param {number} atS */
-export const exportFileName = (atS) => `dfo-online-account-${new Date(atS * 1000).toISOString().slice(0, 10)}.json`;
+export const exportFileName = (atS) => `dfo-online-account-${new Date((Number.isFinite(atS) ? atS : 0) * 1000).toISOString().slice(0, 10)}.json`;

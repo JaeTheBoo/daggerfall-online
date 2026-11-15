@@ -18,6 +18,8 @@ import { _resetSiteFeedsForTests } from '../server-account/src/siteFeeds.js';   
 import { _resetSiteClockForTests } from '../server-account/src/site.js';
 import { _resetSiteKeysForTests } from '../server-account/src/siteKeys.js';   // nor a key drawn from another stand's identity key
 import { _resetPeppersForTests } from '../server-account/src/passwordPepper.js';
+import { _resetSwitchWarningsForTests } from '../server-account/src/siteSwitches.js';   // nor a switch's warning said already
+import { _resetSiteHallsForTests } from '../server-account/src/siteHalls.js';   // nor the halls or a character's page kept
 import { renownXpFor } from '../src/net/renown.js';
 import { mintReceipt, importReceiptKey } from '../src/net/gate/gateReceipt.js';
 import { ACCEPTED } from '../src/net/legalLaw.js';   // MERGE 2: TERMS1 - a request that makes an account carries the versions ticked
@@ -114,6 +116,8 @@ export async function standService(extra = {}) {
   _resetSiteClockForTests();
   _resetSiteKeysForTests();
   _resetPeppersForTests();
+  _resetSwitchWarningsForTests();
+  _resetSiteHallsForTests();
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const pkcs8 = Buffer.from(new Uint8Array(await subtle.exportKey('pkcs8', kp.privateKey))).toString('base64');
   const gk = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);

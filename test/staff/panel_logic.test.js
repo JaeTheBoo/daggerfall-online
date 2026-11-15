@@ -4,16 +4,19 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standStaff, STAFF_PASSWORD } from '../staffRig.mjs';
 import { memoryKeyStore, memoryStorage, pagesFake } from '../panelRig.mjs';
-import { staffWords as serverWords, STAFF_SESSION_HEADER, STAFF_KEYS_MAX } from '../../server-account/src/staff.js';
-import { staffWords, deviceKey, keysSupported } from '../../staff/app/panelKey.js';
-import { createStaffApi, refusalText, SESSION_HEADER, SESSION_KEY, ACCOUNT_SERVICE, REFUSALS } from '../../staff/app/panelApi.js';
+import { staffWords as serverWords, STAFF_SESSION_HEADER, STAFF_KEYS_MAX, STAFF_SIG_S, STAFF_IDLE_S } from '../../server-account/src/staff.js';
+import { staffWords, deviceKey, keysSupported, SIG_WINDOW_S } from '../../staff/app/panelKey.js';
+import { createStaffApi, refusalText, SESSION_HEADER, SESSION_KEY, ACCOUNT_SERVICE, REFUSALS, NOT_TOLD } from '../../staff/app/panelApi.js';
 import * as panelApi from '../../staff/app/panelApi.js';
 import { readFileSync } from 'node:fs';
-import { openSession } from '../../staff/app/panelSignIn.js';
+import { openSession, KEY_MAY_STAND } from '../../staff/app/panelSignIn.js';
 import { readHash, hashFor } from '../../staff/app/panelRouter.js';
-import { createPanelBridge, staffTags, TAGS_KEPT_MS } from '../../staff/app/panelBridge.js';
-import { startStaffBridge, staffBridgeWanted, STAFF_BRIDGE_MARK, BRIDGE_ECHO_MAX } from '../../src/net/staffBridge.js';
+import { createPanelBridge, staffTags, TAGS_KEPT_MS, TAG_ROWS_MAX, CASE_PAGES_MAX } from '../../staff/app/panelBridge.js';
+import { startStaffBridge, staffBridgeWanted, STAFF_BRIDGE_MARK, BRIDGE_ECHO_MAX, STAFF_SESSION_KEY } from '../../src/net/staffBridge.js';
 import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
+import { DEFAULT_SERVER } from '../../src/net/online.js';
+import { validTags, TAGS_MAX } from '../../src/net/staffHook.js';
+import { CASES_PAGE } from '../../server-account/src/staffCases.js';
 
 const { subtle } = globalThis.crypto;
 const apiOf = (stood, storage = memoryStorage(), onEnded = () => {}) =>
@@ -48,10 +51,52 @@ test('PANEL-KEY the panel signs what the service reads, with a key nobody can re
   assert.equal((await key.proof('enroll')).ts, 1_800_000_060);
   const verify = await subtle.importKey('raw', Buffer.from(pub, 'base64url'), { name: 'Ed25519' }, false, ['verify']);
   assert.equal(await subtle.verify({ name: 'Ed25519' }, verify, Buffer.from(first.sig, 'base64url'), new TextEncoder().encode(serverWords('login', 'asynian', first.ts))), true);
-  await key.markEnrolled();
+  await key.markEnrolled(first.ts);
   assert.equal(await key.enrolled(), true);
   await key.forget();
   assert.equal(await key.held(), false);
+});
+
+test('PANEL-KEY a second signed while the clock ran ahead is not counted from once the clock is right', async () => {
+  assert.equal(SIG_WINDOW_S, STAFF_SIG_S, 'the window is the service\'s own');
+  const store = memoryKeyStore();
+  let clock = 1_800_000_000_000;
+  const key = deviceKey('asynian', { store, subtle, now: () => clock });
+  await key.make();
+  clock += 5 * 3600 * 1000;
+  assert.equal((await key.proof('login')).ts, 1_800_018_000, 'signed on the wrong clock: the service refuses it');
+  clock -= 5 * 3600 * 1000;
+  assert.equal((await key.proof('login')).ts, 1_800_000_000, 'the clock set right, the next proof is of now');
+  assert.equal((await key.proof('login')).ts, 1_800_000_001, 'and each after it a second later, as before');
+  // a second inside the window may be one the service took: the next still counts on from it
+  clock += SIG_WINDOW_S * 1000;
+  const ahead = (await key.proof('login')).ts;
+  clock -= SIG_WINDOW_S * 1000;
+  assert.equal((await key.proof('login')).ts, ahead + 1);
+  // the last second the service took is never signed again, whatever the clock did between
+  await key.markEnrolled(ahead + 1);
+  clock += 5 * 3600 * 1000;
+  await key.proof('login');
+  clock -= 5 * 3600 * 1000;
+  assert.equal((await key.proof('login')).ts, ahead + 2);
+});
+
+test('PANEL-SIGNIN a browser whose clock ran ahead once signs in again when the clock is right', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  const api = apiOf(stood);
+  let skew = 0;
+  const io = { api, store: memoryKeyStore(), subtle, now: () => Date.now() + skew };
+  const invite = (await stood.staff('/v1/staff/invite', { handle: 'Asynian' }, stood.chief.session)).body.invite;
+  assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD, invite })).ok, true);
+  await api.close();
+  skew = 5 * 3600 * 1000;
+  assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD })).error, 'staff-login', 'a second that far ahead is refused');
+  skew = 0;
+  const back = await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD });
+  assert.equal(back.ok, true, 'the wrong clock left nothing behind');
+  await api.close();
+  assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD })).ok, true);
 });
 
 test('PANEL-SIGNIN a new browser enrols once with an owner\'s invite, then signs in with its key alone', async (t) => {
@@ -92,7 +137,7 @@ test('PANEL-SIGNIN a new browser enrols once with an owner\'s invite, then signs
   assert.equal(other.session().token, api.session().token, 'the tab\'s session outlives a reload');
 
   // an owner forgets this browser's key: the service says only that the sign-in was not accepted, for good. An
-  // invite entered with "enrol again" replaces the key, and the browser is in once more.
+  // invite entered with "enrol again" replaces the key once the service has taken the new one, and the browser is in.
   await api.close();
   stood.raw.prepare("UPDATE staff_keys SET revoked_at = ? WHERE label = 'Web panel (test)'").run(Math.floor(Date.now() / 1000));
   assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD })).error, 'staff-login');
@@ -103,7 +148,89 @@ test('PANEL-SIGNIN a new browser enrols once with an owner\'s invite, then signs
   const back = await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD, invite: next, again: true, label: 'Web panel (again)' });
   assert.equal(back.ok, true, JSON.stringify(back));
   assert.notEqual([...store.kept.values()][0].pub, before, 'a new key, made on this browser');
+  assert.deepEqual([...store.kept.keys()], ['key:asynian'], 'in the place of the old one, and nothing beside it');
   assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD, again: true })).ok, true, '"again" with no invite forgets nothing');
+});
+
+test('PANEL-SIGNIN an enrolment the service made, whose answer never came, is signed in on the next try and spends no new invite', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  await stood.registered('Newmod');
+  await stood.staff('/v1/staff/mod/add', { handle: 'Newmod' }, stood.chief.session);
+  let drop = true;
+  const sent = [];
+  const api = createStaffApi({
+    base: 'https://accounts.invalid',
+    storage: memoryStorage(),
+    fetch: async (url, init) => {
+      const answer = await stood.fetch(url, { ...init, headers: { ...init.headers, 'cf-connecting-ip': '203.0.113.77' } });
+      sent.push(new URL(url).pathname);
+      if (drop && String(url).endsWith('/v1/staff/enroll')) {
+        drop = false;
+        throw new Error('connection reset');
+      }
+      return answer;
+    },
+  });
+  const store = memoryKeyStore();
+  const io = { api, store, subtle };
+  const invite = (await stood.staff('/v1/staff/invite', { handle: 'Newmod' }, stood.chief.session)).body.invite;
+  assert.deepEqual(await openSession(io, { handle: 'Newmod', password: STAFF_PASSWORD, invite }), { ok: false, error: 'offline' });
+  const liveKeys = () => stood.raw.prepare('SELECT COUNT(*) AS n FROM staff_keys k JOIN players p ON p.id = k.player_id WHERE p.handle = ? AND k.revoked_at IS NULL').get('Newmod').n;
+  assert.deepEqual([liveKeys(), store.kept.get('key:newmod').enrolled], [1, false], 'the service holds the key; this browser does not know it');
+  // the member presses again, the same invite still in the form: the service refuses the enrolment (the invite is
+  // spent), and the panel tries the key it holds before it says a word
+  const again = await openSession(io, { handle: 'Newmod', password: STAFF_PASSWORD, invite });
+  assert.equal(again.ok, true, JSON.stringify(again));
+  assert.deepEqual(sent.slice(-2), ['/v1/staff/enroll', '/v1/staff/login']);
+  assert.equal(api.session().handle, 'Newmod');
+  assert.deepEqual([store.kept.get('key:newmod').enrolled, store.kept.get('key:newmod').unanswered, liveKeys()], [true, false, 1]);
+  await api.close();
+  assert.equal((await openSession(io, { handle: 'Newmod', password: STAFF_PASSWORD })).ok, true, 'and it signs in by its key from then on');
+
+  // a refused enrolment that every try was answered for is followed by no sign-in: a mistyped invite costs one try
+  const plain = memoryKeyStore();
+  const before = sent.length;
+  for (let i = 0; i < 2; i++) assert.equal((await openSession({ api, store: plain, subtle }, { handle: 'Asynian', password: STAFF_PASSWORD, invite: 'AAAAA-BBBBB-CCCCC-DDDDD' })).error, 'staff-login');
+  assert.deepEqual(sent.slice(before), ['/v1/staff/enroll', '/v1/staff/enroll']);
+  assert.equal(plain.kept.get('key:asynian').unanswered, false);
+  // the service's own word for a key it already holds is followed by the sign-in too
+  assert.deepEqual([...KEY_MAY_STAND], ['staff-login', 'key-taken']);
+  const calls = [];
+  const named = {
+    open: async (form) => {
+      calls.push(form.invite ? 'enroll' : 'login');
+      return form.invite ? { ok: false, error: 'key-taken', status: 409 } : { ok: true, data: {} };
+    },
+  };
+  assert.equal((await openSession({ api: named, store: memoryKeyStore(), subtle }, { handle: 'x', password: 'y', invite: 'z' })).ok, true);
+  assert.deepEqual(calls, ['enroll', 'login']);
+});
+
+test('PANEL-SIGNIN enrolling again keeps the old key until the service takes the new one', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  const store = memoryKeyStore();
+  const api = apiOf(stood);
+  const io = { api, store, subtle };
+  const invite = (await stood.staff('/v1/staff/invite', { handle: 'Asynian' }, stood.chief.session)).body.invite;
+  assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD, invite })).ok, true);
+  await api.close();
+  const pub = store.kept.get('key:asynian').pub;
+  // a mistyped password, then "enrol again" with an invite that is no good: the service agrees to nothing
+  assert.equal((await openSession(io, { handle: 'Asynian', password: 'a good long onee' })).error, 'staff-login');
+  assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD, invite, again: true })).error, 'staff-login');
+  assert.deepEqual([store.kept.get('key:asynian').pub, store.kept.get('key:asynian').enrolled], [pub, true], 'the key the service knows is still this browser\'s');
+  assert.notEqual(store.kept.get('spare:asynian').pub, pub, 'the new key waits beside it');
+  assert.equal(stood.raw.prepare('SELECT COUNT(*) AS n FROM staff_keys WHERE pub = ? AND revoked_at IS NULL').get(pub).n, 1);
+  const back = await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD });
+  assert.equal(back.ok, true, 'the right password signs in with the old key, and no invite');
+  // with a good invite the waiting key is the one enrolled, and it takes the old one's place
+  await api.close();
+  const spare = store.kept.get('spare:asynian').pub;
+  const fresh = (await stood.staff('/v1/staff/invite', { handle: 'Asynian' }, stood.chief.session)).body.invite;
+  assert.equal((await openSession(io, { handle: 'Asynian', password: STAFF_PASSWORD, invite: fresh, again: true })).ok, true);
+  assert.deepEqual([[...store.kept.keys()], store.kept.get('key:asynian').pub, store.kept.get('key:asynian').enrolled], [['key:asynian'], spare, true]);
 });
 
 test('PANEL-API a session the service ends is dropped, and a refusal is a sentence', async (t) => {
@@ -130,8 +257,18 @@ test('PANEL-API a session the service ends is dropped, and a refusal is a senten
   // the panel asks one service: no address kept on the device moves it, and the page lets it connect nowhere else
   assert.deepEqual(['serviceBase', 'SERVICE_KEY'].filter((name) => name in panelApi), []);
   assert.equal(createStaffApi({ storage: memoryStorage({ 'dagger.account.service': 'https://other.example' }) }).base, ACCOUNT_SERVICE);
+  // ... and to the relay the map's link opens (test/staff/panel_views.test.js holds the map to the same address)
   const page = readFileSync(new URL('../../staff/index.html', import.meta.url), 'utf8');
-  assert.match(page, new RegExp(`connect-src 'self' ${ACCOUNT_SERVICE.replace(/[.]/g, '[.]')};`));
+  assert.ok(page.includes(`connect-src 'self' ${ACCOUNT_SERVICE} ${DEFAULT_SERVER};`), 'the page may connect to the service and the relay, and nowhere else');
+  assert.match(DEFAULT_SERVER, /^wss:\/\/[a-z0-9.-]+$/, 'a host alone, so the policy names it whole');
+  assert.ok(NOT_TOLD.includes(`${STAFF_IDLE_S / 60} minutes`), 'a session nobody uses ends when the service says it does');
+  assert.equal(SESSION_KEY, STAFF_SESSION_KEY, 'the key the panel keeps is the one a game tab drops');
+});
+
+test('PANEL-API a sign-out the service never heard is said so, and the tab lets go of the session all the same', async () => {
+  const storage = memoryStorage({ [SESSION_KEY]: JSON.stringify({ token: 'tok', handle: 'Asynian', role: 'moderator', owner: false, expiresAt: Math.floor(Date.now() / 1000) + 600 }) });
+  const down = createStaffApi({ fetch: async () => Promise.reject(new Error('down')), storage });
+  assert.deepEqual([await down.close(), down.session(), storage.getItem(SESSION_KEY)], [{ ok: false, error: 'offline' }, null, null]);
 });
 
 test('PANEL-ROUTER an address is a path and its own query, and back', () => {
@@ -141,6 +278,9 @@ test('PANEL-ROUTER an address is a path and its own query, and back', () => {
   assert.equal(readHash('#/tool/v1/staff/notes?target=x%20y').query.target, 'x y');
   assert.equal(hashFor('/players', { q: 'a b', from: null, empty: '' }), '#/players?q=a+b');
   assert.equal(hashFor('/home'), '#/home');
+  // an address that is no escaped text names no page, and reading it throws nothing
+  for (const hash of ['#/case/%', '#/player/%E0%A4%A', '#/tool/v1/%zz/notes?target=x']) assert.deepEqual(readHash(hash).parts, [], hash);
+  assert.equal(readHash('#/tool/v1/staff/notes?target=%zz').query.target, '%zz', 'a query is read as the browser reads it');
 });
 
 test('PANEL-BRIDGE the game\'s staff words reach the panel that framed it, and the panel\'s are spoken on the game\'s own window', async () => {
@@ -154,7 +294,7 @@ test('PANEL-BRIDGE the game\'s staff words reach the panel that framed it, and t
     if (path === '/v1/staff/follow') return { ok: true, data: { token: 'tok-1' } };
     if (path === '/v1/staff/hide') return { ok: true, data: { hidden: body.on } };
     if (path === '/v1/staff/cases') return { ok: true, data: { cases: [{ target: 'a'.repeat(24), level: 'high', why: ['threat', 'wave'] }] } };
-    if (path === '/v1/staff/watch') return { ok: true, data: { watch: [{ target: 'b'.repeat(24) }] } };
+    if (path === '/v1/staff/watch') return { ok: true, data: { watch: [{ sub: 'b'.repeat(24), name: 'Watched', at: 5 }] } };
     return { ok: false, error: 'server' };
   };
   const panel = createPanelBridge({ call, win: panelPage.self });
@@ -273,4 +413,97 @@ test('PANEL-BRIDGE a tab the panel opened is spoken to alone, and a page nobody 
   panelPage.self.open = () => null;
   assert.equal(panel.open('../play/?staff=1'), null, 'a tab the browser would not open is no game page');
   assert.deepEqual((await staffTags(async () => ({ ok: false }))).list, []);
+});
+
+test('PANEL-BRIDGE the tags are read from what the service answers: every page of cases, the watchlist, and the member\'s view settings', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  const asked = [];
+  const call = async (path, body = {}) => {
+    asked.push([path, body]);
+    const answer = await stood.staff(path, body, stood.asy.session);
+    return answer.status === 200 ? { ok: true, data: answer.body } : { ok: false, error: answer.body?.error ?? 'server', status: answer.status };
+  };
+  // more open cases than one page of the service's list holds, each on an account of its own
+  const at = Math.floor(Date.now() / 1000);
+  const reported = [];
+  for (let i = 0; i < CASES_PAGE + 5; i++) {
+    const who = await stood.registered(`Reported${i}`);
+    reported.push(who.id);
+    stood.raw.prepare("INSERT INTO mod_cases (id, target, source, status, opened_at, updated_at, reports, credible, ai_state, discord_state, kind) VALUES (?, ?, 'report', 'open', ?, ?, 1, 1, 'off', 'off', 'chat')").run(`case-${i}`, who.id, at - 300 - i, at - 60);
+  }
+  assert.equal((await call('/v1/staff/watch/add', { target: stood.sylvia.id })).ok, true);
+  assert.equal((await call('/v1/staff/settings/save', { settings: { nameplates: { dist: 350, esp: false, lines: false } } })).ok, true);
+  asked.length = 0;
+
+  const tags = await staffTags(call);
+  assert.deepEqual(tags.list.filter((row) => !row.watch).map((row) => row.sub).sort(), [...reported].sort(), 'every open case is tagged, past the first page');
+  assert.deepEqual(tags.list.filter((row) => row.watch), [{ sub: stood.sylvia.id, level: null, why: '', watch: true }], 'a watched account is read by the name the service gives it');
+  assert.deepEqual([tags.dist, tags.esp, tags.lines], [350, false, false], 'the view settings are the member\'s own, from where the service keeps them');
+  assert.deepEqual(asked.filter(([path]) => path === '/v1/staff/cases').map(([, body]) => body), [{ poll: true }, { poll: true, from: CASES_PAGE }], 'each page asked as a poll');
+  assert.ok(asked.every(([, body]) => body.poll === true), 'a read of the tags never keeps the session alive');
+  // the game keeps what it was sent
+  const kept = validTags({ dfoStaff: 'tags', ...tags });
+  assert.deepEqual([kept.dist, kept.esp, kept.lines, kept.flags.size], [350, false, false, reported.length + 1]);
+  assert.equal(kept.flags.get(stood.sylvia.id).watch, true);
+  assert.ok(reported.every((sub) => kept.flags.get(sub)?.level), 'each case at its level');
+  // a member with no settings kept sees the game's defaults, and the rows never pass what the game reads
+  const other = async (path, body = {}) => {
+    const answer = await stood.staff(path, body, stood.tab.session);
+    return { ok: answer.status === 200, data: answer.body };
+  };
+  const plain = await staffTags(other);
+  assert.deepEqual([plain.dist, plain.esp, plain.lines], [undefined, true, true]);
+  assert.equal(TAG_ROWS_MAX, TAGS_MAX);
+  assert.ok(CASE_PAGES_MAX * CASES_PAGE >= TAGS_MAX, 'the pages read hold every row the game reads');
+});
+
+test('PANEL-BRIDGE a tab the panel opened drops its copy of the staff session, and a frame leaves the panel\'s own alone', async () => {
+  const pages = pagesFake();
+  const session = JSON.stringify({ token: 'tok', handle: 'Asynian' });
+  const panelPage = pages.page({ session: { [STAFF_SESSION_KEY]: session, other: 'kept' } });
+  const panel = createPanelBridge({ call: async () => ({ ok: false }), win: panelPage.self });
+  // a browser hands a tab opened from a page a copy of that page's tab storage
+  panel.open('../play/?staff=1');
+  const tab = panelPage.opened[0];
+  assert.equal(tab.self.sessionStorage.getItem(STAFF_SESSION_KEY), session, 'the copy the browser made');
+  const heard = [];
+  panelPage.self.addEventListener('message', (event) => heard.push([tab.self.sessionStorage.getItem(STAFF_SESSION_KEY), event.data?.[STAFF_BRIDGE_MARK]]));
+  startStaffBridge(tab.self);
+  assert.equal(tab.self.sessionStorage.getItem(STAFF_SESSION_KEY), null, 'gone as the bridge starts');
+  await pages.settle();
+  assert.deepEqual(heard[0], [null, 1], 'and before the bridge speaks its first word');
+  assert.equal(tab.self.sessionStorage.getItem('other'), 'kept', 'nothing else in the tab\'s storage is touched');
+  assert.equal(panelPage.self.sessionStorage.getItem(STAFF_SESSION_KEY), session, 'the panel\'s own tab keeps its session');
+  // a frame shares the panel's storage: dropping it there would sign the panel out
+  const framed = pages.page({ search: '?staff=1', parent: panelPage });
+  startStaffBridge(framed.self);
+  assert.equal(panelPage.self.sessionStorage.getItem(STAFF_SESSION_KEY), session);
+  // a tab that reaches no storage starts its bridge all the same
+  const bare = pages.page({ search: '?staff=1', opener: panelPage });
+  Object.defineProperty(bare.self, 'sessionStorage', { get: () => { throw new Error('denied'); } });
+  assert.equal(typeof startStaffBridge(bare.self), 'function');
+});
+
+test('PANEL-EYES a game page the panel asked for is still one after it returns to the title menu', async () => {
+  const { exitToTitleMenu } = await import('../../src/scenes/shared.js');
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'location');
+  const log = console.log;
+  console.log = () => {};
+  try {
+    const go = (search) => {
+      globalThis.location = { pathname: '/play/', search, href: '' };
+      exitToTitleMenu();
+      return globalThis.location.href;
+    };
+    assert.equal(go('?staff=1&online&preset=3'), '/play/?staff=1', 'the staff word is kept, and nothing else of the query');
+    assert.equal(go('?staff'), '/play/?staff=1');
+    assert.equal(go('?online&preset=3'), '/play/', 'a player\'s page returns to the bare address, as before');
+    assert.equal(go(''), '/play/');
+    assert.equal(staffBridgeWanted({ location: { search: new URL(go('?staff=1'), 'https://play.example.test').search }, parent: {}, opener: null }), true, 'so the bridge starts again there');
+  } finally {
+    console.log = log;
+    if (had) Object.defineProperty(globalThis, 'location', had);
+    else delete globalThis.location;
+  }
 });

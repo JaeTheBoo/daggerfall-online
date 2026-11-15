@@ -6,6 +6,7 @@ import { t } from '../../systems/textManager.js';
 
 /** A day in the reader's own calendar. @param {number} atS @param {string} locale */
 export function deskDay(atS, locale) {
+  if (!Number.isFinite(atS)) return '';
   try {
     return new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(atS * 1000));
   } catch {

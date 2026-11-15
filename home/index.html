@@ -10,94 +10,222 @@
   <!--site:top-->
   <main id="main">
     <section class="hero" aria-labelledby="hero-h">
-      <img class="hero-mark" src="../src/assets/branding/dfo-online.png" data-t-alt="shell.brand" alt="" width="1232" height="1034" />
-      <div class="rule"><i class="gem"></i></div>
-      <h1 id="hero-h" data-t="home.tagline"></h1>
-      <p class="dek" data-t="home.dek"></p>
+      <div class="hero-art" id="hero-art" aria-hidden="true">
+        <img class="lay lay-back" data-art="hero-back" />
+        <img class="lay lay-spark" data-art="hero-spark-a" />
+        <img class="lay lay-spark b" data-art="hero-spark-b" />
+        <img class="lay lay-far" data-art="hero-far" />
+        <img class="lay lay-ship" data-art="hero-ship" />
+        <img class="lay lay-mid" data-art="hero-mid" />
+        <img class="lay lay-glow" data-art="hero-glow" />
+        <img class="lay lay-near" data-art="hero-near" />
+      </div>
+      <div class="hero-in">
+        <img class="hero-mark" src="../src/assets/branding/dfo-online.png" data-t-alt="shell.brand" alt="" width="1232" height="1034" />
+        <h1 id="hero-h" data-t="home.tagline"></h1>
+        <p class="dek" data-t="home.dek"></p>
+        <div class="btns center">
+          <a class="btn primary big" data-to="play" data-t="home.play"></a>
+          <a class="btn big" data-to="download" data-glyph="download"><span data-t="home.app"></span></a>
+        </div>
+        <p class="need" data-t="home.need"></p>
+      </div>
+      <a class="hero-down" href="#game" data-t="home.down"></a>
+    </section>
+
+    <section class="sec tight" id="now" aria-labelledby="now-h" hidden>
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="hourglass"><span data-t="home.nowEyebrow"></span></p>
+          <h2 id="now-h" data-t="home.nowHead"></h2>
+          <p class="lede" data-t="home.nowLede"></p>
+        </header>
+        <ul class="live" id="live"></ul>
+        <p class="btns center"><a class="btn small" data-to="world" data-glyph="globe"><span data-t="home.nowMap"></span></a></p>
+      </div>
+    </section>
+
+    <section class="sec" id="game" aria-labelledby="pillars-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="sword"><span data-t="home.pillarsEyebrow"></span></p>
+          <h2 id="pillars-h" data-t="home.pillarsHead"></h2>
+        </header>
+
+        <article class="feature">
+          <figure class="frame"><img data-art="view-roam" loading="lazy" /></figure>
+          <div>
+            <span class="numeral" aria-hidden="true">I</span>
+            <h3 data-t="home.worldHead"></h3>
+            <p data-t="home.worldText"></p>
+            <ul class="chips">
+              <li data-t="game.tamriel"></li>
+              <li data-t="game.towns"></li>
+              <li data-t="game.roads"></li>
+              <li data-t="game.sailing"></li>
+              <li data-t="game.dungeons"></li>
+              <li data-t="game.survival"></li>
+              <li data-t="game.horses"></li>
+            </ul>
+            <p class="btns"><a class="more" data-to="game#world" data-t="game.worldHead"></a></p>
+          </div>
+        </article>
+
+        <article class="feature flip">
+          <figure class="frame"><img data-art="view-fight" loading="lazy" /></figure>
+          <div>
+            <span class="numeral" aria-hidden="true">II</span>
+            <h3 data-t="home.fightHead"></h3>
+            <p data-t="home.fightText"></p>
+            <ul class="chips">
+              <li data-t="game.breach"></li>
+              <li data-t="game.elite"></li>
+              <li data-t="game.abyss"></li>
+              <li data-t="game.serpent"></li>
+              <li data-t="game.ketch"></li>
+              <li data-t="game.dragon"></li>
+              <li data-t="game.arena"></li>
+              <li data-t="game.pvp"></li>
+            </ul>
+            <p class="btns"><a class="more" data-to="game#events" data-t="game.eventsHead"></a></p>
+          </div>
+        </article>
+
+        <article class="feature">
+          <figure class="frame"><img data-art="view-hold" loading="lazy" /></figure>
+          <div>
+            <span class="numeral" aria-hidden="true">III</span>
+            <h3 data-t="home.landHead"></h3>
+            <p data-t="home.landText"></p>
+            <ul class="chips">
+              <li data-t="game.guilds"></li>
+              <li data-t="game.charters"></li>
+              <li data-t="game.rule"></li>
+              <li data-t="game.sieges"></li>
+              <li data-t="game.castles"></li>
+              <li data-t="game.chapters"></li>
+            </ul>
+            <p class="btns"><a class="more" data-to="game#guilds" data-t="game.guildHead"></a></p>
+          </div>
+        </article>
+
+        <article class="feature flip">
+          <figure class="frame"><img data-art="view-trade" loading="lazy" /></figure>
+          <div>
+            <span class="numeral" aria-hidden="true">IV</span>
+            <h3 data-t="home.tradeHead"></h3>
+            <p data-t="home.tradeText"></p>
+            <ul class="chips">
+              <li data-t="game.crafts"></li>
+              <li data-t="game.market"></li>
+              <li data-t="game.homes"></li>
+              <li data-t="game.aurum"></li>
+              <li data-t="game.cards"></li>
+            </ul>
+            <p class="btns"><a class="more" data-to="game#economy" data-t="game.tradeHead"></a></p>
+          </div>
+        </article>
+        <p class="btns center"><a class="btn" data-to="game" data-glyph="sword"><span data-t="home.more"></span></a></p>
+      </div>
+    </section>
+
+    <section class="sec tight band" aria-labelledby="stats-h">
+      <div class="wrap">
+        <h2 class="sr" id="stats-h" data-t="home.statsHead"></h2>
+        <ul class="stats">
+          <li class="stat"><b>10</b><span data-t="home.statRegions"></span></li>
+          <li class="stat"><b>18</b><span data-t="home.statClasses"></span></li>
+          <li class="stat"><b>15</b><span data-t="home.statPaths"></span></li>
+          <li class="stat"><b>518</b><span data-t="home.statStars"></span></li>
+          <li class="stat"><b>75</b><span data-t="home.statGuild"></span></li>
+          <li class="stat"><b>8</b><span data-t="home.statParty"></span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="where-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="monitor"><span data-t="home.whereEyebrow"></span></p>
+          <h2 id="where-h" data-t="home.whereHead"></h2>
+        </header>
+        <div class="devices">
+          <figure class="device browser">
+            <div class="screen"><img data-art="view-sky" loading="lazy" /></div>
+            <figcaption>
+              <h3 data-t="home.browserHead"></h3>
+              <p data-t="home.browserText"></p>
+            </figcaption>
+          </figure>
+          <figure class="device phone">
+            <div class="screen"><img data-art="view-fight" loading="lazy" /></div>
+            <figcaption>
+              <h3 data-t="home.phoneHead"></h3>
+              <p data-t="home.phoneText"></p>
+            </figcaption>
+          </figure>
+          <figure class="device desk">
+            <div class="screen"><img data-art="view-sea" loading="lazy" /></div><i aria-hidden="true"></i>
+            <figcaption>
+              <h3 data-t="home.desktopHead"></h3>
+              <p data-t="home.desktopText"></p>
+            </figcaption>
+          </figure>
+        </div>
+        <p class="btns center"><a class="btn small" data-to="download" data-glyph="download"><span data-t="home.app"></span></a></p>
+      </div>
+    </section>
+
+    <section class="sec band" id="news" aria-labelledby="news-h" hidden>
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="scroll"><span data-t="home.newsEyebrow"></span></p>
+          <h2 id="news-h" data-t="home.newsHead"></h2>
+        </header>
+        <div class="posts" id="posts"></div>
+        <p class="btns center"><a class="btn small" data-to="news" data-t="home.newsAll"></a></p>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="start-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="compass"><span data-t="home.startEyebrow"></span></p>
+          <h2 id="start-h" data-t="home.startHead"></h2>
+        </header>
+        <ol class="steps">
+          <li>
+            <div>
+              <h3 data-t="home.stepFiles"></h3>
+              <p data-t="home.stepFilesText"></p>
+              <p class="links"><a data-to="steam" data-t="guide.filesSteam"></a><a data-to="gog" data-t="guide.filesGog"></a></p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3 data-t="home.stepPlay"></h3>
+              <p data-t="home.stepPlayText"></p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3 data-t="home.stepGo"></h3>
+              <p data-t="home.stepGoText"></p>
+            </div>
+          </li>
+        </ol>
+        <p class="btns center"><a class="btn small" data-to="guide" data-t="home.guide"></a></p>
+      </div>
+    </section>
+
+    <section class="call" aria-labelledby="join-h">
+      <img class="mast-art" data-art="mast-credits" loading="lazy" />
+      <h2 id="join-h" data-t="home.joinHead"></h2>
+      <p data-t="home.joinText"></p>
       <div class="btns center">
-        <a class="btn primary" data-to="play" data-t="home.play"></a>
-        <a class="btn" data-to="download" data-t="home.app"></a>
+        <a class="btn primary big" data-to="play" data-t="home.play"></a>
+        <a class="btn big" data-to="discord" data-glyph="talk"><span data-t="home.joinDiscord"></span></a>
       </div>
-      <p class="need" data-t="home.need"></p>
-    </section>
-
-    <section class="win" id="now" aria-labelledby="now-h" hidden>
-      <h2 class="win-head" id="now-h" data-t="home.nowHead"></h2>
-      <p class="lede" data-t="home.nowLede"></p>
-      <ul class="live" id="live"></ul>
-      <p class="btns center"><a class="btn small" data-to="world" data-t="home.nowMap"></a></p>
-    </section>
-
-    <section class="win" aria-labelledby="pillars-h">
-      <h2 class="win-head" id="pillars-h" data-t="home.pillarsHead"></h2>
-      <div class="grid c4">
-        <div class="panel">
-          <h3 data-t="home.worldHead"></h3>
-          <p data-t="home.worldText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="home.fightHead"></h3>
-          <p data-t="home.fightText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="home.landHead"></h3>
-          <p data-t="home.landText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="home.tradeHead"></h3>
-          <p data-t="home.tradeText"></p>
-        </div>
-      </div>
-      <p class="btns center"><a class="btn small" data-to="game" data-t="home.more"></a></p>
-    </section>
-
-    <section class="win" aria-labelledby="where-h">
-      <h2 class="win-head" id="where-h" data-t="home.whereHead"></h2>
-      <div class="grid c3">
-        <div class="panel">
-          <h3 data-t="home.browserHead"></h3>
-          <p data-t="home.browserText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="home.phoneHead"></h3>
-          <p data-t="home.phoneText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="home.desktopHead"></h3>
-          <p data-t="home.desktopText"></p>
-        </div>
-      </div>
-    </section>
-
-    <section class="win" id="news" aria-labelledby="news-h" hidden>
-      <h2 class="win-head" id="news-h" data-t="home.newsHead"></h2>
-      <div class="posts" id="posts"></div>
-      <p class="btns center"><a class="btn small" data-to="news" data-t="home.newsAll"></a></p>
-    </section>
-
-    <section class="win" aria-labelledby="start-h">
-      <h2 class="win-head" id="start-h" data-t="home.startHead"></h2>
-      <ol class="steps">
-        <li><div>
-          <h3 data-t="home.stepFiles"></h3>
-          <p data-t="home.stepFilesText"></p>
-        </div></li>
-        <li><div>
-          <h3 data-t="home.stepPlay"></h3>
-          <p data-t="home.stepPlayText"></p>
-        </div></li>
-        <li><div>
-          <h3 data-t="home.stepGo"></h3>
-          <p data-t="home.stepGoText"></p>
-        </div></li>
-      </ol>
-      <p class="btns center"><a class="btn small" data-to="guide" data-t="home.guide"></a></p>
-    </section>
-
-    <section class="win" aria-labelledby="join-h">
-      <h2 class="win-head" id="join-h" data-t="home.joinHead"></h2>
-      <p class="lede" data-t="home.joinText"></p>
-      <p class="btns center"><a class="btn primary" data-to="discord" data-t="home.joinDiscord"></a></p>
     </section>
   </main>
   <!--site:foot-->

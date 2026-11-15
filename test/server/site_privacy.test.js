@@ -9,15 +9,17 @@ import { SITE_BANNED_ROUTES, SITE_FROZEN_PATHS, SITE_SESSION_ROUTES } from '../.
 import {
   appealText, standingSanction, appealCard, tellAppeals, appealsOn, APPEAL_MIN, APPEAL_MAX, APPEAL_ANSWER_MAX, APPEALS_A_WINDOW, APPEALS_TOLD_A_FIRING, APPEAL_ROUTES,
 } from '../../server-account/src/appeals.js';
-import { EXPORT_VERSION, EXPORTS_A_WINDOW, EXPORT_NOT_INCLUDED } from '../../server-account/src/accountExport.js';
-import { eraseStep, cancelErase, eraseOn, ERASE_GRACE_DAYS, ERASE_SAVES_A_FIRING } from '../../server-account/src/accountErase.js';
+import { EXPORT_VERSION, EXPORTS_A_WINDOW, EXPORT_NOT_INCLUDED, exportOn } from '../../server-account/src/accountExport.js';
+import { eraseStep, cancelErase, eraseOn, ERASE_GRACE_DAYS, ERASE_SAVES_A_FIRING, ERASE_RETRY_S, ERASED_SUBJECT, ERASED_BODY } from '../../server-account/src/accountErase.js';
+import { ACCEPTED } from '../../src/net/legalLaw.js';
 import { LOGIN_MAX } from '../../server-account/src/accounts.js';
 import { saveKey } from '../../server-account/src/service.js';
 import { FREEZE_ALLOWED } from '../../server-account/src/staffFreeze.js';
 import { runCron, CRON_SITE } from '../../server-account/src/cron.js';
 import { _resetSiteClockForTests } from '../../server-account/src/site.js';
 
-const ON = { APPEALS: 'on', ACCOUNT_DELETE: 'on' };
+const ON = { APPEALS: 'on', ACCOUNT_DELETE: 'on', ACCOUNT_EXPORT: 'on' };
+const TOLD = { APPEALS_DISCORD: 'on', DISCORD_MOD_CHANNEL: '1560996671440293908', DISCORD_BOT_TOKEN: 'token' };
 const WORDS = 'I did not say what the report says. Please read the lines again.';
 const nowS = () => Math.floor(Date.now() / 1000);
 const ban = (raw, id, { hours = 24, reason = 'spam', by = null } = {}) => {
@@ -42,7 +44,7 @@ test('PRIVACY standing: an account in good standing has nothing against it, and 
   assert.deepEqual(said, { status: 200, body: { sanction: null, history: [], appeal: null, appeals: true, canAppeal: false, deletion: null } });
   assert.equal((await stood.call(STANDING_PATH, {})).status, 401);
   assert.deepEqual(await stood.call(APPEAL_PATH, { text: WORDS }, who.secret), { status: 409, body: { error: 'appeal-none' } });
-  assert.deepEqual((await (await stood.fetch(`https://accounts.invalid${SITE_CONFIG_PATH}`)).json()), { passkeys: false, device: false, appeals: true, deletion: true, discord: false, discordSignIn: false, gifts: false, push: false, pages: false });
+  assert.deepEqual((await (await stood.fetch(`https://accounts.invalid${SITE_CONFIG_PATH}`)).json()), { passkeys: false, device: false, appeals: true, deletion: true, discord: false, discordSignIn: false, gifts: false, push: false, pages: false, exportData: true });
 });
 
 test('PRIVACY a banned account reads its standing, without the name of who acted', async () => {
@@ -93,13 +95,40 @@ test('PRIVACY an appeal: once a sanction, in the account\'s own words, bounded',
   assert.equal(appealText(7), '');
 });
 
-test('PRIVACY appeals off: nothing is filed, and the standing says so', async () => {
+test('PRIVACY appeals and deletion both off: the standing answers nothing, and reads nothing', async () => {
   const stood = await standService();
   const who = await stood.registered('Quiet');
-  ban(stood.env.DB._raw, who.id);
+  const raw = stood.env.DB._raw;
+  ban(raw, who.id);
+  raw.prepare('DELETE FROM rate_limits').run();
   assert.deepEqual(await stood.call(APPEAL_PATH, { text: WORDS }, who.secret), { status: 404, body: { error: 'appeals-off' } });
-  const standing = (await stood.call(STANDING_PATH, {}, who.secret)).body;
-  assert.deepEqual([standing.appeals, standing.canAppeal, standing.sanction.kind], [false, false, 'ban']);
+  assert.deepEqual(await stood.call(STANDING_PATH, {}, who.secret), { status: 404, body: { error: 'appeals-off' } });
+  // the door a banned account knocks at reads no password while appeals are off, and counts no try
+  assert.deepEqual(await stood.call(BANNED_PATH, { handle: 'Quiet', password: 'a good long one' }), { status: 404, body: { error: 'appeals-off' } });
+  assert.deepEqual(await stood.call(BANNED_PATH, { handle: 'Quiet', password: 'not it at all', text: WORDS }), { status: 404, body: { error: 'appeals-off' } });
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM rate_limits').get().n, 0);
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM appeals').get().n, 0);
+});
+
+test('PRIVACY the standing answers while appeals or deletion is on: it carries the notice of both', async () => {
+  // deletion alone: the pending deletion is told, the sanction is shown, and nothing is appealed
+  const leaving = await standService({ ACCOUNT_DELETE: 'on' });
+  const who = await leaving.registered('Leaving');
+  ban(leaving.env.DB._raw, who.id);
+  const asked = await leaving.call(DELETE_PATH, { password: 'a good long one' }, who.secret);
+  assert.equal(asked.status, 200);
+  const standing = await leaving.call(STANDING_PATH, {}, who.secret);
+  assert.equal(standing.status, 200);
+  assert.deepEqual([standing.body.appeals, standing.body.canAppeal, standing.body.sanction.kind, standing.body.deletion.dueAt], [false, false, 'ban', asked.body.dueAt]);
+  assert.deepEqual(await leaving.call(APPEAL_PATH, { text: WORDS }, who.secret), { status: 404, body: { error: 'appeals-off' } });
+  assert.deepEqual(await leaving.call(BANNED_PATH, { handle: 'Leaving', password: 'a good long one' }), { status: 404, body: { error: 'appeals-off' } }, 'the banned door is the appeals\' own');
+  // appeals alone: the sanction and the appeal, and no deletion to tell of
+  const heard = await standService({ APPEALS: 'on' });
+  const them = await heard.registered('Heard');
+  ban(heard.env.DB._raw, them.id);
+  const said = await heard.call(STANDING_PATH, {}, them.secret);
+  assert.deepEqual([said.status, said.body.appeals, said.body.canAppeal, said.body.deletion], [200, true, true, null]);
+  assert.equal((await heard.call(BANNED_PATH, { handle: 'Heard', password: 'a good long one' })).status, 200);
 });
 
 test('PRIVACY staff read the appeals and answer one: granting lifts the ban through the moderators\' own act', async (t) => {
@@ -169,6 +198,100 @@ test('PRIVACY a grant lifts the sanction that was appealed, and no newer one', a
   assert.equal((await stood.call(STANDING_PATH, {}, stood.troll.secret)).body.canAppeal, true, 'and the newer one may be appealed in its turn');
 });
 
+test('PRIVACY a ban that falls while a grant is being made stands: the lift names the ban that was appealed', async (t) => {
+  const stood = await standStaff(ON);
+  t.after(stood.restore);
+  const appealed = ban(stood.raw, stood.troll.id, { by: stood.idOf('Asynian') });
+  const filed = (await stood.call(APPEAL_PATH, { text: WORDS }, stood.troll.secret)).body.appeal;
+  // the answer has read that the appealed ban is the newest; before it lifts anything, another moderator bans anew
+  const real = stood.env.DB.prepare.bind(stood.env.DB);
+  let fell = null;
+  stood.env.DB.prepare = (sql) => {
+    if (fell === null && sql.startsWith('UPDATE appeals SET status = ?2')) fell = ban(stood.raw, stood.troll.id, { by: stood.idOf('Tabbyvish'), reason: 'a new offence', hours: 72 });
+    return real(sql);
+  };
+  const granted = await stood.staff('/v1/staff/appeal/answer', { id: filed.id, grant: true }, stood.chief.session);
+  stood.env.DB.prepare = real;
+  assert.ok(fell > appealed, 'the second ban fell inside the answer');
+  assert.deepEqual(granted, { status: 200, body: { ok: true, id: filed.id, status: 'granted', lifted: false } });
+  const row = stood.raw.prepare('SELECT banned_until, ban_reason FROM players WHERE id = ?').get(stood.troll.id);
+  assert.ok(row.banned_until > nowS() + 48 * 3600, 'the newer ban stands');
+  assert.equal(row.ban_reason, 'a new offence');
+  assert.equal(stood.raw.prepare("SELECT COUNT(*) AS n FROM mod_actions WHERE target = ? AND kind = 'unban'").get(stood.troll.id).n, 0, 'and no unban is on the record');
+  assert.equal(stood.audits('appeal-answer')[0].detail.includes('"lifted":false'), true);
+  assert.equal(stood.door.pushed.length, 0, 'nor is the relay told of a lift');
+  // the ban that was appealed, still the newest, is lifted by the same statement
+  ban(stood.raw, stood.sylvia.id, { by: stood.idOf('Asynian') });
+  const second = (await stood.call(APPEAL_PATH, { text: WORDS }, stood.sylvia.secret)).body.appeal;
+  assert.equal((await stood.staff('/v1/staff/appeal/answer', { id: second.id, grant: true }, stood.chief.session)).body.lifted, true);
+  assert.equal(stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.sylvia.id).banned_until, null);
+  assert.equal(stood.raw.prepare("SELECT COUNT(*) AS n FROM mod_actions WHERE target = ? AND kind = 'unban'").get(stood.sylvia.id).n, 1);
+});
+
+test('PRIVACY a lift that throws gives the appeal back: it is never left granted with the ban standing', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const stood = await standStaff(ON);
+  t.after(stood.restore);
+  ban(stood.raw, stood.troll.id, { by: stood.idOf('Asynian') });
+  const filed = (await stood.call(APPEAL_PATH, { text: WORDS }, stood.troll.secret)).body.appeal;
+  const real = stood.env.DB.prepare.bind(stood.env.DB);
+  // the database fails as the ban is being lifted
+  stood.env.DB.prepare = (sql) => {
+    if (sql.includes('SET banned_until = NULL')) throw new Error('the write was refused');
+    return real(sql);
+  };
+  const failed = await stood.staff('/v1/staff/appeal/answer', { id: filed.id, grant: true, answer: 'A second look.' }, stood.tab.session);
+  stood.env.DB.prepare = real;
+  assert.equal(failed.status, 500, 'the service\'s own failure, said as one');
+  const row = stood.raw.prepare('SELECT status, answered_at, answered_by, answer, told FROM appeals WHERE id = ?').get(filed.id);
+  assert.deepEqual({ ...row }, { status: 'open', answered_at: null, answered_by: null, answer: null, told: 0 }, 'the appeal waits again, as it was');
+  assert.ok(stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.troll.id).banned_until > nowS(), 'and the ban stands');
+  assert.equal(stood.audits('appeal-answer').length, 0);
+  // and it can be answered again, by anyone
+  assert.equal((await stood.staff('/v1/staff/appeals', {}, stood.chief.session)).body.appeals.length, 1);
+  const granted = await stood.staff('/v1/staff/appeal/answer', { id: filed.id, grant: true }, stood.chief.session);
+  assert.deepEqual([granted.status, granted.body.lifted], [200, true]);
+  assert.equal(stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.troll.id).banned_until, null);
+
+  // a throw after the lift landed keeps the grant: the ban is gone, and the appeal says so
+  ban(stood.raw, stood.sylvia.id, { by: stood.idOf('Asynian') });
+  const late = (await stood.call(APPEAL_PATH, { text: WORDS }, stood.sylvia.secret)).body.appeal;
+  const liftedNow = () => stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.sylvia.id).banned_until === null;
+  let threw = false;
+  stood.env.DB.prepare = (sql) => {
+    // the act's own audit row, written once the ban is lifted
+    if (!threw && liftedNow() && sql.startsWith('INSERT INTO staff_audit')) {
+      threw = true;
+      throw new Error('the audit row was not written');
+    }
+    return real(sql);
+  };
+  const after = await stood.staff('/v1/staff/appeal/answer', { id: late.id, grant: true }, stood.chief.session);
+  stood.env.DB.prepare = real;
+  assert.equal(threw, true, 'the throw came after the lift');
+  assert.equal(after.status, 500);
+  assert.equal(liftedNow(), true);
+  assert.equal(stood.raw.prepare('SELECT status FROM appeals WHERE id = ?').get(late.id).status, 'granted', 'granted, and lifted: the two agree');
+});
+
+test('PRIVACY the panel\'s poll of the appeals list is not a read in the audit log; a person\'s read is', async (t) => {
+  const stood = await standStaff(ON);
+  t.after(stood.restore);
+  ban(stood.raw, stood.troll.id, { by: stood.idOf('Asynian') });
+  await stood.call(APPEAL_PATH, { text: WORDS }, stood.troll.secret);
+  // the page keeping its count up, once a minute, for as long as it is open
+  for (let i = 0; i < 3; i++) {
+    const polled = await stood.staff('/v1/staff/appeals', { poll: true }, stood.asy.session);
+    assert.deepEqual([polled.status, polled.body.appeals.length], [200, 1], 'the poll is answered as any read');
+  }
+  assert.equal(stood.audits('appeals-read').length, 0, 'and writes no row');
+  for (const body of [{}, { poll: false }, { poll: 'true' }, { poll: 1 }]) assert.equal((await stood.staff('/v1/staff/appeals', body, stood.asy.session)).status, 200);
+  assert.equal(stood.audits('appeals-read').length, 1, 'a read without the mark is written, once in its ten minutes');
+  assert.equal(stood.audits('appeals-read')[0].actor, stood.idOf('Asynian'));
+  assert.equal((await stood.staff('/v1/staff/appeals', { all: true }, stood.tab.session)).status, 200);
+  assert.equal(stood.audits('appeals-read').length, 2, 'another member\'s read is its own row');
+});
+
 test('PRIVACY two answers to one appeal at once: one is made, and the ban agrees with it', async (t) => {
   const stood = await standStaff(ON);
   t.after(stood.restore);
@@ -186,7 +309,7 @@ test('PRIVACY two answers to one appeal at once: one is made, and the ban agrees
 });
 
 test('PRIVACY the moderators\' channel is told of an appeal once, by name, with none of its words', async () => {
-  const stood = await standService({ ...ON, APPEALS_DISCORD: 'on', DISCORD_MOD_CHANNEL: '1560996671440293908', DISCORD_BOT_TOKEN: 'token' });
+  const stood = await standService({ ...ON, ...TOLD });
   const raw = stood.env.DB._raw;
   const posts = [];
   const discord = async (url, init) => {
@@ -216,6 +339,56 @@ test('PRIVACY the moderators\' channel is told of an appeal once, by name, with 
   await stood.call(APPEAL_PATH, { text: WORDS }, late.secret);
   assert.equal(await tellAppeals(ctx, stood.env, down), 0);
   assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM appeals WHERE told = 0').get().n, 1, 'one Discord could not take waits');
+  // Discord refuses the bot itself: no card is at fault, so none is marked told and the step stops at the first
+  const second = await stood.registered('Later');
+  ban(raw, second.id);
+  await stood.call(APPEAL_PATH, { text: WORDS }, second.secret);
+  for (const status of [401, 403]) {
+    let asked = 0;
+    const refused = async () => {
+      asked += 1;
+      return new Response('{}', { status });
+    };
+    assert.equal(await tellAppeals(ctx, stood.env, refused), 0);
+    assert.equal(asked, 1, `${status}: the step stops`);
+    assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM appeals WHERE told = 0').get().n, 2, `${status}: both still wait`);
+  }
+  // any other refusal is the card's own: it is not tried again
+  assert.equal(await tellAppeals(ctx, stood.env, async () => new Response('{}', { status: 400 })), 2);
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM appeals WHERE told = 0').get().n, 0);
+});
+
+test('PRIVACY the channel switched on late is told of the appeals that wait, never of the ones already answered', async (t) => {
+  const stood = await standStaff({ ...ON, DISCORD_MOD_CHANNEL: '1560996671440293908', DISCORD_BOT_TOKEN: 'token' });
+  t.after(stood.restore);
+  const posts = [];
+  const discord = async (url, init) => {
+    posts.push(JSON.parse(init.body).embeds[0].description);
+    return Response.json({ id: String(1000 + posts.length) });
+  };
+  // three appeals while the channel's switch is off: one granted, one upheld, one still waiting
+  const waiting = await stood.registered('Waiting');
+  for (const who of [stood.troll, stood.sylvia, waiting]) {
+    ban(stood.raw, who.id, { by: stood.idOf('Asynian') });
+    await stood.call(APPEAL_PATH, { text: WORDS }, who.secret);
+  }
+  const idOf = (who) => stood.raw.prepare('SELECT id FROM appeals WHERE player_id = ?').get(who.id).id;
+  assert.equal((await stood.staff('/v1/staff/appeal/answer', { id: idOf(stood.troll), grant: true }, stood.chief.session)).status, 200);
+  assert.equal((await stood.staff('/v1/staff/appeal/answer', { id: idOf(stood.sylvia), grant: false }, stood.chief.session)).status, 200);
+  const ctx = { db: stood.env.DB, nowS: nowS() };
+  assert.equal(await tellAppeals(ctx, stood.env, discord), 0, 'off, nothing is told');
+  // an answered appeal that was never told (as one answered before this step knew of answers) is no card either
+  stood.raw.prepare('UPDATE appeals SET told = 0').run();
+  const on = { ...stood.env, APPEALS_DISCORD: 'on' };
+  assert.equal(await tellAppeals(ctx, on, discord), 1);
+  assert.equal(await tellAppeals(ctx, on, discord), 0);
+  assert.deepEqual(posts.map((line) => line.split('**')[1]), ['Waiting'], 'the one that waits, and neither of the answered');
+  // answering marks an appeal as nothing the channel is still to hear of
+  ban(stood.raw, stood.troll.id, { by: stood.idOf('Asynian'), reason: 'again' });
+  await stood.call(APPEAL_PATH, { text: WORDS }, stood.troll.secret);
+  const again = stood.raw.prepare("SELECT id FROM appeals WHERE player_id = ? AND status = 'open'").get(stood.troll.id).id;
+  assert.equal((await stood.staff('/v1/staff/appeal/answer', { id: again, grant: false }, stood.chief.session)).status, 200);
+  assert.equal(stood.raw.prepare('SELECT told FROM appeals WHERE id = ?').get(again).told, 1);
 });
 
 test('PRIVACY export: the account\'s own data, with no secret in it', async () => {
@@ -234,6 +407,7 @@ test('PRIVACY export: the account\'s own data, with no secret in it', async () =
   assert.equal(data.devices.length, 1);
   assert.deepEqual(data.blocked.map((row) => row.name), ['Blocked']);
   assert.deepEqual(data.sanctions.map((row) => [row.kind, row.reason]), [['ban', 'a test']]);
+  assert.deepEqual([data.post, data.reports, data.feedback, data.chatReports], [[], [], [], []], 'the words it wrote and was sent, where it has none');
   assert.equal(data.appeals[0].text, WORDS);
   assert.deepEqual(data.notIncluded, [...EXPORT_NOT_INCLUDED]);
   const text = JSON.stringify(body);
@@ -242,6 +416,57 @@ test('PRIVACY export: the account\'s own data, with no secret in it', async () =
   for (let i = 1; i < EXPORTS_A_WINDOW; i++) assert.equal((await stood.call(EXPORT_PATH, {}, who.secret)).status, 200);
   assert.equal((await stood.call(EXPORT_PATH, {}, who.secret)).status, 429);
   assert.equal((await stood.call(EXPORT_PATH, {})).status, 401);
+});
+
+test('PRIVACY export: behind its own switch, and off it counts nothing', async () => {
+  assert.equal(exportOn({}), false);
+  assert.equal(exportOn({ ACCOUNT_EXPORT: 'on' }), true);
+  const stood = await standService({ APPEALS: 'on', ACCOUNT_DELETE: 'on' });
+  const who = await stood.registered('Unexported');
+  const raw = stood.env.DB._raw;
+  raw.prepare('DELETE FROM rate_limits').run();
+  assert.deepEqual(await stood.call(EXPORT_PATH, {}, who.secret), { status: 503, body: { error: 'site-closed' } });
+  assert.equal(raw.prepare("SELECT COUNT(*) AS n FROM rate_limits WHERE key LIKE 'export:%'").get().n, 0);
+  assert.equal((await (await stood.fetch(`https://accounts.invalid${SITE_CONFIG_PATH}`)).json()).exportData, false, 'and the features\' list says so, for the page');
+});
+
+test('PRIVACY what an account is shown of its record: a reason only for a ban a person made', async () => {
+  const stood = await standService(ON);
+  const who = await stood.registered('Recorded');
+  const raw = stood.env.DB._raw;
+  const act = (kind, actor, reason, at) => raw.prepare('INSERT INTO mod_actions (target, kind, until, reason, actor, actor_name, case_id, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(who.id, kind, nowS() + 1800, reason, actor, actor, 'c1', at);
+  act('mute', 'auto:reports', '3 reports: spam', nowS() - 400);
+  act('mute', 'auto:review', 'reviewer: harassment, severity 3', nowS() - 300);
+  act('mute', 'p-a-moderator', 'kept arguing in the market', nowS() - 200);
+  act('ban', 'auto:review', 'an automatic ban, were there ever one', nowS() - 100);
+  act('ban', 'p-a-moderator', 'spam in the market', nowS());
+  const shown = [['ban', 'spam in the market'], ['ban', null], ['mute', null], ['mute', null], ['mute', null]];
+  const standing = (await stood.call(STANDING_PATH, {}, who.secret)).body;
+  assert.deepEqual(standing.history.map((row) => [row.kind, row.reason]), shown);
+  assert.deepEqual(Object.keys(standing.history[1]).sort(), ['at', 'kind', 'reason', 'until'], 'a line with no reason is still a whole line');
+  const exported = (await stood.call(EXPORT_PATH, {}, who.secret)).body.export;
+  assert.deepEqual(exported.sanctions.map((row) => [row.kind, row.reason]), shown);
+  for (const hidden of ['3 reports', 'reviewer:', 'severity', 'kept arguing', 'automatic ban'])
+    assert.equal(JSON.stringify([standing, exported]).includes(hidden), false, hidden);
+});
+
+test('PRIVACY export: the words the account wrote to the service, and the post it was sent', async () => {
+  const stood = await standService(ON);
+  const who = await stood.registered('Wordy');
+  const other = await stood.registered('Reported');
+  const raw = stood.env.DB._raw;
+  raw.prepare("INSERT INTO server_post (id, to_id, batch, sender, subject, body, sent_at) VALUES ('sp1', ?, 'b1', 'The Developers', 'A thank you', 'For the report you sent.', 5)").run(who.id);
+  raw.prepare("INSERT INTO server_post (id, to_id, batch, sender, subject, body, sent_at) VALUES ('sp2', ?, 'b1', 'The Developers', 'Not yours', 'Another reader.', 5)").run(other.id);
+  raw.prepare("INSERT INTO private_reports (id, from_id, rid, kind, subject, body, sent_at) VALUES ('pr1', ?, 'r1', 'bug', 'A door that sticks', 'The door in the cellar will not open.', 6)").run(who.id);
+  raw.prepare("INSERT INTO pda_feedback (id, player_id, kind, title, body, made_at) VALUES ('f1', ?, 'idea', 'More boats', 'There should be more boats.', 7)").run(who.id);
+  raw.prepare("INSERT INTO mod_cases (id, target, source, status, opened_at, updated_at, ai_state, discord_state) VALUES ('case1', ?, 'report', 'open', 1, 1, 'off', 'off')").run(other.id);
+  raw.prepare("INSERT INTO mod_reports (case_id, reporter, reason, note, at, counted) VALUES ('case1', ?, 'spam', 'the same line ten times', 8, 1)").run(who.id);
+  const data = (await stood.call(EXPORT_PATH, {}, who.secret)).body.export;
+  assert.deepEqual(data.post, [{ from: 'The Developers', subject: 'A thank you', body: 'For the report you sent.', sentAt: 5, readAt: null }]);
+  assert.deepEqual(data.reports, [{ kind: 'bug', subject: 'A door that sticks', body: 'The door in the cellar will not open.', state: 'open', sentAt: 6 }]);
+  assert.deepEqual(data.feedback, [{ kind: 'idea', title: 'More boats', body: 'There should be more boats.', status: 'new', at: 7 }]);
+  assert.deepEqual(data.chatReports, [{ reason: 'spam', note: 'the same line ten times', at: 8 }]);
+  assert.equal(JSON.stringify(data).includes(other.id), false, 'whom it reported is not in it');
 });
 
 test('PRIVACY deletion: asked with the password, taken back, and off when the switch is', async () => {
@@ -333,8 +558,129 @@ test('PRIVACY erasure: past its days the clock takes the person out of the accou
   assert.equal((await stood.call('/v1/auth/login', { handle: 'Eraser', password: 'a good long one' })).status, 401, 'nobody signs in to it again');
   assert.equal(await eraseStep(ctx(due), stood.env), 0, 'an erased account is not erased twice');
   assert.equal(raw.prepare('SELECT handle FROM players WHERE id = ?').get(stays.id).handle, 'Stays');
-  const next = await stood.registered('Eraser');
-  assert.notEqual(next.id, who.id, 'the name is free for another account');
+  // the name is retired: no account takes it again, in any case of its letters
+  assert.deepEqual(raw.prepare('SELECT handle_lc FROM retired_handles').all().map((kept) => kept.handle_lc), ['eraser']);
+  for (const handle of ['Eraser', 'ERASER']) {
+    const guest = await stood.guest();
+    assert.deepEqual(await stood.call('/v1/auth/register', { handle, password: 'a good long one', ...ACCEPTED }, guest.secret), { status: 400, body: { error: 'handle-taken' } }, 'the word a taken name gets');
+    assert.equal(raw.prepare('SELECT handle FROM players WHERE id = ?').get(guest.id).handle, null, 'and the guest is a guest still');
+  }
+  assert.equal((await stood.registered('Eraser2')).handle, 'Eraser2', 'another name is free');
+});
+
+test('PRIVACY erasure: a name that role and title lists hold never becomes a stranger\'s', async (t) => {
+  const stood = await standStaff({ ...ON, MODERATOR_HANDLES: 'Asynian,Tabbyvish,Leaver' });
+  t.after(stood.restore);
+  const mod = await stood.registered('Leaver');
+  assert.equal((await stood.call('/v1/mod/mute', { target: stood.troll.id, minutes: 1 }, mod.secret)).status, 200, 'the name moderates while its account holds it');
+  await stood.call(DELETE_PATH, { password: 'a good long one' }, mod.secret);
+  assert.equal(await eraseStep({ db: stood.env.DB, nowS: nowS() + ERASE_GRACE_DAYS * 86400 + 1 }, stood.env), 1);
+  const guest = await stood.guest();
+  assert.equal((await stood.call('/v1/auth/register', { handle: 'Leaver', password: 'a good long one', ...ACCEPTED }, guest.secret)).body.error, 'handle-taken');
+  assert.equal((await stood.call('/v1/mod/ban', { target: stood.sylvia.id, days: 1, reason: 'squatter' }, guest.secret)).status, 403, 'and the stranger moderates nothing');
+  // staff cannot hand the name out either, to an account that holds another
+  const renamed = await stood.staff('/v1/staff/player/rename', { target: stood.sylvia.id, to: 'Leaver' }, stood.chief.session);
+  assert.equal(renamed.status, 409);
+  assert.ok(['rename-taken', 'rename-listed'].includes(renamed.body.error), renamed.body.error);
+  stood.raw.prepare("INSERT INTO retired_handles (handle_lc, at) VALUES ('gonename', 1)").run();
+  assert.deepEqual(await stood.staff('/v1/staff/player/rename', { target: stood.sylvia.id, to: 'GoneName' }, stood.chief.session), { status: 409, body: { error: 'rename-taken' } }, 'the word a taken name gets, there too');
+  // the table is the authority: a write that slips past every read is refused by the write itself
+  assert.throws(() => stood.raw.prepare("UPDATE players SET handle = 'GoneName', handle_lc = 'gonename' WHERE id = ?").run(stood.sylvia.id), /UNIQUE constraint failed/);
+  assert.equal(stood.raw.prepare('SELECT handle FROM players WHERE id = ?').get(stood.sylvia.id).handle, 'Sylvia');
+});
+
+test('PRIVACY erasure: the words the account wrote to the service go, and what names it in a guild\'s waiting lists', async () => {
+  const roles = { DISCORD_GUILD_ID: '900000000000000001', DISCORD_LINKED_ROLE: '900000000000000002', DISCORD_BOT_TOKEN: 'bot-token' };
+  const stood = await standService({ ...ON, ...roles });
+  const who = await stood.registered('Wiped');
+  const stays = await stood.registered('Staying');
+  const raw = stood.env.DB._raw;
+  for (const [id, to] of [['sp1', who.id], ['sp2', stays.id]]) raw.prepare("INSERT INTO server_post (id, to_id, batch, sender, subject, body, sent_at) VALUES (?, ?, 'b1', 'The Developers', 'Linked', 'Linked to the Discord user wiped_d.', 5)").run(id, to);
+  for (const [id, from] of [['pr1', who.id], ['pr2', stays.id]]) raw.prepare("INSERT INTO private_reports (id, from_id, rid, kind, subject, body, context, sent_at) VALUES (?, ?, 'r1', 'bug', 'A door that sticks', 'The door in my cellar will not open.', '{\"at\":1}', 6)").run(id, from);
+  for (const [id, from] of [['f1', who.id], ['f2', stays.id]]) raw.prepare("INSERT INTO pda_feedback (id, player_id, kind, title, body, made_at) VALUES (?, ?, 'idea', 'More boats', 'There should be more boats.', 7)").run(id, from);
+  raw.prepare("INSERT INTO mod_cases (id, target, source, status, opened_at, updated_at, ai_state, discord_state) VALUES ('case1', ?, 'report', 'open', 1, 1, 'off', 'off')").run(stays.id);
+  raw.prepare("INSERT INTO mod_cases (id, target, source, status, opened_at, updated_at, ai_state, discord_state) VALUES ('case2', ?, 'report', 'dismissed', 1, 1, 'off', 'off')").run(who.id);
+  raw.prepare("INSERT INTO mod_reports (case_id, reporter, reason, note, at, counted) VALUES ('case1', ?, 'spam', 'he said my real name', 8, 1)").run(who.id);
+  raw.prepare("INSERT INTO mod_reports (case_id, reporter, reason, note, at, counted) VALUES ('case2', ?, 'spam', 'a note that stays', 8, 1)").run(stays.id);
+  for (const guild of ['g1', 'g2']) raw.prepare("INSERT INTO guilds (id, name, name_key, tag, ranks, treasury, founded_at) VALUES (?, ?, ?, ?, '[]', 0, 1)").run(guild, `The ${guild}`, `the ${guild}`, guild.toUpperCase());
+  raw.prepare("INSERT INTO guild_requests (guild_id, player, char_id, name, at) VALUES ('g1', ?, 'c1', 'Wiped the Bold', 9)").run(who.id);
+  raw.prepare("INSERT INTO guild_requests (guild_id, player, char_id, name, at) VALUES ('g1', ?, 'c2', 'Staying', 9)").run(stays.id);
+  raw.prepare("INSERT INTO guild_invites (guild_id, player, by_name, at) VALUES ('g1', ?, 'Staying', 9)").run(who.id);
+  raw.prepare("INSERT INTO guild_invites (guild_id, player, by_name, at) VALUES ('g2', ?, 'Wiped', 9)").run(stays.id);
+  raw.prepare("INSERT INTO guild_invites (guild_id, player, by_name, at) VALUES ('g1', ?, 'Somebody', 9)").run(stays.id);
+  raw.prepare("INSERT INTO discord_links (discord_id, player_id, discord_name, linked_at) VALUES ('424242424242', ?, 'wiped_d', 1)").run(who.id);
+  await stood.call(DELETE_PATH, { password: 'a good long one' }, who.secret);
+  const calls = [];
+  const discord = async (url, init) => {
+    calls.push([init.method, String(url)]);
+    return new Response(null, { status: 204 });
+  };
+  const due = nowS() + ERASE_GRACE_DAYS * 86400 + 1;
+  assert.equal(await eraseStep({ db: stood.env.DB, nowS: due }, stood.env, discord), 1);
+
+  const count = (table, where, id) => raw.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE ${where} = ?`).get(id).n;
+  assert.deepEqual([count('server_post', 'to_id', who.id), count('server_post', 'to_id', stays.id)], [0, 1], 'the post it was sent');
+  assert.deepEqual([count('pda_feedback', 'player_id', who.id), count('pda_feedback', 'player_id', stays.id)], [0, 1], 'the feedback it wrote');
+  assert.deepEqual({ ...raw.prepare("SELECT subject, body, context, state FROM private_reports WHERE id = 'pr1'").get() }, { subject: ERASED_SUBJECT, body: ERASED_BODY, context: null, state: 'open' }, 'a report keeps its place with none of its words');
+  assert.equal(raw.prepare("SELECT body FROM private_reports WHERE id = 'pr2'").get().body, 'The door in my cellar will not open.');
+  assert.deepEqual(raw.prepare('SELECT case_id, note, counted FROM mod_reports ORDER BY case_id').all().map((row) => [row.case_id, row.note, row.counted]), [['case1', null, 1], ['case2', 'a note that stays', 1]], 'a report it filed still counts, with no note');
+  assert.deepEqual(raw.prepare('SELECT name FROM guild_requests').all().map((row) => row.name), ['Staying'], 'its request to join');
+  assert.deepEqual(raw.prepare('SELECT by_name FROM guild_invites').all().map((row) => row.by_name), ['Somebody'], 'an invitation to it, and one it sent');
+  assert.deepEqual(calls, [['DELETE', 'https://discord.com/api/v10/guilds/900000000000000001/members/424242424242/roles/900000000000000002']], 'and the role its link gave is taken back');
+
+  // a Discord that fails stops no erasure
+  const next = await stood.registered('Wiped2');
+  raw.prepare("INSERT INTO discord_links (discord_id, player_id, discord_name, linked_at) VALUES ('434343434343', ?, 'w2', 1)").run(next.id);
+  await stood.call(DELETE_PATH, { password: 'a good long one' }, next.secret);
+  assert.equal(await eraseStep({ db: stood.env.DB, nowS: due + 10 }, stood.env, async () => { throw new Error('Discord is down'); }), 1);
+  assert.equal(raw.prepare('SELECT handle FROM players WHERE id = ?').get(next.id).handle, null);
+});
+
+test('PRIVACY erasure: an account whose step fails is tried again an hour on, not every firing, and holds up no other', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const stood = await standService(ON);
+  const raw = stood.env.DB._raw;
+  const stuck = await stood.registered('Stuck');
+  const fine = await stood.registered('Fine');
+  const many = await stood.registered('Many');
+  for (const who of [stuck, fine, many]) await stood.call(DELETE_PATH, { password: 'a good long one' }, who.secret);
+  raw.prepare('UPDATE account_deletions SET due_at = due_at - 10 WHERE player_id = ?').run(stuck.id);
+  for (let i = 0; i < ERASE_SAVES_A_FIRING * 2 + 1; i++) raw.prepare("INSERT INTO saves (player_id, character_id, save_name, character_name, bytes, shot_bytes, created_at, updated_at) VALUES (?, 'c1', ?, 'Zoe', 10, 0, 1, 1)").run(many.id, `save ${i}`);
+  // the first in line cannot be erased: its last batch is refused each time
+  raw.exec(`CREATE TRIGGER stuck_account BEFORE UPDATE OF handle ON players WHEN OLD.id = '${stuck.id}' BEGIN SELECT RAISE(ABORT, 'this row is stuck'); END`);
+  const due = nowS() + ERASE_GRACE_DAYS * 86400 + 1;
+  const real = stood.env.DB.prepare.bind(stood.env.DB);
+  let asked = 0;
+  stood.env.DB.prepare = (sql) => {
+    asked += 1;
+    return real(sql);
+  };
+  const step = async (at) => {
+    asked = 0;
+    const done = await eraseStep({ db: stood.env.DB, nowS: at }, stood.env).catch(() => 'failed');
+    return [done, asked];
+  };
+  assert.equal((await step(due))[0], 'failed', 'the stuck account, first in line');
+  assert.equal((await step(due + 120))[0], 1, 'the next firing goes on to the next account');
+  // an account with many saves goes on firing after firing: a step that got through is not made to wait
+  assert.deepEqual([(await step(due + 240))[0], (await step(due + 360))[0], (await step(due + 480))[0]], [0, 0, 1]);
+  assert.equal(raw.prepare('SELECT handle FROM players WHERE id = ?').get(many.id).handle, null);
+  // nothing is left but the stuck one: inside the hour a firing asks one read and no more
+  assert.deepEqual(await step(due + 600), [0, 1]);
+  assert.deepEqual(await step(due + ERASE_RETRY_S - 1), [0, 1]);
+  assert.equal((await step(due + ERASE_RETRY_S))[0], 'failed', 'and an hour on it is tried again');
+  raw.exec('DROP TRIGGER stuck_account');
+  assert.deepEqual(await step(due + ERASE_RETRY_S + 120), [0, 1], 'still inside its wait');
+  assert.equal((await step(due + ERASE_RETRY_S * 2))[0], 1, 'and once it can be erased, it is');
+  // through the clock: a failed step is the firing's failure, and the firing after it is clean
+  const again = await stood.registered('Stuck2');
+  await stood.call(DELETE_PATH, { password: 'a good long one' }, again.secret);
+  raw.exec(`CREATE TRIGGER stuck_again BEFORE UPDATE OF handle ON players WHEN OLD.id = '${again.id}' BEGIN SELECT RAISE(ABORT, 'this row is stuck'); END`);
+  stood.env.DB.prepare = real;
+  _resetSiteClockForTests();
+  const later = due + ERASE_RETRY_S * 3;
+  assert.equal((await runCron(stood.env, { cron: CRON_SITE, nowS: later }))[0].ok, false);
+  assert.deepEqual((await runCron(stood.env, { cron: CRON_SITE, nowS: later + 120 })).map((job) => [job.ok, job.statements]), [[true, 1]]);
 });
 
 test('PRIVACY erasure: an account leaves its guilds as one who will never act again, and one that must wait holds up no other', async () => {
@@ -392,9 +738,13 @@ test('PRIVACY the clock: each step asks one read while on, and nothing while off
   const off = await standService();
   _resetSiteClockForTests();
   assert.equal((await runCron(off.env, { cron: CRON_SITE, nowS: 1_800_000_000 }))[0].statements, 0);
-  const on = await standService({ ...ON, APPEALS_DISCORD: 'on' });
+  const on = await standService({ ...ON, ...TOLD });
   _resetSiteClockForTests();
   assert.equal((await runCron(on.env, { cron: CRON_SITE, nowS: 1_800_000_000 }))[0].statements, 2, 'the untold appeals, and the due deletions');
+  // the channel's switch on with no channel to tell: it reads as off, and asks nothing
+  const half = await standService({ ...ON, APPEALS_DISCORD: 'on' });
+  _resetSiteClockForTests();
+  assert.equal((await runCron(half.env, { cron: CRON_SITE, nowS: 1_800_000_000 }))[0].statements, 1, 'the due deletions alone');
 });
 
 test('PRIVACY a banned account with no session proves its password to read its standing and appeal', async () => {

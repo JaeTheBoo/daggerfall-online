@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standStaff } from '../staffRig.mjs';
 import { STAFF_ROUTES } from '../../server-account/src/service.js';
+import { STAFF_AUDIT_PAGE } from '../../server-account/src/staff.js';
+import { CLAUDE_PAGE } from '../../server-account/src/staffClaude.js';
 import { STAFF_TOOLS, TOOL_GROUPS } from '../../staff/app/panelCatalogue.js';
 import { NOT_TOOLS, mayUse, toolOf, toolLink, fieldValue } from '../../staff/app/panelTools.js';
 
@@ -35,8 +37,20 @@ test('PANEL-CATALOGUE each tool is well formed', () => {
       assert.equal(field.type === 'enum', Array.isArray(field.enum), `${tool.path}.${field.name}: an enum lists its values`);
     }
     for (const name of tool.oneOf ?? []) assert.ok(names.includes(name), `${tool.path}: oneOf ${name}`);
+    assert.ok(tool.paging === undefined || ['from/next', 'before/next', 'before/id'].includes(tool.paging), `${tool.path}: paging ${tool.paging}`);
+    assert.equal(tool.paging === 'before/id', Number.isInteger(tool.page), `${tool.path}: a list paged by its last id says how many rows fill a page`);
   }
   for (const [group] of TOOL_GROUPS) assert.ok(STAFF_TOOLS.some((tool) => tool.group === group), `${group} has a tool`);
+});
+
+test('PANEL-CATALOGUE an act a player reads or that cannot be undone asks twice, and a list with no next page is paged by its last id', () => {
+  // each of these is one press from words on a player's screen, a closed case, or a key that signs orders
+  for (const path of ['/v1/staff/notice', '/v1/staff/dismiss', '/v1/staff/message', '/v1/staff/chat-send', '/v1/staff/order-key/add']) {
+    assert.equal(toolOf(path).danger, true, `${path} asks for a second press`);
+  }
+  assert.deepEqual([toolOf('/v1/staff/audit').paging, toolOf('/v1/staff/audit').page], ['before/id', STAFF_AUDIT_PAGE]);
+  assert.deepEqual([toolOf('/v1/staff/claude/list').paging, toolOf('/v1/staff/claude/list').page], ['before/id', CLAUDE_PAGE]);
+  for (const path of ['/v1/staff/audit', '/v1/staff/claude/list']) assert.ok(toolOf(path).body.some((field) => field.name === 'before' && field.type === 'int'), `${path} takes the id it pages by`);
 });
 
 test('PANEL-CATALOGUE the role a tool names is the role the service asks', async (t) => {
@@ -73,6 +87,14 @@ test('PANEL-CATALOGUE a session sees the tools of its role, and a field is read 
   assert.deepEqual(fieldValue({ name: 'on', type: 'bool' }, true), { value: true });
   assert.deepEqual(fieldValue({ name: 'on', type: 'bool' }, false), { skip: true });
   assert.deepEqual(fieldValue({ name: 'on', type: 'bool', required: true }, false), { value: false });
+  // an optional switch has three states: left out, true and false
+  assert.deepEqual([fieldValue({ name: 'on', type: 'bool' }, ''), fieldValue({ name: 'on', type: 'bool' }, 'true'), fieldValue({ name: 'on', type: 'bool' }, 'false')], [{ skip: true }, { value: true }, { value: false }]);
+  // a choice is sent as the catalogue lists it: a number where its values are numbers
+  const flag = toolOf('/v1/staff/fix/repair').body.find((field) => field.name === 'flag');
+  assert.deepEqual([fieldValue(flag, '16'), fieldValue(flag, ' 64 ')], [{ value: 16 }, { value: 64 }]);
+  assert.deepEqual(fieldValue(toolOf('/v1/staff/home').body[0], '5'), { value: 5 });
+  assert.deepEqual(fieldValue({ name: 'sort', type: 'enum', enum: ['urgent', 'newest'] }, 'newest'), { value: 'newest' });
+  assert.deepEqual(fieldValue({ name: 'sort', type: 'enum', enum: ['urgent', 'newest'] }, ''), { skip: true });
   assert.deepEqual(fieldValue({ name: 'ev', type: 'object' }, '{"a":1}'), { value: { a: 1 } });
   assert.deepEqual(fieldValue({ name: 'ev', type: 'object' }, '{bad'), { error: 'ev is JSON.' });
   assert.deepEqual(fieldValue({ name: 'reason', type: 'text' }, '  spam  '), { value: 'spam' });

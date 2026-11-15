@@ -10,126 +10,184 @@
   <!--site:top-->
   <main id="main">
     <header class="mast">
-      <h1 data-t="guide.head"></h1>
-      <div class="rule"><i class="gem"></i></div>
-      <p data-t="guide.lede"></p>
+      <img class="mast-art" data-art="mast-guide" />
+      <div class="wrap mast-in">
+        <p class="eyebrow" data-glyph="compass"><span data-t="shell.brand"></span></p>
+        <h1 data-t="guide.head"></h1>
+        <p class="lede" data-t="guide.lede"></p>
+      </div>
     </header>
-
-    <section class="win" id="start" aria-labelledby="start-h">
-      <h2 class="win-head" id="start-h" data-t="guide.startHead"></h2>
-      <ol class="steps">
-        <li><div>
-          <h3 data-t="guide.files"></h3>
-          <p data-t="guide.filesText"></p>
-          <p class="links">
-            <a data-to="steam" data-t="guide.filesSteam"></a>
-            <a data-to="gog" data-t="guide.filesGog"></a>
-            <a data-to="gameFiles" data-t="guide.filesZip"></a>
-          </p>
-        </div></li>
-        <li><div>
-          <h3 data-t="guide.folder"></h3>
-          <p data-t="guide.folderText"></p>
-          <p data-t="guide.folderKept"></p>
-        </div></li>
-        <li><div>
-          <h3 data-t="guide.door"></h3>
-          <p data-t="guide.doorText"></p>
-        </div></li>
-      </ol>
-      <p class="btns center"><a class="btn primary" data-to="play" data-t="guide.play"></a></p>
+    <section class="sec" id="start" aria-labelledby="start-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="signpost" aria-hidden="true"></p>
+          <h2 id="start-h" data-t="guide.startHead"></h2>
+        </header>
+        <ol class="steps">
+          <li>
+            <div>
+              <h3 data-t="guide.files"></h3>
+              <p data-t="guide.filesText"></p>
+              <p class="links"><a data-to="steam" data-t="guide.filesSteam"></a><a data-to="gog" data-t="guide.filesGog"></a><a data-to="gameFiles" data-t="guide.filesZip"></a></p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3 data-t="guide.folder"></h3>
+              <p data-t="guide.folderText"></p>
+              <p data-t="guide.folderKept"></p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <h3 data-t="guide.door"></h3>
+              <p data-t="guide.doorText"></p>
+            </div>
+          </li>
+        </ol>
+        <p class="btns center"><a class="btn primary big" data-to="play" data-t="guide.play"></a></p>
+      </div>
     </section>
 
-    <section class="win" id="accounts" aria-labelledby="accounts-h">
-      <h2 class="win-head" id="accounts-h" data-t="guide.accountHead"></h2>
-      <dl class="rows">
-        <div class="panel">
-          <dt data-t="guide.guest"></dt>
-          <dd data-t="guide.guestText"></dd>
+    <section class="sec band" id="controls" aria-labelledby="controls-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="keyboard" aria-hidden="true"></p>
+          <h2 id="controls-h" data-t="guide.controlsHead"></h2>
+        </header>
+        <ul class="keys">
+          <li><span data-t="guide.keyMove"></span><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></li>
+          <li><span data-t="guide.keyLook"></span><span><kbd data-t="guide.keyMouse"></kbd></span></li>
+          <li><span data-t="guide.keyPack"></span><span><kbd>F6</kbd></span></li>
+          <li><span data-t="guide.keySave"></span><span><kbd>F9</kbd></span></li>
+          <li><span data-t="guide.keyLoad"></span><span><kbd>F11</kbd></span></li>
+          <li><span data-t="guide.keyMenu"></span><span><kbd>Esc</kbd></span></li>
+        </ul>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="keyboard" aria-hidden="true"></i>
+            <h3 data-t="guide.keys"></h3>
+            <p data-t="guide.keysText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="touch" aria-hidden="true"></i>
+            <h3 data-t="guide.touch"></h3>
+            <p data-t="guide.touchText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="gamepad" aria-hidden="true"></i>
+            <h3 data-t="guide.pad"></h3>
+            <p data-t="guide.padText"></p>
+          </div>
         </div>
-        <div class="panel">
-          <dt data-t="guide.registered"></dt>
-          <dd data-t="guide.registeredText"></dd>
-        </div>
-        <div class="panel">
-          <dt data-t="guide.codes"></dt>
-          <dd data-t="guide.codesText"></dd>
-        </div>
-      </dl>
+      </div>
     </section>
 
-    <section class="win" id="controls" aria-labelledby="controls-h">
-      <h2 class="win-head" id="controls-h" data-t="guide.controlsHead"></h2>
-      <dl class="rows">
-        <div class="panel">
-          <dt data-t="guide.keys"></dt>
-          <dd data-t="guide.keysText"></dd>
+    <section class="sec" id="accounts" aria-labelledby="accounts-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="person" aria-hidden="true"></p>
+          <h2 id="accounts-h" data-t="guide.accountHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="person" aria-hidden="true"></i>
+            <h3 data-t="guide.guest"></h3>
+            <p data-t="guide.guestText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="key" aria-hidden="true"></i>
+            <h3 data-t="guide.registered"></h3>
+            <p data-t="guide.registeredText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="scroll" aria-hidden="true"></i>
+            <h3 data-t="guide.codes"></h3>
+            <p data-t="guide.codesText"></p>
+          </div>
         </div>
-        <div class="panel">
-          <dt data-t="guide.touch"></dt>
-          <dd data-t="guide.touchText"></dd>
-        </div>
-        <div class="panel">
-          <dt data-t="guide.pad"></dt>
-          <dd data-t="guide.padText"></dd>
-        </div>
-      </dl>
+        <p class="btns center"><a class="btn small" data-to="account" data-glyph="person"><span data-t="shell.navAccount"></span></a></p>
+      </div>
     </section>
 
-    <section class="win" id="saves" aria-labelledby="saves-h">
-      <h2 class="win-head" id="saves-h" data-t="guide.savesHead"></h2>
-      <dl class="rows">
-        <div class="panel">
-          <dt data-t="guide.browserSaves"></dt>
-          <dd data-t="guide.browserSavesText"></dd>
+    <section class="sec band" id="saves" aria-labelledby="saves-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="save" aria-hidden="true"></p>
+          <h2 id="saves-h" data-t="guide.savesHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="browser" aria-hidden="true"></i>
+            <h3 data-t="guide.browserSaves"></h3>
+            <p data-t="guide.browserSavesText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="save" aria-hidden="true"></i>
+            <h3 data-t="guide.appSaves"></h3>
+            <p data-t="guide.appSavesText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="cloud" aria-hidden="true"></i>
+            <h3 data-t="guide.cloudSaves"></h3>
+            <p data-t="guide.cloudSavesText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="globe" aria-hidden="true"></i>
+            <h3 data-t="guide.onlineSaves"></h3>
+            <p data-t="guide.onlineSavesText"></p>
+          </div>
         </div>
-        <div class="panel">
-          <dt data-t="guide.appSaves"></dt>
-          <dd data-t="guide.appSavesText"></dd>
-        </div>
-        <div class="panel">
-          <dt data-t="guide.cloudSaves"></dt>
-          <dd data-t="guide.cloudSavesText"></dd>
-        </div>
-        <div class="panel">
-          <dt data-t="guide.onlineSaves"></dt>
-          <dd data-t="guide.onlineSavesText"></dd>
-        </div>
-      </dl>
+      </div>
     </section>
 
-    <section class="win" id="need" aria-labelledby="need-h">
-      <h2 class="win-head" id="need-h" data-t="guide.needHead"></h2>
-      <dl class="rows">
-        <div class="panel">
-          <dt data-t="guide.browsers"></dt>
-          <dd data-t="guide.browsersText"></dd>
+    <section class="sec" id="need" aria-labelledby="need-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="check" aria-hidden="true"></p>
+          <h2 id="need-h" data-t="guide.needHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="browser" aria-hidden="true"></i>
+            <h3 data-t="guide.browsers"></h3>
+            <p data-t="guide.browsersText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="phone" aria-hidden="true"></i>
+            <h3 data-t="guide.phones"></h3>
+            <p data-t="guide.phonesText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="monitor" aria-hidden="true"></i>
+            <h3 data-t="guide.app"></h3>
+            <p data-t="guide.appText"></p>
+          </div>
         </div>
-        <div class="panel">
-          <dt data-t="guide.phones"></dt>
-          <dd data-t="guide.phonesText"></dd>
-        </div>
-        <div class="panel">
-          <dt data-t="guide.app"></dt>
-          <dd data-t="guide.appText"></dd>
-        </div>
-      </dl>
-      <p class="btns center"><a class="btn small" data-to="download" data-t="guide.appGet"></a></p>
+        <p class="btns center"><a class="btn small" data-to="download" data-glyph="download"><span data-t="guide.appGet"></span></a></p>
+      </div>
     </section>
 
-    <section class="win" id="help" aria-labelledby="help-h">
-      <h2 class="win-head" id="help-h" data-t="guide.helpHead"></h2>
-      <dl class="rows">
-        <div class="panel">
-          <dt data-t="guide.reload"></dt>
-          <dd data-t="guide.reloadText"></dd>
+    <section class="sec band" id="help" aria-labelledby="help-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="bug" aria-hidden="true"></p>
+          <h2 id="help-h" data-t="guide.helpHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="hourglass" aria-hidden="true"></i>
+            <h3 data-t="guide.reload"></h3>
+            <p data-t="guide.reloadText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="bug" aria-hidden="true"></i>
+            <h3 data-t="guide.report"></h3>
+            <p data-t="guide.reportText"></p>
+          </div>
         </div>
-        <div class="panel">
-          <dt data-t="guide.report"></dt>
-          <dd data-t="guide.reportText"></dd>
-        </div>
-      </dl>
-      <p class="btns center"><a class="btn small" data-to="support" data-t="guide.support"></a></p>
+        <p class="btns center"><a class="btn small" data-to="support" data-glyph="ask"><span data-t="guide.support"></span></a></p>
+      </div>
     </section>
   </main>
   <!--site:foot-->

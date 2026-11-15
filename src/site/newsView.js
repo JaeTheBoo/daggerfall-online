@@ -3,6 +3,9 @@
 import { t } from '../systems/textManager.js';
 import { newsParts, drawNews } from './newsText.js';
 
+/** The furthest time a post may carry, in seconds: past it a date cannot be written. */
+export const NEWS_TIME_MAX_S = 8_640_000_000_000;
+
 /** A post's day, written for the language the page reads in. @param {number} atS @param {string} locale */
 export function newsDay(atS, locale) {
   try {
@@ -41,7 +44,9 @@ export function newsCard(doc, post, { locale = 'en', limit = Infinity, headingTa
  * @param {any} doc @param {any} into @param {any[]} posts @param {{ locale?: string, limit?: number, most?: number, headingTag?: string }} [how]
  */
 export function drawPosts(doc, into, posts, { most = Infinity, ...how } = {}) {
-  const good = (posts ?? []).filter((post) => post && typeof post.id === 'string' && Number.isFinite(post.at) && typeof post.notes === 'string').slice(0, most);
+  const good = (Array.isArray(posts) ? posts : [])
+    .filter((post) => post && typeof post.id === 'string' && Number.isFinite(post.at) && Math.abs(post.at) < NEWS_TIME_MAX_S && typeof post.notes === 'string')
+    .slice(0, most);
   into.replaceChildren(...good.map((post) => newsCard(doc, post, how)));
   return good.length;
 }

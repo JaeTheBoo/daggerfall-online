@@ -2,19 +2,27 @@
 // Deleting an account. Its owner asks, and for a set number of days may take the request back. Past that the clock
 // erases the account: everything that says who the person is or lets anyone sign in is removed, and the cloud saves
 // with it. The row itself stays, with no name, so the records of the shared world it appears in still add up. What
-// its characters did there, and what a guild's or a town's books wrote down, stays as it was written.
+// its characters did there, and what a guild's or a town's books wrote down, stays as it was written. The sign-in
+// name is retired: no account takes it again.
 import { passwordRefused } from './passwordProof.js';
 import { deleteSave } from './saves.js';
 import { saveKey } from './service.js';
+import { switchOn } from './siteSwitches.js';
+import { setLinkedRole, linkedRoleOn } from './discordSite.js';
 
 /** The days between the request and the erasure. */
 export const ERASE_GRACE_DAYS = 14;
 /** The saves one firing of the clock removes, and the guilds it has the account leave. */
 export const ERASE_SAVES_A_FIRING = 10;
 export const ERASE_GUILDS_A_FIRING = 5;
+/** How long an account the clock could not finish waits before it is tried again, seconds. */
+export const ERASE_RETRY_S = 3600;
+/** What stands in a private report's words once its account is erased: the table takes no empty subject or body. */
+export const ERASED_SUBJECT = 'Erased';
+export const ERASED_BODY = 'Erased with its account.';
 
 /** Whether an account may be deleted this way: the `ACCOUNT_DELETE` switch. @param {any} env */
-export const eraseOn = (env) => env?.ACCOUNT_DELETE === 'on';
+export const eraseOn = (env) => switchOn(env, 'ACCOUNT_DELETE');
 /** Whether staff hold the account frozen now. A frozen account is evidence: it neither asks to go nor is erased. */
 const frozenNow = (/** @type {any} */ row, /** @type {number} */ nowS) => Number.isSafeInteger(row?.frozen_until) && row.frozen_until > nowS;
 
@@ -66,6 +74,9 @@ const DUE = 'EXISTS (SELECT 1 FROM account_deletions WHERE player_id = ?1 AND er
 function eraseStatements(/** @type {any} */ db, /** @type {string} */ id, /** @type {number} */ nowS) {
   const each = (/** @type {string} */ sql) => db.prepare(`${sql} AND ${DUE}`).bind(id, nowS);
   return [
+    // these two read the name the row still holds, so they come before the write that takes it off
+    each('INSERT OR IGNORE INTO retired_handles (handle_lc, at) SELECT handle_lc, ?2 FROM players WHERE id = ?1 AND handle_lc IS NOT NULL'),
+    each('DELETE FROM guild_invites WHERE by_name = (SELECT handle FROM players WHERE id = ?1)'),
     each(
       `UPDATE players SET handle = NULL, handle_lc = NULL, guest_name = '', password = NULL, recovery_hash = NULL, email = NULL, name_as = NULL, title = NULL,
          patreon_user = NULL, patreon_tiers = NULL, patreon_status = NULL, patreon_at = NULL WHERE id = ?1`,
@@ -78,13 +89,21 @@ function eraseStatements(/** @type {any} */ db, /** @type {string} */ id, /** @t
     each('DELETE FROM auth_device_codes WHERE player_id = ?1'),
     each('DELETE FROM discord_links WHERE player_id = ?1'),
     each('DELETE FROM discord_link_codes WHERE player_id = ?1'),
-    each('DELETE FROM blocks WHERE (player = ?1 OR blocked = ?1)'),
+    each('DELETE FROM blocks WHERE player = ?1'),
+    each('DELETE FROM blocks WHERE blocked = ?1'),
     each('DELETE FROM letters WHERE to_id = ?1'),
+    each('DELETE FROM server_post WHERE to_id = ?1'),
+    each('DELETE FROM pda_feedback WHERE player_id = ?1'),
+    each('DELETE FROM guild_requests WHERE player = ?1'),
+    each('DELETE FROM guild_invites WHERE player = ?1'),
     // what the account wrote to others stays theirs to read, with no sender's or author's name on it
     each("UPDATE letters SET from_name = '' WHERE from_id = ?1"),
     each("UPDATE board_notes SET author_name = '' WHERE author = ?1"),
     each("UPDATE board_notices SET author_name = '' WHERE author = ?1"),
     each("UPDATE guild_notes SET author_name = '' WHERE author = ?1"),
+    // a report it sent keeps its place in the readers' list, and a case its count, with none of the account's words
+    db.prepare(`UPDATE private_reports SET subject = ?3, body = ?4, context = NULL WHERE from_id = ?1 AND ${DUE}`).bind(id, nowS, ERASED_SUBJECT, ERASED_BODY),
+    each('UPDATE mod_reports SET note = NULL WHERE reporter = ?1'),
     each('DELETE FROM appeals WHERE player_id = ?1'),
     each('DELETE FROM push_subs WHERE player_id = ?1'),
     each('DELETE FROM site_public_chars WHERE player_id = ?1'),
@@ -109,22 +128,26 @@ async function leftGuilds(ctx, id) {
 /**
  * The clock's step: erase one account whose days have run out, the one worked on longest ago first. Its saves go
  * first, a few a firing, so an account with many is finished over several; then its guilds; then everything else
- * in one batch. An account staff hold frozen waits until it is let go. Answers 1 when an account was finished.
- * @param {{ db: any, nowS: number }} ctx @param {any} env
+ * in one batch. An account staff hold frozen waits until it is let go. A step that left more for the next firing
+ * marks the account ready again; one that failed leaves it tried, to wait ERASE_RETRY_S, so an account that cannot
+ * be erased does not spend every firing. Last, a linked member's Discord role is taken back. Answers 1 when finished.
+ * @param {{ db: any, nowS: number }} ctx @param {any} env @param {(url: string, init?: any) => Promise<any>} [fetchFn]
  */
-export async function eraseStep(ctx, env) {
+export async function eraseStep(ctx, env, fetchFn = (url, init) => globalThis.fetch(url, init)) {
   if (!eraseOn(env)) return 0;
   const { db, nowS } = ctx;
   const due = await db
     .prepare(
       `SELECT d.player_id FROM account_deletions d LEFT JOIN players p ON p.id = d.player_id
-       WHERE d.erased_at IS NULL AND d.due_at <= ?1 AND (p.frozen_until IS NULL OR p.frozen_until <= ?1) ORDER BY d.tried_at, d.due_at LIMIT 1`,
+       WHERE d.erased_at IS NULL AND d.due_at <= ?1 AND d.tried_at <= ?2 AND (p.frozen_until IS NULL OR p.frozen_until <= ?1)
+       ORDER BY d.tried_at, d.due_at LIMIT 1`,
     )
-    .bind(nowS)
+    .bind(nowS, nowS - ERASE_RETRY_S)
     .first();
   if (!due) return 0;
   const id = due.player_id;
-  await db.prepare('UPDATE account_deletions SET tried_at = ? WHERE player_id = ? AND erased_at IS NULL').bind(nowS, id).run();
+  const mark = (/** @type {number} */ at) => db.prepare('UPDATE account_deletions SET tried_at = ? WHERE player_id = ? AND erased_at IS NULL').bind(at, id).run();
+  await mark(nowS);
   const saves = (await db.prepare('SELECT character_id, save_name FROM saves WHERE player_id = ? LIMIT ?').bind(id, ERASE_SAVES_A_FIRING + 1).all())?.results ?? [];
   for (const save of saves.slice(0, ERASE_SAVES_A_FIRING)) {
     // The row goes with its bytes. Bytes the store would not delete are named in the log, so a person can remove them.
@@ -134,8 +157,13 @@ export async function eraseStep(ctx, env) {
     }
     await deleteSave({ db, bucket: null }, id, { characterId: save.character_id, saveName: save.save_name });
   }
-  if (saves.length > ERASE_SAVES_A_FIRING) return 0;
-  if (!(await leftGuilds(ctx, id))) return 0;
+  if (saves.length > ERASE_SAVES_A_FIRING || !(await leftGuilds(ctx, id))) {
+    await mark(nowS - ERASE_RETRY_S);
+    return 0;
+  }
+  const link = linkedRoleOn(env) ? await db.prepare('SELECT discord_id FROM discord_links WHERE player_id = ?').bind(id).first() : null;
   const done = await db.batch(eraseStatements(db, id, nowS));
-  return done?.at(-1)?.meta?.changes ? 1 : 0;
+  if (!done?.at(-1)?.meta?.changes) return 0;
+  if (link?.discord_id) await setLinkedRole(env, fetchFn, link.discord_id, false).catch(() => false);
+  return 1;
 }

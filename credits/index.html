@@ -10,44 +10,54 @@
   <!--site:top-->
   <main id="main">
     <header class="mast">
-      <h1 data-t="credits.head"></h1>
-      <div class="rule"><i class="gem"></i></div>
-      <p data-t="credits.lede"></p>
+      <img class="mast-art" data-art="mast-credits" />
+      <div class="wrap mast-in">
+        <p class="eyebrow" data-glyph="heart"><span data-t="shell.brand"></span></p>
+        <h1 data-t="credits.head"></h1>
+        <p class="lede" data-t="credits.lede"></p>
+      </div>
     </header>
-
-    <section class="win" aria-labelledby="credits-h">
-      <h2 class="win-head" id="credits-h" data-t="credits.head"></h2>
-      <dl class="rows">
-        <div class="panel">
-          <dt><a data-to="dfu" data-t="credits.dfu"></a></dt>
-          <dd data-t="credits.dfuText"></dd>
+    <section class="sec" aria-label="" data-t-aria-label="credits.head">
+      <div class="wrap narrow">
+        <div class="cards wide">
+          <div class="panel card">
+            <i class="tile" data-glyph="book" aria-hidden="true"></i>
+            <h2><a data-to="dfu" data-t="credits.dfu"></a></h2>
+            <p data-t="credits.dfuText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="sword" aria-hidden="true"></i>
+            <h2 data-t="credits.bethesda"></h2>
+            <p data-t="credits.bethesdaText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="scroll" aria-hidden="true"></i>
+            <h2><a data-to="workshop" data-t="credits.docs"></a></h2>
+            <p data-t="credits.docsText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="helm" aria-hidden="true"></i>
+            <h2 data-t="credits.arena"></h2>
+            <p data-t="credits.arenaText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="star" aria-hidden="true"></i>
+            <h2 data-t="credits.mods"></h2>
+            <p data-t="credits.modsText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="hammer" aria-hidden="true"></i>
+            <h2><a data-to="source" data-t="credits.maker"></a></h2>
+            <p data-t="credits.makerText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="rune" aria-hidden="true"></i>
+            <h2 data-t="credits.faces"></h2>
+            <p data-t="credits.facesText"></p>
+          </div>
         </div>
-        <div class="panel">
-          <dt data-t="credits.bethesda"></dt>
-          <dd data-t="credits.bethesdaText"></dd>
-        </div>
-        <div class="panel">
-          <dt><a data-to="workshop" data-t="credits.docs"></a></dt>
-          <dd data-t="credits.docsText"></dd>
-        </div>
-        <div class="panel">
-          <dt data-t="credits.arena"></dt>
-          <dd data-t="credits.arenaText"></dd>
-        </div>
-        <div class="panel">
-          <dt data-t="credits.mods"></dt>
-          <dd data-t="credits.modsText"></dd>
-        </div>
-        <div class="panel">
-          <dt><a data-to="source" data-t="credits.maker"></a></dt>
-          <dd data-t="credits.makerText"></dd>
-        </div>
-        <div class="panel">
-          <dt data-t="credits.faces"></dt>
-          <dd data-t="credits.facesText"></dd>
-        </div>
-      </dl>
-      <p class="lede fan" data-t="shell.footFan"></p>
+        <p class="lede fan" data-t="shell.footFan"></p>
+      </div>
     </section>
   </main>
   <!--site:foot-->

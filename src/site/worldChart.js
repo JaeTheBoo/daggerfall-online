@@ -19,8 +19,8 @@ export function provinceNames() {
   };
 }
 
-/** The chart as the World page shows it. */
-export function worldChartSvg() {
+/** The chart as the World page shows it, over the relief chart's picture where the build gives its address. @param {string} [relief] */
+export function worldChartSvg(relief = '') {
   const words = worldWords();
-  return chartSvg({ names: provinceNames(), label: words.chartLabel });
+  return chartSvg({ names: provinceNames(), label: words.chartLabel, relief });
 }

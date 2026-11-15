@@ -10,8 +10,11 @@ const HEADING = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/;
 const ITEM = /^ {0,3}[-*+][ \t]+(.*)$/;
 const NOTES_TITLE = /^patch[ \t-]?notes\b[ \t]*[:\-]?[ \t]*(.*)$/i;
 
+/** The longest line of a note that is read: past it a line is cut, so no line can hold a page still. */
+export const NEWS_LINE_MAX = 2000;
+
 /** A markdown link as its words alone: the page sends nobody anywhere a note names. @param {string} text */
-const plainLinks = (text) => text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+const plainLinks = (text) => text.slice(0, NEWS_LINE_MAX).replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
 
 /**
  * The notes as parts, in order: a `title` for each top heading (a "Patch Notes: X" heading is its X), a `head` for a

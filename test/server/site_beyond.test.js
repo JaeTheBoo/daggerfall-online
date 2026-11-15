@@ -12,8 +12,10 @@ import { RACES } from '../../src/systems/races.js';
 import { readFileSync } from 'node:fs';
 import { giftCodeOf, giftsOn, GIFT_AURUM_MAX, GIFT_TRIES_MAX, GIFT_ROUTES } from '../../server-account/src/giftCodes.js';
 import {
-  encryptPush, vapidToken, sendPush, pushOn, pushEndpointOk, pushAppealsStep, PUSH_SUBS_MAX, PUSH_HOSTS, VAPID_TOKEN_S,
+  encryptPush, vapidToken, sendPush, pushOn, pushEndpointOk, pushAppealsStep, pushToAccount, PUSH_SUBS_MAX, PUSH_HOSTS, VAPID_TOKEN_S, PUSH_FAILS_MAX, PUSH_A_STEP,
 } from '../../server-account/src/webPush.js';
+import { keptRead, keptSlot, KEPT_RETRY_S } from '../../server-account/src/siteKept.js';
+import { ACCEPTED } from '../../src/net/legalLaw.js';
 
 const { subtle } = globalThis.crypto;
 const BASE = 'https://accounts.invalid';
@@ -83,6 +85,142 @@ test('CHARACTER a page exists only where its owner turned it on, and says what t
   const drawn = shareCardSvg({ id, name: 'A & <b>B</b>', level: null, race: null, className: null, guild: null, fallen: false, since: 1 });
   assert.match(drawn, /A &#38; &#60;b&#62;B&#60;\/b&#62;/);
   assert.equal(drawn.includes('<b>'), false, 'a name is text in the picture, never markup');
+});
+
+test('CHARACTER a page is always its owner\'s to turn off, a fallen character\'s too, and the list shows it while it is on', async () => {
+  const stood = await standService({ SITE_FEEDS: 'on' });
+  _resetSiteHallsForTests();
+  const raw = stood.env.DB._raw;
+  const who = await stood.registered('Mourner');
+  const [fallen, living, buried] = ['c', 'd', 'e'].map((letter) => `r${letter.repeat(20)}`);
+  character(raw, who.id, fallen, 'Zoe the Fallen');
+  character(raw, who.id, living, 'Ann the Living');
+  character(raw, who.id, buried, 'Old Tom');
+  assert.equal((await stood.call(PUBLIC_CHARS_PATH, { character: fallen, open: true }, who.secret)).status, 200);
+  raw.prepare('UPDATE realm_characters SET dead_at = ? WHERE id IN (?, ?)').run(nowS(), fallen, buried);
+  _resetSiteHallsForTests();
+  assert.equal((await (await get(stood, `${SITE_CHARACTER_PATH}?id=${fallen}`)).json()).fallen, true, 'the page of a character that fell stays up, as its owner left it');
+
+  // the list: the living, and a fallen one only while its page is on
+  const listed = (await stood.call(PUBLIC_CHARS_PATH, {}, who.secret)).body.characters;
+  assert.deepEqual(listed.map((row) => [row.name, row.open, row.fallen ?? false]).sort(), [['Ann the Living', false, false], ['Zoe the Fallen', true, true]]);
+  // a tombstone acts in nothing: its page is not turned on, and any other door that names it is still shut
+  assert.deepEqual(await stood.call(PUBLIC_CHARS_PATH, { character: buried, open: true }, who.secret), { status: 404, body: { error: 'no-page' } });
+  assert.deepEqual(await stood.call('/v1/guilds/mine', { character: fallen }, who.secret), { status: 410, body: { error: 'dead' } }, 'the tombstone\'s door stands for every other act');
+  // and its owner turns the page off
+  const closed = await stood.call(PUBLIC_CHARS_PATH, { character: fallen, open: false }, who.secret);
+  assert.equal(closed.status, 200);
+  assert.deepEqual(closed.body.characters.map((row) => row.name), ['Ann the Living'], 'off, it leaves the list');
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM site_public_chars').get().n, 0);
+  assert.equal((await get(stood, `${SITE_CHARACTER_PATH}?id=${fallen}`)).status, 404);
+});
+
+test('CHARACTER a banned account\'s pages are not served while its ban stands', async () => {
+  const stood = await standService({ SITE_FEEDS: 'on' });
+  _resetSiteHallsForTests();
+  const raw = stood.env.DB._raw;
+  const who = await stood.registered('Outcast');
+  const id = `r${'f'.repeat(20)}`;
+  character(raw, who.id, id, 'Vex the Loud');
+  assert.equal((await stood.call(PUBLIC_CHARS_PATH, { character: id, open: true }, who.secret)).status, 200);
+  assert.equal((await get(stood, `${SITE_CHARACTER_PATH}?id=${id}`)).status, 200);
+  raw.prepare('UPDATE players SET banned_until = ?, ban_reason = ? WHERE id = ?').run(nowS() + 3600, 'slurs', who.id);
+  _resetSiteHallsForTests();
+  for (const path of [SITE_CHARACTER_PATH, SITE_CARD_PATH]) {
+    const res = await get(stood, `${path}?id=${id}`);
+    assert.deepEqual([res.status, await res.json()], [404, { error: 'no-page' }], `${path}: as for a page that is off`);
+  }
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM site_public_chars').get().n, 1, 'the choice is kept');
+  // the ban ends, or is lifted: the page its owner left on is served again
+  assert.equal((await publicCharacter({ db: stood.env.DB, nowS: nowS() + 3601 + CHAR_KEPT_S }, id)).name, 'Vex the Loud');
+  raw.prepare('UPDATE players SET banned_until = NULL WHERE id = ?').run(who.id);
+  _resetSiteHallsForTests();
+  assert.equal((await get(stood, `${SITE_CHARACTER_PATH}?id=${id}`)).status, 200);
+});
+
+test('CHARACTER the account\'s own door is behind the feeds\' switch, as the pages are', async () => {
+  const stood = await standService();
+  const who = await stood.registered('Pageless');
+  const id = `r${'9'.repeat(20)}`;
+  character(stood.env.DB._raw, who.id, id, 'Nobody Yet');
+  assert.deepEqual(await stood.call(PUBLIC_CHARS_PATH, {}, who.secret), { status: 503, body: { error: 'site-closed' } });
+  assert.deepEqual(await stood.call(PUBLIC_CHARS_PATH, { character: id, open: true }, who.secret), { status: 503, body: { error: 'site-closed' } });
+  assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM site_public_chars').get().n, 0, 'off, no row is written');
+});
+
+test('KEPT a public read is asked once however many ask together, and a failed refresh hands out the answer held', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  // the law itself
+  const slot = keptSlot();
+  let reads = 0;
+  let fail = false;
+  const read = async () => {
+    reads += 1;
+    await new Promise((go) => setTimeout(go, 5));
+    if (fail) throw new Error('the database did not answer');
+    return { n: reads };
+  };
+  const first = await Promise.all(Array.from({ length: 20 }, () => keptRead(slot, 100, 60, read)));
+  assert.equal(reads, 1, 'twenty at once on a cold slot: one read');
+  assert.ok(first.every((body) => body === first[0]));
+  assert.equal(await keptRead(slot, 159, 60, read), first[0], 'kept inside its window');
+  assert.deepEqual(await Promise.all([keptRead(slot, 160, 60, read), keptRead(slot, 160, 60, read)]), [{ n: 2 }, { n: 2 }], 'and expired, one read again');
+  fail = true;
+  assert.deepEqual(await Promise.all([keptRead(slot, 300, 60, read), keptRead(slot, 300, 60, read)]), [{ n: 2 }, { n: 2 }], 'a refresh that fails hands out the answer held');
+  assert.equal(reads, 3);
+  assert.deepEqual(await keptRead(slot, 300 + KEPT_RETRY_S - 1, 60, read), { n: 2 });
+  assert.equal(reads, 3, 'and the read is not tried again at once');
+  await keptRead(slot, 300 + KEPT_RETRY_S, 60, read);
+  assert.equal(reads, 4);
+  await assert.rejects(keptRead(keptSlot(), 1, 60, read), /did not answer/, 'with nothing held, the failure is the answer');
+  fail = false;
+  assert.deepEqual(await keptRead(slot, 400, 60, read), { n: 6 }, 'and a slot is never left holding a read that ended');
+
+  // through the service: a cold isolate, many readers at once
+  const stood = await standService({ SITE_FEEDS: 'on' });
+  _resetSiteHallsForTests();
+  const raw = stood.env.DB._raw;
+  const who = await stood.registered('Crowded');
+  const id = `r${'7'.repeat(20)}`;
+  character(raw, who.id, id, 'Seen by Many');
+  await stood.call(PUBLIC_CHARS_PATH, { character: id, open: true }, who.secret);
+  raw.prepare('INSERT INTO arena_champions (season, player, at) VALUES (1, ?, 1)').run(who.id);
+  _resetSiteHallsForTests();
+  const real = stood.env.DB;
+  let asked = 0;
+  const slow = async () => {
+    asked += 1;
+    await new Promise((go) => setTimeout(go, 10));
+  };
+  const lag = (stmt) => new Proxy(stmt, {
+    get(target, key) {
+      if (key === 'bind') return (...args) => lag(target.bind(...args));
+      if (key === 'first' || key === 'all' || key === 'run') return async (...args) => (await slow(), target[key](...args));
+      const value = Reflect.get(target, key);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  stood.env.DB = new Proxy(real, {
+    get(target, key) {
+      if (key === 'prepare') return (sql) => lag(target.prepare(sql));
+      if (key === 'batch') return async (list) => (await slow(), target.batch(list));
+      const value = Reflect.get(target, key);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+  const many = (path) => Promise.all(Array.from({ length: 30 }, (_unused, i) => stood.fetch(`${BASE}${path}`, { headers: { 'cf-connecting-ip': `198.51.100.${i}` } })));
+  for (const [path, most] of [[SITE_HALLS_PATH, 1], [`${SITE_CHARACTER_PATH}?id=${id}`, 1], [`${SITE_CARD_PATH}?id=${id}`, 0]]) {
+    asked = 0;
+    const answers = await many(path);
+    assert.ok(answers.every((res) => res.status === 200), path);
+    assert.equal(asked, most, `${path}: thirty at once cost the database ${most}`);
+  }
+  // the database fails once the halls' window has run out: the page stays up on what was held
+  stood.env.DB = { prepare: () => { throw new Error('D1_ERROR'); }, batch: async () => { throw new Error('D1_ERROR'); } };
+  const late = { db: stood.env.DB, nowS: nowS() + 3600 };
+  assert.deepEqual((await siteHalls(late)).arena, [{ season: 1, name: 'Crowded' }]);
+  assert.equal((await publicCharacter(late, id)).name, 'Seen by Many');
+  stood.env.DB = real;
 });
 
 test('CHARACTER a page says nothing a player typed that nobody has read', async () => {
@@ -217,7 +355,10 @@ test('PUSH an account subscribes its browsers, an answered appeal is told once, 
   assert.equal((await stood.call(PUSH_PATH, { sub: { endpoint: 'https://evil.example/hook', keys: keysOf } }, who.secret)).body.error, 'push-sub');
   assert.equal((await stood.call(PUSH_PATH, { sub: sub(1) }, who.secret)).body.count, 1);
   assert.equal((await stood.call(PUSH_PATH, { sub: sub(1) }, who.secret)).body.count, 1, 'one browser, one row');
-  for (let i = 2; i <= PUSH_SUBS_MAX + 2; i++) await stood.call(PUSH_PATH, { sub: sub(i) }, who.secret);
+  for (let i = 2; i <= PUSH_SUBS_MAX; i++) assert.equal((await stood.call(PUSH_PATH, { sub: sub(i) }, who.secret)).body.count, i);
+  // one more than the account may hold: nothing is kept, and the answer says so
+  for (const over of [PUSH_SUBS_MAX + 1, PUSH_SUBS_MAX + 2]) assert.deepEqual(await stood.call(PUSH_PATH, { sub: sub(over) }, who.secret), { status: 409, body: { error: 'push-full' } });
+  assert.equal((await stood.call(PUSH_PATH, { sub: sub(3) }, who.secret)).body.count, PUSH_SUBS_MAX, 'a browser it already keeps is kept again, full or not');
   assert.equal((await stood.call(PUSH_PATH, {}, who.secret)).body.count, PUSH_SUBS_MAX);
   assert.equal((await stood.call(PUSH_PATH, { remove: sub(2).endpoint }, who.secret)).body.count, PUSH_SUBS_MAX - 1);
   const config = await (await stood.fetch(`${BASE}${SITE_CONFIG_PATH}`)).json();
@@ -244,5 +385,93 @@ test('PUSH an account subscribes its browsers, an answered appeal is told once, 
   assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM push_subs').get().n, PUSH_SUBS_MAX - 2, 'the browser its push service said is gone is forgotten');
   assert.equal(await pushAppealsStep(ctx, stood.env, service), 0, 'told once');
   assert.equal(await sendPush({}, { endpoint: sub(1).endpoint, ...keysOf }, {}, { subtle, nowS: 1 }), 0);
+});
 
+test('PUSH a browser its push service keeps failing for is forgotten after a few sends, and one that gets through starts again', async () => {
+  const keys = await vapidKeys();
+  const stood = await standService({ WEB_PUSH: 'on', SITE_URL: 'https://site.example', VAPID_PUBLIC_KEY: keys.VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY: keys.VAPID_PRIVATE_KEY });
+  const who = await stood.registered('Flaky');
+  const raw = stood.env.DB._raw;
+  const browser = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const keysOf = { p256dh: Buffer.from(await subtle.exportKey('raw', browser.publicKey)).toString('base64url'), auth: Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(16))).toString('base64url') };
+  for (const name of ['dead', 'well', 'unsure', 'ours']) await stood.call(PUSH_PATH, { sub: { endpoint: `https://fcm.googleapis.com/fcm/send/${name}`, keys: keysOf } }, who.secret);
+  const fails = () => Object.fromEntries(raw.prepare('SELECT endpoint, fails FROM push_subs').all().map((row) => [row.endpoint.split('/').pop(), row.fails]));
+  const ctx = { db: stood.env.DB, nowS: nowS(), subtle };
+  let round = 0;
+  // one endpoint errs every time, one fails twice and then gets through, one is refused the service's own token
+  const service = async (url) => {
+    const name = url.split('/').pop();
+    if (name === 'dead') return new Response(null, { status: 500 });
+    if (name === 'unsure') return new Response(null, { status: round < 2 ? 503 : 201 });
+    if (name === 'ours') return new Response(null, { status: 403 });
+    return new Response(null, { status: 201 });
+  };
+  const send = async () => {
+    const told = await pushToAccount(ctx, stood.env, who.id, { kind: 'test' }, service);
+    round += 1;
+    return told;
+  };
+  assert.equal(await send(), 1);
+  assert.deepEqual(fails(), { dead: 1, well: 0, unsure: 1, ours: 0 }, 'a refusal of the service\'s own token counts against no browser');
+  assert.equal(await send(), 1);
+  assert.equal(await send(), 2);
+  assert.deepEqual(fails(), { dead: 3, well: 0, unsure: 0, ours: 0 }, 'a send that gets through starts the count again');
+  for (let i = 3; i < PUSH_FAILS_MAX - 1; i++) await send();
+  assert.equal(fails().dead, PUSH_FAILS_MAX - 1);
+  await send();
+  assert.deepEqual(fails(), { well: 0, unsure: 0, ours: 0 }, `forgotten at ${PUSH_FAILS_MAX} fails in a row`);
+  // and a push service that cannot be reached at all counts as a fail
+  await pushToAccount(ctx, stood.env, who.id, { kind: 'test' }, async () => { throw new Error('no route'); });
+  assert.deepEqual(fails(), { well: 1, unsure: 1, ours: 1 });
+});
+
+test('PUSH an appeal is claimed before it is told, so a firing that runs long and the next never both tell of it', async () => {
+  const keys = await vapidKeys();
+  const stood = await standService({ WEB_PUSH: 'on', APPEALS: 'on', SITE_URL: 'https://site.example', VAPID_PUBLIC_KEY: keys.VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY: keys.VAPID_PRIVATE_KEY });
+  const raw = stood.env.DB._raw;
+  const browser = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const keysOf = { p256dh: Buffer.from(await subtle.exportKey('raw', browser.publicKey)).toString('base64url'), auth: Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(16))).toString('base64url') };
+  for (let i = 0; i < PUSH_A_STEP; i++) {
+    const who = await stood.registered(`Told${i}`);
+    await stood.call(PUSH_PATH, { sub: { endpoint: `https://fcm.googleapis.com/fcm/send/t${i}`, keys: keysOf } }, who.secret);
+    raw.prepare("INSERT INTO appeals (id, player_id, kind, text, status, created_at, answered_at) VALUES (?, ?, 'ban', 'words words words words', 'upheld', 1, ?)").run(`a${i}`, who.id, 10 + i);
+  }
+  const sent = [];
+  // a push service that takes its time: the next firing begins while this one is still sending
+  const slow = async (url) => {
+    sent.push(url.split('/').pop());
+    await new Promise((go) => setTimeout(go, 20));
+    return new Response(null, { status: 201 });
+  };
+  const ctx = { db: stood.env.DB, nowS: nowS(), subtle };
+  const told = await Promise.all([pushAppealsStep(ctx, stood.env, slow), pushAppealsStep(ctx, stood.env, slow)]);
+  assert.equal(told[0] + told[1], PUSH_A_STEP, 'each appeal told by one firing');
+  assert.deepEqual([...sent].sort(), ['t0', 't1', 't2'], 'and each browser once');
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM appeals WHERE pushed = 0').get().n, 0);
+});
+
+test('PUSH a recovery and a sign-out everywhere forget the browsers the account was told on', async () => {
+  const keys = await vapidKeys();
+  const stood = await standService({ WEB_PUSH: 'on', SITE_URL: 'https://site.example', VAPID_PUBLIC_KEY: keys.VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY: keys.VAPID_PRIVATE_KEY });
+  const raw = stood.env.DB._raw;
+  const point = new Uint8Array(65);
+  point[0] = 4;
+  const sub = (n) => ({ endpoint: `https://fcm.googleapis.com/fcm/send/${n}`, keys: { p256dh: Buffer.from(point).toString('base64url'), auth: Buffer.from(new Uint8Array(16)).toString('base64url') } });
+  const subs = (id) => raw.prepare('SELECT COUNT(*) AS n FROM push_subs WHERE player_id = ?').get(id).n;
+  const guest = await stood.guest();
+  const made = (await stood.call('/v1/auth/register', { handle: 'Owner', password: 'a good long one', set: true, ...ACCEPTED }, guest.secret)).body;
+  const other = await stood.registered('Bystander');
+  await stood.call(PUSH_PATH, { sub: sub('bystander') }, other.secret);
+  // whoever holds the password for now subscribes a browser of their own
+  const taker = (await stood.call('/v1/auth/login', { handle: 'Owner', password: 'a good long one' })).body;
+  assert.equal((await stood.call(PUSH_PATH, { sub: sub('taker') }, taker.secret)).body.count, 1);
+  const back = await stood.call('/v1/auth/recover', { handle: 'Owner', code: made.recoveryCodes[0], password: 'the owner has it back', set: true });
+  assert.equal(back.status, 200);
+  assert.deepEqual([subs(guest.id), subs(other.id)], [0, 1], 'gone with the old password, and nobody else\'s');
+  // signing out everywhere is every device: a browser that is told is one
+  assert.equal((await stood.call(PUSH_PATH, { sub: sub('mine') }, back.body.secret)).body.count, 1);
+  assert.equal((await stood.call('/v1/auth/logout', {}, (await stood.call('/v1/auth/login', { handle: 'Owner', password: 'the owner has it back' })).body.secret)).status, 200);
+  assert.equal(subs(guest.id), 1, 'signing one device out forgets nothing');
+  assert.deepEqual((await stood.call('/v1/auth/logout', { all: true }, back.body.secret)).body.scope, 'all');
+  assert.deepEqual([subs(guest.id), subs(other.id)], [0, 1]);
 });

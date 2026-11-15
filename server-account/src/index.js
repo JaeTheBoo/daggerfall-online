@@ -390,7 +390,8 @@ import {
 } from './patreon.js';   // PATREON-LINK: a patron's own Patreon, linked
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
 import { SITE_OPEN_ROUTES, SITE_SESSION_ROUTES, SITE_BANNED_ROUTES, SITE_BIG_ROUTES, SITE_BODY_MAX } from './siteRoutes.js';
-import { siteOpenDoor, siteSessionDoor, siteAfterRecover } from './site.js';
+import { PUBLIC_CHARS_PATH } from '../../src/net/sitePaths.js';
+import { siteOpenDoor, siteSessionDoor, siteAfterRecover, siteAfterRegister, siteAfterSignOutAll, recoveryClearing } from './site.js';
 import { spendProof } from './proofDoor.js';
 import { breachRefusal } from './breachCheck.js';
 import { usePeppers } from './passwordPepper.js';
@@ -1116,9 +1117,10 @@ const service = {
         // /v1/auth/recover
         const breached = await breachRefusal(env, path, body, { subtle, fetch: (url, init) => globalThis.fetch(url, init) });
         if (breached) return no(breached, 400, origin);
-        const r = await recover(ctx, { handle: body.handle, code: body.code, password: body.password, set: body.set === true });   // RECOVERY-SET: a set for a build that asks
+        const clearing = recoveryClearing(db);   // the passkeys, the Discord link and the rest go in the recovery's own write
+        const r = await recover(ctx, { handle: body.handle, code: body.code, password: body.password, set: body.set === true, also: clearing });   // RECOVERY-SET: a set for a build that asks
         if (r.error === 'banned') return json(r, 403, origin);   // AUDIT SAFE SERVICE-7: the code unspent, no session
-        if (!r.error) await siteAfterRecover(ctx, env, { id: r.id, sessionId: r.sessionId });   // the passkeys and the Discord link go with the old password
+        if (!r.error) await siteAfterRecover(env, clearing.discordId());
         return r.error ? no(r.error, r.error === 'rate' ? 429 : r.error === 'codes-moved' ? 409 : 401, origin) : json(r, 200, origin);   // AUDIT RECOVERY-SET A4
       }
 
@@ -1237,7 +1239,8 @@ const service = {
       // after the tombstone, as ever) asks the tombstone alone
       const claimed = progressRoute && !accountRateFull(who.player.id, nowS, ACCOUNT_MAX, ACCOUNT_WINDOW_S) ? progressRoute[0] : null;
       // TOMB-RIDES: and a town's homes, whose read asks the tombstone in its own batch (homes.js homesInTown)
-      const door = await doorReads(db, who.player.id, { tomb: path !== '/v1/auth/token' && path !== '/v1/homes/town' && typeof body.character === 'string' ? body.character : null, stream: claimed });
+      // A fallen character's page on the website is its owner's to turn off: that door reads the character itself (siteHalls.js)
+      const door = await doorReads(db, who.player.id, { tomb: path !== '/v1/auth/token' && path !== '/v1/homes/town' && path !== PUBLIC_CHARS_PATH && typeof body.character === 'string' ? body.character : null, stream: claimed });
       if (door.dead) return no('dead', 410, origin);
 
       // AUDIT-ACC F12: A CREDENTIAL IS NOT A LICENCE TO HAMMER. The
@@ -2668,6 +2671,7 @@ const service = {
         const refused = legalRefusal(body);
         if (refused) return no(refused.error, 400, origin);
         const r = await register(ctx, who.player.id, { handle: body.handle, password: body.password, legal: { terms: body.terms, privacy: body.privacy }, set: body.set === true });   // RECOVERY-SET: a set for a build that asks
+        if (!r.error) await siteAfterRegister(ctx, env, who.player.id);   // nothing made on the row as a guest's opens the named account
         return r.error ? no(r.error, 400, origin) : json(r, 200, origin);
       }
 
@@ -2697,6 +2701,7 @@ const service = {
         const r = body.all === true
           ? await closeAllSessions(ctx, who.player.id)
           : await closeSession(ctx, who.session.id);
+        if (body.all === true) await siteAfterSignOutAll(ctx, who.player.id);   // and the browsers the account is told on
         return json({ ...r, scope: body.all === true ? 'all' : 'this' }, 200, origin);
       }
 

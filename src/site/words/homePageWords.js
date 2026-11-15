@@ -21,10 +21,14 @@ export const homeWords = () => ({
     'Free to play. You need your own copy of The Elder Scrolls II: Daggerfall, free since 2009. Your game files stay on your device.',
   ),
 
+  down: t('site.home.down', 'See the game'),
+
+  nowEyebrow: t('site.home.nowEyebrow', 'Live'),
   nowHead: t('site.home.nowHead', 'The world right now'),
   nowLede: t('site.home.nowLede', 'These events run on a clock every player shares.'),
   nowMap: t('site.home.nowMap', 'Open the live map'),
 
+  pillarsEyebrow: t('site.home.pillarsEyebrow', 'The game'),
   pillarsHead: t('site.home.pillarsHead', 'What you do here'),
   worldHead: t('site.home.worldHead', 'Cross a continent'),
   worldText: t(
@@ -48,6 +52,15 @@ export const homeWords = () => ({
   ),
   more: t('site.home.more', 'See everything in the game'),
 
+  statsHead: t('site.home.statsHead', 'The game in numbers'),
+  statRegions: t('site.home.statRegions', 'regions of Tamriel'),
+  statClasses: t('site.home.statClasses', 'classes'),
+  statPaths: t('site.home.statPaths', 'specialisations'),
+  statStars: t('site.home.statStars', 'stars in the Firmament'),
+  statGuild: t('site.home.statGuild', 'members to a guild'),
+  statParty: t('site.home.statParty', 'players to a party'),
+
+  whereEyebrow: t('site.home.whereEyebrow', 'Platforms'),
   whereHead: t('site.home.whereHead', 'Play anywhere'),
   browserHead: t('site.home.browserHead', 'Browser'),
   browserText: t('site.home.browserText', 'Chrome, Edge, Firefox or Safari. There is nothing to install.'),
@@ -56,9 +69,11 @@ export const homeWords = () => ({
   desktopHead: t('site.home.desktopHead', 'Desktop app'),
   desktopText: t('site.home.desktopText', 'Windows, macOS and Linux. Your saves are real files, and it works offline.'),
 
+  newsEyebrow: t('site.home.newsEyebrow', 'Patch notes'),
   newsHead: t('site.home.newsHead', 'Latest news'),
   newsAll: t('site.home.newsAll', 'All news'),
 
+  startEyebrow: t('site.home.startEyebrow', 'New here'),
   startHead: t('site.home.startHead', 'Start in three steps'),
   stepFiles: t('site.home.stepFiles', 'Get Daggerfall'),
   stepFilesText: t('site.home.stepFilesText', 'It is free on Steam and GOG.'),

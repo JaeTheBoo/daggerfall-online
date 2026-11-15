@@ -3,6 +3,9 @@
 import { t } from '../systems/textManager.js';
 import { siteClockText } from './siteClock.js';
 
+/** The glyph each kind of row wears. */
+export const CLOCK_GLYPHS = Object.freeze({ gate: 'gate', serpent: 'wave', ketch: 'airship', seat: 'crown', reset: 'hourglass' });
+
 /** How often a drawn clock is read again, ms. */
 export const CLOCK_TICK_MS = 1000;
 
@@ -15,6 +18,10 @@ export function clockItem(doc, row, now) {
   item.className = 'panel';
   if (row.live) item.classList.add('on');
   item.setAttribute('data-row', row.id);
+  const tile = doc.createElement('i');
+  tile.className = 'tile';
+  tile.setAttribute('aria-hidden', 'true');
+  tile.setAttribute('data-glyph', CLOCK_GLYPHS[row.kind] ?? 'hourglass');
   const dot = doc.createElement('i');
   dot.className = 'dot';
   dot.setAttribute('aria-hidden', 'true');
@@ -35,7 +42,7 @@ export function clockItem(doc, row, now) {
   time.className = 'when-time';
   time.textContent = siteClockText(row.at - now);
   when.append(label, time);
-  item.append(dot, body, when);
+  item.append(tile, dot, body, when);
   return item;
 }
 

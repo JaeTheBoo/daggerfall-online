@@ -1197,6 +1197,7 @@ const accountMayClose = () => !acctFlow || (acctFlow.stage !== 'code' && !acctFl
 function closeAccount() {
   if (!accountMayClose()) return;
   accountOpen = false;
+  acctFlow?.websiteBox?.cancel();   // a code being asked for is given up with the window: nothing signs in after it
   acctFlow = null;
   acctOff?.(); acctOff = null;
   acctPaint = null;

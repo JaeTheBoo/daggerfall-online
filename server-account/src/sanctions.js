@@ -50,6 +50,12 @@ export const HISTORY_MAX = 20;
 export const LAW_PUSH_MS = 2000;
 /** The automatic actors - the record's words for a mute no moderator wrote. */
 export const AUTO_ACTORS = Object.freeze(['auto:reports', 'auto:review']);
+/**
+ * An act's reason as the account it stands against is shown it, as a column of `mod_actions`: a ban's, where a person
+ * made it. An automatic act's reason is the service's own working note (a count of reports, the reviewer's finding),
+ * and a mute's is never told.
+ */
+export const OWN_REASON_SQL = "CASE WHEN kind = 'ban' AND actor NOT LIKE 'auto:%' THEN reason END";
 
 /** Until when the account may not play: 0 for not banned. @param {any} row */
 export const bannedUntil = (row) => (Number.isSafeInteger(row?.banned_until) ? row.banned_until : 0);
@@ -240,13 +246,32 @@ export async function banAccount(
 }
 
 /** UNBAN, a moderator's - the ban lifted, the record kept; an account not banned is told so, and nothing is written
- *  (AUDIT SAFE SERVICE-11). @param {{ db: any, nowS: number }} ctx @param {any} actor @param {any} env @param {{ target?: unknown, name?: unknown, actorName?: string|null }} ask */
-export async function unbanAccount({ db, nowS }, actor, env, { target, name, actorName = null }) {
+ *  (AUDIT SAFE SERVICE-11). `only` names one ban by its act's id: the ban is lifted only while that act is still the
+ *  account's newest ban, asked in the statement that lifts it, and a newer ban answers `not-banned` with `newer`.
+ *  @param {{ db: any, nowS: number }} ctx @param {any} actor @param {any} env @param {{ target?: unknown, name?: unknown, actorName?: string|null, only?: number|null }} ask */
+export async function unbanAccount({ db, nowS }, actor, env, { target, name, actorName = null, only = null }) {
   if (!canModerate(actor, env)) return { error: 'not-moderator' };
   const row = await findAccount(db, { target, name });
   if ('error' in row) return row;
   if (!isBanned(row, nowS)) return { error: 'not-banned' };
   if (row.ban_admin === 1 && !isDeveloper(actor, env)) return { error: 'admin-sanction' }; // STAFF-PANEL2-FIX: an Admin's ban, an Admin's to lift
+  if (only != null) {
+    const [lifted] = await db.batch([
+      db
+        .prepare(
+          `UPDATE players SET banned_until = NULL, ban_reason = NULL, banned_by = NULL, ban_admin = NULL WHERE id = ?1
+           AND (SELECT id FROM mod_actions WHERE target = ?1 AND kind = 'ban' AND void_at IS NULL ORDER BY id DESC LIMIT 1) = ?2`,
+        )
+        .bind(row.id, only),
+      db
+        .prepare(
+          "INSERT INTO mod_actions (target, kind, actor, actor_name, at) SELECT ?1, 'unban', ?2, ?3, ?4 WHERE changes() > 0",
+        )
+        .bind(row.id, actor.id, actorName ?? displayName(actor), nowS),
+    ]);
+    if (!lifted?.meta?.changes) return { error: 'not-banned', newer: true };
+    return { ok: true, target: row.id, name: displayName(row), until: 0 };
+  }
   await db.batch([
     db
       .prepare(

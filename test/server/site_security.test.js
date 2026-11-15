@@ -10,11 +10,19 @@ import {
 import * as paths from '../../src/net/sitePaths.js';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
 import { openGuest } from '../../src/net/accountClient.js';
-import { proofOn, proofBitsFor, mintChallenge, spendProof, sweepProofs, addressBlock, PROOF_MADE_WINDOW_S } from '../../server-account/src/proofDoor.js';
+import { proofOn, proofBitsFor, proofLifeFor, mintChallenge, spendProof, sweepProofs, addressBlock, PROOF_MADE_WINDOW_S, PROOF_STEP_MAX } from '../../server-account/src/proofDoor.js';
 import { passwordBreached, breachRefusal, breachOn, BREACH_RANGE_URL, PASSWORD_SET_ROUTES } from '../../server-account/src/breachCheck.js';
 import { deviceCodeOf, sweepDeviceCodes, DEVICE_TTL_S, DEVICE_ALPHABET, DEVICE_POLL_S, DEVICE_SWEEP_A_START } from '../../server-account/src/deviceSignIn.js';
 import { SITE_OPEN_ROUTES, SITE_SESSION_ROUTES, SITE_PATHS, SITE_STAFF_PATHS } from '../../server-account/src/siteRoutes.js';
-import { DEVICE_TRIES_MAX, SITE_ASKS_MAX, SEAL_STATE, sealStep, _resetSiteClockForTests } from '../../server-account/src/site.js';
+import { DEVICE_TRIES_MAX, SITE_ASKS_MAX, SEAL_STATE, sealStep, siteTick, siteConfig, _resetSiteClockForTests } from '../../server-account/src/site.js';
+import { switchOn, switchWarning, _resetSwitchWarningsForTests } from '../../server-account/src/siteSwitches.js';
+import { passkeySite } from '../../server-account/src/passkeys.js';
+import { discordLinkOn, discordSignInOn } from '../../server-account/src/discordSite.js';
+import { discordNewsOn, discordEventsOn } from '../../server-account/src/discordClock.js';
+import { appealsToldOn } from '../../server-account/src/appeals.js';
+import { pushOn, pushKeyPaired } from '../../server-account/src/webPush.js';
+import { SITE_READS_MAX } from '../../server-account/src/siteFeeds.js';
+import { LOGIN_MAX } from '../../server-account/src/accounts.js';
 import { ROUTES, STAFF_ROUTES } from '../../server-account/src/service.js';
 import { runCron, CRON_SITE } from '../../server-account/src/cron.js';
 import { parseSealed, PEPPER_MIN_CHARS, SEAL_PAGE, usePeppers, _resetPeppersForTests } from '../../server-account/src/passwordPepper.js';
@@ -31,6 +39,7 @@ const from = (stood, path, body, { ip = '203.0.113.7', bearer = null } = {}) =>
     })
     .then(async (res) => ({ status: res.status, body: await res.json().catch(() => null) }));
 const DEVICES = { DEVICE_SIGN_IN: 'on' };
+const PASSWORD = 'a good long one';
 const PROVING = { ADMIT_PROOF: 'on', ADMIT_PROOF_BITS: String(PROOF_BITS_MIN) };
 
 test('SITE-SEC every path is a route of the service, behind one door or the other', () => {
@@ -151,13 +160,50 @@ test('PROOF each account an address makes in the hour raises the next one\'s bit
   assert.equal((await mintChallenge(ctx, stood.env, 'b')).bits, PROOF_BITS_MIN, 'another address starts at the base');
   assert.equal((await mintChallenge({ ...ctx, nowS: ctx.nowS + PROOF_MADE_WINDOW_S }, stood.env, 'a')).bits, PROOF_BITS_MIN, 'and the hour ends');
 
-  const lapsed = { ...ctx, nowS: ctx.nowS + PROOF_TTL_S };
+  const lapsed = { ...ctx, nowS: ctx.nowS + proofLifeFor(stood.env, next.bits) };
   assert.equal(await spendProof(lapsed, stood.env, 'a', { challenge: next.challenge, nonce: await solveProof(next.challenge) }), 'proof-bad', 'a lapsed challenge');
   assert.equal(await sweepProofs(stood.env.DB, ctx.nowS + PROOF_TTL_S + 1, 100), 1);
 
   assert.equal(proofBitsFor({}, 0), PROOF_BITS_DEFAULT);
   assert.equal(proofBitsFor({ ADMIT_PROOF_BITS: '99' }, 0), PROOF_BITS_DEFAULT, 'a figure out of bounds is not read');
-  assert.equal(proofBitsFor({}, 100), PROOF_BITS_MAX);
+});
+
+test('PROOF an address many people share is slowed and never priced out: the step is capped, and harder work is given longer', async () => {
+  // a school or a carrier makes many accounts an hour from one address: the tenth owes what the fifth did
+  assert.equal(proofBitsFor({}, PROOF_STEP_MAX), PROOF_BITS_DEFAULT + PROOF_STEP_MAX);
+  assert.equal(proofBitsFor({}, 100), PROOF_BITS_DEFAULT + PROOF_STEP_MAX, 'not the most bits a challenge can ask');
+  assert.ok(PROOF_BITS_DEFAULT + PROOF_STEP_MAX < PROOF_BITS_MAX);
+  assert.equal(proofBitsFor({ ADMIT_PROOF_BITS: String(PROOF_BITS_MAX - 1) }, 9), PROOF_BITS_MAX, 'and never past what a challenge can ask');
+  assert.equal(proofLifeFor({}, PROOF_BITS_DEFAULT), PROOF_TTL_S, 'the base is given the base life');
+  assert.equal(proofLifeFor({}, PROOF_BITS_DEFAULT + PROOF_STEP_MAX), PROOF_TTL_S * 2, 'the hardest an address is asked, twice as long');
+  assert.ok(proofLifeFor({}, PROOF_BITS_DEFAULT + 1) > PROOF_TTL_S && proofLifeFor({}, PROOF_BITS_DEFAULT + 1) < proofLifeFor({}, PROOF_BITS_DEFAULT + 2));
+
+  const stood = await standService(PROVING);
+  const ctx = { db: stood.env.DB, nowS: 1_800_000_000, subtle, rand };
+  stood.env.DB._raw.prepare("INSERT INTO rate_limits (key, window_start, count) VALUES ('made:a', ?, 50)").run(Math.floor(ctx.nowS / PROOF_MADE_WINDOW_S) * PROOF_MADE_WINDOW_S);
+  const hard = await mintChallenge(ctx, stood.env, 'a');
+  assert.equal(hard.bits, PROOF_BITS_MIN + PROOF_STEP_MAX);
+  assert.equal(hard.expires, ctx.nowS + PROOF_TTL_S * 2);
+  const proof = { challenge: hard.challenge, nonce: await solveProof(hard.challenge) };
+  // good past the base life, which is when a slow device finishes it
+  assert.equal(await spendProof({ ...ctx, nowS: ctx.nowS + PROOF_TTL_S + 60 }, stood.env, 'a', proof), null);
+  // a base challenge may not claim the longer life: its mark is over its own end, and a longer end is not this service's
+  const easy = await mintChallenge(ctx, stood.env, 'b');
+  assert.equal(easy.expires, ctx.nowS + PROOF_TTL_S);
+  assert.equal(await spendProof({ ...ctx, nowS: ctx.nowS + PROOF_TTL_S }, stood.env, 'b', { challenge: easy.challenge, nonce: await solveProof(easy.challenge) }), 'proof-bad');
+});
+
+test('PROOF a host that moves inside its own /64 keeps the challenge it was handed, and another block does not', async () => {
+  const stood = await standService(PROVING);
+  const ctx = { db: stood.env.DB, nowS: 1_800_000_000, subtle, rand };
+  const asked = await mintChallenge(ctx, stood.env, '2001:db8:1:2:aaaa::1');
+  const proof = { challenge: asked.challenge, nonce: await solveProof(asked.challenge) };
+  assert.equal(await spendProof(ctx, stood.env, '2001:db8:1:3:aaaa::1', proof), 'proof-bad', 'another block');
+  assert.equal(await spendProof(ctx, stood.env, '2001:db8:1:2:bbbb::2', proof), null, 'the same block, another address of it');
+  // through the door, as a phone that took a new address between the two calls
+  const { body } = await from(stood, paths.PROOF_PATH, {}, { ip: '2001:db8:9:9:1::1' });
+  const made = await from(stood, GUEST_PATH, { ...ACCEPTED, proof: { challenge: body.challenge, nonce: await solveProof(body.challenge) } }, { ip: '2001:db8:9:9:2::2' });
+  assert.equal(made.status, 200);
 });
 
 test('PROOF proofs sent at once are each weighed against their own place in the line', async () => {
@@ -257,7 +303,8 @@ test('BREACH a list that fails refuses nothing', async () => {
   assert.equal(await breachRefusal({ PASSWORD_BREACH: 'on' }, '/v1/account/password', { password: 'password1' }, { subtle, fetch: breachList(['password1', 1]) }), 'password-breached');
   assert.equal(await breachRefusal({}, '/v1/account/password', { password: 'password1' }, { subtle, fetch: breachList(['password1', 1]) }), null, 'off');
   assert.equal(await breachRefusal({ PASSWORD_BREACH: 'on' }, '/v1/auth/login', { password: 'password1' }, { subtle, fetch: breachList(['password1', 1]) }), null, 'a sign-in sets nothing');
-  assert.equal(breachOn({ PASSWORD_BREACH: 'ON' }), true);
+  assert.equal(breachOn({ PASSWORD_BREACH: 'on' }), true);
+  assert.equal(breachOn({ PASSWORD_BREACH: 'ON' }), false, 'a switch is on as the exact word, here as everywhere');
   assert.deepEqual([...PASSWORD_SET_ROUTES].sort(), ['/v1/account/password', '/v1/auth/recover', '/v1/auth/register']);
 });
 
@@ -323,9 +370,9 @@ test('DEVICE a device is signed in by the account that types its code', async ()
   assert.deepEqual(await stood.call(paths.DEVICE_LOOK_PATH, { code: 'ABCD-EFGH' }, owner.secret), { status: 404, body: { error: 'device-code' } });
   const looked = (await stood.call(paths.DEVICE_LOOK_PATH, { code: started.code.toLowerCase() }, owner.secret)).body;
   assert.equal(looked.label, 'Desktop app');
-  assert.equal((await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code })).status, 401, 'approving takes a session');
-  assert.deepEqual((await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code }, owner.secret)).body, { approved: true, label: 'Desktop app' });
-  assert.equal((await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code }, owner.secret)).status, 404, 'a code is approved once');
+  assert.equal((await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code, password: PASSWORD })).status, 401, 'approving takes a session');
+  assert.deepEqual((await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code, password: PASSWORD }, owner.secret)).body, { approved: true, label: 'Desktop app' });
+  assert.equal((await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code, password: PASSWORD }, owner.secret)).status, 404, 'a code is approved once');
 
   const session = (await from(stood, paths.DEVICE_POLL_PATH, { device: started.device })).body;
   assert.equal(session.id, owner.id);
@@ -342,7 +389,7 @@ test('DEVICE a code a session approved opens nothing once that session is signed
   const owner = await stood.registered('Outlived');
   const approved = async (secret) => {
     const started = (await from(stood, paths.DEVICE_START_PATH, {})).body;
-    assert.equal((await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code }, secret)).status, 200);
+    assert.equal((await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code, password: PASSWORD }, secret)).status, 200);
     return started.device;
   };
   const sessionsOf = () => stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM sessions WHERE player_id = ?').get(owner.id).n;
@@ -380,7 +427,7 @@ test('DEVICE a lapsed code opens nothing and is swept', async () => {
   const started = (await from(stood, paths.DEVICE_START_PATH, {})).body;
   stood.env.DB._raw.prepare('UPDATE auth_device_codes SET expires_at = expires_at - ?').run(DEVICE_TTL_S + 1);
   assert.equal((await stood.call(paths.DEVICE_LOOK_PATH, { code: started.code }, owner.secret)).status, 404);
-  assert.equal((await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code }, owner.secret)).status, 404);
+  assert.equal((await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code, password: PASSWORD }, owner.secret)).status, 404);
   assert.equal((await from(stood, paths.DEVICE_POLL_PATH, { device: started.device })).status, 410);
   assert.equal(await sweepDeviceCodes(stood.env.DB, Math.floor(Date.now() / 1000), 100), 1);
 });
@@ -390,6 +437,184 @@ test('DEVICE guessing at codes is bounded an account', async () => {
   const owner = await stood.registered('Guesser');
   for (let i = 0; i < DEVICE_TRIES_MAX; i++) assert.equal((await stood.call(paths.DEVICE_LOOK_PATH, { code: 'ABCD-EFGH' }, owner.secret)).status, 404);
   assert.equal((await stood.call(paths.DEVICE_APPROVE_PATH, { code: 'ABCD-EFGH' }, owner.secret)).status, 429);
+});
+
+test('DEVICE approving a code hands out a way in, so the account proves its password, and a guest approves nothing', async () => {
+  const stood = await standService(DEVICES);
+  const owner = await stood.registered('Approver');
+  const started = (await from(stood, paths.DEVICE_START_PATH, { label: 'Somebody else\'s box' })).body;
+  // a session alone (a borrowed tab, a link that carried the code) approves nothing
+  assert.deepEqual(await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code }, owner.secret), { status: 401, body: { error: 'bad-login' } });
+  assert.deepEqual(await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code, password: 'not it at all' }, owner.secret), { status: 401, body: { error: 'bad-login' } });
+  assert.deepEqual((await from(stood, paths.DEVICE_POLL_PATH, { device: started.device })).body, { pending: true }, 'and the code still waits');
+  // a code that is not waiting is said before any password is weighed: a guess at a code is no guess at the password
+  assert.deepEqual(await stood.call(paths.DEVICE_APPROVE_PATH, { code: 'ABCD-EFGH' }, owner.secret), { status: 404, body: { error: 'device-code' } });
+  // a guess at the password here is the sign-in's own allowance
+  for (let i = 2; i < LOGIN_MAX - 1; i++) assert.equal((await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code, password: `guess ${i} at it` }, owner.secret)).status, 401);
+  assert.equal((await stood.call(paths.DEVICE_APPROVE_PATH, { code: started.code, password: PASSWORD }, owner.secret)).status, 200, 'the last try the allowance holds');
+  assert.equal((await from(stood, paths.DEVICE_POLL_PATH, { device: started.device })).body.id, owner.id);
+
+  const guest = await stood.guest();
+  const again = (await from(stood, paths.DEVICE_START_PATH, {})).body;
+  assert.deepEqual(await stood.call(paths.DEVICE_APPROVE_PATH, { code: again.code }, guest.secret), { status: 400, body: { error: 'not-registered' } }, 'a guest has no password to prove');
+  assert.deepEqual((await from(stood, paths.DEVICE_POLL_PATH, { device: again.device })).body, { pending: true });
+});
+
+test('DEVICE a code with no approver on its row opens nothing', async () => {
+  const stood = await standService(DEVICES);
+  const owner = await stood.registered('Unsigned');
+  const started = (await from(stood, paths.DEVICE_START_PATH, {})).body;
+  // approved, and nothing says by what: no session stands behind it, and no link
+  stood.env.DB._raw.prepare('UPDATE auth_device_codes SET player_id = ?, approved_at = 1').run(owner.id);
+  assert.deepEqual(await from(stood, paths.DEVICE_POLL_PATH, { device: started.device }), { status: 410, body: { error: 'device-gone' } });
+  assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM sessions WHERE player_id = ?').get(owner.id).n, 1, 'only the one it registered with');
+});
+
+test('SWITCH an off door says so before anything is counted: no rate row is written for a feature that is off', async () => {
+  const stood = await standService();
+  const who = await stood.registered('Offdoor');
+  const raw = stood.env.DB._raw;
+  raw.prepare('DELETE FROM rate_limits').run();
+  const rows = () => raw.prepare('SELECT key FROM rate_limits ORDER BY key').all().map((row) => row.key);
+  const ip = { ip: '198.51.100.77' };
+  assert.deepEqual(await from(stood, paths.PASSKEY_LOGIN_START_PATH, {}, ip), { status: 404, body: { error: 'passkeys-off' } });
+  assert.deepEqual(await from(stood, paths.PASSKEY_LOGIN_FINISH_PATH, { id: 'x' }, ip), { status: 404, body: { error: 'passkeys-off' } });
+  assert.deepEqual(await from(stood, paths.DISCORD_LOGIN_START_PATH, { code: 'ABCD-EFGH' }, ip), { status: 404, body: { error: 'discord-off' } });
+  assert.deepEqual(await from(stood, paths.BANNED_PATH, { handle: 'Offdoor', password: PASSWORD }, ip), { status: 404, body: { error: 'appeals-off' } });
+  assert.deepEqual(await from(stood, paths.DEVICE_START_PATH, {}, ip), { status: 404, body: { error: 'device-off' } });
+  assert.equal((await stood.fetch(`https://accounts.invalid${paths.DISCORD_CALLBACK_PATH}?code=x&state=y`, { headers: { 'cf-connecting-ip': ip.ip } })).status, 404);
+  assert.deepEqual(rows(), [], 'the open doors');
+  for (const [path, body, word, status] of [
+    [paths.STANDING_PATH, {}, 'appeals-off', 404], [paths.APPEAL_PATH, { text: 'x'.repeat(40) }, 'appeals-off', 404], [paths.EXPORT_PATH, {}, 'site-closed', 503],
+    [paths.DELETE_PATH, { password: PASSWORD }, 'delete-off', 404], [paths.PUBLIC_CHARS_PATH, {}, 'site-closed', 503], [paths.GIFT_PATH, { code: 'AAAAA-AAAAA-AAAAA' }, 'gifts-off', 404],
+    [paths.PASSKEY_ADD_START_PATH, { password: PASSWORD }, 'passkeys-off', 404], [paths.DISCORD_LINK_START_PATH, { password: PASSWORD }, 'discord-off', 404],
+    [paths.DEVICE_LOOK_PATH, { code: 'ABCD-EFGH' }, 'device-off', 404], [paths.DEVICE_APPROVE_PATH, { code: 'ABCD-EFGH', password: PASSWORD }, 'device-off', 404],
+  ]) assert.deepEqual(await stood.call(path, body, who.secret), { status, body: { error: word } }, path);
+  assert.deepEqual(rows(), [], 'and the doors behind a session');
+  const config = siteConfig(stood.env);
+  assert.deepEqual(Object.keys(config), ['passkeys', 'device', 'appeals', 'deletion', 'discord', 'discordSignIn', 'gifts', 'push', 'pages', 'exportData']);
+  assert.deepEqual(Object.values(config), Array(10).fill(false), 'the features\' list says each is off');
+  assert.equal(siteConfig({ ...stood.env, ACCOUNT_EXPORT: 'on' }).exportData, true);
+});
+
+test('SWITCH the doors that only close something stay open with every switch off', async () => {
+  const stood = await standService();
+  const who = await stood.registered('Closer');
+  const other = (await stood.call('/v1/auth/login', { handle: 'Closer', password: PASSWORD })).body;
+  assert.deepEqual((await stood.call(paths.SESSION_CLOSE_PATH, { sessionId: other.sessionId }, who.secret)).body, { revoked: 1, self: false });
+  assert.deepEqual((await stood.call(paths.DISCORD_UNLINK_PATH, {}, who.secret)).body, { unlinked: 0 });
+  assert.deepEqual((await stood.call(paths.PASSKEY_REMOVE_PATH, { id: 'x' }, who.secret)).body, { removed: 0 });
+  assert.deepEqual((await stood.call(paths.DELETE_CANCEL_PATH, {}, who.secret)).body, { cancelled: 0 });
+});
+
+test('SWITCH a switch is on as the exact word, and one that is on with its needs unmet is off and says so once, by name', async (t) => {
+  const said = [];
+  t.mock.method(console, 'warn', (...words) => said.push(words.join(' ')));
+  _resetSwitchWarningsForTests();
+  for (const name of ['SITE_FEEDS', 'ACCOUNT_DELETE', 'ADMIT_PROOF', 'PASSWORD_BREACH', 'ACCOUNT_EXPORT']) {
+    assert.equal(switchOn({ [name]: 'on' }, name), true, name);
+    for (const value of ['ON', 'On', 'true', '1', ' on']) assert.equal(switchOn({ [name]: value }, name), false, `${name} = ${value}`);
+  }
+  assert.equal(said.length, 5, 'one line a switch, however often it is read');
+  assert.match(said[0], /SITE_FEEDS reads as off/);
+  assert.equal(switchOn({ SITE_FEEDS: 'off' }, 'SITE_FEEDS') || switchOn({}, 'SITE_FEEDS') || switchOn({ SITE_FEEDS: '' }, 'SITE_FEEDS'), false);
+  assert.equal(said.length, 5, 'off, unset and empty are plain off: nothing to say');
+  assert.equal(proofOn({ ADMIT_PROOF: 'ON', IDENTITY_PRIVATE_KEY: 'x' }), false);
+
+  _resetSwitchWarningsForTests();
+  said.length = 0;
+  const secret = 'the-secret-itself-0123456789';
+  const cases = [
+    ['ADMIT_PROOF', () => proofOn({ ADMIT_PROOF: 'on' })],
+    ['DISCORD_LINK', () => discordLinkOn({ DISCORD_LINK: 'on', DISCORD_CLIENT_ID: '1234567890123', DISCORD_CLIENT_SECRET: secret, SITE_URL: 'http://plain.example' })],
+    ['DISCORD_SIGN_IN', () => discordSignInOn({ DISCORD_SIGN_IN: 'on', DISCORD_LINK: 'on', DISCORD_CLIENT_ID: '1234567890123', DISCORD_CLIENT_SECRET: secret, SITE_URL: 'https://site.example' })],
+    ['DISCORD_NEWS', () => discordNewsOn({ DISCORD_NEWS: 'on', DISCORD_BOT_TOKEN: secret })],
+    ['DISCORD_EVENTS', () => discordEventsOn({ DISCORD_EVENTS: 'on' })],
+    ['APPEALS_DISCORD', () => appealsToldOn({ APPEALS_DISCORD: 'on' })],
+    ['WEB_PUSH', () => pushOn({ WEB_PUSH: 'on', VAPID_PUBLIC_KEY: 'AAAA', VAPID_PRIVATE_KEY: secret })],
+    ['PASSKEY_ORIGINS', () => !!passkeySite({ PASSKEY_RP_ID: 'example.test' })],
+    ['PASSKEY_RP_ID', () => !!passkeySite({ PASSKEY_RP_ID: 'https://example.test', PASSKEY_ORIGINS: 'https://example.test' })],
+  ];
+  for (const [name, read] of cases) {
+    assert.equal(read(), false, name);
+    assert.equal(read(), false, name);
+  }
+  assert.equal(said.length, cases.length, 'each said once an isolate');
+  for (const [i, [name]] of cases.entries()) assert.match(said[i], new RegExp(`^\\[site\\] ${name} reads as off: `), name);
+  assert.equal(said.join('\n').includes(secret), false, 'a line names a setting and never what one holds');
+  switchWarning('SITE_URL', 'x');
+  switchWarning('SITE_URL', 'y');
+  assert.equal(said.length, cases.length + 1);
+
+  // the two halves of the push key, each well made, of two different pairs: off, and said
+  _resetSwitchWarningsForTests();
+  said.length = 0;
+  const half = async () => {
+    const pair = await subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    return { pub: Buffer.from(await subtle.exportKey('raw', pair.publicKey)).toString('base64url'), priv: (await subtle.exportKey('jwk', pair.privateKey)).d };
+  };
+  const [one, two] = [await half(), await half()];
+  const crossed = { WEB_PUSH: 'on', VAPID_PUBLIC_KEY: one.pub, VAPID_PRIVATE_KEY: two.priv };
+  assert.equal(pushOn(crossed), true, 'each half is of the right size');
+  assert.equal(await pushKeyPaired(crossed, subtle), false);
+  assert.equal(await pushKeyPaired(crossed, subtle), false);
+  assert.equal(await pushKeyPaired({ WEB_PUSH: 'on', VAPID_PUBLIC_KEY: one.pub, VAPID_PRIVATE_KEY: one.priv }, subtle), true);
+  assert.deepEqual(said.map((line) => line.slice(0, 32)), ['[site] WEB_PUSH reads as off: VA']);
+  const stood = await standService(crossed);
+  const who = await stood.registered('Crossed');
+  assert.deepEqual((await stood.call(paths.PUSH_PATH, {}, who.secret)).body, { on: false, key: null, count: 0 }, 'and the account\'s door says push is off');
+});
+
+test('SWITCH passkeys read as off unless the site\'s name is a bare host and each origin is https, a host and perhaps a port', () => {
+  const site = (id, origins) => passkeySite({ PASSKEY_RP_ID: id, PASSKEY_ORIGINS: origins });
+  assert.deepEqual(site('Example.Test', 'https://Example.test, https://www.example.test:8443'), { id: 'example.test', origins: ['https://example.test', 'https://www.example.test:8443'] });
+  for (const origins of ['https://example.test/', 'https://example.test/account', 'http://example.test', 'example.test', 'https://example.test,https://www.example.test/', 'https://example.test?x=1', 'https://'])
+    assert.equal(site('example.test', origins), null, origins);
+  for (const id of ['https://example.test', 'example.test/', 'example.test:443', 'exa mple.test', '.example.test'])
+    assert.equal(site(id, 'https://example.test'), null, id);
+  assert.equal(siteConfig({ PASSKEY_RP_ID: 'example.test', PASSKEY_ORIGINS: 'https://example.test/' }).passkeys, false, 'and the features\' list says so');
+});
+
+test('LIMIT an address is counted by its block on every site door: a host roaming its own /64 is one caller', async () => {
+  const stood = await standService({ SITE_FEEDS: 'on', ...DEVICES, ...PROVING });
+  const get = (path, ip) => stood.fetch(`https://accounts.invalid${path}`, { headers: { 'cf-connecting-ip': ip } }).then((res) => res.status);
+  const roam = (i) => `2001:db8:1:2::${(i + 1).toString(16)}`;
+  // the public reads, counted in memory
+  for (const path of [paths.SITE_NEWS_PATH, paths.SITE_HALLS_PATH]) {
+    for (let i = 0; i < SITE_READS_MAX; i++) assert.equal(await get(path, roam(i)), 200, `${path} ${i}`);
+    assert.equal(await get(path, roam(SITE_READS_MAX)), 429, `${path}: a new address of the same block is the same caller`);
+    assert.equal(await get(path, '2001:db8:1:3::1'), 200, 'another block is not held');
+  }
+  // the proof's challenges
+  for (let i = 0; i < SITE_ASKS_MAX; i++) assert.equal((await from(stood, paths.PROOF_PATH, {}, { ip: roam(i) })).status, 200);
+  assert.equal((await from(stood, paths.PROOF_PATH, {}, { ip: roam(SITE_ASKS_MAX) })).status, 429);
+  // the doors that write, counted in the database: one row for the block, none for its addresses
+  for (let i = 0; i < 5; i++) assert.equal((await from(stood, paths.DEVICE_START_PATH, {}, { ip: roam(i) })).status, 200);
+  const keys = stood.env.DB._raw.prepare("SELECT key, count FROM rate_limits WHERE key LIKE 'ip:2001%'").all().map((row) => [row.key, row.count]);
+  assert.deepEqual(keys, [['ip:2001:db8:1:2::/64', 5]]);
+});
+
+test('CLOCK a part of the site\'s firing that fails is logged, the rest still run, and the firing is recorded as failed', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const stood = await standService({ SITE_FEEDS: 'on', ...DEVICES });
+  _resetSiteClockForTests();
+  const real = stood.env.DB.prepare.bind(stood.env.DB);
+  // the status row's write fails; the device codes' sweep, a later part, must still run
+  const ran = [];
+  stood.env.DB.prepare = (sql) => {
+    if (sql.startsWith('INSERT OR IGNORE INTO site_status')) throw new Error('D1_ERROR: the row was not written');
+    if (sql.startsWith('DELETE FROM auth_device_codes')) ran.push('swept');
+    return real(sql);
+  };
+  const ctx = { db: stood.env.DB, nowS: 1_800_000_000, budget: () => true, subtle };
+  await assert.rejects(siteTick(ctx, stood.env, 50), /1 of the site firing's \d+ parts failed/);
+  assert.deepEqual(ran, ['swept'], 'the part after the one that failed ran');
+  _resetSiteClockForTests();
+  const fired = await runCron(stood.env, { cron: CRON_SITE, nowS: 1_800_000_000 });
+  assert.deepEqual(fired.map((job) => [job.name, job.ok]), [['site', false]], 'the schedule\'s own record says the firing failed');
+  stood.env.DB.prepare = real;
+  _resetSiteClockForTests();
+  assert.equal((await runCron(stood.env, { cron: CRON_SITE, nowS: 1_800_000_300 }))[0].ok, true, 'and the next one, that it went well');
 });
 
 test('SEAL the clock lays the secret over old hashes a page a firing, then stops', async () => {

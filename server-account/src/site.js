@@ -10,12 +10,12 @@ import {
 } from '../../src/net/sitePaths.js';
 import { overRate, overAccountRate } from './accounts.js';
 import { siteFeedDoor, siteStatusMinute, sweepSiteStatus, siteFeedsOn, SITE_READS_MAX } from './siteFeeds.js';
-import { mintChallenge, sweepProofs, proofOn } from './proofDoor.js';
+import { mintChallenge, sweepProofs, proofOn, addressBlock } from './proofDoor.js';
 import { deviceStart, devicePoll, deviceLook, deviceApprove, sweepDeviceCodes, deviceOn } from './deviceSignIn.js';
 import { passkeysOf, passkeyAddStart, passkeyAddFinish, passkeyRemove, passkeyLoginStart, passkeyLoginFinish, sweepPasskeyChallenges, passkeySite } from './passkeys.js';
 import { sealUnsealedRows, currentPepperKid, usePeppers } from './passwordPepper.js';
 import { standingOf, fileAppeal, tellAppeals, appealsOn, bannedDoor } from './appeals.js';
-import { exportAccount } from './accountExport.js';
+import { exportAccount, exportOn } from './accountExport.js';
 import { requestErase, cancelErase, eraseStep, eraseOn } from './accountErase.js';
 import {
   discordLinkOf, discordLinkStart, discordLinkFinish, discordLoginStart, discordLoginFinish, discordCallback, discordUnlink, discordLinkOn, discordSignInOn, setLinkedRole,
@@ -25,11 +25,13 @@ import { siteHalls, publicCharacter, publicCharsOf, setPublicChar, shareCardSvg,
 import { redeemGift, giftsOn } from './giftCodes.js';
 import { GIFT_STATUS } from './siteRoutes.js';
 import { pushDoor, pushAppealsStep, pushOn } from './webPush.js';
+import { switchOn, switchWarning } from './siteSwitches.js';
 
 /** What a refusal word answers as; a word not here is a 400. */
 export const SITE_STATUS = Object.freeze({
   rate: 429, 'bad-login': 401, 'bad-passkey': 401, banned: 403, 'passkeys-off': 404, 'device-off': 404, 'device-code': 404, 'device-gone': 410,
   'not-found': 404, method: 405, frozen: 403, 'appeals-off': 404, 'delete-off': 404, 'appeal-none': 409, 'appeal-open': 409, 'appeal-answered': 409, 'delete-guild': 409, 'not-banned': 409, 'discord-off': 404, 'discord-taken': 409, 'no-page': 404, 'site-closed': 503, 'aurum-closed': 409,
+  'push-full': 409,
   ...GIFT_STATUS,
   server: 500,
 });
@@ -48,7 +50,10 @@ export const SITE_CONFIG_KEPT_S = 300;
  * configuration alone: it asks the database nothing. @param {any} env
  */
 export function siteConfig(env) {
-  return { passkeys: !!passkeySite(env), device: deviceOn(env), appeals: appealsOn(env), deletion: eraseOn(env), discord: discordLinkOn(env), discordSignIn: discordSignInOn(env), gifts: giftsOn(env), push: pushOn(env), pages: siteFeedsOn(env) };
+  return {
+    passkeys: !!passkeySite(env), device: deviceOn(env), appeals: appealsOn(env), deletion: eraseOn(env), discord: discordLinkOn(env), discordSignIn: discordSignInOn(env),
+    gifts: giftsOn(env), push: pushOn(env), pages: siteFeedsOn(env), exportData: exportOn(env),
+  };
 }
 
 /** @typedef {{ body?: any, maxAge?: number, error?: string, status?: number, said?: any, redirect?: string, svg?: string }} SiteAnswer */
@@ -64,17 +69,19 @@ function answered(said) {
 
 /**
  * A DOOR THAT TAKES NO SESSION. Answers `{ body, maxAge }` (`maxAge` the seconds a browser may keep it, 0 for
- * never), or `{ error, status, said }`. A door that writes is counted in the database, one bucket an address.
- * `query` is the address's own, and `origin` the service's, for the door a browser is sent back to.
+ * never), or `{ error, status, said }`. A door that writes is counted in the database, one bucket an address block
+ * (`addressBlock`: a host that roams its own IPv6 /64 is one caller). A door whose switch is off says so before
+ * anything is counted. `query` is the address's own, and `origin` the service's, for the door a browser comes back to.
  * @param {any} ctx @param {any} env @param {string} path @param {{ method: string, address: string, body?: any, query?: Record<string, string>, origin?: string }} req
  * @returns {Promise<SiteAnswer>}
  */
 export async function siteOpenDoor(ctx, env, path, req) {
   if (path === SITE_NEWS_PATH || path === SITE_STATUS_PATH) return siteFeedDoor(ctx, env, path, req);
+  const block = addressBlock(req.address);
   if (path === SITE_HALLS_PATH || path === SITE_CHARACTER_PATH || path === SITE_CARD_PATH) {
     if (req.method !== 'GET') return answered({ error: 'method' });
     if (!siteFeedsOn(env)) return answered({ error: 'site-closed' });
-    if (overAccountRate(`site:read:${req.address}`, ctx.nowS, SITE_READS_MAX, 60)) return answered({ error: 'rate' });
+    if (overAccountRate(`site:read:${block}`, ctx.nowS, SITE_READS_MAX, 60)) return answered({ error: 'rate' });
     if (path === SITE_HALLS_PATH) return { body: await siteHalls(ctx), maxAge: HALLS_KEPT_S };
     const who = await publicCharacter(ctx, req.query?.id);
     if (!who) return answered({ error: 'no-page' });
@@ -82,20 +89,25 @@ export async function siteOpenDoor(ctx, env, path, req) {
   }
   if (path === DISCORD_CALLBACK_PATH) {
     if (req.method !== 'GET') return answered({ error: 'method' });
-    if (overAccountRate(`site:${path}:${req.address}`, ctx.nowS, SITE_ASKS_MAX, 60)) return answered({ error: 'rate' });
+    if (!discordLinkOn(env)) return answered({ error: 'discord-off' });
+    // Each callback asks Discord with the application's secret, so it is counted where every isolate sees the count.
+    if (overAccountRate(`site:${path}:${block}`, ctx.nowS, SITE_ASKS_MAX, 60) || (await overRate(ctx, `ip:${block}`, 60))) return answered({ error: 'rate' });
     return answered(await discordCallback(ctx, env, req.query ?? {}, req.origin ?? ''));
   }
   if (path === SITE_CONFIG_PATH) return req.method === 'GET' ? { body: siteConfig(env), maxAge: SITE_CONFIG_KEPT_S } : answered({ error: 'method' });
   if (req.method !== 'POST') return answered({ error: 'method' });
   const body = req.body ?? {};
   if ((path === DEVICE_START_PATH || path === DEVICE_POLL_PATH) && !deviceOn(env)) return answered({ error: 'device-off' });
+  if ((path === PASSKEY_LOGIN_START_PATH || path === PASSKEY_LOGIN_FINISH_PATH) && !passkeySite(env)) return answered({ error: 'passkeys-off' });
+  if (path === BANNED_PATH && !appealsOn(env)) return answered({ error: 'appeals-off' });
+  if (path === DISCORD_LOGIN_START_PATH && !discordSignInOn(env)) return answered({ error: 'discord-off' });
   if (path === PROOF_PATH || path === DEVICE_POLL_PATH) {
-    if (overAccountRate(`site:${path}:${req.address}`, ctx.nowS, SITE_ASKS_MAX, 60)) return answered({ error: 'rate' });
+    if (overAccountRate(`site:${path}:${block}`, ctx.nowS, SITE_ASKS_MAX, 60)) return answered({ error: 'rate' });
     if (path === PROOF_PATH) return answered(await mintChallenge(ctx, env, req.address));
     // a poll that carries a ticket is the end of a sign-in with Discord
     return answered(body.ticket === undefined ? await devicePoll(ctx, body) : await discordLoginFinish(ctx, env, body));
   }
-  if (await overRate(ctx, `ip:${req.address}`, 60)) return answered({ error: 'rate' });
+  if (await overRate(ctx, `ip:${block}`, 60)) return answered({ error: 'rate' });
   if (path === DEVICE_START_PATH) return answered(await deviceStart(ctx, body));
   if (path === PASSKEY_LOGIN_START_PATH) return answered(await passkeyLoginStart(ctx, env));
   if (path === PASSKEY_LOGIN_FINISH_PATH) return answered(await passkeyLoginFinish(ctx, env, body));
@@ -122,7 +134,10 @@ export async function siteSessionDoor(ctx, env, path, req) {
     if (await overRate(ctx, `devc:${player.id}`, DEVICE_TRIES_MAX, DEVICE_TRIES_WINDOW_S)) return answered({ error: 'rate' });
     return answered(path === DEVICE_LOOK_PATH ? await deviceLook(ctx, body) : await deviceApprove(ctx, req.who, body));
   }
-  if (path === PUBLIC_CHARS_PATH) return answered(body.character === undefined ? await publicCharsOf(ctx, player) : await setPublicChar(ctx, player, body));
+  if (path === PUBLIC_CHARS_PATH) {
+    if (!siteFeedsOn(env)) return answered({ error: 'site-closed' });
+    return answered(body.character === undefined ? await publicCharsOf(ctx, player) : await setPublicChar(ctx, player, body));
+  }
   if (path === GIFT_PATH) return answered(await redeemGift(ctx, env, player, body));
   if (path === PUSH_PATH) return answered(await pushDoor(ctx, env, player, body));
   if (path === DISCORD_LINK_PATH) return answered(body.ticket === undefined ? await discordLinkOf(ctx, env, player) : await discordLinkFinish(ctx, env, player, body));
@@ -130,7 +145,7 @@ export async function siteSessionDoor(ctx, env, path, req) {
   if (path === DISCORD_UNLINK_PATH) return answered(await discordUnlink(ctx, env, player));
   if (path === STANDING_PATH) return answered(await standingOf(ctx, env, player));
   if (path === APPEAL_PATH) return answered(await fileAppeal(ctx, env, player, body));
-  if (path === EXPORT_PATH) return answered(await exportAccount(ctx, player));
+  if (path === EXPORT_PATH) return answered(await exportAccount(ctx, env, player));
   if (path === DELETE_PATH) return answered(await requestErase(ctx, env, req.who, body));
   if (path === DELETE_CANCEL_PATH) return answered(await cancelErase(ctx, player));
   if (path === SESSION_CLOSE_PATH) {
@@ -141,26 +156,81 @@ export async function siteSessionDoor(ctx, env, path, req) {
   return answered({ error: 'not-found' });
 }
 
+/** A way in an account holds beside its password, as the table and column that name the account. */
+const WAYS_IN = Object.freeze([
+  ['passkeys', 'player_id'],
+  ['passkey_challenges', 'player_id'],
+  ['auth_device_codes', 'player_id'],
+  ['push_subs', 'player_id'],
+]);
+
 /**
- * AFTER A RECOVERY. A recovery is how an owner takes an account back, so what its taker could have left to come
- * back in by goes: the passkeys and the Discord link. Then every session but the recovery's own is closed once
- * more, for one that slipped in while those went. The second sign-out runs only while the recovery's session stands.
- * @param {any} ctx @param {any} env @param {{ id: string, sessionId: string }} recovered @param {any} [fetchFn]
+ * WHAT A RECOVERY TAKES WITH THE OLD PASSWORD. A recovery is how an owner takes an account back, so what its taker
+ * could have left to come back in by goes: the passkeys, the Discord link, an approved device code, the browsers it
+ * is told on. `statements` are for the recovery's own batch (accounts.js `recover`), each written only on the row
+ * that batch gave its new password, so the ways in go with the old password or not at all. `took` is handed what
+ * they answered, and `discordId` is then the Discord account the link named, for its role.
+ * @param {any} db
  */
-export async function siteAfterRecover(ctx, env, recovered, fetchFn = (/** @type {string} */ url, /** @type {any} */ init) => globalThis.fetch(url, init)) {
-  const { db } = ctx;
-  // The recovery itself is done and its answer carries the owner's new codes: a failure here is logged, never thrown.
+export function recoveryClearing(db) {
+  /** @type {string|null} */
+  let linked = null;
+  const stands = 'EXISTS (SELECT 1 FROM players WHERE id = ?1 AND password = ?2)';
+  return {
+    statements: (/** @type {string} */ id, /** @type {string} */ hash) => [
+      db.prepare(`DELETE FROM discord_links WHERE player_id = ?1 AND ${stands} RETURNING discord_id`).bind(id, hash),
+      ...WAYS_IN.map(([table, column]) => db.prepare(`DELETE FROM ${table} WHERE ${column} = ?1 AND ${stands}`).bind(id, hash)),
+    ],
+    took: (/** @type {any[]} */ results) => {
+      linked = results?.[0]?.results?.[0]?.discord_id ?? null;
+    },
+    discordId: () => linked,
+  };
+}
+
+/**
+ * AFTER A RECOVERY: the linked member's role is taken back from the Discord account the recovery unlinked. The
+ * recovery is done and its answer carries the owner's new codes, so a failure here is logged and never thrown.
+ * @param {any} env @param {string|null} discordId @param {any} [fetchFn]
+ */
+export async function siteAfterRecover(env, discordId, fetchFn = (/** @type {string} */ url, /** @type {any} */ init) => globalThis.fetch(url, init)) {
+  if (!discordId) return;
   try {
-    const link = await db.prepare('SELECT discord_id FROM discord_links WHERE player_id = ?').bind(recovered.id).first();
-    await db.batch([
-      db.prepare('DELETE FROM passkeys WHERE player_id = ?').bind(recovered.id),
-      db.prepare('DELETE FROM passkey_challenges WHERE player_id = ?').bind(recovered.id),
-      db.prepare('DELETE FROM discord_links WHERE player_id = ?').bind(recovered.id),
-      db.prepare('DELETE FROM sessions WHERE player_id = ?1 AND id != ?2 AND EXISTS (SELECT 1 FROM sessions WHERE id = ?2 AND player_id = ?1)').bind(recovered.id, recovered.sessionId),
-    ]);
-    if (link?.discord_id) await setLinkedRole(env, fetchFn, link.discord_id, false);
+    await setLinkedRole(env, fetchFn, discordId, false);
   } catch (err) {
-    console.error('[site] what a recovery leaves behind was not cleared', /** @type {any} */ (err)?.message ?? err);
+    console.error('[site] the linked role was not taken back after a recovery', /** @type {any} */ (err)?.message ?? err);
+  }
+}
+
+/**
+ * AFTER A REGISTRATION. A guest's row becomes a named account in place, so nothing made on the row while it was a
+ * guest's may open the account: every way in but the new password goes, and the role of a link that went with them.
+ * A guest adds none of these, so this finds rows only where one was left by other means. Never thrown.
+ * @param {{ db: any }} ctx @param {any} env @param {string} id @param {any} [fetchFn]
+ */
+export async function siteAfterRegister(ctx, env, id, fetchFn = (/** @type {string} */ url, /** @type {any} */ init) => globalThis.fetch(url, init)) {
+  const { db } = ctx;
+  try {
+    const [link] = await db.batch([
+      db.prepare('DELETE FROM discord_links WHERE player_id = ? RETURNING discord_id').bind(id),
+      ...WAYS_IN.map(([table, column]) => db.prepare(`DELETE FROM ${table} WHERE ${column} = ?`).bind(id)),
+    ]);
+    const linked = link?.results?.[0]?.discord_id;
+    if (linked) await setLinkedRole(env, fetchFn, linked, false);
+  } catch (err) {
+    console.error('[site] what a guest\'s row held was not cleared at its registration', /** @type {any} */ (err)?.message ?? err);
+  }
+}
+
+/**
+ * AFTER SIGNING OUT EVERYWHERE. A browser the account is told on is a device too: its subscription goes with the
+ * sessions. Never thrown: the sign-out is done. @param {{ db: any }} ctx @param {string} id
+ */
+export async function siteAfterSignOutAll(ctx, id) {
+  try {
+    await ctx.db.prepare('DELETE FROM push_subs WHERE player_id = ?').bind(id).run();
+  } catch (err) {
+    console.error('[site] the push subscriptions were not cleared at a sign-out everywhere', /** @type {any} */ (err)?.message ?? err);
   }
 }
 
@@ -182,10 +252,13 @@ export function _resetSiteClockForTests() {
  * until the secret changes. @param {any} ctx @param {any} env
  */
 export async function sealStep(ctx, env) {
-  if (env?.PASSWORD_PEPPER_SEAL !== 'on') return 0;
+  if (!switchOn(env, 'PASSWORD_PEPPER_SEAL')) return 0;
   usePeppers(env);
   const kid = currentPepperKid();
-  if (!kid) return 0;
+  if (!kid) {
+    switchWarning('PASSWORD_PEPPER_SEAL', 'there is no PASSWORD_PEPPER secret to seal under');
+    return 0;
+  }
   const row = await ctx.db.prepare('SELECT value FROM site_state WHERE name = ?').bind(SEAL_STATE).first();
   let state = { kid, cursor: 0, done: false };
   try {
@@ -215,8 +288,10 @@ async function sweepAll(/** @type {() => Promise<number>} */ sweep, /** @type {n
 }
 
 /**
- * ONE FIRING OF THE SITE'S SCHEDULE: each part bounded, none stopping the next, and the sweeps once an hour.
- * Answers what moved. @param {{ db: any, nowS: number, budget: () => boolean, subtle?: SubtleCrypto }} ctx @param {any} env @param {number} page
+ * ONE FIRING OF THE SITE'S SCHEDULE: each part bounded, none stopping the next, and the sweeps about once an hour,
+ * for each running copy of the service. Answers what moved. A part that fails is logged and the rest still run;
+ * then the firing throws once, naming how many failed, so the schedule's own record says it did not go well.
+ * @param {{ db: any, nowS: number, budget: () => boolean, subtle?: SubtleCrypto }} ctx @param {any} env @param {number} page
  */
 export async function siteTick(ctx, env, page) {
   let moved = 0;
@@ -234,13 +309,16 @@ export async function siteTick(ctx, env, page) {
       return 0;
     });
   }
+  let failed = 0;
   for (const part of parts) {
     if (!ctx.budget()) break;
     try {
       moved += Number(await part()) || 0;
     } catch (err) {
+      failed += 1;
       console.warn('[site] a part of the firing failed', /** @type {any} */ (err)?.message ?? err);
     }
   }
+  if (failed) throw new Error(`${failed} of the site firing's ${parts.length} parts failed (${moved} moved)`);
   return moved;
 }

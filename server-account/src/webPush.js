@@ -5,6 +5,7 @@
 // sends to the push services browsers use.
 import { toBase64Url, fromBase64Url } from './siteKeys.js';
 import { siteUrl } from './discordSite.js';
+import { switchOn, switchWarning } from './siteSwitches.js';
 
 /** The push services a subscription may name. A subscription is a web address a browser hands over; the service posts to no other. */
 export const PUSH_HOSTS = Object.freeze(['fcm.googleapis.com', 'updates.push.services.mozilla.com', 'web.push.apple.com']);
@@ -17,6 +18,8 @@ export const PUSH_TTL_S = 86400;
 export const VAPID_TOKEN_S = 12 * 3600;
 /** A send's wait, ms. */
 export const PUSH_WAIT_MS = 8000;
+/** The sends in a row a push service may fail for one browser before its subscription is forgotten. */
+export const PUSH_FAILS_MAX = 5;
 
 const utf8 = (/** @type {string} */ text) => new TextEncoder().encode(text);
 const joined = (/** @type {Uint8Array[]} */ ...parts) => {
@@ -29,8 +32,33 @@ const joined = (/** @type {Uint8Array[]} */ ...parts) => {
   return out;
 };
 
-/** Whether the service sends pushes: the `WEB_PUSH` switch, and the two halves of its key. @param {any} env */
-export const pushOn = (env) => env?.WEB_PUSH === 'on' && fromBase64Url(env?.VAPID_PUBLIC_KEY, 100)?.length === 65 && fromBase64Url(env?.VAPID_PRIVATE_KEY, 60)?.length === 32;
+/** Whether the service sends pushes: the `WEB_PUSH` switch, and the two halves of its key, each of its own size. @param {any} env */
+export function pushOn(env) {
+  if (!switchOn(env, 'WEB_PUSH')) return false;
+  if (fromBase64Url(env?.VAPID_PUBLIC_KEY, 100)?.length === 65 && fromBase64Url(env?.VAPID_PRIVATE_KEY, 60)?.length === 32) return true;
+  switchWarning('WEB_PUSH', 'it needs VAPID_PUBLIC_KEY (65 bytes, base64url) and the VAPID_PRIVATE_KEY secret (32 bytes, base64url)');
+  return false;
+}
+
+/** The last pair of halves that was tried, and whether they are one pair. */
+let tried = { halves: '', paired: Promise.resolve(false) };
+
+/**
+ * Whether the two halves of the key are one pair, tried once for the halves an isolate holds. Each half can be well
+ * made and still be half of another pair; a token signed with such a key is refused by every push service.
+ * @param {any} env @param {SubtleCrypto} subtle @returns {Promise<boolean>}
+ */
+export function pushKeyPaired(env, subtle) {
+  if (!pushOn(env)) return Promise.resolve(false);
+  const halves = `${env.VAPID_PUBLIC_KEY}.${env.VAPID_PRIVATE_KEY}`;
+  if (tried.halves === halves) return tried.paired;
+  const paired = vapidToken(env, 'https://push.invalid', 0, subtle).then((token) => {
+    if (!token) switchWarning('WEB_PUSH', 'VAPID_PUBLIC_KEY is not the public half of the VAPID_PRIVATE_KEY secret');
+    return !!token;
+  });
+  tried = { halves, paired };
+  return paired;
+}
 
 /** Whether an address is a push service's. @param {unknown} endpoint */
 export function pushEndpointOk(endpoint) {
@@ -123,12 +151,13 @@ const hashOf = async (/** @type {SubtleCrypto} */ subtle, /** @type {string} */ 
 
 /**
  * An account's push door: with nothing, whether push is on, the key a browser subscribes with, and how many of its
- * browsers are subscribed; with `sub`, a browser's subscription kept; with `remove`, one forgotten.
+ * browsers are subscribed; with `sub`, a browser's subscription kept; with `remove`, one forgotten. An account that
+ * already holds PUSH_SUBS_MAX is answered `push-full` for one more: nothing was kept, and the answer says so.
  * @param {any} ctx @param {any} env @param {any} player @param {{ sub?: any, remove?: unknown }} body
  */
 export async function pushDoor(ctx, env, player, body) {
   const { db, nowS, subtle } = ctx;
-  if (!pushOn(env)) return { on: false, key: null, count: 0 };
+  if (!(await pushKeyPaired(env, subtle))) return { on: false, key: null, count: 0 };
   if (typeof body?.remove === 'string') {
     await db.prepare('DELETE FROM push_subs WHERE endpoint_hash = ? AND player_id = ?').bind(await hashOf(subtle, body.remove), player.id).run();
   } else if (body?.sub) {
@@ -136,45 +165,59 @@ export async function pushDoor(ctx, env, player, body) {
     const point = fromBase64Url(keys?.p256dh, 100);
     const auth = fromBase64Url(keys?.auth, 40);
     if (!pushEndpointOk(endpoint) || point?.length !== 65 || !auth || auth.length < 16) return { error: 'push-sub' };
-    await db
+    // a browser the account already keeps is kept again whatever the count; a new one only while it has room
+    const kept = await db
       .prepare(
         `INSERT INTO push_subs (endpoint_hash, player_id, endpoint, p256dh, auth, made_at) SELECT ?1, ?2, ?3, ?4, ?5, ?6
-         WHERE (SELECT COUNT(*) FROM push_subs WHERE player_id = ?2) < ?7
+         WHERE (SELECT COUNT(*) FROM push_subs WHERE player_id = ?2) < ?7 OR EXISTS (SELECT 1 FROM push_subs WHERE endpoint_hash = ?1 AND player_id = ?2)
          ON CONFLICT(endpoint_hash) DO UPDATE SET player_id = ?2, p256dh = ?4, auth = ?5, fails = 0`,
       )
       .bind(await hashOf(subtle, endpoint), player.id, endpoint, keys.p256dh, keys.auth, nowS, PUSH_SUBS_MAX)
       .run();
+    if (!kept?.meta?.changes) return { error: 'push-full' };
   }
   const held = await db.prepare('SELECT COUNT(*) AS n FROM push_subs WHERE player_id = ?').bind(player.id).first();
   return { on: true, key: String(env.VAPID_PUBLIC_KEY), count: Number(held?.n ?? 0) };
 }
 
 /**
- * Tell one account's browsers. A subscription its push service says is gone is deleted. Answers how many were told.
+ * Tell one account's browsers. A subscription its push service says is gone is deleted. One a send fails for is
+ * counted, and deleted at PUSH_FAILS_MAX fails in a row; a send that gets through starts its count again. A push
+ * service that refuses the service's own token (401, 403) says nothing of the browser, and counts against none.
+ * Answers how many were told.
  * @param {any} ctx @param {any} env @param {string} playerId @param {object} message @param {any} [fetchFn]
  */
 export async function pushToAccount(ctx, env, playerId, message, fetchFn) {
-  const subs = (await ctx.db.prepare('SELECT endpoint_hash, endpoint, p256dh, auth FROM push_subs WHERE player_id = ? LIMIT ?').bind(playerId, PUSH_SUBS_MAX).all())?.results ?? [];
+  const { db } = ctx;
+  const subs = (await db.prepare('SELECT endpoint_hash, endpoint, p256dh, auth, fails FROM push_subs WHERE player_id = ? LIMIT ?').bind(playerId, PUSH_SUBS_MAX).all())?.results ?? [];
   let told = 0;
   for (const sub of subs) {
     const status = await sendPush(env, sub, message, { subtle: ctx.subtle ?? crypto.subtle, nowS: ctx.nowS, ...(fetchFn ? { fetchFn } : {}) });
-    if (status === 404 || status === 410) await ctx.db.prepare('DELETE FROM push_subs WHERE endpoint_hash = ?').bind(sub.endpoint_hash).run();
-    else if (status >= 200 && status < 300) told += 1;
+    const sent = status >= 200 && status < 300;
+    const before = Number(sub.fails) || 0;
+    let fails = before;
+    if (sent) fails = 0;
+    else if (status !== 401 && status !== 403) fails += 1;
+    if (sent) told += 1;
+    if (status === 404 || status === 410 || fails >= PUSH_FAILS_MAX) await db.prepare('DELETE FROM push_subs WHERE endpoint_hash = ?').bind(sub.endpoint_hash).run();
+    else if (fails !== before) await db.prepare('UPDATE push_subs SET fails = ? WHERE endpoint_hash = ?').bind(fails, sub.endpoint_hash).run();
   }
   return told;
 }
 
 /**
- * The clock's step: an appeal that was answered is told to its account's browsers, once, a few a firing.
- * @param {any} ctx @param {any} env @param {any} [fetchFn]
+ * The clock's step: an appeal that was answered is told to its account's browsers, once, a few a firing. Each appeal
+ * is claimed before anything is sent, in a write only one firing wins, so a firing that runs long and the next one
+ * never both tell of it. @param {any} ctx @param {any} env @param {any} [fetchFn]
  */
 export async function pushAppealsStep(ctx, env, fetchFn) {
-  if (!pushOn(env)) return 0;
+  if (!(await pushKeyPaired(env, ctx.subtle ?? crypto.subtle))) return 0;
   const rows = (await ctx.db.prepare('SELECT id, player_id FROM appeals WHERE pushed = 0 AND answered_at IS NOT NULL ORDER BY answered_at LIMIT ?').bind(PUSH_A_STEP).all())?.results ?? [];
   let told = 0;
   for (const row of rows) {
+    const claimed = await ctx.db.prepare('UPDATE appeals SET pushed = 1 WHERE id = ? AND pushed = 0').bind(row.id).run();
+    if (!claimed?.meta?.changes) continue;
     told += await pushToAccount(ctx, env, row.player_id, { kind: 'appeal-answered', url: `${siteUrl(env) ?? ''}/account/#privacy` }, fetchFn);
-    await ctx.db.prepare('UPDATE appeals SET pushed = 1 WHERE id = ?').bind(row.id).run();
   }
   return told;
 }

@@ -10,81 +10,146 @@
   <!--site:top-->
   <main id="main">
     <header class="mast">
-      <h1 data-t="support.head"></h1>
-      <div class="rule"><i class="gem"></i></div>
-      <p data-t="support.lede"></p>
+      <img class="mast-art" data-art="mast-support" />
+      <div class="wrap mast-in">
+        <p class="eyebrow" data-glyph="ask"><span data-t="shell.brand"></span></p>
+        <h1 data-t="support.head"></h1>
+        <p class="lede" data-t="support.lede"></p>
+      </div>
     </header>
-
-    <section class="win" id="help" aria-labelledby="help-h">
-      <h2 class="win-head" id="help-h" data-t="support.helpHead"></h2>
-      <div class="grid c3">
-        <div class="panel">
-          <h3 data-t="support.guide"></h3>
-          <p data-t="support.guideText"></p>
-          <p><a class="btn small" data-to="guide" data-t="support.guideGo"></a></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="support.discord"></h3>
-          <p data-t="support.discordText"></p>
-          <p><a class="btn small" data-to="discord" data-t="support.discordGo"></a></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="support.status"></h3>
-          <p data-t="support.statusText"></p>
-          <p><a class="btn small" data-to="status" data-t="support.statusGo"></a></p>
-        </div>
-      </div>
-    </section>
-
-    <section class="win" id="bug" aria-labelledby="bug-h">
-      <h2 class="win-head" id="bug-h" data-t="support.bugHead"></h2>
-      <div class="grid c2">
-        <div class="panel">
-          <h3 data-t="support.bugPrivate"></h3>
-          <p data-t="support.bugPrivateText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="support.bugPublic"></h3>
-          <p data-t="support.bugPublicText"></p>
-          <p><a class="btn small" data-to="issues" data-t="support.bugPublicGo"></a></p>
-        </div>
-      </div>
-      <p class="lede warn" data-t="support.bugNever"></p>
-    </section>
-
-    <section class="win" id="safety" aria-labelledby="safety-h">
-      <h2 class="win-head" id="safety-h" data-t="support.safeHead"></h2>
-      <div class="grid c3">
-        <div class="panel">
-          <h3 data-t="support.block"></h3>
-          <p data-t="support.blockText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="support.reportPlayer"></h3>
-          <p data-t="support.reportPlayerText"></p>
-        </div>
-        <div class="panel">
-          <h3 data-t="support.rules"></h3>
-          <p data-t="support.rulesText"></p>
+    <section class="sec" id="help" aria-labelledby="help-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="ask" aria-hidden="true"></p>
+          <h2 id="help-h" data-t="support.helpHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="book" aria-hidden="true"></i>
+            <h3 data-t="support.guide"></h3>
+            <p data-t="support.guideText"></p>
+            <p><a class="btn small" data-to="guide"><span data-t="support.guideGo"></span></a></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="talk" aria-hidden="true"></i>
+            <h3 data-t="support.discord"></h3>
+            <p data-t="support.discordText"></p>
+            <p><a class="btn small" data-to="discord"><span data-t="support.discordGo"></span></a></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="fire" aria-hidden="true"></i>
+            <h3 data-t="support.status"></h3>
+            <p data-t="support.statusText"></p>
+            <p><a class="btn small" data-to="status"><span data-t="support.statusGo"></span></a></p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="win" id="account" aria-labelledby="account-h">
-      <h2 class="win-head" id="account-h" data-t="support.accountHead"></h2>
-      <div class="grid c3">
-        <div class="panel">
-          <h3 data-t="support.lost"></h3>
-          <p data-t="support.lostText"></p>
+    <section class="sec band" id="bug" aria-labelledby="bug-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="bug" aria-hidden="true"></p>
+          <h2 id="bug-h" data-t="support.bugHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="letter" aria-hidden="true"></i>
+            <h3 data-t="support.bugPrivate"></h3>
+            <p data-t="support.bugPrivateText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="eye" aria-hidden="true"></i>
+            <h3 data-t="support.bugPublic"></h3>
+            <p data-t="support.bugPublicText"></p>
+            <p><a class="btn small" data-to="issues"><span data-t="support.bugPublicGo"></span></a></p>
+          </div>
         </div>
-        <div class="panel">
-          <h3 data-t="support.lostCodes"></h3>
-          <p data-t="support.lostCodesText"></p>
+        <div class="callout" data-tone="warn" data-glyph="warn"><p data-t="support.bugNever"></p></div>
+      </div>
+    </section>
+
+    <section class="sec" id="safe" aria-labelledby="safe-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="shield" aria-hidden="true"></p>
+          <h2 id="safe-h" data-t="support.safeHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="shield" aria-hidden="true"></i>
+            <h3 data-t="support.block"></h3>
+            <p data-t="support.blockText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="flag" aria-hidden="true"></i>
+            <h3 data-t="support.reportPlayer"></h3>
+            <p data-t="support.reportPlayerText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="scroll" aria-hidden="true"></i>
+            <h3 data-t="support.rules"></h3>
+            <p data-t="support.rulesText"></p>
+          </div>
         </div>
-        <div class="panel">
-          <h3 data-t="support.privacy"></h3>
-          <p data-t="support.privacyText"></p>
-          <p class="links"><a data-to="privacy" data-t="support.privacyGo"></a> <a data-to="terms" data-t="support.termsGo"></a></p>
+      </div>
+    </section>
+
+    <section class="sec band" id="account" aria-labelledby="account-h">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="key" aria-hidden="true"></p>
+          <h2 id="account-h" data-t="support.accountHead"></h2>
+        </header>
+        <div class="cards">
+          <div class="panel card">
+            <i class="tile" data-glyph="key" aria-hidden="true"></i>
+            <h3 data-t="support.lost"></h3>
+            <p data-t="support.lostText"></p>
+            <p><a class="btn small" data-to="account"><span data-t="shell.navAccount"></span></a></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="talk" aria-hidden="true"></i>
+            <h3 data-t="support.lostCodes"></h3>
+            <p data-t="support.lostCodesText"></p>
+          </div>
+          <div class="panel card">
+            <i class="tile" data-glyph="lock" aria-hidden="true"></i>
+            <h3 data-t="support.privacy"></h3>
+            <p data-t="support.privacyText"></p>
+            <p class="links"><a data-to="privacy" data-t="support.privacyGo"></a><a data-to="terms" data-t="support.termsGo"></a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="faq" aria-labelledby="faq-h">
+      <div class="wrap narrow">
+        <header class="sec-head">
+          <p class="eyebrow" data-glyph="ask" aria-hidden="true"></p>
+          <h2 id="faq-h" data-t="support.faqHead"></h2>
+        </header>
+        <div class="faq">
+          <details>
+            <summary data-t="support.faqFree"></summary>
+            <p data-t="home.need"></p>
+          </details>
+          <details>
+            <summary data-t="support.faqEmail"></summary>
+            <p data-t="guide.registeredText"></p>
+          </details>
+          <details>
+            <summary data-t="support.faqAlone"></summary>
+            <p data-t="game.offlineText"></p>
+          </details>
+          <details>
+            <summary data-t="support.faqSaves"></summary>
+            <p data-t="guide.browserSavesText"></p>
+          </details>
+          <details>
+            <summary data-t="support.faqPhone"></summary>
+            <p data-t="game.phoneText"></p>
+          </details>
         </div>
       </div>
     </section>

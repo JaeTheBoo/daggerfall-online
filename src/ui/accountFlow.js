@@ -1274,6 +1274,17 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
     changed();
   };
 
+  /** A sentence from the box that signs this device in from the website, said only while the sign-in form is up. */
+  self.sayAtDoor = (sentence, bad = false) => {
+    if (self.stage !== 'login') return;
+    self.error = bad ? sentence : '';
+    self.note = bad ? '' : sentence;
+    changed();
+  };
+
+  /** Draw the window again as it stands: the website box asks for this when it closes with nothing new to say. */
+  self.redraw = () => changed();
+
   /** THIS device by default. `all` is separate and explicit, because
    *  signing out of a laptop has never dropped somebody's phone. */
   self.signOut = async (all = false) => {

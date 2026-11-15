@@ -1,8 +1,10 @@
 // @ts-check
-// A chart of Tamriel for the site, drawn as SVG from the authored geography alone: the provinces' outlines, their
-// names and their capitals. No picture of the game's is read. The build lays it into a page, and the page's own
-// module marks what is happening on it.
+// A chart of Tamriel for the site, as SVG: the names of the provinces and the seas, and the capitals, over the
+// picture of the land. The land is the build's relief chart where the build gives one (scripts/siteArtChart.mjs),
+// else the provinces' authored outlines. The build lays it into a page, and the page's own module marks what is
+// happening on it.
 import { provinceRings, PROVINCES, CITIES, SEAS, landBounds } from '../world/tamriel/tamrielGeography.js';
+import { PICTURE_W, PICTURE_H } from '../world/tamriel/tamrielFrame.js';
 
 /** The cities of the Iliac Bay the chart names, set by hand on the picture grid: the geography keeps none inside the Bay. */
 export const BAY_CITIES = Object.freeze([
@@ -36,12 +38,14 @@ const mark = (/** @type {string} */ tag, /** @type {Record<string, string>} */ a
 
 /**
  * The chart as an SVG. `names` gives a province's shown name by its key (the page's words); a key it lacks keeps
- * the geography's own. Each city is a group named by `data-city`, so a page can mark one.
- * @param {{ names?: Record<string, string>, label?: string }} [opts]
+ * the geography's own. Each city is a group named by `data-city`, so a page can mark one. `relief` is the address
+ * of the relief chart's picture: with it the whole picture grid is shown and the land is that picture.
+ * @param {{ names?: Record<string, string>, label?: string, relief?: string }} [opts]
  */
-export function chartSvg({ names = {}, label = '' } = {}) {
-  const [x0, y0, width, height] = chartBox();
+export function chartSvg({ names = {}, label = '', relief = '' } = {}) {
+  const [x0, y0, width, height] = relief ? [0, 0, PICTURE_W, PICTURE_H] : chartBox();
   const inside = (/** @type {number} */ value, /** @type {number} */ from, /** @type {number} */ span) => Math.min(from + span - SEA_INSET, Math.max(from + SEA_INSET, value));
+  const drawn = relief ? [mark('image', { class: 'chart-relief', href: escapeXml(relief), x: '0', y: '0', width: String(PICTURE_W), height: String(PICTURE_H), preserveAspectRatio: 'none' })] : null;
   const lands = provinceRings().flatMap((province) =>
     province.rings.map((ring) => mark('polygon', { class: 'chart-land', 'data-province': province.key, points: ring.map((point) => [fixed(point.x), fixed(point.y)].join(',')).join(' ') })),
   );
@@ -61,6 +65,6 @@ export function chartSvg({ names = {}, label = '' } = {}) {
   return mark(
     'svg',
     { class: 'chart', viewBox: [x0, y0, width, height].map(fixed).join(' '), role: 'img', xmlns: 'http://www.w3.org/2000/svg' },
-    [title, water, ...lands, ...seas, ...provinces, ...cities].join(''),
+    [title, ...(drawn ?? [water, ...lands]), ...seas, ...provinces, ...cities].join(''),
   );
 }
