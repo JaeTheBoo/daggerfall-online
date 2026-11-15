@@ -308,7 +308,8 @@ test('SIGIL1 the hosts: the session is online from the boot\'s first line and my
   assert.match(W, /setRenownLayer\(playerEntity, level\);\s*setSigilRenown\(level\);\s*computeEntityMods\(playerEntity\);\s*return renownNow;/, 'my Renown, where the page adopts it (SET3: and the sets\' stat fold recomputed with it)');
   assert.match(W, /const xp = renownPartyXp\([^;]*;\s*renownTracker\.earn\(xp, villainMonsterLowers\(playerEntity\.level, renownFoeLevel\(foe\)\)\);\s*sigilDrinks\(xp\);/, 'a kill feeds what it earns');
   assert.match(W, /const xp = renownQuestXp\(playerEntity\.level, renownNow\);[^\n]*\s*renownTracker\.earn\(xp, villainQuestLowers\(\)\);[^\n]*\s*sigilDrinks\(xp\);/, 'and a quest');
-  assert.match(W, /rollLootRarity\(items, pileSource\(dungeonRarityTier\(WOD_LOOT_LOCATION_INDEX\)\), \{ luck: liveStat\(playerEntity, 'luck'\) \}\);\s*stampWonWeapons\(items, 1\);/, 'a World of Daggerfall pile');
+  assert.match(W, /stockPile\(campStockSource\(wodSiteOf\(p, w\), seatEdicts\.bountyAt\(p\.px, p\.py\)\)\) \?\? campPileItems\(\{ level: playerEntity\.level, gender: playerEntity\.gender, luck: liveStat\(playerEntity, 'luck'\), bounty: seatEdicts\.bountyAt\(p\.px, p\.py\) \}\);/, 'a World of Daggerfall pile, off the server or the one camp roll');
+  assert.match(strip(read('src/systems/loot/pileRolls.js')), /rollLootRarity\(items, pileSource\(dungeonRarityTier\(CAMP_LOOT_LOCATION_INDEX\)\), \{ rolls, luck, level \}\);\s*stampWonWeapons\(items, 1, \{ rolls \}\);/, 'whose sigils it stamps');
   // the drink, mounted
   const a = W.indexOf('const sigilDrinks = (xp) => {');
   const HOUR = 500_000;
@@ -361,5 +362,5 @@ test('SIGIL1 the hosts: the session is online from the boot\'s first line and my
   assert.match(D, /if \(r\.d !== 1\) f\._fightN = r\.n \?\? 1;/, 'a joiner reads the count off live records alone');
   assert.match(strip(read('src/scenes/exteriorFoes.js')), /if \(r\.d !== 1\) f\._fightN = r\.n \?\? 1;/, 'and an outdoor reader');
   assert.match(strip(read('src/scenes/cityGuards.js')), /stampWonWeapons\(g\.entity\.items, 1, \{ rolls: rand \}\);\s*raiseEnemyDeath\(g\.entity,/, 'the watch\'s kill');
-  assert.match(strip(read('src/scenes/interiorContext.js')), /pileSource\(INTERIOR_RARITY_TIER\), \{ luck, level \}\);\s*stampWonWeapons\(items, 1\);/, 'a tavern\'s treasure');   // PIN MOVED (AUDIT UPDATE L4): the pile names the player's level
+  assert.match(strip(read('src/systems/loot/pileRolls.js')), /pileSource\(INTERIOR_RARITY_TIER\), \{ rolls, luck, level \}\);\s*stampWonWeapons\(items, 1, \{ rolls \}\);/, 'a tavern\'s treasure');   // PIN MOVED (AUDIT UPDATE L4): the pile names the player's level
 });

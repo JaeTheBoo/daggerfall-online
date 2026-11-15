@@ -1315,6 +1315,37 @@ page's index stands within its kind's most. A guild's shelf asks no membership y
 | `guild` | a guild's shelf, paid for | each character's own | the day |
 | `yard` | a town's stable and wagon yard, never sold out | everyone's | the day |
 | `search` | what a search of a crate, a chest or a grave turns up, taken | each character's own | the search's period |
+| `treasure` | a tavern's or a guild hall's treasure pile, taken | each character's own | the day |
+| `camp` | a World of Daggerfall camp's pile, taken | each character's own | the day |
+| `rite` | the casket of a broken rite, taken | each character's own, wherever it stands | the day |
+
+**A scene's own container.** A treasure pile, a camp's pile and a rite's casket are rolled by the chain the page
+rolls them with (`src/systems/loot/pileRolls.js`, `riteChest.js`), at the stock's Luck. A treasure pile stands only
+at a marker the building's files hold, in a tavern or a hall of the Thieves Guild or the Dark Brotherhood. A camp
+is named by its marker's site (`stockLists.js` `campStockSource`), twice the matrix under a Bounty. A rite's
+casket is one a character a day, so a second circle that day hands the same, emptied casket. The page lays the
+server's list (`stockPile`) and rolls its own only where no server stocks. A camp's site and its Bounty, and a
+hall's guild, are the page's word, bounded by the kind's most.
+
+**Coin off a list.** Gold taken off one of the server's lists is claimed by that list (`stock` with the list's
+name, `src/systems/stockOrigin.js`). The home asks the stock to give that many coins up there, as it asks for a
+piece, and pays what it gives up, once a claim (`server/src/homeStockCoin.js`). A claim the stock did not answer
+waits, and the page asks again. Where the home only watches, it pays and counts each refusal (`log-stock-coin`).
+
+**The stock's law.** `stockLaw` (`STOCK_LAW`) names words joined by commas, or `all`; unset, none holds. `takes`:
+coin taken off a container no list names pays nothing and gives the purse no room. `wagers` and `sea`: a game's
+winnings and a sea sale, which no server holds yet, pay nothing; the stake or the goods paid out come back as the
+purse's own room. `buys` and `sales` price a counter (below). Where the home only watches, each bare claim is paid
+and counted (`log-no-proof`); where it holds the rules, it is refused (`no-proof`).
+
+**A counter's price.** A shelf's roll names its counter's terms: the shop's quality that day and the region's
+index on the world's price walk (`stockRolls.js` `counterTerms`). The page lays them on the building, so its trade
+window prices at them. Under `buys` the home names the character's Mercantile and Personality as its save holds
+them, and the stock charges a shelf's piece what the window asks at them (`src/systems/counterPrice.js`), or what
+the page paid past it. Under `sales` the home asks the stock what the building's counter pays for each piece sold
+there, at the newest terms or the middle ones where none came (`game-server/src/stockSale.js`). The sale gets that
+room, and a sale claimed past it is paid that (`server/src/homeCounter.js`). The relay never prices a lot itself.
+A piece the stock did not price gives its worth.
 
 **A search.** The page's press asks first (`stockLists.js` `searchAsks`, `searchRoom.js` `waits`), and runs again
 when the word came. The stock rolls the outcome (a foe, a find, nothing) and the find's pieces as the page's own
@@ -1643,6 +1674,8 @@ default and the court's confiscation of stolen goods still move only on the page
   relay's `RELAY_JUDGE` (`relayConfig.mjs --judge`) binds `JUDGE` to it, and the relay's env file holds the same key.
   With no key there is no judge, and a relay with no address has no `JUDGE`.
   `infra/beta/beta-stack.sh` mints the key into both env files and never prints it.
+- The relay's `stockLaw` (`STOCK_LAW`): the stock's law past what the stock proves, `takes`, `sales`, `buys`,
+  `wagers` and `sea`, or `all`. Unset, none holds (A place's stock).
 
 ## Code and tests
 
@@ -1776,6 +1809,11 @@ default and the court's confiscation of stolen goods still move only on the page
 - `game-server/src/stockKeep.js` - `openStockKeep`: the places' stock on disk, a file a sky day.
   `test/server/gameserver_stockkeep.test.js` - arrows and a bow a page showed before a restart, bought after it; a
   cupboard's taken piece not given again, the rest and another character's copy whole; a torn file and a day past.
+- `test/server/containers_played.test.js` - a tavern's treasure pile, a camp's pile and a rite's casket, each the
+  server's for its character, their pieces and coin kept once; a take from afar, a hall that stands none, another's
+  pile, a coin the list never held; the law's bare take, sea sale and wager, and the stake's room.
+  `test/server/counter_played.test.js` - a counter's buy and sale at the server's price, a page that says it paid
+  one gold or sold at the piece's worth, one short of gold, the law off, and the page laying the terms.
 - `test/server/gameserver_challenge.test.js` - a served foe's tier past 100, against a page copy the page scaled.
 - `test/server/gameserver_picks.test.js` - a lock once a character in a room's life, the room's own relock, the
   snaps and their bound, a chest's pick, and a reseat that counts nothing again. `test/scenes/gspick_host.test.js` -

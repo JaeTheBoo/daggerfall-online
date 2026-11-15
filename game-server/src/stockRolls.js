@@ -12,11 +12,16 @@ import { raiseContainerLootSpawned } from '../../src/systems/containerLoot.js';
 import { LOOT_CONTAINER_TYPES } from '../../src/systems/sceneCache.js';
 import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
 import { seededRolls } from '../../src/systems/seededRolls.js';
+import { COUNTER_INDEX_MID, COUNTER_QUALITY_MID } from '../../src/systems/counterPrice.js';
 import { actPlaceOf } from '../../src/systems/actPlace.js';
 import { rollSearchOutcome, mintSearchFind, SEARCH_KINDS, SEARCH_LOOT_MAX } from '../../src/systems/searchables.js';
 import { dungeonRarityTier, dungeonFamily } from '../../src/systems/loot/lootRarity.js';
 import { stockSourceOk, STOCK_LIST_MAX, STOCK_ROLL_KIND } from '../../src/net/realm/stockBook.js';
 import { asOnlinePage } from './lootRolls.js';
+import { treasurePileItems, campPileItems, treasureHall } from '../../src/systems/loot/pileRolls.js';
+import { riteChestItems } from '../../src/systems/riteChest.js';
+import { isCellRoom } from '../../src/net/wire.js';
+import { worldRegionPrice } from '../../src/systems/worldTick.js';
 
 const STOCK_LUCK = 50;
 const GRAVEYARD_TYPE = 18;
@@ -31,7 +36,7 @@ export function shelfFloor(it, quality) {
 }
 /** A shop's quality is the stock's own word: the middle on most days, and one day in STOCK_QUALITY_ODD_DAYS a
  *  better or a poorer day, within STOCK_QUALITY_SPREAD of it. Every shelf of a shop reads the same day. */
-export const STOCK_QUALITY_MID = 10;
+export const STOCK_QUALITY_MID = COUNTER_QUALITY_MID;
 export const STOCK_QUALITY_SPREAD = 5;
 export const STOCK_QUALITY_ODD_DAYS = 4;
 /** One model record for each of a house container's five loot tables (shopStock.js stockHouseContainer). */
@@ -46,6 +51,8 @@ export function shopQuality(seat, day) {
   if (Math.floor(rolls() * STOCK_QUALITY_ODD_DAYS) !== 0) return STOCK_QUALITY_MID;
   return STOCK_QUALITY_MID - STOCK_QUALITY_SPREAD + Math.floor(rolls() * (2 * STOCK_QUALITY_SPREAD + 1));
 }
+/** The classic minutes of the stock's day. */
+const DAY_MINUTES = 1440;
 const SHAPE = Object.freeze({ ok: false, why: 'shape' });
 const FAILED = Object.freeze({ ok: false, why: 'error' });
 
@@ -91,6 +98,20 @@ function searchFind(m, rolls, sheet, place) {
 }
 
 /**
+ * The pieces of a container the page lays as a scene's own, by the chain the page rolls it with (pileRolls.js,
+ * riteChest.js) on the list's dice, or null for another kind. A treasure pile reads the location's type from the
+ * files, where they name the place. @param {any} m @param {{ level: number, gender: string }} sheet @param {any} place
+ * @param {() => number} rolls
+ */
+function scenePile(m, sheet, place, rolls) {
+  const who = { ...sheet, luck: STOCK_LUCK, rolls };
+  if (m.s.k === 'treasure') return asOnlinePage(() => withDice(rolls, () => treasurePileItems(place?.locationType ?? m.s.lt ?? -1, who)));
+  if (m.s.k === 'camp') return asOnlinePage(() => withDice(rolls, () => campPileItems({ ...who, bounty: m.s.b === 1 })));
+  if (m.s.k === 'rite') return asOnlinePage(() => withDice(rolls, () => riteChestItems(sheet.level, rolls)));
+  return null;
+}
+
+/**
  * The list `m` names: `{ key, seat, day, s, lv, g }`, the source `s` as the page named it, the character's level and
  * gender as its home holds them. Answers the pieces, which of them never sell out, and the least each costs.
  * @param {any} m
@@ -106,6 +127,9 @@ export function rollStock(m) {
   // a list the place does not hold is an empty one, kept as any list is: it is never rolled again that day
   const no = stockNowhere(m.seat, m.s, place);
   if (no) return { items: [], endless: [], floors: [], no };
+  // a scene's own container: a treasure pile, a camp's pile, a rite's chest, each taken for nothing
+  const pile = scenePile(m, sheet, place, dice);
+  if (pile) return { items: pile.slice(0, STOCK_LIST_MAX), endless: pile.map(() => false), floors: pile.map(() => 0) };
   if (m.s.k === 'search') {
     // a kind the game does not search is no list; a find is taken, never bought, and its outcome rides beside it
     if (!Object.hasOwn(SEARCH_KINDS, m.s.sk)) throw new RangeError('search kind');
@@ -128,7 +152,18 @@ export function rollStock(m) {
   // a cupboard's piece is taken, never bought; a yard prices at its own quality and never sells out
   const yard = m.s.k === 'yard';
   const floors = list.map((it) => (m.s.k === 'house' ? 0 : shelfFloor(it, yard ? YARD_QUALITY : quality)));
-  return { items: list, endless: yard ? list.map(() => true) : list.map(neverOut(type, m.s)), floors };
+  return { items: list, endless: yard ? list.map(() => true) : list.map(neverOut(type, m.s)), floors, ...counterTerms(m, quality, place) };
+}
+
+/**
+ * The terms a shop's counter trades at on the list's day, for a shelf's list: its quality and the region's price
+ * index on the world's walk (worldTick.js worldRegionPrice), which the page's trade window takes as its own. None
+ * for a cupboard or a yard, which a yard's own index prices. @param {any} m @param {number} quality @param {any} place
+ */
+export function counterTerms(m, quality, place) {
+  if (m.s.k !== 'shelf' && m.s.k !== 'guild') return {};
+  const region = Number.isSafeInteger(place?.regionIndex) ? place.regionIndex : null;
+  return { qy: quality, pa: region == null ? COUNTER_INDEX_MID : worldRegionPrice(region, m.day * DAY_MINUTES) };
 }
 
 /**
@@ -142,10 +177,18 @@ export function stockNowhere(seat, s, place) {
   const holds = stockPlaceOf(seat);
   // a building's type is the files' word only where they hold its block as the page stands it (stockPlaces.js)
   const type = holds && Number.isSafeInteger(holds.shelves) ? (place?.building?.type ?? null) : null;
-  if ((s.k === 'shelf' || s.k === 'house' || s.k === 'guild') && type != null) {
+  if ((s.k === 'shelf' || s.k === 'house' || s.k === 'guild' || s.k === 'treasure') && type != null) {
     if (s.bt !== type) return 'type';
     if (s.k === 'shelf' && !isShop(type)) return 'shop';
   }
+  // a treasure pile stands in a tavern or a hall of the two guilds, at a marker the building's files hold
+  if (s.k === 'treasure') {
+    if (!seat.startsWith('interior:')) return 'seat';
+    if (!treasureHall(type ?? s.bt, s.f)) return 'hall';
+    if (Number.isSafeInteger(holds?.treasures) && s.i >= holds.treasures) return 'index';
+  }
+  // a camp's pile and a rite's chest stand on the road
+  if ((s.k === 'camp' || s.k === 'rite') && !isCellRoom(seat)) return 'seat';
   if (s.k === 'search') {
     if (s.gy === 1) return s.sk === 'tombstone' ? null : 'kind';
     // the game searches nothing above ground but a graveyard's stones

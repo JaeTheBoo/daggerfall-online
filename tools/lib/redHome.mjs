@@ -18,7 +18,7 @@ import { setChapterSheet, chapterSheetWire } from '../../src/systems/chapterAct.
 import { createActPool } from '../../game-server/src/actPool.js';
 
 /** The settings a PTR with every switch on runs: the home's, the relay's and the account service's. */
-export const PTR = Object.freeze({ claims: 'on', ownMode: 'skills:server,fleet:server,guilds:server', moves: 'on', eventKills: 'server' });
+export const PTR = Object.freeze({ claims: 'on', ownMode: 'skills:server,fleet:server,guilds:server', moves: 'on', eventKills: 'server', stockLaw: 'all' });
 
 /** Every `gains:` line a home logged, and the home's other words, by the character the line names. */
 const said = { lines: /** @type {string[]} */ ([]), on: false };
@@ -112,7 +112,7 @@ export async function openRealm({ arena2, settings = PTR, judge = 'here' }) {
         first = H;
         realm.S = H.S;
         realm.env = H.env;
-        Object.assign(H.env, { OWN_MODE: settings.ownMode, MOVES: settings.moves, EVENT_KILLS: settings.eventKills, GS_JUDGE_KEY: 'k'.repeat(40) });
+        Object.assign(H.env, { OWN_MODE: settings.ownMode, MOVES: settings.moves, EVENT_KILLS: settings.eventKills, STOCK_LAW: settings.stockLaw, GS_JUDGE_KEY: 'k'.repeat(40) });
         Object.assign(H.S.env, { OWN_MODE: settings.ownMode, EVENT_KILLS: settings.eventKills });
         H.env.JUDGE = {
           fetch: async (/** @type {Request} */ req) => {

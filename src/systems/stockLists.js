@@ -6,7 +6,8 @@
 // again, and what the character took since is out of it at the next open. With no home, or its door off, the page
 // rolls as it always did.
 import { printOf, stacks, stackKeyOf, countOf } from '../net/realm/pieceBook.js';
-import { STOCK_ASKS_MAX, stockSourceOk } from '../net/realm/stockBook.js';
+import { STOCK_ASKS_MAX, STOCK_KINDS, stockSourceOk } from '../net/realm/stockBook.js';
+import { stockOriginOf, stockOriginSet } from './stockOrigin.js';
 
 /** How long until a list is asked again when the home has not been told the building yet, or could not answer, and
  *  how often at most. */
@@ -19,10 +20,11 @@ export const STOCK_FRESH_MS = 3000;
 let home = null;
 /**
  * The building the page stands in: its room's key and its type, and by a source's name the source, the
- * server's list as it last came, the list handed to the game, and whether a newer one came since.
+ * server's list as it last came, the list handed to the game, and whether a newer one came since; and the building
+ * itself, whose counter takes the terms the server names.
  * @type {{ place: string, type: number, sources: Map<string, any>, lists: Map<string, any[]>,
  *   handed: Map<string, any[]>, newer: Set<string>, asking: Set<string>, askedAt: Map<string, number>,
- *   of: WeakMap<object, string> } | null}
+ *   of: WeakMap<object, string>, building: any } | null}
  */
 let at = null;
 /** The lists this module handed, the ones still waiting for the server's, and the pieces that came from the server. */
@@ -36,16 +38,14 @@ const waitFor = (/** @type {() => void} */ fn, /** @type {number} */ ms) => {
   return t;
 };
 const nameOf = (/** @type {any} */ s) => `${s.k}:${s.i}`;
-/** The list each of the server's pieces was handed in, by its source's name. @type {WeakMap<object, string>} */
-const origins = new WeakMap();
 const copyOf = (/** @type {any} */ it, /** @type {string} */ name) => {
   const own = structuredClone(it);
   pieces.add(own);
-  origins.set(own, name);
+  stockOriginSet(own, name);
   return own;
 };
-/** The list a piece of the server's came off (`shelf:1`), or null: the home tells the stock to look there first. @param {unknown} it */
-export const stockOriginOf = (it) => (it && typeof it === 'object' ? (origins.get(it) ?? null) : null);
+/** The list a piece of the server's came off (`shelf:1`), or null: the home tells the stock to look there first. */
+export { stockOriginOf };
 
 /** The home's session the lists are asked through, for `entity`, or null for none. @param {any} session @param {any} [entity] @param {{ later?: (fn: () => void, ms: number) => unknown }} [o] */
 export function setStockHome(session, entity = null, { later = waitFor } = {}) {
@@ -72,7 +72,7 @@ export const stockPending = (items) => !!items && typeof items === 'object' && w
 
 /**
  * The page entered the building whose room is `place` (null: a place with no room, the player's own house or ship),
- * of this type. @param {string | null} place @param {{ buildingType?: number } | null} [building]
+ * of this type, whose counter takes the server's terms. @param {string | null} place @param {{ buildingType?: number } | null} [building]
  */
 export function stockEnter(place, building = null) {
   const type = building?.buildingType;
@@ -88,8 +88,20 @@ export function stockEnter(place, building = null) {
           asking: new Set(),
           askedAt: new Map(),
           of: new WeakMap(),
+          building,
         }
       : null;
+}
+
+/**
+ * The counter terms the server named with a shelf's list (game-server/src/stockRolls.js counterTerms), laid on the
+ * building the page trades in: its trade window prices at the shop's quality and the region's index the server
+ * prices at, so the price shown is the one charged or paid. @param {any} building @param {any} r
+ */
+function termsLaid(building, r) {
+  if (!building || !Number.isSafeInteger(r?.qy) || !Number.isSafeInteger(r?.pa)) return;
+  building.quality = r.qy;
+  building.priceIndex = r.pa;
 }
 
 /** The sources named `names` asked of the home, a frame's worth at a time; one not answered is asked again. */
@@ -118,6 +130,7 @@ function ask(/** @type {string[]} */ names, tries = 0) {
       if (r?.why === 'off') h.off = true;
       if (!r?.ok || r.seat !== a.place || !Array.isArray(r.ls)) return again();
       for (const n of part) a.asking.delete(n);
+      termsLaid(a.building, r);
       for (const [j, n] of part.entries()) if (Array.isArray(r.ls[j])) came(a, n, r.ls[j]);
     }, again);
   }
@@ -178,6 +191,16 @@ export function stockFor(s) {
   a.newer.delete(name);
   ask([name]);
   return out;
+}
+
+/**
+ * The source a World of Daggerfall camp's pile is asked by: its marker's site (wodShared.js wodSiteId) as an index
+ * the stock keeps one list a character for, and whether a Bounty stands over the camp. @param {string} site @param {boolean} bounty
+ */
+export function campStockSource(site, bounty) {
+  let h = 0x811c9dc5;
+  for (let k = 0; k < site.length; k++) h = Math.imul(h ^ site.charCodeAt(k), 0x01000193) >>> 0;
+  return { k: 'camp', i: h % STOCK_KINDS.camp.most, ...(bounty ? { b: 1 } : {}) };
 }
 
 /** How many times a search's ask is made again when the home did not answer it, and how long between two. */
@@ -268,4 +291,45 @@ export function stockStale(container) {
   // a plaque reads this every frame it shows: the list is asked for again only so often
   if (Date.now() - (a.askedAt.get(name) ?? 0) >= STOCK_FRESH_MS) ask([name]);
   return false;
+}
+
+/**
+ * The server's list for a container the page lays as a scene's own (a treasure pile, a camp's pile, a rite's chest):
+ * `into`, emptied and filled with the server's pieces once its word comes, the pieces named by the list they came
+ * off. Null where the server stocks nothing, and `into` is left as it is: the page rolls. `own` is the page's own
+ * roll, for a home that turns out to keep no rules. A word that never comes leaves the container empty. `filled` is
+ * told once the pieces are in, for a host that marks what its container held.
+ * @param {any} source @param {any[]} [into] @param {(() => any[]) | null} [own] @param {(items: any[]) => void} [filled]
+ */
+export function stockPile(source, into = [], own = null, filled = () => {}) {
+  const h = home;
+  if (!h || h.off || !stockSourceOk(source)) return null;
+  const name = nameOf(source);
+  into.length = 0;
+  waiting.add(into);
+  const ask = (/** @type {number} */ tries) => {
+    const again = () => {
+      if (home === h && tries + 1 < STOCK_TRIES) h.later(() => ask(tries + 1), STOCK_AGAIN_MS);
+    };
+    Promise.resolve(h.session.roll([source], h.entity?.gender === 'female' ? 'female' : 'male')).then((r) => {
+      if (home !== h) return;
+      // the home keeps no rules after all: the page's own roll, as before
+      if (r?.why === 'off') {
+        h.off = true;
+        waiting.delete(into);
+        if (own) into.push(...own());
+        filled(into);
+        return;
+      }
+      const list = r?.ok && Array.isArray(r.ls) ? r.ls[0] : null;
+      if (!Array.isArray(list)) return again();
+      waiting.delete(into);
+      served.add(into);
+      into.length = 0;
+      for (const it of list) into.push(copyOf(it, name));
+      filled(into);
+    }, again);
+  };
+  ask(0);
+  return into;
 }

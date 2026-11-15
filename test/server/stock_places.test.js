@@ -85,7 +85,7 @@ test('stock places: a building\'s shelves and cupboards are the ones its interio
     if (!ctx) continue;
     picked.push(b);
     const holds = stockPlaceOf(b.key);
-    assert.deepEqual(holds, { shelves: ctx.shelves.length, cupboards: ctx.containers.length }, b.key);
+    assert.deepEqual(holds, { shelves: ctx.shelves.length, cupboards: ctx.containers.length, treasures: ctx.treasureMarkers.length }, b.key);
     assert.equal(actPlaceOf({ at: b.key })?.building?.type, b.type, "the files' type, as the judge reads it");
     shelves += /** @type {any} */ (holds).shelves;
     cupboards += /** @type {any} */ (holds).cupboards;

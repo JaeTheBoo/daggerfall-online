@@ -222,7 +222,7 @@
   {
     "name": "STOCKFIX-left-searched",
     "file": "server/src/homeLeftRooms.js",
-    "old": "&& !(typeof w.ask.at === 'string' && w.ask.at.startsWith('search:'))",
+    "old": "&& !(typeof w.ask.at === 'string' && stockAtWide(w.ask.at))",
     "new": "",
     "tests": [
       "test/server/charhome_stockleft.test.js"

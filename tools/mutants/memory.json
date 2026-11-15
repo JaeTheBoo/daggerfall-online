@@ -28,6 +28,6 @@
   { "name": "STOCKKEEP-copy-counts-lost", "file": "game-server/src/stockKeep.js", "old": "const entry = rec.e ?? { ...roll, left: [...rec.l] };", "new": "const entry = rec.e ?? { ...roll };", "tests": ["test/server/gameserver_stockkeep.test.js"] },
   { "name": "STOCKKEEP-stop-unflushed", "file": "game-server/src/stock.js", "old": "close: () => keep?.close(),", "new": "close: () => {},", "tests": ["test/server/gameserver_stockkeep.test.js"] },
   { "name": "STOCKKEEP-start-unread", "file": "game-server/src/stock.js", "old": "for (const [seat, lists] of keep?.lists ?? []) seats.set(seat, lists);", "new": "", "tests": ["test/server/gameserver_stockkeep.test.js"] },
-  { "name": "STOCKKEEP-take-unwritten", "file": "game-server/src/stock.js", "old": "keep?.put(m.seat, keyOf.get(l), l);", "new": "", "tests": ["test/server/gameserver_stockkeep.test.js"] },
-  { "name": "STOCKKEEP-roll-unwritten", "file": "game-server/src/stock.js", "old": "if (entry) keep?.put(m.seat, at, lists.get(at));", "new": "", "tests": ["test/server/gameserver_stockkeep.test.js"] }
+  { "name": "STOCKKEEP-take-unwritten", "file": "game-server/src/stock.js", "old": "keep?.put(l.seat ?? m.seat, keyOf.get(l), l);", "new": "", "tests": ["test/server/gameserver_stockkeep.test.js"] },
+  { "name": "STOCKKEEP-roll-unwritten", "file": "game-server/src/stock.js", "old": "if (entry) keep?.put(kept.seat ?? m.seat, at, lists.get(at));", "new": "", "tests": ["test/server/gameserver_stockkeep.test.js"] }
 ]

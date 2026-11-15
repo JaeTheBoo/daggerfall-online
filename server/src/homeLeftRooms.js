@@ -2,6 +2,8 @@
 // The buildings a character left a moment ago, kept in its home's memory (characterHome.js). A piece bought off a
 // shelf just before the door reaches the home with the pack's next read, after the relay told the leave. Its take is
 // asked again at the building it was bought in: only one the character sat in and left within STOCK_LEFT_MS.
+import { stockAtWide } from '../../src/net/realm/stockBook.js';
+
 /** How long after a leave a building's shelves may still give up a piece bought there. */
 export const STOCK_LEFT_MS = 30_000;
 /** The most buildings kept as left. */
@@ -33,14 +35,14 @@ export function leftSeatsOf(left, seat, now) {
 
 /**
  * The takes of `wants` asked again at the buildings `seats`, each in turn, for those no list gave up where they were
- * asked: off a shelf or a cupboard, not a search's find, and not one short of gold. A building that gives a piece up
+ * asked: off a shelf, a cupboard or a treasure pile, not a list asked anywhere, and not one short of gold. A building that gives a piece up
  * marks it got, at what it costs. `gold` is what the character holds, less what the frame's takes already cost.
  * @param {{ ask: any, got: boolean | null, cost: number }[]} wants @param {string[]} seats
  * @param {(seat: string, take: any[], gold: number) => Promise<any>} ask @param {number} gold
  */
 export async function askLeftRooms(wants, seats, ask, gold) {
   const missed = (/** @type {{ ask: any, got: boolean | null, cost: number }} */ w) =>
-    w.got === false && w.cost === 0 && !(typeof w.ask.at === 'string' && w.ask.at.startsWith('search:'));
+    w.got === false && w.cost === 0 && !(typeof w.ask.at === 'string' && stockAtWide(w.ask.at));
   for (const seat of seats) {
     const left = wants.filter(missed);
     if (!left.length) return;
