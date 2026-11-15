@@ -167829,17 +167829,6 @@
      }
     },
     "greaves_leather": {
-     "horsegallop": {
-      "cell": [
-       72,
-       113
-      ],
-      "frames": 8,
-      "root": [
-       36,
-       156
-      ]
-     },
      "horseidle": {
       "cell": [
        70,
@@ -167853,12 +167842,12 @@
      },
      "horsewalk": {
       "cell": [
-       71,
+       70,
        105
       ],
       "frames": 8,
       "root": [
-       36,
+       35,
        156
       ]
      }
