@@ -83,6 +83,10 @@ async function boot() {
   // (BOOT2's ceiling on the entry's static graph), awaited before every other one.
   await import('./scenes/localeData.js').then(({ initLocale }) => initLocale(params)).catch((err) => console.error('[text] the language module could not load; English stands:', err?.message ?? err));
   setScreenshotCanvas(canvas);   // KB1: once, beside the counter - the hosts' routeAction arm shoots it (AUDIT KB1: a window's F8 stays the window's)
+  // The staff web panel's bridge (net/staffBridge.js): only on a page the panel asked for, or a device it is signed in on
+  let bridged = params.has('staff');
+  try { bridged = bridged || localStorage.getItem('dfo.staff.bridge') === '1'; } catch { /* no storage, no flag */ }
+  if (bridged) import('./net/staffBridge.js').then((bridge) => bridge.startStaffBridge(window)).catch(() => {});
   // AUDIT KB1 F3: the keybinding carry's report, told on the HUD the moment a scene can speak. Loaded OFF the entry's
   // static graph (BOOT2): the notice door reaches the box's whole import ring, and the input readers load with the
   // first scene anyway; the sink delivers whichever of it and the registry comes first (ui/input.js).

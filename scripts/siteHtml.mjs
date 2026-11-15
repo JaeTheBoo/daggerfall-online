@@ -250,8 +250,12 @@ export function readSiteLocale(code, read = (path) => readFileSync(path, 'utf8')
   }
 }
 
-/** The pages as Vite's inputs, each under its own key. */
-export const siteInputs = () => Object.fromEntries(SITE_PAGES.map((page) => [`site_${page.id}`, `${page.dir}/index.html`]));
+/** The Staff Panel: a page of its own beside the site's, English only, built from its own folder. */
+export const STAFF_PANEL_DIR = 'staff';
+export const STAFF_PANEL_INPUT = 'staff_panel';
+
+/** The pages as Vite's inputs, each under its own key, and the Staff Panel beside them. */
+export const siteInputs = () => ({ ...Object.fromEntries(SITE_PAGES.map((page) => [`site_${page.id}`, `${page.dir}/index.html`])), [STAFF_PANEL_INPUT]: `${STAFF_PANEL_DIR}/index.html` });
 
 /** Every word a page can name, for the tests. */
 export const allSiteWords = () => SITE_WORDS;

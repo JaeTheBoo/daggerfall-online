@@ -1,0 +1,241 @@
+// The Staff Panel's views on a small DOM, over the real service: the queue and a case's acts, the appeals, the tools
+// made from the catalogue, the player card, the region map on a stand-in link, and the eyes over the bridge.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { standStaff } from '../staffRig.mjs';
+import { siteDocument, SiteEl } from '../siteDom.mjs';
+import { memoryStorage, channelHub, gameWindow } from '../panelRig.mjs';
+
+// The panel makes its nodes on the page's own document. The stand-in is set before its modules are read.
+const doc = siteDocument();
+doc.createElementNS = (_space, tag) => doc.createElement(tag);
+globalThis.document = doc;
+globalThis.Node = /** @type {any} */ (class { static [Symbol.hasInstance](value) { return value instanceof SiteEl || (!!value && typeof value === 'object' && 'data' in value && 'parentNode' in value); } });
+
+const { reportsView, caseView, recordNode, minutesWord, clickId, MUTE_MINUTES } = await import('../../staff/app/panelReports.js');
+const { appealsView } = await import('../../staff/app/panelAppeals.js');
+const { toolsView, toolView } = await import('../../staff/app/panelTools.js');
+const { playersView, playerView, PROFILE_TABS } = await import('../../staff/app/panelPlayers.js');
+const { answerNode, valueNode, isMoment, labelOf, columnsOf, tableNode } = await import('../../staff/app/panelRender.js');
+const { mapView, boxOf, MAP_STATES } = await import('../../staff/app/panelMap.js');
+const { eyesView, HOOK_VERSION } = await import('../../staff/app/panelEyes.js');
+const { createPanelBridge } = await import('../../staff/app/panelBridge.js');
+const { startStaffBridge } = await import('../../src/net/staffBridge.js');
+const { make, when, ago, sureButton } = await import('../../staff/app/panelDom.js');
+const { STAFF_HOOK_VERSION } = await import('../../src/net/staffHook.js');
+const { LADDER_MIN } = await import('../../src/net/safety/safetyLaw.js');
+const { SESSION_KEY: GAME_SESSION_KEY } = await import('../../src/net/accountClient.js');
+
+const nowS = () => Math.floor(Date.now() / 1000);
+const settle = async (times = 6) => {
+  for (let i = 0; i < times; i++) await new Promise((go) => setTimeout(go, 15));
+};
+const press = (root, words) => root.querySelectorAll('button').find((button) => button.textContent.startsWith(words));
+const ctxOf = (stood, who) => ({
+  session: () => ({ handle: who.handle, role: who.role, owner: who.owner === true }),
+  call: async (path, body = {}) => {
+    const answer = await stood.staff(path, body, who.session);
+    return answer.status === 200 ? { ok: true, data: answer.body } : { ok: false, error: answer.body?.error ?? 'server', status: answer.status };
+  },
+  go: () => {},
+});
+const seedCase = (stood) => {
+  const at = nowS();
+  stood.raw.prepare("INSERT INTO mod_cases (id, target, source, status, opened_at, updated_at, reports, credible, ai_state, discord_state, kind) VALUES ('case-1', ?, 'report', 'open', ?, ?, 1, 1, 'off', 'off', 'chat')").run(stood.troll.id, at - 300, at - 60);
+  stood.raw.prepare("INSERT INTO mod_reports (case_id, reporter, reason, note, at, counted) VALUES ('case-1', ?, 'harassment', 'It went on.', ?, 1)").run(stood.sylvia.id, at - 200);
+  stood.raw.prepare("INSERT INTO mod_case_lines (case_id, at, sub, name, tab, text) VALUES ('case-1', ?, ?, 'Troll', 'world', '<b>rude</b> words')").run(at - 250, stood.troll.id);
+};
+
+test('PANEL-VIEWS the queue lists a case, and its page mutes the account through the service\'s own act', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  seedCase(stood);
+  const ctx = ctxOf(stood, stood.asy);
+  const list = reportsView(ctx, {});
+  await settle();
+  const row = list.querySelector('tbody').children[0];
+  assert.equal(row.querySelector('a').textContent, 'Troll');
+  assert.equal(row.querySelector('a').getAttribute('href'), `#/case/${stood.troll.id}`);
+  assert.match(list.querySelector('.said').textContent, /of 1 open/);
+
+  const page = caseView(ctx, stood.troll.id);
+  await settle();
+  assert.equal(page.querySelector('.lines').children.length, 1);
+  assert.equal(page.querySelector('.lines').querySelectorAll('b').length, 0, 'a chat line is text, never markup');
+  assert.match(page.querySelector('.lines').textContent, /<b>rude<\/b> words/);
+  assert.ok(press(page, 'Claim'));
+  await press(page, 'Claim').fire('click');
+  await settle();
+  assert.ok(press(page, 'Release'), 'the claim is this member\'s');
+  await press(page, 'Mute 30 min').fire('click');
+  await settle();
+  assert.ok(stood.raw.prepare('SELECT muted_until FROM players WHERE id = ?').get(stood.troll.id).muted_until > nowS());
+  assert.equal(stood.raw.prepare("SELECT status FROM mod_cases WHERE id = 'case-1'").get().status, 'actioned');
+  assert.match(page.textContent, /no open case/, 'the page is read again, and shows the record alone');
+  assert.ok(press(page, 'Lift mute'));
+  assert.deepEqual([...MUTE_MINUTES], [...LADDER_MIN], 'the buttons are the ladder\'s rungs');
+  assert.deepEqual([minutesWord(30), minutesWord(1440), minutesWord(90), minutesWord(120)], ['30 min', '1 d', '90 min', '2 h']);
+  assert.match(clickId(), /^[0-9a-f]{24}$/);
+  assert.notEqual(clickId(), clickId());
+});
+
+test('PANEL-VIEWS an appeal is granted from its card, after a second press', async (t) => {
+  const stood = await standStaff({ APPEALS: 'on' });
+  t.after(stood.restore);
+  stood.raw.prepare('UPDATE players SET banned_until = ?, ban_reason = ? WHERE id = ?').run(nowS() + 3600, 'spam', stood.sylvia.id);
+  stood.raw.prepare("INSERT INTO mod_actions (target, kind, until, reason, actor, actor_name, at) VALUES (?, 'ban', ?, 'spam', 'x', 'X', ?)").run(stood.sylvia.id, nowS() + 3600, nowS());
+  await stood.call('/v1/account/appeal', { text: 'Please look at this again, I did nothing wrong here.' }, stood.sylvia.secret);
+  const view = appealsView(ctxOf(stood, stood.tab), {});
+  await settle();
+  assert.equal(view.querySelector('.quote').textContent, 'Please look at this again, I did nothing wrong here.');
+  const grant = press(view, 'Grant');
+  await grant.fire('click');
+  assert.ok(stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.sylvia.id).banned_until > 0, 'one press lifts nothing');
+  assert.equal(grant.textContent, 'Press again to confirm');
+  await grant.fire('click');
+  await settle();
+  assert.equal(stood.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(stood.sylvia.id).banned_until, null);
+  assert.match(view.textContent, /No appeals are waiting/);
+});
+
+test('PANEL-VIEWS the tools are the catalogue\'s, by role, and a tool is its form and its answer', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  const moderator = toolsView(ctxOf(stood, stood.asy));
+  const owner = toolsView(ctxOf(stood, { ...stood.chief, handle: 'SirMcMobdon', owner: true }));
+  const count = (view) => view.querySelectorAll('.tools a').length;
+  assert.ok(count(moderator) > 30 && count(owner) > count(moderator), `${count(moderator)} and ${count(owner)}`);
+  assert.equal(moderator.querySelectorAll('a').some((link) => link.getAttribute('href') === '#/tool/v1/staff/players'), false);
+  assert.equal(moderator.querySelectorAll('a').some((link) => link.getAttribute('href') === '#/tool/v1/staff/login'), false, 'signing in is no tool');
+
+  const refused = toolView(ctxOf(stood, stood.asy), '/v1/staff/players', {});
+  assert.equal(refused.textContent, 'Only an Admin can do that.');
+  assert.equal(toolView(ctxOf(stood, stood.asy), '/v1/staff/nope', {}).textContent, 'There is no such tool.');
+
+  const read = toolView(ctxOf(stood, stood.asy), '/v1/staff/strikes', { target: stood.troll.id });
+  await settle();
+  assert.equal(read.querySelector('input').value, stood.troll.id, 'the address fills the field');
+  assert.match(read.querySelector('.facts').textContent, /Troll/, 'a read whose fields are filled is asked at once');
+  const idle = toolView(ctxOf(stood, stood.asy), '/v1/staff/strikes', {});
+  await settle();
+  assert.equal(idle.querySelector('.facts'), null, 'one that needs a player waits for one');
+  const form = idle.querySelector('form');
+  form.querySelector('input').value = 'not an id';
+  await form.fire('submit');
+  await settle();
+  assert.equal(idle.querySelector('.said').textContent, 'target is an account id, 24 characters.');
+});
+
+test('PANEL-VIEWS a player\'s card: the summary, the record, and each tab of the profile', async (t) => {
+  const stood = await standStaff();
+  t.after(stood.restore);
+  const ctx = ctxOf(stood, { ...stood.chief, handle: 'SirMcMobdon', role: 'admin', owner: true });
+  const found = playersView(ctx, { q: 'tro' });
+  await settle();
+  assert.equal(found.querySelector('tbody').querySelector('a').getAttribute('href'), `#/player/${stood.troll.id}`);
+  const card = playerView(ctx, stood.troll.id);
+  await settle(10);
+  assert.equal(card.querySelector('h1').textContent.trim(), 'Troll');
+  const tabs = card.querySelectorAll('button').filter((button) => button.getAttribute('data-tab'));
+  assert.deepEqual(tabs.map((button) => button.getAttribute('data-tab')), [...PROFILE_TABS]);
+  assert.equal(tabs[0].getAttribute('aria-pressed'), 'true');
+  await tabs[7].fire('click');
+  await settle();
+  assert.equal(tabs[7].getAttribute('aria-pressed'), 'true');
+  assert.ok(card.querySelectorAll('a').some((link) => link.getAttribute('href') === `#/tool/v1/staff/message?target=${stood.troll.id}`));
+  assert.equal(playerView(ctx, 'short').textContent, 'That is not an account id.');
+});
+
+test('PANEL-VIEWS an answer is drawn by its shape: facts, tables, moments and links', () => {
+  assert.equal(isMoment('openedAt', 1_800_000_000), true);
+  assert.equal(isMoment('until', 1_800_000_000), true);
+  assert.equal(isMoment('count', 1_800_000_000), false);
+  assert.equal(isMoment('at', 12), false);
+  assert.equal(labelOf('lastSeen'), 'last seen');
+  assert.equal(labelOf('banned_until'), 'banned until');
+  assert.deepEqual(columnsOf([{ a: 1 }, { b: 2, a: 3 }]), ['a', 'b']);
+  const id = 'a'.repeat(24);
+  assert.equal(valueNode('target', id).getAttribute('href'), `#/player/${id}`);
+  assert.equal(valueNode('note', id).textContent, id, 'an id under another key is text');
+  assert.equal(valueNode('ok', true).textContent, 'yes');
+  assert.equal(valueNode('reason', '<i>x</i>').textContent, '<i>x</i>');
+  const node = answerNode({ total: 2, cases: [{ id: 'c1', target: id }, { id: 'c2', target: id }], next: null });
+  assert.equal(node.querySelector('h3').textContent, 'cases (2)');
+  assert.equal(node.querySelectorAll('tbody tr').length, 2);
+  assert.equal(node.querySelector('.facts').children.length, 4);
+  assert.equal(tableNode([{ id: 'x' }], { open: (row) => `#/case/${row.id}` }).querySelector('a').getAttribute('href'), '#/case/x');
+  assert.equal(recordNode({ strikes: 3, next: 'ban', history: [] }).textContent.includes('a ban'), true);
+  assert.equal(when(0), '');
+  assert.equal(when(253402300799), 'never');
+  assert.equal(ago(100, 100 + 7200), '2 h ago');
+  let acted = 0;
+  const button = sureButton('Ban', () => { acted += 1; });
+  button.dispatch('click');
+  assert.equal(acted, 0);
+  button.dispatch('click');
+  assert.equal(acted, 1);
+  assert.ok(make('p', { class: 'x', hidden: true }, 'a', null, 5).hidden);
+});
+
+test('PANEL-VIEWS the map asks for a game sign-in, then draws the marks its link hands it', async () => {
+  assert.equal(mapView({ storage: memoryStorage(), go: () => {}, hide: async () => true }).node.querySelector('.said').textContent.startsWith('Sign in to the game'), true);
+  assert.deepEqual(boxOf([]), { x: 0, y: 0, w: 24, h: 24 });
+  const box = boxOf([{ px: 100, py: 200 }, { px: 160, py: 210 }]);
+  assert.deepEqual([box.w, box.h, box.x, box.y], [66, 24, 97, 193]);
+  assert.ok(MAP_STATES.hide.includes('Hide me'));
+
+  const sessions = [];
+  class Link {
+    constructor(options) {
+      this.options = options;
+      this.status = 'open';
+      sessions.push(this);
+    }
+    join(room) { this.room = room; }
+    leave() { this.left = true; }
+    tick() {}
+  }
+  const storage = memoryStorage({ [GAME_SESSION_KEY]: JSON.stringify({ id: 'p1', name: 'Staff', kind: 'linked', sessionId: 's', secret: 'x'.repeat(43) }) });
+  const went = [];
+  const view = mapView({ storage, go: (hash) => went.push(hash), hide: async () => true, Session: Link });
+  const pick = view.node.querySelector('select');
+  assert.ok(pick.children.length > 40, 'every region of the map');
+  pick.value = '5';
+  pick.dispatch('change');
+  assert.equal(sessions.length, 1);
+  assert.match(sessions[0].room, /./);
+  sessions[0].onTravellerRoom([{ id: 'peer1', sub: 'a'.repeat(24), name: 'Troll', p: { px: 120, py: 300, fx: 0, fy: 0, m: 0, tv: 1 } }]);
+  await new Promise((go) => setTimeout(go, 400));
+  const dots = view.node.querySelectorAll('circle');
+  assert.equal(dots.length, 1);
+  assert.equal(dots[0].getAttribute('class'), 'road');
+  dots[0].dispatch('click');
+  assert.deepEqual(went, [`#/player/${'a'.repeat(24)}`]);
+  view.leave();
+  assert.equal(sessions[0].left, true, 'leaving the view closes the link');
+});
+
+test('PANEL-VIEWS the eyes follow once the game\'s hook answers, on the version the panel knows', async () => {
+  assert.equal(HOOK_VERSION, STAFF_HOOK_VERSION);
+  const hub = channelHub();
+  const win = gameWindow();
+  const bridge = createPanelBridge({ call: async () => ({ ok: true, data: { hidden: false } }), Channel: hub.Channel });
+  const target = 'b'.repeat(24);
+  const view = eyesView({ bridge, hide: async () => true, hidden: async () => false }, { sub: target });
+  startStaffBridge(win, { Channel: hub.Channel, tab: 'game' });
+  await hub.settle();
+  assert.deepEqual(win.heard.at(-1), { dfoStaff: 'hook?' }, 'a game page that arrives is asked for its hook');
+  assert.equal(view.node.querySelector('iframe').getAttribute('src'), '../play/?staff=1');
+  win.postMessage({ dfoStaff: 'hook', v: STAFF_HOOK_VERSION }, win.location.origin);
+  await hub.settle();
+  assert.deepEqual(win.heard.at(-1), { dfoStaff: 'follow', sub: target });
+  assert.match(view.node.querySelector('.said').textContent, /^Following/);
+  win.postMessage({ dfoStaff: 'hook', v: 99 }, win.location.origin);
+  await hub.settle();
+  assert.match(view.node.querySelector('.said').textContent, /version 99/);
+  view.leave();
+  await hub.settle();
+  assert.deepEqual(win.heard.at(-1), { dfoStaff: 'unlock' }, 'leaving lets go');
+  bridge.close();
+  assert.equal(eyesView({ bridge: null, hide: async () => true, hidden: async () => null }, {}).node.querySelector('.said').textContent.includes('no channel'), true);
+});

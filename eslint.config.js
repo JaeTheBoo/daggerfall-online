@@ -102,6 +102,32 @@ export default [
     },
   },
   {
+    // The Staff Panel (staff/app): a page of its own, in a browser, held to the same structural rules as src.
+    files: ['staff/app/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        console: 'readonly', window: 'readonly', document: 'readonly', Node: 'readonly', Element: 'readonly', Event: 'readonly',
+        HTMLElement: 'readonly', HTMLButtonElement: 'readonly', Document: 'readonly', Window: 'readonly',
+        indexedDB: 'readonly', IDBFactory: 'readonly', IDBDatabase: 'readonly', IDBObjectStore: 'readonly', IDBRequest: 'readonly',
+        crypto: 'readonly', SubtleCrypto: 'readonly', CryptoKeyPair: 'readonly', fetch: 'readonly', AbortSignal: 'readonly',
+        globalThis: 'readonly', URLSearchParams: 'readonly', URL: 'readonly', TextEncoder: 'readonly', TextDecoder: 'readonly',
+        setTimeout: 'readonly', clearTimeout: 'readonly', setInterval: 'readonly', clearInterval: 'readonly', btoa: 'readonly', atob: 'readonly',
+      },
+    },
+    rules: {
+      'no-undef': 'error',
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      'no-dupe-keys': 'error',
+      'no-dupe-class-members': 'error',
+      'no-unsafe-negation': 'error',
+      'no-const-assign': 'error',
+      'no-unreachable': 'error',
+      'no-sequences': ['error', { allowInParentheses: false }],
+    },
+  },
+  {
     // AUDIT 68 X2: tests, tools, scripts, the desktop shell and these
     // configs, held to the STRUCTURAL rules (no globals list needed) - a
     // dropped fixture key, a reassigned const, dead code after a return.

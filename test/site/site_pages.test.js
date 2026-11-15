@@ -24,8 +24,7 @@ import {
   siteTop,
   siteFoot,
   SITE_KIT_ROLES,
-  SITE_CSS_HREF,
-} from '../../scripts/siteHtml.mjs';
+  SITE_CSS_HREF, STAFF_PANEL_DIR, STAFF_PANEL_INPUT } from '../../scripts/siteHtml.mjs';
 import { SITE_WORD_ATTRS } from '../../src/site/siteText.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -52,7 +51,8 @@ test('SITE every page is one folder deep, has its file, its entry and its words'
 
 test('SITE every page is a build input, and the build config takes the list whole', () => {
   const inputs = siteInputs();
-  assert.deepEqual(Object.values(inputs).sort(), SITE_PAGES.map((page) => `${page.dir}/index.html`).sort());
+  assert.deepEqual(Object.values(inputs).sort(), [...SITE_PAGES.map((page) => `${page.dir}/index.html`), `${STAFF_PANEL_DIR}/index.html`].sort(), 'the site\'s pages, and the Staff Panel beside them');
+  assert.equal(inputs[STAFF_PANEL_INPUT], 'staff/index.html');
   const config = read('vite.config.js');
   assert.match(config, /\.\.\.siteInputs\(\),/);
   assert.match(config, /landingHtml\(\), siteHtml\(\),/);
