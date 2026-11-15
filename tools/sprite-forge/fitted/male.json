@@ -17480,7 +17480,6 @@
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
-   "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
@@ -17620,7 +17619,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -17658,7 +17656,9 @@
   ],
   "c20c7171abef": [
    "formal_cloak_hooded_skirted",
-   "sash"
+   "sash",
+   "sheath_bow_long_iron",
+   "slung_shield_tower_silver"
   ]
  },
  "pistolshot": {
@@ -17996,7 +17996,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -18034,13 +18033,15 @@
   ],
   "76f53b9b1836": [
    "formal_cloak_hooded_skirted",
-   "sash"
+   "sash",
+   "slung_shield_tower_silver"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
    "formal_cloak_hooded_skirted",
-   "sash"
+   "sash",
+   "slung_shield_tower_silver"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18376,7 +18377,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -19739,7 +19739,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -19788,7 +19787,6 @@
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -19986,7 +19984,6 @@
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
-   "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
@@ -20170,7 +20167,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
@@ -20253,8 +20249,12 @@
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
+   "dagger_elven_l",
+   "flail_dwarven",
    "formal_cloak_hooded_skirted",
-   "sash"
+   "sash",
+   "sheath_bow_long_iron",
+   "slung_shield_tower_silver"
   ]
  },
  "serve": {
@@ -20263,7 +20263,9 @@
  "shimmy": {
   "7b84cc294ea3": [
    "formal_cloak_hooded_skirted",
-   "sash"
+   "sash",
+   "sheath_bow_long_iron",
+   "slung_shield_tower_silver"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20528,7 +20530,6 @@
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
-   "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
@@ -20668,7 +20669,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -21269,7 +21269,6 @@
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -21459,7 +21458,6 @@
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
-   "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
@@ -21599,7 +21597,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "spark",
    "staff",
@@ -21672,8 +21669,11 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
+   "flail_dwarven",
    "formal_cloak_hooded_skirted",
-   "sash"
+   "sash",
+   "sheath_bow_long_iron",
+   "slung_shield_tower_silver"
   ]
  },
  "sweep": {
@@ -21719,6 +21719,7 @@
  },
  "swing2h": {
   "89df409f8c6f": [
+   "flail_dwarven",
    "formal_cloak_hooded_skirted",
    "sash"
   ],
@@ -21850,7 +21851,6 @@
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -22132,6 +22132,7 @@
  },
  "thrust": {
   "88277e6e9dec": [
+   "flail_dwarven",
    "formal_cloak_hooded_skirted",
    "sash"
   ],
@@ -22263,7 +22264,6 @@
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -22551,6 +22551,7 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "dagger_elven_l",
    "formal_cloak_hooded_skirted",
    "sash"
   ],
@@ -22632,7 +22633,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -22950,6 +22950,7 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "dagger_elven_l",
    "formal_cloak_hooded_skirted",
    "sash"
   ],
@@ -23031,7 +23032,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -23349,6 +23349,7 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "dagger_elven_l",
    "formal_cloak_hooded_skirted",
    "sash"
   ],
@@ -23430,7 +23431,6 @@
    "dagger_ebony",
    "dagger_ebony_l",
    "dagger_elven",
-   "dagger_elven_l",
    "dagger_iron",
    "dagger_iron_l",
    "dagger_mithril",
@@ -23749,7 +23749,9 @@
  "vault": {
   "29441398ea80": [
    "formal_cloak_hooded_skirted",
-   "sash"
+   "sash",
+   "sheath_bow_long_iron",
+   "slung_shield_tower_silver"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24014,7 +24016,6 @@
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
-   "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
@@ -24154,7 +24155,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
@@ -24193,8 +24193,11 @@
  },
  "walk": {
   "609d37c2adb9": [
+   "flail_dwarven",
    "formal_cloak_hooded_skirted",
-   "sash"
+   "sash",
+   "sheath_bow_long_iron",
+   "slung_shield_tower_silver"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24324,7 +24327,6 @@
    "fancy_armbands",
    "flail_adamantium",
    "flail_daedric",
-   "flail_dwarven",
    "flail_ebony",
    "flail_elven",
    "flail_iron",
@@ -24513,7 +24515,6 @@
    "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
-   "sheath_bow_long_iron",
    "sheath_bow_long_mithril",
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
@@ -24653,7 +24654,6 @@
    "slung_shield_tower_mithril",
    "slung_shield_tower_orcish",
    "slung_shield_tower_plain",
-   "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "strapless_dress",
    "strapless_dress_drape",
