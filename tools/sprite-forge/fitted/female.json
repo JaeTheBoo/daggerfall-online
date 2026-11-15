@@ -725,7 +725,12 @@
   ]
  },
  "attack_sword": {
-  "bd396df9966b": [],
+  "bd396df9966b": [
+   "helm",
+   "scabbard_sword",
+   "sheath_crossbow_silver",
+   "sheath_dagger_mithril_l"
+  ],
   "eeef87aae44e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -904,7 +909,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -1020,13 +1024,11 @@
    "scabbard_dagger_steel_l",
    "scabbard_greatsword",
    "scabbard_pistolet_l",
-   "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -1034,7 +1036,6 @@
    "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
-   "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
@@ -1149,7 +1150,11 @@
   ]
  },
  "block": {
-  "4bc4bf9eb9a9": [],
+  "4bc4bf9eb9a9": [
+   "helm",
+   "scabbard_sword",
+   "shield_tower_elven"
+  ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1328,7 +1333,6 @@
    "hair_tails_cloaked",
    "hair_tails_plated",
    "hair_tails_plated_cloaked",
-   "helm",
    "helm_adamantium",
    "helm_brotherhood",
    "helm_chain",
@@ -1432,7 +1436,6 @@
    "scabbard_dagger_silver",
    "scabbard_dagger_steel",
    "scabbard_greatsword",
-   "scabbard_sword",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
@@ -1470,7 +1473,6 @@
    "shield_tower_daedric",
    "shield_tower_dwarven",
    "shield_tower_ebony",
-   "shield_tower_elven",
    "shield_tower_iron",
    "shield_tower_mithril",
    "shield_tower_orcish",

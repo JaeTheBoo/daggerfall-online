@@ -72269,20 +72269,9 @@
      }
     },
     "scabbard_sword": {
-     "attack_sword": {
-      "cell": [
-       90,
-       113
-      ],
-      "frames": 6,
-      "root": [
-       45,
-       110
-      ]
-     },
      "block": {
       "cell": [
-       84,
+       81,
        112
       ],
       "frames": 1,
@@ -118797,8 +118786,8 @@
     "scabbard_sword": [
      "walk",
      "attack_sword",
-     "idle",
      "hurt",
+     "idle",
      "spell",
      "death",
      "fallen",
@@ -118815,10 +118804,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "scabbard_sword_l": [
      "walk",
@@ -121804,12 +121793,12 @@
      "run"
     ],
     "shield_tower_elven": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen",
      "run"
     ],
     "shield_tower_iron": [
