@@ -1387,6 +1387,11 @@ The same receipt asked again answers what is left of that one roll. A receipt sp
 and a stacking kind by its count. Spoils gold is the gain kind `spoil` with its slot's key (`spoilGold`), paid no
 more than the slot holds (`left`). Spoils gold with no key is paid nothing under `on`.
 
+**Rewards.** A bounty's or a hunter's mark's purse (`bounty`), a contract's pay (`contract`) and a deed's gold
+(`deed`: a Tribute power's, a revenant errand's haul) are paid the same way, only out of a slot the home rolled, by
+its key (`ROLLED_KINDS`). Under `log` such a claim is paid whole and counted as `log-` and the kind, `-left`. Under
+`on` a claim of these kinds that no roll holds is paid nothing.
+
 **Refusals.** A forged, expired or unsigned receipt is `sign`. Another account's is `acct`, and one spent is
 `spent`. Under `on` the page then shows nothing, never its own roll. Under `log` the home counts the refusal as
 `log-spoil-` and its name, and answers `off`. A home with no receipt key or no judge answers `off`, and the page

@@ -303,3 +303,22 @@ test("spoils played under claims log: an honest page shows the server's roll, an
   assert.ok(P.entity.items.length > before);
   assert.ok(Object.keys(P.H.home.held.flags ?? {}).includes('log-spoil-acct'), JSON.stringify(P.H.home.held.flags));
 });
+
+test('rewards the server did not roll, played: a bounty, a contract and a deed claimed with keys of the page\'s own are paid nothing under claims on, and paid and counted under log (mutants: a rolled kind left out; log refuses)', async (t) => {
+  t.after(after);
+  const P = await stand('on', { level: 12 });
+  const had = P.purse();
+  const claim = (/** @type {number} */ n, /** @type {any} */ c) => P.session.gain([{ i: id(n), ...c }]);
+  for (const [n, k] of ['bounty', 'contract', 'deed'].entries()) {
+    assert.deepEqual((await claim(n * 2, { k, key: `${k}-forged-${n}`, c: 9_000 })).rs.map((x) => x.c), [0], k);
+    assert.deepEqual((await claim(n * 2 + 1, { k, c: 9_000 })).rs.map((x) => x.c), [0], `${k} with no key`);
+  }
+  assert.equal(P.purse(), had);
+  assert.deepEqual(['bounty-left', 'contract-left', 'deed-left'].map((f) => P.H.home.held.flags?.[f]), [2, 2, 2]);
+  after();
+  const L = await stand('log', { level: 12 });
+  const was = L.purse();
+  assert.deepEqual((await L.session.gain([{ i: id(9), k: 'deed', key: 'a-tribute', c: 300 }])).rs.map((x) => x.c), [300]);
+  assert.equal(L.purse(), was + 300);
+  assert.equal(L.H.home.held.flags?.['log-deed-left'], 1);
+});

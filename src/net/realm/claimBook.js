@@ -42,6 +42,8 @@ export const CLAIM_KINDS = Object.freeze({
   contract: { cap: (lv) => 5_000 + 2_000 * lv, life: null },
   spoil: { cap: (lv) => 5_000 + 2_000 * lv, life: null },
   pick: { cap: (lv) => 100 + 50 * lv, life: null },
+  // a reward a deed earned, a tribute's or an errand's haul: paid where the home rolled it (homeSpoils.js)
+  deed: { cap: (lv) => 5_000 + 2_000 * lv, life: null },
   take: { cap: (lv) => 2_000 + 1_000 * lv, life: null, soft: true },
   // a sale to a counter: paid only out of the room its sold pieces gave (saleRoomed), and it waits for them
   sale: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true, room: true },

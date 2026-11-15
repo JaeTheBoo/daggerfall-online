@@ -188,20 +188,26 @@ export function spoilsArrived(h, arrivals, held, book, arrived, stocked) {
 }
 
 /**
- * A gain frame's claims with each spoils claim held to the coin its key's slot has left, spent now. Spoils gold the
+ * The kinds of gold the home pays only out of what the game server rolled for it: a receipt's spoils, a bounty's or
+ * a hunter's mark's purse, a contract's pay, and a deed's (a tribute, an errand's haul).
+ */
+export const ROLLED_KINDS = Object.freeze(['spoil', 'bounty', 'contract', 'deed']);
+
+/**
+ * A gain frame's claims with each claim of a rolled kind held to the coin its key's slot has left, spent now. Gold the
  * home never rolled has no slot, so nothing is left of it. Under `on` a claim asks no more than is left; under `log`
- * it stands, and what `on` would have cut is counted (`log-spoil-left`). The claim book's own rules then pay it.
+ * it stands, and what `on` would have cut is counted (`log-` and the kind, `-left`). The claim book then pays it.
  * @param {any} h @param {any[]} cs @param {string} mode the home's claims, `on` or `log`
  */
 export function spoilsClaimed(h, cs, mode) {
-  if (!cs.some((c) => c?.k === 'spoil')) return cs;
+  if (!cs.some((c) => ROLLED_KINDS.includes(c?.k))) return cs;
   let sb = spoilBookHeld(h);
   const out = cs.map((c) => {
-    if (c?.k !== 'spoil') return c;
+    if (!ROLLED_KINDS.includes(c?.k)) return c;
     const got = spoilGoldAsked(sb, c.key);
     sb = got.book;
     if (!(c.c > got.left)) return c;
-    h.flags = flagsWith(h.flags, mode === 'on' ? 'spoil-left' : 'log-spoil-left');
+    h.flags = flagsWith(h.flags, mode === 'on' ? `${c.k}-left` : `log-${c.k}-left`);
     return mode === 'on' ? { ...c, c: got.left } : c;
   });
   spoilBookSet(h, sb);

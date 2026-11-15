@@ -718,7 +718,7 @@ export function lootKill(foe) {
         break;
       case 'tribute': {
         const g = p.gold * Math.max(1, foe.level | 0);
-        addGoldPieces(me, g, 'pick');
+        addGoldPieces(me, g, 'deed');
         say(`Tribute: ${g} gold.`);
         break;
       }
