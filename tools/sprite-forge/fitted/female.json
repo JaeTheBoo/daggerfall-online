@@ -14058,7 +14058,6 @@
    "thigh_plates",
    "tights",
    "toga",
-   "toga_drape",
    "toga_plated",
    "top",
    "torch_l",
@@ -14084,10 +14083,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6f3eb095c020": []
+  "6f3eb095c020": [
+   "toga_drape"
+  ]
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "toga_drape"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14374,7 +14377,6 @@
    "thigh_plates",
    "tights",
    "toga",
-   "toga_drape",
    "toga_plated",
    "top",
    "under_adamantium",
