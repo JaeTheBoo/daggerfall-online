@@ -10,7 +10,7 @@ import { readStandGrant } from '../../src/net/standGrant.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
 import { FieldBody } from './fieldBody.js';
-import { PlaceCauses } from './placeCause.js';
+import { PlaceCauses, GRANT_MS } from './placeCause.js';
 import { SeatTrail } from './seatLag.js';
 import { interiorKeyParts } from './interiors.js';
 import { boundStats } from './character.js';
@@ -125,6 +125,8 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     // what explains a long placement of the body here (placeCause.js): the room's spots, its save, where it stood
     if (seat.shadow instanceof MovementShadow || seat.shadow instanceof FieldBody) seat.shadow.causes = new PlaceCauses({ level: room.level, room: roomKey, carry: seat.events?.carry ?? null, sheet: read?.record?.sheet ?? null, staff: seat.staff });
     if (seat.shadow instanceof MovementShadow || seat.shadow instanceof FieldBody) seat.shadow.said = (line) => log(`shadow: ${seat.name} in ${roomKey} ${line}`);
+    // a dead count's respawn lands at its temple or town, which in the open may stand in the same cell
+    if (seat.shadow instanceof FieldBody) seat.shadow.causes.fallen = (atMs) => seat.vitals?.dead === true || atMs - (seat.vitals?.roseMs ?? -Infinity) <= GRANT_MS;
     // a staff member in this room who pulls this player lets its body land at the member's feet
     pulledHere(room, seat, clock());
     // the server's hold on a paralysed seat (seatMagic.js): past the hold's grace its replayed frames carry no input

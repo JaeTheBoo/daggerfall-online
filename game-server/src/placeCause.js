@@ -1,9 +1,9 @@
 // Why a body stands where a placement put it, by what the server itself knows (shadow.js). A page places its body
 // where the game does: at a room's way in or a quest's marker, on a building's bed or ladder, at a dungeon teleporter's
-// far end, in the far pixel of a journey the judge let go; back where the body stood before in the room (a step back,
-// a Recall to an anchor laid here, a load's fall); where the character's save says it stood or laid its anchor, or
-// where the body stood when its page said it laid one; or by a staff member's word. A placement with a cause stands
-// at once, however many come; one with none is a warp.
+// far end, in the far pixel of a journey the judge let go, at a respawn's temple or town; back where the body stood
+// before in the room (a step back, a Recall to an anchor laid here, a load's fall); where the character's save says it
+// stood or laid its anchor, or where the body stood when its page said it laid one; or by a staff member's word. A
+// placement with a cause stands at once, however many come; one with none is a warp.
 import { ACTION_FLAGS } from '../../src/world/rdbLayout.js';
 import { INTERIOR_MARKER } from '../../src/world/interior/interiorLayout.js';
 import { PIXEL_UNITS } from '../../src/net/wire.js';
@@ -128,6 +128,10 @@ export class PlaceCauses {
     this.staff = staff;
     /** @type {{ at: number[], until: number }[]} */
     this.grants = [];
+    /** Whether the seat's count lies dead or rose within GRANT_MS at a time (seats.js sets it): a respawn lands at
+     *  its temple or town, which may stand in the same cell. */
+    /** @type {((nowMs: number) => boolean) | null} */
+    this.fallen = null;
     /** The far pixel of a journey the judge let go, in the room's frame, while it explains a landing. */
     /** @type {{ x: number[], z: number[], until: number } | null} */
     this.journey = null;
@@ -186,6 +190,7 @@ export class PlaceCauses {
       return 'ordered';
     }
     if (this.spots.some((p) => landsOn(p, at, near))) return 'room';
+    if (this.fallen?.(nowMs) === true) return 'rise';
     const j = this.journey;
     if (j && j.until >= nowMs && at[0] >= j.x[0] && at[0] <= j.x[1] && at[2] >= j.z[0] && at[2] <= j.z[1]) {
       this.journey = null;
