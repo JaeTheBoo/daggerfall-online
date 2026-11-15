@@ -561,6 +561,12 @@ export function crestTop(collider, o, dir, dist, lo, hi) {
   const px = o[0] + dir[0] * d,
     pz = o[2] + dir[2] * d;
   if (Number.isFinite(collider.raycast([px, a + 0.005, pz], [0, 1, 0], PARKOUR_CREST_OPEN))) return null;
+  // A face over the top within the grab's reach, turned to the climber, is the wall going on up behind the edge, not a
+  // far side falling away. Dungeon walls step back so with no tread modelled between the pieces (N0000033), and held
+  // as crests the free climb hung on the step under a top out of the hang's reach. Not a crest, the step is climbed
+  // past as DFU's classic climb passes it (ClimbingMotor.ClimbMovement :754-758 presses into the wall and rises).
+  const behind = collider.raycastHit([o[0], a + 0.005, o[2]], dir, dist + PARKOUR_WALL_REACH);
+  if (behind.normal && -(behind.normal[0] * dir[0] + behind.normal[2] * dir[2]) >= PARKOUR_FACE_FOLLOW) return null;
   return Number.isFinite(collider.surfaceHit([px, a + 0.005, pz], [0, -1, 0], 0.005 + PARKOUR_CREST_DROP).dist)
     ? null
     : a;

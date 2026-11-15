@@ -25,7 +25,9 @@ ledge. The player meets it on the enhanced lane anywhere there is a wall: town r
 - **Seen by others.** The climb rides the wire; peers face the wall and are heard climbing; the player's own third-person
   body faces the wall, the Morrowind body included.
 - **Real geometry.** The sensor handles Daggerfall's eaves and roof pitches, dungeon jambs, seams and cracks, and the
-  city wall's knife-edge coping, so a city wall can be climbed over.
+  city wall's knife-edge coping, so a city wall can be climbed over. That coping is a crest: a top whose far side falls
+  away. Dungeon walls often step back with no tread between the pieces. Where a face stands just behind the edge, the
+  edge is no crest and no hold, and the free climb goes on up past the step.
 - **Cost.** A capsule resolve that moved nothing stops early.
 
 ## Rules
@@ -45,7 +47,8 @@ ledge. The player meets it on the enhanced lane anywhere there is a wall: town r
 
 `src/player/climbing.js` is DFU's `ClimbingMotor` classic path, ported whole: hold Forward against a wall, pass a
 skill roll, crawl up, re-roll or slip. It has no idea what a ledge is. DFU's `AdvancedClimbing` (hang, rappel, corner
-wraps) is not ported. Enhanced climbing is the port's own departure (ENHANCED CLIMBING).
+wraps) is not ported. Enhanced climbing is the port's own departure (ENHANCED CLIMBING). Past a wall's step-back it
+keeps DFU's way: the classic `ClimbMovement` arm presses into the wall and rises, so a step is climbed past, never held.
 
 ## Code and tests
 
@@ -61,5 +64,7 @@ wraps) is not ported. Enhanced climbing is the port's own departure (ENHANCED CL
 
 ## Open
 
-- The real-geometry suite (`test/world/climbreal.test.js`) has not been run end to end, and the climb has not been looked
-  at in a browser on a real town or on the Morrowind body.
+- CI has no ARENA2, so it skips every real-data climb test: `test/world/climbreal.test.js`,
+  `test/world/fb1002_audit.test.js`, `test/player/fb1002_climb.test.js` and the crest's own. Run them by hand with
+  `ARENA2_PATH` set after any change to the climb. The climb has not been looked at in a browser on a real town or on
+  the Morrowind body.

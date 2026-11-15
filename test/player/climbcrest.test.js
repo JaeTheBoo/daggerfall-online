@@ -104,6 +104,47 @@ function over(col, s, skill) {
   return { m, seen };
 }
 
+/** A dungeon wall that steps back as N0000033's does (the Mordywyr Mines), in faces only - no tread on the recess or the
+ *  band, as the game's pieces have none: the face to the sill, a recess 0.2 m deep, a band, the face set 0.2 m back to
+ *  the top, and the floor on the top. The face looks -z at z 1; the climber stands at z 0.6 facing +z. */
+const STEP = Object.freeze({ sill: 5.725, band: 5.825, step: 5.925, top: 6.4, face: 1, back: 1.2 });
+function stepBack() {
+  const col = new Collider(() => 0);
+  const quad = (key, y0, y1, z0, z1 = z0) => col.addMesh(key, new Float32Array([-3, y0, z0, 3, y0, z0, 3, y1, z1, -3, y1, z1]), [0, 1, 2, 0, 2, 3], I);
+  quad('lower', 0, STEP.sill, STEP.face);
+  quad('recess', STEP.sill, STEP.band, STEP.back);
+  quad('band', STEP.band, STEP.step, STEP.face);
+  quad('upper', STEP.step, STEP.top, STEP.back);
+  quad('top', STEP.top, STEP.top, STEP.back, 4);
+  return col;
+}
+
+test('CLIMB-CREST the step back: a wall set back over the edge, no tread between, is the wall going on up and no crest - the ledge sensor\'s and the hand-hold\'s; the free climb goes on up past the sill and the band and tops out, where it hung on the band under a top out of reach (mutants: the step-back unread)', () => {
+  const col = stepBack();
+  for (const [name, lo, hi] of [['the sill', STEP.sill - 0.05, STEP.sill + 0.05], ['the band', STEP.band + 0.05, STEP.step + 0.05]]) {
+    assert.equal(crestTop(col, [0, 0, 0.61], [0, 0, 1], 0.39, lo, hi), null, `${name}: no crest`);
+    assert.equal(senseGrip(col, [0, 0, STEP.face], [0, 0, -1], (lo + hi) / 2, GEO(2.1)), null, `${name}: no hold`);
+  }
+  assert.ok(!senseLedge(col, [0, STEP.step - 1.6, 0.61], [0, 0, 1], GEO(2.1)).crest, 'the ledge sensor: no crest at the band');
+  // the far side still falls away where the wall ends: the set-back face's own top, with nothing behind it, is a crest
+  const ends = new Collider(() => 0);
+  ends.addMesh('face', new Float32Array([-3, 0, 1, 3, 0, 1, 3, 3, 1, -3, 3, 1]), [0, 1, 2, 0, 2, 3], I);
+  assert.ok(Math.abs(crestTop(ends, [0, 0, 0.61], [0, 0, 1], 0.39, 2.95, 3.05) - 3) < 0.002, 'a face ending in open air: a crest');
+  const m = climber(col, 100);
+  m.spawn(0, 0.02, 0.6);
+  const seen = [];
+  let lets = 0, was = false;
+  for (let i = 0; i < 60 * 12 && !(m.grounded && m.pos[1] > STEP.top - 0.05); i++) {
+    m.update(1 / 60, { ...blank, forward: 1 }, 0);
+    if (was && !m.onWall && !m._pkMove && !m.grounded) lets++;
+    was = m.onWall;
+    const st = state(m);
+    if (seen[seen.length - 1] !== st) seen.push(st);
+  }
+  assert.ok(m.grounded && m.pos[1] > STEP.top - 0.05, `on the top (feet ${m.pos[1].toFixed(2)}; ${seen.join(' > ')})`);
+  assert.ok(!seen.includes('hang') && lets === 0, `no hang on the step, no let-go (${lets}; ${seen.join(' > ')})`);
+});
+
 test('CLIMB-CREST a real climber over Daggerfall\'s wall, both ways, at Climbing 50 and 100 (at 0 the grip gives a few metres up, as on any wall that tall): up the face, over the crest onto the walk, across it, over the far crest into a hang on the far face, down it - never a fall from the top (mutants: the walk\'s drop the step\'s; the far side\'s hang unread)', () => {
   const col = wallOf();
   for (const s of [1, -1]) for (const skill of [50, 100]) {
