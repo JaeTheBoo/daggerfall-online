@@ -936,7 +936,7 @@ function showCaption(text, bad = false) {
   // HOTBAR-LAG (2026-10-11, Mac: "spamming or just pressing the hotbar buttons makes the game lag"): THE FADE IS PLAYED,
   // NOT RE-STYLED. The caption's fade restarted by a class taken off, a forced layout (`void offsetWidth`) and the class
   // put back - two full restyles of the caption on every press, landed at once. A restyle of this one element is cheap
-  // under the plain skin (0.1 ms) and dear under a dress whose ground for it is a picture held in a custom property (DFO
+  // under the plain skin (0.1 ms) and dear under a dress whose ground for it is a picture held in a custom property (Daggerfall Online
   // Grimoire's desk wood, ui/grimoireDress.js `--grim-wood`: the whole picture re-read with the style) - ~5 ms each,
   // ~10 ms of every press on the main thread, measured. The browser's own animation restarts with no restyle at all;
   // the class stays the door where there is no animate() (a test's document, an old browser).
@@ -1571,7 +1571,7 @@ const CROSSBAR_CSS = `
  *  from .hud-quick (smaller on phones), and the phone size under a window.
  *  Rim colours come from variables a dress sets on .hb, the way it dressed the old diamond's rim: --gem-rim,
  *  --gem-rim-empty, --gem-rim-active, --gem-rim-strike (ui/enhanced/enhancedFrame.js for Plus, ui/grimoireDress.js
- *  for DFO Grimoire). A rarity tier uses the old diamond's tier gradient. */
+ *  for Daggerfall Online Grimoire). A rarity tier uses the old diamond's tier gradient. */
 const GEM_RING =
   'polygon(evenodd, 50% 0, 100% 50%, 50% 100%, 0 50%, 50% 0, 50% 3px, 3px 50%, 50% calc(100% - 3px), calc(100% - 3px) 50%, 50% 3px)';
 const GEM_CSS = `

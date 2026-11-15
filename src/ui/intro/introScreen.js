@@ -45,7 +45,7 @@ const STYLE = `${PIXELIFY_FIVE_FACE}
 .intro-credit p{margin:0;font-size:clamp(11px,1.15vw,15px);text-transform:uppercase;letter-spacing:.26em;text-shadow:0 2px 12px #000}
 .intro-credit img{display:block;max-width:62vw;max-height:29dvh;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 3px 14px #0008)}
 .intro-credit[data-credit=nexus] img{max-width:45vw;max-height:17dvh}
-/* BR5: the box keeps BR4's height - 86vw and 1240px x 850/2112 x 526/322 for the DFO mark's 1.63:1; BR6: x 1232/1034 for the dragon mark's 1.19:1 */
+/* BR5: the box keeps BR4's height - 86vw and 1240px x 850/2112 x 526/322 for the Daggerfall Online mark's 1.63:1; BR6: x 1232/1034 for the dragon mark's 1.19:1 */
 .intro-title{position:absolute;left:50%;top:48%;width:min(41.2vw,595px);opacity:0;pointer-events:none;transform-origin:50% 50%;will-change:transform,opacity,filter}
 .intro-title .brand-logo{display:block;width:100%;height:auto;transform:translateX(-10%)}
 .intro-title-fallback{font-size:clamp(28px,7vw,100px);text-align:center;margin:0;letter-spacing:.05em}
@@ -112,7 +112,7 @@ export async function runIntro({ theme, onReveal, doc = document, freezeAt = nul
   const win = doc.defaultView;
   const reduced = win.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const host = make(doc, 'section'); host.id = 'intro';
-  host.setAttribute('aria-label', t('menu.intro.aria', 'DFO Online introduction'));
+  host.setAttribute('aria-label', t('menu.intro.aria', 'Daggerfall Online introduction'));
   const style = make(doc, 'style'); style.textContent = STYLE; host.append(style);
   injectEnhancedFonts(doc);   // FONT3: the film's words are the skin's face - ask for it now, not when the menu mounts
   const film = make(doc, 'div', 'intro-film');
@@ -139,7 +139,7 @@ export async function runIntro({ theme, onReveal, doc = document, freezeAt = nul
   }
   const title = make(doc, 'div', 'intro-title');
   const logo = brandMark(doc); title.append(logo);
-  images.push(decodedImage(logo).then((ok) => { if (!ok) title.append(make(doc, 'h1', 'intro-title-fallback', 'DFO Online')); }));
+  images.push(decodedImage(logo).then((ok) => { if (!ok) title.append(make(doc, 'h1', 'intro-title-fallback', 'Daggerfall Online')); }));
   const light = make(doc, 'div', 'intro-light');
   // INTRO4: the narrator - one line at a time, in the player's language (introCue.js INTRO_NARRATION)
   const narration = make(doc, 'div', 'intro-narration'); narration.setAttribute('aria-hidden', 'true');

@@ -251,7 +251,7 @@ jobs:
 
       - name: Build the site
         env:
-          DFO_UPDATE: ${{ needs.version.outputs.update }}   # REL8: the version job's number, stamped into the game this leg packs
+          DAGGERFALL_ONLINE_UPDATE: ${{ needs.version.outputs.update }}   # REL8: the version job's number, stamped into the game this leg packs
         run: npm run build
 
       - name: Install shell dependencies
@@ -297,7 +297,7 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ needs.version.outputs.version }}
-          DFO_SHELL: ${{ needs.version.outputs.shell }}
+          DAGGERFALL_ONLINE_SHELL: ${{ needs.version.outputs.shell }}
         run: node scripts/desktopRelease.mjs seed dist app/game-seed.json
 
       # DA7: `--publish never` uploads nothing (the publish job attaches
@@ -324,8 +324,8 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ needs.version.outputs.version }}
-          DFO_UPDATE: ${{ needs.version.outputs.update }}
-          DFO_SHELL: ${{ needs.version.outputs.shell }}
+          DAGGERFALL_ONLINE_UPDATE: ${{ needs.version.outputs.update }}
+          DAGGERFALL_ONLINE_SHELL: ${{ needs.version.outputs.shell }}
         run: node scripts/desktopRelease.mjs pack dist app/release
 
       # REL4: a leg hands its files on and publishes nothing. When a
@@ -401,10 +401,10 @@ jobs:
           path: release
           merge-multiple: true
 
-      # BR5: a copy built before the rename asks for its download by the
-      # name it was built with (app/lib/downloads.cjs LEGACY_DOWNLOAD_FILES),
-      # so each download is published under that name too - none meets a
-      # dead link. No manifest names them; an updater reads the new name.
+      # Older copies and shared links ask for a download by an older name
+      # (app/lib/downloads.cjs OLD_DOWNLOAD_FILES), so each download is
+      # published under those names too - none meets a dead link. No
+      # manifest names them; an updater reads the new name.
       - name: Copies under the names older copies ask for
         run: node scripts/desktopRelease.mjs alias release
 

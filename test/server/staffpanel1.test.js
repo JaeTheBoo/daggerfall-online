@@ -1,4 +1,4 @@
-// STAFF-PANEL1 (2026-10-22, chief: a staff admin panel; design doc "DFO Staff Panel: design", build step 1) - THE PANEL'S
+// STAFF-PANEL1 (2026-10-22, chief: a staff admin panel; design doc "Daggerfall Online Staff Panel: design", build step 1) - THE PANEL'S
 // SIGN-IN, SESSIONS, ROLES AND AUDIT LOG (server-account/src/staff.js), driven through the real Worker on the node:sqlite
 // database every account pin stands on (test/accountDb.mjs). Three locks (chief, 06:18Z): the password, a key only the
 // staff member's own extension holds, and the role lists.

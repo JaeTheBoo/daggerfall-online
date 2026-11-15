@@ -1,4 +1,4 @@
-// STAFF-PANEL5-FEEDS (2026-10-22, design doc "DFO Staff Panel: design": Network bursts, Monster watch, Bot check, Server
+// STAFF-PANEL5-FEEDS (2026-10-22, design doc "Daggerfall Online Staff Panel: design": Network bursts, Monster watch, Bot check, Server
 // load) - THE RELAY'S STAFF FEEDS, KEPT AND READ (server-account/src/staffNet.js, staffMonsters.js, staffReactions.js),
 // driven through the real Worker on the node:sqlite database every account pin stands on (test/accountDb.mjs): the two
 // doors in, by the relay's signature alone; Network bursts and Monster watch most urgent first, "not measured" while

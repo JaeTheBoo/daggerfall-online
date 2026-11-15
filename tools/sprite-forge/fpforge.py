@@ -1,4 +1,4 @@
-"""DFO first-person forge: render a first-person weapon archive from the forge's own weapon, seen by the player's eye.
+"""Daggerfall Online first-person forge: render a first-person weapon archive from the forge's own weapon, seen by the player's eye.
 
     python -I tools/sprite-forge/fpforge.py --spec tools/sprite-forge/specs/WEAPON04.json --out <dir> [--records 0,6]
 

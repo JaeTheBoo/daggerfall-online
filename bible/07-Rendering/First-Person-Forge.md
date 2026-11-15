@@ -825,7 +825,7 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   band and the hands all draw the same shot.
 - **Whose ride.** The forged ride and cart stand in only for the game's own riding pictures (`src/systems/riding.js`
   `loadRidingArt`). Where the player painted a riding frame on the Replacements pane, or an attached mod has one, that
-  is drawn, and the forge's hands on the reins are not. With the DFO Online art off, the ride, the cart, the bench, the
+  is drawn, and the forge's hands on the reins are not. With the Daggerfall Online art off, the ride, the cart, the bench, the
   touch and the reins are not drawn. Each forged picture, the hands' too, is uploaded clamped at its edges
   (`rideForge.js` `RIDE_UPLOAD`). Pictures of a look or gauntlets no longer worn are let go under that same key
   (`evictRideArt`).
@@ -1150,7 +1150,7 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   for how open it is, 0 holding the stone and 1 reaching for the next or pressed flat on a top, and the reaching arm's
   fingers flex as it feels for a hold. A frame's box is its painting's, grown by the pad. The paintings stand in until a
   whole series is loaded, and for good if one will not load. The garments are not palette frames: no snap, no dye.
-  The hands wear an outfit, a garment a layer (`climbForge.js` `CLIMB_OUTFIT`), and `wear` swaps one. With the DFO
+  The hands wear an outfit, a garment a layer (`climbForge.js` `CLIMB_OUTFIT`), and `wear` swaps one. With the Daggerfall
   Online art off, or over the player's own painting, the paintings alone are drawn.
 - **The climbing hands in armour.** In gauntlets (`fistRecordLook`) both hands wear the set's arm,
   `public/art/climb/<Set>/`, one layer (`climbGarments`), once its every frame of both series is in. Each is snapped to
@@ -1162,7 +1162,7 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   `attachCastForgeArt`, `loadCastForgeArt`, `src/combat/castForge.js`), so a slow fetch never leaves a cast without
   hands. Each layer is snapped to the player's palette and baked as the classic art is. Both hands of a cast draw the
   layers in order, the right mirrored; the spell hand beside a weapon draws them on its own side. The records are one
-  size for every element, so the classic fire's small fourth record does not apply. With the DFO Online art off, or
+  size for every element, so the classic fire's small fourth record does not apply. With the Daggerfall Online art off, or
   over the player's own hands or a mod's (`art.own`), the classic hands alone are drawn.
 - **The casting hands in armour.** In gauntlets (`fistRecordLook`) each record is the set's arm,
   `public/art/cast/<Set>/cast-<r>.png`, under the element's light (`castLayerNames`). Only the set's layer takes the
@@ -1183,7 +1183,7 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   (`heldMapForge.js` `tellHeldMapHands`, `heldMapHandsLook`). A set's hold is snapped to that palette and dyed as the
   fists' gauntlets are, on a canvas of its own (`dyedStrip`). Where it will not load or cannot be dyed, the bare hold
   is worn whole, as painted.
-- **The held map without the forge.** With the DFO Online art off, or over the player's own painting, the painting
+- **The held map without the forge.** With the Daggerfall Online art off, or over the player's own painting, the painting
   alone is drawn (`heldMapForgeOn`).
 - **The tools' frames.** `fptools.py --out public/art/tools` writes `<tool>/<state>-<frame>.png`, the screen drawn
   `OVER` (64) texels past each edge. A state's frames share one canvas, as big as the tool needs. `<tool>/frames.json`
@@ -1198,7 +1198,7 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   bare frames' canvas, the table's rect grown to hold them all. The game draws it in the gauntlets worn, dyed by them,
   both as the Basket's free hand and alone; the bare hand until the set's frames are in, and for good where one will
   not load.
-- **The tools without the forge.** With the DFO Online art off, or with the frames of the weapon a tool stands in for
+- **The tools without the forge.** With the Daggerfall Online art off, or with the frames of the weapon a tool stands in for
   the player's own or a mod's (`forgesTool`, `src/combat/ownWeaponArt.js`), a tool an act drew as a weapon is that
   weapon for good: the Wood-Axe's and the Pick-Axe's swings, the Sickle and the Knife at rest (`standInHand`). A tool no
   weapon stands in for is not held, and the view draws as it does without the forge.
@@ -1221,7 +1221,7 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   all eight of the set's or all eight of the leather glove's, never a mix, each snapped and dyed as the fists' punch is.
   The running hands draw them (`twoHands.js` `drawRun`): a hand shows the frame for its place in the stride, at the
   canvas's own place; the left is the right mirrored, half a stride behind, and a left-handed player's hands cross. The
-  fists' jab frame, moved by the pump, stands in until they are in, and for good with the DFO Online art off or on
+  fists' jab frame, moved by the pump, stands in until they are in, and for good with the Daggerfall Online art off or on
   fists the player's own frames or a mod's draw (`loadFpsWeaponArt`'s `own`).
 - **The held layers.** The torch's, the lantern's and the shields' frames go to `public/art/studio/forge/held/` as
   `<archive>_<record>-<frame>_<layer>.png` (`forgeHeldFile`, `forgeHeldPicture`): the held thing's own (`_Torch`,

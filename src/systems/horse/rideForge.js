@@ -317,7 +317,7 @@ export async function fetchRideFrame(file) {
 /**
  * The forged ride in look `look` (horseCoats.js): every frame dyed on the coat's texels (`dyeRideFrame`), snapped
  * to the palette and uploaded under its own record. All or nothing: null when a frame or coat map will not load or is
- * not the canvas's size, and null with the DFO Online art switch off (`on`). Where the 3D horse's coat will not load, a
+ * not the canvas's size, and null with the Daggerfall Online art switch off (`on`). Where the 3D horse's coat will not load, a
  * look is dyed as the classic picture is. `cart` the cart's undyed frames; `bench` (a `BENCH_KINDS` kind) that bench's
  * pair; `touch` the touch's close-up. `fetchArt`, `decode`, `coat` and `on` are a test's doors.
  * @returns {Promise<{ forged: true, fileName: string, width: number, height: number, frames: any[], shots: Record<string, any>, gaits: Record<string, any[]>, sinks: Record<string, number[]>, look: number, records: string[] } | null>}

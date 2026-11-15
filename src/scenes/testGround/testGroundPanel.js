@@ -133,7 +133,7 @@ export function mountTestGroundPanel(ground, doc = document) {
   const switches = row(
     switchButton('Third person', 'First person', ground.isThird, ground.third),
     switchButton('Weapon drawn', 'Weapon sheathed', ground.isDrawn, ground.drawn),
-    switchButton('DFO Online art on', 'DFO Online art off', ground.artOn, ground.art),
+    switchButton('Daggerfall Online art on', 'Daggerfall Online art off', ground.artOn, ground.art),
     switchButton('On a horse', 'On foot', () => riding, (on) => { riding = on && ground.ride(on); if (!on) ground.ride(false); }),
     button('Back to the start', ground.goToStart),
   );

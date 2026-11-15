@@ -359,7 +359,7 @@ export function createHorseCartPool({
   const _held = new Map();
   let wardenWord = null;   // setWardenWord's - (anchor) => the park word's watch fields ({ ly, tw?, rd? }) or null
 
-  // The horse is the forge's where the DFO Online art switch is on and its five standing views all load, else the mod's
+  // The horse is the forge's where the Daggerfall Online art switch is on and its five standing views all load, else the mod's
   // own 45 pictures as the mod draws them. Picked once, by the standing views; the walk frames are the same horse's.
   const forgePx = async (file) => horseColor32(await horsePicture(file));
   const modPx = async (file) => {

@@ -25,7 +25,7 @@
 //     (and Meaner Monsters beside it) edits it - read off the frozen vanilla table, never the live one an install
 //     rewrites, so a table is its roster and the two switches, and nothing else (AUDIT TESA-BIOME F5);
 //   - the TOWN table (the band's first) is its province's: rats, dogs, its own thieves and its night things.
-// The tables are ours (SCOPE1: DFO is its own game - Port-Doctrine's Scope), on DFU's door (characters/
+// The tables are ours (SCOPE1: Daggerfall Online is its own game - Port-Doctrine's Scope), on DFU's door (characters/
 // encounterTableDoor.js): one selector answers the biome tables' indices (BIOME_TABLE_BASE up), DEX's or the classic
 // variant as the game loaded it, the same answer on every machine of a game.
 // ═══════════════════════════════════════════════════════════════════

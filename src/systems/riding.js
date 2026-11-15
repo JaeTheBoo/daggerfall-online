@@ -96,7 +96,7 @@ export async function loadRidingArt(getBytes, palette, renderer, mode, look = 0,
   for (let frame = 0; frame < RIDING_FRAMES; frame++) overs.push(await overOf(frame));
   if ((mode === TRANSPORT_MODES.Horse || mode === TRANSPORT_MODES.Cart) && !overs.some(Boolean)) {
     // the forge's ride or cart stands in for the game's own frames alone: a player's or a mod's frame outranks it, and
-    // the DFO Online art switch off keeps it out (horse/rideForge.js); `forge`: its doors
+    // the Daggerfall Online art switch off keeps it out (horse/rideForge.js); `forge`: its doors
     const forged = await loadRideForgeArt(palette, renderer, c, { ...forge, cart: mode === TRANSPORT_MODES.Cart });
     if (forged) return forged;
   }

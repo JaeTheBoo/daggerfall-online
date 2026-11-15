@@ -6622,7 +6622,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (_questStarted) return;
     if (!questBridge) { _questStartPending = startKey ?? true; return; }   // START2: the page's answer kept while the bridge is still to come
     _questStarted = true;
-    // TUT1: DFO's welcome tour, where DFU's _TUTOR__ spoke its first page (questBridge.js gameStartQuests) - START2: both
+    // TUT1: Daggerfall Online's welcome tour, where DFU's _TUTOR__ spoke its first page (questBridge.js gameStartQuests) - START2: both
     // once the character stands where their story begins
     starts.begin((start) => { questBridge.initAtGameStart(start); startTutorialTour(); }, startKey);
     // BA1: StartGameBehaviour.OnStartGame's two listeners in Better Ambience (the fog, the rain source), and
@@ -17853,7 +17853,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       showQuestBox({ rows });
       questChatLine(rows.join(' '));   // QUEST-NOTE: the box's words kept in the chat, where a box closed too soon can be read again
     },
-    // QUEST-NOTE (2026-10-13, a player: "killed the mage in question, but DFO never popped up saying the mage was killed"):
+    // QUEST-NOTE (2026-10-13, a player: "killed the mage in question, but Daggerfall Online never popped up saying the mage was killed"):
     // a quest's foe fell - the HUD strip's row and a chat line, whatever the quest's script says
     questFoeKilled: (q, foe) => {
       const who = questFoeName(foe);
@@ -20469,7 +20469,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const b = siegeSession?.active() ? siegeSession : royalSession;
     return !!b?.active() && b.side() === 'watch' && !!online?.room && online.room === b.room();
   };
-  // STAFF-PANEL5-FOLLOW (design doc "DFO Staff Panel: design", Invisible follow): THE STAFF HOOK - a follow the Staff Panel
+  // STAFF-PANEL5-FOLLOW (design doc "Daggerfall Online Staff Panel: design", Invisible follow): THE STAFF HOOK - a follow the Staff Panel
   // starts on this page (net/staffHook.js), and what the scene does with it (scenes/staffFollowHost.js)
   // STAFF-HIDE-TOGGLE: and the panel's `relink` - Hide me or Show myself pressed,
   // every link of the game's own remade on a fresh token at once (staffFollowHost.js relinkGame)
@@ -25783,7 +25783,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     social.setClockOffset(hub?.clockRead ? hub.clockOffsetMs : (online?.clockOffsetMs ?? 0));
     partyWalkFrame(nowMs);   // TV8: the party's walk - the leader's halts, a member's steps
     partyMapFrame(nowMs);   // PARTY-MAP: Shared Cartography's batches
-    // STAFF-PANEL5-FOLLOW (design doc "DFO Staff Panel: design", Invisible follow): outside a party my pose goes on as my
+    // STAFF-PANEL5-FOLLOW (design doc "Daggerfall Online Staff Panel: design", Invisible follow): outside a party my pose goes on as my
     // where note, at the note's own pace (net/online.js sendParty, `solo`) - the hub keeps it for staff alone
     if (socialLink()) socialLink().solo = !social.party;
     // PARTY-PING: a ping sends on the frame it is pressed. A refused one asks again on the pose's own clock -

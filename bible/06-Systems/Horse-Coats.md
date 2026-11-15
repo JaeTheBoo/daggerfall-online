@@ -95,7 +95,7 @@ The 3D horse shows a look's pieces on that look alone and lights its glow in the
 picture's alpha holds it, 255 none. The crest's flames and wisps behind the poll stream back at the rider's eye, so
 they are baked apart (`look_<look>_near`, `barding.py` `near_rider`) and left out of every first-person view. The forge rider stacks the look's own layer over the horse (`mountLayerOf`), and
 the forged ride lays the look's pieces over its frames (`rideLookFile`). The shop's preview is the forge's horse from
-the side in the look (`src/systems/horse/horsePortrait.js`); with the DFO Online art switch off, or no forge picture
+the side in the look (`src/systems/horse/horsePortrait.js`); with the Daggerfall Online art switch off, or no forge picture
 there, it is Horse Cart and Cargo's side view dyed (`src/ui/mountPreview.js`). Daggerfall's own mounted sets, the cart
 and the riding picture keep the look painted on the picture (`mountPaint.js`).
 

@@ -104,7 +104,7 @@ the account service's counts and go through it (`bible/06-Systems/Witches-Festiv
 
 ## Daggerfall Unity
 
-DFU has no sets, no Aetheric rarity, no Broker and no bound piece, so Destroy is DFO's own. Set pieces are built on
+DFU has no sets, no Aetheric rarity, no Broker and no bound piece, so Destroy is Daggerfall Online's own. Set pieces are built on
 DFU's own item templates and materials, and Eventide casts DFU's own Chameleon effect. Departure: the Broker's stock
 reads fixed tables, never the player's level or registered custom items, so every player sees the same shop.
 

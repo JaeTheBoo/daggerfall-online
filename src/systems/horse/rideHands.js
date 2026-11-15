@@ -70,7 +70,7 @@ const rideReins = () =>
  * The hands in the gauntlets of `armour` (fistArmour.js fistArmourOf): every rein, and every fist of the set's own,
  * else the leather glove's, never a mix, snapped to the palette, the fists dyed as the running hands' punch is. All or
  * nothing. `reins` and `lines`: the reins' [name, file] and canvas - the ride's, a bench's lines, or the touch's food;
- * `fists` and `fistCanvas`: a set's [name, file] and canvas - the ride's, or the touch's hand. None with the DFO Online
+ * `fists` and `fistCanvas`: a set's [name, file] and canvas - the ride's, or the touch's hand. None with the Daggerfall Online
  * art switch off (`on`). `fetchArt`, `decode` and `on` are a test's doors.
  * @returns {Promise<{ forged: true, set: string | null, width: number, height: number, lines: { width: number, height: number }, reins: Record<string, any>, fists: Record<string, any>, records: string[] } | null>}
  */

@@ -1655,7 +1655,7 @@ It is drawn at the billboard's own scale, 40 pixels a metre, so it stands as big
 length stands on each picture's middle column, and the lowest hoof of a view's frames two rows over the foot. Its
 coat takes the riders' horse's grade; its mane and tail take the riding bay's black (`specs/RIDE-grade.json`), so a
 mount look finds its points. Seen whole, the saddle's leather is matte. Each picture carries its tack's mask in a
-`taCk` chunk, and the coat dye spares it (`src/systems/horse/horseArt.js` `horseDyeOptions`). With the DFO Online art
+`taCk` chunk, and the coat dye spares it (`src/systems/horse/horseArt.js` `horseDyeOptions`). With the Daggerfall Online art
 switch off, or a standing view missing, the game draws the mod's own 45 pictures instead
 (`06-Systems/Horse-Cart-And-Cargo.md`).
 
@@ -1663,7 +1663,7 @@ switch off, or a standing view missing, the game draws the mod's own 45 pictures
 
 The item forge renders pictures of things the game draws in place of a picture painted in code: the dropped torch, the
 quiver and the gathering's debris. The cart's horse and the torch and lantern hands are the forge's too, by their own
-scripts (`carthorse.py`, `fplantern.py`). The quiver's render is worn only with the DFO Online art switch on; off, or
+scripts (`carthorse.py`, `fplantern.py`). The quiver's render is worn only with the Daggerfall Online art switch on; off, or
 while the render will not load, its tube is painted in code with the Arrow's own picture standing in it
 (`src/player/eyeOfTheBeholder/eotbQuiver.js`).
 

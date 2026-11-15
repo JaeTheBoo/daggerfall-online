@@ -50,14 +50,17 @@ with `release_tag`. A dispatch with no tag builds artifacts only, with `publish:
 2. `gate` runs `.github/workflows/verify.yml` on the release's commit.
 3. `build` runs on Ubuntu, Windows and macOS with a 4 GB Node heap. Each stamps the version, indexes the bundled
    game (`scripts/desktopRelease.mjs seed`) and runs electron-builder. The Ubuntu leg packs the game (`pack`).
-4. `publish` runs only when every leg passed. It adds each download under its pre-rename name (`alias`) and checks
+4. `publish` runs only when every leg passed. It adds each download under its two older names (`alias`) and checks
    the set is whole (`check`). `delta` fails it when the game update would re-download over half the game. It writes
    the notes (`notes`), refuses an already published tag, and stages a draft at the built commit. One PATCH publishes
    it. `shouldMarkLatest` keeps a re-cut of an older build from taking `latest`.
 
-The downloads keep fixed names (`app/lib/downloads.cjs` `DOWNLOAD_FILES`): `DFO-Online-win-x64-setup.exe`,
-`DFO-Online-win-x64-portable.exe`, `DFO-Online-mac-arm64.dmg`, `DFO-Online-linux-x86_64.AppImage`. So
-`releases/latest/download/<name>` always serves the newest, and the landing page links them directly. Builds are
+The downloads keep fixed names (`app/lib/downloads.cjs` `DOWNLOAD_FILES`): `Daggerfall-Online-win-x64-setup.exe`,
+`Daggerfall-Online-win-x64-portable.exe`, `Daggerfall-Online-mac-arm64.dmg`, `Daggerfall-Online-linux-x86_64.AppImage`. So
+`releases/latest/download/<name>` always serves the newest, and the landing page links them directly. Each release
+also carries every download under the names it had before (`OLD_DOWNLOAD_FILES`, one set per earlier product
+name), so older copies and shared links still reach it. The game channel's own files keep their names
+(`DFO-Online-game.json.gz`, `DFO-Online-game.pack`): every installed launcher asks for exactly those. Builds are
 unsigned; the macOS app is signed ad hoc (`app/afterPack.cjs`).
 
 **Update numbers.** The player sees `Update MAJOR.MINOR.PATCH`, not the installer's version.
@@ -242,4 +245,4 @@ All Chromium switches go on before the app is ready.
 
 - Not seen on real hardware: a silent NSIS install and reopen on Windows, an AppImage swap, the macOS app.
 - Vulkan: the blank-window box over a truly blank window and the backdrop flip are not checked on a Windows GPU.
-- `LEGACY_DOWNLOAD_FILES` copies go once no copy older than the rename is left to ask for them.
+- The `OLD_DOWNLOAD_FILES` copies go once no copy or link is left to ask for them.

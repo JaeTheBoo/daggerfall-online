@@ -1,7 +1,7 @@
 # The 2 and the Z for the enhanced skin - two glyphs
 
 `pixelify-glyphs.woff2` (416 bytes) holds two drawn glyphs, the digit TWO (U+0032) and the capital Z (U+005A), made
-for DFO with fontTools by `tools/pixelifyGlyphs.py`. They are our own drawing, not a subset of another font.
+for Daggerfall Online with fontTools by `tools/pixelifyGlyphs.py`. They are our own drawing, not a subset of another font.
 
 Why: the enhanced skin is set in Pixelify Sans, and its 2 is the same shape as its Z (one corner apart), so numbers
 read as Z's and Z's as 2's - Dudey, 2026-10-18: "the number 2 looks like a Z". The new 2 has a rounded top and a

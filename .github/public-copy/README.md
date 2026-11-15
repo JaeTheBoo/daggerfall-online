@@ -1,9 +1,9 @@
-# DFO Online: open-source edition
+# Daggerfall Online: open-source edition
 
-This is the source of DFO Online as it stood on {{DAY}}. It is released under the MIT License (`LICENSE`), with
-Daggerfall Unity's notice beside it. Work on DFO Online continues in a private repository.
+This is the source of Daggerfall Online as it stood on {{DAY}}. It is released under the MIT License (`LICENSE`), with
+Daggerfall Unity's notice beside it. Work on Daggerfall Online continues in a private repository.
 
-DFO Online is an independent, unofficial project. It is not affiliated with or endorsed by Bethesda Softworks or
+Daggerfall Online is an independent, unofficial project. It is not affiliated with or endorsed by Bethesda Softworks or
 ZeniMax Media. The Elder Scrolls and Daggerfall are trademarks of ZeniMax Media Inc.
 
 Play the live game at https://daggerfalljs.dev/.

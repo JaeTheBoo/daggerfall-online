@@ -14,7 +14,7 @@ vendored record is `vendor/shield-widget/`.
   Tower); the record is a material group plus a condition tier; the frame (`SHIELD_FRAMES`, 5) is the raise and
   lower. `shieldTextureIndex` picks one. The condition tier changes live as the shield is hit (`HitShield`), so it
   batters in the fight.
-- **The forge's shields** (`07-Rendering/First-Person-Forge.md`): with DFO Online art on, each sprite is the forge's
+- **The forge's shields** (`07-Rendering/First-Person-Forge.md`): with Daggerfall Online art on, each sprite is the forge's
   left arm holding its own shield of that kind, in the gauntlets worn (`src/combat/heldForge.js` `shieldSprites`). A
   record's condition tier picks the forge's shield, worn or battered; its metal picks the metal's own make and dyes it.
   Each look is its own texture, so a new shield or new gauntlets load again. Where the forge has no picture (its art

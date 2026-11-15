@@ -27,7 +27,7 @@ players who hold one keep it. Pellets are a rare find. The gun lab (`Gun-Lab.md`
   (`public/art/thunderlock-frames.png`, 160 x 98 a frame), cut at a fixed stride and drawn at the owner's placement
   (`THUNDERLOCK_ART`: 44% of the screen's width, offset 0.085, raised -11, seated so the shot's kick never shows the
   cut). A player's own strip (the Replacements pane) is cut and placed the same way.
-- **The forge's frames** (`src/combat/gun/gunForge.js`), drawn only with the DFO Online art on and no strip of the
+- **The forge's frames** (`src/combat/gun/gunForge.js`), drawn only with the Daggerfall Online art on and no strip of the
   player's: the forge's seven (`tools/sprite-forge/fpguns.py`, `specs/THUNDERLOCK.json`), the gun in both hands with its
   barrel forward to the crosshair. They are cut from the bottom right of the 320 x 200 screen, 200 x 150
   (`FORGE_THUNDERLOCK_STRIP`), and sit flush in its corner, sunk the kick's height (`FORGE_THUNDERLOCK_ART`). The shot

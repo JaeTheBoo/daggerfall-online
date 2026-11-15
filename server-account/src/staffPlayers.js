@@ -1,6 +1,6 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
-// STAFF-PANEL3-PLAYERS (2026-10-22; design doc "DFO Staff Panel: design", build step 3, "Players and
+// STAFF-PANEL3-PLAYERS (2026-10-22; design doc "Daggerfall Online Staff Panel: design", build step 3, "Players and
 // nameplates") - THE PANEL'S PLAYERS: a search over every account, online or not, by handle or character name (
 // 03:23Z); one account's profile, read tab by tab; its devices and Sign out everywhere; and the rename of an offensive
 // handle or character name (the last was done by hand, migration 0134). Admins alone: Moderators have no profile screen

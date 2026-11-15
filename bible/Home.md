@@ -1,6 +1,6 @@
-# DFO Online - the bible
+# Daggerfall Online - the bible
 
-**DFO Online** is its own game, built on The Elder Scrolls II: Daggerfall's data. It uses hand-rolled WebGL2, Vite
+**Daggerfall Online** is its own game, built on The Elder Scrolls II: Daggerfall's data. It uses hand-rolled WebGL2, Vite
 and Node ESM, with no framework. It began as a port of Daggerfall Unity's C#. Since SCOPE1, DFU is the reference we
 read first, not the target (`01-Overview/Port-Doctrine.md`). Read Port-Doctrine before you change code.
 
@@ -22,7 +22,7 @@ and the code and tests that hold it. History lives in git and in pull request de
 
 These bind every change. A rule's name is how code, tests and pages refer to it.
 
-**SCOPE1.** DFO Online is its own game. DFU is the reference: read it first, name each departure at its site (Mac).
+**SCOPE1.** Daggerfall Online is its own game. DFU is the reference: read it first, name each departure at its site (Mac).
 
 **TAMRIEL-WIDE.** The world is all of Tamriel; the Iliac Bay is one theatre of ten (the owner). New work works in
 every province, or its page says where it does not and why. Key a pixel by `worldPixelKey`, bound it by

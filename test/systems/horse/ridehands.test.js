@@ -121,7 +121,7 @@ test('RIDE-HANDS the loader: every rein, and the set\'s fists dyed as the fists\
   assert.equal(await loadRideHandsArt(palette, recorder().renderer, null, { fetchArt: async (f) => f, decode: async () => ({ width: 3, height: 3, data: new Uint8Array(36) }) }), null, 'not the canvas: none');
   assert.equal(await loadRideHandsArt(null, renderer, null), null);
   const asked = [];
-  assert.equal(await loadRideHandsArt(palette, recorder().renderer, IRON, { fetchArt: async (f) => (asked.push(f), f), decode: async () => canvasPic(), on: () => false }), null, 'the DFO Online art switch off: none');
+  assert.equal(await loadRideHandsArt(palette, recorder().renderer, IRON, { fetchArt: async (f) => (asked.push(f), f), decode: async () => canvasPic(), on: () => false }), null, 'the Daggerfall Online art switch off: none');
   assert.deepEqual(asked, [], 'and nothing of the forge\'s fetched');
 });
 
