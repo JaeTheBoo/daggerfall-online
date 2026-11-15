@@ -2,6 +2,7 @@
  "attack_axe": {
   "721ec7148ab1": [
    "cuirass_brotherhood",
+   "face_mithril",
    "formal_eodoric",
    "kimono",
    "pauldrons_daedric",
@@ -117,7 +118,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -506,7 +506,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -716,6 +715,7 @@
   ],
   "94050953c0b3": [
    "cuirass_brotherhood",
+   "face_mithril",
    "formal_eodoric",
    "kimono",
    "pauldrons_daedric",
@@ -727,6 +727,7 @@
  "attack_sword": {
   "bd396df9966b": [
    "cuirass_brotherhood",
+   "face_mithril",
    "formal_eodoric",
    "kimono",
    "mace_dwarven",
@@ -841,7 +842,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -1153,6 +1153,7 @@
  "block": {
   "4bc4bf9eb9a9": [
    "cuirass_brotherhood",
+   "face_mithril",
    "formal_eodoric",
    "kimono",
    "mace_dwarven",
@@ -1268,7 +1269,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -1545,6 +1545,7 @@
  "bow": {
   "7ee6c56825c3": [
    "cuirass_brotherhood",
+   "face_mithril",
    "formal_eodoric",
    "kimono",
    "pauldrons_daedric",
@@ -1676,7 +1677,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -1940,6 +1940,7 @@
  "braceready": {
   "a5323fbaadd4": [
    "cuirass_brotherhood",
+   "face_mithril",
    "formal_eodoric",
    "kimono",
    "pauldrons_daedric",
@@ -2044,7 +2045,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -2274,6 +2274,7 @@
  "bracerun": {
   "d86bc5c5894d": [
    "cuirass_brotherhood",
+   "face_mithril",
    "formal_eodoric",
    "kimono",
    "pauldrons_daedric",
@@ -2380,7 +2381,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -2730,6 +2730,7 @@
  "braceshot": {
   "34ea586bcbed": [
    "cuirass_brotherhood",
+   "face_mithril",
    "formal_eodoric",
    "kimono",
    "pauldrons_daedric",
@@ -2834,7 +2835,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -3064,6 +3064,7 @@
  "bracewalk": {
   "595256e52960": [
    "cuirass_brotherhood",
+   "face_mithril",
    "formal_eodoric",
    "kimono",
    "pauldrons_daedric",
@@ -3168,7 +3169,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -3513,7 +3513,6 @@
    "face_knights",
    "face_leather",
    "face_mages",
-   "face_mithril",
    "face_orcish",
    "face_silver",
    "face_steel",
@@ -3804,6 +3803,7 @@
   ],
   "f659c465e880": [
    "cuirass_brotherhood",
+   "face_mithril",
    "formal_eodoric",
    "kimono",
    "mace_dwarven",

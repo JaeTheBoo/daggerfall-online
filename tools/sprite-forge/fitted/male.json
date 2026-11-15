@@ -241,7 +241,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -364,7 +363,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -397,10 +395,12 @@
   "cb53813e096b": [
    "casual_cloak_plated",
    "helm",
+   "pauldrons_mages",
    "plain_robes_hooded_drape",
    "priest_robes",
    "sheath_dagger_iron_l",
-   "slung_shield_kite_adamantium"
+   "slung_shield_kite_adamantium",
+   "under_daedric"
   ]
  },
  "attack_staff": {
@@ -624,7 +624,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -684,7 +683,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -707,19 +705,23 @@
   "8475f7f25435": [
    "casual_cloak_plated",
    "helm",
+   "pauldrons_mages",
    "plain_robes_hooded_drape",
    "priest_robes",
-   "staff_orcish"
+   "staff_orcish",
+   "under_daedric"
   ]
  },
  "attack_sword": {
   "e61effc2884e": [
    "casual_cloak_plated",
    "helm",
+   "pauldrons_mages",
    "plain_robes_hooded_drape",
    "priest_robes",
    "scabbard_dagger_orcish",
-   "sheath_dagger_iron_l"
+   "sheath_dagger_iron_l",
+   "under_daedric"
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
@@ -961,7 +963,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -1065,7 +1066,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -1369,7 +1369,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -1485,7 +1484,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -1508,10 +1506,12 @@
   "a5001c3ffbd0": [
    "casual_cloak_plated",
    "helm",
+   "pauldrons_mages",
    "plain_robes_hooded_drape",
    "priest_robes",
    "scabbard_dagger_orcish",
-   "shield_buckler_elven"
+   "shield_buckler_elven",
+   "under_daedric"
   ]
  },
  "bow": {
@@ -1519,10 +1519,12 @@
    "bow_long_orcish",
    "casual_cloak_plated",
    "helm",
+   "pauldrons_mages",
    "plain_robes_hooded_drape",
    "priest_robes",
    "sheath_dagger_iron_l",
-   "slung_shield_kite_adamantium"
+   "slung_shield_kite_adamantium",
+   "under_daedric"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1770,7 +1772,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -1882,7 +1883,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -1907,9 +1907,11 @@
   "45b69af8335c": [
    "casual_cloak_plated",
    "helm",
+   "pauldrons_mages",
    "plain_robes_hooded_drape",
    "priest_robes",
-   "sheath_dagger_iron_l"
+   "sheath_dagger_iron_l",
+   "under_daedric"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -2131,7 +2133,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -2210,7 +2211,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -2235,10 +2235,12 @@
   "57a236e1cfc3": [
    "casual_cloak_plated",
    "helm",
+   "pauldrons_mages",
    "plain_robes_hooded_drape",
    "priest_robes",
    "sheath_dagger_iron_l",
-   "slung_shield_kite_adamantium"
+   "slung_shield_kite_adamantium",
+   "under_daedric"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2460,7 +2462,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -2660,7 +2661,6 @@
    "under_adamantium",
    "under_brotherhood",
    "under_chain",
-   "under_daedric",
    "under_dwarven",
    "under_ebony",
    "under_elven",
@@ -2685,6 +2685,7 @@
   "09ac727a4bf1": [
    "casual_cloak_plated",
    "helm",
+   "pauldrons_mages",
    "plain_robes_hooded_drape",
    "priest_robes",
    "sheath_dagger_iron_l"
@@ -2909,7 +2910,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -3230,7 +3230,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
@@ -3332,6 +3331,7 @@
   "885aa121e547": [
    "casual_cloak_plated",
    "helm",
+   "pauldrons_mages",
    "plain_robes_hooded_drape",
    "priest_robes",
    "sheath_dagger_iron_l"
@@ -3341,6 +3341,7 @@
   "4ca54fa9870f": [
    "casual_cloak_plated",
    "helm",
+   "pauldrons_mages",
    "plain_robes_hooded_drape",
    "priest_robes",
    "scabbard_dagger_orcish",
@@ -3608,7 +3609,6 @@
    "pauldrons_iron",
    "pauldrons_knights",
    "pauldrons_leather",
-   "pauldrons_mages",
    "pauldrons_mithril",
    "pauldrons_orcish",
    "pauldrons_silver",
