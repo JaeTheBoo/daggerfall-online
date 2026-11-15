@@ -144,6 +144,11 @@ export const interruptRepairText = () => localizedText('interruptRepair', INTERR
  *  days, and the horse and wagon the mod stood in the world with it): a Wagon Yard mends wagons (systems/wagon/wagonUpkeep.js). */
 export const TRANSPORT_CANNOT_BE_REPAIRED_TEXT =
   'A smith does not repair horses or wagons. A town\u2019s Wagon Yard repairs wagons.';
+/** TEXT.RSC rows as a window's lines, blank rows dropped; with none left, the fallback alone. */
+export function rowsText(rows, fallback) {
+  const lines = (rows ?? []).map((row) => row.text).filter((line) => line.trim() !== '');
+  return lines.length ? lines : [fallback];
+}
 export function repairRefusal(item, { allowMagicRepairs = false } = {}) {
   if (item?.templateIndex === TRANSPORT_HORSE || item?.templateIndex === TRANSPORT_SMALL_CART) return 'transport'; // WAGONS4: never left at a smith
   if (isEnchantedItem(item) && !allowMagicRepairs) return 'magic';

@@ -505,7 +505,7 @@ import { TIDE_EFFECTS } from '../net/tideLaw.js';   // SEASON1 part two: a Storm
 import { hallOfRecordsWindow } from '../ui/hallOfRecords.js';   // SEASON1 part three: a seat's Chronicle as a book (Seats-Arc 9.2)
 import { hasSpecialAbility, SPECIAL_ABILITY } from '../systems/rest/rest.js';   // F-slice: the NoRegen restore gate
 import { buildingCompassDirection, directionHintString } from '../systems/talk/talk.js';   // wave 26: %di's remote arm + the region-faction search; the LOCAL arm beside it; SPAWNED-DUNGEONS2b: the same eight-word compass
-import { seasonValue, MINUTES_PER_DAY, dateFromClassicMinutes, dateTimeString, midDateTimeString } from '../systems/gameDate.js';   // AUDIT 23 (wts-1); Q4-v: the notebook's header shapes
+import { seasonValue, MINUTES_PER_DAY, dateFromClassicMinutes, dateTimeString, midDateTimeString, classicDateText } from '../systems/gameDate.js';   // AUDIT 23 (wts-1); Q4-v: the notebook's header shapes
 import { regionPriceAdjustment, worldPriceTiltOf, TRANSPORT_HORSE, TRANSPORT_SMALL_CART } from '../systems/shopStock.js';   // Q4-v: CreateGold's regional term (the shops' own producer); U41: Items.Contains(Transportation, ...)
 import { getNameBankOfRegion } from '../characters/nameHelper.js';   // AUDIT 23 (characters-5)
 import { personName, randomPersonName } from '../characters/personNames.js';   // AUDIT 58: MacroHelper.GetRandomFullName's draw - TESA3: from the bank where the player stands; REGION-NAMES: the person named off it
@@ -762,7 +762,6 @@ import { createSuccessionOverlay, successionOpen, createKinOverlay } from '../ui
 import { createFaceLoader } from '../ui/partyPanel.js';   // LEGACY3: a member's portrait, the party HUD's own door
 import { goldPiecesOf as legacyGold, addItem as legacyAddItem, letterOfCredit } from '../systems/inventory.js';   // LEGACY1: the estate
 import { tabStorage } from '../systems/appStorage.js';   // LEGACY1: a birth crosses the reload in the tab's own store
-import { monthNames } from '../systems/gameDate.js';   // L10N3e: the month's name in the player's language, read when asked
 import { createBountyHost, bountyDungeonPixel } from './bountyHost.js';   // BOUNTY1: the town's bounty boards - the hunts, their packs, their purse
 import { standBountyDungeonPack } from './bountyDungeonPack.js';   // BOUNTY1: a bounty's pack underground, out of bootWorld (HOST-SPLIT)
 import { huntOnline } from './huntersMark.js';   // HUNTERS-MARK: the hunt's ledger, the bounty host's
@@ -13784,11 +13783,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     townTalk.showOverlay(ov);
     return true;
   }
-  /** A classic minute as the calendar says it: "14 Last Seed, 3E 405". */
-  function legacyDateText(minutes) {
-    const d = dateFromClassicMinutes(Math.max(0, Math.floor(minutes)));
-    return `${d.day + 1} ${monthNames()[d.month]}, 3E ${d.year}`;
-  }
   let _legacyT = 0;
   /** LEGACY1: Project Legacy's slow tick (once a second, every mode): the seat, the elder, the estate, a dead load. */
   function legacyStep(dt) {
@@ -13874,6 +13868,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const px = ohReturn?.pixel ?? playerTravelPixel();
     const courtGate = modes?.gateArenaGate?.() ?? null;   // WB3b: a death in the Burning Court is CAST OUT - before its gate, not at a temple
     Promise.resolve().then(async () => {
+      if (wasInDungeon && !wildRise && !ohReturn && modes?.dungeonWake?.([deathPenaltyText(goldLost), took?.line])) { ohAbyss?.onRespawnerComplete(); return; }   // a dungeon death wakes by the player's last fire, where the dungeon has one (scenes/dungeon/lastFirePart.js)
       if (courtGate) {
         modes?.forceExitToExterior();
         if (landBeforeGate(courtGate)) { gateVeil?.flash(); townTalk.showOverlay(new ActionTextBox([COURT_TEXT.castOut])); return; }   // WB6c: cast out through the fire
@@ -25376,7 +25371,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     mantleRefusal: () => legacyHost?.mantleRefusal() ?? 'none',   // AUDIT LEGACY U4: the card says why before the press
     passMantle: () => legacySaid(legacyPassMantle()),
     hall: () => listFamilies(appStorage()),
-    date: (m) => legacyDateText(m),
+    date: (m) => classicDateText(m),
     inWorld: () => legacySettings().familyInWorld && livingWorldOn(),   // LEGACY-HOME; AUDIT LEGACY II B5: in the Living World's towns alone
     livingWorld: () => livingWorldOn(),
     markHome: (h) => !!legacyHost?.markHome(h),

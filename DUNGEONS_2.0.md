@@ -746,8 +746,8 @@ The distances and counts above (25 m, 8 m, two patrols a block) are starting val
 
 ## 13.4 Last fire (I4) - `dungeon-last-fire`, online only
 
-- **What:** online, a death in a dungeon wakes you at the last dungeon fire you rested at during this visit. The fires come from `dungeonFirePlan`: one at the entrance, one deep, the rest spread out.
-- **What stays:** the gold penalty and the death screen are unchanged. With no fire rested at, you wake at the door, as today.
+- **What:** online, a death in a dungeon wakes you beside the last dungeon fire you stood by for 4 s, on a side whose floor is at the fire's level. The fires come from `dungeonFirePlan`: one at the entrance, one deep, the rest spread out.
+- **What stays:** the world host's respawn runs first, so the heal, the gold penalty, the revenant's theft and the ended chase are as at the door. With no fire, or no floor beside it, you wake at the door, as today. Privateer's Hold keeps its rise at the start.
 - **Why:** this closes "A dungeon death still wakes you outside the door" (Instances Open) without changing the penalty.
 - **Needs** decision D5.
 

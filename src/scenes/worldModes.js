@@ -87,6 +87,7 @@ import { DOOR_TYPE } from '../world/meshReader.js';
 import { getGroundArchive } from '../world/climateSwaps.js';
 import { DUNGEON_LIGHT_COLOR, DUNGEON_LIGHT_BLOCK_RANGE } from '../world/dungeon/dungeonLights.js';   // A10: the block-range cut
 import { moodColor } from '../systems/dungeon/moodLaw.js';   // a dungeon light's hue, where the moods part hung one
+import { wakeAtLastFire } from './dungeon/lastFirePart.js';   // the online death's wake by the last fire
 import { createCamps } from './camps.js';   // HEARTH1: not to STAND a camp indoors - nothing may be - but to answer the room's own fires
 import { CAMP_TEXT } from '../systems/survival/camp.js';   // AUDIT REST II H4: the carried-out word, said on the HUD outside
 import { collectHearths } from '../systems/survival/hearth.js';   // AUDIT HEARTH1 F4: the law's own collection, rather than a fourth hand-written copy of its test
@@ -306,7 +307,7 @@ import {
   updateRepairTimes, repairJobsAt, repairRefusal, repairStatusLabel,
   isBeingRepaired, isRepairFinished, collectRepaired, calculateItemRepairTime, leaveForRepair, repairWhole,
   MAGIC_ITEMS_CANNOT_BE_REPAIRED_TEXT_ID, DOES_NOT_NEED_TO_BE_REPAIRED_TEXT_ID, cannotBeRepairedText, TRANSPORT_CANNOT_BE_REPAIRED_TEXT,
-  interruptRepairText,
+  interruptRepairText, rowsText,
 } from '../systems/repairService.js';
 import { GuildServiceWindow, preloadGuildServiceArt, guildServiceArtLoaded } from '../ui/guildServiceWindow.js';  import { enhancedWindow } from '../ui/enhanced/enhancedPorts.js';   // PORT4: the service windows, in the enhanced skin
 import { preloadMerchantServiceArt } from '../ui/merchant/merchantServiceWindow.js';   // UI2: the merchant's own panel
@@ -6823,10 +6824,6 @@ export function createWorldModes(host) {
   // back through the collect list - finished free, in-progress only
   // past the interrupt confirm, partial and unrefunded (:843-855). ----
 
-  const _rowsText = (rows, fallback) => {
-    const t = (rows ?? []).map((r) => r.text).filter((t2) => t2.trim() !== '');
-    return t.length ? t : [fallback];
-  };
   function repairPrice(it, discount) {
     const b = interiorBuilding;
     // FB0929: the Repair window's own walk (CalculateItemRepairCost x stack) and GetTradePrice, where Repair shares
@@ -6904,8 +6901,8 @@ export function createWorldModes(host) {
       // the three refusals in DFU's click order (:808-818): TEXT.RSC
       // 33 for a magic item, the cannotBeRepaired line for a flagged
       // template, TEXT.RSC 24 for full condition
-      const lines = refusal === 'magic' ? _rowsText(rows(MAGIC_ITEMS_CANNOT_BE_REPAIRED_TEXT_ID), 'You cannot repair magic items.')
-        : refusal === 'undamaged' ? _rowsText(rows(DOES_NOT_NEED_TO_BE_REPAIRED_TEXT_ID), 'This item does not need to be repaired.')
+      const lines = refusal === 'magic' ? rowsText(rows(MAGIC_ITEMS_CANNOT_BE_REPAIRED_TEXT_ID), 'You cannot repair magic items.')
+        : refusal === 'undamaged' ? rowsText(rows(DOES_NOT_NEED_TO_BE_REPAIRED_TEXT_ID), 'This item does not need to be repaired.')
         : refusal === 'transport' ? [TRANSPORT_CANNOT_BE_REPAIRED_TEXT]   // WAGONS4
         : [cannotBeRepairedText()];
       mountServiceWindow(new ChoiceWindow({ lines, options: back }));
@@ -9638,9 +9635,7 @@ export function createWorldModes(host) {
             // preferEnterMarker: true - the SAME marker a fresh classic
             // start opens on (dungeon.js/tryEnterDungeon's own default),
             // which is what "where you started" means for this one dungeon.
-            // anywhere else online, the last fire the player stood by (scenes/dungeon/lastFirePart.js), where they have one;
-            // with none, the door below
-            const spawn = isPrivateersHold && (online || legacyRise) ? ctx.startSpawn({ preferEnterMarker: true }) : online && !legacyRise ? ctx.wakeSpot?.() ?? null : null;
+            const spawn = isPrivateersHold && (online || legacyRise) ? ctx.startSpawn({ preferEnterMarker: true }) : null;
             if (spawn) {
               player.spawn(spawn[0], spawn[1], spawn[2]);
               player.stopAutorun();   // AUDIT 27h S2: SEA-RISE's law for every rise
@@ -13229,6 +13224,7 @@ export function createWorldModes(host) {
     ktPlace: egPlace,   // KETCH: stood elsewhere on the ship - the bosun's line's ride
     egPlace,   // EG-PLAY: stood elsewhere in the circle - a pull to the next hall's plate
     egLeave: () => { if (mode !== 'dungeon' || !isEgHall(dungeonLoc) || !dungeonCtx) return false; pendingDungeonExit = true; return true; },   // EG-PLAY: out of the breach at the top of the next frame, to where it was answered from (returnLanding's `from`)
+    dungeonWake: (lines) => mode === 'dungeon' && !!dungeonCtx && wakeAtLastFire(player, dungeonCtx, lines, say),   // a dungeon death's wake by the player's last fire (scenes/dungeon/lastFirePart.js), asked by the world's respawn
     egHallReturn: () => (mode === 'dungeon' && isEgHall(dungeonLoc) ? dungeonReturn?.from ?? null : null),   // EG-PLAY: where a death or a new circle stands me outside
     egPrebuild, egSwapCircle, egSwapDrop: () => egSwap.drop(),   // EG-H3 (EG10): THE SWAP - the next circle built while the Court rests, stood in place; the build forgotten at the breach's end
     egBandsDown,   // EG-ZN (section 29): the band textures freed at the breach's end (the client's word, out of the Spire)

@@ -245,8 +245,8 @@
   {
     "name": "LASTFIRE-wakes-in-the-fire",
     "file": "src/scenes/dungeon/lastFirePart.js",
-    "old": "[hearth[0] + dx * LAST_FIRE_WAKE_M, hearth[1] + 1.08, hearth[2] + dz * LAST_FIRE_WAKE_M]",
-    "new": "[hearth[0], hearth[1] + 1.08, hearth[2]]",
+    "old": "        const x = hearth[0] + dx * LAST_FIRE_WAKE_M,\n          z = hearth[2] + dz * LAST_FIRE_WAKE_M;",
+    "new": "        const x = hearth[0],\n          z = hearth[2];",
     "tests": [
       "test/systems/dungeon/lastfire.test.js"
     ]
@@ -254,8 +254,8 @@
   {
     "name": "LASTFIRE-out-fire-wakes",
     "file": "src/scenes/dungeon/lastFirePart.js",
-    "old": "      if (!on() || mine < 0 || !Array.isArray(fires[mine])) return null;",
-    "new": "      if (!on() || mine < 0) return null;",
+    "old": "      if (!on() || mine < 0 || !Array.isArray(fires[mine]) || !api?.collider) return null;",
+    "new": "      if (!on() || mine < 0 || !api?.collider) return null;",
     "tests": [
       "test/systems/dungeon/lastfire.test.js"
     ]
@@ -272,17 +272,17 @@
   {
     "name": "LASTFIRE-switched-off-wakes",
     "file": "src/scenes/dungeon/lastFirePart.js",
-    "old": "      if (!on() || mine < 0 || !Array.isArray(fires[mine])) return null;",
-    "new": "      if (mine < 0 || !Array.isArray(fires[mine])) return null;",
+    "old": "  const on = () => getPref(LAST_FIRE_PREF) !== false && !!engine.ctx.online?.();",
+    "new": "  const on = () => !!engine.ctx.online?.();",
     "tests": [
       "test/systems/dungeon/lastfire.test.js"
     ]
   },
   {
     "name": "LASTFIRE-door-always",
-    "file": "src/scenes/worldModes.js",
-    "old": ": online && !legacyRise ? ctx.wakeSpot?.() ?? null : null;",
-    "new": ": null;",
+    "file": "src/scenes/world.js",
+    "old": "modes?.dungeonWake?.([deathPenaltyText(goldLost), took?.line])) { ohAbyss?.onRespawnerComplete(); return; }",
+    "new": "false) { ohAbyss?.onRespawnerComplete(); return; }",
     "tests": [
       "test/systems/dungeon/lastfire.test.js"
     ]
@@ -292,6 +292,60 @@
     "file": "src/scenes/dungeonContext.js",
     "old": "    wakeSpot: () => dungeonEngine.wakeSpot(),",
     "new": "    wakeSpot: () => null,",
+    "tests": [
+      "test/systems/dungeon/lastfire.test.js"
+    ]
+  },
+  {
+    "name": "LASTFIRE-offline-wakes",
+    "file": "src/scenes/dungeon/lastFirePart.js",
+    "old": "  const on = () => getPref(LAST_FIRE_PREF) !== false && !!engine.ctx.online?.();",
+    "new": "  const on = () => getPref(LAST_FIRE_PREF) !== false;",
+    "tests": [
+      "test/systems/dungeon/lastfire.test.js"
+    ]
+  },
+  {
+    "name": "LASTFIRE-any-floor",
+    "file": "src/scenes/dungeon/lastFirePart.js",
+    "old": "        if (!under || Math.abs(under.y - hearth[1]) > FLOOR_STEP_M) continue;",
+    "new": "        if (!under) continue;",
+    "tests": [
+      "test/systems/dungeon/lastfire.test.js"
+    ]
+  },
+  {
+    "name": "LASTFIRE-made-level-part",
+    "file": "src/scenes/dungeon/lastFirePart.js",
+    "old": " || isArenaFloor(location) || location?.superTier === true) return null;",
+    "new": ") return null;",
+    "tests": [
+      "test/systems/dungeon/lastfire.test.js"
+    ]
+  },
+  {
+    "name": "LASTFIRE-screen-stays",
+    "file": "src/scenes/dungeon/lastFirePart.js",
+    "old": "  ctx.clearDeathOverlay?.();\n",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/lastfire.test.js"
+    ]
+  },
+  {
+    "name": "LASTFIRE-wake-before-resets",
+    "file": "src/scenes/world.js",
+    "old": "    Promise.resolve().then(async () => {\n      if (wasInDungeon && !wildRise && !ohReturn && modes?.dungeonWake?.([deathPenaltyText(goldLost), took?.line])) { ohAbyss?.onRespawnerComplete(); return; }",
+    "new": "    Promise.resolve().then(async () => {",
+    "tests": [
+      "test/systems/dungeon/lastfire.test.js"
+    ]
+  },
+  {
+    "name": "LASTFIRE-mode-door-dead",
+    "file": "src/scenes/worldModes.js",
+    "old": "    dungeonWake: (lines) => mode === 'dungeon' && !!dungeonCtx && wakeAtLastFire(player, dungeonCtx, lines, say),",
+    "new": "    dungeonWake: () => false,",
     "tests": [
       "test/systems/dungeon/lastfire.test.js"
     ]

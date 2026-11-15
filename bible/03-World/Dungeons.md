@@ -100,9 +100,12 @@ A walk ends on arrival, on a blow, after 20 s, or when the foe sees the player: 
 
 ### Last fire
 
-Online, a death in a dungeon took the player to the door, with the dungeon respawning behind them. Now, after standing
-4 s within 3 m of one of the dungeon's fires, that fire is theirs, and a death wakes them beside it on its floor. The
-gold penalty and the death screen are unchanged. Offline a death still loads the save.
+Online, after a player stands 4 s within 3 m of one of the dungeon's fires, that fire is theirs. A death then wakes
+them beside it, on a side whose floor is within 0.6 m of the fire's own; with no such side, or no fire, they go to the
+door as before. The world host's respawn runs first: the heal, the gold penalty, the revenant's theft and the ended
+chase are the same as at the door (`src/scenes/world.js` `respawnOnlinePlayer` asks the mode machine's `dungeonWake`).
+Privateer's Hold keeps its own rise at the start. A made level, the arena and an Abyss Hollow have no last fire.
+Offline a death still loads the save.
 
 ## The navmesh
 

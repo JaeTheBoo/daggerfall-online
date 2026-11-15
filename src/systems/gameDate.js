@@ -141,6 +141,12 @@ export const dateFromClassicMinutes = (minutes) =>
 /** SetClassicGameStartTime (:491-494): 13:30 4th Morning Star 3E405. */
 export const classicGameStartDate = () => dateFromClassicMinutes(CLASSIC_GAME_START_TIME);
 
+/** A classic minute as the calendar says it, in the player's language: "14 Last Seed, 3E 405". */
+export function classicDateText(minutes) {
+  const date = dateFromClassicMinutes(Math.max(0, Math.floor(Number(minutes) || 0)));
+  return `${date.day + 1} ${monthNames()[date.month]}, 3E ${date.year}`;
+}
+
 // RETIRED AT THE AUDIT 22 MERGE. S28 shipped
 // classicMinutesFromElapsed/dateFromElapsedMinutes because the port's
 // hosts each counted ELAPSED minutes from zero, so the epoch had to be
