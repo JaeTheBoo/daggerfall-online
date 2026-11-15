@@ -692,10 +692,11 @@ export const DOOR_HONEST = [
     },
   },
   {
-    id: 'bank-deposit', slice: 'claims', what: 'deposits 2,000 gold at a bank and takes 1,000 back out',
+    id: 'bank-deposit', slice: 'claims', what: "deposits 2,000 gold at Charing's bank and takes 1,000 back out",
     async run(/** @type {any} */ realm) {
       const x = await realm.character({ gold: 5000 });
-      await x.seat(SMITH);
+      // a classic block's bank: SMITH is a building a town pack lays out, which bank-untyped tries as a cheat
+      await x.seat('interior:m4326545.66833');
       const before = x.held();
       const d = await x.act('deposit', { r: 17, g: 2000 });
       const w = await x.act('withdraw', { r: 17, g: 1000 });
