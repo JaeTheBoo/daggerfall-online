@@ -390,10 +390,11 @@
    "shirt_short_round",
    "shoes",
    "tall_boots",
-   "tambourine",
    "vest"
   ],
-  "f6f8b8934f0c": []
+  "f6f8b8934f0c": [
+   "tambourine"
+  ]
  },
  "pray": {
   "7e2b2b949d64": [
