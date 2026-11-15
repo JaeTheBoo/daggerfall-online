@@ -67,8 +67,11 @@ test('play tour: the fighter’s held orc is struck, shot and cast at by all thr
   assert.equal(theirs.killedBy, stage.seat(ranger), 'the kill is credited to the ranger');
   const said = all(bots).map((b) => b.heardLog.findLast((h) => h.f.t === 'foes' && h.f.data.x?.some((r) => r.i === orc.i && r.d === 1 && r.v))?.f.data.x.find((r) => r.i === orc.i).v ?? null);
   assert.deepEqual(said, [ranger.rid, ranger.rid, ranger.rid], 'each stream names the ranger as its killer');
-  const kills = stage.events.filter((ev) => ev.k === 'kill');
+  const kills = stage.events.filter((ev) => ev.k === 'kill' && ev.as !== 1);
   assert.deepEqual(kills.map((ev) => ev.ci), [ranger.ci], 'and the kill went to the ranger’s home alone');
+  // the two who fought it without the last blow are told it for their Renown alone, as each page pays its player
+  const fought = stage.events.filter((ev) => ev.k === 'kill' && ev.as === 1).map((ev) => ev.ci);
+  assert.deepEqual(fought.sort(), [fighter.ci, mage.ci].sort(), 'and its Renown to the other two');
 
   // the body is all three's: each walks up, and all take at once. A place goes to one of them, a bonus to its own.
   const canon = `enc:${orc.i}`;

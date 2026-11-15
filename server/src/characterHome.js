@@ -66,6 +66,8 @@ import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
 import { bandageUsed, bandageUses } from './homeSkills.js';
 import { serviceUses } from './homeSkills.js';
 import { yardUses } from './homeSkills.js';
+import { lessonUnowed } from './homeSkills.js';
+import { killRenownOf } from '../../src/net/realm/killRenown.js';
 import { holdGroups, groupHeld, groupsSaid } from '../../src/net/realm/heldGroups.js';
 import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals } from './homeTheft.js';
@@ -1870,6 +1872,8 @@ export class Character {
       let pieces = 0;
       // the levels of the foes the game server credited this character with killing, for its Renown (homeSkills.js)
       const kills = [];
+      /** @type {number[]} the party each of those kills paid for (killRenown.js) */
+      const parties = [];
       /** @type {any} the last worn set a room judged, laid on the save once the batch is in */
       let wear = null;
       /** @type {any[]} each death's toll and each Resurrect's give-back, a change of its own */
@@ -1888,6 +1892,7 @@ export class Character {
           if (ev.k === 'loot' && ev.item != null && this._granted(h, ev.item)) pieces += 1;
           // a kill the seat struck no blow of pays no Renown, as its page counts it no kill (ownedFields.js)
           if (ev.k === 'kill' && ev.nb !== 1) kills.push(ev.l);
+          if (ev.k === 'kill' && ev.nb !== 1) parties.push(killRenownOf(ev)?.p ?? 1);
           // a death the server called costs the purse the home holds at once, and a raise it heard gives that back
           if (ev.k === 'death' || ev.k === 'raised') tolls.push(this._deathToll(h, o, ev.k, c));
         }
@@ -1899,7 +1904,7 @@ export class Character {
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
       const told = Object.keys(ch).length ? this._change(o, ch) : null;
       const asked = !mark || mark[2] === 1 || Object.values(ownModesNow(this.env)).includes('measure');
-      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills);
+      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, parties);
       const behind = Object.keys(o.at).some((source) => o.at[source] !== this.ownKept.at[source]);
       if (named || (asked && behind)) {
         await this._keepOwn();
@@ -2309,6 +2314,7 @@ export class Character {
       if (!actFrameOk(raw, m)) return no('shape');
       if (h.lent || h.dead || typeof h.save !== 'string') return no('held');
       if (h.going) return no('leaving');
+      if (lessonUnowed(ownModesNow(this.env), m.k)) return no('lesson');
       // a money act asked again by its id is answered from what the home kept, and never runs twice
       const kept = goldKind(m.k) ? this._keptAct(h, m.k, m.a?.i) : null;
       if (kept) return void tell({ t: 'did', n, ...said, i: m.a.i, ...kept, ...(await stationKeptVoucher(this.env, h.id, h.heldClock, m.k, m.a.i)) });

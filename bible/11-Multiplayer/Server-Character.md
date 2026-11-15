@@ -123,6 +123,14 @@ a conversation, a Not Guilty plea once a court, and a front door's lock Lockpick
 picks. A door must be one the game's files hold in that street (`game-server/src/frontDoors.js`). The person, the
 conversation and the court are the page's word, as a `sneak` frame's foe is: talk and a plea count once a mark.
 
+**A held foe's meeting.** A held foe's brain is its page's, so only the page sees it first detect the player. Under
+`skills:server` the page sends a `deed` `tg` naming the foe and rolls nothing itself (`src/systems/tongueDoor.js`).
+The game server rolls the foe's language check on its own dice and the record's skill, once a body and character, as
+it rolls a meeting with its own foes (`heldTongue`, `seatSenses.js heldMeet`). A foe talked down stands calm on the
+server too, so its swing clock stops. The answer carries the roll, and the page shows it: the foe calmed and the HUD's
+line, or nothing. A meeting told again, of a foe out of a foe's sight (about 110 m), of a foe the server senses itself
+(a dungeon's layout foe), or of no foe, is no roll. Under the five the page rolls as before.
+
 **Thefts the stock judges.** Under `skills:server` a theft at a counter or from a stranger's cupboard goes to the
 home as a `steal` frame (`src/net/realm/theftLaw.js`, `server/src/homeTheft.js`). The stock judges it on the
 character's own copy of each list (`game-server/src/stockTheft.js`), with the shop's quality that day and the saved
@@ -134,18 +142,21 @@ the basket while it waits, so a window shut meanwhile still moves it: into the p
 caught or with no answer.
 
 **What the server does not see yet.** Under `skills:server` a use only the page sees still counts nothing. Those are
-a repair, an identify, a ship's or a cargo's
-trade (Mercantile), and a page's own foe (the city watch). So is every use outside a room the game server runs, where no `deed` frame goes.
-`skills:measure` logs where the page's count and the server's part, and keeps the page's.
+a cargo's trade (Mercantile), and a page's own foe, the city watch: its blows, dodges and talk. The hour of a
+collapse from exhaustion trains no Medical. In a room the relay runs (a duel, a siege, the arena, a gate, a raid's
+boss) the referees credit a weapon's blow and its Critical Strike, and no cast, dodge or backstab. So is every use
+outside a room the game server runs, where no `deed` frame goes. `skills:measure` logs where the page's count and the
+server's part, and keeps the page's.
 
-**Renown.** Under `skills:server` the home also tells the vault the level of each foe the game server credited its
-character with killing (`renownKills`, `VAULT_RENOWN_PATH`). It does this under the checkout it holds. The account
-service, when its own `OWN_MODE` says `skills:server`, prices each kill with `renownKillXp`, read against the Renown
-its track holds. A telling is charged to the hour and the cap as a report is, and its id stops a second credit
-(`server-account/src/renownServed.js`). The page's `/v1/renown/xp` then credits nothing for a realm character. It
-answers the track as it stands (`served`), so the bar and the level show the server's count. Both settings must
-say it: a relay alone, or a service alone, leaves the page's word or no Renown. Only the killing seat earns. A
-partymate's assist, the party bonus, a quest and a war guild's share earn nothing yet.
+**Renown.** Under `skills:server` the home also tells the vault, under the checkout it holds, each kill the game
+server credited its character with: the foe's level and the party it paid for, `p` (`renownKills`,
+`VAULT_RENOWN_PATH`). A seat whose blow struck the foe within 30 seconds but did not fell it is told the kill too
+(`as`), as each page pays every player who fought a foe that fell (`tellAssists`). The party is the seat and each
+partymate the relay names who struck the foe then (`partyOfKill`). The account service, when its own `OWN_MODE` says
+`skills:server`, prices each kill with `renownKillXp` and `renownPartyXp` against its track's Renown, with no report's
+or hour's bound. The cap and the telling's id stand (`server-account/src/renownServed.js`). The page's
+`/v1/renown/xp` then credits nothing and answers the track as it stands (`served`). Both settings must say it. A
+quest and a war guild's share earn nothing yet.
 
 **Numbered changes.** What the home does to a server slot goes to the page as a numbered change: `own { n, u }` for
 uses the game server saw, `own { n, d }` for a shift (`src/net/realm/homeChange.js`). The page applies each once and
@@ -1685,6 +1696,9 @@ stays off.
   save while the gate is shut, so none is lost.
 - **A quest's lesson stays free.** It is the session's free twin: it asks no hall, pays nothing and has no training
   cap, so a page may ask one each twelve held hours.
+- **Under `skills:server` a lesson is refused** before the judge (`lessonUnowed`, answered `lesson`). Only a quest's
+  word owes one, and the server judges no quest's end yet, so its uses would be the page's own. No quest the game
+  ships names `train pc`, so no honest page asks one.
 - **A loan falls due on the held clock**, 518,400 held minutes after it is taken. DFU counts a year on the sky's clock,
   which a journey or a sentence moves on the page's word.
 - **A ship is bought or sold from any seat in a town or a building.** The home does not match the seat to a port:
