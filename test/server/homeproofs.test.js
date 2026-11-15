@@ -3,7 +3,7 @@
 // only watches judging a refusal by the rules it had before.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { claimsProved, packProved } from '../../server/src/homeProofs.js';
+import { claimsProved, packProved, proofsWaited } from '../../server/src/homeProofs.js';
 import { proofBookOf, proofSpentIn, proofValid, proofWordOf, PROOF_CHARS_MAX, PROOF_SPENT_MAX, proofSpend } from '../../src/net/realm/proofBook.js';
 import { claimValid } from '../../src/net/realm/claimBook.js';
 import { arrivalValid, stackKeyOf } from '../../src/net/realm/pieceBook.js';
@@ -76,6 +76,30 @@ test('the proof door: an arrival and a change of power its prover proves are nam
   assert.equal(v.book.sk[stackKeyOf(arrow)], 20);
   assert.deepEqual(v.flags, { 'item-spent': 1 });
   assert.ok(['p1', 'p2', 'p3'].every((r) => proofSpentIn(v.held.pv, 'rcpt', r)));
+});
+
+test('the proof door: an arrival answered wait after its proof held is that proof\'s still when the page asks again', async () => {
+  const arrow = { group: 'Weapons', templateIndex: 131, stackCount: 1, name: 'Arrow' };
+  const blade = { uid: 'a'.repeat(16), group: 'Weapons', templateIndex: 113, name: 'Dagger' };
+  const m = { as: [{ i: id(1), k: 'rcpt', it: arrow, n: 30, pf: { r: 'p2', n: 20 } }, { i: id(2), k: 'rcpt', it: blade, pf: { r: 'p1' } }] };
+  const first = await packProved(newHeld(), null, null, m, () => null, atOf, { log: false, provers });
+  // the home went on to answer both wait: each is kept proved for the page's next ask
+  const again = proofsWaited(new Map(), first.spends, [{ i: id(1), no: 'wait' }, { i: id(2), no: 'wait' }]);
+  assert.deepEqual([...again.keys()], [id(1), id(2)]);
+  const next = await packProved(first.held, first.book, null, m, () => null, atOf, { log: false, provers, again });
+  assert.deepEqual([[...next.stocked], [...next.no], next.book.sk[stackKeyOf(arrow)]], [[id(2)], [], 20], 'proved again, the room given once');
+  // the same ask with another piece is no proof of it: its proof is spent
+  const swapped = { as: [{ i: id(2), k: 'rcpt', it: { ...blade, name: 'Daedric Dagger', material: 9 }, pf: { r: 'p1' } }] };
+  assert.deepEqual([...(await packProved(first.held, first.book, null, swapped, () => null, atOf, { log: false, provers, again })).no], [[id(2), 'spent']]);
+  // taken, it is let go: the same proof asked once more is refused
+  const taken = proofsWaited(again, next.spends, [{ i: id(1) }, { i: id(2), uid: blade.uid }]);
+  assert.equal(taken.size, 0);
+  const twice = await packProved(next.held, next.book, null, m, () => null, atOf, { log: false, provers, again: taken });
+  assert.deepEqual([...twice.no], [[id(1), 'spent'], [id(2), 'spent']]);
+  // a prover's wait keeps nothing of its own book
+  const waiting = { rcpt: { ...provers.rcpt, piece: () => ({ no: 'wait', b: { took: 1 } }) } };
+  const w = await packProved(newHeld(), null, null, m, () => null, atOf, { log: false, provers: waiting });
+  assert.equal(w.held.pv?.rcpt?.b, undefined);
 });
 
 test('the proof door: a proof\'s shape bounds it, and a prover\'s word is kept to its shape', () => {

@@ -119,6 +119,8 @@ test('pack watch: an ask that did not go is asked again; with the door off the w
 
 test('pack watch: what one player puts down the other takes at once: the put is told as it is made, and the piece is the giver\'s no more', async () => {
   const A = await stood('on', [sword(), arrows(40)]);
+  // both stand in one room, as the relay seats them: a hand-over stands in a place (handPlace.js)
+  await A.home._seat('interior:m4326545.66833', true);
   const his = A.entity.items[0];
   // the stored id names its giver, and only a realm character
   const id = roomClaimId('peer9', putStamp('st4', A.a.character), 3);
@@ -130,6 +132,7 @@ test('pack watch: what one player puts down the other takes at once: the put is 
   assert.deepEqual(A.home._pieceBook(A.home.held).of.map((e) => e[0]), [his.uid]);
   // the other player's page (the watch is theirs now) is handed the piece by the room: accepted at once, no save between
   const B = await stood('on', [], { beside: A, name: 'Brenna' });
+  await B.home._seat('interior:m4326545.66833', true);
   const got = structuredClone(his);
   pileFrom(got, putterOf(id));
   B.entity.items.push(got);

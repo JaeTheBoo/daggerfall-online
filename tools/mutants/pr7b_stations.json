@@ -196,8 +196,8 @@
   {
     "name": "PR7B-STATIONS-fee-held-to-a-seat",
     "file": "src/net/realm/actKinds.js",
-    "old": "  enchant: 'building',\n});",
-    "new": "  enchant: 'building',\n  stationFee: 'town',\n});",
+    "old": "  borrow: 'building',\n});",
+    "new": "  borrow: 'building',\n  stationFee: 'town',\n});",
     "tests": [
       "test/server/charhome_stations.test.js"
     ],

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   questBookOf, questBookSeeded, questFrameOk, takeRefused, questTaken, questGoldLeft, questGoldPaid, questPieceProved,
   questEnded, questKeyOf, questKeyParts, questWholeKey, questDiceName, guildRankHeld, questsAdopted, QUEST_SEED_BACK,
-  QUEST_TAKES_MAX, QUEST_GOLD_FACTOR, QUEST_OLD, QUEST_RANK_MOST, QUEST_POWER_MOST, QUEST_STEPS_S, questKilled, questStepsSeen,
+  QUEST_TAKES_MAX, QUEST_GOLD_FACTOR, QUEST_OLD, QUEST_RANK_MOST, QUEST_POWER_MOST, questKilled, questStepsDone, questSeated,
 } from '../../src/net/realm/questBook.js';
 import { claimsWorked, CLAIM_KINDS } from '../../src/net/realm/claimBook.js';
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
@@ -90,34 +90,49 @@ test('quest book: gold is paid out of its take, as it was minted and no further'
   assert.equal('questbig' in CLAIM_KINDS, false);
 });
 
-test('quest book: a quest pays once the server saw its steps: a kill of a foe its script names, or its time stood', () => {
+test('quest book: a quest pays the moment the server holds its steps: the kill, the questor\'s seat, the place, the piece', () => {
   const key = questKeyOf('A', 0, '_gold_');
-  const giant = questTaken(fresh(), { s: 'A', n: 0, at: 10, gold: { _gold_: 400 }, foes: [16, 16, -1, /** @type {any} */ ('x')] });
-  assert.deepEqual(giant.t[0].fo, [16], 'each kind once, and only a kind');
+  const HALL = 'interior:m4326545.132107';
+  const steps = { _gold_: [['k16', 'q']], _magic_: [['k16']] };
+  const giant = questTaken(fresh(), { s: 'A', n: 0, at: 10, gold: { _gold_: 400 }, steps, room: HALL });
+  assert.deepEqual([giant.t[0].fo, giant.t[0].tr, giant.t[0].st], [[16], HALL, steps], 'the kinds its steps name, its seat');
   const claim = [{ i: id(1), k: 'quest', key, c: 400 }];
-  // no kill yet: the gold waits, however long the quest stands, and nothing of it is spent
-  const before = claimsWorked({ ...newHeld(), seconds: 99_999, qb: giant }, null, claim, { level: 3 });
+  const paid = (/** @type {any} */ qb, /** @type {string[]} */ rooms) => claimsWorked({ ...newHeld(), seconds: 99_999, qb }, null, claim, { level: 3, rooms });
+  // no giant slain: however long it stands, the gold is asked again, and nothing of it is spent
+  const before = paid(giant, [HALL]);
   assert.deepEqual([before.c, before.rs, before.flags], [0, [{ i: id(1), c: 0, why: 'wait' }], { 'quest-steps': 1 }]);
   assert.equal(questGoldLeft(before.held.qb, key), 400);
-  // a kill of another kind is no step of it; one of its kind is, for one take
-  assert.equal(questKilled(giant, 3)?.t?.[0].ks, undefined);
-  const two = questTaken(questKilled(giant, 16), { s: 'B', n: 1, at: 20, foes: [16] });
-  assert.deepEqual(two.t?.map((t) => t.ks), [1, undefined]);
-  assert.deepEqual(questKilled(two, 16)?.t?.map((t) => t.ks), [1, 1], 'the next kill is the next take\'s');
-  const both = questTaken(giant, { s: 'B', n: 1, at: 20, foes: [16] });
-  assert.deepEqual(questKilled(both, 16)?.t?.map((t) => t.ks), [1, undefined], 'two takes open, one giant is one take\'s');
-  const after = claimsWorked({ ...newHeld(), seconds: 11, qb: questKilled(giant, 16) }, null, claim, { level: 3 });
-  assert.deepEqual([after.c, after.flags], [400, null]);
-  // a script that names no foe pays once it has stood its time
-  const errand = questTaken(fresh(), { s: 'C', n: 0, at: 10, gold: { _gold_: 50 } });
-  const ask = [{ i: id(2), k: 'quest', key: questKeyOf('C', 0, '_gold_'), c: 50 }];
-  assert.equal(claimsWorked({ ...newHeld(), seconds: 10 + QUEST_STEPS_S - 1, qb: errand }, null, ask, { level: 3 }).c, 0);
-  assert.equal(claimsWorked({ ...newHeld(), seconds: 10 + QUEST_STEPS_S, qb: errand }, null, ask, { level: 3 }).c, 50);
+  // the giant slain, the gold is the questor's to pay: away from the hall it waits, back in it it is paid at once
+  const slain = questKilled(giant, 16);
+  assert.deepEqual(slain?.t?.[0].kt, [16]);
+  assert.equal(paid(slain, ['dungeon:m187853213']).c, 0);
+  assert.equal(paid(slain, [HALL]).c, 400);
+  assert.equal(questStepsDone(slain?.t?.[0] ?? null, '_magic_', []), true, 'the giant\'s piece is the kill\'s');
+  // a kill of another kind is no step of it; one of its kind is one take's
+  assert.equal(questKilled(giant, 3)?.t?.[0].kt, undefined);
+  const both = questTaken(giant, { s: 'B', n: 1, at: 20, steps: { _gold_: [['k16']] } });
+  assert.deepEqual(questKilled(both, 16)?.t?.map((t) => t.kt), [[16], undefined], 'two takes open, one giant is one take\'s');
+  // a place and a piece: a dungeon sat in since the take, another building than the questor's, the piece packed
+  const errand = questTaken(fresh(), { s: 'C', n: 0, at: 10, gold: { _gold_: 50 }, prints: { _letter_: ['p', 1] }, steps: { _gold_: [['d', 'i:_letter_'], ['b']] }, room: HALL });
+  const done = (/** @type {any} */ b) => questStepsDone(b?.t?.[0] ?? null, '_gold_', []);
+  assert.equal(done(errand), false);
+  assert.equal(done(questSeated(errand, HALL)), false, 'the questor\'s own hall is no other building');
+  assert.equal(done(questSeated(errand, 'interior:m4326545.66833')), true);
+  const delved = questSeated(errand, 'dungeon:m187853213');
+  assert.equal(done(delved), false, 'the letter is not packed yet');
+  assert.equal(done(questPieceProved(delved, questKeyOf('C', 0, '_letter_'), 'p').book), true);
+  // a script whose steps were not read pays once a foe it names is slain, or at once where it names none
+  const plain = questTaken(fresh(), { s: 'D', n: 0, at: 0, foes: [16] });
+  assert.equal(questStepsDone(plain.t?.[0] ?? null, '_gold_', []), false);
+  assert.equal(questStepsDone(questKilled(plain, 16)?.t?.[0] ?? null, '_gold_', []), true);
+  assert.equal(questStepsDone(questTaken(fresh(), { s: 'E', n: 0, at: 0 }).t?.[0] ?? null, '_gold_', []), true);
   // where the home only watches the gold is paid and the steps counted; a quest from before the book stands
-  const log = claimsWorked({ ...newHeld(), seconds: 11, qb: giant }, null, claim, { level: 3, log: true });
+  const log = claimsWorked({ ...newHeld(), seconds: 11, qb: giant }, null, claim, { level: 3, log: true, rooms: [] });
   assert.deepEqual([log.c, log.flags], [400, { 'log-quest-steps': 1 }]);
-  assert.equal(questStepsSeen({ s: 'D', n: QUEST_OLD, at: 0, fo: [16] }, 0), true);
-  assert.equal(questStepsSeen(null, 0), true);
+  assert.equal(questStepsDone({ s: 'F', n: QUEST_OLD, at: 0, fo: [16] }, '_gold_', []), true);
+  assert.equal(questStepsDone(null, '_gold_', []), true);
+  // steps out of their shape are none the book keeps
+  assert.equal(questTaken(fresh(), { s: 'G', n: 0, at: 0, steps: { _gold_: [['x9']] } }).t?.[0].st, undefined);
 });
 
 test('quest book: a piece is proved by its take, once', () => {

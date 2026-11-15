@@ -19,7 +19,13 @@ export const QUEST_SEED_BACK = 2;
 export const QUEST_GOLD_FACTOR = 1;
 /** The most foe kinds a take keeps, and the held seconds a take whose script names no foe stands before it pays. */
 export const QUEST_FOES_MAX = 8;
-export const QUEST_STEPS_S = 60;
+/** The most terms a reward's steps keep, and the most atoms a term keeps (systems/quest/questSteps.js). */
+export const STEPS_TERMS_MAX = 8;
+export const STEPS_ATOMS_MAX = 6;
+/** A step's atom: a kill of a kind, the questor's seat, another building, a dungeon, a quest piece packed. */
+export const STEP_ATOM_RE = /^(k\d{1,5}|q|b|d|i:[\w$.-]{1,48})$/;
+/** The longest seat a take keeps. */
+const ROOM_MAX = 160;
 /** The most gold one item of a quest is minted at. */
 export const QUEST_GOLD_MOST = 1_000_000;
 /** The roll's number of a take made before the home kept quests: taken as the save held it. */
@@ -63,9 +69,9 @@ export function questKeyParts(key) {
 
 /**
  * A take: script `s`, roll `n`, held second `at`, gold `g` (symbol, minted, paid), pieces not yet packed `p` (symbol,
- * print, count), its script's foe kinds `fo`, and `ks` once the server told a kill of one. The book: seed `sd`, next
- * roll `n`, takes `t`, ended takes' keys `dn`, and `ad` once its first save's quests were taken in.
- * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number, fo?: number[], ks?: 1 }} Take
+ * print, count), foe kinds `fo`; of its play, each reward's steps `st`, the kinds slain `kt`, its seat `tr`, `sb` and
+ * `sd` once sat in another building or a dungeon. The book: seed `sd`, next roll `n`, takes `t`, ended keys `dn`, `ad`.
+ * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number, fo?: number[], st?: Record<string, string[][]>, kt?: number[], tr?: string, sb?: 1, sd?: 1 }} Take
  * @typedef {{ sd?: string, n?: number, ad?: 1, t?: Take[], dn?: string[] }} QuestBook
  */
 /** @param {unknown} v @returns {Take | null} */
@@ -97,8 +103,34 @@ function takeOf(v) {
     // the questor's faction, which a success's regard goes to where the server holds the guilds
     ...(within(o.f, 1_000_000) && o.f > 0 ? { f: o.f } : {}),
     ...(foesOf(o.fo).length ? { fo: foesOf(o.fo) } : {}),
-    ...(o.ks === 1 ? { ks: /** @type {1} */ (1) } : {}),
+    ...(stepsBookOf(o.st) ? { st: /** @type {Record<string, string[][]>} */ (stepsBookOf(o.st)) } : {}),
+    ...(foesOf(o.kt).length ? { kt: foesOf(o.kt) } : {}),
+    ...(typeof o.tr === 'string' && o.tr.length > 0 && o.tr.length <= ROOM_MAX ? { tr: o.tr } : {}),
+    ...(o.sb === 1 ? { sb: /** @type {1} */ (1) } : {}),
+    ...(o.sd === 1 ? { sd: /** @type {1} */ (1) } : {}),
   };
+}
+/** `v` as a reward's steps the home keeps, or null where it is none. @param {unknown} v @returns {string[][] | null} */
+export function stepsOf(v) {
+  if (!Array.isArray(v) || v.length === 0 || v.length > STEPS_TERMS_MAX) return null;
+  const terms = [];
+  for (const t of v) {
+    if (!Array.isArray(t) || t.length > STEPS_ATOMS_MAX || !t.every((a) => typeof a === 'string' && STEP_ATOM_RE.test(a))) return null;
+    terms.push([...t]);
+  }
+  return terms;
+}
+/** `v` as each reward's steps by its symbol, or null. @param {unknown} v */
+function stepsBookOf(v) {
+  if (!record(v)) return null;
+  const out = Object.fromEntries(
+    Object.entries(/** @type {Record<string, unknown>} */ (v))
+      .filter(([sym]) => NAME_RE.test(sym))
+      .slice(0, QUEST_ITEMS_MAX)
+      .map(([sym, st]) => [sym, stepsOf(st)])
+      .filter(([, st]) => st !== null),
+  );
+  return Object.keys(out).length ? out : null;
 }
 /** `v` as the foe kinds a take keeps: distinct, each a kind's id. @param {unknown} v @returns {number[]} */
 const foesOf = (v) => [...new Set((Array.isArray(v) ? v : []).filter((t) => within(t, 65_535)))].slice(0, QUEST_FOES_MAX);
@@ -163,17 +195,22 @@ export function takeRefused(book, s, n) {
  * `prints` the print of each piece and how many, `f` the questor's faction, `foes` the kinds of foe its script names.
  * The book's number moves past the roll.
  * @param {QuestBook | null} book
- * @param {{ s: string, n: number, at: number, gold?: Record<string, number>, prints?: Record<string, [string, number]>, f?: number, foes?: number[] }} take
+ * @param {{ s: string, n: number, at: number, gold?: Record<string, number>, prints?: Record<string, [string, number]>, f?: number, foes?: number[], steps?: unknown, room?: string | null }} take
  * @returns {QuestBook}
  */
-export function questTaken(book, { s, n, at, gold = {}, prints = {}, f = 0, foes = [] }) {
+export function questTaken(book, { s, n, at, gold = {}, prints = {}, f = 0, foes = [], steps = null, room = null }) {
   const b = questBookOf(book) ?? {};
+  // the kinds a kill counts for: those the steps name, or where they name none the foes the script declares
+  const st = stepsBookOf(steps);
+  const named = st ? [...new Set(Object.values(st).flat(2).filter((a) => a.startsWith('k')).map((a) => Number(a.slice(1))))] : foes;
   const t = takeOf({
     s,
     n,
     at,
     f,
-    fo: foes,
+    fo: named,
+    ...(st ? { st } : {}),
+    ...(room ? { tr: room } : {}),
     g: Object.entries(gold).map(([sym, c]) => [sym, Math.min(QUEST_GOLD_MOST, Math.max(0, Math.floor(c) || 0)), 0]),
     p: Object.entries(prints).map(([sym, [print, many]]) => [sym, print, Math.max(1, Math.floor(many) || 1)]),
   });
@@ -189,24 +226,45 @@ export function questTakeOf(book, key) {
   return (k && (questBookOf(book)?.t ?? []).find((t) => t.s === k.s && t.n === k.n)) || null;
 }
 /**
- * Whether the server saw take `take`'s steps by held second `seconds`. A script that names a foe is played once the
- * game server has told a kill of one of its kinds since the take, as the quest's own `killed` tasks ask; one that
- * names none, once it has stood QUEST_STEPS_S. A take from before the home kept quests stands as the save held it.
- * @param {Take | null} take @param {number} seconds
+ * Whether the server holds the steps take `take` asks before it gives reward `sym` (`*` any of its rewards), the
+ * character seated in `rooms` now: a kill of a kind since the take (`k16`), its seat back where it took the quest
+ * (`q`), another building (`b`) or a dungeon (`d`) sat in since, a quest piece packed (`i:_sym_`). A take whose
+ * script's steps were not read is played once a foe its script names is slain, where it names one. A take from
+ * before the home kept quests stands as the save held it. @param {Take | null} take @param {string} sym @param {readonly string[]} rooms
  */
-export function questStepsSeen(take, seconds) {
+export function questStepsDone(take, sym, rooms) {
   if (!take || take.n === QUEST_OLD) return true;
-  return take.fo?.length ? take.ks === 1 : seconds - take.at >= QUEST_STEPS_S;
+  const kt = take.kt ?? [];
+  if (!take.st) return !take.fo?.length || take.fo.some((t) => kt.includes(t));
+  const atom = (/** @type {string} */ a) => {
+    if (a.startsWith('k')) return kt.includes(Number(a.slice(1)));
+    if (a.startsWith('i:')) return !(take.p ?? []).some(([s]) => s === a.slice(2));
+    if (a === 'q') return !take.tr || rooms.includes(take.tr);
+    return a === 'b' ? take.sb === 1 : a === 'd' ? take.sd === 1 : true;
+  };
+  const steps = sym === '*' ? Object.values(take.st).flat(1) : take.st[sym];
+  return !steps || steps.some((term) => term.every(atom));
 }
 /**
- * `book` after the game server told a kill of foe kind `t`: the oldest take that waits for a kill of that kind has
- * seen it. One kill is one take's. @param {QuestBook | null} book @param {number} t @returns {QuestBook | null}
+ * `book` after the game server told a kill of foe kind `t`: the oldest take that counts a kill of that kind and has
+ * not seen one has seen it. One kill is one take's. @param {QuestBook | null} book @param {number} t @returns {QuestBook | null}
  */
 export function questKilled(book, t) {
   const b = questBookOf(book);
-  const at = (b?.t ?? []).findIndex((take) => take.ks !== 1 && (take.fo ?? []).includes(t));
+  const at = (b?.t ?? []).findIndex((take) => (take.fo ?? []).includes(t) && !(take.kt ?? []).includes(t));
   if (!b || at < 0) return b;
-  return questBookOf({ ...b, t: (b.t ?? []).map((take, i) => (i === at ? { ...take, ks: 1 } : take)) });
+  return questBookOf({ ...b, t: (b.t ?? []).map((take, i) => (i === at ? { ...take, kt: [...(take.kt ?? []), t] } : take)) });
+}
+/**
+ * `book` after the relay seated the character in `room`: each open take marks another building than its own seat,
+ * or a dungeon, sat in since it was taken. @param {QuestBook | null} book @param {string} room @returns {QuestBook | null}
+ */
+export function questSeated(book, room) {
+  const b = questBookOf(book);
+  const kind = room.startsWith('dungeon:') ? 'sd' : room.startsWith('interior:') ? 'sb' : null;
+  if (!b?.t?.length || !kind) return b;
+  const t = b.t.map((take) => (take[kind] === 1 || (kind === 'sb' && take.tr === room) ? take : { ...take, [kind]: 1 }));
+  return t.some((x, i) => x !== b.t?.[i]) ? questBookOf({ ...b, t }) : b;
 }
 
 /** The most a gold item minted at `base` pays, the questlines' best outcome over it. @param {number} base */

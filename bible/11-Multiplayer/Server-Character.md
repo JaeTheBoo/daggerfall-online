@@ -1485,15 +1485,17 @@ roll of a script is taken once. A script taken again ends its old take. A book h
 **Quests from before.** The first time a home makes the book ready it takes in the quests the save holds as they
 stand (`questsAdopted`, roll `QUEST_OLD`): each gold item not yet paid and each piece.
 
-**The steps.** A take pays its gold and proves its pieces once the server saw its steps (`questStepsSeen`). The
-judge's mint names the kinds of foe the script names (`foes`), and the take keeps them (`fo`). A take that names
-a foe waits until the game server tells a kill of one of its kinds after the take (`questKilled`, from `_events`):
-one kill is one take's. A take that names none waits `QUEST_STEPS_S` held seconds. Until then its gold answers
-`wait`, which the page asks again, and its piece waits. Under `log` it pays and counts `log-quest-steps`. A
-success's regard waits for the steps too.
+**The steps.** A take pays a reward the moment the server holds the steps its script asks for it
+(`questStepsDone`). There is no clock. At the take the judge reads the script's tasks (`questSteps.js`) and names,
+for each reward, the facts the server holds: a kill of a foe kind (`k16`), the seat the quest was taken at (`q`),
+another building (`b`) or a dungeon (`d`) sat in since, and a quest piece packed (`i:_sym_`). The take keeps them
+(`st`), with the kills told since (`kt`, one kill is one take's) and the seats (`tr`, `sb`, `sd`). A step the server
+cannot see, such as a clock, a foe only hurt, or a `not`, asks nothing. Until the steps are held, the gold answers
+`wait` and the page asks again. Under `log` it pays and counts `log-quest-steps`.
 
-**What is not the home's yet.** Which steps of a foe-less quest were done is the page's word. The questor's faction, the faction's power and the region's prices are the page's word, within the
-game's bounds. A questline's ending gear, standing and legal reputation are the page's.
+**What is not the home's yet.** A step no fact shows is the page's word; so are the questor's faction, the faction's
+power and the region's prices, within the game's bounds. A questline's ending gear, standing and legal reputation
+are the page's.
 
 | Line | When |
 | --- | --- |

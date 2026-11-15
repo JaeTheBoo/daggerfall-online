@@ -435,6 +435,13 @@ export const SEAT_OF = Object.freeze({
   gemExtract: 'building',
   curseLift: 'building',
   enchant: 'building',
+  // an account's acts are a bank's: its rule reads the building and its region (bankActs.js)
+  deposit: 'building',
+  withdraw: 'building',
+  depositLetters: 'building',
+  letter: 'building',
+  repay: 'building',
+  borrow: 'building',
 });
 /** The acts whose seat the home checks. */
 export const SEATED_KINDS = Object.freeze(Object.keys(SEAT_OF));

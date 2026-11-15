@@ -10,9 +10,13 @@ import { standHome } from '../homeHarness.mjs';
 const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
 const gold = (/** @type {any} */ save) => countGold(save).c + countGold(save).p;
 
+/** A room both stand in, as the relay seats each: a hand-over stands in a place (handPlace.js). */
+const ROOM = 'interior:m4326545.66833';
 async function two() {
   const A = await standHome('on', { items: [], goldPieces: 100 });
   const B = await standHome('on', { items: [], goldPieces: 10 }, { beside: A, name: 'Brenna' });
+  await A.home._seat(ROOM, true);
+  await B.home._seat(ROOM, true);
   return { A, B };
 }
 
@@ -51,4 +55,26 @@ test('pile gold, claims on: asked again, asked for more, of nobody, or his purse
   const his = gold(await A.checkpoint({ ...A.kept(), goldPieces: 0 }));
   const hers = gold(await B.checkpoint({ ...B.kept(), goldPieces: 5_110 }));
   assert.deepEqual([his, hers, his + hers], [0, 110, 110]);
+});
+
+test('hand-over, claims on: it stands where it was put down: a taker elsewhere, or seated nowhere, gets nothing', async () => {
+  const { A, B } = await two();
+  const him = A.a.character;
+  const ask = async (/** @type {number} */ n) => {
+    await B.send({ t: 'gain', q: n, cs: [{ i: U(n), k: 'pile', key: him, c: 60 }] });
+    return B.ws.last('gained').rs.map((/** @type {any} */ r) => [r.c, r.why]);
+  };
+  await A.send({ t: 'pack', q: 1, of: [{ g: 60 }] });
+  // she sits in a dungeon across the map: his home gives her nothing
+  await B.home._seat(ROOM, false);
+  await B.home._seat('dungeon:m187853213', true);
+  assert.deepEqual(await ask(1), [[0, 'wait']]);
+  // no relay seated her anywhere: the same
+  await B.home._seat('dungeon:m187853213', false);
+  assert.deepEqual(await ask(2), [[0, 'wait']]);
+  // she walks into the room he put it down in, and takes it
+  await B.home._seat(ROOM, true);
+  assert.deepEqual(await ask(3), [[60, undefined]]);
+  assert.equal(gold(await B.checkpoint({ ...B.kept(), goldPieces: 70 })), 70);
+  assert.deepEqual(Object.keys(A.home.held.flags ?? {}).sort(), ['hand-none', 'hand-place']);
 });

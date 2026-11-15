@@ -9,7 +9,7 @@
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 import { proofBookOf, proofVerdict, proverBookOf } from '../../src/net/realm/proofBook.js';
 import { claimKept, flagsWith } from '../../src/net/realm/claimBook.js';
-import { stacks, stackKeyOf, countOf, pieceBookOf } from '../../src/net/realm/pieceBook.js';
+import { stacks, stackKeyOf, countOf, pieceBookOf, printOf } from '../../src/net/realm/pieceBook.js';
 import { madeProver } from './homeMade.js';
 
 /**
@@ -109,12 +109,12 @@ export async function claimsProved(held, flags, claims, atOf, { log, provers = P
 /**
  * A pack frame's arrivals and changes of power of the proved kinds put to their provers. A proved single piece is
  * named by its ask (`stocked`); a proved stack gives its kind room in the book. Answers the clock and the book after,
- * `stocked`, the changes proved (`powered`), the refusals by ask (`no`, `wait` among them), and `flags`.
+ * `stocked`, `powered`, the refusals by ask (`no`), and `flags`. `again`: by ask, the print of each arrival answered `wait`.
  * @param {any} held @param {any} book @param {unknown} flags @param {any} m the frame
  * @param {(uid: string) => any} mine the home's copy of a held piece @param {(kind: string, pv: unknown) => ProofAt} atOf
- * @param {{ log: boolean, provers?: Readonly<Record<string, Prover>> }} o
+ * @param {{ log: boolean, provers?: Readonly<Record<string, Prover>>, again?: ReadonlyMap<string, string> }} o
  */
-export async function packProved(held, book, flags, m, mine, atOf, { log, provers = PROVERS }) {
+export async function packProved(held, book, flags, m, mine, atOf, { log, provers = PROVERS, again = new Map() }) {
   let pv = proofBookOf(held?.pv);
   let b = pieceBookOf(book);
   let out = flags;
@@ -124,6 +124,8 @@ export async function packProved(held, book, flags, m, mine, atOf, { log, prover
   const powered = new Set();
   /** @type {Map<string, string>} */
   const no = new Map();
+  /** @type {Map<string, string>} each arrival its proof held, by its ask, with its piece's print */
+  const spends = new Map();
   const spent = new Set();
   const asks = [
     ...(Array.isArray(m.as) ? m.as : []).map((/** @type {any} */ a) => ({ a, fn: 'piece', args: [a] })),
@@ -134,6 +136,12 @@ export async function packProved(held, book, flags, m, mine, atOf, { log, prover
   for (const { a, fn, args } of asks) {
     const prover = Object.hasOwn(provers, a.k) ? /** @type {any} */ (provers[a.k]) : null;
     if (!prover?.[fn]) continue;
+    // asked again after a wait, the same piece is its proof's still: its room was given once, and stands
+    if (fn === 'piece' && again.has(a.i) && record(a.it) && again.get(a.i) === printOf(a.it)) {
+      if (!stacks(a.it)) stocked.add(a.i);
+      spends.set(a.i, printOf(a.it));
+      continue;
+    }
     const v = proofVerdict(pv, a.k, await wordOf(prover[fn], atOf(a.k, pv), args), { log, spent });
     pv = v.pv;
     if (v.no && v.no !== 'wait') out = flagsWith(out, log ? `log-item-${v.no}` : `item-${v.no}`);
@@ -145,8 +153,26 @@ export async function packProved(held, book, flags, m, mine, atOf, { log, prover
       const n = v.proved.n ?? countOf(a.it);
       b = pieceBookOf({ ...(b ?? {}), sk: { ...(b?.sk ?? {}), [k]: (b?.sk?.[k] ?? 0) + n } });
     } else if (v.proved) stocked.add(a.i);
+    if (v.proved && fn === 'piece' && record(a.it)) spends.set(a.i, printOf(a.it));
   }
   const rest = { ...(held ?? {}) };
   delete rest.pv;
-  return { held: { ...rest, ...(pv ? { pv } : {}) }, book: b, flags: out, stocked, powered, no };
+  return { held: { ...rest, ...(pv ? { pv } : {}) }, book: b, flags: out, stocked, powered, no, spends };
+}
+
+/** The most arrivals a home keeps proved across a wait. */
+const PROOF_WAITS_MAX = 256;
+/**
+ * The arrivals kept proved across a wait after a pack frame: each the home answered `wait` after its proof held
+ * (`spends`) is kept with its print, each answered otherwise is let go. @param {ReadonlyMap<string, string>} kept
+ * @param {ReadonlyMap<string, string>} spends @param {{ i: string, no?: string }[]} rs the frame's answers
+ */
+export function proofsWaited(kept, spends, rs) {
+  const out = new Map(kept);
+  for (const r of rs) {
+    if (!spends.has(r.i)) continue;
+    out.delete(r.i);
+    if (r.no === 'wait') out.set(r.i, /** @type {string} */ (spends.get(r.i)));
+  }
+  return new Map([...out].slice(-PROOF_WAITS_MAX));
 }

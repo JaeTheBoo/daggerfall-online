@@ -185,6 +185,9 @@ test('field mends, a cheating bot under claims on: a rise with no kit, a kit spe
   const items = [blade(0.4), blade(0.7), lantern, mintFieldRepairKit(), mintFieldRepairKit(), mintFieldRepairKit(), useless(252, { stackCount: 5 }), createRestItem(REST_ITEM.Firewood, { stackCount: 2 })];
   const c = await traveller(t, items);
   const B = await standHome('on', { items: [] }, { beside: c.H, name: 'Brenna' });
+  // both stand where the kit was put down, as the relay seats them: a hand-over stands in a place
+  await c.H.home._seat('interior:m4326545.66833', true);
+  await B.home._seat('interior:m4326545.66833', true);
   const [s1, s2] = c.entity.items.filter((it) => it.group === 'Weapons');
   const [k1, k2, k3] = c.entity.items.filter((it) => it.templateIndex === 692);
   const l = c.pageOf((it) => it.templateIndex === 248);

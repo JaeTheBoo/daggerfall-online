@@ -16,10 +16,14 @@ const arrows = (/** @type {number} */ n) => ({ group: 'Weapons', templateIndex: 
 const single = (/** @type {any} */ save) => save.items.find((it) => !stacks(it) && it.group === 'Weapons');
 const K = stackKeyOf(arrows(1));
 
+/** A room both stand in, as the relay seats each: a hand-over stands in a place (handPlace.js). */
+const ROOM = 'interior:m4326545.66833';
 /** Two characters on one realm: the giver holds a sword, forty arrows and 500 gold; the taker holds ten gold. */
 async function two(claims = 'on') {
   const A = await standHome(claims, { items: [sword(), arrows(40)], goldPieces: 500 });
   const B = await standHome(claims, { items: [], goldPieces: 10 }, { beside: A, name: 'Brenna' });
+  await A.home._seat(ROOM, true);
+  await B.home._seat(ROOM, true);
   return { A, B, his: single(A.kept()) };
 }
 

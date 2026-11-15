@@ -18,9 +18,13 @@ const K = stackKeyOf(arrows(1));
 const none = { items: [], gold: 0 };
 
 /** Two characters on one realm under claims `claims` and the gate `gate`: he holds a sword and 100 gold, she 10. */
+/** A room both stand in, as the relay seats each: a hand-over stands in a place (handPlace.js). */
+const ROOM = 'interior:m4326545.66833';
 async function two(claims, gate = 'on') {
   const A = await standHome(claims, { items: [sword()], goldPieces: 100 });
   const B = await standHome(claims, { items: [], goldPieces: 10 }, { beside: A, name: 'Brenna' });
+  await A.home._seat(ROOM, true);
+  await B.home._seat(ROOM, true);
   A.env.HANDOVER = gate;
   A.S.env.HANDOVER = gate;
   const his = A.kept().items.find((/** @type {any} */ it) => !stacks(it));
@@ -97,6 +101,8 @@ test('hand-over: with the gate off, a forged piece is handed on as it was; under
   assert.equal((await half(off.A, a, 'offgate1', give, none, [save.items.findIndex((/** @type {any} */ x) => x.uid === fake.uid)])).state, 'done');
   // under claims on the forged sword never reaches the save, so there is nothing to hand on, and his own sword trades
   const on = await two('on');
+  // asked where no stock stands to answer, the find is the page's word alone
+  await on.A.home._seat(ROOM, false);
   await on.A.send({ t: 'pack', q: 1, as: [{ i: U(1), k: 'find', it: sword({ uid: U(0xf1), material: 7 }) }] });
   assert.equal(on.A.ws.last('packed').rs[0].no, 'source');
   assert.equal(heldOf(on.A.home.held.heldClock).pb?.un, undefined);

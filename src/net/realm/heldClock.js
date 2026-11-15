@@ -6,6 +6,7 @@
 // the changes told and not yet held (`tl`, homeChange.js), the motion pace (`pr`, practicePace.js), the sessions judged
 // (`ts`), which seed each roll, a refused raise's uses (`ro`), passed on first, the money acts kept by id (`ma`), each
 // run once, the crossing (`dx`), station fees (`sv`), the last journey (`jv`), the claim, piece, leap, quest, proof and law books.
+import { handPlacesOf } from './handPlace.js';
 import { toldOf } from './homeChange.js';
 import { claimBookOf } from './claimBook.js';
 import { leapBookOf } from './leapLaw.js';
@@ -151,6 +152,9 @@ function sequencesOf(o) {
   if (qb) /** @type {any} */ (out).qb = qb;
   const pv = proofBookOf(o.pv);
   if (pv) /** @type {any} */ (out).pv = pv;
+  // where the character put things down for others: a hand-over is given up only there (handPlace.js)
+  const hw = handPlacesOf(o.hw);
+  if (hw) /** @type {any} */ (out).hw = hw;
   // the crimes the server saw and the trial open, where it holds the legal standing (lawBook.js)
   const lb = lawBookOf(o.lb);
   if (lb) /** @type {any} */ (out).lb = lb;

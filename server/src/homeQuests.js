@@ -5,7 +5,7 @@
 import { JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_WAIT_MS } from '../../src/net/realm/actKinds.js';
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 import { QUEST_ROLL_KIND, questBookOf, questBookSeeded, questsAdopted, questPieceProved, guildRankHeld } from '../../src/net/realm/questBook.js';
-import { questKeyParts, questStepsSeen, questKilled, QUEST_FOES_MAX } from '../../src/net/realm/questBook.js';
+import { questKeyParts, questStepsDone, questKilled, QUEST_FOES_MAX } from '../../src/net/realm/questBook.js';
 import { printOf, stacks, stackKeyOf, countOf } from '../../src/net/realm/pieceBook.js';
 import { judgeOn, askJudge } from './homeActs.js';
 import { STANDING_KIND } from '../../src/net/realm/actKinds.js';
@@ -50,9 +50,10 @@ export function questAskOf(m, book, save, level) {
 }
 
 /**
- * The judge's mint for `ask`: `{ gold, items }` by symbol and the kinds of foe the script names (`foes`), or null
+ * The judge's mint for `ask`: `{ gold, items }` by symbol, the kinds of foe the script names (`foes`) and each reward's
+ * steps (`steps`, questSteps.js), or null
  * when it cannot be reached, holds no such script or did not answer well. @param {any} env @param {Record<string, unknown>} ask
- * @returns {Promise<{ gold: Record<string, number>, items: Record<string, any>, foes: number[] } | null>}
+ * @returns {Promise<{ gold: Record<string, number>, items: Record<string, any>, foes: number[], steps: unknown } | null>}
  */
 export async function askQuestRoll(env, ask) {
   if (!judgeOn(env)) return null;
@@ -71,7 +72,7 @@ export async function askQuestRoll(env, ask) {
     const out = await res.json().catch(() => null);
     if (out?.ok !== true || !record(out.gold) || !record(out.items)) return null;
     const foes = (Array.isArray(out.foes) ? out.foes : []).filter((t) => Number.isSafeInteger(t) && t >= 0).slice(0, QUEST_FOES_MAX);
-    return { gold: out.gold, items: out.items, foes };
+    return { gold: out.gold, items: out.items, foes, steps: out.steps ?? null };
   } catch {
     return null;
   }
@@ -83,12 +84,12 @@ export const questPrints = (items) => Object.fromEntries(Object.entries(items).m
 
 /**
  * The arrivals of a pack frame that a take proves: a piece that names a quest's item by its key and is the piece the
- * judge minted for it, once the server saw the take's steps by held second `seconds` (questStepsSeen); before, where
- * the home holds the rules, it waits. Answers the book after, the arrivals proved and those that wait by their ids,
- * and the room each stacking kind is given. @param {QuestBook | null} book @param {any[]} arrivals
- * @param {{ seconds?: number, log?: boolean }} [at]
+ * judge minted for it, once the server holds the steps its script asks before it gives that piece, the character
+ * seated in `rooms` (questBook.js questStepsDone); before, where the home holds the rules, it waits. Answers the book
+ * after, the arrivals proved and those that wait by their ids, and the room each stacking kind is given.
+ * @param {QuestBook | null} book @param {any[]} arrivals @param {{ rooms?: readonly string[], log?: boolean }} [at]
  */
-export function questArrivals(book, arrivals, { seconds = Infinity, log = true } = {}) {
+export function questArrivals(book, arrivals, { rooms = [], log = true } = {}) {
   let b = questBookOf(book);
   /** @type {Set<string>} */
   const proved = new Set();
@@ -100,7 +101,7 @@ export function questArrivals(book, arrivals, { seconds = Infinity, log = true }
     if (a?.k !== 'quest' || typeof a.it?.questKey !== 'string') continue;
     const k = questKeyParts(a.it.questKey);
     const take = k ? (b?.t ?? []).find((t) => t.s === k.s && t.n === k.n) : null;
-    if (take && !log && !questStepsSeen(take, seconds)) {
+    if (take && k && !log && !questStepsDone(take, k.sym, rooms)) {
       waits.add(a.i);
       continue;
     }
