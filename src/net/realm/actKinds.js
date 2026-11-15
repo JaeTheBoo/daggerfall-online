@@ -117,6 +117,17 @@ const socketOk = (v) => v === undefined || whole(v, 0, CRAFT_SOCKETS_MOST);
 /** A craft the page once rolled (systems/item/itemActs.js): a money act on the home's seed `r`, whose pieces move in
  *  its answer (net/realm/craftBook.js). @param {(a: any) => boolean} ok */
 const craft = (ok) => money([], (a) => seedOk(a?.r) && ok(a), ACT_FRAME_MAX);
+/** An enchant's piece: a single by its id, or one of a stack by the stack's key (pieceBook.js stackKeyOf). @param {any} a */
+const enchantPiece = (a) => (a?.k === undefined ? uidOk(a?.u) : a.u === undefined && typeof a.k === 'string' && /^[0-9a-z]{1,16}$/.test(a.k));
+/** An enchant's picks as the Item Maker took them: `[effect, setting, list]`, list 0 the powers and 1 the side effects,
+ *  no more than the item holds (enchanting.js MAX_ENCHANTMENTS and the one it keeps past it). @param {unknown} v */
+const enchantPicks = (v) =>
+  Array.isArray(v) && v.length >= 1 && v.length <= 11 &&
+  v.every((e) => Array.isArray(e) && e.length === 3 && typeof e[0] === 'string' && /^[A-Za-z]{1,32}$/.test(e[0]) && whole(e[1], -1, 999) && (e[2] === 0 || e[2] === 1));
+/** The name the maker gives a piece (itemMakerWindow.js MAX_ITEM_NAME), with no control letters. @param {unknown} v */
+const makerName = (v) => v === undefined || (typeof v === 'string' && /^[^\u0000-\u001f\u007f]{1,31}$/.test(v));
+/** An enchanter's share off the gold, as the ranks give it (net/alchemyLaw.js enchantDiscountPct). @param {unknown} v */
+const enchantShare = (v) => v === undefined || v === 10 || v === 15 || v === 20 || v === 25;
 /** A room whose decor the record pays back: a deed's house or the ship's cabin, a boat's cabin or the caravan
  *  (sceneCache.js interiorSceneName, sailingCabin.js cabinSceneName, caravanRoom.js CARAVAN_SCENE_NAME). */
 export const DECOR_ROOM_RE =
@@ -349,9 +360,11 @@ export const ACT_KINDS = Object.freeze({
   curseLift: craft((a) => uidOk(a?.u)),
   salvage: craft((a) => pieceIds(a?.u)),
   fletch: craft((a) => whole(a?.t, 0, 0xffff) && (a.w === 'i' || a.w === 'w' || a.w === 'b')),
+  // the Item Maker's enchant: the piece, the picks, a new name, the rank's share off and the page's classic minute
+  enchant: craft((a) => enchantPiece(a) && enchantPicks(a.e) && makerName(a.nm) && enchantShare(a.d) && (a.m === undefined || whole(a.m, 0, 2 ** 40))),
 });
 /** The crafts: their pieces move in the judge's answer (`pc`), which the home lays on its save at once. */
-export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch']);
+export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant']);
 /** Whether act `k` is a craft. @param {string} k */
 export const craftKind = (k) => CRAFT_KINDS.includes(k);
 /** The money acts: their gold goes by the home's numbered change, each asked once by its id. */
@@ -392,6 +405,7 @@ export const SEAT_OF = Object.freeze({
   imbue: 'building',
   gemExtract: 'building',
   curseLift: 'building',
+  enchant: 'building',
 });
 /** The acts whose seat the home checks. */
 export const SEATED_KINDS = Object.freeze(Object.keys(SEAT_OF));

@@ -5,9 +5,10 @@
 // The Reforge's window and the pack's presses take these in place of the functions that rolled on the page.
 import { doAct, actThroughHome } from '../realmActs.js';
 import { craftLaid } from '../../net/realm/craftBook.js';
-import { PIECE_UID_RE } from '../../net/realm/pieceBook.js';
+import { PIECE_UID_RE, stacks, stackKeyOf } from '../../net/realm/pieceBook.js';
 import { SERVICE_PIECES_MOST } from '../../net/realm/actKinds.js';
-import { notifyEquipChange } from '../equip.js';
+import { notifyEquipChange, unequipItem } from '../equip.js';
+import { enchantNowMinutes } from '../enchantments.js';
 import { noteAct } from '../questlines/qlActs.js';
 import {
   reforgeRefusal,
@@ -38,18 +39,21 @@ const uidOk = (/** @type {any} */ it) => typeof it?.uid === 'string' && PIECE_UI
 
 /**
  * Craft `k` with arguments `a` asked of the realm for `entity`: on the yes, the pieces the home laid are laid on the
- * character's lists, a worn piece's wearer folded again. Answers `{ ok, text, pc }`, `pc` the pieces as laid.
- * @param {any} entity @param {string} k @param {any} a
+ * character's lists, a worn piece's wearer folded again, or the piece taken off (`unequip`, as the maker's enchant
+ * does). Answers `{ ok, text, pc }`, `pc` the pieces as laid.
+ * @param {any} entity @param {string} k @param {any} a @param {{ unequip?: boolean }} [o]
  * @returns {Promise<{ ok: boolean, text: string, pc: import('../../net/realm/craftBook.js').CraftPieces | null }>}
  */
-export async function askCraft(entity, k, a) {
+export async function askCraft(entity, k, a, { unequip = false } = {}) {
   /** @type {import('../../net/realm/craftBook.js').CraftPieces | null} */
   let laid = null;
   const out = await doAct(entity, k, a, {
     half: (_gold, r) => {
       laid = r?.pc ? craftLaid(entity, r.pc) : null;
       const changed = new Set((laid?.b ?? []).map((it) => it.uid));
-      if ((entity?.items ?? []).some((/** @type {any} */ it) => changed.has(it?.uid) && it.equipSlot != null)) notifyEquipChange(entity);
+      const worn = (entity?.items ?? []).filter((/** @type {any} */ it) => changed.has(it?.uid) && it.equipSlot != null);
+      if (unequip) for (const it of worn) unequipItem(entity, it);
+      else if (worn.length) notifyEquipChange(entity);
       return laid;
     },
   });
@@ -158,5 +162,12 @@ export function craftPresses(deps) {
     salvage: (/** @type {any} */ item) =>
       salvageAsk(who(), [item]).then((r) => (r.ok ? { ok: true, shards: r.shards } : { ok: false, reason: r.refused[0]?.reason === 'realm' ? undefined : r.refused[0]?.reason, text: r.text })),
     salvageAll: (/** @type {any[]} */ pieces) => salvageAsk(who(), pieces),
+    /** The Item Maker's enchant: `picks` as its pickers took them (itemActs.js enchantPicked), a new name, the share off. */
+    enchant: (/** @type {any} */ item, /** @type {any[]} */ picks, /** @type {{ name?: string, discount?: number }} */ { name, discount = 0 } = {}) => {
+      const ref = uidOk(item) ? { u: item.uid } : stacks(item) ? { k: stackKeyOf(item) } : null;
+      if (!ref) return Promise.resolve({ ok: false, text: unnamedText() });
+      const a = { ...ref, e: picks, ...(name ? { nm: name } : {}), ...(discount > 0 ? { d: discount } : {}), m: enchantNowMinutes() };
+      return askCraft(who(), 'enchant', a, { unequip: true }).then((out) => ({ ok: out.ok, text: out.text }));
+    },
   };
 }

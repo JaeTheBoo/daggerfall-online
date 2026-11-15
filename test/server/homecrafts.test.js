@@ -18,7 +18,12 @@ import * as LR from '../../src/systems/loot/lootRarity.js';
 import { welkyndShards, isWelkyndShard } from '../../src/systems/gate/gateSpoils.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { craftLaid } from '../../src/net/realm/craftBook.js';
-import { stacks, countOf } from '../../src/net/realm/pieceBook.js';
+import { stacks, countOf, stackKeyOf } from '../../src/net/realm/pieceBook.js';
+import { enchantPicked } from '../../src/systems/item/itemActs.js';
+import { applyEnchantments } from '../../src/systems/enchanting.js';
+import { SOUL_TRAP_TEMPLATE } from '../../src/systems/mysticism.js';
+import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
+import { ItemMakerWindow } from '../../src/ui/item/itemMakerWindow.js';
 import { mintGem } from '../../src/systems/gems.js';
 import { setActHome } from '../../src/systems/realmActs.js';
 import { craftPresses, craftServed } from '../../src/systems/item/craftAsk.js';
@@ -328,4 +333,106 @@ test("the Reforge's presses played: offline they are the window's own; through a
   const none = await presses.imbue(pieceOf(me, U(1)));
   assert.equal(none.ok, false);
   assert.equal(X.asked.length, before, 'the realm was not asked');
+});
+
+/** The Item Maker's own enchant of `item`, run offline on a copy as its window runs it: what the realm must make. */
+function madeHere(/** @type {any} */ item, /** @type {any[]} */ picks, souls = new Set()) {
+  const copy = structuredClone(item);
+  const picked = /** @type {any} */ (enchantPicked(copy, picks, souls));
+  applyEnchantments(copy, [...picked.powers, ...picked.sideEffects], { owner: null, nowMinutes: 0 });
+  return copy;
+}
+const PICKS = [['FeatherWeight', -1, 0], ['BadReactionsFrom', 1, 1]];
+
+test("enchant: the Item Maker's picks taken again at the home, the price and the piece's room the window's, the gold spent there; the page lays the server's piece (mutants: the picks not taken again; the gold not spent)", { skip }, async () => {
+  const blade = Object.assign(createWeapon(120, 1), { uid: U(1) });
+  const X = await homeIn([structuredClone(blade)]);
+  const did = await honest(X, 'enchant', { u: U(1), e: PICKS, nm: 'Feather', m: 5000 }, (held) => {
+    const it = pieceOf(held, U(1));
+    assert.deepEqual(it.enchantments, madeHere(blade, PICKS).enchantments, "the window's own rows");
+    assert.equal(it.name, 'Feather', 'and the name the player gave it');
+    assert.equal(it.isIdentified, true);
+    assert.ok(held.goldPieces < 10_000, 'the gold spent at the home');
+  });
+  assert.ok(did.own.c < 0);
+  // the rank's share off: a fifth less gold for a Master
+  const Y = await homeIn([structuredClone(blade)]);
+  const full = 10_000 - (await Y.ask('enchant', { u: U(1), e: PICKS }), Y.kept().goldPieces);
+  const Z = await homeIn([structuredClone(blade)]);
+  await Z.ask('enchant', { u: U(1), e: PICKS, d: 20 });
+  assert.equal(10_000 - Z.kept().goldPieces, Math.ceil((full * 80) / 100));
+});
+
+test('enchant: a cheating page is refused - picks the window would not offer, a piece past its room, a purse too thin, a soul it does not hold, its own enchant told (mutants: the picks unchecked; the price unread; the soul unchecked)', { skip }, async () => {
+  const blade = Object.assign(createWeapon(120, 1), { uid: U(1) });
+  const X = await homeIn([structuredClone(blade)], 30);
+  const no = async (/** @type {any} */ a, /** @type {string} */ why) => {
+    const did = await X.ask('enchant', { u: U(1), ...a });
+    assert.equal(did?.ok, false, `${why}: ${JSON.stringify(did)}`);
+  };
+  await no({ e: [['FeatherWeight', -1, 0], ['ExtraWeight', -1, 1]] }, 'two picks that exclude each other');
+  await no({ e: [['FeatherWeight', -1, 1]] }, 'a power from the side effects list');
+  await no({ e: [['PotentVs', 9, 0]] }, 'a setting the effect has not');
+  await no({ e: [['PotentVs', 1, 0], ['RegensHealth', 0, 0]] }, 'past the piece\'s room');
+  await no({ e: PICKS }, 'thirty gold');
+  await no({ e: [['SoulBound', MOBILE_TYPES.Ghost, 1]] }, 'a soul the pack does not hold');
+  assert.deepEqual(pieceOf(X.kept(), U(1)), pieceOf(X.page, U(1)), 'nothing moved');
+  // the page's own enchant, told and saved: refused and put back
+  const mine = madeHere(pieceOf(X.page, U(1)), PICKS);
+  await X.send({ t: 'pack', q: 1, us: [{ i: U(70), it: mine }] });
+  assert.equal(X.ws.last('packed').us[0].ok, false, "the page's own enchant is refused");
+  X.page.items = X.page.items.map((it) => (it?.uid === U(1) ? mine : it));
+  const after = await X.checkpoint(X.page);
+  assert.equal(pieceOf(after, U(1)).enchantments, undefined, 'and put back plain');
+});
+
+test("enchant: a bound soul's gem taken at the home with its forced rows; one gem of a stack enchanted, the rest left plain (mutants: the gem not taken; the stack not split)", { skip }, async () => {
+  const blade = Object.assign(createWeapon(120, 1), { uid: U(1) });
+  const trap = { group: 'MiscItems', templateIndex: SOUL_TRAP_TEMPLATE, name: 'Soul Gem', value: 5000, trappedSoulType: MOBILE_TYPES.Ghost, uid: U(2) };
+  const X = await homeIn([structuredClone(blade), structuredClone(trap)]);
+  const souls = [['SoulBound', MOBILE_TYPES.Ghost, 1]];
+  await honest(X, 'enchant', { u: U(1), e: souls }, (held) => {
+    const it = pieceOf(held, U(1));
+    assert.deepEqual(it.enchantments, madeHere(blade, souls, new Set([MOBILE_TYPES.Ghost])).enchantments, 'the soul and its forced rows');
+    assert.equal(pieceOf(held, U(2)), null, 'the filled gem is spent');
+  });
+  const again = await X.ask('enchant', { u: U(1), e: souls });
+  assert.equal(again?.ok, false, 'one gem binds one piece');
+  // one ruby of three
+  const ruby = Object.assign(mintGem('ruby'), { stackCount: 3 });
+  const Y = await homeIn([ruby]);
+  await honest(Y, 'enchant', { k: stackKeyOf(ruby), e: [['FeatherWeight', -1, 0]] }, (held) => {
+    const plain = held.items.filter((it) => it?.group === 'Gems' && !it.enchantments?.length);
+    assert.equal(plain.reduce((n, it) => n + countOf(it), 0), 2, 'two left plain');
+    const made = held.items.filter((it) => it?.group === 'Gems' && it.enchantments?.length);
+    assert.equal(made.length, 1);
+    assert.match(made[0].uid, /^[0-9a-f]{16}$/, "the enchanted ruby under an id the home gave it");
+  });
+});
+
+test("the Item Maker played through a home: its enchant asks the realm, and the page's piece and purse are the home's (mutants: the window enchants on the page)", { skip }, async (t) => {
+  t.after(() => {
+    setActHome(null);
+    setCraftDoor(null);
+  });
+  const X = await homeIn([Object.assign(createWeapon(120, 1), { uid: U(1) })]);
+  const me = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }), structuredClone(X.page));
+  setActHome(sessionOf(X, me), me);
+  setCraftDoor({ served: craftServed, presses: craftPresses });
+  const w = new ItemMakerWindow({ packItems: () => me.items, player: me, entity: me, icons: { getTexture: async () => ({ recordCount: 0 }), uploadRecord: () => {}, textures: new Map() } });
+  w._selectItem(pieceOf(me, U(1)));
+  w.selectingPowers = true;
+  w._pickPrimary('FeatherWeight');
+  w.selectingPowers = false;
+  w._pickSecondary('BadReactionsFrom', 1);
+  w._enchant();
+  assert.equal(pieceOf(me, U(1)).enchantments, undefined, 'nothing laid before the realm answers');
+  await settle();
+  await settle();
+  assert.deepEqual(pieceOf(me, U(1)), pieceOf(X.kept(), U(1)), "the page's blade is the one the server enchanted");
+  assert.ok(pieceOf(me, U(1)).enchantments.length >= 2);
+  assert.equal(me.goldPieces, X.kept().goldPieces, 'and its purse the home\'s');
+  assert.equal(w.selected, null, 'the window clears as its own enchant does');
+  await X.checkpoint(me);
+  assert.equal(X.home.held.flags ?? null, null, 'no rule spoke');
 });

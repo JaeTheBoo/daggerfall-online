@@ -19,6 +19,13 @@ import {
 import { liftCurse } from '../loot/lootCurse.js';
 import { fletch, fletchYield } from '../fletching.js';
 import { CRAFT_LISTS } from '../../net/realm/craftBook.js';
+import { stacks, stackKeyOf } from '../../net/realm/pieceBook.js';
+import { enchantDecision, applyEnchantments, keptEnchantments, openPickerDecision, makerKeepsName } from '../enchanting.js';
+import { primaryPickerList, primaryPick, pickEnchantment, isSideEffect } from '../enchantmentCatalogue.js';
+// the soul trap's law: its import also gives a bound soul's created payload the gem it takes (enchantments.js)
+import { enumerateFilledTraps } from '../mysticism.js';
+import { deductGold, totalGoldAmount } from '../court.js';
+import { splitStack } from '../inventory.js';
 import { t } from '../textManager.js';
 
 const DONE = Object.freeze({ ok: true, text: '' });
@@ -73,6 +80,58 @@ function fletchRule(entity, a) {
   return fletch(wood, list, { localItems: entity.items }) ? DONE : refused();
 }
 
+/**
+ * The Item Maker's picks taken again as its pickers take them (ui/item/itemMakerWindow.js): each `[effect, setting,
+ * list]` offered by the list's picker over the piece's kept rows and the picks before it, a bound soul's forced rows
+ * beside it. Null for a pick the window would not offer. @param {any} item @param {any[]} picks @param {Iterable<number>} souls
+ */
+export function enchantPicked(item, picks, souls) {
+  const kept = keptEnchantments(item) ?? [];
+  const own = { powers: kept.filter((e) => !isSideEffect(e.type)), sideEffects: kept.filter((e) => isSideEffect(e.type)) };
+  /** @type {any[]} */
+  const powers = [];
+  /** @type {any[]} */
+  const sideEffects = [];
+  for (const [type, param, w] of picks) {
+    const selectingPowers = w === 0;
+    const all = { powers: [...own.powers, ...powers], sideEffects: [...own.sideEffects, ...sideEffects] };
+    if (openPickerDecision(selectingPowers, { item, ...all }).kind === 'refuse') return null;
+    if (!primaryPickerList(selectingPowers, { item, ...all, souls }).includes(type)) return null;
+    const pick = primaryPick(type, { ...all, selectingPowers, souls });
+    if (pick?.kind === 'add' && pick.settings?.param === param) {
+      (selectingPowers ? powers : sideEffects).push(pick.settings);
+      continue;
+    }
+    if (pick?.kind !== 'choose' || !pick.options.some((o) => o.param === param)) return null;
+    const got = pickEnchantment(type, param, all);
+    if (got?.kind !== 'add') return null;
+    (selectingPowers ? powers : sideEffects).push(got.settings);
+    powers.push(...got.powers);
+    sideEffects.push(...got.sideEffects);
+  }
+  return { powers, sideEffects };
+}
+
+/** The Item Maker's enchant, as its window works it: the picks taken again, the price and the piece's room judged, the
+ *  gold spent, one of a stack split off, the rows laid on and the name given. @param {any} entity @param {any} a */
+function enchantRule(entity, a) {
+  if (!sessionSeed(a?.r) || !indoors(a)) return refused();
+  const items = Array.isArray(entity?.items) ? entity.items : [];
+  const held = a.k === undefined ? packPiece(entity, a.u) : items.find((/** @type {any} */ it) => stacks(it) && stackKeyOf(it) === a.k && !it.questItem) ?? null;
+  if (!held) return unheld();
+  const souls = enumerateFilledTraps(items);
+  const picked = enchantPicked(held, a.e, souls);
+  if (!picked) return refused();
+  const d = enchantDecision(held, picked.powers, picked.sideEffects, { gold: totalGoldAmount(entity), discountPct: a.d ?? 0, souls });
+  if (d.kind === 'noGold') return poor();
+  if (d.kind !== 'enchant') return { ok: false, text: d.text };
+  deductGold(entity, d.goldCost);
+  const it = (held.stackCount ?? 1) > 1 ? (splitStack(items, held, 1) ?? held) : held;
+  applyEnchantments(it, [...picked.powers, ...picked.sideEffects], { owner: entity, nowMinutes: a.m ?? 0 });
+  if (a.nm && !makerKeepsName(it)) it.name = a.nm;
+  return { ok: true, text: d.text };
+}
+
 /** The crafts' rules (realmActRules.js ACT_RULES). */
 export const CRAFT_RULES = Object.freeze({
   hone: onPiece('hone', true, (entity, it, a, rolls) => honePiece(it, a.x, entity, rolls)),
@@ -84,6 +143,7 @@ export const CRAFT_RULES = Object.freeze({
   curseLift: onPiece('curseLift', true, (entity, it) => liftCurse(it, entity)),
   salvage: salvageRule,
   fletch: fletchRule,
+  enchant: enchantRule,
 });
 
 /** Why each craft would be refused before the realm is asked: never here, since its door asked the craft's own
