@@ -1422,7 +1422,6 @@
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
-   "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
@@ -1507,7 +1506,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a5001c3ffbd0": []
+  "a5001c3ffbd0": [
+   "shield_kite_plain"
+  ]
  },
  "bow": {
   "4b0e95192224": [],
@@ -1898,7 +1899,9 @@
   ]
  },
  "braceready": {
-  "45b69af8335c": [],
+  "45b69af8335c": [
+   "pistolet_gilded"
+  ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2129,7 +2132,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
@@ -2225,7 +2227,9 @@
   ]
  },
  "bracerun": {
-  "57a236e1cfc3": [],
+  "57a236e1cfc3": [
+   "pistolet_gilded"
+  ],
   "cdc212493a0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2456,7 +2460,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
@@ -2674,7 +2677,9 @@
   ]
  },
  "braceshot": {
-  "09ac727a4bf1": [],
+  "09ac727a4bf1": [
+   "pistolet_gilded"
+  ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2905,7 +2910,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
@@ -3231,7 +3235,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "pistolet_gilded_l",
    "pistolet_l",
    "plain_robes",
@@ -3325,10 +3328,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "885aa121e547": []
+  "885aa121e547": [
+   "pistolet_gilded"
+  ]
  },
  "breathe": {
-  "4ca54fa9870f": [],
+  "4ca54fa9870f": [
+   "pistolet_gilded"
+  ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3600,7 +3607,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -4864,7 +4870,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -5002,7 +5007,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c12ecafe74cc": []
+  "c12ecafe74cc": [
+   "pistolet_gilded"
+  ]
  },
  "climb": {
   "062f152f4ddc": [
@@ -6915,7 +6922,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -7068,7 +7074,6 @@
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
-   "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
@@ -7220,7 +7225,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "pistolet_gilded",
+   "shield_kite_plain"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7264,7 +7272,10 @@
   "43badc39eaa8": []
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "pistolet_gilded",
+   "shield_kite_plain"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7562,7 +7573,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -7715,7 +7725,6 @@
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
-   "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
@@ -8206,7 +8215,6 @@
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
-   "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
@@ -8292,7 +8300,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "af84c8638649": []
+  "af84c8638649": [
+   "shield_kite_plain"
+  ]
  },
  "gunready": {
   "21f1433630e6": [],
@@ -11708,7 +11718,9 @@
   "ab1365579849": []
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "pistolet_gilded"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11980,7 +11992,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -15598,7 +15609,6 @@
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
-   "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
@@ -15684,10 +15694,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "shield_kite_plain"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "pistolet_gilded"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15959,7 +15973,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -16423,7 +16436,9 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "pistolet_gilded"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16654,7 +16669,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -16798,7 +16812,9 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "pistolet_gilded"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17029,7 +17045,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -17403,7 +17418,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -17617,7 +17631,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c20c7171abef": []
+  "c20c7171abef": [
+   "pistolet_gilded"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
@@ -17850,7 +17866,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -17992,10 +18007,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "76f53b9b1836": []
+  "76f53b9b1836": [
+   "pistolet_gilded"
+  ]
  },
  "pistolwalk": {
-  "35fb4c6f8696": [],
+  "35fb4c6f8696": [
+   "pistolet_gilded"
+  ],
   "6f6e6797252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18226,7 +18245,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -20043,7 +20061,6 @@
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
-   "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
@@ -20206,7 +20223,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "shield_kite_plain"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
@@ -20662,7 +20681,9 @@
   "35d72cf3ec45": []
  },
  "slash": {
-  "0cbd10c22e0a": [],
+  "0cbd10c22e0a": [
+   "shield_kite_plain"
+  ],
   "4486ad844a02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20960,7 +20981,6 @@
    "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
-   "shield_kite_plain",
    "shield_kite_silver",
    "shield_kite_steel",
    "shield_round_adamantium",
@@ -21075,7 +21095,6 @@
    "priest_robes",
    "priest_robes_drape",
    "prop_anvil",
-   "prop_hammer",
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
@@ -21087,7 +21106,9 @@
    "tall_boots",
    "vest"
   ],
-  "8b66a6f39ab9": []
+  "8b66a6f39ab9": [
+   "prop_hammer"
+  ]
  },
  "spell": {
   "b4ae8d3437d1": [
@@ -21361,7 +21382,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -21622,7 +21642,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "pistolet_gilded"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21666,7 +21688,9 @@
   "f6c1057c71b3": []
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "pistolet_gilded"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21938,7 +21962,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -22078,7 +22101,9 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "pistolet_gilded"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22350,7 +22375,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
@@ -25362,7 +25386,9 @@
   ]
  },
  "warcry": {
-  "0ab63d1e110b": [],
+  "0ab63d1e110b": [
+   "pistolet_gilded"
+  ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25634,7 +25660,6 @@
    "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
-   "pistolet_gilded",
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",

@@ -1,7 +1,8 @@
 {
  "attack_axe": {
   "721ec7148ab1": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -330,7 +331,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -1543,7 +1543,8 @@
  },
  "bow": {
   "7ee6c56825c3": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1867,7 +1868,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -2272,7 +2272,8 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2657,7 +2658,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -4568,7 +4568,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -4639,7 +4638,8 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "charm": {
@@ -5109,7 +5109,8 @@
  },
  "climb": {
   "7853f773f540": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5489,7 +5490,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -6013,7 +6013,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -6128,7 +6127,8 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "crouch_walk": {
@@ -6583,7 +6583,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -6698,7 +6697,8 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "dance": {
@@ -6747,7 +6747,8 @@
  },
  "death": {
   "ae38a231f726": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -7253,7 +7254,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -7907,7 +7907,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -8011,7 +8010,8 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "gesture": {
@@ -9065,7 +9065,8 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9420,7 +9421,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -10105,7 +10105,8 @@
  },
  "hang": {
   "8c1599982389": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10485,7 +10486,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -10971,7 +10971,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -11040,7 +11039,8 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "horseidle": {
@@ -11415,7 +11415,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -11484,12 +11483,14 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "horsewalk": {
   "70b676917710": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11862,7 +11863,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -11933,7 +11933,8 @@
  },
  "hurt": {
   "d70800b47753": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12369,7 +12370,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -12797,7 +12797,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -12867,7 +12866,8 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "hurt_staff": {
@@ -13618,7 +13618,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -13709,7 +13708,8 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "idle_bow": {
@@ -14046,7 +14046,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -14116,7 +14115,8 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "idle_staff": {
@@ -14481,7 +14481,8 @@
  },
  "jump": {
   "30c6916ff8c9": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14934,7 +14935,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -15143,7 +15143,8 @@
  },
  "mantle": {
   "550cfaf8ba65": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15523,7 +15524,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -16737,7 +16737,8 @@
  },
  "pistolready": {
   "1aeb5b199b81": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -17048,7 +17049,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -17427,7 +17427,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -17496,12 +17495,14 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17884,7 +17885,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -17955,7 +17955,8 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18266,7 +18267,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -18645,7 +18645,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -18714,7 +18713,8 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "play_flute": {
@@ -20477,7 +20477,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -20592,7 +20591,8 @@
    "wrap_plated"
   ],
   "b804342195f0": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "serve": {
@@ -20977,7 +20977,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -21046,7 +21045,8 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "sit": {
@@ -21928,7 +21928,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -22033,7 +22032,8 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "sweep": {
@@ -24142,7 +24142,8 @@
  },
  "vault": {
   "91eb88113a05": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24522,7 +24523,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -25024,7 +25024,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -25115,7 +25114,8 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "walk_bow": {
@@ -25452,7 +25452,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -25522,7 +25521,8 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  },
  "walk_staff": {
@@ -26950,7 +26950,6 @@
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
-   "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
@@ -27019,7 +27018,8 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
-   "casual_cloak_skirted"
+   "casual_cloak_skirted",
+   "slung_shield_kite_adamantium"
   ]
  }
 }
