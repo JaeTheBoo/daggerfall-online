@@ -11,6 +11,8 @@ import { worldWords } from './worldPageWords.js';
 import { newsWords } from './newsPageWords.js';
 import { statusWords } from './statusPageWords.js';
 import { accountWords } from './accountPageWords.js';
+import { hallsWords } from './hallsPageWords.js';
+import { characterWords } from './characterPageWords.js';
 
 /** A page's name to the function that reads its words in the language chosen now. */
 export const SITE_WORDS = Object.freeze({
@@ -25,6 +27,8 @@ export const SITE_WORDS = Object.freeze({
   news: newsWords,
   status: statusWords,
   account: accountWords,
+  halls: hallsWords,
+  character: characterWords,
 });
 
 /**

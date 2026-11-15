@@ -73,6 +73,17 @@ export const accountWords = () => ({
   bannedHead: t('site.account.bannedHead', 'This account is banned'),
   bannedBack: t('site.account.bannedBack', 'Back to sign in'),
 
+  storeHead: t('site.account.storeHead', 'Store'),
+  storeText: t('site.account.storeText', 'Aurum buys cosmetic items in the game. They give no power.'),
+  giftCode: t('site.account.giftCode', 'Gift code'),
+  giftRedeem: t('site.account.giftRedeem', 'Redeem'),
+  pagesHead: t('site.account.pagesHead', 'Character pages'),
+  pagesText: t('site.account.pagesText', 'A character you turn on here has a page anyone can open. It shows the name, level, class and guild.'),
+  pushHead: t('site.account.pushHead', 'Notifications'),
+  pushText: t('site.account.pushText', 'This browser can tell you when your appeal is answered, even with no page open.'),
+  pushOn: t('site.account.pushOn', 'Turn notifications on'),
+  pushOff: t('site.account.pushOff', 'Turn notifications off'),
+
   dataHead: t('site.account.dataHead', 'Your data'),
   dataText: t('site.account.dataText', 'Download a copy of what the game keeps about your account, as one file.'),
   dataGet: t('site.account.dataGet', 'Download my data'),

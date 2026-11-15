@@ -10,8 +10,13 @@ import {
 } from '../account/accountFlows.js';
 import {
   readCharacters, readSaves, deleteSave, changePassword, newRecoveryCodes, unlinkPatreon, readSiteConfig, readPasskeys, removePasskey, closeDevice,
-  readStanding, sendAppeal, bannedStanding, exportData, askDelete, cancelDelete, readDiscord, startDiscordLink, unlinkDiscord,
+  readStanding, sendAppeal, bannedStanding, exportData, askDelete, cancelDelete, readDiscord, startDiscordLink, unlinkDiscord, readPublicChars,
+  setPublicChar, redeemGift, readPush, keepPush, forgetPush,
 } from '../account/accountApi.js';
+import { drawStore, drawPublicChars, pushWords } from '../account/deskStore.js';
+import { pushHere, pushSubscription, subscribePush, unsubscribePush } from '../account/pushBrowser.js';
+import { ACCOUNT_SERVICE } from '../siteApi.js';
+import { t } from '../../systems/textManager.js';
 import { drawStanding, drawAppeal, deletionText, exportFileName } from '../account/deskPrivacy.js';
 import { passkeysHere } from '../account/passkeyBrowser.js';
 import { drawPasskeys, deviceForText, deviceCodeOfHash } from '../account/deskSecurity.js';
@@ -67,22 +72,25 @@ const fields = (form) => Object.fromEntries(form.querySelectorAll('[name]').map(
  * Wire the page. `via` is how the service is asked; `go` moves the address's hash; `saveFile` hands the player a
  * text file. Answers `refresh`, which draws the view the page should be on now.
  * `credentials` is the browser's own passkey door, or null where it has none. `leaveTo` sends the browser to another
- * site; `tab` is the tab's own storage.
- * @param {any} doc @param {{ via: import('../account/accountApi.js').AccountIo, storage: any, locale?: string, label?: string, hash?: () => string, go?: (hash: string) => void, copy?: (text: string) => any, saveFile?: (name: string, text: string) => void, credentials?: any, leaveTo?: (url: string) => void, tab?: any }} env
+ * site; `tab` is the tab's own storage; `scope` is the page's window where it can be told by push, else null.
+ * @param {any} doc @param {{ via: import('../account/accountApi.js').AccountIo, storage: any, locale?: string, label?: string, hash?: () => string, go?: (hash: string) => void, copy?: (text: string) => any, saveFile?: (name: string, text: string) => void, credentials?: any, leaveTo?: (url: string) => void, tab?: any, scope?: any }} env
  */
-export function mountAccount(doc, { via, storage, locale = 'en', label = 'Website', hash = () => '', go = () => {}, copy = () => {}, saveFile = () => {}, credentials = null, leaveTo = () => {}, tab = null }) {
+export function mountAccount(doc, { via, storage, locale = 'en', label = 'Website', hash = () => '', go = () => {}, copy = () => {}, saveFile = () => {}, credentials = null, leaveTo = () => {}, tab = null, scope = null }) {
   const words = accountWords();
   let codesFor = '';
   let shownCodes = /** @type {string[]} */ ([]);
   /** What the service has on. Until it answers, nothing optional is offered. */
-  let features = { passkeys: false, device: false, appeals: false, deletion: false, discord: false, discordSignIn: false };
+  let features = { passkeys: false, device: false, appeals: false, deletion: false, discord: false, discordSignIn: false, gifts: false, push: false, pages: false };
   /** The username and password a banned account just proved, held in memory alone, for its appeal. */
   let banned = /** @type {{ handle: string, password: string }|null} */ (null);
   const mine = () => ({ ...via, secret: readSession(storage)?.secret ?? null });
 
   /** Show the parts of the page that belong to a feature the service has on, and this browser can use. */
   const showFeatures = () => {
-    const on = /** @type {Record<string, boolean>} */ ({ passkeys: features.passkeys && !!credentials, device: features.device, deletion: features.deletion, discordSignIn: features.discordSignIn });
+    const on = /** @type {Record<string, boolean>} */ ({
+      passkeys: features.passkeys && !!credentials, device: features.device, deletion: features.deletion, discordSignIn: features.discordSignIn, gifts: features.gifts,
+      pages: features.pages, push: features.push && !!scope,
+    });
     for (const part of doc.querySelectorAll('[data-feature]')) part.hidden = !on[part.getAttribute('data-feature')];
   };
 
@@ -144,6 +152,15 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     return showView(doc, 'banned');
   };
 
+  /** The notifications button: what it does now, by whether this browser is subscribed. */
+  const drawPush = async () => {
+    const button = doc.getElementById('push-toggle');
+    if (!button) return;
+    const held = await pushSubscription(scope);
+    button.textContent = held ? words.pushOff : words.pushOn;
+    button.setAttribute('data-on', held ? '1' : '0');
+  };
+
   const drawDesk = async () => {
     const loaded = await loadAccount(via, storage);
     if (!loaded.ok) {
@@ -172,6 +189,19 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       return drawDesk();
     });
     for (const section of doc.querySelectorAll('[data-for]')) section.hidden = section.getAttribute('data-for') !== (registered ? 'linked' : 'guest');
+    drawStore(doc, doc.getElementById('desk-store'), loaded.data.shop, via.base ?? ACCOUNT_SERVICE, locale);
+    if (features.pages) {
+      const pages = await readPublicChars(withSecret);
+      const drawPages = (/** @type {any} */ list) =>
+        drawPublicChars(doc, doc.getElementById('desk-pages'), list, async (character, button) => {
+          button.setAttribute('disabled', '');
+          const set = await setPublicChar(withSecret, character.id, !character.open);
+          if (!set.ok) return say('said-desk', refusalText(set, locale), 'bad');
+          return drawPages(set.data.characters);
+        });
+      drawPages(pages.ok ? pages.data.characters : []);
+    }
+    if (features.push && scope) drawPush();
     if (features.discord) {
       const link = await readDiscord(withSecret);
       drawDiscordLink(doc, doc.getElementById('desk-links'), link.ok ? link.data : null, {
@@ -269,6 +299,31 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     (form) => askDelete(mine(), form.password),
     () => drawDesk(),
   );
+  submit(
+    'gift',
+    (form) => redeemGift(mine(), form.code),
+    async (answer) => {
+      await drawDesk();
+      say('said-gift', t('site.desk.giftDone', 'You received {n} Aurum.', { n: answer.data.aurum }), 'good');
+    },
+  );
+  doc.getElementById('push-toggle')?.addEventListener('click', async (/** @type {any} */ event) => {
+    const button = event.target;
+    if (button.getAttribute('data-on') === '1') {
+      const endpoint = await unsubscribePush(scope);
+      if (endpoint) await forgetPush(mine(), endpoint);
+      say('said-push', '');
+      return drawPush();
+    }
+    const push = await readPush(mine());
+    if (!push.ok || !push.data.on) return say('said-push', refusalText(push.ok ? 'push-denied' : push, locale), 'bad');
+    const made = await subscribePush(scope, push.data.key, pushWords());
+    if (!made.ok) return say('said-push', refusalText(made, locale), 'bad');
+    const kept = await keepPush(mine(), made.sub);
+    if (!kept.ok) return say('said-push', refusalText(kept, locale), 'bad');
+    say('said-push', '');
+    return drawPush();
+  });
   doc.getElementById('leaving-keep')?.addEventListener('click', async () => {
     const kept = await cancelDelete(mine());
     if (!kept.ok) return say('said-desk', refusalText(kept, locale), 'bad');
@@ -362,7 +417,12 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
   const learn = async () => {
     const said = await readSiteConfig(via);
     const on = said.ok ? said.data : {};
-    if (said.ok) features = { passkeys: on.passkeys === true, device: on.device === true, appeals: on.appeals === true, deletion: on.deletion === true, discord: on.discord === true, discordSignIn: on.discordSignIn === true };
+    if (said.ok) {
+      features = {
+        passkeys: on.passkeys === true, device: on.device === true, appeals: on.appeals === true, deletion: on.deletion === true, discord: on.discord === true,
+        discordSignIn: on.discordSignIn === true, gifts: on.gifts === true, push: on.push === true, pages: on.pages === true,
+      };
+    }
     showFeatures();
     return features;
   };
@@ -397,6 +457,7 @@ if (typeof document !== 'undefined') {
       credentials: passkeysHere(window) ? navigator.credentials : null,
       leaveTo: (url) => location.assign(url),
       tab: window.sessionStorage,
+      scope: pushHere(window) ? window : null,
       hash: () => location.hash,
       go: (next) => window.history.replaceState(null, '', next ? `#${next}` : location.pathname + location.search),
       copy: (text) => navigator.clipboard?.writeText(text),

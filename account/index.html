@@ -147,6 +147,27 @@
           <ul class="live" id="desk-links"></ul>
         </section>
 
+        <section class="win" data-for="linked" aria-labelledby="store-h" hidden>
+          <h2 class="win-head" id="store-h" data-t="account.storeHead"></h2>
+          <p class="lede" data-t="account.storeText"></p>
+          <ul class="live" id="desk-store"></ul>
+          <div data-feature="gifts" hidden>
+            <form class="form narrow" id="form-gift" novalidate>
+              <label class="field"><span data-t="account.giftCode"></span>
+                <input class="input" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required />
+              </label>
+              <button class="btn small" type="submit" data-t="account.giftRedeem"></button>
+              <p class="said" id="said-gift" role="alert"></p>
+            </form>
+          </div>
+        </section>
+
+        <section class="win" data-feature="pages" aria-labelledby="pages-h" hidden>
+          <h2 class="win-head" id="pages-h" data-t="account.pagesHead"></h2>
+          <p class="lede" data-t="account.pagesText"></p>
+          <ul class="live" id="desk-pages"></ul>
+        </section>
+
         <section class="win" data-for="linked" aria-labelledby="saves-h" hidden>
           <h2 class="win-head" id="saves-h" data-t="account.savesHead"></h2>
           <ul class="live" id="desk-saves"></ul>
@@ -247,6 +268,13 @@
             <button class="btn small" type="submit" data-t="account.appealSend"></button>
             <p class="said" id="said-appeal" role="alert"></p>
           </form>
+        </section>
+
+        <section class="win narrow" data-feature="push" aria-labelledby="push-h" hidden>
+          <h2 class="win-head" id="push-h" data-t="account.pushHead"></h2>
+          <p class="lede" data-t="account.pushText"></p>
+          <p class="btns center"><button class="btn" id="push-toggle" type="button" data-t="account.pushOn"></button></p>
+          <p class="said center" id="said-push" role="alert"></p>
         </section>
 
         <section class="win narrow" aria-labelledby="data-h">

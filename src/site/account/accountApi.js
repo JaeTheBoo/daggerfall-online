@@ -8,7 +8,7 @@ import {
   SITE_CONFIG_PATH, SESSION_CLOSE_PATH, DEVICE_LOOK_PATH, DEVICE_APPROVE_PATH, PASSKEYS_PATH, PASSKEY_ADD_START_PATH,
   PASSKEY_ADD_FINISH_PATH, PASSKEY_REMOVE_PATH, PASSKEY_LOGIN_START_PATH, PASSKEY_LOGIN_FINISH_PATH, STANDING_PATH, APPEAL_PATH, EXPORT_PATH,
   DELETE_PATH, DELETE_CANCEL_PATH, BANNED_PATH, DISCORD_LINK_PATH, DISCORD_LINK_START_PATH, DISCORD_UNLINK_PATH, DISCORD_LOGIN_START_PATH,
-  DEVICE_START_PATH, DEVICE_POLL_PATH,
+  DEVICE_START_PATH, DEVICE_POLL_PATH, PUBLIC_CHARS_PATH, GIFT_PATH, PUSH_PATH,
 } from '../../net/sitePaths.js';
 
 /**
@@ -108,3 +108,13 @@ export const unlinkDiscord = (/** @type {AccountIo} */ via) => accountAsk(via, D
 export const startDevice = (/** @type {AccountIo} */ via, /** @type {string|null} */ label) => accountAsk(via, DEVICE_START_PATH, { label });
 export const startDiscordLogin = (/** @type {AccountIo} */ via, /** @type {string} */ code) => accountAsk(via, DISCORD_LOGIN_START_PATH, { code });
 export const pollDevice = (/** @type {AccountIo} */ via, /** @type {string} */ device) => accountAsk(via, DEVICE_POLL_PATH, { device });
+
+/** The account's characters with whether each has a page; and one turned on or off. */
+export const readPublicChars = (/** @type {AccountIo} */ via) => accountAsk(via, PUBLIC_CHARS_PATH, {});
+export const setPublicChar = (/** @type {AccountIo} */ via, /** @type {string} */ character, /** @type {boolean} */ open) => accountAsk(via, PUBLIC_CHARS_PATH, { character, open });
+/** A gift code redeemed. */
+export const redeemGift = (/** @type {AccountIo} */ via, /** @type {string} */ code) => accountAsk(via, GIFT_PATH, { code });
+/** Push: whether it is on and the key to subscribe with; a browser's subscription kept; one forgotten. */
+export const readPush = (/** @type {AccountIo} */ via) => accountAsk(via, PUSH_PATH, {});
+export const keepPush = (/** @type {AccountIo} */ via, /** @type {object} */ sub) => accountAsk(via, PUSH_PATH, { sub });
+export const forgetPush = (/** @type {AccountIo} */ via, /** @type {string} */ endpoint) => accountAsk(via, PUSH_PATH, { remove: endpoint });

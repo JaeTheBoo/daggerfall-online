@@ -137,6 +137,7 @@ const NAV_WORDS = Object.freeze({
   download: 'navDownload',
   credits: 'navCredits',
   account: 'navAccount',
+  halls: 'navHalls',
   play: 'navPlayLong',
   terms: 'navTerms',
   privacy: 'navPrivacy',
@@ -250,6 +251,9 @@ export function readSiteLocale(code, read = (path) => readFileSync(path, 'utf8')
   }
 }
 
+/** The Account page's push worker: one plain file, served beside the page it belongs to. */
+export const PUSH_WORKER_FILE = 'account/push-sw.js';
+
 /** The Staff Panel: a page of its own beside the site's, English only, built from its own folder. */
 export const STAFF_PANEL_DIR = 'staff';
 export const STAFF_PANEL_INPUT = 'staff_panel';
@@ -281,6 +285,8 @@ export function siteHtml() {
       if (!building) return;
       for (const code of SITE_LOCALES)
         this.emitFile({ type: 'asset', fileName: `${SITE_LOCALE_DIR}/${code}.json`, source: JSON.stringify(readSiteLocale(code)) });
+      // the Account page's push worker, as it is written: a worker's address must not change with its bytes
+      this.emitFile({ type: 'asset', fileName: PUSH_WORKER_FILE, source: readFileSync(new URL(`../${PUSH_WORKER_FILE}`, import.meta.url), 'utf8') });
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {

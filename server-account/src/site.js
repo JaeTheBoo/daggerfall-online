@@ -45,7 +45,7 @@ export const SITE_CONFIG_KEPT_S = 300;
  * configuration alone: it asks the database nothing. @param {any} env
  */
 export function siteConfig(env) {
-  return { passkeys: !!passkeySite(env), device: deviceOn(env), appeals: appealsOn(env), deletion: eraseOn(env), discord: discordLinkOn(env), discordSignIn: discordSignInOn(env), gifts: giftsOn(env), push: pushOn(env) };
+  return { passkeys: !!passkeySite(env), device: deviceOn(env), appeals: appealsOn(env), deletion: eraseOn(env), discord: discordLinkOn(env), discordSignIn: discordSignInOn(env), gifts: giftsOn(env), push: pushOn(env), pages: siteFeedsOn(env) };
 }
 
 /** @typedef {{ body?: any, maxAge?: number, error?: string, status?: number, said?: any, redirect?: string, svg?: string }} SiteAnswer */

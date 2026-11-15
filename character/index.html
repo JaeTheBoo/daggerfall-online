@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title data-t="character.title"></title>
+  <meta name="description" data-t-content="character.desc" content="" />
+</head>
+<body>
+  <!--site:top-->
+  <main id="main">
+    <p class="lede warn" id="character-off" data-t="character.noScript"></p>
+    <p class="lede note" id="character-said" role="status" hidden></p>
+    <section class="win narrow" id="character" aria-labelledby="character-name" hidden>
+      <h1 class="win-head" id="character-name"></h1>
+      <p class="lede" id="character-what"></p>
+      <p class="lede" id="character-guild" hidden></p>
+      <p class="lede note" id="character-fallen" data-t="character.fallen" hidden></p>
+      <p class="btns center">
+        <button class="btn small" id="character-card" type="button" data-t="character.card"></button>
+        <button class="btn small" id="character-copy" type="button" data-t="character.copy"></button>
+      </p>
+      <p class="said center" id="character-copied" role="status"></p>
+    </section>
+    <p class="btns center"><a class="btn primary" data-to="play" data-t="character.play"></a></p>
+  </main>
+  <!--site:foot-->
+  <script type="module" src="../src/site/pages/characterPage.js"></script>
+</body>
+</html>

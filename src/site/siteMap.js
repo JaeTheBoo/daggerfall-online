@@ -28,6 +28,8 @@ export const SITE_PAGES = /** @type {readonly SitePage[]} */ (
     { id: 'support', dir: 'support', entry: 'plainPage.js' },
     { id: 'status', dir: 'status', entry: 'statusPage.js' },
     { id: 'credits', dir: 'credits', entry: 'plainPage.js' },
+    { id: 'halls', dir: 'halls', entry: 'hallsPage.js' },
+    { id: 'character', dir: 'character', entry: 'characterPage.js' },
   ].map((page) => Object.freeze(page)))
 );
 
@@ -67,7 +69,7 @@ export const DOWNLOADS = Object.freeze({
  */
 export const SITE_FOOT = Object.freeze([
   { head: 'play', items: [{ to: 'play' }, { to: 'download' }, { to: 'guide' }] },
-  { head: 'game', items: [{ to: 'game' }, { to: 'world' }, { to: 'news' }] },
+  { head: 'game', items: [{ to: 'game' }, { to: 'world' }, { to: 'news' }, { to: 'halls' }] },
   { head: 'help', items: [{ to: 'support' }, { to: 'status' }, { to: 'account' }, { to: 'discord' }] },
   { head: 'about', items: [{ to: 'credits' }, { to: 'terms' }, { to: 'privacy' }, { to: 'source' }] },
 ]);

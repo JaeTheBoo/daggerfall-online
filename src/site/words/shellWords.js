@@ -18,6 +18,7 @@ export const shellWords = () => ({
   navDownload: t('site.shell.navDownload', 'Download'),
   navCredits: t('site.shell.navCredits', 'Credits'),
   navAccount: t('site.shell.navAccount', 'Account'),
+  navHalls: t('site.shell.navHalls', 'Halls of champions'),
   navPlay: t('site.shell.navPlay', 'Play'),
   navPlayLong: t('site.shell.navPlayLong', 'Play in your browser'),
   navTerms: t('site.shell.navTerms', 'Terms of Service'),
