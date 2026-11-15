@@ -17972,7 +17972,8 @@
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "under_mithril"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18334,7 +18335,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -18400,7 +18400,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -18707,7 +18706,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -18721,10 +18719,12 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "under_mithril"
   ]
  },
  "play_flute": {
@@ -18732,9 +18732,11 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
-   "helm_brotherhood"
+   "helm_brotherhood",
+   "under_mithril"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -18790,7 +18792,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -19021,7 +19022,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -19037,9 +19037,11 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
-   "helm_brotherhood"
+   "helm_brotherhood",
+   "under_mithril"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19095,7 +19097,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -19326,7 +19327,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -19392,7 +19392,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -19623,7 +19622,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -19637,9 +19635,11 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
-   "helm_brotherhood"
+   "helm_brotherhood",
+   "under_mithril"
   ]
  },
  "play_tambourine": {
@@ -19697,7 +19697,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -19928,7 +19927,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -19942,9 +19940,11 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
-   "helm_brotherhood"
+   "helm_brotherhood",
+   "under_mithril"
   ]
  },
  "pray": {
@@ -20058,7 +20058,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -20572,7 +20571,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -20596,6 +20594,7 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
@@ -20603,7 +20602,8 @@
    "sheath_crossbow_dwarven_tower",
    "shield_buckler_plain",
    "slung_shield_round_iron",
-   "sword_mithril_l"
+   "sword_mithril_l",
+   "under_mithril"
   ]
  },
  "serve": {
@@ -20664,7 +20664,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -21039,7 +21038,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -21053,11 +21051,13 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
    "sheath_crossbow_dwarven_tower",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "under_mithril"
   ]
  },
  "sit": {
@@ -21071,11 +21071,13 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
    "mace_elven",
-   "shield_buckler_plain"
+   "shield_buckler_plain",
+   "under_mithril"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21131,7 +21133,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -21448,7 +21449,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -21572,7 +21572,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -22016,7 +22015,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -22040,12 +22038,14 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
    "mace_elven",
    "sheath_crossbow_dwarven_tower",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "under_mithril"
   ]
  },
  "sweep": {
@@ -22099,10 +22099,12 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
-   "mace_elven"
+   "mace_elven",
+   "under_mithril"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22169,7 +22171,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -22492,7 +22493,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -22579,7 +22579,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -22908,7 +22907,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -22932,10 +22930,12 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
-   "mace_elven"
+   "mace_elven",
+   "under_mithril"
   ]
  },
  "twinguard": {
@@ -22993,7 +22993,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -23322,7 +23321,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -23336,11 +23334,13 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
    "mace_elven",
-   "sword_mithril_l"
+   "sword_mithril_l",
+   "under_mithril"
   ]
  },
  "twinmarch": {
@@ -23348,11 +23348,13 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
    "mace_elven",
-   "sword_mithril_l"
+   "sword_mithril_l",
+   "under_mithril"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23408,7 +23410,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -23737,7 +23738,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -23803,7 +23803,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -24132,7 +24131,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -24146,11 +24144,13 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
    "mace_elven",
-   "sword_mithril_l"
+   "sword_mithril_l",
+   "under_mithril"
   ]
  },
  "vault": {
@@ -24158,11 +24158,13 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
    "sheath_crossbow_dwarven_tower",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "under_mithril"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24218,7 +24220,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -24593,7 +24594,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -24670,7 +24670,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -25099,7 +25098,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -25123,12 +25121,14 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
    "mace_elven",
    "sheath_crossbow_dwarven_tower",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "under_mithril"
   ]
  },
  "walk_bow": {
@@ -25211,7 +25211,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -25517,7 +25516,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -25532,10 +25530,12 @@
    "bow_short_iron",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "under_mithril"
   ]
  },
  "walk_staff": {
@@ -25543,9 +25543,11 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
-   "helm_brotherhood"
+   "helm_brotherhood",
+   "under_mithril"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25601,7 +25603,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -25842,7 +25843,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -25919,7 +25919,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -26242,7 +26241,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -26266,10 +26264,12 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
-   "mace_elven"
+   "mace_elven",
+   "under_mithril"
   ]
  },
  "warcry_bow": {
@@ -26278,9 +26278,11 @@
    "bow_short_iron",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
-   "helm_brotherhood"
+   "helm_brotherhood",
+   "under_mithril"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26361,7 +26363,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -26592,7 +26593,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -26664,7 +26664,6 @@
    "cuirass_chain",
    "cuirass_dwarven",
    "cuirass_elven",
-   "cuirass_fighters",
    "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
@@ -27014,7 +27013,6 @@
    "under_knights",
    "under_leather",
    "under_mages",
-   "under_mithril",
    "under_orcish",
    "under_silver",
    "under_steel",
@@ -27028,11 +27026,13 @@
    "boots_laced",
    "cuirass_daedric",
    "cuirass_ebony",
+   "cuirass_fighters",
    "face_hooded",
    "fancy_armbands",
    "helm_brotherhood",
    "sheath_crossbow_dwarven_tower",
-   "slung_shield_round_iron"
+   "slung_shield_round_iron",
+   "under_mithril"
   ]
  }
 }
