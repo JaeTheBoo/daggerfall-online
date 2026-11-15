@@ -128695,12 +128695,12 @@
      },
      "carry": {
       "cell": [
-       44,
+       43,
        78
       ],
       "frames": 1,
       "root": [
-       20,
+       21,
        77
       ]
      },
@@ -128717,7 +128717,7 @@
      },
      "drink": {
       "cell": [
-       40,
+       42,
        77
       ],
       "frames": 1,
@@ -128728,24 +128728,13 @@
      },
      "hold": {
       "cell": [
-       40,
+       38,
        78
       ],
       "frames": 1,
       "root": [
-       20,
+       18,
        77
-      ]
-     },
-     "juggle": {
-      "cell": [
-       40,
-       77
-      ],
-      "frames": 6,
-      "root": [
-       19,
-       76
       ]
      },
      "kneel": {
@@ -129619,6 +129608,7 @@
      "play_flute",
      "play_recorder",
      "play_tambourine",
+     "horseidle",
      "kneel",
      "beg",
      "lean_cane",
@@ -129631,8 +129621,7 @@
      "juggle",
      "smith",
      "sweep",
-     "charm",
-     "horseidle"
+     "charm"
     ],
     "formal_eodoric": [
      "idle",
@@ -143670,7 +143659,7 @@
      },
      "gunwalk": {
       "cell": [
-       69,
+       72,
        118
       ],
       "frames": 4,
@@ -143679,20 +143668,9 @@
        113
       ]
      },
-     "hang": {
-      "cell": [
-       58,
-       140
-      ],
-      "frames": 1,
-      "root": [
-       27,
-       138
-      ]
-     },
      "hold": {
       "cell": [
-       63,
+       62,
        118
       ],
       "frames": 1,
@@ -143763,7 +143741,7 @@
       ],
       "frames": 1,
       "root": [
-       31,
+       33,
        113
       ]
      },
@@ -143791,12 +143769,12 @@
      },
      "juggle": {
       "cell": [
-       68,
+       65,
        118
       ],
       "frames": 6,
       "root": [
-       35,
+       32,
        116
       ]
      },
@@ -143814,7 +143792,7 @@
      "kneel": {
       "cell": [
        79,
-       87
+       88
       ],
       "frames": 1,
       "root": [
@@ -143824,12 +143802,12 @@
      },
      "lean_cane": {
       "cell": [
-       68,
+       66,
        116
       ],
       "frames": 1,
       "root": [
-       34,
+       32,
        114
       ]
      },
@@ -143851,7 +143829,7 @@
       ],
       "frames": 4,
       "root": [
-       35,
+       34,
        113
       ]
      },
@@ -143879,23 +143857,23 @@
      },
      "pistolready": {
       "cell": [
-       63,
+       71,
        116
       ],
       "frames": 1,
       "root": [
-       31,
+       35,
        114
       ]
      },
      "pistolreload": {
       "cell": [
-       69,
+       63,
        117
       ],
       "frames": 4,
       "root": [
-       33,
+       31,
        115
       ]
      },
@@ -143923,12 +143901,12 @@
      },
      "pistolwalk": {
       "cell": [
-       78,
+       75,
        118
       ],
       "frames": 4,
       "root": [
-       40,
+       37,
        113
       ]
      },
@@ -143956,12 +143934,12 @@
      },
      "play_recorder": {
       "cell": [
-       62,
+       59,
        118
       ],
       "frames": 4,
       "root": [
-       29,
+       28,
        116
       ]
      },
@@ -143978,12 +143956,12 @@
      },
      "pray": {
       "cell": [
-       63,
+       67,
        118
       ],
       "frames": 1,
       "root": [
-       31,
+       33,
        116
       ]
      },
@@ -144000,12 +143978,12 @@
      },
      "shimmy": {
       "cell": [
-       78,
+       79,
        143
       ],
       "frames": 4,
       "root": [
-       37,
+       41,
        141
       ]
      },
@@ -144022,7 +144000,7 @@
      },
      "smith": {
       "cell": [
-       67,
+       65,
        116
       ],
       "frames": 4,
@@ -183479,24 +183457,13 @@
     "long_skirt_drape": {
      "horsewalk": {
       "cell": [
-       72,
+       71,
        105
       ],
       "frames": 8,
       "root": [
-       37,
+       36,
        156
-      ]
-     },
-     "idle": {
-      "cell": [
-       64,
-       111
-      ],
-      "frames": 1,
-      "root": [
-       31,
-       108
       ]
      }
     },
@@ -228325,10 +228292,10 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "dagger_dwarven_l": [
      "twinguard",
@@ -241876,17 +241843,8 @@
      "walk",
      "attack_axe",
      "attack_sword",
+     "hurt",
      "idle",
-     "twinguard",
-     "twinmarch",
-     "twinslash",
-     "pistolready",
-     "pistolwalk",
-     "pistolshot",
-     "pistolreload",
-     "braceready",
-     "bracewalk",
-     "braceshot",
      "spell",
      "death",
      "fallen",
@@ -241896,7 +241854,19 @@
      "thrust",
      "chop",
      "swing2h",
-     "hurt",
+     "twinguard",
+     "twinmarch",
+     "twinslash",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "pistolrun",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "bracerun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -241905,10 +241875,7 @@
      "climb",
      "mantle",
      "vault",
-     "run",
-     "cast",
-     "pistolrun",
-     "bracerun"
+     "cast"
     ],
     "scabbard_sword": [
      "walk",
@@ -244538,14 +244505,19 @@
     ],
     "sheath_thunderlock": [
      "walk",
-     "idle",
      "hurt",
+     "idle",
      "spell",
      "death",
      "fallen",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "gunrun",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -244554,12 +244526,7 @@
      "climb",
      "mantle",
      "vault",
-     "run",
-     "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "cast"
     ],
     "sheath_thunderlock_gilded": [
      "walk",
@@ -247019,23 +246986,25 @@
     ],
     "slung_shield_round_plain": [
      "walk",
+     "attack_axe",
      "hurt",
      "idle",
+     "bow",
      "spell",
      "death",
      "fallen",
      "horseidle",
      "horsewalk",
      "horsegallop",
-     "attack_axe",
-     "bow",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -247044,12 +247013,10 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_round_silver": [
      "walk",
