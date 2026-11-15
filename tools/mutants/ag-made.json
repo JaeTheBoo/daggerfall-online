@@ -1,0 +1,93 @@
+[
+  {
+    "name": "MADE-1-no-made-prover",
+    "file": "server/src/homeProofs.js",
+    "old": "  made: madeProver,",
+    "new": "",
+    "tests": ["test/server/charhome_made.test.js"]
+  },
+  {
+    "name": "MADE-2-a-word-spent-twice",
+    "file": "src/net/realm/madeGrant.js",
+    "old": "      if (stale || madeSpentIn(b, goods[gi])) {",
+    "new": "      if (stale) {",
+    "tests": ["test/server/charhome_made.test.js"]
+  },
+  {
+    "name": "MADE-3-a-word-of-another-character",
+    "file": "src/net/realm/madeGrant.js",
+    "old": "  if (out.s !== account || out.h !== character) return { no: 'foreign' };",
+    "new": "",
+    "tests": ["test/server/charhome_made.test.js"]
+  },
+  {
+    "name": "MADE-4-a-word-read-unverified",
+    "file": "src/net/realm/madeGrant.js",
+    "old": "  return good ? readMadeWord(word) : null;",
+    "new": "  return readMadeWord(word);",
+    "tests": ["test/server/charhome_made.test.js"]
+  },
+  {
+    "name": "MADE-5-one-word-spent-by-its-first-good",
+    "file": "src/net/realm/madeGrant.js",
+    "old": "export const madeGoodIds = (v) => (v.w === 'piece' ? [v.m] : (v.g ?? []).map((_, gi) => `${v.m}.${gi}`));",
+    "new": "export const madeGoodIds = (v) => (v.w === 'piece' ? [v.m] : (v.g ?? []).map(() => v.m));",
+    "tests": ["test/server/charhome_made.test.js"]
+  },
+  {
+    "name": "MADE-6-no-life",
+    "file": "src/net/realm/madeGrant.js",
+    "old": "    const stale = nowS - v.i > MADE_LIFE_S || madeUnderFloor(b, v.i);",
+    "new": "    const stale = madeUnderFloor(b, v.i);",
+    "tests": ["test/server/charhome_made.test.js"]
+  },
+  {
+    "name": "MADE-7-no-floor",
+    "file": "src/net/realm/madeBook.js",
+    "old": "    for (const [, t] of s.splice(0, over)) f = Math.max(f, t + 1);",
+    "new": "    s.splice(0, over);",
+    "tests": ["test/server/charhome_made.test.js"]
+  },
+  {
+    "name": "MADE-8-the-stack-given-the-page-count",
+    "file": "server/src/homeMade.js",
+    "old": "  return { id: v.ids[0], ...(stack !== null ? { n: v.n } : {}), b: v.book };",
+    "new": "  return { id: v.ids[0], b: v.book };",
+    "tests": ["test/server/charhome_made.test.js"]
+  },
+  {
+    "name": "MADE-9-the-temper-wear-refused",
+    "file": "server/src/characterHome.js",
+    "old": "        if (proved && v.ok && u.k === 'made') book = madeWorn(book, mine, u.it, m.n ?? 0);",
+    "new": "",
+    "tests": ["test/server/charhome_made.test.js"]
+  },
+  {
+    "name": "MADE-10-a-proved-change-waits-for-the-power-read",
+    "file": "src/systems/packWatch.js",
+    "old": "      } else if ((power || proofOf(it) !== null) && us.length < ARRIVALS_MAX && w.prints.get(uid) !== printOf(it)) {",
+    "new": "      } else if (power && us.length < ARRIVALS_MAX && w.prints.get(uid) !== printOf(it)) {",
+    "tests": ["test/server/charhome_made.test.js"]
+  },
+  {
+    "name": "MADE-11-a-crafted-piece-told-no-record",
+    "file": "src/systems/madeWords.js",
+    "old": "  proofTold(it, MADE_KIND, { mg: [e.word] });",
+    "new": "",
+    "tests": ["test/server/charhome_made.test.js"]
+  },
+  {
+    "name": "MADE-12-a-repeat-signed-at-a-new-time",
+    "file": "server-account/src/madeWords.js",
+    "old": "  const at = Number.isSafeInteger(Number(row?.at)) && Number(row?.at) > 0 ? Number(row.at) : ctx.nowS;",
+    "new": "  const at = ctx.nowS;",
+    "tests": ["test/server/charhome_made.test.js"]
+  },
+  {
+    "name": "MADE-13-a-harvest-to-the-stores-signed",
+    "file": "server-account/src/madeWords.js",
+    "old": "    if (r.carry !== true) return null;",
+    "new": "",
+    "tests": ["test/server/charhome_made.test.js"]
+  }
+]

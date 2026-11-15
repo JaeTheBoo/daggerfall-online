@@ -24,6 +24,7 @@ import { setShotLoosed } from './shotTally.js';
 import { standingPieces } from './standingPieces.js';
 import { tellRefused } from './packRefusals.js';
 import { proofOf, proofDone } from './proofTold.js';
+import { madeSeen } from './madeWords.js';
 
 /** How often the lists are read, and how many reads apart the held pieces' power is read. */
 export const PACK_WATCH_MS = 1_000;
@@ -302,6 +303,7 @@ export async function packRead() {
         asks.set(i, { obj: it, pay });
         // a piece off a shelf the server stocked names the shelf (stockLists.js); one the server proved, its proof
         const at = stockOriginOf(it);
+        madeSeen(it);
         const proof = proofOf(it);
         as.push({
           i,
@@ -312,7 +314,8 @@ export async function packRead() {
           ...(at ? { at } : {}),
           ...(pay > 0 ? { pay } : {}),
         });
-      } else if (power && us.length < ARRIVALS_MAX && w.prints.get(uid) !== printOf(it)) {
+      } else if ((power || proofOf(it) !== null) && us.length < ARRIVALS_MAX && w.prints.get(uid) !== printOf(it)) {
+        // a change the server proved goes at once, in the frame that tells the wear it left
         const i = idOf(w.rand);
         asks.set(i, { obj: it });
         const proof = proofOf(it);

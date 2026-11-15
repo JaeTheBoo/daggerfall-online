@@ -1010,10 +1010,24 @@ seconds, the rooms it sits in, the claims setting, the save the home holds (`sav
 the page, a host gives gold its proof with `gainTold(entity, c, { kind, key, pf })`. It gives a piece its proof with
 `proofTold(piece, kind, pf)` (`src/systems/proofTold.js`) as the piece goes into the lists, and the pack watch sends it.
 
+**Made goods** (`made`, `server/src/homeMade.js`). What the account service makes for the character is proved by
+the service's own signed words (`src/net/realm/madeGrant.js`). A crafted piece's product record is its word. A brew,
+a withdrawal from the Stores, a carried harvest, a temper and a reforge answer `mw`, a word the service signs over
+the work, its goods and the work's time. The page tells the goods, or the changed piece, under kind `made` with the
+words as `pf: { mg }` (`src/systems/madeWords.js`). The prover verifies each word with the service's key, holds it
+to this character, has the judge mint what it names (`game-server/src/madeMints.js`), and matches the piece by its
+print or the stack by its kind and count.
+
+**A made good once.** Each good of a word is spent once, in the prover's own book (`madeBook.js`, the 96 newest).
+One let go raises a floor to its word's time, and a work asked again answers the same word with the same time. A
+change the prover proved goes in the next frame, with the wear it left: a temper keeps the share of wear the piece
+had (`madeWorn`), so that rise is no mend.
+
 | Line | When |
 | --- | --- |
 | `gains: <id> <mode> paid N: <rules>` | A frame in which a rule spoke. |
 | `gains: <id> prover failed: <why>` | A prover threw: the thing is judged as before. |
+| `gains: <id> <mode> pieces: made <why>` | A made word refused: `forged`, `foreign`, `unlike`, `stale` or `spent`. |
 
 ## Pieces
 

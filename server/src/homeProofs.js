@@ -11,6 +11,7 @@ import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 import { proofBookOf, proofVerdict, proverBookOf } from '../../src/net/realm/proofBook.js';
 import { claimKept, flagsWith } from '../../src/net/realm/claimBook.js';
 import { stacks, stackKeyOf, countOf, pieceBookOf } from '../../src/net/realm/pieceBook.js';
+import { madeProver } from './homeMade.js';
 
 /**
  * What a prover is given: the home's environment, the character and its account, its level, the held clock's
@@ -23,7 +24,9 @@ import { stacks, stackKeyOf, countOf, pieceBookOf } from '../../src/net/realm/pi
  */
 
 /** @type {Readonly<Record<string, Prover>>} the proved kinds, one line each: the kind's name and its prover */
-export const PROVERS = Object.freeze({});
+export const PROVERS = Object.freeze({
+  made: madeProver,
+});
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 

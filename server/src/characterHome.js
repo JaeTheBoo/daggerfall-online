@@ -57,6 +57,7 @@ import { roundsLaid } from './homeRounds.js';
 import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { arrivalsLaid } from './homeArrivals.js';
 import { claimsProved, packProved, proofAtOf } from './homeProofs.js';
+import { madeWorn } from '../../src/net/realm/madeGrant.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals } from './homeQuests.js';
 import { questStanding } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
@@ -1189,6 +1190,8 @@ export class Character {
         const proved = proofs.powered.has(u.i);
         const v = nay ? { book, ok: false, why: nay } : powerVerdict(book, mine, u.it, { lawful: lawfulItem, log: log || proved });
         book = v.book;
+        // a temper the service made keeps the piece's share of wear: the wear it rose to is the temper's (madeGrant.js)
+        if (proved && v.ok && u.k === 'made') book = madeWorn(book, mine, u.it, m.n ?? 0);
         if (nay) spoke.push(`power ${nay}`);
         if (v.why && !nay && !(proved && v.ok)) {
           flags = flagsWith(flags, v.ok ? 'log-item-power' : `item-${v.why}`);
