@@ -18722,7 +18722,8 @@
    "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -19012,7 +19013,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -19027,7 +19027,8 @@
    "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19317,7 +19318,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -19616,7 +19616,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -19629,7 +19628,8 @@
    "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ]
  },
  "play_tambourine": {
@@ -19921,7 +19921,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -19934,7 +19933,8 @@
    "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ]
  },
  "pray": {
@@ -20569,7 +20569,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -20592,7 +20591,8 @@
    "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ]
  },
  "serve": {
@@ -21033,7 +21033,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -21046,7 +21045,8 @@
    "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ]
  },
  "sit": {
@@ -21060,7 +21060,8 @@
    "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21438,7 +21439,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -22010,7 +22010,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -22033,7 +22032,8 @@
    "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ]
  },
  "sweep": {
@@ -22083,9 +22083,11 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22156,7 +22158,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -22480,7 +22481,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -22570,7 +22570,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -22900,7 +22899,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -22920,9 +22918,11 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ]
  },
  "twinguard": {
@@ -22984,7 +22984,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -23315,7 +23314,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -23325,16 +23323,20 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23394,7 +23396,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -23725,7 +23726,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -23794,7 +23794,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -24125,7 +24124,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -24135,16 +24133,20 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ]
  },
  "vault": {
   "91eb88113a05": [
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24204,7 +24206,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -24581,7 +24582,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -24661,7 +24661,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -25093,7 +25092,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -25113,9 +25111,11 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ]
  },
  "walk_bow": {
@@ -25203,7 +25203,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -25510,7 +25509,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -25520,16 +25518,20 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25589,7 +25591,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -25830,7 +25831,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -25910,7 +25910,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -26234,7 +26233,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -26254,16 +26252,20 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26349,7 +26351,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -26580,7 +26581,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -26655,7 +26655,6 @@
    "cuirass_ebony",
    "cuirass_elven",
    "cuirass_fighters",
-   "cuirass_iron",
    "cuirass_knights",
    "cuirass_leather",
    "cuirass_mages",
@@ -27007,7 +27006,6 @@
    "under_leather",
    "under_mages",
    "under_mithril",
-   "under_orcish",
    "under_silver",
    "under_steel",
    "under_thieves",
@@ -27017,9 +27015,11 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
+   "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
-   "hair_braid_plated_cloaked"
+   "hair_braid_plated_cloaked",
+   "under_orcish"
   ]
  }
 }
