@@ -36,15 +36,12 @@ export function heldStandingBack(entity, court) {
   if (court?.held && court.law) entity.legalRep = { ...court.law };
 }
 
-/**
- * @typedef {{
- *   entity: any, region: () => number, voluntary: boolean, step: (fn: (...args: any[]) => any) => (...args: any[]) => any,
+/** The arrest flow's courtroom: its trial's steps, boxes, words, exits, and the trial ended unanswered (`drop`).
+ * @typedef {{ entity: any, region: () => number, voluntary: boolean, step: (fn: (...args: any[]) => any) => (...args: any[]) => any,
  *   box: (win: any, onClosed?: any) => void, lines: (id: number, fallback: string, court: any) => string[],
  *   text: (id: number, fallback: string) => string[], macros: (line: string, court: any) => string,
  *   finish: (result: any, court: any) => void, release: (o?: { reposition?: boolean }) => void,
- *   say: (line: string) => void, drop: () => void,
- * }} CourtDoors the arrest flow's courtroom: its trial's steps, boxes, words, exits and the trial ended unanswered
- */
+ *   say: (line: string) => void, drop: () => void }} CourtDoors */
 
 /** The trial ended with nothing done, in the realm's words. @param {CourtDoors} d @param {any} r */
 function dropped(d, r) {

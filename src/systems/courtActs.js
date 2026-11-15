@@ -3,12 +3,6 @@
 // save the home holds by the court's own law (court.js, standing.js). The home hands each one its word: the seat the
 // court sits at (`at`), the crime it kept and where (`c`, `cs`), the trial it opened (`t`) and a seed (`r`), and `lh`
 // to say the standing is held. The page's own run carries none of them, so it is refused: the court is the server's.
-//   arrest  the crime is charged on the standing of its region, the court rolls its penalty and a guild's rescue, and
-//           its record is answered (`court`) and kept as the trial (`trial`). With no crime kept, a name below the
-//           watch's line is charged a Criminal Conspiracy. A trial already open is answered again as it stands. `v`
-//           1 says the character yielded, which a chase with a watchman fallen needs.
-//   plea    `p` 0 guilty, 1 debate, 2 lie: the plea is rolled on the held skills, the fine taken from the purse, the
-//           sentence passed and answered, and the standing given back as the court gives it.
 // Every exit but an execution refills the character (`fill`), and a sentence's days and the release's hours are the
 // minutes it spends (`court.m`), which the home puts on the held clock.
 import {
@@ -49,9 +43,10 @@ function regionOf(a, seat) {
 const homeSaid = (a) => a?.lh === 1 && sessionSeed(a.r) && typeof a.at === 'string';
 
 /**
- * The arrest: the crime the home kept (or a known name's Conspiracy) charged on its region's standing, and the court's
- * record. Answers `court` for the page and `trial` for the home; a guild's rescue answers its release instead.
- * @param {any} entity @param {any} a
+ * The arrest: the crime the home kept charged on its region's standing, or with none kept a name below the watch's line
+ * charged a Criminal Conspiracy, and the court's record. Answers `court` for the page and `trial` for the home; a
+ * guild's rescue answers its release instead, and a trial already open is answered again as it stands. `v` 1 says the
+ * character yielded, which a chase with a watchman fallen needs. @param {any} entity @param {any} a
  */
 export function courtArrest(entity, a) {
   if (!homeSaid(a)) return refused();
@@ -92,9 +87,9 @@ export function courtArrest(entity, a) {
 }
 
 /**
- * The plea on the trial the home opened: rolled, sentenced and answered as `court` `{ o, f, d, m }`, the outcome
- * (`free`, `prison`, `released`, `banished` or `executed`), the fine as the court stands at it, the days and the minutes.
- * @param {any} entity @param {any} a
+ * The plea `p` (0 guilty, 1 debate, 2 lie) on the trial the home opened, rolled on the held skills and standing, its
+ * fine taken from the purse: answered as `court` `{ o, f, d, m }`, the outcome (`free`, `prison`, `released`,
+ * `banished` or `executed`), the fine as the court stands at it, the days and the minutes. @param {any} entity @param {any} a
  */
 export function courtPlea(entity, a) {
   const trial = lawTrialOf(a?.t);
