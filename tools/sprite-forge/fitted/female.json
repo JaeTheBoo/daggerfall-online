@@ -1,7 +1,8 @@
 {
  "attack_axe": {
   "721ec7148ab1": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "slung_shield_kite_dwarven"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -332,7 +333,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -1543,7 +1543,8 @@
  },
  "bow": {
   "7ee6c56825c3": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "slung_shield_kite_dwarven"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1869,7 +1870,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -2272,7 +2272,9 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2577,7 +2579,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -2659,7 +2660,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -4488,7 +4488,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -4570,7 +4569,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -4639,7 +4637,9 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ]
  },
  "charm": {
@@ -5109,7 +5109,9 @@
  },
  "climb": {
   "7853f773f540": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5409,7 +5411,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -5491,7 +5492,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -5933,7 +5933,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -6015,7 +6014,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -6086,7 +6084,6 @@
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
-   "sword_steel_l",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -6128,7 +6125,10 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven",
+   "sword_steel_l"
   ]
  },
  "crouch_walk": {
@@ -6503,7 +6503,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -6585,7 +6584,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -6656,7 +6654,6 @@
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
-   "sword_steel_l",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -6698,7 +6695,10 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven",
+   "sword_steel_l"
   ]
  },
  "dance": {
@@ -6747,7 +6747,9 @@
  },
  "death": {
   "ae38a231f726": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -7129,7 +7131,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -7255,7 +7256,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -7783,7 +7783,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -7909,7 +7908,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -8011,7 +8009,9 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ]
  },
  "gesture": {
@@ -9065,7 +9065,9 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9353,7 +9355,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -9422,7 +9423,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -10105,7 +10105,9 @@
  },
  "hang": {
   "8c1599982389": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10405,7 +10407,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -10487,7 +10488,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -10891,7 +10891,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -10973,7 +10972,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -11040,7 +11038,9 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ]
  },
  "horseidle": {
@@ -11335,7 +11335,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -11417,7 +11416,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -11484,12 +11482,16 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ]
  },
  "horsewalk": {
   "70b676917710": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11782,7 +11784,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -11864,7 +11865,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -11933,7 +11933,9 @@
  },
  "hurt": {
   "d70800b47753": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12289,7 +12291,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -12371,7 +12372,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -12799,7 +12799,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -12867,7 +12866,8 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "slung_shield_kite_dwarven"
   ]
  },
  "hurt_staff": {
@@ -13538,7 +13538,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -13620,7 +13619,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -13709,7 +13707,9 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ]
  },
  "idle_bow": {
@@ -14048,7 +14048,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -14116,7 +14115,8 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "slung_shield_kite_dwarven"
   ]
  },
  "idle_staff": {
@@ -14481,7 +14481,10 @@
  },
  "jump": {
   "30c6916ff8c9": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven",
+   "sword_steel_l"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14854,7 +14857,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -14936,7 +14938,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -15007,7 +15008,6 @@
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
-   "sword_steel_l",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -15143,7 +15143,9 @@
  },
  "mantle": {
   "550cfaf8ba65": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15443,7 +15445,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -15525,7 +15526,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -16737,7 +16737,8 @@
  },
  "pistolready": {
   "1aeb5b199b81": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "slung_shield_kite_dwarven"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -17050,7 +17051,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -17429,7 +17429,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -17496,12 +17495,15 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "slung_shield_kite_dwarven"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17804,7 +17806,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -17886,7 +17887,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -17955,7 +17955,8 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "slung_shield_kite_dwarven"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18268,7 +18269,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -18647,7 +18647,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -18714,7 +18713,8 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "slung_shield_kite_dwarven"
   ]
  },
  "play_flute": {
@@ -20353,7 +20353,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -20479,7 +20478,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -20550,7 +20548,6 @@
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
-   "sword_steel_l",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -20592,7 +20589,10 @@
    "wrap_plated"
   ],
   "b804342195f0": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven",
+   "sword_steel_l"
   ]
  },
  "serve": {
@@ -20897,7 +20897,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -20979,7 +20978,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -21046,7 +21044,9 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sit": {
@@ -21848,7 +21848,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -21930,7 +21929,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -22033,7 +22031,9 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ]
  },
  "sweep": {
@@ -23296,7 +23296,6 @@
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
-   "sword_steel_l",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -23327,12 +23326,14 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sword_steel_l"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sword_steel_l"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23704,7 +23705,6 @@
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
-   "sword_steel_l",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -24106,7 +24106,6 @@
    "sword_silver",
    "sword_silver_l",
    "sword_steel",
-   "sword_steel_l",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -24137,12 +24136,15 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sword_steel_l"
   ]
  },
  "vault": {
   "91eb88113a05": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24442,7 +24444,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -24524,7 +24525,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -24944,7 +24944,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -25026,7 +25025,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -25115,7 +25113,9 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ]
  },
  "walk_bow": {
@@ -25454,7 +25454,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -25522,7 +25521,8 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "slung_shield_kite_dwarven"
   ]
  },
  "walk_staff": {
@@ -26883,7 +26883,6 @@
    "sheath_crossbow_iron_buckler",
    "sheath_crossbow_iron_kite",
    "sheath_crossbow_iron_round",
-   "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
    "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
@@ -26952,7 +26951,6 @@
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
-   "slung_shield_kite_dwarven",
    "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
@@ -27019,7 +27017,9 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
-   "casual_cloak_plated"
+   "casual_cloak_plated",
+   "sheath_crossbow_iron_tower",
+   "slung_shield_kite_dwarven"
   ]
  }
 }

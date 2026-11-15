@@ -78759,23 +78759,23 @@
      "crouch_idle": {
       "cell": [
        83,
-       82
+       83
       ],
       "frames": 1,
       "root": [
        41,
-       76
+       77
       ]
      },
      "crouch_walk": {
       "cell": [
        85,
-       85
+       86
       ],
       "frames": 4,
       "root": [
        42,
-       79
+       80
       ]
      },
      "death": {
@@ -95804,12 +95804,12 @@
      },
      "jump": {
       "cell": [
-       215,
+       206,
        116
       ],
       "frames": 3,
       "root": [
-       108,
+       103,
        113
       ]
      },
@@ -119765,6 +119765,11 @@
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "gunrun",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -119773,12 +119778,7 @@
      "climb",
      "mantle",
      "vault",
-     "run",
-     "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "cast"
     ],
     "sheath_crossbow_mithril": [
      "walk",
@@ -123275,23 +123275,25 @@
     ],
     "slung_shield_kite_dwarven": [
      "walk",
+     "attack_axe",
      "hurt",
      "idle",
+     "bow",
      "spell",
      "death",
      "fallen",
      "horseidle",
      "horsewalk",
      "horsegallop",
-     "attack_axe",
-     "bow",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -123300,12 +123302,10 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow"
     ],
     "slung_shield_kite_ebony": [
      "walk",
