@@ -1,0 +1,20 @@
+{
+  "name": "website-df-source",
+  "version": "1.0.0",
+  "description": "The website of DFO Online: its pages, its account area and how it is hosted.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "devDependencies": {
+    "vite": "^8.3.4"
+  }
+}

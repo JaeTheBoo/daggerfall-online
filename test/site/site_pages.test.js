@@ -50,12 +50,14 @@ test('SITE every page is one folder deep, has its file, its entry and its words'
 });
 
 test('SITE every page is a build input, and the build config takes the list whole', () => {
+  // the game's tree holds the Staff Panel and builds it beside the site; the website's own repository has neither
+  const game = existsSync(join(ROOT, 'server-account'));
   const inputs = siteInputs();
-  assert.deepEqual(Object.values(inputs).sort(), [...SITE_PAGES.map((page) => `${page.dir}/index.html`), `${STAFF_PANEL_DIR}/index.html`].sort(), 'the site\'s pages, and the Staff Panel beside them');
-  assert.equal(inputs[STAFF_PANEL_INPUT], 'staff/index.html');
+  assert.deepEqual(Object.values(inputs).sort(), [...SITE_PAGES.map((page) => `${page.dir}/index.html`), ...(game ? [`${STAFF_PANEL_DIR}/index.html`] : [])].sort(), 'the site\'s pages, and the Staff Panel beside them');
+  assert.equal(inputs[STAFF_PANEL_INPUT], game ? 'staff/index.html' : undefined);
   const config = read('vite.config.js');
   assert.match(config, /\.\.\.siteInputs\(\),/);
-  assert.match(config, /landingHtml\(\), siteHtml\(\),/);
+  assert.match(config, game ? /landingHtml\(\), siteHtml\(\),/ : /plugins: \[siteHtml\(\)\]/);
   const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '*/index.html'], { cwd: ROOT, encoding: 'utf8' });
   for (const page of SITE_PAGES) assert.ok(tracked.split('\n').includes(`${page.dir}/index.html`), `${page.dir} is in the tree`);
 });

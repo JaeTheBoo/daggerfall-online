@@ -2,15 +2,10 @@
 // its menus by key; this plugin fills them in at serve and at build, and lays the game's own look on the page: the
 // skin's tokens and fonts, the menu's night, the stone-and-brass kit. So a page never spells a path, a colour or an
 // English sentence, and the site cannot drift from the game it opens onto.
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { ENHANCED_TOKENS } from '../src/ui/enhanced/enhancedStyle.js';
-import { PIXELIFY_FIVE_FACE } from '../src/ui/pixelifyFive.js';
-import { siteKitCss } from '../src/ui/enhanced/enhancedFrame.js';
-import { SUPPORT_MARKS_CSS } from '../src/ui/supportAsks.js';
 import { parseStringTableCsv } from '../src/systems/textManager.js';
-import { fontsUrl, FONT_PIXEL_BRAND, FONT_PIXEL_DATA } from '../src/ui/enhanced/enhancedStyle.js';
-import { groundCss, readBuildSha } from './landingHtml.mjs';
+import { SITE_SKIN, SITE_KIT_ROLES, siteBuildSha } from './siteSkin.mjs';
 import {
   SITE_PAGES,
   SITE_NAV,
@@ -30,15 +25,7 @@ import { SCRIPT_GLYPHS, siteGlyphCss } from '../src/site/siteGlyphs.js';
 import { pngOf } from './siteArtCanvas.mjs';
 import { SITE_ART } from './siteArtScenes.mjs';
 
-/** The kit's roles on the new site's own selectors (the landing page keeps its own, in enhancedFrame.js). */
-export const SITE_KIT_ROLES = Object.freeze({
-  window: ['.win'],
-  header: ['.win > .win-head'],
-  panel: ['.panel'],
-  button: ['.btn'],
-  primary: ['.btn.primary'],
-  well: ['.well'],
-});
+export { SITE_KIT_ROLES };
 
 /**
  * What a site page may load and where it may send: its own scripts and styles, the fonts' two hosts, and any HTTPS
@@ -58,7 +45,7 @@ export const SITE_CONTENT_POLICY = [
 ].join('; ');
 
 /** The one fonts request a site page makes: the two faces its sheet sets, and no other. */
-export const SITE_FONTS_URL = fontsUrl([FONT_PIXEL_BRAND, FONT_PIXEL_DATA]);
+export const SITE_FONTS_URL = SITE_SKIN.fonts;
 
 /** The site's one stylesheet, as a page one folder deep asks for it. */
 export const SITE_CSS_HREF = '../src/site/site.css';
@@ -294,7 +281,7 @@ export function shareTags(page) {
  * @param {string} html @param {import('../src/site/siteMap.js').SitePage} page
  * @param {{ sha?: string, tokens?: string, fonts?: string, live?: boolean }} [opts]
  */
-export function transformSitePage(html, page, { sha = '', tokens = ENHANCED_TOKENS, fonts = SITE_FONTS_URL, live = SITE_LIVE } = {}) {
+export function transformSitePage(html, page, { sha = '', tokens = SITE_SKIN.tokens, fonts = SITE_FONTS_URL, live = SITE_LIVE } = {}) {
   for (const mark of ['<!--site:top-->', '<!--site:foot-->'])
     if (!html.includes(mark)) throw new Error(`site page ${page.dir}: no ${mark}`);
   // a page loads one module, the entry the map names for it: the page says so itself, so a reader of the file sees it
@@ -314,13 +301,13 @@ export function transformSitePage(html, page, { sha = '', tokens = ENHANCED_TOKE
     tags: [
       { tag: 'style', attrs: { id: 'enhanced-tokens' }, children: tokens, injectTo: 'head-prepend' },
       { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: SITE_CONTENT_POLICY }, injectTo: 'head-prepend' },
-      { tag: 'style', attrs: { id: 'pixel-five' }, children: PIXELIFY_FIVE_FACE, injectTo: 'head' },
-      { tag: 'style', attrs: { id: 'pixel-ground' }, children: groundCss(1920, 1080), injectTo: 'head' },
-      { tag: 'style', attrs: { id: 'support-marks' }, children: SUPPORT_MARKS_CSS, injectTo: 'head' },
+      { tag: 'style', attrs: { id: 'pixel-five' }, children: SITE_SKIN.face, injectTo: 'head' },
+      { tag: 'style', attrs: { id: 'pixel-ground' }, children: SITE_SKIN.ground, injectTo: 'head' },
+      { tag: 'style', attrs: { id: 'support-marks' }, children: SITE_SKIN.marks, injectTo: 'head' },
       { tag: 'style', attrs: { id: 'site-glyphs' }, children: siteGlyphCss(glyphs), injectTo: 'head' },
       { tag: 'link', attrs: { rel: 'stylesheet', href: SITE_CSS_HREF }, injectTo: 'head' },
       // after the site's own sheet: the page gives each box its edge and room, the kit its stone and brass
-      { tag: 'style', attrs: { id: 'site-kit' }, children: siteKitCss(SITE_KIT_ROLES), injectTo: 'head' },
+      { tag: 'style', attrs: { id: 'site-kit' }, children: SITE_SKIN.kit, injectTo: 'head' },
       ...(live ? shareTags(page) : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head' }]),
       ...(ink ? [{ tag: 'meta', attrs: { name: 'theme-color', content: ink }, injectTo: 'head' }] : []),
       ...iconTags(),
@@ -355,8 +342,14 @@ export const PUSH_WORKER_FILE = 'account/push-sw.js';
 export const STAFF_PANEL_DIR = 'staff';
 export const STAFF_PANEL_INPUT = 'staff_panel';
 
-/** The pages as Vite's inputs, each under its own key, and the Staff Panel beside them. */
-export const siteInputs = () => ({ ...Object.fromEntries(SITE_PAGES.map((page) => [`site_${page.id}`, `${page.dir}/index.html`])), [STAFF_PANEL_INPUT]: `${STAFF_PANEL_DIR}/index.html` });
+/** Whether this tree holds the Staff Panel. The panel is the game's: the website's own repository has none. */
+const staffPanelHere = () => existsSync(new URL(`../${STAFF_PANEL_DIR}/index.html`, import.meta.url));
+
+/** The pages as Vite's inputs, each under its own key, and the Staff Panel beside them where the tree holds it. */
+export const siteInputs = () => ({
+  ...Object.fromEntries(SITE_PAGES.map((page) => [`site_${page.id}`, `${page.dir}/index.html`])),
+  ...(staffPanelHere() ? { [STAFF_PANEL_INPUT]: `${STAFF_PANEL_DIR}/index.html` } : {}),
+});
 
 /** Every word a page can name, for the tests. */
 export const allSiteWords = () => SITE_WORDS;
@@ -374,7 +367,7 @@ export function siteHtml() {
         const page = sitePageOfPath(ctx.path);
         if (!page) return html;
         // the stamp is a build's alone: a dev serve holds whatever the last build left behind
-        return transformSitePage(html, page, { sha: ctx.server ? '' : readBuildSha() });
+        return transformSitePage(html, page, { sha: ctx.server ? '' : siteBuildSha() });
       },
     },
     // each language's site words as a small file of its own, so a page fetches a few kilobytes and not the game's table

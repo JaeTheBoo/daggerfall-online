@@ -118,6 +118,19 @@ schedule of its own, every two minutes, in an invocation of its own. So it has i
 from the share of a minute's or an hour's job. `siteTick` runs each part in turn inside the firing's budget; a part
 that throws stops no other. Off, it asks the database nothing.
 
+**The website's own repository** (`tools/siteRepo.mjs`, `.github/website-copy/`). The site also stands in a public
+repository of its own, `Lattymoy/website.df.source`, which its host builds. `node tools/siteRepo.mjs <folder>`
+writes that tree: the site's files as they are here, each language's site rows, the repository's own files, and the
+game's parts. A part is a module of the game cut to what the site reads from it, with no comment
+(`siteRepoGameParts`). The skin goes as finished strings (`scripts/siteSkin.mjs`), with none of the code that makes
+them. The repository's own files are kept in `.github/website-copy/`: its README, its hosting file and notes, its
+build config, its workflow and a test.
+
+**Refreshing the game's parts** (`refreshSiteRepo`). After the first writing, the site's files there are that
+repository's to change. `node tools/siteRepo.mjs --game <folder>` writes the game's parts again in a checkout of it:
+the parts its own files read, the skin, and the game's rows of each language. It takes out a part nothing reads any
+more and touches nothing else.
+
 ## Rules
 
 - The site is built dark: `SITE_LIVE` false marks every page `noindex`, and nothing outside the site links to it.
@@ -132,6 +145,8 @@ that throws stops no other. Off, it asks the database nothing.
 - `SITE_FEEDS` in `server-account/wrangler.toml` is `off` until the owner turns it on. Off, both reads answer 503
   `site-closed` and the clock writes nothing.
 - LOOT-GATE holds for every page.
+- Nothing of the game reaches the website's own repository but the parts `test/tooling/siterepo.test.js` names, and
+  no comment of the game's goes with them.
 
 ## Code and tests
 
@@ -147,6 +162,8 @@ that throws stops no other. Off, it asks the database nothing.
 - `server-account/src/site.js`, `server-account/src/siteFeeds.js`, `server-account/src/siteRoutes.js`,
   `server-account/migrations/0226_site_feeds.sql` - the service
 - `tools/siteNews.mjs` - the operator's news tool
+- `tools/siteRepo.mjs`, `scripts/siteSkin.mjs`, `.github/website-copy/` - the website's own repository
+- `test/tooling/siterepo.test.js` - that tree: its files, the game's parts against the game, its own tests and build
 - `test/site/site_pages.test.js` - the list, the seam, the links, the words
 - `test/site/site_runtime.test.js` - the language, the clock against the game's Timers, the chart, the news, the status
 - `test/site/site_art.test.js` - the sheet and its PNG, every picture's size and weight, the logo's copies, the
@@ -158,6 +175,7 @@ that throws stops no other. Off, it asks the database nothing.
 
 ## Open
 
+- The site's files stand in two repositories. A change made in the website's own is not yet brought back here.
 - The site and the game share an address today; the language picker and the service override read the game's own
   storage. On another address each starts fresh.
 - A breach's and a serpent's place are not shown: only the running world knows them.
