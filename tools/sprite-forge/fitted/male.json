@@ -8621,7 +8621,10 @@
  },
  "gunreload": {
   "20c6b6b4d6f8": [
-   "helm"
+   "casual_cloak_plated",
+   "helm",
+   "plain_robes_hooded_drape",
+   "priest_robes"
   ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
@@ -8657,7 +8660,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -8854,10 +8856,8 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -10430,7 +10430,10 @@
  },
  "horsegallop": {
   "312691a9d61e": [
+   "casual_cloak_plated",
    "helm",
+   "plain_robes_hooded_drape",
+   "priest_robes",
    "sheath_dagger_iron_l",
    "slung_shield_kite_adamantium"
   ],
@@ -10468,7 +10471,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -10670,10 +10672,8 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -10901,7 +10901,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -11103,10 +11102,8 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -11299,7 +11296,10 @@
    "wrap_plated"
   ],
   "203178d76e23": [
+   "casual_cloak_plated",
    "helm",
+   "plain_robes_hooded_drape",
+   "priest_robes",
    "sheath_dagger_iron_l",
    "slung_shield_kite_adamantium"
   ]
@@ -16849,7 +16849,10 @@
  },
  "pistolreload": {
   "6d0472c32d03": [
+   "casual_cloak_plated",
    "helm",
+   "plain_robes_hooded_drape",
+   "priest_robes",
    "sheath_dagger_iron_l",
    "slung_shield_kite_adamantium"
   ],
@@ -16887,7 +16890,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -17086,10 +17088,8 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -17258,7 +17258,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -17457,10 +17456,8 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -17666,7 +17663,10 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
+   "casual_cloak_plated",
    "helm",
+   "plain_robes_hooded_drape",
+   "priest_robes",
    "sheath_dagger_iron_l",
    "slung_shield_kite_adamantium"
   ]
@@ -17706,7 +17706,6 @@
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
-   "casual_cloak_plated",
    "casual_cloak_plated_skirted",
    "casual_cloak_short_drape",
    "casual_cloak_short_plated",
@@ -17905,10 +17904,8 @@
    "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
-   "plain_robes_hooded_drape",
    "plain_robes_hooded_plated",
    "plain_robes_plated",
-   "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
@@ -18042,7 +18039,10 @@
    "wrap_plated"
   ],
   "76f53b9b1836": [
+   "casual_cloak_plated",
    "helm",
+   "plain_robes_hooded_drape",
+   "priest_robes",
    "sheath_dagger_iron_l",
    "slung_shield_kite_adamantium"
   ]
