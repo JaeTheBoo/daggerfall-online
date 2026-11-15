@@ -105,10 +105,9 @@ export async function signUp(fetch, base, { wait = sleep, now = Date.now, rand =
 /** A fresh character as the realm takes one: the client's own entity, born as creation makes one (lawfulBirth.mjs).
  *  `birth` is the newborn it is: the fixtures' by default, a fleet's fighter when it must land blows. */
 export function freshCharacter(name, birth = BIRTH) {
-  const entity = Object.assign(
-    Object.create(Object.getPrototypeOf(playerEntity)),
-    structuredClone({ ...playerEntity }),
-  );
+  // the live equip table is a lazy cache of functions (equip.js equipOf), which no clone carries: the copy builds its own
+  const { equip: _table, ...plain } = playerEntity;
+  const entity = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone(plain));
   Object.assign(entity, structuredClone(birth), { name });
   return entity;
 }

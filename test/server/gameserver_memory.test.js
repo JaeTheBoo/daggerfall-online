@@ -3,7 +3,7 @@
 // files, hands each room to its worker and builds it as a dropped room's keep builds it. A torn file starts clean.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { WebSocket } from 'ws';
@@ -159,12 +159,18 @@ test('room memory: a dropped room\'s keep is written, a let-go keep is forgotten
   table.leave(PARITY, player, 0);
   table.step(100);
   assert.equal(table.size, 0, 'dropped');
-  const read = openRoomMemory({ dir, gen: 1, index: 0, clock: wall });
+  // a second memory opened on the file a live one writes would put a fresh file in its place: each read takes a copy
+  const readCopy = () => {
+    const at = folder();
+    copyFileSync(join(dir, 'rooms.1.0.log'), join(at, 'rooms.1.0.log'));
+    return openRoomMemory({ dir: at, gen: 1, index: 0, clock: wall });
+  };
+  const read = readCopy();
   assert.deepEqual(read.keeps.map(([k, kept]) => [k, kept.dead.map((d) => d[0])]), [[PARITY, [0]]], 'the drop\'s keep is on disk, with the foe that fell');
   read.close({ rooms: new Map() });
   memory.dropped('dungeon:m5', null);
   memory.dropped(PARITY, null);
-  const gone = openRoomMemory({ dir, gen: 1, index: 0, clock: wall });
+  const gone = readCopy();
   assert.deepEqual(gone.keeps, [], 'a drop that kept nothing lets the record go');
   gone.close({ rooms: new Map() });
   assert.ok(!readFileSync(join(dir, 'rooms.1.0.log'), 'utf8').includes('dungeon:m5'), 'a room never written is not named');
