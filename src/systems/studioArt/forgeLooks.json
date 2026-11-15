@@ -34373,17 +34373,6 @@
        113
       ]
      },
-     "climb": {
-      "cell": [
-       75,
-       138
-      ],
-      "frames": 4,
-      "root": [
-       30,
-       136
-      ]
-     },
      "crouch_idle": {
       "cell": [
        86,
@@ -34716,23 +34705,23 @@
      },
      "play_recorder": {
       "cell": [
-       59,
+       57,
        119
       ],
       "frames": 4,
       "root": [
-       29,
+       28,
        117
       ]
      },
      "play_tambourine": {
       "cell": [
-       66,
+       65,
        118
       ],
       "frames": 4,
       "root": [
-       33,
+       32,
        116
       ]
      },
