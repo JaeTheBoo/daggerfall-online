@@ -12664,13 +12664,14 @@
  },
  "hurt_staff": {
   "537db983e46c": [
-   "casual_cloak_hooded_plated_skirted"
+   "arm_plate",
+   "casual_cloak_hooded_plated_skirted",
+   "staff_elven"
   ],
   "61c35fddce1a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -12930,7 +12931,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -12973,13 +12973,18 @@
  },
  "idle": {
   "87e1f6bba91c": [
-   "casual_cloak_hooded_plated_skirted"
+   "arm_plate",
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_short_adamantium",
+   "sheath_dagger_dwarven",
+   "sheath_dagger_ebony_l",
+   "slung_shield_buckler_elven",
+   "sword_daedric"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -13298,7 +13303,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -13342,10 +13346,8 @@
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
    "sheath_dagger_daedric_l",
-   "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
-   "sheath_dagger_ebony_l",
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
@@ -13395,7 +13397,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
@@ -13443,7 +13444,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
@@ -25424,13 +25424,16 @@
  },
  "warcry": {
   "0ab63d1e110b": [
-   "casual_cloak_hooded_plated_skirted"
+   "arm_plate",
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_dagger_ebony_l",
+   "staff_elven",
+   "sword_daedric"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "axe",
    "axe_adamantium",
@@ -25741,7 +25744,6 @@
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven_l",
-   "sheath_dagger_ebony_l",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
@@ -25770,7 +25772,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -25784,7 +25785,6 @@
    "straps_disc",
    "sword",
    "sword_adamantium",
-   "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
    "sword_elven",
@@ -25840,7 +25840,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -25888,7 +25887,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -26157,15 +26155,23 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "arm_plate",
+   "casual_cloak_hooded_plated_skirted"
+  ]
  },
  "xbowrun": {
-  "6a030c12be43": [],
+  "6a030c12be43": [
+   "arm_plate",
+   "casual_cloak_hooded_plated_skirted",
+   "sheath_bow_short_adamantium",
+   "sheath_dagger_dwarven",
+   "slung_shield_buckler_elven"
+  ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "arm_plate",
    "armbands",
    "belt",
    "boots",
@@ -26193,7 +26199,6 @@
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
-   "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
    "casual_cloak_plated",
    "casual_cloak_plated_skirted",
@@ -26425,7 +26430,6 @@
    "sheath_bow_long_orcish",
    "sheath_bow_long_silver",
    "sheath_bow_long_steel",
-   "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
@@ -26467,7 +26471,6 @@
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
    "sheath_dagger_daedric",
-   "sheath_dagger_dwarven",
    "sheath_dagger_ebony",
    "sheath_dagger_elven",
    "sheath_dagger_iron",
@@ -26509,7 +26512,6 @@
    "slung_shield_buckler_daedric",
    "slung_shield_buckler_dwarven",
    "slung_shield_buckler_ebony",
-   "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
