@@ -530,11 +530,11 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       ...dressFields() };
   };
   /** What the dress shows of the body (eotbSprite.js reads them flat): the weapon put away, the death and how long it
-   *  has run, a gun's reload, the body's move and its share. */
+   *  has run, a gun's reload, the body's move and its share, the cast's element. */
   const dressFields = () => {
     const dressNow = dressState.state(last);
     return { dressSheathed: !!last.sheathed, dressDead: died || !!last.died, dressDeadFor: dressNow.deadFor, dressReload: dressNow.reload,
-      dressMove: dressNow.move?.anim ?? null, dressMoveAt: dressNow.move?.at ?? null };
+      dressMove: dressNow.move?.anim ?? null, dressMoveAt: dressNow.move?.at ?? null, dressCast: dressNow.cast };
   };
   /** The frame drawn: a moment's flinch when struck, where the sprite drawn has a hurt (the dress, a class skin). */
   const drawnShown = () => dressState.shown(shown, !died && !last.died && !last.riding && !last.transformed && (inDress() || classSkinOf(cfg.onFoot) != null));

@@ -1428,6 +1428,14 @@ spark is the mage's, at the mage's three sizes in the same beats: small, swellin
 It is drawn in every layer but a weapon in hand, and never a class look's own: a foe casts as Daggerfall's mage does.
 Its keys are its own, in body space and the same in every view, with no fit to a reference.
 
+The spark is rendered in the mage's yellow, and a player's cast shows it in the cast's element, in the first-person
+hands' colours (`src/combat/castLight.js`). A composed frame marks the pixels its spark wins (`composeFrame` `light`),
+and the texture door's build keeps that mask beside the weapon's (`forgeHeld.js`). The dress names the element in the
+cast's sprite key, so each element is a picture of its own (`eotbDressed.js` `dressedSprite`). At decode the spark's
+brightness is laid on the element's ramp share for share, as the hands' light is, and snapped to the palette
+(`dyeCastLight`); the texture door's picture is never changed. The player's own element is the last cast's, kept to the
+body's cast's end (`eotbDressState.js`); another player's is the pose's `ce`. A foe's spark stays yellow.
+
 ### The torch
 
 A torch lit in a person's empty left hand is a layer of its own, `torch_l` (`tools/sprite-forge/torch3p.py`). It is the

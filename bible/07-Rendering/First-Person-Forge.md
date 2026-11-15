@@ -99,7 +99,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   `<spec>-elements.json`): the light's brightness is mapped share for share onto the archive's, and each brightness
   takes the colour the archive draws at it. The archive's sparks, the bright texels far from its ramp, are read
   apart (`sparks`): magic's stars and every element's finger rings take them. Light is never exactly grey, so the snap
-  never reads it as metal.
+  never reads it as metal. The game reads the same table (`src/combat/castLight.js`), so a cast seen in third person
+  is drawn in these colours too: the dressed body's spark (`07-Rendering/Sprite-Forge.md`) and the worn-armour body's
+  orb (`04-Characters/Layered-Gearing.md`).
 - **The weapon.** `tools/sprite-forge/fpmodel.py` makes each weapon from numbers in its own space: its root at the
   origin, its axis up. Tubes are lofts of rings; a hand and a foot are blended blobs, made once in Blender. The same
   mesh goes to the renderer (`build`) and to the fitter (`triangles`), so what is fitted is what is drawn. Its sizes are

@@ -1347,7 +1347,7 @@
   {
     "name": "TWOHANDS-SPRITE2-guard-on-a-strike",
     "file": "src/combat/twoHands/twoHands.js",
-    "old": "    if (striking) return [0, 0];\n    const height =",
+    "old": "    if (striking) return [out, 0];\n    const height =",
     "new": "    const height =",
     "tests": [
       "test/combat/twohands.test.js"

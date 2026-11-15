@@ -37,14 +37,17 @@ export const lookShown = (look, { transformed = false, dragon = false }, saddle 
 /**
  * The dress's state as the frames go: `step(last)` once a frame, a blow found as the health falling while alive;
  * `state(last)` what the dress shows of the body (`sheathed`, `dead` and how long, `reload`, the body's `move`, its
- * loops on this clock); `shown(shown, can)` the frame drawn,
+ * loops on this clock, the last cast's element `cast`: the body's cast plays on after the hands' is done, so it keeps
+ * its colours to its end); `shown(shown, can)` the frame drawn,
  * the Death table's first frame for a flinch's while `can` (a dress, or a class skin, whose Death is the hurt).
  * @param {() => number} [clock] seconds
  */
 export function createDressState(clock = () => (globalThis.performance?.now?.() ?? Date.now()) / 1000) {
   let health = /** @type {number | null} */ (null), struckAt = -Infinity, diedAt = /** @type {number | null} */ (null);
+  let cast = /** @type {number | null} */ (null);
   return {
     step(/** @type {any} */ last) {
+      if (Number.isInteger(last?.castElement)) cast = last.castElement;
       const now = Number.isFinite(last?.health) ? last.health : null;
       if (now != null && health != null && now < health && !last.died) struckAt = clock();
       health = now;
@@ -53,7 +56,7 @@ export function createDressState(clock = () => (globalThis.performance?.now?.() 
     },
     state(/** @type {any} */ last) {
       return { sheathed: !!last?.sheathed, dead: !!last?.died, reload: Number.isFinite(last?.gunReload) ? last.gunReload : null,
-        deadFor: diedAt == null ? null : clock() - diedAt, move: spriteMoveOf({ ...last, moving: !last?.stopped, clock: clock() }) };
+        deadFor: diedAt == null ? null : clock() - diedAt, move: spriteMoveOf({ ...last, moving: !last?.stopped, clock: clock() }), cast };
     },
     flinching: () => clock() - struckAt < FLINCH_S,
     shown(/** @type {any} */ shown, /** @type {boolean} */ can) {

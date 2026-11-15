@@ -1,19 +1,20 @@
 // @ts-check
 import { FACING_X } from './layeredWeapon.js';
-// SPELL-BURST (2026-10-30, the owner, of a concept sheet's "Wrath of Sithis": "Do both. I wanna see what you can cook").
+import { castLightRgb } from '../../combat/castLight.js';
 // THE SPELL IN THE HAND OF A WORN-ARMOUR BODY. The art has no cast of its own - the cast plays the swing's wind-up and
 // throw (layeredArmor.js recordBase) - so the spell is drawn into those frames: an orb gathering at the fists, swelling
-// with crackling veins, bursting ahead as the arms throw, its specks scattering after. In the element's colours
-// (combat/fpsSpellCasting.js ELEMENT_TYPES: fire, frost, poison, shock, magic). Pure: the pins drive it.
+// with crackling veins, bursting ahead as the arms throw, its specks scattering after. Its colours are the first-person
+// hands' (combat/castLight.js), so a cast reads as one element in either view. Pure: the pins drive it.
 
-/** Each element's burst: its heart, its body, its rim and its veins (RGB). */
-export const SPELL_COLOURS = Object.freeze([
-  { core: [255, 236, 150], body: [236, 92, 36], rim: [128, 24, 12], vein: [64, 8, 6] },   // fire
-  { core: [244, 252, 255], body: [130, 196, 255], rim: [34, 78, 168], vein: [16, 34, 92] },   // frost
-  { core: [222, 255, 160], body: [96, 196, 64], rim: [34, 96, 24], vein: [18, 48, 12] },   // poison
-  { core: [255, 255, 236], body: [250, 232, 96], rim: [150, 120, 30], vein: [236, 244, 255] },   // shock: white forks
-  { core: [255, 226, 255], body: [196, 96, 236], rim: [84, 24, 116], vein: [46, 10, 66] },   // magic
-]);
+/** Where each part of the burst stands on its element's light, from the dimmest (0) to the brightest (1): a white-hot
+ *  heart in its own colour edged dark, as the hands' strands are, and veins near the heart's brightness. */
+export const BURST_SHARES = Object.freeze({ core: 1, body: 0.6, rim: 0.2, vein: 0.85 });
+/** Each element's burst, by the classic element index: its heart, its body, its rim and its veins (RGB). */
+export const SPELL_COLOURS = Object.freeze(
+  [0, 1, 2, 3, 4].map((element) =>
+    Object.freeze(Object.fromEntries(Object.entries(BURST_SHARES).map(([part, share]) => [part, castLightRgb(element, share)]))),
+  ),
+);
 /** The cast's four frames (the swing's 0-3): the burst's radius and its distance past the fists (px at the male body's
  *  scale; up to the throw along the hammer's line, from it along the body's facing), its veins' reach (radii), the share
  *  of it kept. */

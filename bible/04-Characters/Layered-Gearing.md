@@ -28,6 +28,11 @@ profile window's Skin card (**Look: Skins | Layered Gearing (WIP)**); it is the 
   `tools/sprite-forge/bowpics.py`), its rows turned as the icon's are; else the doll's. Its axis is its string, the
   line through the most pixels (`heldBow`). Where that line is thick along its middle half, it is a limb, and the
   string is found off it. A string is clear of the bow there, though a recurve's tips may lie along its ends.
+- **The spell in the hands** (`src/player/eyeOfTheBeholder/layeredSpell.js`). The art has no cast, so a cast plays
+  the swing's wind-up and throw with an orb drawn into them: it gathers at the fists, swells with veins, bursts ahead
+  and scatters. The element rides in the outfit code after `!`. Its colours are the first-person hands' light
+  (`src/combat/castLight.js`): the heart the element's brightest, the body and the rim lower down its ramp, and the
+  veins near the heart's brightness (`BURST_SHARES`).
 - **The shield** (`src/player/eyeOfTheBeholder/layeredShield.js`). A shield in the left hand rides in the outfit code
   after `^` (`layeredShieldOf`), so other players see it with nothing new on the wire. It is the paper doll's picture:
   its face from before, its inside from behind (`SHIELD_VIEWS`). It is drawn in every frame but the bow's loose, never

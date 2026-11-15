@@ -282,10 +282,13 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   const over = (at, texelDepth) => outside || onBody(at, texelDepth);   // a drape there lies over the body
   const bestPart = new Uint8Array(width * height);
   const held = new Uint8Array(width * height), hand = heldLayerOf(look, anim, looks);   // the weapon in hand's
+  const light = new Uint8Array(width * height);   // the cast's spark's, dyed in its element when drawn
+  let lit = false;
   const dyeable = new Set(looks.dye ?? []), metal = new Set(looks.metal ?? []);
   let horseDyed = false;   // the horse dyed on its texels: no dye after the frame is composed
   for (const layer of layersOf(look, anim, looks)) {
     const inHand = layer === hand || layer === look.off ? 1 : 0;   // the left fist's gun of a brace glows as the right's
+    const spark = layer === SPARK_LAYER ? 1 : 0;
     const [colour, depth] = await Promise.all([strip(layerPath(look.body, layer, anim)), strip(layerPath(look.body, layer, anim, true))]);
     if (!colour || !depth) continue;
     // the horse's pixels each the texel of the 3D horse they show: dyed in the rider's horse's look as the 3D horse is
@@ -343,6 +346,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         bestUnder[at] = under;
         bestPart[at] = part;
         held[at] = inHand;
+        light[at] = spark;
         rgb[0] = colour.data[src]; rgb[1] = colour.data[src + 1]; rgb[2] = colour.data[src + 2];
         if (skin) skin(rgb);
         if (byTexel) {
@@ -356,6 +360,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
         out[at * 4 + 1] = dyed ? dyed[1] : green;
         out[at * 4 + 2] = dyed ? dyed[2] : blue;
         out[at * 4 + 3] = 255;
+        if (spark) lit = true;
       }
     }
   }
@@ -366,6 +371,7 @@ export async function composeFrame(look, anim, view, key, canvas, place, strip, 
   }
   const pic = /** @type {any} */ (dfLook({ width, height, data: out }, 0, 0));
   pic.held = held;   // 1 where the weapon in hand shows (forgeHeld.js), top row first
+  if (lit) pic.light = light;   // 1 where the spark shows, top row first: its yellow is dyed by the cast (eotbDressed.js)
   pic.depth = depthBytes(best, looks);   // how deep the drawn texel stands at each pixel (forgeDepth.js), top row first
   return pic;
 }
@@ -549,7 +555,7 @@ export function composeGroup() {
 
 export async function buildKeptHeld(archive, record, frame, pending) {
   const pic = await pending;
-  if (pic?.held) keepHeld(archive, record, frame, pic.held, pic.width, pic.height);
+  if (pic?.held) keepHeld(archive, record, frame, pic.held, pic.width, pic.height, pic.light);
   if (pic?.depth) keepDepth(archive, record, frame, pic.depth, pic.width, pic.height);   // and its body's depth
   return pic;
 }

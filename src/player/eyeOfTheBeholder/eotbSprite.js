@@ -157,7 +157,7 @@ export function spriteFor(table, orientation, frame, look = {}, { flip = false }
   if (dressedAs == null || table.endsWith('Lycan') || (!wearsMountLook(own.horse) && hasPlayerReplacement(own.archive, own.record, own.frame))) return own;
   const dressed = dressedSprite(table, st.record - STATE_TABLES[table].base, frame, frameCount(table), dressedAs, ride ? look.dressedRideBase : look.dressedBase, mirror,
     { sheathed: !!look.dressSheathed, dead: !!look.dressDead, deadFor: look.dressDeadFor ?? null, reload: look.dressReload ?? null,
-      move: look.dressMove ?? null, moveAt: look.dressMoveAt ?? null });
+      move: look.dressMove ?? null, moveAt: look.dressMoveAt ?? null, cast: look.dressCast ?? null });
   return dressed ?? own;
 }
 

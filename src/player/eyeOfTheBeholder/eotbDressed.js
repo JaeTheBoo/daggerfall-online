@@ -3,7 +3,8 @@
 // whose kit has a dressed look (systems/studioArt/forgePeople.js). Each table reads the look's class records as a class
 // skin reads Daggerfall's sheet (classSkins.js). A cast plays the look's spell records where it has them, else its
 // swing, as DaggerfallMobileUnit.GetStateAnims plays a class with no spell animation. The pictures are the texture
-// door's, each with its weapon's pixels for the glow.
+// door's, each with its weapon's pixels for the glow. A person's cast lays its element's colours on the spark in its
+// hand, the first-person hands' own (combat/castLight.js): each element's frames are pictures of their own.
 import LOOKS from '../../systems/studioArt/forgeLooks.json' with { type: 'json' };
 import { CLASS_TABLE_BASE, classRecord, classFrame } from '../classSkins.js';
 import { preloadTextureRecord } from '../../systems/textureReplacement.js';
@@ -13,6 +14,8 @@ import { personMove, RIDE_MOVES } from '../../systems/studioArt/forgePersonLook.
 import { GUN_MOVES } from '../../systems/studioArt/forgeGuns.js';
 import { FORGE_DEATH_FPS, dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
 import { isBodyMove, bodyMoveHeld } from '../../systems/studioArt/forgeBodyMoves.js';
+import { castLightRamp, castLightRgb } from '../../combat/castLight.js';
+import { dfLook } from '../../world/dfLook.js';
 
 /** A dressed picture's key starts so: `FD:<archive>:<record>:<frame>`. */
 const PREFIX = 'FD:';
@@ -41,9 +44,10 @@ export function dressedRecord(table, view, base) {
   return record != null && record < skin.frames.length ? record : null;
 }
 
-/** What the dress shows of the body, as personRecord and dressedSprite read it.
+/** What the dress shows of the body, as personRecord and dressedSprite read it; `cast` the element of the cast its
+ *  hands throw (fpsSpellCasting.js ELEMENT_TYPES).
  *  @typedef {{ sheathed?: boolean, dead?: boolean, deadFor?: number | null, reload?: number | null, move?: string | null,
- *    moveAt?: number | null }} DressState */
+ *    moveAt?: number | null, cast?: number | null }} DressState */
 /** The tables a person's weapon worn plays: the idle and the walk while it is put away (a low ready stance plays them
  *  drawn too, so the state decides), a spell readied, and the cast. */
 const WORN_TABLES = Object.freeze({ Idle: 'idle', Move: 'walk' });
@@ -104,8 +108,10 @@ export function dressedSprite(table, view, frame, tableFrames, archive, base, mi
   if (own) {
     const spans = Math.max(1, tableFrames | 0), n = Math.max(1, own.frames);
     const shown = own.at != null ? Math.min(n - 1, Math.floor(Math.max(0, own.at) * n)) : Math.floor((Math.min(Math.max(frame | 0, 0), spans - 1) * n) / spans);
-    return { archive: archive + 1, record: own.record, frame: shown, mirror, key: `${PREFIX}${archive + 1}:${own.record}:${shown}`, rec: `${own.record}-${shown}${mirror ? 'm' : ''}`, view,
-      ...(isBodyMove(own.anim) ? { move: own.anim } : {}) };
+    const element = own.anim === 'spell' && castLightRamp(state.cast) ? state.cast : null;   // the cast's, in its hands
+    return { archive: archive + 1, record: own.record, frame: shown, mirror,
+      key: `${PREFIX}${archive + 1}:${own.record}:${shown}${element == null ? '' : `:${element}`}`,
+      rec: `${own.record}-${shown}${mirror ? 'm' : ''}${element == null ? '' : `!${element}`}`, view, ...(isBodyMove(own.anim) ? { move: own.anim } : {}) };
   }
   if (dressedLookOf(archive)?.mounted) return null;   // a rider's look plays the mounted tables alone
   const record = dressedRecord(table, view, base);
@@ -116,15 +122,50 @@ export function dressedSprite(table, view, frame, tableFrames, archive, base, mi
 
 /**
  * A dressed picture, composed by the texture door (preloadTextureRecord) and turned for a world billboard: rows bottom
- * first as a Uint32 a pixel, with its weapon's pixels (`held`, top row first) where the forge kept them.
+ * first as a Uint32 a pixel, with its weapon's pixels (`held`, top row first) where the forge kept them. A key that
+ * names a cast's element (dressedSprite) has its spark in that element's colours (`dyeCastLight`).
  * @param {string} key @param {typeof preloadTextureRecord} [read]
  */
 export async function decodeDressedSprite(key, read = preloadTextureRecord) {
-  const [archive, record, frame] = key.slice(PREFIX.length).split(':').map(Number);
+  const [archive, record, frame, element] = key.slice(PREFIX.length).split(':').map(Number);
   const pic = await read(archive, record, frame);
   if (!pic) throw new Error(`${key}: not composed`);
-  const bytes = pic.colors;
-  const colors = bytes.byteOffset % 4 === 0 ? new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4) : new Uint32Array(bytes.slice().buffer);
   const kept = heldKept(archive, record, frame);
-  return { width: pic.width, height: pic.height, colors, ...(kept && kept.width === pic.width && kept.height === pic.height ? { held: kept.held } : {}) };
+  const fits = kept && kept.width === pic.width && kept.height === pic.height;
+  const bytes = fits && kept.light ? dyeCastLight(pic, kept.light, element) : pic.colors;
+  const colors = bytes.byteOffset % 4 === 0 ? new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4) : new Uint32Array(bytes.slice().buffer);
+  return { width: pic.width, height: pic.height, colors, ...(fits ? { held: kept.held } : {}) };
+}
+
+/**
+ * A picture's spark in an element's light, in a new copy of its bytes (rows bottom first; the texture door's own are
+ * left as they are); the bytes themselves for no element. As the hands' light is drawn, the spark's brightness is laid
+ * on the element's share for share: each pixel takes the colour at the share of the spark's pixels dimmer than it.
+ * Snapped to the palette, as the rest of the frame is.
+ * @param {{ width: number, height: number, colors: Uint8Array }} pic @param {Uint8Array} light 1 the spark, top row
+ * first @param {number} element
+ */
+export function dyeCastLight(pic, light, element) {
+  const { width, height, colors } = pic;
+  const sparks = [];   // each spark pixel's first byte, in the world's rows
+  if (castLightRamp(element)) for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (light[y * width + x]) sparks.push(((height - 1 - y) * width + x) * 4);
+  if (!sparks.length) return colors;
+  const brightness = (/** @type {number} */ byte) => Math.max(colors[byte], colors[byte + 1], colors[byte + 2]);
+  const count = new Float64Array(256);
+  for (const byte of sparks) count[brightness(byte)]++;
+  const share = new Float64Array(256);   // each brightness: the share of the spark below it, and half the share at it
+  let below = 0;
+  for (let level = 0; level < 256; level++) {
+    share[level] = (below + count[level] / 2) / sparks.length;
+    below += count[level];
+  }
+  const dyed = new Uint8Array(sparks.length * 4);
+  sparks.forEach((byte, i) => {
+    dyed.set(/** @type {number[]} */ (castLightRgb(element, share[brightness(byte)])), i * 4);
+    dyed[i * 4 + 3] = 255;
+  });
+  const snapped = dfLook({ width: sparks.length, height: 1, data: dyed }, 0, 0).data;
+  const out = colors.slice();
+  sparks.forEach((byte, i) => out.set(snapped.subarray(i * 4, i * 4 + 3), byte));
+  return out;
 }
