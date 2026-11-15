@@ -27,6 +27,8 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { STAGES, FIELDS, FIELD_SPEC, AGREEMENTS, AGREEMENT_SPEC, recoveryCodesText, recoveryCodesFileName } from '../accountFlow.js';   // RECOVERY-SET: the codes as the saved file says them
+import { websiteSignInOffered, learnWebsiteSignIn } from '../../net/websiteSignIn.js';
+import { websiteSignInBox } from './websiteSignInBox.js';
 import { profileIconNode, ICON_TEXT } from '../profileIcons.js';   // WITCH1: the profile icons, worn in the portrait well
 import { TITLE_TEXT, glyphBadges, glyphArtNode, badgeClass } from '../playerBadge.js';
 import { characterSlots } from '../characterSlots.js';   // PROFILE-SLOTS: the character on its stage between its slots - the wardrobe's picker now
@@ -716,6 +718,8 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       acts.append(act(t('account.card.act.back', 'Back'), () => flow.go(spec.back), { disabled: busy, key: 'back' }));
       if (stage === 'login') {
         acts.append(act(t('account.card.act.lostPassword', 'Lost your password?'), () => flow.go('recover'), { disabled: busy, key: 'recover' }));
+        // offered only where the service has it on (net/websiteSignIn.js)
+        if (websiteSignInOffered() && !website) acts.append(act(t('account.card.act.website', 'Sign in with the website'), () => openWebsite(), { disabled: busy, key: 'website' }));
       }
     }
     // ACC1f: CLOSE IS AN ACT, NOT A THIRD ROW. The window used to own
@@ -728,6 +732,24 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     // press is out: its answer may be codes.
     if (onClose && stage !== 'code') acts.append(act(t('account.card.act.close', 'Close'), onClose, { key: 'close', disabled: busy }));
     if (acts.children.length) root.append(acts);
+    if (website) root.append(website.root);
+  }
+
+  /** The box that signs this device in from the website (websiteSignInBox.js), while one is open. */
+  let website = /** @type {ReturnType<typeof websiteSignInBox>|null} */ (null);
+  function openWebsite() {
+    website = websiteSignInBox(doc, {
+      io: flow.io,
+      label: globalThis.daggerShell ? 'Desktop app' : 'Game',
+      open: (url) => globalThis.open?.(url, '_blank', 'noopener'),
+      onSay: (sentence, bad) => flow.say(sentence, bad),
+      onDone: (session) => {
+        website = null;
+        if (session) flow.adopt(session);
+        else paint();
+      },
+    });
+    paint();
   }
 
   /** RECOVERY-SET: the codes on the clipboard - or, where the page may not write it, the sentence that says so. */
@@ -756,5 +778,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
   }
 
   paint();
+  // whether a device may be signed in from the website is asked once; the login form gains its button when it may
+  if (flow.io && !websiteSignInOffered()) learnWebsiteSignIn(flow.io).then((on) => { if (on && flow.stage === 'login') paint(); }).catch(() => {});
   return { root, paint, off };
 }

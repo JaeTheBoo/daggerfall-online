@@ -1305,5 +1305,13 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
     }
   };
 
+  /** How this card asks the service, for a door that stands beside the form's (signing in with the website). */
+  self.io = io;
+  /** A session another door opened for this device: kept, and the card started on it. @param {any} session */
+  self.adopt = async (session) => {
+    keepSession(storage, session);
+    await self.start();
+  };
+
   return self;
 }

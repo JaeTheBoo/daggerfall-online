@@ -3,6 +3,7 @@
 // are the sentences the game already says for the same words, read from the same catalog keys.
 import { t } from '../../systems/textManager.js';
 import { HANDLE_MAX_LEN, PASSWORD_MIN_LEN, PASSWORD_MAX_LEN } from './accountLaw.js';
+import { SITE_REFUSAL_WORDS } from '../../net/siteRefusals.js';
 
 const REFUSALS = /** @type {Record<string, () => string>} */ ({
   'handle-shape': () => t('account.refusal.handleShape', 'A username is one word, 3 to {max} characters, starting with a letter, and no spaces.', { max: HANDLE_MAX_LEN }),
@@ -29,38 +30,7 @@ const REFUSALS = /** @type {Record<string, () => string>} */ ({
   maintenance: () => t('site.account.maintenance', 'The servers are down for maintenance. Try again in a few minutes.'),
   mismatch: () => t('site.account.mismatch', 'The two passwords are not the same.'),
   'password-breached': () => t('account.refusal.passwordBreached', 'That password has appeared in a data breach. Choose another.'),
-  'proof-needed': () => t('site.account.proof', 'This device could not finish a check. Try again.'),
-  'proof-bad': () => t('site.account.proof', 'This device could not finish a check. Try again.'),
-  'proof-weak': () => t('site.account.proof', 'This device could not finish a check. Try again.'),
-  'proof-spent': () => t('site.account.proof', 'This device could not finish a check. Try again.'),
-  'bad-passkey': () => t('site.account.badPasskey', 'That passkey did not sign you in. Try again, or use your password.'),
-  'passkey-cancelled': () => t('site.account.passkeyCancelled', 'The passkey was not used.'),
-  'passkeys-off': () => t('site.account.passkeysOff', 'Passkeys are not available right now.'),
-  'passkeys-full': () => t('site.account.passkeysFull', 'This account has the most passkeys it can hold. Remove one first.'),
-  'passkey-taken': () => t('site.account.passkeyTaken', 'That passkey is already on an account.'),
-  'device-code': () => t('site.account.deviceCodeBad', 'That code is not waiting. Check it, or get a new code on the device.'),
-  'device-off': () => t('site.account.deviceOff', 'Signing in a device with a code is not available right now.'),
-  'appeals-off': () => t('site.account.appealsOff', 'Appeals are not open right now. Write to support.'),
-  'appeal-none': () => t('site.account.appealNone', 'Nothing stands against this account, so there is nothing to appeal.'),
-  'appeal-open': () => t('site.account.appealOpen', 'Your appeal is waiting for an answer.'),
-  'appeal-answered': () => t('site.account.appealAnswered', 'This decision was appealed already.'),
-  'appeal-short': () => t('site.account.appealShort', 'Write a little more, so staff can understand what happened.'),
-  'appeal-long': () => t('site.account.appealLong', 'That is too long. Keep it under 1,500 characters.'),
-  'delete-off': () => t('site.account.deleteOff', 'Accounts cannot be deleted here right now. Write to support.'),
-  'delete-guild': () => t('site.account.deleteGuild', 'You are the master of a guild with other members. Hand the guild to another member in the game first.'),
-  'not-banned': () => t('site.account.notBanned', 'This account is not banned. Sign in.'),
-  'gifts-off': () => t('site.account.giftsOff', 'Gift codes are not open right now.'),
-  'gift-code': () => t('site.account.giftBad', 'That code is not valid. Check it and try again.'),
-  'gift-used': () => t('site.account.giftUsed', 'You have already redeemed that code.'),
-  'gift-guest': () => t('site.account.giftGuest', 'Register your account to redeem a code.'),
-  'aurum-closed': () => t('site.account.aurumClosed', 'Aurum is not open right now.'),
-  'push-denied': () => t('site.account.pushDenied', 'This browser did not allow notifications.'),
-  'push-sub': () => t('site.account.pushDenied', 'This browser did not allow notifications.'),
-  'no-character': () => t('site.account.noCharacter', 'That character cannot be shown.'),
-  'discord-off': () => t('site.account.discordOff', 'Discord is not available here right now.'),
-  'discord-failed': () => t('site.account.discordFailed', 'Discord did not finish. Try again.'),
-  'discord-taken': () => t('site.account.discordTaken', 'That Discord account is linked to another player.'),
-  'device-gone': () => t('site.account.discordFailed', 'Discord did not finish. Try again.'),
+  ...SITE_REFUSAL_WORDS,
 });
 
 /** A ban as a sentence: its end where it has one, and its reason where one was given. @param {{ until?: number, reason?: string|null }} ban @param {string} locale */

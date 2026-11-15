@@ -40,6 +40,7 @@
 
 import { privateRunOn, privateRunMinter } from './privateServer.js';   // a private run reaches no account service (serviceBase)
 import { HANDLE_RE } from './handleShape.js';
+import { SITE_REFUSAL_WORDS } from './siteRefusals.js';
 import { provenGuest } from './admitProof.js';   // a new account pays its proof of work where the service asks one
 import { GUILD_RENAME_SILVER } from './guild/guildShopLaw.js';
 import { noteHallArms } from './guild/guildArmsBook.js';   // GUILD-SHOP: a hall's arms, read with its pieces   // GUILD-SHOP: a new name's price, in silver
@@ -136,6 +137,7 @@ export const SERVICE_KEY = 'dagger.account.service';
 /** L10N4: another table's sentences, each read from it when it is read here, so a table routed in its own home stays routed. */
 const readEach = (table) => Object.fromEntries(Object.keys(table).map((k) => [k, () => table[k]]));
 const REFUSAL_WORDS = {
+  ...SITE_REFUSAL_WORDS,   // the website's doors (net/siteRefusals.js); a word the game has a sentence of its own for keeps it, below
   'handle-shape': () => t('account.refusal.handleShape', 'A username is one word, 3 to {max} characters, starting with a letter, and no spaces.', { max: HANDLE_MAX_LEN }),
   'handle-refused': () => t('account.refusal.handleRefused', 'That username is not allowed. Pick another.'),
   'handle-email': () => t('account.refusal.handleEmail', 'A username cannot be an email address, because other players see it. Pick another name.'),   // HANDLE-EMAIL
