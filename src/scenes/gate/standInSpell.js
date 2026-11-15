@@ -36,6 +36,7 @@ import { reportPlayerAttack } from '../../combat/formulas.js';
 import { tellSpellLanded } from '../../systems/spell/spellPower.js';
 import { SOUL_TRAP_TEXT } from '../../systems/mysticism.js';
 import { HIT_KINDS } from '../../net/gate/gateBrain.js';
+import { bossServed, namingSpell } from './bossBlowTerms.js';
 import { ARENA_HIT, arenaBlowCap } from '../../net/arena/arenaLaw.js';
 import { BOSS_SWAY_TEXT, BOSS_SWAY_TELL_MS, standInBlowCap } from '../../world/gate/gateBoss.js';
 import { COURT_ROUND_MS } from './gateCourt.js'; // BOSS-DOT: the round a relay body's lasting harm ticks on - the court's trap's
@@ -206,12 +207,14 @@ export function createStandInSpell(host) {
     if (!(dealt >= 1)) {
       const laid = kept.length > 0 && !turned(body);
       if (laid) rounds.keep(key, kept);
+      // where the game server rolls my spells, one that met the body for nothing here is its to roll too
+      if (bossServed() && !turned(body)) namingSpell(sp, player.spells, () => land(body, 0, HIT_KINDS.Spell));
       return laid;
     }
     const shown = standInShown(dealt, standInBlowCap(body.entity, player.level));
     tellStandIn(sp, body.entity, r, shown, caster);
     reportPlayerAttack({ hit: true, damage: Math.round(shown), target: body.entity });
-    const went = land(body, dealt, HIT_KINDS.Spell);
+    const went = namingSpell(sp, player.spells, () => land(body, dealt, HIT_KINDS.Spell));
     if (went) rounds.keep(key, kept);
     return went;
   }

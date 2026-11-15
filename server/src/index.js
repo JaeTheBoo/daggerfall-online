@@ -432,6 +432,7 @@ import { egHubGate, EG_HUB_KINDS } from './relay.js';   // AUDIT EG IV (lane3 #5
 import { creditBlow, targetLevelOf } from './refereeCredit.js';   // the skill uses a blow the referees believed earns its striker
 import { creditCast, creditDodge, creditBossBlow, BLOW_KINDS } from './refereeCredit.js';   // and a cast's, a dodge's and a backstab's, in the rooms no game server seats
 import { backTurned } from '../../src/net/refereeUses.js';
+import { gateBlowAsked, gateBodiesTold, gateBlowsSaid } from './gateBlows.js';   // BOSS_BLOWS: Dagon's Breach's blows rolled by the game server
 import { gsKinDoor, pupilNearInternal } from './gsKin.js';   // the game server's ask about its seats' partners, and a home's about its pupil's
 import { PUPIL_NEAR_PATH } from './pupilNear.js';
 import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journeyRide.js';
@@ -7650,7 +7651,7 @@ export class Room {
         this._send(ws, JSON.stringify({ t: 'gate', k: 'no', m: no }));
         return;
       }
-      this._send(ws, JSON.stringify({ t: 'gate', ...GATE_SEAM.stateOf(f), me: 1 }));   // COURT-WATCH: the seat is mine - a watcher's `in` answered so fights
+      this._send(ws, JSON.stringify({ t: 'gate', ...GATE_SEAM.stateOf(f), me: 1, ...gateBlowsSaid(this) }));   // COURT-WATCH: the seat is mine - a watcher's `in` answered so fights; and who rolls its blows (gateBlows.js)
       this._trailSeed(ws, a, now);   // AUDIT INT11
       const r = f.rc?.[a.sub];
       if (r) this._send(ws, JSON.stringify({ t: 'gate', k: 'rcpt', r }));
@@ -7684,7 +7685,9 @@ export class Room {
     // broken with the last of them, said to the court at once (its health goes out on the beat)
     // INT11: and one the count has fallen strikes nothing once `enforce` holds - the relay's word, as the pose's `dd` is
     const at = a.pose && !a.pose.dd && !bodyOut(f.players[a.sub], line.enforce) ? this._courtOf(a.pose) : null;
-    if (m.k === 'xhit') this._gateFan(applyCrystalHit(f, a.sub, m.c, m.d, m.r, at, now, m.q));
+    // under BOSS_BLOWS `server` the blow's roll is the game server's, landed through the same caps on its answer
+    if (await gateBlowAsked(this, f, a, m, at, now)) { /* landed on its answer, through the same caps (gateBlows.js) */ }
+    else if (m.k === 'xhit') this._gateFan(applyCrystalHit(f, a.sub, m.c, m.d, m.r, at, now, m.q));
     // WB11b: a blow on one of his host (the Legion-Lord's) - the same caps; one slain said to the court at once (its
     // health goes out on the beat)
     else if (m.k === 'ahit') await this._gateFanKept(f, applyHostHit(f, a.sub, m.i, m.d, m.r, at, now, m.q, rand01), now);   // WB14e: a Tithe-Imp caught pays here, by the relay's dice
@@ -7717,6 +7720,7 @@ export class Room {
       // AUDIT INT11: the bodies read once a beat - the census run over them again for the brain, after the count moved
       const line = this._bodyLine(), bodies = this._gateBodies(f), census = () => bodyCensus(f, bodies, now, line.body, line.enforce);
       await this._bodyCount('gate', f, GATE_SEAM.judge(f, census(), now), now, line.body);
+      await gateBodiesTold(this, f, now);   // under BOSS_BLOWS `server`, the count's changes to the game server's, whose death is the fight's
       this._bodyTell('gate', f, now);   // AUDIT INT11: a fall its game has not taken, told again
       await this._gateFanKept(f, GATE_SEAM.step(f, now, this._bodiesBare(census()), rand01), now);   // AUDIT WB14 (WIRE-2): a tithe owed, kept before it is said
       this._riteAskAhead(f, now);   // AUDIT WB12d (R2, L3): the rite's helpers asked of the hub ahead of the kill, never awaited by the beat

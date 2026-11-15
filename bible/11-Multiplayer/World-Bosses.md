@@ -85,6 +85,12 @@ The night's floor plan and portents are in `Breach-Portents.md`.
 **Death.** A player killed in the court is cast out before the gate, not to a temple, and may step back in while it
 is open. After the seal the court refuses them.
 
+**Who rolls a blow.** By default the relay lands the number each fighter's page rolled, held to its caps. Under the
+relay setting `BOSS_BLOWS` at `server`, the game server rolls each blow on the Warden, a crystal or one of his host on
+the character's own record, and the relay lands that number through the same caps. The game server then also counts
+his blows on the character, and its count's death is the fighter's fall in the court. `Server-Combat.md`, A big
+boss's blows, says how.
+
 **The kill and receipts.** At zero the court stamps the kill once. Each account that dealt `RECEIPT_SHARE` (2%) of its
 own share, or stood alive half the fight, or broke the rite, gets an `r1` receipt signed with the relay's
 `GATE_SIGNING_KEY` (`src/net/gate/gateReceipt.js`); its prefix and key keep it from passing as an identity token. The
@@ -137,6 +143,7 @@ Daggerfall's own Daedra Lord sprite at three times its size, and his sounds are 
 - `server/src/riteKills.js`, `test/server/settings_ritekills.test.js` - the game server's kills of the faithful
 - `test/server/settings_ritestrikers.test.js`, `test/tooling/playtour_event_asks.test.js` - the breakers by the kills, the rite's asks
 - `test/net/gate/auditwb_relay.test.js`, `test/net/gate/auditwb_spoils.test.js` - the relay's fight, the spoils
+- `server/src/gateBlows.js`, `server/src/bossDoor.js`, `game-server/src/bossBlows.js`, `test/server/bossblows.test.js` - the blows the game server rolls
 
 ## Open
 
