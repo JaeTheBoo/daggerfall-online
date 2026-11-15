@@ -20,6 +20,11 @@ const RID_RE = /^[0-9a-f]{16}$/;
 export const COLOSSUS_KILL_TAG_RE = /^cm\.(\d{1,4})\.(\d{1,4})$/;
 /** The tag of the Colossus of the fissure in pixel (`px`, `py`). */
 export const colossusKillTag = (px, py) => `cm.${px}.${py}`;
+/** The fissure's pixel a Colossus's tag names, or null. @param {unknown} tag */
+export function colossusOfKillTag(tag) {
+  const m = typeof tag === 'string' ? COLOSSUS_KILL_TAG_RE.exec(tag) : null;
+  return m ? { px: +m[1], py: +m[2] } : null;
+}
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
