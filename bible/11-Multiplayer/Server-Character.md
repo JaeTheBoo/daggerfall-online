@@ -1111,6 +1111,17 @@ words as `pf: { mg }` (`src/systems/madeWords.js`). The prover verifies each wor
 to this character, has the judge mint what it names (`game-server/src/madeMints.js`), and matches the piece by its
 print or the stack by its kind and count.
 
+**A harvest's trophy and a joiner's mark.** A harvest's word names its trophy too, carried or not: a haul's fish by
+the haul's key and the climate it was cast on, and a Trophy Hunter's mount by the hide the service gave. The judge
+mints the mount of each beast that hide comes from, and the name is left out of the match, since the page names it
+in its own language. A Master Joiner's piece made with no maker's name is marked by the craft's answer and not by its
+record. A mark with no name is none, so the judge mints that piece beside the record's.
+
+**Card packs** (`src/systems/card/cardPackActs.js`). Where a home holds the purse (claims `on` or `log`), a pack is
+bought and opened as crafts: `cardPackBuy` (`q`, the counter's quality) from a tavern seat, and `cardPackOpen` (`w`,
+the list) anywhere. The judge runs the pack's own functions on the home's copy, the opening on the home's seed, and
+the home lays the pack and its cards on its save. The page lays the answer (`src/systems/card/cardPackAsk.js`).
+
 **A made good once.** Each good of a word is spent once, in the prover's own book (`madeBook.js`, the 96 newest).
 One let go raises a floor to its word's time, and a work asked again answers the same word with the same time. A
 change the prover proved goes in the next frame, with the wear it left: a temper keeps the share of wear the piece

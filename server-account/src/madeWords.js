@@ -1,10 +1,10 @@
 // @ts-check
 // The service's signed word on what a professions answer put in a character's pack or laid on a held piece
-// (src/net/realm/madeGrant.js): a brew's potions, a withdrawal's units, a carried harvest's goods, a temper, a reforge
-// with Essence. The home holding the character takes in only what such a word names, once. A crafted piece needs no
-// word here: its product record, signed at the craft, is its word. The goods are read off the answer the service
-// itself made from its row, and the word's time is the row's: a repeat of the same request carries the same word, so
-// a home that let a spent one go by its time refuses it still.
+// (src/net/realm/madeGrant.js): a brew's potions, a withdrawal's units, a carried harvest's goods and its trophy, a
+// temper, a reforge with Essence. The home holding the character takes in only what such a word names, once. A crafted
+// piece needs no word here: its product record, signed at the craft, is its word. The goods are read off the answer
+// the service itself made from its row, and the word's time is the row's: a repeat of the same request carries the
+// same word, so a home that let a spent one go by its time refuses it still.
 import { madeIdOf, mintMadeWord } from '../../src/net/realm/madeGrant.js';
 import { extraStored } from '../../src/net/bagLaw.js';
 import { reforgeEssence } from '../../src/net/temperLaw.js';
@@ -39,19 +39,34 @@ function reforgesFor(/** @type {unknown} */ tier, /** @type {unknown} */ essence
 }
 
 /**
- * The goods answer `r` of work `w` names, or null where it puts nothing in the pack: a harvest that went to the Stores
- * names none, and a butchery's meat the Stores keep is no carried good. @param {string} w @param {any} r
+ * A harvest's trophy as a good: a haul's fish by its key and the climate it was cast on (request `body`), a Trophy
+ * Hunter's mount by the hide the service gave. @param {any} r @param {any} body
  */
-export function madeGoodsOf(w, r) {
+function trophyGoodOf(r, body) {
+  if (r.trophy !== true) return null;
+  if (typeof r.node === 'string' && r.node.startsWith('haul:')) return Number.isSafeInteger(body?.climate) ? ['fish', r.node, body.climate] : null;
+  return typeof r.material === 'string' ? ['mount', r.material] : null;
+}
+
+/**
+ * The goods answer `r` of work `w` names, or null where it puts nothing in the pack: a harvest that went to the Stores
+ * names only its trophy, and a butchery's meat the Stores keep is no carried good. @param {string} w @param {any} r
+ * @param {any} [body] the request's
+ */
+export function madeGoodsOf(w, r, body = null) {
   if (!r || r.ok !== true) return null;
   if (w === 'brew') return [['potion', r.potion, r.count, r.potent]];
   if (w === 'stores') return [['stuff', r.material, r.qty]];
   if (w === 'haul') {
-    if (r.carry !== true) return null;
-    const g = [['stuff', r.material, r.qty]];
-    if (typeof r.gem === 'string') g.push(['stuff', r.gem, 1]);
-    if (typeof r.extra === 'string' && !extraStored(r)) g.push(['stuff', r.extra, Number(r.extraQty) || 1]);
-    return g;
+    const g = [];
+    if (r.carry === true) {
+      g.push(['stuff', r.material, r.qty]);
+      if (typeof r.gem === 'string') g.push(['stuff', r.gem, 1]);
+      if (typeof r.extra === 'string' && !extraStored(r)) g.push(['stuff', r.extra, Number(r.extraQty) || 1]);
+    }
+    const trophy = trophyGoodOf(r, body);
+    if (trophy) g.push(trophy);
+    return g.length ? g : null;
   }
   if (w === 'temper') return [['temper', r.recipe, r.quality, r.provenance ?? null]];
   if (w === 'reforge') {
@@ -68,7 +83,7 @@ export function madeGoodsOf(w, r) {
  */
 export async function madeWordOf(ctx, env, player, path, body, r) {
   const w = Object.hasOwn(WORKS, path) ? WORKS[/** @type {keyof typeof WORKS} */ (path)] : null;
-  const g = w ? madeGoodsOf(w, r) : null;
+  const g = w ? madeGoodsOf(w, r, body) : null;
   if (!w || !g || typeof body?.rid !== 'string' || typeof body?.character !== 'string') return {};
   const key = await signingKey(env, ctx.subtle);
   if (!key) return {};

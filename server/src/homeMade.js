@@ -25,11 +25,18 @@ async function serviceKey(env) {
   return keyHeld.key;
 }
 
-/** A minted good as a verdict reads it: a single piece by its print, a stack by its kind and count. @param {any} o */
+/** A piece's print with its name left out: a good whose name is the page's own words (`free`). @param {any} it */
+const namelessPrint = (it) => printOf({ ...it, name: '' });
+
+/** A minted good as a verdict reads it: a single piece by its print, or by its print with no name where the name is
+ *  the page's words, any of its alternatives too; a stack by its kind and count. @param {any} o */
 function outOf(o) {
   const it = o?.it;
   if (!record(it)) return null;
-  if (!stacks(it)) return { p: printOf(it) };
+  if (!stacks(it)) {
+    const all = [it, ...(Array.isArray(o.alt) ? o.alt : []).filter((x) => record(x) && !stacks(x))];
+    return o.free === 'name' ? { pn: all.map(namelessPrint) } : { p: printOf(it), ...(all.length > 1 ? { ap: all.slice(1).map(printOf) } : {}) };
+  }
   const alt = (Array.isArray(o.alt) ? o.alt : []).filter((x) => record(x) && stacks(x)).map((x) => stackKeyOf(x));
   return { s: stackKeyOf(it), n: countOf(it), ...(alt.length ? { alt } : {}) };
 }
@@ -106,7 +113,9 @@ async function madePiece(at, a) {
   if (!mints) return { no: 'wait' };
   const stack = stacks(a.it) ? stackKeyOf(a.it) : null;
   const print = stack === null ? printOf(a.it) : null;
-  const like = (/** @type {any} */ o) => (stack !== null ? o.s === stack || (o.alt ?? []).includes(stack) : o.p === print);
+  const nameless = stack === null ? namelessPrint(a.it) : null;
+  const like = (/** @type {any} */ o) =>
+    stack !== null ? o.s === stack || (o.alt ?? []).includes(stack) : o.p === print || (o.ap ?? []).includes(print) || (o.pn ?? []).includes(nameless);
   const outs = heard.map((v) => ({ v, outs: 'no' in v ? [] : (mints.get(v.m) ?? []) }));
   const v = madeVerdict(at.book, outs, like, { nowS: Math.floor(Date.now() / 1000), one: stack === null });
   if ('no' in v) return v;

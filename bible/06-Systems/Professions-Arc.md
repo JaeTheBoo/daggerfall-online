@@ -196,7 +196,8 @@ This is a departure.
 - `src/net/stationLaw.js`, `server/src/stationActs.js`, `server-account/src/stationVouchers.js`,
   `src/scenes/stationFeeHost.js` - a station's fee, its voucher and its refund
 - `server-account/src/madeWords.js`, `src/net/realm/madeGrant.js`, `server/src/homeMade.js`,
-  `src/systems/madeWords.js`, `test/server/charhome_made.test.js` - the service's word on what a work made
+  `src/systems/madeWords.js`, `test/server/charhome_made.test.js`, `test/server/charhome_trophies.test.js` - the
+  service's word on what a work made, a harvest's trophy among it
 - `test/net/stationlaw.test.js`, `test/server/charhome_stations.test.js`, `test/server/pr7b_stations_service.test.js`,
   `test/scenes/stationfees.test.js` - the fee law, the home's fee, the service's voucher, the page
 - `test/net/prof1_service.test.js` .. `test/net/prof12_service.test.js` - each profession's law and service

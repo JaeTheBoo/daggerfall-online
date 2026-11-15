@@ -59,7 +59,7 @@ import { showHaul } from '../ui/pickupFeed.js';
 import { skyMinutes } from '../systems/worldTick.js';
 import { createStationFees, stationRoomOf, workRefusalText } from './stationFeeHost.js';
 import { treeKind } from './treeHost.js';
-import { madeTempered, madeReforged } from '../systems/madeWords.js';
+import { madeTempered, madeReforged, madeGiven } from '../systems/madeWords.js';
 import { trophyDoor } from '../systems/hunt/trophies.js';
 import { utcDayOfMs } from '../net/nodeLaw.js';
 
@@ -93,7 +93,7 @@ export function createProfessionsHost(host) {
       host.gatherHost = createGatherHost({
         book: profBook, hud, kinds: [herbKind({ book: profBook }), mineKind({ book: profBook, lodes: motherlodeBook, marks: marksBook }),   // PROF2b: and the Motherlodes
           treeKind({ book: profBook, renderer, flatBatchAabb, getTexture, billboardSize, uploadRecord }),   // PROF4: Logging's trees
-          huntKind({ book: profBook, bodies: () => host.huntBodies(), openLoot: openHuntLoot, trophy: trophyDoor(saveSoon) }),   // PROF7: Hunting's bodies; HUNTERS-MARK: a Trophy Hunter's trophy
+          huntKind({ book: profBook, bodies: () => host.huntBodies(), openLoot: openHuntLoot, trophy: trophyDoor(saveSoon, madeGiven) }),   // PROF7: Hunting's bodies; HUNTERS-MARK: a Trophy Hunter's trophy
           // PROF8: Fishing's casts - the net in its water, the pixel and its ground the player stands in, the game clock's
           // hour and a storm for the wait, a trophy into the pack (the species' own Deep Waters item)
           fishKind({ book: profBook, host: {
@@ -115,9 +115,10 @@ export function createProfessionsHost(host) {
             waterY: (pos) => { const g = heightAt(pos[0], pos[2]); return Number.isFinite(g) ? Math.max(g, (deepWaters?.oceanLocalY ?? SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE) + state.pixelTranslation(state.current.x, state.current.y, _fishSeaT)[1]) : null; },
             // the tug's buzz (5.2: "the pad and phone buzz") - the touch layer's own pulse, under its own pref (TI2)
             tug: () => { if (!getPref('touchHaptics')) return; try { navigator.vibrate?.(120); } catch { /* a platform without it */ } },
-            trophy: (species) => {
+            trophy: (species, d) => {
               const item = createFishItem(species);
               if (!item) return false;
+              madeGiven(item, d);   // the harvest's word names it among its goods
               addItem((playerEntity.items ??= []), item);
               saveSoon.changed();
               return true;

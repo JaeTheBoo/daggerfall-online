@@ -177,7 +177,7 @@ export const trophyLine = (/** @type {number} */ foe) => t('hunt.trophy.hunted',
 
 /**
  * HUNTING'S KIND in the gathering host (scenes/gatherHost.js): the stamped bodies as loose nodes, the plan, the act.
- * @param {{ book: any, bodies: () => any[], openLoot?: ((key: string) => void)|null, trophy?: ((foe: number, entity: any) => boolean)|null }} deps `bodies` the stamped bodies where
+ * @param {{ book: any, bodies: () => any[], openLoot?: ((key: string) => void)|null, trophy?: ((foe: number, entity: any, d?: any) => boolean)|null }} deps `bodies` the stamped bodies where
  *   the player is (bodiesOf over the street's pool or the dungeon's); `openLoot(key)` - AUDIT 32 H8: the pool's own door to
  *   a body's loot by its key, which the choice key's search opens (never the ray's: at the edge of the look it missed the
  *   corpse's box, and E opened nothing); without it the press is passed on, AUDIT 29 C1's way
@@ -253,7 +253,7 @@ export function huntKind({ book, bodies, openLoot = null, trophy = null }) {
       if (!d?.trophy || !d.node || mounted.has(d.node) || typeof trophy !== 'function') return;
       mounted.add(d.node);
       const foe = skinned.get(d.node) ?? HIDES.find((h) => h.key === d.material)?.foes?.[0];
-      if (Number.isSafeInteger(foe) && trophy(foe, o?.entity ?? null)) toast(trophyLine(foe));
+      if (Number.isSafeInteger(foe) && trophy(foe, o?.entity ?? null, d)) toast(trophyLine(foe));
     },
     cleanNote: () => ' (a clean pelt)',
     /** AUDIT 32 P10: the trace's end said - a clean pelt, a torn one (its part lost), or a true line drawn too quick or

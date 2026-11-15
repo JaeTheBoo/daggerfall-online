@@ -35,6 +35,7 @@ import { createIliacTableDraw } from '../render/iliacTableDraw.js';
 import { cardById } from '../net/iliac/iliacCards.js';
 import { ILIAC_IDLE_TURNS } from '../net/iliac/iliacTable.js';
 import { noteFirstUse } from '../systems/tutorials.js'; // TUT1: the first touch of a system pops its tutorial page
+import { whenPackBought } from '../systems/card/cardPackAsk.js'; // the realm's pack answers later
 
 /** A regular's temper at Iliac Hand by his seed - Hold'em's three names (AUDIT CARDS-6 B9: his Hold'em temper is that
  *  evening's draw, not this). */
@@ -429,14 +430,15 @@ export function openIliacTableGame(d) {
       return;
     } // KG3: The King's Gambit at this table
     if (id === 'pack') {
-      const r = d.buyPack?.();
-      if (r)
-        d.say(
-          r.ok
-            ? `You buy a pack of Iliac Hand cards for ${r.price} gold. Use it from your pack to open it.`
-            : `A pack costs ${r.price} gold, and you cannot afford it.`,
-        );
-      paint();
+      whenPackBought(d.buyPack?.(), (r) => {
+        if (r)
+          d.say(
+            r.ok
+              ? `You buy a pack of Iliac Hand cards for ${r.price} gold. Use it from your pack to open it.`
+              : (r.text ?? `A pack costs ${r.price} gold, and you cannot afford it.`),
+          );
+        paint();
+      });
       return;
     }
     if (online()) {

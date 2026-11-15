@@ -64,6 +64,12 @@ export function madeAnswered(data) {
   }
 }
 
+/** A harvest's trophy (`it`, a fish or a mount) before it goes in the pack, told with the word of the answer that gave
+ *  it (`data.mw`), which names it among its goods. @param {any} it @param {any} data */
+export function madeGiven(it, data) {
+  if (it && typeof data?.mw === 'string') proofTold(it, MADE_KIND, { mg: [data.mw] });
+}
+
 /** Piece `it` first seen in the lists: a crafted piece the service's answer named is told its record. @param {any} it */
 export function madeSeen(it) {
   if (!pieces.size || typeof it?.provenance !== 'string') return;
