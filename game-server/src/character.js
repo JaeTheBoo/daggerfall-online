@@ -26,6 +26,7 @@ import { liveVampirism } from '../../src/systems/racialLive.js';
 import { WEAPON_MATERIALS } from '../../src/characters/weapons.js';
 import { VAMPIRE_CLANS } from '../../src/systems/infection.js';
 import { noteSavedPlaces } from './placeCause.js';
+import { noteBoats } from './cellPace.js';
 
 /** The folds that register themselves on import; the client loads them all before a save is read. */
 const FOLDS = ['arcanePowers', 'eliteGates/spireVestiges', 'firmamentPowers', 'legacy/heirloom', 'loot/lootPowers', 'loot/lootRarity', 'martialPowers', 'revenant/revenant', 'sigil/sigilSetPowers'];
@@ -168,6 +169,8 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   const lootSpent = validBonusRecord(snap?.modData?.[ROOM_BONUS_SAVE_VENDOR]);
   // where the save says the character stood and laid its anchor, which explains a placement there (placeCause.js)
   noteSavedPlaces(entity, snap);
+  // and whether it holds a boat, which carries its body in the open country (cellPace.js)
+  noteBoats(entity, snap);
   const spells = { dropped, held };
   return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity, spells, lootSpent, companions: recordCompanions(snap) };
 }
