@@ -25891,9 +25891,7 @@
    "bow_short_steel",
    "bracers",
    "brassiere",
-   "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -26064,7 +26062,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -26164,7 +26161,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b763902ca1ec": []
+  "b763902ca1ec": [
+   "breeches",
+   "casual_cloak_hooded_drape",
+   "long_skirt_drape"
+  ]
  },
  "xbowrun": {
   "6a030c12be43": [],

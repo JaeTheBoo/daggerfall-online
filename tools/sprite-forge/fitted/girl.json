@@ -266,7 +266,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "long_skirt",
@@ -278,7 +277,9 @@
    "tall_boots",
    "vest"
   ],
-  "d1ca70b71e73": []
+  "d1ca70b71e73": [
+   "formal_cloak_skirted"
+  ]
  },
  "lean_cane": {
   "20adeb7c9862": [],
