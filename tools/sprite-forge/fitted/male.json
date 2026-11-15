@@ -64,7 +64,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -246,7 +245,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -372,7 +370,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -398,9 +395,12 @@
    "wrap_plated"
   ],
   "cb53813e096b": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ]
  },
  "attack_staff": {
@@ -457,7 +457,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -630,7 +629,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -692,7 +690,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -708,15 +705,21 @@
    "wrap_plated"
   ],
   "8475f7f25435": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ]
  },
  "attack_sword": {
   "e61effc2884e": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
@@ -771,7 +774,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -964,7 +966,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -1070,7 +1071,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -1181,7 +1181,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -1374,7 +1373,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -1491,7 +1489,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -1507,17 +1504,23 @@
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
    "shield_round_steel",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ]
  },
  "bow": {
   "4b0e95192224": [
    "bow_short_elven",
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1598,7 +1601,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -1771,7 +1773,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -1886,7 +1887,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -1904,8 +1904,11 @@
  },
  "braceready": {
   "45b69af8335c": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -1960,7 +1963,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -2133,7 +2135,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -2214,7 +2215,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -2232,9 +2232,12 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sheath_bow_long_orcish"
+   "sheath_bow_long_orcish",
+   "under_iron"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2289,7 +2292,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -2462,7 +2464,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -2664,7 +2665,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -2682,8 +2682,11 @@
  },
  "braceshot": {
   "09ac727a4bf1": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2738,7 +2741,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -2911,7 +2913,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -2992,7 +2993,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -3062,7 +3062,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -3235,7 +3234,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -3316,7 +3314,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -3332,16 +3329,22 @@
    "wrap_plated"
   ],
   "885aa121e547": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3407,7 +3410,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -3609,7 +3611,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -3723,7 +3724,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -3828,7 +3828,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -4001,7 +4000,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -4053,7 +4051,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -4070,8 +4067,11 @@
   ],
   "8489418765b8": [
    "bow_short_elven",
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ]
  },
  "carry": {
@@ -4117,9 +4117,12 @@
  },
  "cast": {
   "29446f8315d4": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sheath_bow_long_orcish"
+   "sheath_bow_long_orcish",
+   "under_iron"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4174,7 +4177,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -4347,7 +4349,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -4546,7 +4547,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -4669,7 +4669,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -4871,7 +4870,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -4985,7 +4983,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -5011,10 +5008,13 @@
    "wrap_plated"
   ],
   "c12ecafe74cc": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ]
  },
  "climb": {
@@ -5071,7 +5071,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -5244,7 +5243,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -5441,7 +5439,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -5457,9 +5454,12 @@
    "wrap_plated"
   ],
   "d11249bc916c": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sheath_bow_long_orcish"
+   "sheath_bow_long_orcish",
+   "under_iron"
   ]
  },
  "crouch": {
@@ -5530,7 +5530,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -5751,7 +5750,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -5995,7 +5993,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -6021,22 +6018,28 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mace_elven_l",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
    "sheath_bow_long_orcish",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mace_elven_l",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
    "sheath_bow_long_orcish",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6102,7 +6105,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -6323,7 +6325,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -6567,7 +6568,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -6723,7 +6723,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -6925,7 +6924,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -7204,7 +7202,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -7231,12 +7228,15 @@
   ],
   "cf86871f0b4a": [
    "bow_short_elven",
+   "cuirass_brotherhood",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
    "sheath_bow_long_orcish",
    "shield_round_steel",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ]
  },
  "drink": {
@@ -7283,12 +7283,15 @@
  "fallen": {
   "9ef7a7f312f0": [
    "bow_short_elven",
+   "cuirass_brotherhood",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
    "sheath_bow_long_orcish",
    "shield_round_steel",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7379,7 +7382,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -7581,7 +7583,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -7860,7 +7861,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -7980,7 +7980,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -8173,7 +8172,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -8291,7 +8289,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -8307,16 +8304,22 @@
    "wrap_plated"
   ],
   "af84c8638649": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
    "shield_round_steel",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ]
  },
  "gunready": {
   "21f1433630e6": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ],
   "515a39e48d95": [
    "anticlere_surcoat",
@@ -8371,7 +8374,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -8544,7 +8546,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -8597,7 +8598,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -8615,8 +8615,11 @@
  },
  "gunreload": {
   "20c6b6b4d6f8": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
@@ -8671,7 +8674,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -8844,7 +8846,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -8897,7 +8898,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -8967,7 +8967,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -9140,7 +9139,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -9314,7 +9312,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -9330,9 +9327,12 @@
    "wrap_plated"
   ],
   "f60ba0107871": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sheath_bow_long_orcish"
+   "sheath_bow_long_orcish",
+   "under_iron"
   ]
  },
  "gunshot": {
@@ -9389,7 +9389,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -9562,7 +9561,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -9615,7 +9613,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -9631,8 +9628,11 @@
    "wrap_plated"
   ],
   "72d1b26b5cd3": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ]
  },
  "gunwalk": {
@@ -9689,7 +9689,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -9862,7 +9861,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -9915,7 +9913,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -9931,15 +9928,21 @@
    "wrap_plated"
   ],
   "582e054ad6dc": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ]
  },
  "hang": {
   "0a596047685f": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sheath_bow_long_orcish"
+   "sheath_bow_long_orcish",
+   "under_iron"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -9994,7 +9997,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -10167,7 +10169,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -10364,7 +10365,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -10423,9 +10423,12 @@
  },
  "horsegallop": {
   "312691a9d61e": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sheath_bow_long_orcish"
+   "sheath_bow_long_orcish",
+   "under_iron"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10480,7 +10483,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -10658,7 +10660,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -10843,7 +10844,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -10913,7 +10913,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -11091,7 +11090,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -11276,7 +11274,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -11292,9 +11289,12 @@
    "wrap_plated"
   ],
   "203178d76e23": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sheath_bow_long_orcish"
+   "sheath_bow_long_orcish",
+   "under_iron"
   ]
  },
  "horsewalk": {
@@ -11351,7 +11351,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -11529,7 +11528,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -11714,7 +11712,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -11730,18 +11727,24 @@
    "wrap_plated"
   ],
   "ab1365579849": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sheath_bow_long_orcish"
+   "sheath_bow_long_orcish",
+   "under_iron"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
    "sheath_bow_long_orcish",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -11807,7 +11810,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -12009,7 +12011,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -12235,7 +12236,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -12264,8 +12264,11 @@
  "hurt_bow": {
   "2b3ab81cf6d4": [
    "bow_short_elven",
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12345,7 +12348,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -12518,7 +12520,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -12646,7 +12647,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -12664,8 +12664,11 @@
  },
  "hurt_staff": {
   "537db983e46c": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ],
   "61c35fddce1a": [
    "anticlere_surcoat",
@@ -12720,7 +12723,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -12893,7 +12895,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -12955,7 +12956,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -12973,11 +12973,14 @@
  },
  "idle": {
   "87e1f6bba91c": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
    "sheath_bow_long_orcish",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13043,7 +13046,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -13245,7 +13247,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -13466,7 +13467,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -13571,7 +13571,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -13744,7 +13743,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -13872,7 +13870,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -13889,8 +13886,11 @@
   ],
   "ce2e2d8384a1": [
    "bow_short_elven",
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ]
  },
  "idle_staff": {
@@ -13947,7 +13947,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -14120,7 +14119,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -14182,7 +14180,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -14198,8 +14195,11 @@
    "wrap_plated"
   ],
   "8579bc792d24": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ]
  },
  "juggle": {
@@ -14308,7 +14308,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -14529,7 +14528,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -14773,7 +14771,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -14799,12 +14796,15 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mace_elven_l",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
    "sheath_bow_long_orcish",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ]
  },
  "kneel": {
@@ -14945,7 +14945,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -15118,7 +15117,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -15315,7 +15313,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -15331,9 +15328,12 @@
    "wrap_plated"
   ],
   "69c8e4d03a68": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sheath_bow_long_orcish"
+   "sheath_bow_long_orcish",
+   "under_iron"
   ]
  },
  "march": {
@@ -15390,7 +15390,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -15583,7 +15582,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -15701,7 +15699,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -15717,18 +15714,24 @@
    "wrap_plated"
   ],
   "a6cc1b050d80": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
    "shield_round_steel",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ]
  },
  "parry": {
   "2de141161334": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -15794,7 +15797,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -15996,7 +15998,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -16110,7 +16111,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -16139,8 +16139,11 @@
  "parry_bow": {
   "b3c4e9347098": [
    "bow_short_elven",
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
@@ -16220,7 +16223,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -16393,7 +16395,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -16445,7 +16446,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -16463,8 +16463,11 @@
  },
  "pistolready": {
   "1d545656b352": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16519,7 +16522,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -16692,7 +16694,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -16821,7 +16822,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -16839,8 +16839,11 @@
  },
  "pistolreload": {
   "6d0472c32d03": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -16895,7 +16898,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -17068,7 +17070,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -17197,7 +17198,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -17267,7 +17267,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -17440,7 +17439,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -17640,7 +17638,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -17656,9 +17653,12 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sheath_bow_long_orcish"
+   "sheath_bow_long_orcish",
+   "under_iron"
   ]
  },
  "pistolshot": {
@@ -17715,7 +17715,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -17888,7 +17887,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -18017,7 +18015,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -18033,14 +18030,20 @@
    "wrap_plated"
   ],
   "76f53b9b1836": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18095,7 +18098,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -18268,7 +18270,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -18397,7 +18398,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -18415,8 +18415,11 @@
  },
  "play_flute": {
   "038105065a7c": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
@@ -18471,7 +18474,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -18645,7 +18647,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -18696,7 +18697,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -18766,7 +18766,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -18940,7 +18939,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -18991,7 +18989,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -19007,8 +19004,11 @@
    "wrap_plated"
   ],
   "be984b07b23c": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ]
  },
  "play_recorder": {
@@ -19065,7 +19065,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -19238,7 +19237,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -19290,7 +19288,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -19306,8 +19303,11 @@
    "wrap_plated"
   ],
   "ef27fd77abbb": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ]
  },
  "play_tambourine": {
@@ -19364,7 +19364,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -19537,7 +19536,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -19589,7 +19587,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -19605,8 +19602,11 @@
    "wrap_plated"
   ],
   "d6e9bcf6edb6": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ]
  },
  "pray": {
@@ -19714,7 +19714,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -19935,7 +19934,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -20222,7 +20220,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -20248,13 +20245,16 @@
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mace_elven_l",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
    "sheath_bow_long_orcish",
    "shield_round_steel",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ]
  },
  "serve": {
@@ -20262,9 +20262,12 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sheath_bow_long_orcish"
+   "sheath_bow_long_orcish",
+   "under_iron"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20319,7 +20322,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -20492,7 +20494,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -20689,7 +20690,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -20713,10 +20713,13 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
    "shield_round_steel",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -20771,7 +20774,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -20964,7 +20966,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -21082,7 +21083,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -21205,7 +21205,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -21407,7 +21406,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -21643,7 +21641,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -21669,11 +21666,14 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
    "sheath_bow_long_orcish",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ]
  },
  "sweep": {
@@ -21719,10 +21719,13 @@
  },
  "swing2h": {
   "89df409f8c6f": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -21788,7 +21791,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -21990,7 +21992,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -22104,7 +22105,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -22132,10 +22132,13 @@
  },
  "thrust": {
   "88277e6e9dec": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22201,7 +22204,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -22403,7 +22405,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -22523,7 +22524,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -22551,10 +22551,13 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "cuirass_brotherhood",
    "mace_elven_l",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22609,7 +22612,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -22821,7 +22823,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -22932,7 +22933,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -22950,10 +22950,13 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "cuirass_brotherhood",
    "mace_elven_l",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23008,7 +23011,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -23220,7 +23222,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -23331,7 +23332,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -23349,10 +23349,13 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "cuirass_brotherhood",
    "mace_elven_l",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23407,7 +23410,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -23619,7 +23621,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -23730,7 +23731,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -23748,9 +23748,12 @@
  },
  "vault": {
   "29441398ea80": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sheath_bow_long_orcish"
+   "sheath_bow_long_orcish",
+   "under_iron"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -23805,7 +23808,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -23978,7 +23980,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -24175,7 +24176,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -24193,11 +24193,14 @@
  },
  "walk": {
   "609d37c2adb9": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
    "sheath_bow_long_orcish",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24263,7 +24266,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -24465,7 +24467,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -24686,7 +24687,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -24715,8 +24715,11 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "bow_short_elven",
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -24796,7 +24799,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -24969,7 +24971,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -25097,7 +25098,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -25115,8 +25115,11 @@
  },
  "walk_staff": {
   "3fd93f1d2e62": [
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
@@ -25171,7 +25174,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -25344,7 +25346,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -25406,7 +25407,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -25424,10 +25424,13 @@
  },
  "warcry": {
   "0ab63d1e110b": [
+   "cuirass_brotherhood",
    "flail_orcish",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sword_steel"
+   "sword_steel",
+   "under_iron"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25493,7 +25496,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -25695,7 +25697,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "pistolet",
    "pistolet_gilded",
@@ -25809,7 +25810,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -25914,7 +25914,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -26087,7 +26086,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -26139,7 +26137,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",
@@ -26156,15 +26153,21 @@
   ],
   "b763902ca1ec": [
    "bow_short_elven",
+   "cuirass_brotherhood",
    "mage_gloves",
-   "priestess_robes_drape"
+   "pauldrons_thieves",
+   "priestess_robes_drape",
+   "under_iron"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "cuirass_brotherhood",
    "mage_gloves",
+   "pauldrons_thieves",
    "priestess_robes_drape",
-   "sheath_bow_long_orcish"
+   "sheath_bow_long_orcish",
+   "under_iron"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26225,7 +26228,6 @@
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
-   "cuirass_brotherhood",
    "cuirass_chain",
    "cuirass_daedric",
    "cuirass_dwarven",
@@ -26398,7 +26400,6 @@
    "pauldrons_orcish",
    "pauldrons_silver",
    "pauldrons_steel",
-   "pauldrons_thieves",
    "peasant_blouse",
    "plain_robes",
    "plain_robes_drape",
@@ -26570,7 +26571,6 @@
    "under_ebony",
    "under_elven",
    "under_fighters",
-   "under_iron",
    "under_knights",
    "under_leather",
    "under_mages",

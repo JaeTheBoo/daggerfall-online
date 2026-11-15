@@ -26275,7 +26275,9 @@
  "warcry_bow": {
   "37e1f3f5a870": [
    "bow_long_elven",
-   "hood"
+   "hood",
+   "long_skirt_drape",
+   "mage_loincloth_plated"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26502,7 +26504,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -26511,7 +26512,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -26810,7 +26810,6 @@
    "loincloth_long_plated",
    "loincloth_plated",
    "long_skirt",
-   "long_skirt_drape",
    "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
@@ -26819,7 +26818,6 @@
    "mage_gloves",
    "mage_loincloth",
    "mage_loincloth_drape",
-   "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
@@ -27029,6 +27027,8 @@
   ],
   "f8e80bbf79ef": [
    "hood",
+   "long_skirt_drape",
+   "mage_loincloth_plated",
    "sheath_bow_long_ebony",
    "sheath_dagger_orcish",
    "slung_shield_buckler_plain",
