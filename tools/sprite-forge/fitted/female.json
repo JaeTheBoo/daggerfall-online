@@ -1,6 +1,10 @@
 {
  "attack_axe": {
-  "721ec7148ab1": [],
+  "721ec7148ab1": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -224,7 +228,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -269,7 +272,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -311,7 +313,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -611,7 +612,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -656,7 +656,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -667,7 +666,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -720,10 +718,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "94050953c0b3": []
+  "94050953c0b3": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ]
  },
  "attack_sword": {
-  "bd396df9966b": [],
+  "bd396df9966b": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "eeef87aae44e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -936,7 +942,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -992,7 +997,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -1046,7 +1050,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -1147,7 +1150,11 @@
   ]
  },
  "block": {
-  "4bc4bf9eb9a9": [],
+  "4bc4bf9eb9a9": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1360,7 +1367,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -1415,7 +1421,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -1482,7 +1487,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -1538,7 +1542,11 @@
   ]
  },
  "bow": {
-  "7ee6c56825c3": [],
+  "7ee6c56825c3": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "f2103e76977f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1768,7 +1776,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -1814,7 +1821,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -1844,7 +1850,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -1932,7 +1937,11 @@
   ]
  },
  "braceready": {
-  "a5323fbaadd4": [],
+  "a5323fbaadd4": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "cac0799deecd": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2135,7 +2144,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -2184,7 +2192,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -2221,7 +2228,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -2265,7 +2271,11 @@
   ]
  },
  "bracerun": {
-  "d86bc5c5894d": [],
+  "d86bc5c5894d": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "ee813d5095cc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2468,7 +2478,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -2518,7 +2527,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -2632,7 +2640,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -2720,7 +2727,11 @@
   ]
  },
  "braceshot": {
-  "34ea586bcbed": [],
+  "34ea586bcbed": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "e87747f68c34": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2923,7 +2934,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -2972,7 +2982,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -3009,7 +3018,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -3053,7 +3061,11 @@
   ]
  },
  "bracewalk": {
-  "595256e52960": [],
+  "595256e52960": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "9c667722981c": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3256,7 +3268,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -3305,7 +3316,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -3342,7 +3352,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -3619,7 +3628,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -3676,7 +3684,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -3724,7 +3731,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -3801,10 +3807,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f659c465e880": []
+  "f659c465e880": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ]
  },
  "breathe_bow": {
-  "d6666a1ae54d": [],
+  "d6666a1ae54d": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "e2e189d5420a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4033,7 +4047,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -4079,7 +4092,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -4090,7 +4102,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -4381,7 +4392,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -4427,7 +4437,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -4540,7 +4549,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -4628,7 +4636,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d374dc3b2496": []
+  "d374dc3b2496": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ]
  },
  "charm": {
   "36530c59e27e": [
@@ -4677,7 +4689,11 @@
   "f2ceb88f3f6b": []
  },
  "chop": {
-  "22c3e1a03739": [],
+  "22c3e1a03739": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "9bffab3d669e": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4911,7 +4927,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -4968,7 +4983,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -5016,7 +5030,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -5095,7 +5108,11 @@
   ]
  },
  "climb": {
-  "7853f773f540": [],
+  "7853f773f540": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -5298,7 +5315,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -5344,7 +5360,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -5457,7 +5472,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -5791,7 +5805,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -5857,7 +5870,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -5982,7 +5994,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -6114,7 +6125,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "9c9cd1cb3fa1": []
+  "9c9cd1cb3fa1": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ]
  },
  "crouch_walk": {
   "a3820ae6be25": [
@@ -6360,7 +6375,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -6426,7 +6440,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -6551,7 +6564,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -6683,7 +6695,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "fcdcfc6301cf": []
+  "fcdcfc6301cf": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ]
  },
  "dance": {
   "194280081d0e": [],
@@ -6730,7 +6746,11 @@
   ]
  },
  "death": {
-  "ae38a231f726": [],
+  "ae38a231f726": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "d23254f981fe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -6990,7 +7010,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -7048,7 +7067,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -7218,7 +7236,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -7645,7 +7662,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -7703,7 +7719,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -7873,7 +7888,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -7994,7 +8008,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b5cf31265077": []
+  "b5cf31265077": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ]
  },
  "gesture": {
   "8f9bd71b60ae": [
@@ -8253,7 +8271,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -8308,7 +8325,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -8375,7 +8391,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -8430,7 +8445,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "48698fee878d": []
+  "48698fee878d": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ]
  },
  "gunready": {
   "0338ce357503": [
@@ -8635,7 +8654,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -8680,7 +8698,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -8691,7 +8708,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -8735,10 +8751,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "73fe240fde53": []
+  "73fe240fde53": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ]
  },
  "gunreload": {
-  "7f7c811c7bc3": [],
+  "7f7c811c7bc3": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8941,7 +8965,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -8986,7 +9009,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -8997,7 +9019,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -9043,7 +9064,11 @@
   ]
  },
  "gunrun": {
-  "7cbaf511a6cb": [],
+  "7cbaf511a6cb": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9246,7 +9271,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -9292,7 +9316,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -9380,7 +9403,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -9470,7 +9492,11 @@
   ]
  },
  "gunshot": {
-  "07c57a8cc3cd": [],
+  "07c57a8cc3cd": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9673,7 +9699,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -9718,7 +9743,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -9729,7 +9753,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -9775,7 +9798,11 @@
   ]
  },
  "gunwalk": {
-  "590a085e4006": [],
+  "590a085e4006": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "7730b84702aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9978,7 +10005,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -10023,7 +10049,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -10034,7 +10059,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -10080,7 +10104,11 @@
   ]
  },
  "hang": {
-  "8c1599982389": [],
+  "8c1599982389": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "965fdb90a374": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10283,7 +10311,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -10329,7 +10356,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -10442,7 +10468,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -10782,7 +10807,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -10828,7 +10852,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -10929,7 +10952,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -11015,7 +11037,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f0f8e07691": []
+  "c7f0f8e07691": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ]
  },
  "horseidle": {
   "1666cee2b5a8": [
@@ -11225,7 +11251,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -11271,7 +11296,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -11372,7 +11396,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -11458,10 +11481,18 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fbcaae78a7c": []
+  "4fbcaae78a7c": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ]
  },
  "horsewalk": {
-  "70b676917710": [],
+  "70b676917710": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -11669,7 +11700,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -11715,7 +11745,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -11816,7 +11845,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -11904,7 +11932,11 @@
   ]
  },
  "hurt": {
-  "d70800b47753": [],
+  "d70800b47753": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ],
   "dbe018189fec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -12138,7 +12170,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -12196,7 +12227,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -12322,7 +12352,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -12663,7 +12692,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -12709,7 +12737,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -12751,7 +12778,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -12838,7 +12864,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fd438e367f5": []
+  "4fd438e367f5": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ]
  },
  "hurt_staff": {
   "4615f7e769f2": [
@@ -13043,7 +13073,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -13088,7 +13117,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -13099,7 +13127,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -13152,7 +13179,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ecf0ee16e9ab": []
+  "ecf0ee16e9ab": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ]
  },
  "idle": {
   "81c782c62fea": [
@@ -13388,7 +13419,6 @@
    "loincloth_plated",
    "long_skirt",
    "long_skirt_drape",
-   "long_skirt_plated",
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
@@ -13444,7 +13474,6 @@
    "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
-   "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
    "sash",
@@ -13570,7 +13599,6 @@
    "shirt_short_deep",
    "shirt_short_long_hem",
    "shirt_short_round",
-   "shirt_short_v",
    "shoes",
    "short_skirt_drape",
    "short_skirt_plated",
@@ -13678,7 +13706,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a218c694ec9c": []
+  "a218c694ec9c": [
+   "long_skirt_plated",
+   "reversible_tunic_drape",
+   "shirt_short_v"
+  ]
  },
  "idle_bow": {
   "1cfb45cffc0f": [
