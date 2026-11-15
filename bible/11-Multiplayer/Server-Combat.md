@@ -681,6 +681,11 @@ the count as magic rounds, as the page’s tick walks them on arrival: what ling
 the way’s regeneration is the trip’s. A cautious journey rests at inns, so the arrival is counted full, as its page
 heals it (DFU `DaggerfallTravelPopUp`).
 
+**A layer that moved.** The count carries the maximum it stood under and the online layer’s share of it. Where the
+next room’s sheet wears another layer (a Renown level, the sky’s stars, the level’s floor), health and magicka keep
+their fraction of the new maximum, as the page’s `setRenownLayer` keeps them (`vitalsCarry.js` `layerMoved`). They
+only rise by it, never past the new maximum. A layer that moves inside a room waits for the next join.
+
 **A rise where it fell.** The starting dungeon's respawn, an ally's raising and a respawn in the open country
 leave the character in the room, so its seat never joins again. Its client says so: a player whose health comes
 back from nought, in the mode it fell in, sends `rz` in each report for `GS_RISE_SAY_MS`
@@ -732,22 +737,48 @@ cast’s cost. Each foe a path’s press strikes (`seatSwing.js` `judgePress`, `
 Judgement’s health. A blow that takes health under a line: Absolution’s and Stand Firm’s heal. A spell that restores
 magicka is credited as a heal. A gift behind a chance or a clock the server does not run is counted at its most.
 
-**Items.** The page names in its report each tonic, candle kneel and forage food it used (`it`,
-`src/net/gsItemUses.js`, from `useTonic`, `meditate` and `eatForagingFood`). The server credits each by the item’s
-own rule (`itemGift`) while the record holds a use of it the room has not heard (`itemUsesHeld`: each stack, each
-candle’s charges). One past them is logged once and credits nothing.
+**A strike’s drain.** A blow of the Mace of Molag Bal that lands drains the foe’s magicka, up to the blow’s damage,
+into the wielder’s (`weaponLanded`, from the blow’s weapon, or the worn one where the blow names none). The page’s
+save may keep it, so the server credits it at its most. A shaft and another weapon drain nothing. A blade with
+the vampiric enchantment that strikes (`VampiricEffect`, WhenStrikes) heals its wielder the damage the blow dealt.
+
+**A held foe’s spell drunk.** The page lands a held foe’s spell on its own player and rolls the absorption. When its
+Spell Absorption drinks a spell of a held foe it leads, it sends `fcast` with `ab`, and with the held foes the
+spell’s area met, if any (`gsFoeCasts.js` `absorbed`). The server spends the cast as any other and credits the most
+the seat’s record could drink of it (`game-server/src/heldAbsorb.js`): every source the chain rolls, in a building or
+outdoors by day or night, with room for all of it, then half. Its wards are the room’s own magic’s. A seat beyond
+`FOE_TURNED_M` of the caster, or a record that could drink none, is refused.
+
+**Items.** The page names in its report each tonic, candle kneel, forage food and spent Welkynd Stone it used (`it`,
+`src/net/gsItemUses.js`, from `useTonic`, `meditate`, `eatForagingFood` and `useItem`). The server credits each by
+the item’s own rule (`itemGift`; a Welkynd Stone fills the magicka) while the record holds a use of it the room has
+not heard (`itemUsesHeld`: each stack, each candle’s charges). One past them may be a piece the record gained since
+the room read it: it is credited at once and the record is read again, as a wear’s is (`seatWear.js`). Once the read
+holds it the credit stands. One still unheld after `WEAR_WAIT_MS` is logged once, and its gift is taken back off the
+credit and then cut (`_usedWaits`, run each tick).
+
+**A building’s service.** The page names in its report each service that filled its pools at once (`pl`,
+`src/net/gsPlaceUses.js`): a temple’s free heal for its own (`onPushEffects`) and a tavern’s drink
+(`tavernRefresh`). The server credits it only where the room’s classic block makes it that building
+(`game-server/src/placeUses.js` `buildingTypeOf`). A heal fills the health of a record ranked at or past its
+divine’s healing rank (`templeHeals`). A drink gives the strongest pour’s magicka and fatigue, and the record’s
+rounds for its quarter hour. Any other is logged once and pays nothing.
 
 **Under all.** A rise of magicka or fatigue past the credit is cut, gathered to `VIT_CUT_MIN`, in a `vit` frame with
 `cm` or `cf` (`_poolsHeld`). The page lowers the pool by it, never below 0, so it shows the server’s count. A report
 made before the page applied a cut is counted with the cut off it. A pool’s most is the record’s (`poolMaxOf`), and
-a page’s shown maximum passes it by `VIT_PVE.maxSlack` at most, said once.
+a page’s shown maximum passes it by `VIT_PVE.maxSlack` at most, said once. A rise the credit cannot pay is checked
+for a rest, as health’s is, so a rest with health full is paid too (`_rested`, once a report). Each rested minute is a
+magic round its page runs, so a rest also credits the sky’s heal and the record’s round gifts for its minutes.
 
 **The band.** Under `all` the server also counts the fatigue a body’s motion costs, by DFU `PlayerEntity.cs`: each
 game minute’s loss and a jump’s. Each step the shadow replays (`seatEvents.js` `tallyMotion`, `poolDue.js`) owes the
 least the page’s band charges: a walk’s loss for each minute of unbroken motion, a run’s more for each of unbroken
 running, at the least multiplier the record allows. The page’s own falls pay the dues, before or after. A due no fall
-paid in `VIT_DUE_MS` comes off the credit, and what that lacks is cut. The open world replays no steps, so it owes
-none there.
+paid in `VIT_DUE_MS` comes off the credit, and what that lacks is cut. A cell of the open world replays no steps,
+so its body owes by its page's own frames (`fieldBody.js` `_exert`): moving while its input moves it, running while
+the run key is held with it out of the water, and a jump where its page said it jumped. A free or a placed batch owes
+none.
 
 **The client.** `src/scenes/gsVitalsHost.js` is wired by `gsShadowHost.js`, so no host grows. The hello says `vt`.
 While the welcome says `vt`, the client applies each `harm` frame's word, rolls its door on the seed, and sends its
@@ -1717,7 +1748,8 @@ is its asker's blow.
 **A spell turned back.** A held foe's spell that the player's Spell Reflection turns back lands nothing on the
 page's copy of the caster (`hostMagic.js` `applySpellToPlayer`). The page sends `fcast` with `rf` and no foes. The
 server lands the spell on its own copy, once reflected, only while it sees a Spell Reflection on the seat
-(`_wardChance`) and the caster stands within `FOE_TURNED_M` of the seat's body.
+(`_wardChance`) and the caster stands within `FOE_TURNED_M` of the seat's body. One its Spell Absorption drank goes
+up with `ab` instead (see the count's pools).
 
 **A spell on itself.** A held foe's spell on itself alone, a Heal among them, goes up from the page that leads it
 as `fcast` with `me` and no foes (`gsFoeCasts.js` `self`, called from `enemyCasting.js` `castEnemySpell`). The
@@ -2057,7 +2089,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `fu` | down | a power's follow-up the server rolled on a blow it rolled, to its seat alone: `i` (and `xs`) the foe, `d` what it took, `w` the power's name, at most `GS_FOLLOW_UP_WORD_MAX` letters. The client shows it as its own follow-up and lands nothing (`readGsFollowUp`). |
 | `maul` | down | the verdict on a `swing` with `at`, to the seat that asked: `i` the swinger, `at` the struck foe, `d` the damage that reached its health (0 a miss) and `far` 1 for a blow that did not reach. The client leaves a malformed one unplayed (`readGsMaul`). |
 | `ally` | up | a companion's blow: `i` the layout foe (`xs` 1 for a rest encounter), `n` the companion's number on the player's own lane, 1 to `FOE_SEQ_MAX`, `m` its species, at most `FOE_TYPE_MAX`, and `f` its feet. `sh` 1 for a shaft, or `sp` a spell's stock index under `GS_SPELL_INDEX_MAX`, never both. It carries no damage. The server reads it with `readGsAllyBlow`, and a malformed one closes the socket with 4002. |
-| `fcast` | up | a held foe's spell, from the page that leads it: `i` the caster, `sp` the spell's stock index, `on` the held foes its area met, each once, never `i`, at most `GS_FOE_CAST_ON_MAX`. `rf` 1 with no foes for a spell turned back off the player's Spell Reflection. `me` 1 with no foes and no `rf` for a spell the caster cast on itself. A malformed one closes the socket with 4002 (`readGsFoeCast`). |
+| `fcast` | up | a held foe's spell, from the page that leads it: `i` the caster, `sp` the spell's stock index, `on` the held foes its area met, each once, never `i`, at most `GS_FOE_CAST_ON_MAX`. `rf` 1 with no foes for a spell turned back off the player's Spell Reflection. `me` 1 with no foes and no `rf` for a spell the caster cast on itself. `ab` 1, never with `rf` or `me`, for one the player's Spell Absorption drank. A malformed one closes the socket with 4002 (`readGsFoeCast`). |
 | `charge` | up | a rider's charge: `i` the held foe the mount ran into. A malformed one closes the socket with 4002 (`readGsCharge`). |
 | `shot` | up | `n` the shot's number, 1 to `GS_SHOT_ID_MAX`; `o` the point it leaves; `d` its unit aim; `dr` the bow's draw in ms, at most `GS_SHOT_DRAW_MS_MAX`; `w` the bow as [template, material]; `s` 1 for a conjured arrow. `tc` a technique: `i` its id, and for a Volley `c` the disc's centre, `n` its shafts (at most `GS_SHOT_SHAFTS_MAX`), `r` the turn, 0 to 1, and `m` the conjured rounds, one bit a shaft. A Volley's shaft that met a held foe carries no `c` and no `r`: `v` its Volley's number, 1 to `GS_SHOT_ID_MAX`, and `k` its place, under `n`. |
 | `shot` `on` | up | on a `shot` frame from a cell or a building: the held foe the page's own shaft met. The server flies nothing and rolls the blow on that foe. Never with a Volley's disc (`c`), and always with a Volley's shaft that names its place (`k`). |
@@ -2072,6 +2104,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `harm` | down | to the struck seat alone: `i` the foe, `dmg` the damage it dealt (0 a miss), `far` 1 when the swing did not reach, `mh` each monster hit that set off its rider (at most `GS_HARM_HITS_MAX`), `pt` the poison its blade dosed, `bp` the body part it struck. `xs` 1 when the foe is a rest encounter. `k` is `arrow` for a foe's shaft, with `ra` 1 when its arrow is the seat's. A spell carries `sp`, the foe's spell's index, or `bk` and `bh`, the place and key of the player's own spell the foe reflected, and `sl`, the level it was cast at. A foe's spell carries `rf` where the server rolled the player's Spell Reflection: 1 it reflects, 0 it does not. `w` the word of the seat's count the blow changed, and `ev` the seed its door rolls on, for a seat that reports. |
 | `harm` with `sv` | down | a foe's spell the server landed itself: `dmg` the health it took, and `sv`: `o` its word, bits of `GS_SPELL_WORD` (saved, resisted, absorbed, reflected, chance failed, held); `m` and `f` the magicka and fatigue it took; `fx` what lingers on the seat now, each `[code, rounds]` by `GS_LINGER`. It carries no `rf`, and `w` and `ev` when it took health. |
 | `fx` | down | a round the server ran on what a foe's spell left on the seat: `l` what lingers now, as `sv.fx`; `f`, `m` and `dmg` the fatigue, magicka and health the round took, with `w` and `ev` for the health. An empty `l` ends every marker. |
+| `vit` `pl` | up | on a `vit` report: the building’s services used since the last report that filled the pools at once, at most `DECLARES_PER_REPORT`: 1 a temple’s free heal, 2 a tavern’s drink. A malformed list makes the report malformed. |
 | `vit` `p` | up | on a `vit` report: the recipe of each bottle the player drank since its last report, at most `DECLARES_PER_REPORT`, each a potion recipe's key and never 0. A malformed list makes the report malformed. |
 | `vit` | up | the player’s vitals: `n` the report’s number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. `it` the templates of the tonics, candle kneels and forage foods used since, as many at most. `g` the door’s claims, at most `GS_VIT_CLAIMS_MAX`, each `[w, code, n]`: the blow’s word, a registry (1 to 5) or a step of `GS_DOOR_STEP`, and the points kept, or the registry an evasion or a save names. |
 | `vit` | down | the count’s word `w`, with `c` the health cut off the player, or `d` 1: the server called this player dead. Under `GS_VITALS=all`, `cm` and `cf` cut magicka and fatigue. |
@@ -2102,7 +2135,8 @@ numbers. A frame may carry `s` or `m`, not both, and `a` only a relay id. An ite
 `GS_RIDERS`, and `rn` only with an `r`.
 
 The server reads a `vit` with `readGsVit`: `n` from 1, `w` under 2^31, each amount under `GS_VIT_MOST`, magicka and
-fatigue as whole pairs or not at all, `u` from the three kinds, and `it` from `GS_VIT_ITEMS`. A malformed one closes
+fatigue as whole pairs or not at all, `u` from the three kinds, `it` from `GS_VIT_ITEMS`, and `pl` from
+`GS_VIT_PLACES`. A malformed one closes
 the socket with 4002. The client reads `vit` down with `readGsVitDown`: a cut above 0, or `d` 1 with no cut.
 
 **A frame that throws.** `seatFrame` reads each frame inside a guard. A frame whose handling throws closes its own
@@ -2355,7 +2389,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   refused. `test/scenes/gstold.test.js` - what the page sends for a number it resolved on a held foe.
 - `test/server/gameserver_foecasts.test.js` - the `ally` shaft and spell, `fcast` and `charge` frames; a held ally
   shaman's area landed from the server's copy, paced and spent, its kill the asker's; a turned spell with no ward;
-  a charge on foot, far off and twice. `test/scenes/gsfoecasts.test.js` - what the page sends of a blow or a spell
+  a charge on foot, far off and twice; a drunk spell's credit by each source, kept under `all` and cut unsaid.
+  `test/scenes/gsfoecasts.test.js` - what the page sends of a blow or a spell
   between foes. `test/tooling/playtour_strict.test.js` plays each under `refuse`: a roster's crew hand, an unlisted
   companion under both modes, a held shaman's Fire Storm, a turned spell and a rider's charge.
 - `test/server/gameserver_selfheal.test.js` - a held shaman's Heal on itself landed on the server's copy, and the
@@ -2509,6 +2544,10 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `game-server/src/poolCount.js` - `poolBookOf`: what a record’s powers give its pools; `itemUsesHeld`, `itemGift`.
 - `game-server/src/poolDue.js` - `stepDue`: the fatigue a replayed step owes by the game’s band.
 - `src/net/gsItemUses.js` - the tonics, candle kneels and forage foods a report names.
+- `src/net/gsPlaceUses.js`, `game-server/src/placeUses.js` - the services of a building a report names, and what each
+  gives there.
+- `test/server/gameserver_placeuses.test.js` - a temple’s heal and a tavern’s drink, played through the page’s own
+  service into a room that counts under `all`.
 - `test/server/gameserver_pools.test.js`, `test/tooling/playpools.test.js` - the gifts, the items, the cuts under
   `all`, and the band’s dues, played by a bot that runs.
 - `game-server/src/seatGuards.js` - what a record's powers keep off a blow: each claim held to its bound.

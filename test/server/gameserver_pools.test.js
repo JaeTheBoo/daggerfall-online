@@ -19,7 +19,7 @@ import { createCharacter } from '../../src/systems/chargen.js';
 import { buildCustomCareer } from '../../src/systems/customClass.js';
 import { choosePath, PATH_NUMBERS } from '../../src/systems/arcanePaths.js';
 import { chooseMartialPath, MARTIAL_NUMBERS } from '../../src/systems/martialPaths.js';
-import { legendaryById, applyRarity } from '../../src/systems/loot/lootRarity.js';
+import { legendaryById, applyRarity, GARMENT_RECORD_GROUP } from '../../src/systems/loot/lootRarity.js';
 import { lootRound } from '../../src/systems/loot/lootPowers.js';
 import { equipItem, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { mintCondition } from '../../src/systems/item/itemTemplates.js';
@@ -35,15 +35,25 @@ import { itemUsesHeld, itemGift } from '../../game-server/src/poolCount.js';
 import { GS_VIT_ITEMS } from '../../src/net/gsItemUses.js';
 import { FT, FOODS } from '../../src/systems/foraging/foragingLaw.js';
 import { createForagingItem, eatForagingFood } from '../../src/systems/foraging/foragingInstall.js';
+import { welkyndStone, WELKYND_STONE_TEMPLATE } from '../../src/systems/ayleidStones.js';
+import { useItem } from '../../src/systems/useItem.js';
+import { WEAR_WAIT_MS } from '../../game-server/src/seatWear.js';
 import { VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
 import { FATIGUE_MULTIPLIER, FATIGUE_LOSS, FATIGUE_DRAIN_SCALE } from '../../src/systems/statMods.js';
 import { stepDue, exertion, exerted, poolRooms } from '../../game-server/src/poolDue.js';
 import { WARDROBE_FATIGUE_MOST } from '../../game-server/src/poolCount.js';
 import { WARDROBE_FATIGUE_MOST as PAGE_WARDROBE_MOST } from '../../src/scenes/shared.js';
 import { DISH_STAMINA_DIVISOR } from '../../src/systems/cookItems.js';
+import { SPECIAL_ABILITY, fatigueRecoveryRate, healthRecoveryRate } from '../../src/systems/rest/rest.js';
+import { REST_WAIT_PER_HOUR } from '../../src/systems/rest/restSession.js';
 import { tallyMotion } from '../../game-server/src/seatEvents.js';
 import { VIT_DUE_MS } from '../../game-server/src/seatVitals.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
+import { ARTIFACTS } from '../../src/systems/artifactEffects.js';
+import { ENCHANTMENT_TYPES } from '../../src/formats/magicDef.js';
+import { RoomTable } from '../../game-server/src/rooms.js';
+import { seatPlayer, seatFrame } from '../../game-server/src/seats.js';
+import { fieldLevel } from '../../game-server/src/levels.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -57,7 +67,9 @@ const lcg = (seed) => () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff), 
 function legendary(id) {
   const rec = legendaryById(id);
   const t = rec.templates[0];
-  const base = rec.group === 'Weapons' ? createWeapon(t, 3, () => 0.5) : mintCondition({ group: rec.group, templateIndex: t, name: 'X', flags: 0 });
+  // a garment's record names no one group: a man's piece is the men's clothing's
+  const group = rec.group === GARMENT_RECORD_GROUP ? 'MensClothing' : rec.group;
+  const base = rec.group === 'Weapons' ? createWeapon(t, 3, () => 0.5) : mintCondition({ group, templateIndex: t, name: 'X', flags: 0 });
   return Object.assign(applyRarity(base, 'legendary', lcg(1), [rec]), { isIdentified: true });
 }
 /** The online page's mods, worked out as the page works them. */
@@ -100,6 +112,8 @@ async function hero({ martial = null, arcane = null, master = [], gear = [], maj
   return { p, sheet };
 }
 
+/** A hostile foe beside the seat: the room is no place to rest, so a rise its credit cannot pay is no rest's. */
+const near = () => ({ dead: false, ai: { isHostile: true, feet: [1, 0, 1] } });
 /** A room counting `sheet`'s seat under `mode`, with no foe near, the page host of `p` beside it. */
 function table(p, sheet, mode = 'all') {
   const lines = [];
@@ -144,6 +158,13 @@ test('pools: the book reads each gift from what the server holds of the record: 
   const b2 = poolBookOf(other.sheet);
   assert.deepEqual([b2.kill.f, b2.blow.m, b2.round.h.pct, b2.round.h.low], [M.tireless.fatigue, 3, 1, 2], "Tireless, the Arcane Conduit's three magicka a blow, Hist-Sap's regeneration");
   assert.deepEqual(b2.cross, [{ below: A.absolution.below, heal: A.absolution.heal }], "and Absolution's heal under its line");
+  // Windstrike's fatigue a foe struck, and the least the band charges: the Long Road's quarter off, Athleticism's fifth
+  const wind = await hero({ martial: 'windrunner', master: [Archery, HandToHand], gear: ['pilgrims-sandals'] });
+  const b3 = poolBookOf(wind.sheet);
+  assert.deepEqual([b3.press.path, b3.press.foes, b3.press.f], ['windrunner', M.windstrike.foes, M.windstrike.fatigue], 'Windstrike’s fatigue a foe, to its count');
+  assert.equal(b3.loss, (1 / DISH_STAMINA_DIVISOR) * (1 - 25 / 100), 'the Long Road tires a quarter slower');
+  const career = { ...wind.sheet.career, abilityFlagsAndSpellPointsBitfield: (wind.sheet.career?.abilityFlagsAndSpellPointsBitfield ?? 0) | SPECIAL_ABILITY.Athleticism };
+  assert.ok(Math.abs(poolBookOf({ ...wind.sheet, career }).loss - (0.8 / DISH_STAMINA_DIVISOR) * 0.75) < 1e-12, 'and Athleticism a fifth slower again');
 });
 
 test('pools: a round gives its share a second, more under half; a line crossed gives its heal once; a share rounds up', () => {
@@ -162,9 +183,11 @@ test('pools: a round gives its share a second, more under half; a line crossed g
 
 test('pools: under GS_VITALS=all the Wellspring\'s rounds the page gives itself are the server\'s too, and a rise past them is cut and applied', { skip }, async () => {
   const { p, sheet } = await hero({ gear: ['ring-of-artaeum'] });
-  const { seat, report, cuts, lines } = table(p, sheet);
+  const { room, seat, report, cuts, lines } = table(p, sheet);
   const max = p.maxMagicka;
   assert.ok(max > 0 && poolMaxOf(seat, 'm') === max, `the record holds the page's ${max} magicka`);
+  // a foe beside it throughout, so no rest pays any of it
+  room.foes.push(near());
   p.magicka = 0;
   report(10);
   // the page's own round: two per cent under half, one above, until full: far more than the server's bank
@@ -199,6 +222,7 @@ test('pools: GS_VITALS=enforce only logs a rise of magicka or fatigue, as before
     const sent = [];
     const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100 }), sheetFrom: 'record', level: 5, sent, send: (f) => sent.push(f), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
     vitals.join(seat, { vt: true, signed: 5 }, 0);
+    room.foes.push(near());
     const fm = maxFatigue(seat.sheet);
     const base = { hm: 100, m: null, mm: null, fm, u: [], g: [], cv: null };
     vitals.report(seat, { n: 1, w: 0, h: 100, f: 0, ...base }, 100);
@@ -230,6 +254,7 @@ test('pools: under all a page\'s shown maximum passes the record\'s by the slack
   const sent = [];
   const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100, maxMagicka: 100 }), sheetFrom: 'record', level: 5, sent, send: (f) => sent.push(f), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
   vitals.join(seat, { vt: true, signed: 5 }, 0);
+  room.foes.push(near());
   const base = { hm: 100, f: null, fm: null, u: [], g: [], cv: null };
   vitals.report(seat, { n: 1, w: 0, h: 100, m: 900, mm: 1000, ...base }, 100);
   assert.equal(seat.vitals.m.max, 100 * VIT_PVE.maxSlack);
@@ -240,9 +265,12 @@ test('pools: under all a page\'s shown maximum passes the record\'s by the slack
   assert.equal(over?.cm, 900 - 100 * VIT_PVE.maxSlack, 'what the page shows past that most is cut');
   seat.vitals.m.v = 50;
   seat.vitals.m.credit = 0;
-  vitals.report(seat, { n: 3, w: over.w, h: 100, m: 50 + VIT_CUT_MIN / 2, mm: 100, ...base }, 300);
-  assert.equal(sent.filter((f) => f.cm).length, 1, 'half the least cut waits');
-  vitals.report(seat, { n: 4, w: over.w, h: 100, m: 50 + VIT_CUT_MIN * 2, mm: 100, ...base }, 400);
+  // more than half the least: owed twice, it would be one
+  vitals.report(seat, { n: 3, w: over.w, h: 100, m: 50 + VIT_CUT_MIN * 0.7, mm: 100, ...base }, 300);
+  assert.equal(sent.filter((f) => f.cm).length, 1, 'a cut under the least waits');
+  vitals.report(seat, { n: 4, w: over.w, h: 100, m: 50 + VIT_CUT_MIN * 0.7, mm: 100, ...base }, 350);
+  assert.equal(sent.filter((f) => f.cm).length, 1, 'and the same word again owes it once, not twice');
+  vitals.report(seat, { n: 5, w: over.w, h: 100, m: 50 + VIT_CUT_MIN * 2, mm: 100, ...base }, 400);
   const late = sent.filter((f) => f.cm).slice(1);
   assert.ok(late.length === 1 && late[0].cm >= VIT_CUT_MIN, `and goes with the next: ${JSON.stringify(late)}`);
 });
@@ -326,6 +354,40 @@ test('pools: the room\'s landing of a weapon blow credits the record\'s blow gif
   foes._land(f, seat, 3, 0, { kind: 'arrow' });
   foes._land(f, seat, 3, 0, { kind: 'spell' });
   assert.equal(L.m.credit, 6, 'a blow and a shaft, never a spell');
+  // the Mace of Molag Bal's strike: the foe's magicka up to the blow's damage, a shaft's none
+  const mace = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.SpecialArtifactEffect, param: ARTIFACTS.MaceOfMolagBal }] });
+  [L.m.credit, f.entity.magicka, L.pbook] = [0, 40, { ...L.pbook, blow: { m: 0, refund: 0 } }];
+  foes._land(f, seat, 25, 0, { kind: 'melee', weapon: mace });
+  assert.equal(L.m.credit, 25, 'its damage’s worth');
+  foes._land(f, seat, 60, 0, { kind: 'melee', weapon: mace });
+  assert.equal(L.m.credit, 25 + 40, 'the foe’s magicka at most');
+  // worn: a shaft drains nothing, and a blow that names no piece drains by the worn one
+  seat.sheet.equip = { slots: { right: mace } };
+  foes._land(f, seat, 25, 0, { kind: 'arrow', weapon: null });
+  assert.equal(L.m.credit, 65, 'a shaft drains nothing');
+  foes._land(f, seat, 5, 0, { kind: 'melee' });
+  assert.equal(L.m.credit, 70, 'the worn mace drains');
+  delete seat.sheet.equip;
+  foes._land(f, seat, 25, 0, { kind: 'melee', weapon: createWeapon(WEAPONS.Mace, 3, () => 0.5) });
+  assert.equal(L.m.credit, 70, 'nor another mace’s');
+  // a vampiric blade's strike heals the damage it dealt; a shaft and a plain blade heal none
+  const leech = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.VampiricEffect, param: 1 }] });
+  const ranged = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.VampiricEffect, param: 0 }] });
+  L.credit = 0;
+  foes._land(f, seat, 30, 0, { kind: 'melee', weapon: leech });
+  assert.equal(L.credit, 30, 'the strike’s damage healed');
+  foes._land(f, seat, 30, 0, { kind: 'arrow', weapon: leech });
+  foes._land(f, seat, 30, 0, { kind: 'melee', weapon: ranged });
+  foes._land(f, seat, 30, 0, { kind: 'melee', weapon: mace });
+  assert.equal(L.credit, 30, 'a shaft, the drain at range and another blade heal nothing');
+  seat.sheet.items = [Object.assign(leech, { equipSlot: 0 })];
+  foes._land(f, seat, 12, 0, { kind: 'melee', weapon: null });
+  assert.equal(L.credit, 42, 'a blow that names no piece heals by the worn one');
+  // and the room's tick runs out an item use's wait for its record read again
+  L.usedWait = [{ ti: REST_ITEM.Tonic, at: 0 }];
+  foes.vitals.waiting.add(L);
+  foes.step(WEAR_WAIT_MS + 100, new Map());
+  assert.deepEqual([foes.vitals.waiting.size, L.usedWait.length], [0, 0]);
 });
 
 test('pools: a tonic and a candle’s kneel the page uses by its own rule are named in its report and credited while the record holds them; one it does not hold is cut', { skip }, async () => {
@@ -335,7 +397,7 @@ test('pools: a tonic and a candle’s kneel the page uses by its own rule are na
   p.items.push(tonic, candle);
   // the record the server holds has the tonic and the candle the page carries
   sheet.items.push(structuredClone(tonic), structuredClone(candle));
-  const { seat, report, cuts, lines, host } = table(p, sheet);
+  const { room, seat, report, cuts, lines, host } = table(p, sheet);
   const maxF = maxFatigue(p);
   p.fatigue = 0;
   p.magicka = 0;
@@ -356,7 +418,8 @@ test('pools: a tonic and a candle’s kneel the page uses by its own rule are na
   assert.equal(seat.vitals.used?.get(FT.Mushroom), 1, 'the meal is heard');
   assert.deepEqual(cuts(), [], `nothing cut: ${lines.join(' | ')}`);
   assert.deepEqual([seat.vitals.f.v, seat.vitals.m.v], [p.fatigue, p.magicka], 'the server counts both');
-  // a second tonic the record never held: the page's word alone
+  // a second tonic the record never held, a foe beside it: the page's word alone
+  room.foes.push(near());
   const more = createRestItem(REST_ITEM.Tonic);
   p.items.push(more);
   useTonic(more, p.items, p);
@@ -454,4 +517,161 @@ test('pools: under all the band’s dues are paid by the page’s own falls, ear
     said(fm - 140, 30_000);
     assert.equal(sent.filter((f) => f.cf).length, 1, 'a report from before the page applied the cut is not cut again');
   }
+});
+
+test('pools: under all a rest the room sees pays magicka and fatigue with health standing full, and the record’s rounds of its minutes', () => {
+  const lines = [];
+  const room = { log: (l) => lines.push(l), key: 'dungeon:test', nowMs: 0, foes: [], rest: new Map(), bodies: [] };
+  const vitals = new RoomVitals(room, { mode: 'all' });
+  const sent = [];
+  const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100, maxMagicka: 200 }), sheetFrom: 'record', level: 5, sent, send: (f) => sent.push(f), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+  vitals.join(seat, { vt: true, signed: 5 }, 0);
+  const L = seat.vitals;
+  // a Wellspring's two per cent a round under half, one above, and a Hist-Sap's one per cent of health
+  L.pbook = { ...poolBookOf(seat.sheet), round: { m: { pct: 1, low: 2 }, f: { pct: 0, low: 0 }, h: { pct: 1, low: 1 } } };
+  L.pbookOf = seat.sheet;
+  const fm = maxFatigue(seat.sheet);
+  const base = { hm: 100, mm: 200, fm, u: [], g: [], cv: null };
+  vitals.report(seat, { n: 1, w: 0, h: 30, m: 0, f: 0, ...base }, 1000);
+  // an hour's rest: its page's rest law and its sixty rounds fill the magicka and the health, and the rest's fatigue
+  // comes back; the rest's own health is far less than the rounds'
+  const hour = REST_WAIT_PER_HOUR * 1000;
+  assert.ok(healthRecoveryRate(seat.sheet, { inside: true }) * VIT_PVE.restSlack < 30);
+  vitals.report(seat, { n: 2, w: 0, h: 100, m: 200, f: fatigueRecoveryRate(fm), ...base }, 1000 + hour);
+  assert.deepEqual(sent.filter((f) => f.t === 'vit'), [], `nothing cut: ${lines.join(' | ')}`);
+  assert.deepEqual([L.hp, L.m.v, L.f.v], [100, 200, fatigueRecoveryRate(fm)]);
+  // a foe beside it: no rest, and the same rise is the page's word
+  room.foes.push({ dead: false, ai: { isHostile: true, feet: [1, 0, 1] } });
+  vitals.report(seat, { n: 3, w: 0, h: 100, m: 0, f: 0, ...base }, 2000 + hour);
+  vitals.report(seat, { n: 4, w: 0, h: 100, m: 200, f: 0, ...base }, 2000 + 2 * hour);
+  assert.ok(sent.some((f) => f.cm > 0), 'cut');
+  // one rest a report, however many of its checks ask
+  room.foes.length = 0;
+  L.credit = 0;
+  vitals._rested(L, seat, 9000 - hour / 4, 9000);
+  const once = L.credit;
+  vitals._rested(L, seat, 9000 - hour / 4, 9000);
+  assert.ok(once > 0 && L.credit === once, `credited once: ${once} then ${L.credit}`);
+});
+
+test('pools: a Welkynd Stone the page spends fills the magicka the server counts; a stone at full magicka is no use', { skip }, async () => {
+  const { p, sheet } = await hero();
+  const stone = welkyndStone();
+  p.items.push(stone);
+  sheet.items.push(structuredClone(stone));
+  const { seat, report, cuts, lines, room, host } = table(p, sheet);
+  room.foes.push(near());
+  p.magicka = 0;
+  report(10);
+  useItem(stone, p.items, { entity: p });
+  assert.equal(p.magicka, p.maxMagicka, 'the stone filled it');
+  report(1000);
+  assert.deepEqual(cuts(), [], `nothing cut: ${lines.join(' | ')}`);
+  assert.equal(seat.vitals.m.v, p.maxMagicka, 'the server counts it full');
+  assert.equal(itemGift(WELKYND_STONE_TEMPLATE, 80, 900).m, 80);
+  host.stop();
+});
+
+test('pools: a use of a piece the room’s sheet does not hold yet is credited while the record is read again, and taken back if the read never holds it', { skip }, async () => {
+  const { p, sheet } = await hero();
+  const { seat, report, cuts, lines, room, host } = table(p, sheet);
+  room.foes.push(near());
+  const maxF = maxFatigue(p);
+  // the record gains the tonic after the room read its sheet: the read again holds it
+  const tonic = createRestItem(REST_ITEM.Tonic);
+  p.items.push(tonic);
+  const asked = [];
+  seat.wear = { reread: () => asked.push(1) };
+  p.fatigue = 0;
+  report(10);
+  useTonic(tonic, p.items, p);
+  report(1000);
+  assert.equal(asked.length, 1, 'the record is asked again');
+  seat.sheet = { ...sheet, items: [...sheet.items, structuredClone(tonic)] };
+  report(2000);
+  report(20_000);
+  assert.deepEqual(cuts(), [], `nothing cut: ${lines.join(' | ')}`);
+  assert.equal(seat.vitals.f.v, Math.round(maxF * TONIC_FATIGUE));
+  // one the read never holds gives its credit back once the wait is out
+  const ghost = createRestItem(REST_ITEM.Tonic);
+  p.items.push(ghost);
+  useTonic(ghost, p.items, p);
+  report(21_000);
+  assert.deepEqual(cuts(), [], 'credited while the read is out');
+  // the room's tick runs the wait out though the page says nothing new
+  room.vitals.stepWaits(21_000 + WEAR_WAIT_MS + 1000);
+  assert.equal(room.vitals.waiting.size, 0);
+  report(21_000 + WEAR_WAIT_MS + 1500);
+  assert.ok(cuts().some((f) => f.cf > 0), 'then cut');
+  assert.ok(lines.some((l) => l.includes(`used an item of template ${REST_ITEM.Tonic} its record does not hold`)));
+  assert.ok(Math.abs(p.fatigue - seat.vitals.f.v) < 1, 'and the page shows the server’s count');
+  // a report past the wait runs it out itself, where no tick came between
+  p.fatigue = 0;
+  const t0 = 21_000 + WEAR_WAIT_MS + 2000;
+  report(t0);
+  const late = createRestItem(REST_ITEM.Tonic);
+  p.items.push(late);
+  useTonic(late, p.items, p);
+  report(t0 + 500);
+  const n = cuts().length;
+  // the page has a fall to say, so it reports
+  p.fatigue -= 10;
+  report(t0 + 1000 + WEAR_WAIT_MS);
+  assert.ok(cuts().length > n && cuts().at(-1).cf > 0, 'a report past the wait cuts it at once');
+  host.stop();
+});
+
+test('pools: in a cell under all a body walked and run on the page’s own feet owes the band’s fatigue; a free or a placed batch owes none', { skip }, async () => {
+  const files = loadGameFiles(ARENA2);
+  const CELL = 'world:12,27';
+  const HERE = [40000, 12, 90000];
+  const rooms = new RoomTable({ placeOf: (key) => fieldLevel(files, key), log: () => {} });
+  const sent = [];
+  let now = 1000;
+  const conn = { send: (f) => sent.push(f), close() {}, open: () => true };
+  const seat = seatPlayer({ rooms, conn, roomKey: CELL, who: { s: 'acct', n: 'Walker' }, hello: { tok: 't', vt: 1 }, log: () => {}, clock: () => now, foes: true, vitals: 'all' });
+  await seat.welcomed;
+  const room = rooms.get(CELL);
+  await room.foes.ready;
+  const say = (frame) => seatFrame(rooms, seat, JSON.stringify(frame));
+  const L = seat.vitals;
+  const fm = maxFatigue(seat.sheet);
+  let n = 0;
+  const report = (f) => room.foes.vitals.report(seat, { n: ++n, w: L.word, h: seat.sheet.maxHealth, hm: seat.sheet.maxHealth, m: null, mm: null, f, fm, u: [], g: [], cv: null }, now);
+  say({ t: 'in', f: [[0.05, 0, 0, 0, 0, 0]], p: HERE });
+  room.step((now += 50));
+  report(fm);
+  const loss = poolBookOf(seat.sheet).loss;
+  const at = (k) => Math.trunc(k * loss * FATIGUE_DRAIN_SCALE);
+  /** `s` seconds of batches, each 50 ms of frames moving `fwd` with `bits`, the body going `mps` along x. */
+  const go = (s, { fwd = 1, bits = 0, more = {}, mps = 3 } = {}) => {
+    for (let k = 0; k < s * 20; k++) {
+      const p = [seat.shadow.motor.pos[0] + mps * 0.05, HERE[1], HERE[2]];
+      say({ t: 'in', f: [[0.05, 0, 0, fwd, 0, bits]], p, ...more });
+      room.step((now += 50));
+    }
+  };
+  go(ROUND_S + 0.5);
+  assert.deepEqual(L.f.dues.filter((_, i) => i % 2), [at(FATIGUE_LOSS.Default)], 'a minute’s walk owes the walk’s loss');
+  report(fm - at(FATIGUE_LOSS.Default));
+  assert.equal(L.f.dues.length, 0, 'the page’s fall paid it');
+  go(ROUND_S + 0.5, { bits: 1 });
+  const owed = () => L.f.dues.filter((_, i) => i % 2).reduce((x, y) => x + y, 0);
+  assert.equal(owed(), at(FATIGUE_LOSS.Running), 'a minute’s run owes the run’s');
+  report(fm - at(FATIGUE_LOSS.Default) - at(FATIGUE_LOSS.Running));
+  // each read inside VIT_DUE_MS of the minute it would owe, before the credit could pay it
+  go(ROUND_S + 0.5, { more: { free: true } });
+  assert.equal(L.f.dues.length, 0, 'a free batch owes nothing');
+  go(2 * ROUND_S, { fwd: 0, mps: 0 });
+  assert.equal(L.f.dues.length, 0, 'nor a body standing');
+  go(ROUND_S + 0.5, { more: { anchor: true } });
+  assert.equal(L.f.dues.length, 0, 'nor a placed one');
+  // a walk the page never pays: past the wait, off the credit and cut
+  L.f.credit = 0;
+  go(ROUND_S + 0.5);
+  now += VIT_DUE_MS + 500;
+  room.step(now);
+  go(0.05, { fwd: 0, mps: 0 });
+  const cut = sent.filter((f) => f.t === 'vit' && f.cf);
+  assert.ok(cut.length === 1 && cut[0].cf >= at(FATIGUE_LOSS.Default) - 1, `the unpaid walk is cut: ${JSON.stringify(cut)}`);
 });

@@ -16,6 +16,12 @@ import { CHARGE_SLACK_M, CHARGE_PACE_SLACK } from '../../game-server/src/seatCha
 import { RR_TRAMPLE_REACH } from '../../src/systems/roleplayRealism/rrRidingHost.js';
 import { paceOfSheet } from '../../src/systems/sheetPace.js';
 import { EXPLOSION_RADIUS } from '../../src/systems/spellcast.js';
+import { applySpell } from '../../src/systems/effects.js';
+import { SPELL_ABSORPTION, absorbRefund, effectCastingCost } from '../../src/systems/absorption.js';
+import { createGsFoeCasts } from '../../src/scenes/gsFoeCasts.js';
+import { mostAbsorbed, heldDrink } from '../../game-server/src/heldAbsorb.js';
+import { ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
+import { FOE_TURNED_M } from '../../game-server/src/heldCasts.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -52,7 +58,9 @@ test('gs wire: a companion’s blow names a shaft or a spell, never both; a foe�
   assert.deepEqual(readGsFoeCast({ t: 'fcast', i: 3, sp: FIRE_STORM, on: [4, 5] }), { i: 3, sp: FIRE_STORM, on: [4, 5] });
   assert.equal(readGsFoeCast({ t: 'fcast', i: 3, sp: FIRE_STORM, on: [], rf: 1 }).rf, true);
   const many = Array.from({ length: GS_FOE_CAST_ON_MAX + 1 }, (_, k) => k + 10);
-  for (const bad of [{ on: [3] }, { on: [4, 4] }, { on: [4], rf: 1 }, { on: many }, { on: [0] }, { sp: -1 }, { i: 0 }, { on: 'x' }, { rf: 2, on: [] }])
+  assert.deepEqual(readGsFoeCast({ t: 'fcast', i: 3, sp: FIRE_STORM, ab: 1 }), { i: 3, sp: FIRE_STORM, on: [], ab: true });
+  assert.deepEqual(readGsFoeCast({ t: 'fcast', i: 3, sp: FIRE_STORM, on: [4], ab: 1 }).on, [4]);
+  for (const bad of [{ on: [3] }, { on: [4, 4] }, { on: [4], rf: 1 }, { on: many }, { on: [0] }, { sp: -1 }, { i: 0 }, { on: 'x' }, { rf: 2, on: [] }, { ab: 2 }, { ab: true }, { on: [], rf: 1, ab: 1 }])
     assert.equal(readGsFoeCast({ t: 'fcast', i: 3, sp: FIRE_STORM, on: [4], ...bad }), null, JSON.stringify(bad));
   assert.deepEqual(readGsCharge({ t: 'charge', i: 9 }), { i: 9 });
   for (const bad of [{ i: 0 }, { i: -1 }, { i: 1.5 }, {}]) assert.equal(readGsCharge({ t: 'charge', ...bad }), null, JSON.stringify(bad));
@@ -123,4 +131,82 @@ test('gs charge: a rider’s charge is the seat’s sheet’s roll, once a foe, 
   assert.equal(foes.charge(seat, { i: orc.i }, 4850), null, 'once a foe');
   assert.equal(orc.entity.health, after);
   assert.equal(foes.seats.get(seat).refused, 3);
+});
+
+test('gs foe cast: a held foe’s spell my Spell Absorption drank keeps what it gave back under all; unsaid it is cut; a record that cannot drink, a far seat or another’s word gains nothing', { skip }, async () => {
+  const foes = new RoomFoes({ level: fieldLevel(files, CELL), log: () => {}, vitals: 'all' });
+  await foes.stand(5);
+  const sorcerer = { ...stockSheet().career, spellAbsorptionFlags: SPELL_ABSORPTION.Always };
+  const seat = Object.assign(seatAt(HERE, 'acct-1'), { ci: 'r1', sheetFrom: 'record' });
+  seat.sheet = Object.assign(stockSheet(), { career: sorcerer, level: 7, maxHealth: 100, maxMagicka: 400 });
+  const other = Object.assign(seatAt(HERE, 'acct-2'), { ci: 'r2', sheetFrom: 'record' });
+  foes.vitals.join(seat, { vt: true, signed: 7 }, 1000);
+  const shaman = tough(await foes.askStand(seat, ask(1, SHAMAN, 6), 1000).stood);
+  shaman.entity.magicka = shaman.entity.maxMagicka = 10_000;
+  const storm = shaman.entity.spells.find((s) => s.index === FIRE_STORM);
+  const most = absorbRefund(storm.effects.filter(Boolean).reduce((n, e) => n + effectCastingCost(e, storm.rangeType ?? 0, seat.sheet), 0));
+  assert.ok(most > 0 && mostAbsorbed(storm, seat.sheet) === most, `the most the storm gives back: ${most}`);
+  assert.equal(mostAbsorbed(storm, stockSheet()), 0, 'a record with no absorption drinks none');
+  // every source the chain rolls, wherever its page stood, and with room for all of it
+  const ofCareer = (flags, more = {}) => Object.assign(stockSheet(), { career: { ...sorcerer, spellAbsorptionFlags: flags }, level: 7, maxMagicka: 400, ...more });
+  assert.equal(mostAbsorbed(storm, ofCareer(SPELL_ABSORPTION.InLight)), most, 'a career that drinks outdoors by day');
+  assert.equal(mostAbsorbed(storm, ofCareer(SPELL_ABSORPTION.InDarkness)), most, 'one that drinks in the dark');
+  const ring = { equipSlot: 0, enchantments: [{ type: ENCHANTMENT_TYPES.AbsorbsSpells, param: -1 }] };
+  assert.equal(mostAbsorbed(storm, ofCareer(SPELL_ABSORPTION.None, { items: [ring] })), most, 'an AbsorbsSpells piece worn');
+  assert.equal(mostAbsorbed(storm, ofCareer(SPELL_ABSORPTION.None, { items: [{ ...ring, equipSlot: null }] })), 0, 'one carried');
+  assert.equal(mostAbsorbed(storm, ofCareer(SPELL_ABSORPTION.Always, { magicka: 400 })), most, 'the page’s pool decided what fitted');
+  // the page: its player drinks the storm its own held shaman cast, and its reporter tells the server
+  const sent = [];
+  const later = [];
+  const casts = createGsFoeCasts({ send: (f) => sent.push(f) > 0, held: (f) => f._gs != null, inRoom: (p) => p, queue: (fn) => later.push(fn) });
+  const me = Object.assign(Object.create(seat.sheet), { isPlayer: true, health: 100, magicka: 20, activeEffects: [] });
+  const base = { hm: 100, mm: 400, f: null, fm: null, u: [], g: [], cv: null };
+  let n = 0;
+  const said = (m, t) => foes.vitals.report(seat, { n: ++n, w: seat.vitals.word, h: 100, m, ...base }, t);
+  said(20, 1100);
+  // the bank pays none of it
+  seat.vitals.m.credit = 0;
+  const r = applySpell(storm, shaman.entity.level, me, {}, () => 0.5, { entity: shaman.entity, sinks: {} }, { inside: false, day: true });
+  assert.ok(r.absorbed > 0 && me.magicka > 20, `the page drank it: ${JSON.stringify({ r, m: me.magicka, mm: me.maxMagicka, most })}`);
+  assert.equal(casts.absorbed({ _gs: shaman.i, _gsOwn: true }, storm), true);
+  later.splice(0).forEach((fn) => fn());
+  assert.equal(foes.foeCast(other, readGsFoeCast(sent[0]), 1150), null, 'only the page that leads the caster says it');
+  assert.equal(foes.foeCast(seat, readGsFoeCast(sent[0]), 1150), 0, 'the drink lands on no held foe');
+  said(me.magicka, 1200);
+  assert.equal(seat.sent.filter((f) => f.t === 'vit' && f.cm).length, 0, 'what it gave back is kept');
+  // the same drink unsaid: the rise past the credit is cut
+  const L = seat.vitals;
+  L.m.credit = 0;
+  said(20, 1300);
+  said(20 + most, 1400);
+  const cut = seat.sent.filter((f) => f.t === 'vit' && f.cm);
+  assert.ok(cut.length === 1 && cut[0].cm > 0, `unsaid, the rise is cut: ${JSON.stringify(cut)}`);
+  // drunk by an area that met a held foe besides: it lands on the foe, and what it gave back is credited
+  const orc = tough(await foes.askStand(seat, ask(2, ORC, 7), 1000).stood);
+  L.m.credit = 0;
+  assert.equal(foes.foeCast(seat, { i: shaman.i, sp: FIRE_STORM, on: [orc.i], ab: true }, 4000), 1);
+  assert.equal(L.m.credit, most, 'the area’s drink credited');
+  // a record that cannot drink is refused, and so is a seat beyond the spell's flight
+  const credit = L.m.credit;
+  seat.sheet = Object.assign(stockSheet(), { level: 7, maxHealth: 100, maxMagicka: 400 });
+  assert.equal(foes.foeCast(seat, { i: shaman.i, sp: FIRE_STORM, on: [], ab: true }, 5000), null, 'no source to drink it');
+  seat.sheet = Object.assign(stockSheet(), { career: sorcerer, level: 7, maxHealth: 100, maxMagicka: 400 });
+  seat.shadow.motor.pos = [HERE[0] + FOE_TURNED_M + 10, HERE[1], HERE[2]];
+  assert.equal(foes.foeCast(seat, { i: shaman.i, sp: FIRE_STORM, on: [], ab: true }, 8000), null, 'too far from its caster');
+  assert.equal(L.m.credit, credit, 'neither credited a point');
+});
+
+test('gs foe cast: a Spell Absorption the seat cast, which the room’s own magic holds, drinks a held foe’s spell', { skip }, async () => {
+  const foes = new RoomFoes({ level: fieldLevel(files, CELL), log: () => {}, vitals: 'all', foeSpells: 'server' });
+  await foes.stand(5);
+  const seat = Object.assign(seatAt(HERE, 'acct-1'), { ci: 'r1', sheetFrom: 'record' });
+  seat.sheet = Object.assign(stockSheet(), { level: 7, maxHealth: 100, maxMagicka: 400 });
+  const shaman = tough(await foes.askStand(seat, ask(1, SHAMAN, 6), 1000).stood);
+  const storm = shaman.entity.spells.find((s) => s.index === FIRE_STORM);
+  assert.ok(foes.spells.magic, 'the room keeps its seats’ magic');
+  assert.equal(heldDrink(foes, seat, storm, 1100), 0, 'no ward, no drink');
+  const ward = { name: 'Absorb', rangeType: 0, effects: [{ type: 20, subType: 255, durationBase: 60, durationMod: 0, durationPerLevel: 1, chanceBase: 30, chanceMod: 0, chancePerLevel: 1, magnitudeBaseLow: 0, magnitudeBaseHigh: 0, magnitudeLevelBase: 0, magnitudeLevelHigh: 0, magnitudePerLevel: 1 }] };
+  foes.spells.magic.selfCast(seat, ward, 7, 1200);
+  const most = mostAbsorbed(storm, { ...seat.sheet, maxMagicka: 400, career: { spellAbsorptionFlags: SPELL_ABSORPTION.Always } });
+  assert.ok(most > 0 && heldDrink(foes, seat, storm, 1300) === most, 'the ward the seat cast drinks it, at its most');
 });

@@ -67,6 +67,8 @@ export const USE_PENDING = Object.freeze({
  *  Worker bundles: a death in the zone's drop is the service's to take), re-exported here. */
 export { TEMPLATES } from './item/itemKinds.js';
 import { TEMPLATES, isLightSource, isPotion } from './item/itemKinds.js';
+import { isWelkyndStone, STONE_TEXT } from './ayleidStones.js';
+import { itemUsed } from '../net/gsItemUses.js';
 
 /** The first drug template, and DFU's own (wrong) offset. */
 export const FIRST_DRUG_TEMPLATE = 78;
@@ -324,6 +326,8 @@ export function useItem(item, collection, {
   const handler = itemUseHandler(item.templateIndex);
   if (handler) {
     const handled = handler(item, collection, { entity, rolls, nowMinute, localItems: bag, target, chooseTarget });   // MEND-AIM: the pack, the aim, and whether it may be asked
+    // a Welkynd Stone spent: a game server that counts the pools credits its magicka (net/gsItemUses.js)
+    if (isWelkyndStone(item) && handled?.text === STONE_TEXT.welkynd) itemUsed(item);
     if (handled) return questItem ? { ...handled, questItem: true } : handled;
   }
 

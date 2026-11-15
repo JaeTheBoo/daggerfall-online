@@ -13,6 +13,7 @@ import { maxFatigue } from '../systems/statMods.js';
 import { setDoorRolls } from '../systems/doorRoll.js';
 import { setPotionListener } from '../combat/pvpPotions.js';
 import { setItemUseListener } from '../net/gsItemUses.js';
+import { setPlaceUseListener } from '../net/gsPlaceUses.js';
 
 /** A potion's kind as a report declares it. */
 const DECLARED = Object.freeze({ health: DECLARE.hpPotion, magicka: DECLARE.mpPotion, other: DECLARE.otherPotion });
@@ -66,6 +67,8 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
   const claims = [];
   /** The templates of the items used since the last report that gave the pools at once (gsItemUses.js). @type {number[]} */
   const used = [];
+  /** The building's services used since the last report that gave the pools at once (gsPlaceUses.js). @type {number[]} */
+  const placed = [];
   // a dungeon the server runs, a building or a cell of the open world where it holds foes: the welcome counts this
   // player's health in each
   const served = () => on && live() && (modes?.mode === 'dungeon' || modes?.mode === 'interior' || modes?.mode === 'exterior');
@@ -76,6 +79,9 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
   });
   setItemUseListener((templateIndex) => {
     if (served() && used.length < DECLARES_PER_REPORT) used.push(templateIndex);
+  });
+  setPlaceUseListener((code) => {
+    if (served() && placed.length < DECLARES_PER_REPORT) placed.push(code);
   });
 
   /** What the player's vitals are now, as a report says them: whole numbers, never more than the player holds. */
@@ -105,7 +111,7 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
     const rising = nowMs - roseAt < GS_RISE_SAY_MS;
     const cv = castSeen();
     const key = `${w},${vit.h},${vit.hm},${vit.m},${vit.mm},${vit.f},${vit.fm},${cv}`;
-    if (key === last && !drunk.length && !poured.length && !claims.length && !used.length) return false;
+    if (key === last && !drunk.length && !poured.length && !claims.length && !used.length && !placed.length) return false;
     // A rise no report has said yet goes at once, not at the pace's next turn: until the server hears it, it counts
     // this player dead and answers none of its swings.
     const wait = roseAt > sentAt ? 0 : GS_VIT_REPORT_MS - (nowMs - sentAt);
@@ -122,8 +128,11 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
     const bottles = poured.splice(0, poured.length);
     const said = claims.splice(0, GS_VIT_CLAIMS_MAX);
     const items = used.splice(0, used.length);
+    const places = placed.splice(0, placed.length);
+    if (places.length) Object.assign(vit, { pl: places });
     if (!send({ t: 'vit', n, w, ...vit, cv, ...(told.length ? { u: told } : {}), ...(bottles.length ? { p: bottles } : {}), ...(said.length ? { g: said } : {}), ...(rising ? { rz: 1 } : {}), ...(items.length ? { it: items } : {}) })) {
       used.unshift(...items);
+      placed.unshift(...places);
       drunk.unshift(...told);
       poured.unshift(...bottles);
       claims.unshift(...said);
@@ -152,6 +161,7 @@ export function createGsVitalsHost(modes, { live, send, entity, now = () => perf
       poured.length = 0;
       claims.length = 0;
       used.length = 0;
+      placed.length = 0;
       stopTimer();
     },
     /**

@@ -24,6 +24,7 @@ test('self heal: my held foe\'s heal on itself goes up as me and lands nothing h
   assert.equal(casts.self(shaman, HEAL), true, 'a heal alone: the server\'s');
   assert.deepEqual(sent, [{ t: 'fcast', i: 5, sp: 64, on: [], me: 1 }]);
   assert.deepEqual(readGsFoeCast(sent[0]), { i: 5, sp: 64, on: [], me: true }, 'the server reads it');
+  assert.equal(readGsFoeCast({ ...sent[0], ab: 1 }), null, 'a spell on itself is drunk by no player');
   assert.equal(shaman._gsHealed, SELF_CAST_TAKEN_MS, 'its health is the server\'s a while');
   assert.equal(casts.self(shaman, HEAL_AND_WARD), false, 'a heal with more: told, and landed here for what it shows');
   assert.equal(sent.length, 2);

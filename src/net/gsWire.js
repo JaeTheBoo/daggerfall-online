@@ -10,6 +10,7 @@ import { validRoomWord, validRoomId, ROOM_CLAIMS_MAX } from '../systems/roomLoot
 import { validLootList, LOOT_LIST_MAX, LOOT_STACK_MAX } from '../systems/loot/loot.js';
 import { eventTagOk, EVENT_ROLE_PACK, EVENT_ROLE_NAMED } from './eventKillLaw.js';
 import { GS_VIT_ITEMS } from './gsItemUses.js';
+import { isPlaceCode } from './gsPlaceUses.js';
 
 /** The most frames one input batch carries; a batch goes up every 50 ms. */
 export const IN_FRAMES_MAX = 64;
@@ -607,8 +608,10 @@ export const GS_FOE_CAST_ON_MAX = 16;
 /**
  * A held foe's spell, as the page that leads it tells it (`fcast`): caster `i`, its spell `sp` by its index in
  * SPELLS.STD, and the held foes `on` its area met. With `rf` 1 the spell turned back off this player's Spell
- * Reflection onto its caster, and names none. The server lands it from its own copy's spells. Null when malformed.
- * @returns {{ i: number, sp: number, on: number[], rf?: true }|null}
+ * Reflection onto its caster, and names none. With `ab` 1 this player's Spell Absorption drank it, and it names the
+ * held foes its area met besides, if any. With `me` 1 the caster cast it on itself, and it names none. The server
+ * lands it from its own copy's spells. Null when malformed.
+ * @returns {{ i: number, sp: number, on: number[], rf?: true, ab?: true, me?: true }|null}
  */
 export function readGsFoeCast(/** @type {any} */ frame) {
   if (!frame || !encounterNumber(frame.i) || !(count(frame.sp) && frame.sp < GS_SPELL_INDEX_MAX)) return null;
@@ -616,9 +619,12 @@ export function readGsFoeCast(/** @type {any} */ frame) {
   const on = frame.on ?? [];
   if (!Array.isArray(on) || on.length > GS_FOE_CAST_ON_MAX || !on.every((i) => encounterNumber(i) && i !== frame.i) || new Set(on).size !== on.length) return null;
   if (frame.rf === 1 && on.length) return null;
-  // `me` 1: a spell the caster cast on itself, a heal among them, which names no other foe and turned off nobody
-  if (frame.me != null && !(frame.me === 1 && !on.length && frame.rf == null)) return null;
-  if (frame.me === 1) return /** @type {any} */ ({ i: frame.i, sp: frame.sp, on: [], me: true });
+  // `me` 1: a spell the caster cast on itself, a heal among them, which names no other foe, turned off nobody and
+  // was drunk by nobody
+  if (frame.me != null && !(frame.me === 1 && !on.length && frame.rf == null && frame.ab == null)) return null;
+  if (frame.me === 1) return { i: frame.i, sp: frame.sp, on: [], me: /** @type {true} */ (true) };
+  if (frame.ab != null && (frame.ab !== 1 || frame.rf != null)) return null;
+  if (frame.ab === 1) return { i: frame.i, sp: frame.sp, on: on.slice(), ab: /** @type {true} */ (true) };
   return { i: frame.i, sp: frame.sp, on: on.slice(), ...(frame.rf === 1 ? { rf: /** @type {true} */ (true) } : {}) };
 }
 
@@ -1028,7 +1034,7 @@ export function readGsFx(/** @type {any} */ frame) {
 }
 
 /**
- * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], p: number[], g: number[][], cv: number|null, it?: number[] }} GsVit
+ * @typedef {{ n: number, w: number, h: number, hm: number, m: number|null, mm: number|null, f: number|null, fm: number|null, u: number[], p: number[], g: number[][], cv: number|null, it?: number[], pl?: number[] }} GsVit
  * A client's report of its player's vitals: its number `n`, the last word `w` of the server's count it applied,
  * its health `h` and maximum `hm`, its magicka `m` and fatigue `f` with their maximums, `u`, the potions it
  * drank since its last report (net/wild/pvpVitals.js DECLARE: health, magicka, other), `p`, the recipe of each
@@ -1068,6 +1074,10 @@ export function readGsVit(/** @type {any} */ frame) {
   const items = frame.it ?? [];
   if (!Array.isArray(items) || items.length > DECLARES_PER_REPORT || !items.every((k) => GS_VIT_ITEMS.includes(k))) return null;
   const used = items.length ? { it: items.slice() } : {};
+  // `pl`: the building's services it used that give its pools at once, by their codes (gsPlaceUses.js)
+  const places = frame.pl ?? [];
+  if (!Array.isArray(places) || places.length > DECLARES_PER_REPORT || !places.every(isPlaceCode)) return null;
+  if (places.length) Object.assign(used, { pl: places.slice() });
   return { n: frame.n, w: frame.w, h: frame.h, hm: frame.hm, m: frame.m ?? null, mm: frame.mm ?? null, f: frame.f ?? null, fm: frame.fm ?? null, u: drunk.slice(), p: poured.slice(), g: claims, cv: frame.cv ?? null, ...rose, ...used };
 }
 

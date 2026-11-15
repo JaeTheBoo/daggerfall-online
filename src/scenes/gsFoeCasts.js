@@ -29,7 +29,7 @@ const stockIndex = (/** @type {any} */ spell) => (Number.isInteger(spell?.index)
  * @param {{ send: (frame: object) => boolean, held: (f: any) => boolean, inRoom: (p: number[]) => number[]|null, now?: () => number, queue?: (fn: () => void) => void }} io
  */
 export function createGsFoeCasts({ send, held, inRoom, now = () => performance.now(), queue = (fn) => void Promise.resolve().then(fn) }) {
-  /** One held caster's area, gathered while it lands, by caster and spell. @type {Map<string, { i: number, sp: number, on: number[] }>} */
+  /** One held caster's area, gathered while it lands, by caster and spell. @type {Map<string, { i: number, sp: number, on: number[], ab?: 1 }>} */
   const areas = new Map();
   /** Each companion's last swing asked of the server, by companion: the foe and when. @type {WeakMap<object, { f: any, at: number }>} */
   const asked = new WeakMap();
@@ -84,6 +84,27 @@ export function createGsFoeCasts({ send, held, inRoom, now = () => performance.n
       if (sp == null || !leads(f) || !send({ t: 'fcast', i: f._gs, sp, on: [], me: 1 })) return false;
       f._gsHealed = now() + SELF_CAST_TAKEN_MS;
       return (spell.effects ?? []).every((e) => e && isHealHealth(e));
+    },
+    /**
+     * My own held foe's spell my Spell Absorption drank: it goes up with the held foes its area met in the same pass,
+     * as one cast, and the server credits what it gave back at its most (game-server/src/heldAbsorb.js).
+     */
+    absorbed(/** @type {any} */ caster, /** @type {any} */ spell) {
+      const sp = stockIndex(spell);
+      if (sp == null || !leads(caster)) return false;
+      const key = `${caster._gs}:${sp}`;
+      const area = areas.get(key);
+      if (area) {
+        area.ab = 1;
+        return true;
+      }
+      areas.set(key, { i: caster._gs, sp, on: [], ab: 1 });
+      queue(() => {
+        const cast = areas.get(key);
+        areas.delete(key);
+        if (cast) send({ t: 'fcast', ...cast });
+      });
+      return true;
     },
     /** My own held foe's spell turned back off my Spell Reflection: the server lands it on its caster. */
     turned(/** @type {any} */ caster, /** @type {any} */ spell) {

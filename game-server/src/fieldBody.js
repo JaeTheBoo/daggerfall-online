@@ -9,6 +9,7 @@ import { stepCeilings, PACE_ASK_MS } from '../../src/net/realm/stepLaw.js';
 import { paceCapOf } from '../../src/net/realm/paceLaw.js';
 import { paceOfSheet } from '../../src/systems/sheetPace.js';
 import { PLACE_LAW } from './placeCause.js';
+import { inputOf } from '../../src/net/gsWire.js';
 
 /** The slack a report's lag is given, in metres. */
 export const FIELD_SLACK_M = 5;
@@ -71,6 +72,9 @@ export class FieldBody {
     this.said = null;
     this.caused = 0;
     this.uncaused = 0;
+    /** Where each step's fatigue is owed (seats.js sets it: poolDue.js exerted). */
+    /** @type {((m: any, dt: number) => void) | null} */
+    this.exerted = null;
   }
 
   /** A body that has not said where it stands is not yet one to take loot by. */
@@ -116,6 +120,8 @@ export class FieldBody {
 
   _batch(b, at) {
     this.judged++;
+    // a batch of steps the page took on its own feet, from where the body stood: never a free or a placed one
+    const stepped = !b.free && !b.anchor && this.anchored;
     const pos = this.motor.pos;
     const d = [b.pos[0] - pos[0], b.pos[1] - pos[1], b.pos[2] - pos[2]];
     const far = Math.hypot(d[0], d[1], d[2]);
@@ -134,6 +140,21 @@ export class FieldBody {
     this.atMs = at;
     this.trail?.note(at, pos, this.yaw);
     this.causes?.stand(pos);
+    if (stepped && this.exerted) this._exert(b);
+  }
+
+  /**
+   * Each frame of a batch as the game's band reads a body, at the least (poolDue.js stepDue): moving while its input
+   * moves it, running while the run key is held with it out of the water, and jumping where its page said it jumped.
+   */
+  _exert(b) {
+    const told = new Set(b.jumps ?? []);
+    for (let i = 0; i < b.frames.length; i++) {
+      const [dt, , , forward, strafe, bits] = b.frames[i];
+      const moving = forward !== 0 || strafe !== 0;
+      const run = moving && b.water == null && inputOf(forward, strafe, bits).run === true;
+      this.exerted?.({ standing: !moving, isRunning: run, jumped: told.has(i), swimming: false, climb: null }, dt);
+    }
   }
 
   /**
