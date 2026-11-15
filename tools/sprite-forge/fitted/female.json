@@ -3,7 +3,9 @@
   "721ec7148ab1": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -150,7 +152,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -207,7 +208,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -534,7 +534,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -591,7 +590,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -721,14 +719,18 @@
   "94050953c0b3": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -864,7 +866,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -921,7 +922,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -1153,7 +1153,9 @@
   "4bc4bf9eb9a9": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1289,7 +1291,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -1346,7 +1347,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -1545,7 +1545,9 @@
   "7ee6c56825c3": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1698,7 +1700,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -1755,7 +1756,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -1940,7 +1940,9 @@
   "a5323fbaadd4": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "cac0799deecd": [
    "anticlere_surcoat",
@@ -2066,7 +2068,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -2123,7 +2124,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -2274,7 +2274,9 @@
   "d86bc5c5894d": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2400,7 +2402,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -2457,7 +2458,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -2730,7 +2730,9 @@
   "34ea586bcbed": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "e87747f68c34": [
    "anticlere_surcoat",
@@ -2856,7 +2858,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -2913,7 +2914,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -3064,7 +3064,9 @@
   "595256e52960": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "9c667722981c": [
    "anticlere_surcoat",
@@ -3190,7 +3192,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -3247,7 +3248,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -3550,7 +3550,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -3607,7 +3606,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -3810,14 +3808,18 @@
   "f659c465e880": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "e2e189d5420a": [
    "anticlere_surcoat",
@@ -3969,7 +3971,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -4026,7 +4027,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -4314,7 +4314,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -4371,7 +4370,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -4639,7 +4637,9 @@
   "d374dc3b2496": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "charm": {
@@ -4692,7 +4692,9 @@
   "22c3e1a03739": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -4849,7 +4851,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -4906,7 +4907,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -5111,7 +5111,9 @@
   "7853f773f540": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5237,7 +5239,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -5294,7 +5295,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -5727,7 +5727,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -5784,7 +5783,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -6128,7 +6126,9 @@
   "9c9cd1cb3fa1": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "crouch_walk": {
@@ -6297,7 +6297,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -6354,7 +6353,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -6698,7 +6696,9 @@
   "fcdcfc6301cf": [
    "formal_cloak_hooded_skirted",
    "formal_tunic",
-   "hair_tails_plated_cloaked"
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "dance": {
@@ -6748,7 +6748,10 @@
  "death": {
   "ae38a231f726": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -6931,7 +6934,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -6972,7 +6974,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -6989,7 +6990,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -7584,7 +7584,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -7625,7 +7624,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -7642,7 +7640,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -8011,7 +8008,10 @@
   ],
   "b5cf31265077": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "gesture": {
@@ -8193,7 +8193,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -8234,7 +8233,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -8251,7 +8249,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -8448,7 +8445,10 @@
   ],
   "48698fee878d": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "gunready": {
@@ -8576,7 +8576,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -8617,7 +8616,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -8634,7 +8632,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -8754,13 +8751,19 @@
   ],
   "73fe240fde53": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "d7d804a18aaa": [
    "anticlere_surcoat",
@@ -8886,7 +8889,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -8927,7 +8929,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -8944,7 +8945,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -9066,7 +9066,10 @@
  "gunrun": {
   "7cbaf511a6cb": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9192,7 +9195,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -9233,7 +9235,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -9250,7 +9251,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -9494,7 +9494,10 @@
  "gunshot": {
   "07c57a8cc3cd": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
@@ -9620,7 +9623,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -9661,7 +9663,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -9678,7 +9679,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -9800,7 +9800,10 @@
  "gunwalk": {
   "590a085e4006": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "7730b84702aa": [
    "anticlere_surcoat",
@@ -9926,7 +9929,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -9967,7 +9969,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -9984,7 +9985,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -10106,7 +10106,10 @@
  "hang": {
   "8c1599982389": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10232,7 +10235,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -10273,7 +10275,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -10290,7 +10291,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -10724,7 +10724,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -10765,7 +10764,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -10782,7 +10780,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -11040,7 +11037,10 @@
   ],
   "c7f0f8e07691": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "horseidle": {
@@ -11168,7 +11168,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -11209,7 +11208,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -11226,7 +11224,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -11484,13 +11481,19 @@
   ],
   "4fbcaae78a7c": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "horsewalk": {
   "70b676917710": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11616,7 +11619,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -11657,7 +11659,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -11674,7 +11675,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -11934,7 +11934,10 @@
  "hurt": {
   "d70800b47753": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12091,7 +12094,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -12132,7 +12134,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -12149,7 +12150,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -12614,7 +12614,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -12655,7 +12654,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -12672,7 +12670,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -12867,7 +12864,10 @@
   ],
   "4fd438e367f5": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "hurt_staff": {
@@ -12995,7 +12995,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -13036,7 +13035,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -13053,7 +13051,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -13182,7 +13179,10 @@
   ],
   "ecf0ee16e9ab": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "idle": {
@@ -13341,7 +13341,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -13382,7 +13381,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -13399,7 +13397,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -13709,7 +13706,10 @@
   ],
   "a218c694ec9c": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "idle_bow": {
@@ -13863,7 +13863,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -13904,7 +13903,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -13921,7 +13919,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -14116,13 +14113,19 @@
   ],
   "6f3eb095c020": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "idle_staff": {
   "2414b0cc63ad": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "977d439dfd97": [
    "anticlere_surcoat",
@@ -14248,7 +14251,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -14289,7 +14291,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -14306,7 +14307,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -14482,7 +14482,10 @@
  "jump": {
   "30c6916ff8c9": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14649,7 +14652,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -14690,7 +14692,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -14707,7 +14708,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -15144,7 +15144,10 @@
  "mantle": {
   "550cfaf8ba65": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15270,7 +15273,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -15311,7 +15313,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -15328,7 +15329,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -15595,7 +15595,10 @@
  "march": {
   "85f67ae39cb3": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
@@ -15731,7 +15734,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -15772,7 +15774,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -15789,7 +15790,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -16141,7 +16141,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -16182,7 +16181,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -16199,7 +16197,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -16401,7 +16398,10 @@
   ],
   "d76b7acb77d0": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "parry_bow": {
@@ -16555,7 +16555,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -16596,7 +16595,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -16613,7 +16611,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -16732,13 +16729,19 @@
   ],
   "4a8723633048": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "620a57d3ed74": [
    "anticlere_surcoat",
@@ -16864,7 +16867,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -16905,7 +16907,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -16922,7 +16923,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -17242,7 +17242,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -17283,7 +17282,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -17300,7 +17298,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -17496,13 +17493,19 @@
   ],
   "fe5ddaddaca8": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17628,7 +17631,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -17669,7 +17671,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -17686,7 +17687,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -17956,7 +17956,10 @@
  "pistolshot": {
   "05e53c1fd1c9": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18082,7 +18085,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -18123,7 +18125,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -18140,7 +18141,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -18460,7 +18460,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -18501,7 +18500,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -18518,7 +18516,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -18714,13 +18711,19 @@
   ],
   "bf0647f3b1d7": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "play_flute": {
   "72e8db036753": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -18847,7 +18850,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -18888,7 +18890,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -18905,7 +18906,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -19025,7 +19025,10 @@
  "play_lute": {
   "24e817ffc740": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19151,7 +19154,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -19192,7 +19194,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -19209,7 +19210,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -19452,7 +19452,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -19493,7 +19492,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -19510,7 +19508,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -19629,7 +19626,10 @@
   ],
   "bb5e40e65380": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "play_tambourine": {
@@ -19757,7 +19757,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -19798,7 +19797,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -19815,7 +19813,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -19934,7 +19931,10 @@
   ],
   "f651f34257c8": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "pray": {
@@ -20147,7 +20147,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -20188,7 +20187,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -20205,7 +20203,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -20592,7 +20589,10 @@
   ],
   "b804342195f0": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "serve": {
@@ -20723,7 +20723,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -20764,7 +20763,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -20781,7 +20779,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -21046,7 +21043,10 @@
   ],
   "f7d58f0aff03": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "sit": {
@@ -21058,7 +21058,10 @@
  "slash": {
   "33462e2b6e62": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21194,7 +21197,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -21235,7 +21237,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -21252,7 +21253,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -21650,7 +21650,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -21691,7 +21690,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -21708,7 +21706,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -22033,7 +22030,10 @@
   ],
   "a3b92f7534b9": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "sweep": {
@@ -22084,7 +22084,10 @@
  "swing2h": {
   "b9a8a6eb15aa": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22241,7 +22244,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -22282,7 +22284,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -22299,7 +22300,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -22656,7 +22656,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -22697,7 +22696,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -22714,7 +22712,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -22922,7 +22919,10 @@
   ],
   "c8137b46c1c6": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "twinguard": {
@@ -23070,7 +23070,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -23111,7 +23110,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -23128,7 +23126,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -23327,13 +23324,19 @@
   ],
   "df0773cc99f5": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23479,7 +23482,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -23520,7 +23522,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -23537,7 +23538,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -23880,7 +23880,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -23921,7 +23920,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -23938,7 +23936,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -24137,13 +24134,19 @@
   ],
   "ea21ae12d7ba": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "vault": {
   "91eb88113a05": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24269,7 +24272,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -24310,7 +24312,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -24327,7 +24328,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -24747,7 +24747,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -24788,7 +24787,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -24805,7 +24803,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -25115,7 +25112,10 @@
   ],
   "f0aaa5871baf": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "walk_bow": {
@@ -25269,7 +25269,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -25310,7 +25309,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -25327,7 +25325,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -25522,13 +25519,19 @@
   ],
   "e61815c64dc6": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25654,7 +25657,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -25695,7 +25697,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -25712,7 +25713,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -25996,7 +25996,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -26037,7 +26036,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -26054,7 +26052,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -26256,13 +26253,19 @@
   ],
   "cc97d6d9a937": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26414,7 +26417,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -26455,7 +26457,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -26472,7 +26473,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -26721,7 +26721,6 @@
    "gauntlets_ebony",
    "gauntlets_elven",
    "gauntlets_fighters",
-   "gauntlets_iron",
    "gauntlets_knights",
    "gauntlets_leather",
    "gauntlets_mages",
@@ -26762,7 +26761,6 @@
    "hair_tails",
    "hair_tails_cloaked",
    "hair_tails_plated",
-   "hair_tails_plated_cloaked",
    "helm",
    "helm_adamantium",
    "helm_brotherhood",
@@ -26779,7 +26777,6 @@
    "helm_mages",
    "helm_mithril",
    "helm_orcish",
-   "helm_silver",
    "helm_steel",
    "helm_thieves",
    "hood",
@@ -27019,7 +27016,10 @@
   ],
   "f8e80bbf79ef": [
    "formal_cloak_hooded_skirted",
-   "formal_tunic"
+   "formal_tunic",
+   "gauntlets_iron",
+   "hair_tails_plated_cloaked",
+   "helm_silver"
   ]
  }
 }
