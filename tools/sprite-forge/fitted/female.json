@@ -9064,7 +9064,10 @@
   ]
  },
  "gunrun": {
-  "7cbaf511a6cb": [],
+  "7cbaf511a6cb": [
+   "helm_horned",
+   "sheath_pistolet"
+  ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9242,7 +9245,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -9379,7 +9381,6 @@
    "sheath_dagger_silver",
    "sheath_dagger_steel",
    "sheath_greatsword",
-   "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_staff_adamantium",
    "sheath_staff_daedric",
@@ -9491,7 +9492,9 @@
   ]
  },
  "gunshot": {
-  "07c57a8cc3cd": [],
+  "07c57a8cc3cd": [
+   "helm_horned"
+  ],
   "b4bc1bf069fc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9669,7 +9672,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -9796,7 +9798,9 @@
   ]
  },
  "gunwalk": {
-  "590a085e4006": [],
+  "590a085e4006": [
+   "helm_horned"
+  ],
   "7730b84702aa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -9974,7 +9978,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -10101,7 +10104,11 @@
   ]
  },
  "hang": {
-  "8c1599982389": [],
+  "8c1599982389": [
+   "helm_horned",
+   "sheath_dagger_iron_l",
+   "sheath_pistolet"
+  ],
   "965fdb90a374": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10279,7 +10286,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -10428,7 +10434,6 @@
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
@@ -10438,7 +10443,6 @@
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
-   "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -10773,7 +10777,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -10915,7 +10918,6 @@
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
@@ -10925,7 +10927,6 @@
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
-   "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -11036,7 +11037,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c7f0f8e07691": []
+  "c7f0f8e07691": [
+   "helm_horned",
+   "sheath_dagger_iron_l",
+   "sheath_pistolet"
+  ]
  },
  "horseidle": {
   "1666cee2b5a8": [
@@ -11216,7 +11221,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_horned",
    "helm_iron",
    "helm_knights",
    "helm_leather",
@@ -11358,7 +11362,6 @@
    "sheath_dagger_elven",
    "sheath_dagger_elven_l",
    "sheath_dagger_iron",
-   "sheath_dagger_iron_l",
    "sheath_dagger_mithril",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish",
@@ -11368,7 +11371,6 @@
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
-   "sheath_pistolet",
    "sheath_pistolet_gilded",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -11479,7 +11481,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4fbcaae78a7c": []
+  "4fbcaae78a7c": [
+   "helm_horned",
+   "sheath_dagger_iron_l",
+   "sheath_pistolet"
+  ]
  },
  "horsewalk": {
   "70b676917710": [],
