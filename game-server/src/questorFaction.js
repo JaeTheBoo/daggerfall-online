@@ -2,9 +2,9 @@
 // The questor faction a quest's take may name where the regard of the twenty-two is the server's: the faction the game
 // itself would have handed the script to. A script on a guild's list is a quest of that guild group, which the game
 // gives only a questor whose faction is of that group (QuestListsManager.GetGuildQuest); one on a social list goes to a
-// questor of that social group (GetSocialQuest). A prince's summoning is offered by the coven that called him
-// (daedraSummoning.js). Any other script on no list (the story, a questline's step) is started with no questor: a
-// faction named for it stands only where a success's regard on it raises none of the twenty-two.
+// questor of that social group (GetSocialQuest). Any other script on no list (the story, a questline's step, a
+// prince's summoning, which the coven that called him offers) keeps the faction named for it only where a success's
+// regard on it raises none of the twenty-two: no coven's does.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,11 +13,6 @@ import { guildGroupOfFaction } from '../../src/systems/guild/guilds.js';
 import { createFactionRep, changeReputation, getReputation } from '../../src/systems/faction/factionRep.js';
 import { QUEST_SUCCESS_REP } from '../../src/systems/quest/questRepute.js';
 import { GUILD_REP_FACTIONS } from '../../src/net/realm/guildReps.js';
-import { DAEDRA } from '../../src/systems/daedraSummoning.js';
-import { GUILD_GROUPS } from '../../src/formats/factionFile.js';
-
-/** The princes' quests, which a coven offers. */
-const SUMMONINGS = new Set(DAEDRA.map((d) => d.quest));
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** Where the game's quest lists are: DFU's two, then each mod's. */
@@ -64,6 +59,5 @@ export function questorOf(s, f, dict, root = ROOT) {
   const meta = listsOf(root).findQuestMeta(s);
   if (meta?.scope === 'guild') return guildGroupOfFaction(dict, id) === meta.group ? id : 0;
   if (meta?.scope === 'social') return dict.get(id)?.sgroup === meta.group ? id : 0;
-  if (SUMMONINGS.has(s) && guildGroupOfFaction(dict, id) === GUILD_GROUPS.Witches) return id;
   return raisesHeld(dict, id) ? 0 : id;
 }

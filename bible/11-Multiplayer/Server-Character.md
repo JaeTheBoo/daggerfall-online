@@ -1762,8 +1762,8 @@ tells the page the home's memberships. A temple's or an order's hall is read thr
 
 **A quest's questor.** A take keeps the questor faction the game would hand the script to
 (`game-server/src/questorFaction.js`). A script on a guild's quest list goes only to a questor of that guild group, one
-on a social list to one of that social group, and a prince's summoning to a coven. Any other script has no questor
-whose success may raise the twenty-two. A faction that does not fit is kept as none, and that quest's success gives
+on a social list to one of that social group. Any other script, a prince's summoning among them, keeps a questor
+only where its success raises none of the twenty-two; no coven's does. A faction that does not fit is kept as none, and that quest's success gives
 no regard.
 
 **The Roll held.** The account service's Roll keeps the same twenty-two. Under `guilds:server` the home's save is the

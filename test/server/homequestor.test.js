@@ -88,6 +88,7 @@ test("the judge's rule: a guild's list goes to a questor of its group, a social 
   assert.equal(questorOf('S0000001', FIGHTERS, dict), 0, 'the story pointed at a guild');
   assert.equal(questorOf('X0C00Y00', COVEN, dict), COVEN, "Hircine's quest from the coven that called him");
   assert.equal(questorOf('X0C00Y00', FIGHTERS, dict), 0);
+  for (const f of dict.keys()) if (guildGroupOfFaction(dict, f) === GUILD_GROUPS.Witches) assert.equal(questorOf('X0C00Y00', f, dict), f, `coven ${f}`);
   assert.equal(questorOf('S0000001', 0, dict), 0, 'the story has no questor');
   assert.equal(questorOf('S0000001', PRINCE, dict), 0, "a prince's success raises some of the 22");
   assert.equal(questorOf('S0000001', MERCHANT, dict), 0, "a merchant's success raises the Fighters Guild, its ally");

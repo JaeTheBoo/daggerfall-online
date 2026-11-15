@@ -1452,7 +1452,7 @@
   {
     "name": "US-raid-given-twice",
     "file": "server/src/characterHome.js",
-    "old": "      if (this.raided.includes(key)) return { ok: true, again: true };\n",
+    "old": "      if (raidsGiven(h).includes(key)) return { ok: true, again: true };\n",
     "new": "",
     "tests": [
       "test/server/homeraid.test.js"
@@ -1461,8 +1461,8 @@
   {
     "name": "US-raid-given-page-held",
     "file": "server/src/characterHome.js",
-    "old": "      if (!groupHeld('guilds')) return { ok: true, page: true };\n      if (this.raided",
-    "new": "      if (this.raided",
+    "old": "      if (!groupHeld('guilds')) return { ok: true, page: true };\n      if (raidsGiven",
+    "new": "      if (raidsGiven",
     "tests": [
       "test/server/homeraid.test.js"
     ]
@@ -1699,6 +1699,260 @@
     "new": "",
     "tests": [
       "test/systems/guild/chap1_roll.test.js"
+    ]
+  },
+  {
+    "name": "US-join-hook-asks-invitation",
+    "file": "src/systems/guildHeld.js",
+    "old": "if (!asking(guild) || !isJoinableByApplication(guild)) return;",
+    "new": "if (!asking(guild)) return;",
+    "tests": [
+      "test/server/homeinitiation.test.js"
+    ]
+  },
+  {
+    "name": "US-initiation-steps-unread",
+    "file": "src/net/realm/questBook.js",
+    "old": "every((sym) => questStepsDone(take, sym, rooms))",
+    "new": "every(() => true)",
+    "tests": [
+      "test/server/homeinitiation.test.js"
+    ]
+  },
+  {
+    "name": "US-initiation-rejoins-member",
+    "file": "src/systems/guildActs.js",
+    "old": "  if (hasJoinedGroup(memberships, guild.guildGroup)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/server/homeinitiation.test.js"
+    ]
+  },
+  {
+    "name": "US-initiation-join-steps-undone",
+    "file": "server/src/homeQuests.js",
+    "old": "GUILD_INITIATIONS.includes(take.s) && (log || questStepsAllDone(take, rooms))",
+    "new": "GUILD_INITIATIONS.includes(take.s)",
+    "tests": [
+      "test/server/homeinitiation.test.js"
+    ]
+  },
+  {
+    "name": "US-initiation-join-any-script",
+    "file": "server/src/homeQuests.js",
+    "old": "m.ok === 1 && take && GUILD_INITIATIONS.includes(take.s) &&",
+    "new": "m.ok === 1 && take &&",
+    "tests": [
+      "test/server/homeinitiation.test.js"
+    ],
+    "equivalent": true,
+    "why": "the judge joins only the guild whose initiationQuest the script is (guildActs.js initiationJoined, pinned by its own test): the home asks it of any won quest to no effect"
+  },
+  {
+    "name": "US-standing-keeps-any-field",
+    "file": "src/net/realm/actKinds.js",
+    "old": "Object.keys(s).every((key) => key === 'factionRep' || key === 'guildMemberships') ? s : null",
+    "new": "true ? s : null",
+    "tests": [
+      "test/server/homeinitiation.test.js"
+    ]
+  },
+  {
+    "name": "US-hall-join-unresolved",
+    "file": "src/systems/guildActs.js",
+    "old": "resolveVariantGuild(factionDict), factionDict);\n    if (!guild || INVITATION_ONLY",
+    "new": "undefined, factionDict);\n    if (!guild || INVITATION_ONLY",
+    "tests": [
+      "test/server/homeguildhalls.test.js"
+    ]
+  },
+  {
+    "name": "US-hall-review-unresolved",
+    "file": "src/systems/guildActs.js",
+    "old": "resolveVariantGuild(factionDict), factionDict);\n    const store = guild ?",
+    "new": "undefined, factionDict);\n    const store = guild ?",
+    "tests": [
+      "test/server/homeguildhalls.test.js"
+    ]
+  },
+  {
+    "name": "US-questor-guild-list",
+    "file": "game-server/src/questorFaction.js",
+    "old": "guildGroupOfFaction(dict, id) === meta.group ? id : 0",
+    "new": "id",
+    "tests": [
+      "test/server/homequestor.test.js"
+    ]
+  },
+  {
+    "name": "US-questor-social-list",
+    "file": "game-server/src/questorFaction.js",
+    "old": "dict.get(id)?.sgroup === meta.group ? id : 0",
+    "new": "id",
+    "tests": [
+      "test/server/homequestor.test.js"
+    ]
+  },
+  {
+    "name": "US-questor-unlisted",
+    "file": "game-server/src/questorFaction.js",
+    "old": "return raisesHeld(dict, id) ? 0 : id;",
+    "new": "return id;",
+    "tests": [
+      "test/server/homequestor.test.js"
+    ]
+  },
+  {
+    "name": "US-take-keeps-page-faction",
+    "file": "server/src/characterHome.js",
+    "old": "f: minted.qf,",
+    "new": "f: m.f,",
+    "tests": [
+      "test/server/homequestor.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-record-unread",
+    "file": "src/net/realm/heldClock.js",
+    "old": "if (rd.length) /** @type {any} */ (out).rd = rd;",
+    "new": "if (rd.length) void rd;",
+    "tests": [
+      "test/server/homeraidkept.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-record-unwritten",
+    "file": "server/src/characterHome.js",
+    "old": "h.heldClock = clockRaided(h.heldClock, key);",
+    "new": "void key;",
+    "tests": [
+      "test/server/homeraidkept.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-owed-never-cleared",
+    "file": "server/src/raidRegard.js",
+    "old": "led.ho = (led.ho ?? []).filter((/** @type {string} */ x) => x !== ci);",
+    "new": "led.ho = led.ho ?? [];",
+    "tests": [
+      "test/server/homeraidkept.test.js"
+    ]
+  },
+  {
+    "name": "US-raid-owed-uncleansed",
+    "file": "server/src/raidRegard.js",
+    "old": "if (!led?.cl || !Array.isArray(led.ho)",
+    "new": "if (!Array.isArray(led?.ho)",
+    "tests": [
+      "test/server/homeraidkept.test.js"
+    ]
+  },
+  {
+    "name": "US-pocket-mark-twice",
+    "file": "server/src/homePocket.js",
+    "old": "    if (!freshMark(h, m.m)) return no('again');\n",
+    "new": "",
+    "tests": [
+      "test/server/homepocket.test.js"
+    ]
+  },
+  {
+    "name": "US-pocket-skills-unread",
+    "file": "server/src/homePocket.js",
+    "old": "=== 'off' || !theftJudged()) return no('off');",
+    "new": "=== 'off') return no('off');",
+    "tests": [
+      "test/server/homepocket.test.js"
+    ]
+  },
+  {
+    "name": "US-pocket-no-seat",
+    "file": "server/src/homePocket.js",
+    "old": "    if (!seatFor(o.rooms ?? [], 'any')) return no('seat');\n",
+    "new": "",
+    "tests": [
+      "test/server/homepocket.test.js"
+    ]
+  },
+  {
+    "name": "US-pocket-coin-unpaid",
+    "file": "server/src/homePocket.js",
+    "old": "if (paid) o.pc += r.g;",
+    "new": "if (!paid) o.pc += r.g;",
+    "tests": [
+      "test/server/homepocket.test.js"
+    ]
+  },
+  {
+    "name": "US-pocket-use-untallied",
+    "file": "server/src/homePocket.js",
+    "old": "const credited = judgedCredit(home, h, { [SKILLS.Pickpocket]: 1 });",
+    "new": "const credited = null;",
+    "tests": [
+      "test/server/homepocket.test.js"
+    ]
+  },
+  {
+    "name": "US-pocket-crime-unkept",
+    "file": "server/src/homePocket.js",
+    "old": "if (!r.ok && m.lv === undefined && lawCrimeAt(",
+    "new": "if (r.ok && m.lv === undefined && lawCrimeAt(",
+    "tests": [
+      "test/server/homepocket.test.js"
+    ]
+  },
+  {
+    "name": "US-pocket-foe-crime",
+    "file": "server/src/homePocket.js",
+    "old": "!r.ok && m.lv === undefined &&",
+    "new": "!r.ok &&",
+    "tests": [
+      "test/server/homepocket.test.js"
+    ]
+  },
+  {
+    "name": "US-pocket-level-term",
+    "file": "src/net/realm/pocketLaw.js",
+    "old": "(lv == null ? 0 : 5 * (level - lv))",
+    "new": "0",
+    "tests": [
+      "test/server/homepocket.test.js"
+    ]
+  },
+  {
+    "name": "US-pocket-nothing-arm",
+    "file": "src/net/realm/pocketLaw.js",
+    "old": "< POCKET_NOTHING) return { ok: true, g: 0 };",
+    "new": "< 0) return { ok: true, g: 0 };",
+    "tests": [
+      "test/server/homepocket.test.js"
+    ]
+  },
+  {
+    "name": "US-pocket-frame-level",
+    "file": "src/net/realm/pocketLaw.js",
+    "old": "m.lv >= 1 && m.lv <= FOE_LEVEL_MAX",
+    "new": "m.lv >= 0",
+    "tests": [
+      "test/server/homepocket.test.js"
+    ]
+  },
+  {
+    "name": "US-pocket-page-rolls-own",
+    "file": "src/player/mobileEnemyActivate.js",
+    "old": "if (pocketHeld()) {",
+    "new": "if (false) {",
+    "tests": [
+      "test/systems/pockethome.test.js"
+    ]
+  },
+  {
+    "name": "US-pocket-foe-level-unnamed",
+    "file": "src/systems/pocketHome.js",
+    "old": "session.pocket(markOf(foe ?? person), lv)",
+    "new": "session.pocket(markOf(foe ?? person), undefined)",
+    "tests": [
+      "test/systems/pockethome.test.js"
     ]
   }
 ]

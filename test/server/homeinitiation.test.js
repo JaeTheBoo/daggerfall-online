@@ -22,6 +22,8 @@ import { GUILD_INITIATIONS, questStepsAllDone } from '../../src/net/realm/questB
 import { questBookHeld } from '../../server/src/homeQuests.js';
 import { judgePlaceFiles } from '../../game-server/src/judgePlaces.js';
 import { ensureFactionRep } from '../../src/systems/faction/factionRep.js';
+import { initiationJoined } from '../../src/systems/guildActs.js';
+import { actSetOf, STANDING_KIND } from '../../src/net/realm/actKinds.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -147,6 +149,24 @@ test("cheats: the hall asked for either guild, an end with no take, with the ste
   await X.home._seat(HALL, true);
   await X.quest({ k: 'end', s: 'M0B00Y16', ok: 1 });
   assert.deepEqual(X.kept().guildMemberships?.mortal ?? {}, {}, 'another quest joins nothing');
+});
+
+test("the judge's join: an initiation's script joins its guild at rank 0 once; a member keeps the rank held, and another script joins nothing (mutants: a member joined again)", { skip }, () => {
+  const e = /** @type {any} */ (Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), sheet()));
+  assert.equal(initiationJoined(e, 'M0B00Y16'), false, 'no guild of invitation is joined by it');
+  assert.equal(initiationJoined(e, TG.initiationQuest), true);
+  assert.equal(e.guildMemberships.mortal[TG.guildGroup]?.rank, 0);
+  e.guildMemberships.mortal[TG.guildGroup].rank = 5;
+  assert.equal(initiationJoined(e, TG.initiationQuest), false, 'a member ends it again');
+  assert.equal(e.guildMemberships.mortal[TG.guildGroup].rank, 5);
+});
+
+test("a standing answer the guilds' join gives keeps the faction store and the memberships, and nothing beside them (mutants: any field kept)", (t) => {
+  t.after(() => holdGroups([]));
+  holdGroups(['guilds']);
+  const set = { factionRep: { ids: [41], rep: [3] }, guildMemberships: { mortal: {}, vampire: {} } };
+  assert.ok(actSetOf(STANDING_KIND, set), 'the join');
+  assert.equal(actSetOf(STANDING_KIND, { ...set, level: 6 }), null, 'a level beside them');
 });
 
 test("where the page holds the guilds the home joins nothing and tells nothing: the page's own join stands (mutants: the hold not read)", { skip }, async (t) => {
