@@ -23346,7 +23346,8 @@
  "twinmarch": {
   "0b7797388405": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "sword_steel"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23716,7 +23717,6 @@
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
-   "sword_steel",
    "sword_steel_l",
    "tall_boots",
    "thigh_plates",
@@ -24117,7 +24117,6 @@
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
-   "sword_steel",
    "sword_steel_l",
    "tall_boots",
    "thigh_plates",
@@ -24150,13 +24149,16 @@
   ],
   "ea21ae12d7ba": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "sword_steel"
   ]
  },
  "vault": {
   "91eb88113a05": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "sheath_crossbow_elven",
+   "sheath_thunderlock_gilded"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24446,7 +24448,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -24509,7 +24510,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -24947,7 +24947,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -25010,7 +25009,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -25086,7 +25084,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -25128,7 +25125,10 @@
   ],
   "f0aaa5871baf": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "sheath_crossbow_elven",
+   "sheath_thunderlock_gilded",
+   "sword_steel"
   ]
  },
  "walk_bow": {
@@ -25409,7 +25409,6 @@
    "sandals",
    "sash",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -25535,13 +25534,15 @@
   ],
   "e61815c64dc6": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "sheath_crossbow_elven"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "staff_iron"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25812,7 +25813,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -26203,7 +26203,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -26225,7 +26224,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "thunderlock",
@@ -26269,7 +26267,9 @@
   ],
   "cc97d6d9a937": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "staff_iron",
+   "sword_steel"
   ]
  },
  "warcry_bow": {
@@ -26886,7 +26886,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -26936,7 +26935,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -27032,7 +27030,9 @@
   ],
   "f8e80bbf79ef": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "sheath_crossbow_elven",
+   "sheath_thunderlock_gilded"
   ]
  }
 }
