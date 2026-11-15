@@ -72,6 +72,7 @@ import {
 import { isWagonKitItem, isDwarvenOilItem, UPKEEP_ITEM } from './upkeepItemRows.js';
 import { registerItemUseHandler } from '../item/itemTemplates.js';
 import { HORSE_MODE, WAGON_MODE, TRANSPORT } from '../horse/horseCartLaw.js';
+import { mendTold } from '../mendTold.js'; // the kit's mend told to the home, so the wagon's rise is its
 
 /** A breath under this share shows short on the HUD. */
 export const BREATH_LOW = 0.25;
@@ -590,6 +591,7 @@ export function createUpkeep({
       if (!kit) return { ok: false, text: 'You have no Wagon Repair Kit. A Wagon Yard sells them.' };
       const r = kitMendWagon(w);
       if (!r.ok) return r;
+      mendTold(kit, [w]);
       if ((kit.stackCount ?? 1) > 1) kit.stackCount--;
       else list.splice(list.indexOf(kit), 1);
       pass(60);

@@ -50,6 +50,7 @@ import { isBedroll, isEmberJar, isFirewood, spendCharge, REST_ITEM_TEXT, FIREWOO
 import { REST_KIND } from '../systems/survival/rest.js';   // AUDIT SURV-TIERS (the third pass): a camp's rest tends its tent's fire
 import { hearthNear, hearthAabb } from '../systems/survival/hearth.js';   // HEARTH1: the world's own fires answer the same question this pool does
 import { adoptLight } from '../render/lightId.js';   // LIGHT-ID: a camp's fire named by its camp
+import { mendTold } from '../systems/mendTold.js';   // a stick fed to a kit told to the home, so the kit's rise is its
 import { hasBag } from '../net/bagLaw.js';   // FB1020c BAG-COOK: the Materials Bag's raw food at the fire
 
 /** The light hangs this far over the flame's base. */
@@ -348,6 +349,7 @@ export function createCamps({
     }
     if (packed) {
       packed.currentCondition = Math.min(capOf(packed), (packed.currentCondition ?? 0) + FIREWOOD_NIGHTS);
+      mendTold(item, [packed]);
       take();
       say(REST_ITEM_TEXT.firewoodFed(packed.currentCondition));
       return true;

@@ -58,6 +58,8 @@ import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { arrivalsLaid } from './homeArrivals.js';
 import { claimsProved, packProved, proofAtOf } from './homeProofs.js';
 import { handOverModeOf, handOverSaid, pileUnproved, goldTotalOf } from '../../src/net/realm/handOverLaw.js';
+import { madeWorn } from '../../src/net/realm/madeGrant.js';
+import { mendCaused, ringMended, ringWorn } from '../../src/net/realm/mendLaw.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals, questKillsSeen } from './homeQuests.js';
 import { questStanding } from './homeQuests.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
@@ -1070,6 +1072,9 @@ export class Character {
           const used = offered.ok ? bandageUsed(book, o, hands) : null;
           if (used) book = used.book;
           if (used) bandaged += used.n;
+          // a piece used up to mend others: gone for nowhere, and each it mended may rise once (mendLaw.js)
+          const mend = offered.ok && !used ? mendCaused(book, o, hands) : null;
+          if (mend) book = mend;
           const sold = offered.ok && o.sold === 1 ? soldPiece(o, hands, lawfulItem) : null;
           if (!sold || !giveVerdict(book, sold.give).ok) continue;
           book = giveVerdict(book, sold.give).book;
@@ -1202,6 +1207,8 @@ export class Character {
         const proved = proofs.powered.has(u.i);
         const v = nay ? { book, ok: false, why: nay } : powerVerdict(book, mine, u.it, { lawful: lawfulItem, log: log || proved });
         book = v.book;
+        // a temper the service made keeps the piece's share of wear: the wear it rose to is the temper's (madeGrant.js)
+        if (proved && v.ok && u.k === 'made') book = madeWorn(book, mine, u.it, m.n ?? 0);
         if (nay) spoke.push(`power ${nay}`);
         if (v.why && !nay && !(proved && v.ok)) {
           flags = flagsWith(flags, v.ok ? 'log-item-power' : `item-${v.why}`);
@@ -1214,7 +1221,10 @@ export class Character {
       // the wear of held pieces as the page has it now: kept in the book until a fold lays it on the save
       const wears = [];
       let rose = 0;
+      // a worn piece that repairs objects mends the rest with no word (mendLaw.js)
+      const ring = ringWorn(held.by);
       for (const w of m.ws ?? []) {
+        book = ringMended(book, ring, held.by.get(w[0]) ?? this.arrived.get(w[0]) ?? null, w);
         const v = wearVerdict(book, held.by.get(w[0]) ?? this.arrived.get(w[0]) ?? null, w, m.n ?? 0, { log });
         book = v.book;
         if (!v.why && v.have === undefined) continue;
@@ -2449,6 +2459,9 @@ export class Character {
         // a repair the judge priced is a mend paid: each piece it named may rise to its whole once (pieceBook.js)
         if (m.k === 'repair') this._pieceBookSet(h, mendsPaid(this._pieceBook(h), save, m.a.u));
         if (m.k === 'repair') next.held = h.heldClock;
+        // the Wagon Yard's mend the judge priced, as a repair's: the wagon may rise to its whole once
+        if (m.k === 'wagonMend') this._pieceBookSet(h, mendsPaid(this._pieceBook(h), save, [m.a.u]));
+        if (m.k === 'wagonMend') next.held = h.heldClock;
         // a journey's minutes pass on the held clock, as the trip's days pass on the traveller's own; it is kept as the
         // last journey, which a failed arrival asks back
         if (m.k === 'journey' && Number.isSafeInteger(r.hm)) next.held = h.heldClock = heldJourneyKept(heldJourneyed(next.held, /** @type {number} */ (r.hm)), m.a.i, gold, /** @type {number} */ (r.hm), String(job.at), Date.now());

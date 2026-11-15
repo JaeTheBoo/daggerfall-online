@@ -86,6 +86,8 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     // the hall's Join asked its own test already, and its review ran its own
     guildJoin: () => null,
     guildReview: () => null,
+    // the yard asked its own price and checked the purse already
+    wagonMend: () => null,
   })
 );
 

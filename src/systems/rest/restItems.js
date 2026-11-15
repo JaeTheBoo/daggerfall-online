@@ -41,6 +41,7 @@ import {
   REST_ITEM,
   REST_ITEM_GROUP,
   BEDROLL_NIGHTS,
+  FIREWOOD_NIGHTS,
   CANDLE_USES,
   SALTS_USES,
   REST_ITEM_ROWS,
@@ -73,7 +74,7 @@ export const restItemsAvailable = (online = isOnlinePage()) => (online ? restIte
 
 export const BEDROLL_CHANNEL_SECONDS = 10;
 export const EMBER_JAR_MINUTES = 180;
-export const FIREWOOD_NIGHTS = 3;
+export { FIREWOOD_NIGHTS };
 export const TONIC_FATIGUE = 0.4;
 export const TONIC_SLEEP_HOURS = 4;
 export const CANDLE_MAGICKA = 0.5;

@@ -90,6 +90,11 @@ free station's work names its room, and the service makes it free only where its
 service answers `reload`, and nothing is made or paid. Offline, or against a service from before vouchers (its state
 has no `stations`), the page pays the fee itself on the work's answer.
 
+**What a work puts in the pack is the service's.** A brew, a withdrawal, a carried harvest, a temper and a reforge
+answer a word the service signs over what it made (`mw`, `server-account/src/madeWords.js`); a crafted piece's
+record is its word. The page sends the word to the home with the goods (`src/systems/madeWords.js`), and the home
+takes in only what it names, once (`11-Multiplayer/Server-Character.md`). A work asked again answers the same word.
+
 **Crafting.** The station lists patterns (Longsword, Cuirass, Ring...) and the player picks the material from what is
 held. If an input is missing, the station plans the refining chain from what is held and runs those works first
 (`chainPlan`), never down a tier. A craft rolls a quality (Crude, Standard, Fine, Superior, Masterwork) by the margin of
@@ -187,6 +192,8 @@ This is a departure.
 - `server-account/src/professions.js`, `server-account/src/market.js`, `server-account/src/marks.js` - the service
 - `src/net/stationLaw.js`, `server/src/stationActs.js`, `server-account/src/stationVouchers.js`,
   `src/scenes/stationFeeHost.js` - a station's fee, its voucher and its refund
+- `server-account/src/madeWords.js`, `src/net/realm/madeGrant.js`, `server/src/homeMade.js`,
+  `src/systems/madeWords.js`, `test/server/charhome_made.test.js` - the service's word on what a work made
 - `test/net/stationlaw.test.js`, `test/server/charhome_stations.test.js`, `test/server/pr7b_stations_service.test.js`,
   `test/scenes/stationfees.test.js` - the fee law, the home's fee, the service's voucher, the page
 - `test/net/prof1_service.test.js` .. `test/net/prof12_service.test.js` - each profession's law and service

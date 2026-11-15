@@ -640,8 +640,24 @@ parts that share the price by their cost (`src/systems/counterServiceAsk.js`), a
 the piece book (`rp`) with its whole. The piece's next rise to that whole is the act's own: no rule speaks, and the
 home keeps it even where it holds the item rules. A second rise is no mend paid. Where the home holds every skill, a
 piece left at a counter (`repairData`) rises by that act alone. A rise no act paid for is refused, with the home's
-wear sent back, even where the home only watches the rest of the wear. Other mends, such as a kit, Repairs Objects,
-a Varla Stone, lamp oil or firewood, still follow the wear law of the claims setting.
+wear sent back, even where the home only watches the rest of the wear.
+
+**A mend in the field** (`src/net/realm/mendLaw.js`). A piece used up to mend others is told at once as an offer of
+that piece with `used` 1 and `on`, the pieces it mended (`src/systems/mendTold.js`, the pack watch's `packMended`).
+The home gives the used piece up for nowhere and writes each named piece in `rp`, with the most its cause mends it
+to from the wear the home holds. A repair kit gives its step to one weapon or armour piece, never past its ceiling.
+Lamp oil gives one bottle's fill to a lantern, and firewood three nights to a Campfire. A Wagon Repair Kit gives a
+quarter of the wagon, to 60%. A Varla Stone makes every enchanted piece named whole. A kit not held, used twice or
+named to two pieces mends nothing.
+
+**Repairs Objects.** While the held save wears an unbroken piece that repairs objects, a rise of any piece its tick
+may mend is the ring's, to whole. The tick runs through rests, so it is not paced.
+
+**The Wagon Yard's mend** (`src/systems/wagon/wagonMendAct.js`, `wagonMend`). Where the home holds the purse (claims
+`on` or `log`), the yard's wright is a money act asked in a town. `u` names a wagon in the held pack that is short of
+whole, and `g` is the price. The judge refuses a price under the wright's own for that wagon at the yard (`mendPrice`),
+which reads the wagon alone. It takes the price from the held gold, and the home writes the wagon in `rp` at its whole,
+as a counter's repair. The page mends the wagon as the act's half (`src/systems/wagon/yardMend.js`).
 
 **The page** (`src/systems/serviceAsk.js`, `src/scenes/summonAsk.js`). Online the summoning, donation and tavern
 windows ask the act and pay nothing themselves. The window says "Asking the realm..." and then the realm's answer.
@@ -1036,10 +1052,24 @@ seconds, the rooms it sits in, the claims setting, the save the home holds (`sav
 the page, a host gives gold its proof with `gainTold(entity, c, { kind, key, pf })`. It gives a piece its proof with
 `proofTold(piece, kind, pf)` (`src/systems/proofTold.js`) as the piece goes into the lists, and the pack watch sends it.
 
+**Made goods** (`made`, `server/src/homeMade.js`). What the account service makes for the character is proved by
+the service's own signed words (`src/net/realm/madeGrant.js`). A crafted piece's product record is its word. A brew,
+a withdrawal from the Stores, a carried harvest, a temper and a reforge answer `mw`, a word the service signs over
+the work, its goods and the work's time. The page tells the goods, or the changed piece, under kind `made` with the
+words as `pf: { mg }` (`src/systems/madeWords.js`). The prover verifies each word with the service's key, holds it
+to this character, has the judge mint what it names (`game-server/src/madeMints.js`), and matches the piece by its
+print or the stack by its kind and count.
+
+**A made good once.** Each good of a word is spent once, in the prover's own book (`madeBook.js`, the 96 newest).
+One let go raises a floor to its word's time, and a work asked again answers the same word with the same time. A
+change the prover proved goes in the next frame, with the wear it left: a temper keeps the share of wear the piece
+had (`madeWorn`), so that rise is no mend.
+
 | Line | When |
 | --- | --- |
 | `gains: <id> <mode> paid N: <rules>` | A frame in which a rule spoke. |
 | `gains: <id> prover failed: <why>` | A prover threw: the thing is judged as before. |
+| `gains: <id> <mode> pieces: made <why>` | A made word refused: `forged`, `foreign`, `unlike`, `stale` or `spent`. |
 
 ## Pieces
 
