@@ -25270,7 +25270,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -25366,7 +25365,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -25535,12 +25533,16 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
-   "face"
+   "face",
+   "formal_eodoric_drape",
+   "mage_loincloth_drape"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
    "face",
+   "formal_eodoric_drape",
+   "mage_loincloth_drape",
    "staff_orcish"
   ],
   "eb540caaaabf": [
@@ -25655,7 +25657,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -25751,7 +25752,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -25997,7 +25997,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -26103,7 +26102,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -26268,13 +26266,17 @@
   ],
   "cc97d6d9a937": [
    "face",
+   "formal_eodoric_drape",
+   "mage_loincloth_drape",
    "staff_orcish",
    "sword_daedric"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
-   "face"
+   "face",
+   "formal_eodoric_drape",
+   "mage_loincloth_drape"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26414,7 +26416,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -26510,7 +26511,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -26722,7 +26722,6 @@
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
-   "formal_eodoric_drape",
    "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
@@ -26818,7 +26817,6 @@
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
-   "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
    "mage_robes_drape",
@@ -27032,6 +27030,8 @@
   ],
   "f8e80bbf79ef": [
    "face",
+   "formal_eodoric_drape",
+   "mage_loincloth_drape",
    "sheath_crossbow_steel_round"
   ]
  }
