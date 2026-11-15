@@ -14443,7 +14443,6 @@
  },
  "juggle": {
   "cc757378217a": [
-   "belt",
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
@@ -14484,10 +14483,15 @@
    "tights",
    "vest"
   ],
-  "dbfe10da5e71": []
+  "dbfe10da5e71": [
+   "belt"
+  ]
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "belt",
+   "challenger_straps"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14505,7 +14509,6 @@
    "axe_silver",
    "axe_steel",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -14545,7 +14548,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
@@ -15057,7 +15059,6 @@
  },
  "kneel": {
   "e72cb15ce9af": [
-   "belt",
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
@@ -15097,12 +15098,15 @@
    "tights",
    "vest"
   ],
-  "fac77681811a": []
+  "fac77681811a": [
+   "belt"
+  ]
  },
  "lean_cane": {
-  "0bbe3e9b965e": [],
+  "0bbe3e9b965e": [
+   "belt"
+  ],
   "be63c05ff1ac": [
-   "belt",
    "boots",
    "boots_laced",
    "casual_cloak_hooded_drape",
@@ -15148,14 +15152,16 @@
   "138b8d4a9a80": []
  },
  "mantle": {
-  "550cfaf8ba65": [],
+  "550cfaf8ba65": [
+   "belt",
+   "challenger_straps"
+  ],
   "a803ad28321b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
    "back_plate",
-   "belt",
    "bodice",
    "boots",
    "boots_adamantium",
@@ -15195,7 +15201,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif_neck",
    "cuffed_boots",
