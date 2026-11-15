@@ -334,7 +334,9 @@
   ]
  },
  "play_lute": {
-  "a44a9b3495c7": [],
+  "a44a9b3495c7": [
+   "lute"
+  ],
   "b21cad542174": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -348,7 +350,6 @@
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
-   "lute",
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",

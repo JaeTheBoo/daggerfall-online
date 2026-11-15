@@ -115,14 +115,15 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_bottle",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",
    "tall_boots",
    "vest"
   ],
-  "d8974a9ed18d": []
+  "d8974a9ed18d": [
+   "prop_bottle"
+  ]
  },
  "gesture": {
   "0b5e785ec06e": [],

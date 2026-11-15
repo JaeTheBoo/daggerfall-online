@@ -76545,7 +76545,7 @@
      "death": {
       "cell": [
        219,
-       123
+       126
       ],
       "frames": 6,
       "root": [
@@ -76556,7 +76556,7 @@
      "fallen": {
       "cell": [
        219,
-       40
+       43
       ],
       "frames": 1,
       "root": [
@@ -76577,7 +76577,7 @@
      },
      "hang": {
       "cell": [
-       54,
+       56,
        138
       ],
       "frames": 1,
@@ -92620,12 +92620,12 @@
      },
      "jump": {
       "cell": [
-       212,
+       207,
        116
       ],
       "frames": 3,
       "root": [
-       106,
+       104,
        113
       ]
      },
@@ -97327,13 +97327,13 @@
      },
      "jump": {
       "cell": [
-       196,
-       134
+       184,
+       116
       ],
       "frames": 3,
       "root": [
-       98,
-       131
+       92,
+       113
       ]
      },
      "parry": {
@@ -119263,14 +119263,19 @@
     ],
     "sheath_bow_short_mithril": [
      "walk",
-     "idle",
      "hurt",
+     "idle",
      "spell",
      "death",
      "fallen",
      "horseidle",
      "horsewalk",
      "horsegallop",
+     "gunrun",
+     "pistolrun",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -119279,12 +119284,7 @@
      "climb",
      "mantle",
      "vault",
-     "run",
-     "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "cast"
     ],
     "sheath_bow_short_orcish": [
      "walk",
@@ -121494,12 +121494,12 @@
      "run"
     ],
     "shield_buckler_iron": [
+     "death",
+     "fallen",
      "guard",
      "march",
      "slash",
      "block",
-     "death",
-     "fallen",
      "run"
     ],
     "shield_buckler_mithril": [
@@ -127165,10 +127165,10 @@
      "thrust",
      "chop",
      "swing2h",
+     "run",
      "crouch_idle",
      "crouch_walk",
-     "jump",
-     "run"
+     "jump"
     ],
     "warhammer_daedric": [
      "walk",
