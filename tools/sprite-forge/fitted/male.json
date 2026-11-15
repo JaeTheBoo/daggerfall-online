@@ -94,7 +94,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -397,6 +396,7 @@
   "cb53813e096b": [
    "axe",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes",
@@ -488,7 +488,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -707,6 +706,7 @@
   ],
   "8475f7f25435": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -715,6 +715,7 @@
  "attack_sword": {
   "e61effc2884e": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "shirt_short_round",
@@ -814,7 +815,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -1223,7 +1223,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -1508,6 +1507,7 @@
   ],
   "a5001c3ffbd0": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "shirt_short_round",
@@ -1518,6 +1518,7 @@
   "4b0e95192224": [
    "bow_long_silver",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes",
@@ -1633,7 +1634,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -1906,6 +1906,7 @@
  "braceready": {
   "45b69af8335c": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -1994,7 +1995,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -2234,6 +2234,7 @@
  "bracerun": {
   "57a236e1cfc3": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "sheath_crossbow_dwarven_round",
    "shirt_short_round",
@@ -2324,7 +2325,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -2684,6 +2684,7 @@
  "braceshot": {
   "09ac727a4bf1": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -2772,7 +2773,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -3094,7 +3094,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -3332,6 +3331,7 @@
   ],
   "885aa121e547": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -3341,6 +3341,7 @@
   "4ca54fa9870f": [
    "axe",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "shirt_short_round",
@@ -3450,7 +3451,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -3860,7 +3860,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -4070,6 +4069,7 @@
   "8489418765b8": [
    "bow_long_silver",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -4120,6 +4120,7 @@
  "cast": {
   "29446f8315d4": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "sheath_crossbow_dwarven_round",
    "shirt_short_round",
@@ -4210,7 +4211,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -4712,7 +4712,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -5014,6 +5013,7 @@
   "c12ecafe74cc": [
    "axe",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "shirt_short_round",
@@ -5105,7 +5105,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -5458,6 +5457,7 @@
   ],
   "d11249bc916c": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "sheath_crossbow_dwarven_round",
    "shirt_short_round",
@@ -5583,7 +5583,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -6023,6 +6022,7 @@
   "5088905a12a6": [
    "axe",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "sheath_crossbow_dwarven_round",
@@ -6036,6 +6036,7 @@
   "904ebb38b668": [
    "axe",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "sheath_crossbow_dwarven_round",
@@ -6158,7 +6159,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -6767,7 +6767,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -7235,6 +7234,7 @@
    "axe",
    "bow_long_silver",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "sheath_crossbow_dwarven_round",
@@ -7290,6 +7290,7 @@
    "axe",
    "bow_long_silver",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "sheath_crossbow_dwarven_round",
@@ -7426,7 +7427,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -8027,7 +8027,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -8313,6 +8312,7 @@
   ],
   "af84c8638649": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "shirt_short_round",
@@ -8322,6 +8322,7 @@
  "gunready": {
   "21f1433630e6": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -8410,7 +8411,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -8622,6 +8622,7 @@
  "gunreload": {
   "20c6b6b4d6f8": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -8710,7 +8711,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -9004,7 +9004,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -9334,6 +9333,7 @@
   ],
   "f60ba0107871": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "sheath_crossbow_dwarven_round",
    "shirt_short_round",
@@ -9426,7 +9426,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -9636,6 +9635,7 @@
   ],
   "72d1b26b5cd3": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -9726,7 +9726,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -9936,6 +9935,7 @@
   ],
   "582e054ad6dc": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -9944,6 +9944,7 @@
  "hang": {
   "0a596047685f": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "sheath_crossbow_dwarven_round",
    "shirt_short_round",
@@ -10034,7 +10035,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -10431,6 +10431,7 @@
  "horsegallop": {
   "312691a9d61e": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "sheath_crossbow_dwarven_round",
    "shirt_short_round",
@@ -10521,7 +10522,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -10951,7 +10951,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -11297,6 +11296,7 @@
   ],
   "203178d76e23": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "sheath_crossbow_dwarven_round",
    "shirt_short_round",
@@ -11389,7 +11389,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -11735,6 +11734,7 @@
   ],
   "ab1365579849": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "sheath_crossbow_dwarven_round",
    "shirt_short_round",
@@ -11746,6 +11746,7 @@
   "980b5b2ee452": [
    "axe",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "sheath_crossbow_dwarven_round",
@@ -11857,7 +11858,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -12272,6 +12272,7 @@
   "2b3ab81cf6d4": [
    "bow_long_silver",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes",
@@ -12386,7 +12387,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -12672,6 +12672,7 @@
  "hurt_staff": {
   "537db983e46c": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -12760,7 +12761,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -12982,6 +12982,7 @@
   "87e1f6bba91c": [
    "axe",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "sheath_crossbow_dwarven_round",
@@ -13093,7 +13094,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -13609,7 +13609,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -13894,6 +13893,7 @@
   "ce2e2d8384a1": [
    "bow_long_silver",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes",
@@ -13985,7 +13985,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -14204,6 +14203,7 @@
   ],
   "8579bc792d24": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -14366,7 +14366,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -14806,6 +14805,7 @@
   "d5223caf139a": [
    "axe",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "sheath_crossbow_dwarven_round",
@@ -14986,7 +14986,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -15339,6 +15338,7 @@
   ],
   "69c8e4d03a68": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "sheath_crossbow_dwarven_round",
    "shirt_short_round",
@@ -15441,7 +15441,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -15727,6 +15726,7 @@
   ],
   "a6cc1b050d80": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "shirt_short_round",
@@ -15737,6 +15737,7 @@
   "2de141161334": [
    "axe",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "shirt_short_round",
@@ -15846,7 +15847,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -16150,6 +16150,7 @@
   "b3c4e9347098": [
    "bow_long_silver",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -16263,7 +16264,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -16474,6 +16474,7 @@
  "pistolready": {
   "1d545656b352": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes",
@@ -16563,7 +16564,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -16850,6 +16850,7 @@
  "pistolreload": {
   "6d0472c32d03": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes",
@@ -16939,7 +16940,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -17308,7 +17308,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -17664,6 +17663,7 @@
   ],
   "c20c7171abef": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "sheath_crossbow_dwarven_round",
    "shirt_short_round",
@@ -17756,7 +17756,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -18041,6 +18040,7 @@
   ],
   "76f53b9b1836": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes",
@@ -18050,6 +18050,7 @@
  "pistolwalk": {
   "35fb4c6f8696": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes",
@@ -18139,7 +18140,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -18426,6 +18426,7 @@
  "play_flute": {
   "038105065a7c": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -18514,7 +18515,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -18807,7 +18807,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -19016,6 +19015,7 @@
   ],
   "be984b07b23c": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -19106,7 +19106,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -19315,6 +19314,7 @@
   ],
   "ef27fd77abbb": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -19405,7 +19405,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -19614,6 +19613,7 @@
   ],
   "d6e9bcf6edb6": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "shirt_short_round",
    "shoes"
@@ -19775,7 +19775,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -20259,6 +20258,7 @@
   "4bc9bdd78e84": [
    "axe",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "sheath_crossbow_dwarven_round",
@@ -20274,6 +20274,7 @@
  "shimmy": {
   "7b84cc294ea3": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "sheath_crossbow_dwarven_round",
    "shirt_short_round",
@@ -20364,7 +20365,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -20725,6 +20725,7 @@
  "slash": {
   "0cbd10c22e0a": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "shirt_short_round",
@@ -20824,7 +20825,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -21257,7 +21257,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -21680,6 +21679,7 @@
   "c318dd7d1e8c": [
    "axe",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "sheath_crossbow_dwarven_round",
@@ -21734,6 +21734,7 @@
   "89df409f8c6f": [
    "axe",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "shirt_short_round",
@@ -21843,7 +21844,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -22147,6 +22147,7 @@
   "88277e6e9dec": [
    "axe",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "shirt_short_round",
@@ -22256,7 +22257,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -22565,6 +22565,7 @@
  "twinguard": {
   "6af05c73da28": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "shirt_short_round",
@@ -22675,7 +22676,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -22964,6 +22964,7 @@
  "twinmarch": {
   "45ef831691d3": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "shirt_short_round",
@@ -23074,7 +23075,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -23363,6 +23363,7 @@
  "twinslash": {
   "2b811a952727": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "shirt_short_round",
@@ -23473,7 +23474,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -23762,6 +23762,7 @@
  "vault": {
   "29441398ea80": [
    "eodoric_drape",
+   "face_chain",
    "hood",
    "sheath_crossbow_dwarven_round",
    "shirt_short_round",
@@ -23852,7 +23853,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -24208,6 +24208,7 @@
   "609d37c2adb9": [
    "axe",
    "eodoric_drape",
+   "face_chain",
    "hood",
    "mace_adamantium",
    "sheath_crossbow_dwarven_round",
@@ -24319,7 +24320,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -24728,6 +24728,7 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "bow_long_silver",
+   "face_chain",
    "hood",
    "slung_shield_kite_plain"
   ],
@@ -24841,7 +24842,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -25128,6 +25128,7 @@
  },
  "walk_staff": {
   "3fd93f1d2e62": [
+   "face_chain",
    "hood"
   ],
   "63302d6fd213": [
@@ -25215,7 +25216,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -25438,6 +25438,7 @@
  "warcry": {
   "0ab63d1e110b": [
    "axe",
+   "face_chain",
    "hood",
    "mace_adamantium"
   ],
@@ -25546,7 +25547,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -25959,7 +25959,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
@@ -26170,11 +26169,13 @@
   ],
   "b763902ca1ec": [
    "bow_long_silver",
+   "face_chain",
    "hood"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "face_chain",
    "hood",
    "sheath_crossbow_dwarven_round",
    "slung_shield_kite_plain"
@@ -26270,7 +26271,6 @@
    "face_adamantium",
    "face_argonian",
    "face_brotherhood",
-   "face_chain",
    "face_daedric",
    "face_dwarven",
    "face_ebony",
