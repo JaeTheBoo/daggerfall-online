@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Collider } from '../../../src/player/collider.js';
-import { colliderFireProbe } from '../../../src/world/dungeon/dungeonFires.js';
 import {
   DRESS,
   DRESS_ARCHIVES,
@@ -57,14 +56,14 @@ test('the dressing set: the dungeon\'s own standing scenery - no light, person, 
   assert.equal(isDressFlat(FLATS[4]), false, 'a flat that acts');
   assert.equal(isDressFlat(FLATS[5]), false, 'a person');
   assert.equal(isDressFlat(FLATS[6]), false, 'a container');
-  const probe = colliderDressProbe(room(), colliderFireProbe(room()).floor);
+  const probe = colliderDressProbe(room());
   const palette = dressPalette([block()], probe.gap);
   assert.deepEqual(palette, [{ archive: 206, record: 3, n: 2 }], 'the chain hangs, so it stays where it hung');
 });
 
 test('a spot: on a flat dry floor, against a wall with the way past it open, clear of doors, markers, flats, movers and fires', () => {
   const c = room();
-  const probe = colliderDressProbe(c, colliderFireProbe(c).floor);
+  const probe = colliderDressProbe(c);
   const at = (x, z) => [x, 0, z];
   assert.deepEqual(dressSpot(at(3, 8), { probe }), [3, 0, 8], 'a metre from the west wall');
   assert.equal(dressSpot(at(8, 8), { probe }), null, 'the middle of the room: no wall near');
@@ -80,13 +79,13 @@ test('a spot: on a flat dry floor, against a wall with the way past it open, cle
   assert.equal(dressSpot(at(3, 8), { probe, taken: [[3, 0, 11]] }), null, 'too near another dressing');
   assert.equal(dressSpot(at(3, 8), { probe: { ...probe, pieces: [{ min: [3, 0, 8.5], max: [4, 2, 9] }] } }), null, 'a mover');
   const narrow = room(2, 5);
-  const p2 = colliderDressProbe(narrow, colliderFireProbe(narrow).floor);
+  const p2 = colliderDressProbe(narrow);
   assert.equal(dressSpot(at(3, 3.5), { probe: p2 }), null, 'a passage too narrow to keep its way');
 });
 
 test('the plan: at most a few a block, each the set\'s, the same on every visit and other in another dungeon; none in a palace', () => {
   const c = room(0, 25.6);
-  const probe = colliderDressProbe(c, colliderFireProbe(c).floor);
+  const probe = colliderDressProbe(c);
   const palette = [
     { archive: 206, record: 3, n: 2 },
     { archive: 300, record: 7, n: 6 },
@@ -143,6 +142,26 @@ test('the dressing part mints a batch for each record it stands, shows it while 
   assert.equal(api.billboardBatches.length, minted.length);
   p.destroy();
   assert.equal(api.billboardBatches.length, 0, 'torn down');
+});
+
+test('the plan waits for the row, and is the same plan whenever it is made: a mover moved after the build changes nothing', async () => {
+  setPref(DRESS_PREF, false);
+  const a = part();
+  a.p.frame();
+  assert.equal(a.p.state().plan, null, 'off: nothing planned');
+  assert.equal(a.minted.length, 0);
+  // a lift that rises after the build, over the floor the plan reads
+  a.api.collider.addMesh('mover', new Float32Array([0, 0.5, 0, 0, 0.5, 25.6, 25.6, 0.5, 25.6, 25.6, 0.5, 0]), new Uint32Array([0, 1, 2, 0, 2, 3]), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  setPref(DRESS_PREF, true);
+  a.p.frame();
+  await a.p.state().minted;
+  const fresh = part();
+  fresh.p.frame();
+  await fresh.p.state().minted;
+  assert.ok(fresh.p.state().plan.length >= 1);
+  assert.deepEqual(a.p.state().plan, fresh.p.state().plan, 'planned late, planned the same');
+  a.p.destroy();
+  fresh.p.destroy();
 });
 
 test('dressing: no part with nothing to draw with; the Features row, the registry and the host\'s door to the Delve\'s sites', () => {

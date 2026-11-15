@@ -410,8 +410,8 @@
   {
     "name": "ELITE-FLOOR-the-kind-floor-dropped",
     "file": "src/systems/eliteFoes.js",
-    "old": "    if (\n      e &&\n      !e.allied &&\n      e.reaction !== 'passive' &&\n      e.champion == null &&\n      kindLevel(e.mobileType) >= ELITE_FOE_MIN_LEVEL\n    )\n      pool.push(i);",
-    "new": "    if (e && !e.allied && e.reaction !== 'passive' && e.champion == null) pool.push(i);",
+    "old": "  e.champion == null &&\n  (isClassEnemyId(e.mobileType) ? classLevel : (ENEMY_BASICS[e.mobileType]?.level ?? 0)) >= ELITE_FOE_MIN_LEVEL;",
+    "new": "  e.champion == null;",
     "tests": [
       "test/systems/elitefloor_foetitle.test.js",
       "test/systems/revenant_card.test.js"

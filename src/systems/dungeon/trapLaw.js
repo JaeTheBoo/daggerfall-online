@@ -3,7 +3,7 @@
 // is noticed on a roll of the player's Luck and Lockpicking as they come near (once a trap a visit), and always when
 // they look round. A noticed trap can be disarmed in Steal mode, by the lock law's own pick at a lock its bite sets.
 import { ACTION_FLAGS } from '../../world/rdbLayout.js';
-import { EFFECT_ACTION_FLAGS, interiorLockpickingChance } from '../../world/actionSystem.js';
+import { EFFECT_ACTION_FLAGS } from '../../world/actionSystem.js';
 import { laneRandom } from '../../world/dungeon/plan/seedLanes.js';
 import { hash32 } from '../../world/blockHash.js';
 import { fnv1a } from '../../formats/fnv1a.js';
@@ -64,9 +64,6 @@ export function trapLock(obj) {
 /** The poison a poison trap gives: one of the eight weapon poisons, picked by the trap's own number. */
 export const trapPoisonType = (obj) =>
   POISON_START_VALUE + (Math.abs(obj?.isFlat ? (obj.magnitude ?? 0) : (obj?.axisRaw ?? obj?.magnitude ?? 0)) % 8);
-
-/** The disarm chance: the lock law's own pick (DFU's interior lockpicking chance) at the trap's lock. */
-export const trapDisarmChance = (level, lock, lockpicking) => interiorLockpickingChance(level, lock, lockpicking);
 
 /** The player's words. */
 export const TRAP_TEXT = Object.freeze({

@@ -2,9 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { landmarkNames, landmarkLine, blockAt, LANDMARK_WORDS, LANDMARK_PLACES, entranceName, LANDMARK_PREF } from '../../../src/systems/dungeon/landmarkLaw.js';
+import { landmarkNames, landmarkLine, LANDMARK_WORDS, LANDMARK_PLACES, entranceName, LANDMARK_PREF } from '../../../src/systems/dungeon/landmarkLaw.js';
 import { landmarksPart } from '../../../src/scenes/dungeon/landmarksPart.js';
-import { RDB_SIDE } from '../../../src/world/rdbLayout.js';
+import { RDB_SIDE, blockIndexAt } from '../../../src/world/rdbLayout.js';
 import { DUNGEON_TYPES } from '../../../src/formats/mapsFile.js';
 import { setPref } from '../../../src/systems/uiPrefs.js';
 import { FEATURES } from '../../../src/systems/features.js';
@@ -48,10 +48,10 @@ test('the names: none for a border block, the entrance for the start, a type\'s 
 });
 
 test('a point is over the block whose footprint holds it', () => {
-  assert.equal(blockAt(BLOCKS, 1, 1), 0);
-  assert.equal(blockAt(BLOCKS, RDB_SIDE + 0.5, 3), 1);
-  assert.equal(blockAt(BLOCKS, -1, 0), -1);
-  assert.equal(blockAt(BLOCKS, 6 * RDB_SIDE, 0), -1);
+  assert.equal(blockIndexAt(BLOCKS, 1, 1), 0);
+  assert.equal(blockIndexAt(BLOCKS, RDB_SIDE + 0.5, 3), 1);
+  assert.equal(blockIndexAt(BLOCKS, -1, 0), -1);
+  assert.equal(blockIndexAt(BLOCKS, 6 * RDB_SIDE, 0), -1);
 });
 
 test('the landmarks part says a block\'s name once a visit as the player first walks in, never the entrance\'s, and keeps it in the save', () => {

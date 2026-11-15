@@ -2,8 +2,8 @@
   {
     "name": "ENGINE-a-save-under-any-print",
     "file": "src/scenes/dungeon/dungeonEngine.js",
-    "old": "      if (!rec || rec.print !== print) return false;",
-    "new": "      if (!rec) return false;",
+    "old": "      const ours = !!rec && rec.print === print;",
+    "new": "      const ours = !!rec;",
     "tests": [
       "test/scenes/dungeon/engine.test.js"
     ]

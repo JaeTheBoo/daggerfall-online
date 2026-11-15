@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ActionSystem, interiorLockpickingChance } from '../../../src/world/actionSystem.js';
+import { ActionSystem } from '../../../src/world/actionSystem.js';
 import { ACTION_FLAGS, TRIGGER_FLAGS } from '../../../src/world/rdbLayout.js';
 import { Collider } from '../../../src/player/collider.js';
 import {
@@ -12,7 +12,6 @@ import {
   trapNoticeChance,
   trapNoticed,
   trapLock,
-  trapDisarmChance,
   TRAP_NOTICE_MIN,
   TRAP_NOTICE_MAX,
   TRAP_LOCK_MAX,
@@ -68,7 +67,6 @@ test('a trap\'s lock: its bite for a hurting trap, fixed for the others, always 
   assert.equal(trapLock({ kind: 'effect', actionFlag: ACTION_FLAGS.Poison }), 10);
   assert.equal(trapLock({ kind: 'effect', actionFlag: ACTION_FLAGS.DrainMagicka }), 8);
   assert.ok(TRAP_LOCK_MAX < 20);
-  assert.equal(trapDisarmChance(10, 8, 40), interiorLockpickingChance(10, 8, 40), 'the lock law\'s own pick');
   for (const k of ['hurt', 'spell', 'drain', 'poison']) assert.ok(TRAP_TEXT.noticed(k).split(' ').length <= 25, k);
 });
 
@@ -111,7 +109,7 @@ function dungeonWithTrap({ luck = 50, rolls = () => 0.99 } = {}) {
     addActivationNamer: (fn) => { namers.push(fn); return () => namers.splice(namers.indexOf(fn), 1); },
   };
   const player = { level: 5, career: {}, stats: { luck }, skills: {}, items: [] };
-  const engine = { plan: { id: { mapId: 1, locationId: 2 } }, ctx: { api, player: () => player, hud: { add: (t) => said.push(t) }, lockpick: { begin: (o) => { begun.push(o); return true; } }, minute: () => 0, visitSeed: 99, rolls } };
+  const engine = { plan: { id: { mapId: 1, locationId: 2 } }, ctx: { api, player: () => player, hud: { add: (t) => said.push(t) }, lockpick: { inside: (o) => { begun.push(o); return true; } }, minute: () => 0, visitSeed: 99, rolls } };
   const part = trapsPart(engine);
   return { part, trap, poison, actions, hurt, said, begun, targets, namers, player };
 }
@@ -140,7 +138,7 @@ test('the traps part: noticed when the player looks round, lit, disarmed in Stea
   assert.equal(d.part.press(t.key), 1);
   assert.equal(d.begun.length, 1);
   assert.equal(d.begun[0].lock, trapLock(d.trap));
-  assert.equal(d.begun[0].chance, trapDisarmChance(5, trapLock(d.trap), 0));
+  assert.equal(d.begun[0].key, `trap:${d.trap.key}`, 'the lockpick host\'s own underground chance, at its own player');
   // before the pick succeeds the trap still bites
   d.actions.receive(d.trap, 'ActionObject');
   assert.equal(d.hurt.length, 1);

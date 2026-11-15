@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Collider } from '../../src/player/collider.js';
 import { createDungeonNav, DOOR_CHECK_S } from '../../src/scenes/dungeonNav.js';
+import { NavClient } from '../../src/ai/nav/navClient.js';
 import { setPref } from '../../src/systems/uiPrefs.js';
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -39,6 +40,7 @@ test('the first bake: once the feet are known, anchored where the player came in
   assert.ok(o.anchors.every((p) => Math.abs(p[1]) < 0.01), 'floor-landed');
   assert.deepEqual([...o.exclude], [], 'a locked door and a special door stay walls');
   assert.equal(o.key, 'dungeon:test');
+  assert.equal(o.cache, true, 'the first bake is every visit\'s, and cached');
   d.asked[0].land();
   await tick();
   assert.deepEqual(d.nav.chf, { n: 1 });
@@ -62,6 +64,7 @@ test('a door unlocked bakes the mesh again with the player\'s feet among the anc
   assert.deepEqual([...o.exclude], ['act:0:7'], 'the unlocked door is a way now');
   assert.deepEqual(o.anchors.at(-1), [6, 0, 6], 'and the mesh keeps where the player stands');
   assert.deepEqual(o.anchor, [1, 0, 1], 'the way in is still the way in');
+  assert.equal(o.cache, false, 'this visit\'s feet and doors: never cached');
   d.asked[1].land();
   await tick();
   assert.deepEqual(d.nav.chf, { n: 2 });
@@ -99,4 +102,17 @@ test('the host hands the bake to the module, in the frame, before the lair is as
   assert.ok(at > dc.indexOf('function drawFoes(') && ask > at, 'in the foes\' frame, before the lair');
   assert.ok(!/enhancedNav\.client\.bake\(/.test(dc), 'the host bakes nothing itself');
   assert.match(rd('src/scenes/interiorNav.js'), /if \(isActionDoorObject\(o\) && !\(o\.currentLockValue > 0\)\) out\.add\(o\.key\);/, 'the one rule for both');
+});
+
+test('a bake asked with no cache neither reads the store nor fills it; the first bake fills it', async () => {
+  const collider = new Collider(() => -100);
+  collider.addMesh('dungeon', new Float32Array([0, 0, 0, 0, 0, 12, 12, 0, 12, 12, 0, 0]), new Uint32Array([0, 1, 2, 0, 2, 3]), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+  const calls = [];
+  const store = { get: async (k) => (calls.push(['get', k]), null), set: async (k) => void calls.push(['set', k]) };
+  const client = new NavClient({ store, WorkerCtor: undefined });
+  const again = await client.bake({ collider, anchor: [6, 0, 6], anchors: [[3, 0, 3]], key: 'dungeon:nocache', cache: false });
+  assert.ok(again?.chf, 'it bakes');
+  assert.deepEqual(calls, [], 'the store untouched');
+  await client.bake({ collider, anchor: [6, 0, 6], key: 'dungeon:nocache' });
+  assert.deepEqual(calls.map(([k]) => k), ['get', 'set']);
 });

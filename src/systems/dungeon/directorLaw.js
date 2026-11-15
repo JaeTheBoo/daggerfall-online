@@ -4,7 +4,7 @@
 // foe due back by the respawn law waits while a player could watch it appear. DFU's spawn band still sleeps the rest.
 // Pure laws here; the dungeon engine's director part drives the motors by their own doors (walkTo, makeHostileToPlayer).
 import { laneRandom, dungeonLaneSeed } from '../../world/dungeon/plan/seedLanes.js';
-import { RDB_SIDE } from '../../world/rdbLayout.js';
+import { blockIndexAt } from '../../world/rdbLayout.js';
 
 export const DIRECTOR_PREF = 'dungeonDirector';
 /** How far a fight's noise carries: the walk's length (m), and the straight line it is first asked within. */
@@ -31,15 +31,6 @@ export const RESPAWN_SIGHT_M = 100;
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 
-/** The laid block a point stands over (blocks have no height), or -1. */
-export function blockOf(blocks, x, z) {
-  for (let i = 0; i < (blocks?.length ?? 0); i++) {
-    const b = blocks[i];
-    if (x >= b.originX && x < b.originX + RDB_SIDE && z >= b.originZ && z < b.originZ + RDB_SIDE) return i;
-  }
-  return -1;
-}
-
 /** May a foe record walk a round? A hostile random-marker foe of the layout: no fixed foe, no passive or allied one,
  *  no Elite copy, no heart guardian (it holds the heart). */
 export const mayPatrol = (e) =>
@@ -54,7 +45,7 @@ export function patrolRoutes(plan, records, blocks) {
   const byBlock = new Map();
   (records ?? []).forEach((e, i) => {
     if (!mayPatrol(e)) return;
-    const blockIndex = blockOf(blocks, e.x, e.z);
+    const blockIndex = blockIndexAt(blocks, e.x, e.z);
     if (blockIndex < 0) return;
     if (!byBlock.has(blockIndex)) byBlock.set(blockIndex, []);
     byBlock.get(blockIndex).push(i);
@@ -116,11 +107,11 @@ export function noiseReaches(source, feet, { pathTo = null, openAir = () => fals
  * A player within RESPAWN_WATCH_M of the marker in its block holds it, and one within RESPAWN_SIGHT_M with a clear line.
  */
 export function respawnWatched(marker, players, blocks, sees = () => false) {
-  const blockIndex = blockOf(blocks, marker[0], marker[2]);
+  const blockIndex = blockIndexAt(blocks, marker[0], marker[2]);
   for (const point of players ?? []) {
     const apart = point ? dist(point, marker) : Infinity;
     if (apart > RESPAWN_SIGHT_M) continue;
-    if (apart <= RESPAWN_WATCH_M && blockIndex >= 0 && blockOf(blocks, point[0], point[2]) === blockIndex) return true;
+    if (apart <= RESPAWN_WATCH_M && blockIndex >= 0 && blockIndexAt(blocks, point[0], point[2]) === blockIndex) return true;
     if (sees([point[0], point[1] + 1.6, point[2]], [marker[0], marker[1] + 1, marker[2]])) return true;
   }
   return false;

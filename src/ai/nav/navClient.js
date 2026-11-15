@@ -157,13 +157,16 @@ export class NavClient {
 
   /** One bake: cache, else worker, else here. Resolves { chf, stats, cached }.
    *  `anchors`: every other place agents live (the layout's foes); `exclude`:
-   *  the buckets the soup leaves out (the doors a foe opens). */
-  async bake({ collider, anchor, anchors = null, exclude = null, key, agent = SOUP_AGENT }) {
+   *  the buckets the soup leaves out (the doors a foe opens); `cache` false for
+   *  a bake no later visit will ask again (a player's feet among its anchors),
+   *  which neither reads nor fills the store. */
+  async bake({ collider, anchor, anchors = null, exclude = null, key, agent = SOUP_AGENT, cache = true }) {
     const input = navInputFromCollider(collider, { exclude });
     if (!input.tris) return null;
     const ck = navCacheKey({ key, tris: input.tris, minY: input.minY, maxY: input.maxY, agent, anchor, anchors });
-    if (this._store) {
-      const hit = await this._store.get(ck).catch(() => null);
+    const store = cache ? this._store : null;
+    if (store) {
+      const hit = await store.get(ck).catch(() => null);
       if (hit && hit.baked) {
         const cols = await this._cols(input, hit.cs, agent);
         return cols
@@ -232,8 +235,8 @@ export class NavClient {
       console.warn(
         `[enhanced-ai] navmesh bake looks degenerate (${polys} polys from ${input.tris} triangles) - not caching, so the next entry gets a fresh retry instead of being stuck with this one`,
       );
-    } else if (this._store) {
-      await this._store.set(ck, { baked: result.baked, cs: result.cs, stats: result.stats }).catch(() => null);
+    } else if (store) {
+      await store.set(ck, { baked: result.baked, cs: result.cs, stats: result.stats }).catch(() => null);
     }
     return {
       chf: hydrateHere(result.baked, result.cols, input),

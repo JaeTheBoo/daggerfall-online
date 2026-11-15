@@ -73,8 +73,9 @@ a chain or a stalactite stays where Daggerfall hung it.
 
 A spot is on a flat dry floor, against a wall with the way past it open, at least 0.6 m from every wall, and clear of
 every door, marker, mover, fire, flat and the way in. Candidates lie on a 1.6 m grid, a quarter of Daggerfall's 6.4 m
-cell, asked in the block's own lane order. The plan is made once at the build; the first frame drops any spot inside a
-Delve encounter. Dressing has no body and no cover.
+cell, asked in the block's own lane order. The plan is made the first frame the row is on, from the dungeon's own mesh
+and its doors' and movers' boxes as the build stood them, so it is the same plan whenever it is made. It drops any spot
+inside a Delve encounter. Dressing has no body and no cover.
 
 ### The heart
 
@@ -121,7 +122,8 @@ Offline a death still loads the save.
 `src/scenes/dungeonNav.js` bakes the Enhanced AI's navmesh once the player's feet are known, anchored where they came in
 and on every layout foe's floor. The doors a foe opens are left out of the soup by the building's own rule
 (`src/scenes/interiorNav.js` `doorsOutOfSoup`). When a door's lock changes, the mesh is baked again with the player's
-feet among the anchors, and every held route is solved again.
+feet among the anchors, and every held route is solved again. Only the first bake is kept in the browser's cache: a
+later one carries this visit's feet and doors, which no later visit asks for.
 
 ## Daggerfall Unity
 

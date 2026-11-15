@@ -200,8 +200,8 @@
   {
     "name": "TRAPS-disarm-without-the-pick",
     "file": "src/scenes/dungeon/trapsPart.js",
-    "old": "      lockpick?.begin?.({",
-    "new": "      disarmed.add(o.key);\n      lockpick?.begin?.({",
+    "old": "      lockpick?.inside?.({",
+    "new": "      disarmed.add(trap.key);\n      lockpick?.inside?.({",
     "tests": [
       "test/systems/dungeon/traps.test.js"
     ]
@@ -220,6 +220,15 @@
     "file": "src/scenes/dungeon/trapsPart.js",
     "old": "        else if (apart <= TRAP_NOTICE_M && trapNoticed(seed, trap.key, chance) && seen(trap, eye)) notice(trap);",
     "new": "        else if (trapNoticed(seed, trap.key, chance) && seen(trap, eye)) notice(trap);",
+    "tests": [
+      "test/systems/dungeon/traps.test.js"
+    ]
+  },
+  {
+    "name": "TRAP-disarm-at-its-own-odds",
+    "file": "src/scenes/dungeon/trapsPart.js",
+    "old": "      lockpick?.inside?.({",
+    "new": "      lockpick?.begin?.({",
     "tests": [
       "test/systems/dungeon/traps.test.js"
     ]

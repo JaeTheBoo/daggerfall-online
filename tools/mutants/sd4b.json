@@ -30,8 +30,8 @@
   {
     "name": "SD4B-the-copies-counted",
     "file": "src/world/superDungeon/sdDungeon.js",
-    "old": "    if (e && !e.eliteCopy && Number.isFinite(e.x) && Number.isFinite(e.z)) marks.push({ x: e.x, y: e.y, z: e.z });",
-    "new": "    if (e && Number.isFinite(e.x) && Number.isFinite(e.z)) marks.push({ x: e.x, y: e.y, z: e.z });",
+    "old": "  const records = (enemies ?? []).filter((e) => !!e && !e.eliteCopy && Number.isFinite(e.x) && Number.isFinite(e.z));",
+    "new": "  const records = (enemies ?? []).filter((e) => !!e && Number.isFinite(e.x) && Number.isFinite(e.z));",
     "tests": [
       "test/world/superDungeon/sd4b_rift.test.js"
     ]

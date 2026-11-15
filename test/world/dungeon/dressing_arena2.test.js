@@ -13,7 +13,6 @@ test('dressing on ARENA2: Castle Necromoghan stands its own scenery, every spot 
   const { hostModelReader, hostFireCollider } = await import('../../../tools/dungeonFireProbe.mjs');
   const { probeDressing } = await import('../../../tools/dungeonDressingProbe.mjs');
   const { layoutDungeon } = await import('../../../src/world/dungeon/dungeonLayout.js');
-  const { colliderFireProbe } = await import('../../../src/world/dungeon/dungeonFires.js');
   const { colliderDressProbe, dressSpot, DRESS, DRESS_ARCHIVES } = await import('../../../src/world/dungeon/dungeonDressing.js');
   const data = loadData(ARENA2);
   const getModel = hostModelReader(data.arch);
@@ -29,7 +28,7 @@ test('dressing on ARENA2: Castle Necromoghan stands its own scenery, every spot 
   assert.ok([...perBlock.values()].every((n) => n <= DRESS.perBlock), 'a few to a block');
   // every spot, asked again on the collider with its own rules, still stands where it was planned
   const collider = hostFireCollider(blocks, getModel);
-  const probe = colliderDressProbe(collider, colliderFireProbe(collider).floor);
+  const probe = colliderDressProbe(collider);
   for (const spot of out.plan) {
     const again = dressSpot([spot.at[0], spot.at[1] + 0.5, spot.at[2]], { probe });
     assert.ok(again && Math.abs(again[1] - spot.at[1]) < 0.01, `the spot at ${spot.at.map((v) => v.toFixed(2))} keeps its floor and its wall`);

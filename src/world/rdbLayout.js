@@ -60,6 +60,15 @@ import { trs, multiply } from './mat4.js';
 
 export const RDB_SIDE = 2048 * GLOBAL_SCALE;
 
+/** The laid block whose square (its origin, RDB_SIDE a side) holds a point - blocks have no height - or -1. */
+export function blockIndexAt(blocks, x, z) {
+  for (let i = 0; i < (blocks?.length ?? 0); i++) {
+    const b = blocks[i];
+    if (x >= b.originX && x < b.originX + RDB_SIDE && z >= b.originZ && z < b.originZ + RDB_SIDE) return i;
+  }
+  return -1;
+}
+
 export const EXIT_DOOR_MODEL_ID = 70300; // DECOR-DUNGEON: the dungeons' census leaves it out too (test/systems/decor/decordungeon.test.js) - a door, though no action door
 const RED_BRICK_DOOR_MODEL_ID = 72100;
 const MIN_TAPESTRY_ID = 42500;

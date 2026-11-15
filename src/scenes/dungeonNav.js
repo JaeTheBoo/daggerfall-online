@@ -4,11 +4,12 @@
 // (interiorNav.js doorsOutOfSoup, a building's own rule). A door's lock that changes afterwards - the player picks it,
 // a key or a spell opens it - changes what a foe may walk through, so the mesh is baked again with the player's feet
 // among the anchors, as a building's is. One bake at a time: a change during a bake is baked once it lands. A new mesh
-// moves the nav epoch, so every held route is solved again on it.
+// moves the nav epoch, so every held route is solved again on it. Only the first bake is cached: a later one carries
+// this visit's feet and doors, which no later visit asks for.
 import { NavClient } from '../ai/nav/navClient.js';
 import { floorLanding } from '../player/enterExit.js';
 import { getPref } from '../systems/uiPrefs.js';
-import { doorsOutOfSoup } from './interiorNav.js';
+import { doorsOutOfSoup, soupWord } from './interiorNav.js';
 
 /** s between two reads of which doors a foe may open. */
 export const DOOR_CHECK_S = 0.5;
@@ -19,7 +20,6 @@ export const DOOR_CHECK_S = 0.5;
  * door to the worker.
  */
 export function createDungeonNav({ nav, collider, enemies, actions, key, makeClient = () => new NavClient() }) {
-  const doorWord = () => [...doorsOutOfSoup(actions)].sort().join('|');
   let word = '',
     flying = false,
     again = false,
@@ -35,9 +35,9 @@ export function createDungeonNav({ nav, collider, enemies, actions, key, makeCli
     }
     flying = true;
     again = false;
-    word = doorWord();
+    word = soupWord(actions);
     const anchors = first ? foeFloors() : [...foeFloors(), [feet[0], feet[1], feet[2]]];
-    Promise.resolve(nav.client.bake({ collider, anchor: nav.anchor, anchors, exclude: doorsOutOfSoup(actions), key }))
+    Promise.resolve(nav.client.bake({ collider, anchor: nav.anchor, anchors, exclude: doorsOutOfSoup(actions), key, cache: first }))
       .then((b) => {
         if (!b) return;
         if (!first && nav.world) nav.world.navEpoch++;
@@ -66,7 +66,7 @@ export function createDungeonNav({ nav, collider, enemies, actions, key, makeCli
       }
       if ((checkT += dt || 0) < DOOR_CHECK_S) return;
       checkT = 0;
-      if (nav.client && doorWord() !== word) bake(false);
+      if (nav.client && soupWord(actions) !== word) bake(false);
     },
   };
 }

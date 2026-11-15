@@ -322,5 +322,32 @@
     "tests": [
       "test/systems/dungeon/dressing.test.js"
     ]
+  },
+  {
+    "name": "DRESS-plans-while-off",
+    "file": "src/scenes/dungeon/dressingPart.js",
+    "old": "      if (!on() && !shown) return;\n",
+    "new": "",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-live-pieces",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "    pieces,\n  };",
+    "new": "    get pieces() {\n      return collider.bucketBoxes?.({ skip: ['dungeon'] }) ?? [];\n    },\n  };",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
+  },
+  {
+    "name": "DRESS-floor-reads-movers",
+    "file": "src/world/dungeon/dungeonDressing.js",
+    "old": "      const hit = collider.raycastHit(from, [0, -1, 0], DRESS.floorM + 1, only);",
+    "new": "      const hit = collider.raycastHit(from, [0, -1, 0], DRESS.floorM + 1, null);",
+    "tests": [
+      "test/systems/dungeon/dressing.test.js"
+    ]
   }
 ]

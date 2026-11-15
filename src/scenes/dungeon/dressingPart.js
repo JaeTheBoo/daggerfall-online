@@ -1,12 +1,13 @@
-// The dressing part of the dungeon engine: plans the dungeon's dressing once at the build (world/dungeon/
-// dungeonDressing.js), from the collider as the layout stands it, and draws it while the row is on - one billboard batch
-// per record, minted as the layout's own flats are, with no body and no cover. The Delve stands its encounters after
-// the engine is built, so the first frame drops any dressing inside one of its sites before a batch is minted.
+// The dressing part of the dungeon engine: plans the dungeon's dressing (world/dungeon/dungeonDressing.js) the first
+// frame its row is on, and draws it while the row is on - one billboard batch per record, minted as the layout's own
+// flats are, with no body and no cover. The plan reads the dungeon's own mesh and its doors' and movers' boxes as the
+// build stood them, so it is the same plan whenever it is made. The Delve stands its encounters after the engine is
+// built, so the plan drops any dressing inside one of its sites before a batch is minted.
 import { isEnhanced } from '../../systems/uiSkin.js';
 import { getPref } from '../../systems/uiPrefs.js';
 import { armFlatAnim } from '../../render/flatAnimation.js';
 import { billboardSize } from '../../world/rmbFlats.js';
-import { colliderFireProbe, fireLayoutInputs } from '../../world/dungeon/dungeonFires.js';
+import { fireLayoutInputs } from '../../world/dungeon/dungeonFires.js';
 import { dressPalette, dressingPlan, colliderDressProbe } from '../../world/dungeon/dungeonDressing.js';
 
 export const DRESS_PREF = 'dungeonDressing';
@@ -20,21 +21,27 @@ export function clearOfSites(plan, sites) {
   );
 }
 
-/** The engine part, or null where nothing can be drawn or nothing is planned. */
+/** The engine part, or null where nothing can be drawn. */
 export function dressingPart(engine) {
   const { api, deps, blocks, hearths, fires } = engine.ctx;
   const renderer = deps?.renderer;
   if (!api?.collider || !deps?.getTexture || !renderer?.createBillboardBatch || !Array.isArray(api.billboardBatches)) return null;
-  const probe = colliderDressProbe(api.collider, colliderFireProbe(api.collider).floor);
-  const palette = dressPalette(blocks, probe.gap);
-  const { doors, existing } = fireLayoutInputs(blocks, hearths);
-  const plan = dressingPlan({ plan: engine.plan, blocks, palette, probe, doors, fires: [...existing, ...(fires ?? [])] });
-  if (!plan.length) return null;
+  const probe = colliderDressProbe(api.collider);   // the pieces' boxes read now, as the build stands them
   const on = () => isEnhanced() && getPref(DRESS_PREF) !== false;   // a look, this screen's own
   const batches = [];
   let shown = false,
     dead = false,
+    palette = null,
+    plan = null,
     minted = null;
+  /** The plan, made once, the first time it is wanted. */
+  const planned = () => {
+    if (plan) return plan;
+    palette = dressPalette(blocks, probe.gap);
+    const { doors, existing } = fireLayoutInputs(blocks, hearths);
+    plan = dressingPlan({ plan: engine.plan, blocks, palette, probe, doors, fires: [...existing, ...(fires ?? [])] });
+    return plan;
+  };
   const show = (want) => {
     for (const b of batches) {
       const k = api.billboardBatches.indexOf(b);
@@ -46,7 +53,7 @@ export function dressingPart(engine) {
   /** One batch for each record the plan stands, once the Delve's sites are known. */
   function mint() {
     const groups = new Map();
-    for (const dressing of clearOfSites(plan, engine.ctx.delveSites?.())) {
+    for (const dressing of clearOfSites(planned(), engine.ctx.delveSites?.())) {
       const key = `${dressing.archive}_${dressing.record}`;
       if (!groups.has(key)) groups.set(key, { archive: dressing.archive, record: dressing.record, feet: [] });
       groups.get(key).feet.push(dressing.at);
@@ -66,6 +73,7 @@ export function dressingPart(engine) {
   return {
     name: 'dressing',
     frame() {
+      if (!on() && !shown) return;
       minted ??= mint();
       if (on() !== shown) show(!shown);
     },

@@ -259,7 +259,7 @@
   {
     "name": "DIRECTOR-respawn-blind-to-block",
     "file": "src/systems/dungeon/directorLaw.js",
-    "old": "    if (apart <= RESPAWN_WATCH_M && blockIndex >= 0 && blockOf(blocks, point[0], point[2]) === blockIndex) return true;\n",
+    "old": "    if (apart <= RESPAWN_WATCH_M && blockIndex >= 0 && blockIndexAt(blocks, point[0], point[2]) === blockIndex) return true;\n",
     "new": "",
     "tests": [
       "test/systems/dungeon/director.test.js"

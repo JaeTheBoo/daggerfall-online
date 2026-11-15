@@ -2,7 +2,7 @@
   {
     "name": "NAV-never-again",
     "file": "src/scenes/dungeonNav.js",
-    "old": "      if (nav.client && doorWord() !== word) bake(false);\n",
+    "old": "      if (nav.client && soupWord(actions) !== word) bake(false);\n",
     "new": "",
     "tests": [
       "test/scenes/dungeonNav.test.js"
@@ -85,6 +85,24 @@
     "file": "src/scenes/dungeonContext.js",
     "old": "    dungeonNav.frame(dt, playerFeet);   // the navmesh",
     "new": "    void dt;   // the navmesh",
+    "tests": [
+      "test/scenes/dungeonNav.test.js"
+    ]
+  },
+  {
+    "name": "NAV-rebake-cached",
+    "file": "src/scenes/dungeonNav.js",
+    "old": "key, cache: first }))",
+    "new": "key, cache: true }))",
+    "tests": [
+      "test/scenes/dungeonNav.test.js"
+    ]
+  },
+  {
+    "name": "NAV-client-cache-ignored",
+    "file": "src/ai/nav/navClient.js",
+    "old": "    const store = cache ? this._store : null;",
+    "new": "    const store = this._store;",
     "tests": [
       "test/scenes/dungeonNav.test.js"
     ]

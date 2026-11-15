@@ -35,6 +35,7 @@ export const DRESS = Object.freeze({
   dryM: 0.3, // over the block's water
   standM: 2, // a record "stands" where its flats' centres are this near the floor, and nearer it than the ceiling
   storeyM: 6,
+  floorM: 4, // a floor within this far under a candidate
 });
 
 const dist2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
@@ -75,18 +76,26 @@ export function dressPalette(blocks, gap) {
     .map(({ archive, record, n }) => ({ archive, record, n }));
 }
 
-/** THE COLLIDER'S ANSWERS for the law: `floor(p)` the fire law's own; `gap(p, up)` dressPalette's; `wall(p, dx, dz, m)` the distance to the dungeon's
- *  mesh along a bearing at chest height (Infinity past `m`); `ceiling(p)` whether one is within DRESS.ceilingM;
- *  `pieces` the boxes of every piece that is not the dungeon's mesh. */
-export function colliderDressProbe(collider, floor) {
+/**
+ * THE COLLIDER'S ANSWERS for the law, every one read off the dungeon's own mesh: `floor(p)` the floor under a point
+ * (DRESS.floorM down from a metre over it, a face that looks up); `gap(p, up)` dressPalette's; `wall(p, dx, dz, m)`
+ * the distance along a bearing at chest height (Infinity past `m`); `ceiling(p)` whether one is within DRESS.ceilingM.
+ * `pieces` the boxes of every piece that is not the dungeon's mesh - its doors and movers - as the build stood them:
+ * the caller reads them once, at the build, so a plan made later is the same plan.
+ */
+export function colliderDressProbe(collider, pieces = collider.bucketBoxes?.({ skip: ['dungeon'] }) ?? []) {
   const only = { only: ['dungeon'] };
   return {
-    floor,
+    floor: (point) => {
+      const from = [point[0], point[1] + 1, point[2]];
+      const hit = collider.raycastHit(from, [0, -1, 0], DRESS.floorM + 1, only);
+      return Number.isFinite(hit?.dist) && hit.normal && !hit.back ? { y: from[1] - hit.dist, ny: hit.normal[1] } : null;
+    },
     gap: (point, up) => collider.raycast(point, [0, up ? 1 : -1, 0], DRESS.ceilingM, only),
     wall: (point, dx, dz, reach) => collider.raycast([point[0], point[1] + 0.9, point[2]], [dx, 0, dz], reach, only),
     ceiling: (point) =>
       Number.isFinite(collider.raycast([point[0], point[1] + 0.2, point[2]], [0, 1, 0], DRESS.ceilingM, only)),
-    pieces: collider.bucketBoxes?.({ skip: ['dungeon'] }) ?? [],
+    pieces,
   };
 }
 

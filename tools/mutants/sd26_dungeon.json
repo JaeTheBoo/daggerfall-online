@@ -229,8 +229,8 @@
   {
     "name": "SD26-F38-the-water-unasked",
     "file": "src/world/superDungeon/sdDungeon.js",
-    "old": "  if (inner.length) return dryFirst(inner);",
-    "new": "  if (inner.length) return inner;",
+    "old": "  return dryFirst(inner.length ? inner : records, blocks, floorOf);",
+    "new": "  return inner.length ? inner : records;",
     "tests": [
       "test/world/sd26_dungeon.test.js"
     ]
@@ -247,8 +247,8 @@
   {
     "name": "SD26-F38-every-wet-one-dropped",
     "file": "src/world/superDungeon/sdDungeon.js",
-    "old": "    return dry.length ? dry : list;",
-    "new": "    return dry;",
+    "old": "  return dry.length ? dry : list;",
+    "new": "  return dry;",
     "tests": [
       "test/world/sd26_dungeon.test.js"
     ]

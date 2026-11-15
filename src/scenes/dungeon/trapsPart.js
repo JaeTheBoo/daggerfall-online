@@ -20,7 +20,6 @@ import {
   trapNoticeChance,
   trapNoticed,
   trapLock,
-  trapDisarmChance,
   trapPoisonType,
   TRAP_TEXT,
 } from '../../systems/dungeon/trapLaw.js';
@@ -120,16 +119,14 @@ export function trapsPart(engine) {
       }
       glow.draw(marks);
     },
-    /** A disarm, in Steal mode: the lockpick at the trap's lock; success turns its bite off for this player. */
+    /** A disarm, in Steal mode: the lockpick at the trap's lock, at the chance a dungeon's door or chest gives (the
+     *  lockpick host's own); success turns its bite off for this player. */
     press(key) {
       if (!key.startsWith(KEY)) return null;
       const trap = byKey.get(key.slice(KEY.length));
       if (!trap || disarmed.has(trap.key) || !on()) return 0;
-      const who = playerOf();
-      const lock = trapLock(trap);
-      lockpick?.begin?.({
-        lock,
-        chance: trapDisarmChance(who?.level ?? 1, lock, who ? skillValue(who, SKILLS.Lockpicking) : 0),
+      lockpick?.inside?.({
+        lock: trapLock(trap),
         key: `trap:${trap.key}`,
         what: TRAP_TEXT.what(),
         onOpen: () => {

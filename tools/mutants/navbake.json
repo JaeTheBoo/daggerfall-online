@@ -65,8 +65,8 @@
   {
     "name": "NAVBAKE-host-passes-no-doors",
     "file": "src/scenes/dungeonNav.js",
-    "old": "exclude: doorsOutOfSoup(actions), key })",
-    "new": "exclude: null, key })",
+    "old": "exclude: doorsOutOfSoup(actions), key, cache: first })",
+    "new": "exclude: null, key, cache: first })",
     "tests": [
       "test/ai/nav/enhancedAI.test.js",
       "test/scenes/dungeonNav.test.js"

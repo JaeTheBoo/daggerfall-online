@@ -56,8 +56,8 @@
   {
     "name": "AIWATER-a-degenerate-bake-is-silent",
     "file": "src/ai/nav/navClient.js",
-    "old": "      console.warn(\n        `[enhanced-ai] navmesh bake looks degenerate (${polys} polys from ${input.tris} triangles) - not caching, so the next entry gets a fresh retry instead of being stuck with this one`,\n      );\n    } else if (this._store) {",
-    "new": "    } else if (this._store) {",
+    "old": "      console.warn(\n        `[enhanced-ai] navmesh bake looks degenerate (${polys} polys from ${input.tris} triangles) - not caching, so the next entry gets a fresh retry instead of being stuck with this one`,\n      );\n    } else if (store) {",
+    "new": "    } else if (store) {",
     "tests": [
       "test/ai/nav/enhancedAI.test.js"
     ]

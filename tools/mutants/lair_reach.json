@@ -38,8 +38,8 @@
   {
     "name": "LAIR-REACH-the-caps-kept",
     "file": "src/world/superDungeon/sdDungeon.js",
-    "old": "  const inner = marks.filter((m) => !SD_BORDER_BLOCK_RE.test(blockOf(m)?.name ?? ''));",
-    "new": "  const inner = marks;",
+    "old": "  const inner = records.filter((m) => !SD_BORDER_BLOCK_RE.test(endBlockOf(blocks, m)?.name ?? ''));",
+    "new": "  const inner = records;",
     "tests": [
       "test/systems/revenant/lair_reach.test.js"
     ]

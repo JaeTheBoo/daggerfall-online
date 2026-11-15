@@ -3,7 +3,6 @@
 // and every visit, said once as the player first walks into it. A name says which part of the maze this is; it never
 // says which way to go. Border blocks are walls and get none; the start block is always the entrance.
 import { laneRandom, dungeonLaneSeed } from '../../world/dungeon/plan/seedLanes.js';
-import { RDB_SIDE } from '../../world/rdbLayout.js';
 import { t } from '../textManager.js';
 
 export const LANDMARK_PREF = 'dungeonLandmarks';
@@ -249,15 +248,6 @@ export function landmarkNames(plan, blocks) {
     }
     return null;
   });
-}
-
-/** The laid block a point stands over, by its footprint (blocks have no height), or -1. */
-export function blockAt(blocks, x, z) {
-  for (let i = 0; i < (blocks?.length ?? 0); i++) {
-    const b = blocks[i];
-    if (x >= b.originX && x < b.originX + RDB_SIDE && z >= b.originZ && z < b.originZ + RDB_SIDE) return i;
-  }
-  return -1;
 }
 
 /** The words said on first walking into a named block. */

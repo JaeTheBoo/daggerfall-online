@@ -2,8 +2,8 @@
   {
     "name": "SD22-the-start-markers-beside",
     "file": "src/world/superDungeon/sdDungeon.js",
-    "old": "  if (inner.length) return dryFirst(inner);",
-    "new": "  if (inner.length)\n    return [\n      ...inner,\n      ...(blocks ?? []).flatMap((b) =>\n        (b?.layout?.startMarkers ?? []).map((m) => ({ x: m.x + (b.originX ?? 0), y: m.y, z: m.z + (b.originZ ?? 0) })),\n      ),\n    ];",
+    "old": "  if (records.length) return records.map((e) => ({ x: e.x, y: e.y, z: e.z }));",
+    "new": "  if (records.length)\n    return [\n      ...records.map((e) => ({ x: e.x, y: e.y, z: e.z })),\n      ...(blocks ?? []).flatMap((b) =>\n        (b?.layout?.startMarkers ?? []).map((m) => ({ x: m.x + (b.originX ?? 0), y: m.y, z: m.z + (b.originZ ?? 0) })),\n      ),\n    ];",
     "tests": [
       "test/world/sd22_reach.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "SD22-the-border-counted",
     "file": "src/world/superDungeon/sdDungeon.js",
-    "old": "  const inner = marks.filter((m) => !SD_BORDER_BLOCK_RE.test(blockOf(m)?.name ?? ''));",
-    "new": "  const inner = marks;",
+    "old": "  const inner = records.filter((m) => !SD_BORDER_BLOCK_RE.test(endBlockOf(blocks, m)?.name ?? ''));",
+    "new": "  const inner = records;",
     "tests": [
       "test/world/sd22_reach.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "SD22-the-far-edge-kept",
     "file": "src/world/superDungeon/sdDungeon.js",
-    "old": "      return m.x >= ox && m.x < ox + RDB_SIDE && m.z >= oz && m.z < oz + RDB_SIDE;",
-    "new": "      return m.x >= ox && m.x <= ox + RDB_SIDE && m.z >= oz && m.z < oz + RDB_SIDE;",
+    "old": "    return m.x >= ox && m.x < ox + RDB_SIDE && m.z >= oz && m.z < oz + RDB_SIDE;",
+    "new": "    return m.x >= ox && m.x <= ox + RDB_SIDE && m.z >= oz && m.z < oz + RDB_SIDE;",
     "tests": [
       "test/world/sd22_reach.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "SD22-the-depth-unasked",
     "file": "src/world/superDungeon/sdDungeon.js",
-    "old": "      return m.x >= ox && m.x < ox + RDB_SIDE && m.z >= oz && m.z < oz + RDB_SIDE;",
-    "new": "      return m.x >= ox && m.x < ox + RDB_SIDE;",
+    "old": "    return m.x >= ox && m.x < ox + RDB_SIDE && m.z >= oz && m.z < oz + RDB_SIDE;",
+    "new": "    return m.x >= ox && m.x < ox + RDB_SIDE;",
     "tests": [
       "test/world/sd22_reach.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "SD22-the-origin-not-its-own",
     "file": "src/world/superDungeon/sdDungeon.js",
-    "old": "      return m.x >= ox && m.x < ox + RDB_SIDE && m.z >= oz && m.z < oz + RDB_SIDE;",
-    "new": "      return m.x > ox && m.x < ox + RDB_SIDE && m.z > oz && m.z < oz + RDB_SIDE;",
+    "old": "    return m.x >= ox && m.x < ox + RDB_SIDE && m.z >= oz && m.z < oz + RDB_SIDE;",
+    "new": "    return m.x > ox && m.x < ox + RDB_SIDE && m.z > oz && m.z < oz + RDB_SIDE;",
     "tests": [
       "test/world/sd22_reach.test.js"
     ]
@@ -65,8 +65,8 @@
   {
     "name": "SD22-the-interior-alone",
     "file": "src/world/superDungeon/sdDungeon.js",
-    "old": "  if (marks.length) return dryFirst(marks);",
-    "new": "  if (false) return marks;",
+    "old": "  return dryFirst(inner.length ? inner : records, blocks, floorOf);",
+    "new": "  return dryFirst(inner, blocks, floorOf);",
     "tests": [
       "test/world/sd22_reach.test.js"
     ]
@@ -83,8 +83,8 @@
   {
     "name": "SD22-the-copies-counted",
     "file": "src/world/superDungeon/sdDungeon.js",
-    "old": "    if (e && !e.eliteCopy && Number.isFinite(e.x) && Number.isFinite(e.z)) marks.push({ x: e.x, y: e.y, z: e.z });",
-    "new": "    if (e && Number.isFinite(e.x) && Number.isFinite(e.z)) marks.push({ x: e.x, y: e.y, z: e.z });",
+    "old": "  const records = (enemies ?? []).filter((e) => !!e && !e.eliteCopy && Number.isFinite(e.x) && Number.isFinite(e.z));",
+    "new": "  const records = (enemies ?? []).filter((e) => !!e && Number.isFinite(e.x) && Number.isFinite(e.z));",
     "tests": [
       "test/world/sd22_reach.test.js"
     ]

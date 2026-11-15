@@ -4,14 +4,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { EnemyAI } from '../../../src/characters/enemy/enemyMotor.js';
 import { Collider } from '../../../src/player/collider.js';
-import { RDB_SIDE } from '../../../src/world/rdbLayout.js';
+import { RDB_SIDE, blockIndexAt } from '../../../src/world/rdbLayout.js';
 import {
   patrolRoutes,
   mayPatrol,
   walkLength,
   noiseReaches,
   respawnWatched,
-  blockOf,
   DIRECTOR_PREF,
   PATROLS_PER_BLOCK,
   NOISE_PATH_M,
@@ -45,7 +44,7 @@ test('the rounds: at most two a block, each on its block\'s lane, from its marke
   const records = [rec(5, 5), rec(15, 5), rec(25, 5), rec(5, 30), rec(8, 8, { y: 9 }), rec(60, 5), rec(70, 5), rec(80, 5), rec(5, 6, { fixed: true })];
   const routes = patrolRoutes(plan, records, BLOCKS);
   assert.deepEqual(routes, patrolRoutes(plan, records, BLOCKS), 'the same on every client');
-  for (const bi of [0, 1]) assert.ok(routes.filter((r) => blockOf(BLOCKS, records[r.foe].x, records[r.foe].z) === bi).length <= PATROLS_PER_BLOCK);
+  for (const bi of [0, 1]) assert.ok(routes.filter((r) => blockIndexAt(BLOCKS, records[r.foe].x, records[r.foe].z) === bi).length <= PATROLS_PER_BLOCK);
   for (const { foe, route } of routes) {
     assert.deepEqual(route[0], [records[foe].x, records[foe].y, records[foe].z], 'it sets out from its own marker');
     assert.ok(route.length >= 2 && route.length <= 3);

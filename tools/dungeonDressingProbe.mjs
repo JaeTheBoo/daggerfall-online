@@ -22,7 +22,7 @@ export function probeDressing(loc, blocks, getModel, sizeOf = () => null) {
   const firePlan = dungeonFirePlan({ blocks, probe: colliderFireProbe(col), doors, existing, seed });
   const fires = [...existing, ...firePlan.fires, ...(firePlan.doorFire ? [firePlan.doorFire] : [])];
   const t0 = performance.now();
-  const probe = colliderDressProbe(col, colliderFireProbe(col).floor);
+  const probe = colliderDressProbe(col);
   const palette = dressPalette(blocks, probe.gap);
   const plan = dressingPlan({ plan: dungeonPlanOf(loc), blocks, palette, probe, doors, fires });
   return { palette, plan, ms: performance.now() - t0 };

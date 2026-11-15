@@ -164,9 +164,7 @@ function dryFirst(list, blocks, floorOf) {
 }
 
 /**
- * The end's candidates among the layout's enemy records themselves (each the record, not a copy): sdEndMarks's law
- * without its start-marker fallback - an interior block's first, then every one, the dry first. A heart's guardian is
- * one of them (systems/dungeon/heartLaw.js).
+ * The end's candidates as the layout's own enemy records, not copies: sdEndMarks's law with no start-marker fallback.
  * @template {{ x: number, y: number, z: number, eliteCopy?: boolean }} E
  * @param {Array<E | null> | null | undefined} enemies
  * @param {Parameters<typeof sdEndMarks>[1]} blocks

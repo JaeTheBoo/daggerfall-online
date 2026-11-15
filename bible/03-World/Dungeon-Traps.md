@@ -26,7 +26,8 @@ a form apart from the look round's four kinds, while it stands within the look r
 ## Disarming a trap
 
 In Steal mode a noticed trap can be activated, and the lock window opens on it (`src/scenes/dungeon/trapsPart.js`). The
-pick is the lock law's own: DFU's interior lockpicking chance (`interiorLockpickingChance`) at the trap's lock
+pick is the lockpick host's own for a lock underground (`src/scenes/lockpickHost.js` `inside`, the door's and the
+chest's): DFU's interior lockpicking chance (`interiorLockpickingChance`) at the trap's lock
 (`trapLock`): a spell 12, poison 10, a drain 8, and a hurting trap twice its bite, from 2 to 18. Every trap stays under
 the magically held tier, so a hand can always try. A disarmed trap never fires again this visit; the save keeps it.
 

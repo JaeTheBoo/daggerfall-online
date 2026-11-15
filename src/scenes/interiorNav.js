@@ -122,7 +122,9 @@ export function doorsOutOfSoup(actions) {
     if (isActionDoorObject(o) && !(o.currentLockValue > 0)) out.add(o.key);
   return out;
 }
-const soupWord = (actions) => [...doorsOutOfSoup(actions)].sort().join('|');
+/** The doors out of the soup as one word: two bakes with the same word have the same soup. The dungeon's keeper reads it
+ *  too (scenes/dungeonNav.js). */
+export const soupWord = (actions) => [...doorsOutOfSoup(actions)].sort().join('|');
 
 /** The spot the watch stands at for each of the room's static doors (cityGuards.js's indoor arm: the door's centre, a
  *  player-radius and a tenth out along its normal, walked into the room) - every way the watch and the player come in. */

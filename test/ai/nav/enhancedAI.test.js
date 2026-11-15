@@ -246,7 +246,7 @@ test('DEGENERATE-BAKE ROOT: a door a foe opens is left out of the soup, and the 
   const open = await client.bake({ collider, anchor: L.A, exclude: new Set(['act:0:7']), key: 'dungeon:door' });
   assert.ok(navPath(open, L.A, L.B), 'left out, its doorway is a passage (EnemyMotor.OpenDoors opens it)');
   const src = readFileSync('src/scenes/dungeonNav.js', 'utf8');
-  assert.match(src, /nav\.client\.bake\(\{ collider, anchor: nav\.anchor, anchors, exclude: doorsOutOfSoup\(actions\), key \}\)/,
+  assert.match(src, /nav\.client\.bake\(\{ collider, anchor: nav\.anchor, anchors, exclude: doorsOutOfSoup\(actions\), key, cache: first \}\)/,
     'the dungeon\u2019s one bake call leaves out the doors openDoorsStep would open (interiorNav.js doorsOutOfSoup)');
   assert.match(readFileSync('src/scenes/interiorNav.js', 'utf8'), /if \(isActionDoorObject\(o\) && !\(o\.currentLockValue > 0\)\) out\.add\(o\.key\);/,
     'action doors (not special ones), unlocked');

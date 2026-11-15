@@ -481,8 +481,8 @@
   {
     "name": "AUDIT-BAL-a-class-elite-at-level-one",
     "file": "src/systems/eliteFoes.js",
-    "old": "  const kindLevel = (t) => (isClassEnemyId(t) ? classLevel : (ENEMY_BASICS[t]?.level ?? 0));",
-    "new": "  const kindLevel = (t) => (isClassEnemyId(t) ? Infinity : (ENEMY_BASICS[t]?.level ?? 0));",
+    "old": "  (isClassEnemyId(e.mobileType) ? classLevel : (ENEMY_BASICS[e.mobileType]?.level ?? 0)) >= ELITE_FOE_MIN_LEVEL;",
+    "new": "  (isClassEnemyId(e.mobileType) ? Infinity : (ENEMY_BASICS[e.mobileType]?.level ?? 0)) >= ELITE_FOE_MIN_LEVEL;",
     "tests": [
       "test/systems/bal_arc.test.js"
     ]
