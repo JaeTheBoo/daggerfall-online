@@ -191,6 +191,20 @@ test('birthdays: set and checked, wished at the hour with the day\'s role, the r
   }
 });
 
+test('birthdays: an empty message is not sent - no bare mention - and the day\'s role is still given', async () => {
+  const CAKE = '900000000000000044';
+  const bot = await standGateway({ birthdays: { channel: TEXT_CHANNEL, role: CAKE, hour: 9, pingMember: true, message: { content: '', embeds: [] } } });
+  try {
+    await birthdaysModule.command(bot.ctx, interactionFrom(TARGET, { name: 'birthday', options: [{ type: 1, name: 'set', options: [{ type: 4, name: 'month', value: 11 }, { type: 4, name: 'day', value: 18 }] }] }), {});
+    bot.clock.now = Date.UTC(2026, 10, 18, 9, 1);
+    await birthdaysModule.minute(bot.ctx);
+    assert.equal(bot.posts(TEXT_CHANNEL).length, 0);
+    assert.deepEqual(bot.discord.state.members.get(TARGET).roles, [CAKE]);
+  } finally {
+    bot.restore();
+  }
+});
+
 test('voice rooms: joining the hub makes a room and moves the member in; the room goes when it empties', async () => {
   const HUB = '900000000000000080';
   const bot = await standGateway({ tempvoice: { hub: HUB, limit: 4 } });

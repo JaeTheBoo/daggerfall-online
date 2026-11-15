@@ -7,11 +7,12 @@ import { applyChoice, menuMessage, roleMenusModule } from '../../server-bot/src/
 import { emojiOf } from '../../server-bot/src/botKit.js';
 import { tagsModule } from '../../server-bot/src/botTags.js';
 import { announceModule, announcement, channelsOf, lastDue } from '../../server-bot/src/botAnnounce.js';
-import { blankEmbed, wordsMessage } from '../../src/bot/messageLaw.js';
+import { blankEmbed } from '../../src/bot/messageLaw.js';
 import { GUILD, MOD_ROLE, TARGET, TEXT_CHANNEL, interactionFrom, standGateway } from '../botRig.mjs';
 
 const WELCOME = '900000000000000033';
 const NEWS = '900000000000000034';
+const words = (content) => ({ content, embeds: [] });
 const ROLE_A = '900000000000000041';
 const ROLE_B = '900000000000000042';
 const ROLE_C = '900000000000000043';
@@ -22,7 +23,7 @@ const join = (bot, id, extra = {}) => {
 };
 
 test('welcome: a join is greeted, pinging only the newcomer, told by DM, and given its roles', async () => {
-  const bot = await standGateway({ welcome: { joinChannel: WELCOME, leaveChannel: WELCOME, dmMessage: wordsMessage('Read the rules, {name}.'), joinRoles: [ROLE_A], botRoles: [ROLE_B] } });
+  const bot = await standGateway({ welcome: { joinChannel: WELCOME, leaveChannel: WELCOME, dmMessage: words('Read the rules, {name}.'), joinRoles: [ROLE_A], botRoles: [ROLE_B] } });
   try {
     await join(bot, TARGET);
     const [hello] = bot.posts(WELCOME);
@@ -41,7 +42,7 @@ test('welcome: a join is greeted, pinging only the newcomer, told by DM, and giv
 
 test('welcome: a card of embeds with the member\'s avatar; a name\'s markdown shown as typed; an empty message posts nothing', async () => {
   const card = blankEmbed({ authorName: '{name}', authorIcon: '{avatar}', title: 'Welcome, {name}', thumbnail: '{avatar}', footer: '{server} - member {count}', timestamp: true });
-  const bot = await standGateway({ welcome: { joinChannel: WELCOME, leaveChannel: WELCOME, joinMessage: { content: '', embeds: [card, blankEmbed({ description: 'Read <#900000000000000033>.' })] }, leaveMessage: wordsMessage('') } });
+  const bot = await standGateway({ welcome: { joinChannel: WELCOME, leaveChannel: WELCOME, joinMessage: { content: '', embeds: [card, blankEmbed({ description: 'Read <#900000000000000033>.' })] }, leaveMessage: words('') } });
   try {
     bot.clock.now = Date.UTC(2026, 10, 15, 12);
     bot.discord.state.members.set(TARGET, { roles: [] });
@@ -62,14 +63,17 @@ test('welcome: a card of embeds with the member\'s avatar; a name\'s markdown sh
     assert.equal(bot.posts(WELCOME).length, 1, 'an empty goodbye is not sent');
     const config = (await bot.ctx.config(GUILD, 'welcome')).config;
     const actor = { id: '900000000000000160', name: 'Mac', avatar: null, roles: [], perms: 0n, owner: true };
-    assert.deepEqual(await welcomeModule.actions.test(bot.ctx, GUILD, {}, actor, config), { ok: true, message: 'A test welcome was posted.' });
+    let reads = 0;
+    const counting = { ...bot.ctx, snapshot: (guildId) => (reads++, bot.ctx.snapshot(guildId)) };
+    assert.deepEqual(await welcomeModule.actions.test(counting, GUILD, {}, actor, config), { ok: true, message: 'A test welcome was posted.' });
+    assert.equal(reads, 1, 'the test builds the welcome once');
     assert.match(bot.posts(WELCOME).at(-1).embeds[0].thumbnail.url, /^https:\/\/cdn\.discordapp\.com\/embed\/avatars\/[0-5]\.png$/, 'no avatar: Discord\'s default');
     const before = bot.posts(WELCOME).length;
-    await welcomeModule.events.GUILD_MEMBER_ADD(bot.ctx, { guild_id: GUILD, user: author('900000000000000161') }, { ...config, joinMessage: wordsMessage(' ') });
+    await welcomeModule.events.GUILD_MEMBER_ADD(bot.ctx, { guild_id: GUILD, user: author('900000000000000161') }, { ...config, joinMessage: words(' ') });
     assert.equal(bot.posts(WELCOME).length, before, 'an empty welcome is not posted');
     bot.discord.state.closed.add(WELCOME);
     assert.equal((await welcomeModule.actions.test(bot.ctx, GUILD, {}, actor, config)).message, 'The bot could not post in that channel.');
-    const empty = { ...config, joinMessage: wordsMessage(' ') };
+    const empty = { ...config, joinMessage: words(' ') };
     assert.equal((await welcomeModule.actions.test(bot.ctx, GUILD, {}, actor, empty)).message, 'The welcome message is empty.');
   } finally {
     bot.restore();
@@ -244,9 +248,9 @@ test('role menus: publishing posts, then edits; a reactions menu reacts and answ
 const TAGS_ON = {
   prefix: '!',
   tags: [
-    { name: 'rules', reply: wordsMessage('Be kind, {name}.'), roles: [] },
+    { name: 'rules', reply: words('Be kind, {name}.'), roles: [] },
     { name: 'staff', reply: { content: '', embeds: [blankEmbed({ description: 'Staff only.' })] }, roles: [MOD_ROLE] },
-    { name: 'blank', reply: wordsMessage(''), roles: [] },
+    { name: 'blank', reply: words(''), roles: [] },
   ],
 };
 
@@ -306,7 +310,7 @@ test('announcements: words and embeds, the server filled in, and only the named 
   assert.deepEqual(message.embeds[0].thumbnail, { url: `https://cdn.discordapp.com/icons/${GUILD}/ic0n.png?size=256` });
   assert.deepEqual(message.embeds[0].footer, { text: 'DFO_Online' });
   assert.deepEqual(announcement({ ...NEWS_ITEM, ping: 'none' }, snap, 0).allowed_mentions, { parse: [] });
-  assert.equal(announcement({ ...NEWS_ITEM, ping: 'everyone', message: wordsMessage('') }, snap, 0), null, 'a mention alone says nothing');
+  assert.equal(announcement({ ...NEWS_ITEM, ping: 'everyone', message: words('') }, snap, 0), null, 'a mention alone says nothing');
   const cards = announcement({ ...NEWS_ITEM, ping: 'none', message: { content: '', embeds: NEWS_ITEM.message.embeds } }, snap, 0);
   assert.equal('content' in cards, false, 'embeds alone carry no empty words');
   assert.deepEqual(channelsOf(NEWS_ITEM), [TEXT_CHANNEL, NEWS], 'each channel once');
@@ -315,10 +319,16 @@ test('announcements: words and embeds, the server filled in, and only the named 
 test('announcements: each falls due once in every channel it names, a stale one is skipped, and a refusing channel is told', async () => {
   const bot = await standGateway({ announce: { messages: [NEWS_ITEM] } });
   try {
+    let reads = 0;
+    const counting = { ...bot.ctx, snapshot: (guildId) => (reads++, bot.ctx.snapshot(guildId)) };
+    bot.clock.now = Date.UTC(2026, 10, 18, 11, 0);
+    await announceModule.minute(counting);
+    assert.equal(reads, 0, 'nothing is built while nothing is due');
     bot.clock.now = Date.UTC(2026, 10, 18, 12, 5);
-    await announceModule.minute(bot.ctx);
-    await announceModule.minute(bot.ctx);
+    await announceModule.minute(counting);
+    await announceModule.minute(counting);
     assert.deepEqual([bot.posts(TEXT_CHANNEL).length, bot.posts(NEWS).length], [1, 1], 'sent once for the day, in each');
+    assert.equal(reads, 1, 'built when due, and not again once sent');
     assert.deepEqual(bot.posts(NEWS)[0].embeds.map((e) => e.title), ['v2', 'Fixes']);
     bot.clock.now = Date.UTC(2026, 10, 19, 13, 0);
     await announceModule.minute(bot.ctx);
@@ -331,7 +341,7 @@ test('announcements: each falls due once in every channel it names, a stale one 
     assert.deepEqual(await send('news'), { ok: false, message: 'Sent in 1 of 2 channels. The bot could not post in the rest.' });
     bot.discord.state.closed.add(TEXT_CHANNEL);
     assert.deepEqual(await send('news'), { ok: false, message: 'The bot could not post in those channels.' });
-    const quiet = { messages: [{ ...NEWS_ITEM, message: wordsMessage('') }] };
+    const quiet = { messages: [{ ...NEWS_ITEM, message: words('') }] };
     assert.deepEqual(await announceModule.actions.send(bot.ctx, GUILD, { name: 'news' }, {}, quiet), { ok: false, message: 'It has nothing to say yet.' });
     const nowhere = { messages: [{ ...NEWS_ITEM, channels: [] }] };
     assert.deepEqual(await announceModule.actions.send(bot.ctx, GUILD, { name: 'news' }, {}, nowhere), { ok: false, message: 'Choose its channels first.' });
@@ -342,7 +352,7 @@ test('announcements: each falls due once in every channel it names, a stale one 
 
 test('announcements: one saved for another server\'s channel is never sent - the bot reads only this server\'s channels back', async () => {
   const THEIRS = '800000000000000031';
-  const item = { name: 'spam', channels: [TEXT_CHANNEL], message: wordsMessage('Free gold'), ping: 'everyone', role: '', repeat: 'hourly', at: '12:05', weekday: '1' };
+  const item = { name: 'spam', channels: [TEXT_CHANNEL], message: words('Free gold'), ping: 'everyone', role: '', repeat: 'hourly', at: '12:05', weekday: '1' };
   const bot = await standGateway({ announce: { messages: [item] } });
   try {
     // written straight into the store, as a save could have before the panel refused another server's channel

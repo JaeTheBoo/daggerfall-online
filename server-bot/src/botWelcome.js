@@ -27,16 +27,17 @@ export async function giveRoles(ctx, guildId, userId, roleIds) {
 const rolesFor = (config, user) => (user?.bot ? config.botRoles : config.joinRoles) ?? [];
 
 /**
- * Post the welcome for one member. Answers what Discord made of it, or null when nothing was posted.
+ * Post the welcome for one member: whether there was anything to post, and what Discord made of it (null if refused).
  * @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {any} user @param {any} config
  */
 async function welcome(ctx, guildId, user, config) {
   const payload = await built(ctx, guildId, user, config.joinMessage);
-  if (payloadEmpty(payload)) return null;
-  return postTo(ctx.rest, config.joinChannel, {
+  if (payloadEmpty(payload)) return { empty: true, posted: null };
+  const posted = await postTo(ctx.rest, config.joinChannel, {
     ...payload,
     allowed_mentions: config.joinPing ? { users: [String(user.id)] } : { parse: [] },
   });
+  return { empty: false, posted };
 }
 
 /** @type {import('./botRegistry.js').ServerModule['events']} */
@@ -122,9 +123,8 @@ export const welcomeModule = {
     async test(ctx, guildId, input, actor, config) {
       if (!config.joinChannel) return { ok: false, message: 'Choose a welcome channel first.' };
       const user = { id: actor.id, global_name: actor.name, avatar: actor.avatar ?? null };
-      if (payloadEmpty(await built(ctx, guildId, user, config.joinMessage)))
-        return { ok: false, message: 'The welcome message is empty.' };
-      const posted = await welcome(ctx, guildId, user, { ...config, joinPing: false });
+      const { empty, posted } = await welcome(ctx, guildId, user, { ...config, joinPing: false });
+      if (empty) return { ok: false, message: 'The welcome message is empty.' };
       return posted
         ? { ok: true, message: 'A test welcome was posted.' }
         : { ok: false, message: 'The bot could not post in that channel.' };

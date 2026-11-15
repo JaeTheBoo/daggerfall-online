@@ -3,7 +3,7 @@
 // draws its forms from it. One description per field means a setting cannot be valid in the panel and refused by the
 // bot, or the other way round.
 
-import { LIMITS, MESSAGE_SCHEMA, messageSize, wordsMessage } from './messageLaw.js';
+import { LIMITS, MESSAGE_SCHEMA, messageSize } from './messageLaw.js';
 
 /** Discord's channel types a picker may offer. */
 export const CHANNEL_KIND = Object.freeze({ TEXT: 0, VOICE: 2, CATEGORY: 4, ANNOUNCEMENT: 5, STAGE: 13, FORUM: 15 });
@@ -130,10 +130,11 @@ function checkField(field, value, path, errors, lenient = false) {
     case 'group':
       return checkGroup(field.fields, value, path, errors, lenient);
     case 'message': {
-      // words and up to ten embeds, each part to Discord's own bound, and the embeds together to its 6000; a
-      // setting saved as words alone reads back as a message of those words
-      const held = lenient && typeof value === 'string' ? wordsMessage(value) : value;
-      const message = checkGroup(MESSAGE_SCHEMA, held, path, errors, lenient);
+      // words and up to ten embeds, each part to Discord's own bound, and the embeds together to its 6000; one that
+      // cannot be read back at all takes the field's own default, as any other setting does
+      const readable = value === undefined || (value !== null && typeof value === 'object' && !Array.isArray(value));
+      if (lenient && !readable) return fieldDefault(field);
+      const message = checkGroup(MESSAGE_SCHEMA, value, path, errors, lenient);
       if (!lenient && messageSize(message) > LIMITS.total)
         return bad(`The embeds hold at most ${LIMITS.total} characters together.`);
       return message;

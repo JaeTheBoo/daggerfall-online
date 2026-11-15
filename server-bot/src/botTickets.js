@@ -6,7 +6,7 @@ import {
   BOT_PREFIX,
   deferred,
   embed,
-  fillTemplate,
+  fillSlots,
   holds,
   optionOf,
   postTo,
@@ -70,7 +70,7 @@ async function openTicket(ctx, guildId, member, config) {
   const channelId = String(made.json.id);
   await ctx.db.prepare('UPDATE tickets SET channel_id = ? WHERE id = ?').bind(channelId, row.id).run();
   await postTo(ctx.rest, channelId, {
-    content: fillTemplate(config.openText, { user: `<@${userId}>` }).slice(0, 2000),
+    content: fillSlots(config.openText, { user: `<@${userId}>` }).slice(0, 2000),
     allowed_mentions: { users: [userId] },
     components: [
       { type: 1, components: [{ type: 2, style: 4, label: 'Close', custom_id: `${BOT_PREFIX}tickets:close` }] },

@@ -204,8 +204,11 @@ export function bindMessage(field, value, ctx, path) {
   /** Each input's note for the bot's refusals, by the path the bot names. @type {Map<string, HTMLElement>} */
   const notes = new Map();
   const opened = new WeakSet(model.embeds.slice(0, 1));
-  /** @type {HTMLInputElement | HTMLTextAreaElement | null} */
-  let lastText = null;
+  /** The model part the person last typed in: a redraw makes new boxes, so the part is kept, not its box. */
+  /** @type {{ owner: Record<string, any>, key: string } | null} */
+  let lastSpot = null;
+  /** This drawing's box for each model part, by its owner and key. @type {Map<object, Map<string, HTMLInputElement>>} */
+  let boxes = new Map();
   const note = element('p', { class: 'field-error', role: 'alert' });
   const previewBox = element('div', { class: 'preview', 'aria-label': `${field.label}: preview` });
   const total = element('p', { class: 'field-help' });
@@ -219,11 +222,11 @@ export function bindMessage(field, value, ctx, path) {
   };
 
   /**
-   * One text input bound to the model: its label, its counter where the bound is long, its note.
-   * @param {string} label @param {string} at the bot's path for it @param {() => string} get @param {(text: string) => void} put
+   * One text input bound to a part of the model (`owner[key]`): its label, its counter where the bound is long, its note.
+   * @param {string} label @param {string} at the bot's path for it @param {Record<string, any>} owner @param {string} key
    * @param {{ max: number, multiline?: boolean, placeholder?: string }} opts
    */
-  const textBox = (label, at, get, put, opts) => {
+  const textBox = (label, at, owner, key, opts) => {
     const id = `${uid}-${notes.size}`;
     const box = /** @type {HTMLInputElement} */ (
       element(opts.multiline ? 'textarea' : 'input', {
@@ -232,18 +235,20 @@ export function bindMessage(field, value, ctx, path) {
         ...(opts.placeholder ? { placeholder: opts.placeholder } : {}),
       })
     );
-    box.value = get();
+    box.value = String(owner[key] ?? '');
     box.disabled = ctx.disabled;
+    if (!boxes.has(owner)) boxes.set(owner, new Map());
+    boxes.get(owner)?.set(key, box);
     const count = element('span', { class: 'field-help count' });
     const counted = () => {
       count.textContent = opts.max >= 256 ? `${box.value.length} / ${opts.max}` : '';
     };
     counted();
     box.addEventListener('focus', () => {
-      lastText = box;
+      lastSpot = { owner, key };
     });
     box.addEventListener('input', () => {
-      put(box.value);
+      owner[key] = box.value;
       counted();
       redrawPreview();
     });
@@ -287,16 +292,7 @@ export function bindMessage(field, value, ctx, path) {
   const embedCard = (embed, i) => {
     const at = `${path}.embeds[${i}]`;
     /** @param {string} key @param {string} label @param {{ max: number, multiline?: boolean, placeholder?: string }} opts */
-    const part = (key, label, opts) =>
-      textBox(
-        label,
-        `${at}.${key}`,
-        () => embed[key],
-        (text) => {
-          embed[key] = text;
-        },
-        opts,
-      );
+    const part = (key, label, opts) => textBox(label, `${at}.${key}`, embed, key, opts);
     /** @param {string} key @param {string} label */
     const linkPart = (key, label) => part(key, label, { max: LIMITS.url, placeholder: 'https://...' });
     const colourId = `${uid}-colour-${i}`;
@@ -312,24 +308,11 @@ export function bindMessage(field, value, ctx, path) {
       const fieldAt = `${at}.fields[${j}]`;
       fields.append(
         element('div', { class: 'composer-field' }, [
-          textBox(
-            `Field ${j + 1} name`,
-            `${fieldAt}.name`,
-            () => row.name,
-            (text) => {
-              row.name = text;
-            },
-            { max: LIMITS.fieldName },
-          ),
-          textBox(
-            `Field ${j + 1} value`,
-            `${fieldAt}.value`,
-            () => row.value,
-            (text) => {
-              row.value = text;
-            },
-            { max: LIMITS.fieldValue, multiline: true },
-          ),
+          textBox(`Field ${j + 1} name`, `${fieldAt}.name`, row, 'name', { max: LIMITS.fieldName }),
+          textBox(`Field ${j + 1} value`, `${fieldAt}.value`, row, 'value', {
+            max: LIMITS.fieldValue,
+            multiline: true,
+          }),
           checkBox(
             'Beside the one before',
             () => row.inline,
@@ -406,9 +389,14 @@ export function bindMessage(field, value, ctx, path) {
     return card;
   };
 
-  /** A placeholder put where the person was typing, as if they had typed it. @param {string} slot */
+  /**
+   * A placeholder put where the person was typing, as if they had typed it: in this drawing's box for that part, or
+   * the message's own box once that part is gone.
+   * @param {string} slot
+   */
   const insert = (slot) => {
-    const box = lastText ?? /** @type {HTMLTextAreaElement | null} */ (editor.querySelector('textarea'));
+    const spotBox = lastSpot ? boxes.get(lastSpot.owner)?.get(lastSpot.key) : null;
+    const box = spotBox ?? /** @type {HTMLTextAreaElement | null} */ (editor.querySelector('textarea'));
     if (!box || box.disabled) return;
     const start = box.selectionStart ?? box.value.length;
     const end = box.selectionEnd ?? start;
@@ -420,6 +408,7 @@ export function bindMessage(field, value, ctx, path) {
 
   function drawEditor() {
     notes.clear();
+    boxes = new Map();
     const slots = field.vars.length
       ? element('div', { class: 'composer-slots' }, [
           element('span', { class: 'field-help' }, ['Placeholders: ']),
@@ -440,15 +429,7 @@ export function bindMessage(field, value, ctx, path) {
       : null;
     editor.replaceChildren(
       ...(slots ? [slots] : []),
-      textBox(
-        'Message',
-        `${path}.content`,
-        () => model.content,
-        (text) => {
-          model.content = text;
-        },
-        { max: LIMITS.content, multiline: true },
-      ),
+      textBox('Message', `${path}.content`, model, 'content', { max: LIMITS.content, multiline: true }),
       ...model.embeds.map(embedCard),
       element('div', { class: 'acts' }, [
         small(

@@ -2,7 +2,7 @@
 // Stat channels: channel names that show live numbers. Discord lets a channel be renamed twice in ten minutes, so the
 // clock updates every ten minutes, and only a name that changed.
 
-import { fillTemplate } from './botKit.js';
+import { fillSlots } from './botKit.js';
 
 /** The minute of each ten when the counters are updated. */
 export const STATS_MINUTE = 3;
@@ -28,7 +28,7 @@ async function minute(ctx) {
     const numbers = statsOf(snap);
     for (const counter of config.counters ?? []) {
       if (!counter.channel) continue;
-      const name = fillTemplate(counter.name, numbers).slice(0, 100);
+      const name = fillSlots(counter.name, numbers).slice(0, 100);
       const current = snap.channels.find((channel) => channel.id === counter.channel)?.name;
       if (current !== name) await ctx.rest.patch(`/channels/${counter.channel}`, { name }, { reason: 'Stat channel' });
     }

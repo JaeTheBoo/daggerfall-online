@@ -15,11 +15,17 @@ import {
   messagePayload,
   messageSize,
   serverIconUrl,
-  wordsMessage,
 } from '../../src/bot/messageLaw.js';
 import { defaults, salvage, validate } from '../../src/bot/botConfigLaw.js';
 
 const embed = (over = {}) => ({ ...defaults(MESSAGE_SCHEMA.embeds.of.fields), ...over });
+const words = (content) => ({ content, embeds: [] });
+/** What Discord counts toward its 6000 in a built message. */
+const sent = (payload) =>
+  payload.embeds.reduce(
+    (n, e) => n + (e.title?.length ?? 0) + (e.description?.length ?? 0) + (e.author?.name?.length ?? 0) + (e.footer?.text?.length ?? 0) + (e.fields ?? []).reduce((m, f) => m + f.name.length + f.value.length, 0),
+    0,
+  );
 
 test('message law: words and embeds as Discord takes them - every part, placeholders filled, the time when asked', () => {
   const vars = { user: '<@1>', name: 'Ann', server: 'DFO', avatar: 'https://cdn.discordapp.com/avatars/1/a.png' };
@@ -66,7 +72,8 @@ test('message law: an empty embed is never sent, a link that is not https is lef
   assert.deepEqual(payload, { embeds: [{ color: 0x8a5a2b, title: 'x' }] });
   assert.equal(fillSlots('Hi {nmae}', { name: 'Ann' }), 'Hi {nmae}', 'a typo stays as written');
   assert.equal(messageEmpty({ content: '  ', embeds: [embed()] }), true);
-  assert.equal(messageEmpty(wordsMessage('Hello')), false);
+  assert.equal(messageEmpty(words('Hello')), false);
+  assert.equal(fillSlots('{constructor} {toString} {name}', { name: 'Ann' }), '{constructor} {toString} Ann', 'only the values\' own keys');
 });
 
 test('message law: ten embeds at most, and the 6000 across them held by cutting the last descriptions first', () => {
@@ -121,12 +128,46 @@ test('message law: avatar and icon addresses - Discord\'s default avatar when a 
   assert.equal(serverIconUrl('x', 'ic'), '');
 });
 
-test('message law: a message setting can start as a card, and one saved as words alone reads back as those words', () => {
-  const field = messageField('Birthday', { embeds: [{ color: '#d9a33c', description: 'Hi' }] });
+test('message law: a message setting can start as a card, and one that cannot be read back takes that default', () => {
+  const field = messageField('Birthday', { content: 'Hi {user}', embeds: [{ color: '#d9a33c', description: 'Hi' }] });
   assert.deepEqual(field.default.embeds, [blankEmbed({ color: '#d9a33c', description: 'Hi' })]);
   assert.equal(field.default.embeds[0].fields.length, 0);
   assert.notEqual(blankEmbed().fields, blankEmbed().fields, 'each embed has its own list');
   const schema = { welcome: field };
-  assert.deepEqual(salvage(schema, { welcome: 'Welcome {user}' }).welcome, { content: 'Welcome {user}', embeds: [] });
-  assert.equal(validate(schema, { welcome: 'Welcome {user}' }).ok, false, 'a save is held to the message shape');
+  for (const broken of ['Welcome {user}', null, 7, [], [words('x')]]) {
+    assert.deepEqual(salvage(schema, { welcome: broken }).welcome, field.default, `${JSON.stringify(broken)} reads back as the default`);
+    assert.equal(validate(schema, { welcome: broken }).ok, false, 'and a save of it is refused');
+  }
+  const read = salvage(schema, { welcome: null });
+  read.welcome.embeds[0].description = 'changed';
+  assert.equal(field.default.embeds[0].description, 'Hi', 'the default handed back is a copy');
+  assert.deepEqual(salvage(schema, {}).welcome, field.default);
+});
+
+test('message law: filled names past the 6000 cut the last descriptions, then the last fields, then the last embeds - never leaving an empty embed', () => {
+  const name = '_'.repeat(32);
+  const fieldsOnly = { content: '', embeds: [embed({ title: 'A', fields: Array.from({ length: 25 }, () => ({ name: 'F', value: '{name}'.repeat(30), inline: true })) }), embed({ fields: [{ name: 'Only', value: '{name}', inline: false }] })] };
+  assert.ok(messageSize(fieldsOnly) <= LIMITS.total, 'the save was within 6000');
+  const payload = messagePayload(fieldsOnly, { name }, 0);
+  assert.ok(sent(payload) <= LIMITS.total, `held to 6000, was ${sent(payload)}`);
+  assert.equal(payload.embeds.length, 1, 'the second, left with no parts, is not sent');
+  assert.equal(payload.embeds[0].title, 'A');
+  assert.ok(payload.embeds[0].fields.length < 25 && payload.embeds[0].fields.length > 0, 'the last fields went');
+  const footers = { content: '', embeds: Array.from({ length: 10 }, (_, i) => embed({ title: `E${i}`, footer: '{name}'.repeat(340) })) };
+  const kept = messagePayload(footers, { name: 'x'.repeat(6) }, 0);
+  assert.ok(sent(kept) <= LIMITS.total);
+  assert.deepEqual(kept.embeds.map((e) => e.title), ['E0', 'E1'], 'two 2042-character embeds fit; the third would not');
+  const long = embed({ description: '{name}'.repeat(600) });
+  const mixed = { content: '', embeds: [embed({ title: 'T', description: 'd'.repeat(100), fields: [{ name: 'N', value: 'v', inline: true }] }), long, long] };
+  const cut = messagePayload(mixed, { name: '*'.repeat(8) }, 0);
+  assert.equal(sent(cut), LIMITS.total, 'cut exactly to the bound');
+  assert.deepEqual(cut.embeds[0].fields, [{ name: 'N', value: 'v', inline: true }], 'a description is cut before any field goes');
+  assert.deepEqual(cut.embeds.map((e) => e.description.length), [100, 4000, 6000 - 103 - 4000], 'the last description first');
+});
+
+test('message law: the panel\'s total and the bot\'s trim count by one rule', () => {
+  const saved = { content: 'not counted', embeds: [embed({ title: 'T', description: 'D', authorName: 'A', footer: 'F', fields: [{ name: 'N', value: 'V', inline: true }] }), embed({ title: 'x'.repeat(256) })] };
+  assert.equal(messageSize(saved), sent(messagePayload(saved, {}, 0)));
+  assert.equal(messageSize(saved), 6 + 256);
+  assert.equal(messageSize({ embeds: [{ fields: [{}], title: 5 }] }), 1, 'a damaged part counts as its text');
 });

@@ -146,7 +146,11 @@ export const serverIconUrl = (guildId, icon) =>
     ? `https://cdn.discordapp.com/icons/${guildId}/${icon}.png?size=256`
     : '';
 
-/** Fill `{name}` placeholders; an unknown one stays as written, so a typo shows. @param {unknown} text @param {Record<string, string>} vars */
+/**
+ * Fill `{name}` placeholders; an unknown one stays as written, so a typo shows. Only the values' own keys count, so
+ * `{constructor}` is never filled from the object's prototype.
+ * @param {unknown} text @param {Record<string, string | number>} vars
+ */
 export const fillSlots = (text, vars) =>
   String(text ?? '').replace(/\{([a-z_.]+)\}/g, (whole, key) => (Object.hasOwn(vars, key) ? String(vars[key]) : whole));
 
@@ -160,7 +164,7 @@ const linkOf = (text, vars) => {
 export const colorNumber = (hex) =>
   /^#[0-9a-fA-F]{6}$/.test(String(hex)) ? parseInt(String(hex).slice(1), 16) : 0x8a5a2b;
 
-/** The characters of an embed Discord counts toward its 6000. @param {any} embed */
+/** The characters of a built embed Discord counts toward its 6000: the one counting rule. @param {any} embed */
 const counted = (embed) =>
   (embed.title?.length ?? 0) +
   (embed.description?.length ?? 0) +
@@ -171,26 +175,32 @@ const counted = (embed) =>
     0,
   );
 
+/** A saved embed's counted parts in the built shape, so one rule counts both. @param {any} saved */
+const countedParts = (saved) => ({
+  title: String(saved?.title ?? ''),
+  description: String(saved?.description ?? ''),
+  author: { name: String(saved?.authorName ?? '') },
+  footer: { text: String(saved?.footer ?? '') },
+  fields: (Array.isArray(saved?.fields) ? saved.fields : []).map((/** @type {any} */ field) => ({
+    name: String(field?.name ?? ''),
+    value: String(field?.value ?? ''),
+  })),
+});
+
 /** The characters a saved message's embeds hold toward Discord's 6000, before placeholders are filled. @param {any} message */
 export const messageSize = (message) =>
-  (message?.embeds ?? []).reduce(
-    (/** @type {number} */ n, /** @type {any} */ e) =>
-      n +
-      String(e.title ?? '').length +
-      String(e.description ?? '').length +
-      String(e.authorName ?? '').length +
-      String(e.footer ?? '').length +
-      (e.fields ?? []).reduce(
-        (/** @type {number} */ sum, /** @type {any} */ field) =>
-          sum + String(field.name ?? '').length + String(field.value ?? '').length,
-        0,
-      ),
+  (Array.isArray(message?.embeds) ? message.embeds : []).reduce(
+    (/** @type {number} */ n, /** @type {any} */ saved) => n + counted(countedParts(saved)),
     0,
   );
 
+/** Whether a built embed shows anything: Discord refuses one with only a colour, and the message with it. @param {any} embed */
+const hasParts = (embed) =>
+  ['author', 'title', 'description', 'thumbnail', 'image', 'fields', 'footer'].some((key) => key in embed);
+
 /**
- * One embed as Discord takes it, or null when it would be empty (Discord refuses an empty embed). `marked` fills
- * the parts Discord reads markdown in; the author and footer, which it shows as typed, take `vars` as they are.
+ * One embed as Discord takes it; one with no parts is left out of the message at its end. `marked` fills the parts
+ * Discord reads markdown in; the author and footer, which it shows as typed, take `vars` as they are.
  * @param {any} saved @param {Record<string, string>} vars @param {Record<string, string>} marked @param {number} nowMs
  */
 function embedOf(saved, vars, marked, nowMs) {
@@ -236,15 +246,13 @@ function embedOf(saved, vars, marked, nowMs) {
     if (icon) embed.footer.icon_url = icon;
   }
   if (saved.timestamp === true) embed.timestamp = new Date(nowMs).toISOString();
-  const shown = ['author', 'title', 'description', 'thumbnail', 'image', 'fields', 'footer'].some((k) => k in embed);
-  return shown ? embed : null;
+  return embed;
 }
 
 /**
- * What Discord is sent for a saved message: its words and its embeds, every placeholder filled, every link checked,
- * and every one of Discord's limits held (the 6000 across the embeds by cutting the last descriptions first).
- * `vars` are plain values; a name's markdown is escaped where Discord would read it. `content` is absent when there
- * are no words; `embeds` is empty when there are none.
+ * What Discord is sent for a saved message: placeholders filled from plain `vars` (markdown escaped where Discord reads
+ * it), links checked, and Discord's limits held. Filled names can pass the 6000 a save was held to; then the last
+ * descriptions are cut, then the last fields go, then the last embeds. No words: no `content`.
  * @param {any} message @param {Record<string, string>} [vars] @param {number} [nowMs]
  * @returns {{ content?: string, embeds: any[] }}
  */
@@ -256,8 +264,7 @@ export function messagePayload(message, vars = {}, nowMs = Date.now()) {
   const content = fillSlots(message?.content, marked).slice(0, LIMITS.content).trim();
   const embeds = (Array.isArray(message?.embeds) ? message.embeds : [])
     .slice(0, LIMITS.embeds)
-    .map((/** @type {any} */ saved) => embedOf(saved, vars, marked, nowMs))
-    .filter(Boolean);
+    .map((/** @type {any} */ saved) => embedOf(saved, vars, marked, nowMs));
   let over = embeds.reduce((n, e) => n + counted(e), 0) - LIMITS.total;
   for (let i = embeds.length - 1; over > 0 && i >= 0; i--) {
     const description = embeds[i].description ?? '';
@@ -267,7 +274,17 @@ export function messagePayload(message, vars = {}, nowMs = Date.now()) {
     if (!embeds[i].description) delete embeds[i].description;
     over -= cut;
   }
-  return { ...(content ? { content } : {}), embeds };
+  for (let i = embeds.length - 1; over > 0 && i >= 0; i--) {
+    const fields = embeds[i].fields ?? [];
+    while (over > 0 && fields.length) {
+      const gone = fields.pop();
+      over -= gone.name.length + gone.value.length;
+    }
+    if (!fields.length) delete embeds[i].fields;
+  }
+  // one embed's title, author and footer are under 6000 together, so dropping whole embeds always ends within it
+  while (over > 0 && embeds.length > 1) over -= counted(embeds.pop());
+  return { ...(content ? { content } : {}), embeds: embeds.filter(hasParts) };
 }
 
 /** Whether a built message posts nothing: Discord refuses a message with no words and no embeds. @param {{ content?: string, embeds: any[] }} payload */
@@ -275,6 +292,3 @@ export const payloadEmpty = (payload) => !payload.content && payload.embeds.leng
 
 /** Whether a saved message would post anything at all. @param {any} message @param {Record<string, string>} [vars] */
 export const messageEmpty = (message, vars = {}) => payloadEmpty(messagePayload(message, vars, 0));
-
-/** A message of words alone, as a setting saved before embeds is read. @param {string} content */
-export const wordsMessage = (content) => ({ content, embeds: [] });

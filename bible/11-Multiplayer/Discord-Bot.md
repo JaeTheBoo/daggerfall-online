@@ -179,16 +179,18 @@ another server's channel.
 message setting: words and up to ten embeds, each with Discord's parts (colour, author, title and link, description,
 thumbnail, image, up to 25 fields, footer, time). The welcome, goodbye and direct message, tags, level-ups, birthdays
 and announcements all use it. Placeholders such as `{user}`, `{name}`, `{server}` and `{avatar}` are filled when it
-is sent; an unknown one stays as typed, so a typo shows.
+is sent (`fillSlots`, which every module's placeholders use); an unknown one stays as typed, so a typo shows.
 
 `messagePayload` builds what Discord is sent, and the bot and the panel both call it. It holds Discord's limits: 2000
-characters of words, 6000 across the embeds (the last descriptions are cut first), and no empty embed or field. A link
-is sent only when it is https once filled. A name's markdown is escaped where Discord reads markdown, and left as
-typed in the author and footer. A setting saved as words alone reads back as a message of those words.
+characters of words, 6000 across the embeds, and no empty embed or field. A save is held to 6000, but filled names can
+pass it; then the last descriptions are cut first, then the last fields go, then the last embeds. A link is sent only
+when it is https once filled. A name's markdown is escaped where Discord reads markdown, and left as typed in the
+author and footer. A message that cannot be read back takes its setting's default.
 
 The panel draws a message setting as a composer beside a live preview. The preview is drawn from `messagePayload`
 with this server's name and the signed-in person's name and avatar, so what it shows is what is sent. Placeholder
-buttons put a placeholder where the person was typing. A save past 6000 characters is refused at the part it names.
+buttons put a placeholder where the person was typing. The running total turns red past 6000 characters, and the bot
+refuses such a save.
 
 **Tables and acts** (`src/panel/panelParts.js`). A module's tables page with the bot's own cursor; its acts are forms
 drawn from their inputs' shape and checked by the bot against it. An act needs both its panel level and the Discord

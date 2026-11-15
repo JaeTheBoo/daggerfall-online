@@ -3,7 +3,7 @@
 // a template, durations, and the checks a moderation act needs. A module that acts through another (auto-mod's
 // warning is a moderation case) calls that module's exported function, so the act is the same wherever it starts.
 
-import { avatarUrl, escapeText, serverIconUrl } from '../../src/bot/messageLaw.js';
+import { avatarUrl, colorNumber, escapeText, fillSlots, serverIconUrl } from '../../src/bot/messageLaw.js';
 import { readConfig } from './botStore.js';
 
 export const TYPE = Object.freeze({ PING: 1, COMMAND: 2, COMPONENT: 3, AUTOCOMPLETE: 4, MODAL: 5 });
@@ -82,10 +82,7 @@ export function emojiOf(text) {
   if (custom) return { id: custom[3], name: custom[2], animated: custom[1] === 'a' };
   return text.trim() ? { name: text.trim() } : null;
 }
-/** `#8a5a2b` as Discord's colour number, or the bot's own. @param {string} hex */
-export const colorOf = (hex) => (/^#[0-9a-fA-F]{6}$/.test(hex) ? parseInt(hex.slice(1), 16) : 0x8a5a2b);
-
-export { escapeText };
+export { colorNumber, escapeText, fillSlots };
 
 /**
  * The placeholder values a message about one member fills in, as plain text: the message law escapes them.
@@ -100,14 +97,6 @@ export const memberVars = (snap, user) => ({
   avatar: avatarUrl(user),
   server_icon: serverIconUrl(snap?.guildId, snap?.icon),
 });
-
-/**
- * Fill `{name}` slots in a module's template with the values given. Unknown slots stay as written, so a typo shows.
- * @param {string} template @param {Record<string, string | number>} values
- */
-export function fillTemplate(template, values) {
-  return String(template).replace(/\{([a-z.]+)\}/g, (whole, key) => (key in values ? String(values[key]) : whole));
-}
 
 const UNIT_S = Object.freeze({ s: 1, m: 60, h: 3600, d: 86_400, w: 604_800 });
 

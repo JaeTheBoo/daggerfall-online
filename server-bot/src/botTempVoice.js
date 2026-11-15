@@ -3,7 +3,7 @@
 // and moves them into it. When the last member leaves, the room is deleted. Who sits where is the Gateway's cache.
 // A room no one could be moved into goes at once, and one left empty while the bot was away goes when it is back.
 
-import { escapeText, fillTemplate } from './botKit.js';
+import { escapeText, fillSlots } from './botKit.js';
 
 const ROOM_OWNER_BITS = (1n << 4n) | (1n << 20n) | (1n << 24n);
 const VOICE = 2;
@@ -42,7 +42,7 @@ const events = {
     }
     if (!config.hub || joined !== config.hub) return;
     const user = data.member?.user ?? { id: userId };
-    const name = fillTemplate(config.name, {
+    const name = fillSlots(config.name, {
       name: escapeText(String(data.member?.nick || user.global_name || user.username || 'Member')),
     }).slice(0, 100);
     const made = await ctx.rest.post(

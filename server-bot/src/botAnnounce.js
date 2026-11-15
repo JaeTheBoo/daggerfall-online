@@ -88,17 +88,20 @@ async function minute(ctx) {
   for (const row of servers.results ?? []) {
     const guildId = String(row.guild_id);
     const found = await ctx.config(guildId, 'announce');
-    const snap = await ctx.snapshot(guildId);
+    /** Read only once an announcement is due. @type {import('./botStore.js').Snapshot | null | undefined} */
+    let snap;
     for (const item of found?.config?.messages ?? []) {
       const due = lastDue(item, now);
       const channels = channelsOf(item);
-      const message = announcement(item, snap, now);
-      if (!due || now - due > LATE_MAX_MS || !channels.length || !message) continue;
+      if (!due || now - due > LATE_MAX_MS || !channels.length) continue;
       const sent = await ctx.db
         .prepare('SELECT sent_at FROM announce_sent WHERE guild_id = ? AND name = ?')
         .bind(guildId, item.name)
         .first();
       if (sent && Number(sent.sent_at) * 1000 >= due) continue;
+      if (snap === undefined) snap = await ctx.snapshot(guildId);
+      const message = announcement(item, snap, now);
+      if (!message) continue;
       await ctx.db
         .prepare('INSERT OR REPLACE INTO announce_sent (guild_id, name, sent_at) VALUES (?, ?, ?)')
         .bind(guildId, item.name, Math.floor(now / 1000))

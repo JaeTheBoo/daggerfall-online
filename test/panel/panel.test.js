@@ -72,6 +72,9 @@ class FakeEl {
       yield* c.walk();
     }
   }
+  querySelector(sel) {
+    return [...this.walk()].find((n) => n.tagName === sel.toUpperCase()) ?? null;
+  }
   querySelectorAll(sel) {
     const cls = /^\.([\w-]+)$/.exec(sel)?.[1];
     return [...this.walk()].filter((n) => cls && String(n.attrs.class ?? '').split(/\s+/).includes(cls));
@@ -238,6 +241,26 @@ test('panel composer: a placeholder goes where the person typed; the total warns
     assert.match(noteOf.textContent, /https/);
     const view = bindForm(WELCOME.schema, defaults(WELCOME.schema), { ...PREVIEW, disabled: true });
     assert.ok(view.el.findAll((n) => ['INPUT', 'TEXTAREA', 'BUTTON'].includes(n.tagName)).every((n) => n.disabled), 'a viewer reads only');
+  }));
+
+test('panel composer: a placeholder pressed after a redraw goes into the box now drawn for that part, and is kept', () =>
+  withDocument(() => {
+    const form = bindForm(WELCOME.schema, defaults(WELCOME.schema), PREVIEW);
+    buttonNamed(form.el, 'Add embed')[0].click();
+    const before = boxFor(form.el, 'Description');
+    before.focus();
+    before.type('Hi ');
+    buttonNamed(form.el, 'Add field')[0].click();
+    const now = boxFor(form.el, 'Description');
+    assert.notEqual(now, before, 'the redraw made a new box');
+    buttonNamed(form.el, '{name}')[0].click();
+    assert.equal(now.value, 'Hi {name}', 'the visible box shows it');
+    assert.equal(form.read().joinMessage.embeds[0].description, 'Hi {name}');
+    now.type(`${now.value}!`);
+    assert.equal(form.read().joinMessage.embeds[0].description, 'Hi {name}!', 'the next keystroke keeps it');
+    buttonNamed(form.el, 'Remove embed')[0].click();
+    buttonNamed(form.el, '{user}')[0].click();
+    assert.equal(form.read().joinMessage.content, 'Welcome {user} to {server}! You are member {count}.{user}', 'a removed part sends it to the message');
   }));
 
 /** A storage and a fetch for the API client. */

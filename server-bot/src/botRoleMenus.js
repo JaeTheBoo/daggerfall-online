@@ -8,7 +8,7 @@ import {
   NO_PINGS,
   REPLY,
   botUserId,
-  colorOf,
+  colorNumber,
   embed,
   emojiOf,
   escapeText,
@@ -42,7 +42,7 @@ export function menuMessage(menu, roleNames, accent) {
             .filter(Boolean)
             .join('\n')
         : menu.description || undefined,
-    color: colorOf(accent),
+    color: colorNumber(accent),
   });
   if (menu.style === 'reactions') return { embeds: [card], components: [] };
   if (menu.style === 'select') {

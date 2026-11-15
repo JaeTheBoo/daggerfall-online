@@ -88,13 +88,15 @@ async function minute(ctx) {
         if (!member.ok) continue;
         const user = member.json?.user ?? { id: userId };
         const payload = messagePayload(config.message, memberVars(await ctx.snapshot(guildId), user), ctx.now());
-        // a mention inside an embed pings no one, so the member is named in the words when it is not there already
         const ping = config.pingMember !== false;
         const mention = `<@${userId}>`;
-        if (ping && !payload.content?.includes(mention))
-          payload.content = `${mention} ${payload.content ?? ''}`.trim().slice(0, 2000);
-        if (!payloadEmpty(payload))
+        if (!payloadEmpty(payload)) {
+          // a mention inside an embed pings no one, so the member is named in the words when it is not there already;
+          // an empty message stays unsent, never a bare mention
+          if (ping && !payload.content?.includes(mention))
+            payload.content = `${mention} ${payload.content ?? ''}`.trim().slice(0, 2000);
           await postTo(ctx.rest, config.channel, { ...payload, allowed_mentions: { users: ping ? [userId] : [] } });
+        }
         if (config.role)
           await ctx.rest.put(`/guilds/${guildId}/members/${userId}/roles/${config.role}`, undefined, {
             reason: 'Birthday',

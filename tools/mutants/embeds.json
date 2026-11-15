@@ -41,16 +41,6 @@
     "note": "Past 6000 characters Discord refuses every embed of the message."
   },
   {
-    "name": "EMB-5-an-empty-embed-is-sent",
-    "file": "src/bot/messageLaw.js",
-    "old": "  return shown ? embed : null;",
-    "new": "  return embed;",
-    "tests": [
-      "test/bot/messagelaw.test.js"
-    ],
-    "note": "An embed with only a colour is refused by Discord, and the message with it."
-  },
-  {
     "name": "EMB-6-the-author-is-escaped",
     "file": "src/bot/messageLaw.js",
     "old": "  const plain = (/** @type {unknown} */ text, /** @type {number} */ max) => fillSlots(text, vars).slice(0, max);",
@@ -73,14 +63,14 @@
     "note": "The bot would cut a saved message without a word; the panel names the part to shorten instead."
   },
   {
-    "name": "EMB-8-old-words-are-lost",
+    "name": "EMB-8-an-unreadable-message-goes-silent",
     "file": "src/bot/botConfigLaw.js",
-    "old": "      const held = lenient && typeof value === 'string' ? wordsMessage(value) : value;",
-    "new": "      const held = value;",
+    "old": "      if (lenient && !readable) return fieldDefault(field);",
+    "new": "",
     "tests": [
       "test/bot/messagelaw.test.js"
     ],
-    "note": "A server's welcome saved as words before embeds would read back as the default."
+    "note": "A damaged welcome would read back empty and go silent, instead of falling back to its default."
   },
   {
     "name": "EMB-9-an-announcement-posts-once",
@@ -115,7 +105,7 @@
   {
     "name": "EMB-12-an-empty-welcome-is-posted",
     "file": "server-bot/src/botWelcome.js",
-    "old": "  if (payloadEmpty(payload)) return null;",
+    "old": "  if (payloadEmpty(payload)) return { empty: true, posted: null };",
     "new": "",
     "tests": [
       "test/server/botcommunity.test.js"
@@ -123,14 +113,14 @@
     "note": "Discord refuses a message with nothing in it, and the test act would claim it posted."
   },
   {
-    "name": "EMB-13-a-birthday-pings-twice-named",
+    "name": "EMB-13-an-empty-birthday-is-a-bare-ping",
     "file": "server-bot/src/botBirthdays.js",
-    "old": "        if (ping && !payload.content?.includes(mention))",
-    "new": "        if (!payload.content?.includes(mention))",
+    "old": "        if (!payloadEmpty(payload)) {",
+    "new": "        if (true) {",
     "tests": [
       "test/server/botengagement.test.js"
     ],
-    "note": "With the setting off, the member must not be named in the words at all."
+    "note": "With the message cleared and mentions on, the bot would post a lone ping on every birthday."
   },
   {
     "name": "EMB-14-the-preview-shows-the-escapes",
@@ -141,5 +131,65 @@
       "test/panel/panel.test.js"
     ],
     "note": "The preview must show a name as Discord does, not the backslashes the bot sends to keep it plain."
+  },
+  {
+    "name": "EMB-15-fields-are-never-cut",
+    "file": "src/bot/messageLaw.js",
+    "old": "    while (over > 0 && fields.length) {",
+    "new": "    while (false) {",
+    "tests": [
+      "test/bot/messagelaw.test.js"
+    ],
+    "note": "A message of fields whose filled names pass 6000 would be refused whole by Discord."
+  },
+  {
+    "name": "EMB-16-embeds-are-never-dropped",
+    "file": "src/bot/messageLaw.js",
+    "old": "  while (over > 0 && embeds.length > 1) over -= counted(embeds.pop());",
+    "new": "",
+    "tests": [
+      "test/bot/messagelaw.test.js"
+    ],
+    "note": "Titles, authors and footers alone can pass 6000 across ten embeds."
+  },
+  {
+    "name": "EMB-17-an-empty-embed-is-sent",
+    "file": "src/bot/messageLaw.js",
+    "old": "  return { ...(content ? { content } : {}), embeds: embeds.filter(hasParts) };",
+    "new": "  return { ...(content ? { content } : {}), embeds };",
+    "tests": [
+      "test/bot/messagelaw.test.js"
+    ],
+    "note": "An embed with only a colour, saved empty or left so by the trim, is refused by Discord with its message."
+  },
+  {
+    "name": "EMB-18-a-placeholder-reads-the-prototype",
+    "file": "src/bot/messageLaw.js",
+    "old": "(Object.hasOwn(vars, key) ? String(vars[key]) : whole)",
+    "new": "(key in vars ? String(vars[key]) : whole)",
+    "tests": [
+      "test/bot/messagelaw.test.js"
+    ],
+    "note": "{constructor} in a ticket or feed message would print JavaScript's own source text."
+  },
+  {
+    "name": "EMB-19-a-placeholder-forgets-where-it-was-typed",
+    "file": "src/panel/panelMessage.js",
+    "old": "    const spotBox = lastSpot ? boxes.get(lastSpot.owner)?.get(lastSpot.key) : null;",
+    "new": "    const spotBox = null;",
+    "tests": [
+      "test/panel/panel.test.js"
+    ],
+    "note": "After a redraw the placeholder must go into the box now drawn for the part, not the message's."
+  },
+  {
+    "name": "EMB-20-the-total-counts-another-way",
+    "file": "src/bot/messageLaw.js",
+    "old": "    (/** @type {number} */ n, /** @type {any} */ saved) => n + counted(countedParts(saved)),",
+    "new": "    (/** @type {number} */ n, /** @type {any} */ saved) => n + String(saved?.title ?? '').length + String(saved?.description ?? '').length,",
+    "tests": [
+      "test/bot/messagelaw.test.js"
+    ],
+    "note": "The panel's total and the bot's trim must count the same parts, or a save the panel allows is cut unseen."
   }
 ]
