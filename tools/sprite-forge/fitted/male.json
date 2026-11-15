@@ -14021,7 +14021,6 @@
    "hair_shoulder_plated",
    "hair_shoulder_plated_cloaked",
    "hair_tied",
-   "hair_tied_cloaked",
    "hair_tied_plated",
    "hair_tied_plated_cloaked",
    "helm",
@@ -14166,7 +14165,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "hair_tied_cloaked"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
