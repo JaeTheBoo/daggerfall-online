@@ -110,8 +110,8 @@
   {
     "name": "MADE-13-a-harvest-to-the-stores-signed",
     "file": "server-account/src/madeWords.js",
-    "old": "    if (r.carry !== true) return null;",
-    "new": "",
+    "old": "    if (r.carry === true) {\n",
+    "new": "    if (true) {\n",
     "tests": [
       "test/server/charhome_made.test.js"
     ]
@@ -357,6 +357,15 @@
     "new": "  return r;\n",
     "tests": [
       "test/server/charhome_stationseat.test.js"
+    ]
+  },
+  {
+    "name": "PACK-1-the-packs-served-under-log",
+    "file": "src/systems/card/cardPackAsk.js",
+    "old": "export const packsServed = () => actThroughHome() && deathHomeHeld() && homeClaimsOn();",
+    "new": "export const packsServed = () => actThroughHome() && deathHomeHeld();",
+    "tests": [
+      "test/server/charhome_cardpacks.test.js"
     ]
   }
 ]

@@ -14,6 +14,9 @@ import { CARD_PACK_SIZE, cardPackPrice, rollPackCards } from '../../src/systems/
 import { buyPackAsked, packsServed, whenPackBought } from '../../src/systems/card/cardPackAsk.js';
 import { useItem } from '../../src/systems/useItem.js';
 import { seededRolls } from '../../src/systems/seededRolls.js';
+import { setActHome } from '../../src/systems/realmActs.js';
+import { setDeathHome } from '../../src/systems/deathPenalty.js';
+import { setHomeClaims } from '../../src/systems/homeClaims.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -36,6 +39,28 @@ test('card packs off the realm: the page buys and opens its own as before, a pac
   const out = useItem(e.items.find(isCardPack), e.items, { entity: e, rolls: seededRolls('pack') });
   assert.equal(out?.kind, 'cardpack');
   assert.deepEqual([packs(e.items), cards(e.items)], [0, CARD_PACK_SIZE]);
+});
+
+test('card packs under a home\'s claims log: the page buys as before, its answer at once and no act asked; under claims on the buy is the realm\'s act, a promise (mutants: the packs served under log)', (t) => {
+  /** @type {string[]} */
+  const asked = [];
+  const session = { act: (/** @type {string} */ k) => { asked.push(k); return new Promise(() => {}); } };
+  t.after(() => { setActHome(null); setDeathHome(null); setHomeClaims(null, 'off'); });
+  setActHome(session, null);
+  setDeathHome(session);
+  setHomeClaims(session, 'log');
+  assert.equal(packsServed(), false, 'a log home serves no packs');
+  const e = { items: [], goldPieces: 500 };
+  const r = buyPackAsked(e, { quality: 10 });
+  assert.deepEqual([r.ok, typeof (/** @type {any} */ (r).then)], [true, 'undefined'], 'the buy answers at once');
+  assert.deepEqual([packs(e.items), e.goldPieces, asked], [1, 500 - cardPackPrice(10, {}), []], 'the page\'s own buy, no act asked');
+  const out = useItem(e.items.find(isCardPack), e.items, { entity: e, rolls: seededRolls('pack') });
+  assert.deepEqual([out?.kind, packs(e.items), cards(e.items), asked], ['cardpack', 0, CARD_PACK_SIZE, []], 'and its own opening');
+  setHomeClaims(session, 'on');
+  assert.equal(packsServed(), true, 'an on home serves them');
+  const p = buyPackAsked({ items: [], goldPieces: 500 }, { quality: 10 });
+  assert.equal(typeof (/** @type {any} */ (p).then), 'function', 'a promise of the realm\'s answer');
+  assert.deepEqual(asked, ['cardPackBuy']);
 });
 
 test('card packs played under claims on: a pack bought at a tavern and opened on the home\'s seed are the home\'s, and kept with their five cards (mutants: the packs no realm act; the opening the page\'s draw)', { skip }, async (t) => {

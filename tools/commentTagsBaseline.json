@@ -5305,7 +5305,7 @@
  "test/systems/audit_update_loot.test.js": 1,
  "test/systems/audit_whereami.test.js": 1,
  "test/systems/auditbounty1.test.js": 3,
- "test/systems/auditcards2_host.test.js": 13,
+ "test/systems/auditcards2_host.test.js": 12,
  "test/systems/auditcards5_ui.test.js": 12,
  "test/systems/auditcards6_a.test.js": 11,
  "test/systems/auditcards6_b.test.js": 8,

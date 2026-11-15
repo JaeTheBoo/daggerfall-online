@@ -1117,10 +1117,12 @@ mints the mount of each beast that hide comes from, and the name is left out of 
 in its own language. A Master Joiner's piece made with no maker's name is marked by the craft's answer and not by its
 record. A mark with no name is none, so the judge mints that piece beside the record's.
 
-**Card packs** (`src/systems/card/cardPackActs.js`). Where a home holds the purse (claims `on` or `log`), a pack is
+**Card packs** (`src/systems/card/cardPackActs.js`). Where a home holds the purse and its claims are `on`, a pack is
 bought and opened as crafts: `cardPackBuy` (`q`, the counter's quality) from a tavern seat, and `cardPackOpen` (`w`,
 the list) anywhere. The judge runs the pack's own functions on the home's copy, the opening on the home's seed, and
-the home lays the pack and its cards on its save. The page lays the answer (`src/systems/card/cardPackAsk.js`).
+the home lays the pack and its cards on its save. The page lays the answer (`src/systems/card/cardPackAsk.js`). The
+page reads the mode its home's boot told (`src/systems/homeClaims.js`); under `log` and `off` it buys and opens a
+pack itself, at once, as before.
 
 **A made good once.** Each good of a word is spent once, in the prover's own book (`madeBook.js`, the 96 newest).
 One let go raises a floor to its word's time, and a work asked again answers the same word with the same time. A

@@ -1,16 +1,18 @@
 // @ts-check
-// The card packs asked of the realm where a home holds the purse (cardPackActs.js): a pack bought and a pack opened are
-// the judge's, laid on what the character carries (item/craftAsk.js askCraft), so no page mints a pack or draws its
-// cards. Elsewhere, and offline, the pack's own functions run on the page, as before.
+// The card packs asked of the realm where a home holds the purse and refuses what it cannot prove (cardPackActs.js): a
+// pack bought and a pack opened are the judge's, laid on what the character carries (item/craftAsk.js askCraft), so no
+// page mints a pack or draws its cards. Elsewhere, offline and under a home's claims `log`, the pack's own functions
+// run on the page, as before.
 import { askCraft } from '../item/craftAsk.js';
 import { actThroughHome, actAskingText } from '../realmActs.js';
 import { deathHomeHeld } from '../deathPenalty.js';
+import { homeClaimsOn } from '../homeClaims.js';
 import { popupMessage } from '../notify.js';
 import { CRAFT_LISTS } from '../../net/realm/craftBook.js';
 import { buyCardPack, cardPackPrice, packOpenedText, setCardPackOpener } from './cardSources.js';
 
-/** Whether the packs are the realm's now: acts go through a home, and it holds the purse. */
-export const packsServed = () => actThroughHome() && deathHomeHeld();
+/** Whether the packs are the realm's now: acts go through a home, it holds the purse, and its claims are `on`. */
+export const packsServed = () => actThroughHome() && deathHomeHeld() && homeClaimsOn();
 
 /**
  * A pack bought at a counter of `quality` for `skills`: what cardSources.js buyCardPack answers, or, where the realm
