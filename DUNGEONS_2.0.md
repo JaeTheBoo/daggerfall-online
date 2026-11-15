@@ -3,9 +3,70 @@
 ## Technical Design and Development Specification
 
 **Project:** DFO Online
-**Status:** Proposal. Design only: no code changes in this document's commit. The owner decisions it needs are in section 18.
+**Status:** Built in part. Section 0 says what stands, what changed from this design, and what is deferred. The owner decisions are in section 18, each taken as recommended.
 **References read:** DFO `main` at `f5abdeca`; Daggerfall Unity `master` at `3d85a283`; the freeware ARENA2 (`tools/fetch-data.sh`).
 **Label:** DUN2 (the label code, tests and pages use for this work).
+
+---
+
+# 0. As built
+
+This section is the state of the work; the rest of the document is the design it was built from. The bible pages
+`bible/03-World/Dungeons.md` and `bible/03-World/Dungeon-Traps.md` describe the running system.
+
+## 0.1 What stands
+
+| Spec | Built | Where |
+|---|---|---|
+| 7 The Plan | Plan v1, its canonical JSON and SHA-256 hash, the print (plan plus layout digest) | `src/world/dungeon/plan/` |
+| 10.2 Seed lanes | Every new draw on a lane of its own; no DFRandom, no `Math.random` | `src/world/dungeon/plan/seedLanes.js` |
+| 11.2 Plan hash in memory | The save's engine record and the room's memory carry the print; a record under another print is never laid back, and the player is moved to the entrance with a line that says why | `src/scenes/dungeon/dungeonEngine.js` |
+| 12.2 Quests | A quest marker in a block a dungeon lays twice is found by its block's address, not the first match (126 dungeons) | `src/systems/quest/sceneMount.js` |
+| 13.1-13.8 The feel | The dungeon engine and seven parts: traps, landmarks, moods, dressing, the heart, the director, last fire, each a Features row | `src/scenes/dungeon/`, `src/systems/dungeon/` |
+| 13.6 AI that follows | The navmesh is baked again when a door's lock changes (see 0.2) | `src/scenes/dungeonNav.js` |
+| 17.1 Parity census | 10,518 dungeons compiled, every stage digested, no quest marker that disagrees; a ratchet | `tools/dungeonParity.mjs`, `tools/dungeonParity.json` |
+
+The host moves: the block build to `src/scenes/dungeonBlocksHost.js`, the look round, the way out and the echoes to
+`src/scenes/dungeonLegibilityHost.js`, and the navmesh bake to `src/scenes/dungeonNav.js`. `buildDungeonContext` falls
+from 8,469 logical lines to 8,216. Every new player string goes through the text core, drafted in the 13 whole
+languages.
+
+## 0.2 What changed from the design
+
+- **One runtime layer, not three.** The engine (`createDungeonEngine`) is the runtime of section 9: parts in the
+  `fishHost.js` shape, wired at the host's doors. The compiler of section 8 stands as the parity census's stages
+  (`compileForParity`), which prove the parsers agree; the host still builds the scene itself. Moving the build out
+  whole waits for the host's text pins to thin.
+- **No refs on the wire.** Section 11.3's object refs need a relay release. The print inside the existing records
+  guards what they guarded instead, with no relay change.
+- **Door spans.** Section 13.6 asked for door state at query time. A bake again on a lock's change gives the same
+  answer through the buildings' own rule (`doorsOutOfSoup`), one bake at a time, with no change to Mac's navmesh file.
+- **Room rules and looks.** Traps, the heart, the director and last fire are rules a room agrees on: each reads its
+  switch alone, never the screen's skin. Landmarks, moods and dressing are looks, each player's own.
+- **Words a translation can carry.** A landmark is "the {place} of {word}": nouns, so no language needs agreement.
+
+## 0.3 The Kit is deferred
+
+Section 14's Kit is not built. Measured on the game's own blocks (`tools/kitProbe.mjs`):
+
+- 70 of 172 interior blocks share one standard frame: on every side, cell 2 opens at 32 m and cell 5 at 12.8 m. No
+  block keeps its edge openings under a quarter turn, so a turned block never fits its slot.
+- Two chunks side by side in a real block show each other the same face 75% of the time (88% on floor levels alone).
+  Daggerfall's interiors are bespoke below the block; they do not compose from a cell kit.
+- Only 44.5% of the one-cell chunks with an opening are joined inside, and 29.6% of 2 x 2 rectangles never open at
+  their rim.
+
+Four generators were built and measured on that data: cell-by-cell collapse over learned adjacency, region refill,
+whole-rectangle transplant from other blocks, and a frame-keeping fill from joined chunks. None served valid blocks at
+a rate worth shipping; the last found none among the 93 normal blocks. A generator that never yields a valid block is
+not a feature, so game-made dungeons keep their blocks and their curated blocks. The plan's `kit` field stays in its
+schema, 0, for a future kit built on a different unit than Daggerfall's cells.
+
+## 0.4 The decisions as taken
+
+D1 as written. D2 is moot while the Kit is deferred. D3, D4, D5, D6 and D10 yes, each on by default and each its own
+Features row. D7 needs no answer: nothing names model ids. D8 is 0, the Kit deferred. D9 yes: the census commits
+aggregate digests only. D11: DFU's offline rebuild is kept; the respawn hold applies where respawn applies.
 
 ---
 
