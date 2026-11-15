@@ -146452,7 +146452,7 @@
     "casual_cloak_plated_skirted": {
      "braceready": {
       "cell": [
-       74,
+       69,
        112
       ],
       "frames": 1,
@@ -146461,31 +146461,20 @@
        110
       ]
      },
-     "bracerun": {
-      "cell": [
-       91,
-       109
-      ],
-      "frames": 4,
-      "root": [
-       45,
-       103
-      ]
-     },
      "bracewalk": {
       "cell": [
-       82,
+       92,
        114
       ],
       "frames": 4,
       "root": [
-       42,
+       46,
        109
       ]
      },
      "breathe": {
       "cell": [
-       70,
+       71,
        112
       ],
       "frames": 4,
@@ -146496,12 +146485,12 @@
      },
      "breathe_bow": {
       "cell": [
-       75,
+       66,
        112
       ],
       "frames": 4,
       "root": [
-       34,
+       30,
        108
       ]
      },
