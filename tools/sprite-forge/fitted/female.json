@@ -17954,7 +17954,10 @@
   ]
  },
  "pistolshot": {
-  "05e53c1fd1c9": [],
+  "05e53c1fd1c9": [
+   "cuffed_boots",
+   "sheath_dagger_steel_l"
+  ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18004,7 +18007,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -18236,7 +18238,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -18384,7 +18385,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -18616,7 +18616,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -18713,10 +18712,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bf0647f3b1d7": []
+  "bf0647f3b1d7": [
+   "cuffed_boots",
+   "sheath_dagger_steel_l"
+  ]
  },
  "play_flute": {
-  "72e8db036753": [],
+  "72e8db036753": [
+   "cuffed_boots"
+  ],
   "d00923ffaee3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18766,7 +18770,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -19020,7 +19023,9 @@
   ]
  },
  "play_lute": {
-  "24e817ffc740": [],
+  "24e817ffc740": [
+   "cuffed_boots"
+  ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -19070,7 +19075,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -19373,7 +19377,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -19625,7 +19628,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bb5e40e65380": []
+  "bb5e40e65380": [
+   "cuffed_boots"
+  ]
  },
  "play_tambourine": {
   "0a409ea0181d": [
@@ -19677,7 +19682,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -19929,7 +19933,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f651f34257c8": []
+  "f651f34257c8": [
+   "cuffed_boots"
+  ]
  },
  "pray": {
   "af52b9f9d4a6": [],
@@ -20036,7 +20042,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -20383,7 +20388,6 @@
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
-   "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
@@ -20401,7 +20405,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
@@ -20410,7 +20413,6 @@
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
-   "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
    "shield_buckler_steel",
@@ -20505,7 +20507,6 @@
    "slung_shield_tower_plain",
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -20586,7 +20587,13 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "b804342195f0": []
+  "b804342195f0": [
+   "cuffed_boots",
+   "sheath_dagger_steel_l",
+   "sheath_thunderlock",
+   "shield_buckler_orcish",
+   "staff"
+  ]
  },
  "serve": {
   "ce2c633895cb": []
@@ -20641,7 +20648,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -20926,7 +20932,6 @@
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
-   "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
@@ -20944,7 +20949,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -21039,7 +21043,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f7d58f0aff03": []
+  "f7d58f0aff03": [
+   "cuffed_boots",
+   "sheath_dagger_steel_l",
+   "sheath_thunderlock"
+  ]
  },
  "sit": {
   "3ba3ce520935": []
@@ -21048,7 +21056,10 @@
   "7c08b8fa3460": []
  },
  "slash": {
-  "33462e2b6e62": [],
+  "33462e2b6e62": [
+   "cuffed_boots",
+   "shield_buckler_orcish"
+  ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21098,7 +21109,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -21339,7 +21349,6 @@
    "shield_buckler_elven",
    "shield_buckler_iron",
    "shield_buckler_mithril",
-   "shield_buckler_orcish",
    "shield_buckler_plain",
    "shield_buckler_silver",
    "shield_buckler_steel",
@@ -21546,7 +21555,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -21875,7 +21883,6 @@
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
-   "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
@@ -21893,7 +21900,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -21954,7 +21960,6 @@
    "slung_shield_tower_silver",
    "slung_shield_tower_steel",
    "spark",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -22024,7 +22029,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a3b92f7534b9": []
+  "a3b92f7534b9": [
+   "cuffed_boots",
+   "sheath_dagger_steel_l",
+   "sheath_thunderlock",
+   "staff"
+  ]
  },
  "sweep": {
   "0d1be6835250": [
@@ -22072,7 +22082,11 @@
   "935fcebc7e47": []
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "cuffed_boots",
+   "sheath_dagger_steel_l",
+   "staff"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22133,7 +22147,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -22400,7 +22413,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -22418,7 +22430,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -22550,7 +22561,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -22823,7 +22833,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -22841,7 +22850,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -22911,7 +22919,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "cuffed_boots",
+   "sheath_dagger_steel_l",
+   "staff"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
@@ -22963,7 +22975,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -23238,7 +23249,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -23315,10 +23325,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "cuffed_boots",
+   "sheath_dagger_steel_l"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "cuffed_boots",
+   "sheath_dagger_steel_l"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23368,7 +23384,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -23643,7 +23658,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -23771,7 +23785,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -24046,7 +24059,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -24123,10 +24135,17 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "cuffed_boots",
+   "sheath_dagger_steel_l"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "cuffed_boots",
+   "sheath_dagger_steel_l",
+   "sheath_thunderlock"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24176,7 +24195,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -24461,7 +24479,6 @@
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
-   "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
@@ -24479,7 +24496,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -24636,7 +24652,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -24964,7 +24979,6 @@
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
-   "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
    "sheath_pistolet_gilded",
@@ -24982,7 +24996,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_sword_l",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -25099,7 +25112,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "cuffed_boots",
+   "sheath_dagger_steel_l",
+   "sheath_thunderlock"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
@@ -25177,7 +25194,6 @@
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -25405,7 +25421,6 @@
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
    "sheath_dagger_steel",
-   "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -25505,10 +25520,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "cuffed_boots",
+   "sheath_dagger_steel_l"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "cuffed_boots",
+   "staff"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25558,7 +25579,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -25774,7 +25794,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -25882,7 +25901,6 @@
    "challenger_straps",
    "champion_straps",
    "coif_neck",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -26149,7 +26167,6 @@
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
    "sheath_sword_l",
@@ -26167,7 +26184,6 @@
    "short_tunic",
    "short_tunic_drape",
    "short_tunic_plated",
-   "staff",
    "staff_adamantium",
    "staff_daedric",
    "staff_dwarven",
@@ -26237,10 +26253,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "cuffed_boots",
+   "sheath_dagger_steel_l",
+   "staff"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "cuffed_boots"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -26316,7 +26338,6 @@
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -26625,7 +26646,6 @@
    "crossbow_mithril",
    "crossbow_silver",
    "crossbow_steel",
-   "cuffed_boots",
    "cuirass_adamantium",
    "cuirass_brotherhood",
    "cuirass_chain",
@@ -26903,7 +26923,6 @@
    "sheath_staff_silver",
    "sheath_staff_steel",
    "sheath_sword",
-   "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
@@ -26998,6 +27017,9 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "cuffed_boots",
+   "sheath_thunderlock"
+  ]
  }
 }
