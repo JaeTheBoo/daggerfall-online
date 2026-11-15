@@ -5,7 +5,8 @@
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
    "hair_braid_plated_cloaked",
-   "under_orcish"
+   "under_orcish",
+   "warhammer_ebony"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -398,7 +399,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -1155,6 +1155,7 @@
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
    "hair_braid_plated_cloaked",
+   "shield_kite_iron",
    "under_orcish"
   ],
   "c65eb128e9c3": [
@@ -1452,7 +1453,6 @@
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
-   "shield_kite_iron",
    "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
@@ -1543,6 +1543,7 @@
  },
  "bow": {
   "7ee6c56825c3": [
+   "bow_short_adamantium",
    "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
@@ -1587,7 +1588,6 @@
    "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
-   "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
@@ -2276,6 +2276,7 @@
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
    "hair_braid_plated_cloaked",
+   "sheath_bow_short_ebony",
    "under_orcish"
   ],
   "ee813d5095cc": [
@@ -2557,7 +2558,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -3795,7 +3795,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -3810,11 +3809,13 @@
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
    "hair_braid_plated_cloaked",
-   "under_orcish"
+   "under_orcish",
+   "warhammer_ebony"
   ]
  },
  "breathe_bow": {
   "d6666a1ae54d": [
+   "bow_short_adamantium",
    "cuirass_iron",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
@@ -3858,7 +3859,6 @@
    "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
-   "bow_short_adamantium",
    "bow_short_daedric",
    "bow_short_dwarven",
    "bow_short_ebony",
@@ -4464,7 +4464,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -4639,6 +4638,7 @@
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
    "hair_braid_plated_cloaked",
+   "sheath_bow_short_ebony",
    "under_orcish"
   ]
  },
@@ -4694,7 +4694,8 @@
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
    "hair_braid_plated_cloaked",
-   "under_orcish"
+   "under_orcish",
+   "warhammer_ebony"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -5096,7 +5097,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -5113,6 +5113,7 @@
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
    "hair_braid_plated_cloaked",
+   "sheath_bow_short_ebony",
    "under_orcish"
   ],
   "7f7faf5aac49": [
@@ -5389,7 +5390,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -5658,7 +5658,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -5909,7 +5908,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -6113,7 +6111,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -6125,10 +6122,13 @@
   ],
   "9c9cd1cb3fa1": [
    "cuirass_iron",
+   "dagger_steel_l",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
    "hair_braid_plated_cloaked",
-   "under_orcish"
+   "sheath_bow_short_ebony",
+   "under_orcish",
+   "warhammer_ebony"
   ]
  },
  "crouch_walk": {
@@ -6228,7 +6228,6 @@
    "dagger_silver",
    "dagger_silver_l",
    "dagger_steel",
-   "dagger_steel_l",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -6479,7 +6478,6 @@
    "sheath_bow_short_adamantium",
    "sheath_bow_short_daedric",
    "sheath_bow_short_dwarven",
-   "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
@@ -6683,7 +6681,6 @@
    "warhammer_adamantium",
    "warhammer_daedric",
    "warhammer_dwarven",
-   "warhammer_ebony",
    "warhammer_elven",
    "warhammer_iron",
    "warhammer_mithril",
@@ -6695,10 +6692,13 @@
   ],
   "fcdcfc6301cf": [
    "cuirass_iron",
+   "dagger_steel_l",
    "dwynnen_surcoat",
    "formal_cloak_hooded_drape",
    "hair_braid_plated_cloaked",
-   "under_orcish"
+   "sheath_bow_short_ebony",
+   "under_orcish",
+   "warhammer_ebony"
   ]
  },
  "dance": {

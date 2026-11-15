@@ -406,10 +406,11 @@
    "short_tunic",
    "short_tunic_drape",
    "tall_boots",
-   "tambourine",
    "vest"
   ],
-  "ac88417ad751": []
+  "ac88417ad751": [
+   "tambourine"
+  ]
  },
  "pray": {
   "eaf963158c12": [],
