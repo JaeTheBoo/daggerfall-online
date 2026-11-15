@@ -150,14 +150,17 @@ export function spriteFor(table, orientation, frame, look = {}, { flip = false }
   // a person in the forge's dress of their kit (eotbDressed.js) draws it over any skin or worn armour, once composed;
   // in the saddle, the dress of their kit mounted (`dressedRide`) over the mounted set. A picture the player chose on
   // the Replacements pane for the body the look draws without it outranks the dress (not one a bought mount look
-  // passes over: that look is dyed over the game's own picture).
+  // passes over: that look is dyed over the game's own picture). On a bench wagon's bench the seated look
+  // (`dressedBench`) draws the bench's own table (`dressBench`) whatever the on-foot table is.
   const ride = table.endsWith('Horse');
-  const dressedAs = ride ? look.dressedRide : look.dressed;
+  const bench = !ride && !table.endsWith('Lycan') && look.dressBench != null && look.dressedBench != null;
+  const dressedAs = ride ? look.dressedRide : bench ? look.dressedBench : look.dressed;
   const own = undressedSprite(table, st, frame, look, mirror);
   if (dressedAs == null || table.endsWith('Lycan') || (!wearsMountLook(own.horse) && hasPlayerReplacement(own.archive, own.record, own.frame))) return own;
-  const dressed = dressedSprite(table, st.record - STATE_TABLES[table].base, frame, frameCount(table), dressedAs, ride ? look.dressedRideBase : look.dressedBase, mirror,
+  const base = ride ? look.dressedRideBase : bench ? look.dressedBenchBase : look.dressedBase;
+  const dressed = dressedSprite(bench ? look.dressBench : table, st.record - STATE_TABLES[table].base, frame, bench ? 1 : frameCount(table), dressedAs, base, mirror,
     { sheathed: !!look.dressSheathed, dead: !!look.dressDead, deadFor: look.dressDeadFor ?? null, reload: look.dressReload ?? null,
-      move: look.dressMove ?? null, moveAt: look.dressMoveAt ?? null, cast: look.dressCast ?? null });
+      move: look.dressMove ?? null, moveAt: look.dressMoveAt ?? null, cast: look.dressCast ?? null, benchAt: look.dressBenchAt ?? null });
   return dressed ?? own;
 }
 

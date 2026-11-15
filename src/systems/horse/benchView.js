@@ -27,9 +27,9 @@ export const BENCH_LOCK = 6.85;
 /** Past this angle between the look and the wagon's heading the pair is off the screen, and nothing is drawn. */
 const OFF_SCREEN = (70 * Math.PI) / 180;
 
-/** My driven bench wagon's team this frame, the cart pool's word: `{ kind, yaw, steer }` (its kind, its heading in the
- *  camera's radians, its front axle's steer in degrees), or null while I drive none. */
-let _team = /** @type {{ kind: string, yaw: number, steer: number } | null} */ (null);
+/** My driven bench wagon's team this frame, the cart pool's word: `{ kind, yaw, steer, moving }` (its kind, its heading
+ *  in the camera's radians, its front axle's steer in degrees, whether it rolls), or null while I drive none. */
+let _team = /** @type {{ kind: string, yaw: number, steer: number, moving?: boolean } | null} */ (null);
 let _shown = false;
 /** The cart pool's word each frame (scenes/horseCartPool.js). */
 export function noteBenchTeam(team) {

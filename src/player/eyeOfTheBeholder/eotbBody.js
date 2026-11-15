@@ -87,6 +87,8 @@ import { setForgeGpu, rendererForgeGpu } from '../../systems/studioArt/forgeRecy
 import { FORGE_PEOPLE_ARCHIVE } from '../../systems/studioArt/forgePeopleIds.js';
 import { dressedSpriteArchive } from './eotbDressed.js';
 import { bodyMoveLift } from './eotbMoves.js';   // where a body move's picture stands
+import { benchOf, benchForward, benchDressFields, benchFrames, stepBenchClock } from './eotbBench.js';   // the driver on a bench wagon's bench
+import { noteForgeDriver } from '../../systems/horse/benchDriver.js';   // and the world's reins at its fists
 
 /** PlayerHeightChanger's controllerStandingHeight, the capsule the
  *  billboard's parent sits at the centre of - the fallback when a
@@ -178,12 +180,14 @@ export function bodyState(s = {}) {
   const moving = !!((m.forward || 0) || (m.strafe || 0));
   const standing = m.standing != null ? !!m.standing : !moving;
   const stopped = s.stopped ?? (standing || (m.freeze || 0) > 0);
+  const bench = benchOf(!riding && !!s.seated, s.benchTeam);   // seated on my bench wagon's bench: its heading, rolling or not
   return {
     died: !!s.died,
     transformed: !!s.transformed,
     lycanthropyType: s.lycanthropyType ?? 0,
     horseLook: horseLookCode(horseLookOfCode(s.horseLook ?? 0)),   // COATS1: the ridden horse's look (systems/horse/horseCoats.js, its code) - the mounted tables wear it
     riding,
+    bench,
     stopped,
     sheathed: s.sheathed ?? !s.weaponReady,
     spellcasting: !!s.spellcasting,
@@ -244,7 +248,7 @@ function playerPerson(last, choice) {
 /** My own sprite's dressing: a look is composed whole by the texture door before it is drawn, and held while it is. */
 const ownDressing = (holder) => createDressing({ compose: composeDressed, hold: (archives) => holdDressed(holder, archives), keep: 2 });   // a pair turns between two looks
 
-export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, decode = decodeSprite, loadLantern = loadLanternArt, loadHolster = loadBackPicture, loadQuiver = loadQuiverArt, loadBackShield = loadShieldPicture, holsterItem = null, glowOn = undefined, clock = () => Date.now(), dressing = null } = {}) {
+export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, decode = decodeSprite, loadLantern = loadLanternArt, loadHolster = loadBackPicture, loadQuiver = loadQuiverArt, loadBackShield = loadShieldPicture, holsterItem = null, glowOn = undefined, clock = () => Date.now(), dressing = null, benchDressing = null } = {}) {
   let renderer = null;
   /** the per-frame state thunk of the rig that owns the body (see attach) */
   let attachedState = null;
@@ -337,6 +341,10 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   let rideDress = null;
   let onDragon = false;   // a dragon's rider is the dragon's art: no saddle look of mine, whatever a horse left composed
   const rideHolder = Symbol('my sprite riding');
+  /** The same kit on a bench wagon's bench: its own look, the bench's tables alone; and the rolling move's clock. */
+  let benchDress = benchDressing;
+  const benchHolder = Symbol('my sprite seated');
+  let benchClock = 0;
   const dressState = createDressState();
   const dressHolder = Symbol('my sprite');
   const inDress = () => dressedLookArchive(batch?.archive) != null;   // its own moves too
@@ -526,11 +534,14 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   /** The forge's look my kit is drawn in once composed, as spriteFor reads it; none until then, or with the art off. */
   const dressedNow = () => {
     const now = { transformed: !!last.transformed, dragon: onDragon };
-    const worn = lookShown(dress?.shown(), now), ride = lookShown(rideDress?.shown(), now, true);
-    if (!worn && !ride) return null;
+    const worn = lookShown(dress?.shown(), now), ride = lookShown(rideDress?.shown(), now, true), seat = benchLook();
+    if (!worn && !ride && !seat) return null;
     return { ...(worn ? { dressed: worn.archive, dressedBase: worn.base } : {}), ...(ride ? { dressedRide: ride.archive, dressedRideBase: ride.base } : {}),
-      ...dressFields() };
+      ...dressFields(), ...(seat ? benchDressFields(seat, last.bench, benchClock) : {}) };
   };
+  /** The seated look drawn while I sit my bench wagon's bench alive in third person, once composed; null off it, in
+   *  first person (the bench's own view, benchView.js), or with none. */
+  const benchLook = () => (last.bench && !FP && !died && !last.died ? lookShown(benchDress?.shown(), { transformed: !!last.transformed }) : null);
   /** What the dress shows of the body (eotbSprite.js reads them flat): the weapon put away, the death and how long it
    *  has run, a gun's reload, the body's move and its share, the cast's element. */
   const dressFields = () => {
@@ -628,6 +639,12 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       for (let f = 0; f < frameCount(table); f++) for (let o = 0; o < ORIENTATIONS; o++) horseQueue.push([table, o, f]);
     }
   }
+  /** The seated look newly composed, fetched whole: every frame of the bench's tables from every view. */
+  function preloadBench() {
+    const lk = lookNow();
+    if (lk.dressedBench == null) return;
+    for (const at of benchFrames(lk.dressedBench)) for (let o = 0; o < ORIENTATIONS; o++) ensure(spriteFor('Idle', o, 0, { ...lk, ...at }));
+  }
   /** AUDIT COATS3D A6: a frame's share of the mounted tables' fetch, in the look worn now. */
   function stepHorseQueue() {
     if (!horseQueue.length) return;
@@ -647,7 +664,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
    *  pair by the LIVE form (the mod builds it off the curse), and again,
    *  lycan tables alone, when the form changes (`onlyLycan`). */
   function preload(onlyLycan = false) {
-    const lk = lookNow();
+    const lk = { ...lookNow(), dressBench: null };   // the tables as they are drawn off the bench
     preloadedForm = lk.lycanthropyType;
     if (!onlyLycan) preloadedLook = lk.horse;
     for (const table of Object.keys(STATE_TABLES)) {
@@ -826,7 +843,8 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     const moveDir = (last.forward || last.strafe)
       ? [last.strafe * cy + last.forward * sy, 0, -last.strafe * sy + last.forward * cy]
       : [0, 0, 0];
-    const facing = facingFor({
+    const seat = benchLook() ? benchForward(/** @type {any} */ (last.bench)) : null;   // seated in the dress: down the wagon's heading
+    const facing = seat ?? facingFor({
       turnToView: cfg.turnToView, floating: last.floating, animating: !!isAnimating,
       sheathed: last.sheathed, spellcasting: last.spellcasting, stopped: last.stopped,
       boatForward: boatForwardOf(eotbCamera.sailing()),   // CSA-J: EyeOfTheBeholder.Instance's boat fields
@@ -1131,7 +1149,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     torchDefault,
     /** HT-WAIST: another body has the frame (mwView's Morrowind lane) - the sprite's lantern, its batch and the
      *  light point it wrote, stand down, so the Morrowind body's hip is lit from its own hook. */
-    standDown() { dropLantern(); dropHolster(); dropQuiver(); dropBackShield(); },   // BACK-HOLSTER: the Morrowind body hangs its own (WS1)
+    standDown() { dropLantern(); dropHolster(); dropQuiver(); dropBackShield(); noteForgeDriver(false); },   // BACK-HOLSTER: the Morrowind body hangs its own (WS1)
     /** HORSE-FACE: the floating origin moved the world under the feet - they move with it, so the shift is no placing. */
     rebase(delta) {
       if (!delta || !cam.feet) return;
@@ -1184,14 +1202,19 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       // the first-person billboard stands ON the camera point (IL_3e48-IL_3e6d):
       // the parent's head, so the orientation reads 0 through the zero vector
       if (FP) cam.pos = [cam.feet[0], cam.feet[1] + FP_HEAD, cam.feet[2]];
-      if (!activeFlag) return { table: stateCurrent, frame: frameCurrent, clip: null };
+      if (!activeFlag) { noteForgeDriver(false); return { table: stateCurrent, frame: frameCurrent, clip: null }; }
       // on foot and in my own form, my kit in the forge's dress: a look newly composed, or let go, is fetched whole
       dress ??= ownDressing(dressHolder);
       rideDress ??= ownDressing(rideHolder);
+      benchDress ??= ownDressing(benchHolder);
       onDragon = !!state.dragon;
       dressState.step(last);
-      if (renderer && !last.transformed && !last.riding && dress.step(playerPerson(last, cfg.layeredChoice))) preload();
+      if (renderer && !last.transformed && !last.riding && dress.step(playerPerson(last.bench ? { ...last, bench: null } : last, cfg.layeredChoice))) preload();
       if (renderer && !last.transformed && last.riding && !state.dragon && rideDress.step(playerPerson(last, cfg.layeredChoice))) preloadHorse();   // in the saddle, its own look (a dragon's rider is the dragon's art)
+      if (renderer && !last.transformed && last.bench && benchDress.step(playerPerson(last, cfg.layeredChoice))) preloadBench();   // on the bench, its own look beside the standing one
+      benchClock = stepBenchClock(benchClock, dt, !!last.bench?.moving);
+      const seat = benchLook();   // drawn in the seated look, my fists hold the world's reins
+      noteForgeDriver(cfg.graphic && seat != null && drawnSprite?.archive === seat.archive + 1);
       update(dt);
       runDelayed();
       advanceClip(dt);

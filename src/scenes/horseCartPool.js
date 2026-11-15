@@ -91,7 +91,7 @@ import { eventGroundAt } from '../systems/eventGround.js';   // No other player'
 import { ownHorsePicture, horseColor32, horseDyeOptions } from '../systems/horse/horseArt.js';   // The horse's pictures, the forge's, its tack spared from the dye
 import { decodePng } from '../systems/textureReplacement.js';
 import { toColor32 } from '../formats/color32Order.js';
-import { wagonGeometry, buildBakedWagonParts, rendererModelOf, pitchedPoint, teamSidesOf, TEAM, rigGrowOf, driverSeatFor, SHELL_CLEAR_M } from '../world/wagonModels.js';   // Mac's wagons; WAGONS3: the team, the rig's grow, the bench; BENCH-CAM: the pivot's clearance
+import { wagonGeometry, buildBakedWagonParts, rendererModelOf, pitchedPoint, teamSidesOf, TEAM, rigGrowOf, driverSeatFor, SHELL_CLEAR_M, forgeReinHands } from '../world/wagonModels.js';   // Mac's wagons; WAGONS3: the team, the rig's grow, the bench; BENCH-CAM: the pivot's clearance
 import { seatRigInput, seatTopByte } from '../player/seatPose.js';   // The driver's hands, and a seated peer's `st`
 import { newRope, stepRope, tubeModel, tubeInto, tubeVertexCount, ROPE } from '../systems/wagon/wagonRopes.js';   // The harness
 import { wagonArt, WAGON_ARCHIVE, wagonLookArt, isGlassRecord, LOOK_RECORDS, LOOK_RECORD_STRIDE, lookRecord, TEX as WAGON_TEX } from '../world/wagonArt.js';
@@ -104,6 +104,7 @@ import { CARAVAN_TEXT } from '../systems/caravanRoom.js';
 import { recolorHorse, horseLookCode, horseLookOfCode, lookSuffix } from '../systems/horse/horseCoats.js';   // The horses' looks, dyed as they upload
 import { ownMountLook, peerMountLook } from '../systems/horse/mountLook.js';   // STOREFRONT: and the owners' mount looks over them
 import { noteBenchTeam, benchShown } from '../systems/horse/benchView.js';   // the bench's forged view: my team told, and stood down under it
+import { forgeDriver } from '../systems/horse/benchDriver.js';   // a driver drawn in the forge's seated look holds the reins at its fists
 import { horseTouchRows, isTouchRow, touchHorse, touchMoment, touchShown } from '../systems/horse/horseTouch.js';   // Pet and the feeds over my horse
 import { touchTurns, bearingFromHorse } from '../systems/horse/touchPose.js';   // and the 3D horse's head to the hand
 import { DECOR_DRAW, DECOR_SHADOW, DECOR_SKIP, castOnly } from './decor/decorRoom.js';   // The host's view verdict (world.js yardCull), as the merchant yards' wagons take it; PERF-WAGON: and the one maps-alone renderer
@@ -1184,8 +1185,8 @@ export function createHorseCartPool({
    * THE DRIVER'S SEAT OF AN OWNER'S DRIVEN BENCH WAGON AS DRAWN THIS FRAME ('' mine; `grows` the draw's - grown
    * with the rig under the Overworld): `{ feet, yaw, top, g, hands: [left, right] }` - the seated feet's floor, the way
    * they face (radians, the camera's), the hands' height over the feet (player/seatPose.js `top`), the rig's grow, and
-   * where the hands hold the reins (seatPose's seatRigInput - the hands the seated body's rig is solved to). Null where
-   * no bench wagon of theirs is driven (parked, following, the Small Cart, the classic model).
+   * where the hands hold the reins: the seated body's (seatPose's seatRigInput), or the forge's fists while the driver
+   * is drawn in its seated look (wagonModels.js forgeReinHands). Null where no bench wagon of theirs is driven.
    */
   function driverDrawn(owner, grows = _lastGrows) {
     const s = owner === '' ? shown() : null;
@@ -1199,18 +1200,20 @@ export function createHorseCartPool({
     const off = quatRotate(f.rotation, local), fwd = quatRotate(f.rotation, [0, 0, 1]);
     const feet = [f.at[0] + off[0], f.at[1] + off[1], f.at[2] + off[2]];
     const yaw = Math.atan2(fwd[0], fwd[2]) + (seat.yaw * Math.PI) / 180;
-    const hands = seatRigInput(feet, yaw, seat.top).req.hands;
+    const solved = forgeDriver(owner) ? null : seatRigInput(feet, yaw, seat.top).req.hands;
+    const hands = solved ? [solved.L.at, solved.R.at] : forgeReinHands(feet, yaw);
     const grown = (q) => [feet[0] + (q[0] - feet[0]) * f.g, feet[1] + (q[1] - feet[1]) * f.g, feet[2] + (q[2] - feet[2]) * f.g];
-    return { feet, yaw, top: seat.top, g: f.g, hands: [grown(hands.L.at), grown(hands.R.at)] };
+    return { feet, yaw, top: seat.top, g: f.g, hands: hands.map(grown) };
   }
   /** My seat on my driven bench wagon where it truly stands (ungrown) - the hosts stand my camera and my body
    *  on it - or null while I drive none. */
   const driverSeat = () => driverDrawn('', {});
-  /** My driven bench wagon's team for the bench's forged view: its kind, its heading (the seat's, the camera's
-   *  radians) and its front axle's steer (degrees) - or null while I drive none. */
+  /** My driven bench wagon's team for the bench's forged view and my seated sprite: its kind, its heading (the seat's,
+   *  the camera's radians), its front axle's steer (degrees) and whether it rolls (its team walking, the horses' own
+   *  law) - or null while I drive none. */
   function benchTeamOf(shownNow) {
     const seat = shownNow?.wagon ? driverSeat() : null;
-    return seat ? { kind: shownNow.wagon.model, yaw: seat.yaw, steer: shownNow.wagon.turn?.steer ?? 0 } : null;
+    return seat ? { kind: shownNow.wagon.model, yaw: seat.yaw, steer: shownNow.wagon.turn?.steer ?? 0, moving: !!_teamWalk.get('')?.walk?.walking } : null;
   }
   /** Whether the wagon I drive is driven from a bench - its KIND's (wagonModels.js driverSeatFor, no
    *  bake needed), never this frame's seat: a journey, a teleport and a load's first frames stand no seat, and a frame

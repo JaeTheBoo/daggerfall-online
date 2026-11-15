@@ -10,7 +10,7 @@ import { CLASS_TABLE_BASE, classRecord, classFrame } from '../classSkins.js';
 import { preloadTextureRecord } from '../../systems/textureReplacement.js';
 import { heldMade } from '../../systems/studioArt/forgeHeld.js';
 import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
-import { personMove, RIDE_MOVES } from '../../systems/studioArt/forgePersonLook.js';
+import { personMove, RIDE_MOVES, DRIVE_MOVES } from '../../systems/studioArt/forgePersonLook.js';
 import { GUN_MOVES } from '../../systems/studioArt/forgeGuns.js';
 import { FORGE_DEATH_FPS, dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
 import { isBodyMove, bodyMoveHeld } from '../../systems/studioArt/forgeBodyMoves.js';
@@ -45,9 +45,9 @@ export function dressedRecord(table, view, base) {
 }
 
 /** What the dress shows of the body, as personRecord and dressedSprite read it; `cast` the element of the cast its
- *  hands throw (fpsSpellCasting.js ELEMENT_TYPES).
+ *  hands throw (fpsSpellCasting.js ELEMENT_TYPES); `benchAt` the share of the bench's rolling move.
  *  @typedef {{ sheathed?: boolean, dead?: boolean, deadFor?: number | null, reload?: number | null, move?: string | null,
- *    moveAt?: number | null, cast?: number | null }} DressState */
+ *    moveAt?: number | null, cast?: number | null, benchAt?: number | null }} DressState */
 /** The tables a person's weapon worn plays: the idle and the walk while it is put away (a low ready stance plays them
  *  drawn too, so the state decides), a spell readied, and the cast. */
 const WORN_TABLES = Object.freeze({ Idle: 'idle', Move: 'walk' });
@@ -61,11 +61,11 @@ const IDLE_MOVE = new Set(['Idle', 'Move', 'IdleMelee', 'MoveMelee', 'IdleRanged
 /**
  * A person's own move a table plays (forgePersonLook.js) from `view`: `{ record, frames, at, anim }` in the look's own
  * archive, `at` a share of it (null: the table's frame, spread). `state`: the death (`dead`, `deadFor`; alive the Death
- * table is a flinch), a reload's share, the body's `move` at `moveAt` (eotbMoves.js). The death first, the saddle, then
- * the climb over any table (the hands are on the wall), then the run, the crouch and the jump over the idle and the
- * walk, held or worn as the weapon is. A move the look does not draw leaves the table to the rest. Null where the
- * class records play it. @param {any} look @param {string} table @param {number} view @param {DressState} state
- */
+ * table is a flinch), a reload's share, the body's `move` at `moveAt` (eotbMoves.js), the bench's at `benchAt`. The
+ * death first, the saddle and the bench, then the climb over any table (the hands are on the wall), then the run, the
+ * crouch and the jump over the idle and the walk, held or worn as the weapon is. A move the look does not draw leaves
+ * the table to the rest. Null where the class records play it. @param {any} look @param {string} table
+ * @param {number} view @param {DressState} state */
 export function personRecord(look, table, view, state = {}) {
   if (!look?.person) return null;
   const at = (/** @type {string} */ anim, worn = false, share = /** @type {number | null} */ (null)) => {
@@ -78,6 +78,8 @@ export function personRecord(look, table, view, state = {}) {
   }
   const ride = RIDE_MOVES[/** @type {keyof typeof RIDE_MOVES} */ (table)];
   if (ride) return at(ride, true);
+  const drive = DRIVE_MOVES[/** @type {keyof typeof DRIVE_MOVES} */ (table)];
+  if (drive) return at(drive, true, state.benchAt ?? null);
   const move = isBodyMove(state.move) ? /** @type {string} */ (state.move) : null;
   const climb = move && !bodyMoveHeld(move) ? at(move, true, state.moveAt ?? null) : null;
   if (climb) return climb;
@@ -113,7 +115,8 @@ export function dressedSprite(table, view, frame, tableFrames, archive, base, mi
       key: `${PREFIX}${archive + 1}:${own.record}:${shown}${element == null ? '' : `:${element}`}`,
       rec: `${own.record}-${shown}${mirror ? 'm' : ''}${element == null ? '' : `!${element}`}`, view, ...(isBodyMove(own.anim) ? { move: own.anim } : {}) };
   }
-  if (dressedLookOf(archive)?.mounted) return null;   // a rider's look plays the mounted tables alone
+  const look = dressedLookOf(archive);
+  if (look?.mounted || look?.seated) return null;   // a rider's look plays the mounted tables alone, a driver's the bench's
   const record = dressedRecord(table, view, base);
   if (record == null) return null;
   const at = classFrame(/** @type {any} */ (SKINS.get(base)), record, frame, tableFrames);

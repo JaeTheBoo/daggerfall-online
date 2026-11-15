@@ -1642,6 +1642,21 @@ horse in a mounted animation (`layersOf`; `mountedAnims` lists a body's). The fi
 hand. The body, its head's shells, each class's gear, the wardrobe, the armour sets, what hangs (hung over the horse,
 above), the weapons worn and a slung shield are drawn mounted. A weapon or a shield in hand is not (`weapon_anims`).
 
+**The driver** (`tools/sprite-forge/driving.py`) sits a bench wagon's bench on the game's own seat
+(`src/player/seatPose.js`, `src/world/wagonModels.js` `driverSeatFor`). Its body space's origin is the footboard under
+the hips, so a strip's root is the seat's feet, where the game stands the sprite. The hips are 0.61 m over the
+footboard and the soles 0.45 m ahead of them. Both fists are on the reins 0.42 m ahead, 0.13 m either side and 0.82 m
+up, the right 0.012 m higher. Each is scaled by the forge body's height, as the rider's. A worn weapon, the quiver and
+a slung shield stay on the body; nothing is drawn in hand (`layers.py`, `sheaths.py`). Two moves, five views each:
+
+- **Stopped** (`benchidle`, 1 frame): the driver's easy stoop over the lines, the chin up to the road.
+- **Rolling** (`benchdrive`, 4): the hips lift twice a cycle as the bed bumps, the trunk nodding and swaying with them.
+
+The game plays them on the dress's seated look (`src/systems/studioArt/forgePersonLook.js` `DRIVE_MOVES`, under the
+tables `IdleBench` and `MoveBench`), stopped while the wagon stands and rolling while its team walks, faced down the
+wagon's heading (`src/player/eyeOfTheBeholder/eotbBench.js`). The world's reins end at the forge's fists
+(`FORGE_REINS`), whose numbers `test/systems/studioArt/forge_seated.test.js` pins to `driving.py`'s.
+
 **The cart's horse** (`tools/sprite-forge/carthorse.py`) is the Courser in its tack without reins, unridden: Horse
 Cart and Cargo's 45 pictures, five views standing and eight walk frames a view (`06-Systems/Horse-Cart-And-Cargo.md`).
 It is drawn at the billboard's own scale, 40 pixels a metre, so it stands as big as the 3D horse. The middle of its

@@ -226,6 +226,21 @@ export function driverSeatFor(kind) {
 /** WAGONS3: the reins' hands over the seated feet - a hand's breadth over the lap (SEATED_HIP_HEIGHT), not a card
  *  table's SEAT_TOP_DEFAULT. */
 export const DRIVER_HANDS_TOP = SEATED_HIP_HEIGHT + 0.11;
+/** The forge's seated driver's fists on the reins (tools/sprite-forge/driving.py REIN_*): ahead of the hips, either side
+ *  of the body's middle and over the footboard, metres of the measured biped scaled by the race's height; the right fist
+ *  a little over the left. The world's reins end there while that driver is drawn (systems/horse/benchDriver.js). */
+export const FORGE_REINS = Object.freeze({ ahead: 0.42, side: 0.13, up: 0.82, rightLift: 0.012 });
+/** The forge driver's fists `[left, right]` for seated feet `feet` facing `yaw` (the camera's radians), at a race's
+ *  `height`. @param {number[]} feet @param {number} yaw @param {number} [height] */
+export function forgeReinHands(feet, yaw, height = 1) {
+  const f = [Math.sin(yaw), Math.cos(yaw)], r = [Math.cos(yaw), 0 - Math.sin(yaw)];
+  const fist = (/** @type {number} */ side, /** @type {number} */ lift) => [
+    feet[0] + f[0] * FORGE_REINS.ahead * height + r[0] * side * FORGE_REINS.side * height,
+    feet[1] + FORGE_REINS.up * height + lift,
+    feet[2] + f[1] * FORGE_REINS.ahead * height + r[1] * side * FORGE_REINS.side * height,
+  ];
+  return [fist(-1, 0), fist(1, FORGE_REINS.rightLift)];
+}
 /** BENCH-CAM (2026-10-10, from play: "this is what i see when i use my carriage" - the camera in the driver's head):
  *  how far over a bench wagon's top (its `shell`, the body's box) the third-person camera's pivot stands while its
  *  driver sits the bench - the caravan's room and the open wagon's tilt both stand higher than the seated head, so a

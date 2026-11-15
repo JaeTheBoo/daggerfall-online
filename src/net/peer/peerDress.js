@@ -14,21 +14,22 @@ const PEOPLE = new WeakMap();
 
 /**
  * A look's person - its body (the Layered Gearing Skin's choice, `lg`, else its own), race, face and kit as an equip
- * table's slots, and `how` it holds them (`lead` the hand in use, `paired`, `mounted` on a horse in `coat`, a `torch`
- * lit) - with its kit's key, or null for no look.
- * @param {any} look @param {{ lead?: string, paired?: boolean, mounted?: boolean, coat?: number, torch?: boolean }} [how]
+ * table's slots, and `how` it holds them (`lead` the hand in use, `paired`, `mounted` on a horse in `coat`, `seated` on
+ * a bench wagon's bench, a `torch` lit) - with its kit's key, or null for no look.
+ * @param {any} look
+ * @param {{ lead?: string, paired?: boolean, mounted?: boolean, coat?: number, seated?: boolean, torch?: boolean }} [how]
  */
 export function peerPerson(look, how = {}) {
   if (!look || typeof look !== 'object') return null;
   let ways = PEOPLE.get(look);
   if (!ways) PEOPLE.set(look, (ways = new Map()));
-  const way = `${how.lead ?? 'R'}${how.paired ? 2 : 1}${how.mounted ? `m${how.coat ?? 0}` : ''}${how.torch ? 't' : ''}`;
+  const way = `${how.lead ?? 'R'}${how.paired ? 2 : 1}${how.mounted ? `m${how.coat ?? 0}` : ''}${how.seated ? 's' : ''}${how.torch ? 't' : ''}`;
   let person = ways.get(way);
   if (!person) {
     const entity = peerStubEntity(look);
     person = { gender: layeredGenderOf(look.lg) ?? entity.gender, race: entity.race, face: entity.faceIndex, slots: entity.equip.slots,
       lead: how.lead ?? 'R', paired: !!how.paired, ...(how.mounted ? { mounted: true, coat: how.coat ?? 0 } : {}),
-      ...(how.torch ? { torch: true } : {}) };
+      ...(how.seated ? { seated: true } : {}), ...(how.torch ? { torch: true } : {}) };
     person.kit = personKey(person);
     ways.set(way, person);
   }

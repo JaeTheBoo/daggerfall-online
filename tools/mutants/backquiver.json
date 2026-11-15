@@ -128,8 +128,8 @@
   {
     "name": "QUIVER-B-kept-at-stand-down",
     "file": "src/player/eyeOfTheBeholder/eotbBody.js",
-    "old": "standDown() { dropLantern(); dropHolster(); dropQuiver(); dropBackShield(); }",
-    "new": "standDown() { dropLantern(); dropHolster(); dropBackShield(); }",
+    "old": "standDown() { dropLantern(); dropHolster(); dropQuiver(); dropBackShield(); noteForgeDriver(false); }",
+    "new": "standDown() { dropLantern(); dropHolster(); dropBackShield(); noteForgeDriver(false); }",
     "tests": [
       "test/player/eyeOfTheBeholder/backquiver.test.js"
     ]

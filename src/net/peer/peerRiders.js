@@ -64,6 +64,8 @@ import { dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
 import { isForgeArchive, forgeFramePoints } from '../../systems/studioArt/forgePoints.js';   // where the body stands in a forge picture
 import { peerSpriteMove } from './peerMoves.js';   // a dressed walker's crouch, jump and climb
 import { bodyMoveLift } from '../../player/eyeOfTheBeholder/eotbMoves.js';   // and where such a picture stands
+import { benchDressFields, seatedLook, stepBenchClock } from '../../player/eyeOfTheBeholder/eotbBench.js';   // a driver on their bench
+import { noteForgePeerDrivers } from '../../systems/horse/benchDriver.js';   // and the world's reins at its fists
 
 /** The table a riding pose shows: standing, walking, galloping (EOTB's three mounted tables). */
 export const rideTable = (mv) => (mv === 2 ? 'GallopHorse' : mv === 1 ? 'MoveHorse' : 'IdleHorse');
@@ -538,8 +540,10 @@ export function viewerLayered() {
 
 /** ATTACK-WARM: the most walker frames waiting to be composed - a crowd's arrival asks no more. */
 export const WARM_QUEUE_MAX = 960;
+/** How a walker on a bench wagon's bench holds their kit: seated, both fists on the reins (peerDress.js peerPerson). */
+const SEATED = Object.freeze({ seated: true });
 
-export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, decode = decodeUrl, enabled = () => true, clock = () => Date.now(), art = null, layeredAll = viewerLayered, dressings = createPeerDressings({ compose: composeDressed, lane: 'walker' }) } = {}) {
+export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, decode = decodeUrl, enabled = () => true, clock = () => Date.now(), art = null, layeredAll = viewerLayered, dressings = createPeerDressings({ compose: composeDressed, lane: 'walker' }), benchDressings = createPeerDressings({ compose: composeDressed, lane: 'bench' }) } = {}) {
   const store = art ?? createEotbArt({ renderer, urlFor, decode, clock });
   const layer = figureLayer(store);
   const walkers = layer.figs;   // id -> { table, frame, clock, shot, last, batch, ..., lantern, pace, paceFeet }
@@ -561,6 +565,8 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
     if (sig && warmQueue.length < WARM_QUEUE_MAX) warmQueue.push(...warmFramesOf({ ...look, cast: undefined }, frameCount, ORIENTATIONS));
   };
 
+  /** The walkers on a bench wagon's bench this frame, and those drawn there in the forge's seated look. */
+  const benched = new Set(), forgeDrivers = new Set();
   /** The pose's own standing table (EOTB chooseTable, the mod's default ReadyStance - the sender's is not on the wire). */
   const standing = (pose) => chooseTable({ stopped: !peerMoving(pose), ...walkerHands(pose) });   // CLIMB5: on the wall, standing - a shimmy is no walk; PEER-ACTS: the act's hands at one
 
@@ -575,6 +581,7 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
     const all = on && layeredAll();   // LAYERED-PEERS: read once a frame
     const seen = new Set();
     lit.length = 0; slung.length = 0; glows.length = 0;
+    benched.clear(); forgeDrivers.clear();
     for (const peer of on ? peers ?? [] : []) {
       const pose = peer?.shown;
       const set = peer?.look?.eo;
@@ -635,6 +642,13 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
       // 10-14, the table class skins read for Death, player/classSkins.js). Eye Of The Beholder's sets carry no hurt
       // table (their Death is the fall), so they flinch by the red flash alone.
       const dress = dressings.shownFor(peer, peerDressHow(peer.look, pose));   // the forge's look of their kit, once composed: it flinches as a class skin does
+      // glued onto their bench wagon's bench (`bench` 2), their seated look once composed: the bench's tables, rolling
+      // while they drive on (the move bit), faced down the seat's heading (the glue's yaw)
+      const onBench = (pose.bench | 0) === 2;
+      if (onBench) benched.add(peer.id);
+      const seat = onBench ? benchDressings.shownFor(peer, SEATED) : null;
+      const seated = seatedLook(seat?.archive) ? seat : null;
+      r.benchT = stepBenchClock(r.benchT ?? 0, step, !!seated && !!pose.mv);
       const flinch = (set >= EOTB_FOOT_SET_COUNT || dressedLookArchive(r.batch?.archive) != null) && hurt(peer.id);
       // Such a walker wears what its look says it wears - the helmet, chest and legs pieces (and a cloak's
       // dye) its own client sent (net/wire.js look items) - in the body it chose (LAYERED-PEERS: or its own); leather
@@ -642,12 +656,14 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
       const worn = lgBody ? { wornArmour: true, outfit: outfitOfLookItems(peer.look?.items), gender: lgBody, ...(r.shot?.hands ?? walkerHeld(peer.look, pose)) } : null;
       const asked = worn ? { onFoot: set ?? 0, ...worn, ...(flinch ? { armedTable: r.table } : {}) } : { onFoot: set };   // A flinch keeps the weapon
       const move = dress ? peerSpriteMove(r, pose, feet, clock()) : null;   // crouched, in the air or on the wall
-      const s = walkerSprite(r, flinch ? 'Death' : r.table, view, flinch ? 0 : r.frame, dress ? { ...asked, dressed: dress.archive, dressedBase: dress.base, dressSheathed: !pose.wd, dressReload: walkerReload(r, dress.archive, clock()), dressMove: move?.anim ?? null, dressMoveAt: move?.at ?? null, dressCast: pose.ce } : asked);
+      const dressedAs = dress ? { ...asked, dressed: dress.archive, dressedBase: dress.base, dressSheathed: !pose.wd, dressReload: walkerReload(r, dress.archive, clock()), dressMove: move?.anim ?? null, dressMoveAt: move?.at ?? null, dressCast: pose.ce } : asked;
+      const s = walkerSprite(r, flinch ? 'Death' : r.table, view, flinch ? 0 : r.frame, seated ? { ...dressedAs, ...benchDressFields(seated, { moving: !!pose.mv }, r.benchT) } : dressedAs);
       if (worn && !dress) warmWalker(r, { onFoot: set ?? 0, ...worn });
       if (!s) continue;
       faceDrawn(r, view, yaw, feet, eye);   // SPRITE-FACE: the way it is drawn facing, for an aura on it
       const g = grow ? grow(feet) : 1;   // OW-PEERS: grown under the Overworld, as the traveller is
       layer.place(r, s, feet, right, { riding: false }, g, r.asked.keys);   // its answer's keys, kept with it
+      if (seated && s.archive === seated.archive + 1) forgeDrivers.add(peer.id);   // its fists hold the world's reins
       if (g > 1) { if (r.lantern) { dropSpriteLantern(r.lantern, store.renderer); r.lantern = null; } }   // OW-PEERS: a grown walker's waist is not where the lantern hangs (eotbBody's OW-BIG rule)
       else hangLantern(r, pose, feet, view, eye, right, step, ft);
       const slingPose = g > 1 || dressedLookArchive(r.batch?.archive) != null ? null : pose;   // a dressed look wears its own weapon and quiver
@@ -659,6 +675,8 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
     for (const [t, o, f, look] of warmQueue.splice(0, LAYERED_WARM_A_FRAME)) store.ensure(spriteFor(t, o, f, look));   // ATTACK-WARM
     layer.sweep(seen);
     dressings.keep((id) => seen.has(id));
+    benchDressings.keep((id) => benched.has(id));
+    noteForgePeerDrivers(forgeDrivers);
   }
 
   /** A walker's lantern for this frame - put out, freed; lit, swung off the walker's motion and hung at its sprite's
@@ -785,7 +803,7 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
     holstersDrawn: () => slung,   // BACK-HOLSTER, OVER THE AURA: this frame's weapons on the walkers' backs
     glowsDrawn: () => glows,   // BACK-HOLSTER GLOW: this frame's glows on the walkers
     offsetAll: layer.offsetAll,
-    destroy() { lit.length = 0; slung.length = 0; glows.length = 0; layer.destroy(); dressings.destroy(); },   // And every lantern with its walker (the figure's drop)
+    destroy() { lit.length = 0; slung.length = 0; glows.length = 0; layer.destroy(); dressings.destroy(); benchDressings.destroy(); forgeDrivers.clear(); },   // And every lantern with its walker (the figure's drop)
     get walkers() { return walkers; },
   };
 }

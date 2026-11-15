@@ -785,7 +785,7 @@
  "src/player/moveScanner.js": 1,
  "src/player/moverBody.js": 1,
  "src/player/mwCamera.js": 12,
- "src/player/mwView.js": 99,
+ "src/player/mwView.js": 98,
  "src/player/parkour.js": 73,
  "src/player/pointerLock.js": 35,
  "src/player/seaZoom.js": 2,

@@ -3,9 +3,9 @@
 // does that a foe does not. The weapon in use is the right fist's. A bare hand holds nothing and jabs. A one-handed
 // blade with a shield plays the shield's guard, march and slash, and blocks when struck; beside any other weapon the
 // shield is slung on the back. Two blades held as a pair play the twin moves. A torch lit in an empty left hand is held
-// up where a shield is, and carried ahead with the weapon put away. Every look adds the weapon worn: a
-// sheathed idle, walk and hurt on the class records' canvases, a sheathed cast, death and fall. A mounted look rides,
-// the weapon worn and the horse in its coat. DFU draws no player in the world, so this is the game's own.
+// up where a shield is, and carried ahead with the weapon put away. Every look adds the weapon worn: a sheathed idle,
+// walk and hurt on the class records' canvases, a sheathed cast, death and fall. A mounted look rides and a seated look
+// drives a bench wagon, the weapon worn. DFU draws no player in the world, so this is the game's own.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { EQUIP_SLOTS } from '../equip.js';
 import { WEAPON_HANDS } from '../../characters/equipRules.js';
@@ -25,7 +25,7 @@ const VIEWS = 5;
 /** Each move's keyed frames where the index has none (tools/sprite-forge/layers.py ANIMS). */
 const FRAMES = Object.freeze({ idle: 1, walk: 4, hurt: 1, spell: 4, death: 6, fallen: 1, block: 1, thrust: 6, guard: 1,
   march: 4, slash: 6, twinguard: 1, twinmarch: 4, twinslash: 6, horseidle: 1, horsewalk: 8, horsegallop: 8, idle_bow: 1,
-  walk_bow: 4, hurt_bow: 1, cast: 4 });
+  walk_bow: 4, hurt_bow: 1, cast: 4, benchidle: 1, benchdrive: 4 });
 /** A class record's moves as the weapon worn plays them: a staff's and a bow's at rest are the body's own. */
 const WORN_MOVE = Object.freeze({ walk: 'walk', idle: 'idle', hurt: 'hurt', walk_staff: 'walk', idle_staff: 'idle',
   hurt_staff: 'hurt', walk_bow: 'walk', idle_bow: 'idle', hurt_bow: 'hurt' });
@@ -38,6 +38,9 @@ const TORCH_MOVES = Object.freeze({ ...SHIELD_MOVES, attack_axe: 'slash' });
 const ONE_HAND_MOVES = Object.freeze({ attack_sword: 'slash' });
 /** The mounted moves, by the table each plays under. */
 export const RIDE_MOVES = Object.freeze({ IdleHorse: 'horseidle', MoveHorse: 'horsewalk', GallopHorse: 'horsegallop' });
+/** The driver's moves on a bench wagon's bench (tools/sprite-forge/driving.py), by the table each plays under: the wagon
+ *  stopped, and rolling. */
+export const DRIVE_MOVES = Object.freeze({ IdleBench: 'benchidle', MoveBench: 'benchdrive' });
 /** Each shield template's kind, as the forge names its layers (tools/sprite-forge/shields3p.py KINDS). */
 const SHIELD_KIND = Object.freeze({ 109: 'buckler', 110: 'round', 111: 'kite', 112: 'tower' });
 
@@ -101,13 +104,13 @@ function playedAs(/** @type {any} */ look, /** @type {any} */ rec, /** @type {nu
 
 /**
  * A person's dressed look on class archive `base`: forgeDressed.js dressedLook of `slots` (the hand in use the right,
- * `leadSlots`), grown with the person's own moves. `paired`: two weapons held as a pair. `mounted`: the look in the
- * saddle alone, the weapon worn, the horse in coat `coat` (systems/horse/horseCoats.js). `torch`: a torch lit in hand.
- * On foot, the body's moves drawn whole in the studio's `listed` strips (forgeBodyMoves.js). Null with no class look.
- * @param {number} base @param {any} slots @param {{ race?: string | null, face?: number | null, paired?: boolean,
- *   mounted?: boolean, coat?: number, torch?: boolean, looks?: any, listed?: Set<string> | null }} [o]
- */
-export function personDressLook(base, slots, { race = null, face = null, paired = false, mounted = false, coat = 0, torch = false, looks = LOOKS, listed = null } = {}) {
+ * `leadSlots`), grown with the person's own moves. `paired`: two weapons held as a pair. `mounted`: the saddle's look
+ * alone, the horse in coat `coat` (systems/horse/horseCoats.js); `seated`: a bench wagon's bench's alone; either with
+ * the weapon worn. `torch`: a torch lit in hand. On foot, the body's moves drawn whole in the studio's `listed` strips
+ * (forgeBodyMoves.js). Null with no class look. @param {number} base @param {any} slots @param {{ race?: string | null,
+ *   face?: number | null, paired?: boolean, mounted?: boolean, coat?: number, seated?: boolean, torch?: boolean,
+ *   looks?: any, listed?: Set<string> | null }} [o] */
+export function personDressLook(base, slots, { race = null, face = null, paired = false, mounted = false, coat = 0, seated = false, torch = false, looks = LOOKS, listed = null } = {}) {
   const look = dressedLook(base, slots, { race, face, looks });
   if (!look) return null;
   const drawn = looks.bodies?.[look.body]?.layers ?? {};
@@ -131,6 +134,10 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
     }) });
     if (coat) out.coat = coat;
     return out;
+  }
+  if (seated) {   // on a bench wagon's bench, both fists on the reins: the weapon worn, and only the bench's moves
+    return Object.assign(out, { seated: true, records: [], own: Object.values(DRIVE_MOVES).flatMap((anim) =>
+      viewsOf(anim, framesOf(look, anim, looks), { worn: 'sheath' })) });
   }
   const bare = !look.gun && !look.bow && !look.staff && !heldWeaponLayer(right, drawn) && !forgeBowLayerOf(right) &&
     !forgeCrossbowLayerOf(right) && !forgeStaffLayerOf(right);

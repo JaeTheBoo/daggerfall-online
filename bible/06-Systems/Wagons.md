@@ -34,6 +34,15 @@ Traces and reins are Verlet ropes (`src/systems/wagon/wagonRopes.js`). A summone
 the player under it. Under the Overworld a driven rig is drawn at a fixed readable length, not grown like the
 traveller.
 
+**The driver's sprite** (`src/player/eyeOfTheBeholder/eotbBench.js`). In third person, with the DFO Online art on and
+the player in the forge's dress, the driver sits on the bench with both fists on the reins. The dress's seated look
+(`src/systems/studioArt/forgePersonLook.js` `DRIVE_MOVES`) plays `benchidle` while the wagon stands and `benchdrive`
+while its team walks (`benchTeam().moving`), every weapon worn as in the saddle. The sprite faces the wagon's heading,
+at the seat's feet. Another player on their bench sits the same way, rolling while their move bit is set. While a
+driver is drawn so, the world's reins end at the forge's fists (`src/world/wagonModels.js` `FORGE_REINS`, the numbers
+of `tools/sprite-forge/driving.py`); any other driver's end at the Morrowind body's hands. With the art off, a class
+skin or Eye Of The Beholder's own sets, the sprite stands on the footboard. First person is unchanged.
+
 **Riding in the back** (`src/systems/wagon/wagonSeats.js`, `src/scenes/wagon/wagonRiders.js`). Another player's Open
 Wagon offers "Ask to ride" within 6 m. The owner accepts or declines on the duel strip; an unanswered ask lapses after
 30 s, and a declined player waits 15 s before asking that owner again. The owner's word alone says who sits where
@@ -78,14 +87,18 @@ and their harness, and the Caravan's room. Eye Of The Beholder's own cart (41239
 - `src/systems/wagon/wagonKinds.js`, `wagonSeats.js`, `wagonLooks.js`, `wagonRopes.js` - kinds, seats, paint, ropes
 - `src/world/wagonModels.js`, `src/world/wagonArt.js`, `src/world/caravanRoomModel.js` - models, art, the room's shape
 - `src/scenes/horseCartPool.js` - drawing wagons, teams, harness and riders
+- `src/player/eyeOfTheBeholder/eotbBench.js`, `src/systems/horse/benchDriver.js` - the seated driver's sprite and its reins
 - `src/scenes/wagon/wagonRiders.js`, `src/scenes/caravanRoom.js`, `src/systems/caravanVisit.js` - riders, the room, visits
 - `tools/bakeWagons.mjs` - the bake
 - `test/tooling/wagons1_bake.test.js`, `test/systems/wagons2_final.test.js`, `test/scenes/fb1018_wagonalight.test.js`
+- `test/player/eyeOfTheBeholder/eotbbench.test.js`, `test/systems/horse/benchdriver.test.js`,
+  `test/net/peer/peerbench.test.js`, `test/systems/studioArt/forge_seated.test.js` - the seated driver
 
 ## Open
 
 - The Small Cart has no bench, so the Morrowind body stays in first person on it.
-- Eye Of The Beholder has no sitting art; its sprite stands on the bench's footboard.
+- Eye Of The Beholder's own sets and the class skins have no sitting art; in them, or with the DFO Online art off, the
+  driver's sprite stands on the bench's footboard.
 - Horses are billboards, so a trace meets the picture beside the chest from some angles.
 - A floating-origin recentre on the very frame a wagon parks can leave a companion standing in the bed until it
   walks out at heel.
