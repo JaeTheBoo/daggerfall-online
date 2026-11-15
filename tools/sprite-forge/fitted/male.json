@@ -3054,7 +3054,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -3120,7 +3119,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -3333,10 +3331,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "885aa121e547": []
+  "885aa121e547": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ]
  },
  "breathe": {
-  "4ca54fa9870f": [],
+  "4ca54fa9870f": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -3393,7 +3397,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -3479,7 +3482,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -3813,7 +3815,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -3885,7 +3886,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -4069,7 +4069,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8489418765b8": []
+  "8489418765b8": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ]
  },
  "carry": {
   "147ad2406b1c": [
@@ -4113,7 +4116,10 @@
   "4466782b9d0a": []
  },
  "cast": {
-  "29446f8315d4": [],
+  "29446f8315d4": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -4159,7 +4165,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -4225,7 +4230,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -10414,7 +10418,10 @@
   "a01e5dba24d1": []
  },
  "horsegallop": {
-  "312691a9d61e": [],
+  "312691a9d61e": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ],
   "634ab4339d1b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10460,7 +10467,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -10526,7 +10532,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -10896,7 +10901,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -10962,7 +10966,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -11285,7 +11288,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "203178d76e23": []
+  "203178d76e23": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ]
  },
  "horsewalk": {
   "09c2fffc0d1f": [
@@ -11333,7 +11339,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -11399,7 +11404,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -11722,7 +11726,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ab1365579849": []
+  "ab1365579849": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ]
  },
  "hurt": {
   "980b5b2ee452": [],
@@ -18023,7 +18030,10 @@
   ]
  },
  "pistolwalk": {
-  "35fb4c6f8696": [],
+  "35fb4c6f8696": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ],
   "6f6e6797252a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18069,7 +18079,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -18135,7 +18144,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -18398,7 +18406,10 @@
   ]
  },
  "play_flute": {
-  "038105065a7c": [],
+  "038105065a7c": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18444,7 +18455,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -18511,7 +18521,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -18741,7 +18750,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -18807,7 +18815,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -18991,7 +18998,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "be984b07b23c": []
+  "be984b07b23c": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ]
  },
  "play_recorder": {
   "40ec395fa8d6": [
@@ -19039,7 +19049,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -19105,7 +19114,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -19289,7 +19297,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ef27fd77abbb": []
+  "ef27fd77abbb": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ]
  },
  "play_tambourine": {
   "7f628b59edc2": [
@@ -23328,7 +23339,10 @@
   ]
  },
  "twinslash": {
-  "2b811a952727": [],
+  "2b811a952727": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ],
   "7e0401a6f902": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23374,7 +23388,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -23460,7 +23473,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -23726,7 +23738,10 @@
   ]
  },
  "vault": {
-  "29441398ea80": [],
+  "29441398ea80": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ],
   "57237f5e90d4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23772,7 +23787,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -23838,7 +23852,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
@@ -24170,7 +24183,10 @@
   ]
  },
  "walk": {
-  "609d37c2adb9": [],
+  "609d37c2adb9": [
+   "challenger_straps",
+   "formal_cloak_plated"
+  ],
   "d773c7222f5d": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -24227,7 +24243,6 @@
    "casual_dress_drape",
    "casual_dress_plated",
    "casual_pants",
-   "challenger_straps",
    "champion_straps",
    "coif",
    "coif_neck",
@@ -24313,7 +24328,6 @@
    "formal_cloak_hooded_plated",
    "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
-   "formal_cloak_plated",
    "formal_cloak_plated_skirted",
    "formal_cloak_skirted",
    "formal_eodoric",
