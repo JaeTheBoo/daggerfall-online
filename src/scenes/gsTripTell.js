@@ -1,7 +1,7 @@
 // @ts-check
 // A journey's pace told to the game server (`trip`, net/gsTripLaw.js). While the clock runs past 1 (systems/timeScale.js:
 // a journey of Travel Options, the travel view's keys, Come Sail Away's helm) the page says the top pace it ran at, at
-// once when it rises and again each TRIP_SAY_MS; once it has run at 1 for that long it says 1, and the journey is over.
+// once when it rises and again each TRIP_SAY_MS; the moment it runs at 1 again it says 1, and the journey is over.
 // The server counts the pace for the body of a cell only while the journey it let go stands
 // (game-server/src/seatTrip.js), so a page that never says one moves at its character's own pace there.
 import { timeScale } from '../systems/timeScale.js';
@@ -25,9 +25,10 @@ export function createTripTell({ now, scale = timeScale }) {
       const t = now();
       top = Math.max(top, r);
       const over = t - at >= TRIP_SAY_MS;
-      if (!(r > told || (over && told > 1))) return;
+      const ended = r === 1 && told > 1;
+      if (!(r > told || ended || (over && told > 1))) return;
       // within the while the top pace of it is said, so a journey slowed a moment is never said under its pace
-      const say = over ? r : Math.max(r, top);
+      const say = over || ended ? r : Math.max(r, top);
       if (!send({ t: 'trip', r: say })) return;
       told = say;
       at = t;

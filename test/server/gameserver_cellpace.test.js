@@ -218,7 +218,7 @@ test('cell pace: the page’s trip word counts in a cell for a seat alive and fr
   assert.deepEqual(moved.walk, { r: 60, until: 30_000 + TRIP_HOLD_MS - 200 });
 });
 
-test('cell pace: the page tells its journey’s pace at once as it rises, again each while, the top of a while, and 1 when it is over', () => {
+test('cell pace: the page tells its journey’s pace at once as it rises, again each while, the top of a while, and 1 the moment it is over', () => {
   let t = 0;
   let scale = 1;
   const tell = createTripTell({ now: () => t, scale: () => scale });
@@ -240,6 +240,7 @@ test('cell pace: the page tells its journey’s pace at once as it rises, again 
   scale = 1;
   t += 100;
   tell.pump(send);
+  assert.equal(sent.at(-1), 1, 'the end at once');
   t += TRIP_SAY_MS;
   tell.pump(send);
   t += TRIP_SAY_MS;
