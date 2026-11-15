@@ -11480,7 +11480,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "horse",
    "horse_automaton",
    "horse_dawnfire",
@@ -11574,7 +11573,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -11673,7 +11671,6 @@
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
-   "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
@@ -11732,17 +11729,26 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ab1365579849": []
+  "ab1365579849": [
+   "hood",
+   "sheath_crossbow_dwarven_round",
+   "slung_shield_kite_plain"
+  ]
  },
  "hurt": {
-  "980b5b2ee452": [],
+  "980b5b2ee452": [
+   "axe",
+   "hood",
+   "mace_adamantium",
+   "sheath_crossbow_dwarven_round",
+   "slung_shield_kite_plain"
+  ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
-   "axe",
    "axe_adamantium",
    "axe_daedric",
    "axe_dwarven",
@@ -11949,7 +11955,6 @@
    "helm_silver",
    "helm_steel",
    "helm_thieves",
-   "hood",
    "khajiit_suit",
    "kimono",
    "kimono_drape",
@@ -11967,7 +11972,6 @@
    "long_skirt_slit",
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
-   "mace_adamantium",
    "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
@@ -12075,7 +12079,6 @@
    "sheath_crossbow_dwarven",
    "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
-   "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
@@ -12174,7 +12177,6 @@
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
-   "slung_shield_kite_plain",
    "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
