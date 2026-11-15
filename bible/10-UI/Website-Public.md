@@ -1,0 +1,45 @@
+# The website's public reads of players
+
+What the site shows of players, each by a choice: the halls of champions, a character's page and its share card.
+With them stand gift codes and web push, which the Account page uses. Each is behind a switch, off until the owner
+turns it on.
+
+## How it works
+
+**The halls** (`server-account/src/siteHalls.js` `siteHalls`, `halls/index.html`). Each season's champion of the
+Arena, of Iliac Hand and of the King's Gambit, and the Elite Gates' champions by bracket. The game names these
+players in its titles. The read is kept in the isolate, so a busy page costs the database one read a window.
+
+**A character's page** (`publicCharacter`, `character/index.html`). It exists only where the character's owner
+turned it on (`setPublicChar`). It says the name, level, race and class the character's own record says, and its
+guild's name and tag. Turned off, it is gone at once.
+
+**The share card** (`shareCardSvg`). A picture of words in a frame, drawn as SVG from the page's own facts. No
+picture of the game is in it.
+
+**Gift codes** (`server-account/src/giftCodes.js`). An owner makes a code in the panel: so much Aurum, so many uses,
+so many days. The code is shown once and kept as its hash. An account redeems a code once; the redemption is its own
+line in the Aurum ledger.
+
+**Web push** (`server-account/src/webPush.js`). An account's browsers are told when its appeal is answered. The
+message is encrypted for the one browser that subscribed and sent only to the push services browsers use. A
+subscription its push service says is gone is deleted.
+
+## Rules
+
+- No page shows a player who did not choose it, apart from the champions the game already names.
+- No account id is shown on a public page.
+- The service posts a push to a push service's address and to no other.
+- The site shows no picture of the game's data (`01-Overview/Port-Doctrine.md`).
+
+## Code and tests
+
+- `server-account/migrations/0230_site_beyond.sql` - gift codes, public characters, push subscriptions
+- `src/site/hallsView.js`, `src/site/pages/hallsPage.js`, `src/site/pages/characterPage.js` - the pages
+- `test/server/site_beyond.test.js` - each read and act, and the push encryption against the standard's example
+- `test/site/site_beyond_page.test.js` - the pages and the Account page's parts
+
+## Open
+
+- A market board is not built: it needs the game's own names for goods and a read across the whole market.
+- Guild pages are not built: what a guild shows of itself is the guild's to decide.

@@ -22,7 +22,8 @@ change that adds a directory adds its row here.
 | `vendor/` | Daggerfall Unity mods' published files, kept as handed over, for reference and for the bakes. |
 | `locales/` | Translations: one folder per language, string tables in DFU's format (`locales/README.md`). |
 | `play/`, `privacy/`, `terms/` | Static pages served beside the game. |
-| `home/`, `game/`, `guide/`, `download/`, `world/`, `news/`, `support/`, `status/`, `credits/` | The website's pages, one folder a page (`src/site/siteMap.js` lists them; `10-UI/Website.md`). |
+| `home/`, `game/`, `guide/`, `download/`, `world/`, `news/`, `account/`, `support/`, `status/`, `credits/`, `halls/`, `character/` | The website's pages, one folder a page (`src/site/siteMap.js` lists them; `10-UI/Website.md`). |
+| `staff/` | The Staff Panel on the web: a page of its own, English only (`11-Multiplayer/Staff-Panel-Web.md`). |
 | `*.html` at the root | The game's entry (`index.html`) and the labs: one page per prototype or viewer, each registered in `vite.config.js`. |
 
 ### The game client, `src/`

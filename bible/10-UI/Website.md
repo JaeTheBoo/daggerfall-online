@@ -8,9 +8,10 @@ has no website.
 
 ## How it works
 
-**The pages** (`src/site/siteMap.js` `SITE_PAGES`). Home, The Game, Guide, Download, World, News, Support, Server
-status and Credits. Each is `<dir>/index.html`, one folder deep, so the way between two pages is always up one and
-down one, and the build works under any address. `SITE_NAV` is the top bar's menu, `SITE_FOOT` the foot's four
+**The pages** (`src/site/siteMap.js` `SITE_PAGES`). Home, The Game, Guide, Download, World, News, Account, Support,
+Server status, Credits, Halls and Character. Each is `<dir>/index.html`, one folder deep, so the way between two
+pages is always up one and down one, and the build works under any address. The Account page has a page of its own
+here (`10-UI/Website-Account.md`), and so have the Halls and a character's page (`10-UI/Website-Public.md`). `SITE_NAV` is the top bar's menu, `SITE_FOOT` the foot's four
 columns, `SITE_LINKS` and `DOWNLOADS` every outside address. A page that is not in the list does not build.
 
 **A page names; the build fills** (`scripts/siteHtml.mjs`). A page file holds its layout and no sentence, address or
@@ -104,6 +105,8 @@ that throws stops no other. Off, it asks the database nothing.
 - `test/site/site_runtime.test.js` - the language, the clock against the game's Timers, the chart, the news, the status
 - `test/server/site_feeds.test.js` - the two reads and the clock's rows, over the real service
 - `test/tooling/sitenews_send.test.js` - the tool's statement and the workflow
+- `11-Multiplayer/Account-Security.md`, `11-Multiplayer/Account-Privacy.md`, `11-Multiplayer/Discord-Site.md`,
+  `11-Multiplayer/Staff-Panel-Web.md` - the service's side of the account area, Discord and the Staff Panel
 
 ## Open
 
