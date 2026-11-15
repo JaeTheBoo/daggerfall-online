@@ -2248,6 +2248,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   frame's check, in the same minute.
 - `game-server/src/seatDeeds.js` - `seatDeed`: a `deed` frame's pocket rolled, and its talk, plea and front door
   counted; `src/net/gsDeedLaw.js` is the frame's law and `src/systems/deedDoor.js` the page's door to it.
+- `game-server/src/frontDoors.js` - `frontDoorHeld`: a front door's mark proved by MAPS.BSA, BLOCKS.BSA and the town
+  packs' layout, in the seat's street.
 - `game-server/src/seatConceal.js` - `concealOf`, what hides a seat as the server knows it; `unveil`, a landed blow's
   end of the normal powers; `wornConcealments`. `src/systems/skillUses.js` holds the rules the page counts by as
   well.

@@ -56,6 +56,7 @@ import { isSummoned, carriedWeight, totalWeight, transferAll, addItem } from '..
 import { shopliftAttempt } from '../../systems/theft.js';   // AUDIT 63 F48: DoSteal's decision (:909-916)
 import { markStolen } from '../../systems/stolenGoods.js';   // STOLEN-GOODS: what the Steal carries off is marked
 import { theftServed, askTheft, theftUnheardText } from '../../systems/stockTheft.js';
+import { serviceServed, askService } from '../../systems/counterServiceAsk.js';
 import { entityMaxEncumbrance } from '../../combat/formulas.js';   // PlayerEntity.MaxEncumbrance
 // AUDIT 58: DaggerfallTradeWindow inherits the two target-icon panels
 // and overrides both halves (:630-647, :649-670).
@@ -767,15 +768,24 @@ export class NativeTradeWindow {
     this._close();
   }
 
-  /** The theft asked of the server once: its answer acted out on the basket it was asked for, or nothing moved. */
+  /** The theft asked of the server once. The lot leaves the basket while it waits, so a close cannot put it back on
+   *  the shelf the server may have given it up from: the answer acts out on that lot, open window or shut, and with
+   *  none it goes back on the shelf. Anything staged meanwhile goes back first. */
   _stealAsked() {
     if (this._stealing) return;
     this._stealing = true;
-    const basket = [...this.basket];
-    void askTheft(basket, 'shop').then((told) => {
+    const lot = this.basket.splice(0);
+    void askTheft(lot, 'shop').then((told) => {
       this._stealing = false;
-      if (!told) { this.hooks.say?.(theftUnheardText(), 2); return; }
-      if (basket.length === this.basket.length && basket.every((it, i) => it === this.basket[i])) this._doSteal(told);
+      if (this.basket.length) this._clear();
+      this.basket.push(...lot);
+      // a tab turned while it waited: the lot is still the counter's Buy, and the theft closes the window as DoSteal does
+      const mode = this.mode;
+      this.mode = 'Buy';
+      if (told) { this._doSteal(told); return; }
+      this.hooks.say?.(theftUnheardText(), 2);
+      if (this.done || mode !== 'Buy') this._clear();
+      this.mode = mode;
     });
   }
 
@@ -838,8 +848,29 @@ export class NativeTradeWindow {
     this.remoteScroll = 0;
   }
 
+  /** A paid repair or identification the realm judges (counterServiceAsk.js): the deal is the acts' page half, run
+   *  on each yes, and the coins clink once the last is kept. @param {number} price */
+  _serviceAsked(price) {
+    if (this._serving) return;
+    this._serving = true;
+    const mode = this.mode;
+    const ctx = this.hooks.priceCtx?.() ?? {};
+    void askService(this.hooks.entity, mode, [...this.stagedForCost], price, ctx, (lot, g) => this.hooks.commit?.(mode, lot, g, null)).then((out) => {
+      this._serving = false;
+      if (!out.ok) {
+        if (out.text) this.hooks.say?.(out.text, 2);
+        return;
+      }
+      this.lastPrice = price;
+      audio.playOneShot(SOUND.GoldPieces, 1);
+      this.localScroll = 0;
+      this.remoteScroll = 0;
+    });
+  }
+
   /** ConfirmTrade_OnButtonClick's Yes arm (:1027-1092). */
   _confirm(price) {
+    if (serviceServed(this.mode)) return this._serviceAsked(price);
     const selling = this.mode === 'Sell' || this.mode === 'SellMagic';
     const proceeds = selling
       ? sellProceeds(price, this.hooks.weight?.() ?? {})

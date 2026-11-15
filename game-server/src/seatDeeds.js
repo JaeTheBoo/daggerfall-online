@@ -8,6 +8,7 @@ import { SKILLS, skillValue } from '../../src/systems/skills.js';
 import { calculatePickpocketingChance, dice100 } from '../../src/combat/formulas.js';
 import { tallyUse, decline } from './seatEvents.js';
 import { picksOf, snapsOwed } from './seatPicks.js';
+import { frontDoorHeld } from './frontDoors.js';
 import { enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
 
 /**
@@ -117,6 +118,7 @@ export function seatDeed(room, seat, d, nowMs = performance.now()) {
     return undefined;
   }
   if (!room.level?.field) return decline(seat, 'a front door away from the street');
+  if (!frontDoorHeld(room.level, d.m)) return decline(seat, 'a front door its street does not hold');
   const lot = picksOf(room, seat);
   const key = `front:${d.m}`;
   if (lot.locks.has(key)) return decline(seat, 'a lock it picked before');

@@ -16,6 +16,12 @@ const FILE_RE = /^stock\.(\d{1,9})\.log$/;
 const fileOf = (/** @type {number} */ day) => `stock.${day}.log`;
 /** A list a town's yard rolls: it never sells out, and its roll is its name's alone, so nothing of it is kept. */
 const YARD_RE = /^yard\|/;
+/** A kept list's judged thefts (stockTheft.js), each a piece's print or kind and a count, or null. @param {unknown} j */
+const judgedOf = (j) => {
+  if (!j || typeof j !== 'object' || Array.isArray(j)) return null;
+  const ok = Object.entries(j).filter(([k, n]) => k.length <= 64 && Number.isSafeInteger(n) && n > 0);
+  return ok.length ? Object.fromEntries(ok) : null;
+};
 const isEntry = (/** @type {any} */ e) => !!e && Array.isArray(e.items) && Array.isArray(e.left) && Array.isArray(e.endless) && Array.isArray(e.floors) && Array.isArray(e.prints) && Array.isArray(e.kinds) && e.left.length === e.items.length;
 
 /**
@@ -81,6 +87,8 @@ export function openStockKeep(dir, { day, fs = nodeFs, log = console.log, timer 
       }
       const entry = rec.e ?? { ...roll, left: [...rec.l] };
       mine.set(at, { day: rec.d, entry, owner: rec.o ?? null, paid: rec.p === true, ...(rec.sh === 1 ? { shared: true } : {}), ...(rec.r ? { ref: rec.r } : {}) });
+      const judged = judgedOf(rec.j);
+      if (judged) mine.get(at).judged = judged;
     }
     if (mine.size) lists.set(seat, mine);
   }
@@ -118,6 +126,8 @@ export function openStockKeep(dir, { day, fs = nodeFs, log = console.log, timer 
       if (failed || !list?.entry || YARD_RE.test(at)) return;
       const head = { s: seat, a: at, d: list.day, o: list.owner ?? null, p: list.paid === true, ...(list.shared ? { sh: 1 } : {}) };
       const rec = list.ref ? { ...head, r: list.ref, l: list.entry.left } : { ...head, e: list.entry };
+      // a cupboard's pieces a theft was judged of (stockTheft.js): judged once, over a restart too
+      if (list.judged) Object.assign(rec, { j: list.judged });
       const lines = waiting.get(list.day) ?? [];
       waiting.set(list.day, lines);
       lines.push(`${JSON.stringify(rec)}\n`);

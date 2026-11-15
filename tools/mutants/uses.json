@@ -4,357 +4,474 @@
     "file": "server/src/homeSkills.js",
     "old": "  if (!skillsAllHeld() || now?.night == null || now.night === was) return {};",
     "new": "  if (!skillsAllHeld() || now?.night == null) return {};",
-    "tests": ["test/server/homejudgeduses.test.js"]
+    "tests": [
+      "test/server/homejudgeduses.test.js"
+    ]
   },
   {
     "name": "US-night-one-hour",
     "file": "server/src/homeSkills.js",
     "old": "export const NIGHT_MEDICAL_USES = HELD_NIGHT_MINUTES / 60;",
     "new": "export const NIGHT_MEDICAL_USES = 1;",
-    "tests": ["test/server/homejudgeduses.test.js", "test/tooling/playdeeds.test.js"]
+    "tests": [
+      "test/server/homejudgeduses.test.js",
+      "test/tooling/playdeeds.test.js"
+    ]
   },
   {
     "name": "US-every-pack-frame-a-buy",
     "file": "server/src/homeSkills.js",
     "old": "skillsAllHeld() && bought > 0 ?",
     "new": "skillsAllHeld() && bought >= 0 ?",
-    "tests": ["test/server/homejudgeduses.test.js"]
+    "tests": [
+      "test/server/homejudgeduses.test.js"
+    ]
   },
   {
     "name": "US-unpaid-sale-a-trade",
     "file": "server/src/homeSkills.js",
     "old": "r?.c > 0 && r.why !== 'room'",
     "new": "r?.c >= 0 && r.why !== 'room'",
-    "tests": ["test/server/homejudgeduses.test.js"]
+    "tests": [
+      "test/server/homejudgeduses.test.js"
+    ]
   },
   {
     "name": "US-any-gold-a-sale",
     "file": "server/src/homeSkills.js",
     "old": "cs.filter((c) => c?.k === 'sale' && paid.has(c.i))",
     "new": "cs.filter((c) => paid.has(c.i))",
-    "tests": ["test/server/homejudgeduses.test.js"]
+    "tests": [
+      "test/server/homejudgeduses.test.js"
+    ]
   },
   {
     "name": "US-sale-not-credited",
     "file": "server/src/characterHome.js",
     "old": "      const traded = judgedCredit(this, h, saleUses(m.cs, w.rs));",
     "new": "      const traded = null;",
-    "tests": ["test/server/homejudgeduses.test.js"]
+    "tests": [
+      "test/server/homejudgeduses.test.js"
+    ]
   },
   {
     "name": "US-buy-not-credited",
     "file": "server/src/characterHome.js",
     "old": "      const traded = judgedCredit(this, h, boughtUses(bought));",
     "new": "      const traded = null;",
-    "tests": ["test/server/homejudgeduses.test.js", "test/tooling/playdeeds.test.js"]
+    "tests": [
+      "test/server/homejudgeduses.test.js",
+      "test/tooling/playdeeds.test.js"
+    ]
   },
   {
     "name": "US-night-not-credited",
     "file": "server/src/characterHome.js",
     "old": "    const rested = judgedCredit(this, h, nightUses(nightWas, merged.held));",
     "new": "    const rested = null;",
-    "tests": ["test/server/homejudgeduses.test.js", "test/tooling/playdeeds.test.js"]
+    "tests": [
+      "test/server/homejudgeduses.test.js",
+      "test/tooling/playdeeds.test.js"
+    ]
   },
   {
     "name": "US-tone-skill-swapped",
     "file": "game-server/src/seatDeeds.js",
     "old": "(o === 0 ? SKILLS.Etiquette : SKILLS.Streetwise)",
     "new": "(o === 2 ? SKILLS.Etiquette : SKILLS.Streetwise)",
-    "tests": ["test/net/gsdeedlaw.test.js", "test/tooling/playdeeds.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js",
+      "test/tooling/playdeeds.test.js"
+    ]
   },
   {
     "name": "US-monster-has-a-pocket",
     "file": "game-server/src/seatDeeds.js",
     "old": "    if (enemyEntityType(f.t) !== 'class') return declined(seat, 'a pocket on a monster');",
     "new": "    if (enemyEntityType(f.t) === 'never') return declined(seat, 'a pocket on a monster');",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-pocket-any-reach",
     "file": "game-server/src/seatDeeds.js",
     "old": "    if (far > PICKPOCKET_REACH_M + PICKPOCKET_SLACK_M) return declined(seat, 'a pocket out of reach');",
     "new": "    if (far > 100) return declined(seat, 'a pocket out of reach');",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-foe-pocket-again",
     "file": "game-server/src/seatDeeds.js",
     "old": "if (!fresh(f.picked, ",
     "new": "if (!fresh(new Set(), ",
-    "tests": ["test/net/gsdeedlaw.test.js", "test/tooling/playdeeds.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js",
+      "test/tooling/playdeeds.test.js"
+    ]
   },
   {
     "name": "US-person-pocket-again",
     "file": "game-server/src/seatDeeds.js",
     "old": "!fresh(deedsOf(room, seat), `pp:${d.m}`)",
     "new": "!fresh(new Set(), `pp:${d.m}`)",
-    "tests": ["test/net/gsdeedlaw.test.js", "test/tooling/playdeeds.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js",
+      "test/tooling/playdeeds.test.js"
+    ]
   },
   {
     "name": "US-nothing-roll-inverted",
     "file": "game-server/src/seatDeeds.js",
     "old": "  if (dice100(NOTHING_CHANCE, rolls())) return { ok: true, g: 0 };",
     "new": "  if (!dice100(NOTHING_CHANCE, rolls())) return { ok: true, g: 0 };",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-gold-roll-short",
     "file": "game-server/src/seatDeeds.js",
     "old": "  return { ok: true, g: Math.floor(rolls() * 6) + 1 };",
     "new": "  return { ok: true, g: Math.floor(rolls() * 6) };",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-tone-every-question",
     "file": "game-server/src/seatDeeds.js",
     "old": "fresh(marks, `tk:${d.m}:${d.c}:${d.o}`)",
     "new": "fresh(new Set(), `tk:${d.m}:${d.c}:${d.o}`)",
-    "tests": ["test/net/gsdeedlaw.test.js", "test/tooling/playdeeds.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js",
+      "test/tooling/playdeeds.test.js"
+    ]
   },
   {
     "name": "US-tone-key-without-tone",
     "file": "game-server/src/seatDeeds.js",
     "old": "`tk:${d.m}:${d.c}:${d.o}`",
     "new": "`tk:${d.m}:${d.c}`",
-    "tests": ["test/net/gsdeedlaw.test.js", "test/tooling/playdeeds.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js",
+      "test/tooling/playdeeds.test.js"
+    ]
   },
   {
     "name": "US-plea-every-time",
     "file": "game-server/src/seatDeeds.js",
     "old": "fresh(marks, `pl:${d.c}`)",
     "new": "fresh(new Set(), `pl:${d.c}`)",
-    "tests": ["test/net/gsdeedlaw.test.js", "test/tooling/playdeeds.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js",
+      "test/tooling/playdeeds.test.js"
+    ]
   },
   {
     "name": "US-front-door-anywhere",
     "file": "game-server/src/seatDeeds.js",
     "old": "  if (!room.level?.field) return decline(seat, 'a front door away from the street');",
     "new": "  if (room.level?.field === 'never') return decline(seat, 'a front door away from the street');",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-front-door-again",
     "file": "game-server/src/seatDeeds.js",
     "old": "  if (lot.locks.has(key)) return decline(seat, 'a lock it picked before');",
     "new": "  if (lot.locks.has('never')) return decline(seat, 'a lock it picked before');",
-    "tests": ["test/net/gsdeedlaw.test.js", "test/tooling/playdeeds.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js",
+      "test/tooling/playdeeds.test.js"
+    ]
   },
   {
     "name": "US-deed-frame-unheard",
     "file": "game-server/src/seats.js",
     "old": "  if (m.t === 'deed') {",
     "new": "  if (m.t === 'deed-never') {",
-    "tests": ["test/tooling/playdeeds.test.js"]
+    "tests": [
+      "test/tooling/playdeeds.test.js"
+    ]
   },
   {
     "name": "US-law-any-tone",
     "file": "src/net/gsDeedLaw.js",
     "old": "!DEED_TONES.includes(frame.o)",
     "new": "!Number.isInteger(frame.o)",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-law-any-xs",
     "file": "src/net/gsDeedLaw.js",
     "old": "(frame.xs !== undefined && frame.xs !== 1)",
     "new": "false",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-law-snaps-unbounded",
     "file": "src/net/gsDeedLaw.js",
     "old": "sn <= DEED_SNAPS_MAX ?",
     "new": "sn <= 100000 ?",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-law-answer-gold-unbounded",
     "file": "src/net/gsDeedLaw.js",
     "old": "count(g) && g <= 6 ?",
     "new": "count(g) && g <= 60 ?",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-door-tells-unserved",
     "file": "src/systems/deedDoor.js",
     "old": "  if (!deedServed()) return false;\n  return",
     "new": "  return",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-door-no-attempt-shown",
     "file": "src/systems/deedDoor.js",
     "old": "  w?.(a.no ? null : { ok: a.ok, g: a.g });",
     "new": "  w?.({ ok: a.ok, g: a.g });",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-page-rolls-anyway",
     "file": "src/systems/talk/talk.js",
     "old": "  if (told ? told.ok : dice100(chance, rolls())) {",
     "new": "  if (dice100(chance, rolls())) {",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-page-gold-its-own",
     "file": "src/systems/talk/talk.js",
     "old": "      const gold = told ? told.g : Math.floor(rolls() * 6) + 1;",
     "new": "      const gold = Math.floor(rolls() * 6) + 1;",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-held-foe-unnamed",
     "file": "src/systems/deedDoor.js",
     "old": "  const held = foe?._encId ?? foe?._gs;",
     "new": "  const held = foe?._gs;",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-layout-foe-unnamed",
     "file": "src/player/mobileEnemyActivate.js",
     "old": "  const named = deedServed() ? deedFoeOf(foe) : null;",
     "new": "  const named = deedServed() && Number.isInteger(foe._gs) ? deedFoeOf(foe) : null;",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-layout-past-its-count",
     "file": "src/scenes/gsFoesHost.js",
     "old": "    return i >= 0 && i < Math.min(layout, modes.dungeonCtx?._layoutFoes ?? layout) ? i : null;",
     "new": "    return i >= 0 ? i : null;",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-layout-names-a-companion",
     "file": "src/scenes/gsFoesHost.js",
     "old": "foe?._ownFrom != null || foe?.companion != null) return null;",
     "new": "foe?._ownFrom != null) return null;",
-    "tests": ["test/net/gsdeedlaw.test.js"]
+    "tests": [
+      "test/net/gsdeedlaw.test.js"
+    ]
   },
   {
     "name": "US-theft-frame-unheard",
     "file": "server/src/characterHome.js",
     "old": "    if (m.t === 'steal') return this._steal(ws, m);",
     "new": "    if (m.t === 'steal-never') return this._steal(ws, m);",
-    "tests": ["test/server/homethefts.test.js", "test/server/theft_played.test.js"]
+    "tests": [
+      "test/server/homethefts.test.js",
+      "test/server/theft_played.test.js"
+    ]
   },
   {
     "name": "US-theft-judged-under-page",
     "file": "server/src/characterHome.js",
     "old": "if (claimModeNow(this.env) === 'off' || !theftJudged()) return no('off');",
     "new": "if (claimModeNow(this.env) === 'off') return no('off');",
-    "tests": ["test/server/homethefts.test.js"]
+    "tests": [
+      "test/server/homethefts.test.js"
+    ]
   },
   {
     "name": "US-stolen-charged",
     "file": "server/src/characterHome.js",
     "old": "      this.stolen = stolenArrivals(this.stolen, m.as ?? [], quested, Date.now());",
     "new": "      this.stolen = [...this.stolen];",
-    "tests": ["test/server/homethefts.test.js", "test/server/theft_played.test.js"]
+    "tests": [
+      "test/server/homethefts.test.js",
+      "test/server/theft_played.test.js"
+    ]
   },
   {
     "name": "US-caught-theft-unearned",
     "file": "server/src/homeTheft.js",
     "old": "(k === 'shop' || !caught)",
     "new": "(!caught)",
-    "tests": ["test/server/homethefts.test.js", "test/server/theft_played.test.js"]
+    "tests": [
+      "test/server/homethefts.test.js",
+      "test/server/theft_played.test.js"
+    ]
   },
   {
     "name": "US-seen-cupboard-earns",
     "file": "server/src/homeTheft.js",
     "old": "(k === 'shop' || !caught)",
     "new": "(true)",
-    "tests": ["test/server/homethefts.test.js"]
+    "tests": [
+      "test/server/homethefts.test.js"
+    ]
   },
   {
     "name": "US-stolen-twice",
     "file": "server/src/homeTheft.js",
     "old": "    live.splice(at, 1);",
     "new": "    void at;",
-    "tests": ["test/server/homethefts.test.js"]
+    "tests": [
+      "test/server/homethefts.test.js"
+    ]
   },
   {
     "name": "US-theft-takes-nothing",
     "file": "game-server/src/stockTheft.js",
     "old": "      stockTake(l.entry, t);\n      put(l, key);",
     "new": "      put(l, key);",
-    "tests": ["test/server/homethefts.test.js"]
+    "tests": [
+      "test/server/homethefts.test.js"
+    ]
   },
   {
     "name": "US-caught-thief-takes",
     "file": "game-server/src/stockTheft.js",
     "old": "    if (out.caught) return answer(true);",
     "new": "    if (out.caught) void 0;",
-    "tests": ["test/server/homethefts.test.js", "test/server/theft_played.test.js"]
+    "tests": [
+      "test/server/homethefts.test.js",
+      "test/server/theft_played.test.js"
+    ]
   },
   {
     "name": "US-cupboard-judged-twice",
     "file": "game-server/src/stockTheft.js",
     "old": "    for (const [name, n] of Object.entries(by)) l.judged[name] = (l.judged[name] ?? 0) + n;",
     "new": "    void by;",
-    "tests": ["test/server/homethefts.test.js"]
+    "tests": [
+      "test/server/homethefts.test.js"
+    ]
   },
   {
     "name": "US-cupboard-untaken-a-theft",
     "file": "game-server/src/stockTheft.js",
     "old": "(e.left[i] === 0 ? 1 : 0)",
     "new": "1",
-    "tests": ["test/server/homethefts.test.js"]
+    "tests": [
+      "test/server/homethefts.test.js"
+    ]
   },
   {
     "name": "US-theft-any-list",
     "file": "src/net/realm/theftLaw.js",
     "old": "(a.at === undefined || at.test(a.at))",
     "new": "true",
-    "tests": ["test/server/homethefts.test.js"]
+    "tests": [
+      "test/server/homethefts.test.js"
+    ]
   },
   {
     "name": "US-theft-pays",
     "file": "src/net/realm/theftLaw.js",
     "old": "stockAskOk(a) && a.pay === undefined &&",
     "new": "stockAskOk(a) &&",
-    "tests": ["test/server/homethefts.test.js"]
+    "tests": [
+      "test/server/homethefts.test.js"
+    ]
   },
   {
     "name": "US-window-rolls-anyway",
     "file": "src/ui/native/nativeTrade.js",
     "old": "    if (!told && theftServed(this.basket)) { this._stealAsked(); return; }",
     "new": "    if (!told && theftServed(this.basket) && false) { this._stealAsked(); return; }",
-    "tests": ["test/server/theft_played.test.js"]
+    "tests": [
+      "test/server/theft_played.test.js"
+    ]
   },
   {
     "name": "US-window-ignores-answer",
     "file": "src/ui/native/nativeTrade.js",
     "old": "    const out = told ?? shopliftAttempt({",
     "new": "    const out = shopliftAttempt({",
-    "tests": ["test/server/theft_played.test.js"]
+    "tests": [
+      "test/server/theft_played.test.js"
+    ]
   },
   {
     "name": "US-cupboard-page-rolls",
     "file": "src/systems/cupboardTheft.js",
     "old": "  if (!theftServed(args.basket)) return privatePropertyTheft(args);",
     "new": "  return privatePropertyTheft(args);",
-    "tests": ["test/server/theft_played.test.js"]
+    "tests": [
+      "test/server/theft_played.test.js"
+    ]
   },
   {
     "name": "US-bandage-not-read",
     "file": "server/src/characterHome.js",
     "old": "          const used = offered.ok ? bandageUsed(book, o, hands) : null;",
     "new": "          const used = null;",
-    "tests": ["test/server/homejudgeduses.test.js", "test/server/bandage_played.test.js"]
+    "tests": [
+      "test/server/homejudgeduses.test.js",
+      "test/server/bandage_played.test.js"
+    ]
   },
   {
     "name": "US-any-piece-a-bandage",
     "file": "server/src/homeSkills.js",
     "old": "  if (mine && mine.group === 'UselessItems2' && mine.templateIndex === BANDAGE_TEMPLATE) {",
     "new": "  if (mine) {",
-    "tests": ["test/server/homejudgeduses.test.js"]
+    "tests": [
+      "test/server/homejudgeduses.test.js"
+    ]
   },
   {
     "name": "US-bandage-under-page",
     "file": "server/src/homeSkills.js",
     "old": "(skillsAllHeld() && n > 0 ? { [SKILLS.Medical]: n } : {})",
     "new": "(n > 0 ? { [SKILLS.Medical]: n } : {})",
-    "tests": ["test/server/homejudgeduses.test.js"],
+    "tests": [
+      "test/server/homejudgeduses.test.js"
+    ],
     "equivalent": true,
     "why": "under page Medical is no slot the server holds, so judgedCredit places none of it"
   },
@@ -363,6 +480,225 @@
     "file": "src/systems/roleplayRealismItems/rriKits.js",
     "old": "  if (serverCounts(SKILLS.Medical)) packUsed(item, single);",
     "new": "  void single;",
-    "tests": ["test/server/bandage_played.test.js"]
+    "tests": [
+      "test/server/bandage_played.test.js"
+    ]
+  },
+  {
+    "name": "US-judged-not-kept",
+    "file": "game-server/src/stockTheft.js",
+    "old": "  for (const { key, l } of new Map(found.map((f) => [f.l, f])).values()) put(l, key);",
+    "new": "  void found;",
+    "tests": [
+      "test/server/homethefts.test.js"
+    ]
+  },
+  {
+    "name": "US-judged-not-written",
+    "file": "game-server/src/stockKeep.js",
+    "old": "      if (list.judged) Object.assign(rec, { j: list.judged });",
+    "new": "      void 0;",
+    "tests": [
+      "test/server/homethefts.test.js"
+    ]
+  },
+  {
+    "name": "US-judged-not-read",
+    "file": "game-server/src/stockKeep.js",
+    "old": "      if (judged) mine.get(at).judged = judged;",
+    "new": "      void judged;",
+    "tests": [
+      "test/server/homethefts.test.js"
+    ]
+  },
+  {
+    "name": "US-shut-window-drops-answer",
+    "file": "src/ui/native/nativeTrade.js",
+    "old": "      if (told) { this._doSteal(told); return; }",
+    "new": "      if (told && !this.done) { this._doSteal(told); return; }",
+    "tests": [
+      "test/server/theft_played.test.js"
+    ]
+  },
+  {
+    "name": "US-door-name-not-read",
+    "file": "game-server/src/frontDoors.js",
+    "old": "  const towns = (namesIn(files.maps, region).get(m[2]) ?? []).filter((i) => {",
+    "new": "  const towns = [...namesIn(files.maps, region).values()].flat().filter((i) => {",
+    "tests": [
+      "test/server/frontdoors.test.js"
+    ]
+  },
+  {
+    "name": "US-door-street-not-read",
+    "file": "game-server/src/frontDoors.js",
+    "old": "    return at && pixelsFromCell(roomKey, at.x, at.y) <= EDGE_PIXELS;",
+    "new": "    return !!at;",
+    "tests": [
+      "test/server/frontdoors.test.js"
+    ]
+  },
+  {
+    "name": "US-door-record-not-bounded",
+    "file": "game-server/src/frontDoors.js",
+    "old": "  return count !== null && record < count;",
+    "new": "  return count !== null;",
+    "tests": [
+      "test/server/frontdoors.test.js"
+    ]
+  },
+  {
+    "name": "US-door-pack-row-not-read",
+    "file": "game-server/src/frontDoors.js",
+    "old": " || holds(files, packRow(files, region, i), x, y, record));",
+    "new": ");",
+    "tests": [
+      "test/server/frontdoors.test.js"
+    ]
+  },
+  {
+    "name": "US-door-grid-not-bounded",
+    "file": "game-server/src/frontDoors.js",
+    "old": "  if (!grid || x >= grid.width || y >= grid.height) return false;",
+    "new": "  if (!grid) return false;",
+    "tests": [
+      "test/server/frontdoors.test.js"
+    ]
+  },
+  {
+    "name": "US-door-bay-map-not-read",
+    "file": "game-server/src/frontDoors.js",
+    "old": "  if (past && isMadePlaceId(Number(past[1]))) return offTheBay(roomKey);",
+    "new": "  if (past && isMadePlaceId(Number(past[1]))) return true;",
+    "tests": [
+      "test/server/frontdoors.test.js"
+    ]
+  },
+  {
+    "name": "US-door-proof-not-asked",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "  if (!frontDoorHeld(room.level, d.m)) return decline(seat, 'a front door its street does not hold');",
+    "new": "",
+    "tests": [
+      "test/server/frontdoors.test.js",
+      "test/tooling/playdeeds.test.js"
+    ]
+  },
+  {
+    "name": "US-door-no-files-proves",
+    "file": "game-server/src/frontDoors.js",
+    "old": "  if (!m) return false;\n  const roomKey",
+    "new": "  if (!m) return !files;\n  const roomKey",
+    "tests": [
+      "test/server/frontdoors.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-pieces-not-read",
+    "file": "src/systems/tradeActs.js",
+    "old": "  return out.every(Boolean) ? out : null;",
+    "new": "  return out.filter(Boolean);",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-open-not-read",
+    "file": "src/systems/tradeActs.js",
+    "old": "  if (!pieces.every(open)) return refused();",
+    "new": "",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-floor-not-read",
+    "file": "src/systems/tradeActs.js",
+    "old": "  if (a.g < serviceFloor(k, pieces, quality, place?.regionIndex ?? 0, shopMinutes())) return no(cheapText());",
+    "new": "",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-poor-not-read",
+    "file": "src/systems/tradeActs.js",
+    "old": "  if (totalGoldAmount(entity) < a.g) return no(poorText());",
+    "new": "",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-gold-not-taken",
+    "file": "src/systems/tradeActs.js",
+    "old": "  if (a.g > 0) deductGold(entity, a.g);",
+    "new": "",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-use-not-given",
+    "file": "server/src/homeSkills.js",
+    "old": "(k === 'repair' || k === 'identify') && a?.x !== 1",
+    "new": "(k === 'repairs' || k === 'identifies') && a?.x !== 1",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-later-part-earns",
+    "file": "server/src/homeSkills.js",
+    "old": "(k === 'repair' || k === 'identify') && a?.x !== 1 ?",
+    "new": "(k === 'repair' || k === 'identify') ?",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-window-not-asking",
+    "file": "src/ui/native/nativeTrade.js",
+    "old": "    if (serviceServed(this.mode)) return this._serviceAsked(price);",
+    "new": "",
+    "tests": [
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-skills-not-read",
+    "file": "src/systems/counterServiceAsk.js",
+    "old": "Object.hasOwn(SERVICE_ACTS, mode) && actThroughHome() && skillsAllHeld();",
+    "new": "Object.hasOwn(SERVICE_ACTS, mode) && actThroughHome();",
+    "tests": [
+      "test/systems/counterserviceask.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-parts-share",
+    "file": "src/systems/counterServiceAsk.js",
+    "old": "Math.floor((price * costs[i]) / whole)",
+    "new": "Math.floor(price / parts.length)",
+    "tests": [
+      "test/systems/counterserviceask.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-part-mark",
+    "file": "src/systems/counterServiceAsk.js",
+    "old": "...(i ? { x: 1 } : {})",
+    "new": "...{}",
+    "tests": [
+      "test/systems/counterserviceask.test.js"
+    ]
+  },
+  {
+    "name": "US-svc-booked-dropped",
+    "file": "src/systems/counterServiceAsk.js",
+    "old": "commit([...(i ? [] : booked), ...part.lot], part.g)",
+    "new": "commit(part.lot, part.g)",
+    "tests": [
+      "test/systems/counterserviceask.test.js"
+    ]
   }
 ]

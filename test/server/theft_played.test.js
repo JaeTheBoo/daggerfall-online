@@ -73,12 +73,13 @@ function counter(/** @type {any[]} */ shelf) {
   return { w, said, pack, crimes: () => crimes };
 }
 /** A press of Steal with every die at `roll`, the window's and the stock's, until the answer is acted out. */
-async function press(/** @type {any} */ w, /** @type {number} */ roll) {
+async function press(/** @type {any} */ w, /** @type {number} */ roll, between = () => {}) {
   const was = Math.random;
   Math.random = () => roll;
   try {
     w._pickRemote(0);
     w._doSteal();
+    between();
     await settle();
   } finally {
     Math.random = was;
@@ -107,6 +108,26 @@ test('a counter theft played: the window acts out the server\'s roll, never its 
   // the stolen piece arrives at the home for nothing
   await H.send({ t: 'pack', q: 90, as: [{ i: U(90), k: 'find', it: b.pack[0], at: 'shelf:1' }] });
   assert.deepEqual([typeof H.ws.last('packed').rs[0].uid, H.ws.last('packed').rs[0].cost], ['string', undefined]);
+});
+
+test('a counter theft whose window shuts before the answer: unseen, the lot still reaches the pack; caught, it is back on the shelf (mutants: a shut window drops the answer)', async (t) => {
+  const { H, session } = await seated();
+  t.after(() => {
+    setStockHome(null);
+    setPracticeHome(false);
+    holdAllSkills(false);
+  });
+  setStockHome(session, { gender: 'male' }, { later: (fn) => fn() });
+  setPracticeHome(true);
+  const singles = (await session.roll([SHELF])).ls[0].filter((/** @type {any} */ it) => !stacks(it));
+  assert.ok(singles.length >= 2, "an armorer's shelf holds two single pieces");
+  const a = counter([structuredClone(singles[0])]);
+  await press(a.w, 0.99, () => a.w._close());
+  assert.deepEqual([a.pack.length, a.w.basket.length, a.said], [1, 0, [stealSuccessText()]], "the pieces the server gave up are the thief's");
+  const shelf = [structuredClone(singles[1])];
+  const b = counter(shelf);
+  await press(b.w, 0, () => b.w._close());
+  assert.deepEqual([b.pack.length, shelf.length, b.crimes()], [0, 1, 1], 'caught: on the shelf again, and the crime stands');
 });
 
 test('a counter theft with no stock to ask: the window rolls it as it always did', async (t) => {

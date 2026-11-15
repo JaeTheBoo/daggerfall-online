@@ -71,6 +71,9 @@ function openDoor(files, root) {
   return files.door;
 }
 
+/** The town packs opened on the game's files as a page loads them, for a reader that is no building's room. @param {any} files */
+export const openTownPacks = (files, root = new URL('../../', import.meta.url)) => openDoor(files, root);
+
 /**
  * Pins the door to the room's packs for as long as `read` runs. The door keeps what it served
  * whatever pin asked, so a different set of packs from the last read starts it afresh.

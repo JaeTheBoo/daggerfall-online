@@ -17,6 +17,7 @@ import { DECOR_RULES } from './decor/decorActs.js';
 import { journeyRule } from './travel/journeyAct.js';
 import { SERVICE_RULES } from './serviceActs.js';
 import { STATION_RULES } from './stationFeeActs.js';
+import { TRADE_RULES } from './tradeActs.js';
 
 /** @type {Readonly<Record<string, (entity: any, a: any) => { ok: boolean, text: string }>>} */
 export const ACT_RULES = Object.freeze({
@@ -41,6 +42,7 @@ export const ACT_RULES = Object.freeze({
   journeyBack: () => ({ ok: true, text: '' }),
   ...SERVICE_RULES,
   ...STATION_RULES,
+  ...TRADE_RULES,
 });
 
 /** Runs act `k` on `entity`; an act with no rule is refused. @param {any} entity @param {string} k @param {any} a */
