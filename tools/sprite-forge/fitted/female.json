@@ -23018,9 +23018,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -23298,7 +23296,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -23325,9 +23322,12 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
    "mace_adamantium_l",
    "scabbard_dagger_iron",
-   "scabbard_dagger_iron_l"
+   "scabbard_dagger_iron_l",
+   "toga"
   ]
  },
  "twinmarch": {
@@ -24684,9 +24684,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -25074,7 +25072,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
@@ -25112,10 +25109,13 @@
   ],
   "f0aaa5871baf": [
    "axe_dwarven",
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
    "scabbard_dagger_iron",
    "scabbard_dagger_iron_l",
    "sheath_staff_adamantium",
-   "slung_shield_round_mithril"
+   "slung_shield_round_mithril",
+   "toga"
   ]
  },
  "walk_bow": {
@@ -25526,7 +25526,11 @@
   ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "dwynnen_surcoat_plated",
+   "eodoric_drape",
+   "toga"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -25599,9 +25603,7 @@
    "day_gown_plated",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "dwynnen_surcoat_plated",
    "eodoric",
-   "eodoric_drape",
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
@@ -25812,7 +25814,6 @@
    "tall_boots",
    "thigh_plates",
    "tights",
-   "toga",
    "toga_drape",
    "toga_plated",
    "top",
