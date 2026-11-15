@@ -8,6 +8,7 @@
 import { sha256Hex } from './sha256.js';
 import { dungeonTier } from '../../../systems/dungeon/dungeonTier.js';
 import { builtDungeonSize, smallerDungeonsStamp } from '../../smallerDungeons.js';
+import { isForgeName, forgeModelKey } from '../../forge/forgeDungeon.js';
 import { isMainStoryDungeon } from '../dungeonTextures.js';
 
 /** The plan's shape. A change to what the plan holds or how it is printed raises it, so no two shapes share a name. */
@@ -94,14 +95,16 @@ const markerRow = (marker) => [marker.archive ?? 199, marker.record, marker.posi
 export function layoutDigest(blocks) {
   const rows = (blocks ?? []).map((b) => {
     const lay = b.layout ?? {};
+    // a Forge block's models by their place in it: its id window is the session's (world/forge/forgeDungeon.js)
+    const model = isForgeName(b.name) ? forgeModelKey : (id) => id;
     return [
       b.name,
       milli(b.originX),
       milli(b.originZ),
       lay.waterLevel ?? 10000,
       lay.castleBlock ? 1 : 0,
-      (lay.placements ?? []).map((placed) => [placed.modelIdNum, placed.position ?? -1, Array.from(placed.matrix ?? [], milli), placed.action ? placed.action.actionFlag ?? 0 : -1]),
-      (lay.actionDoors ?? []).map((door) => [door.modelIdNum, door.position ?? -1, door.disabled ? 1 : 0, door.startingLockValue ?? 0, Array.from(door.matrix ?? [], milli)]),
+      (lay.placements ?? []).map((placed) => [model(placed.modelIdNum), placed.position ?? -1, Array.from(placed.matrix ?? [], milli), placed.action ? placed.action.actionFlag ?? 0 : -1]),
+      (lay.actionDoors ?? []).map((door) => [model(door.modelIdNum), door.position ?? -1, door.disabled ? 1 : 0, door.startingLockValue ?? 0, Array.from(door.matrix ?? [], milli)]),
       (lay.flats ?? []).map((flat) => [flat.archive, flat.record, flat.position ?? -1, milli(flat.x), milli(flat.y), milli(flat.z)]),
       (lay.markers ?? []).map(markerRow),
     ];

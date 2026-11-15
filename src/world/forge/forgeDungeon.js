@@ -18,10 +18,14 @@ import { forgePeopleOf } from './forgePeople.js';
 
 /** The Forge's version: a change to what it lays is a new version, so a save or a room of the old one is told apart. */
 export const FORGE_VERSION = 1;
-/** Ranges no other block or model of the game's or the port's takes. */
+/** Ranges no other block or model of the game's or the port's takes. A block's index and a dungeon's model window are
+ *  the session's own, handed out in turn, so no two dungeons ever share one: the meshes the pipeline keeps are keyed by
+ *  model id. Neither travels - the print names a Forge block's models by their place (dungeonPlan.js layoutDigest). */
 export const FORGE_BLOCK_INDEX = 100_000_000;
 export const FORGE_MODEL_BASE = 1_000_000_000;
 export const FORGE_MODEL_WINDOW = 4096;
+/** The windows under 2 ^ 31: a session would lay this many dungeons before one came round again. */
+export const FORGE_WINDOWS = Math.floor((2 ** 31 - FORGE_MODEL_BASE) / FORGE_MODEL_WINDOW);
 export const FORGE_POSITION = 2 ** 40;
 /** The one door model every Forge block's doors stand (one mesh, not one a block), under the model window's range. */
 export const FORGE_DOOR_MODEL = FORGE_MODEL_BASE - 1;
@@ -128,11 +132,14 @@ export function forgeDungeonSpec(loc) {
       }
     }
   });
-  return { key, hash: seedOf(`forge:dungeon:${key}`), blocks };
+  return { key, blocks };
 }
 
 const _entries = new Map(); // name -> { key, spec, index, position, modelBase }
 const _names = new Map(); // index -> name
+const _indices = new Map(); // name -> its index, while it is named
+const _windows = new Map(); // key -> its model window, for the session
+let _nextIndex = 0;
 const _located = new Map(); // key -> its block names, the latest laid last
 const _made = new Map(); // key -> the model ids its made blocks registered, the latest made last
 let _installed = false;
@@ -185,6 +192,7 @@ function letGoLocated(key) {
     const entry = _entries.get(name);
     if (entry?.key !== key) continue;
     _entries.delete(name);
+    _indices.delete(name);
     if (_names.get(entry.index) === name) _names.delete(entry.index);
     forgetPortBlock(name);
   }
@@ -204,10 +212,18 @@ export function installForge() {
   });
 }
 
-/** A block's name: NF and six base-36 digits, an N block's shape (formats/blocksFile.js getRdbType) - 31 bits of its
- *  hash, every one kept (36 ^ 6 is past 2 ^ 31). */
-export const forgeBlockName = (nameHash) => `NF${(nameHash >>> 1).toString(36).padStart(6, '0').toUpperCase()}.RDB`;
-export const isForgeName = (name) => /^NF[0-9A-Z]{6}\.RDB$/.test(String(name ?? ''));
+/** A block's name: NF and two 32-bit hashes in seven base-36 digits each - an N first, an ordinary block's
+ *  (formats/blocksFile.js getRdbType). Every client names a block alike, and 64 bits never name two blocks one name. */
+export const forgeBlockName = (high, low) =>
+  `NF${[high, low]
+    .map((h) => (h >>> 0).toString(36).padStart(7, '0'))
+    .join('')
+    .toUpperCase()}.RDB`;
+export const isForgeName = (name) => /^NF[0-9A-Z]{14}\.RDB$/.test(String(name ?? ''));
+/** A Forge model's place in its dungeon - its block's slot and storey - the same in every window, so a print agrees
+ *  whatever window a session gave the dungeon; any other id as it is. */
+export const forgeModelKey = (id) =>
+  id >= FORGE_MODEL_BASE ? -1 - ((id - FORGE_MODEL_BASE) % FORGE_MODEL_WINDOW) : id;
 
 /**
  * THE LOCATION AS THE FORGE LAYS IT: the source's interior squares, each a Forge block by name, the way-in block kept;
@@ -219,11 +235,13 @@ export function forgeLocation(loc) {
   const spec = forgeDungeonSpec(loc);
   const names = touch(_located, spec.key, () => new Set());
   while (_located.size > FORGE_KEEP_LOCATED) letGoLocated(_located.keys().next().value);
-  const window = (spec.hash % Math.floor((2 ** 31 - FORGE_MODEL_BASE) / FORGE_MODEL_WINDOW)) * FORGE_MODEL_WINDOW;
+  if (!_windows.has(spec.key)) _windows.set(spec.key, (_windows.size % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);
+  const window = _windows.get(spec.key);
   const blocks = spec.blocks.map((b, i) => {
     const nameHash = seedOf(`forge:name:${spec.key}:${i}`);
-    const name = forgeBlockName(nameHash);
-    const index = FORGE_BLOCK_INDEX + (nameHash % 900_000_000);
+    const name = forgeBlockName(nameHash, seedOf(`forge:name:low:${spec.key}:${i}`));
+    if (!_indices.has(name)) _indices.set(name, FORGE_BLOCK_INDEX + (_nextIndex++ % (2 ** 31 - FORGE_BLOCK_INDEX)));
+    const index = _indices.get(name);
     const entry = {
       key: spec.key,
       spec: b,

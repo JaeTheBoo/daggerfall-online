@@ -36,6 +36,7 @@ import {
   FORGE_VERSION,
   FORGE_DOOR_MODEL,
   FORGE_KEEP_LOCATED,
+  FORGE_MODEL_WINDOW,
   forgeTakes,
 } from '../../../src/world/forge/forgeDungeon.js';
 import { customModelFor } from '../../../src/world/customModels.js';
@@ -438,12 +439,13 @@ test('the dungeon: its caps gone, every two blocks side by side opening onto eac
   assert.deepEqual(forgeStyleOf(DUNGEON_TYPES.NaturalCave).sets[0], 120);
 });
 
-test('a name keeps every bit of its 31-bit hash; the third dungeon made lets the oldest\'s meshes and blocks go, its names kept; the names go after FORGE_KEEP_LOCATED more', async () => {
-  for (const nameHash of [0, 1, 2 ** 31, 2 ** 32 - 1, 123456789]) {
-    const name = forgeBlockName(nameHash);
-    assert.ok(isForgeName(name));
-    assert.equal(parseInt(name.slice(2, 8), 36), nameHash >>> 1);
+test('a name keeps every bit of its two 32-bit hashes; the third dungeon made lets the oldest\'s meshes and blocks go, its names kept; the names go after FORGE_KEEP_LOCATED more', async () => {
+  for (const [high, low] of [[0, 0], [1, 2 ** 31], [2 ** 32 - 1, 2 ** 32 - 1], [123456789, 987654321]]) {
+    const name = forgeBlockName(high, low);
+    assert.ok(isForgeName(name), name);
+    assert.deepEqual([parseInt(name.slice(2, 9), 36), parseInt(name.slice(9, 16), 36)], [high >>> 0, low >>> 0]);
   }
+  assert.notEqual(forgeBlockName(1, 2), forgeBlockName(2, 1));
   const { getDFBlockReplacementData } = await import('../../../src/formats/worldData/worldDataReplacement.js');
   const at = (mapId) => ({ ...location(), mapTableData: { mapId, dungeonType: 0 } });
   const read = (b) => getDFBlockReplacementData(b.blockIndex, b.blockName);
@@ -462,8 +464,34 @@ test('a name keeps every bit of its 31-bit hash; the third dungeon made lets the
   assert.equal(read(firstBlock), null, 'named by none of the last FORGE_KEEP_LOCATED: its names let go');
   assert.ok(firstModels.every((id) => customModelFor(id) == null), 'and its meshes');
   const again = forgeLocation(at(7001)).dungeon.blocks[0];
-  assert.deepEqual(again, firstBlock, 'laid again: the same name');
+  assert.deepEqual([again.blockName, again.x, again.z], [firstBlock.blockName, firstBlock.x, firstBlock.z], 'laid again: the same name');
+  assert.notEqual(again.blockIndex, firstBlock.blockIndex, 'a new index: one is never handed out twice');
   assert.ok(read(again), 'made again');
+});
+
+test('no two dungeons of a session share a block index or a model id, and the print names a Forge model by its place, whatever window it took', async () => {
+  const { getDFBlockReplacementData } = await import('../../../src/formats/worldData/worldDataReplacement.js');
+  const { layoutDigest } = await import('../../../src/world/dungeon/plan/dungeonPlan.js');
+  const owner = new Map(), indices = new Set();
+  for (let k = 0; k < 40; k++) {
+    const forged = forgeLocation({ ...location(), mapTableData: { mapId: 9100 + k, dungeonType: 0 } });
+    for (const b of forged.dungeon.blocks) {
+      assert.ok(!indices.has(b.blockIndex), `index ${b.blockIndex} taken once`);
+      indices.add(b.blockIndex);
+      for (const ref of getDFBlockReplacementData(b.blockIndex, b.blockName).rdbBlock.modelReferenceList) {
+        if (ref.modelIdNum === FORGE_DOOR_MODEL) continue;
+        assert.ok((owner.get(ref.modelIdNum) ?? k) === k, `model ${ref.modelIdNum}: one dungeon's`);
+        owner.set(ref.modelIdNum, k);
+      }
+    }
+  }
+  const laid = (name, window) => [{ name, originX: 0, originZ: 0, layout: {
+    placements: [{ modelIdNum: FORGE_MODEL_BASE + window * FORGE_MODEL_WINDOW + 8 + 2, position: 1, matrix: IDENTITY, action: null }],
+    actionDoors: [{ modelIdNum: FORGE_DOOR_MODEL, position: 2, matrix: IDENTITY }] } }];
+  const forgeName = forgeBlockName(7, 9);
+  assert.equal(layoutDigest(laid(forgeName, 3)), layoutDigest(laid(forgeName, 250)), 'a Forge block: its models by their place');
+  assert.notEqual(layoutDigest(laid(forgeName, 3)), layoutDigest(laid(forgeName, 3).map((b) => ({ ...b, layout: { ...b.layout, placements: [{ ...b.layout.placements[0], modelIdNum: b.layout.placements[0].modelIdNum + 1 }] } }))), 'another storey, another print');
+  assert.notEqual(layoutDigest(laid('N0000001.RDB', 3)), layoutDigest(laid('N0000001.RDB', 250)), 'any other block: its ids as they are');
 });
 
 test('a family\'s block let go is made again at its next read', async () => {
@@ -485,7 +513,7 @@ test('the location as the Forge lays it: names, indices and model ids of its own
   assert.ok(forged.dungeon.blocks.every((b) => isForgeName(b.blockName) && b.blockIndex >= FORGE_BLOCK_INDEX && b.blockIndex < 2 ** 31));
   assert.equal(forged.dungeon.blocks.filter((b) => b.isStartingBlock).length, 1);
   assert.deepEqual(forgeLocation(location()).dungeon.blocks, forged.dungeon.blocks, 'the same names on every client');
-  assert.ok(isForgeName(forgeBlockName(0)) && isForgeName(forgeBlockName(2 ** 32 - 1)));
+  assert.ok(isForgeName(forgeBlockName(0, 0)) && isForgeName(forgeBlockName(2 ** 32 - 1, 2 ** 32 - 1)));
   const { getDFBlockReplacementData } = await import('../../../src/formats/worldData/worldDataReplacement.js');
   const first = forged.dungeon.blocks[0];
   const block = getDFBlockReplacementData(first.blockIndex, first.blockName);

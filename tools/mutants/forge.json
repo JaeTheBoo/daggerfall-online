@@ -85,8 +85,8 @@
   {
     "name": "FORGE-name-truncated",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "(nameHash >>> 1).toString(36).padStart(6, '0')",
-    "new": "(nameHash >>> 0).toString(36).padStart(6, '0').slice(-6)",
+    "old": "    .map((h) => (h >>> 0).toString(36).padStart(7, '0'))",
+    "new": "    .map((h) => (h >>> 0).toString(36).padStart(7, '0').slice(-6))",
     "tests": [
       "test/world/forge/forge.test.js"
     ]
@@ -94,8 +94,8 @@
   {
     "name": "FORGE-dungeons-never-let-go",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "  while (_made.size > FORGE_KEEP_DUNGEONS) letGoMade(_made.keys().next().value);\n",
-    "new": "",
+    "old": "  while (_made.size > FORGE_KEEP_DUNGEONS) letGoMade(_made.keys().next().value);\n  return forgeDfBlock(name, entry.index, entry.position, rec.rdbBlock);",
+    "new": "  return forgeDfBlock(name, entry.index, entry.position, rec.rdbBlock);",
     "tests": [
       "test/world/forge/forge.test.js"
     ]
@@ -103,8 +103,8 @@
   {
     "name": "FORGE-let-go-keeps-meshes",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "  for (const id of models) unregisterCustomModel(id);\n",
-    "new": "",
+    "old": "  for (const id of models) unregisterCustomModel(id);\n  for (const name of _located.get(key) ?? []) if (_entries.get(name)?.key === key) forgetPortBlock(name);",
+    "new": "  for (const name of _located.get(key) ?? []) if (_entries.get(name)?.key === key) forgetPortBlock(name);",
     "tests": [
       "test/world/forge/forge.test.js"
     ]
@@ -112,8 +112,8 @@
   {
     "name": "FORGE-let-go-keeps-blocks",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "    forgetPortBlock(name);\n  }\n}",
-    "new": "  }\n}",
+    "old": "    forgetPortBlock(name);\n  }",
+    "new": "  }",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -150,8 +150,8 @@
   {
     "name": "FORGE-DEFAULT-palace-forged",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "  if (TOWNS.has(loc.mapTableData?.locationType)) return false;\n",
-    "new": "",
+    "old": "  if (TOWNS.has(loc.mapTableData?.locationType)) return false;\n  return madeLevelOf(loc) == null && !isArenaFloor(loc) && !loc.arenaUndercroft;",
+    "new": "  return madeLevelOf(loc) == null && !isArenaFloor(loc) && !loc.arenaUndercroft;",
     "tests": [
       "test/world/forge/forge_default.test.js"
     ],
@@ -320,8 +320,8 @@
   {
     "name": "FORGE-DEFAULT-names-never-let-go",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "  while (_located.size > FORGE_KEEP_LOCATED) letGoLocated(_located.keys().next().value);\n",
-    "new": "",
+    "old": "  while (_located.size > FORGE_KEEP_LOCATED) letGoLocated(_located.keys().next().value);\n  if (!_windows.has(spec.key)) _windows.set(spec.key, (_windows.size % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
+    "new": "  if (!_windows.has(spec.key)) _windows.set(spec.key, (_windows.size % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -340,8 +340,8 @@
   {
     "name": "FORGE-PEOPLE-spec-empty",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "      people: forgePeopleOf(b.blockName),\n",
-    "new": "",
+    "old": "      people: forgePeopleOf(b.blockName),\n      seed: seedOf(`forge:block:${key}:${i}`),",
+    "new": "      seed: seedOf(`forge:block:${key}:${i}`),",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -406,5 +406,55 @@
       "test/world/forge/forge.test.js"
     ],
     "why": "the people in the way-in room"
+  },
+  {
+    "name": "FORGE-ALLOC-one-window",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "  if (!_windows.has(spec.key)) _windows.set(spec.key, (_windows.size % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
+    "new": "  if (!_windows.has(spec.key)) _windows.set(spec.key, 0);",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "two dungeons drawn with one's cached meshes"
+  },
+  {
+    "name": "FORGE-ALLOC-one-index",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "    if (!_indices.has(name)) _indices.set(name, FORGE_BLOCK_INDEX + (_nextIndex++ % (2 ** 31 - FORGE_BLOCK_INDEX)));",
+    "new": "    if (!_indices.has(name)) _indices.set(name, FORGE_BLOCK_INDEX);",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "one index serving two blocks"
+  },
+  {
+    "name": "FORGE-ALLOC-print-by-window",
+    "file": "src/world/dungeon/plan/dungeonPlan.js",
+    "old": "    const model = isForgeName(b.name) ? forgeModelKey : (id) => id;",
+    "new": "    const model = (id) => id;",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "two clients' prints of one dungeon apart"
+  },
+  {
+    "name": "FORGE-ALLOC-print-blind",
+    "file": "src/world/dungeon/plan/dungeonPlan.js",
+    "old": "    const model = isForgeName(b.name) ? forgeModelKey : (id) => id;",
+    "new": "    const model = isForgeName(b.name) ? () => 0 : (id) => id;",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a print blind to a Forge block's storeys"
+  },
+  {
+    "name": "FORGE-ALLOC-name-half",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "  `NF${[high, low]\n",
+    "new": "  `NF${[high, high]\n",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "half the name's bits thrown away"
   }
 ]

@@ -137,6 +137,10 @@ first, so foes never crowd them out. Every room carries a torch and its light, a
 or over the exit door. Every block is checked as one walk before it is served, through the world-data door (a block
 family) and the model registry.
 
+A block's name is a 64-bit hash of its dungeon and square, the same on every client. Its index and its dungeon's
+model ids are the session's own, handed out in turn, so no two dungeons share a cached mesh. The print names a Forge
+model by its place in its block, so two clients' prints of one dungeon agree.
+
 The world lays every dungeon in the Forge's blocks, the main story's too (`src/world/smallerDungeons.js`
 `dungeonLocationFor`). Three kinds keep Daggerfall's blocks (`forgeTakes`): a town's palace, whose court stands in its
 blocks; a made level; and the arena's floor and undercroft. The Forge lays the squares the size law kept, so a smaller

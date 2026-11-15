@@ -1155,7 +1155,8 @@ through the same doors: a block family (`registerPortBlockFamily`) for the block
    at least two quest spawn and two quest item markers per block. Lights at room centres and along corridors, each
    with a light flat. Scenery flats by the type's palette.
 8. **Block.** The block becomes an RDB block object (`rdbLayout.js` reads it as it reads Daggerfall's) under a name
-   of the family's (`NF` and six base-36 digits, `.RDB`) and an index past every other range.
+   of the family's (`NF` and fourteen base-36 digits, a 64-bit hash, `.RDB`). Its index and its dungeon's model
+   window are the session's own, handed out in turn past every other range, so no two dungeons share a mesh id.
 
 ## 17.3 Validation
 
