@@ -6,6 +6,9 @@
 //   pl  a Not Guilty plea: `c` the court's number, `o` 0 debate (Etiquette) or 2 lie (Streetwise)
 //   dr  a front door's lock opened: `m` the door, `sn` the picks that snapped on it
 //   tg  a held foe met the player first (only its page sees it detect): `i` the foe (`xs` a rest's), `q` its answer
+//   bs  a front door bashed in the street (gsBashLaw.js): `m` the door, `q` its answer, the page's lock and greeting
+
+import { readGsBash } from './gsBashLaw.js';
 
 export const DEED_KINDS = Object.freeze(['pp', 'tk', 'pl', 'dr', 'tg']);
 /** The tones a question or a plea counts a skill in: 0 polite or debate (Etiquette), 2 blunt or lie (Streetwise). */
@@ -26,6 +29,7 @@ const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type
  * @returns {{ k: string, q: number, m?: string, i?: number, xs?: boolean, c?: number, o?: number, sn?: number } | null}
  */
 export function readGsDeed(frame) {
+  if (frame?.k === 'bs') return readGsBash(frame);
   if (!frame || typeof frame !== 'object' || !DEED_KINDS.includes(frame.k)) return null;
   const q = frame.q === undefined ? 0 : frame.q;
   if (!count(q)) return null;

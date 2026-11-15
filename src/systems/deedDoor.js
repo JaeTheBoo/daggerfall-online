@@ -5,6 +5,7 @@
 // shows it, and the rest are told so the server counts their skill; elsewhere nothing goes up and the page rolls and
 // counts as before. Under `skills:server` the page's own tally of these counts nothing (skills.js serverCounts).
 import { DEED_ANSWER_MS, readGsDeedAnswer, readGsTongueAnswer, deedMarkOf } from '../net/gsDeedLaw.js';
+import { readGsBashAnswer } from '../net/gsBashLaw.js';
 
 /** @typedef {{ live: () => boolean, send: (frame: object) => boolean }} DeedDoor */
 /** @type {DeedDoor | null} */
@@ -15,6 +16,8 @@ let told = 0;
 const waits = new Map();
 /** The held foes' meetings waiting on the server's roll (askTongue). @type {Map<number, (answer: { ok: boolean, s: number } | null) => void>} */
 const tongues = new Map();
+/** The bashes waiting on the server's rolls (askBash). @type {Map<number, (answer: { open: boolean, noticed: boolean } | null) => void>} */
+const bashes = new Map();
 /** The marks the page gave the people it met, each its own for the page's life. @type {WeakMap<object, string>} */
 const marks = new WeakMap();
 
@@ -24,6 +27,8 @@ export function setDeedDoor(d) {
   for (const w of [...waits.values(), ...tongues.values()]) w(null);
   waits.clear();
   tongues.clear();
+  for (const w of bashes.values()) w(null);
+  bashes.clear();
 }
 
 /** Whether the game server runs the room the page stands in, so it rolls and counts these acts. */
@@ -105,8 +110,37 @@ export function askTongue(foe) {
   });
 }
 
+/**
+ * A front door bashed where the server rolls it (scenes/doorBash.js): `m` the door's mark, `o` 1 where it stood open,
+ * `lv` the page's lock, `g` 1 where a shop's quality shows in a box. Answers the server's rolls, or null when it made
+ * none or gave none in DEED_ANSWER_MS. @param {{ m: string, o: number, lv: number, g: number }} bash
+ * @returns {Promise<{ open: boolean, noticed: boolean } | null>}
+ */
+export function askBash(bash) {
+  if (!deedServed()) return Promise.resolve(null);
+  const q = ++asked;
+  if (/** @type {DeedDoor} */ (door).send({ t: 'deed', k: 'bs', q, ...bash }) !== true) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      bashes.delete(q);
+      resolve(null);
+    }, DEED_ANSWER_MS);
+    bashes.set(q, (a) => {
+      clearTimeout(timer);
+      resolve(a);
+    });
+  });
+}
+
 /** A frame off the game server's socket: the server's roll of a pocket, handed to the one waiting. Answers whether it was one. @param {any} frame */
 export function deedHeard(frame) {
+  const b = readGsBashAnswer(frame);
+  if (b) {
+    const w = bashes.get(b.q);
+    bashes.delete(b.q);
+    w?.(b.no ? null : { open: b.open, noticed: b.noticed });
+    return true;
+  }
   const t = readGsTongueAnswer(frame);
   if (t) {
     const w = tongues.get(t.q);

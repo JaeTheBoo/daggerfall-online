@@ -144,7 +144,7 @@ import { createGateStand, NO_XA } from './gate/gateStand.js';   // WB3b/WB6b: th
 import { createWeaponRig, envAttack, sheetHolderOf } from '../combat/weapon/weaponRig.js';   // MW-MAP1: the held map's holder, off the interior arm
 import { fpArm } from '../combat/fpArm.js';   // MW-MOUNT: a displayed item's Morrowind picture, from the build that stands
 import { ArrowFlight, playerArrowHitFoe } from '../combat/arrowFlight.js';   // C13: visible interior arrows; AUDIT 39 (#64): and the shaft that LANDS
-import { calculateAttackDamage, dice100 } from '../combat/formulas.js';   // AUDIT 39 (#64/#65): the interior arrow's damage, both ways   // ROAD-B: the two exterior-door bash rolls
+import { calculateAttackDamage } from '../combat/formulas.js';   // AUDIT 39 (#64/#65): the interior arrow's damage, both ways
 import { WEAPON_REACH, weaponPoseOf, applyWeaponPose as setWeaponPose } from '../combat/playerWeapon.js';   // ROAD-B: AttemptExteriorDoorBash rides the SWING's reach, not the click's; HARD2c: the sheath+hand pair, aliased because this host's own seam method carries the same name
 import { inflictPoison } from '../systems/poisons.js';   // AUDIT 39 (#64/#65): a poisoned shaft doses its mark
 import { tallySkill, skillValue, SKILLS, permanentSkillValue } from '../systems/skills.js';
@@ -328,6 +328,7 @@ import { useDecorPiece } from '../systems/decor/decorUse.js';   // DECOR-USE: a 
 import { MUSIC_STATION } from '../systems/musicBox.js';   // MUSIC-BOX: a placed music box
 import { openMusicBox } from './musicBoxPress.js';
 import { goldAmount, totalGoldAmount, deductGold, addGold, payUndoable, setCrimeCommitted, CRIMES } from '../systems/court.js';   // PT1: the ONE crime write (V4's SuppressCrime gate rides it)
+import { doorBash } from './doorBash.js';   // a front door's two bash arms, the server's rolls where it holds the law
 // Q4-v: the quest layer's host wiring. The BRIDGE (scenes/quest/questBridge.js)
 // is created by the outer host (world.js) and rides in; this machine owns
 // the interior half - the click stamp, the Quests service arm, the scene
@@ -7877,32 +7878,12 @@ export function createWorldModes(host) {
           if (!picked) return lockHost.frontDoor({ lock: lockValue, skill: lockpick, key: `front:${locId ?? 0}:${bd.buildingKey}`, enter: () => activateStaticDoor(hit, entries, false, { homeAsked, picked: true }).catch((e) => console.error(e)) });
           isBrokenIn = true;   // :557 - the pick raises THIS and never buildingUnlocked
         }
-        // ROAD-B - THE FIRST BASH ARM (:570-583). "Classic makes a roll
-        // whether it is locked or not", and DFU's comment is the law:
-        // the roll is `Dice100.FailedRoll(25 - buildingLockValue)`, so
-        // the bash OPENS on a success of that chance and a FAILURE ends
-        // the activation here. A quality-50 building (lock 25) can
-        // never be bashed open at all; a hovel (lock 0) opens one time
-        // in four. `!buildingUnlocked` is `!opened`: a door already
-        // standing open is not bashed, it is walked through - that is
-        // the SECOND arm, below.
-        //
-        // And the crime is only levied when someone NOTICES: a nested
-        // Dice100.SuccessRoll(10) inside the failure. Nine failed bashes
-        // in ten cost nothing at all, which is why bashing a door is a
-        // real, if stupid, way into a house.
-        if (isBash && !opened) {
-          if (!dice100(25 - lockValue, Math.random())) {   // Dice100.FailedRoll(25 - lock)
-            if (dice100(10, Math.random())) {
-              setCrimeCommitted(playerEntity, CRIMES.Attempted_Breaking_And_Entering);   // PT1: the ONE crime write
-              host.spawnCityGuards?.(true);
-            }
-            return true;   // :582 - the failed bash consumes the swing and does NOT enter
-          }
-          // A successful bash IS the way in; `opened` stays false so
-          // the greeting below reads it exactly as DFU's
-          // buildingUnlocked does (isBrokenIn is already true).
-        }
+        // ROAD-B - THE TWO BASH ARMS (:570-583, :621-627), scenes/doorBash.js's: `FailedRoll(25 - buildingLockValue)` on a
+        // door not standing open, a failure ending the swing and noticed one time in ten (the attempt); a door that gave or
+        // stood open noticed one time in ten too (the full crime), but not behind a shop's quality box, which defers it.
+        // The server rolls both where it holds the law and runs the street. A successful bash IS the way in;
+        // `opened` stays false so the greeting below reads it as DFU's buildingUnlocked (isBrokenIn is already true).
+        if (isBash && !(await doorBash({ lock: lockValue, opened, shop: isShop(bd.buildingType), mark: `${locId ?? 0}:${bd.buildingKey}`, noticed: (c) => { setCrimeCommitted(playerEntity, c); host.spawnCityGuards?.(true); } }))) return true;   // :582 - the failed bash consumes the swing and does NOT enter; PT1: the ONE crime write
         // BG1: the greeting (:585-628). `buildingGreetingsEnabled` is a
         // DFU static defaulted TRUE, not a settings key, so it is a
         // named constant rather than an invented registry entry.
@@ -7946,20 +7927,6 @@ export function createWorldModes(host) {
           // GetInt 1..10 (SettingsManager :494). The default hudText
           // delay is not this law's.
           if (lines.length && how === 'hud') for (const l of lines) townTalk?.say?.(l, getInt('GUI', 'ShopQualityHUDDelay', 1, 10));
-        }
-        // ROAD-B - THE SECOND BASH ARM (:621-627). "Bashing open an
-        // unlocked door potentially alerts the guards": a flat 10%, no
-        // lock term, and the crime is the full Breaking_And_Entering
-        // rather than the attempt - the door DID open. It sits INSIDE
-        // DFU's `if (hitBuilding && buildingGreetingsEnabled)` block
-        // and AFTER the deferred-messagebox return, so a bash that
-        // raised a greeting popup skips the roll entirely (the return
-        // above is that same return) and only a bash that showed no box
-        // - or showed the HUD line - can be noticed. Ported where C#
-        // has it rather than where it reads more sensibly.
-        if (isBash && dice100(10, Math.random())) {
-          setCrimeCommitted(playerEntity, CRIMES.Breaking_And_Entering);
-          host.spawnCityGuards?.(true);
         }
       }
     }

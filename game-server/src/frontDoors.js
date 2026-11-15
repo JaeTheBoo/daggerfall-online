@@ -13,6 +13,9 @@ import { isMadePlaceId } from '../../src/world/placeIds.js';
 import { WORLD_CELL } from '../../src/net/wire.js';
 import { PACK_BLOCKS } from './packBlocks.js';
 import { openTownPacks } from './interiors.js';
+import { mergeNamedBuildings } from '../../src/systems/talk/talkTopics.js';
+import { buildingLockValue } from '../../src/systems/buildingLocks.js';
+import { isShop } from '../../src/systems/shopStock.js';
 
 const MARK = /^(\d{1,3}):(.+):(\d{1,10})$/;
 const CELL_KEY = /^world:(-?\d{1,6}),(-?\d{1,6})$/;
@@ -113,6 +116,63 @@ export function frontDoorHeld(level, mark) {
   console.log = console.warn = () => {};
   try {
     return towns.some((i) => holds(files, files.maps.readClassicLocation(region, i), x, y, record) || holds(files, packRow(files, region, i), x, y, record));
+  } finally {
+    [console.log, console.warn] = said;
+  }
+}
+
+/** Whether two rows of a town lay the same blocks on the same grid. @param {any} files @param {any} a @param {any} b */
+function sameGrid(files, a, b) {
+  const ga = a?.exterior?.exteriorData, gb = b?.exterior?.exteriorData;
+  if (!ga || !gb || ga.width !== gb.width || ga.height !== gb.height) return false;
+  for (let y = 0; y < ga.height; y++) {
+    for (let x = 0; x < ga.width; x++) if (files.maps.getRmbBlockName(a, x, y) !== files.maps.getRmbBlockName(b, x, y)) return false;
+  }
+  return true;
+}
+
+/**
+ * The lock and the kind of the building a door's mark names (seatBash.js), read off MAPS.BSA as the page's town
+ * directory reads it: the town's buildings drawn onto its blocks (talkTopics.js mergeNamedBuildings), the lock half the
+ * drawn quality (buildingLocks.js buildingLockValue). Only a town whose every block is the classic file's, laid as its
+ * row lays it, draws as the page does; for one a town pack lays, or a town past the Bay, this answers null.
+ * @param {any} level @param {unknown} mark @returns {{ lock: number, shop: boolean } | null}
+ */
+export function frontDoorLock(level, mark) {
+  const files = level?.maps ? filesOf.get(level.maps) : null;
+  const m = files && typeof mark === 'string' ? MARK.exec(mark) : null;
+  if (!m || PAST_BAY_NAME.test(m[2])) return null;
+  const region = Number(m[1]);
+  const raw = Number(m[3]);
+  if (region >= files.maps.regionCount || (raw >= BUILDING_KEY_0 && raw !== BUILDING_KEY_0)) return null;
+  const key = raw === BUILDING_KEY_0 ? 0 : raw;
+  const x = (key >> 16) & 0xff, y = (key >> 8) & 0xff, record = key & 0xff;
+  const table = files.maps.getRegion(region)?.mapTable ?? [];
+  const named = namesIn(files.maps, region).get(m[2]) ?? [];
+  const towns = named.filter((n) => {
+    const px = table[n] && longitudeLatitudeToMapPixel(table[n].longitude, table[n].latitude);
+    return px && pixelsFromCell(String(level.roomKey ?? ''), px.x, px.y) <= EDGE_PIXELS;
+  });
+  if (towns.length !== 1) return null;
+  const said = [console.log, console.warn];
+  console.log = console.warn = () => {};
+  try {
+    const location = files.maps.readClassicLocation(region, towns[0]);
+    const grid = location?.exterior?.exteriorData;
+    if (!grid || x >= grid.width || y >= grid.height || !sameGrid(files, location, packRow(files, region, towns[0]))) return null;
+    const blocks = [];
+    for (let by = 0; by < grid.height; by++) {
+      for (let bx = 0; bx < grid.width; bx++) {
+        const name = files.blocks.checkName(files.maps.getRmbBlockName(location, bx, by));
+        const dfBlock = typeof name === 'string' && !PACK_BLOCKS.has(name.toUpperCase()) ? files.blocks.getBlockByName(name) : null;
+        if (!dfBlock?.rmbBlock) return null;
+        blocks.push({ dfBlock, x: bx, y: by });
+      }
+    }
+    const at = blocks.find((b) => b.x === x && b.y === y);
+    const list = at ? (mergeNamedBuildings(location.exterior.buildings ?? [], blocks, { locationIndex: location.locationIndex ?? 0 }).get(at) ?? []) : [];
+    const b = at && record < (blockBuildingCount(at.dfBlock) ?? 0) ? list[record] : null;
+    return b ? { lock: buildingLockValue(b.quality), shop: isShop(b.buildingType) } : null;
   } finally {
     [console.log, console.warn] = said;
   }

@@ -12,6 +12,7 @@ import { frontDoorHeld } from './frontDoors.js';
 import { enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';
 import { heldMeet } from './seatSenses.js';
 import { pocketCrime } from './seatCrimes.js';
+import { seatBash } from './seatBash.js';
 
 /**
  * A `deed` frame off the seat's socket, read (gsDeedLaw.js readGsDeed): one from a seat the server runs no foes for,
@@ -123,6 +124,7 @@ export function heldTongue(room, seat, d, nowMs = performance.now()) {
  *   pl  Etiquette or Streetwise once a court: DaggerfallCourtWindow's Not Guilty plea.
  *   dr  Lockpicking for a front door opened in the street, once a door, with its snaps held to the record's
  *       lockpicks: the dungeon's law for a lock (seatPicks.js), PlayerActivate's exterior pick.
+ *   bs  a front door bashed in the street, answered with the server's rolls of both arms (seatBash.js).
  * @param {any} room @param {any} seat @param {NonNullable<ReturnType<typeof import('../../src/net/gsDeedLaw.js').readGsDeed>>} d
  */
 export function seatDeed(room, seat, d, nowMs = performance.now()) {
@@ -141,6 +143,8 @@ export function seatDeed(room, seat, d, nowMs = performance.now()) {
     seat.send?.({ t: 'deed', k: 'tg', q: d.q, ok: r?.calmed ? 1 : 0, ...(r ? { s: r.lang } : { no: 1 }) });
     return r;
   }
+  // a front door bashed: the server rolls both arms and tells the crime noticed (seatBash.js)
+  if (d.k === 'bs') return seatBash(room, seat, /** @type {any} */ (d));
   const marks = deedsOf(room, seat);
   if (d.k === 'tk') {
     if (fresh(marks, `tk:${d.m}:${d.c}:${d.o}`)) tallyUse(seat, toneSkill(/** @type {number} */ (d.o)), 1, false, nowMs);
