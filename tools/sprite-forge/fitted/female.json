@@ -13714,7 +13714,6 @@
  },
  "idle_bow": {
   "1cfb45cffc0f": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -13809,7 +13808,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -13929,7 +13927,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -14115,14 +14112,20 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
+   "anticlere_surcoat",
    "crossbow_elven",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "slung_shield_round_dwarven"
   ]
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
-  "977d439dfd97": [
+  "2414b0cc63ad": [
    "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated"
+  ],
+  "977d439dfd97": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -14192,7 +14195,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -14312,7 +14314,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -14480,7 +14481,10 @@
  },
  "jump": {
   "30c6916ff8c9": [
+   "anticlere_surcoat",
    "axe_elven",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "mace_mithril_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
@@ -14488,7 +14492,6 @@
    "slung_shield_round_dwarven"
   ],
   "c4804f800aa5": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -14588,7 +14591,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -14718,7 +14720,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -15142,12 +15143,14 @@
  },
  "mantle": {
   "550cfaf8ba65": [
+   "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
   ],
   "a803ad28321b": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -15217,7 +15220,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -15337,7 +15339,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -15593,11 +15594,13 @@
  },
  "march": {
   "85f67ae39cb3": [
+   "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "scabbard_dagger_steel",
    "shield_round_dwarven"
   ],
   "e1e8732c8dda": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -15677,7 +15680,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -15797,7 +15799,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -15986,7 +15987,6 @@
  },
  "parry": {
   "84ed23ecbf74": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -16076,7 +16076,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -16206,7 +16205,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -16398,14 +16396,16 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
+   "anticlere_surcoat",
    "axe_elven",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
   ]
  },
  "parry_bow": {
   "3d48d4252cc3": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -16500,7 +16500,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -16620,7 +16619,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -16731,16 +16729,21 @@
    "wrap_plated"
   ],
   "4a8723633048": [
-   "crossbow_elven"
+   "anticlere_surcoat",
+   "crossbow_elven",
+   "dwynnen_surcoat_drape",
+   "kimono_plated"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
+   "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "scabbard_dagger_steel_l",
    "slung_shield_round_dwarven"
   ],
   "620a57d3ed74": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -16810,7 +16813,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -16930,7 +16932,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -17118,7 +17119,6 @@
  },
  "pistolreload": {
   "24ab416eab75": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -17188,7 +17188,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -17308,7 +17307,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -17494,18 +17492,23 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
+   "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "scabbard_dagger_steel_l",
    "slung_shield_round_dwarven"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
+   "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
   ],
   "c8cb06555b83": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -17575,7 +17578,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -17695,7 +17697,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -17954,11 +17955,13 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
+   "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "scabbard_dagger_steel_l",
    "slung_shield_round_dwarven"
   ],
   "6fc7b2d3b303": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -18028,7 +18031,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -18148,7 +18150,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -18336,7 +18337,6 @@
  },
  "pistolwalk": {
   "19f62b76ea4a": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -18406,7 +18406,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -18526,7 +18525,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -18712,14 +18710,20 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
+   "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "scabbard_dagger_steel_l",
    "slung_shield_round_dwarven"
   ]
  },
  "play_flute": {
-  "72e8db036753": [],
-  "d00923ffaee3": [
+  "72e8db036753": [
    "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated"
+  ],
+  "d00923ffaee3": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -18789,7 +18793,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -18910,7 +18913,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -19021,9 +19023,12 @@
   ]
  },
  "play_lute": {
-  "24e817ffc740": [],
-  "4d8a17a2fee4": [
+  "24e817ffc740": [
    "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated"
+  ],
+  "4d8a17a2fee4": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -19093,7 +19098,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -19213,7 +19217,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -19326,7 +19329,6 @@
  },
  "play_recorder": {
   "7885888bff6a": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -19396,7 +19398,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -19516,7 +19517,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -19626,11 +19626,14 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "bb5e40e65380": []
+  "bb5e40e65380": [
+   "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated"
+  ]
  },
  "play_tambourine": {
   "0a409ea0181d": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -19700,7 +19703,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -19820,7 +19822,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -19930,7 +19931,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f651f34257c8": []
+  "f651f34257c8": [
+   "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated"
+  ]
  },
  "pray": {
   "af52b9f9d4a6": [],
@@ -19978,7 +19983,6 @@
  },
  "run": {
   "30bc6e933383": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -20078,7 +20082,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -20208,7 +20211,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -20581,7 +20583,10 @@
    "wrap_plated"
   ],
   "b804342195f0": [
+   "anticlere_surcoat",
    "axe_elven",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "mace_mithril_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
@@ -20595,7 +20600,6 @@
  },
  "shimmy": {
   "44f3323980f5": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -20665,7 +20669,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -20785,7 +20788,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -21039,6 +21041,9 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
+   "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
    "slung_shield_round_dwarven"
@@ -21052,11 +21057,13 @@
  },
  "slash": {
   "33462e2b6e62": [
+   "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "scabbard_dagger_steel",
    "shield_round_dwarven"
   ],
   "ce6e7024c6a1": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -21136,7 +21143,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -21256,7 +21262,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -21491,7 +21496,6 @@
  },
  "spell": {
   "59b9623459b2": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -21581,7 +21585,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -21711,7 +21714,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -22024,7 +22026,10 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
+   "anticlere_surcoat",
    "axe_elven",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l",
    "sheath_staff_mithril",
@@ -22078,12 +22083,14 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
+   "anticlere_surcoat",
    "axe_elven",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
   ],
   "c0f7abf9d6f9": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -22173,7 +22180,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -22303,7 +22309,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -22497,7 +22502,6 @@
  },
  "thrust": {
   "35eccd3181bf": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -22587,7 +22591,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -22717,7 +22720,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -22915,14 +22917,16 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
+   "anticlere_surcoat",
    "axe_elven",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
   ]
  },
  "twinguard": {
   "3e19303bf16f": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -23012,7 +23016,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -23132,7 +23135,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
@@ -23320,6 +23322,9 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "mace_mithril_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
@@ -23327,12 +23332,14 @@
  },
  "twinmarch": {
   "0b7797388405": [
+   "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated",
    "mace_mithril_l",
    "scabbard_dagger_steel",
    "scabbard_dagger_steel_l"
   ],
   "44a40a4d1720": [
-   "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -23422,7 +23429,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -23542,7 +23548,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
