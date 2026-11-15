@@ -716,8 +716,14 @@ answer (`actVerdict.js` `sessionMinutes`), and hands them to the character’s l
 regeneration, a career’s Regenerate Health, a Regenerate still running and the record’s round gifts
 (`judgedGifts.js` `judgedGift`). A hall’s page spends the hours after the answer, so the credit pays its rise. TrainPc
 raises them at once, so its report can come first and be cut. A gift then gives back what the count cut in the
-`VIT_DUE_MS` before it, never more than the gift, and sends the page a `gain` (`notePast`). A character with no live
-seat hears no gift.
+`VIT_DUE_MS` before it, never more than the gift, and sends the page a `gain` (`notePast`).
+
+**A gift with no seat.** The judge names each gift by its session's seed (`giftIdOf`), so a page that asks again
+after a lost answer is answered with the same gift. A gift that finds no live seat waits on the character's carries
+(`giftCarry.js` `giftWaits`, the main thread's `gifted`). The count takes it at its next join: the hours' rounds raise
+it as they raised the page, which ran them meanwhile, never past its most (`judgedGifts.js` `takeGifts`). Each gift is
+taken once, live or kept (`giftTaken`). A character the server keeps no carries of takes none, as its next count
+starts full.
 
 **A layer that moved.** The count carries the maximum it stood under and the online layer’s share of it. Where the
 next room’s sheet wears another layer (a Renown level, the sky’s stars, the level’s floor), health and magicka keep
@@ -2620,7 +2626,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   service into a room that counts under `all`, in the Bay and past it.
 - `test/server/gameserver_madebuildings.test.js` - a room source types a made town’s building, standing the continent.
 - `game-server/src/judgedGifts.js` - `judgedGift`: a session’s hours as rounds on its seat’s count, and a cut its late
-  answer gives back; `game-server/src/seatWords.js` - the main thread’s word for a seat: a gift or a Renown level.
+  answer gives back; `takeGifts`, the gifts kept for a join; `game-server/src/giftCarry.js` - a gift kept on the
+  carries, and the gifts taken; `game-server/src/seatWords.js` - the main thread’s word for a seat: a gift or a Renown level.
 - `game-server/src/seatRenown.js`, `src/net/gsRenownUp.js` - a Renown order read on the main thread, and the page’s
   half that sends it.
 - `test/server/gameserver_judgedgifts.test.js` - TrainPc’s hours cut and given back, a hall’s paid, the gift’s bounds,

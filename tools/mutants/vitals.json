@@ -1710,8 +1710,8 @@
   {
     "name": "GIFT-regenerate-runs-on",
     "file": "game-server/src/judgedGifts.js",
-    "old": "  if (running > 0) L.regenTo = Math.max(nowMs, L.regenTo - away);\n",
-    "new": "",
+    "old": "\n  if (running > 0) L.regenTo = Math.max(nowMs, L.regenTo - away);\n",
+    "new": "\n",
     "tests": [
       "test/server/gameserver_judgedgifts.test.js"
     ]
@@ -1812,7 +1812,7 @@
   {
     "name": "GS-judged-unwired",
     "file": "game-server/src/gameServer.js",
-    "old": "=> characters.word(ci, { k: 'gift', ...gift }),",
+    "old": "=> characters.word(ci, { k: 'gift', ...gift }) || holder.gifted?.(ci, gift) === true,",
     "new": "=> false,",
     "tests": [
       "test/server/gameserver_judgedgifts.test.js"
@@ -2212,6 +2212,159 @@
     "new": "",
     "tests": [
       "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-kept-unwired",
+    "file": "game-server/src/gameServer.js",
+    "old": "characters.word(ci, { k: 'gift', ...gift }) || holder.gifted?.(ci, gift) === true,",
+    "new": "characters.word(ci, { k: 'gift', ...gift }),",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-local-unkept",
+    "file": "game-server/src/gameServer.js",
+    "old": "      for (const [key, c] of rooms.carries) if (key.endsWith(`\\n${ci}`)) kept = giftWaits(c, gift) || kept;",
+    "new": "      void giftWaits;",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-pool-unkept",
+    "file": "game-server/src/pool.js",
+    "old": "    if (c.gifts) [c.data, c.gifts] = [{ ...(c.data ?? {}), gifts: [...(c.data?.gifts ?? []), ...c.gifts] }, null];\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-pool-known",
+    "file": "game-server/src/pool.js",
+    "old": " && !giftKnown(c.data, gift?.id)) kept = giftWaits(c, gift) || kept;",
+    "new": ") kept = giftWaits(c, gift) || kept;",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-join-untaken",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    takeGifts(this, seat, L, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-live-twice",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  if (giftKnown(carry, gift?.id)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-live-unmarked",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "  if (L.dead) return false;\n  giftTaken(carry, gift?.id);\n",
+    "new": "  if (L.dead) return false;\n",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-kept-twice",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "if (typeof g?.id !== 'string' || (carry.giftsTaken ?? []).includes(g.id) || !Number.isSafeInteger(minutes)",
+    "new": "if (typeof g?.id !== 'string' || !Number.isSafeInteger(minutes)",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-kept-unmarked",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "    giftTaken(carry, g.id);\n    if (L.dead) continue;\n",
+    "new": "    if (L.dead) continue;\n",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-kept-dead-takes",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "    giftTaken(carry, g.id);\n    if (L.dead) continue;\n",
+    "new": "    giftTaken(carry, g.id);\n",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-kept-past-most",
+    "file": "game-server/src/judgedGifts.js",
+    "old": "    L.hp = Math.min(L.max, L.hp + regenAway(vitals, L, seat, null, away, nowMs)",
+    "new": "    L.hp = (L.hp + regenAway(vitals, L, seat, null, away, nowMs)",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-carry-out",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    gifts: c.gifts?.length ? c.gifts : undefined,\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-carry-in",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  c.giftsTaken = Array.isArray(d.giftsTaken) ? d.giftsTaken : null;\n",
+    "new": "  c.giftsTaken = null;\n",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-waits-bound",
+    "file": "game-server/src/giftCarry.js",
+    "old": "  carry.gifts = [...(carry.gifts ?? []), { minutes, id: gift.id }].slice(-GIFTS_WAITING_MAX);",
+    "new": "  carry.gifts = [...(carry.gifts ?? []), { minutes, id: gift.id }];",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-no-id-kept",
+    "file": "game-server/src/giftCarry.js",
+    "old": "  if (!carry || typeof gift?.id !== 'string' || !Number.isSafeInteger(minutes)",
+    "new": "  if (!carry || !Number.isSafeInteger(minutes)",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-id-seed-shown",
+    "file": "game-server/src/actVerdict.js",
+    "old": "createHash('sha256').update(`gift:${a.r}`).digest('hex').slice(0, 24)",
+    "new": "a.r.slice(0, 24)",
+    "tests": [
+      "test/server/gameserver_giftcarry.test.js"
+    ]
+  },
+  {
+    "name": "GIFT-id-unsaid",
+    "file": "game-server/src/actVerdict.js",
+    "old": "{ gift: { minutes, ...(named ? { id: named } : {}) } }",
+    "new": "{ gift: { minutes } }",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
     ]
   }
 ]

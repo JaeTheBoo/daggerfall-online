@@ -45,6 +45,7 @@ import { openRoomMemory, prepareRoomMemory, memoryFromEnv } from './roomMemory.j
 import { readCarries, writeCarries } from './carryMemory.js';
 import { carryIn, carryOut } from './seatEvents.js';
 import { journeyed } from './journeyCarry.js';
+import { giftWaits } from './giftCarry.js';
 import { pageGate } from './pageGate.js';
 import { pageBuildOf, CLOSE_OLD_PAGE, OLD_PAGE_WORD } from '../../src/net/pageBuild.js';
 
@@ -92,6 +93,12 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
     /** A journey the judge let go for realm character `ci`, noted on its carries for its next join (journeyCarry.js). */
     journeyed(ci, trip) {
       for (const [key, c] of rooms.carries) if (key.endsWith(`\n${ci}`)) journeyed(c, trip);
+    },
+    /** A gift the judge gave realm character `ci` while no seat of it was live, kept on its carries (giftCarry.js). */
+    gifted(/** @type {string} */ ci, /** @type {any} */ gift) {
+      let kept = false;
+      for (const [key, c] of rooms.carries) if (key.endsWith(`\n${ci}`)) kept = giftWaits(c, gift) || kept;
+      return kept;
     },
     close: () => {
       stopTicking();
@@ -232,8 +239,9 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     pupilLost: (/** @type {string} */ ci) => characters.pupilLost(ci),
     /** The judge let character `ci` go on a journey: its next join in the open world takes the trip (journeyCarry.js). */
     journeyed: (/** @type {string} */ ci, /** @type {{ minutes: number, cautious: boolean }} */ trip) => holder.journeyed?.(ci, trip),
-    /** The judge gave character `ci` a session's hours: its live seat's count takes their rounds (judgedGifts.js). */
-    judged: (/** @type {string} */ ci, /** @type {{ minutes: number }} */ gift) => characters.word(ci, { k: 'gift', ...gift }),
+    /** The judge gave character `ci` a session's hours: its live seat's count takes their rounds (judgedGifts.js), or,
+     *  with none live, its next seat's (giftCarry.js). Answers whether a seat heard it or its carries kept it. */
+    judged: (/** @type {string} */ ci, /** @type {{ minutes: number, id?: string }} */ gift) => characters.word(ci, { k: 'gift', ...gift }) || holder.gifted?.(ci, gift) === true,
     close: async () => {
       for (const ws of wss.clients) ws.terminate();
       await new Promise((resolve) => {

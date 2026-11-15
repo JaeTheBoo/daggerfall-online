@@ -9,6 +9,7 @@
 // cap or an account reads the online numbers. A money act answers its gold as coin and paper apart (`own`); a boot
 // runs the loan pass and, once, crosses the deeds the server never recorded.
 import { TextDecoder } from 'node:util';
+import { createHash } from 'node:crypto';
 import { SERVER_FIELDS } from '../../src/net/realm/saveOwners.js';
 import { ACT_KINDS, BOOT_KIND, actValid, goldKind } from '../../src/net/realm/actKinds.js';
 import { STANDING_KIND } from '../../src/net/realm/actKinds.js';
@@ -238,6 +239,15 @@ export function sessionMinutes(k, a) {
   return 0;
 }
 
+/**
+ * The name of a session's gift: a hash of the home's seed for it (homeActs.js seededArgs), which a page that asks again
+ * after a lost answer asks on, and the next session does not. The seed itself stays with the judge. Undefined for an
+ * act with no seed. @param {any} a
+ */
+export function giftIdOf(a) {
+  return typeof a?.r === 'string' && a.r ? createHash('sha256').update(`gift:${a.r}`).digest('hex').slice(0, 24) : undefined;
+}
+
 /** One request judged as an online page. @param {any} m @param {string} k @param {string} id @param {boolean} boot @param {Map<number, any>|null} spellsByIndex */
 function judged(m, k, id, boot, spellsByIndex) {
   let entity = null;
@@ -272,7 +282,8 @@ function judged(m, k, id, boot, spellsByIndex) {
     const trip = hm.hm !== undefined ? { trip: { minutes: hm.hm, cautious: m.a?.sp === 1 } } : {};
     // and a session's hours, whose rounds its character's seat is given beside the answer (actJudge.js onGift)
     const minutes = sessionMinutes(m.k, m.a);
-    const gift = minutes > 0 ? { gift: { minutes } } : {};
+    const named = giftIdOf(m.a);
+    const gift = minutes > 0 ? { gift: { minutes, ...(named ? { id: named } : {}) } } : {};
     return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}), ...hm }, k, id, ...trip, ...gift };
   } catch (e) {
     return { status: 500, body: FAILED, k, id, note: e?.name ?? 'Error' };

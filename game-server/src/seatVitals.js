@@ -35,7 +35,7 @@ import { WEAR_REREAD_MS, WEAR_WAIT_MS } from './seatWear.js';
 import { ARTIFACTS, hasArtifactSubtype, isWearingArtifact } from '../../src/systems/artifactEffects.js';
 import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { placeGift } from './placeUses.js';
-import { notePast } from './judgedGifts.js';
+import { notePast, takeGifts } from './judgedGifts.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -240,6 +240,8 @@ export class RoomVitals {
     } else this._restFor(L, seat, nowMs - L.heardMs, nowMs);
     // the count its character carried from the room it left goes on here, whatever this room remembered (vitalsCarry.js)
     takeVitals(this, seat, L, nowMs);
+    // and the sessions it was judged with no seat to hear them, once (judgedGifts.js)
+    takeGifts(this, seat, L, nowMs);
     // its body's steps owe their fatigue to this room's count, from nothing owed (exerted)
     poolRooms.set(seat, this);
     [L.f.dues, L.f.x, L.f.fell] = [[], exertion(), 0];
