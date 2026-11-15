@@ -191809,23 +191809,23 @@
      },
      "climb": {
       "cell": [
-       67,
+       66,
        140
       ],
       "frames": 4,
       "root": [
-       36,
+       35,
        138
       ]
      },
      "crouch_idle": {
       "cell": [
-       91,
+       92,
        82
       ],
       "frames": 1,
       "root": [
-       47,
+       48,
        70
       ]
      },
@@ -191864,7 +191864,7 @@
      },
      "guard": {
       "cell": [
-       69,
+       68,
        114
       ],
       "frames": 1,
@@ -191941,23 +191941,23 @@
      },
      "horseidle": {
       "cell": [
-       71,
+       69,
        108
       ],
       "frames": 1,
       "root": [
-       36,
+       34,
        159
       ]
      },
      "horsewalk": {
       "cell": [
-       71,
+       77,
        109
       ],
       "frames": 8,
       "root": [
-       36,
+       42,
        160
       ]
      },
@@ -240271,26 +240271,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "idle_bow",
-     "hurt_bow",
-     "breathe_bow",
-     "walk_bow",
-     "parry_bow",
-     "warcry_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -240299,12 +240298,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "plain_robes_plated": [
      "walk",
