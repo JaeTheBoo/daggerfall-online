@@ -1,51 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createDispatcher } from '../../server-bot/src/botDispatch.js';
-import { createCache } from '../../server-bot/src/botCache.js';
-import { createRest } from '../../server-bot/src/botRest.js';
-import { moduleHandlers } from '../../server-bot/src/botRegistry.js';
-import { writeConfig } from '../../server-bot/src/botStore.js';
 import { breaks, syncRules, wantedRules } from '../../server-bot/src/botAutomod.js';
 import { antiraidModule } from '../../server-bot/src/botAntiraid.js';
 import { validate } from '../../src/bot/botConfigLaw.js';
 import { moduleOf } from '../../src/bot/botModules.js';
-import { GUILD, LOG_CHANNEL, MOD, MOD_ROLE, OWNER, TARGET, TEXT_CHANNEL, botDb, botEnv, fakeSql, guildDiscord, guildWithRanks } from '../botRig.mjs';
+import { GUILD, LOG_CHANNEL, MOD, MOD_ROLE, TARGET, TEXT_CHANNEL, standGateway } from '../botRig.mjs';
 
 const ALERTS = '900000000000000032';
-
-/** The Gateway's side of the bot with the given modules on: a dispatcher, its cache, a context, a fake Discord. */
-async function standGateway(settings) {
-  const db = botDb();
-  const discord = guildDiscord();
-  const real = globalThis.fetch;
-  globalThis.fetch = discord.fetchFn;
-  const clock = { now: Date.now() };
-  const cache = createCache(fakeSql());
-  const dispatcher = createDispatcher({ db, now: () => clock.now, cache });
-  for (const [moduleId, config] of Object.entries(settings)) {
-    const checked = validate(moduleOf(moduleId).schema, config);
-    assert.equal(checked.ok, true, JSON.stringify(checked.errors));
-    await writeConfig(db, { guildId: GUILD, moduleId, config: checked.value, enabled: true, rev: 0, by: OWNER, nowS: 1 });
-  }
-  const ctx = {
-    env: botEnv({ BOT_DB: db }),
-    db,
-    rest: createRest({ token: 'bot-token-for-tests' }),
-    now: () => clock.now,
-    log: () => {},
-    config: (guildId, moduleId) => dispatcher.config(guildId, moduleId),
-    snapshot: (guildId) => dispatcher.snapshot(guildId),
-    later: () => {},
-    cache,
-    memory: new Map(),
-  };
-  dispatcher.use(moduleHandlers(ctx));
-  await dispatcher.dispatch('GUILD_CREATE', guildWithRanks());
-  const posts = (channel) => discord.state.posts.filter((p) => p.channel === channel);
-  return { db, discord, clock, cache, ctx, dispatcher, posts, send: (type, data) => dispatcher.dispatch(type, data), restore: () => (globalThis.fetch = real) };
-}
-
 const author = (id, extra = {}) => ({ id, username: `user${id.slice(-2)}`, ...extra });
 const message = (id, content, extra = {}) => ({ id, guild_id: GUILD, channel_id: TEXT_CHANNEL, author: author(TARGET), member: { roles: [] }, content, attachments: [], ...extra });
 

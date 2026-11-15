@@ -2,6 +2,14 @@
 // every call, real Ed25519 signatures for interactions, and stubs for the Gateway object and the account service.
 import { readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import assert from 'node:assert/strict';
+import { createDispatcher } from '../server-bot/src/botDispatch.js';
+import { createCache } from '../server-bot/src/botCache.js';
+import { createRest } from '../server-bot/src/botRest.js';
+import { moduleHandlers } from '../server-bot/src/botRegistry.js';
+import { writeConfig } from '../server-bot/src/botStore.js';
+import { validate } from '../src/bot/botConfigLaw.js';
+import { moduleOf } from '../src/bot/botModules.js';
 
 const MIGRATIONS = readdirSync(new URL('../server-bot/migrations', import.meta.url))
   .filter((f) => f.endsWith('.sql'))
@@ -291,6 +299,10 @@ export function guildDiscord() {
       state.deleted.push(...body.messages);
       return ok(undefined, 204);
     }],
+    ['PUT', /^\/channels\/(\d+)\/messages\/(\d+)\/reactions\/([^/]+)\/@me$/, (m) => {
+      state.reactions = [...(state.reactions ?? []), decodeURIComponent(m[3])];
+      return ok(undefined, 204);
+    }],
     ['DELETE', /^\/channels\/(\d+)\/messages\/(\d+)$/, (m) => {
       state.deleted.push(m[2]);
       return ok(undefined, 204);
@@ -340,4 +352,36 @@ export function interactionFrom(userId, { perms = '0', roles = [], name = '', op
     member: { user: { id: userId, username: `user${userId.slice(-2)}` }, roles, permissions: String(perms) },
     data: type === 2 ? { name, options, resolved } : { custom_id: customId, component_type: 2 },
   };
+}
+
+/** The Gateway's side of the bot with the given modules on: a dispatcher, its cache, a context, a fake Discord. */
+export async function standGateway(settings) {
+  const db = botDb();
+  const discord = guildDiscord();
+  const real = globalThis.fetch;
+  globalThis.fetch = discord.fetchFn;
+  const clock = { now: Date.now() };
+  const cache = createCache(fakeSql());
+  const dispatcher = createDispatcher({ db, now: () => clock.now, cache });
+  for (const [moduleId, config] of Object.entries(settings)) {
+    const checked = validate(moduleOf(moduleId).schema, config);
+    assert.equal(checked.ok, true, JSON.stringify(checked.errors));
+    await writeConfig(db, { guildId: GUILD, moduleId, config: checked.value, enabled: true, rev: 0, by: OWNER, nowS: 1 });
+  }
+  const ctx = {
+    env: botEnv({ BOT_DB: db }),
+    db,
+    rest: createRest({ token: 'bot-token-for-tests' }),
+    now: () => clock.now,
+    log: () => {},
+    config: (guildId, moduleId) => dispatcher.config(guildId, moduleId),
+    snapshot: (guildId) => dispatcher.snapshot(guildId),
+    later: () => {},
+    cache,
+    memory: new Map(),
+  };
+  dispatcher.use(moduleHandlers(ctx));
+  await dispatcher.dispatch('GUILD_CREATE', guildWithRanks());
+  const posts = (channel) => discord.state.posts.filter((p) => p.channel === channel);
+  return { db, discord, clock, cache, ctx, dispatcher, posts, send: (type, data) => dispatcher.dispatch(type, data), restore: () => (globalThis.fetch = real) };
 }

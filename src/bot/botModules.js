@@ -8,6 +8,7 @@ import { MODERATION_SHAPE } from './moderationShape.js';
 import { LOGS_SHAPE } from './logsShape.js';
 import { AUTOMOD_SHAPE } from './automodShape.js';
 import { ANTIRAID_SHAPE } from './antiraidShape.js';
+import { ANNOUNCE_SHAPE, LEVELS_SHAPE, ROLEMENUS_SHAPE, TAGS_SHAPE, WELCOME_SHAPE } from './communityShape.js';
 
 /** @typedef {import('./botConfigLaw.js').Schema} Schema */
 /** @typedef {import('./botAccessLaw.js').Level} Level */
@@ -22,6 +23,11 @@ export const BOT_MODULES = Object.freeze([
   LOGS_SHAPE,
   AUTOMOD_SHAPE,
   ANTIRAID_SHAPE,
+  WELCOME_SHAPE,
+  LEVELS_SHAPE,
+  ROLEMENUS_SHAPE,
+  TAGS_SHAPE,
+  ANNOUNCE_SHAPE,
   {
     id: 'core',
     title: 'Bot settings',

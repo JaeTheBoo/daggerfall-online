@@ -304,6 +304,55 @@ async function auditPage(guildId, before = 0) {
   ]);
 }
 
+/** A server's public leaderboard: no sign-in, names and levels only. @param {string} guildId */
+async function leaderboardPage(guildId) {
+  const body = element('tbody');
+  const note = element('p', { class: 'small', role: 'status' });
+  let offset = 0;
+  const more = button('More', () => load());
+  const title = element('h2', {}, ['Leaderboard']);
+  async function load() {
+    const answer = await api.call('GET', `/v1/public/levels/${guildId}?offset=${offset}`);
+    if (!answer.ok) {
+      note.textContent = answer.body?.message ?? 'This leaderboard is not public.';
+      more.hidden = true;
+      return;
+    }
+    title.textContent = `${answer.body.guild.name}: leaderboard`;
+    for (const row of answer.body.rows) {
+      body.append(
+        element('tr', {}, [
+          element('td', {}, [String(row.rank)]),
+          element('td', {}, [row.name]),
+          element('td', {}, [String(row.level)]),
+          element('td', {}, [String(row.xp)]),
+        ]),
+      );
+    }
+    offset += answer.body.rows.length;
+    more.hidden = answer.body.rows.length < 100;
+    note.textContent = body.children.length ? '' : 'No one has earned experience yet.';
+  }
+  show([
+    element('section', {}, [
+      title,
+      element('table', {}, [
+        element('thead', {}, [
+          element(
+            'tr',
+            {},
+            ['Rank', 'Member', 'Level', 'Experience'].map((word) => element('th', { scope: 'col' }, [word])),
+          ),
+        ]),
+        body,
+      ]),
+      note,
+      element('div', { class: 'acts' }, [more]),
+    ]),
+  ]);
+  await load();
+}
+
 async function route() {
   const params = new URLSearchParams(location.hash.slice(1));
   const ticket = params.get('ticket');
@@ -313,6 +362,8 @@ async function route() {
     if (!done.ok) return signInPage('ticket');
     return route();
   }
+  const board = params.get('lb') ?? '';
+  if (/^\d{5,25}$/.test(board)) return leaderboardPage(board);
   const error = params.get('error');
   if (error) {
     window.history.replaceState(null, '', location.pathname);

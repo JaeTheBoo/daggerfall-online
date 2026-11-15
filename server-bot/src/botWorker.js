@@ -20,6 +20,7 @@ import { createRest } from './botRest.js';
 import { readSnapshot, sweep } from './botStore.js';
 import { createConfigCache } from './botKit.js';
 import { SERVER_MODULES } from './botRegistry.js';
+import { publicBoard } from './botLevels.js';
 
 /** Moves on every change to what the Worker answers, so the deploy can tell the new code is live. */
 export const BOT_VERSION = 'bot1';
@@ -81,6 +82,14 @@ export async function handle(request, env, exec, over = {}) {
   const ctx = workerCtx(env, exec, () => over.nowMs ?? Date.now());
   if (url.pathname === INTERACTION_PATH) return interactionRoute({ ...ctx, nowS }, request);
   if (!env.BOT_DB) return fail('no-database', 503, cors);
+
+  const board = /^\/v1\/public\/levels\/(\d{5,25})$/.exec(url.pathname);
+  if (board && request.method === 'GET') {
+    const found = await publicBoard(ctx, board[1], Number(url.searchParams.get('offset')) || 0);
+    return found
+      ? json(found, 200, { ...cors, 'cache-control': 'public, max-age=60' })
+      : fail('board', 404, cors, 'This leaderboard is not public.');
+  }
 
   const auth = {
     env,

@@ -6,6 +6,11 @@ import { moderationModule } from './botModeration.js';
 import { logsModule } from './botLogs.js';
 import { automodModule } from './botAutomod.js';
 import { antiraidModule } from './botAntiraid.js';
+import { welcomeModule } from './botWelcome.js';
+import { levelsModule } from './botLevels.js';
+import { roleMenusModule } from './botRoleMenus.js';
+import { tagsModule } from './botTags.js';
+import { announceModule } from './botAnnounce.js';
 
 /**
  * A module's server side. Each part is optional. `events` run only in a server where the module is on, and get its
@@ -15,7 +20,17 @@ import { antiraidModule } from './botAntiraid.js';
  *   views?: Record<string, ViewReader>, actions?: Record<string, ActionRunner>, saved?: SaveStep }} ServerModule
  */
 export const SERVER_MODULES = Object.freeze(
-  /** @type {ServerModule[]} */ ([moderationModule, logsModule, automodModule, antiraidModule]),
+  /** @type {ServerModule[]} */ ([
+    moderationModule,
+    logsModule,
+    automodModule,
+    antiraidModule,
+    welcomeModule,
+    levelsModule,
+    roleMenusModule,
+    tagsModule,
+    announceModule,
+  ]),
 );
 /** @typedef {import('./botKit.js').BotCtx} BotCtx */
 /** @typedef {{ id: string, name: string, roles: string[], perms: bigint, owner: boolean }} Actor */

@@ -77,6 +77,30 @@ outlives a restart. While it lasts, each new member is reported, timed out or ki
 level can be raised and is given back when the clock ends it. Accounts younger than a set age are reported, timed out
 or kicked. The panel starts and ends raid mode.
 
+**Welcome** (`server-bot/src/botWelcome.js`). A message when a member joins, mentioning only them; a direct message;
+a goodbye; and roles for new members and for new bots. Roles wait for a set delay, or until a member passes Discord's
+rules screening, since Discord refuses roles to a member still pending (`welcome_pending`); the clock gives them.
+
+**Levels** (`server-bot/src/botLevels.js`). Experience for one message a cooldown, a random amount in a set range,
+and for each minute in voice (counted when a member leaves or moves, at most six hours a stay). Each level needs
+5L² + 50L + 100 more than the last. No-experience channels and roles, and boosts for some roles. A level reached is
+said once (in the channel, a set channel, or a direct message) and its reward roles given; rewards stack or only the
+highest is kept. `/rank` and `/leaderboard` answer in Discord. The leaderboard is public on the website
+(`panel/index.html#lb=<server id>`, read from `/v1/public/levels/<server id>`) where the settings allow, with names and
+levels and no user ids. Managers can give, take and reset experience from the panel; a grant there is never announced.
+The cooldown is held in the Gateway object's memory, so most messages cost no database read.
+
+**Role menus** (`server-bot/src/botRoleMenus.js`). Buttons, a list or reactions that members use to pick roles: any
+number with take-back, one at a time, or kept once given. Publishing posts a menu, or edits the message it posted
+(`rolemenu_posts`). The bot gives or takes only the roles a menu offers.
+
+**Tags** (`server-bot/src/botTags.js`). Saved answers called up with the prefix in chat or with `/tag`, whose names
+Discord offers as they are typed; a tag can be kept to some roles.
+
+**Announcements** (`server-bot/src/botAnnounce.js`). Messages and cards sent from the panel now, or once, hourly,
+daily or weekly at a time in UTC. Each is sent once a time it falls due (`announce_sent`); a missed minute is caught up,
+but one more than a quarter hour late is skipped. It mentions only the role or everyone its settings name.
+
 ## The panel
 
 **Sign-in** (`server-bot/src/botAuth.js`). Discord OAuth2 with PKCE and the `identify` scope alone. The bot reads who the
@@ -144,6 +168,9 @@ Daggerfall Unity has no Discord bot and no online service; none of this is a DFU
   `test/server/botmoderation.test.js`
 - `server-bot/src/botLogs.js`, `server-bot/src/botAutomod.js`, `server-bot/src/botAntiraid.js`,
   `server-bot/migrations/0003_antiraid.sql` - logs, auto-mod and the raid guard; `test/server/botguard.test.js`
+- `server-bot/src/botWelcome.js`, `server-bot/src/botLevels.js`, `server-bot/src/botRoleMenus.js`,
+  `server-bot/src/botTags.js`, `server-bot/src/botAnnounce.js`, `src/bot/communityShape.js`,
+  `server-bot/migrations/0004_community.sql` - the community modules; `test/server/botcommunity.test.js`
 - `panel/index.html`, `src/panel/` - the panel; `test/panel/panel.test.js`
 - `.github/workflows/bot-deploy.yml`, `tools/botSetup.mjs` - the deploy; `test/server/botdeploy.test.js`
 - `test/botRig.mjs` - the rig: a D1, a fake Discord, signed interactions, the Gateway and the account service
@@ -153,4 +180,4 @@ Daggerfall Unity has no Discord bot and no online service; none of this is a DFU
 - The Privacy Policy does not yet name what the bot keeps: a signed-in person's Discord id, name and avatar, the audit
   log, moderation cases, and a week of messages' words where logs are on. Adding it re-dates the policy, which is the
   owner's call.
-- The modules to come: community, engagement, and the game's own features through the bot.
+- The modules to come: engagement, and the game's own features through the bot.
