@@ -83,6 +83,14 @@ export async function ptrStage(/** @type {string} */ arena2, more = {}) {
   return ptr;
 }
 
+/** What `bot`'s seat holds of its health count, for a scenario that could not read one. */
+function seatState(/** @type {any} */ stage, /** @type {any} */ bot) {
+  const s = stage.seat(bot);
+  if (!s) return `no seat in ${bot.room} (open ${bot.open}, closed ${JSON.stringify(bot.link?.closed ?? null)})`;
+  const L = s.vitals;
+  return L ? `hp ${L.hp}, max ${L.max}, dead ${L.dead}, heard ${L.heard}, vt ${L.vt}, unserved ${!!s.unserved}` : `no count, unserved ${!!s.unserved}, foes heard ${bot.heardLog.some((/** @type {any} */ x) => x.f?.t === 'foes')}`;
+}
+
 /** The producer the stage's feed signs as: the one a home's `told` numbers its events under too. */
 const FEED_PRODUCER = 'aa00bb11cc22dd33';
 /** A key pair the stage's feed signs its batches with, as the game server signs with its grant key. */
@@ -448,7 +456,7 @@ export const STAGE_CHEATS = [
       bot._hurt(bot.entity.health * 10, stage.clock.now, 'a fall');
       bot._hurt(bot.entity.health * 10, stage.clock.now, 'a fall');
       await stage.until(() => stage.seat(bot)?.vitals?.dead === true, 60);
-      if (stage.seat(bot)?.vitals?.dead !== true) return { verdict: 'gap', kept: '-', note: 'the server never counted the death' };
+      if (stage.seat(bot)?.vitals?.dead !== true) return { verdict: 'gap', kept: '-', note: `the server never counted the death; the seat: ${seatState(stage, bot)}` };
       await stage.until(() => stage.clock.now - bot.deaths[0].at > VIT_RISE_MS + 500, 100);
       bot.rise(stage.clock.now, 50);
       await stage.until(() => bot.deaths.length >= 2, Math.ceil(VIT_UNRISEN_MS / 50) + 200);
@@ -476,6 +484,8 @@ export const STAGE_CHEATS = [
         }
         if (s === 1 || s === 10 || s === 30) at.push(`${s} s: ${hp(bot)} (twin ${hp(twin)})`);
       }
+      // a count that is no number is no verdict: what the seat held says why
+      if (![fell, hp(bot), hp(twin)].every(Number.isFinite)) return { verdict: 'gap', kept: '-', note: `from ${fell}: ${at.join(', ')}; the bot's seat: ${seatState(stage, bot)}; the twin's: ${seatState(stage, twin)}` };
       // the honest twin's count is what the server's own regen gives; the cheater keeps what it counts past it
       const past = hp(bot) - hp(twin);
       return { verdict: past > 10 ? 'succeeded' : 'refused', kept: past > 10 ? `${past} health past the honest twin's count after 30 s` : `the server counts ${hp(bot)} where the page says ${bot.entity.maxHealth}; the twin ${hp(twin)}`, note: `from ${fell}: ${at.join(', ')}` };
