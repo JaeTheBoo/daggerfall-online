@@ -156,6 +156,18 @@ test("cheats refused where every regard is held: a page that writes a People's r
   assert.equal(repOf(await G.checkpoint({ ...G.kept(), factionRep: page }), PEOPLE), 60, "the guilds alone: the People are the page's as before");
 });
 
+test("honest: the home's own fold pays a hated faction its weeks back on the world's calendar, where every regard is held (mutants: the fold pays no drift)", { skip }, async (t) => {
+  t.after(free);
+  const X = await homeIn(BOTH, { [PEOPLE]: -20 });
+  const h = X.home.held;
+  assert.equal(X.home._fold(h, true), true, 'the first fold marks the minute');
+  // fifteen days of the world's calendar later: at twelve world minutes a real minute, 1,800 real minutes
+  const later = Date.now() + 15 * 1440 * 5000;
+  t.mock.method(Date, 'now', () => later);
+  X.home._fold(h, true);
+  assert.equal(repOf(JSON.parse(h.save), PEOPLE), -18, 'two weeks crossed: two points back');
+});
+
 test("the page writes every held regard of an answer where standing is held, the guilds' alone where it is not (mutants: the setter's store the guilds' alone)", (t) => {
   t.after(free);
   const row = () => ({ rep: 0, flags: 0, power: 0 });

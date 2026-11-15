@@ -411,5 +411,96 @@
     "tests": [
       "test/server/levels_questrenown.test.js"
     ]
+  },
+  {
+    "name": "LV-standing-guilds-only",
+    "file": "src/net/realm/standingReps.js",
+    "old": "export const heldRepsOver = (base, from) => (standingHeld() ? allRepsOver(base, from) : guildRepsOver(base, from));",
+    "new": "export const heldRepsOver = (base, from) => guildRepsOver(base, from);",
+    "tests": [
+      "test/server/levels_standing.test.js"
+    ]
+  },
+  {
+    "name": "LV-standing-merge-page",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "&& standingHeld()) take = allRepsOver(page, have);",
+    "new": "&& standingHeld()) take = page;",
+    "tests": [
+      "test/server/levels_standing.test.js"
+    ]
+  },
+  {
+    "name": "LV-standing-never-held",
+    "file": "src/net/realm/heldGroups.js",
+    "old": "holdStanding(held.has('guilds') && held.has('standing'));",
+    "new": "holdStanding(false);",
+    "tests": [
+      "test/server/levels_standing.test.js"
+    ]
+  },
+  {
+    "name": "LV-standing-no-drift",
+    "file": "server/src/characterHome.js",
+    "old": "    standingDrifted(f, lawNow());\n",
+    "new": "\n",
+    "tests": [
+      "test/server/levels_standing.test.js"
+    ]
+  },
+  {
+    "name": "LV-standing-drift-past-zero",
+    "file": "src/net/realm/standingReps.js",
+    "old": "const next = v < 0 ? Math.min(0, v + up) : v > 0 ? Math.max(0, v - down) : v;",
+    "new": "const next = v < 0 ? v + up : v > 0 ? Math.max(0, v - down) : v;",
+    "tests": [
+      "test/server/levels_standing.test.js"
+    ]
+  },
+  {
+    "name": "LV-standing-sd-dropped",
+    "file": "src/net/realm/heldClock.js",
+    "old": "  if (count(o.sd) && /** @type {number} */ (o.sd) > 0) /** @type {any} */ (out).sd = /** @type {number} */ (o.sd);\n",
+    "new": "\n",
+    "tests": [
+      "test/server/levels_standing.test.js",
+      "test/net/heldclock.test.js"
+    ]
+  },
+  {
+    "name": "LV-collapse-fatigue-left",
+    "file": "game-server/src/seatVitals.js",
+    "old": "!P.heard || P.v > 0 ? 'its fatigue",
+    "new": "!P.heard ? 'its fatigue",
+    "tests": [
+      "test/tooling/playtour_collapse.test.js"
+    ]
+  },
+  {
+    "name": "LV-collapse-twice",
+    "file": "game-server/src/seatVitals.js",
+    "old": " : P.out ? 'it lies collapsed already'",
+    "new": " : false ? 'it lies collapsed already'",
+    "tests": [
+      "test/tooling/playtour_collapse.test.js"
+    ]
+  },
+  {
+    "name": "LV-collapse-no-medical",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    tallyUse(seat, SKILLS.Medical, 1);\n  }\n",
+    "new": "  }\n",
+    "tests": [
+      "test/tooling/playtour_collapse.test.js"
+    ]
+  },
+  {
+    "name": "LV-collapse-wire-any",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.x != null && frame.x !== 1) return null;\n",
+    "new": "\n",
+    "tests": [
+      "test/tooling/playtour_collapse.test.js"
+    ]
   }
 ]
