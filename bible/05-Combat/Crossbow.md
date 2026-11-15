@@ -11,7 +11,9 @@ everything else is rendered from the owner's `Crossbows.blend`.
   `src/characters/crossbowIds.js`). The Crossbow is template 564: 3 kg, 220 gold before its metal, one-handed, rarity
   1, damage 5-16. The Crossbow Bolt is template 565: a stackable round with no weight and no metal, registered as
   ammunition. Every mint keeps the crossbow to its six metals (`crossbowMetal`): a finer metal asked for is made as
-  Mithril. The bolts are minted by the arrow's arm of `createWeapon`, a stack of 1-20.
+  Mithril, and a crossbow that holds one is drawn as Mithril in first person, in a list and on the doll. The bolts
+  are minted by the arrow's arm of `createWeapon`, a stack of 1-20. The item maker refuses the bolts as it refuses
+  the Arrow (`itemMakerFilter`), and the item law finds a maker's row on one.
 - **The type and the hands.** `weaponTypeForItem` answers Crossbow (21) or Crossbow_Magic (22). `isShooterType` covers
   the guns and the crossbow; `isGunType` stays the guns' alone, so no orb, Pellet or gun power reaches it.
   `getItemHands` answers Either, and two crossbows are a pair (`DUAL_GUN_TYPES`). A crossbow beside a Pistolet is not:
@@ -41,8 +43,9 @@ everything else is rendered from the owner's `Crossbows.blend`.
   bolts, the crossbow is put away with "You have no bolts." The HUD's arrow counter counts bolts while a crossbow is
   drawn in either hand. A bout on the sand hands spent bolts back (`QUIVER_TEMPLATES`).
 - **Shops and loot.** Both templates are on the Weapons shelves and in the random weapon roll as DFU's custom items
-  are. Every counter that sells weapons also carries bolts beside its arrows, half the arrows' stack
-  (`shopBoltStack`, `src/systems/shopStock.js`). No enchanted item is minted on a bolt.
+  are. A shelf's roll that draws the bolts mints a stack by the arrow's arm. Every counter that sells weapons also
+  carries bolts beside its arrows, half the arrows' stack (`shopBoltStack`, `src/systems/shopStock.js`). No enchanted
+  item is minted on a bolt.
 - **The pictures.** Archive 564 holds three records a metal: the inventory picture from above, and the doll's
   pictures, the crossbow hanging muzzle down along the leg from each fist, with the fist's gap cut across the stock.
   Archive 565 holds the bolt's. All are stand-ins, so they take no dye.

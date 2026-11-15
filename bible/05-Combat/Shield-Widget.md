@@ -18,8 +18,8 @@ vendored record is `vendor/shield-widget/`.
   left arm holding its own shield of that kind, in the gauntlets worn (`src/combat/heldForge.js` `shieldSprites`). A
   record's condition tier picks the forge's shield, worn or battered; its metal picks the metal's own make and dyes it.
   Each look is its own texture, so a new shield or new gauntlets load again. Where the forge has no picture (its art
-  off, or the studio's listing late), the mod's sprite is drawn, and the rig asks the forge again a second later
-  (`weaponRig.js` `_shieldAgain`, `SHIELD_RETRY_MS`).
+  off, or the studio's listing late), the mod's sprite is drawn (`src/combat/shieldTextures.js`). The forge is asked
+  again only once the art switch, the studio's install or the attached mods change, so a missing picture is asked once.
 - **Blocks and recoil.** A hit on a part the shield covers (`isPartShielded`) drives the block and the recoil; parry
   sounds are DFU's clips (`PARRY_CLIP_FIRST`). The parts a shield covers are its own template's numbers, whatever look
   the Wardrobe dresses it in (`coverTemplate`).
@@ -51,7 +51,8 @@ DFU draws no first-person shield; the mod adds one. The port follows its IL meth
 
 - `src/combat/shieldWidget.js` - the component
 - `src/combat/shieldWidgetAssets.js` - the sprite door
-- `src/combat/heldForge.js` `shieldSprites` - the forge's shields; `test/combat/held_forge.test.js` - their layers and door
+- `src/combat/heldForge.js` `shieldSprites` - the forge's shields; `src/combat/shieldTextures.js` - each look's texture;
+  `test/combat/held_forge.test.js` - their layers, door and textures
 - `test/combat/sw1_shield_widget.test.js` - the component, the gate ladder, the key, all 600 sprites the right way up
 
 ## Open

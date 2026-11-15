@@ -135,6 +135,12 @@ test('TOOLS4: the free hand reaches for each find where it lies and lays it in t
   assert.deepEqual([laid.state, laid.frame, laid.free.home], ['Take', 0, true], 'the Basket takes it as the hand lets go');
   assert.ok(laid.free.sink > 0 && laid.free.sink < 1, 'and the hand sinks away');
   assert.equal(at(BASKET_REACH_S - 0.001).free.sink > 0.95, true);
+  // a Master's quicker take: the hand sinks all the way by the act's own end, never cut off part-way
+  const master = createHerbAct({ kind: 'basket', master: true, rng: () => 0 }).state.takeS;
+  assert.ok(master < BASKET_REACH_S);
+  const atMaster = (t) => basketHand({ reach: master - t, reachSpot: 3, takeS: master }, spotAt);
+  assert.ok(atMaster(master - 0.001).free.sink > 0.95, `sunk at the end of a Master's reach: ${atMaster(master - 0.001).free.sink}`);
+  assert.ok(atMaster(reach + 0.01).free.sink < atMaster(master - 0.05).free.sink, 'sinking as it goes');
   // the act's clock: a find taken sets the reach, past the act's end for the last find
   const act = createHerbAct({ kind: 'basket', rng: () => 0 });
   const places = BASKET_SPOTS.map((_, i) => [i, 0, 5]);

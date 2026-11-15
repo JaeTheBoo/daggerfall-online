@@ -573,7 +573,7 @@ export function unlocksOf(track) {
  *  and Outfitting. CRAFT3: the five crafts. */
 const PRACTISED = Object.freeze(['herbalism', 'mining', 'hunting', 'fishing', 'logging', 'smithing', 'building', 'outfitting', 'provisioning', 'enchanting']);   // PROF8: Fishing; PROF11: Masonry; PROF9: Cooking; PROF10: Jewelcrafting; PROF12: Alchemy and Enchanting - CRAFT3: Building and Provisioning theirs
 /** PROF8: how a haul is made, as the page says it. */
-export const FISHING_HOW = 'With a Fishing Rod in your pack, fish while standing or swimming in water, or aboard a ship, at any hour. Hold the use key to draw back and release to cast. When the float dips, press it again. Then hold to raise the band and release to lower it, keeping the fish\'s pull inside the band to land it. Cast at a rising school for an extra fish.';
+export const FISHING_HOW = 'With a Fishing Rod in your pack, fish standing or swimming in water, or aboard a ship, at any hour. Hold the use key, then let go to cast. Press it when the float goes under. Keep a fighting fish in your sights and hold the key to reel it in. If the line strains, let go. Cast at a rising school for an extra fish.';
 /** FIELD BUGS 2026-09-30b (TOOL-SAID): how the other three gathering professions gather, as the page says it - the page
  *  said it for Hunting and Fishing alone, and players used the tools from the pack. TOOL-USE: a tool's Use at the node
  *  (the hotbar's, a quick slot's) is the key's; from the pack it only points the way. */

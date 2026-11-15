@@ -460,6 +460,33 @@ test('PROF1 the Basket\'s finds on the ground: stood as the search begins, each 
   assert.equal(entry.batches.length, 0);
 });
 
+test('PROF1 the Basket\'s last find, its search ended mid-reach and its swing never stepped again (the professions shut), leaves the ground when the reach\'s time runs out - never left lying till its pixel goes (mutant: the swing alone ends it)', async () => {
+  const { herbKind, FIND_TAKEN_AT } = await import('../../src/scenes/herbHost.js');
+  const freed = [];
+  const renderer = { createBillboardBatch: (archive, record) => ({ archive, record }), destroyBatch: (b) => freed.push(b) };
+  const kind = herbKind({ book: { track: () => ({ specs: {} }) }, renderer, getTexture: async () => ({ recordCount: 99 }), uploadRecord: () => {} });
+  const spots = BASKET_SPOTS.map((_, i) => [i, 0, 1]);
+  const entry = { batches: [] };
+  const act = createHerbAct({ kind: 'basket', rng: () => 0.5 });
+  const a = { harvest: 'food', act, node: { key: 'herb:1:1:1:0', local: [0, 0, 0] }, marks: spots, world: [0, 0, 0] };
+  kind.actFrame(a, 0.016, { entry });
+  await new Promise((r) => setTimeout(r, 0));
+  const placesOf = () => act.state.lying.map((spot) => spots[spot]);
+  for (let f = 0; f < BASKET_ACT.finds; f++) {
+    while (act.state.reach > 0) act.tick(0.05, { held: false, contact: { look: null, places: spots } });
+    act.tick(0.01, { held: false, attack: true, contact: { look: placesOf()[f], places: spots } });
+    kind.actFrame(a, 0.016, { entry });
+  }
+  assert.equal(act.state.done, true);
+  assert.ok(act.swing >= FIND_TAKEN_AT, 'the hand still reaching for the last');
+  kind.actEnded(a, true);
+  assert.equal(entry.batches.length, 1, 'the last find still lies there');
+  kind.frame(0.05);
+  assert.equal(entry.batches.length, 1, 'the hand has not closed on it yet');
+  for (let i = 0; i < 40; i++) kind.frame(0.05);   // two seconds, the swing never stepped
+  assert.equal(entry.batches.length, 0, 'gone with the reach\'s time');
+});
+
 test('PROF1 the Sickle\'s leaves: each reap bites as it is swung, from the plant it cut - the gathering host throws that plant\'s leaves from there (the herb kind\'s chips, the gathering\'s own art)', async () => {
   const { herbKind } = await import('../../src/scenes/herbHost.js');
   const { GATHER_ART, GATHER_ART_ARCHIVE } = await import('../../src/systems/gatherDebrisArt.js');

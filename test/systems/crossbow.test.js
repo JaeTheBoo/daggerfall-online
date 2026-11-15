@@ -7,7 +7,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import {
   CROSSBOW_TEMPLATE, BOLT_TEMPLATE, CROSSBOW_TEMPLATES, CROSSBOW_DAMAGE, CROSSBOW_SKILL, CROSSBOW_METALS, createCrossbow,
   createBolts, isCrossbow, isBolt, CROSSBOW_ICON_FILES, CROSSBOW_ART_JOBS, crossbowImageRecord, installCrossbowIcons,
-  CROSSBOW_PAPERDOLL_OFFSET,
+  CROSSBOW_PAPERDOLL_OFFSET, crossbowArtRecord,
 } from '../../src/systems/crossbow.js';
 import { crossbowMetal, CROSSBOW_SPAN } from '../../src/characters/crossbowIds.js';
 import { ammoTemplateFor, isGunTemplate } from '../../src/characters/thunderlockIds.js';
@@ -26,11 +26,14 @@ import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { customItemsForGroup, inventoryItemImage } from '../../src/systems/item/itemTemplates.js';
 import { spendAmmoFor, ammoCountFor } from '../../src/systems/inventory.js';
 import { boltShot, stickArrow, STUCK_BOLT_LABEL, STUCK_ARROW_LABEL } from '../../src/combat/arrowFlight.js';
-import { shopBoltStack, shopArrowStack, SHOP_BOLTS_MAX } from '../../src/systems/shopStock.js';
+import { shopBoltStack, shopArrowStack, SHOP_BOLTS_MAX, stockShopShelf } from '../../src/systems/shopStock.js';
 import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { arrowCountLabel } from '../../src/ui/hud/hud.js';
 import { QUIVER_TEMPLATES } from '../../src/systems/arena/arenaQuiver.js';
-import { itemFindings, templateGroups } from '../../src/systems/item/itemLaw.js';
+import { itemFindings, templateGroups, ITEM_LAW_VERSION } from '../../src/systems/item/itemLaw.js';
+import { itemMakerFilter, TAB_PAGES } from '../../src/ui/item/itemMakerWindow.js';
+import { applyEnchantments } from '../../src/systems/enchanting.js';
+import { enchantmentSettings } from '../../src/systems/enchantmentCatalogue.js';
 import { layeredWeaponOf, isGunCode } from '../../src/player/eyeOfTheBeholder/layeredWeapon.js';
 import { PSEUDO_ARCHIVES } from '../../src/world/eliteGates/pseudoArchives.js';
 import { readPng } from '../../tools/pngIO.mjs';
@@ -61,6 +64,10 @@ test('six metals as the owner made them: a finer one asked for is its finest, ev
   assert.deepEqual(Object.values(CROSSBOW_METALS), [0, 1, 2, 3, 4, 5]);
   for (const m of [0, 1, 2, 3, 4, 5]) assert.equal(createCrossbow({ material: m }).material, m);
   for (const m of [6, 7, 8, 9]) assert.equal(crossbowMetal(m), 5, `${m} is made as Mithril`);
+  for (const m of [6, 7, 8, 9]) {
+    assert.equal(crossbowStripFile(m), 'art/crossbow/crossbow-mithril.png', `${m}: first person draws the Mithril, as the icon does`);
+    assert.equal(crossbowArtRecord(m, 0), crossbowArtRecord(5, 0), `${m}: the icon's record is the Mithril's`);
+  }
   assert.equal(createWeapon(564, 9).material, 5, 'the loot roll’s mint');
   assert.equal(createCrossbow({ material: 7 }).material, 5);
   const finer = createCrossbow({ material: 5 }), plain = createCrossbow({ material: 0 });
@@ -210,6 +217,15 @@ test('the counter carries bolts as it carries arrows, at half the stack; the bou
   assert.ok(QUIVER_TEMPLATES.includes(BOLT_TEMPLATE));
 });
 
+test('a shelf’s custom-items roll that draws the bolts mints a stack, as the arrow’s arm does', () => {
+  for (const r of [0.3, 0.5]) {
+    const shelf = stockShopShelf({ buildingType: BUILDING_TYPES.WeaponSmith, quality: 21 }, { level: 1 }, { rolls: () => r, shelfIndex: 1 });
+    const stack = (t) => shelf.find((it) => it.templateIndex === t)?.stackCount;
+    assert.equal(stack(BOLT_TEMPLATE), 1 + Math.floor(r * 20), `the roll's stack at ${r}, never a single bolt`);
+    assert.equal(stack(BOLT_TEMPLATE), stack(131), 'the arrows’ stack by the same roll');
+  }
+});
+
 test('the HUD’s counter shows the bolts while a crossbow is drawn, in either hand', () => {
   const xb = { ...createCrossbow(), equipSlot: 21 };
   const e = { equip: { slots: { 21: xb } }, items: [xb, createBolts(17)] };
@@ -222,6 +238,18 @@ test('the item law knows both, in the Weapons group', () => {
   assert.deepEqual(templateGroups(565), ['Weapons']);
   assert.deepEqual(itemFindings(createCrossbow({ material: 3 })), []);
   assert.deepEqual(itemFindings(createBolts(40)), []);
+});
+
+test('the item maker refuses the bolts as it does the Arrow, in its window and in the law (law 17); the crossbow it takes', () => {
+  const listed = (item) => TAB_PAGES.filter((tab) => itemMakerFilter(item, tab));
+  assert.deepEqual(listed(createBolts(5)), [], 'never on the list');
+  assert.deepEqual(listed(createWeapon(131, 0, () => 0)), [], 'nor the Arrow');
+  assert.deepEqual(listed(createCrossbow({ material: 2 })), ['WeaponsAndArmor'], 'the crossbow is a weapon the maker takes');
+  assert.deepEqual(listed({ ...createBolts(5), name: 'Renamed' }), [], 'by its template, not its name');
+  const feather = enchantmentSettings('FeatherWeight', -1);
+  assert.equal(ITEM_LAW_VERSION, 17);
+  assert.deepEqual(itemFindings(applyEnchantments(createBolts(5), [feather])), ['enchantments'], 'a maker\'s row on a bolt is a finding');
+  assert.deepEqual(itemFindings(applyEnchantments(createCrossbow({ material: 2 }), [feather])), [], 'on the crossbow it is lawful');
 });
 
 test('the layered body holds it as it holds a gun - drawn as its own shape, loosed from the hip', () => {

@@ -995,6 +995,7 @@ export function createGatherHost(deps) {
     if (r?.error === 'lapsed') {
       hud.toast(LAPSED_LINE);
       if (!a && nodeKeyOf) {
+        cuts.undo(nodeKeyOf);   // a patch the Sickle reaped stands whole again
         restandNode(nodeKeyOf);
         for (const k of kinds) { try { k.refused?.(nodeKeyOf, 'lapsed'); } catch (e) { console.warn('[gather] a lapse', e); } }   // AUDIT GATHER-SPEED G2: a tree's fall taken back
         ear.hush?.(nodeKeyOf);   // AUDIT GATHER-FEEL F7: ...and its sound with it
@@ -1011,7 +1012,7 @@ export function createGatherHost(deps) {
     if (a && !a.loose) unwork(a);   // VEIN-CRACKS: refused - the node stands whole (AUDIT GATHER-FEEL V7: another's, node-taken, its crack let go too - stood again as GATHER-SPEED stands it)
     // GATHER-SPEED: and a refused one - its node went as its act ended, and stands again unless it is another's (node-taken)
     if (a && !a.loose && (r?.error === 'node-taken' || a.fell)) restandOf(a);
-    else if (!a && nodeKeyOf) restandNode(nodeKeyOf);
+    else if (!a && nodeKeyOf) { cuts.undo(nodeKeyOf); restandNode(nodeKeyOf); }   // a kept harvest refused: its reaped plants stand again
     // AUDIT SILVER-WAYS D2 (REFUSALS-LEARNED): the refusal handed to the kinds - a Motherlode spent, found or gone is
     // learned (scenes/mineHost.js), its pixel stood again
     const key = a?.node?.key ?? nodeKeyOf;

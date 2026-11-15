@@ -150,7 +150,7 @@ sinks away. A harvest refused stands the tree again, its pieces gone.
 **The rest.** The Pick-Axe's crack spreads from the rock's heart as the eye sees it (`src/systems/veinCrack.js`), and
 chips fly from each strike. The Sickle reaps the patch's plants nearest the look first, each going under as its stems
 are drawn back (`src/scenes/plantCut.js`) and throwing its leaves; an act ended before its last plant stands them
-again. The Basket's finds lie on the patch's ground (`src/scenes/gatherMarks.js`), and its free hand reaches for each,
+again, and so does a harvest the service refuses or lets lapse. The Basket's finds lie on the patch's ground (`src/scenes/gatherMarks.js`), and its free hand reaches for each,
 closes on it and lays it in; a find stepped on is crushed and lost. An Apothecary's Friend never bruises a patch. The
 knife's line lies along the body's top. The debris is the gathering's own art, drawn from numbers
 (`src/systems/gatherDebrisArt.js`).

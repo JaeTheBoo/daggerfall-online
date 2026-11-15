@@ -1308,6 +1308,23 @@ test('TWO-HANDS rig: a left-handed player\'s picture is mirrored whole - the rig
   resetToDefaults();
 });
 
+test('TWO-HANDS law: PAIR_APART stands with the forge\'s art alone - off, a classic pair is drawn where it always was', () => {
+  const machine = { state: 'Idle', frame: 0, isBow: false, isUnarmed: false, now: 0 };
+  const art = { weaponType: WEAPON_TYPES.ShortBlade, anims: getWeaponAnims(WEAPON_TYPES.ShortBlade), records: Array.from({ length: 7 }, (_, r) => ({ width: 100, height: 80, frames: [`r${r}f0`, `r${r}f1`, `r${r}f2`, `r${r}f3`, `r${r}f4`] })) };
+  const rects = (forgeOn) => {
+    const th = createTwoHands({ forgeOn });
+    th.step(DT, { mode: HANDS_MODE.Dual, machine });
+    const out = [];
+    th.drawPair({ drawScreenQuad: (_tex, rect) => out.push(rect) }, { width: 640, height: 400 }, { artFor: () => art, shown: true });
+    return out;
+  };
+  const [offL, offR] = rects(() => false), [onL, onR] = rects(() => true);
+  const apart = (PAIR_APART * 640) / 320;
+  assert.equal(onL.x, offL.x - apart, 'the left dagger stands out to the left with the art on');
+  assert.equal(onR.x, offR.x + apart, 'the right out to the right');
+  assert.deepEqual([onL.y, onR.y], [offL.y, offR.y], 'only sideways');
+});
+
 test('TWO-HANDS weaponTypeForItem and handDesc: a hand\'s item read as the law reads it', () => {
   assert.deepEqual(handDesc(null), null);
   assert.deepEqual(handDesc(KATANA), { item: KATANA, type: weaponTypeForItem(KATANA), hands: ITEM_HANDS.Either, shield: false });
@@ -1318,7 +1335,7 @@ test('TWO-HANDS law: a pair\'s weapons stand PAIR_APART further out, each toward
   assert.ok(PAIR_APART > 0 && PAIR_APART <= 48, `out, and never so far a weapon leaves the view: ${PAIR_APART}`);
   const src = readFileSync(join(process.cwd(), 'src/combat/twoHands/twoHands.js'), 'utf8');
   const nudge = src.slice(src.indexOf('function nudge('), src.indexOf('const nudgeBefore'));
-  assert.match(nudge, /st\.mode === HANDS_MODE\.Dual\s*\?\s*\(\(handOnLeft\(hand, st\.leftHanded\) \? -1 : 1\) \* PAIR_APART/, 'the left hand out to the left, the right to the right, in a pair alone');
+  assert.match(nudge, /st\.mode === HANDS_MODE\.Dual && forgeOn\(\)\s*\?\s*\(\(handOnLeft\(hand, st\.leftHanded\) \? -1 : 1\) \* PAIR_APART/, 'the left hand out to the left, the right to the right, in a pair alone, with the forge\'s art on');
   assert.match(nudge, /if \(striking\) return \[out, 0\];/, 'a blow keeps the pair apart: no snap inward when it starts');
   assert.match(nudge, /\(gx \* canvas\.width\) \/ NATIVE_W \+ out/, 'and at rest, under the guard');
 });

@@ -876,7 +876,7 @@ function runCrafts(run, seedsOf, S, minted) {
 function makerTakes(item) {
   if (MAKER_UI?.itemMakerFilter) return ['WeaponsAndArmor', 'Ingredients', 'ClothingAndMisc'].some((tab) => MAKER_UI.itemMakerFilter(item, tab, null));
   if (!ENCH.keptEnchantments(item) || item.group === 'UselessItems2' || ENCH.itemMakerRefuses(item)) return false;
-  return ['Weapons', 'Armor', 'Gems', 'MensClothing', 'WomensClothing', 'Jewellery'].includes(item.group) && !(item.group === 'Weapons' && item.name === 'Arrow');
+  return ['Weapons', 'Armor', 'Gems', 'MensClothing', 'WomensClothing', 'Jewellery'].includes(item.group) && !(item.group === 'Weapons' && (item.templateIndex === 131 || item.templateIndex === 565));   // the Arrow and the Crossbow Bolt
 }
 
 /**

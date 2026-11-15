@@ -19,11 +19,11 @@ const io = { fetch: async (file) => readFileSync(`public/${file}`), decode: asyn
 const layer = (r, g, b) => ({ width: S.cellW, height: S.cellH,
   data: new Uint8ClampedArray(S.cellW * S.cellH * 4).map((_, i) => [r, g, b, 255][i % 4]) });
 
-test('CBSPRINT1 a metal\'s carry: its own layer and its own shipped strip, steel for a metal it is never made in (mutants: the metal\'s case; the file\'s name)', () => {
+test('CBSPRINT1 a metal\'s carry: its own layer and its own shipped strip, the finest it is made in for a metal it is never made in (mutants: the metal\'s case; the file\'s name)', () => {
   assert.deepEqual([0, 1, 2, 3, 4, 5].map(crossbowSprintLayer), METALS.map((m) => `Crossbow${m}`));
   assert.equal(crossbowSprintFile(4), 'art/crossbow/crossbow-dwarven-sprint.png');
-  assert.equal(crossbowSprintLayer(9), 'CrossbowSteel');
-  assert.equal(crossbowSprintFile(9), 'art/crossbow/crossbow-steel-sprint.png');
+  assert.equal(crossbowSprintLayer(9), 'CrossbowMithril');
+  assert.equal(crossbowSprintFile(9), 'art/crossbow/crossbow-mithril-sprint.png');
 });
 
 test('CBSPRINT2 the studio lists the crossbow\'s layers among the held ones, its six metals and no other (mutants: the archive unlisted; any metal taken)', () => {

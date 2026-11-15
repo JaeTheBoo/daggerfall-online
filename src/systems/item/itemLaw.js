@@ -57,6 +57,7 @@ import { ENCHANTMENT_TYPES } from '../../formats/magicDef.js';
 import { enchantmentSettings, forcedEnchantments, hasItemMakerFlag, ITEM_MAKER_FLAGS, ENCHANTMENT_EXCLUSIONS, SOUL_COUNT } from '../enchantmentCatalogue.js';
 import { itemEnchantmentPower, craftedJewelRecipe, MAX_ENCHANTMENTS } from '../enchanting.js';
 import { isStackable, ARROW_TEMPLATE, GOLD_TEMPLATE, GLASS_BOTTLE_TEMPLATE, LETTER_OF_CREDIT_TEMPLATE } from '../inventory.js';   // HACKED-GOLD: a letter's worth is gold (GOLD-INT)
+import { BOLT_TEMPLATE } from '../../characters/crossbowIds.js';   // the maker refuses the bolt as it does the Arrow
 import { setItemLaw, LOOT_STACK_MAX, ITEM_GROUP_NAME_BY_CLASS } from '../loot/loot.js';
 import { CREATE_ITEM_ROWS, MENS_PLAIN_ROBES, WOMENS_PLAIN_ROBES } from '../createItemRows.js';
 import { cardById } from '../../net/iliac/iliacCards.js';
@@ -133,7 +134,7 @@ import { DRAGON_MOUNT_TEMPLATE, isDragonMount, dragonMountWellFormed } from '../
  *  such field). Nothing a law of 13 found is lawful now. MASTER-ART left it at 14: a Master's work (net/masterLaw.js) is a
  *  shape no earlier law met honestly - none was made before the service that makes it, whose judge is this law - so no
  *  finding of 14 is one to ask again. GILDED-MAKER moved it to 16 (15 on its branch): a maker's row on a Gilded piece is lawful. */
-export const ITEM_LAW_VERSION = 17;   // 17: the Crossbow (564) and its bolts (565) templates the law knows, law 16 found each 'template'; 15, DRAGON5: the Dwarven Dragon (1820) a template the law knows - law 14 found every one 'template'; HAND-WRAPS left it: no pair existed for a law to find against (acct224 carries the row)
+export const ITEM_LAW_VERSION = 17;   // 17: the Crossbow (564) and its bolts (565) templates the law knows, law 16 found each 'template', and a maker's row on a bolt a finding; 15, DRAGON5: the Dwarven Dragon (1820) a template the law knows - law 14 found every one 'template'; HAND-WRAPS left it: no pair existed for a law to find against (acct224 carries the row)
 
 const T = ENCHANTMENT_TYPES;
 const TYPE_KEY = Object.freeze(Object.fromEntries(Object.entries(T).map(([k, v]) => [v, k])));
@@ -589,7 +590,8 @@ function enchantmentFindings(/** @type {any} */ item) {
  *  allows one; no excluded pair; a soul's forced rows whole, beside their soul; and every chosen row's cost - the
  *  catalogue's, never the cost a row says of itself - within the item's power. */
 function makerFindings(/** @type {any} */ item, /** @type {any[]} */ rows, /** @type {any[]} */ maker) {
-  if (!MAKER_GROUPS.includes(item.group) || (item.group === 'Weapons' && item.templateIndex === ARROW_TEMPLATE)) return ['enchantments'];   // the window lists every weapon but the Arrow (itemMakerFilter)
+  const ammunition = item.templateIndex === ARROW_TEMPLATE || item.templateIndex === BOLT_TEMPLATE;
+  if (!MAKER_GROUPS.includes(item.group) || (item.group === 'Weapons' && ammunition)) return ['enchantments'];   // the window lists every weapon but the Arrow and the Crossbow Bolt (itemMakerFilter)
   if (item.rarity === 'aetheric' && !MAKER_ERA_AETHERIC.has(item.aetheric)) return ['enchantments'];   // MAKER-KEPT: the maker's era's records keep its rows; GILDED-MAKER: a Gilded piece takes them (law 15)
   /** @type {any[]} */
   const chosen = [];

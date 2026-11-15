@@ -271,8 +271,9 @@ export function herbKind({ book, renderer = null, getTexture = null, uploadRecor
     if (k >= 0) finds.entry.batches.splice(k, 1);
     renderer?.destroyBatch?.(b);
   }
-  /** The search's last find, still on the ground as the hand reaches for it once its act has ended. */
-  let closing = /** @type {Array<{ finds: any, i: number, act: any }>} */ ([]);
+  /** The search's last find, still on the ground as the hand reaches for it once its act has ended, and the reach's
+   *  seconds left: a swing no longer stepped (the professions shut mid-reach) still takes it up when they run out. */
+  let closing = /** @type {Array<{ finds: any, i: number, act: any, left: number }>} */ ([]);
   const gone = (p) => goneIn(book, p.key, 'herbs') && goneIn(book, p.key, 'food'); // GATHER-SPEED: or being counted
   /** The patch's plan for its herbs (`basket` false) or its food, `only` that harvest (a tool's Use, a menu's row). */
   const planOf = (p, { entity, info, rank }, basket, only) => {
@@ -365,14 +366,16 @@ export function herbKind({ book, renderer = null, getTexture = null, uploadRecor
       finds.batches.forEach((_, i) => {
         if (i !== reaching) dropFind(finds, i);
       });
-      if (reaching >= 0) closing.push({ finds, i: reaching, act: a.act });
+      if (reaching >= 0) closing.push({ finds, i: reaching, act: a.act, left: Number(state?.reach) || 0 });
       a.finds = null;
     },
     /** Every frame: the last find goes as the hand closes on it (its act still stepped till its swing runs out). */
-    frame() {
+    frame(dt) {
       if (!closing.length) return;
+      const step = Math.max(0, Number(dt) || 0);
       closing = closing.filter((close) => {
-        if (Number(close.act.swing) >= FIND_TAKEN_AT) return true;
+        close.left -= step;
+        if (Number(close.act.swing) >= FIND_TAKEN_AT && close.left > 0) return true;
         dropFind(close.finds, close.i);
         return false;
       });

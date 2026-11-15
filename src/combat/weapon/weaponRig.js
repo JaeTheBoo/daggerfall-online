@@ -85,6 +85,7 @@ import { atlasFileName } from '../diverseWeapons/diverseWeapons.js';   // DW1: t
 // weapon is not in.
 import { createShieldWidget } from '../shieldWidget.js';
 import { shieldWidgetTextures, shieldWidgetImage } from '../shieldWidgetAssets.js';
+import { createShieldTextures } from '../shieldTextures.js';   // each look's sprite, a miss kept until the art can change
 import { ownWeaponArt } from '../ownWeaponArt.js';   // the player's own frames, or a mod's they attached, over the forge's
 import { fistArmourOf, fistArmourKey, fistRecordLook } from '../fistArmour.js';   // the armour the fists and kicks wear
 import { attachRunArt } from '../runForge.js';   // the forge's running arms, laid on the fists' art
@@ -97,7 +98,7 @@ import { isShortSword } from '../../systems/studioArt/forgeShortSwords.js';   //
 import { torchSprites, shieldSprites } from '../heldForge.js';   // the forge's torch and shields in the left hand, in the gauntlets worn
 import { weaponWearTier, wearMark, createWearHold } from '../weaponWear.js';   // the wear a weapon's condition shows in hand
 import { defaultLoadSprite as modTorchSprite } from '../../systems/handheldTorches.js';   // the mod's hands, where the forge drew none
-import { forgeArtOn } from '../../systems/studioArt/studioArt.js';   // the forge's art row: off, the mods' art alone
+import { forgeArtOn, studioForgeStrips, studioGeneration } from '../../systems/studioArt/studioArt.js';   // the forge's art row: off, the mods' art alone
 import { setAttackOnPlayerHook } from '../formulas.js';   // SW1: PCAAO's onAttackDamageCalculated, for the Recoil module
 import { conditionPercentage, MATERIAL_NAMES } from '../../systems/item/itemInfo.js';   // SW1: the condition tier
 import { isShieldTemplate } from '../../systems/armorMaterials.js';   // SW1: GetShieldProtectedBodyParts' own test
@@ -697,32 +698,15 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
   const climbHands = createClimbHands({ renderer, palette: () => palette });   // CLIMB-HANDS: Mac's two paintings on the wall, the sprite lane's (combat/climbHands.js)
   const toolHands = createToolHands({ renderer, palette: () => palette });   // the life skills' tools, the forge's own (combat/toolArt.js)
   let _shieldTime = 0;   // SW1: Unity's Time.time, for the bob's phase
-  // SW1: the sprite, uploaded once per index and kept. The door answers
-  // a promise, so the first frame that wants a sprite asks for it and
-  // draws nothing; the next one that has it draws. Same shape as the
-  // sibling's custom-texture cache.
-  const _shieldTex = new Map();
-  const _shieldShown = new Map();   // each sprite's look last asked
-  const _shieldAgain = new Set();   // the looks the forge could not give yet, to be asked again
-  const SHIELD_RETRY_MS = 1000;
-  // the forge's shield in its metal and the gauntlets worn (combat/heldForge.js): each look its own texture, so a new
+  // SW1: the sprite, uploaded once a look and kept: the first frame that wants one asks and draws the last look meanwhile.
+  // The forge's shield in its metal and the gauntlets worn (combat/heldForge.js): each look its own texture, so a new
   // shield or new gauntlets load again. Where the forge has none (its art off, or not listed yet), the mod's sprite
   const shieldArt = shieldSprites({ palette, slots: () => entity?.equip?.slots, item: () => entity?.equip?.slots?.[EQUIP_SLOTS.LeftHand] && drawnPiece(entity.equip.slots[EQUIP_SLOTS.LeftHand]) });
-  function shieldTextureFor(index) {
-    if (!renderer || !(index >= 0)) return null;
-    const key = shieldArt.key(index);
-    if (!_shieldTex.has(key) || _shieldAgain.delete(key)) {
-      if (!_shieldTex.has(key)) _shieldTex.set(key, _shieldTex.get(_shieldShown.get(index)) ?? null);   // the last look drawn while the new one loads
-      shieldArt.image(index).then(async (img) => {
-        if (img) return void _shieldTex.set(key, renderer.uploadTexture('img', `sw:${index}${img.key ? `:${img.key}` : ''}`, img));
-        if (forgeArtOn()) setTimeout(() => _shieldAgain.add(key), SHIELD_RETRY_MS);   // the studio's listing late: asked again
-        const mod = await shieldWidgetImage(index);
-        if (mod && !_shieldTex.get(key)) _shieldTex.set(key, renderer.uploadTexture('img', `sw:${index}`, mod));
-      }).catch((e) => console.warn('[shield widget] texture load failed', index, e));
-    }
-    _shieldShown.set(index, key);
-    return _shieldTex.get(key);
-  }
+  const shieldTextures = createShieldTextures({
+    art: shieldArt, modImage: shieldWidgetImage, upload: (name, img) => renderer.uploadTexture('img', name, img),
+    stamp: () => `${forgeArtOn() ? 1 : 0}:${studioForgeStrips() ? 1 : 0}:${studioGeneration()}:${dfmodGeneration()}`,   // a miss asked again once one moves
+  });
+  const shieldTextureFor = (index) => (renderer ? shieldTextures(index) : null);
   /** The widget's blit: DaggerfallUI.DrawTextureWithTexCoords, at the
    *  weapon's own tint. */
   function drawShieldSprite(index, rect, uv, tint) {

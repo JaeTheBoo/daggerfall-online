@@ -1382,10 +1382,14 @@ export function provenanceId(rand) {
   rand(b);
   return [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
+/** A recipe's old id, for a row written under it: asked again with its own nonce, it answers as the recipe it is now
+ *  (its track and its Stores), never as no recipe. */
+const RENAMED_RECIPES = Object.freeze({ 'fishingnet:linen': 'fishingrod:linen' });
+export const rowRecipe = (id) => recipeById(id) ?? (Object.hasOwn(RENAMED_RECIPES, id) ? recipeById(RENAMED_RECIPES[id]) : null);
 /** A craft's answer, read back from its row: the pieces it made, each its provenance and its signed record; PROF4:
  *  whether their names carry the maker's mark, and the Stores of what it spent (a Heartwood among them). */
 async function craftAnswer(db, player, row, nowS, extra = {}) {
-  const r = recipeById(row.recipe);
+  const r = rowRecipe(row.recipe);
   const siege = r?.kind === 'siege';   // SEAT2b part two: a siege work is the Stores' (craftAtAnvil) - no piece, its kit beside the inputs
   const ids = siege ? [] : [row.provenance, row.provenance2].filter(Boolean);
   const { results = [] } = await db.prepare(`SELECT provenance, record, maker, marked, hand, bought_with FROM products WHERE provenance IN (${ids.map((_, i) => `?${i + 1}`).join(', ')})`).bind(...ids).all();

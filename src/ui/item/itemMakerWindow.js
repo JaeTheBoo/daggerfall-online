@@ -105,7 +105,8 @@ import {
   isSideEffect,
 } from '../../systems/enchantmentCatalogue.js';
 import { deductGold, totalGoldAmount } from '../../systems/court.js';
-import { splitStack } from '../../systems/inventory.js';
+import { splitStack, ARROW_TEMPLATE } from '../../systems/inventory.js';
+import { isBoltTemplate } from '../../characters/crossbowIds.js'; // the bolt is ammunition, as the arrow is
 import { enumerateFilledTraps } from '../../systems/mysticism.js'; // AUDIT 63 F14: SoulBound.EnumerateFilledTraps (:105-127) - the maker's lists are built from the pack
 import { localizedText } from '../../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 import { shownItemName } from '../../systems/item/itemInfo.js'; // L10N3e: the shortName the label shows, in the player's language
@@ -185,8 +186,9 @@ export function itemMakerFilter(item, tabPage, selected = null) {
   if (!keptEnchantments(item) || item.group === 'UselessItems2') return false;
   if (itemMakerRefuses(item)) return false; // AETHERIC-MAKER: an Aetheric piece is out of every tab
   if (item.potionRecipe !== undefined && item.potionRecipe !== null) return false;
-  const isWeaponOrArmor =
-    (item.group === 'Weapons' || item.group === 'Armor') && !(item.group === 'Weapons' && item.name === 'Arrow');
+  const ammunition =   // DFU's Arrow by its template, and the Crossbow Bolt beside it
+    item.group === 'Weapons' && (item.templateIndex === ARROW_TEMPLATE || isBoltTemplate(item.templateIndex));
+  const isWeaponOrArmor = (item.group === 'Weapons' || item.group === 'Armor') && !ammunition;
   switch (tabPage) {
     case 'WeaponsAndArmor':
       return isWeaponOrArmor;

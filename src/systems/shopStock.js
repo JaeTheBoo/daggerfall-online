@@ -656,7 +656,11 @@ export function stockShopShelf(
         if (!t || t.rarity > quality) continue;
         const stockChance = Math.trunc((customChanceMod * 5 * (21 - t.rarity)) / 100);
         if (!dice100(stockChance, rolls())) continue;
-        if (group === 'Weapons') add({ group, templateIndex, material: randomMaterial(level, rolls), flags: 0 });
+        if (group === 'Weapons') {
+          const material = randomMaterial(level, rolls);
+          // the bolts a stack, by the arrow's arm (createWeapon), as the random weapon roll mints them
+          add(templateIndex === BOLT_TEMPLATE ? createWeapon(templateIndex, material, rolls) : { group, templateIndex, material, flags: 0 });
+        }
         else if (group === 'Armor') add({ group, templateIndex, material: randomArmorMaterial(level, rolls) });
         else add({ group, templateIndex });
       }

@@ -225,7 +225,8 @@ export const GATHER_REACH = Object.freeze([
 export function basketHand(state, spotAt = () => null) {
   const rest = { tool: 'basket', state: 'Idle', frame: 0 };
   if (!state || typeof state !== 'object' || !(state.reach > 0)) return rest;
-  const untilReach = (Number(state.takeS) || BASKET_REACH_S) - state.reach;
+  const takeS = Number(state.takeS) || BASKET_REACH_S;   // the act's own: a Master's is quicker
+  const untilReach = takeS - state.reach;
   let at = 0,
     k = 0;
   for (; k < GATHER_REACH.length && untilReach >= at + GATHER_REACH[k][1]; k++) at += GATHER_REACH[k][1];
@@ -237,7 +238,7 @@ export function basketHand(state, spotAt = () => null) {
     state: 'Reach',
     frame,
     ...(home ? { home: true } : { target: { at: spotAt(state.reachSpot) } }),
-    sink: laid ? Math.min(1, (untilReach - at) / Math.max(0.01, BASKET_REACH_S - at)) : 0,
+    sink: laid ? Math.min(1, (untilReach - at) / Math.max(0.01, takeS - at)) : 0,
   };
   const take = laid ? clipFrame('basket', 'Take', untilReach - at) : null;
   return { ...(take == null ? rest : { tool: 'basket', state: 'Take', frame: take }), free };

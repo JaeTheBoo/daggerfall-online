@@ -35,6 +35,7 @@
 
 import { createWeaponWidget } from '../weapon/weaponWidget.js';
 import { runFrameAt, runFrameRect } from '../runForge.js';
+import { forgeArtOn } from '../../systems/studioArt/studioArt.js'; // the pair stands apart with the forge's art alone
 import {
   fpsWeaponQuad,
   getWeaponAnims,
@@ -74,9 +75,10 @@ const MELEE_ANIMS = getWeaponAnims(WEAPON_TYPES.Melee);
 
 /**
  * The component. `deps` are the left hand's clone's (createWeaponWidget's): the audio its swing voices, its miss
- * effects, its environment cast and the settings both clones read. The right hand's clone is the rig's own.
+ * effects, its environment cast and the settings both clones read. The right hand's clone is the rig's own. `forgeOn`
+ * reads the forge's art switch: a pair stands PAIR_APART only with it on, so off draws the classic pair unmoved.
  */
-export function createTwoHands({ audio = null, envHit = null, missEffect = null, settings } = {}) {
+export function createTwoHands({ audio = null, envHit = null, missEffect = null, settings, forgeOn = forgeArtOn } = {}) {
   /** The left hand's clone. Never flipped by Handedness: a pair's hand is drawn as a right hand and mirrored whole. */
   const offWidget = createWeaponWidget({ audio, envHit, missEffect, settings, handedness: () => false, hidden: true }); // AUDIT 2: born resting out of sight - single-hand play never steps it
   const st = {
@@ -183,7 +185,7 @@ export function createTwoHands({ audio = null, envHit = null, missEffect = null,
    *  guard it was easing out of, which sliced a blade's or a flail's top flat inside the view on every second blow. */
   function nudge(hand, canvas, h = null, striking = false) {
     const out =
-      st.mode === HANDS_MODE.Dual
+      st.mode === HANDS_MODE.Dual && forgeOn()
         ? ((handOnLeft(hand, st.leftHanded) ? -1 : 1) * PAIR_APART * canvas.width) / NATIVE_W
         : 0;
     if (striking) return [out, 0];

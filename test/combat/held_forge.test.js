@@ -19,6 +19,7 @@ import {
 import { SPRITE_ARCHIVE as TORCH_ARCHIVE } from '../../src/systems/handheldTorches.js';
 import { SHIELD_FRAMES, SHIELD_RECORDS, SHIELD_TEXTURE_COUNT, shieldTextureName } from '../../src/combat/shieldWidget.js';
 import { SHIELD_ARCHIVE_SIZES } from '../../src/combat/shieldWidgetAssets.js';
+import { createShieldTextures } from '../../src/combat/shieldTextures.js';
 import { GAUNTLETS_TEMPLATE, fistArmourOf } from '../../src/combat/fistArmour.js';
 import { HAND_SETS } from '../../src/combat/bowLook.js';
 import { EQUIP_SLOTS } from '../../src/systems/equip.js';
@@ -403,9 +404,38 @@ test('HELD-FORGE the shields\' door: the forge\'s shield in its metal and the ga
   assert.equal(await door.image(index), null, 'a layer missing: nothing, never a picture of another hand');
   const rig = rd('src/combat/weapon/weaponRig.js');
   assert.match(rig, /const shieldArt = shieldSprites\(\{ palette, slots: \(\) => entity\?\.equip\?\.slots, item: [^\n]*\) \}\);/);
-  assert.match(rig, /if \(!_shieldTex\.has\(key\) \|\| _shieldAgain\.delete\(key\)\) \{/, 'a look the forge could not give is asked again');
-  assert.match(rig, /if \(forgeArtOn\(\)\) setTimeout\(\(\) => _shieldAgain\.add\(key\), SHIELD_RETRY_MS\);/, 'after a pause, the last look drawn meanwhile');
-  assert.match(rd('src/combat/weapon/weaponRig.js'), /renderer\.uploadTexture\('img', `sw:\$\{index\}\$\{img\.key \? `:\$\{img\.key\}` : ''\}`, img\)/, 'each look its own texture');
+  assert.match(rig, /const shieldTextures = createShieldTextures\(\{\s*art: shieldArt, modImage: shieldWidgetImage,/, 'the rig\'s textures are the cache\'s');
+  assert.match(rig, /stamp: \(\) => `\$\{forgeArtOn\(\) \? 1 : 0\}:\$\{studioForgeStrips\(\) \? 1 : 0\}:\$\{studioGeneration\(\)\}:\$\{dfmodGeneration\(\)\}`/, 'a miss asked again when the switch, the install or the mods move');
+});
+
+test('HELD-FORGE the shield\'s textures: each look its own, the last look drawn while a new one loads, and a look the forge has none of asked once - again only when the stamp moves', async () => {
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+  let look = 'A', stamp = 's0';
+  const forge = new Map([['A', { width: 1, height: 1, key: 'forge:A' }]]);
+  const asked = [];
+  const textureFor = createShieldTextures({
+    art: { key: (i) => `${i}:${look}`, image: async (i) => { asked.push(`${i}:${look}`); return forge.get(look) ?? null; } },
+    modImage: async () => ({ width: 1, height: 1 }),
+    upload: (name) => ({ name }),
+    stamp: () => stamp,
+  });
+  assert.equal(textureFor(-1), null);
+  assert.equal(textureFor(7), null, 'nothing until it loads');
+  await settle();
+  assert.deepEqual(textureFor(7), { name: 'sw:7:forge:A' }, 'the forge\'s look');
+  look = 'B';
+  assert.deepEqual(textureFor(7), { name: 'sw:7:forge:A' }, 'the last look drawn while the new one loads');
+  await settle(); await settle();
+  assert.deepEqual(textureFor(7), { name: 'sw:7' }, 'no forge picture of B: the mod\'s sprite, never A\'s picture');
+  for (let i = 0; i < 5; i++) { textureFor(7); await settle(); }
+  assert.deepEqual(asked, ['7:A', '7:B'], 'a definite miss sticks');
+  stamp = 's1';
+  forge.set('B', { width: 1, height: 1, key: 'forge:B' });
+  textureFor(7);
+  await settle();
+  assert.deepEqual(textureFor(7), { name: 'sw:7:forge:B' }, 'the stamp moved (the studio installed): asked again, and given');
+  textureFor(7); await settle();
+  assert.deepEqual(asked, ['7:A', '7:B', '7:B']);
 });
 
 test('HELD-FORGE every shield, in every make, tier and frame, and every set\'s hands at it, stand at the mod\'s canvas, edges hard', () => {

@@ -3,6 +3,7 @@
 // own reload - lowered to span the prod and back up loaded - so it lowers by nothing more while it reloads, and it has
 // no muzzle flash. Its sounds are Daggerfall's own, from the player's data: the bow's loose and its equip.
 import { SOUND } from '../systems/soundClips.js';
+import { crossbowMetal } from '../characters/crossbowIds.js'; // the icon's and the doll's mapping, so all agree
 
 /** The crossbow's clips: the loose (the hit frame), the prod spanned (the reload's start) and the bolt laid (its end). */
 export const CROSSBOW_SFX = Object.freeze({ fire: SOUND.ArrowShoot, open: SOUND.EquipBow, close: SOUND.EquipShortBlade });
@@ -13,8 +14,9 @@ export const CROSSBOW_SFX = Object.freeze({ fire: SOUND.ArrowShoot, open: SOUND.
 export const CROSSBOW_STRIP = Object.freeze({ frames: 7, cellW: 282, cellH: 204, frameW: 218, frameH: 156, dir: 'art/crossbow' });
 
 const STRIP_METALS = Object.freeze(['iron', 'steel', 'silver', 'elven', 'dwarven', 'mithril']);
-/** A crossbow's metal by the material ladder's index (the six it is made in): steel for one it was never made in. */
-export const crossbowMetalName = (material) => STRIP_METALS[material] ?? STRIP_METALS[1];
+/** A crossbow's metal by the material ladder's index (the six it is made in): one it was never made in is drawn as the
+ *  finest it is made in, as its icon and the doll draw it (crossbowMetal). */
+export const crossbowMetalName = (material) => STRIP_METALS[crossbowMetal(material)];
 /** The strip's file for a metal. A pair's strip is its own: the same cycle and cells, the crossbow rendered farther off
  *  and across, so each stays in its own half of the screen. */
 export const crossbowStripFile = (material, pair = false) =>
