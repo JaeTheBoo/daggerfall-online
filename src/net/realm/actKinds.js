@@ -128,6 +128,10 @@ const enchantPicks = (v) =>
 const makerName = (v) => v === undefined || (typeof v === 'string' && /^[^\u0000-\u001f\u007f]{1,31}$/.test(v));
 /** An enchanter's share off the gold, as the ranks give it (net/alchemyLaw.js enchantDiscountPct). @param {unknown} v */
 const enchantShare = (v) => v === undefined || v === 10 || v === 15 || v === 20 || v === 25;
+/** A cauldron as the potion maker walks it: `[template, group]` a unit, no more than it holds (potions.js CAULDRON_CAPACITY). @param {unknown} v */
+const cauldronOk = (v) =>
+  Array.isArray(v) && v.length >= 1 && v.length <= 8 &&
+  v.every((e) => Array.isArray(e) && e.length === 2 && whole(e[0], 0, 0xffff) && typeof e[1] === 'string' && /^[A-Za-z0-9]{1,32}$/.test(e[1]));
 /** A room whose decor the record pays back: a deed's house or the ship's cabin, a boat's cabin or the caravan
  *  (sceneCache.js interiorSceneName, sailingCabin.js cabinSceneName, caravanRoom.js CARAVAN_SCENE_NAME). */
 export const DECOR_ROOM_RE =
@@ -362,9 +366,12 @@ export const ACT_KINDS = Object.freeze({
   fletch: craft((a) => whole(a?.t, 0, 0xffff) && (a.w === 'i' || a.w === 'w' || a.w === 'b')),
   // the Item Maker's enchant: the piece, the picks, a new name, the rank's share off and the page's classic minute
   enchant: craft((a) => enchantPiece(a) && enchantPicks(a.e) && makerName(a.nm) && enchantShare(a.d) && (a.m === undefined || whole(a.m, 0, 2 ** 40))),
+  // the classic potion maker's mix, its cauldron; a raw food cooked at a fire, by its template, group, stage and list
+  potionMix: craft((a) => cauldronOk(a?.c)),
+  cook: craft((a) => whole(a?.t, 0, 0xffff) && typeof a.g === 'string' && /^[A-Za-z0-9]{1,32}$/.test(a.g) && whole(a.s, 0, 9) && (a.w === 'i' || a.w === 'b')),
 });
 /** The crafts: their pieces move in the judge's answer (`pc`), which the home lays on its save at once. */
-export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant']);
+export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant', 'potionMix', 'cook']);
 /** Whether act `k` is a craft. @param {string} k */
 export const craftKind = (k) => CRAFT_KINDS.includes(k);
 /** The money acts: their gold goes by the home's numbered change, each asked once by its id. */

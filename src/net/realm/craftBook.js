@@ -58,15 +58,19 @@ const listsOf = (target) =>
 export function craftRead(target) {
   /** @type {Map<string, string>} */
   const by = new Map();
-  /** @type {Map<string, { n: number, it: any }>} by list and key, `at:key` */
+  /** @type {Map<string, { n: number, pr: Map<string, { n: number, it: any }> }>} by list and key, `at:key`, and within
+   *  it by each record's print, so a rise carries the record that rose */
   const counts = new Map();
   for (const [at, list] of listsOf(target))
     for (const it of list) {
       if (!pieceOk(it)) continue;
       if (stacks(it)) {
         const k = `${at}:${stackKeyOf(it)}`;
-        const was = counts.get(k);
-        counts.set(k, { n: (was?.n ?? 0) + countOf(it), it: was?.it ?? it });
+        const was = counts.get(k) ?? { n: 0, pr: new Map() };
+        const p = printOf(it);
+        const one = was.pr.get(p);
+        was.pr.set(p, { n: (one?.n ?? 0) + countOf(it), it: one?.it ?? it });
+        counts.set(k, { n: was.n + countOf(it), pr: was.pr });
         continue;
       }
       const uid = uidOf(it);
@@ -81,6 +85,18 @@ const bare = (it) => {
   delete out.equipSlot;
   return out;
 };
+
+/** The record of a stacking kind whose count rose most between two reads of its prints: the one the craft made.
+ *  @param {Map<string, { n: number, it: any }> | undefined} was @param {Map<string, { n: number, it: any }>} now */
+function roseOf(was, now) {
+  let best = null;
+  let most = -Infinity;
+  for (const [p, e] of now) {
+    const up = e.n - (was?.get(p)?.n ?? 0);
+    if (up > most) [best, most] = [e.it, up];
+  }
+  return best;
+}
 
 /**
  * What a craft moved in `target`'s lists since `before` (craftRead), or null for nothing. A piece gone from every list
@@ -110,7 +126,7 @@ export function craftMoved(before, target) {
     if (!d) continue;
     const [at, key] = [k.slice(0, 1), k.slice(2)];
     if (d < 0) s.push([key, d, at]);
-    else s.push([key, d, at, { ...bare(/** @type {any} */ (now.counts.get(k)).it), stackCount: 1 }]);
+    else s.push([key, d, at, { ...bare(roseOf(before.counts.get(k)?.pr, /** @type {any} */ (now.counts.get(k)).pr)), stackCount: 1 }]);
   }
   if (x.length) pc.x = x;
   if (b.length) pc.b = b;

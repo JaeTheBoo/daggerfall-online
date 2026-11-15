@@ -3,7 +3,7 @@
 // page holds, then the act; on its yes the home's answer is laid on what the character carries (craftBook.js
 // craftLaid), so the piece the page shows is the one the server made. Offline the craft's own function runs, as before.
 // The Reforge's window and the pack's presses take these in place of the functions that rolled on the page.
-import { doAct, actThroughHome } from '../realmActs.js';
+import { doAct, actThroughHome, actAskingText } from '../realmActs.js';
 import { craftLaid } from '../../net/realm/craftBook.js';
 import { PIECE_UID_RE, stacks, stackKeyOf } from '../../net/realm/pieceBook.js';
 import { SERVICE_PIECES_MOST } from '../../net/realm/actKinds.js';
@@ -27,6 +27,7 @@ import {
 } from '../reforge.js';
 import { socketGem } from '../loot/lootRarity.js';
 import { liftRefusal, liftPrice } from '../loot/lootCurse.js';
+import { foodStage } from '../survival/food.js';
 import { t } from '../textManager.js';
 import { audio } from '../audio.js';
 import { SOUND } from '../soundClips.js';
@@ -162,6 +163,14 @@ export function craftPresses(deps) {
     salvage: (/** @type {any} */ item) =>
       salvageAsk(who(), [item]).then((r) => (r.ok ? { ok: true, shards: r.shards } : { ok: false, reason: r.refused[0]?.reason === 'realm' ? undefined : r.refused[0]?.reason, text: r.text })),
     salvageAll: (/** @type {any[]} */ pieces) => salvageAsk(who(), pieces),
+    /** The classic potion maker's mix of `cauldron` (its units, as the window holds them): the host's door shape. */
+    mix: (/** @type {any[]} */ cauldron) => ({
+      wait: actAskingText(),
+      answer: askCraft(who(), 'potionMix', { c: cauldron.map((it) => [it.templateIndex, it.group]) }),
+    }),
+    /** A raw food cooked at a fire, off the pack (`i`) or the Materials Bag (`b`). */
+    cook: (/** @type {any} */ raw, /** @type {'i' | 'b'} */ w) =>
+      askCraft(who(), 'cook', { t: raw.templateIndex, g: raw.group, s: foodStage(raw), w }).then((out) => ({ ok: out.ok, text: out.text })),
     /** The Item Maker's enchant: `picks` as its pickers took them (itemActs.js enchantPicked), a new name, the share off. */
     enchant: (/** @type {any} */ item, /** @type {any[]} */ picks, /** @type {{ name?: string, discount?: number }} */ { name, discount = 0 } = {}) => {
       const ref = uidOk(item) ? { u: item.uid } : stacks(item) ? { k: stackKeyOf(item) } : null;

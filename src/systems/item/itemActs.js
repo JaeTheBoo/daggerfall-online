@@ -25,7 +25,12 @@ import { primaryPickerList, primaryPick, pickEnchantment, isSideEffect } from '.
 // the soul trap's law: its import also gives a bound soul's created payload the gem it takes (enchantments.js)
 import { enumerateFilledTraps } from '../mysticism.js';
 import { deductGold, totalGoldAmount } from '../court.js';
-import { splitStack } from '../inventory.js';
+import { splitStack, removeOne, addItem } from '../inventory.js';
+import { mixCauldron } from '../potions.js';
+import { createPotion } from '../loot/loot.js';
+import { cookFood } from '../survival/camp.js';
+import { foodOf, foodStage } from '../survival/food.js';
+import { hasBag } from '../../net/bagLaw.js';
 import { t } from '../textManager.js';
 
 const DONE = Object.freeze({ ok: true, text: '' });
@@ -132,6 +137,37 @@ function enchantRule(entity, a) {
   return { ok: true, text: d.text };
 }
 
+/** The classic potion maker's mix (ui/potionMakerWindow.js, scenes/potionMakerHost.js): a cauldron a recipe answers,
+ *  each unit spent from the pack, then the cart, then the bag, never an enchanted twin, and its potion into the pack.
+ *  A unit no list holds makes nothing. @param {any} entity @param {any} a */
+function potionRule(entity, a) {
+  if (!sessionSeed(a?.r)) return refused();
+  const result = mixCauldron(a.c.map((/** @type {any[]} */ e) => e[0]));
+  if (result.kind !== 'mixed') return refused();
+  const pack = Array.isArray(entity.items) ? entity.items : (entity.items = []);
+  const took = (/** @type {any} */ list, /** @type {number} */ t, /** @type {string} */ g) =>
+    Array.isArray(list) && removeOne(list, t, { group: g, allowEnchantedItem: false });
+  for (const [t, g] of a.c) if (!took(pack, t, g) && !took(entity.wagonItems, t, g) && !took(entity.bagItems, t, g)) return unheld();
+  const bottle = createPotion(result.key);
+  bottle.name = result.recipe.name;
+  bottle.value = result.recipe.price;
+  addItem(pack, bottle);
+  return DONE;
+}
+
+/** A raw food cooked at a fire (scenes/camps.js openCook, survival/camp.js cookFood): the one of template `t`, group `g`
+ *  and stage `s` off the pack or the Materials Bag, its cooked food into the pack. @param {any} entity @param {any} a */
+function cookRule(entity, a) {
+  if (!sessionSeed(a?.r)) return refused();
+  const pack = Array.isArray(entity.items) ? entity.items : (entity.items = []);
+  const list = a.w === 'b' ? (hasBag(pack) ? entity.bagItems : null) : pack;
+  const raw = Array.isArray(list)
+    ? list.find((/** @type {any} */ it) => it?.templateIndex === a.t && it.group === a.g && foodStage(it) === a.s && foodOf(it)?.cooks != null)
+    : null;
+  if (!raw) return unheld();
+  return cookFood(raw, list, { into: pack }) ? DONE : refused();
+}
+
 /** The crafts' rules (realmActRules.js ACT_RULES). */
 export const CRAFT_RULES = Object.freeze({
   hone: onPiece('hone', true, (entity, it, a, rolls) => honePiece(it, a.x, entity, rolls)),
@@ -144,6 +180,8 @@ export const CRAFT_RULES = Object.freeze({
   salvage: salvageRule,
   fletch: fletchRule,
   enchant: enchantRule,
+  potionMix: potionRule,
+  cook: cookRule,
 });
 
 /** Why each craft would be refused before the realm is asked: never here, since its door asked the craft's own

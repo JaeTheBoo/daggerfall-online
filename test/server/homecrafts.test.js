@@ -24,6 +24,13 @@ import { applyEnchantments } from '../../src/systems/enchanting.js';
 import { SOUL_TRAP_TEMPLATE } from '../../src/systems/mysticism.js';
 import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
 import { ItemMakerWindow } from '../../src/ui/item/itemMakerWindow.js';
+import { POTION_RECIPES, potionRecipeKey } from '../../src/systems/potions.js';
+import { mintCondition, setItemFields } from '../../src/systems/item/itemTemplates.js';
+import { templateGroups } from '../../src/systems/item/itemLaw.js';
+import { createSurvivalItem } from '../../src/systems/survival/items.js';
+import { TEMPLATE } from '../../src/systems/survival/food.js';
+import { PotionMakerWindow } from '../../src/ui/potionMakerWindow.js';
+import { potionMakerHooks } from '../../src/scenes/potionMakerHost.js';
 import { mintGem } from '../../src/systems/gems.js';
 import { setActHome } from '../../src/systems/realmActs.js';
 import { craftPresses, craftServed } from '../../src/systems/item/craftAsk.js';
@@ -53,12 +60,12 @@ function graded(/** @type {string} */ tier, /** @type {string} */ uid, from = 1)
 const shardsOf = (/** @type {any} */ save) => (save.items ?? []).filter(isWelkyndShard).reduce((n, it) => n + countOf(it), 0);
 const pieceOf = (/** @type {any} */ save, /** @type {string} */ uid) => (save.items ?? []).find((it) => it?.uid === uid && !stacks(it)) ?? null;
 
-/** A home with `claims` on, holding `items` and `gold`, its character seated in a shop, the real judge behind it. Each
- *  judge request is kept (`asked`), so a test reads what the judge was handed. */
-async function homeIn(/** @type {any[]} */ items, gold = 10_000) {
+/** A home with `claims` on, holding `items` and `gold` (and the sheet's other lists in `more`), its character seated in
+ *  a shop, the real judge behind it. Each judge request is kept (`asked`), so a test reads what the judge was handed. */
+async function homeIn(/** @type {any[]} */ items, gold = 10_000, more = {}) {
   _resetForTests();
   setPref('lootRarity', true);
-  const sheet = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }), { goldPieces: gold, items });
+  const sheet = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }), { goldPieces: gold, items, ...more });
   const A = await standHome('on', snapshotPlayer(sheet));
   claimModeNow(A.env);
   A.env.GS_JUDGE_KEY = 'k'.repeat(40);
@@ -433,6 +440,81 @@ test("the Item Maker played through a home: its enchant asks the realm, and the 
   assert.ok(pieceOf(me, U(1)).enchantments.length >= 2);
   assert.equal(me.goldPieces, X.kept().goldPieces, 'and its purse the home\'s');
   assert.equal(w.selected, null, 'the window clears as its own enchant does');
+  await X.checkpoint(me);
+  assert.equal(X.home.held.flags ?? null, null, 'no rule spoke');
+});
+
+/** One of each of a recipe's ingredients, as a pack carries them (`n` a stack), and the cauldron the window would hold. */
+function ingredientsOf(/** @type {any} */ recipe, n = 1) {
+  const items = recipe.ingredients.map((/** @type {number} */ t) =>
+    mintCondition(setItemFields({ group: templateGroups(t).at(-1), templateIndex: t, stackCount: n })));
+  return { items, cauldron: items.map((/** @type {any} */ it) => [it.templateIndex, it.group]) };
+}
+const RECIPE = POTION_RECIPES[0];
+const potionsOf = (/** @type {any} */ save) => (save.items ?? []).filter((it) => it?.potionRecipeKey === potionRecipeKey(RECIPE.ingredients)).reduce((n, it) => n + countOf(it), 0);
+
+test("potion mix: a recipe's cauldron spent from the pack and the cart at the home, its potion into the pack; a page that mixes what it does not carry, or tells its own potion, gets none (mutants: the units not spent; the potion not made)", { skip }, async () => {
+  const { items, cauldron } = ingredientsOf(RECIPE, 2);
+  // one unit lies in the cart, as the window's walk reads it after the pack
+  const cart = [items.pop()];
+  const X = await homeIn(items, 10_000, { wagonItems: cart });
+  await honest(X, 'potionMix', { c: cauldron }, (held) => {
+    assert.equal(potionsOf(held), 1, 'one potion made');
+    assert.ok(held.items.every((it) => it?.group === 'Currency' || it?.potionRecipeKey || countOf(it) === 1), 'one of each unit left');
+    assert.equal(countOf(held.wagonItems[0]), 1, "and the cart's unit spent");
+  });
+  // the page's own: a cauldron it cannot pay for twice over
+  await X.ask('potionMix', { c: cauldron });
+  const none = await X.ask('potionMix', { c: cauldron });
+  assert.equal(none?.ok, false, 'nothing left to mix');
+  const broken = await X.ask('potionMix', { c: cauldron.slice(1) });
+  assert.equal(broken?.ok, false, 'a cauldron no recipe answers makes nothing');
+  // and a potion it tells from nothing is held to the home's count
+  const page = structuredClone(X.kept());
+  for (const it of page.items) if (it?.potionRecipeKey) it.stackCount += 5;
+  const after = await X.checkpoint(page);
+  assert.equal(potionsOf(after), potionsOf(X.kept()));
+});
+
+test('cook: a raw fish off the pack cooked at the home, its cooked fish into the pack, a stage nearer fresh; food the pack does not hold cooks nothing (mutants: the raw food not taken; the cooked one not laid)', { skip }, async () => {
+  const fish = Object.assign(createSurvivalItem(TEMPLATE.RawFish), { stackCount: 2, foodStage: 1 });
+  const X = await homeIn([fish]);
+  const no = await X.ask('cook', { t: TEMPLATE.RawFish, g: fish.group, s: 0, w: 'i' });
+  assert.equal(no?.ok, false, 'no fresh raw fish');
+  await honest(X, 'cook', { t: TEMPLATE.RawFish, g: fish.group, s: 1, w: 'i' }, (held) => {
+    const raw = held.items.find((it) => it?.templateIndex === TEMPLATE.RawFish);
+    const cooked = held.items.find((it) => it?.templateIndex === TEMPLATE.CookedFish);
+    assert.equal(raw.stackCount, 1);
+    assert.equal(cooked?.foodStage ?? 0, 0, 'a stage nearer fresh');
+  });
+});
+
+test("the potion maker and the camp's cooking played through a home: each asks the realm, and the page's pack is the home's (mutants: the window mixes on the page)", { skip }, async (t) => {
+  t.after(() => {
+    setActHome(null);
+    setCraftDoor(null);
+  });
+  const { items } = ingredientsOf(RECIPE, 1);
+  const fish = Object.assign(createSurvivalItem(TEMPLATE.RawFish), { stackCount: 2 });
+  const X = await homeIn([...items, fish]);
+  const me = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone({ ...playerEntity }), structuredClone(X.page));
+  setActHome(sessionOf(X, me), me);
+  setCraftDoor({ served: craftServed, presses: craftPresses });
+  const icons = { getTexture: async () => ({ recordCount: 0 }), uploadRecord: () => {}, textures: new Map() };
+  const w = new PotionMakerWindow(potionMakerHooks({ player: me, icons, door: () => null }));
+  w.cauldron = me.items.filter((it) => it?.group !== 'Currency' && it.templateIndex !== TEMPLATE.RawFish).map((it) => ({ ...it, stackCount: 1 }));
+  w._mix();
+  assert.equal(potionsOf(me), 0, 'nothing mixed before the realm answers');
+  await settle();
+  await settle();
+  assert.equal(potionsOf(me), 1, "the server's potion in the page's pack");
+  assert.deepEqual(w.cauldron, [], 'and the cauldron emptied');
+  // the cooking list's pick, at a lit fire
+  const realm = craftDoorPresses({ payer: () => me, cook: null });
+  const out = await realm.cook(me.items.find((it) => it?.templateIndex === TEMPLATE.RawFish), 'i');
+  assert.equal(out.ok, true, JSON.stringify(out));
+  const pieces = (/** @type {any} */ s) => JSON.stringify((s.items ?? []).filter((it) => it?.group !== 'Currency').map((it) => ({ ...it, equipSlot: undefined })));
+  assert.equal(pieces(me), pieces(X.kept()), "the page's pack is the home's");
   await X.checkpoint(me);
   assert.equal(X.home.held.flags ?? null, null, 'no rule spoke');
 });
