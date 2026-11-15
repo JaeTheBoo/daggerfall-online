@@ -1377,8 +1377,8 @@
   {
     "name": "PLACE-drink-no-magicka",
     "file": "game-server/src/seatVitals.js",
-    "old": "    this._poolCredit(L.m, gift.m + roundGift(",
-    "new": "    this._poolCredit(L.m, roundGift(",
+    "old": "(gift.mFull ? L.m.max : 0) + gift.m + roundGift(",
+    "new": "(gift.mFull ? L.m.max : 0) + roundGift(",
     "tests": [
       "test/server/gameserver_placeuses.test.js"
     ]
@@ -1435,6 +1435,176 @@
     "new": ": isWearingArtifact(seat.sheet, ARTIFACTS.MaceOfMolagBal));",
     "tests": [
       "test/server/gameserver_special.test.js"
+    ]
+  },
+  {
+    "name": "MADE-room-untyped",
+    "file": "game-server/src/interiors.js",
+    "old": "  const made = madeBuilding(files, roomKey);\n",
+    "new": "  const made = null;\n",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "MADE-type-unread",
+    "file": "game-server/src/placeUses.js",
+    "old": "?.buildingType ?? level?.buildingType;",
+    "new": "?.buildingType;",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "MADE-arena-unread",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  if (isArenaPlaceId(id)) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "MADE-country-unread",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  if (isCountryPlaceId(id)) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "MADE-pack-layout-read",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  if (!m || Math.floor(raw / TAG_UNIT) !== 0) return null;",
+    "new": "  if (!m) return null;",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "MADE-continent-not-stood",
+    "file": "game-server/src/levels.js",
+    "old": "    if (!dungeon && madeTownRoom(roomKey)) return tamrielReady(files).then(() => interiorLevel(files, roomKey, root, undefined, foes));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "MADE-any-room-made",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  return !!m && (isCountryPlaceId(Number(m[1])) || isArenaPlaceId(Number(m[1])));",
+    "new": "  return !!m;",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "MADE-no-files-read",
+    "file": "game-server/src/madeBuildings.js",
+    "old": "  if (!tamrielInstalled() || !files?.bytes || !files.blocks) return null;",
+    "new": "  if (!tamrielInstalled()) return null;",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/server/gameserver_madebuildings.test.js"
+    ]
+  },
+  {
+    "name": "RECHARGE-page-reads-no-field",
+    "file": "src/systems/guild/guildServices.js",
+    "old": "isMember(m) && hasSpecialAbility(entity?.career, SPECIAL_ABILITY.NoRegenSpellPoints);",
+    "new": "isMember(m) && !!entity?.career?.noRegenSpellPoints;",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "RECHARGE-not-said",
+    "file": "src/systems/guild/guildServiceFlow.js",
+    "old": "    placeUsed(GS_VIT_PLACES.recharge);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "RECHARGE-in-any-building",
+    "file": "game-server/src/placeUses.js",
+    "old": "type === BUILDING_TYPES.GuildHall && buildingFactionOf(level) === GUILD_FACTION_IDS.MagesGuild && guildRecharges(sheet)",
+    "new": "guildRecharges(sheet)",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "RECHARGE-in-any-hall",
+    "file": "game-server/src/placeUses.js",
+    "old": " && buildingFactionOf(level) === GUILD_FACTION_IDS.MagesGuild && guildRecharges(sheet)",
+    "new": " && guildRecharges(sheet)",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "RECHARGE-any-career",
+    "file": "game-server/src/placeUses.js",
+    "old": "  if (!sheet || !hasSpecialAbility(sheet.career, SPECIAL_ABILITY.NoRegenSpellPoints)) return false;",
+    "new": "  if (!sheet) return false;",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "RECHARGE-any-guild",
+    "file": "game-server/src/placeUses.js",
+    "old": "m?.guild === 'MagesGuild' && isMember(m)",
+    "new": "isMember(m)",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "RECHARGE-not-filled",
+    "file": "game-server/src/seatVitals.js",
+    "old": "(gift.mFull ? L.m.max : 0) + gift.m",
+    "new": "gift.m",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "MADE-faction-unread",
+    "file": "game-server/src/placeUses.js",
+    "old": "?.factionId ?? level?.buildingFaction;",
+    "new": "?.factionId;",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
+    ]
+  },
+  {
+    "name": "MADE-faction-not-carried",
+    "file": "game-server/src/interiors.js",
+    "old": "buildingFaction: made?.factionId ?? null, ",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_placeuses.test.js",
+      "test/systems/guild/guildservices.test.js"
     ]
   }
 ]

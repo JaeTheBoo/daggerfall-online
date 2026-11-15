@@ -36,6 +36,7 @@
 // fits - the same range C# int holds.
 import { SKILLS } from '../skills.js';
 import { isMember } from './guilds.js';
+import { hasSpecialAbility, SPECIAL_ABILITY } from '../rest/rest.js';
 import { doorRoll } from '../doorRoll.js'; // a game server's roll for a served blow
 import { localizedText, localizedTable } from '../textManager.js'; // L10N3d: the deity lines and Stendarr's mercy
 import { NPC_SERVICE } from './guildNpcServices.js';
@@ -524,12 +525,10 @@ export function hallAccessAnytime(guild, m) {
 /** Temple.FreeHealing - at the divine's own healing rank. */
 export const freeHealing = (guild, m) => !!guild.divine && guild.services.healing <= (m?.rank ?? -1);
 
-/** MagesGuild.FreeMagickaRecharge - and note WHO it is for: a member
- *  whose career cannot regenerate spell points at all. The guild's
- *  perk exists for the Sorcerer, and reads the same career flag U20b
- *  writes. */
+/** MagesGuild.FreeMagickaRecharge: a member whose career cannot regenerate spell points at all (DFCareer
+ *  NoRegenSpellPoints, the special ability bit U20b writes). The guild's perk exists for the Sorcerer. */
 export const freeMagickaRecharge = (guild, m, entity) =>
-  guild.name === 'MagesGuild' && isMember(m) && !!entity?.career?.noRegenSpellPoints;
+  guild.name === 'MagesGuild' && isMember(m) && hasSpecialAbility(entity?.career, SPECIAL_ABILITY.NoRegenSpellPoints);
 
 /** KnightlyOrder.FreeTavernRooms: rank 4, OR anywhere in the order's
  *  OWN REGION at any rank - a knight is a local somebody at home. */

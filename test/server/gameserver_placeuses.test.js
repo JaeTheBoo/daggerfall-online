@@ -8,7 +8,11 @@ import { loadGameFiles } from '../../game-server/src/levels.js';
 import { interiorLevel } from '../../game-server/src/interiors.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { stockSheet } from '../../game-server/src/character.js';
-import { placeGift, buildingTypeOf, templeHeals, STRONGEST_POUR } from '../../game-server/src/placeUses.js';
+import { placeGift, buildingTypeOf, buildingFactionOf, templeHeals, guildRecharges, STRONGEST_POUR } from '../../game-server/src/placeUses.js';
+import { freeMagickaRecharge } from '../../src/systems/guild/guildServices.js';
+import { GUILDS } from '../../src/systems/guild/guilds.js';
+import { GUILD_FACTION_IDS } from '../../src/systems/guild/guildFactions.js';
+import { SPECIAL_ABILITY } from '../../src/systems/rest/rest.js';
 import { PACK_BLOCKS } from '../../game-server/src/packBlocks.js';
 import { hasInteriorModels } from '../../src/world/interior/interiorLayout.js';
 import { createGsVitalsHost } from '../../src/scenes/gsVitalsHost.js';
@@ -19,6 +23,11 @@ import { onPushEffects } from '../../src/systems/guild/guildServiceFlow.js';
 import { templeOf, TEMPLE_DATA } from '../../src/systems/guild/guildVariants.js';
 import { tavernDrink, tavernRefresh, DRINK_ALCOHOL } from '../../src/systems/survival/tavernMenu.js';
 import { maxFatigue, FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
+import { tamrielReady } from '../../game-server/src/serverTamriel.js';
+import { madeTown, madeBuilding, madeBuildingType } from '../../game-server/src/madeBuildings.js';
+import { arenaPixels } from '../../src/world/arenaPlaces.js';
+import { arenaPlaceId } from '../../src/world/arenaLocations.js';
+import { countryPlaceId, countryOrdinal } from '../../src/world/tamrielCountry.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -58,10 +67,19 @@ async function firstOf(/** @type {number} */ type) {
   return found;
 }
 
+/** The first guild hall whose faction `of` takes that this server builds walls for, as a room key. */
+async function hallOf(/** @type {(faction: number | null) => boolean} */ of) {
+  for (const key of buildingsOf(BUILDING_TYPES.GuildHall)) {
+    const level = await interiorLevel(files, key, ROOT).catch(() => null);
+    if (buildingTypeOf(level) === BUILDING_TYPES.GuildHall && of(buildingFactionOf(level))) return key;
+  }
+  return null;
+}
+
 /** A room of building `key` counting one record's seat under all, and its page's vitals host beside it. */
 async function served(/** @type {string} */ key, /** @type {any} */ sheet, from = 'record') {
   const level = await interiorLevel(files, key, ROOT, undefined, { foes: true });
-  assert.ok(level?.interior, key);
+  assert.ok(level, key);
   const room = new RoomFoes({ level, log: () => {}, vitals: 'all' });
   await room.stand(5);
   const seat = { account: 'acct-p', ci: 'r1', name: 'Pilgrim', rid: 'relay-p', sheet, sheetFrom: from, level: sheet.level, sent: /** @type {any[]} */ ([]), send(/** @type {any} */ f) { this.sent.push(f); }, shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
@@ -160,4 +178,86 @@ test('places: the page names a service only while the server counts its pools', 
   line.up = true;
   report(1700);
   assert.equal(up.slice(mark).some((f) => f.pl), false, 'one used while the server counted nothing is not said');
+});
+
+/** The first building of each type in the made towns `ids` past the Bay, read as the room's build reads it. */
+function madeOf(/** @type {number[]} */ types, /** @type {number[]} */ ids) {
+  const found = new Map();
+  for (const id of ids) {
+    const grid = madeTown(files, id)?.exterior?.exteriorData;
+    for (let x = 0; grid && x < grid.width; x++)
+      for (let y = 0; y < grid.height; y++)
+        for (let r = 0; r < 32; r++) {
+          const key = `interior:m${id}.${(x << 16) | (y << 8) | r}`;
+          const t = madeBuildingType(files, key);
+          if (types.includes(/** @type {number} */ (t)) && !found.has(t)) found.set(t, key);
+        }
+    if (types.every((t) => found.has(t))) break;
+  }
+  return types.map((t) => found.get(t) ?? null);
+}
+
+test('places: past the Bay a made town’s temple heals its own and its tavern pours, as its page stands the town', { skip, timeout: 300_000 }, async () => {
+  assert.equal(await tamrielReady(files), true, 'the continent stands');
+  const [temple, tavern, hall] = madeOf([BUILDING_TYPES.Temple, BUILDING_TYPES.Tavern, BUILDING_TYPES.GuildHall], (arenaPixels()?.stood ?? []).map(arenaPlaceId));
+  // a guild hall's room carries its faction, as a Bay hall's block does
+  const faction = madeBuilding(files, hall)?.factionId;
+  assert.ok(Number.isInteger(faction) && buildingFactionOf(await interiorLevel(files, hall, ROOT)) === faction, `${hall} ${faction}`);
+  // a country town's tavern, from the pixels round one its page rolls
+  const near = [];
+  for (let dx = -6; dx <= 6; dx++) for (let dy = -6; dy <= 6; dy++) near.push(countryPlaceId(countryOrdinal(328 + dx, -179 + dy)));
+  const [inn] = madeOf([BUILDING_TYPES.Tavern], near);
+  assert.ok(temple && tavern, `${temple} ${tavern}`);
+  for (const [key, type] of [[temple, BUILDING_TYPES.Temple], [tavern, BUILDING_TYPES.Tavern]]) {
+    const level = await interiorLevel(files, key, ROOT, undefined, { foes: true });
+    assert.deepEqual([level?.field, level?.interior, buildingTypeOf(level), madeBuildingType(files, key)], [true, undefined, type, type], key);
+  }
+  assert.ok(inn, 'a country town’s tavern');
+  assert.equal(madeBuildingType(files, `interior:m${countryPlaceId(123456)}.65792`), null, 'a town no page stands there');
+  const [, id, raw] = /^interior:m(\d+)\.(\d+)$/.exec(temple) ?? [];
+  assert.equal(madeBuildingType(files, `interior:m${id}.${0x1000000 + Number(raw)}`), null, 'nor a town pack’s layout');
+  const healed = await served(temple, arkayOwn());
+  healed.report(1000);
+  healed.entity.health = 10;
+  healed.report(1250);
+  onPushEffects(healed.entity, templeOf('Arkay'), {}, null, 0, { freeHealing: true });
+  healed.report(1500);
+  assert.equal(healed.entity.health, 100, 'the heal is kept');
+  const drunk = await served(tavern, pilgrim());
+  drunk.report(1000);
+  [drunk.entity.magicka, drunk.entity.fatigue] = [0, 0];
+  drunk.report(1250);
+  tavernRefresh(drunk.entity, tavernDrink({ thirst: 0, drunk: 0 }, STRONGEST_POUR, { endurance: 100 }));
+  drunk.report(1500);
+  assert.deepEqual([drunk.entity.magicka, drunk.entity.fatigue], [STRONGEST_POUR, STRONGEST_POUR * FATIGUE_MULTIPLIER], 'the drink is kept');
+});
+
+/** A Mages Guild member's record whose career cannot regenerate spell points (a Sorcerer's), or one that can. */
+const magus = (/** @type {boolean} */ noRegen) => pilgrim({
+  career: { ...stockSheet().career, abilityFlagsAndSpellPointsBitfield: 0x1000 | (noRegen ? SPECIAL_ABILITY.NoRegenSpellPoints : 0) },
+  guildMemberships: { mortal: { 40: { guild: 'MagesGuild', rank: 0, factionId: 40 } }, vampire: {} },
+});
+
+test('places: a Mages Guild hall fills a Sorcerer member’s magicka under all; unsaid, elsewhere or for another career it is cut', { skip }, async () => {
+  const mages = await hallOf((f) => f === GUILD_FACTION_IDS.MagesGuild);
+  const other = await hallOf((f) => f !== GUILD_FACTION_IDS.MagesGuild);
+  const temple = await firstOf(BUILDING_TYPES.Temple);
+  assert.ok(mages && other && temple, `${mages} ${other} ${temple}`);
+  const fighter = pilgrim({ career: magus(true).career, guildMemberships: { mortal: { 41: { guild: 'FightersGuild', rank: 5, factionId: 41 } }, vampire: {} } });
+  assert.deepEqual([guildRecharges(magus(true)), guildRecharges(magus(false)), guildRecharges(pilgrim({ career: magus(true).career })), guildRecharges(fighter)], [true, false, false, false]);
+  // the page's own rule reads the career's bit: a Sorcerer member is offered it, another career is not
+  assert.deepEqual([freeMagickaRecharge(GUILDS.MagesGuild, { rank: 0 }, magus(true)), freeMagickaRecharge(GUILDS.MagesGuild, { rank: 0 }, magus(false))], [true, false]);
+  for (const [key, sheet, told, kept] of [[mages, magus(true), true, true], [mages, magus(true), false, false], [temple, magus(true), true, false], [other, magus(true), true, false], [mages, magus(false), true, false]]) {
+    const { entity, report } = await served(key, sheet);
+    report(1000);
+    entity.magicka = 0;
+    report(1250);
+    // the hall's window opens; a page that recharges what its own rule refuses is not believed
+    if (told) onPushEffects(entity, GUILDS.MagesGuild, {}, null, 0, { freeMagickaRecharge: true });
+    else entity.magicka = entity.maxMagicka;
+    assert.equal(entity.magicka, sheet.maxMagicka, 'the page recharged it');
+    report(1500);
+    if (kept) assert.equal(entity.magicka, sheet.maxMagicka, 'nothing is taken back');
+    else assert.ok(entity.magicka < sheet.maxMagicka, `cut to ${entity.magicka}`);
+  }
 });

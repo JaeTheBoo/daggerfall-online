@@ -329,6 +329,7 @@ export function onPushEffects(
   if (freeMagickaRecharge && (entity.magicka ?? 0) < (entity.maxMagicka ?? 0)) {
     steps.push({ textId: SORCEROR_MAGICKA_RECHARGE, clickAnywhere: true });
     entity.magicka = entity.maxMagicka; // DFU refills AFTER showing the box
+    placeUsed(GS_VIT_PLACES.recharge);
   }
   return steps;
 }

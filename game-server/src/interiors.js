@@ -12,6 +12,7 @@ import { patchSeams } from '../../src/world/arch3dSeams.js';
 import { customModelBuilt, customAliasFor } from '../../src/world/customModels.js';
 import { installTownStandIns } from '../../src/world/townStandIns.js';
 import { isResidence, isTavern } from '../../src/world/buildingNames.js';
+import { madeBuilding } from './madeBuildings.js';
 import { standRoomHidden } from '../../src/scenes/decor/decorBase.js';
 import { LAYOUT_ROOM_MODS } from '../../src/world/interior/interiorShared.js';
 import { INSTANCE_TAG_SOURCE } from '../../src/net/instanceRoom.js';
@@ -171,7 +172,9 @@ export function interiorLevel(files, roomKey, root, deps = (files.models ??= mod
  */
 function openBuilding(files, roomKey, parts, foes) {
   if (bayLocationOf(files.maps, parts.mapId)) return null;
-  return { field: true, roomKey, collider: new Collider(), actions: null, waterSurfaceYAt: null, maps: null, ...(foes ? foesPlace(files, parts) : {}) };
+  // its type as its page's town stands it, for the services its pools take there (placeUses.js)
+  const made = madeBuilding(files, roomKey);
+  return { field: true, roomKey, collider: new Collider(), actions: null, waterSurfaceYAt: null, maps: null, buildingType: made?.type ?? null, buildingFaction: made?.factionId ?? null, ...(foes ? foesPlace(files, parts) : {}) };
 }
 
 /** The town a building stands in, by its map id, or null. */

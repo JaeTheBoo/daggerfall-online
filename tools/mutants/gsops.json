@@ -178,8 +178,8 @@
   {
     "name": "OPS-8-an-open-building-stands-no-foes",
     "file": "game-server/src/interiors.js",
-    "old": "maps: null, ...(foes ? foesPlace(files, parts) : {}) };",
-    "new": "maps: null };",
+    "old": "buildingFaction: made?.factionId ?? null, ...(foes ? foesPlace(files, parts) : {}) };",
+    "new": "buildingFaction: made?.factionId ?? null };",
     "tests": [
       "test/server/gameserver_pastbay.test.js",
       "test/tooling/playtour_pastbay.test.js"
