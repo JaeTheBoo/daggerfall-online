@@ -1,6 +1,11 @@
 {
  "attack_axe": {
-  "721ec7148ab1": [],
+  "721ec7148ab1": [
+   "brassiere",
+   "mage_robes",
+   "mage_top",
+   "shirt_short_long_hem"
+  ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -40,7 +45,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -233,10 +237,8 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -309,7 +311,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -437,7 +438,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -620,10 +620,8 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -665,7 +663,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -720,7 +717,12 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "94050953c0b3": []
+  "94050953c0b3": [
+   "brassiere",
+   "mage_robes",
+   "mage_top",
+   "shirt_short_long_hem"
+  ]
  },
  "attack_sword": {
   "bd396df9966b": [],
@@ -13729,7 +13731,6 @@
    "bow_short_silver",
    "bow_short_steel",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -13918,10 +13919,8 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -13995,7 +13994,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -14084,10 +14082,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "6f3eb095c020": []
+  "6f3eb095c020": [
+   "brassiere",
+   "mage_robes",
+   "mage_top",
+   "shirt_short_long_hem"
+  ]
  },
  "idle_staff": {
-  "2414b0cc63ad": [],
+  "2414b0cc63ad": [
+   "brassiere",
+   "mage_robes",
+   "mage_top",
+   "shirt_short_long_hem"
+  ],
   "977d439dfd97": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14116,7 +14124,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -14299,10 +14306,8 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -14344,7 +14349,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -14446,7 +14450,12 @@
   "dbfe10da5e71": []
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "brassiere",
+   "mage_robes",
+   "mage_top",
+   "shirt_short_long_hem"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14486,7 +14495,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -14719,10 +14727,8 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -14879,7 +14885,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -15107,7 +15112,12 @@
   "138b8d4a9a80": []
  },
  "mantle": {
-  "550cfaf8ba65": [],
+  "550cfaf8ba65": [
+   "brassiere",
+   "mage_robes",
+   "mage_top",
+   "shirt_short_long_hem"
+  ],
   "a803ad28321b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15136,7 +15146,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -15319,10 +15328,8 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -15467,7 +15474,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
@@ -15557,7 +15563,12 @@
   ]
  },
  "march": {
-  "85f67ae39cb3": [],
+  "85f67ae39cb3": [
+   "brassiere",
+   "mage_robes",
+   "mage_top",
+   "shirt_short_long_hem"
+  ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15586,7 +15597,6 @@
    "boots_steel",
    "boots_thieves",
    "bracers",
-   "brassiere",
    "breeches",
    "casual_cloak_drape",
    "casual_cloak_hooded_drape",
@@ -15789,10 +15799,8 @@
    "mage_loincloth",
    "mage_loincloth_drape",
    "mage_loincloth_plated",
-   "mage_robes",
    "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -15890,7 +15898,6 @@
    "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
-   "shirt_short_long_hem",
    "shirt_short_round",
    "shirt_short_v",
    "shoes",
