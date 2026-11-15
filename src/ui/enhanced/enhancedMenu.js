@@ -6538,8 +6538,7 @@ export function mountEnhancedMenu(host, {
   // PROFILE2: and the profile window is a visit's too - the pause screen mounts this module again, and a window left
   // open on the door (or on the last pause) must not be standing over the next one before the player asks for it
   accountOpen = false;
-  acctFlow?.websiteBox?.cancel();   // a code being asked for is given up with the visit
-  acctFlow = null; acctPaint = null;
+  acctFlow?.websiteBox?.cancel(); acctFlow = null; acctPaint = null;
   timersOpen = false;   // TIMERS1: and the timers window the same
   timersFocusBack = false;
   postOpen = false;   // SERVER-POST: and the mailbox's
@@ -6692,8 +6691,8 @@ export function mountEnhancedMenu(host, {
       // MEM-AUDIT (2026-10-23): and what still watched the last screen - the foot's observer (its reserve keeps the home's
       // whole tree, the sky's canvas with it) and the account card's paint and focus listener
       footObs?.disconnect?.(); footObs = null;
-      acctFlow?.websiteBox?.cancel();   // and a code still being asked for: nothing signs in behind a screen put away
       acctPaint = null; acctOff?.(); acctOff = null;
+      acctFlow?.websiteBox?.cancel();   // and a code still being asked for: nothing signs in behind a screen put away
       unlistenKeys = null;
       windowOwner = null;
       lockHandler = null;

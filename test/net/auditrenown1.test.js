@@ -79,12 +79,13 @@ function d1() {
         async all() { return { results: stmt.all(...args) }; },
         async run() { const r = stmt.run(...args); return { meta: { changes: Number(r.changes) } }; },
         _rows() { return stmt.all(...args); },
+        _changes() { return /^\s*(INSERT|UPDATE|DELETE|REPLACE)\b/i.test(sql) ? Number(db.prepare('SELECT changes() AS c').get().c) : 0; },
       };
       return api;
     },
     async batch(list) {
       db.exec('BEGIN');
-      try { const out = list.map((st) => ({ results: st._rows() })); db.exec('COMMIT'); return out; } catch (e) { db.exec('ROLLBACK'); throw e; }
+      try { const out = list.map((st) => ({ results: st._rows(), meta: { changes: st._changes() } })); db.exec('COMMIT'); return out; } catch (e) { db.exec('ROLLBACK'); throw e; }
     },
   };
 }

@@ -35,8 +35,8 @@ function d1() {
   for (const f of MIGRATIONS) db.exec(src(`server-account/migrations/${f}`));
   return {
     _raw: db,
-    prepare(sql) { const stmt = db.prepare(sql); let args = []; const api = { bind(...x) { args = x; return api; }, async first() { return stmt.get(...args) ?? null; }, async all() { return { results: stmt.all(...args) }; }, async run() { const res = stmt.run(...args); return { meta: { changes: Number(res.changes) } }; }, _rows() { return stmt.all(...args); } }; return api; },
-    async batch(list) { db.exec('BEGIN'); try { const out = list.map((st) => ({ results: st._rows() })); db.exec('COMMIT'); return out; } catch (e) { db.exec('ROLLBACK'); throw e; } },
+    prepare(sql) { const stmt = db.prepare(sql); let args = []; const api = { bind(...x) { args = x; return api; }, async first() { return stmt.get(...args) ?? null; }, async all() { return { results: stmt.all(...args) }; }, async run() { const res = stmt.run(...args); return { meta: { changes: Number(res.changes) } }; }, _rows() { return stmt.all(...args); }, _changes() { return /^\s*(INSERT|UPDATE|DELETE|REPLACE)\b/i.test(sql) ? Number(db.prepare('SELECT changes() AS c').get().c) : 0; } }; return api; },
+    async batch(list) { db.exec('BEGIN'); try { const out = list.map((st) => ({ results: st._rows(), meta: { changes: st._changes() } })); db.exec('COMMIT'); return out; } catch (e) { db.exec('ROLLBACK'); throw e; } },
   };
 }
 const T0S = 1_800_000_000, DAY = 363, CH = 'char-0001', CID = '0123456789abcdef', CID2 = 'fedcba9876543210';
