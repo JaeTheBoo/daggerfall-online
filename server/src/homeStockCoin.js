@@ -17,7 +17,7 @@ import { STOCK_COIN_KIND } from '../../src/systems/stockOrigin.js';
  * @param {any} m @param {string} mode @param {Set<string>} law
  */
 export function stockCoinClaims(m, mode, law) {
-  const kinds = new Set([...law].flatMap((w) => (Object.hasOwn(STOCK_LAW_BARE, w) ? [/** @type {any} */ (STOCK_LAW_BARE)[w]] : [])));
+  const kinds = new Set([...law].flatMap((w) => (Object.hasOwn(STOCK_LAW_BARE, w) ? /** @type {any} */ (STOCK_LAW_BARE)[w] : [])));
   const bare = (/** @type {any} */ c) => kinds.has(c.k);
   const coins = m.cs.filter((/** @type {any} */ c) => c.k === STOCK_COIN_KIND);
   const takes = mode === 'on' ? m.cs.filter(bare) : [];

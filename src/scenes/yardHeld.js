@@ -16,6 +16,8 @@ import { sellProceeds } from '../systems/tradeModes.js';
 import { t } from '../systems/textManager.js';
 import { fleetShip, titleDeed, setShipRefits } from '../systems/fleet.js';
 import { shipyardItem } from '../systems/shipyards.js';
+import { prizeDeedValue } from '../systems/naval/navalPlunder.js';
+import { PRIZE_COIN_KIND } from '../systems/prizeOrigin.js';
 
 /** The page's half of a priced act: the window did its own part, or does it after the answer. */
 const noHalf = () => ({ ok: true, text: '' });
@@ -73,11 +75,16 @@ export async function yardCargoSell(port, id, n, price) {
   const r = await doAct(actEntity(), 'cargoSell', { g: id, n, p: price, k: String(port?.key ?? '') }, { half: noHalf });
   return { ok: r.ok, text: r.text };
 }
-/** A sale no record holds paid as the sea's gain: coin, or a letter of credit when the pack cannot carry it. @param {number} n */
-export function seaPaid(n) {
+/** Whether fleet record `rec` is a prize's: a taken ship claimed on her prize deed (navalPlunder.js prizeDeedValue).
+ *  @param {any} rec */
+export const prizeShip = (rec) => !!rec && Number.isSafeInteger(rec.hull) && rec.value === prizeDeedValue(rec.hull);
+/** A sale no record holds paid as the sea's gain: coin, or a letter of credit when the pack cannot carry it. A prize
+ *  ship's is claimed as a sea fight's prize, which no server sees. @param {number} n @param {any} [rec] the ship sold */
+export function seaPaid(n, rec = null) {
   const entity = actEntity();
   if (!entity || !(n > 0)) return;
+  const kind = prizeShip(rec) ? PRIZE_COIN_KIND : 'sea';
   const carry = { carriedWeightKg: carriedWeight(entity), maxEncumbranceKg: entityMaxEncumbrance(entity) };
-  if (sellProceeds(n, carry).kind === 'letterOfCredit') goldEarned(entity, n, 'sea');
-  else addGold(entity, n, 'sea');
+  if (sellProceeds(n, carry).kind === 'letterOfCredit') goldEarned(entity, n, kind);
+  else addGold(entity, n, kind);
 }

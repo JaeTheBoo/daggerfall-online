@@ -385,7 +385,7 @@ export function createShipyardHost(deps) {
       csa()?.forgetHold?.(uid);
       // the home paid a sale it made; one no record holds is the sea's gain, never a trade's
       const paidHere = !yardSold.has(uid);
-      if (yardHeld() && paidHere) seaPaid(offer);
+      if (yardHeld() && paidHere) seaPaid(offer, rec);
       if (yardHeld()) deps.traded?.();
       if (yardHeld()) deps.changed?.();
       if (yardHeld()) return said(true, SHIPYARD_TEXT.sold(name, offer), { gold: offer });

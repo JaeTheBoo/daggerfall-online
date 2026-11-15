@@ -496,7 +496,8 @@ export function createHarbourOffice(deps) {
     const c = L.raiseChart(id);
     if (!c) return 0;
     const g = cacheGold(c.seed, deps.level?.() ?? 1);
-    deps.credit?.(g, 'take');
+    // claimed by its chart, once: the home pays the chart's own sum (net/realm/claimBook.js `cache`)
+    deps.credit?.(g, { kind: 'cache', key: `${CHART_SITE}${c.seed >>> 0}` });
     return g;
   }
 
