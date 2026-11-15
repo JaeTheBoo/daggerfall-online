@@ -445,6 +445,7 @@ import { eventKillsMode } from './eventKillsMode.js';
 import { raidKillsCompared } from './raidKills.js';
 import { raidKeptFold } from './raidKills.js';   // a raid's kills the game server told before its ledger was made
 import { starWordUnderServer } from '../../src/net/starfall/starfallLaw.js';   // a star's word under the server's count
+import { riteWordUnderServer } from '../../src/net/gate/gateRite.js';   // a rite's word under the server's count
 import { CHAR_HOME_PREFIX, GS_REC_PATH } from '../../src/net/realm/charHome.js';
 export { Character, VaultLine } from './characterHome.js';
 
@@ -10825,6 +10826,7 @@ export class Room {
     if (a.ly) return;   // the place's circle alone
     if (!a.pose || !riteNear(m.d, m.px, m.py, a.pose.x, a.pose.z)) return;   // not at its circle
     if (typeof a.sub !== 'string' || !a.sub) return;
+    if ((await eventKillsMode(this.env, now)) === 'server') m = riteWordUnderServer(m);   // who fell is the game server's kills' (riteKills.js)
     const led = await this._riteLedgerOf(m.d);
     if (!led) return;   // an older day's word
     const k = `${m.px},${m.py}`;

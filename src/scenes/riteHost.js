@@ -46,6 +46,7 @@ import {
   RITE_SUMMONER_HEALTH,
   RITE_WORD_MS,
 } from '../net/gate/gateRite.js';
+import { riteKillTag } from '../net/gate/gateRite.js';
 import { gateSpotLocal } from '../net/gate/gateLaw.js';
 import { worldRoom, GATE_TOP_MAX } from '../net/wire.js';
 import { riteSiteId } from '../world/worldOfDaggerfall/wodShared.js';
@@ -447,6 +448,7 @@ export function createRiteHost({
    *  its owner's word. */
   function riteFoe(f, summoner, career, camp, fresh) {
     f.riteRole = summoner ? 'summoner' : 'faithful';
+    f.eventTag = riteKillTag(C.day, C.px, C.py); // the game server tells the circle's cell each one it kills (riteKills.js)
     f.riteCareer = career;
     f.campId = camp;
     f.campAlertRadius = RITE_ALERT_M;

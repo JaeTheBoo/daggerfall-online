@@ -14,6 +14,7 @@ import { ROOM_CALL_MS } from './relayScale.js';
 import { staffEventKills } from './staffEvents.js';
 import { raidKills } from './raidKills.js';
 import { starKills } from './starKills.js';
+import { riteKills } from './riteKills.js';
 
 /** A room's door for the kills the Worker's door hands it. */
 export const EVENT_KILLS_INTERNAL = '/internal/event/kills';
@@ -82,5 +83,6 @@ export async function eventKillsInternal(room, request) {
   const staff = of('staff').length ? await staffEventKills(room, cell, body.p, of('staff'), mode, now) : 0;
   const raid = of('raid').length ? await raidKills(room, cell, body.p, of('raid'), mode, now) : 0;
   const star = of('star').length ? await starKills(room, cell, body.p, of('star'), mode, now) : 0;
-  return json({ ok: true, taken: staff + raid + star });
+  const rite = of('rite').length ? await riteKills(room, cell, body.p, of('rite'), mode, now) : 0;
+  return json({ ok: true, taken: staff + raid + star + rite });
 }

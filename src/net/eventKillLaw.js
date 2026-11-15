@@ -8,6 +8,7 @@
 import { STAFF_EVENT_KEY_RE } from './staffEvent/staffEventLaw.js';
 import { RAID_KEY_RE } from './raid/raidLaw.js';
 import { STAR_KILL_TAG_RE } from './starfall/starfallLaw.js';
+import { RITE_KILL_TAG_RE } from './gate/gateRite.js';
 
 /** The setting's modes: `page` credits the page's word as it always did, `log` does too and logs where the game
  *  server's kills disagree, `server` credits the game server's kills alone. */
@@ -43,11 +44,12 @@ export const EVENT_STANDING_MAX = 41;
 export const EVENT_ASKS_PER_WINDOW = 3 * EVENT_STANDING_MAX;
 export const EVENT_ASKS_WINDOW_MS = 10_000;
 
-/** The event a tag names, by its shape: `staff`, `star`, `raid`, or null for a tag no ledger reads yet. @param {unknown} tag */
+/** The event a tag names, by its shape: `staff`, `star`, `rite`, `raid`, or null for a tag no ledger reads yet. @param {unknown} tag */
 export function eventKindOfTag(tag) {
   if (typeof tag !== 'string') return null;
   if (STAFF_EVENT_KEY_RE.test(tag)) return 'staff';
   if (STAR_KILL_TAG_RE.test(tag)) return 'star';
+  if (RITE_KILL_TAG_RE.test(tag)) return 'rite';
   return RAID_KEY_RE.test(tag) ? 'raid' : null;
 }
 
