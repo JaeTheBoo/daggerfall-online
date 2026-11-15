@@ -17,6 +17,8 @@ import { standHome } from '../homeHarness.mjs';
 import { YARD_RULES, yardSkills, yardRecOf, portOfPlace } from '../../src/systems/yardActs.js';
 import { shipBuyPrice, shipSalePrice, shipWorth, shipSpec } from '../../src/systems/shipyards.js';
 import { upgradeCost, UPGRADE_TIERS, fleetShip, fleetShips, shipLabel, titleDeed, _resetFleetForTests } from '../../src/systems/fleet.js';
+import { UPGRADE_LINES } from '../../src/systems/fleet.js';
+import { yardBuy } from '../../src/scenes/yardHeld.js';
 import { mintDeed } from '../../src/systems/comeSailAway/comeSailAwayItems.js';
 import { HULL_PRICES } from '../../src/systems/comeSailAway/comeSailAwayHulls.js';
 import { exchangeOf, TRADE_MOST } from '../../src/systems/naval/tradeGoods.js';
@@ -292,4 +294,58 @@ test("the exchange played where the fleet is held: a good bought goes into the r
   // as many as the exchange takes today, the record's three by the act and the rest as the sea's
   assert.ok(row.buys > 3, JSON.stringify(row));
   assert.deepEqual([entity.yardCargo, credited], [{}, [[(Math.min(5, row.buys) - 3) * row.buy, 'sea']]]);
+});
+
+test("the fleet shown from the home's record: a ship bought has her deed whatever the window did, a refit stands whatever the shipwright's work here said, a sale the home made is carried out though the world moved (mutants: the record not shown at the buy; the record not shown at the yard; the record not shown at an act; the refit's work here believed; the sale checked again)", { skip }, async (t) => {
+  t.after(() => {
+    free();
+    _resetFleetForTests();
+  });
+  _resetFleetForTests();
+  const X = await homeIn('on', 'fleet:server');
+  const entity = sheetOf(500_000);
+  let fighting = false;
+  let n = 700;
+  setActHome({
+    act: async (/** @type {string} */ k, /** @type {any} */ a, /** @type {any} */ settled) => {
+      n += 1;
+      await X.send({ t: 'do', n, k, a });
+      await settle();
+      // the world moves while the home's answer is out: she is in a fight when it comes
+      if (k === 'shipyardSell') fighting = true;
+      return settled(X.ws.all('did').find((f) => f.n === n), false);
+    },
+  }, entity);
+  groupsHeard({ hg: ['fleet'] });
+  const bought = await yardBuy(1);
+  assert.equal(bought.ok, true, bought.text);
+  assert.equal(fleetShip(bought.uid)?.hull, 1, 'her deed, with no window to write it');
+  const host = createShipyardHost({
+    fleet: () => ({
+      model: () => ({ ships: fleetShips().map((rec) => ({ uid: rec.uid, hull: rec.hull, label: shipLabel(rec), status: { hull: 100, maxHull: 100, inFight: fighting }, can: {} })) }),
+      whereIs: () => ({ where: 'laidup', boat: null }),
+      act: (/** @type {number} */ _uid, /** @type {string} */ verb) => (verb === 'refit' ? { ok: false, text: 'The shipwright is busy.' } : { ok: true, text: '' }),
+    }),
+    naval: () => null,
+    csa: () => ({ state: { PackedCargoes: new Map() } }),
+    gold: () => totalGoldAmount(entity),
+    pay: () => assert.fail('the home pays'),
+    credit: () => assert.fail('the home credits'),
+    skills: () => yardSkills(entity),
+    mintUid: () => 3,
+    cabinBack: () => null,
+    pack: () => [],
+  });
+  // a deed lost here comes back at the yard's next look, and at its next act
+  _resetFleetForTests();
+  host.model({ townName: 'Gothway' });
+  assert.equal(fleetShip(bought.uid)?.hull, 1, 'listed by the yard');
+  _resetFleetForTests();
+  const line = UPGRADE_LINES[0].id;
+  const r = await host.act({ townName: 'Gothway' }, 'refit', bought.uid, line);
+  assert.equal(r.ok, true, r.text);
+  assert.deepEqual([entity.yardShips[0].r?.[line], fleetShip(bought.uid)?.upgrades?.[line]], [1, 1], "the record's refit, shown");
+  const s = await host.act({ townName: 'Gothway' }, 'sell', bought.uid);
+  assert.equal(s.ok, true, s.text);
+  assert.deepEqual([fleetShip(bought.uid), entity.yardShips], [null, []], 'sold by the home, gone here');
 });

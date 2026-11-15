@@ -56,6 +56,7 @@ import { createCrewSignBook } from './crewSignBook.js'; // CREW-SIGNED: a recrui
 import { crewSignOf } from '../net/crewSignLaw.js';
 import { cabinSaleBack } from './decor/decorRoomPay.js';
 import { yardHeld, yardRecorded, yardBuy, yardSell, yardRefit, seaPaid } from './yardHeld.js'; // where the server holds the fleet
+import { yardShown } from './yardHeld.js';
 
 /** The window's pages, in its tabs' order. */
 export const SHIPYARD_PAGES = Object.freeze(['ships', 'fleet', 'yard', 'refits', 'crew']);
@@ -113,6 +114,8 @@ export function createShipyardHost(deps) {
 
   /** Every ship of the player's as the Fleet reads her (its own sweep first), with her boat or stand-in. */
   function ships() {
+    // the home's record is the word: a ship of it lacking here is shown first
+    yardShown();
     const f = fleet();
     if (!f) return [];
     const rows = f.model().ships;
@@ -341,13 +344,16 @@ export function createShipyardHost(deps) {
       return said(true, SHIPYARD_TEXT.boughtParts(it.name), { uid: it.UID });
     }
     const uid = Number(a);
+    // the home's record is the word: a ship of it lacking here is hers to act on
+    yardShown();
     const rec = fleetShip(uid);
     if (!f || !rec) return said(false, 'No such ship of yours.');
     const s = ships().find((x) => x.row.uid === uid);
     if (!s) return said(false, 'No such ship of yours here.');
     const name = shipLabel(rec);
     if (verb === 'sell') {
-      const why = saleWhy(s);
+      // a ship the home sold is sold: the world moving while its answer was out keeps her here no longer
+      const why = yardSold.has(uid) ? null : saleWhy(s);
       if (why) return said(false, why);
       // through a home her cabin's decor half is the record's, paid into the account first. Its answer in, the sale is
       // asked again with it in hand (the world moved while it was out), and the cabin's words say what it paid
@@ -365,7 +371,7 @@ export function createShipyardHost(deps) {
       // let go first - its click would stand her again off the item the sale spends, a ship sold twice
       const c = csa();
       if (c?.state?.placing && c.state.placeItem?.UID === uid) c.StopPlacing?.();
-      if (s.at.where === 'here' && !csa()?.LayUpBoat?.(s.at.boat))
+      if (s.at.where === 'here' && !csa()?.LayUpBoat?.(s.at.boat) && !yardSold.has(uid))
         return said(false, "The ship couldn't be brought in to be sold.");
       if (s.at.where === 'packed') {
         const pack = deps.pack?.() ?? [];

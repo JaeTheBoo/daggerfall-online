@@ -46,7 +46,9 @@ fittings.
 the server's act, and her number is the home's. A ship it sold is refitted and sold back by its acts, priced off the
 server's record of her: her hull, her value and her refits. Only her hull's state is still the page's word, and it
 moves her worth by at most two fifths. A ship the record lacks is paid as the sea's gain. Mercantile is the home's
-for each ship bought or sold while it holds every skill.
+for each ship bought or sold while it holds every skill. The record is the word, and the page shows it
+(`yardShown`): each ship of it has her deed and her refits as the record holds them, at each answer and each time the
+yard looks. A sale the home made is carried out here, even if the world moved while its answer was out.
 
 ## Rules
 

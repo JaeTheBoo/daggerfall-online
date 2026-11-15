@@ -1169,5 +1169,68 @@
     "tests": [
       "test/server/homeguilds.test.js"
     ]
+  },
+  {
+    "name": "US-yard-buy-not-shown",
+    "file": "src/scenes/yardHeld.js",
+    "old": "  if (!r.ok) return { ok: false, text: r.text };\n  yardShown();\n  const s = yardShipsOf(entity)",
+    "new": "  if (!r.ok) return { ok: false, text: r.text };\n  const s = yardShipsOf(entity)",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-refit-not-shown",
+    "file": "src/scenes/yardHeld.js",
+    "old": "  yardShown();\n  // the home refitted her",
+    "new": "  // the home refitted her",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-refits-not-read",
+    "file": "src/scenes/yardHeld.js",
+    "old": "    setShipRefits(s.u, s.r ?? {});",
+    "new": "    void s;",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-refit-work-believed",
+    "file": "src/scenes/yardHeld.js",
+    "old": "  if (r.half && typeof r.half === 'object' && r.half.ok === false) return {",
+    "new": "  if (false) return {",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-yard-not-shown",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "    // the home's record is the word: a ship of it lacking here is shown first\n    yardShown();",
+    "new": "    // the home's record is the word: a ship of it lacking here is shown first",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-act-not-shown",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "    yardShown();\n    const rec = fleetShip(uid);",
+    "new": "    const rec = fleetShip(uid);",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-sold-checked-again",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "      const why = yardSold.has(uid) ? null : saleWhy(s);",
+    "new": "      const why = saleWhy(s);",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
   }
 ]
