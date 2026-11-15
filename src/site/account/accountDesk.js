@@ -177,3 +177,24 @@ export function drawCodes(doc, into, codes) {
 export function codesFileText(codes, name) {
   return [t('site.desk.codesFile', 'DFO Online recovery codes for {name}. Each code works once.', { name }), '', ...codes, ''].join('\n');
 }
+
+/**
+ * Discord's row under the linked services: linked and to whom, with its Unlink, or the button that begins linking.
+ * It is added below what `drawLinks` drew. @param {any} doc @param {any} into @param {any} link the service's answer
+ * @param {{ onLink: () => void, onUnlink: () => void }} act
+ */
+export function drawDiscordLink(doc, into, link, { onLink, onUnlink }) {
+  if (!link?.on) return 0;
+  const row = doc.createElement('li');
+  row.className = 'panel';
+  row.setAttribute('data-link', 'discord');
+  row.append(line(doc, 'span', t('site.desk.discord', 'Discord'), 'name'));
+  const button = line(doc, 'button', link.linked ? t('site.desk.unlink', 'Unlink') : t('site.desk.discordLink', 'Link Discord'), 'btn small');
+  button.setAttribute('type', 'button');
+  button.addEventListener('click', link.linked ? onUnlink : onLink);
+  if (link.linked) row.append(line(doc, 'span', link.linked.name ? t('site.desk.discordLinked', 'Linked as {name}', { name: link.linked.name }) : t('site.desk.linked', 'Linked'), 'state good'));
+  row.append(button);
+  for (const old of into.querySelectorAll('[data-link]')) old.remove();
+  into.append(row);
+  return 1;
+}

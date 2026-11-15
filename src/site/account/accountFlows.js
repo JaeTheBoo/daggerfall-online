@@ -3,7 +3,7 @@
 // sign out. Each flow asks the service, keeps or forgets the session, and answers what the page should show.
 import {
   openGuest, register, login, recover, logout, readAccount, startPasskey, finishPasskey, startPasskeyLogin, finishPasskeyLogin, lookDevice,
-  approveDevice,
+  approveDevice, startDevice, startDiscordLogin, pollDevice,
 } from './accountApi.js';
 import { makePasskey, usePasskey } from './passkeyBrowser.js';
 import { readSession, keepSession, forgetSession, adoptName } from './siteSession.js';
@@ -146,4 +146,48 @@ export async function deviceCode(via, storage, code, approve) {
   const mine = { ...via, secret: session.secret };
   const answer = approve ? await approveDevice(mine, String(code ?? '')) : await lookDevice(mine, String(code ?? ''));
   return answer.ok ? { ok: true, label: answer.data.label ?? null } : failed(answer);
+}
+
+/** Where this tab keeps the secret of the device code its trip to Discord will approve. */
+export const DISCORD_DEVICE_KEY = 'dagger.site.discord.device';
+/** Whether an address is Discord's own sign-in, the only place the Discord buttons may send a browser. @param {unknown} url */
+export const discordAddressOk = (url) => typeof url === 'string' && url.startsWith('https://discord.com/oauth2/authorize?');
+
+/**
+ * Begin signing in with Discord: a device code is asked for this page, its secret kept in the tab, and the address
+ * of the trip to Discord answered. @param {AccountIo} via @param {any} tab the tab's own storage @param {string|null} [label]
+ * @returns {Promise<{ ok: boolean, url?: string, error?: string }>}
+ */
+export async function beginDiscordSignIn(via, tab, label = null) {
+  const device = await startDevice(via, label);
+  if (!device.ok) return failed(device);
+  const trip = await startDiscordLogin(via, device.data.code);
+  if (!trip.ok) return failed(trip);
+  if (!discordAddressOk(trip.data.url)) return { ok: false, error: 'server' };
+  try {
+    tab?.setItem?.(DISCORD_DEVICE_KEY, device.data.device);
+  } catch {
+    return { ok: false, error: 'server' };
+  }
+  return { ok: true, url: trip.data.url };
+}
+
+/**
+ * Back from Discord: take the session the trip approved for this tab's device code.
+ * @param {AccountIo} via @param {any} storage @param {any} tab @returns {Promise<FlowAnswer>}
+ */
+export async function finishDiscordSignIn(via, storage, tab) {
+  let device = null;
+  try {
+    device = tab?.getItem?.(DISCORD_DEVICE_KEY) ?? null;
+    tab?.removeItem?.(DISCORD_DEVICE_KEY);
+  } catch {
+    device = null;
+  }
+  if (!device) return { ok: false, error: 'discord-failed' };
+  const answer = await pollDevice(via, device);
+  if (!answer.ok) return failed(answer);
+  if (!answer.data.secret) return { ok: false, error: 'discord-failed' };
+  keepSession(storage, answer.data);
+  return { ok: true, name: answer.data.name };
 }

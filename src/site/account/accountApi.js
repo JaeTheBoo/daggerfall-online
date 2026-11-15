@@ -7,7 +7,8 @@ import { provenGuest } from '../../net/admitProof.js';
 import {
   SITE_CONFIG_PATH, SESSION_CLOSE_PATH, DEVICE_LOOK_PATH, DEVICE_APPROVE_PATH, PASSKEYS_PATH, PASSKEY_ADD_START_PATH,
   PASSKEY_ADD_FINISH_PATH, PASSKEY_REMOVE_PATH, PASSKEY_LOGIN_START_PATH, PASSKEY_LOGIN_FINISH_PATH, STANDING_PATH, APPEAL_PATH, EXPORT_PATH,
-  DELETE_PATH, DELETE_CANCEL_PATH, BANNED_PATH,
+  DELETE_PATH, DELETE_CANCEL_PATH, BANNED_PATH, DISCORD_LINK_PATH, DISCORD_LINK_START_PATH, DISCORD_UNLINK_PATH, DISCORD_LOGIN_START_PATH,
+  DEVICE_START_PATH, DEVICE_POLL_PATH,
 } from '../../net/sitePaths.js';
 
 /**
@@ -98,3 +99,12 @@ export const exportData = (/** @type {AccountIo} */ via) => accountAsk(via, EXPO
 /** Ask for the account to be deleted, with its password or a guest's plain yes; and take the request back. */
 export const askDelete = (/** @type {AccountIo} */ via, /** @type {string} */ password) => accountAsk(via, DELETE_PATH, password ? { password } : { confirm: true });
 export const cancelDelete = (/** @type {AccountIo} */ via) => accountAsk(via, DELETE_CANCEL_PATH, {});
+
+/** The account's Discord link, the address that begins linking, and unlinking. */
+export const readDiscord = (/** @type {AccountIo} */ via) => accountAsk(via, DISCORD_LINK_PATH, {});
+export const startDiscordLink = (/** @type {AccountIo} */ via) => accountAsk(via, DISCORD_LINK_START_PATH, {});
+export const unlinkDiscord = (/** @type {AccountIo} */ via) => accountAsk(via, DISCORD_UNLINK_PATH, {});
+/** A device code for this page, the address that signs in with Discord for it, and the ask for its session. */
+export const startDevice = (/** @type {AccountIo} */ via, /** @type {string|null} */ label) => accountAsk(via, DEVICE_START_PATH, { label });
+export const startDiscordLogin = (/** @type {AccountIo} */ via, /** @type {string} */ code) => accountAsk(via, DISCORD_LOGIN_START_PATH, { code });
+export const pollDevice = (/** @type {AccountIo} */ via, /** @type {string} */ device) => accountAsk(via, DEVICE_POLL_PATH, { device });

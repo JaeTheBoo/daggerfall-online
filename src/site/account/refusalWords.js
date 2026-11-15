@@ -49,6 +49,10 @@ const REFUSALS = /** @type {Record<string, () => string>} */ ({
   'delete-off': () => t('site.account.deleteOff', 'Accounts cannot be deleted here right now. Write to support.'),
   'delete-guild': () => t('site.account.deleteGuild', 'You are the master of a guild with other members. Hand the guild to another member in the game first.'),
   'not-banned': () => t('site.account.notBanned', 'This account is not banned. Sign in.'),
+  'discord-off': () => t('site.account.discordOff', 'Discord is not available here right now.'),
+  'discord-failed': () => t('site.account.discordFailed', 'Discord did not finish. Try again.'),
+  'discord-taken': () => t('site.account.discordTaken', 'That Discord account is linked to another player.'),
+  'device-gone': () => t('site.account.discordFailed', 'Discord did not finish. Try again.'),
 });
 
 /** A ban as a sentence: its end where it has one, and its reason where one was given. @param {{ until?: number, reason?: string|null }} ban @param {string} locale */

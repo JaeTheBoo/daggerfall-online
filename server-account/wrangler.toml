@@ -395,6 +395,24 @@ PASSWORD_PEPPER_SEAL = "off"
 APPEALS = "off"
 APPEALS_DISCORD = "off"
 ACCOUNT_DELETE = "off"
+# Discord on the website (src/discordSite.js, src/discordClock.js), each "on" or anything else for off.
+# SITE_URL: the website's own address, where a browser is sent back after Discord and where cards link.
+# DISCORD_LINK: an account links a Discord account by Discord's own sign-in. It needs DISCORD_CLIENT_ID (the
+#   application's id, not a secret), the DISCORD_CLIENT_SECRET secret, and SITE_URL. The application's redirect is
+#   this service's address followed by /v1/discord/callback.
+# DISCORD_SIGN_IN: a linked account signs in with Discord. It needs DISCORD_LINK and DEVICE_SIGN_IN.
+# DISCORD_GUILD_ID and DISCORD_LINKED_ROLE: the server, and the role the bot gives a linked member (both ids).
+# DISCORD_NEWS and DISCORD_NEWS_CHANNEL: each release's news is posted to that channel, once.
+# DISCORD_EVENTS: the week's Reckoning is put on the server's calendar. It needs DISCORD_GUILD_ID.
+DISCORD_LINK = "off"
+DISCORD_SIGN_IN = "off"
+DISCORD_NEWS = "off"
+DISCORD_EVENTS = "off"
+# SITE_URL = "https://daggerfallonline.com"
+# DISCORD_CLIENT_ID = ""
+# DISCORD_GUILD_ID = ""
+# DISCORD_LINKED_ROLE = ""
+# DISCORD_NEWS_CHANNEL = ""
 # Passkeys belong to one site, so they stay off until both are set (src/passkeys.js): the site's domain, and the
 # origins it is served from, comma-separated.
 # PASSKEY_RP_ID = "daggerfallonline.com"

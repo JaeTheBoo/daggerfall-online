@@ -84,13 +84,13 @@ test('SITE-SECURITY the desk has tabs, and a device\'s code opens the security t
 
 test('SITE-SECURITY the service says what it has on, and asks its database nothing to say it', async () => {
   const off = await standService();
-  assert.deepEqual((await readSiteConfig(ioOf(off))).data, { passkeys: false, device: false, appeals: false, deletion: false });
+  assert.deepEqual((await readSiteConfig(ioOf(off))).data, { passkeys: false, device: false, appeals: false, deletion: false, discord: false, discordSignIn: false });
   const on = await standService(ALL_ON);
   const res = await on.fetch(`https://accounts.invalid${SITE_CONFIG_PATH}`);
   assert.equal(res.headers.get('cache-control'), `public, max-age=${SITE_CONFIG_KEPT_S}`);
-  assert.deepEqual(await res.json(), { passkeys: true, device: true, appeals: false, deletion: false });
+  assert.deepEqual(await res.json(), { passkeys: true, device: true, appeals: false, deletion: false, discord: false, discordSignIn: false });
   assert.equal((await on.call(SITE_CONFIG_PATH, {})).status, 405);
-  assert.deepEqual(siteConfig({ DEVICE_SIGN_IN: 'on', APPEALS: 'on' }), { passkeys: false, device: true, appeals: true, deletion: false });
+  assert.deepEqual(siteConfig({ DEVICE_SIGN_IN: 'on', APPEALS: 'on' }), { passkeys: false, device: true, appeals: true, deletion: false, discord: false, discordSignIn: false });
 });
 
 test('SITE-SECURITY the page offers only what the service has on and the browser can do', async () => {

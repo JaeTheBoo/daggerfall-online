@@ -5,17 +5,19 @@ import { startSite } from '../siteShell.js';
 import { accountWords } from '../words/accountPageWords.js';
 import { serviceBase } from '../siteApi.js';
 import { readSession } from '../account/siteSession.js';
-import { signIn, createAccount, recoverAccount, signOut, loadAccount, signInWithPasskey, addPasskey, deviceCode } from '../account/accountFlows.js';
+import {
+  signIn, createAccount, recoverAccount, signOut, loadAccount, signInWithPasskey, addPasskey, deviceCode, beginDiscordSignIn, finishDiscordSignIn, discordAddressOk,
+} from '../account/accountFlows.js';
 import {
   readCharacters, readSaves, deleteSave, changePassword, newRecoveryCodes, unlinkPatreon, readSiteConfig, readPasskeys, removePasskey, closeDevice,
-  readStanding, sendAppeal, bannedStanding, exportData, askDelete, cancelDelete,
+  readStanding, sendAppeal, bannedStanding, exportData, askDelete, cancelDelete, readDiscord, startDiscordLink, unlinkDiscord,
 } from '../account/accountApi.js';
 import { drawStanding, drawAppeal, deletionText, exportFileName } from '../account/deskPrivacy.js';
 import { passkeysHere } from '../account/passkeyBrowser.js';
 import { drawPasskeys, deviceForText, deviceCodeOfHash } from '../account/deskSecurity.js';
 import { refusalText } from '../account/refusalWords.js';
 import { deviceLabel, passwordProblem } from '../account/accountLaw.js';
-import { drawProfile, drawCharacters, drawDevices, drawSaves, drawLinks, drawCodes, codesFileText } from '../account/accountDesk.js';
+import { drawProfile, drawCharacters, drawDevices, drawSaves, drawLinks, drawCodes, codesFileText, drawDiscordLink } from '../account/accountDesk.js';
 
 /** The page's views, by the hash that asks for each. */
 export const ACCOUNT_VIEWS = Object.freeze(['sign-in', 'create', 'recover', 'codes', 'banned', 'desk']);
@@ -64,22 +66,23 @@ const fields = (form) => Object.fromEntries(form.querySelectorAll('[name]').map(
 /**
  * Wire the page. `via` is how the service is asked; `go` moves the address's hash; `saveFile` hands the player a
  * text file. Answers `refresh`, which draws the view the page should be on now.
- * `credentials` is the browser's own passkey door, or null where it has none.
- * @param {any} doc @param {{ via: import('../account/accountApi.js').AccountIo, storage: any, locale?: string, label?: string, hash?: () => string, go?: (hash: string) => void, copy?: (text: string) => any, saveFile?: (name: string, text: string) => void, credentials?: any }} env
+ * `credentials` is the browser's own passkey door, or null where it has none. `leaveTo` sends the browser to another
+ * site; `tab` is the tab's own storage.
+ * @param {any} doc @param {{ via: import('../account/accountApi.js').AccountIo, storage: any, locale?: string, label?: string, hash?: () => string, go?: (hash: string) => void, copy?: (text: string) => any, saveFile?: (name: string, text: string) => void, credentials?: any, leaveTo?: (url: string) => void, tab?: any }} env
  */
-export function mountAccount(doc, { via, storage, locale = 'en', label = 'Website', hash = () => '', go = () => {}, copy = () => {}, saveFile = () => {}, credentials = null }) {
+export function mountAccount(doc, { via, storage, locale = 'en', label = 'Website', hash = () => '', go = () => {}, copy = () => {}, saveFile = () => {}, credentials = null, leaveTo = () => {}, tab = null }) {
   const words = accountWords();
   let codesFor = '';
   let shownCodes = /** @type {string[]} */ ([]);
   /** What the service has on. Until it answers, nothing optional is offered. */
-  let features = { passkeys: false, device: false, appeals: false, deletion: false };
+  let features = { passkeys: false, device: false, appeals: false, deletion: false, discord: false, discordSignIn: false };
   /** The username and password a banned account just proved, held in memory alone, for its appeal. */
   let banned = /** @type {{ handle: string, password: string }|null} */ (null);
   const mine = () => ({ ...via, secret: readSession(storage)?.secret ?? null });
 
   /** Show the parts of the page that belong to a feature the service has on, and this browser can use. */
   const showFeatures = () => {
-    const on = /** @type {Record<string, boolean>} */ ({ passkeys: features.passkeys && !!credentials, device: features.device, deletion: features.deletion });
+    const on = /** @type {Record<string, boolean>} */ ({ passkeys: features.passkeys && !!credentials, device: features.device, deletion: features.deletion, discordSignIn: features.discordSignIn });
     for (const part of doc.querySelectorAll('[data-feature]')) part.hidden = !on[part.getAttribute('data-feature')];
   };
 
@@ -169,6 +172,21 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
       return drawDesk();
     });
     for (const section of doc.querySelectorAll('[data-for]')) section.hidden = section.getAttribute('data-for') !== (registered ? 'linked' : 'guest');
+    if (features.discord) {
+      const link = await readDiscord(withSecret);
+      drawDiscordLink(doc, doc.getElementById('desk-links'), link.ok ? link.data : null, {
+        onLink: async () => {
+          const trip = await startDiscordLink(withSecret);
+          if (!trip.ok || !discordAddressOk(trip.data.url)) return say('said-desk', refusalText(trip.ok ? 'server' : trip, locale), 'bad');
+          return leaveTo(trip.data.url);
+        },
+        onUnlink: async () => {
+          const gone = await unlinkDiscord(withSecret);
+          if (!gone.ok) return say('said-desk', refusalText(gone, locale), 'bad');
+          return drawDesk();
+        },
+      });
+    }
     const standing = await readStanding(withSecret);
     drawPrivacy(standing.ok ? standing.data : null);
     if (features.passkeys && credentials) {
@@ -312,6 +330,12 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
     say('said-device', words.deviceApproved, 'good');
     return drawDesk();
   });
+  doc.getElementById('sign-in-discord')?.addEventListener('click', async () => {
+    say('said-sign-in', words.busy);
+    const trip = await beginDiscordSignIn(via, tab, label);
+    if (!trip.ok) return say('said-sign-in', refusalText(trip, locale), 'bad');
+    return leaveTo(String(trip.url));
+  });
   doc.getElementById('sign-in-passkey')?.addEventListener('click', async () => {
     say('said-sign-in', words.busy);
     const answer = await signInWithPasskey(via, storage, credentials, label);
@@ -337,11 +361,28 @@ export function mountAccount(doc, { via, storage, locale = 'en', label = 'Websit
   /** Ask the service what it has on, once, and show what that adds. A service that does not answer adds nothing. */
   const learn = async () => {
     const said = await readSiteConfig(via);
-    if (said.ok) features = { passkeys: said.data.passkeys === true, device: said.data.device === true, appeals: said.data.appeals === true, deletion: said.data.deletion === true };
+    const on = said.ok ? said.data : {};
+    if (said.ok) features = { passkeys: on.passkeys === true, device: on.device === true, appeals: on.appeals === true, deletion: on.deletion === true, discord: on.discord === true, discordSignIn: on.discordSignIn === true };
     showFeatures();
     return features;
   };
-  return { refresh, learn };
+  /**
+   * Back from Discord: the address says what came of the trip. A sign-in takes its session; a link says so on the
+   * desk; anything else is said as the refusal it is. @param {string|null} word
+   */
+  const fromDiscord = async (word) => {
+    if (!word) return undefined;
+    if (word === 'signed') {
+      const answer = await finishDiscordSignIn(via, storage, tab);
+      if (!answer.ok) return say('said-sign-in', refusalText(answer, locale), 'bad');
+      go('');
+      return refresh();
+    }
+    if (word === 'linked') return say('said-desk', words.discordLinked, 'good');
+    const refused = word === 'banned' ? 'banned' : word === 'taken' ? 'discord-taken' : 'discord-failed';
+    return say(readSession(storage) ? 'said-desk' : 'said-sign-in', refusalText(refused, locale), 'bad');
+  };
+  return { refresh, learn, fromDiscord };
 }
 
 if (typeof document !== 'undefined') {
@@ -354,6 +395,8 @@ if (typeof document !== 'undefined') {
       locale,
       label: deviceLabel(navigator),
       credentials: passkeysHere(window) ? navigator.credentials : null,
+      leaveTo: (url) => location.assign(url),
+      tab: window.sessionStorage,
       hash: () => location.hash,
       go: (next) => window.history.replaceState(null, '', next ? `#${next}` : location.pathname + location.search),
       copy: (text) => navigator.clipboard?.writeText(text),
@@ -369,6 +412,16 @@ if (typeof document !== 'undefined') {
     // a sign-in or sign-out in the game or another tab moves this page too
     window.addEventListener('storage', () => page.refresh());
     page.refresh();
-    page.learn().then(() => page.refresh());
+    const asked = new URLSearchParams(location.search);
+    const word = asked.get('discord');
+    if (word) {
+      asked.delete('discord');
+      const rest = asked.toString();
+      window.history.replaceState(null, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`);
+    }
+    page.learn().then(async () => {
+      await page.refresh();
+      await page.fromDiscord(word);
+    });
   });
 }

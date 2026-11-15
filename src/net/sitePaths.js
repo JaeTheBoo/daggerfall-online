@@ -35,3 +35,10 @@ export const DELETE_PATH = '/v1/account/delete';
 export const DELETE_CANCEL_PATH = '/v1/account/delete/cancel';
 /** A banned account, which is given no session, proves its password here to read its standing and to appeal. */
 export const BANNED_PATH = '/v1/auth/banned';
+
+/** Discord: the account's link, the trip to Discord and back, and signing in with the link. */
+export const DISCORD_LINK_PATH = '/v1/discord/link';
+export const DISCORD_LINK_START_PATH = '/v1/discord/link/start';
+export const DISCORD_UNLINK_PATH = '/v1/discord/unlink';
+export const DISCORD_CALLBACK_PATH = '/v1/discord/callback';
+export const DISCORD_LOGIN_START_PATH = '/v1/discord/login/start';

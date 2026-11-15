@@ -4,7 +4,8 @@
 import {
   SITE_NEWS_PATH, SITE_STATUS_PATH, SITE_CONFIG_PATH, PROOF_PATH, DEVICE_START_PATH, DEVICE_POLL_PATH, DEVICE_LOOK_PATH, DEVICE_APPROVE_PATH,
   PASSKEY_LOGIN_START_PATH, PASSKEY_LOGIN_FINISH_PATH, PASSKEYS_PATH, PASSKEY_ADD_START_PATH, PASSKEY_ADD_FINISH_PATH,
-  PASSKEY_REMOVE_PATH, SESSION_CLOSE_PATH, STANDING_PATH, APPEAL_PATH, EXPORT_PATH, DELETE_PATH, DELETE_CANCEL_PATH, BANNED_PATH,
+  PASSKEY_REMOVE_PATH, SESSION_CLOSE_PATH, STANDING_PATH, APPEAL_PATH, EXPORT_PATH, DELETE_PATH, DELETE_CANCEL_PATH, BANNED_PATH, DISCORD_LINK_PATH, DISCORD_LINK_START_PATH,
+  DISCORD_UNLINK_PATH, DISCORD_CALLBACK_PATH, DISCORD_LOGIN_START_PATH,
 } from '../../src/net/sitePaths.js';
 import { overRate, overAccountRate } from './accounts.js';
 import { siteFeedDoor, siteStatusMinute, sweepSiteStatus } from './siteFeeds.js';
@@ -15,11 +16,13 @@ import { sealUnsealedRows, currentPepperKid, usePeppers } from './passwordPepper
 import { standingOf, fileAppeal, tellAppeals, appealsOn, bannedDoor } from './appeals.js';
 import { exportAccount } from './accountExport.js';
 import { requestErase, cancelErase, eraseStep, eraseOn } from './accountErase.js';
+import { discordLinkOf, discordLinkStart, discordLoginStart, discordCallback, discordUnlink, discordLinkOn, discordSignInOn } from './discordSite.js';
+import { discordNewsStep, discordEventsStep, sweepDiscordEvents, discordEventsOn } from './discordClock.js';
 
 /** What a refusal word answers as; a word not here is a 400. */
 export const SITE_STATUS = Object.freeze({
   rate: 429, 'bad-login': 401, 'bad-passkey': 401, banned: 403, 'passkeys-off': 404, 'device-off': 404, 'device-code': 404, 'device-gone': 410,
-  'not-found': 404, method: 405, 'appeals-off': 404, 'delete-off': 404, 'appeal-none': 409, 'appeal-open': 409, 'appeal-answered': 409, 'delete-guild': 409, 'not-banned': 409,
+  'not-found': 404, method: 405, 'appeals-off': 404, 'delete-off': 404, 'appeal-none': 409, 'appeal-open': 409, 'appeal-answered': 409, 'delete-guild': 409, 'not-banned': 409, 'discord-off': 404,
   server: 500,
 });
 
@@ -37,13 +40,14 @@ export const SITE_CONFIG_KEPT_S = 300;
  * configuration alone: it asks the database nothing. @param {any} env
  */
 export function siteConfig(env) {
-  return { passkeys: !!passkeySite(env), device: deviceOn(env), appeals: appealsOn(env), deletion: eraseOn(env) };
+  return { passkeys: !!passkeySite(env), device: deviceOn(env), appeals: appealsOn(env), deletion: eraseOn(env), discord: discordLinkOn(env), discordSignIn: discordSignInOn(env) };
 }
 
-/** @typedef {{ body?: any, maxAge?: number, error?: string, status?: number, said?: any }} SiteAnswer */
+/** @typedef {{ body?: any, maxAge?: number, error?: string, status?: number, said?: any, redirect?: string }} SiteAnswer */
 
 /** An answer of a module's, as the door's: a refusal with its status, or a body nobody keeps. @param {any} said @returns {SiteAnswer} */
 function answered(said) {
+  if (said && typeof said.redirect === 'string') return { redirect: said.redirect };
   if (said && typeof said.error === 'string') {
     return { error: said.error, status: SITE_STATUS[/** @type {keyof typeof SITE_STATUS} */ (said.error)] ?? 400, said };
   }
@@ -53,11 +57,17 @@ function answered(said) {
 /**
  * A DOOR THAT TAKES NO SESSION. Answers `{ body, maxAge }` (`maxAge` the seconds a browser may keep it, 0 for
  * never), or `{ error, status, said }`. A door that writes is counted in the database, one bucket an address.
- * @param {any} ctx @param {any} env @param {string} path @param {{ method: string, address: string, body?: any }} req
+ * `query` is the address's own, and `origin` the service's, for the door a browser is sent back to.
+ * @param {any} ctx @param {any} env @param {string} path @param {{ method: string, address: string, body?: any, query?: Record<string, string>, origin?: string }} req
  * @returns {Promise<SiteAnswer>}
  */
 export async function siteOpenDoor(ctx, env, path, req) {
   if (path === SITE_NEWS_PATH || path === SITE_STATUS_PATH) return siteFeedDoor(ctx, env, path, req);
+  if (path === DISCORD_CALLBACK_PATH) {
+    if (req.method !== 'GET') return answered({ error: 'method' });
+    if (overAccountRate(`site:${path}:${req.address}`, ctx.nowS, SITE_ASKS_MAX, 60)) return answered({ error: 'rate' });
+    return answered(await discordCallback(ctx, env, req.query ?? {}, req.origin ?? ''));
+  }
   if (path === SITE_CONFIG_PATH) return req.method === 'GET' ? { body: siteConfig(env), maxAge: SITE_CONFIG_KEPT_S } : answered({ error: 'method' });
   if (req.method !== 'POST') return answered({ error: 'method' });
   const body = req.body ?? {};
@@ -71,12 +81,13 @@ export async function siteOpenDoor(ctx, env, path, req) {
   if (path === PASSKEY_LOGIN_START_PATH) return answered(await passkeyLoginStart(ctx, env));
   if (path === PASSKEY_LOGIN_FINISH_PATH) return answered(await passkeyLoginFinish(ctx, env, body));
   if (path === BANNED_PATH) return answered(await bannedDoor(ctx, env, body));
+  if (path === DISCORD_LOGIN_START_PATH) return answered(await discordLoginStart(ctx, env, body, req.origin ?? ''));
   return answered({ error: 'not-found' });
 }
 
 /**
  * A DOOR BEHIND A SESSION, asked once the service knows who is asking and has let them past its gates.
- * @param {any} ctx @param {any} env @param {string} path @param {{ method: string, who: { player: any, session: any }, body: any }} req
+ * @param {any} ctx @param {any} env @param {string} path @param {{ method: string, who: { player: any, session: any }, body: any, origin?: string }} req
  * @returns {Promise<SiteAnswer>}
  */
 export async function siteSessionDoor(ctx, env, path, req) {
@@ -92,6 +103,9 @@ export async function siteSessionDoor(ctx, env, path, req) {
     if (await overRate(ctx, `devc:${player.id}`, DEVICE_TRIES_MAX, DEVICE_TRIES_WINDOW_S)) return answered({ error: 'rate' });
     return answered(path === DEVICE_LOOK_PATH ? await deviceLook(ctx, body) : await deviceApprove(ctx, player, body));
   }
+  if (path === DISCORD_LINK_PATH) return answered(await discordLinkOf(ctx, env, player));
+  if (path === DISCORD_LINK_START_PATH) return answered(await discordLinkStart(ctx, env, player, req.origin ?? ''));
+  if (path === DISCORD_UNLINK_PATH) return answered(await discordUnlink(ctx, env, player));
   if (path === STANDING_PATH) return answered(await standingOf(ctx, env, player));
   if (path === APPEAL_PATH) return answered(await fileAppeal(ctx, env, player, body));
   if (path === EXPORT_PATH) return answered(await exportAccount(ctx, player));
@@ -155,6 +169,9 @@ export async function siteTick(ctx, env, page) {
     if (proofOn(env)) parts.push(() => sweepProofs(ctx.db, ctx.nowS, page));
     if (passkeySite(env)) parts.push(() => sweepPasskeyChallenges(ctx.db, ctx.nowS, page));
     if (deviceOn(env)) parts.push(() => sweepDeviceCodes(ctx.db, ctx.nowS, page));
+    // the bot's hour: the news the channel has not heard, and the week's event on the server's calendar
+    parts.push(() => discordNewsStep(ctx, env), () => discordEventsStep(ctx, env));
+    if (discordEventsOn(env)) parts.push(() => sweepDiscordEvents(ctx.db, ctx.nowS, page));
     parts.push(async () => {
       swept = ctx.nowS;
       return 0;

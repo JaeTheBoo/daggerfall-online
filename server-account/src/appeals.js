@@ -7,6 +7,7 @@ import { verifyPassword } from './passwordPepper.js';
 import { modAct } from './safety.js';
 import { isBanned, bannedUntil, HISTORY_MAX } from './sanctions.js';
 import { sendCard, md } from './discord.js';
+import { siteUrl } from './discordSite.js';
 import { visibleText } from '../../src/net/wire.js';
 
 /** An appeal's fewest and most characters. */
@@ -193,11 +194,12 @@ export async function staffAppeals(ctx, env, path, body, who, audit) {
 }
 
 /** An appeal as the moderators' channel reads it: who, against what, and where to answer. No word of the appeal's own. */
-export function appealCard(/** @type {any} */ row) {
+export function appealCard(/** @type {any} */ row, /** @type {string|null} */ site = null) {
   return {
     embeds: [
       {
         title: 'Appeal',
+        ...(site ? { url: `${site}/staff/#/appeals` } : {}),
         description: `**${md(displayName(row))}** appealed a ${row.kind}. Read and answer it in the staff panel, under Appeals.`,
         timestamp: new Date(row.created_at * 1000).toISOString(),
       },
@@ -218,7 +220,7 @@ export async function tellAppeals(ctx, env, fetchFn = (url, init) => globalThis.
       ?.results ?? [];
   let told = 0;
   for (const row of rows) {
-    const sent = await sendCard(env, fetchFn, appealCard(row), null, { nonce: `appeal-${row.id}`.slice(0, 25) });
+    const sent = await sendCard(env, fetchFn, appealCard(row, siteUrl(env)), null, { nonce: `appeal-${row.id}`.slice(0, 25) });
     if ('down' in sent) break;
     await ctx.db.prepare('UPDATE appeals SET told = 1 WHERE id = ?').bind(row.id).run();
     told += 1;

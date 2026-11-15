@@ -4,6 +4,7 @@
 // the device, which has been asking, is handed a session of its own. No password is typed on the device.
 import { openSession, displayName, accountKind } from './accounts.js';
 import { toBase64Url } from './siteKeys.js';
+import { isBanned } from './sanctions.js';
 
 /** How long a code is good for, and how often a device may ask after it, seconds. */
 export const DEVICE_TTL_S = 600;
@@ -67,6 +68,7 @@ export async function devicePoll(ctx, body) {
   if (!taken?.meta?.changes) return { error: 'device-gone' };
   const player = await ctx.db.prepare('SELECT * FROM players WHERE id = ?').bind(row.player_id).first();
   if (!player) return { error: 'device-gone' };
+  if (isBanned(player, ctx.nowS)) return { error: 'banned', until: player.banned_until, reason: player.ban_reason ?? null };
   const session = await openSession(ctx, player.id, row.label);
   return { id: player.id, name: displayName(player), kind: accountKind(player), ...session };
 }

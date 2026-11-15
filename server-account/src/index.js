@@ -1007,7 +1007,8 @@ const service = {
       if (SITE_OPEN_ROUTES.has(path)) {
         const sent = request.method === 'POST' ? await readBody(request, SITE_BIG_ROUTES.has(path) ? SITE_BODY_MAX : MAX_BODY_BYTES) : {};
         if (!sent) return no('body', 400, origin);
-        const said = await siteOpenDoor(ctx, env, path, { method: request.method, address: request.headers.get('cf-connecting-ip') || 'unknown', body: sent });
+        const said = await siteOpenDoor(ctx, env, path, { method: request.method, address: request.headers.get('cf-connecting-ip') || 'unknown', body: sent, query: Object.fromEntries(url.searchParams), origin: url.origin });
+        if (said.redirect) return new Response(null, { status: 302, headers: { location: said.redirect, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
         if (said.error) return json(said.said ?? { error: said.error }, said.status, origin);
         if (!said.maxAge) return json(said.body, 200, origin);
         return new Response(JSON.stringify(said.body), {
@@ -1211,7 +1212,7 @@ const service = {
       // The website's doors a banned account still opens: its standing, its appeal, a copy of its data, its deletion (site.js)
       if (SITE_BANNED_ROUTES.has(path)) {
         if (overAccountRate(who.player.id, nowS, ACCOUNT_MAX, ACCOUNT_WINDOW_S)) return no('rate', 429, origin);
-        const said = await siteSessionDoor(ctx, env, path, { method: request.method, who, body });
+        const said = await siteSessionDoor(ctx, env, path, { method: request.method, who, body, origin: url.origin });
         return said.error ? json(said.said ?? { error: said.error }, said.status, origin) : json(said.body, 200, origin);
       }
       if (isBanned(who.player, nowS) && path !== '/v1/auth/logout') return json(bannedAnswer(who.player), 403, origin);
@@ -1258,7 +1259,7 @@ const service = {
 
       // The website's doors behind a session (site.js)
       if (SITE_SESSION_ROUTES.has(path)) {
-        const said = await siteSessionDoor(ctx, env, path, { method: request.method, who, body });
+        const said = await siteSessionDoor(ctx, env, path, { method: request.method, who, body, origin: url.origin });
         return said.error ? json(said.said ?? { error: said.error }, said.status, origin) : json(said.body, 200, origin);
       }
 

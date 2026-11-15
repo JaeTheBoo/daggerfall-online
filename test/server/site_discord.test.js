@@ -1,0 +1,220 @@
+// Discord on the website: an account linked by Discord's own sign-in, a sign-in with that link through a device
+// code, the linked member's role, each release's news, and the week's event - with Discord itself a stand-in.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { standService } from '../accountDb.mjs';
+import {
+  discordLinkOn, discordSignInOn, linkedRoleOn, siteUrl, mintState, readState, discordCallback, setLinkedRole, DISCORD_AUTHORIZE, DISCORD_STATE_S, DISCORD_RESULTS,
+} from '../../server-account/src/discordSite.js';
+import { discordNewsStep, discordEventsStep, reckoningEvent, newsPost, sweepDiscordEvents, discordNewsOn, discordEventsOn, NEWS_A_STEP, NEWS_TEXT_MAX, EVENT_AHEAD_S } from '../../server-account/src/discordClock.js';
+import { appealCard } from '../../server-account/src/appeals.js';
+import {
+  DISCORD_LINK_PATH, DISCORD_LINK_START_PATH, DISCORD_UNLINK_PATH, DISCORD_CALLBACK_PATH, DISCORD_LOGIN_START_PATH, DEVICE_START_PATH, DEVICE_POLL_PATH, SITE_CONFIG_PATH,
+} from '../../src/net/sitePaths.js';
+import { seatWeekOf, seatWeekStartMs, SEAT_RECKONING_MS } from '../../src/net/townSeatLaw.js';
+import { runCron, CRON_SITE } from '../../server-account/src/cron.js';
+import { _resetSiteClockForTests } from '../../server-account/src/site.js';
+
+const { subtle } = globalThis.crypto;
+const ON = { DISCORD_LINK: 'on', DISCORD_CLIENT_ID: '112233445566778899', DISCORD_CLIENT_SECRET: 'secret', SITE_URL: 'https://site.example' };
+const ROLES = { DISCORD_GUILD_ID: '900000000000000001', DISCORD_LINKED_ROLE: '900000000000000002', DISCORD_BOT_TOKEN: 'bot-token' };
+const ORIGIN = 'https://accounts.invalid';
+const nowS = () => Math.floor(Date.now() / 1000);
+
+/** Discord, standing in: a code names a user, and every call to its API is kept. */
+function discordFake(users = {}) {
+  const calls = [];
+  const fetchFn = async (url, init = {}) => {
+    calls.push([init.method ?? 'GET', String(url), init.body ?? null, init.headers ?? {}]);
+    if (String(url).endsWith('/oauth2/token')) {
+      const code = new URLSearchParams(init.body).get('code');
+      return users[code] ? Response.json({ access_token: `at-${code}` }) : new Response('{}', { status: 400 });
+    }
+    if (String(url).endsWith('/users/@me')) return Response.json(users[init.headers.authorization.slice('Bearer at-'.length)]);
+    if (/\/roles\//.test(String(url))) return new Response(null, { status: 204 });
+    if (/\/scheduled-events$/.test(String(url))) return Response.json({ id: '555000111' });
+    if (/\/messages$/.test(String(url))) return Response.json({ id: '777000111' });
+    return new Response('{}', { status: 404 });
+  };
+  return { calls, fetchFn };
+}
+const ctxOf = (stood, at = nowS()) => ({ db: stood.env.DB, nowS: at, subtle, rand: (bytes) => globalThis.crypto.getRandomValues(bytes) });
+const stateOf = (url) => new URL(url).searchParams.get('state');
+
+test('DISCORD off, nothing is offered and no door answers', async () => {
+  const stood = await standService();
+  const who = await stood.registered('Offline');
+  assert.equal(discordLinkOn({}), false);
+  assert.equal(discordLinkOn({ ...ON, SITE_URL: 'http://plain.example' }), false, 'the site\'s address is https');
+  assert.equal(discordLinkOn({ ...ON, DISCORD_CLIENT_SECRET: '' }), false);
+  assert.equal(discordSignInOn({ ...ON, DISCORD_SIGN_IN: 'on' }), false, 'signing in needs the device code too');
+  assert.equal(linkedRoleOn({ DISCORD_GUILD_ID: '1' }), false);
+  assert.equal(siteUrl({ SITE_URL: 'https://site.example/' }), 'https://site.example');
+  assert.deepEqual((await stood.call(DISCORD_LINK_PATH, {}, who.secret)).body, { on: false, signIn: false, linked: null });
+  assert.deepEqual(await stood.call(DISCORD_LINK_START_PATH, {}, who.secret), { status: 404, body: { error: 'discord-off' } });
+  assert.equal((await stood.call(DISCORD_LOGIN_START_PATH, { code: 'ABCD-EFGH' })).status, 404);
+  assert.equal((await stood.fetch(`${ORIGIN}${DISCORD_CALLBACK_PATH}?code=x&state=y`)).status, 404);
+  const config = await (await stood.fetch(`${ORIGIN}${SITE_CONFIG_PATH}`)).json();
+  assert.deepEqual([config.discord, config.discordSignIn], [false, false]);
+});
+
+test('DISCORD a state is the service\'s own, for one trip, for a while', async () => {
+  const stood = await standService(ON);
+  const ctx = ctxOf(stood, 1_800_000_000);
+  const state = await mintState(ctx, stood.env, { kind: 'link', player: 'p1' });
+  assert.deepEqual(await readState(ctx, stood.env, state), { kind: 'link', player: 'p1', until: 1_800_000_000 + DISCORD_STATE_S });
+  assert.equal(await readState({ ...ctx, nowS: ctx.nowS + DISCORD_STATE_S }, stood.env, state), null, 'lapsed');
+  const [said, mark] = state.split('.');
+  assert.equal(await readState(ctx, stood.env, `${said}x.${mark}`), null, 'changed');
+  assert.equal(await readState(ctx, stood.env, `${said}.${mark}.more`), null);
+  assert.equal(await readState(ctx, stood.env, 7), null);
+  const other = await standService(ON);
+  assert.equal(await readState(ctxOf(other, 1_800_000_000), other.env, state), null, 'another service\'s key');
+});
+
+test('DISCORD an account is linked by a trip to Discord, given its role, and unlinked', async () => {
+  const stood = await standService({ ...ON, ...ROLES });
+  const who = await stood.registered('Linker');
+  const started = (await stood.call(DISCORD_LINK_START_PATH, {}, who.secret)).body;
+  const url = new URL(started.url);
+  assert.equal(`${url.origin}${url.pathname}`, DISCORD_AUTHORIZE);
+  assert.deepEqual([url.searchParams.get('client_id'), url.searchParams.get('scope'), url.searchParams.get('redirect_uri')], [ON.DISCORD_CLIENT_ID, 'identify', `${ORIGIN}${DISCORD_CALLBACK_PATH}`]);
+  assert.equal(started.url.includes(ON.DISCORD_CLIENT_SECRET), false);
+
+  const discord = discordFake({ good: { id: '424242424242', username: 'linker_d', global_name: 'Linker D' } });
+  const ctx = ctxOf(stood);
+  const back = await discordCallback(ctx, stood.env, { code: 'good', state: stateOf(started.url) }, ORIGIN, discord.fetchFn);
+  assert.deepEqual(back, { redirect: 'https://site.example/account/?discord=linked#overview' });
+  const token = discord.calls.find(([, at]) => at.endsWith('/oauth2/token'));
+  assert.equal(new URLSearchParams(token[2]).get('client_secret'), 'secret');
+  const role = discord.calls.find(([, at]) => at.includes('/roles/'));
+  assert.deepEqual([role[0], role[1].endsWith(`/guilds/${ROLES.DISCORD_GUILD_ID}/members/424242424242/roles/${ROLES.DISCORD_LINKED_ROLE}`), role[3].authorization], ['PUT', true, 'Bot bot-token']);
+  const link = (await stood.call(DISCORD_LINK_PATH, {}, who.secret)).body;
+  assert.deepEqual([link.on, link.linked.name], [true, 'Linker D']);
+  assert.deepEqual(Object.keys(stood.env.DB._raw.prepare('SELECT discord_id, discord_name FROM discord_links').get()), ['discord_id', 'discord_name']);
+
+  for (const [query, why] of [[{ code: 'good', state: 'x.y' }, 'a state that is not the service\'s'], [{ code: 'nope', state: stateOf(started.url) }, 'a code Discord refuses'], [{ state: stateOf(started.url) }, 'no code']])
+    assert.deepEqual(await discordCallback(ctx, stood.env, query, ORIGIN, discord.fetchFn), { redirect: 'https://site.example/account/?discord=failed#overview' }, why);
+  for (const word of ['linked', 'failed']) assert.ok(DISCORD_RESULTS.includes(word));
+});
+
+test('DISCORD a Discord account another player holds is not taken, and the asker keeps its own link', async () => {
+  const stood = await standService(ON);
+  const first = await stood.registered('Holder');
+  const second = await stood.registered('Asker');
+  const discord = discordFake({ one: { id: '111111111111', username: 'one' }, two: { id: '222222222222', username: 'two' } });
+  const ctx = ctxOf(stood);
+  const trip = async (who, code) => discordCallback(ctx, stood.env, { code, state: await mintState(ctx, stood.env, { kind: 'link', player: who.id }) }, ORIGIN, discord.fetchFn);
+  assert.match((await trip(first, 'one')).redirect, /discord=linked/);
+  assert.match((await trip(second, 'two')).redirect, /discord=linked/);
+  assert.match((await trip(second, 'one')).redirect, /discord=taken/);
+  const rows = stood.env.DB._raw.prepare('SELECT discord_id, player_id FROM discord_links ORDER BY discord_id').all();
+  assert.deepEqual(rows.map((row) => [row.discord_id, row.player_id]), [['111111111111', first.id], ['222222222222', second.id]]);
+  const three = discordFake({ three: { id: '333333333333', username: 'three' } });
+  assert.match((await discordCallback(ctx, stood.env, { code: 'three', state: await mintState(ctx, stood.env, { kind: 'link', player: second.id }) }, ORIGIN, three.fetchFn)).redirect, /discord=linked/);
+  assert.equal(stood.env.DB._raw.prepare('SELECT discord_id FROM discord_links WHERE player_id = ?').get(second.id).discord_id, '333333333333', 'linking another Discord account moves the link');
+  assert.deepEqual((await stood.call(DISCORD_UNLINK_PATH, {}, second.secret)).body.unlinked, 1);
+  assert.deepEqual((await stood.call(DISCORD_UNLINK_PATH, {}, second.secret)).body, { unlinked: 0 });
+});
+
+test('DISCORD a linked account signs in with Discord: the trip approves a device code, and the page takes its session', async () => {
+  const stood = await standService({ ...ON, DISCORD_SIGN_IN: 'on', DEVICE_SIGN_IN: 'on' });
+  const who = await stood.registered('Signer');
+  stood.env.DB._raw.prepare("INSERT INTO discord_links (discord_id, player_id, discord_name, linked_at) VALUES ('565656565656', ?, 'signer_d', 1)").run(who.id);
+  const discord = discordFake({ mine: { id: '565656565656', username: 'signer_d' }, stranger: { id: '999999999999', username: 'nobody' } });
+  const ctx = ctxOf(stood);
+  const config = await (await stood.fetch(`${ORIGIN}${SITE_CONFIG_PATH}`)).json();
+  assert.deepEqual([config.discord, config.discordSignIn], [true, true]);
+
+  const device = (await stood.call(DEVICE_START_PATH, { label: 'Website' })).body;
+  assert.equal((await stood.call(DISCORD_LOGIN_START_PATH, { code: 'nope' })).status, 404);
+  const started = (await stood.call(DISCORD_LOGIN_START_PATH, { code: device.code })).body;
+  assert.match(started.url, /^https:\/\/discord\.com\/oauth2\/authorize\?/);
+  assert.deepEqual(await discordCallback(ctx, stood.env, { code: 'stranger', state: stateOf(started.url) }, ORIGIN, discord.fetchFn), { redirect: 'https://site.example/account/?discord=failed#sign-in' }, 'a Discord account no player linked');
+  assert.deepEqual((await stood.call(DEVICE_POLL_PATH, { device: device.device })).body, { pending: true });
+  assert.deepEqual(await discordCallback(ctx, stood.env, { code: 'mine', state: stateOf(started.url) }, ORIGIN, discord.fetchFn), { redirect: 'https://site.example/account/?discord=signed#sign-in' });
+  const session = (await stood.call(DEVICE_POLL_PATH, { device: device.device })).body;
+  assert.deepEqual([session.id, session.kind], [who.id, 'linked']);
+  assert.equal((await stood.call('/v1/auth/session', {}, session.secret)).status, 200);
+  assert.match((await discordCallback(ctx, stood.env, { code: 'mine', state: stateOf(started.url) }, ORIGIN, discord.fetchFn)).redirect, /discord=failed/, 'a code is approved once');
+
+  stood.env.DB._raw.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(nowS() + 3600, who.id);
+  const again = (await stood.call(DEVICE_START_PATH, {})).body;
+  const next = (await stood.call(DISCORD_LOGIN_START_PATH, { code: again.code })).body;
+  assert.match((await discordCallback(ctx, stood.env, { code: 'mine', state: stateOf(next.url) }, ORIGIN, discord.fetchFn)).redirect, /discord=banned#sign-in$/);
+  assert.deepEqual((await stood.call(DEVICE_POLL_PATH, { device: again.device })).body, { pending: true }, 'a banned account is approved nothing');
+});
+
+test('DISCORD the service sends the browser back with a redirect, and a member off the server is no failure', async () => {
+  const stood = await standService(ON);
+  const res = await stood.fetch(`${ORIGIN}${DISCORD_CALLBACK_PATH}?code=x&state=bad`, { redirect: 'manual' });
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get('location'), 'https://site.example/account/?discord=failed#overview');
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+  assert.equal((await stood.fetch(`${ORIGIN}${DISCORD_CALLBACK_PATH}`, { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } })).status, 405);
+  const gone = async () => new Response(null, { status: 404 });
+  assert.equal(await setLinkedRole({ ...ROLES }, gone, '1', true), false);
+  assert.equal(await setLinkedRole({}, gone, '1', true), false);
+});
+
+test('DISCORD each release\'s news is posted once, a few a step', async () => {
+  const env = { DISCORD_NEWS: 'on', DISCORD_NEWS_CHANNEL: '800000000000000001', DISCORD_BOT_TOKEN: 'bot-token', SITE_URL: 'https://site.example' };
+  const stood = await standService(env);
+  const raw = stood.env.DB._raw;
+  assert.equal(discordNewsOn(env), true);
+  assert.equal(discordNewsOn({ ...env, DISCORD_NEWS: 'off' }), false);
+  for (let i = 0; i < NEWS_A_STEP + 1; i++) raw.prepare('INSERT INTO site_news (id, at, update_no, title, notes) VALUES (?, ?, NULL, ?, ?)').run(`v${i}`, 1_800_000_000 + i, `Update ${i}`, `# Notes\n\n- line ${i}`);
+  const discord = discordFake();
+  const ctx = ctxOf(stood);
+  assert.equal(await discordNewsStep(ctx, stood.env, discord.fetchFn), NEWS_A_STEP);
+  assert.equal(await discordNewsStep(ctx, stood.env, discord.fetchFn), 1);
+  assert.equal(await discordNewsStep(ctx, stood.env, discord.fetchFn), 0);
+  assert.equal(discord.calls.length, NEWS_A_STEP + 1);
+  const [method, url, body] = discord.calls[0];
+  assert.deepEqual([method, url.endsWith('/channels/800000000000000001/messages')], ['POST', true]);
+  const post = JSON.parse(body);
+  assert.deepEqual([post.embeds[0].title, post.embeds[0].url, post.allowed_mentions.parse.length], ['Update 0', 'https://site.example/news/', 0]);
+  const long = newsPost({ title: 'x', notes: 'word '.repeat(1000), at: 1 }, null);
+  assert.ok(long.embeds[0].description.length <= NEWS_TEXT_MAX + 4 && long.embeds[0].description.endsWith('...'));
+
+  raw.prepare("INSERT INTO site_news (id, at, title, notes) VALUES ('late', 1800000100, 'Late', 'n')").run();
+  assert.equal(await discordNewsStep(ctx, stood.env, async () => new Response('{}', { status: 503 })), 0);
+  assert.equal(raw.prepare("SELECT told FROM site_news WHERE id = 'late'").get().told, 0, 'one Discord could not take waits');
+  assert.equal(await discordNewsStep(ctx, stood.env, async () => new Response('{}', { status: 403 })), 0);
+  assert.equal(raw.prepare("SELECT told FROM site_news WHERE id = 'late'").get().told, 1, 'one it refused is not sent again');
+});
+
+test('DISCORD the week\'s Reckoning is put on the server\'s calendar once', async () => {
+  const env = { DISCORD_EVENTS: 'on', DISCORD_GUILD_ID: '900000000000000001', DISCORD_BOT_TOKEN: 'bot-token' };
+  const stood = await standService(env);
+  assert.equal(discordEventsOn(env), true);
+  const week = seatWeekOf(Date.now());
+  const turning = Math.floor(seatWeekStartMs(week + 1) / 1000);
+  const starts = turning - Math.floor(SEAT_RECKONING_MS / 1000);
+  assert.deepEqual(reckoningEvent(starts - 3600), { key: `reckoning:${week}`, starts, ends: turning });
+  assert.equal(reckoningEvent(starts + 60).key, `reckoning:${week + 1}`, 'inside a Reckoning, the next week\'s');
+
+  const discord = discordFake();
+  const at = starts - 3600;
+  assert.equal(await discordEventsStep(ctxOf(stood, starts - EVENT_AHEAD_S - 60), stood.env, discord.fetchFn), 0, 'not yet');
+  assert.equal(await discordEventsStep(ctxOf(stood, at), stood.env, discord.fetchFn), 1);
+  assert.equal(await discordEventsStep(ctxOf(stood, at + 600), stood.env, discord.fetchFn), 0, 'made once');
+  assert.equal(discord.calls.length, 1);
+  const sent = JSON.parse(discord.calls[0][2]);
+  assert.deepEqual([sent.name, sent.entity_type, sent.privacy_level, sent.scheduled_start_time, sent.scheduled_end_time], ['The Reckoning', 3, 2, new Date(starts * 1000).toISOString(), new Date(turning * 1000).toISOString()]);
+  assert.equal(stood.env.DB._raw.prepare('SELECT discord_id FROM discord_events').get().discord_id, '555000111');
+  assert.equal(await sweepDiscordEvents(stood.env.DB, starts + 15 * 86400, 10), 1);
+
+  const refused = await standService(env);
+  assert.equal(await discordEventsStep(ctxOf(refused, at), refused.env, async () => new Response('{}', { status: 403 })), 0);
+  assert.equal(refused.env.DB._raw.prepare('SELECT discord_id FROM discord_events').get().discord_id, null, 'one Discord refused is kept, and not tried again');
+  assert.equal(await discordEventsStep(ctxOf(refused, at), refused.env, discord.fetchFn), 0);
+});
+
+test('DISCORD the clock asks Discord only in the hour\'s part, and nothing while off', async () => {
+  const off = await standService();
+  _resetSiteClockForTests();
+  assert.equal((await runCron(off.env, { cron: CRON_SITE, nowS: 1_800_000_000 }))[0].statements, 0);
+  assert.equal(appealCard({ handle: 'A', kind: 'ban', created_at: 1 }, 'https://site.example').embeds[0].url, 'https://site.example/staff/#/appeals');
+  assert.equal('url' in appealCard({ handle: 'A', kind: 'ban', created_at: 1 }).embeds[0], false);
+});

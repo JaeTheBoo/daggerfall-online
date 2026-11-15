@@ -86,6 +86,8 @@ export const accountWords = () => ({
   deleteKept: t('site.account.deleteKept', 'Your account is kept.'),
 
   passkeySignIn: t('site.account.passkeySignIn', 'Sign in with a passkey'),
+  discordSignIn: t('site.account.discordSignIn', 'Sign in with Discord'),
+  discordLinked: t('site.account.discordLinked', 'Your Discord account is linked.'),
   passkeysHead: t('site.account.passkeysHead', 'Passkeys'),
   passkeysText: t('site.account.passkeysText', 'A passkey signs you in with the screen lock of a device, or with a security key. You type no password.'),
   passkeyLabel: t('site.account.passkeyLabel', 'A name for this passkey'),
