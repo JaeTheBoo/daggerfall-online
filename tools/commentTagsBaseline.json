@@ -1730,7 +1730,7 @@
  "src/systems/loot/claimLedger.js": 7,
  "src/systems/loot/gemGrades.js": 7,
  "src/systems/loot/loot.js": 82,
- "src/systems/loot/lootCodex.js": 13,
+ "src/systems/loot/lootCodex.js": 12,
  "src/systems/loot/lootCurse.js": 5,
  "src/systems/loot/lootDataTables.js": 2,
  "src/systems/loot/lootDrought.js": 4,
