@@ -6753,7 +6753,11 @@
   "ae38a231f726": [
    "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "sheath_crossbow_silver_buckler",
+   "shield_buckler_daedric",
+   "staff_elven",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -7141,7 +7145,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -7190,7 +7193,6 @@
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -7296,7 +7298,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -7310,7 +7311,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -7794,7 +7794,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -7843,7 +7842,6 @@
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -7949,7 +7947,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -7963,7 +7960,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -8016,7 +8012,11 @@
   "b5cf31265077": [
    "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "sheath_crossbow_silver_buckler",
+   "shield_buckler_daedric",
+   "staff_elven",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ]
  },
  "gesture": {
@@ -8347,7 +8347,6 @@
    "scabbard_greatsword",
    "scabbard_sword",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -8412,7 +8411,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -8454,7 +8452,9 @@
   "48698fee878d": [
    "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "shield_buckler_daedric",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ]
  },
  "gunready": {
@@ -9073,6 +9073,7 @@
   "7cbaf511a6cb": [
    "face_khajiit",
    "hair_short_cloaked",
+   "sheath_crossbow_silver_buckler",
    "strapless_dress_drape"
   ],
   "dae74c99e4c9": [
@@ -9367,7 +9368,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -10113,6 +10113,7 @@
   "8c1599982389": [
    "face_khajiit",
    "hair_short_cloaked",
+   "sheath_crossbow_silver_buckler",
    "strapless_dress_drape"
   ],
   "965fdb90a374": [
@@ -10419,7 +10420,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -10904,7 +10904,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -11047,6 +11046,7 @@
   "c7f0f8e07691": [
    "face_khajiit",
    "hair_short_cloaked",
+   "sheath_crossbow_silver_buckler",
    "strapless_dress_drape"
   ]
  },
@@ -11348,7 +11348,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -11491,6 +11490,7 @@
   "4fbcaae78a7c": [
    "face_khajiit",
    "hair_short_cloaked",
+   "sheath_crossbow_silver_buckler",
    "strapless_dress_drape"
   ]
  },
@@ -11498,6 +11498,7 @@
   "70b676917710": [
    "face_khajiit",
    "hair_short_cloaked",
+   "sheath_crossbow_silver_buckler",
    "strapless_dress_drape"
   ],
   "a1f4af4ebaba": [
@@ -11797,7 +11798,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -11942,7 +11942,9 @@
   "d70800b47753": [
    "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "sheath_crossbow_silver_buckler",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12304,7 +12306,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -12418,7 +12419,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -13146,7 +13146,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -13189,6 +13188,7 @@
   "ecf0ee16e9ab": [
    "face_khajiit",
    "hair_short_cloaked",
+   "staff_elven",
    "strapless_dress_drape"
   ]
  },
@@ -13551,7 +13551,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -13665,7 +13664,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -13716,7 +13714,9 @@
   "a218c694ec9c": [
    "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "sheath_crossbow_silver_buckler",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ]
  },
  "idle_bow": {
@@ -14130,6 +14130,7 @@
   "2414b0cc63ad": [
    "face_khajiit",
    "hair_short_cloaked",
+   "staff_elven",
    "strapless_dress_drape"
   ],
   "977d439dfd97": [
@@ -14400,7 +14401,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -14491,7 +14491,10 @@
   "30c6916ff8c9": [
    "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "sheath_crossbow_silver_buckler",
+   "staff_elven",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14870,7 +14873,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -14981,7 +14983,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -14997,7 +14998,6 @@
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
-   "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
@@ -15155,6 +15155,7 @@
   "550cfaf8ba65": [
    "face_khajiit",
    "hair_short_cloaked",
+   "sheath_crossbow_silver_buckler",
    "strapless_dress_drape"
   ],
   "a803ad28321b": [
@@ -15461,7 +15462,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -15606,7 +15606,9 @@
   "85f67ae39cb3": [
    "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "shield_buckler_daedric",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
@@ -15890,7 +15892,6 @@
    "scabbard_greatsword",
    "scabbard_sword",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -15955,7 +15956,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -16110,7 +16110,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -16345,7 +16344,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -16359,7 +16357,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -16410,8 +16407,11 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
+   "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "staff_elven",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ]
  },
  "parry_bow": {
@@ -16534,7 +16534,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -16741,12 +16740,14 @@
    "wrap_plated"
   ],
   "4a8723633048": [
+   "face_khajiit",
    "hair_short_cloaked",
    "strapless_dress_drape"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
+   "face_khajiit",
    "hair_short_cloaked",
    "strapless_dress_drape"
   ],
@@ -16843,7 +16844,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -17221,7 +17221,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -17505,13 +17504,16 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
+   "face_khajiit",
    "hair_short_cloaked",
    "strapless_dress_drape"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
+   "face_khajiit",
    "hair_short_cloaked",
+   "sheath_crossbow_silver_buckler",
    "strapless_dress_drape"
   ],
   "c8cb06555b83": [
@@ -17607,7 +17609,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -17822,7 +17823,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -17965,6 +17965,7 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
+   "face_khajiit",
    "hair_short_cloaked",
    "strapless_dress_drape"
   ],
@@ -18061,7 +18062,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -18439,7 +18439,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -18723,12 +18722,14 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
+   "face_khajiit",
    "hair_short_cloaked",
    "strapless_dress_drape"
   ]
  },
  "play_flute": {
   "72e8db036753": [
+   "face_khajiit",
    "hair_short_cloaked",
    "strapless_dress_drape"
   ],
@@ -18825,7 +18826,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -19034,6 +19034,7 @@
  },
  "play_lute": {
   "24e817ffc740": [
+   "face_khajiit",
    "hair_short_cloaked",
    "strapless_dress_drape"
   ],
@@ -19130,7 +19131,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -19431,7 +19431,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -19638,6 +19637,7 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
+   "face_khajiit",
    "hair_short_cloaked",
    "strapless_dress_drape"
   ]
@@ -19736,7 +19736,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -19943,6 +19942,7 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
+   "face_khajiit",
    "hair_short_cloaked",
    "strapless_dress_drape"
   ]
@@ -20117,7 +20117,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -20371,7 +20370,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -20420,7 +20418,6 @@
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -20526,7 +20523,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -20542,7 +20538,6 @@
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
-   "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
@@ -20602,8 +20597,13 @@
    "wrap_plated"
   ],
   "b804342195f0": [
+   "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "sheath_crossbow_silver_buckler",
+   "shield_buckler_daedric",
+   "staff_elven",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ]
  },
  "serve": {
@@ -20703,7 +20703,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -20915,7 +20914,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -21056,7 +21054,9 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
+   "face_khajiit",
    "hair_short_cloaked",
+   "sheath_crossbow_silver_buckler",
    "strapless_dress_drape"
   ]
  },
@@ -21068,8 +21068,11 @@
  },
  "slash": {
   "33462e2b6e62": [
+   "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "shield_buckler_daedric",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21174,7 +21177,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -21354,7 +21356,6 @@
    "scabbard_greatsword",
    "scabbard_sword",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -21419,7 +21420,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -21621,7 +21621,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -21867,7 +21866,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -21979,7 +21977,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -21993,7 +21990,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -22044,8 +22040,12 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
+   "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "sheath_crossbow_silver_buckler",
+   "staff_elven",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ]
  },
  "sweep": {
@@ -22096,8 +22096,11 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
+   "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "staff_elven",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22213,7 +22216,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -22448,7 +22450,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -22462,7 +22463,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -22628,7 +22628,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -22869,7 +22868,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -22883,7 +22881,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -22934,8 +22931,11 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
+   "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "staff_elven",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ]
  },
  "twinguard": {
@@ -23052,7 +23052,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -23290,7 +23289,6 @@
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
-   "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
@@ -23339,14 +23337,18 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "strapless_dress_drape",
+   "sword_dwarven"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
+   "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "strapless_dress_drape",
+   "sword_dwarven"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23461,7 +23463,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -23699,7 +23700,6 @@
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
-   "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
@@ -23862,7 +23862,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -24100,7 +24099,6 @@
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
-   "sword_dwarven",
    "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
@@ -24149,13 +24147,17 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "strapless_dress_drape",
+   "sword_dwarven"
   ]
  },
  "vault": {
   "91eb88113a05": [
+   "face_khajiit",
    "hair_short_cloaked",
+   "sheath_crossbow_silver_buckler",
    "strapless_dress_drape"
   ],
   "b5d1f95a1dd8": [
@@ -24251,7 +24253,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -24463,7 +24464,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -24719,7 +24719,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -24964,7 +24963,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -25078,7 +25076,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -25127,8 +25124,11 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
+   "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "sheath_crossbow_silver_buckler",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ]
  },
  "walk_bow": {
@@ -25251,7 +25251,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -25534,13 +25533,16 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
+   "face_khajiit",
    "hair_short_cloaked",
    "strapless_dress_drape"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
+   "face_khajiit",
    "hair_short_cloaked",
+   "staff_elven",
    "strapless_dress_drape"
   ],
   "eb540caaaabf": [
@@ -25636,7 +25638,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -25812,7 +25813,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -25968,7 +25968,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -26203,7 +26202,6 @@
    "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
-   "staff_elven",
    "staff_iron",
    "staff_mithril",
    "staff_orcish",
@@ -26217,7 +26215,6 @@
    "sword",
    "sword_adamantium",
    "sword_daedric",
-   "sword_dwarven",
    "sword_ebony",
    "sword_elven",
    "sword_iron",
@@ -26268,12 +26265,16 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
+   "face_khajiit",
    "hair_short_cloaked",
-   "strapless_dress_drape"
+   "staff_elven",
+   "strapless_dress_drape",
+   "sword_dwarven"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
+   "face_khajiit",
    "hair_short_cloaked",
    "strapless_dress_drape"
   ],
@@ -26396,7 +26397,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -26703,7 +26703,6 @@
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
-   "face_khajiit",
    "face_knights",
    "face_leather",
    "face_mages",
@@ -26903,7 +26902,6 @@
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
    "sheath_crossbow_silver",
-   "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
@@ -27031,7 +27029,9 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
+   "face_khajiit",
    "hair_short_cloaked",
+   "sheath_crossbow_silver_buckler",
    "strapless_dress_drape"
   ]
  }

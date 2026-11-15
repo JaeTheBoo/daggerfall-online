@@ -89569,13 +89569,13 @@
      },
      "jump": {
       "cell": [
-       188,
-       130
+       232,
+       116
       ],
       "frames": 3,
       "root": [
-       94,
-       127
+       116,
+       113
       ]
      },
      "parry": {
@@ -89636,12 +89636,12 @@
      "walk_staff": {
       "cell": [
        93,
-       148
+       144
       ],
       "frames": 4,
       "root": [
        48,
-       142
+       138
       ]
      },
      "warcry": {
@@ -92809,13 +92809,13 @@
      },
      "jump": {
       "cell": [
-       202,
-       134
+       191,
+       116
       ],
       "frames": 3,
       "root": [
-       101,
-       131
+       96,
+       113
       ]
      },
      "march": {
@@ -235791,40 +235791,39 @@
      "parry",
      "warcry",
      "breathe",
-     "block",
-     "braceready",
-     "braceshot",
-     "bracewalk",
+     "thrust",
      "chop",
-     "guard",
-     "gunready",
-     "gunreload",
-     "gunshot",
-     "gunwalk",
-     "horsegallop",
-     "horseidle",
-     "horsewalk",
-     "march",
-     "pistolready",
-     "pistolreload",
-     "pistolshot",
-     "pistolwalk",
-     "play_flute",
+     "swing2h",
      "play_lute",
+     "play_flute",
      "play_recorder",
      "play_tambourine",
+     "guard",
+     "march",
      "slash",
-     "swing2h",
-     "thrust",
+     "block",
      "twinguard",
      "twinmarch",
      "twinslash",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
+     "gunready",
+     "gunwalk",
+     "gunshot",
+     "gunreload",
+     "gunrun",
+     "pistolready",
+     "pistolwalk",
+     "pistolshot",
+     "pistolreload",
+     "pistolrun",
+     "braceready",
+     "bracewalk",
+     "braceshot",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -235833,12 +235832,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "helm_knights": [
      "walk",

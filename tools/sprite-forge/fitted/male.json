@@ -191,7 +191,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -399,6 +398,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
   ]
@@ -574,7 +574,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -709,7 +708,8 @@
   "8475f7f25435": [
    "day_gown_drape",
    "evening_gown",
-   "gauntlets_adamantium"
+   "gauntlets_adamantium",
+   "helm_iron"
   ]
  },
  "attack_sword": {
@@ -718,6 +718,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_iron"
   ],
   "fbd776ce262a": [
@@ -899,7 +900,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -1307,7 +1307,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -1510,6 +1509,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "shield_buckler_mithril"
   ]
  },
@@ -1518,6 +1518,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
   ],
@@ -1718,7 +1719,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -1906,7 +1906,8 @@
   "45b69af8335c": [
    "day_gown_drape",
    "evening_gown",
-   "gauntlets_adamantium"
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -2078,7 +2079,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -2235,6 +2235,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -2409,7 +2410,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -2684,7 +2684,8 @@
   "09ac727a4bf1": [
    "day_gown_drape",
    "evening_gown",
-   "gauntlets_adamantium"
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2856,7 +2857,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -3179,7 +3179,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -3333,7 +3332,8 @@
   "885aa121e547": [
    "day_gown_drape",
    "evening_gown",
-   "gauntlets_adamantium"
+   "gauntlets_adamantium",
+   "helm_iron"
   ]
  },
  "breathe": {
@@ -3341,7 +3341,8 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
-   "gauntlets_adamantium"
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3543,7 +3544,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -3946,7 +3946,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -4071,7 +4070,8 @@
   "8489418765b8": [
    "day_gown_drape",
    "evening_gown",
-   "gauntlets_adamantium"
+   "gauntlets_adamantium",
+   "helm_iron"
   ]
  },
  "carry": {
@@ -4120,6 +4120,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -4294,7 +4295,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -4805,7 +4805,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -5014,7 +5013,8 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
-   "gauntlets_adamantium"
+   "gauntlets_adamantium",
+   "helm_iron"
   ]
  },
  "climb": {
@@ -5188,7 +5188,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -5457,6 +5456,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -5676,7 +5676,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -6024,6 +6023,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -6035,6 +6035,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -6249,7 +6250,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -6860,7 +6860,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -7233,6 +7232,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "shield_buckler_mithril",
@@ -7286,6 +7286,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "shield_buckler_mithril",
@@ -7517,7 +7518,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -8106,7 +8106,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -8310,6 +8309,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "shield_buckler_mithril"
   ]
  },
@@ -8317,7 +8317,8 @@
   "21f1433630e6": [
    "day_gown_drape",
    "evening_gown",
-   "gauntlets_adamantium"
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "515a39e48d95": [
    "anticlere_surcoat",
@@ -8489,7 +8490,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -8617,7 +8617,8 @@
   "20c6b6b4d6f8": [
    "day_gown_drape",
    "evening_gown",
-   "gauntlets_adamantium"
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
@@ -8789,7 +8790,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -9084,7 +9084,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -9330,6 +9329,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -9506,7 +9506,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -9632,7 +9631,8 @@
   "72d1b26b5cd3": [
    "day_gown_drape",
    "evening_gown",
-   "gauntlets_adamantium"
+   "gauntlets_adamantium",
+   "helm_iron"
   ]
  },
  "gunwalk": {
@@ -9806,7 +9806,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -9932,7 +9931,8 @@
   "582e054ad6dc": [
    "day_gown_drape",
    "evening_gown",
-   "gauntlets_adamantium"
+   "gauntlets_adamantium",
+   "helm_iron"
   ]
  },
  "hang": {
@@ -9940,6 +9940,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -10114,7 +10115,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -10426,6 +10426,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "horse_dawnfire",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
@@ -10601,7 +10602,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -11030,7 +11030,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -11291,6 +11290,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "horse_dawnfire",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
@@ -11468,7 +11468,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -11729,6 +11728,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "horse_dawnfire",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
@@ -11741,6 +11741,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -11945,7 +11946,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -12266,6 +12266,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
   ],
@@ -12465,7 +12466,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -12666,7 +12666,8 @@
   "537db983e46c": [
    "day_gown_drape",
    "evening_gown",
-   "gauntlets_adamantium"
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "61c35fddce1a": [
    "anticlere_surcoat",
@@ -12838,7 +12839,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -12977,6 +12977,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -13181,7 +13182,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -13689,7 +13689,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -13889,6 +13888,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
   ]
@@ -14064,7 +14064,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -14199,7 +14198,8 @@
   "8579bc792d24": [
    "day_gown_drape",
    "evening_gown",
-   "gauntlets_adamantium"
+   "gauntlets_adamantium",
+   "helm_iron"
   ]
  },
  "juggle": {
@@ -14454,7 +14454,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -14802,6 +14801,7 @@
    "day_gown_drape",
    "evening_gown",
    "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -15010,7 +15010,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -15063,7 +15062,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -15331,6 +15329,8 @@
   "69c8e4d03a68": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -15464,7 +15464,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -15517,7 +15516,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -15720,6 +15718,8 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron",
    "shield_buckler_mithril"
   ]
  },
@@ -15727,7 +15727,9 @@
   "2de141161334": [
    "dagger_daedric",
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -15877,7 +15879,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -15930,7 +15931,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -16139,7 +16139,9 @@
  "parry_bow": {
   "b3c4e9347098": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
@@ -16285,7 +16287,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -16338,7 +16339,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -16465,6 +16465,8 @@
   "1d545656b352": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
   ],
@@ -16586,7 +16588,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -16639,7 +16640,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -16841,6 +16841,8 @@
   "6d0472c32d03": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
   ],
@@ -16962,7 +16964,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -17015,7 +17016,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -17332,7 +17332,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -17385,7 +17384,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -17656,6 +17654,8 @@
   "c20c7171abef": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -17780,7 +17780,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -17833,7 +17832,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -18033,6 +18031,8 @@
   "76f53b9b1836": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
   ]
@@ -18041,6 +18041,8 @@
   "35fb4c6f8696": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
   ],
@@ -18162,7 +18164,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -18215,7 +18216,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -18416,7 +18416,9 @@
  "play_flute": {
   "038105065a7c": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
@@ -18537,7 +18539,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -18590,7 +18591,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -18831,7 +18831,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -18884,7 +18883,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -19008,7 +19006,9 @@
   ],
   "be984b07b23c": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ]
  },
  "play_recorder": {
@@ -19130,7 +19130,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -19183,7 +19182,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -19307,7 +19305,9 @@
   ],
   "ef27fd77abbb": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ]
  },
  "play_tambourine": {
@@ -19429,7 +19429,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -19482,7 +19481,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -19606,7 +19604,9 @@
   ],
   "d6e9bcf6edb6": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ]
  },
  "pray": {
@@ -19808,7 +19808,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -19861,7 +19860,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -20251,6 +20249,8 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "shield_buckler_mithril",
@@ -20264,6 +20264,8 @@
   "7b84cc294ea3": [
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -20386,7 +20388,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -20439,7 +20440,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -20716,6 +20716,8 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron",
    "shield_buckler_mithril"
   ],
   "4486ad844a02": [
@@ -20845,7 +20847,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -20898,7 +20899,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -21289,7 +21289,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -21342,7 +21341,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -21671,6 +21669,8 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_iron",
    "slung_shield_round_elven"
@@ -21721,7 +21721,9 @@
   "89df409f8c6f": [
    "dagger_daedric",
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -21871,7 +21873,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -21924,7 +21925,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -22135,6 +22135,8 @@
    "dagger_daedric",
    "day_gown_drape",
    "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron",
    "sheath_crossbow_iron"
   ],
   "f78fd1d6d011": [
@@ -22285,7 +22287,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -22338,7 +22339,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -22553,7 +22553,9 @@
   "6af05c73da28": [
    "dagger_daedric",
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22692,7 +22694,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -22745,7 +22746,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -22952,7 +22952,9 @@
   "45ef831691d3": [
    "dagger_daedric",
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23091,7 +23093,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -23144,7 +23145,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -23350,7 +23350,9 @@
  "twinslash": {
   "2b811a952727": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23490,7 +23492,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -23543,7 +23544,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -23749,7 +23749,9 @@
  "vault": {
   "29441398ea80": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -23869,7 +23871,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -23922,7 +23923,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -24194,7 +24194,9 @@
  "walk": {
   "609d37c2adb9": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24345,7 +24347,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -24398,7 +24399,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -24715,7 +24715,9 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -24861,7 +24863,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -24914,7 +24915,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -25116,7 +25116,9 @@
  "walk_staff": {
   "3fd93f1d2e62": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
@@ -25236,7 +25238,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -25289,7 +25290,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -25425,7 +25425,9 @@
  "warcry": {
   "0ab63d1e110b": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25576,7 +25578,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -25629,7 +25630,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -25980,7 +25980,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -26033,7 +26032,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
@@ -26157,13 +26155,17 @@
   ],
   "b763902ca1ec": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
    "day_gown_drape",
-   "evening_gown"
+   "evening_gown",
+   "gauntlets_adamantium",
+   "helm_iron"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26289,7 +26291,6 @@
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
-   "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
    "gauntlets_daedric",
@@ -26342,7 +26343,6 @@
    "helm_ebony",
    "helm_elven",
    "helm_fighters",
-   "helm_iron",
    "helm_knights",
    "helm_leather",
    "helm_mages",
