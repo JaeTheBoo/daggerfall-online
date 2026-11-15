@@ -70116,12 +70116,12 @@
      },
      "bracerun": {
       "cell": [
-       100,
+       98,
        105
       ],
       "frames": 4,
       "root": [
-       45,
+       44,
        99
       ]
      },
@@ -70147,25 +70147,14 @@
        110
       ]
      },
-     "chop": {
-      "cell": [
-       80,
-       125
-      ],
-      "frames": 6,
-      "root": [
-       39,
-       121
-      ]
-     },
      "climb": {
       "cell": [
-       66,
+       65,
        138
       ],
       "frames": 4,
       "root": [
-       35,
+       34,
        136
       ]
      },
@@ -70237,12 +70226,12 @@
      },
      "gunrun": {
       "cell": [
-       100,
+       98,
        105
       ],
       "frames": 4,
       "root": [
-       45,
+       44,
        99
       ]
      },
@@ -70268,14 +70257,25 @@
        156
       ]
      },
-     "horsewalk": {
+     "horseidle": {
       "cell": [
        70,
+       104
+      ],
+      "frames": 1,
+      "root": [
+       35,
+       155
+      ]
+     },
+     "horsewalk": {
+      "cell": [
+       74,
        106
       ],
       "frames": 8,
       "root": [
-       35,
+       39,
        156
       ]
      },
@@ -117210,26 +117210,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -117238,12 +117237,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "priest_robes": [
      "walk",
