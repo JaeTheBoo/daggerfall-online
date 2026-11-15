@@ -1109,9 +1109,12 @@ a withdrawal from the Stores, a carried harvest, a temper and a reforge answer `
 the work, its goods and the work's time. The page tells the goods, or the changed piece, under kind `made` with the
 words as `pf: { mg }` (`src/systems/madeWords.js`). The prover verifies each word with the service's key, holds it
 to this character, has the judge mint what it names (`game-server/src/madeMints.js`), and matches the piece by its
-print or the stack by its kind, its Potent share (`potent`) and count. A plain brew's word proves no Potent potions,
-and a Potent word no plain ones. The page sends a made stack's rise as the piece its word was told for, so a Potent
-brew among plain potions of its recipe arrives as Potent.
+print or the stack by its kind, its Potent share and count.
+
+**A Potent stack.** A stack's kind leaves out a potion's Potent share (`potent`), so the prover reads it beside the
+kind: a plain brew's word proves no Potent potions, and a Potent word no plain ones. The page sends a made stack's
+rise as the piece its word was told for (`src/systems/proofTold.js`, `src/systems/packWatch.js`), so a Potent brew
+among plain potions of its recipe arrives as Potent.
 
 **A harvest's trophy and a joiner's mark.** A harvest's word names its trophy too, carried or not: a haul's fish by
 the haul's key and the climate it was cast on, and a Trophy Hunter's mount by the hide the service gave. The judge
