@@ -59,7 +59,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -101,7 +100,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -291,7 +289,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -324,7 +321,6 @@
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
-   "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
@@ -399,7 +395,11 @@
   ],
   "cb53813e096b": [
    "casual_cloak_skirted",
+   "collar",
+   "face_hooded",
    "priest_robes_drape",
+   "sheath_dagger_silver_l",
+   "slung_shield_kite_ebony",
    "vest"
   ]
  },
@@ -452,7 +452,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -494,7 +493,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -664,7 +662,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -708,14 +705,21 @@
   ],
   "8475f7f25435": [
    "casual_cloak_skirted",
+   "collar",
+   "face_hooded",
    "priest_robes_drape",
+   "staff_daedric",
    "vest"
   ]
  },
  "attack_sword": {
   "e61effc2884e": [
    "casual_cloak_skirted",
+   "collar",
+   "face_hooded",
    "priest_robes_drape",
+   "scabbard_dagger_daedric",
+   "sheath_dagger_silver_l",
    "vest"
   ],
   "fbd776ce262a": [
@@ -766,7 +770,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -818,7 +821,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -985,7 +987,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -1021,7 +1022,6 @@
    "sheath_dagger_iron_l",
    "sheath_dagger_mithril_l",
    "sheath_dagger_orcish_l",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel_l",
    "sheath_pistolet_gilded_l",
    "sheath_pistolet_l",
@@ -1098,7 +1098,6 @@
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "face_hooded",
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
@@ -1124,6 +1123,7 @@
    "tall_boots"
   ],
   "8ff50b7fa01e": [
+   "face_hooded",
    "priest_robes_drape",
    "vest"
   ]
@@ -13527,7 +13527,6 @@
    "boots_steel",
    "boots_thieves",
    "bow_long_adamantium",
-   "bow_long_daedric",
    "bow_long_dwarven",
    "bow_long_ebony",
    "bow_long_elven",
@@ -13568,7 +13567,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "crossbow_dwarven",
    "crossbow_elven",
    "crossbow_iron",
@@ -13616,7 +13614,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -13794,7 +13791,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
@@ -13830,7 +13826,6 @@
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
-   "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
@@ -13895,8 +13890,13 @@
    "wrap_plated"
   ],
   "ce2e2d8384a1": [
+   "bow_long_daedric",
    "casual_cloak_skirted",
+   "collar",
+   "face_hooded",
    "priest_robes_drape",
+   "sheath_dagger_silver_l",
+   "slung_shield_kite_ebony",
    "vest"
   ]
  },
@@ -13949,7 +13949,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -13991,7 +13990,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -14161,7 +14159,6 @@
    "short_tunic_plated",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -14205,7 +14202,10 @@
   ],
   "8579bc792d24": [
    "casual_cloak_skirted",
+   "collar",
+   "face_hooded",
    "priest_robes_drape",
+   "staff_daedric",
    "vest"
   ]
  },
@@ -14221,7 +14221,6 @@
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "face_hooded",
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
@@ -14247,6 +14246,7 @@
    "tall_boots"
   ],
   "7f57338682b3": [
+   "face_hooded",
    "priest_robes_drape",
    "vest"
   ]
@@ -14311,7 +14311,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -14373,7 +14372,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -14560,7 +14558,6 @@
    "sash",
    "scabbard_dagger_adamantium",
    "scabbard_dagger_adamantium_l",
-   "scabbard_dagger_daedric",
    "scabbard_dagger_daedric_l",
    "scabbard_dagger_dwarven",
    "scabbard_dagger_dwarven_l",
@@ -14582,7 +14579,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -14650,7 +14646,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
@@ -14700,7 +14695,6 @@
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
-   "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
@@ -14732,7 +14726,6 @@
    "slung_shield_tower_steel",
    "staff",
    "staff_adamantium",
-   "staff_daedric",
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
@@ -14811,7 +14804,14 @@
   ],
   "d5223caf139a": [
    "casual_cloak_skirted",
+   "collar",
+   "face_hooded",
    "priest_robes_drape",
+   "scabbard_dagger_daedric",
+   "sheath_axe",
+   "sheath_dagger_silver_l",
+   "slung_shield_kite_ebony",
+   "staff_daedric",
    "vest"
   ]
  },
@@ -14827,7 +14827,6 @@
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "face_hooded",
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
@@ -14852,6 +14851,7 @@
    "tall_boots"
   ],
   "e02e21c88558": [
+   "face_hooded",
    "priest_robes_drape",
    "vest"
   ]
@@ -14868,7 +14868,6 @@
    "casual_pants",
    "dwynnen_surcoat",
    "dwynnen_surcoat_drape",
-   "face_hooded",
    "formal_cloak_drape",
    "formal_tunic",
    "formal_tunic_drape",
@@ -14894,6 +14893,7 @@
    "tall_boots"
   ],
   "92ffdc9dbdb5": [
+   "face_hooded",
    "priest_robes_drape",
    "vest"
   ]
@@ -14950,7 +14950,6 @@
    "champion_straps",
    "coif",
    "coif_neck",
-   "collar",
    "cuffed_boots",
    "cuirass",
    "cuirass_adamantium",
@@ -14992,7 +14991,6 @@
    "face_ebony",
    "face_elven",
    "face_fighters",
-   "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
    "face_iron",
@@ -15159,7 +15157,6 @@
    "scabbard_dagger_steel_l",
    "scabbard_pistolet_l",
    "scabbard_sword_l",
-   "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
    "sheath_bow_long_dwarven",
@@ -15227,7 +15224,6 @@
    "sheath_dagger_orcish",
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
-   "sheath_dagger_silver_l",
    "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
@@ -15277,7 +15273,6 @@
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
    "slung_shield_kite_dwarven",
-   "slung_shield_kite_ebony",
    "slung_shield_kite_elven",
    "slung_shield_kite_iron",
    "slung_shield_kite_mithril",
@@ -15342,7 +15337,12 @@
   ],
   "69c8e4d03a68": [
    "casual_cloak_skirted",
+   "collar",
+   "face_hooded",
    "priest_robes_drape",
+   "sheath_axe",
+   "sheath_dagger_silver_l",
+   "slung_shield_kite_ebony",
    "vest"
   ]
  },
@@ -21204,7 +21204,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -21432,7 +21431,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -21669,7 +21667,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",
@@ -21685,7 +21682,11 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21713,7 +21714,6 @@
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
    "priest_robes",
-   "priest_robes_drape",
    "prop_broom",
    "sandals",
    "shirt_long_deep",
@@ -21723,13 +21723,19 @@
    "shoes",
    "short_tunic",
    "short_tunic_drape",
-   "tall_boots",
-   "vest"
+   "tall_boots"
   ],
-  "f6c1057c71b3": []
+  "f6c1057c71b3": [
+   "priest_robes_drape",
+   "vest"
+  ]
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "casual_cloak_skirted",
+   "priest_robes_drape",
+   "vest"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21781,7 +21787,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -22009,7 +22014,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -22123,7 +22127,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",
