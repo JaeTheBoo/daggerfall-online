@@ -99278,19 +99278,18 @@
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "breathe_bow",
-     "warcry_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -99299,12 +99298,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "anticlere_surcoat_drape": [
      "walk",
@@ -105223,26 +105223,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -105251,12 +105250,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "dwynnen_surcoat_plated": [
      "walk",
@@ -113544,26 +113544,25 @@
      "twinguard",
      "twinmarch",
      "twinslash",
+     "horseidle",
+     "horsewalk",
+     "horsegallop",
      "gunready",
      "gunwalk",
      "gunshot",
      "gunreload",
+     "gunrun",
      "pistolready",
      "pistolwalk",
      "pistolshot",
      "pistolreload",
+     "pistolrun",
      "braceready",
      "bracewalk",
      "braceshot",
-     "horseidle",
-     "horsewalk",
-     "horsegallop",
-     "walk_bow",
-     "idle_bow",
-     "hurt_bow",
-     "parry_bow",
-     "warcry_bow",
-     "breathe_bow",
+     "bracerun",
+     "xbowrun",
+     "run",
      "crouch_idle",
      "crouch_walk",
      "jump",
@@ -113572,12 +113571,13 @@
      "climb",
      "mantle",
      "vault",
-     "run",
      "cast",
-     "gunrun",
-     "pistolrun",
-     "bracerun",
-     "xbowrun"
+     "walk_bow",
+     "idle_bow",
+     "hurt_bow",
+     "parry_bow",
+     "warcry_bow",
+     "breathe_bow"
     ],
     "leggings": [
      "walk",
@@ -162984,17 +162984,6 @@
        108
       ]
      },
-     "climb": {
-      "cell": [
-       66,
-       140
-      ],
-      "frames": 4,
-      "root": [
-       31,
-       138
-      ]
-     },
      "death": {
       "cell": [
        225,
@@ -163061,28 +163050,6 @@
        138
       ]
      },
-     "horsewalk": {
-      "cell": [
-       72,
-       105
-      ],
-      "frames": 8,
-      "root": [
-       34,
-       156
-      ]
-     },
-     "idle": {
-      "cell": [
-       66,
-       111
-      ],
-      "frames": 1,
-      "root": [
-       33,
-       108
-      ]
-     },
      "march": {
       "cell": [
        78,
@@ -163140,23 +163107,23 @@
      },
      "play_recorder": {
       "cell": [
-       62,
+       65,
        114
       ],
       "frames": 4,
       "root": [
-       29,
+       31,
        112
       ]
      },
      "play_tambourine": {
       "cell": [
-       79,
+       69,
        114
       ],
       "frames": 4,
       "root": [
-       37,
+       33,
        112
       ]
      },
@@ -163191,28 +163158,6 @@
       "root": [
        40,
        110
-      ]
-     },
-     "walk": {
-      "cell": [
-       80,
-       115
-      ],
-      "frames": 4,
-      "root": [
-       38,
-       111
-      ]
-     },
-     "walk_bow": {
-      "cell": [
-       78,
-       115
-      ],
-      "frames": 4,
-      "root": [
-       39,
-       111
       ]
      }
     },

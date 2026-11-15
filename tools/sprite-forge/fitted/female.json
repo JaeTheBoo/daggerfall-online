@@ -3053,9 +3053,12 @@
   ]
  },
  "bracewalk": {
-  "595256e52960": [],
-  "9c667722981c": [
+  "595256e52960": [
    "anticlere_surcoat",
+   "dwynnen_surcoat_drape",
+   "kimono_plated"
+  ],
+  "9c667722981c": [
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "armbands",
@@ -3125,7 +3128,6 @@
    "day_gown_drape",
    "day_gown_plated",
    "dwynnen_surcoat",
-   "dwynnen_surcoat_drape",
    "dwynnen_surcoat_plated",
    "eodoric",
    "eodoric_drape",
@@ -3245,7 +3247,6 @@
    "khajiit_suit",
    "kimono",
    "kimono_drape",
-   "kimono_plated",
    "leggings",
    "loin_panels",
    "loincloth",
