@@ -9805,6 +9805,7 @@
  },
  "gunwalk": {
   "590a085e4006": [
+   "leggings",
    "plain_robes_drape"
   ],
   "7730b84702aa": [
@@ -9999,7 +10000,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -10111,7 +10111,11 @@
  },
  "hang": {
   "8c1599982389": [
-   "plain_robes_drape"
+   "leggings",
+   "plain_robes_drape",
+   "sheath_bow_short_iron",
+   "slung_shield_buckler_silver",
+   "slung_shield_tower_daedric"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10305,7 +10309,6 @@
    "kimono",
    "kimono_drape",
    "kimono_plated",
-   "leggings",
    "loin_panels",
    "loincloth",
    "loincloth_drape",
@@ -10392,7 +10395,6 @@
    "sheath_bow_short_dwarven",
    "sheath_bow_short_ebony",
    "sheath_bow_short_elven",
-   "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
    "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
@@ -10489,7 +10491,6 @@
    "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
-   "slung_shield_buckler_silver",
    "slung_shield_buckler_steel",
    "slung_shield_kite_adamantium",
    "slung_shield_kite_daedric",
@@ -10514,7 +10515,6 @@
    "slung_shield_round_silver",
    "slung_shield_round_steel",
    "slung_shield_tower_adamantium",
-   "slung_shield_tower_daedric",
    "slung_shield_tower_dwarven",
    "slung_shield_tower_ebony",
    "slung_shield_tower_elven",
