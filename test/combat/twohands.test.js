@@ -11,7 +11,7 @@ import {
   HANDS_MODE, DUAL_TYPES, dualEligible, handsModeOf, twoHanded, otherHand, strikeHandOf, FLURRY_WINDOW,
   mirrorStrike, mirrorRect, MIRROR_UV, handOnLeft, DUAL, offHandToHit, offHandBurden, offHandHold, offHandDamage, OFF_HAND_BLOW,
   GUARD, guardStep, guardOffset, RUN_STEP_M, RUN_PUMP, runPhaseStep, runHandsWanted, pumpOf, runWeightStep, easeTo,
-  RUN_3D, pumpTarget3D, MELEE_PAINTED_ARM, strikePicture, runPhaseOfBob, runHandsKept,
+  RUN_3D, pumpTarget3D, MELEE_PAINTED_ARM, strikePicture, runPhaseOfBob, runHandsKept, PAIR_APART,
 } from '../../src/combat/twoHands/handsLaw.js';
 import { PlayerWeapon, handDesc } from '../../src/combat/playerWeapon.js';
 import { createWeaponRig } from '../../src/combat/weapon/weaponRig.js';
@@ -1312,4 +1312,13 @@ test('TWO-HANDS weaponTypeForItem and handDesc: a hand\'s item read as the law r
   assert.deepEqual(handDesc(null), null);
   assert.deepEqual(handDesc(KATANA), { item: KATANA, type: weaponTypeForItem(KATANA), hands: ITEM_HANDS.Either, shield: false });
   assert.equal(handDesc(CLAYMORE).hands, ITEM_HANDS.Both);
+});
+
+test('TWO-HANDS law: a pair\'s weapons stand PAIR_APART further out, each toward its own side, resting and striking alike; the fists keep their tuck', () => {
+  assert.ok(PAIR_APART > 0 && PAIR_APART <= 48, `out, and never so far a weapon leaves the view: ${PAIR_APART}`);
+  const src = readFileSync(join(process.cwd(), 'src/combat/twoHands/twoHands.js'), 'utf8');
+  const nudge = src.slice(src.indexOf('function nudge('), src.indexOf('const nudgeBefore'));
+  assert.match(nudge, /st\.mode === HANDS_MODE\.Dual\s*\?\s*\(\(handOnLeft\(hand, st\.leftHanded\) \? -1 : 1\) \* PAIR_APART/, 'the left hand out to the left, the right to the right, in a pair alone');
+  assert.match(nudge, /if \(striking\) return \[out, 0\];/, 'a blow keeps the pair apart: no snap inward when it starts');
+  assert.match(nudge, /\(gx \* canvas\.width\) \/ NATIVE_W \+ out/, 'and at rest, under the guard');
 });

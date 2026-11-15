@@ -321,6 +321,11 @@ export const GUARD = Object.freeze({
   BOUNCE_HZ: 1.15,
 });
 
+/** A pair's weapons stand this many native pixels (of 320) further out, each toward its own side of the view, at rest and
+ *  through every blow: two blades leaning in from the sides otherwise close on the middle. Outward only pushes each
+ *  picture's cut further off the screen (GUARD's rule). */
+export const PAIR_APART = 34;
+
 /** An exponential follower: `v` toward `target` with time constant `tau` over `dt` (ClimbPose's `ease`). */
 export function easeTo(v, target, tau, dt) {
   if (!(tau > 0)) return target;

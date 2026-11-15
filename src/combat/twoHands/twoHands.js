@@ -61,6 +61,7 @@ import {
   pumpOf,
   runWeightStep,
   RUN_PUMP,
+  PAIR_APART,
 } from './handsLaw.js';
 
 /** The fists' guard bounce comes and goes over this (the guard alive at rest, gone in a strike or a walk). */
@@ -181,7 +182,11 @@ export function createTwoHands({ audio = null, envHit = null, missEffect = null,
    *  HAND'S (AUDIT 2): a `striking` picture is never moved - a flurry's blow began with its hand still lowered from the
    *  guard it was easing out of, which sliced a blade's or a flail's top flat inside the view on every second blow. */
   function nudge(hand, canvas, h = null, striking = false) {
-    if (striking) return [0, 0];
+    const out =
+      st.mode === HANDS_MODE.Dual
+        ? ((handOnLeft(hand, st.leftHanded) ? -1 : 1) * PAIR_APART * canvas.width) / NATIVE_W
+        : 0;
+    if (striking) return [out, 0];
     const height =
       st.mode === HANDS_MODE.Dual && Number.isFinite(h) ? /** @type {number} */ (h * NATIVE_H) / canvas.height : null;
     const [gx, gy] = guardOffset(st.guard[hand], handOnLeft(hand, st.leftHanded) ? 'left' : 'right', {
@@ -190,7 +195,7 @@ export function createTwoHands({ audio = null, envHit = null, missEffect = null,
       hand,
       height,
     });
-    return [(gx * canvas.width) / NATIVE_W, (gy * canvas.height) / NATIVE_H];
+    return [(gx * canvas.width) / NATIVE_W + out, (gy * canvas.height) / NATIVE_H];
   }
   /** The same offset laid BEFORE a mirror (a widget clone's transform runs ahead of its mirror): x turned about. */
   const nudgeBefore = (hand, canvas, mirror, h = null, striking = false) => {

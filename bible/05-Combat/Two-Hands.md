@@ -31,7 +31,9 @@ weapon and a spell.
 - **The sprite lane** (`createTwoHands`, `src/combat/twoHands/twoHands.js`), wired only by the weapon rig
   (`src/combat/weapon/weaponRig.js`): one DFU swing machine, each hand a view of it, each drawn by DFU's placement or
   its own Weapon Widget clone. Bob mirrors outward; inertia lags both hands as one body; the clones share one clock.
-  The guard keeps the resting hand up while the other strikes. Running, empty hands pump in step: the forge's stride
+  The guard keeps the resting hand up while the other strikes. A pair's weapons each stand `PAIR_APART` pixels (of
+  320) further toward their own side of the view, at rest and through every blow, so two blades leaning in from the
+  sides never close on the middle. Running, empty hands pump in step: the forge's stride
   where its frames are in, the right arm as painted and the left mirrored (`src/combat/runForge.js`,
   `07-Rendering/First-Person-Forge.md`), else the fists' jab frame moved by the pump.
 - **The Morrowind lane** (`src/combat/twoHands/mirrorRig.js`, `src/combat/fpArm.js`). Morrowind has one weapon hand, so
