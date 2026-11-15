@@ -15,6 +15,7 @@ import { REST_WAIT_PER_HOUR } from '../../src/systems/rest/restSession.js';
 import { RESTING_DISTANCE } from '../../src/systems/encounters.js';
 import { respawnHealth } from '../../src/systems/deathRespawn.js';
 import { isHealHealth, isRegenerate, isHealFatigue, isShieldEffect, rollDuration } from '../../src/systems/effects.js';
+import { isHealSpellPoints } from '../../src/systems/effects.js';
 import { rollMagnitude } from '../../src/systems/spellcast.js';
 import { castSchool } from '../../src/systems/spellcost.js';
 import { schoolMult } from '../../src/systems/spell/spellPower.js';
@@ -25,9 +26,12 @@ import { take } from './bucket.js';
 import { guardBookOf, guardState, struck, allow, shieldRaised, wardRaised } from './seatGuards.js';
 import { tellDeath } from './seatEvents.js';
 import { takeVitals } from './vitalsCarry.js';
+import { poolBookOf, roundGift, shareOf, crossHeal, poolMaxOf, itemUsesHeld, itemGift } from './poolCount.js';
+import { poolRooms, exertion, stepDue } from './poolDue.js';
 
-/** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes. */
-export const VITALS_MODES = Object.freeze(['measure', 'enforce']);
+/** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
+ *  `all` is enforce, and cuts magicka and fatigue too. */
+export const VITALS_MODES = Object.freeze(['measure', 'enforce', 'all']);
 /** How long a room keeps a character's count once its seat left. A client that joins again inside it goes on from it. */
 export const VITALS_MEMORY_MS = 30_000;
 /** The most characters' counts a room keeps; past it the least lately heard goes first. */
@@ -76,6 +80,8 @@ export function fellWord(L, count, nowMs, why) {
   const last = blows.at(-1);
   return `${head}; ${blows.length} ${blows.length === 1 ? 'blow' : 'blows'} in ${VIT_FELL_LOOK_MS / 1000} s took ${Math.round(took)}; the last a ${last.kind} for ${Math.round(last.d)}`;
 }
+/** How long the fatigue a replayed step owes waits for the page's own fall to pay it, and a fall waits for a due. */
+export const VIT_DUE_MS = 10_000;
 /** The least cut a client is sent: smaller ones gather until they reach it, so the health bar does not flicker. */
 export const VIT_CUT_MIN = 2;
 /** Reports a seat may send a second, and the most it may bank. The client sends one every GS_VIT_REPORT_MS at most. */
@@ -123,6 +129,9 @@ export class RoomVitals {
     this.enforce = mode === 'enforce';
     /** Whether a rise with no reason is refused: only where the count's deaths are the server's to call. */
     this.refuseRise = this.enforce && rise === 'refuse';
+    /** Whether the server's count of magicka and fatigue is the pools' own, as its count of health is under enforce. */
+    this.cutPools = mode === 'all';
+    if (this.cutPools) [this.enforce, this.refuseRise] = [true, rise === 'refuse'];
     /** Per character (vitalsKeyOf), the least lately heard first. */
     this.ledgers = new Map();
     /** The counts at 0 that wait for their client's word. Only they are stepped. */
@@ -158,6 +167,7 @@ export class RoomVitals {
     if (L.lethal) this.pending.delete(L);
     L.lethal = 0;
     for (const P of [L.m, L.f]) if (P.heard) [P.v, P.credit] = [P.max, P.max];
+    for (const P of [L.m, L.f]) P.owed = 0;
     return true;
   }
 
@@ -208,6 +218,9 @@ export class RoomVitals {
     } else this._restFor(L, seat, nowMs - L.heardMs, nowMs);
     // the count its character carried from the room it left goes on here, whatever this room remembered (vitalsCarry.js)
     takeVitals(this, seat, L, nowMs);
+    // its body's steps owe their fatigue to this room's count, from nothing owed (exerted)
+    poolRooms.set(seat, this);
+    [L.f.dues, L.f.x, L.f.fell] = [[], exertion(), 0];
     L.heardMs = nowMs;
     return true;
   }
@@ -281,6 +294,9 @@ export class RoomVitals {
     // the sky's regeneration, tenths of a per cent of the maximum a magic round, as the page's round heals it
     const sky = s > 0 && L.seat ? (this._book(L, L.seat).sky?.regen ?? 0) : 0;
     if (sky > 0) this._credit(L, (s * L.max * sky) / ROUND_MS, nowMs);
+    // the record's other round heals (poolCount.js), never past what the count lacks, as its page's rounds stop at full
+    const rh = L.seat ? roundGift(this._poolBook(L, L.seat).round.h, L.hp, L.max, s) : 0;
+    if (rh > 0) L.credit = Math.min(L.credit + rh, Math.max(L.credit, L.max - L.hp));
   }
 
   _credit(L, n, nowMs) {
@@ -307,6 +323,16 @@ export class RoomVitals {
     return L.book;
   }
 
+  /** What the seat's record gives its pools by its own powers (poolCount.js), read again when its sheet changes. */
+  _poolBook(L, seat) {
+    const sheet = seat.sheet ?? null;
+    if (!L.pbook || L.pbookOf !== sheet) {
+      L.pbook = poolBookOf(sheet ?? {}, Number.isInteger(seat.renown) ? seat.renown : null);
+      L.pbookOf = sheet;
+    }
+    return L.pbook;
+  }
+
   /**
    * A foe's blow or shaft at the seat, `dmg` as the server rolled it before the client's scale of the foe. It comes off
    * the count at that scale, and the count keeps it for the claims the client's report makes of it. A foe's blow never
@@ -328,6 +354,8 @@ export class RoomVitals {
     // a spell's blow says so: the guards that answer a foe's blow alone are not allowed on it (seatGuards.js)
     blow.spell = spell === true;
     L.hp -= d;
+    // a path's heal as the blow takes the count under its line (arcanePowers.js pathHurt, martialPowers.js martialHurt)
+    this._credit(L, crossHeal(this._poolBook(L, seat).cross, blow.hp, L.hp, L.max), nowMs);
     L.harmedAt = nowMs;
     blow.w = this._word(L, -d);
     L.blows.push(blow);
@@ -514,6 +542,7 @@ export class RoomVitals {
     this._cap(L, seat, vit.hm);
     this._accrue(L, nowMs);
     for (const u of vit.u) this._declare(L, seat, u, nowMs);
+    for (const ti of vit.it ?? []) this._used(L, seat, ti, nowMs);
     // the seats' magic follows the sheet at each report, and hears each bottle the seat says it drank (seatMagic.js)
     const magic = this.room.spells?.magic;
     magic?.of(seat, nowMs);
@@ -678,6 +707,27 @@ export class RoomVitals {
     else this._poolCredit(L.f, (L.f.max * PVP_VITALS.fpPotion) / VITAL_WHOLE, nowMs);
   }
 
+  /**
+   * An item the page used that gives its pools at once, by its template (gsWire.js readGsVit `it`): a tonic, a
+   * candle's kneel, a forage food. Credited by the item's own rule (poolCount.js itemGift) while the record holds a
+   * use of it the room has not heard; one past them is logged once and credits nothing.
+   */
+  _used(L, seat, ti, nowMs) {
+    const sheet = seat.sheet ?? null;
+    if (L.usedOf !== sheet) [L.used, L.usedOf] = [new Map(), sheet];
+    const n = (L.used.get(ti) ?? 0) + 1;
+    L.used.set(ti, n);
+    if (n > itemUsesHeld(sheet, ti)) {
+      L.usedPast = (L.usedPast ?? 0) + 1;
+      if (L.usedPast === 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} used an item of template ${ti} its record does not hold`);
+      return;
+    }
+    const gift = itemGift(ti, L.m.max, L.f.max);
+    this._credit(L, gift.h, nowMs);
+    this._poolCredit(L.m, gift.m, nowMs);
+    this._poolCredit(L.f, gift.f, nowMs);
+  }
+
   /** Potions the room granted the seat (loot.js _grant): they count among those it may drink. */
   granted(seat, n) {
     if (!(n > 0)) return;
@@ -696,6 +746,8 @@ export class RoomVitals {
     this._accrue(L, nowMs);
     for (const e of spell?.effects ?? []) {
       if (!e) continue;
+      // a spell that restores magicka, at its most and the caster's school
+      if (isHealSpellPoints(e)) this._poolCredit(L.m, rollMagnitude(e, level, TOP) * Math.max(1, schoolMult(seat.sheet, seat.sheet, castSchool(seat.sheet, spell, e), { self: true })), nowMs);
       const heals = isHealHealth(e) || isRegenerate(e) || isHealFatigue(e) || isShieldEffect(e);
       if (!heals) continue;
       const k = Math.max(1, schoolMult(seat.sheet, seat.sheet, castSchool(seat.sheet, spell, e), { self: true }));
@@ -742,6 +794,32 @@ export class RoomVitals {
     const book = this._book(L, seat);
     wardRaised(L.g, book, nowMs);
     this.heal(seat, (L.max * book.kill) / 100, nowMs);
+    // and its kill's magicka and fatigue, by the record's own powers (poolCount.js)
+    const pools = this._poolBook(L, seat);
+    this._poolCredit(L.m, shareOf(L.m.max, pools.kill.m), nowMs);
+    this._poolCredit(L.f, shareOf(L.f.max, pools.kill.f), nowMs);
+  }
+
+  /**
+   * A weapon blow of the seat's that landed (foes.js _land): the Arcane Conduit's magicka, and the Discipline's share
+   * of the last cast's cost the server took (sigilSetPowers.js returned).
+   */
+  weaponLanded(seat, nowMs = this.room.nowMs) {
+    const L = this.ledger(seat, nowMs);
+    const blow = this._poolBook(L, seat).blow;
+    this._poolCredit(L.m, blow.m + ((L.m.lastCost ?? 0) * blow.refund) / 100, nowMs);
+  }
+
+  /**
+   * A press of a technique of the record's path that struck its `n`th foe (seatSwing.js judgePress): Windstrike's
+   * fatigue and Judgement's health, for each foe up to the path's own count (martialPowers.js martialLanded).
+   */
+  pressed(seat, rule, n, nowMs = this.room.nowMs) {
+    const L = this.ledger(seat, nowMs);
+    const press = this._poolBook(L, seat).press;
+    if (!rule?.path || rule.path !== press.path || !(n >= 1 && n <= press.foes)) return;
+    this.heal(seat, shareOf(L.max, press.h), nowMs);
+    this._poolCredit(L.f, shareOf(L.f.max, press.f), nowMs);
   }
 
   /**
@@ -779,6 +857,8 @@ export class RoomVitals {
     if (!(n > 0)) return;
     const L = this.ledger(seat, nowMs);
     const P = L[which];
+    // a cast's whole cost, which a set's Discipline returns a share of on each weapon blow after it
+    if (which === 'm') P.lastCost = n;
     if (!P.heard) return;
     this._poolAccrue(P, which, nowMs);
     if (which === 'm') {
@@ -803,6 +883,9 @@ export class RoomVitals {
     if (nowMs - P.creditAt > PVP_VITALS.creditMs) P.credit = Math.min(P.credit, bank);
     const rate = which === 'm' ? VIT_PVE.mpRegen : VIT_PVE.fpRegen;
     if (P.credit < bank) P.credit = Math.min(bank, P.credit + (s * rate * P.max) / VITAL_WHOLE);
+    // the record's own round gifts (poolCount.js), never past what the pool lacks, as its page's rounds stop at full
+    const gift = roundGift(P.round, P.v, P.max, s);
+    if (gift > 0) P.credit = Math.min(P.credit + gift, Math.max(P.credit, P.max - P.v));
   }
 
   _poolCredit(P, n, nowMs) {
@@ -813,9 +896,11 @@ export class RoomVitals {
 
   /** The report's magicka and fatigue: a loss taken, a rise paid from credit, and what is past it counted. The count then takes the client's word. */
   _pools(L, seat, vit, nowMs) {
+    if (this.cutPools) return this._poolsHeld(L, seat, vit, nowMs);
     for (const [which, v, max, name] of [['m', vit.m, vit.mm, 'magicka'], ['f', vit.f, vit.fm, 'fatigue']]) {
       if (v == null || max == null) continue;
       const P = L[which];
+      P.round = this._poolBook(L, seat).round[which];
       // a report from before the page applied the last cast's verdict: its magicka is the page's own guess of the
       // cost, so the count stands until the next one
       if (which === 'm' && vit.cv != null && vit.cv !== (P.castN ?? 0)) continue;
@@ -840,6 +925,136 @@ export class RoomVitals {
     }
   }
 
+  /**
+   * The report's magicka and fatigue under GS_VITALS=all, where the server's count is each pool's as it is health's: a
+   * loss is taken, a rise is paid from what the server credited (the record's own gifts, poolCount.js, and the potions,
+   * rests and spells it heard), and a rise past it is cut, gathered to VIT_CUT_MIN as health's cuts are. A cut the page
+   * has not applied yet is counted off what it says. The most a pool holds is the record's, and a page's shown maximum
+   * passes it by VIT_PVE.maxSlack at most.
+   */
+  _poolsHeld(L, seat, vit, nowMs) {
+    const w = Math.max(L.joinW, Math.min(L.word, vit.w));
+    for (const [which, v, max, name] of [['m', vit.m, vit.mm, 'magicka'], ['f', vit.f, vit.fm, 'fatigue']]) {
+      if (v == null || max == null) continue;
+      const P = L[which];
+      // as _pools: a report from before the page applied the last cast's verdict settles no magicka
+      if (which === 'm' && vit.cv != null && vit.cv !== (P.castN ?? 0)) continue;
+      const unseen = this._poolUnseen(P, w);
+      if (unseen === null) continue;
+      P.round = this._poolBook(L, seat).round[which];
+      const most = poolMaxOf(seat, which);
+      if (most != null && max > most && !P.maxPast) {
+        P.maxPast = true;
+        this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} shows ${Math.round(max)} ${name} at most, past the ${Math.round(most)} its record holds`);
+      }
+      P.max = most == null ? max : Math.max(most, Math.min(max, most * VIT_PVE.maxSlack));
+      this._poolAccrue(P, which, nowMs);
+      const want = v - unseen - (P.owed ?? 0);
+      if (!P.heard) {
+        P.heard = true;
+        P.credit = P.max * VIT_PVE.bank;
+        P.v = Math.max(0, Math.min(want, P.max));
+      } else if (want > P.v) {
+        const rise = want - P.v;
+        const paid = Math.min(rise, P.credit, Math.max(0, P.max - P.v));
+        P.credit -= paid;
+        P.v += paid;
+        if (rise > paid) this._poolPast(L, seat, which, rise - paid);
+      } else {
+        // a fall: for magicka, the payment of a cast the page has begun, as _pools has it
+        if (which === 'm' && want < P.v) [P.pre, P.preAt] = [this._prepaid(P, nowMs) + (P.v - want), nowMs];
+        // for fatigue, what its body's steps owe (exerted)
+        if (which === 'f' && want < P.v) this._paidBy(P, P.v - Math.max(0, want), nowMs);
+        P.v = Math.max(0, want);
+      }
+      if (which === 'f') this._dueLapse(L, seat, nowMs);
+    }
+  }
+
+  /**
+   * One replayed step of the seat's body (poolDue.js, from seatEvents.js tallyMotion). Under GS_VITALS=all the
+   * fatigue the game's own band charges for it is due (DFU PlayerEntity.cs: a minute's loss and a jump's), paid by
+   * the falls the page reports. One no fall paid in VIT_DUE_MS comes off the credit, and what that lacks is cut: a page
+   * that runs and loses nothing shows the loss it owed.
+   */
+  exerted(seat, m, dt, nowMs = this.room.nowMs) {
+    const L = seat.vitals;
+    if (!this.cutPools || !L || L.seat !== seat || L.dead || !L.f.heard) return;
+    const P = L.f;
+    P.x ??= exertion();
+    const n = stepDue(P.x, m, dt, this._poolBook(L, seat).loss);
+    if (n > 0) {
+      // a fall the page reported first pays it
+      if (nowMs - (P.fellAt ?? -Infinity) > VIT_DUE_MS) P.fell = 0;
+      const paid = Math.min(n, P.fell ?? 0);
+      P.fell = (P.fell ?? 0) - paid;
+      if (n > paid) (P.dues ??= []).push(nowMs, n - paid);
+    }
+    this._dueLapse(L, seat, nowMs);
+  }
+
+  /** A fall of `n` fatigue the page reported: it pays the oldest dues, and what is left waits to pay the next. */
+  _paidBy(P, n, nowMs) {
+    const dues = (P.dues ??= []);
+    while (n > 0 && dues.length) {
+      const take = Math.min(n, dues[1]);
+      dues[1] -= take;
+      n -= take;
+      if (dues[1] <= 0) dues.splice(0, 2);
+    }
+    if (n > 0) [P.fell, P.fellAt] = [(nowMs - (P.fellAt ?? -Infinity) > VIT_DUE_MS ? 0 : (P.fell ?? 0)) + n, nowMs];
+  }
+
+  /** The dues no fall paid in VIT_DUE_MS: off the credit, and what it lacks off the count and cut from the page. */
+  _dueLapse(L, seat, nowMs) {
+    const P = L.f;
+    const dues = P.dues ?? [];
+    let n = 0;
+    while (dues.length && nowMs - dues[0] > VIT_DUE_MS) n += dues.splice(0, 2)[1];
+    if (!(n > 0)) return;
+    const paid = Math.min(n, P.credit);
+    P.credit -= paid;
+    const cut = Math.min(n - paid, P.v);
+    if (!(cut > 0)) return;
+    P.v -= cut;
+    P.unpaid = (P.unpaid ?? 0) + cut;
+    P.unpaidN = (P.unpaidN ?? 0) + 1;
+    if (P.unpaidN === 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} moved and lost none of the ${Math.round(cut)} fatigue the game's band charges: cut`);
+    this._poolSend(L, seat, 'f', cut);
+  }
+
+  /** A pool's rise past what the server can account for: cut once the cuts gather to VIT_CUT_MIN, as health's are. */
+  _poolPast(L, seat, which, n) {
+    const P = L[which];
+    P.past += n;
+    if (P.pastN++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose ${Math.round(n)} ${which === 'm' ? 'magicka' : 'fatigue'} past what the server can account for: cut`);
+    this._poolSend(L, seat, which, n);
+  }
+
+  /** What a pool's page holds past the count, owed until it gathers to VIT_CUT_MIN and then sent as a cut. */
+  _poolSend(L, seat, which, n) {
+    const P = L[which];
+    P.owed = (P.owed ?? 0) + n;
+    if (P.owed < VIT_CUT_MIN) return;
+    const c = Math.round(P.owed * 100) / 100;
+    P.owed = 0;
+    P.cut = (P.cut ?? 0) + c;
+    P.cuts = (P.cuts ?? 0) + 1;
+    const w = this._word(L, 0);
+    P.log ??= [];
+    P.log.push(w, c);
+    if (P.log.length > VIT_LOG_KEPT * 2) P.log.splice(0, 2);
+    seat.send?.({ t: 'vit', w, [which === 'm' ? 'cm' : 'cf']: c });
+  }
+
+  /** The cuts of a pool its page has not applied by word `w`; null when the log no longer holds them. */
+  _poolUnseen(P, w) {
+    const log = P.log ?? [];
+    let sum = 0;
+    for (let k = log.length - 2; k >= 0 && log[k] > w; k -= 2) sum += log[k + 1];
+    return log.length && w < log[0] - 1 && log.length >= VIT_LOG_KEPT * 2 ? null : sum;
+  }
+
   /** The seat's count for its leave line, or '' for one never counted. */
   summary(seat) {
     const L = seat.vitals;
@@ -853,6 +1068,8 @@ export class RoomVitals {
     if (L.would) parts.push(`${L.would} deaths it would have called`);
     if (L.m.pastN || L.m.short) parts.push(`magicka ${Math.round(L.m.past)} past the count, ${L.m.short} casts past it`);
     if (L.f.pastN) parts.push(`fatigue ${Math.round(L.f.past)} past the count`);
+    if (L.f.unpaidN) parts.push(`fatigue ${Math.round(L.f.unpaid)} the band charged and the page did not lose`);
+    if (L.m.cuts || L.f.cuts) parts.push(`${(L.m.cuts ?? 0) + (L.f.cuts ?? 0)} pool cuts (${Math.round(L.m.cut ?? 0)} magicka, ${Math.round(L.f.cut ?? 0)} fatigue)`);
     const refused = Object.entries(L.refused).map(([k, n]) => `${n} ${k}`).join(', ');
     if (refused) parts.push(`refused while out: ${refused}`);
     return parts.join(', ');

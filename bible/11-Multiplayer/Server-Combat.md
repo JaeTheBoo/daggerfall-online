@@ -492,7 +492,8 @@ what the landing does to it, but the `harm` decides the blow.
 The server counts each seat's health in the rooms it runs, so a client that ignores a blow is found out.
 `game-server/src/seatVitals.js` `RoomVitals` (`RoomFoes.vitals`) keeps one count for each account and record's
 character. `GS_VITALS` sets its mode (`VITALS_MODES`): `enforce`, the default, cuts a rise it cannot account for and calls a
-death, and `measure` only counts and logs. Any other value stops the server's start (`vitalsFromEnv`).
+death, and `measure` only counts and logs. `all` is `enforce`, and cuts magicka and fatigue too. Any other value stops
+the server’s start (`vitalsFromEnv`).
 `GS_ENFORCE` is apart: it makes the server the authority on where a body stands.
 
 **Where it is set.** The beta sets `GS_VITALS` in `infra/beta/beta-stack.sh`, `enforce` unless its caller says
@@ -639,6 +640,12 @@ Regenerate's rounds, and a career's Regenerate Health that holds everywhere (DFU
 `RegenerateHealth`). A page that joins its own room again is judged for a rest from its leave; one that came through
 a door or over an edge is not.
 
+**A journey.** The judge tells the rooms of each journey it lets go (`actJudge.js` `onJourney`). The note rides the
+character’s carries (`journeyCarry.js`) to its next join in the open world, where a journey ends. Its minutes pass on
+the count as magic rounds, as the page’s tick walks them on arrival: what lingers and the timed guards run out, and
+the way’s regeneration is the trip’s. A cautious journey rests at inns, so the arrival is counted full, as its page
+heals it (DFU `DaggerfallTravelPopUp`).
+
 **A rise where it fell.** The starting dungeon's respawn, an ally's raising and a respawn in the open country
 leave the character in the room, so its seat never joins again. Its client says so: a player whose health comes
 back from nought, in the mode it fell in, sends `rz` in each report for `GS_RISE_SAY_MS`
@@ -678,6 +685,32 @@ is refused (`affords`); a swing never is. A rise is paid from regen, a rest, a d
 rise past that is counted, and the count takes the client's word: nothing is cut. A report settles magicka only
 when it names the last cast the server read (`cv`, `castRead`), so one made before that cast's word reached the
 page does not undo its cost. A seat that joins a room again has read none there (`join`).
+
+**The record’s gifts.** The server credits what the record’s own powers give, read from what it holds
+(`game-server/src/poolCount.js` `poolBookOf`, cached by sheet). Each magic round: the sky’s `mpRegen`, the Wellspring
+of Artaeum, Grit’s health and fatigue, Hist-Sap and Steadfast, never past what the pool lacks. Each kill: the sky’s
+`killMana`, the wellspring lines, Soul Siphon, Death’s Due, Soul Well, Soul Harvest and Tireless. Each weapon blow
+that lands (`foes.js` `_land`, `weaponLanded`): the Arcane Conduit’s magicka and the Discipline’s share of the last
+cast’s cost. Each foe a path’s press strikes (`seatSwing.js` `judgePress`, `pressed`): Windstrike’s fatigue and
+Judgement’s health. A blow that takes health under a line: Absolution’s and Stand Firm’s heal. A spell that restores
+magicka is credited as a heal. A gift behind a chance or a clock the server does not run is counted at its most.
+
+**Items.** The page names in its report each tonic, candle kneel and forage food it used (`it`,
+`src/net/gsItemUses.js`, from `useTonic`, `meditate` and `eatForagingFood`). The server credits each by the item’s
+own rule (`itemGift`) while the record holds a use of it the room has not heard (`itemUsesHeld`: each stack, each
+candle’s charges). One past them is logged once and credits nothing.
+
+**Under all.** A rise of magicka or fatigue past the credit is cut, gathered to `VIT_CUT_MIN`, in a `vit` frame with
+`cm` or `cf` (`_poolsHeld`). The page lowers the pool by it, never below 0, so it shows the server’s count. A report
+made before the page applied a cut is counted with the cut off it. A pool’s most is the record’s (`poolMaxOf`), and
+a page’s shown maximum passes it by `VIT_PVE.maxSlack` at most, said once.
+
+**The band.** Under `all` the server also counts the fatigue a body’s motion costs, by DFU `PlayerEntity.cs`: each
+game minute’s loss and a jump’s. Each step the shadow replays (`seatEvents.js` `tallyMotion`, `poolDue.js`) owes the
+least the page’s band charges: a walk’s loss for each minute of unbroken motion, a run’s more for each of unbroken
+running, at the least multiplier the record allows. The page’s own falls pay the dues, before or after. A due no fall
+paid in `VIT_DUE_MS` comes off the credit, and what that lacks is cut. The open world replays no steps, so it owes
+none there.
 
 **The client.** `src/scenes/gsVitalsHost.js` is wired by `gsShadowHost.js`, so no host grows. The hello says `vt`.
 While the welcome says `vt`, the client applies each `harm` frame's word, rolls its door on the seed, and sends its
@@ -1957,8 +1990,8 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `harm` with `sv` | down | a foe's spell the server landed itself: `dmg` the health it took, and `sv`: `o` its word, bits of `GS_SPELL_WORD` (saved, resisted, absorbed, reflected, chance failed, held); `m` and `f` the magicka and fatigue it took; `fx` what lingers on the seat now, each `[code, rounds]` by `GS_LINGER`. It carries no `rf`, and `w` and `ev` when it took health. |
 | `fx` | down | a round the server ran on what a foe's spell left on the seat: `l` what lingers now, as `sv.fx`; `f`, `m` and `dmg` the fatigue, magicka and health the round took, with `w` and `ev` for the health. An empty `l` ends every marker. |
 | `vit` `p` | up | on a `vit` report: the recipe of each bottle the player drank since its last report, at most `DECLARES_PER_REPORT`, each a potion recipe's key and never 0. A malformed list makes the report malformed. |
-| `vit` | up | the player's vitals: `n` the report's number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. `g` the door's claims, at most `GS_VIT_CLAIMS_MAX`, each `[w, code, n]`: the blow's word, a registry (1 to 5) or a step of `GS_DOOR_STEP`, and the points kept, or the registry an evasion or a save names. |
-| `vit` | down | the count's word `w`, with `c` the health cut off the player, or `d` 1: the server called this player dead. |
+| `vit` | up | the player’s vitals: `n` the report’s number, `w` the last word of the count it applied, `h` and `hm` health and its maximum, `m` and `mm` magicka, `f` and `fm` fatigue, and `u` the potions drunk since the last report (`DECLARE`: 1 health, 2 magicka, 3 other), at most `DECLARES_PER_REPORT`. `it` the templates of the tonics, candle kneels and forage foods used since, as many at most. `g` the door’s claims, at most `GS_VIT_CLAIMS_MAX`, each `[w, code, n]`: the blow’s word, a registry (1 to 5) or a step of `GS_DOOR_STEP`, and the points kept, or the registry an evasion or a save names. |
+| `vit` | down | the count’s word `w`, with `c` the health cut off the player, or `d` 1: the server called this player dead. Under `GS_VITALS=all`, `cm` and `cf` cut magicka and fatigue. |
 | `sneak` | up | no fields: a foe the page runs, as a quest's, checked the player's Stealth this game minute. The server counts it in its own minute. |
 | `deed` | up | an act the page sees the other side of (`readGsDeed`): `k` `pp` a pocket, with `q` its number and `m` the person's mark or `i` a held foe (`xs` 1 a rest encounter); `tk` a question, `m` the person, `c` the conversation, `o` the tone (0 polite, 2 blunt); `pl` a Not Guilty plea, `c` the court, `o` 0 debate or 2 lie; `dr` a front door's lock opened, `m` the door, `sn` the picks that snapped. A malformed frame closes the socket. |
 | `deed` | down | the server's roll of pocket `q` (`readGsDeedAnswer`): `ok` 1 unseen, `g` the gold, 0 to 6; `no` 1 for no attempt, as a pocket tried before or a foe out of reach. |
@@ -1986,8 +2019,8 @@ numbers. A frame may carry `s` or `m`, not both, and `a` only a relay id. An ite
 `GS_RIDERS`, and `rn` only with an `r`.
 
 The server reads a `vit` with `readGsVit`: `n` from 1, `w` under 2^31, each amount under `GS_VIT_MOST`, magicka and
-fatigue as whole pairs or not at all, and `u` from the three kinds. A malformed one closes the socket with 4002. The
-client reads `vit` down with `readGsVitDown`: a cut above 0, or `d` 1 with no cut.
+fatigue as whole pairs or not at all, `u` from the three kinds, and `it` from `GS_VIT_ITEMS`. A malformed one closes
+the socket with 4002. The client reads `vit` down with `readGsVitDown`: a cut above 0, or `d` 1 with no cut.
 
 **A frame that throws.** `seatFrame` reads each frame inside a guard. A frame whose handling throws closes its own
 seat's socket with 4002, and the thread goes on for every other seat. The log says so at most once each
@@ -2367,6 +2400,11 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `src/scenes/gsFoesHost.js` - the client's half, with `servedRoll`.
 - `game-server/src/seatVitals.js` - `RoomVitals`: each seat's count of health, magicka and fatigue, its credit, its
   cuts and its death.
+- `game-server/src/poolCount.js` - `poolBookOf`: what a record’s powers give its pools; `itemUsesHeld`, `itemGift`.
+- `game-server/src/poolDue.js` - `stepDue`: the fatigue a replayed step owes by the game’s band.
+- `src/net/gsItemUses.js` - the tonics, candle kneels and forage foods a report names.
+- `test/server/gameserver_pools.test.js`, `test/tooling/playpools.test.js` - the gifts, the items, the cuts under
+  `all`, and the band’s dues, played by a bot that runs.
 - `game-server/src/seatGuards.js` - what a record's powers keep off a blow: each claim held to its bound.
 - `src/systems/doorRoll.js` - the door's chance rolls, the seed's on a served blow.
 - `src/scenes/gsVitalsHost.js` - the client's half of the count: the reports and their claims, a harm's word and seed,

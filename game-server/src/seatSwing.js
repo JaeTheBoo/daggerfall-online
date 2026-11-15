@@ -109,12 +109,15 @@ function judgePress(/** @type {any} */ room, /** @type {any} */ seat, /** @type 
   if (open && open.slot === slot && open.u === (hit.tu ?? null) && nowMs - open.at <= PRESS_MS) {
     if (open.struck.has(f) || (tech.rule.single && open.struck.size > 0)) return 'a foe its press already struck';
     open.struck.add(f);
+    room.vitals?.pressed?.(seat, tech.rule, open.struck.size, nowMs);
     return null;
   }
   if (nowMs < (clocks.ready.get(slot) ?? -Infinity)) return 'a technique before its cooldown';
   clocks.ready.set(slot, nowMs + tech.rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS);
   clocks.press = { slot, u: hit.tu ?? null, at: nowMs, struck: new Set([f]) };
   room.vitals?.spent(seat, 'f', techniqueFatigue(tech.rule), nowMs);
+  // what the record's path gives for each foe its press strikes (seatVitals.js pressed)
+  room.vitals?.pressed?.(seat, tech.rule, 1, nowMs);
   return null;
 }
 

@@ -251,7 +251,9 @@ function judged(m, k, id, boot, spellsByIndex) {
     const set = actSet(snapshotPlayer(entity, {}), ACT_KINDS[m.k].keys);
     // a journey's minutes, which the home puts on the held clock
     const hm = m.k === 'journey' && Number.isSafeInteger(r.minutes) ? { hm: r.minutes } : {};
-    return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}), ...hm }, k, id };
+    // and the journey the rooms hear of beside the answer: its minutes, and whether it rested at inns (actJudge.js)
+    const trip = hm.hm !== undefined ? { trip: { minutes: hm.hm, cautious: m.a?.sp === 1 } } : {};
+    return { status: 200, body: { ok: true, set, ...(Object.keys(own).length ? { own } : {}), ...hm }, k, id, ...trip };
   } catch (e) {
     return { status: 500, body: FAILED, k, id, note: e?.name ?? 'Error' };
   }

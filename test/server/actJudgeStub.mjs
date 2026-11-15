@@ -10,6 +10,8 @@ parentPort.on('message', (msg) => {
   const m = JSON.parse(new TextDecoder().decode(bytes));
   if (m.hang) for (;;);
   const sheet = told.has('chapters') ? { sheet: told.get('chapters')?.rev ?? null } : {};
-  setTimeout(() => parentPort.postMessage({ n, status: 200, body: { ok: true, set: { heard: m.k ?? null, ...sheet } }, k: m.k ?? '?', id: '-' }), m.wait ?? 0);
+  // `trip` answers a journey's trip for the character it names, as the judge's journey does (actVerdict.js)
+  const trip = m.trip ? { id: m.trip.id, trip: { minutes: m.trip.minutes, cautious: m.trip.cautious } } : { id: '-' };
+  setTimeout(() => parentPort.postMessage({ n, status: 200, body: { ok: true, set: { heard: m.k ?? null, ...sheet } }, k: m.k ?? '?', ...trip }), m.wait ?? 0);
 });
 parentPort.postMessage({ ready: true });

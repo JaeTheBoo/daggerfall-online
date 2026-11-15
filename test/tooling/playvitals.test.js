@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { openStage, HOLD, CELL, CEMETERY } from '../../tools/lib/playStage.mjs';
+import { openStage, HOLD, CELL, CELL_EAST, CEMETERY } from '../../tools/lib/playStage.mjs';
 import { loadGameFiles } from '../../game-server/src/levels.js';
 import { ROUND_MS } from '../../game-server/src/spells.js';
 import { VIT_RISE_MS } from '../../game-server/src/seatVitals.js';
@@ -235,4 +235,28 @@ test('play vitals: a bot that dies in the dungeon and joins the cell is still de
   assert.equal(stage.seat(bot).vitals.dead, false, 'the rise is heard');
   assert.ok(stage.linesOf(bot).some((l) => /rose where it fell, .*, in the open$/.test(l)), stage.linesOf(bot).join('\n'));
   assert.equal(deaths(), 2);
+});
+
+test('play vitals: a hurt, paralysed bot the judge lets go on a cautious journey arrives in the open counted rested in full, its hold run out on the road', { skip, timeout: 180_000 }, async (t) => {
+  const stage = await staged(t);
+  const bot = await stage.enter({ name: 'Wend', room: HOLD, character: { level: 10, health: 4000 } });
+  const caster = await besideFoe(stage, bot, SPELLSWORD, 2);
+  await stage.tick(30);
+  foeCasts(stage, bot, caster, PARALYSIS);
+  assert.ok(await stage.until(() => bot.paralysed, 40), 'the bot is held');
+  const max = bot.entity.maxHealth;
+  bot.entity.health = Math.round(max / 5);
+  assert.ok(await stage.until(() => stage.seat(bot).vitals.hp === bot.entity.health, 40), 'the dungeon counts the fall');
+  // the judge lets the character go on ten hours' journey by inns; its page arrives rested, as the cautious traveller does
+  stage.gs.journeyed(bot.ci, { minutes: 600, cautious: true });
+  await dropped(stage, bot);
+  bot.entity.health = max;
+  await stage.move(bot, CELL_EAST);
+  const seat = stage.seat(bot);
+  t.diagnostic(`left the dungeon at ${Math.round(max / 5)} of ${max}, held; arrived counted ${seat.vitals.hp}`);
+  assert.equal(seat.vitals.hp, max, 'the cell counts it full');
+  assert.equal(paralysisOn(seat, stage.foes(CELL_EAST).spells.magic), null, 'and holds it no more: the hold ran out on the way');
+  await stage.tick(40);
+  assert.deepEqual(bot.cuts, [], `the journey’s rest is never cut\n${stage.linesOf(bot).join('\n')}`);
+  assert.equal(bot.paralysed, false);
 });

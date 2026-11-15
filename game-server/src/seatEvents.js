@@ -19,6 +19,7 @@ import { SWING_CREDIT_BANK, takeSwingCredit } from '../../src/net/refereeUses.js
 import { swingFloorOf } from './seatHands.js';
 import { foeStrikers } from '../../src/systems/party/partyScale.js';
 import { eventKillFieldsOk, EVENT_STRIKERS_MAX, EVENT_HEALTH_MAX } from '../../src/net/eventKillLaw.js';
+import { exerted } from './poolDue.js';
 
 /** The least time between two use events of one seat. */
 export const USES_SEND_MS = 1000;
@@ -128,6 +129,7 @@ export function carryOut(/** @type {any} */ c, origin = performance.timeOrigin) 
     vit: c.vit ?? undefined,
     holds: c.holds?.length ? c.holds : undefined,
     timed: c.timed ?? undefined,
+    trip: c.trip ?? undefined,
     tally: { skillUseFrac: t.skillUseFrac ? [...t.skillUseFrac] : undefined, _pupilFrac: t._pupilFrac ? [...t._pupilFrac] : undefined, _skillChallenge: ch ? { tier: ch.tier, at: moved(ch.at, origin) } : undefined, _skillSpam: spamMoved(t._skillSpam, origin) },
   };
 }
@@ -148,6 +150,7 @@ export function carryIn(/** @type {any} */ d, origin = performance.timeOrigin) {
   c.vit = d.vit && typeof d.vit === 'object' ? d.vit : null;
   c.holds = Array.isArray(d.holds) ? d.holds : null;
   c.timed = d.timed && typeof d.timed === 'object' ? d.timed : null;
+  c.trip = d.trip && typeof d.trip === 'object' ? d.trip : null;
   const t = d.tally ?? {};
   if (t.skillUseFrac) c.tally.skillUseFrac = [...t.skillUseFrac];
   if (t._pupilFrac) c.tally._pupilFrac = [...t._pupilFrac];
@@ -306,6 +309,8 @@ export function tallyCast(/** @type {any} */ seat, /** @type {any} */ spell, now
  * @param {any} seat @param {{ jumped?: boolean, isRunning?: boolean, swimming?: boolean, odometer?: any }} m @param {number} dt
  */
 export function tallyMotion(seat, m, dt) {
+  // the fatigue the step owes, to the room that counts the seat's pools (poolDue.js)
+  exerted(seat, m, dt);
   const e = seat?.events;
   if (!e || !(dt > 0)) return;
   const c = e.carry;

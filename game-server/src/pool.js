@@ -12,6 +12,7 @@ import { KeptRooms } from './roomKeep.js';
 import { carryKeyOf, CARRIES_MAX } from './seatEvents.js';
 import { prepareRoomMemory } from './roomMemory.js';
 import { readCarries, writeCarries } from './carryMemory.js';
+import { journeyed } from './journeyCarry.js';
 
 /**
  * The kinds of a main-to-worker entry: a seat's join, one of its frames, its leave, its measured round trip, its
@@ -143,6 +144,8 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     if (!h || !s) return;
     c.out.add(id);
     s.slot.carried.set(id, key);
+    // a journey noted while a worker held the carries goes with them now, for the join to take (vitalsCarry.js)
+    if (c.trip) [c.data, c.trip] = [{ ...(c.data ?? {}), trip: c.trip }, null];
     enqueue(s.slot, JOIN, id, { ...joinOf(s.slot, h), carry: c.data });
     for (let i = 0; i < h.then.length; i += 2) enqueue(s.slot, h.then[i], id, h.then[i + 1]);
   };
@@ -277,7 +280,11 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
   }, reportMs);
 
   return {
-    /** @param {{ ws: any, room: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number, cl?: number, wa?: [number, 0|1] }, hello: { tok: string, stats?: any, id?: string, sheet?: any, vt?: number } }} seat */
+    /** A journey the judge let go for realm character `ci`: noted on its carries for its next join (vitalsCarry.js journeyed). */
+    journeyed(ci, trip) {
+      for (const [key, c] of carries) if (key.endsWith(`\n${ci}`)) journeyed(c, trip);
+    },
+    /** @param {{ ws: any, room: string, who: { s: string, n: string, rc?: number, ci?: string, lv?: number, cl?: number, wa?: [number, 0|1] }, hello: { tok: string, stats?: any, id?: string, sheet?:any, vt?: number } }} seat */
     join({ ws, room, who, hello }) {
       const slot = slots[workerOf(room, count)];
       if (!slot.worker) {
