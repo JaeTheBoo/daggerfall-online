@@ -432,3 +432,9 @@ export function tellDeath(/** @type {any} */ seat) {
   const e = seat?.events;
   if (e) e.onEvent({ ci: seat.ci, k: 'death' });
 }
+
+/** The dead seat rose by a Resurrect the server heard: its home gives back what the death took. */
+export function tellRaised(/** @type {any} */ seat) {
+  const e = seat?.events;
+  if (e) e.onEvent({ ci: seat.ci, k: 'raised' });
+}

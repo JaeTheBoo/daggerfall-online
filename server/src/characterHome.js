@@ -10,6 +10,7 @@ import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S, REALM_CHARACTER_RE 
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/net/relayCfg.js';
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
 import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf, ownEventValid } from '../../src/net/realm/ownedFields.js';
+import { heldPurse, deathTollOf } from '../../src/net/realm/deathToll.js';
 import { seatEventTakes, seatRead, seatQuiet, seatNonceOk, pupilHeld } from '../../src/net/realm/ownSeats.js';
 import { ownReadOf, ownReadMoved, ownReadSeen } from '../../src/net/realm/ownRead.js';
 import {
@@ -1869,6 +1870,8 @@ export class Character {
       const kills = [];
       /** @type {any} the last worn set a room judged, laid on the save once the batch is in */
       let wear = null;
+      /** @type {any[]} each death's toll and each Resurrect's give-back, a change of its own */
+      const tolls = [];
       this._readNow(h);
       for (const ev of fresh) {
         // a use from a seat that no longer reads the record, a join, a leave and a pupil state move no value
@@ -1883,6 +1886,8 @@ export class Character {
           if (ev.k === 'loot' && ev.item != null && this._granted(h, ev.item)) pieces += 1;
           // a kill the seat struck no blow of pays no Renown, as its page counts it no kill (ownedFields.js)
           if (ev.k === 'kill' && ev.nb !== 1) kills.push(ev.l);
+          // a death the server called costs the purse the home holds at once, and a raise it heard gives that back
+          if (ev.k === 'death' || ev.k === 'raised') tolls.push(this._deathToll(h, o, ev.k, c));
         }
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
@@ -1902,11 +1907,36 @@ export class Character {
       if (pieces) await this._keepLight();
       if (fresh.length) this._tellOwn(fresh);
       if (told) this._tell({ t: 'own', ...told });
+      for (const toll of tolls.filter(Boolean)) this._tell({ t: 'own', ...this._change(o, toll) });
+      if (tolls.some(Boolean)) {
+        await this._keepOwn();
+        this.ownKept = { o, at: { ...o.at } };
+      }
       // the seat that plays the copy reads the record again once its read moved (src/net/realm/ownRead.js)
       const rr = o.read?.rr && o.seat ? { rr: o.seat.n } : {};
       // a copy that holds no pupil state says so, and its seat has the relay tell it again (seatKin.js)
       return { ok: true, applied: fresh.length, ...where(), ...rr, ...(o.pupil ? {} : { pupil: false }) };
     });
+  }
+
+  /**
+   * A death the server called, or a Resurrect it heard (`raised`), on the purse the home holds (deathToll.js). A death
+   * takes its toll at once, as gold paid out; a raise gives the last death's toll back once, as coin that waits. Where
+   * the home holds no rules the purse is the page's, and neither moves it. Answers the change to tell, or null.
+   * @param {any} h @param {any} o @param {string} k @param {number} coin the batch's coin before this event
+   */
+  _deathToll(h, o, k, coin) {
+    const raised = k === 'raised';
+    const held = claimModeNow(this.env) !== 'off';
+    const save = parsed(h.save);
+    const owed = !held ? 0 : raised ? (coinIn(o.dt) ? o.dt : 0) : deathTollOf(save, heldPurse(save, o.pc + coin, this._paidOut(h)));
+    o.dt = raised ? 0 : owed;
+    if (!owed) return null;
+    o.own.gold.c += raised ? owed : -owed;
+    if (raised) o.pc += owed;
+    else o.pd = this._paidOut(h) + owed;
+    console.log(`deaths: ${h.id} ${raised ? 'raised, given back' : 'died, took'} ${owed} gold`);
+    return raised ? { c: owed, dr: owed } : { c: -owed, dl: owed };
   }
 
   /**

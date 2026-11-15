@@ -1453,7 +1453,7 @@
  "src/systems/curseRepair.js": 1,
  "src/systems/customClass.js": 11,
  "src/systems/daedraSummoning.js": 16,
- "src/systems/deathPenalty.js": 8,
+ "src/systems/deathPenalty.js": 7,
  "src/systems/deathRespawn.js": 23,
  "src/systems/decor/decorCatalogue.js": 62,
  "src/systems/decor/decorDoorways.js": 6,

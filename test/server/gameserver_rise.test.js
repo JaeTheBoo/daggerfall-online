@@ -419,7 +419,7 @@ test('refuse: a rise in place in an ordinary dungeon with no Resurrect heard lea
   vitals.report(seat, vit(10, word + 1, 50, { rz: true }), first + 6000);
   steps(seat, first + 8000);
   assert.deepEqual([deadWords(seat).length, seat.vitals.dead, seat.vitals.toldAgain], [1, true, true]);
-  assert.equal(vitals.summary(seat), '1 deaths, 1 rises refused, refused while out: 1 blow');
+  assert.equal(vitals.summary(seat), '2 deaths, 1 rises refused, refused while out: 1 blow', 'the death called again is a fresh one');
   // a page on its way out to its respawn's place says it rose too, and sends no step: refused, and told nothing
   const gone = fallenIn(vitals, died, { account: 'acct-gone', name: 'acct-gone' });
   for (let k = 0; k < 20; k++) vitals.report(gone, vit(3 + k, 0, 50, { rz: true }), first + k * 250);

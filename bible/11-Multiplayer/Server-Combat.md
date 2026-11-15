@@ -701,19 +701,23 @@ inside that wait. A report that does not say it leaves the count dead.
 starting dungeon`, `in the open`, or `no Resurrect heard` (`RISE_UNHEARD`). The starting dungeon is Privateer's
 Hold, known by its map's id on the room's level (`isPrivateersHold`), since a room's foes are keyed by their
 location. The page reads the same rule online (`systems/startDungeon.js` `risesInStartDungeon`): a start cell a
-player's settings move changes only the offline start, and an online death elsewhere leaves by the door. A death records
-where the count fell (`fellAt`). A Resurrect's cast says so (`rz` on the `cast` frame, sent by
-`gsMagicHost.js` `raise` once the party heard the call), and each dead count that fell within `VIT_RAISE_M` of
-the caster is raised for `VIT_RAISE_MS` (`raised`), whatever comes of the cast itself. A seat out of the fight
-claims no loot (`seats.js`).
+player's settings move changes only the offline start, and an online death elsewhere leaves by the door.
+
+**A Resurrect's rise.** A death records where the count fell (`fellAt`). A Resurrect's cast says so (`rz` on the
+`cast` frame, sent by `gsMagicHost.js` `raise` once the party heard the call), and each dead count that fell within
+`VIT_RAISE_M` of the caster is raised for `VIT_RAISE_MS` (`raised`), whatever comes of the cast itself. Under
+`enforce` a rise by a Resurrect is told to the character's home (`raised`), which gives the death's toll back. A seat
+out of the fight claims no loot (`seats.js`).
 
 **A rise with no reason.** `GS_RISE` says what a rise with `no Resurrect heard` meets (`RISE_MODES`,
 `riseFromEnv`): `log`, the default, or `refuse`. Neither weighs a rise under `measure`. Under `refuse` the count
 stays dead (`_unheard`). The log says so once a seat, with where it fell, and the leave line counts it. A seat that
 then sends its steps stands in the room. `VIT_UNRISEN_MS` after it first said it rose, it is sent `vit` with `d`
-again, once a death, and its page shows that death (`stayed`, called for each `in` frame by `seats.js`). The
-wait is for a Resurrect's cast still on its way. A page that left for its respawn's place sends no step, and is
-told nothing. Under `log` the count rises, and the log says once a seat what `refuse` would have done. A seat
+again, once a death, and its page shows that death (`stayed`, called for each `in` frame by `seats.js`). That
+death is counted and told to the home, so it pays its toll again (`_diedAgain`). The wait is for a Resurrect's cast
+still on its way. A page that left for its respawn's place sends no step, and is told nothing.
+
+**What `log` does.** Under `log` the count rises, and the log says once a seat what `refuse` would have done. A seat
 that joins again answers for nothing an older seat said.
 
 **Measuring.** Under `measure` the server acts on nothing. It counts each rise past the credit, each claim past the
@@ -1490,11 +1494,11 @@ The room calls `onGrant` with the grant, and the main thread's feed copies it, b
 with `GS_GRANT_KEY` for `GS_GRANT_AUDIENCE` and sends it off the tick. The service writes each grant once, keyed by
 its uid (`server-account/src/gsGrants.js`), which the piece keeps in the client's save.
 
-**The homes' events.** The main thread also tells each realm character's home what its seat did: each grant, the
-skill uses its rooms counted, each kill, and a death under enforce (`game-server/src/homeFeed.js`,
+**The homes' events.** The main thread also tells each realm character's home what its seat did: each grant, the skill
+uses its rooms counted, each kill, and under enforce a death and a Resurrect's rise (`game-server/src/homeFeed.js`,
 `game-server/src/seatEvents.js`). `Server-Character.md` has the events and the relay's door for them. With
-`GS_FEED_DIR`, both feeds keep their queues in files there (`game-server/src/feedLog.js`). A game server that
-starts again sends first what the last run left.
+`GS_FEED_DIR`, both feeds keep their queues in files there (`game-server/src/feedLog.js`). A game server that starts
+again sends first what the last run left.
 
 **The checkpoint.** At the next checkpoint a granted piece whose core is unchanged is witnessed once: the budget
 charges nothing for it, and the ledger holds it as the grantee's. Granted gold and stacks are witnessed at their
