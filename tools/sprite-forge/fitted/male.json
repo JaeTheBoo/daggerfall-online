@@ -4119,9 +4119,12 @@
  },
  "cast": {
   "29446f8315d4": [
+   "boots_laced",
+   "formal_eodoric_plated",
    "hair_shoulder_cloaked",
    "mail",
    "sheath_crossbow_steel_kite",
+   "shirt_long_round",
    "slung_shield_kite_silver"
   ],
   "3a14bdcde2af": [
@@ -4142,7 +4145,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -4240,7 +4242,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -4472,7 +4473,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -4570,7 +4570,6 @@
    "anticlere_surcoat_drape",
    "belt",
    "boots",
-   "boots_laced",
    "breeches",
    "casual_cloak_hooded_drape",
    "casual_pants",
@@ -4594,7 +4593,6 @@
    "prop_snake_basket",
    "sandals",
    "shirt_long_deep",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_round",
    "shoes",
@@ -4604,7 +4602,9 @@
    "vest"
   ],
   "485d00b8dbc1": [
-   "hair_shoulder_cloaked"
+   "boots_laced",
+   "hair_shoulder_cloaked",
+   "shirt_long_round"
   ]
  },
  "chop": {
@@ -4636,7 +4636,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -4754,7 +4753,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -4932,7 +4930,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -5015,9 +5012,12 @@
   ],
   "c12ecafe74cc": [
    "axe_silver",
+   "boots_laced",
+   "formal_eodoric_plated",
    "hair_shoulder_cloaked",
    "mace_daedric",
-   "mail"
+   "mail",
+   "shirt_long_round"
   ]
  },
  "climb": {
@@ -6034,10 +6034,16 @@
  },
  "crouch_walk": {
   "904ebb38b668": [
+   "axe_silver",
    "boots_laced",
    "formal_eodoric_plated",
    "hair_shoulder_cloaked",
-   "shirt_long_round"
+   "mace_daedric",
+   "mail",
+   "sheath_crossbow_steel_kite",
+   "shirt_long_round",
+   "slung_shield_kite_silver",
+   "sword_dwarven_l"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6054,7 +6060,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "belt",
    "boots",
@@ -6279,7 +6284,6 @@
    "long_skirt_slit_plated",
    "mace_adamantium",
    "mace_adamantium_l",
-   "mace_daedric",
    "mace_daedric_l",
    "mace_dwarven",
    "mace_dwarven_l",
@@ -6306,7 +6310,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -6416,7 +6419,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -6491,7 +6493,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -6538,7 +6539,6 @@
    "sword_daedric",
    "sword_daedric_l",
    "sword_dwarven",
-   "sword_dwarven_l",
    "sword_ebony",
    "sword_ebony_l",
    "sword_elven",
@@ -6653,7 +6653,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "belt",
    "boots",
@@ -6680,7 +6679,6 @@
    "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
-   "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
@@ -6893,7 +6891,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
-   "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
@@ -6911,7 +6908,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -7024,7 +7020,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -7143,7 +7138,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -7237,10 +7231,16 @@
    "wrap_plated"
   ],
   "cf86871f0b4a": [
+   "axe_silver",
    "boots_laced",
+   "bow_long_mithril",
    "formal_eodoric_plated",
    "hair_shoulder_cloaked",
-   "shirt_long_round"
+   "mace_daedric",
+   "mail",
+   "sheath_crossbow_steel_kite",
+   "shirt_long_round",
+   "slung_shield_kite_silver"
   ]
  },
  "drink": {
@@ -7287,10 +7287,16 @@
  },
  "fallen": {
   "9ef7a7f312f0": [
+   "axe_silver",
    "boots_laced",
+   "bow_long_mithril",
    "formal_eodoric_plated",
    "hair_shoulder_cloaked",
-   "shirt_long_round"
+   "mace_daedric",
+   "mail",
+   "sheath_crossbow_steel_kite",
+   "shirt_long_round",
+   "slung_shield_kite_silver"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7307,7 +7313,6 @@
    "axe_iron",
    "axe_mithril",
    "axe_orcish",
-   "axe_silver",
    "axe_steel",
    "belt",
    "boots",
@@ -7334,7 +7339,6 @@
    "bow_long_ebony",
    "bow_long_elven",
    "bow_long_iron",
-   "bow_long_mithril",
    "bow_long_orcish",
    "bow_long_silver",
    "bow_long_steel",
@@ -7547,7 +7551,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
-   "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
@@ -7565,7 +7568,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -7678,7 +7680,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -7797,7 +7798,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -8141,7 +8141,6 @@
    "long_skirt_slit_drape",
    "long_skirt_slit_plated",
    "mace_adamantium",
-   "mace_daedric",
    "mace_dwarven",
    "mace_ebony",
    "mace_elven",
@@ -8159,7 +8158,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -8316,6 +8314,8 @@
    "boots_laced",
    "formal_eodoric_plated",
    "hair_shoulder_cloaked",
+   "mace_daedric",
+   "mail",
    "shirt_long_round"
   ]
  },
@@ -8324,6 +8324,7 @@
    "boots_laced",
    "formal_eodoric_plated",
    "hair_shoulder_cloaked",
+   "mail",
    "shirt_long_round"
   ],
   "515a39e48d95": [
@@ -8532,7 +8533,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -8624,6 +8624,7 @@
    "boots_laced",
    "formal_eodoric_plated",
    "hair_shoulder_cloaked",
+   "mail",
    "shirt_long_round"
   ],
   "6c15aa280ea9": [
@@ -8832,7 +8833,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -9126,7 +9126,6 @@
    "mage_robes_drape",
    "mage_robes_plated",
    "mage_top",
-   "mail",
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
@@ -9212,7 +9211,6 @@
    "sheath_crossbow_silver_tower",
    "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
-   "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
    "sheath_dagger_adamantium",
@@ -9274,7 +9272,6 @@
    "slung_shield_kite_mithril",
    "slung_shield_kite_orcish",
    "slung_shield_kite_plain",
-   "slung_shield_kite_silver",
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
@@ -9338,7 +9335,10 @@
    "boots_laced",
    "formal_eodoric_plated",
    "hair_shoulder_cloaked",
-   "shirt_long_round"
+   "mail",
+   "sheath_crossbow_steel_kite",
+   "shirt_long_round",
+   "slung_shield_kite_silver"
   ]
  },
  "gunshot": {
