@@ -6748,7 +6748,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -6992,7 +6991,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -7025,10 +7023,8 @@
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
-   "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
-   "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
@@ -7065,7 +7061,6 @@
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -7128,7 +7123,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -7173,7 +7167,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -7235,7 +7228,15 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "dagger_steel",
+   "sheath_bow_short_orcish",
+   "sheath_dagger_adamantium",
+   "sheath_dagger_daedric_l",
+   "shield_buckler_daedric",
+   "slung_shield_buckler_mithril",
+   "staff_mithril"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7264,7 +7265,6 @@
    "plain_robes_hooded_drape",
    "priest_robes",
    "priest_robes_drape",
-   "prop_bottle",
    "sandals",
    "shirt_long_deep",
    "shirt_long_round",
@@ -7276,10 +7276,20 @@
    "tall_boots",
    "vest"
   ],
-  "43badc39eaa8": []
+  "43badc39eaa8": [
+   "prop_bottle"
+  ]
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "dagger_steel",
+   "sheath_bow_short_orcish",
+   "sheath_dagger_adamantium",
+   "sheath_dagger_daedric_l",
+   "shield_buckler_daedric",
+   "slung_shield_buckler_mithril",
+   "staff_mithril"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7395,7 +7405,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -7639,7 +7648,6 @@
    "sheath_bow_short_elven",
    "sheath_bow_short_iron",
    "sheath_bow_short_mithril",
-   "sheath_bow_short_orcish",
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
@@ -7672,10 +7680,8 @@
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
    "sheath_crossbow_steel_tower",
-   "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric",
-   "sheath_dagger_daedric_l",
    "sheath_dagger_dwarven",
    "sheath_dagger_dwarven_l",
    "sheath_dagger_ebony",
@@ -7712,7 +7718,6 @@
    "sheath_thunderlock",
    "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -7775,7 +7780,6 @@
    "slung_shield_buckler_ebony",
    "slung_shield_buckler_elven",
    "slung_shield_buckler_iron",
-   "slung_shield_buckler_mithril",
    "slung_shield_buckler_orcish",
    "slung_shield_buckler_plain",
    "slung_shield_buckler_silver",
@@ -7820,7 +7824,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -8002,7 +8005,6 @@
    "dagger_mithril",
    "dagger_orcish",
    "dagger_silver",
-   "dagger_steel",
    "day_gown",
    "day_gown_drape",
    "day_gown_plated",
@@ -8203,7 +8205,6 @@
    "scabbard_greatsword",
    "scabbard_sword",
    "shield_buckler_adamantium",
-   "shield_buckler_daedric",
    "shield_buckler_dwarven",
    "shield_buckler_ebony",
    "shield_buckler_elven",
@@ -8307,7 +8308,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "af84c8638649": []
+  "af84c8638649": [
+   "dagger_steel",
+   "shield_buckler_daedric"
+  ]
  },
  "gunready": {
   "21f1433630e6": [],
