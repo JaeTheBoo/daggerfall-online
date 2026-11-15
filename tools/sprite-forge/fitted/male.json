@@ -24728,10 +24728,13 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "bow_long_daedric",
+   "casual_cloak_skirted",
    "collar",
    "face_hooded",
+   "priest_robes_drape",
    "sheath_dagger_silver_l",
-   "slung_shield_kite_ebony"
+   "slung_shield_kite_ebony",
+   "vest"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -24792,7 +24795,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -24992,7 +24994,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -25119,7 +25120,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
@@ -25128,9 +25128,12 @@
  },
  "walk_staff": {
   "3fd93f1d2e62": [
+   "casual_cloak_skirted",
    "collar",
    "face_hooded",
-   "staff_daedric"
+   "priest_robes_drape",
+   "staff_daedric",
+   "vest"
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
@@ -25172,7 +25175,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -25366,7 +25368,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -25428,7 +25429,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "wrap_drape",
@@ -25437,11 +25437,14 @@
  },
  "warcry": {
   "0ab63d1e110b": [
+   "casual_cloak_skirted",
    "collar",
    "face_hooded",
+   "priest_robes_drape",
    "scabbard_dagger_daedric",
    "sheath_dagger_silver_l",
-   "staff_daedric"
+   "staff_daedric",
+   "vest"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25494,7 +25497,6 @@
    "casual_cloak_short_plated",
    "casual_cloak_short_plated_skirted",
    "casual_cloak_short_skirted",
-   "casual_cloak_skirted",
    "casual_dress",
    "casual_dress_drape",
    "casual_dress_plated",
@@ -25720,7 +25722,6 @@
    "plain_robes_hooded_plated",
    "plain_robes_plated",
    "priest_robes",
-   "priest_robes_drape",
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
@@ -25831,7 +25832,6 @@
    "under_silver",
    "under_steel",
    "under_thieves",
-   "vest",
    "waist_sash",
    "war_belt",
    "warhammer_adamantium",

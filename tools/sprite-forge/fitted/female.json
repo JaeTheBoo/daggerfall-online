@@ -1,6 +1,8 @@
 {
  "attack_axe": {
   "721ec7148ab1": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -148,7 +150,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -245,7 +246,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -531,7 +531,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -628,7 +627,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -719,6 +717,8 @@
    "wrap_plated"
   ],
   "94050953c0b3": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -726,7 +726,9 @@
  },
  "attack_sword": {
   "bd396df9966b": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -862,7 +864,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -968,7 +969,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -1152,7 +1152,9 @@
  },
  "block": {
   "4bc4bf9eb9a9": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "sash",
    "shield_round_ebony",
    "shoes",
@@ -1289,7 +1291,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -1395,7 +1396,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -1544,6 +1544,8 @@
  },
  "bow": {
   "7ee6c56825c3": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -1697,7 +1699,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -1794,7 +1795,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -1939,6 +1939,8 @@
  },
  "braceready": {
   "a5323fbaadd4": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -2065,7 +2067,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -2162,7 +2163,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -2273,6 +2273,8 @@
  },
  "bracerun": {
   "d86bc5c5894d": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -2400,7 +2402,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -2497,7 +2498,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -2729,6 +2729,8 @@
  },
  "braceshot": {
   "34ea586bcbed": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -2855,7 +2857,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -2952,7 +2953,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -3063,6 +3063,8 @@
  },
  "bracewalk": {
   "595256e52960": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -3189,7 +3191,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -3286,7 +3287,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -3548,7 +3548,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -3654,7 +3653,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -3807,7 +3805,9 @@
    "wrap_plated"
   ],
   "f659c465e880": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -3816,6 +3816,8 @@
  },
  "breathe_bow": {
   "d6666a1ae54d": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -3967,7 +3969,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -4064,7 +4065,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -4313,7 +4313,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -4410,7 +4409,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -4638,6 +4636,8 @@
    "wrap_plated"
   ],
   "d374dc3b2496": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -4693,7 +4693,9 @@
  },
  "chop": {
   "22c3e1a03739": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -4851,7 +4853,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -4957,7 +4958,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -5112,6 +5112,8 @@
  },
  "climb": {
   "7853f773f540": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -5238,7 +5240,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -5335,7 +5336,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -5727,7 +5727,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -5843,7 +5842,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -6127,7 +6125,9 @@
    "wrap_plated"
   ],
   "9c9cd1cb3fa1": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -6297,7 +6297,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -6413,7 +6412,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -6697,7 +6695,9 @@
    "wrap_plated"
   ],
   "fcdcfc6301cf": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -6751,7 +6751,9 @@
  },
  "death": {
   "ae38a231f726": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shield_round_ebony",
@@ -6937,7 +6939,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -7043,7 +7044,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -7586,7 +7586,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -7692,7 +7691,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -8010,7 +8008,9 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shield_round_ebony",
@@ -8196,7 +8196,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -8302,7 +8301,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -8450,7 +8448,9 @@
    "wrap_plated"
   ],
   "48698fee878d": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "sash",
    "shield_round_ebony",
    "shoes",
@@ -8579,7 +8579,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -8676,7 +8675,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -8758,6 +8756,8 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -8765,6 +8765,8 @@
  },
  "gunreload": {
   "7f7c811c7bc3": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -8890,7 +8892,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -8987,7 +8988,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -9071,6 +9071,8 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -9197,7 +9199,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -9294,7 +9295,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -9499,6 +9499,8 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -9624,7 +9626,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -9721,7 +9722,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -9805,6 +9805,8 @@
  },
  "gunwalk": {
   "590a085e4006": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -9930,7 +9932,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -10027,7 +10028,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -10111,6 +10111,8 @@
  },
  "hang": {
   "8c1599982389": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -10237,7 +10239,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -10334,7 +10335,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -10728,7 +10728,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -10829,7 +10828,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -11043,7 +11041,9 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
+   "gauntlets_daedric",
    "horse_warhorse",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -11172,7 +11172,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -11273,7 +11272,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -11487,7 +11485,9 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
+   "gauntlets_daedric",
    "horse_warhorse",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -11496,7 +11496,9 @@
  },
  "horsewalk": {
   "70b676917710": [
+   "gauntlets_daedric",
    "horse_warhorse",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -11623,7 +11625,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -11724,7 +11725,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -11940,7 +11940,9 @@
  },
  "hurt": {
   "d70800b47753": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -12099,7 +12101,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -12205,7 +12206,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -12618,7 +12618,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -12715,7 +12714,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -12871,6 +12869,8 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -12999,7 +12999,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -13096,7 +13095,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -13187,6 +13185,8 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -13345,7 +13345,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -13451,7 +13450,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -13712,7 +13710,9 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -13867,7 +13867,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -13964,7 +13963,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -14120,6 +14118,8 @@
    "wrap_plated"
   ],
   "6f3eb095c020": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -14128,6 +14128,8 @@
  },
  "idle_staff": {
   "2414b0cc63ad": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -14253,7 +14255,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -14350,7 +14351,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -14489,7 +14489,9 @@
  },
  "jump": {
   "30c6916ff8c9": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -14657,7 +14659,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -14773,7 +14774,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -15153,6 +15153,8 @@
  },
  "mantle": {
   "550cfaf8ba65": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -15279,7 +15281,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -15376,7 +15377,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -15604,7 +15604,9 @@
  },
  "march": {
   "85f67ae39cb3": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "sash",
    "shield_round_ebony",
    "shoes",
@@ -15741,7 +15743,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -15847,7 +15848,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -16148,7 +16148,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -16254,7 +16253,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -16407,7 +16405,9 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -16562,7 +16562,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -16659,7 +16658,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -16740,6 +16738,8 @@
    "wrap_plated"
   ],
   "4a8723633048": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -16747,6 +16747,8 @@
  },
  "pistolready": {
   "1aeb5b199b81": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -16874,7 +16876,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -16971,7 +16972,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -17249,7 +17249,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -17346,7 +17345,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -17502,6 +17500,8 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -17511,6 +17511,8 @@
  },
  "pistolrun": {
   "bb446894e200": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -17638,7 +17640,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -17735,7 +17736,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -17965,6 +17965,8 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -18092,7 +18094,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -18189,7 +18190,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -18467,7 +18467,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -18564,7 +18563,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -18720,6 +18718,8 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -18729,6 +18729,8 @@
  },
  "play_flute": {
   "72e8db036753": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -18855,7 +18857,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -18952,7 +18953,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -19034,6 +19034,8 @@
  },
  "play_lute": {
   "24e817ffc740": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -19159,7 +19161,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -19257,7 +19258,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -19459,7 +19459,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -19556,7 +19555,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -19637,6 +19635,8 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -19764,7 +19764,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -19861,7 +19860,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -19942,6 +19940,8 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -20155,7 +20155,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -20271,7 +20270,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -20598,7 +20596,9 @@
    "wrap_plated"
   ],
   "b804342195f0": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "sash",
    "shield_round_ebony",
    "shoes",
@@ -20731,7 +20731,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -20828,7 +20827,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -21054,6 +21052,8 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -21068,7 +21068,9 @@
  },
  "slash": {
   "33462e2b6e62": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "sash",
    "shield_round_ebony",
    "shoes",
@@ -21205,7 +21207,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -21311,7 +21312,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -21659,7 +21659,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -21765,7 +21764,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -22040,7 +22038,9 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -22096,7 +22096,9 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -22254,7 +22256,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -22360,7 +22361,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -22666,7 +22666,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -22772,7 +22771,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -22931,7 +22929,9 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -23080,7 +23080,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -23196,7 +23195,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -23337,7 +23335,9 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -23345,7 +23345,9 @@
  },
  "twinmarch": {
   "0b7797388405": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -23491,7 +23493,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -23607,7 +23608,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -23890,7 +23890,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -24006,7 +24005,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -24147,7 +24145,9 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -24155,6 +24155,8 @@
  },
  "vault": {
   "91eb88113a05": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -24281,7 +24283,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -24378,7 +24379,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -24757,7 +24757,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -24863,7 +24862,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -25124,7 +25122,9 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -25279,7 +25279,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -25376,7 +25375,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -25532,6 +25530,8 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
@@ -25540,6 +25540,8 @@
  },
  "walk_staff": {
   "6474815df1d7": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -25665,7 +25667,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -25762,7 +25763,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -26006,7 +26006,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -26112,7 +26111,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -26265,7 +26263,9 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
+   "gauntlets_daedric",
    "mace_mithril",
+   "pauldrons_brotherhood",
    "pistolet_gilded",
    "sash",
    "shoes",
@@ -26274,6 +26274,8 @@
  },
  "warcry_bow": {
   "37e1f3f5a870": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "tights"
@@ -26425,7 +26427,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -26522,7 +26523,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -26731,7 +26731,6 @@
    "gauntlets_adamantium",
    "gauntlets_brotherhood",
    "gauntlets_chain",
-   "gauntlets_daedric",
    "gauntlets_dwarven",
    "gauntlets_ebony",
    "gauntlets_elven",
@@ -26828,7 +26827,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -27029,6 +27027,8 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
+   "gauntlets_daedric",
+   "pauldrons_brotherhood",
    "sash",
    "shoes",
    "slung_shield_round_silver",
