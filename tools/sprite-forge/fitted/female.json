@@ -2,7 +2,8 @@
  "attack_axe": {
   "721ec7148ab1": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "sheath_crossbow_elven"
   ],
   "fb4cc0536e57": [
    "anticlere_surcoat",
@@ -287,7 +288,6 @@
    "scabbard_pistolet_l",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -679,7 +679,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -721,13 +720,16 @@
   ],
   "94050953c0b3": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "staff_iron"
   ]
  },
  "attack_sword": {
   "bd396df9966b": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "sheath_crossbow_elven",
+   "sword_steel"
   ],
   "eeef87aae44e": [
    "anticlere_surcoat",
@@ -1024,7 +1026,6 @@
    "scabbard_sword",
    "scabbard_sword_l",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -1073,7 +1074,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -1153,7 +1153,9 @@
  "block": {
   "4bc4bf9eb9a9": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "shield_round_orcish",
+   "sword_steel"
   ],
   "c65eb128e9c3": [
    "anticlere_surcoat",
@@ -1465,7 +1467,6 @@
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
-   "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
@@ -1511,7 +1512,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -1545,7 +1545,8 @@
  "bow": {
   "7ee6c56825c3": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "sheath_crossbow_elven"
   ],
   "f2103e76977f": [
    "anticlere_surcoat",
@@ -1825,7 +1826,6 @@
    "sandals",
    "sash",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
    "sheath_crossbow_silver",
@@ -2274,7 +2274,9 @@
  "bracerun": {
   "d86bc5c5894d": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "sheath_crossbow_elven",
+   "sheath_thunderlock_gilded"
   ],
   "ee813d5095cc": [
    "anticlere_surcoat",
@@ -2569,7 +2571,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -2632,7 +2633,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -3745,7 +3745,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -3767,7 +3766,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "thunderlock",
@@ -3811,7 +3809,9 @@
   ],
   "f659c465e880": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "staff_iron",
+   "sword_steel"
   ]
  },
  "breathe_bow": {
@@ -4480,7 +4480,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -4543,7 +4542,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -4641,7 +4639,9 @@
   ],
   "d374dc3b2496": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "sheath_crossbow_elven",
+   "sheath_thunderlock_gilded"
   ]
  },
  "charm": {
@@ -4694,7 +4694,9 @@
  "chop": {
   "22c3e1a03739": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "staff_iron",
+   "sword_steel"
   ],
   "9bffab3d669e": [
    "anticlere_surcoat",
@@ -5045,7 +5047,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -5067,7 +5068,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "thunderlock",
@@ -5113,7 +5113,9 @@
  "climb": {
   "7853f773f540": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "sheath_crossbow_elven",
+   "sheath_thunderlock_gilded"
   ],
   "7f7faf5aac49": [
    "anticlere_surcoat",
@@ -5403,7 +5405,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -5466,7 +5467,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -5926,7 +5926,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -5989,7 +5988,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -6054,7 +6052,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -6087,7 +6084,6 @@
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
-   "sword_steel",
    "sword_steel_l",
    "tall_boots",
    "thigh_plates",
@@ -6131,7 +6127,11 @@
   ],
   "9c9cd1cb3fa1": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "sheath_crossbow_elven",
+   "sheath_thunderlock_gilded",
+   "staff_iron",
+   "sword_steel"
   ]
  },
  "crouch_walk": {
@@ -6496,7 +6496,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -6559,7 +6558,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -6624,7 +6622,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -6657,7 +6654,6 @@
    "sword_orcish_short_l",
    "sword_silver",
    "sword_silver_l",
-   "sword_steel",
    "sword_steel_l",
    "tall_boots",
    "thigh_plates",
@@ -6701,7 +6697,11 @@
   ],
   "fcdcfc6301cf": [
    "evening_gown_plated",
-   "hair_long"
+   "hair_long",
+   "sheath_crossbow_elven",
+   "sheath_thunderlock_gilded",
+   "staff_iron",
+   "sword_steel"
   ]
  },
  "dance": {
@@ -6751,7 +6751,13 @@
  },
  "death": {
   "ae38a231f726": [
-   "hair_long"
+   "evening_gown_plated",
+   "hair_long",
+   "sheath_crossbow_elven",
+   "sheath_thunderlock_gilded",
+   "shield_round_orcish",
+   "staff_iron",
+   "sword_steel"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -6878,7 +6884,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -7124,7 +7129,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -7187,7 +7191,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
@@ -7217,7 +7220,6 @@
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
-   "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
@@ -7296,7 +7298,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -7318,7 +7319,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "thunderlock",
@@ -7533,7 +7533,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -7779,7 +7778,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -7842,7 +7840,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shield_buckler_adamantium",
    "shield_buckler_daedric",
    "shield_buckler_dwarven",
@@ -7872,7 +7869,6 @@
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
-   "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
@@ -7951,7 +7947,6 @@
    "staff_dwarven",
    "staff_ebony",
    "staff_elven",
-   "staff_iron",
    "staff_mithril",
    "staff_orcish",
    "staff_silver",
@@ -7973,7 +7968,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "thunderlock",
@@ -8016,7 +8010,13 @@
    "wrap_plated"
   ],
   "b5cf31265077": [
-   "hair_long"
+   "evening_gown_plated",
+   "hair_long",
+   "sheath_crossbow_elven",
+   "sheath_thunderlock_gilded",
+   "shield_round_orcish",
+   "staff_iron",
+   "sword_steel"
   ]
  },
  "gesture": {
@@ -8153,7 +8153,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -8376,7 +8375,6 @@
    "shield_round_elven",
    "shield_round_iron",
    "shield_round_mithril",
-   "shield_round_orcish",
    "shield_round_plain",
    "shield_round_silver",
    "shield_round_steel",
@@ -8422,7 +8420,6 @@
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
-   "sword_steel",
    "tall_boots",
    "thigh_plates",
    "tights",
@@ -8454,7 +8451,10 @@
    "wrap_plated"
   ],
   "48698fee878d": [
-   "hair_long"
+   "evening_gown_plated",
+   "hair_long",
+   "shield_round_orcish",
+   "sword_steel"
   ]
  },
  "gunready": {
@@ -8536,7 +8536,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -8760,11 +8759,13 @@
    "wrap_plated"
   ],
   "73fe240fde53": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
  "gunreload": {
   "7f7c811c7bc3": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "d7d804a18aaa": [
@@ -8845,7 +8846,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -9071,7 +9071,10 @@
  },
  "gunrun": {
   "7cbaf511a6cb": [
-   "hair_long"
+   "evening_gown_plated",
+   "hair_long",
+   "sheath_crossbow_elven",
+   "sheath_thunderlock_gilded"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9151,7 +9154,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -9350,7 +9352,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -9400,7 +9401,6 @@
    "sheath_staff_steel",
    "sheath_sword",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -9499,6 +9499,7 @@
  },
  "gunshot": {
   "07c57a8cc3cd": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "b4bc1bf069fc": [
@@ -9579,7 +9580,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -9805,6 +9805,7 @@
  },
  "gunwalk": {
   "590a085e4006": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "7730b84702aa": [
@@ -9885,7 +9886,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -10111,7 +10111,10 @@
  },
  "hang": {
   "8c1599982389": [
-   "hair_long"
+   "evening_gown_plated",
+   "hair_long",
+   "sheath_crossbow_elven",
+   "sheath_thunderlock_gilded"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10191,7 +10194,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -10402,7 +10404,6 @@
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
-   "sheath_crossbow_elven",
    "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
@@ -10465,7 +10466,6 @@
    "sheath_sword",
    "sheath_sword_l",
    "sheath_thunderlock",
-   "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
    "shirt_long_round",
@@ -10685,7 +10685,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -11047,6 +11046,7 @@
    "wrap_plated"
   ],
   "c7f0f8e07691": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
@@ -11129,7 +11129,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -11491,11 +11490,13 @@
    "wrap_plated"
   ],
   "4fbcaae78a7c": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
  "horsewalk": {
   "70b676917710": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "a1f4af4ebaba": [
@@ -11576,7 +11577,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -11940,6 +11940,7 @@
  },
  "hurt": {
   "d70800b47753": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "dbe018189fec": [
@@ -12041,7 +12042,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -12575,7 +12575,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -12874,6 +12873,7 @@
    "wrap_plated"
   ],
   "4fd438e367f5": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
@@ -12956,7 +12956,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -13189,6 +13188,7 @@
    "wrap_plated"
   ],
   "ecf0ee16e9ab": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
@@ -13292,7 +13292,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -13716,6 +13715,7 @@
    "wrap_plated"
   ],
   "a218c694ec9c": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
@@ -15153,6 +15153,7 @@
  },
  "mantle": {
   "550cfaf8ba65": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "a803ad28321b": [
@@ -15233,7 +15234,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -15604,6 +15604,7 @@
  },
  "march": {
   "85f67ae39cb3": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "e1e8732c8dda": [
@@ -15694,7 +15695,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -16095,7 +16095,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -16411,6 +16410,7 @@
    "wrap_plated"
   ],
   "d76b7acb77d0": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
@@ -16519,7 +16519,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -16742,11 +16741,13 @@
    "wrap_plated"
   ],
   "4a8723633048": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
  "pistolready": {
   "1aeb5b199b81": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "620a57d3ed74": [
@@ -16827,7 +16828,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -17206,7 +17206,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -17506,11 +17505,13 @@
    "wrap_plated"
   ],
   "fe5ddaddaca8": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
  "pistolrun": {
   "bb446894e200": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "c8cb06555b83": [
@@ -17591,7 +17592,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -17965,6 +17965,7 @@
  },
  "pistolshot": {
   "05e53c1fd1c9": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "6fc7b2d3b303": [
@@ -18045,7 +18046,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -18424,7 +18424,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -18724,11 +18723,13 @@
    "wrap_plated"
   ],
   "bf0647f3b1d7": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
  "play_flute": {
   "72e8db036753": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "d00923ffaee3": [
@@ -18809,7 +18810,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -19034,6 +19034,7 @@
  },
  "play_lute": {
   "24e817ffc740": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "4d8a17a2fee4": [
@@ -19114,7 +19115,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -19416,7 +19416,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -19639,6 +19638,7 @@
    "wrap_plated"
   ],
   "bb5e40e65380": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
@@ -19721,7 +19721,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -19944,6 +19943,7 @@
    "wrap_plated"
   ],
   "f651f34257c8": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
@@ -20688,7 +20688,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -21057,6 +21056,7 @@
    "wrap_plated"
   ],
   "f7d58f0aff03": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
@@ -21068,6 +21068,7 @@
  },
  "slash": {
   "33462e2b6e62": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "ce6e7024c6a1": [
@@ -21158,7 +21159,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -21606,7 +21606,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -22045,6 +22044,7 @@
    "wrap_plated"
   ],
   "a3b92f7534b9": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
@@ -22096,6 +22096,7 @@
  },
  "swing2h": {
   "b9a8a6eb15aa": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "c0f7abf9d6f9": [
@@ -22197,7 +22198,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -22613,7 +22613,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -22935,6 +22934,7 @@
    "wrap_plated"
   ],
   "c8137b46c1c6": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
@@ -23037,7 +23037,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -23340,11 +23339,13 @@
    "wrap_plated"
   ],
   "df0773cc99f5": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "44a40a4d1720": [
@@ -23445,7 +23446,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -23847,7 +23847,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -24150,11 +24149,13 @@
    "wrap_plated"
   ],
   "ea21ae12d7ba": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
  "vault": {
   "91eb88113a05": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "b5d1f95a1dd8": [
@@ -24235,7 +24236,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -24704,7 +24704,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -25128,6 +25127,7 @@
    "wrap_plated"
   ],
   "f0aaa5871baf": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
@@ -25236,7 +25236,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -25535,11 +25534,13 @@
    "wrap_plated"
   ],
   "e61815c64dc6": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "eb540caaaabf": [
@@ -25620,7 +25621,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -25953,7 +25953,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -26269,11 +26268,13 @@
    "wrap_plated"
   ],
   "cc97d6d9a937": [
+   "evening_gown_plated",
    "hair_long"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
+   "evening_gown_plated",
    "hair_long"
   ],
   "e03bfbaabf09": [
@@ -26380,7 +26381,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -26688,7 +26688,6 @@
    "eodoric_plated",
    "evening_gown",
    "evening_gown_drape",
-   "evening_gown_plated",
    "face",
    "face_adamantium",
    "face_argonian",
@@ -27032,6 +27031,7 @@
    "wrap_plated"
   ],
   "f8e80bbf79ef": [
+   "evening_gown_plated",
    "hair_long"
   ]
  }
