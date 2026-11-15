@@ -1218,8 +1218,8 @@
   {
     "name": "AUDITMO-U5-set-unsaid",
     "file": "src/ui/reforgeWindow.js",
-    "old": "          render();\n        };\n        if (why) refusePress(btn, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why\n        li.append(btn);\n        ul.append(li);",
-    "new": "          render();\n        };\n        if (why) refusePress(btn, '', refused);\n        li.append(btn);\n        ul.append(li);",
+    "old": "          });\n        };\n        if (why) refusePress(btn, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why\n        li.append(btn);\n        ul.append(li);",
+    "new": "          });\n        };\n        if (why) refusePress(btn, '', refused);\n        li.append(btn);\n        ul.append(li);",
     "tests": [
       "test/systems/loot20_sockets.test.js"
     ]

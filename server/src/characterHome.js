@@ -2476,7 +2476,9 @@ export class Character {
     if (this.acting?.n === n && this.acting.m === mark) return;
     ws.serializeAttachment({ ...at, lastN: n });
     const d = this.held.did;
-    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ...(d.i ? { i: d.i } : {}), ok: true, set: d.set, ...(d.own ? { own: d.own } : {}), ...(d.v ? { v: d.v } : {}), ...(d.pc ? { pc: d.pc } : {}) });
+    // a craft's pieces are said again with its yes, so a page that lost the answer still lays them
+    if (d && d.m === mark && d.n === n && d.pc) return void this._tellOne(ws, { t: 'did', n, m: mark, ...(d.i ? { i: d.i } : {}), ok: true, set: d.set, ...(d.own ? { own: d.own } : {}), ...(d.v ? { v: d.v } : {}), pc: d.pc });
+    if (d && d.m === mark && d.n === n) this._tellOne(ws, { t: 'did', n, m: mark, ...(d.i ? { i: d.i } : {}), ok: true, set: d.set, ...(d.own ? { own: d.own } : {}), ...(d.v ? { v: d.v } : {}) });
     else this._tellOne(ws, { t: 'did', n, m: mark, ok: false, why: 'unkept' });
   }
 
@@ -2517,7 +2519,8 @@ export class Character {
     if (!e) return null;
     const fields = this._fieldsOf(h);
     const set = Object.fromEntries(ACT_KINDS[k].keys.filter((key) => fields[key] !== undefined).map((key) => [key, fields[key]]));
-    return { ok: true, set, ...(e.c ? { own: e.c } : {}), ...(h.did?.i === i && h.did.pc ? { pc: h.did.pc } : {}) };
+    if (h.did?.i === i && h.did.pc) return { ok: true, set, ...(e.c ? { own: e.c } : {}), pc: h.did.pc };
+    return { ok: true, set, ...(e.c ? { own: e.c } : {}) };
   }
   /** The held clock with money act `i` kept, and the change it told, the oldest let go past KEPT_ACTS_MAX. @param {any} h @param {string} i @param {any} own */
   _keptMark(h, i, own) {

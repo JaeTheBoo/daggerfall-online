@@ -125,7 +125,7 @@ test('hone: the honest page asks it and keeps the server\'s roll; the home lays 
   assert.deepEqual(X.ws.last('packed').us, [{ i: U(50), ok: true }]);
 });
 
-test('hone: a cheating page is refused - a hone it cannot pay for, a roll it changed, the shards and the gold it kept (mutants: the shards not spent; the price not read)', { skip }, async () => {
+test('hone: a cheating page is refused - a hone it cannot pay for, a roll it changed, the shards and the gold it kept (mutants: a craft\'s refusal taken as a yes)', { skip }, async () => {
   const blade = graded('magic', U(1), 50);
   const X = await homeIn([blade, welkyndShards(1)], 30);
   // 30 gold, and a Magic's first hone costs 50: refused, nothing moved
@@ -189,7 +189,7 @@ async function honest(X, k, a, held) {
   return did;
 }
 
-test('reforge: a line replaced on the home\'s seed, its shards and gold spent at the home; one the purse cannot pay is refused (mutants: the line not rolled on the seed)', { skip }, async () => {
+test('reforge: a line replaced on the home\'s seed, its shards and gold spent at the home; one the purse cannot pay is refused (mutants: the reforge not worked on the home\'s copy)', { skip }, async () => {
   const blade = graded('magic', U(1), 3);
   const line = LR.reforgeableLines(blade)[0];
   const X = await homeIn([blade, welkyndShards(2)]);
@@ -205,7 +205,7 @@ test('reforge: a line replaced on the home\'s seed, its shards and gold spent at
   assert.equal(again?.ok, false, JSON.stringify(again));
 });
 
-test('imbue: a plain piece raised to Magic at the home, at its price; a page that rolls its own Magic lines is put back (mutants: the tier not rolled at the judge)', { skip }, async () => {
+test('imbue: a plain piece raised to Magic at the home, at its price; a page that rolls its own Magic lines is put back (mutants: the Imbue not worked on the home\'s copy)', { skip }, async () => {
   const plain = Object.assign(createWeapon(120, 1), { uid: U(1) });
   const X = await homeIn([plain, welkyndShards(2)]);
   // the page's own roll, told before any act: refused
@@ -247,7 +247,7 @@ test('gems: one set from the pack, one shattered out, one extracted whole at the
   assert.equal(gemsOf(after, 'diamond'), 1);
 });
 
-test('curse: lifted at the home for its price; a curse the purse cannot pay for stands (mutants: the price not taken)', { skip }, async () => {
+test('curse: lifted at the home for its price; a curse the purse cannot pay for stands (mutants: the curse lifted on the page\'s word)', { skip }, async () => {
   const cursed = graded('rare', U(1), 11);
   assert.ok(LR.cursePiece(cursed, lcg(2)), 'cursed');
   const X = await homeIn([structuredClone(cursed)], 200);
@@ -279,7 +279,7 @@ test('salvage: the pieces out and their shards in at the home; a page that keeps
   assert.equal(gone?.ok, false, 'a piece salvaged is salvaged once');
 });
 
-test('fletch: a twig off the pack, two arrows into it, at the home; wood the pack does not hold makes none (mutants: the arrows not laid; the wood not taken)', { skip }, async () => {
+test('fletch: a twig off the pack, two arrows into it, at the home; wood the pack does not hold makes none (mutants: the fletching not worked on the home\'s copy)', { skip }, async () => {
   const X = await homeIn([{ group: 'PlantIngredients1', templateIndex: 8, stackCount: 3 }]);
   const none = await X.ask('fletch', { t: 14, w: 'i' });
   assert.equal(none?.ok, false, 'no pine branch');
@@ -351,7 +351,7 @@ function madeHere(/** @type {any} */ item, /** @type {any[]} */ picks, souls = n
 }
 const PICKS = [['FeatherWeight', -1, 0], ['BadReactionsFrom', 1, 1]];
 
-test("enchant: the Item Maker's picks taken again at the home, the price and the piece's room the window's, the gold spent there; the page lays the server's piece (mutants: the picks not taken again; the gold not spent)", { skip }, async () => {
+test("enchant: the Item Maker's picks taken again at the home, the price and the piece's room the window's, the gold spent there; the page lays the server's piece (mutants: the gold not spent)", { skip }, async () => {
   const blade = Object.assign(createWeapon(120, 1), { uid: U(1) });
   const X = await homeIn([structuredClone(blade)]);
   const did = await honest(X, 'enchant', { u: U(1), e: PICKS, nm: 'Feather', m: 5000 }, (held) => {
@@ -372,16 +372,17 @@ test("enchant: the Item Maker's picks taken again at the home, the price and the
 
 test('enchant: a cheating page is refused - picks the window would not offer, a piece past its room, a purse too thin, a soul it does not hold, its own enchant told (mutants: the picks unchecked; the price unread; the soul unchecked)', { skip }, async () => {
   const blade = Object.assign(createWeapon(120, 1), { uid: U(1) });
-  const X = await homeIn([structuredClone(blade)], 30);
-  const no = async (/** @type {any} */ a, /** @type {string} */ why) => {
-    const did = await X.ask('enchant', { u: U(1), ...a });
+  // a purse that pays for any of them, so each refusal is the picks' own
+  const X = await homeIn([structuredClone(blade)]);
+  const no = async (/** @type {any} */ a, /** @type {string} */ why, at = X) => {
+    const did = await at.ask('enchant', { u: U(1), ...a });
     assert.equal(did?.ok, false, `${why}: ${JSON.stringify(did)}`);
   };
   await no({ e: [['FeatherWeight', -1, 0], ['ExtraWeight', -1, 1]] }, 'two picks that exclude each other');
   await no({ e: [['FeatherWeight', -1, 1]] }, 'a power from the side effects list');
   await no({ e: [['PotentVs', 9, 0]] }, 'a setting the effect has not');
   await no({ e: [['PotentVs', 1, 0], ['RegensHealth', 0, 0]] }, 'past the piece\'s room');
-  await no({ e: PICKS }, 'thirty gold');
+  await no({ e: PICKS }, 'thirty gold', await homeIn([structuredClone(blade)], 30));
   await no({ e: [['SoulBound', MOBILE_TYPES.Ghost, 1]] }, 'a soul the pack does not hold');
   assert.deepEqual(pieceOf(X.kept(), U(1)), pieceOf(X.page, U(1)), 'nothing moved');
   // the page's own enchant, told and saved: refused and put back
@@ -393,7 +394,7 @@ test('enchant: a cheating page is refused - picks the window would not offer, a 
   assert.equal(pieceOf(after, U(1)).enchantments, undefined, 'and put back plain');
 });
 
-test("enchant: a bound soul's gem taken at the home with its forced rows; one gem of a stack enchanted, the rest left plain (mutants: the gem not taken; the stack not split)", { skip }, async () => {
+test("enchant: a bound soul's gem taken at the home with its forced rows; one gem of a stack enchanted, the rest left plain (mutants: the stack not split)", { skip }, async () => {
   const blade = Object.assign(createWeapon(120, 1), { uid: U(1) });
   const trap = { group: 'MiscItems', templateIndex: SOUL_TRAP_TEMPLATE, name: 'Soul Gem', value: 5000, trappedSoulType: MOBILE_TYPES.Ghost, uid: U(2) };
   const X = await homeIn([structuredClone(blade), structuredClone(trap)]);
@@ -476,7 +477,7 @@ test("potion mix: a recipe's cauldron spent from the pack and the cart at the ho
   assert.equal(potionsOf(after), potionsOf(X.kept()));
 });
 
-test('cook: a raw fish off the pack cooked at the home, its cooked fish into the pack, a stage nearer fresh; food the pack does not hold cooks nothing (mutants: the raw food not taken; the cooked one not laid)', { skip }, async () => {
+test('cook: a raw fish off the pack cooked at the home, its cooked fish into the pack, a stage nearer fresh; food the pack does not hold cooks nothing (mutants: the cook not worked on the home\'s copy)', { skip }, async () => {
   const fish = Object.assign(createSurvivalItem(TEMPLATE.RawFish), { stackCount: 2, foodStage: 1 });
   const X = await homeIn([fish]);
   const no = await X.ask('cook', { t: TEMPLATE.RawFish, g: fish.group, s: 0, w: 'i' });
