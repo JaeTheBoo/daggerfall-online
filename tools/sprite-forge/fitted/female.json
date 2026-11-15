@@ -18728,7 +18728,9 @@
   ]
  },
  "play_flute": {
-  "72e8db036753": [],
+  "72e8db036753": [
+   "greaves_adamantium"
+  ],
   "d00923ffaee3": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -18865,7 +18867,6 @@
    "gauntlets_silver",
    "gauntlets_steel",
    "gauntlets_thieves",
-   "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
    "greaves_daedric",
