@@ -18,7 +18,7 @@ import {
   forgeLayoutError,
   forgeComponents,
 } from '../../../src/world/forge/forgeGrid.js';
-import { forgeMeshes, pillarCorners, ROLE, TILE_M, STAIR_STEPS, PILLAR_HALF_M } from '../../../src/world/forge/forgeMesh.js';
+import { forgeMeshes, pillarCorners, ROLE, TILE_M, STAIR_STEPS, PILLAR_HALF_M, DOORWAY_HALF_M, JAMB_DEPTH_M, LINTEL_M } from '../../../src/world/forge/forgeMesh.js';
 import { forgeBlockRecord, soundLayout, MARK, TORCH_FLAT, EXIT_TEXTURE } from '../../../src/world/forge/forgeBlock.js';
 import { GLOBAL_SCALE } from '../../../src/world/meshReader.js';
 import {
@@ -145,12 +145,39 @@ test('the mesh: floors face up, ceilings down and walls inward, as the collider 
         assert.ok(up && !up.back, `a ceiling over ${s}:${x},${z}`);
         for (const [dx, dz] of SIDES) {
           const hit = col.raycastHit(p, [dx, 0, dz], 60);
-          if (!hit) continue;
+          if (!Number.isFinite(hit?.dist)) continue;
           walls++;
           if (!hit.back) front++;
         }
       }
   assert.ok(front / walls > 0.97, `walls seen from inside (${front} of ${walls}; a well's side meets a room's wall back to back)`);
+});
+
+test('a room meets a corridor through a doorway: jambs narrow the edge, a lintel spans it, the way stays open', () => {
+  let frames = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    const block = forgeBlockLayout({ seed, storeys: 1 });
+    const col = new Collider(() => -1000);
+    for (const m of forgeMeshes(block)) col.addMesh('dungeon', m.positions, m.indices, IDENTITY);
+    for (let z = 1; z < N - 1; z++)
+      for (let x = 1; x < N - 1; x++) {
+        if (block.kind[0][at(x, z)] !== CELL.ROOM) continue;
+        for (const [dx, dz] of SIDES) {
+          if (block.kind[0][at(x + dx, z + dz)] !== CELL.CORRIDOR) continue;
+          frames++;
+          const centre = [x * FORGE.cellM + 1.6, 1, z * FORGE.cellM + 1.6];
+          const through = col.raycastHit(centre, [dx, 0, dz], 1.6 + JAMB_DEPTH_M + 0.1);
+          assert.ok(!Number.isFinite(through?.dist), `seed ${seed}: the doorway at ${x},${z} is open`);
+          const off = DOORWAY_HALF_M + 0.35;
+          const beside = [centre[0] - dz * off, 1, centre[2] + dx * off];
+          const jamb = col.raycastHit(beside, [dx, 0, dz], 3);
+          assert.ok(jamb && Math.abs(jamb.dist - 1.6) < 1e-3 && !jamb.back, `seed ${seed}: a jamb beside it`);
+          const high = col.raycastHit([centre[0], LINTEL_M + 0.2, centre[2]], [dx, 0, dz], 3);
+          assert.ok(high && Math.abs(high.dist - 1.6) < 1e-3, `seed ${seed}: the lintel over it`);
+        }
+      }
+  }
+  assert.ok(frames > 20, `${frames} doorways`);
 });
 
 test('the mesh: only the swappable archives, each by its role; UVs in world metres, a tile to 3.2 m', () => {

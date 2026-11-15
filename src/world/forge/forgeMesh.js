@@ -185,6 +185,60 @@ export function pillarCorners(block, area) {
   return out;
 }
 
+/** A doorway's frame: the opening's half width, the jambs' depth into the corridor, and the lintel's underside (m). */
+export const DOORWAY_HALF_M = 0.9;
+export const JAMB_DEPTH_M = 0.3;
+export const LINTEL_M = 2.8;
+
+/** One face of a frame's solid, given by its four corners and its facing; UVs by the face's own plane. */
+function solidFace(mesh, tex, corners, normal, top) {
+  const flatFace = Math.abs(normal[1]) > 0.5;
+  const uvOf = ([atX, atY, atZ]) =>
+    flatFace ? [atX / TILE_M, atZ / TILE_M] : [(Math.abs(normal[0]) > 0.5 ? atZ : atX) / TILE_M, -(top - atY) / TILE_M];
+  mesh.quad(tex, corners, normal, corners.map(uvOf));
+}
+
+/**
+ * A doorway where a room meets a corridor: two jambs that narrow the cell's 3.2 m edge to 2 x DOORWAY_HALF_M, standing
+ * JAMB_DEPTH_M into the corridor from the room's edge, and a lintel over the gap from LINTEL_M up to `height` (the
+ * lower of the two ceilings).
+ */
+function doorFrame(mesh, set, wallRec, x, z, side, y, height) {
+  const [dx, dz] = SIDES[side];
+  const acrossX = -dz,
+    acrossZ = dx;
+  const edgeX = x * CELL_M + CELL_M / 2 + (dx * CELL_M) / 2,
+    edgeZ = z * CELL_M + CELL_M / 2 + (dz * CELL_M) / 2;
+  const top = y + height;
+  const point = (along, depth, atY) => [
+    edgeX + acrossX * along + dx * depth,
+    atY,
+    edgeZ + acrossZ * along + dz * depth,
+  ];
+  const slab = (from, to, lo, hi, rec) => {
+    const tex = [set, rec];
+    const face = (a0, d0, a1, d1, normal) =>
+      solidFace(mesh, tex, [point(a0, d0, lo), point(a1, d1, lo), point(a1, d1, hi), point(a0, d0, hi)], normal, top);
+    face(from, 0, to, 0, [-dx, 0, -dz]); // the room's side
+    face(from, JAMB_DEPTH_M, to, JAMB_DEPTH_M, [dx, 0, dz]); // the corridor's side
+    face(from, 0, from, JAMB_DEPTH_M, [-acrossX, 0, -acrossZ]);
+    face(to, 0, to, JAMB_DEPTH_M, [acrossX, 0, acrossZ]);
+  };
+  const half = CELL_M / 2;
+  slab(-half, -DOORWAY_HALF_M, y, top, wallRec);
+  slab(DOORWAY_HALF_M, half, y, top, wallRec);
+  if (height > LINTEL_M + 1e-4) {
+    slab(-DOORWAY_HALF_M, DOORWAY_HALF_M, y + LINTEL_M, top, ROLE.trim);
+    const under = [
+      point(-DOORWAY_HALF_M, 0, y + LINTEL_M),
+      point(DOORWAY_HALF_M, 0, y + LINTEL_M),
+      point(DOORWAY_HALF_M, JAMB_DEPTH_M, y + LINTEL_M),
+      point(-DOORWAY_HALF_M, JAMB_DEPTH_M, y + LINTEL_M),
+    ];
+    solidFace(mesh, [set, ROLE.trim], under, [0, -1, 0], top);
+  }
+}
+
 /** Which stair a cell is a landing of, on its storey, and the stair's own cell beside it. */
 function landingOf(block, level, x, z) {
   for (const stair of block.stairs) {
@@ -324,6 +378,8 @@ export function forgeMeshes(block, { sets = { room: () => 122, corridor: 122 }, 
           const nextH = heights[at(nextX, nextZ)];
           if (nextH < ceilH)
             wallFace(mesh, set, wallRec, x, z, side, y + nextH, y + ceilH, { head: true, top: y + ceilH });
+          if (kind[at(x, z)] === CELL.ROOM && nextKind === CELL.CORRIDOR)
+            doorFrame(mesh, set, wallRec, x, z, side, y, Math.min(ceilH, nextH));
         }
       }
     for (const stair of block.stairs) if (stair.top === level) stairFaces(mesh, block, stair, sets.corridor);
