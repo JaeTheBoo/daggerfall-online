@@ -158,6 +158,18 @@ function characterOf(realm, H) {
       await H.send({ t: 'roll', q: ++q, s });
       return H.ws.last('rolled');
     },
+    /** A theft the page's trade window or cupboard sends (`shop` or `house`), the stock's dice at `roll`: 0.99 is
+     *  never seen. Answers the home's `stole` frame. */
+    async steal(/** @type {string} */ k, /** @type {any[]} */ ps, roll = 0.99) {
+      const was = Math.random;
+      Math.random = () => roll;
+      try {
+        await H.send({ t: 'steal', q: ++q, k, ps });
+      } finally {
+        Math.random = was;
+      }
+      return H.ws.last('stole');
+    },
     /** A quest frame (`take`, `end`) as the quest engine's host sends it. */
     async quest(/** @type {any} */ frame) {
       await H.send({ t: 'quest', q: ++q, ...frame });

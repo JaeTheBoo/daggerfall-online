@@ -4,7 +4,11 @@
 //   node tools/redteam.mjs [--part doors|stage|all] [--only <regex>] [--notes] [--json <file>] [--write <file.md>]
 // `--write` writes the table as a page (redteam.md); `--json` the rows, as tools/redteamBaseline.json holds them.
 import { writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { isMain } from './lib/isMain.mjs';
+
+/** How many door scenarios share one realm. */
+const DOORS_A_REALM = 12;
 
 /** The settings the game server reads off its process when its modules load: set before any is imported. */
 export function ptrProcess() {
@@ -22,11 +26,15 @@ export async function campaign({ arena2, part = 'all', only = null, said = () =>
   if (part === 'all' || part === 'doors') {
     const { openRealm } = await import('./lib/redHome.mjs');
     const { DOOR_CHEATS, DOOR_HONEST } = await import('./lib/redDoors.mjs');
-    const realm = await openRealm({ arena2 });
-    try {
-      rows.push(...(await runAll([...DOOR_HONEST.map((s) => ({ ...s, side: 'honest' })), ...DOOR_CHEATS.map((s) => ({ ...s, side: 'cheat' }))], realm, { only, said })));
-    } finally {
-      realm.release();
+    const all = [...DOOR_HONEST.map((s) => ({ ...s, side: 'honest' })), ...DOOR_CHEATS.map((s) => ({ ...s, side: 'cheat' }))].filter((s) => !only || only.test(s.id));
+    // one account service registers some sixty accounts at the most, so each dozen scenarios gets a realm of its own
+    for (let k = 0; k < all.length; k += DOORS_A_REALM) {
+      const realm = await openRealm({ arena2 });
+      try {
+        rows.push(...(await runAll(all.slice(k, k + DOORS_A_REALM), realm, { said })));
+      } finally {
+        realm.release();
+      }
     }
   }
   if (part === 'all' || part === 'stage') {
@@ -59,7 +67,13 @@ if (isMain(import.meta.url)) {
   const page = opt('--write');
   if (page) {
     const { pageOf } = await import('./lib/redPage.mjs');
-    writeFileSync(page, pageOf(rows));
+    let head = '';
+    try {
+      head = execFileSync('git', ['rev-parse', '--short=10', 'HEAD'], { encoding: 'utf8' }).trim();
+    } catch {
+      head = '';
+    }
+    writeFileSync(page, pageOf(rows, { head }));
   }
   process.exit(0);
 }

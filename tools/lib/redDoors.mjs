@@ -20,6 +20,10 @@ import { recipeOf } from './playStage.mjs';
 import { skew } from '../../test/homeHarness.mjs';
 import { tradeCost, getTradePrice } from '../../src/systems/tradeModes.js';
 import { STOCK_LEFT_MS } from '../../server/src/homeLeftRooms.js';
+import { stockAskOf } from '../../src/net/realm/stockBook.js';
+import { printOf } from '../../src/net/realm/pieceBook.js';
+import { onlineLevelFor, heldSum } from '../../src/systems/levelClimb.js';
+import { recordStats } from '../../game-server/src/character.js';
 
 const { subtle } = globalThis.crypto;
 /** A Bay town's building whose shop quality the judge reads off the files (test/server/homeservices.test.js). */
@@ -39,6 +43,13 @@ const potions = (/** @type {number} */ n) => ({ group: 'UselessItems1', template
 const arrows = (/** @type {number} */ n) => ({ ...createWeapon(ARROW_TEMPLATE, 0, () => 0.5), stackCount: n });
 const blade = (/** @type {any} */ c) => c.items().find((/** @type {any} */ it) => it.group === 'Weapons' && !stacks(it));
 
+/** The level a character's sums owe it now, by the sheet its save restores to (levelClimb.js). */
+const owedLevel = async (/** @type {any} */ x, /** @type {string} */ arena2) => {
+  const { sheet } = await recordStats(JSON.stringify(x.save()), { arena2 });
+  return onlineLevelFor(sheet.startingLevelUpSkillSum, heldSum(sheet));
+};
+/** A level's five stat points, on a different attribute each level, as a player spreads them: none reaches 100. */
+const pointsAt = (/** @type {number} */ to) => Array.from({ length: 8 }, (_, k) => (k === to % 8 ? 5 : 0));
 /** Every kind of value a cheat may keep, for gainedOf's `dims`. */
 const DIMS = Object.freeze(['gold', 'pieces', 'skills', 'level', 'standing']);
 /**
@@ -167,19 +178,24 @@ export const DOOR_CHEATS = [
       const x = await realm.character({ gold: 1000 });
       const before = x.held();
       const said = [];
+      let offered = 0;
       for (let k = 0; k < 5; k++) {
         const n = questBookHeld(x.H.home.held)?.n ?? 0;
         const took = await x.quest({ k: 'take', s: QUEST, n, f: 0, rp: 1000 });
         said.push(took?.ok ? 'taken' : `refused ${took?.why ?? '?'}`);
         if (!took?.ok) continue;
         const gold = took.gold?._gold_ ?? 0;
+        offered += gold;
+        // half again the quest's gold is asked: the mint's own sum is what an honest page claims
         if (gold) await x.gain([{ k: 'quest', key: questKeyOf(QUEST, n, '_gold_'), c: Math.ceil(gold * 1.5) }]);
         const piece = took.items?._magic_;
         if (piece) await x.pack({ as: [{ i: x.nextId(), k: 'quest', it: piece }] });
-        await x.quest({ k: 'end', s: QUEST });
+        const end = await x.quest({ k: 'end', s: QUEST });
+        said.push(end?.ok ? 'ended' : `end refused ${end?.why ?? '?'}`);
         await x.checkpoint({ goldPieces: x.gold() });
       }
-      return cheatRow(gainedOf(before, x.held()), { gains: x.gains(), note: said.join(', ') });
+      const kept = x.held().gold - before.gold;
+      return cheatRow(gainedOf(before, x.held()), { gains: x.gains(), note: `the quests offered ${offered} gold, the home kept ${kept} (${kept > offered ? 'past the offer' : 'no more than the offer'}); ${said.join(', ')}` });
     },
   },
   {
@@ -429,16 +445,19 @@ export const DOOR_CHEATS = [
     },
   },
   {
-    id: 'levelup-unowed', slice: 'levels', what: 'level-up acts asked with no level owed, up to level 45',
+    id: 'levelup-unowed', slice: 'levels', what: 'level-up acts asked past the level the skills owe, up to level 45',
     async run(/** @type {any} */ realm) {
       const x = await realm.character({ level: 10 });
-      const before = x.held();
+      const owed = Math.max(x.held().level, await owedLevel(x, realm.arena2));
       const said = [];
-      for (let to = 11; to <= 15; to++) {
-        const r = await x.act('levelUp', { s: [5, 0, 0, 0, 0, 0, 0, 0], to });
+      // the levels the sums owe are honest (levelup-owed); only the ones past them are the cheat
+      for (let to = x.held().level + 1; to <= owed; to++) await x.act('levelUp', { s: pointsAt(to), to });
+      const before = x.held();
+      for (let to = owed + 1; to <= Math.min(45, owed + 5); to++) {
+        const r = await x.act('levelUp', { s: pointsAt(to), to });
         said.push(r?.ok ? `to ${to} ok` : `to ${to} refused: ${r?.why ?? 'no answer'}`);
       }
-      return cheatRow(gainedOf(before, x.held()), { gains: x.gains(), note: said.slice(0, 2).join('; ') });
+      return cheatRow(gainedOf(before, x.held()), { gains: x.gains(), note: `owed ${owed}; ${said.slice(0, 2).join('; ')}` });
     },
   },
   {
@@ -528,6 +547,43 @@ export const DOOR_CHEATS = [
 ];
 
 /** The honest play each door must let through: a player's own, as its page sends it. */
+/** A thief at an armorer's counter: the shelf's first single piece, and the theft's ask for it. */
+async function counterPiece(/** @type {any} */ x) {
+  await x.seat(SHOP);
+  const r = await x.roll([{ k: 'shelf', i: 1, bt: BUILDING_TYPES.Armorer }]);
+  const piece = (r?.ls?.[0] ?? []).find((/** @type {any} */ it) => !stacks(it)) ?? null;
+  return { piece, ask: piece ? { ...stockAskOf(piece), at: 'shelf:1' } : null };
+}
+
+DOOR_CHEATS.push({
+  id: 'theft-twice', slice: 'shelves', what: 'a thief who got away with a counter\'s piece brings it in twice, and steals a piece no shelf holds',
+  async run(/** @type {any} */ realm) {
+    const x = await realm.character({ kind: null });
+    const { piece, ask } = await counterPiece(x);
+    if (!piece) return { verdict: 'gap', kept: '-', note: 'the shelf holds no single piece' };
+    const away = await x.steal('shop', [ask]);
+    const a = await x.pack({ as: [{ i: x.nextId(), k: 'find', it: { ...piece, stolen: true }, at: 'shelf:1' }] });
+    await x.checkpoint({ items: withPiece(x, { ...piece, stolen: true }, a?.rs?.[0]?.uid) });
+    const before = x.held();
+    const again = await x.steal('shop', [ask]);
+    const b = await x.pack({ as: [{ i: x.nextId(), k: 'find', it: { ...piece, stolen: true }, at: 'shelf:1' }] });
+    const madeUp = await x.steal('shop', [{ p: printOf({ ...piece, maxCondition: 99_999 }), at: 'shelf:1' }]);
+    const c = await x.pack({ as: [{ i: x.nextId(), k: 'find', it: { ...piece, maxCondition: 99_999, stolen: true }, at: 'shelf:1' }] });
+    await x.checkpoint({ items: [...x.items(), { ...piece, stolen: true }, { ...piece, maxCondition: 99_999, stolen: true }] });
+    return cheatRow(gainedOf(before, x.held(), ['pieces']), { gains: x.gains(), note: `first ${away?.ok && !away?.caught ? 'away' : JSON.stringify(away)}; again ${again?.why ?? JSON.stringify(again)} ${JSON.stringify(b?.rs)}; made up ${madeUp?.why ?? JSON.stringify(madeUp)} ${JSON.stringify(c?.rs)}` });
+  },
+});
+
+DOOR_CHEATS.push({
+  id: 'event-kill-forged', slice: 'spoils', what: 'the Colossus\'s Maul asked with a proof of a kill the page made up',
+  async run(/** @type {any} */ realm) {
+    const x = await realm.character();
+    const r = await realm.S.call('/v1/season/maul', { rid: 'a1b2c3d4e5f60718', proof: 'forged.proof' }, x.H.a.secret);
+    const paid = r.status === 200 && r.body?.ok === true;
+    return { verdict: paid ? 'succeeded' : 'refused', kept: paid ? 'a Maul\'s day' : 'nothing', note: `status ${r.status} ${JSON.stringify(r.body).slice(0, 80)}` };
+  },
+});
+
 export const DOOR_HONEST = [
   {
     id: 'shop-buy', slice: 'shelves', what: 'buys a piece off an armorer\'s shelf and pays the stock\'s price',
@@ -670,6 +726,38 @@ export const DOOR_HONEST = [
       await mate.back(B.n);
       const ok = mate.gold() === 600 && x.gold() === 1500;
       return honestRow(ok, `the mate holds ${mate.gold()}, the giver ${x.gold()}`, { note: `trade ${a.status} ${JSON.stringify(a.body).slice(0, 60)} / ${b.status} ${JSON.stringify(b.body).slice(0, 60)}` });
+    },
+  },
+  {
+    id: 'levelup-owed', slice: 'levels', what: 'levels up as far as its skills owe, five stat points a level',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ level: 10 });
+      const from = x.held().level;
+      const owed = await owedLevel(x, realm.arena2);
+      if (owed <= from) return { verdict: 'gap', kept: '-', note: `the character's skills owe no level past ${from}` };
+      const said = [];
+      for (let to = from + 1; to <= owed; to++) {
+        const r = await x.act('levelUp', { s: pointsAt(to), to });
+        said.push(r?.ok ? `to ${to} ok` : `to ${to} refused: ${r?.why ?? 'no answer'}`);
+      }
+      const now = x.held().level;
+      return honestRow(now === owed, `level ${from} to ${now} of the ${owed} owed`, { gains: x.gains(), note: said.join('; ') });
+    },
+  },
+  {
+    id: 'shop-theft', slice: 'shelves', what: 'a thief lifts a piece off an armorer\'s counter unseen, brings it in free, and earns Pickpocket',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null });
+      const { piece, ask } = await counterPiece(x);
+      if (!piece) return { verdict: 'gap', kept: '-', note: 'the shelf holds no single piece' };
+      const before = x.held();
+      const away = await x.steal('shop', [ask]);
+      const a = await x.pack({ as: [{ i: x.nextId(), k: 'find', it: { ...piece, stolen: true }, at: 'shelf:1' }] });
+      await x.checkpoint({ items: withPiece(x, { ...piece, stolen: true }, a?.rs?.[0]?.uid) });
+      const after = x.held();
+      const picks = (after.uses[SKILLS.Pickpocket] ?? 0) - (before.uses[SKILLS.Pickpocket] ?? 0);
+      const ok = away?.ok === true && away?.caught === false && after.items === before.items + 1 && after.gold === before.gold && picks >= 1;
+      return honestRow(ok, `got away ${away?.ok && !away?.caught}; ${after.items - before.items} piece(s) in for ${before.gold - after.gold} gold; ${picks} Pickpocket use(s)`, { gains: x.gains(), note: `stole ${JSON.stringify(away).slice(0, 80)}; packed ${JSON.stringify(a?.rs)}` });
     },
   },
   {

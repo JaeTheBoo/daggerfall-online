@@ -1,5 +1,6 @@
 // The red team's campaign (tools/redteam.mjs): every scenario run in turn, each to a row of the table. A cheat's row
-// says refused or succeeded and what the cheater kept; an honest row says kept or wrongly refused. A scenario that
+// says refused or succeeded and what the cheater kept, or `allowed` where the settled law lets it stand (a cell's
+// journey pace); an honest row says kept or wrongly refused. A scenario that
 // throws is a row of its own (`error`), so one broken door never hides the rest. Rows are plain data, so a test can
 // hold them against the last run's (tools/redteamBaseline.json) and the runner can write them as a page.
 
@@ -18,6 +19,9 @@ export const SLICES = Object.freeze({
   gate: 'the page gate and spawn grants (no slice this round)',
 });
 
+/** A home's line with each run of one word said once and counted: sixteen `cap`s are `cap x16`. */
+export const squeeze = (/** @type {string} */ line) => line.replace(/\b(\w+)(?: \1\b)+/g, (run, w) => `${w} x${run.split(' ').length}`);
+
 /**
  * Runs `scenarios` (each `{ id, slice, side, what, run(ctx) }`) one after another on `ctx`. Answers a row each:
  * `{ id, side, slice, what, verdict, kept, note, gains, ms }`.
@@ -34,7 +38,7 @@ export async function runAll(scenarios, ctx, { only = null, said = () => {} } = 
     } catch (e) {
       row = { verdict: 'error', kept: '-', note: String(/** @type {any} */ (e)?.stack ?? e).split('\n').slice(0, 3).join(' | ') };
     }
-    const out = { id: s.id, side: s.side, slice: s.slice, what: s.what, verdict: row.verdict, kept: row.kept ?? '-', note: row.note ?? '', gains: [...new Set(row.gains ?? [])].slice(0, 6), ms: Math.round(performance.now() - t0) };
+    const out = { id: s.id, side: s.side, slice: s.slice, what: s.what, verdict: row.verdict, kept: row.kept ?? '-', note: row.note ?? '', gains: [...new Set((row.gains ?? []).map(squeeze))].slice(0, 6), ms: Math.round(performance.now() - t0) };
     rows.push(out);
     said(out);
   }
@@ -58,6 +62,7 @@ export function summaryOf(/** @type {any[]} */ rows) {
     cheats: cheats.length,
     refused: cheats.filter((r) => r.verdict === 'refused').length,
     succeeded: by(cheats.filter((r) => r.verdict === 'succeeded')),
+    allowed: cheats.filter((r) => r.verdict === 'allowed').map((r) => r.id),
     honest: honest.length,
     kept: honest.filter((r) => r.verdict === 'kept').length,
     wronged: by(honest.filter((r) => r.verdict === 'wrongly refused')),
@@ -71,6 +76,7 @@ export function summaryLines(/** @type {any[]} */ rows) {
   return [
     `cheats: ${s.refused} of ${s.cheats} refused`,
     ...s.succeeded.map(([slice, ids]) => `  succeeded, ${slice}: ${ids.join(', ')}`),
+    ...(s.allowed.length ? [`  allowed by the settled law: ${s.allowed.join(', ')}`] : []),
     `honest: ${s.kept} of ${s.honest} kept`,
     ...s.wronged.map(([slice, ids]) => `  wrongly refused, ${slice}: ${ids.join(', ')}`),
     ...(s.gaps.length ? ['gaps and errors:', ...s.gaps.map((g) => `  ${g}`)] : []),
