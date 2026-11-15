@@ -18415,6 +18415,9 @@
  },
  "play_flute": {
   "038105065a7c": [
+   "cuirass_silver",
+   "face_silver",
+   "greaves_silver",
    "under_orcish"
   ],
   "2ff3d22635b2": [
@@ -18483,7 +18486,6 @@
    "cuirass_mages",
    "cuirass_mithril",
    "cuirass_orcish",
-   "cuirass_silver",
    "cuirass_steel",
    "cuirass_thieves",
    "day_gown",
@@ -18518,7 +18520,6 @@
    "face_mages",
    "face_mithril",
    "face_orcish",
-   "face_silver",
    "face_steel",
    "face_thieves",
    "fancy_armbands",
@@ -18569,7 +18570,6 @@
    "greaves_mages",
    "greaves_mithril",
    "greaves_orcish",
-   "greaves_silver",
    "greaves_steel",
    "greaves_thieves",
    "hair_crop",

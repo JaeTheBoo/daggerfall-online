@@ -26262,6 +26262,8 @@
  "warcry_bow": {
   "37e1f3f5a870": [
    "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
    "pauldrons_steel"
   ],
   "e03bfbaabf09": [
@@ -26423,7 +26425,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -26475,7 +26476,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -26730,7 +26730,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -26782,7 +26781,6 @@
    "helm_orcish",
    "helm_silver",
    "helm_steel",
-   "helm_thieves",
    "hood",
    "khajiit_suit",
    "kimono",
@@ -27019,6 +27017,8 @@
   ],
   "f8e80bbf79ef": [
    "boots_steel",
+   "gauntlets_thieves",
+   "helm_thieves",
    "pauldrons_steel"
   ]
  }
