@@ -282,7 +282,9 @@
   ]
  },
  "lean_cane": {
-  "20adeb7c9862": [],
+  "20adeb7c9862": [
+   "formal_cloak_skirted"
+  ],
   "ad16db56202e": [
    "belt",
    "boots",
@@ -292,7 +294,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "long_skirt",
@@ -307,7 +308,9 @@
   ]
  },
  "play_flute": {
-  "97cfd87a3208": [],
+  "97cfd87a3208": [
+   "formal_cloak_skirted"
+  ],
   "9ac4a3374880": [
    "belt",
    "boots",
@@ -318,7 +321,6 @@
    "evening_gown",
    "evening_gown_drape",
    "flute",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "long_skirt",
@@ -332,7 +334,9 @@
   ]
  },
  "play_lute": {
-  "4394cbfbf1eb": [],
+  "4394cbfbf1eb": [
+   "formal_cloak_skirted"
+  ],
   "84a2467bb699": [
    "belt",
    "boots",
@@ -342,7 +346,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "long_skirt",
@@ -366,7 +369,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "long_skirt",
@@ -379,7 +381,9 @@
    "tall_boots",
    "vest"
   ],
-  "ea37923ffff4": []
+  "ea37923ffff4": [
+   "formal_cloak_skirted"
+  ]
  },
  "play_tambourine": {
   "e2f90de0b3db": [
@@ -391,7 +395,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "long_skirt",
@@ -404,7 +407,9 @@
    "tambourine",
    "vest"
   ],
-  "f6f8b8934f0c": []
+  "f6f8b8934f0c": [
+   "formal_cloak_skirted"
+  ]
  },
  "pray": {
   "7e2b2b949d64": [
@@ -416,7 +421,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "long_skirt",
@@ -428,10 +432,14 @@
    "tall_boots",
    "vest"
   ],
-  "c3481ed17786": []
+  "c3481ed17786": [
+   "formal_cloak_skirted"
+  ]
  },
  "smith": {
-  "11ccb656b93d": [],
+  "11ccb656b93d": [
+   "formal_cloak_skirted"
+  ],
   "35447f30898a": [
    "belt",
    "boots",
@@ -441,7 +449,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "long_skirt",
@@ -466,7 +473,6 @@
    "day_gown_drape",
    "evening_gown",
    "evening_gown_drape",
-   "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
    "long_skirt",
@@ -479,6 +485,8 @@
    "tall_boots",
    "vest"
   ],
-  "29b8727c5238": []
+  "29b8727c5238": [
+   "formal_cloak_skirted"
+  ]
  }
 }
