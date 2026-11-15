@@ -93,15 +93,51 @@ function carveRooms(block, level, rng, style) {
       z = leaf.z + 1 + Math.floor(rng.next() * (leaf.d - depth - 1));
     const tall = Math.round((style.roomH[0] + rng.next() * (style.roomH[1] - style.roomH[0])) / 0.4) * 0.4;
     const id = block.rooms.length;
-    block.rooms.push({ id, storey: level, x, z, w, d: depth, h: tall });
+    const shape = roomShape(rng, style.shape, w, depth);
+    block.rooms.push({ id, storey: level, x, z, w, d: depth, h: tall, shape: shape.name });
     for (let cellZ = z; cellZ < z + depth; cellZ++)
       for (let cellX = x; cellX < x + w; cellX++) {
         if (block.kind[level][at(cellX, cellZ)] === CELL.STAIR) continue; // a stairwell in the room
+        if (!shape.takes(cellX - x, cellZ - z)) continue;
         block.kind[level][at(cellX, cellZ)] = CELL.ROOM;
         block.room[level][at(cellX, cellZ)] = id;
-        block.height[level][at(cellX, cellZ)] = tall;
+        block.height[level][at(cellX, cellZ)] = shape.name === 'cave' ? caveHeight(rng, tall) : tall;
       }
   }
+}
+
+/** A cave's ceiling over one of its cells: the room's own height a step or two up or down, kept under the storey above. */
+const caveHeight = (rng, tall) => Math.min(5.6, Math.max(FORGE.corridorH, tall + 0.4 * rng.int(-2, 2)));
+
+/**
+ * The cells a room takes inside its rectangle, by its style's `shape`: 'rect' all of them; 'mixed' a rectangle or, two
+ * times in five, an L (a corner quarter left rock); 'cave' a rough blob - its edge cells kept or left by chance, its
+ * corners mostly left. A room cut in two by its own shape is joined as two pieces.
+ */
+function roomShape(rng, kind = 'rect', w, depth) {
+  if (kind === 'cave') {
+    // a rough ellipse: each cell's centre inside the rectangle's own ellipse, its rim pushed in or out by chance
+    const keep = new Set();
+    const radiusX = w / 2,
+      radiusZ = depth / 2;
+    for (let z = 0; z < depth; z++)
+      for (let x = 0; x < w; x++) {
+        const off = ((x + 0.5 - radiusX) / radiusX) ** 2 + ((z + 0.5 - radiusZ) / radiusZ) ** 2;
+        if (off <= 0.75 + rng.next() * 0.5) keep.add(`${x},${z}`);
+      }
+    return { name: 'cave', takes: (x, z) => keep.has(`${x},${z}`) };
+  }
+  if (kind === 'mixed' && w >= 4 && depth >= 4 && rng.next() < 0.4) {
+    const cutW = Math.floor(w / 2),
+      cutD = Math.floor(depth / 2);
+    const right = rng.next() < 0.5,
+      far = rng.next() < 0.5;
+    return {
+      name: 'ell',
+      takes: (x, z) => !((right ? x >= w - cutW : x < cutW) && (far ? z >= depth - cutD : z < cutD)),
+    };
+  }
+  return { name: 'rect', takes: () => true };
 }
 
 /** A stair down from storey `s`: three cells in a line through rock on both storeys, a landing cell at each end, never

@@ -122,7 +122,8 @@ Offline a death still loads the save.
 The Forge lays a dungeon in blocks of DFO Online's own (`src/world/forge/`): no block, model or geometry of
 Daggerfall's. Each block is a 16 x 16 grid of 3.2 m cells in the same 51.2 m square, in one to three storeys 6.4 m
 apart. Rooms are carved by a seeded split of the square, joined by corridors through the rock and by stairs between
-storeys. Every two blocks side by side share one or two doorways at the same cell and storey; a block closes its own
+storeys. A type sets their size and shape: halls and temples take an L two times in five, caves and mines a rough
+ellipse with an uneven roof, and a room four cells or more each way stands pillars at its inner corners. Every two blocks side by side share one or two doorways at the same cell and storey; a block closes its own
 outer edges, so a Forge dungeon has no border caps.
 
 The mesh names the dungeon's swappable texture archives by role (0 and 1 walls, 2 floor, 3 ceiling, 4 trim), so each

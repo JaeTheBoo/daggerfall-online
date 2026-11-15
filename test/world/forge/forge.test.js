@@ -10,6 +10,7 @@ import { DOOR_TYPE } from '../../../src/world/meshReader.js';
 import { RDB_SIDE } from '../../../src/world/rdbLayout.js';
 import {
   FORGE,
+  DEFAULT_STYLE,
   CELL,
   SIDES,
   openingCell,
@@ -79,6 +80,36 @@ test('a block closes its own edges but where an opening passes; a room keeps roc
         assert.equal(open, opening, `storey ${s} rim ${x},${z}`);
       }
   for (const r of block.rooms) assert.ok(r.x >= 1 && r.z >= 1 && r.x + r.w <= N - 1 && r.z + r.d <= N - 1);
+});
+
+test('rooms take their type\'s shapes: halls an L two times in five, caves a rough ellipse with an uneven roof', () => {
+  const count = (shape) => {
+    const out = { rect: 0, ell: 0, cave: 0, cells: 0, full: 0, heights: new Set() };
+    for (let seed = 1; seed <= 200; seed++) {
+      const block = forgeBlockLayout({ seed, storeys: 1, style: { ...DEFAULT_STYLE, roomCells: [4, 7], shape } });
+      assert.equal(forgeLayoutError(block), null);
+      for (const area of block.rooms) {
+        out[area.shape]++;
+        let cells = 0;
+        for (let z = area.z; z < area.z + area.d; z++)
+          for (let x = area.x; x < area.x + area.w; x++)
+            if (block.room[0][at(x, z)] === area.id) {
+              cells++;
+              out.heights.add(block.height[0][at(x, z)]);
+            }
+        out.cells += cells;
+        out.full += area.w * area.d;
+      }
+    }
+    return out;
+  };
+  const halls = count('mixed');
+  assert.ok(halls.ell > 0 && halls.rect > 0 && halls.cave === 0, 'halls: rectangles and Ls');
+  const caves = count('cave');
+  assert.ok(caves.cave > 0 && caves.rect === 0);
+  assert.ok(caves.cells < caves.full * 0.95, 'a cave leaves its corners to the rock');
+  assert.ok(caves.heights.size > 3 && [...caves.heights].every((h) => h >= FORGE.corridorH && h <= 5.6), 'its roof uneven, under the storey above');
+  assert.equal(count('rect').ell, 0);
 });
 
 test('stairs join the storeys: a landing above and one below, the run between, and the storeys one graph', () => {

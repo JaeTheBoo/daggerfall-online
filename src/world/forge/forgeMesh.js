@@ -174,9 +174,9 @@ function pillarFaces(mesh, set, wallRec, cornerX, cornerZ, y0, y1) {
 }
 
 /** The corners a room's pillars stand on: every second inner corner of a room at least PILLAR_ROOM_CELLS each way, all
- *  four cells round it the room's own (no stairwell, no doorway). */
+ *  four cells round it the room's own (no stairwell, no doorway); never a cave's uneven roof. */
 export function pillarCorners(block, area) {
-  if (area.w < PILLAR_ROOM_CELLS || area.d < PILLAR_ROOM_CELLS) return [];
+  if (area.shape === 'cave' || area.w < PILLAR_ROOM_CELLS || area.d < PILLAR_ROOM_CELLS) return [];
   const own = (x, z) => block.room[area.storey][at(x, z)] === area.id;
   const out = [];
   for (let z = area.z + 2; z < area.z + area.d - 1; z += 2)
