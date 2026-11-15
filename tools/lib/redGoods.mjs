@@ -466,3 +466,6 @@ export const EVENT_SCENARIOS = [
       }),
   },
 ];
+
+/** The crafter, the forge and the rows, for the third round (redCrafts.mjs). */
+export { crafter, forged, rid, cheatRow, honestRow, blade, HEALING };

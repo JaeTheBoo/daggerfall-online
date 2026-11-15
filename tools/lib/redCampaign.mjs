@@ -9,6 +9,7 @@ export const SLICES = Object.freeze({
   claims: 'doors, hand-overs, quests, once-only mints',
   spoils: 'spoils, rewards',
   crafts: 'page-rolled crafts',
+  court: 'crimes the server saw, the arrest and the court',
   made: 'the account service\'s products, mends',
   shelves: 'containers, prices, wagers',
   levels: 'skills, levels, Renown',
