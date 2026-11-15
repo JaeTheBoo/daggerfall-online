@@ -79,6 +79,9 @@ export const SERVER_FIELDS = Object.freeze({
   // only the home writes it (heldClock.js), and the page never sends it
   held: 'act',
   spells: 'book',
+  // the yard's ships and the exchange's goods the server sold the character (systems/yardActs.js): their acts alone
+  yardShips: 'act',
+  yardCargo: 'act',
 });
 
 /** A finite number. @param {unknown} v @returns {v is number} */
@@ -134,6 +137,26 @@ const roomRow = (v) => {
     count(r.heldEnd)
   );
 };
+/** The yard's record at most: its ships, a ship's value (above the dearest hull's), a refit line's tiers, the goods it
+ *  names and the count of one good. */
+export const YARD_SHIPS_MOST = 256;
+export const YARD_VALUE_MOST = 10_000_000;
+const YARD_TIERS_MOST = 16;
+export const YARD_GOODS_MOST = 64;
+export const YARD_GOOD_MOST = 1_000_000;
+const YARD_KEY_RE = /^[a-z]{1,24}$/;
+const tierCount = (/** @type {unknown} */ n) => Number.isInteger(n) && /** @type {number} */ (n) >= 0 && /** @type {number} */ (n) <= YARD_TIERS_MOST;
+/** A ship of the yard's record: her number, her hull, the value her sale reads, and her refits by line. @param {unknown} v */
+const yardShip = (v) => {
+  const s = /** @type {any} */ (v);
+  return (
+    record(s) &&
+    Number.isSafeInteger(s.u) && s.u > 0 &&
+    Number.isInteger(s.h) && s.h >= 0 && s.h <= 4 &&
+    Number.isSafeInteger(s.v) && s.v >= 0 && s.v <= YARD_VALUE_MOST &&
+    (s.r === undefined || (record(s.r) && Object.entries(s.r).every(([k, n]) => YARD_KEY_RE.test(k) && tierCount(n))))
+  );
+};
 /** A slot field's list: no longer than a save's slots, each slot empty or a value its field holds. @param {string} key */
 const slotsLaw = (key) => (/** @type {unknown} */ v) =>
   Array.isArray(v) && v.length <= SKILL_SLOTS && v.every((x) => x == null || SLOT_VALUES[key](x));
@@ -169,6 +192,11 @@ export const FIELD_LAWS = Object.freeze({
   daedraSummonIndex: (v) => Number.isSafeInteger(v) && v >= 0 && v < PRINCES,
   rewardBook: (v) => rewardBookOk(v),
   rentedRooms: (v) => Array.isArray(v) && v.length <= ROOMS_MOST && v.every(roomRow),
+  yardShips: (v) => Array.isArray(v) && v.length <= YARD_SHIPS_MOST && v.every(yardShip) && new Set(v.map((s) => s.u)).size === v.length,
+  yardCargo: (v) =>
+    record(v) &&
+    Object.keys(v).length <= YARD_GOODS_MOST &&
+    Object.entries(v).every(([k, n]) => YARD_KEY_RE.test(k) && Number.isSafeInteger(n) && n > 0 && n <= YARD_GOOD_MOST),
 });
 /** Whether each value of `set` keeps its field's bounds. @param {Record<string, unknown>} set */
 export const lawfulSet = (set) =>
@@ -318,6 +346,22 @@ export const slotValue = (key, list, i) => {
 
 const CLIENT = new Set(CLIENT_FIELDS);
 const PAGE = new Set(PAGE_FIELDS);
+/**
+ * The page fields the server holds now: a group's (ownedFields.js OWN_HELD_GROUPS) while the home's `ownMode` names it
+ * the server's (heldGroups.js). Each leaves the page's set while held, so it is the server's as a field in no list is,
+ * moved by an act or the home's own folds alone. A live set, as the skill slots are, so the merge, the judge's answer
+ * and the page's writes follow the word the home said last.
+ */
+const HELD_PAGE = new Set();
+/** The page fields held now, the rest the page's again. @param {unknown} keys */
+export function holdPageFields(keys) {
+  for (const k of HELD_PAGE) PAGE.add(k);
+  HELD_PAGE.clear();
+  for (const k of Array.isArray(keys) ? keys : []) if (PAGE.has(k)) HELD_PAGE.add(k);
+  for (const k of HELD_PAGE) PAGE.delete(k);
+}
+/** Whether page field `key` is the server's now. @param {string} key */
+export const heldPageField = (key) => HELD_PAGE.has(key);
 
 /** `client`, `page` or `server` for a top-level field. @param {string} key */
 export const ownerOf = (key) =>
@@ -559,6 +603,7 @@ export function mergeServerFields(fields, save, { now = Date.now(), held = null 
   /** @type {Record<string, unknown>} */
   const told = {};
   for (const key of kept) if (Object.hasOwn(SERVER_FIELDS, key) || slotField(key)) told[key] = out[key] ?? null;
+  for (const key of kept) if (HELD_PAGE.has(key)) told[key] = out[key] ?? null;
   return { save: out, kept, told, fields: serverFieldsOf(out), held: clock };
 }
 
@@ -580,6 +625,7 @@ export function summaryOwned(summary, save) {
 export function serverSetOf(set) {
   if (!record(set)) return null;
   const s = /** @type {Record<string, unknown>} */ (set);
+  if (Object.keys(s).every((k) => HELD_PAGE.has(k) || Object.hasOwn(SERVER_FIELDS, k) || slotField(k))) return s;
   return Object.keys(s).every((k) => Object.hasOwn(SERVER_FIELDS, k) || slotField(k)) ? s : null;
 }
 

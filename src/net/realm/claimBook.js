@@ -47,6 +47,8 @@ export const CLAIM_KINDS = Object.freeze({
   sale: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true, room: true },
   // a ship's or a cargo's sale, whose goods no home holds yet
   trade: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },
+  // the sea's sales no home prices yet where the server holds the fleet: a prize, a ship it never sold, crew, plunder
+  sea: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },
   wager: { cap: (lv) => 20_000 + 10_000 * lv, life: null, soft: true },
   start: { cap: () => 20_000, life: 0, lone: true, soft: true },
 });

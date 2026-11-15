@@ -607,6 +607,13 @@ haggler, times `SERVICE_FLOOR_SHARE` (0.15). An identification on the Witches Fe
 as its own change and gives Mercantile once a deal (`homeSkills.js` `serviceUses`). A lot past 16 pieces goes in
 parts that share the price by their cost (`src/systems/counterServiceAsk.js`), and only the first part earns the use.
 
+**A counter's mend** (`src/net/realm/pieceBook.js` `mendsPaid`). A repair the home kept writes each named piece in
+the piece book (`rp`) with its whole. The piece's next rise to that whole is the act's own: no rule speaks, and the
+home keeps it even where it holds the item rules. A second rise is no mend paid. Where the home holds every skill, a
+piece left at a counter (`repairData`) rises by that act alone. A rise no act paid for is refused, with the home's
+wear sent back, even where the home only watches the rest of the wear. Other mends, such as a kit, Repairs Objects,
+a Varla Stone, lamp oil or firewood, still follow the wear law of the claims setting.
+
 **The page** (`src/systems/serviceAsk.js`, `src/scenes/summonAsk.js`). Online the summoning, donation and tavern
 windows ask the act and pay nothing themselves. The window says "Asking the realm..." and then the realm's answer.
 The gold it names is the home's change, and the prince who answered and the favour's roll come from the book. A
@@ -1374,6 +1381,22 @@ refused around a home, and the device copies played (`Character-Home.md`, The ho
 is the log: the page's skills still stand, the copy counts the game server's uses and the referees' credits, and
 each place where the two counts part is logged as `skills u<slot>` or `skills v<slot>`. `skills:server` keeps the
 server's count of every slot (The skills the server keeps). The measure is read before `server` is set.
+
+**The held groups.** `fleet:server` and `guilds:server` (`OWN_HELD_GROUPS`, `src/net/realm/heldGroups.js`) hold a
+system whole, with no count in the copy, and are off by default. The home tells the page which it holds (`hg`). Under
+`fleet` the yard and the exchange go by acts (`src/systems/yardActs.js`). A ship
+bought by `shipyardBuy` gets her number from the home and enters the home's record (`yardShips`, with her value and
+refits). She is refitted by `shipRefit` and sold back by `shipyardSell` at that record's worth. A good bought by
+`cargoBuy` at a port's exchange enters `yardCargo`, and `cargoSell` sells it out of the record at a price within the
+port's least and most for the day. Each moves its gold as the home's change. The home then refuses a `trade` gain
+(`trade-held`). A sale no record holds (a prize, an older ship, crew, plunder) is claimed as `sea`.
+
+**The guilds held.** Under `guilds:server` the memberships and the reputation (`guildMemberships`, `factionRep`,
+`pendingFactionRep`) are the server's, so a checkpoint never writes them. The hall's Join also asks `guildJoin`
+(`src/systems/guildActs.js`). The judge runs Daggerfall's own test on the home's save (`isEligibleToJoin`: the
+standing and the guild's skills) and writes the membership at rank 0. The two guilds joined by invitation have no
+such act. A rank review at checkout is not built, and nor is reputation from a quest's end, a crime caught, a kill or
+a donation. While the group is held, those stay where the home last set them, so it stays off.
 
 ## The switches
 

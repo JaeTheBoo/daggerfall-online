@@ -78,6 +78,9 @@ export function saleUses(cs, rs) {
  * first part alone (`x`). @param {string} k @param {any} a
  */
 export const serviceUses = (k, a) => (skillsAllHeld() && (k === 'repair' || k === 'identify') && a?.x !== 1 ? { [SKILLS.Mercantile]: 1 } : {});
+/** A ship bought or sold back at the yard's haggle tallies Mercantile once, as the shipyard's window does, for an act the
+ *  judge priced while every slot is held. @param {string} k */
+export const yardUses = (k) => (skillsAllHeld() && (k === 'shipyardBuy' || k === 'shipyardSell') ? { [SKILLS.Mercantile]: 1 } : {});
 
 /** The realism kit's bandage as a pack frame's offer names its stack kind (rriKits.js useBandage). */
 export const BANDAGE_KEY = stackKeyOf({ group: 'UselessItems2', templateIndex: BANDAGE_TEMPLATE });

@@ -57,6 +57,7 @@ import { markCounterBought } from '../systems/tradeModes.js'; // SEA-TRADE: a go
 import { chartAboard, chartSite, mintChart, cacheGold, CHART_SITE } from '../systems/naval/treasureCharts.js';
 import { t } from '../systems/textManager.js'; // FIELD BUGS 2026-10-13c PORT-TOWNS: a cargo voided, in the player's language
 import { noteAct } from '../systems/questlines/qlActs.js'; // QL11: the features' acts, heard by the running quests
+import { yardHeld, yardGoodHeld, yardCargoBuy, yardCargoSell } from './yardHeld.js'; // where the server holds the fleet
 
 const gold = (n) => `${Math.round(n).toLocaleString('en-US')} gold`;
 const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
@@ -277,6 +278,24 @@ export function createHarbourOffice(deps) {
     room && Number.isFinite(room.stops) && Number.isFinite(room.load)
       ? Math.max(0, Math.floor((room.stops - room.load - 1e-6) / Math.max(1e-6, kg)))
       : Infinity;
+  /** `k` of a good the home sold into the record, stowed into `hold` as the exchange's own purchase stows them. */
+  function stowedHeld(port, day, hold, r, id, k) {
+    const goods = mintGood(id, k);
+    markCounterBought([goods], { price: k * r.sell });
+    deps.stow?.(hold, goods);
+    L.deal(port.key, day, id, k, 'bought');
+    deps.town?.seaDeal?.(port);
+    return { ok: true, text: `Bought ${units(r, k)} for ${gold(k * r.sell)}.` };
+  }
+  /** Up to `k` of a good sold out of `hold`, `held` of them by the home's act: the rest no record holds is the sea's gain. */
+  function soldHeld(port, day, hold, r, id, k, held) {
+    const got = takeGood(hold, id, k);
+    if (got > held) deps.credit?.((got - held) * r.buy, 'sea');
+    L.deal(port.key, day, id, got, 'sold');
+    L.note('traded', got * r.buy);
+    deps.town?.seaDeal?.(port);
+    return { ok: true, text: `Sold ${units(r, got)} for ${gold(got * r.buy)}.` };
+  }
   /** `n` of a good bought into `hold` - as many as the exchange sells today, the purse pays for and her room takes. */
   function buyGood(port, day, hold, id, n, room = null) {
     if (!hold) return { ok: false, text: "Goods go in a ship's hold. Trade at the exchange from the helm." };
@@ -292,6 +311,8 @@ export function createHarbourOffice(deps) {
     if (fit <= 0) return { ok: false, text: "The ship can't carry any more." };
     const k = Math.min(asked(n), r.sells, Math.floor((deps.gold?.() ?? 0) / r.sell), fit);
     if (k <= 0) return { ok: false, text: `Not enough gold - ${gold(r.sell)} a ${r.unit}.` };
+    // where the server holds the fleet a Bay port's good is bought by its act into the record, its gold the home's change
+    if (yardHeld() && !port.ether) return yardCargoBuy(port, id, k, r.sell).then((x) => (x.ok ? stowedHeld(port, day, hold, r, id, k) : x));
     deps.pay?.(k * r.sell);
     const goods = mintGood(id, k);
     markCounterBought([goods], { price: k * r.sell }); // SEA-TRADE: online, what it cost rides it (before a stack's merge takes it)
@@ -307,6 +328,11 @@ export function createHarbourOffice(deps) {
     const have = goodIn(hold, id);
     if (!r || have <= 0) return { ok: false, text: `You carry no ${goodById(id)?.name ?? 'such goods'}.` };
     if (r.buys <= 0) return { ok: false, text: `The exchange will take no more ${r.name} today.` };
+    // where the server holds the fleet the goods of its record are sold by its act at a Bay port, the rest as the sea's
+    const want = Math.min(asked(n), have, r.buys);
+    const held = yardHeld() && !port.ether ? Math.min(want, yardGoodHeld(id)) : 0;
+    if (yardHeld() && held > 0) return yardCargoSell(port, id, held, r.buy).then((x) => (x.ok ? soldHeld(port, day, hold, r, id, want, held) : x));
+    if (yardHeld()) return soldHeld(port, day, hold, r, id, want, 0);
     const k = takeGood(hold, id, Math.min(asked(n), have, r.buys));
     deps.credit?.(k * r.buy);
     L.deal(port.key, day, id, k, 'sold');
@@ -370,6 +396,8 @@ export function createHarbourOffice(deps) {
     if (r.buys <= 0) return { ok: false, text: CREW_TRADE_TEXT.noneWanted };
     const off = deal.signOff(Math.min(asked(n), r.buys)),
       gone = off.n; // as many as may leave her the most who go
+    // where the server holds the fleet no record holds her hands: what they fetch is the sea's gain
+    if (yardHeld()) return crewSoldHeld(port, day, r, gone, off);
     deps.credit?.(gone * r.buy);
     L.deal(port.key, day, CREW.id, gone, 'sold');
     L.note('traded', gone * r.buy);
@@ -383,6 +411,16 @@ export function createHarbourOffice(deps) {
         .filter(Boolean)
         .join(' '),
     }; // AUDIT CREW-TRADE H1: who left her
+  }
+  /** `gone` men signed off as sellCrew signs them off, paid as the sea's gain. */
+  function crewSoldHeld(port, day, r, men, off) {
+    const paid = men * r.buy;
+    deps.credit?.(paid, 'sea');
+    L.deal(port.key, day, CREW.id, men, 'sold');
+    L.note('traded', paid);
+    deps.town?.seaDeal?.(port);
+    const left = off.left.length ? CREW_TRADE_TEXT.paidOff(handsNamed(off.left)) : '';
+    return { ok: true, text: [CREW_TRADE_TEXT.sold(men, paid), left].filter(Boolean).join(' ') };
   }
   /**
    * THE EXCHANGE'S TAB (ui/naval/navalYardWindow.js): the port's goods at today's prices, what the boat at the quay carries

@@ -23,6 +23,27 @@ export const OWN_GROUPS = Object.freeze(['gold', 'items', 'skills', 'level', 'sp
 export const OWN_MODES = Object.freeze(['page', 'measure', 'server']);
 /** The groups `server` may name, where the server's own count is the value: the skills (saveOwners.js holdAllSkills). */
 export const OWN_SERVER_GROUPS = Object.freeze(['skills']);
+/**
+ * The groups the server holds whole on `group:server`, by the save's fields each holds: the fleet's ships and cargo,
+ * and the guilds' memberships and reputation. They keep no count in the copy, and `measure` names none of them. Any
+ * other word leaves a group the page's.
+ */
+export const OWN_HELD_GROUPS = Object.freeze({
+  fleet: Object.freeze(['yardShips', 'yardCargo']),
+  guilds: Object.freeze(['guildMemberships', 'factionRep', 'pendingFactionRep']),
+});
+/** The held groups the relay's setting names `server`, in OWN_HELD_GROUPS' order. @param {unknown} text @returns {string[]} */
+export function heldGroupsOf(text) {
+  const words = String(text ?? '')
+    .split(',')
+    .map((w) => w.split(':').map((x) => x.trim()).join(':'));
+  return Object.keys(OWN_HELD_GROUPS).filter((g) => words.includes(`${g}:server`));
+}
+/** Whether `w` is a held group's word: `group:server` or `group:page`. @param {string} w */
+const heldWord = (w) => {
+  const [g, m, ...rest] = w.split(':').map((x) => x.trim());
+  return !rest.length && Object.hasOwn(OWN_HELD_GROUPS, g) && (m === 'server' || m === 'page');
+};
 /** The events the game server sends: a loot take, skill uses it saw, a kill it credited, a death it called, and who
  *  plays the character (ownSeats.js). A worn set it judged (`wear`) moves no value of the copy: its home lays it on the
  *  save it holds (server/src/characterHome.js). */
@@ -322,6 +343,9 @@ export function ownGroupsApart(held, copy) {
  * @param {unknown} text @returns {string|null}
  */
 export function ownModeRefusal(text) {
+  // a held group's words are read by heldGroupsOf, and the rest as the copy's groups
+  const own = String(text ?? '').split(',').filter((w) => !heldWord(w));
+  if (own.length < String(text ?? '').split(',').length) text = own.join(',') || 'page';
   const words = String(text ?? '')
     .split(',')
     .map((w) => w.split(':').map((x) => x.trim()));

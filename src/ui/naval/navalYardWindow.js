@@ -833,6 +833,8 @@ export function mountNavalYardWindow(host, deps) {
     tLede.textContent = xt.lede;
     for (const c of [...tradeList.children]) c.remove();
     const press = (r, fn) => {
+      // an exchange the realm prices answers later: its words when they come
+      if (typeof r?.then === 'function') return void r.then((x) => press(x, fn));
       note = r?.text ? { text: r.text, warn: !r.ok } : null;
       render();
       return fn;
