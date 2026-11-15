@@ -227,9 +227,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -400,7 +398,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cb53813e096b": []
+  "cb53813e096b": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "attack_staff": {
   "13b184045a97": [
@@ -609,9 +610,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -708,10 +707,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8475f7f25435": []
+  "8475f7f25435": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "attack_sword": {
-  "e61effc2884e": [],
+  "e61effc2884e": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "fbd776ce262a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -938,9 +943,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -1351,9 +1354,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -1507,10 +1508,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a5001c3ffbd0": []
+  "a5001c3ffbd0": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "bow": {
-  "4b0e95192224": [],
+  "4b0e95192224": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "5ed550f99b77": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -1744,9 +1751,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -1898,7 +1903,10 @@
   ]
  },
  "braceready": {
-  "45b69af8335c": [],
+  "45b69af8335c": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2105,9 +2113,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -2225,7 +2231,10 @@
   ]
  },
  "bracerun": {
-  "57a236e1cfc3": [],
+  "57a236e1cfc3": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "cdc212493a0a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2432,9 +2441,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -2674,7 +2681,10 @@
   ]
  },
  "braceshot": {
-  "09ac727a4bf1": [],
+  "09ac727a4bf1": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -2881,9 +2891,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -6891,9 +6899,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -7220,7 +7226,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cf86871f0b4a": []
+  "cf86871f0b4a": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "drink": {
   "27a81c1d1043": [
@@ -7264,7 +7273,10 @@
   "43badc39eaa8": []
  },
  "fallen": {
-  "9ef7a7f312f0": [],
+  "9ef7a7f312f0": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "a805fe4435e4": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -7538,9 +7550,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -8135,9 +8145,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -8292,10 +8300,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "af84c8638649": []
+  "af84c8638649": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "gunready": {
-  "21f1433630e6": [],
+  "21f1433630e6": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "515a39e48d95": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8502,9 +8516,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -8594,7 +8606,10 @@
   ]
  },
  "gunreload": {
-  "20c6b6b4d6f8": [],
+  "20c6b6b4d6f8": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -8801,9 +8816,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -9099,9 +9112,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -9311,7 +9322,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f60ba0107871": []
+  "f60ba0107871": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "gunshot": {
   "220a6c226574": [
@@ -9520,9 +9534,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -9610,7 +9622,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "72d1b26b5cd3": []
+  "72d1b26b5cd3": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "gunwalk": {
   "52383aa33faf": [
@@ -9819,9 +9834,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -9909,10 +9922,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "582e054ad6dc": []
+  "582e054ad6dc": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "hang": {
-  "0a596047685f": [],
+  "0a596047685f": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -10119,9 +10138,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -13693,9 +13710,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -13858,7 +13873,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ce2e2d8384a1": []
+  "ce2e2d8384a1": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "idle_staff": {
   "06312ab90066": [
@@ -14067,9 +14085,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -14166,7 +14182,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "8579bc792d24": []
+  "8579bc792d24": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "juggle": {
   "277f1971f6cc": [
@@ -14477,9 +14496,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -14770,7 +14787,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "d5223caf139a": []
+  "d5223caf139a": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "kneel": {
   "1ca64fe531f0": [
@@ -15063,9 +15083,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -15298,7 +15316,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "69c8e4d03a68": []
+  "69c8e4d03a68": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "march": {
   "304b3cc1907f": [
@@ -15527,9 +15548,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -15684,10 +15703,16 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "a6cc1b050d80": []
+  "a6cc1b050d80": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "parry": {
-  "2de141161334": [],
+  "2de141161334": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15935,9 +15960,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -16099,7 +16122,10 @@
   ]
  },
  "parry_bow": {
-  "b3c4e9347098": [],
+  "b3c4e9347098": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "e4f9708fad49": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16332,9 +16358,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -16423,7 +16447,10 @@
   ]
  },
  "pistolready": {
-  "1d545656b352": [],
+  "1d545656b352": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "d7c339c87dec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -16630,9 +16657,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -16798,7 +16823,10 @@
   ]
  },
  "pistolreload": {
-  "6d0472c32d03": [],
+  "6d0472c32d03": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17005,9 +17033,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -17379,9 +17405,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -17617,7 +17641,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c20c7171abef": []
+  "c20c7171abef": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "pistolshot": {
   "5992f291949f": [
@@ -17826,9 +17853,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -17992,7 +18017,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "76f53b9b1836": []
+  "76f53b9b1836": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [],
@@ -19869,9 +19897,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -20206,13 +20232,19 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "4bc9bdd78e84": []
+  "4bc9bdd78e84": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "serve": {
   "e19ebd52c8f1": []
  },
  "shimmy": {
-  "7b84cc294ea3": [],
+  "7b84cc294ea3": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "fe96252c9358": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20419,9 +20451,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -20662,7 +20692,10 @@
   "35d72cf3ec45": []
  },
  "slash": {
-  "0cbd10c22e0a": [],
+  "0cbd10c22e0a": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "4486ad844a02": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -20889,9 +20922,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -21337,9 +21368,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -21622,7 +21651,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c318dd7d1e8c": []
+  "c318dd7d1e8c": [
+   "mage_robes_drape",
+   "mage_top"
+  ]
  },
  "sweep": {
   "475507c2b3ca": [
@@ -21666,7 +21698,10 @@
   "f6c1057c71b3": []
  },
  "swing2h": {
-  "89df409f8c6f": [],
+  "89df409f8c6f": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -21914,9 +21949,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -22078,7 +22111,10 @@
   ]
  },
  "thrust": {
-  "88277e6e9dec": [],
+  "88277e6e9dec": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22326,9 +22362,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -22496,7 +22530,10 @@
   ]
  },
  "twinguard": {
-  "6af05c73da28": [],
+  "6af05c73da28": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -22743,9 +22780,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
@@ -22894,7 +22929,10 @@
   ]
  },
  "twinmarch": {
-  "45ef831691d3": [],
+  "45ef831691d3": [
+   "mage_robes_drape",
+   "mage_top"
+  ],
   "cc2846b302b9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -23141,9 +23179,7 @@
    "mage_loincloth_drape",
    "mage_loincloth_plated",
    "mage_robes",
-   "mage_robes_drape",
    "mage_robes_plated",
-   "mage_top",
    "mail",
    "open_tunic",
    "pauldrons",
