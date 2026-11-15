@@ -42231,41 +42231,6 @@
       ]
      }
     },
-    "greaves_chain": {
-     "horsegallop": {
-      "cell": [
-       70,
-       113
-      ],
-      "frames": 8,
-      "root": [
-       35,
-       156
-      ]
-     },
-     "horseidle": {
-      "cell": [
-       70,
-       104
-      ],
-      "frames": 1,
-      "root": [
-       35,
-       155
-      ]
-     },
-     "horsewalk": {
-      "cell": [
-       70,
-       106
-      ],
-      "frames": 8,
-      "root": [
-       35,
-       156
-      ]
-     }
-    },
     "greaves_daedric": {
      "climb": {
       "cell": [
@@ -42315,34 +42280,34 @@
     "greaves_dwarven": {
      "horsegallop": {
       "cell": [
-       71,
+       70,
        113
       ],
       "frames": 8,
       "root": [
-       36,
+       35,
        156
       ]
      },
      "horseidle": {
       "cell": [
-       71,
+       70,
        104
       ],
       "frames": 1,
       "root": [
-       36,
+       35,
        155
       ]
      },
      "horsewalk": {
       "cell": [
-       71,
+       70,
        106
       ],
       "frames": 8,
       "root": [
-       36,
+       35,
        156
       ]
      }
@@ -42396,34 +42361,34 @@
     "greaves_elven": {
      "horsegallop": {
       "cell": [
-       71,
+       70,
        113
       ],
       "frames": 8,
       "root": [
-       36,
+       35,
        156
       ]
      },
      "horseidle": {
       "cell": [
-       71,
+       70,
        104
       ],
       "frames": 1,
       "root": [
-       36,
+       35,
        155
       ]
      },
      "horsewalk": {
       "cell": [
-       71,
+       70,
        106
       ],
       "frames": 8,
       "root": [
-       36,
+       35,
        156
       ]
      }
