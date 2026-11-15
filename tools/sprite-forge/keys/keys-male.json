@@ -2902,7 +2902,7 @@
  "casual_cloak_hooded_skirted_hurt_bow": {"key":"fa2f4623347bd5f8b0f85456","cell":[[121,125],[60,121]]},
  "casual_cloak_hooded_skirted_hurt_staff": {"key":"a71e23869deae89012d9a4c5","cell":[[121,113],[60,111]]},
  "casual_cloak_hooded_skirted_idle": {"key":"7dbca839b9fabaa7a9e1fda9","cell":[[68,116],[34,113]]},
- "casual_cloak_hooded_skirted_idle_bow": {"key":"804031e36b4958b909b3a7a3","cell":[[71,116],[33,113]]},
+ "casual_cloak_hooded_skirted_idle_bow": {"key":"f6f8f8fd149828b6ae972149","cell":[[67,116],[33,113]]},
  "casual_cloak_hooded_skirted_idle_staff": {"key":"706ddb6e0d33a51a5e230bca","cell":[[89,116],[44,112]]},
  "casual_cloak_hooded_skirted_jump": {"key":"c7cebdd8ef1380c425ec1bbb","cell":[[115,120],[57,117]]},
  "casual_cloak_hooded_skirted_mantle": {"key":"de9ba7f8ba42482a3c720c49","cell":[[105,128],[52,118]]},
