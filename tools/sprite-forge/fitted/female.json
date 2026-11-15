@@ -25093,7 +25093,6 @@
    "under_brotherhood",
    "under_daedric",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -25128,7 +25127,8 @@
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
    "under_chain",
-   "under_dwarven"
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "walk_bow": {
@@ -25511,9 +25511,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -25535,7 +25533,9 @@
    "gauntlets_mithril",
    "sheath_pistolet_l",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "walk_staff": {
@@ -25543,7 +25543,9 @@
    "belt",
    "challenger_straps",
    "gauntlets_mithril",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25834,9 +25836,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -26235,9 +26235,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -26269,7 +26267,9 @@
    "dagger_elven",
    "gauntlets_mithril",
    "sheath_pistolet_l",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  },
  "warcry_bow": {
@@ -26277,7 +26277,9 @@
    "belt",
    "challenger_straps",
    "gauntlets_mithril",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26584,9 +26586,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -27008,9 +27008,7 @@
    "under_adamantium",
    "under_brotherhood",
    "under_daedric",
-   "under_dwarven",
    "under_ebony",
-   "under_elven",
    "under_fighters",
    "under_iron",
    "under_knights",
@@ -27032,7 +27030,9 @@
    "gauntlets_mithril",
    "sheath_crossbow_iron_kite",
    "slung_shield_buckler_orcish",
-   "under_chain"
+   "under_chain",
+   "under_dwarven",
+   "under_elven"
   ]
  }
 }
