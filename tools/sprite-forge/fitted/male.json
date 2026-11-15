@@ -369,7 +369,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -400,7 +399,8 @@
    "mail",
    "pauldrons_daedric",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ]
  },
  "attack_staff": {
@@ -690,7 +690,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -709,7 +708,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ]
  },
  "attack_sword": {
@@ -720,7 +720,8 @@
    "mace_daedric",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ],
   "fbd776ce262a": [
    "anticlere_surcoat",
@@ -1072,7 +1073,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -1491,7 +1491,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -1511,7 +1510,8 @@
    "mace_daedric",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ]
  },
  "bow": {
@@ -1523,7 +1523,8 @@
    "mail",
    "pauldrons_daedric",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "5ed550f99b77": [
    "anticlere_surcoat",
@@ -1889,7 +1890,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -1910,7 +1910,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ],
   "f58e4a2583ed": [
    "anticlere_surcoat",
@@ -2217,7 +2218,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -2240,7 +2240,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "cdc212493a0a": [
    "anticlere_surcoat",
@@ -2667,7 +2668,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -2688,7 +2688,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ],
   "ef9403cf45c8": [
    "anticlere_surcoat",
@@ -2995,7 +2996,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -3315,7 +3315,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -3334,7 +3333,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ]
  },
  "breathe": {
@@ -3346,7 +3346,8 @@
    "mace_daedric",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ],
   "b3e62325d2dc": [
    "anticlere_surcoat",
@@ -3726,7 +3727,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -4052,7 +4052,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -4072,7 +4071,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ]
  },
  "carry": {
@@ -4126,7 +4126,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "3a14bdcde2af": [
    "anticlere_surcoat",
@@ -4550,7 +4551,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -4986,7 +4986,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -5017,7 +5016,8 @@
    "mace_daedric",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ]
  },
  "climb": {
@@ -5441,7 +5441,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -5462,7 +5461,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ]
  },
  "crouch": {
@@ -5995,7 +5995,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -6029,7 +6028,8 @@
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
    "slung_shield_kite_silver",
-   "sword_dwarven_l"
+   "sword_dwarven_l",
+   "under_leather"
   ]
  },
  "crouch_walk": {
@@ -6044,7 +6044,8 @@
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
    "slung_shield_kite_silver",
-   "sword_dwarven_l"
+   "sword_dwarven_l",
+   "under_leather"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6572,7 +6573,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -7206,7 +7206,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -7240,7 +7239,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ]
  },
  "drink": {
@@ -7297,7 +7297,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7867,7 +7868,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -8296,7 +8296,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -8316,7 +8315,8 @@
    "mace_daedric",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ]
  },
  "gunready": {
@@ -8326,7 +8326,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ],
   "515a39e48d95": [
    "anticlere_surcoat",
@@ -8605,7 +8606,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -8626,7 +8626,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
@@ -8905,7 +8906,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -9317,7 +9317,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -9338,7 +9337,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ]
  },
  "gunshot": {
@@ -9619,7 +9619,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -9638,7 +9637,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ]
  },
  "gunwalk": {
@@ -9919,7 +9919,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -9938,7 +9937,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ]
  },
  "hang": {
@@ -9950,7 +9950,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10372,7 +10373,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -10437,7 +10437,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10852,7 +10853,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -11280,7 +11280,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -11301,7 +11300,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ]
  },
  "horsewalk": {
@@ -11718,7 +11718,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -11739,7 +11738,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ]
  },
  "hurt": {
@@ -11753,7 +11753,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -12244,7 +12245,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -12277,7 +12277,8 @@
    "mail",
    "pauldrons_daedric",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12655,7 +12656,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -12676,7 +12676,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ],
   "61c35fddce1a": [
    "anticlere_surcoat",
@@ -12964,7 +12965,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -12989,7 +12989,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13475,7 +13476,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -13876,7 +13876,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -13897,7 +13896,8 @@
    "mail",
    "pauldrons_daedric",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ]
  },
  "idle_staff": {
@@ -14187,7 +14187,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -14206,7 +14205,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ]
  },
  "juggle": {
@@ -14778,7 +14778,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -14812,7 +14811,8 @@
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
    "slung_shield_kite_silver",
-   "sword_dwarven_l"
+   "sword_dwarven_l",
+   "under_leather"
   ]
  },
  "kneel": {
@@ -15322,7 +15322,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -15343,7 +15342,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ]
  },
  "march": {
@@ -15710,7 +15710,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -15730,7 +15729,8 @@
    "mace_daedric",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ]
  },
  "parry": {
@@ -15742,7 +15742,8 @@
    "mace_daedric",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -16122,7 +16123,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -16154,7 +16154,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
@@ -16457,7 +16458,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -16479,7 +16479,8 @@
    "mail",
    "pauldrons_daedric",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16833,7 +16834,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -16855,7 +16855,8 @@
    "mail",
    "pauldrons_daedric",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -17209,7 +17210,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -17647,7 +17647,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -17668,7 +17667,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ]
  },
  "pistolshot": {
@@ -18024,7 +18024,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -18044,7 +18043,8 @@
    "mail",
    "pauldrons_daedric",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ]
  },
  "pistolwalk": {
@@ -18055,7 +18055,8 @@
    "mail",
    "pauldrons_daedric",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "6f6e6797252a": [
    "anticlere_surcoat",
@@ -18409,7 +18410,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -18430,7 +18430,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
@@ -18708,7 +18709,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -18999,7 +18999,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -19018,7 +19017,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ]
  },
  "play_recorder": {
@@ -19298,7 +19298,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -19317,7 +19316,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ]
  },
  "play_tambourine": {
@@ -19597,7 +19597,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -19616,7 +19615,8 @@
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ]
  },
  "pray": {
@@ -20231,7 +20231,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -20265,7 +20264,8 @@
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
    "slung_shield_kite_silver",
-   "sword_dwarven_l"
+   "sword_dwarven_l",
+   "under_leather"
   ]
  },
  "serve": {
@@ -20280,7 +20280,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "fe96252c9358": [
    "anticlere_surcoat",
@@ -20702,7 +20703,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -20730,7 +20730,8 @@
    "mace_daedric",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ],
   "4486ad844a02": [
    "anticlere_surcoat",
@@ -21095,7 +21096,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -21652,7 +21652,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -21685,7 +21684,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ]
  },
  "sweep": {
@@ -21739,7 +21739,8 @@
    "mace_daedric",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ],
   "b5b68534b7ec": [
    "anticlere_surcoat",
@@ -22119,7 +22120,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -22152,7 +22152,8 @@
    "mace_daedric",
    "mail",
    "pauldrons_daedric",
-   "shirt_long_round"
+   "shirt_long_round",
+   "under_leather"
   ],
   "f78fd1d6d011": [
    "anticlere_surcoat",
@@ -22538,7 +22539,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -22571,7 +22571,8 @@
    "mail",
    "pauldrons_daedric",
    "shirt_long_round",
-   "sword_dwarven_l"
+   "sword_dwarven_l",
+   "under_leather"
   ],
   "fe591c07ea2a": [
    "anticlere_surcoat",
@@ -22947,7 +22948,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -22970,7 +22970,8 @@
    "mail",
    "pauldrons_daedric",
    "shirt_long_round",
-   "sword_dwarven_l"
+   "sword_dwarven_l",
+   "under_leather"
   ],
   "cc2846b302b9": [
    "anticlere_surcoat",
@@ -23346,7 +23347,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -23369,7 +23369,8 @@
    "mail",
    "pauldrons_daedric",
    "shirt_long_round",
-   "sword_dwarven_l"
+   "sword_dwarven_l",
+   "under_leather"
   ],
   "7e0401a6f902": [
    "anticlere_surcoat",
@@ -23745,7 +23746,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -23768,7 +23768,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "57237f5e90d4": [
    "anticlere_surcoat",
@@ -24190,7 +24191,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -24215,7 +24215,8 @@
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
    "shirt_long_round",
-   "slung_shield_kite_silver"
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "d773c7222f5d": [
    "anticlere_surcoat",
@@ -24701,7 +24702,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -24727,11 +24727,15 @@
  },
  "walk_bow": {
   "a3f4fbd6d31d": [
+   "boots_laced",
    "bow_long_mithril",
+   "formal_eodoric_plated",
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
-   "slung_shield_kite_silver"
+   "shirt_long_round",
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "ff0ce5f749a3": [
    "anticlere_surcoat",
@@ -24751,7 +24755,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -24874,7 +24877,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -25035,7 +25037,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -25112,7 +25113,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -25128,9 +25128,13 @@
  },
  "walk_staff": {
   "3fd93f1d2e62": [
+   "boots_laced",
+   "formal_eodoric_plated",
    "hair_shoulder_cloaked",
    "mail",
-   "pauldrons_daedric"
+   "pauldrons_daedric",
+   "shirt_long_round",
+   "under_leather"
   ],
   "63302d6fd213": [
    "anticlere_surcoat",
@@ -25150,7 +25154,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -25248,7 +25251,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -25377,7 +25379,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -25421,7 +25422,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -25438,10 +25438,14 @@
  "warcry": {
   "0ab63d1e110b": [
    "axe_silver",
+   "boots_laced",
+   "formal_eodoric_plated",
    "hair_shoulder_cloaked",
    "mace_daedric",
    "mail",
-   "pauldrons_daedric"
+   "pauldrons_daedric",
+   "shirt_long_round",
+   "under_leather"
   ],
   "39c1917ff8dc": [
    "anticlere_surcoat",
@@ -25471,7 +25475,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -25589,7 +25592,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -25766,7 +25768,6 @@
    "sheath_sword_l",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -25824,7 +25825,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -25867,7 +25867,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -25990,7 +25989,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -26120,7 +26118,6 @@
    "sash",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -26153,7 +26150,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
@@ -26167,19 +26163,27 @@
    "wrap_plated"
   ],
   "b763902ca1ec": [
+   "boots_laced",
    "bow_long_mithril",
+   "formal_eodoric_plated",
    "hair_shoulder_cloaked",
    "mail",
-   "pauldrons_daedric"
+   "pauldrons_daedric",
+   "shirt_long_round",
+   "under_leather"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "boots_laced",
+   "formal_eodoric_plated",
    "hair_shoulder_cloaked",
    "mail",
    "pauldrons_daedric",
    "sheath_crossbow_steel_kite",
-   "slung_shield_kite_silver"
+   "shirt_long_round",
+   "slung_shield_kite_silver",
+   "under_leather"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
@@ -26199,7 +26203,6 @@
    "boots_fighters",
    "boots_iron",
    "boots_knights",
-   "boots_laced",
    "boots_leather",
    "boots_mages",
    "boots_mithril",
@@ -26303,7 +26306,6 @@
    "formal_cloak_skirted",
    "formal_eodoric",
    "formal_eodoric_drape",
-   "formal_eodoric_plated",
    "formal_tunic",
    "formal_tunic_drape",
    "formal_tunic_plated",
@@ -26509,7 +26511,6 @@
    "sheath_thunderlock_gilded",
    "shirt_long_deep",
    "shirt_long_long_hem",
-   "shirt_long_round",
    "shirt_long_v",
    "shirt_short_deep",
    "shirt_short_long_hem",
@@ -26585,7 +26586,6 @@
    "under_fighters",
    "under_iron",
    "under_knights",
-   "under_leather",
    "under_mages",
    "under_mithril",
    "under_orcish",
