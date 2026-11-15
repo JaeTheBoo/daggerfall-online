@@ -1410,12 +1410,14 @@ refits). She is refitted by `shipRefit` and sold back by `shipyardSell` at that 
 port's least and most for the day. Each moves its gold as the home's change. The home then refuses a `trade` gain
 (`trade-held`). A sale no record holds (a prize, an older ship, crew, plunder) is claimed as `sea`.
 
-**The guilds held.** Under `guilds:server` the memberships and the reputation (`guildMemberships`, `factionRep`,
-`pendingFactionRep`) are the server's, so a checkpoint never writes them. The hall's Join also asks `guildJoin`
-(`src/systems/guildActs.js`). The judge runs Daggerfall's own test on the home's save (`isEligibleToJoin`: the
-standing and the guild's skills) and writes the membership at rank 0. The two guilds joined by invitation have no
-such act. A rank review at checkout is not built, and nor is reputation from a quest's end, a crime caught, a kill or
-a donation. While the group is held, those stay where the home last set them, so it stays off.
+**The guilds held.** Under `guilds:server` the memberships and the regard of the twenty-two factions a rank reads
+(the guilds, the Divines and the orders: `src/net/realm/guildReps.js`) are the server's. The rest of the faction store
+stays the page's, so a checkpoint takes the page's store with the home's twenty-two laid over it. The judge answers on
+the home's save and clock (`src/systems/guildActs.js`). `guildJoin` runs Daggerfall's own test and writes rank 0.
+`guildReview` is the hall's review, under the online ceiling of rank 7. A quest's success adds its questor's regard at
+its end (`standing`, the home's own ask), and a donation's favour is rolled on the home's seed. A script's own regard
+lines, a questline's outcome, a hall writ's credit and a raid's reward still move only on the page, so the group
+stays off.
 
 ## The switches
 

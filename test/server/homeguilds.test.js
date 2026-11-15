@@ -19,10 +19,17 @@ import { heldPageField } from '../../src/net/realm/saveOwners.js';
 import { setActHome } from '../../src/systems/realmActs.js';
 import { installGuildJoinAsk } from '../../src/systems/guildHeld.js';
 import { applyServerFields } from '../../src/systems/serverFields.js';
+import { judgePlaceFiles } from '../../game-server/src/judgePlaces.js';
+import { ensureFactionRep, getReputation, setReputation } from '../../src/systems/faction/factionRep.js';
+import { guildRepsOver, GUILD_REP_FACTIONS } from '../../src/net/realm/guildReps.js';
+import { DIVINES } from '../../src/systems/guild/guildFactions.js';
+import { donateThroughHome } from '../../src/systems/serviceAsk.js';
+import { updateRank } from '../../src/systems/guild/guilds.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
 const judgeCtx = skip ? null : await judgeSetup({ arena2: ARENA2 });
+const dict = skip ? null : judgePlaceFiles(/** @type {string} */ (ARENA2)).factions.factionDict;
 const HALL = `interior:m233992630.${266 + 3 * 0x1000000}`;
 const FIGHTERS = GUILD_FACTION_IDS.FightersGuild;
 const settle = async () => {
@@ -35,8 +42,8 @@ const sheetOf = (/** @type {number} */ v) =>
   });
 const fighters = (/** @type {any} */ save) => save?.guildMemberships?.mortal?.[GUILDS.FightersGuild.guildGroup] ?? null;
 
-async function homeIn(/** @type {string | undefined} */ mode, skill = 30) {
-  const A = await standHome('log', snapshotPlayer(sheetOf(skill)));
+async function homeIn(/** @type {string | undefined} */ mode, skill = 30, sheet = sheetOf(skill)) {
+  const A = await standHome('log', snapshotPlayer(sheet));
   if (mode) A.env.OWN_MODE = mode;
   claimModeNow(A.env);
   A.env.GS_JUDGE_KEY = 'k'.repeat(40);
@@ -80,7 +87,8 @@ test('through the home: the join is the judge\'s, and while the guilds are held 
   assert.ok(did.hg?.includes('guilds'), 'the home tells the groups it holds');
   free();
   const P = await homeIn(undefined);
-  assert.equal((await P.ask('guildJoin', { f: FIGHTERS }))?.ok, false, 'no group held, no set the home keeps');
+  assert.equal((await P.ask('guildJoin', { f: FIGHTERS }))?.ok, true);
+  assert.equal(fighters(P.kept()), null, "no group held: the judge's word on the page's fields is let go");
   const page = structuredClone(P.kept().guildMemberships ?? { mortal: {}, vampire: {} });
   page.mortal[GUILDS.FightersGuild.guildGroup] = { guild: 'FightersGuild', rank: 3, lastRankChange: 0 };
   assert.equal(fighters(await P.checkpoint({ ...P.kept(), guildMemberships: page }))?.rank, 3);
@@ -111,14 +119,115 @@ test("the hall's Join played where the guilds are held: the page asks the act, a
   assert.equal(fighters(X.kept())?.rank, 0);
 });
 
-test("an answer's held fields land on the character only while the group is held (mutants: the held setter not used)", (t) => {
+test("an answer's held fields land on the character only while the group is held (mutants: the held setter not used; the store written whole)", (t) => {
   t.after(free);
   const m = { mortal: { FightersGuild: { guild: 'FightersGuild', rank: 0, lastRankChange: 9 } }, vampire: {} };
   const e = sheetOf(30);
   assert.deepEqual(applyServerFields(e, { guildMemberships: m }), []);
   assert.deepEqual(e.guildMemberships, { mortal: {}, vampire: {} });
   holdGroups(['guilds']);
-  assert.deepEqual(applyServerFields(e, { guildMemberships: m, pendingFactionRep: [{ f: 1 }] }), ['guildMemberships', 'pendingFactionRep']);
+  assert.deepEqual(applyServerFields(e, { guildMemberships: m, pendingFactionRep: [{ f: 1 }] }), ['guildMemberships']);
   assert.deepEqual(e.guildMemberships, m);
-  assert.deepEqual(e.pendingFactionRep, [{ f: 1 }]);
+  assert.notDeepEqual(e.pendingFactionRep, [{ f: 1 }], "a backstory's regard is the page's");
+  // of the faction store only the guilds' regard is written: another faction's stays as the page has it
+  const row = () => ({ rep: 0, flags: 0, power: 0 });
+  e.factionRep = { dict: new Map([[FIGHTERS, row()], [1000, { ...row(), rep: 3 }]]) };
+  applyServerFields(e, { factionRep: { ids: [FIGHTERS, 1000], rep: [9, -9], flags: [0, 0], power: [0, 0] } });
+  assert.deepEqual([e.factionRep.dict.get(FIGHTERS).rep, e.factionRep.dict.get(1000).rep], [9, 3]);
+});
+
+/** A character with a faction store: `reps` its regard by faction, `rank` its rank in the Fighters Guild if any. */
+function storedSheet(/** @type {Record<number, number>} */ reps, /** @type {number | null} */ rank = null, skill = 30) {
+  const e = sheetOf(skill);
+  const store = /** @type {any} */ (ensureFactionRep(e, dict));
+  for (const [f, n] of Object.entries(reps)) setReputation(store, Number(f), n);
+  if (rank != null) e.guildMemberships.mortal[GUILDS.FightersGuild.guildGroup] = { guild: 'FightersGuild', rank, lastRankChange: 0 };
+  return e;
+}
+const repOf = (/** @type {any} */ save, /** @type {number} */ f) => save.factionRep.rep[save.factionRep.ids.indexOf(f)];
+/** A faction no guild's rank reads. */
+const OTHER = skip ? 0 : [.../** @type {any} */ (dict).keys()].find((f) => f > 0 && !GUILD_REP_FACTIONS.includes(f));
+/** The page's character played through home `X`, its acts numbered from `n`. */
+function pageOn(/** @type {any} */ X, /** @type {any} */ entity, n = 400) {
+  setActHome({
+    act: async (/** @type {string} */ k, /** @type {any} */ a, /** @type {any} */ settled) => {
+      n += 1;
+      await X.send({ t: 'do', n, k, a: { ...a, i: (1000 + n).toString(16).padStart(16, '0') } });
+      await settle();
+      return settled(X.ws.all('did').find((f) => f.n === n), false);
+    },
+  }, entity);
+  groupsHeard({ hg: ['guilds'] });
+}
+
+test("the guilds' regard over a store: the twenty-two are the server's, every other faction and the regions' power the page's (mutants: the regard not read)", () => {
+  const page = { ids: [1000, FIGHTERS, 1001], rep: [3, 1, 7], power: [9, 9, 9] };
+  const home = { ids: [FIGHTERS, 1000, 1001], rep: [12, 0, 0], power: [1, 1, 1] };
+  assert.deepEqual(guildRepsOver(page, home), { ids: [1000, FIGHTERS, 1001], rep: [3, 12, 7], power: [9, 9, 9] });
+  const same = { ...page, rep: [3, 12, 7] };
+  assert.equal(guildRepsOver(same, home), same, "agreeing, the page's own");
+  assert.equal(guildRepsOver(null, home), null);
+  assert.equal(GUILD_REP_FACTIONS.length, 22);
+});
+
+test("a checkpoint where the guilds are held takes the page's store but for the guilds' regard (mutants: the store whole the home's)", { skip }, async (t) => {
+  t.after(free);
+  const X = await homeIn('guilds:server', 30, storedSheet({ [FIGHTERS]: 10 }));
+  const page = structuredClone(X.kept().factionRep);
+  page.rep[page.ids.indexOf(FIGHTERS)] = 90;
+  page.rep[page.ids.indexOf(OTHER)] = -7;
+  const save = await X.checkpoint({ ...X.kept(), factionRep: page });
+  assert.deepEqual([repOf(save, FIGHTERS), repOf(save, OTHER)], [10, -7]);
+});
+
+test("the hall's review where the guilds are held: the judge's rank on the home's regard and clock, never past the book's ceiling (mutants: the review not judged; the ceiling not read; the review not asked)", { skip }, async (t) => {
+  t.after(() => {
+    free();
+    installGuildJoinAsk();
+  });
+  const X = await homeIn('guilds:server', 30, storedSheet({ [FIGHTERS]: 100 }, 0, 100));
+  const rank = async (/** @type {any} */ a) => fighters((await X.ask('guildReview', { f: FIGHTERS, ...a }))?.set)?.rank;
+  assert.equal(await rank({ w: 1, c: 2 }), 2);
+  const top = await rank({ w: 1 });
+  assert.equal(top, 7, "a review's ceiling online: ranks 8 and 9 are seats");
+  assert.equal((await X.ask('guildReview', { f: GUILD_FACTION_IDS.MagesGuild, w: 1 }))?.ok, false, 'no member there');
+  // the page's own review asks it: the home's rank lands on the character
+  const entity = storedSheet({ [FIGHTERS]: 100 }, 0, 100);
+  pageOn(X, entity);
+  installGuildJoinAsk();
+  const book = { [GUILDS.FightersGuild.guildGroup]: { guild: 'FightersGuild', rank: 0, lastRankChange: 0 } };
+  updateRank(book, GUILDS.FightersGuild, entity, entity.factionRep, { year: 405, dayOfYear: 1 }, { rankCeiling: 7, promoteWhenEarned: true });
+  await settle();
+  await settle();
+  assert.equal(fighters(entity)?.rank, top);
+});
+
+test("a quest's success where the guilds are held: the judge's regard to its questor's faction, once at its end, and none for a failure (mutants: the success not counted; the faction not kept)", { skip }, async (t) => {
+  t.after(free);
+  const X = await homeIn('guilds:server', 30, storedSheet({ [FIGHTERS]: 10 }));
+  const ready = X.ws.last('ready').qs;
+  await X.send({ t: 'quest', q: 1, k: 'take', s: 'M0B00Y16', n: ready.n, f: FIGHTERS, rp: 1000 });
+  assert.equal(X.ws.last('quested')?.ok, true, JSON.stringify(X.ws.last('quested')));
+  await X.send({ t: 'quest', q: 2, k: 'end', s: 'M0B00Y16', ok: 1 });
+  assert.equal(repOf(X.kept(), FIGHTERS), 15);
+  await X.send({ t: 'quest', q: 3, k: 'end', s: 'M0B00Y16', ok: 1 });
+  assert.equal(repOf(X.kept(), FIGHTERS), 15, 'ended once');
+  await X.send({ t: 'quest', q: 4, k: 'take', s: 'M0B00Y16', n: ready.n + 1, f: FIGHTERS, rp: 1000 });
+  await X.send({ t: 'quest', q: 5, k: 'end', s: 'M0B00Y16', ok: 0 });
+  assert.equal(repOf(X.kept(), FIGHTERS), 15, 'a failure costs nothing online');
+});
+
+test("a donation's favour where the guilds are held: the judge's, on the home's roll, and the window says what the regard did (mutants: the favour not judged; the divine not asked)", { skip }, async (t) => {
+  t.after(free);
+  const ARKAY = DIVINES.Arkay;
+  const X = await homeIn('guilds:server', 30, storedSheet({ [ARKAY]: 0 }));
+  const entity = storedSheet({ [ARKAY]: 0 });
+  pageOn(X, entity, 600);
+  /** @type {any} */
+  let favour = null;
+  donateThroughHome(entity, { g: 100, store: entity.factionRep, divine: ARKAY, poor: () => [], thanks: (_paid, f) => ((favour = f), []), answer: () => true });
+  for (let i = 0; i < 4; i++) await settle();
+  assert.equal(repOf(X.kept(), ARKAY), 1, 'a gift of 100 at no regard is sure to please');
+  assert.equal(getReputation(entity.factionRep, ARKAY), 1);
+  assert.deepEqual(favour, { raised: true });
 });

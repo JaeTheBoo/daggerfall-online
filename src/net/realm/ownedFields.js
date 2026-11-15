@@ -25,12 +25,13 @@ export const OWN_MODES = Object.freeze(['page', 'measure', 'server']);
 export const OWN_SERVER_GROUPS = Object.freeze(['skills']);
 /**
  * The groups the server holds whole on `group:server`, by the save's fields each holds: the fleet's ships and cargo,
- * and the guilds' memberships and reputation. They keep no count in the copy, and `measure` names none of them. Any
+ * and the guilds' memberships and the regard their ranks read (guildReps.js). They keep no count in the copy, and
+ * `measure` names none of them. Any
  * other word leaves a group the page's.
  */
 export const OWN_HELD_GROUPS = Object.freeze({
   fleet: Object.freeze(['yardShips', 'yardCargo']),
-  guilds: Object.freeze(['guildMemberships', 'factionRep', 'pendingFactionRep']),
+  guilds: Object.freeze(['guildMemberships', 'factionRep']),
 });
 /** The held groups the relay's setting names `server`, in OWN_HELD_GROUPS' order. @param {unknown} text @returns {string[]} */
 export function heldGroupsOf(text) {

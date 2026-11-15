@@ -617,6 +617,13 @@ export function addRefit(uid, id) {
   r.upgrades[id] = tierOf(r, id) + 1;
   return true;
 }
+/** Her refits as `tiers` names them by line, the server's record where it holds the fleet: a line it lacks has none. */
+export function setShipRefits(uid, tiers) {
+  const r = _ships.get(uid);
+  if (!r) return false;
+  for (const l of UPGRADE_LINES) r.upgrades[l.id] = Math.max(0, Math.min(UPGRADE_TIERS, Number(tiers?.[l.id]) | 0));
+  return true;
+}
 /** The port she was laid up at (`{ name }`), or null. */
 export function setShipPort(uid, port) {
   const r = _ships.get(uid);

@@ -5,6 +5,7 @@
 // own ask at a checkout, never the page's: the record as this build writes it.
 import { SERVER_FIELDS, serverSetOf, ruleOf, lawfulSet, slotField, DECOR_PAID_MOST } from './saveOwners.js';
 import { heldPageField } from './saveOwners.js';
+import { OWN_HELD_GROUPS } from './ownedFields.js';
 import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 import { worldPixelOk } from '../wire.js';
 import { STATION_SIG_RE, WORK_ID_RE, stationOk } from '../stationLaw.js';
@@ -284,7 +285,7 @@ export const ACT_KINDS = Object.freeze({
     ['daedraSummonDay', 'daedraSummonIndex', 'rewardBook'],
     (a) => whole(a?.t, 0, FACTION_ID_MOST) && whole(a.d, 0, PRINCES - 1) && whole(a.q, 0, 3) && seedOk(a.r),
   ),
-  donate: money(['rewardBook'], (a) => goldOk(a?.g) && seedOk(a.r)),
+  donate: money(['rewardBook', 'factionRep'], (a) => goldOk(a?.g) && seedOk(a.r) && (a.v === undefined || whole(a.v, 0, 100_000))),
   rentRoom: money(
     ['rentedRooms', 'rewardBook'],
     (a) =>
@@ -319,6 +320,12 @@ export const ACT_KINDS = Object.freeze({
   cargoSell: money(['yardCargo'], (a) => cargoAsk(a)),
   // a guild's walk-in join where the server holds the guilds (systems/guildActs.js): `f` the guild's faction
   guildJoin: Object.freeze({ keys: Object.freeze(['guildMemberships', 'factionRep']), ok: (/** @type {any} */ a) => whole(a?.f, 0, 100_000) }),
+  // its rank review at the hall: `c` the page's ceiling, `w` a promotion unwaited, `o` what the Roll owes the guild
+  guildReview: Object.freeze({
+    keys: Object.freeze(['guildMemberships', 'factionRep']),
+    ok: (/** @type {any} */ a) =>
+      whole(a?.f, 0, 100_000) && (a.c === undefined || whole(a.c, 0, 9)) && (a.w === 0 || a.w === 1) && (a.o === undefined || whole(a.o, 0, 200)),
+  }),
 });
 /** The money acts: their gold goes by the home's numbered change, each asked once by its id. */
 export const MONEY_KINDS = Object.freeze(Object.keys(ACT_KINDS).filter((k) => ACT_KINDS[k].gold === true));
@@ -350,6 +357,7 @@ export const SEAT_OF = Object.freeze({
   cargoBuy: 'any',
   cargoSell: 'any',
   guildJoin: 'building',
+  guildReview: 'building',
   rentRoom: 'building',
 });
 /** The acts whose seat the home checks. */
@@ -363,6 +371,8 @@ export const PUPIL_ACTS = Object.freeze(['train', 'lesson']);
 
 /** The home's ask at a checkout: every server field, as this build's restore and save write them. */
 export const BOOT_KIND = 'boot';
+/** The home's ask of a regard it heard, never the page's: a quest's success, as `{ q }` its questor's faction. */
+export const STANDING_KIND = 'standing';
 /** Acts a character may ask in a minute; past it the home answers `busy`. */
 export const ACTS_PER_MINUTE = 30;
 /** The home's short answers that say an act was not kept: nothing changed, and the page may ask again. A judge's own
@@ -402,6 +412,13 @@ export const JUDGE_BODY_MAX = REALM_TEXT_MAX_BYTES + 4096;
 export const actValid = (m) =>
   !!m && typeof m.k === 'string' && Object.hasOwn(ACT_KINDS, m.k) && ACT_KINDS[m.k].ok(m.a ?? {});
 
+/** The page fields any held group may make the server's (ownedFields.js OWN_HELD_GROUPS). */
+const GROUP_FIELDS = Object.freeze(Object.values(OWN_HELD_GROUPS).flat());
+/** `set` without a group's page field the home holds not now: the judge's word on it is let go. @param {unknown} set */
+const heldOnly = (set) =>
+  set && typeof set === 'object' && !Array.isArray(set)
+    ? Object.fromEntries(Object.entries(set).filter(([key]) => heldPageField(key) || Object.hasOwn(SERVER_FIELDS, key) || !GROUP_FIELDS.includes(key)))
+    : set;
 /**
  * The fields of a judge's answer that act `k` may change, or null when the answer names another or holds a value
  * outside its field's bounds (saveOwners.js FIELD_LAWS): such a judge is not believed at all. A boot keeps the `act`
@@ -409,6 +426,7 @@ export const actValid = (m) =>
  * rules take the page's word. @param {string} k @param {unknown} set
  */
 export function actSetOf(k, set) {
+  set = heldOnly(set);
   const s = serverSetOf(set);
   if (!s) return null;
   const kept = keptOf(k, s);
@@ -419,6 +437,8 @@ export function actSetOf(k, set) {
 function keptOf(k, s) {
   if (k === BOOT_KIND)
     return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act' || ruleOf(key) === 'book'));
+  // a regard the home asks the judge of itself keeps the faction store alone, where the guilds are held
+  if (k === STANDING_KIND) return heldPageField('factionRep') && Object.keys(s).every((key) => key === 'factionRep') ? s : null;
   if (!Object.hasOwn(ACT_KINDS, k)) return null;
   const keys = ACT_KINDS[k].keys;
   // a held group's page fields are the server's while it holds them (saveOwners.js holdPageFields)

@@ -62,7 +62,7 @@ export function questKeyParts(key) {
  * A take: script `s`, roll `n`, held second `at`, its gold (`g`: symbol, coin minted, coin paid) and its pieces not
  * yet in the pack (`p`: symbol, print, how many). The book: the seed `sd`, the next roll's number `n`, the takes
  * `t`, the keys of ended takes `dn`, and `ad` once the quests of the save it started from were taken in.
- * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][] }} Take
+ * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number }} Take
  * @typedef {{ sd?: string, n?: number, ad?: 1, t?: Take[], dn?: string[] }} QuestBook
  */
 /** @param {unknown} v @returns {Take | null} */
@@ -91,6 +91,8 @@ function takeOf(v) {
     at: o.at,
     ...(g.length ? { g: g.map((e) => /** @type {[string, number, number]} */ ([e[0], e[1], e[2]])) } : {}),
     ...(p.length ? { p: p.map((e) => /** @type {[string, string, number]} */ ([e[0], e[1], e[2]])) } : {}),
+    // the questor's faction, which a success's regard goes to where the server holds the guilds
+    ...(within(o.f, 1_000_000) && o.f > 0 ? { f: o.f } : {}),
   };
 }
 /** `v` as a quest book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {QuestBook | null} */
@@ -127,7 +129,7 @@ export const questFrameOk = (m) =>
   record(m) &&
   count(m.q) &&
   NAME_RE.test(m.s) &&
-  (m.k === 'end' ||
+  ((m.k === 'end' && (m.ok === undefined || m.ok === 0 || m.ok === 1)) ||
     (m.k === 'take' &&
       count(m.n) &&
       within(m.f, 1_000_000) &&
@@ -151,16 +153,18 @@ export function takeRefused(book, s, n) {
 
 /**
  * `book` with script `s` taken on roll `n` at held second `at`: `gold` what the judge minted for each gold item, and
- * `prints` the print of each piece and how many. The book's number moves past the roll. @param {QuestBook | null} book
- * @param {{ s: string, n: number, at: number, gold?: Record<string, number>, prints?: Record<string, [string, number]> }} take
+ * `prints` the print of each piece and how many, `f` the questor's faction. The book's number moves past the roll.
+ * @param {QuestBook | null} book
+ * @param {{ s: string, n: number, at: number, gold?: Record<string, number>, prints?: Record<string, [string, number]>, f?: number }} take
  * @returns {QuestBook}
  */
-export function questTaken(book, { s, n, at, gold = {}, prints = {} }) {
+export function questTaken(book, { s, n, at, gold = {}, prints = {}, f = 0 }) {
   const b = questBookOf(book) ?? {};
   const t = takeOf({
     s,
     n,
     at,
+    f,
     g: Object.entries(gold).map(([sym, c]) => [sym, Math.min(QUEST_GOLD_MOST, Math.max(0, Math.floor(c) || 0)), 0]),
     p: Object.entries(prints).map(([sym, [print, many]]) => [sym, print, Math.max(1, Math.floor(many) || 1)]),
   });
@@ -228,6 +232,11 @@ export function questPieceProved(book, key, print) {
   return { book: questBookOf({ ...b, t }), ok: true, many };
 }
 
+/** The questor's faction of script `s`'s take, or 0. @param {QuestBook | null} book @param {string} s */
+export function questTakeFaction(book, s) {
+  const take = (questBookOf(book)?.t ?? []).find((t) => t.s === s);
+  return Number.isSafeInteger(take?.f) ? /** @type {number} */ (take?.f) : 0;
+}
 /** `book` with the take of script `s` ended: what it had not paid is gone, and its roll is taken no more.
  *  @param {QuestBook | null} book @param {string} s @returns {QuestBook | null} */
 export function questEnded(book, s) {

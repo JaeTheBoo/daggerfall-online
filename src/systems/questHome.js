@@ -107,7 +107,7 @@ export function questOver(quest) {
   const h = home;
   if (!h || typeof quest?.questName !== 'string') return;
   void Promise.resolve()
-    .then(() => h.session.quest({ k: 'end', s: quest.questName }))
+    .then(() => h.session.quest({ k: 'end', s: quest.questName, ok: quest.questSuccess ? 1 : 0 }))
     .catch(() => null);
 }
 

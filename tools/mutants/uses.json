@@ -1002,7 +1002,7 @@
   {
     "name": "US-guild-fields-not-held",
     "file": "src/net/realm/ownedFields.js",
-    "old": "  guilds: Object.freeze(['guildMemberships', 'factionRep', 'pendingFactionRep']),",
+    "old": "  guilds: Object.freeze(['guildMemberships', 'factionRep']),",
     "new": "  guilds: Object.freeze([]),",
     "tests": [
       "test/server/homeguilds.test.js"
@@ -1033,6 +1033,204 @@
     "new": "    if (false) HELD_SETTERS[key](entity, v);",
     "tests": [
       "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-reps-not-read",
+    "file": "src/net/realm/guildReps.js",
+    "old": "    rep[i] = theirs.get(b.ids[i]);",
+    "new": "    rep[i] = b.rep[i];",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-store-whole-home",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "    else if (key === 'factionRep' && HELD_PAGE.has(key)) take = guildRepsOver(page, have);",
+    "new": "    else if (false) take = guildRepsOver(page, have);",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-store-written-whole",
+    "file": "src/systems/heldFieldSetters.js",
+    "old": "    if (entity.factionRep) restoreFactionRep(entity.factionRep, guildRepsOver(snapshotFactionRep(entity.factionRep), v));",
+    "new": "    if (entity.factionRep) restoreFactionRep(entity.factionRep, v);",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-review-not-judged",
+    "file": "src/systems/guildActs.js",
+    "old": "    updateRankJudged(memberships, guild, entity, store, ownDate(entity), {",
+    "new": "    void ({",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-ceiling-not-read",
+    "file": "src/systems/guildActs.js",
+    "old": "    const rankCeiling = Number.isSafeInteger(a.c) ? Math.min(a.c, ROLL_BOOK_RANK_MAX) : ROLL_BOOK_RANK_MAX;",
+    "new": "    const rankCeiling = ROLL_BOOK_RANK_MAX;",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-seats-reviewed",
+    "file": "src/systems/guildActs.js",
+    "old": "Math.min(a.c, ROLL_BOOK_RANK_MAX) : ROLL_BOOK_RANK_MAX;",
+    "new": "Math.min(a.c, ROLL_BOOK_RANK_MAX) : null;",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-review-not-asked",
+    "file": "src/systems/guild/guilds.js",
+    "old": "  _reviewAsk?.(guild, ctx, memberships);",
+    "new": "  void ctx;",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-success-not-counted",
+    "file": "server/src/characterHome.js",
+    "old": "        const won = m.ok === 1 && groupHeld('guilds') ? questTakeFaction(book, m.s) : 0;",
+    "new": "        const won = 0;",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-failure-counted",
+    "file": "server/src/characterHome.js",
+    "old": "const won = m.ok === 1 && groupHeld",
+    "new": "const won = m.ok !== undefined && groupHeld",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-faction-not-kept",
+    "file": "src/net/realm/questBook.js",
+    "old": "    ...(within(o.f, 1_000_000) && o.f > 0 ? { f: o.f } : {}),",
+    "new": "    ...{},",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-standing-not-kept",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  if (k === STANDING_KIND) return heldPageField('factionRep') && Object.keys(s).every((key) => key === 'factionRep') ? s : null;",
+    "new": "  if (k === STANDING_KIND) return null;",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-favour-not-judged",
+    "file": "src/systems/serviceActs.js",
+    "old": "  donatedFavour(entity, a.v, a.g, book.a.d);",
+    "new": "  void a.v;",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-divine-not-asked",
+    "file": "src/systems/serviceAsk.js",
+    "old": "  return askService(entity, 'donate', { g, ...(Number.isSafeInteger(divine) ? { v: divine } : {}) }, {",
+    "new": "  return askService(entity, 'donate', { g }, {",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-favour-the-pages",
+    "file": "src/systems/serviceAsk.js",
+    "old": "      if (groupHeld('guilds') && store) return thanks(paidOf(out), { raised: getReputation(store, divine) > before });",
+    "new": "      if (false) return thanks(paidOf(out), { raised: getReputation(store, divine) > before });",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-guild-unheld-not-let-go",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  set = heldOnly(set);",
+    "new": "  void heldOnly;",
+    "tests": [
+      "test/server/homeguilds.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-buy-not-shown",
+    "file": "src/scenes/yardHeld.js",
+    "old": "  if (!r.ok) return { ok: false, text: r.text };\n  yardShown();\n  const s = yardShipsOf(entity)",
+    "new": "  if (!r.ok) return { ok: false, text: r.text };\n  const s = yardShipsOf(entity)",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-refit-not-shown",
+    "file": "src/scenes/yardHeld.js",
+    "old": "  yardShown();\n  // the home refitted her",
+    "new": "  // the home refitted her",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-refits-not-read",
+    "file": "src/scenes/yardHeld.js",
+    "old": "    setShipRefits(s.u, s.r ?? {});",
+    "new": "    void s;",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-refit-work-believed",
+    "file": "src/scenes/yardHeld.js",
+    "old": "  if (r.half && typeof r.half === 'object' && r.half.ok === false) return {",
+    "new": "  if (false) return {",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-yard-not-shown",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "    // the home's record is the word: a ship of it lacking here is shown first\n    yardShown();",
+    "new": "    // the home's record is the word: a ship of it lacking here is shown first",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-act-not-shown",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "    yardShown();\n    const rec = fleetShip(uid);",
+    "new": "    const rec = fleetShip(uid);",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "US-yard-sold-checked-again",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "      const why = yardSold.has(uid) ? null : saleWhy(s);",
+    "new": "      const why = saleWhy(s);",
+    "tests": [
+      "test/server/homefleet.test.js"
     ]
   }
 ]

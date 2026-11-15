@@ -8,6 +8,8 @@ import { totalGoldAmount } from './court.js';
 import { addPermanentScene, interiorSceneName } from './sceneCache.js';
 import { donationFavour } from './guild/guildServiceActions.js';
 import { rewardBookOf } from '../net/realm/rewardBook.js';
+import { groupHeld } from '../net/realm/heldGroups.js';
+import { getReputation } from './faction/factionRep.js';
 
 /** Whether the services go through a home now: online, with the character's home answering. */
 export const servicesThroughHome = () => actThroughHome();
@@ -62,10 +64,13 @@ export function askService(entity, k, a, { said, answer, half = null }) {
  */
 export function donateThroughHome(entity, { g, store, divine, poor, thanks, answer }) {
   if (totalGoldAmount(entity) < g) return poor();
-  return askService(entity, 'donate', { g }, {
+  const before = store ? getReputation(store, divine) : 0;
+  return askService(entity, 'donate', { g, ...(Number.isSafeInteger(divine) ? { v: divine } : {}) }, {
     answer,
     said: (out) => {
       if (!out.ok) return [lineBox(out.text)];
+      // where the server holds the guilds its favour came with the answer: the regard it wrote says whether it rose
+      if (groupHeld('guilds') && store) return thanks(paidOf(out), { raised: getReputation(store, divine) > before });
       const roll = bookAnswer(entity, 'd');
       const favour = Number.isSafeInteger(roll) && store ? donationFavour(store, divine, paidOf(out), roll) : { raised: false };
       return thanks(paidOf(out), favour);

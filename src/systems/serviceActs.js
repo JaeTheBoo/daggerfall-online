@@ -30,6 +30,7 @@ import { rewardBookOf } from '../net/realm/rewardBook.js';
 import { activeMemberships, joinedGuildOfGroup } from './guild/guilds.js';
 import { orderOf } from './guild/guildVariants.js';
 import { getLocalizedFactionName, t } from './textManager.js';
+import { donatedFavour } from './guildActs.js';
 
 /** Each service's count in the book, which seeds its next roll (server/src/homeActs.js bookCountOf reads it). */
 export const BOOK_COUNT = Object.freeze({ summon: 's', donate: 'd', rentRoom: 'r' });
@@ -214,6 +215,8 @@ function donateRule(entity, a) {
   deductGold(entity, a.g);
   const book = counted(entity, 'donate');
   book.a.d = Math.floor(seededRolls(`donate:${a.r ?? ''}`)() * 100);
+  // where the server holds the guilds the favour is the judge's, on that roll (guildActs.js)
+  donatedFavour(entity, a.v, a.g, book.a.d);
   entity.rewardBook = book;
   return DONE;
 }

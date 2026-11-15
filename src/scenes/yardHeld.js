@@ -14,6 +14,8 @@ import { goldEarned, carriedWeight } from '../systems/inventory.js';
 import { entityMaxEncumbrance } from '../combat/formulas.js';
 import { sellProceeds } from '../systems/tradeModes.js';
 import { t } from '../systems/textManager.js';
+import { fleetShip, titleDeed, setShipRefits } from '../systems/fleet.js';
+import { shipyardItem } from '../systems/shipyards.js';
 
 /** The page's half of a priced act: the window did its own part, or does it after the answer. */
 const noHalf = () => ({ ok: true, text: '' });
@@ -25,12 +27,24 @@ export const yardRecorded = (uid) => yardHeld() && !!yardShipOf(actEntity(), uid
 /** How many of good `id` the server's record holds. @param {string} id */
 export const yardGoodHeld = (id) => (yardHeld() ? (yardCargoOf(actEntity())[id] ?? 0) : 0);
 
+/** The page's fleet laid to the home's record, which is the word: each ship of it has her deed here, whatever became
+ *  of the window that bought her, and her refits as the record holds them, whatever the shipwright's work here did. A
+ *  small boat's parts are the pack's, handed over by the purchase itself. */
+export function yardShown() {
+  if (!yardHeld()) return;
+  for (const s of yardShipsOf(actEntity())) {
+    if (!fleetShip(s.u)) titleDeed(shipyardItem(s.h, s.u));
+    setShipRefits(s.u, s.r ?? {});
+  }
+}
+
 /** A ship of hull `hull` bought by the act: `{ ok, uid }`, her number the home's, or `{ ok: false, text }`. @param {number} hull */
 export async function yardBuy(hull) {
   const entity = actEntity();
   const had = new Set(yardShipsOf(entity).map((s) => s.u));
   const r = await doAct(entity, 'shipyardBuy', { h: hull }, { half: noHalf });
   if (!r.ok) return { ok: false, text: r.text };
+  yardShown();
   const s = yardShipsOf(entity).find((x) => !had.has(x.u) && x.h === hull);
   return s ? { ok: true, uid: s.u } : { ok: false, text: r.text || t('realm.act.partly', 'The realm made this change, but part of it could not be applied.') };
 }
@@ -44,6 +58,9 @@ export async function yardSell(uid, share) {
 export async function yardRefit(uid, line, run) {
   const r = await doAct(actEntity(), 'shipRefit', { u: uid, l: line }, { half: run });
   if (!r.ok) return { ok: false, text: r.text };
+  yardShown();
+  // the home refitted her: its word stands whatever the shipwright's work here said
+  if (r.half && typeof r.half === 'object' && r.half.ok === false) return { ok: true, text: t('yard.refit.done', 'The shipwright has done the work.') };
   return r.half && typeof r.half === 'object' ? r.half : { ok: true, text: r.text };
 }
 /** `n` of good `id` bought at the exchange of `port` at `price` a unit, into the record. @param {any} port @param {string} id @param {number} n @param {number} price */
