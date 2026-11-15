@@ -54,6 +54,8 @@ export function spoilTermsOf(pool, c, page = {}) {
   if (pool === 'dragon' || pool === 'serpent') return { seed, cap, terms: { x: c.x } };
   if (pool === 'star') return Array.isArray(c.sf) ? { seed, cap, terms: { n: c.sf[0], k: c.sf[1] } } : null;
   if (pool === 'ketch' || pool === 'sd') return { seed, cap, terms: {} };
+  // a delve's vault: the dungeon whose pile it holds, and whether its site is an elite's
+  if (pool === 'delve') return typeof c.w === 'string' ? { seed, cap, terms: { w: c.w, t: c.t === 1 ? 1 : 0 } } : null;
   return null;
 }
 

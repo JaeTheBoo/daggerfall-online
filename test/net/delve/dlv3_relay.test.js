@@ -185,7 +185,11 @@ test('DLV3 THE HOLD ONLINE, A PARTY OF THREE, A GUEST AMONG THEM: the first word
     assert.equal(seen(G, 0).me.ea, 1, 'the guest of the party earned its share');
     assert.ok(!JSON.stringify(A.sent).includes('"earned"'), 'no account named on the wire');
     await say(A, { t: 'dv', k: 'v', h: PLAN.h, i: 0 });
-    assert.deepEqual(dv(A, 'v').at(-1), { t: 'dv', k: 'v', ph: PLAN.h, i: 0, ok: 1 });
+    const { r: share, ...opened } = dv(A, 'v').at(-1);
+    assert.deepEqual(opened, { t: 'dv', k: 'v', ph: PLAN.h, i: 0, ok: 1 });
+    // the share's receipt, for its home to have the vault rolled: this room's, this site's, this account's
+    const shareOf = JSON.parse(Buffer.from(share.split('.')[1], 'base64url').toString());
+    assert.deepEqual([shareOf.w, shareOf.h, shareOf.n, shareOf.s, shareOf.t], [KEY, PLAN.h, 0, 'acct-A', 0]);
     await say(A, { t: 'dv', k: 'v', h: PLAN.h, i: 0 });
     assert.deepEqual(dv(A, 'v').at(-1), { t: 'dv', k: 'v', ph: PLAN.h, i: 0, ok: 0 }, 'once');
     await say(C, { t: 'dv', k: 'v', h: PLAN.h, i: 0 });

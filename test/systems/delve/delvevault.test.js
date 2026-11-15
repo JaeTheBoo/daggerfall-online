@@ -73,7 +73,8 @@ test('DELVE-VAULT THE LADDER OFF: the piece still comes, known and plain (mutant
 test('DELVE-VAULT THE HOST\'S DOOR: the host rolls my vault - offline at the win, online as my share - at its dungeon\'s own type and tier and my level (mutants: the host\'s plain source)', () => {
   const host = readFileSync(new URL('../../../src/scenes/delve/delveHost.js', import.meta.url), 'utf8');
   assert.match(host, /const myVault = \(\) =>\n\s*rollVault\(rollPile, lv\(\), vaultSource\(location\?\.mapTableData\?\.dungeonType, tier === 'elite', lv\(\)\)\);/);
-  assert.equal(host.match(/myVault\(\)/g).length, 2, 'the win\'s roll and the share\'s');
+  assert.equal(host.match(/myVault\(\)/g).length, 1, 'the win\'s roll');
+  assert.match(host, /openVaultShare\(typeof w\.r === 'string' \? w\.r : '', myVault, player\(\),/, 'the share\'s, off its receipt');
 });
 
 test('AUDIT DELVE-VAULT: the piece is a pile\'s piece to the drought - taken, a Legendary empties it - and online a weapon\'s sigil is rolled at the mint, as the pile\'s are (mutants: the piece never marked; online unstamped)', () => {
