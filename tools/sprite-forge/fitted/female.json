@@ -22095,12 +22095,15 @@
   ]
  },
  "swing2h": {
-  "b9a8a6eb15aa": [],
+  "b9a8a6eb15aa": [
+   "armbands",
+   "boots",
+   "priestess_robes"
+  ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -22115,7 +22118,6 @@
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -22382,7 +22384,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -22517,7 +22518,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -22532,7 +22532,6 @@
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -22799,7 +22798,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -22934,18 +22932,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "c8137b46c1c6": []
+  "c8137b46c1c6": [
+   "armbands",
+   "boots",
+   "priestess_robes"
+  ]
  },
  "twinguard": {
   "3e19303bf16f": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -23220,7 +23220,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -23338,19 +23337,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "df0773cc99f5": []
+  "df0773cc99f5": [
+   "armbands",
+   "boots",
+   "priestess_robes"
+  ]
  },
  "twinmarch": {
-  "0b7797388405": [],
+  "0b7797388405": [
+   "armbands",
+   "boots",
+   "priestess_robes"
+  ],
   "44a40a4d1720": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -23625,7 +23630,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -23749,11 +23753,9 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -24028,7 +24030,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -24146,19 +24147,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "ea21ae12d7ba": []
+  "ea21ae12d7ba": [
+   "armbands",
+   "boots",
+   "priestess_robes"
+  ]
  },
  "vault": {
-  "91eb88113a05": [],
+  "91eb88113a05": [
+   "armbands",
+   "boots",
+   "priestess_robes"
+  ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -24393,7 +24400,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -24603,7 +24609,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -24618,7 +24623,6 @@
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -24883,7 +24887,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -25122,18 +25125,20 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f0aaa5871baf": []
+  "f0aaa5871baf": [
+   "armbands",
+   "boots",
+   "priestess_robes"
+  ]
  },
  "walk_bow": {
   "d85ebad5fbbe": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -25394,7 +25399,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -25528,19 +25532,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "e61815c64dc6": []
+  "e61815c64dc6": [
+   "armbands",
+   "boots",
+   "priestess_robes"
+  ]
  },
  "walk_staff": {
-  "6474815df1d7": [],
+  "6474815df1d7": [
+   "armbands",
+   "boots",
+   "priestess_robes"
+  ],
   "eb540caaaabf": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -25775,7 +25785,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -25849,7 +25858,6 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "axe",
    "axe_adamantium",
    "axe_daedric",
@@ -25864,7 +25872,6 @@
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -26131,7 +26138,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "reversible_tunic",
@@ -26260,19 +26266,25 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "cc97d6d9a937": []
+  "cc97d6d9a937": [
+   "armbands",
+   "boots",
+   "priestess_robes"
+  ]
  },
  "warcry_bow": {
-  "37e1f3f5a870": [],
+  "37e1f3f5a870": [
+   "armbands",
+   "boots",
+   "priestess_robes"
+  ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -26533,7 +26545,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -26597,11 +26608,9 @@
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
-   "armbands",
    "back_plate",
    "belt",
    "bodice",
-   "boots",
    "boots_adamantium",
    "boots_brotherhood",
    "boots_chain",
@@ -26842,7 +26851,6 @@
    "priest_robes",
    "priest_robes_drape",
    "priest_robes_plated",
-   "priestess_robes",
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
@@ -27021,6 +27029,10 @@
    "wrap_drape",
    "wrap_plated"
   ],
-  "f8e80bbf79ef": []
+  "f8e80bbf79ef": [
+   "armbands",
+   "boots",
+   "priestess_robes"
+  ]
  }
 }
