@@ -12596,7 +12596,6 @@
    "formal_cloak_drape",
    "formal_cloak_hooded_drape",
    "formal_cloak_hooded_plated",
-   "formal_cloak_hooded_plated_skirted",
    "formal_cloak_hooded_skirted",
    "formal_cloak_plated",
    "formal_cloak_plated_skirted",
@@ -12679,7 +12678,6 @@
    "hood",
    "khajiit_suit",
    "kimono",
-   "kimono_drape",
    "kimono_plated",
    "leggings",
    "loin_panels",
@@ -12736,7 +12734,6 @@
    "priestess_robes_drape",
    "priestess_robes_plated",
    "quiver",
-   "reversible_tunic",
    "reversible_tunic_drape",
    "reversible_tunic_plated",
    "sandals",
@@ -12867,6 +12864,9 @@
   ],
   "4fd438e367f5": [
    "crossbow_silver",
+   "formal_cloak_hooded_plated_skirted",
+   "kimono_drape",
+   "reversible_tunic",
    "slung_shield_round_elven"
   ]
  },
