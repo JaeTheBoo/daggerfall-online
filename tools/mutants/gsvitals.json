@@ -542,7 +542,7 @@
   {
     "name": "GSVIT-reports-every-frame",
     "file": "src/scenes/gsVitalsHost.js",
-    "old": "    if (key === last && !drunk.length && !poured.length && !claims.length) return false;\n",
+    "old": "    if (key === last && !drunk.length && !poured.length && !claims.length && !used.length) return false;\n",
     "new": "",
     "tests": [
       "test/server/gameserver_vitals.test.js"

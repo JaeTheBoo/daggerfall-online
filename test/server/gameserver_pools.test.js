@@ -34,6 +34,8 @@ import { REST_ITEM } from '../../src/systems/rest/restItemRows.js';
 import { itemUsesHeld, itemGift } from '../../game-server/src/poolCount.js';
 import { GS_VIT_ITEMS } from '../../src/net/gsItemUses.js';
 import { FT, FOODS } from '../../src/systems/foraging/foragingLaw.js';
+import { createForagingItem, eatForagingFood } from '../../src/systems/foraging/foragingInstall.js';
+import { VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
 import { FATIGUE_MULTIPLIER, FATIGUE_LOSS, FATIGUE_DRAIN_SCALE } from '../../src/systems/statMods.js';
 import { stepDue, exertion, exerted, poolRooms } from '../../game-server/src/poolDue.js';
 import { WARDROBE_FATIGUE_MOST } from '../../game-server/src/poolCount.js';
@@ -273,6 +275,23 @@ test('pools: a kill, a weapon blow, a press and a magicka spell credit what the 
   const heal = { effects: [{ key: 'Heal-SpellPoints', magnitudeBaseLow: 10, magnitudeBaseHigh: 10, magnitudeLevelBase: 0, magnitudeLevelHigh: 0, magnitudePerLevel: 1 }] };
   vitals.healCast(seat, heal, 1, seat, 0);
   assert.ok(L.m.credit >= 10, `a spell that restores magicka is credited at its most: ${L.m.credit}`);
+  // a round's heal while the count lacks it, and a path's heal as a blow takes the count under its line
+  L.pbook = { ...L.pbook, round: { ...L.pbook.round, h: { pct: 2, low: 2 } }, cross: [{ below: 0.3, heal: 25 }] };
+  [L.hp, L.credit, L.at] = [50, 0, 0];
+  vitals._accrue(L, ROUND_MS);
+  const bank = (ROUND_S * VIT_PVE.hpRegen * 100) / VITAL_WHOLE;
+  assert.ok(Math.abs(L.credit - 2 - bank) < 1e-9, `a round of two per cent of 100, beside the bank's refill: ${L.credit}`);
+  L.credit = 0;
+  vitals.harm(seat, { i: 0, entity: {} }, 30, ROUND_MS);
+  assert.ok(Math.abs(L.credit - 25) < 1e-9, `the blow took 50 to 20, under the line: ${L.credit}`);
+  // a round gives no more than the count or the pool lacks, as the page's rounds stop at full
+  [L.hp, L.credit, L.at, L.creditAt] = [99, 100 * VIT_PVE.bank, 0, 0];
+  vitals._accrue(L, ROUND_MS);
+  assert.equal(L.credit, 100 * VIT_PVE.bank, 'health a point short: the round adds nothing past the credit held');
+  L.m.round = { pct: 50, low: 50 };
+  [L.m.v, L.m.credit, L.m.at, L.m.creditAt] = [199, 200 * VIT_PVE.bank, 0, 0];
+  vitals._poolAccrue(L.m, 'm', ROUND_MS);
+  assert.equal(L.m.credit, 200 * VIT_PVE.bank, 'nor magicka');
 });
 
 test('pools: a press credits each foe it strikes by its count, through the swing\'s own judgement', () => {
@@ -328,7 +347,13 @@ test('pools: a tonic and a candle’s kneel the page uses by its own rule are na
   useCandle(candle, p.items, p);
   meditate(p);
   assert.equal(p.magicka, Math.round(p.maxMagicka * CANDLE_MAGICKA), 'the kneel gave its share');
+  // a food foraged and eaten: the report names it for the record's piece to pay
+  const food = createForagingItem(FT.Mushroom);
+  p.items.push(food);
+  sheet.items.push(structuredClone(food));
+  eatForagingFood(food, p.items, { entity: p });
   report(2000);
+  assert.equal(seat.vitals.used?.get(FT.Mushroom), 1, 'the meal is heard');
   assert.deepEqual(cuts(), [], `nothing cut: ${lines.join(' | ')}`);
   assert.deepEqual([seat.vitals.f.v, seat.vitals.m.v], [p.fatigue, p.magicka], 'the server counts both');
   // a second tonic the record never held: the page's word alone

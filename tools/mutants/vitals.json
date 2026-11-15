@@ -319,5 +319,510 @@
     "tests": [
       "test/tooling/playvitals.test.js"
     ]
+  },
+  {
+    "name": "VITALS-journey-never-taken",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  const trip = carry.trip && String(seat.roomKey ?? '').startsWith('world:') ? carry.trip : null;\n",
+    "new": "  const trip = null;\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-journey-ends-in-a-dungeon",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "carry.trip && String(seat.roomKey ?? '').startsWith('world:') ? carry.trip",
+    "new": "carry.trip ? carry.trip",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-journey-minutes-not-on-the-clock",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  const wallMs = (vitals.room.wallMs?.() ?? Date.now()) + (Number(trip?.min) || 0) * ROUND_MS;\n",
+    "new": "  const wallMs = vitals.room.wallMs?.() ?? Date.now();\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-cautious-journey-not-rested",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "  goOn(vitals, seat, L, v, timed, Math.max(0, wallMs - v.at), wallMs, nowMs);\n  if (trip?.cautious) restedFull(L);\n",
+    "new": "  goOn(vitals, seat, L, v, timed, Math.max(0, wallMs - v.at), wallMs, nowMs);\n",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-carried-pools-no-round-gifts",
+    "file": "game-server/src/vitalsCarry.js",
+    "old": "    L[which].round = vitals._poolBook(L, seat).round[which];\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-two-journeys-not-added",
+    "file": "game-server/src/journeyCarry.js",
+    "old": "min: (Number(carry.trip?.min) || 0) + minutes",
+    "new": "min: minutes",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-pool-drops-the-journey",
+    "file": "game-server/src/pool.js",
+    "old": "    if (c.trip) [c.data, c.trip] = [{ ...(c.data ?? {}), trip: c.trip }, null];\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-judge-tells-no-journey",
+    "file": "game-server/src/actJudge.js",
+    "old": "        if (a.body?.ok && a.trip && typeof a.id === 'string' && onJourney) onJourney(a.id, a.trip);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "VITALS-journey-always-cautious",
+    "file": "game-server/src/actVerdict.js",
+    "old": "cautious: m.a?.sp === 1",
+    "new": "cautious: true",
+    "tests": [
+      "test/server/gameserver_vitalscarry.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-all-cuts-no-pool",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this.cutPools = mode === 'all';\n",
+    "new": "    this.cutPools = false;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-held-pools-never-read",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (this.cutPools) return this._poolsHeld(L, seat, vit, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-no-sky-mana-round",
+    "file": "game-server/src/poolCount.js",
+    "old": "  const skyM = (Number(sky.mpRegen) || 0) / 10;\n",
+    "new": "  const skyM = 0;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-no-wellspring-round",
+    "file": "game-server/src/poolCount.js",
+    "old": "      m: share(skyM + (attune?.pct ?? 0), skyM + (attune?.low ?? attune?.pct ?? 0)),\n",
+    "new": "      m: share(skyM, skyM),\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-round-no-more-under-half",
+    "file": "game-server/src/poolCount.js",
+    "old": "  const pct = v < max / 2 ? r.low : r.pct;\n",
+    "new": "  const pct = r.pct;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-pool-round-gives-nothing",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    const gift = roundGift(P.round, P.v, P.max, s);\n",
+    "new": "    const gift = 0;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-pool-round-past-headroom",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (gift > 0) P.credit = Math.min(P.credit + gift, Math.max(P.credit, P.max - P.v));\n",
+    "new": "    if (gift > 0) P.credit += gift;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-health-round-gives-nothing",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    const rh = L.seat ? roundGift(this._poolBook(L, L.seat).round.h, L.hp, L.max, s) : 0;\n",
+    "new": "    const rh = 0;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-health-round-past-headroom",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (rh > 0) L.credit = Math.min(L.credit + rh, Math.max(L.credit, L.max - L.hp));\n",
+    "new": "    if (rh > 0) L.credit += rh;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-kill-no-magicka",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this._poolCredit(L.m, shareOf(L.m.max, pools.kill.m), nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-kill-no-fatigue",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this._poolCredit(L.f, shareOf(L.f.max, pools.kill.f), nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-no-soul-siphon",
+    "file": "game-server/src/poolCount.js",
+    "old": "        sum('siphon', 'pct') +\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-soul-well-not-at-its-most",
+    "file": "game-server/src/poolCount.js",
+    "old": "scaled(Math.max(A.soulWell.magicka, A.soulWell.trapped))",
+    "new": "scaled(A.soulWell.magicka)",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-no-tireless",
+    "file": "game-server/src/poolCount.js",
+    "old": "      f: martial === 'woodsman' ? scaled(M.tireless.fatigue) : 0,\n",
+    "new": "      f: 0,\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-landing-credits-no-blow",
+    "file": "game-server/src/foes.js",
+    "old": "    if (seat && how.kind !== 'spell') this.vitals.weaponLanded(seat, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-spell-landing-is-a-blow",
+    "file": "game-server/src/foes.js",
+    "old": "    if (seat && how.kind !== 'spell') this.vitals.weaponLanded(seat, nowMs);\n",
+    "new": "    if (seat) this.vitals.weaponLanded(seat, nowMs);\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-no-conduit",
+    "file": "game-server/src/poolCount.js",
+    "old": "    blow: { m: sum('conduit', 'mana'), refund:",
+    "new": "    blow: { m: 0, refund:",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-last-cost-forgotten",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (which === 'm') P.lastCost = n;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-press-open-not-heard",
+    "file": "game-server/src/seatSwing.js",
+    "old": "  room.vitals?.pressed?.(seat, tech.rule, 1, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-press-later-foe-not-heard",
+    "file": "game-server/src/seatSwing.js",
+    "old": "    room.vitals?.pressed?.(seat, tech.rule, open.struck.size, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-press-past-its-foes",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (!rule?.path || rule.path !== press.path || !(n >= 1 && n <= press.foes)) return;\n",
+    "new": "    if (!rule?.path || rule.path !== press.path || !(n >= 1)) return;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-cross-heal-not-credited",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this._credit(L, crossHeal(this._poolBook(L, seat).cross, blow.hp, L.hp, L.max), nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-cross-heal-every-blow-under",
+    "file": "game-server/src/poolCount.js",
+    "old": " && before >= max * c.below) n +=",
+    "new": ") n +=",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-heal-spell-points-not-credited",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      if (isHealSpellPoints(e)) this._poolCredit(L.m,",
+    "new": "      if (false) this._poolCredit(L.m,",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-item-uses-not-read",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    for (const ti of vit.it ?? []) this._used(L, seat, ti, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-item-past-the-record-credited",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (n > itemUsesHeld(sheet, ti)) {\n",
+    "new": "    if (false) {\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-candle-one-use",
+    "file": "game-server/src/poolCount.js",
+    "old": "    if (ti === REST_ITEM.Candle) n += Number.isInteger(it.currentCondition) && it.currentCondition > 0 ? it.currentCondition : CANDLE_USES;\n    else n +=",
+    "new": "    n +=",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-tonic-not-told",
+    "file": "src/systems/rest/restItems.js",
+    "old": "  itemUsed(item);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-kneel-not-told",
+    "file": "src/systems/rest/restItems.js",
+    "old": "  itemUsed(c.item);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-meal-not-told",
+    "file": "src/systems/foraging/foragingInstall.js",
+    "old": "// IncreaseMagicka\n  itemUsed(item);\n",
+    "new": "// IncreaseMagicka\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-report-names-no-item",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "...(items.length ? { it: items } : {})",
+    "new": "...{}",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-wire-drops-items",
+    "file": "src/net/gsWire.js",
+    "old": "  const used = items.length ? { it: items.slice() } : {};\n",
+    "new": "  const used = {};\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-wire-reads-no-pool-cut",
+    "file": "src/net/gsWire.js",
+    "old": "  if ((frame.cm != null || frame.cf != null) && cut(frame.c) && cut(frame.cm) && cut(frame.cf)) return",
+    "new": "  if (false) return",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-page-applies-no-magicka-cut",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      if (down.cm > 0) entity.magicka = Math.max(0, (entity.magicka ?? 0) - down.cm);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-page-applies-no-fatigue-cut",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      if (down.cf > 0) entity.fatigue = Math.max(0, (entity.fatigue ?? 0) - down.cf);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-unseen-cut-cut-again",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      const unseen = this._poolUnseen(P, w);\n",
+    "new": "      const unseen = 0;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "POOLS-shown-maximum-taken",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      P.max = most == null ? max : Math.max(most, Math.min(max, most * VIT_PVE.maxSlack));\n",
+    "new": "      P.max = max;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BAND-steps-not-heard",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  exerted(seat, m, dt);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js",
+      "test/tooling/playpools.test.js"
+    ]
+  },
+  {
+    "name": "BAND-room-not-told-of-seat",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    poolRooms.set(seat, this);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BAND-falls-pay-no-due",
+    "file": "game-server/src/seatVitals.js",
+    "old": "        if (which === 'f' && want < P.v) this._paidBy(P, P.v - Math.max(0, want), nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BAND-early-fall-pays-nothing",
+    "file": "game-server/src/seatVitals.js",
+    "old": "      const paid = Math.min(n, P.fell ?? 0);\n",
+    "new": "      const paid = 0;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BAND-lapse-not-off-credit",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    const paid = Math.min(n, P.credit);\n",
+    "new": "    const paid = 0;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BAND-due-never-lapses",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    while (dues.length && nowMs - dues[0] > VIT_DUE_MS) n +=",
+    "new": "    while (false) n +=",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BAND-run-owes-a-walk",
+    "file": "game-server/src/poolDue.js",
+    "old": " + ran * (at(FATIGUE_LOSS.Running) - at(FATIGUE_LOSS.Default));",
+    "new": ";",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BAND-swimming-owes-nothing",
+    "file": "game-server/src/poolDue.js",
+    "old": "  const moving = !m.standing || !!m.swimming;\n",
+    "new": "  const moving = !m.standing;\n",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BAND-no-tart-multiplier",
+    "file": "game-server/src/poolCount.js",
+    "old": " / DISH_STAMINA_DIVISOR * ",
+    "new": " * ",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "BAND-bot-applies-no-fatigue-cut",
+    "file": "tools/lib/playBot.mjs",
+    "old": "    if (this.entity.health > 0 && down.cf > 0) this.entity.fatigue = Math.max(0, this.entity.fatigue - down.cf);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playpools.test.js"
+    ]
   }
 ]

@@ -247,8 +247,8 @@
   {
     "name": "FORAGE1-28-a-food-eaten-off-the-stack",
     "file": "src/systems/foraging/foragingInstall.js",
-    "old": "  if (f.magicka) entity.magicka = Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) + f.magicka); // IncreaseMagicka\n  if (collection) {",
-    "new": "  if (f.magicka) entity.magicka = Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) + f.magicka); // IncreaseMagicka\n  if (collection && (item.stackCount ?? 1) > 1) item.stackCount -= 1;\n  else if (collection) {",
+    "old": "  itemUsed(item);\n  if (collection) {",
+    "new": "  itemUsed(item);\n  if (collection && (item.stackCount ?? 1) > 1) item.stackCount -= 1;\n  else if (collection) {",
     "tests": [
       "test/systems/forage2_tools.test.js"
     ]

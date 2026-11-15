@@ -236,6 +236,8 @@ test('vitals carry: a journey’s minutes pass on the carried count at its next 
   // a dungeon's join is no journey's end: the trip waits for the open world
   const into = (key) => {
     const next = seatIn(store, key).seat;
+    // the record's sky gives two per cent of its magicka a round
+    Object.assign(next.sheet, { isPlayer: true, servedPlayer: true, servedSky: Object.freeze({ mpRegen: 20 }) });
     Object.assign(next.events.carry, structuredClone(parked));
     const b = roomOf(key);
     b.vitals.join(next, {}, 0);
@@ -250,6 +252,7 @@ test('vitals carry: a journey’s minutes pass on the carried count at its next 
   assert.equal(road.b.magic.targetOf(road.next).activeEffects[0].roundsRemaining, 10, 'thirty of the hold’s rounds ran on the way');
   assert.equal(road.next.vitals.hp, 30 + 9 * (ROUND_MS / 1000), 'the Regenerate ran its rounds on the way and ended there');
   assert.ok(!(road.next.vitals.regenTo > 0), 'and runs no more here');
+  assert.ok(road.next.vitals.m.credit >= 30, `the sky’s rounds ran on the way: ${road.next.vitals.m.credit}`);
   // a cautious journey's nights at inns: the arrival is counted full, as its page heals it
   journeyed(c, { minutes: 600, cautious: true });
   const inn = into('world:9,10');
