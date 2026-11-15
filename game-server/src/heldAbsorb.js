@@ -20,7 +20,6 @@ export function mostAbsorbed(spell, target) {
   const probe = Object.create(target);
   computeEnchantmentMods(probe, null, { clampMagicka: false });
   // the page's own pool decided what fitted: the count's would only refuse a drink its page made
-  Object.defineProperty(probe, 'magicka', { value: 0, writable: true });
   Object.defineProperty(probe, 'maxMagicka', { value: Number.MAX_SAFE_INTEGER, writable: true });
   const absorbing = probe._enchantMods?.absorbsSpells === true;
   let most = 0;
