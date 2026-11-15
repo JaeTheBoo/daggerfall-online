@@ -24948,7 +24948,6 @@
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
    "sheath_crossbow_elven",
-   "sheath_crossbow_elven_buckler",
    "sheath_crossbow_elven_kite",
    "sheath_crossbow_elven_round",
    "sheath_crossbow_elven_tower",
@@ -25081,7 +25080,6 @@
    "sword_ebony",
    "sword_elven",
    "sword_iron",
-   "sword_mithril",
    "sword_orcish",
    "sword_orcish_short",
    "sword_silver",
@@ -25128,7 +25126,9 @@
   "f0aaa5871baf": [
    "face_hooded_khajiit",
    "hair_braid",
-   "strapless_dress_plated"
+   "sheath_crossbow_elven_buckler",
+   "strapless_dress_plated",
+   "sword_mithril"
   ]
  },
  "walk_bow": {

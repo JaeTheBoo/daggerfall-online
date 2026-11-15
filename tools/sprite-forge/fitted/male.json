@@ -11479,7 +11479,6 @@
    "helm_thieves",
    "hood",
    "horse",
-   "horse_automaton",
    "horse_dawnfire",
    "horse_spectral",
    "horse_warhorse",
@@ -11569,7 +11568,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -11593,7 +11591,6 @@
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
    "sheath_crossbow_silver_tower",
-   "sheath_crossbow_steel",
    "sheath_crossbow_steel_buckler",
    "sheath_crossbow_steel_kite",
    "sheath_crossbow_steel_round",
@@ -11675,7 +11672,6 @@
    "slung_shield_kite_steel",
    "slung_shield_round_adamantium",
    "slung_shield_round_daedric",
-   "slung_shield_round_dwarven",
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
@@ -11732,7 +11728,11 @@
   "ab1365579849": [
    "day_gown",
    "day_gown_plated",
-   "greaves_adamantium"
+   "greaves_adamantium",
+   "horse_automaton",
+   "sheath_crossbow_dwarven_buckler",
+   "sheath_crossbow_steel",
+   "slung_shield_round_dwarven"
   ]
  },
  "hurt": {
