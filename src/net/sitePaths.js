@@ -4,6 +4,8 @@
 /** Public reads. */
 export const SITE_NEWS_PATH = '/v1/site/news';
 export const SITE_STATUS_PATH = '/v1/site/status';
+/** Which of the site's features the service has on. */
+export const SITE_CONFIG_PATH = '/v1/site/config';
 
 /** A challenge for the proof of work a new account pays. */
 export const PROOF_PATH = '/v1/auth/proof';

@@ -1,7 +1,11 @@
 // @ts-check
 // What the Account page does, apart from drawing it: sign in, make an account, get back in with a recovery code,
 // sign out. Each flow asks the service, keeps or forgets the session, and answers what the page should show.
-import { openGuest, register, login, recover, logout, readAccount } from './accountApi.js';
+import {
+  openGuest, register, login, recover, logout, readAccount, startPasskey, finishPasskey, startPasskeyLogin, finishPasskeyLogin, lookDevice,
+  approveDevice,
+} from './accountApi.js';
+import { makePasskey, usePasskey } from './passkeyBrowser.js';
 import { readSession, keepSession, forgetSession, adoptName } from './siteSession.js';
 import { handleProblem, passwordProblem } from './accountLaw.js';
 
@@ -96,4 +100,50 @@ export async function loadAccount(via, storage) {
   }
   adoptName(storage, answer.data.account, session.secret);
   return { ok: true, data: answer.data, secret: session.secret };
+}
+
+/**
+ * Sign in with a passkey: the browser asks which, and the service opens a session on its account.
+ * @param {AccountIo} via @param {any} storage @param {any} credentials the page's `navigator.credentials` @param {string|null} [label]
+ * @returns {Promise<FlowAnswer>}
+ */
+export async function signInWithPasskey(via, storage, credentials, label = null) {
+  const started = await startPasskeyLogin(via);
+  if (!started.ok) return failed(started);
+  const used = await usePasskey(credentials, started.data, label);
+  if (!used.ok) return { ok: false, error: String(used.error) };
+  const answer = await finishPasskeyLogin(via, used.body);
+  if (!answer.ok) return failed(answer);
+  keepSession(storage, answer.data);
+  return { ok: true, name: answer.data.name };
+}
+
+/**
+ * Add a passkey to the signed-in account. An account with a password sends it; a guest has none to send.
+ * @param {AccountIo} via @param {any} storage @param {any} credentials @param {{ password?: string, label?: string|null }} form
+ * @returns {Promise<FlowAnswer>}
+ */
+export async function addPasskey(via, storage, credentials, { password = '', label = null }) {
+  const session = readSession(storage);
+  if (!session) return { ok: false, error: 'auth' };
+  const mine = { ...via, secret: session.secret };
+  const started = await startPasskey(mine, password);
+  if (!started.ok) return failed(started);
+  const made = await makePasskey(credentials, started.data, label);
+  if (!made.ok) return { ok: false, error: String(made.error) };
+  const kept = await finishPasskey(mine, made.body);
+  return kept.ok ? { ok: true } : failed(kept);
+}
+
+/**
+ * Look at a device's code, or approve it. A look answers the device's own label, to be read before the approval.
+ * @param {AccountIo} via @param {any} storage @param {string} code @param {boolean} approve
+ * @returns {Promise<{ ok: boolean, label?: string|null, error?: string }>}
+ */
+export async function deviceCode(via, storage, code, approve) {
+  const session = readSession(storage);
+  if (!session) return { ok: false, error: 'auth' };
+  const mine = { ...via, secret: session.secret };
+  const answer = approve ? await approveDevice(mine, String(code ?? '')) : await lookDevice(mine, String(code ?? ''));
+  return answer.ok ? { ok: true, label: answer.data.label ?? null } : failed(answer);
 }

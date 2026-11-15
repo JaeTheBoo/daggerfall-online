@@ -3,6 +3,11 @@
 // Authorization header; every answer has the same shape, and a failure is an answer, never a throw.
 import { ACCOUNT_SERVICE, SITE_ASK_MS } from '../siteApi.js';
 import { TERMS_VERSION, PRIVACY_VERSION } from '../../net/legalLaw.js';
+import { provenGuest } from '../../net/admitProof.js';
+import {
+  SITE_CONFIG_PATH, SESSION_CLOSE_PATH, DEVICE_LOOK_PATH, DEVICE_APPROVE_PATH, PASSKEYS_PATH, PASSKEY_ADD_START_PATH,
+  PASSKEY_ADD_FINISH_PATH, PASSKEY_REMOVE_PATH, PASSKEY_LOGIN_START_PATH, PASSKEY_LOGIN_FINISH_PATH,
+} from '../../net/sitePaths.js';
 
 /**
  * @typedef {{ fetch?: typeof fetch, base?: string, secret?: string|null }} AccountIo
@@ -42,8 +47,9 @@ export async function accountAsk({ fetch: ask = globalThis.fetch, base = ACCOUNT
   return failed;
 }
 
-/** A guest row and the session that owns it. */
-export const openGuest = (/** @type {AccountIo} */ via, /** @type {string|null} */ label) => accountAsk(via, '/v1/auth/guest', { label, ...ACCEPTED });
+/** A guest row and the session that owns it. The proof of work a new account pays is found and sent where one is asked. */
+export const openGuest = (/** @type {AccountIo} */ via, /** @type {string|null} */ label) =>
+  provenGuest((path, body) => accountAsk(via, path, body), { label, ...ACCEPTED });
 /** Name the account this session belongs to. Answers its recovery codes, readable this once. */
 export const register = (/** @type {AccountIo} */ via, /** @type {string} */ handle, /** @type {string} */ password) =>
   accountAsk(via, '/v1/auth/register', { handle, password, set: true, ...ACCEPTED });
@@ -63,3 +69,19 @@ export const unlinkPatreon = (/** @type {AccountIo} */ via) => accountAsk(via, '
 /** Take one save out of the cloud. The slot is named in the path, each part escaped. */
 export const deleteSave = (/** @type {AccountIo} */ via, /** @type {string} */ characterId, /** @type {string} */ saveName) =>
   accountAsk(via, `/v1/saves/${encodeURIComponent(characterId)}/${encodeURIComponent(saveName)}`, null, { method: 'DELETE' });
+
+/** Which of the site's features the service has on. */
+export const readSiteConfig = (/** @type {AccountIo} */ via) => accountAsk(via, SITE_CONFIG_PATH);
+/** Sign one other device out. */
+export const closeDevice = (/** @type {AccountIo} */ via, /** @type {string} */ sessionId) => accountAsk(via, SESSION_CLOSE_PATH, { sessionId });
+/** What a typed device code is for, and the approval that signs that device in. */
+export const lookDevice = (/** @type {AccountIo} */ via, /** @type {string} */ code) => accountAsk(via, DEVICE_LOOK_PATH, { code });
+export const approveDevice = (/** @type {AccountIo} */ via, /** @type {string} */ code) => accountAsk(via, DEVICE_APPROVE_PATH, { code });
+/** An account's passkeys, and the two halves of adding one. */
+export const readPasskeys = (/** @type {AccountIo} */ via) => accountAsk(via, PASSKEYS_PATH, {});
+export const startPasskey = (/** @type {AccountIo} */ via, /** @type {string} */ password) => accountAsk(via, PASSKEY_ADD_START_PATH, { password });
+export const finishPasskey = (/** @type {AccountIo} */ via, /** @type {object} */ answer) => accountAsk(via, PASSKEY_ADD_FINISH_PATH, answer);
+export const removePasskey = (/** @type {AccountIo} */ via, /** @type {string} */ id) => accountAsk(via, PASSKEY_REMOVE_PATH, { id });
+/** The two halves of signing in with a passkey. */
+export const startPasskeyLogin = (/** @type {AccountIo} */ via) => accountAsk(via, PASSKEY_LOGIN_START_PATH, {});
+export const finishPasskeyLogin = (/** @type {AccountIo} */ via, /** @type {object} */ answer) => accountAsk(via, PASSKEY_LOGIN_FINISH_PATH, answer);

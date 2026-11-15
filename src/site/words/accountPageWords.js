@@ -59,4 +59,23 @@ export const accountWords = () => ({
   registerText: t('site.account.registerText', 'A guest can play and chat. Register to choose your name and keep saves in the cloud.'),
   register: t('site.account.register', 'Register'),
   play: t('site.account.play', 'Play now'),
+
+  tabs: t('site.account.tabs', 'Your account'),
+  tabOverview: t('site.account.tabOverview', 'Overview'),
+  tabSecurity: t('site.account.tabSecurity', 'Security'),
+
+  passkeySignIn: t('site.account.passkeySignIn', 'Sign in with a passkey'),
+  passkeysHead: t('site.account.passkeysHead', 'Passkeys'),
+  passkeysText: t('site.account.passkeysText', 'A passkey signs you in with the screen lock of a device, or with a security key. You type no password.'),
+  passkeyLabel: t('site.account.passkeyLabel', 'A name for this passkey'),
+  passkeyAdd: t('site.account.passkeyAdd', 'Add a passkey'),
+  passkeyAdded: t('site.account.passkeyAdded', 'The passkey is added.'),
+
+  deviceHead: t('site.account.deviceHead', 'Sign in a device'),
+  deviceText: t('site.account.deviceText', 'The desktop app shows a code when you sign in there with the website. Enter the code here.'),
+  deviceCode: t('site.account.deviceCode', 'Code'),
+  deviceCheck: t('site.account.deviceCheck', 'Check the code'),
+  deviceWarn: t('site.account.deviceWarn', 'Approve only a code that your own device shows. The device is then signed in to this account.'),
+  deviceApprove: t('site.account.deviceApprove', 'Approve'),
+  deviceApproved: t('site.account.deviceApproved', 'The device is signed in.'),
 });

@@ -143,6 +143,7 @@ const REFUSAL_WORDS = {
   'password-shape': () => t('account.refusal.passwordShape', 'That password cannot be used. Choose another.'),
   'password-short': () => t('account.refusal.passwordShort', 'A password is at least {min} characters.', { min: PASSWORD_MIN_LEN }),
   'password-long': () => t('account.refusal.passwordLong', 'A password is at most {max} characters.', { max: PASSWORD_MAX_LEN }),
+  'password-breached': () => t('account.refusal.passwordBreached', 'That password has appeared in a data breach. Choose another.'),
   'already-registered': () => t('account.refusal.alreadyRegistered', 'This account already has a username.'),
   'not-registered': () => t('account.refusal.notRegistered', 'This account has no password yet.'),
   // TERMS1: the two routes that make an account refuse a request that has not ticked the documents they hold

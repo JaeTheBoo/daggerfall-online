@@ -155,6 +155,11 @@ main { max-width: var(--wide); margin: 0 auto; padding: 28px 20px 48px; }
 .ticks li::before { content: ''; position: absolute; left: 4px; top: 0.55em; width: 8px; height: 8px; background: var(--brass); box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6); }
 .links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 .links.center { justify-content: center; margin-top: 22px; }
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 6px 0 4px; }
+.tabs a { padding: 8px 18px; border: 1px solid var(--faint); color: var(--muted); text-decoration: none; letter-spacing: 0.08em; text-transform: uppercase; font-size: 14px; }
+.tabs a:hover, .tabs a:focus-visible { color: var(--lit); border-color: var(--brass); }
+.tabs a[aria-current='page'] { color: var(--parch); border-color: var(--brass); background: rgba(255, 255, 255, 0.04); }
+.form.narrow { margin-top: 18px; }
 .lede.warn { color: var(--warn); margin: 20px auto 0; }
 .lede.fan { margin: 24px auto 0; font-size: 14px; color: var(--faint); }
 .panel[data-yours] { border-color: var(--brass); }

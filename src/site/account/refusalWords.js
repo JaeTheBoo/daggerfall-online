@@ -28,6 +28,18 @@ const REFUSALS = /** @type {Record<string, () => string>} */ ({
   offline: () => t('account.refusal.offline', 'Could not reach the account service. Check your connection.'),
   maintenance: () => t('site.account.maintenance', 'The servers are down for maintenance. Try again in a few minutes.'),
   mismatch: () => t('site.account.mismatch', 'The two passwords are not the same.'),
+  'password-breached': () => t('account.refusal.passwordBreached', 'That password has appeared in a data breach. Choose another.'),
+  'proof-needed': () => t('site.account.proof', 'This device could not finish a check. Try again.'),
+  'proof-bad': () => t('site.account.proof', 'This device could not finish a check. Try again.'),
+  'proof-weak': () => t('site.account.proof', 'This device could not finish a check. Try again.'),
+  'proof-spent': () => t('site.account.proof', 'This device could not finish a check. Try again.'),
+  'bad-passkey': () => t('site.account.badPasskey', 'That passkey did not sign you in. Try again, or use your password.'),
+  'passkey-cancelled': () => t('site.account.passkeyCancelled', 'The passkey was not used.'),
+  'passkeys-off': () => t('site.account.passkeysOff', 'Passkeys are not available right now.'),
+  'passkeys-full': () => t('site.account.passkeysFull', 'This account has the most passkeys it can hold. Remove one first.'),
+  'passkey-taken': () => t('site.account.passkeyTaken', 'That passkey is already on an account.'),
+  'device-code': () => t('site.account.deviceCodeBad', 'That code is not waiting. Check it, or get a new code on the device.'),
+  'device-off': () => t('site.account.deviceOff', 'Signing in a device with a code is not available right now.'),
 });
 
 /** A ban as a sentence: its end where it has one, and its reason where one was given. @param {{ until?: number, reason?: string|null }} ban @param {string} locale */

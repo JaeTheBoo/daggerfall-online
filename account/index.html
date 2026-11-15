@@ -27,6 +27,7 @@
         <button class="btn primary" type="submit" data-t="account.signIn"></button>
         <p class="said" id="said-sign-in" role="alert"></p>
       </form>
+      <p class="btns center" data-feature="passkeys" hidden><button class="btn" id="sign-in-passkey" type="button" data-t="account.passkeySignIn"></button></p>
       <p class="links center">
         <a href="#create" data-t="account.toCreate"></a>
         <a href="#recover" data-t="account.toRecover"></a>
@@ -95,62 +96,95 @@
     </section>
 
     <div data-view="desk" hidden>
+      <nav class="tabs" data-t-aria-label="account.tabs" aria-label="">
+        <a href="#overview" data-tab-link="overview" data-t="account.tabOverview"></a>
+        <a href="#security" data-tab-link="security" data-t="account.tabSecurity"></a>
+      </nav>
       <p class="said center" id="said-desk" role="alert"></p>
-      <div class="grid c2">
-        <section class="win" aria-labelledby="profile-h">
-          <h2 class="win-head" id="profile-h" data-t="account.profileHead"></h2>
-          <dl class="facts" id="desk-profile"></dl>
-          <p class="btns center"><a class="btn primary small" data-to="play" data-t="account.play"></a></p>
+
+      <div data-tab="overview" id="overview">
+        <div class="grid c2">
+          <section class="win" aria-labelledby="profile-h">
+            <h2 class="win-head" id="profile-h" data-t="account.profileHead"></h2>
+            <dl class="facts" id="desk-profile"></dl>
+            <p class="btns center"><a class="btn primary small" data-to="play" data-t="account.play"></a></p>
+          </section>
+          <section class="win" aria-labelledby="chars-h">
+            <h2 class="win-head" id="chars-h" data-t="account.charsHead"></h2>
+            <div class="stack" id="desk-chars"></div>
+          </section>
+        </div>
+
+        <section class="win" data-for="guest" aria-labelledby="register-h" hidden>
+          <h2 class="win-head" id="register-h" data-t="account.registerHead"></h2>
+          <p class="lede" data-t="account.registerText"></p>
+          <p class="btns center"><a class="btn primary" href="#create" data-t="account.register"></a></p>
         </section>
-        <section class="win" aria-labelledby="chars-h">
-          <h2 class="win-head" id="chars-h" data-t="account.charsHead"></h2>
-          <div class="stack" id="desk-chars"></div>
+
+        <section class="win" aria-labelledby="links-h">
+          <h2 class="win-head" id="links-h" data-t="account.linksHead"></h2>
+          <ul class="live" id="desk-links"></ul>
+        </section>
+
+        <section class="win" data-for="linked" aria-labelledby="saves-h" hidden>
+          <h2 class="win-head" id="saves-h" data-t="account.savesHead"></h2>
+          <ul class="live" id="desk-saves"></ul>
         </section>
       </div>
 
-      <section class="win" data-for="guest" aria-labelledby="register-h" hidden>
-        <h2 class="win-head" id="register-h" data-t="account.registerHead"></h2>
-        <p class="lede" data-t="account.registerText"></p>
-        <p class="btns center"><a class="btn primary" href="#create" data-t="account.register"></a></p>
-      </section>
-
-      <section class="win" data-for="linked" aria-labelledby="security-h" hidden>
-        <h2 class="win-head" id="security-h" data-t="account.securityHead"></h2>
-        <div class="grid c2">
-          <div class="panel">
-            <h3 data-t="account.changeHead"></h3>
-            <form class="form" id="form-password" novalidate>
-              <label class="field"><span data-t="account.oldPassword"></span>
-                <input class="input" name="oldPassword" type="password" autocomplete="current-password" maxlength="200" required />
-              </label>
-              <label class="field"><span data-t="account.newPassword"></span>
-                <input class="input" name="password" type="password" autocomplete="new-password" maxlength="200" required />
-              </label>
-              <label class="field"><span data-t="account.confirm"></span>
-                <input class="input" name="again" type="password" autocomplete="new-password" maxlength="200" required />
-              </label>
-              <button class="btn small" type="submit" data-t="account.change"></button>
-              <p class="said" id="said-password" role="alert"></p>
-            </form>
+      <div data-tab="security" id="security" hidden>
+        <section class="win" data-for="linked" aria-labelledby="security-h" hidden>
+          <h2 class="win-head" id="security-h" data-t="account.securityHead"></h2>
+          <div class="grid c2">
+            <div class="panel">
+              <h3 data-t="account.changeHead"></h3>
+              <form class="form" id="form-password" novalidate>
+                <label class="field"><span data-t="account.oldPassword"></span>
+                  <input class="input" name="oldPassword" type="password" autocomplete="current-password" maxlength="200" required />
+                </label>
+                <label class="field"><span data-t="account.newPassword"></span>
+                  <input class="input" name="password" type="password" autocomplete="new-password" maxlength="200" required />
+                </label>
+                <label class="field"><span data-t="account.confirm"></span>
+                  <input class="input" name="again" type="password" autocomplete="new-password" maxlength="200" required />
+                </label>
+                <button class="btn small" type="submit" data-t="account.change"></button>
+                <p class="said" id="said-password" role="alert"></p>
+              </form>
+            </div>
+            <div class="panel">
+              <h3 data-t="account.newCodesHead"></h3>
+              <p data-t="account.newCodesText"></p>
+              <form class="form" id="form-codes" novalidate>
+                <label class="field"><span data-t="account.password"></span>
+                  <input class="input" name="password" type="password" autocomplete="current-password" maxlength="200" required />
+                </label>
+                <label class="field"><span data-t="account.code"></span>
+                  <input class="input" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required />
+                </label>
+                <button class="btn small" type="submit" data-t="account.newCodes"></button>
+                <p class="said" id="said-codes" role="alert"></p>
+              </form>
+            </div>
           </div>
-          <div class="panel">
-            <h3 data-t="account.newCodesHead"></h3>
-            <p data-t="account.newCodesText"></p>
-            <form class="form" id="form-codes" novalidate>
-              <label class="field"><span data-t="account.password"></span>
-                <input class="input" name="password" type="password" autocomplete="current-password" maxlength="200" required />
-              </label>
-              <label class="field"><span data-t="account.code"></span>
-                <input class="input" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required />
-              </label>
-              <button class="btn small" type="submit" data-t="account.newCodes"></button>
-              <p class="said" id="said-codes" role="alert"></p>
-            </form>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <div class="grid c2">
+        <section class="win" data-feature="passkeys" aria-labelledby="passkeys-h" hidden>
+          <h2 class="win-head" id="passkeys-h" data-t="account.passkeysHead"></h2>
+          <p class="lede" data-t="account.passkeysText"></p>
+          <ul class="live" id="desk-passkeys"></ul>
+          <form class="form narrow" id="form-passkey" novalidate>
+            <label class="field" data-for="linked" hidden><span data-t="account.password"></span>
+              <input class="input" name="password" type="password" autocomplete="current-password" maxlength="200" />
+            </label>
+            <label class="field"><span data-t="account.passkeyLabel"></span>
+              <input class="input" name="label" type="text" autocomplete="off" maxlength="64" />
+            </label>
+            <button class="btn small" type="submit" data-t="account.passkeyAdd"></button>
+            <p class="said" id="said-passkey" role="alert"></p>
+          </form>
+        </section>
+
         <section class="win" aria-labelledby="devices-h">
           <h2 class="win-head" id="devices-h" data-t="account.devicesHead"></h2>
           <p class="lede" data-t="account.devicesText"></p>
@@ -160,16 +194,24 @@
             <button class="btn small" id="sign-out-all" type="button" data-t="account.signOutAll"></button>
           </p>
         </section>
-        <section class="win" aria-labelledby="links-h">
-          <h2 class="win-head" id="links-h" data-t="account.linksHead"></h2>
-          <ul class="live" id="desk-links"></ul>
+
+        <section class="win narrow" id="device" data-feature="device" aria-labelledby="device-h" hidden>
+          <h2 class="win-head" id="device-h" data-t="account.deviceHead"></h2>
+          <p class="lede" data-t="account.deviceText"></p>
+          <form class="form" id="form-device" novalidate>
+            <label class="field"><span data-t="account.deviceCode"></span>
+              <input class="input" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" required />
+            </label>
+            <button class="btn small" type="submit" data-t="account.deviceCheck"></button>
+            <p class="said" id="said-device" role="alert"></p>
+          </form>
+          <div id="device-found" hidden>
+            <p class="lede" id="device-for"></p>
+            <p class="lede warn" data-t="account.deviceWarn"></p>
+            <p class="btns center"><button class="btn primary" id="device-approve" type="button" data-t="account.deviceApprove"></button></p>
+          </div>
         </section>
       </div>
-
-      <section class="win" data-for="linked" aria-labelledby="saves-h" hidden>
-        <h2 class="win-head" id="saves-h" data-t="account.savesHead"></h2>
-        <ul class="live" id="desk-saves"></ul>
-      </section>
     </div>
   </main>
   <!--site:foot-->

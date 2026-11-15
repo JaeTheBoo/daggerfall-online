@@ -259,7 +259,7 @@ test('SITE-ACCOUNT the page: create, write the codes down, the desk, a new passw
   assert.equal(devices[0].querySelector('.state').textContent, 'This device');
   assert.match(doc.getElementById('desk-chars').textContent, /No online characters yet/);
   assert.match(doc.getElementById('desk-saves').textContent, /no saves in the cloud/);
-  assert.deepEqual(doc.querySelectorAll('[data-for]').filter((section) => !section.hidden).map((section) => section.getAttribute('data-for')), ['linked', 'linked']);
+  assert.deepEqual(doc.querySelectorAll('[data-for]').filter((section) => !section.hidden).map((section) => section.getAttribute('data-for')), ['linked', 'linked', 'linked']);
 
   await fill(doc, 'form-password', { oldPassword: 'not it', password: 'another long one', again: 'another long one' });
   assert.equal(doc.getElementById('said-password').textContent, accountRefusalText('bad-login'));

@@ -2,7 +2,7 @@
 // The website's doors on the account service, and its share of the clock, in one place: the Worker's entry and the
 // clock each wire this module once, and every site feature is a module of its own behind it.
 import {
-  SITE_NEWS_PATH, SITE_STATUS_PATH, PROOF_PATH, DEVICE_START_PATH, DEVICE_POLL_PATH, DEVICE_LOOK_PATH, DEVICE_APPROVE_PATH,
+  SITE_NEWS_PATH, SITE_STATUS_PATH, SITE_CONFIG_PATH, PROOF_PATH, DEVICE_START_PATH, DEVICE_POLL_PATH, DEVICE_LOOK_PATH, DEVICE_APPROVE_PATH,
   PASSKEY_LOGIN_START_PATH, PASSKEY_LOGIN_FINISH_PATH, PASSKEYS_PATH, PASSKEY_ADD_START_PATH, PASSKEY_ADD_FINISH_PATH,
   PASSKEY_REMOVE_PATH, SESSION_CLOSE_PATH,
 } from '../../src/net/sitePaths.js';
@@ -26,6 +26,17 @@ export const SITE_ASKS_MAX = 40;
 export const DEVICE_TRIES_MAX = 20;
 export const DEVICE_TRIES_WINDOW_S = 600;
 
+/** How long a browser may keep the list of features, seconds. */
+export const SITE_CONFIG_KEPT_S = 300;
+
+/**
+ * Which of the site's features the service has on, so a page offers only what will answer. Read from the service's
+ * configuration alone: it asks the database nothing. @param {any} env
+ */
+export function siteConfig(env) {
+  return { passkeys: !!passkeySite(env), device: deviceOn(env) };
+}
+
 /** @typedef {{ body?: any, maxAge?: number, error?: string, status?: number, said?: any }} SiteAnswer */
 
 /** An answer of a module's, as the door's: a refusal with its status, or a body nobody keeps. @param {any} said @returns {SiteAnswer} */
@@ -44,6 +55,7 @@ function answered(said) {
  */
 export async function siteOpenDoor(ctx, env, path, req) {
   if (path === SITE_NEWS_PATH || path === SITE_STATUS_PATH) return siteFeedDoor(ctx, env, path, req);
+  if (path === SITE_CONFIG_PATH) return req.method === 'GET' ? { body: siteConfig(env), maxAge: SITE_CONFIG_KEPT_S } : answered({ error: 'method' });
   if (req.method !== 'POST') return answered({ error: 'method' });
   const body = req.body ?? {};
   if ((path === DEVICE_START_PATH || path === DEVICE_POLL_PATH) && !deviceOn(env)) return answered({ error: 'device-off' });

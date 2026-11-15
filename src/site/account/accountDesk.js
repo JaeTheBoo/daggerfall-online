@@ -77,10 +77,11 @@ export function drawCharacters(doc, into, characters) {
 }
 
 /**
- * The devices signed in, this one marked.
+ * The devices signed in, this one marked, every other with its Sign out.
  * @param {any} doc @param {any} into @param {any[]} devices @param {string|null} mine this device's session id @param {string} locale
+ * @param {((device: any, button: any) => void)|null} [onClose]
  */
-export function drawDevices(doc, into, devices, mine, locale) {
+export function drawDevices(doc, into, devices, mine, locale, onClose = null) {
   const good = (devices ?? []).filter((each) => each && typeof each.sessionId === 'string');
   into.replaceChildren(
     ...good.map((each) => {
@@ -89,6 +90,12 @@ export function drawDevices(doc, into, devices, mine, locale) {
       row.append(line(doc, 'span', each.label || t('site.desk.deviceUnnamed', 'Unnamed device'), 'name'));
       if (each.sessionId === mine) row.append(line(doc, 'span', t('site.desk.deviceThis', 'This device'), 'state good'));
       if (Number.isSafeInteger(each.lastSeen)) row.append(line(doc, 'span', t('site.desk.deviceSeen', 'Last seen {day}', { day: deskDay(each.lastSeen, locale) }), 'place'));
+      if (onClose && each.sessionId !== mine) {
+        const button = line(doc, 'button', t('site.desk.deviceSignOut', 'Sign out'), 'btn small');
+        button.setAttribute('type', 'button');
+        button.addEventListener('click', () => onClose(each, button));
+        row.append(button);
+      }
       return row;
     }),
   );
