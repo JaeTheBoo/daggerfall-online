@@ -25426,6 +25426,7 @@
   "0ab63d1e110b": [
    "challenger_straps",
    "formal_cloak_plated",
+   "greaves_mithril",
    "helm_ebony",
    "warhammer_steel"
   ],
@@ -25607,7 +25608,6 @@
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
-   "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
@@ -26009,7 +26009,6 @@
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
-   "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
@@ -26157,6 +26156,7 @@
   "b763902ca1ec": [
    "challenger_straps",
    "formal_cloak_plated",
+   "greaves_mithril",
    "helm_ebony"
   ]
  },
@@ -26164,6 +26164,7 @@
   "6a030c12be43": [
    "challenger_straps",
    "formal_cloak_plated",
+   "greaves_mithril",
    "helm_ebony",
    "sheath_staff_mithril",
    "slung_shield_kite_orcish"
@@ -26321,7 +26322,6 @@
    "greaves_knights",
    "greaves_leather",
    "greaves_mages",
-   "greaves_mithril",
    "greaves_orcish",
    "greaves_silver",
    "greaves_steel",
