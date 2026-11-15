@@ -17957,7 +17957,8 @@
   "05e53c1fd1c9": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ],
   "6fc7b2d3b303": [
    "anticlere_surcoat",
@@ -18319,7 +18320,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -18696,7 +18696,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -18714,14 +18713,16 @@
   "bf0647f3b1d7": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ]
  },
  "play_flute": {
   "72e8db036753": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ],
   "d00923ffaee3": [
    "anticlere_surcoat",
@@ -19006,7 +19007,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -19026,7 +19026,8 @@
   "24e817ffc740": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ],
   "4d8a17a2fee4": [
    "anticlere_surcoat",
@@ -19311,7 +19312,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -19611,7 +19611,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -19629,7 +19628,8 @@
   "bb5e40e65380": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ]
  },
  "play_tambourine": {
@@ -19916,7 +19916,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -19934,7 +19933,8 @@
   "f651f34257c8": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ]
  },
  "pray": {
@@ -20564,7 +20564,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -20592,7 +20591,8 @@
   "b804342195f0": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ]
  },
  "serve": {
@@ -21028,7 +21028,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -21046,7 +21045,8 @@
   "f7d58f0aff03": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ]
  },
  "sit": {
@@ -21059,7 +21059,8 @@
   "33462e2b6e62": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21432,7 +21433,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -22005,7 +22005,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -22033,7 +22032,8 @@
   "a3b92f7534b9": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ]
  },
  "sweep": {
@@ -22085,7 +22085,8 @@
   "b9a8a6eb15aa": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22474,7 +22475,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -22894,7 +22894,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -22922,7 +22921,8 @@
   "c8137b46c1c6": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ]
  },
  "twinguard": {
@@ -23309,7 +23309,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -23327,14 +23326,16 @@
   "df0773cc99f5": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23719,7 +23720,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -24119,7 +24119,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -24137,14 +24136,16 @@
   "ea21ae12d7ba": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ]
  },
  "vault": {
   "91eb88113a05": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24575,7 +24576,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -25087,7 +25087,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -25115,7 +25114,8 @@
   "f0aaa5871baf": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ]
  },
  "walk_bow": {
@@ -25504,7 +25504,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -25522,14 +25521,16 @@
   "e61815c64dc6": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ]
  },
  "walk_staff": {
   "6474815df1d7": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25824,7 +25825,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -26228,7 +26228,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -26256,14 +26255,16 @@
   "cc97d6d9a937": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26574,7 +26575,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -27001,7 +27001,6 @@
    "under_dwarven",
    "under_ebony",
    "under_elven",
-   "under_fighters",
    "under_iron",
    "under_knights",
    "under_leather",
@@ -27019,7 +27018,8 @@
   "f8e80bbf79ef": [
    "breeches",
    "formal_cloak_drape",
-   "hair_short_plated"
+   "hair_short_plated",
+   "under_fighters"
   ]
  }
 }
