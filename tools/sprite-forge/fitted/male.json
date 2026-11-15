@@ -100,7 +100,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -155,7 +154,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -232,7 +230,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -399,6 +396,9 @@
   ],
   "cb53813e096b": [
    "evening_gown_plated",
+   "face_fighters",
+   "gauntlets_steel",
+   "pauldrons_adamantium",
    "peasant_blouse",
    "slung_shield_round_silver"
   ]
@@ -493,7 +493,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -538,7 +537,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -615,7 +613,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -709,6 +706,9 @@
   ],
   "8475f7f25435": [
    "evening_gown_plated",
+   "face_fighters",
+   "gauntlets_steel",
+   "pauldrons_adamantium",
    "peasant_blouse"
   ]
  },
@@ -716,6 +716,9 @@
   "e61effc2884e": [
    "dagger_orcish",
    "evening_gown_plated",
+   "face_fighters",
+   "gauntlets_steel",
+   "pauldrons_adamantium",
    "peasant_blouse"
   ],
   "fbd776ce262a": [
@@ -816,7 +819,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -861,7 +863,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -948,7 +949,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1226,7 +1226,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -1271,7 +1270,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -1358,7 +1356,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1509,6 +1506,9 @@
   "a5001c3ffbd0": [
    "dagger_orcish",
    "evening_gown_plated",
+   "face_fighters",
+   "gauntlets_steel",
+   "pauldrons_adamantium",
    "peasant_blouse",
    "shield_tower_dwarven"
   ]
@@ -1516,6 +1516,9 @@
  "bow": {
   "4b0e95192224": [
    "evening_gown_plated",
+   "face_fighters",
+   "gauntlets_steel",
+   "pauldrons_adamantium",
    "peasant_blouse",
    "slung_shield_round_silver"
   ],
@@ -1635,7 +1638,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -1680,7 +1682,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -1757,7 +1758,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -1905,6 +1905,9 @@
  "braceready": {
   "45b69af8335c": [
    "evening_gown_plated",
+   "face_fighters",
+   "gauntlets_steel",
+   "pauldrons_adamantium",
    "peasant_blouse"
   ],
   "f58e4a2583ed": [
@@ -1996,7 +1999,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -2041,7 +2043,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -2118,7 +2119,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -2233,6 +2233,9 @@
  "bracerun": {
   "57a236e1cfc3": [
    "evening_gown_plated",
+   "face_fighters",
+   "gauntlets_steel",
+   "pauldrons_adamantium",
    "peasant_blouse",
    "sheath_crossbow_silver_buckler",
    "slung_shield_round_silver"
@@ -2326,7 +2329,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -2371,7 +2373,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -2448,7 +2449,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
@@ -2683,6 +2683,9 @@
  "braceshot": {
   "09ac727a4bf1": [
    "evening_gown_plated",
+   "face_fighters",
+   "gauntlets_steel",
+   "pauldrons_adamantium",
    "peasant_blouse"
   ],
   "ef9403cf45c8": [
@@ -2774,7 +2777,6 @@
    "face_dwarven",
    "face_ebony",
    "face_elven",
-   "face_fighters",
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
@@ -2819,7 +2821,6 @@
    "gauntlets_mithril",
    "gauntlets_orcish",
    "gauntlets_silver",
-   "gauntlets_steel",
    "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
@@ -2896,7 +2897,6 @@
    "mail",
    "open_tunic",
    "pauldrons",
-   "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
