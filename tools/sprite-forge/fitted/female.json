@@ -20298,7 +20298,6 @@
    "priest_robes_plated",
    "priestess_robes",
    "priestess_robes_drape",
-   "priestess_robes_plated",
    "quiver",
    "reversible_tunic",
    "reversible_tunic_drape",
@@ -20603,7 +20602,8 @@
    "wrap_plated"
   ],
   "b804342195f0": [
-   "hair_braid_cloaked"
+   "hair_braid_cloaked",
+   "priestess_robes_plated"
   ]
  },
  "serve": {
