@@ -186,8 +186,8 @@
   {
     "name": "SUPPORT1-band-threshold",
     "file": "src/ui/enhanced/enhancedStyle.js",
-    "old": "@media (min-width: 481px) and (max-width: 701px) {",
-    "new": "@media (min-width: 481px) and (max-width: 702px) {",
+    "old": "@media (min-width: 481px) and (max-width: 836px) {",
+    "new": "@media (min-width: 481px) and (max-width: 837px) {",
     "tests": [
       "test/ui/enhanced/support1_asks.test.js"
     ],
