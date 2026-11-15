@@ -105,7 +105,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -157,7 +156,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -232,7 +230,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -397,8 +394,11 @@
    "wrap_plated"
   ],
   "cb53813e096b": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "warhammer_orcish"
   ]
@@ -498,7 +498,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -540,7 +539,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -615,7 +613,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -707,15 +704,21 @@
    "wrap_plated"
   ],
   "8475f7f25435": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ]
  },
  "attack_sword": {
   "e61effc2884e": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sword_silver"
   ],
@@ -823,7 +826,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -865,7 +867,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -950,7 +951,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -1232,7 +1232,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -1274,7 +1273,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -1359,7 +1357,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -1506,8 +1503,11 @@
    "wrap_plated"
   ],
   "a5001c3ffbd0": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "shield_kite_steel",
    "sword_silver"
@@ -1516,8 +1516,11 @@
  "bow": {
   "4b0e95192224": [
    "bow_short_dwarven",
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ],
   "5ed550f99b77": [
@@ -1640,7 +1643,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -1682,7 +1684,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -1757,7 +1758,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -1904,8 +1904,11 @@
  },
  "braceready": {
   "45b69af8335c": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ],
   "f58e4a2583ed": [
@@ -2002,7 +2005,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -2044,7 +2046,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -2119,7 +2120,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -2232,8 +2232,11 @@
  },
  "bracerun": {
   "57a236e1cfc3": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
   ],
@@ -2331,7 +2334,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -2373,7 +2375,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -2448,7 +2449,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -2682,8 +2682,11 @@
  },
  "braceshot": {
   "09ac727a4bf1": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ],
   "ef9403cf45c8": [
@@ -2780,7 +2783,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -2822,7 +2824,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -2897,7 +2898,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -3103,7 +3103,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -3145,7 +3144,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -3220,7 +3218,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -3331,15 +3328,21 @@
    "wrap_plated"
   ],
   "885aa121e547": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ]
  },
  "breathe": {
   "4ca54fa9870f": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sword_silver",
    "warhammer_orcish"
@@ -3459,7 +3462,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -3511,7 +3513,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -3596,7 +3597,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -3869,7 +3869,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -3911,7 +3910,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -3986,7 +3984,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -4069,8 +4066,11 @@
   ],
   "8489418765b8": [
    "bow_short_dwarven",
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ]
  },
@@ -4117,8 +4117,11 @@
  },
  "cast": {
   "29446f8315d4": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
   ],
@@ -4216,7 +4219,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -4258,7 +4260,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -4333,7 +4334,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -4720,7 +4720,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -4772,7 +4771,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -4857,7 +4855,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -5010,8 +5007,11 @@
    "wrap_plated"
   ],
   "c12ecafe74cc": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sword_silver",
    "warhammer_orcish"
@@ -5112,7 +5112,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -5154,7 +5153,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -5229,7 +5227,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -5456,8 +5453,11 @@
    "wrap_plated"
   ],
   "d11249bc916c": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
   ]
@@ -5591,7 +5591,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -5643,7 +5642,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -5737,7 +5735,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -6020,9 +6017,12 @@
    "wrap_plated"
   ],
   "5088905a12a6": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mace_dwarven_l",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
    "sword_silver",
@@ -6031,9 +6031,12 @@
  },
  "crouch_walk": {
   "904ebb38b668": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mace_dwarven_l",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
    "sword_silver",
@@ -6164,7 +6167,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -6216,7 +6218,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -6310,7 +6311,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -6774,7 +6774,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -6826,7 +6825,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -6911,7 +6909,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -7230,8 +7227,11 @@
   ],
   "cf86871f0b4a": [
    "bow_short_dwarven",
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
    "shield_kite_steel",
@@ -7283,8 +7283,11 @@
  "fallen": {
   "9ef7a7f312f0": [
    "bow_short_dwarven",
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
    "shield_kite_steel",
@@ -7431,7 +7434,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -7483,7 +7485,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -7568,7 +7569,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -8031,7 +8031,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -8073,7 +8072,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -8158,7 +8156,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -8306,8 +8303,11 @@
    "wrap_plated"
   ],
   "af84c8638649": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "shield_kite_steel",
    "sword_silver"
@@ -8315,8 +8315,11 @@
  },
  "gunready": {
   "21f1433630e6": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ],
   "515a39e48d95": [
@@ -8413,7 +8416,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -8455,7 +8457,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -8530,7 +8531,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -8615,8 +8615,11 @@
  },
  "gunreload": {
   "20c6b6b4d6f8": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ],
   "6c15aa280ea9": [
@@ -8713,7 +8716,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -8755,7 +8757,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -8830,7 +8831,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -9008,7 +9008,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -9050,7 +9049,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -9125,7 +9123,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -9329,8 +9326,11 @@
    "wrap_plated"
   ],
   "f60ba0107871": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
   ]
@@ -9430,7 +9430,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -9472,7 +9471,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -9547,7 +9545,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -9630,8 +9627,11 @@
    "wrap_plated"
   ],
   "72d1b26b5cd3": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ]
  },
@@ -9730,7 +9730,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -9772,7 +9771,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -9847,7 +9845,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -9930,15 +9927,21 @@
    "wrap_plated"
   ],
   "582e054ad6dc": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ]
  },
  "hang": {
   "0a596047685f": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
   ],
@@ -10036,7 +10039,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -10078,7 +10080,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -10153,7 +10154,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -10423,8 +10423,11 @@
  },
  "horsegallop": {
   "312691a9d61e": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
   ],
@@ -10522,7 +10525,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -10564,7 +10566,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -10644,7 +10645,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -10954,7 +10954,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -10996,7 +10995,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -11076,7 +11074,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -11291,8 +11288,11 @@
    "wrap_plated"
   ],
   "203178d76e23": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
   ]
@@ -11392,7 +11392,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -11434,7 +11433,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -11514,7 +11512,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -11729,16 +11726,22 @@
    "wrap_plated"
   ],
   "ab1365579849": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
    "sword_silver",
@@ -11859,7 +11862,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -11911,7 +11913,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -11996,7 +11997,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -12264,8 +12264,11 @@
  "hurt_bow": {
   "2b3ab81cf6d4": [
    "bow_short_dwarven",
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ],
   "a29acd541ab9": [
@@ -12387,7 +12390,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -12429,7 +12431,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -12504,7 +12505,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -12664,8 +12664,11 @@
  },
  "hurt_staff": {
   "537db983e46c": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ],
   "61c35fddce1a": [
@@ -12762,7 +12765,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -12804,7 +12806,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -12879,7 +12880,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -12973,8 +12973,11 @@
  },
  "idle": {
   "87e1f6bba91c": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
    "sword_silver",
@@ -13095,7 +13098,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -13147,7 +13149,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -13232,7 +13233,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -13612,7 +13612,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -13654,7 +13653,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -13729,7 +13727,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -13888,8 +13885,11 @@
   ],
   "ce2e2d8384a1": [
    "bow_short_dwarven",
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ]
  },
@@ -13988,7 +13988,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -14030,7 +14029,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -14105,7 +14103,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -14197,8 +14194,11 @@
    "wrap_plated"
   ],
   "8579bc792d24": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ]
  },
@@ -14369,7 +14369,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -14421,7 +14420,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -14515,7 +14513,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -14798,9 +14795,12 @@
    "wrap_plated"
   ],
   "d5223caf139a": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mace_dwarven_l",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
    "sword_silver",
@@ -14986,7 +14986,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -15028,7 +15027,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -15103,7 +15101,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -15330,8 +15327,11 @@
    "wrap_plated"
   ],
   "69c8e4d03a68": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
   ]
@@ -15441,7 +15441,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -15483,7 +15482,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -15568,7 +15566,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -15716,8 +15713,11 @@
    "wrap_plated"
   ],
   "a6cc1b050d80": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "shield_kite_steel",
    "sword_silver"
@@ -15725,8 +15725,11 @@
  },
  "parry": {
   "2de141161334": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sword_silver",
    "warhammer_orcish"
@@ -15846,7 +15849,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -15898,7 +15900,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -15983,7 +15984,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -16139,8 +16139,11 @@
  "parry_bow": {
   "b3c4e9347098": [
    "bow_short_dwarven",
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ],
   "e4f9708fad49": [
@@ -16262,7 +16265,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -16304,7 +16306,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -16379,7 +16380,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -16463,8 +16463,11 @@
  },
  "pistolready": {
   "1d545656b352": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ],
   "d7c339c87dec": [
@@ -16561,7 +16564,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -16603,7 +16605,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -16678,7 +16679,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -16839,8 +16839,11 @@
  },
  "pistolreload": {
   "6d0472c32d03": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ],
   "a15e4f0a9d69": [
@@ -16937,7 +16940,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -16979,7 +16981,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -17054,7 +17055,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -17308,7 +17308,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -17350,7 +17349,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -17425,7 +17423,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -17655,8 +17652,11 @@
    "wrap_plated"
   ],
   "c20c7171abef": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
   ]
@@ -17756,7 +17756,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -17798,7 +17797,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -17873,7 +17871,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -18032,15 +18029,21 @@
    "wrap_plated"
   ],
   "76f53b9b1836": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ]
  },
  "pistolwalk": {
   "35fb4c6f8696": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ],
   "6f6e6797252a": [
@@ -18137,7 +18140,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -18179,7 +18181,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -18254,7 +18255,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -18415,8 +18415,11 @@
  },
  "play_flute": {
   "038105065a7c": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ],
   "2ff3d22635b2": [
@@ -18513,7 +18516,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -18556,7 +18558,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -18631,7 +18632,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -18807,7 +18807,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -18849,7 +18848,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -18925,7 +18923,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -19006,8 +19003,11 @@
    "wrap_plated"
   ],
   "be984b07b23c": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ]
  },
@@ -19106,7 +19106,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -19148,7 +19147,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -19223,7 +19221,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -19305,8 +19302,11 @@
    "wrap_plated"
   ],
   "ef27fd77abbb": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ]
  },
@@ -19405,7 +19405,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -19447,7 +19446,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -19522,7 +19520,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -19604,8 +19601,11 @@
    "wrap_plated"
   ],
   "d6e9bcf6edb6": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ]
  },
@@ -19775,7 +19775,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -19827,7 +19826,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -19921,7 +19919,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -20247,9 +20244,12 @@
    "wrap_plated"
   ],
   "4bc9bdd78e84": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mace_dwarven_l",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
    "shield_kite_steel",
@@ -20262,8 +20262,11 @@
  },
  "shimmy": {
   "7b84cc294ea3": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
   ],
@@ -20361,7 +20364,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -20403,7 +20405,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -20478,7 +20479,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -20713,8 +20713,11 @@
  },
  "slash": {
   "0cbd10c22e0a": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "shield_kite_steel",
    "sword_silver"
@@ -20823,7 +20826,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -20865,7 +20867,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -20950,7 +20951,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -21256,7 +21256,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -21308,7 +21307,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -21393,7 +21391,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -21668,8 +21665,11 @@
    "wrap_plated"
   ],
   "c318dd7d1e8c": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
    "sword_silver",
@@ -21719,8 +21719,11 @@
  },
  "swing2h": {
   "89df409f8c6f": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sword_silver",
    "warhammer_orcish"
@@ -21840,7 +21843,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -21892,7 +21894,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -21977,7 +21978,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -22132,8 +22132,11 @@
  },
  "thrust": {
   "88277e6e9dec": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sword_silver",
    "warhammer_orcish"
@@ -22253,7 +22256,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -22305,7 +22307,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -22390,7 +22391,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -22551,9 +22551,12 @@
  },
  "twinguard": {
   "6af05c73da28": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mace_dwarven_l",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sword_silver"
   ],
@@ -22671,7 +22674,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -22713,7 +22715,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -22807,7 +22808,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -22950,9 +22950,12 @@
  },
  "twinmarch": {
   "45ef831691d3": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mace_dwarven_l",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sword_silver"
   ],
@@ -23070,7 +23073,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -23112,7 +23114,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -23206,7 +23207,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -23349,9 +23349,12 @@
  },
  "twinslash": {
   "2b811a952727": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mace_dwarven_l",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sword_silver"
   ],
@@ -23469,7 +23472,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -23511,7 +23513,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -23605,7 +23606,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -23748,8 +23748,11 @@
  },
  "vault": {
   "29441398ea80": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
   ],
@@ -23847,7 +23850,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -23889,7 +23891,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -23964,7 +23965,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -24193,8 +24193,11 @@
  },
  "walk": {
   "609d37c2adb9": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric",
    "sword_silver",
@@ -24315,7 +24318,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -24367,7 +24369,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -24452,7 +24453,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -24715,8 +24715,11 @@
  "walk_bow": {
   "a3f4fbd6d31d": [
    "bow_short_dwarven",
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ],
   "ff0ce5f749a3": [
@@ -24838,7 +24841,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -24880,7 +24882,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -24955,7 +24956,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -25115,8 +25115,11 @@
  },
  "walk_staff": {
   "3fd93f1d2e62": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ],
   "63302d6fd213": [
@@ -25213,7 +25216,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -25255,7 +25257,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -25330,7 +25331,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -25424,8 +25424,11 @@
  },
  "warcry": {
   "0ab63d1e110b": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sword_silver",
    "warhammer_orcish"
@@ -25545,7 +25548,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -25597,7 +25599,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -25682,7 +25683,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -25955,7 +25955,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -25997,7 +25996,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -26072,7 +26070,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",
@@ -26155,15 +26152,21 @@
   ],
   "b763902ca1ec": [
    "bow_short_dwarven",
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "face_iron",
+   "gauntlets_thieves",
    "hair_shoulder_plated",
    "mage_belt",
+   "pauldrons_brotherhood",
    "priestess_robes_plated",
    "sheath_bow_long_daedric"
   ],
@@ -26267,7 +26270,6 @@
    "face_hooded",
    "face_hooded_argonian",
    "face_hooded_khajiit",
-   "face_iron",
    "face_khajiit",
    "face_knights",
    "face_leather",
@@ -26309,7 +26311,6 @@
    "gauntlets_orcish",
    "gauntlets_silver",
    "gauntlets_steel",
-   "gauntlets_thieves",
    "greaves_adamantium",
    "greaves_brotherhood",
    "greaves_chain",
@@ -26384,7 +26385,6 @@
    "open_tunic",
    "pauldrons",
    "pauldrons_adamantium",
-   "pauldrons_brotherhood",
    "pauldrons_daedric",
    "pauldrons_dwarven",
    "pauldrons_ebony",

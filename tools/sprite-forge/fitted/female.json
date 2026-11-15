@@ -25181,7 +25181,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -25533,6 +25532,7 @@
   "e61815c64dc6": [
    "bodice",
    "bow_long_dwarven",
+   "casual_cloak_hooded_drape",
    "sheath_dagger_daedric",
    "slung_shield_buckler_iron",
    "slung_shield_tower_ebony"
@@ -25540,7 +25540,8 @@
  },
  "walk_staff": {
   "6474815df1d7": [
-   "bodice"
+   "bodice",
+   "casual_cloak_hooded_drape"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25572,7 +25573,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -25895,7 +25895,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -26269,13 +26268,15 @@
   ],
   "cc97d6d9a937": [
    "bodice",
+   "casual_cloak_hooded_drape",
    "flail_elven"
   ]
  },
  "warcry_bow": {
   "37e1f3f5a870": [
    "bodice",
-   "bow_long_dwarven"
+   "bow_long_dwarven",
+   "casual_cloak_hooded_drape"
   ],
   "e03bfbaabf09": [
    "anticlere_surcoat",
@@ -26326,7 +26327,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -26634,7 +26634,6 @@
    "brassiere",
    "breeches",
    "casual_cloak_drape",
-   "casual_cloak_hooded_drape",
    "casual_cloak_hooded_plated",
    "casual_cloak_hooded_plated_skirted",
    "casual_cloak_hooded_skirted",
@@ -27029,6 +27028,7 @@
   ],
   "f8e80bbf79ef": [
    "bodice",
+   "casual_cloak_hooded_drape",
    "sheath_bow_long_orcish",
    "sheath_dagger_daedric",
    "slung_shield_buckler_iron",
