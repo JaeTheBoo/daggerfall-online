@@ -123,6 +123,14 @@ a conversation, a Not Guilty plea once a court, and a front door's lock Lockpick
 picks. A door must be one the game's files hold in that street (`game-server/src/frontDoors.js`). The person, the
 conversation and the court are the page's word, as a `sneak` frame's foe is: talk and a plea count once a mark.
 
+**A held foe's meeting.** A held foe's brain is its page's, so only the page sees it first detect the player. Under
+`skills:server` the page sends a `deed` `tg` naming the foe and rolls nothing itself (`src/systems/tongueDoor.js`).
+The game server rolls the foe's language check on its own dice and the record's skill, once a body and character, as
+it rolls a meeting with its own foes (`heldTongue`, `seatSenses.js heldMeet`). A foe talked down stands calm on the
+server too, so its swing clock stops. The answer carries the roll, and the page shows it: the foe calmed and the HUD's
+line, or nothing. A meeting told again, of a foe out of a foe's sight (about 110 m), of a foe the server senses itself
+(a dungeon's layout foe), or of no foe, is no roll. Under the five the page rolls as before.
+
 **Thefts the stock judges.** Under `skills:server` a theft at a counter or from a stranger's cupboard goes to the
 home as a `steal` frame (`src/net/realm/theftLaw.js`, `server/src/homeTheft.js`). The stock judges it on the
 character's own copy of each list (`game-server/src/stockTheft.js`), with the shop's quality that day and the saved

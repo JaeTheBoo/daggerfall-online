@@ -1,0 +1,77 @@
+[
+  {
+    "name": "LV-tongue-door-shut",
+    "file": "src/systems/tongueDoor.js",
+    "old": "  if (!heldOf || !serverCounts(lang) || !deedServed()) return false;",
+    "new": "  return false;",
+    "tests": [
+      "test/systems/tonguedoor.test.js"
+    ]
+  },
+  {
+    "name": "LV-tongue-door-five",
+    "file": "src/systems/tongueDoor.js",
+    "old": "  if (!heldOf || !serverCounts(lang) || !deedServed()) return false;",
+    "new": "  if (!heldOf || !deedServed()) return false;",
+    "tests": [
+      "test/systems/tonguedoor.test.js"
+    ]
+  },
+  {
+    "name": "LV-tongue-calm-unshown",
+    "file": "src/scenes/hostCombat.js",
+    "old": "    if (!calmed) return;\n    ai.isHostile = false;",
+    "new": "    if (!calmed) return;",
+    "tests": [
+      "test/systems/tonguedoor.test.js"
+    ]
+  },
+  {
+    "name": "LV-tongue-reach",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "  if (!(far <= TONGUE_REACH_M)) return declined(seat, 'a meeting with a foe out of its sight');",
+    "new": "",
+    "tests": [
+      "test/systems/tonguedoor.test.js"
+    ]
+  },
+  {
+    "name": "LV-tongue-led",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "  if (!f.led) return declined(seat, 'a meeting with a foe the server senses itself');",
+    "new": "",
+    "tests": [
+      "test/systems/tonguedoor.test.js",
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-tongue-once",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  if (f.met?.has(keyOf(seat))) return false;",
+    "new": "",
+    "tests": [
+      "test/systems/tonguedoor.test.js",
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-tongue-kind",
+    "file": "src/net/gsDeedLaw.js",
+    "old": "export const DEED_KINDS = Object.freeze(['pp', 'tk', 'pl', 'dr', 'tg']);",
+    "new": "export const DEED_KINDS = Object.freeze(['pp', 'tk', 'pl', 'dr']);",
+    "tests": [
+      "test/systems/tonguedoor.test.js",
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-tongue-answer-roll",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "    seat.send?.({ t: 'deed', k: 'tg', q: d.q, ok: r?.calmed ? 1 : 0, ...(r ? { s: r.lang } : { no: 1 }) });",
+    "new": "    seat.send?.({ t: 'deed', k: 'tg', q: d.q, ok: 0, no: 1 });",
+    "tests": [
+      "test/tooling/playtour_levels.test.js"
+    ]
+  }
+]

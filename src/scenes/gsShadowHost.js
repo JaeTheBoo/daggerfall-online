@@ -31,6 +31,7 @@ import { playerEntity, setStaffListener, staffPowers } from '../characters/playe
 import { askCheckpoint } from '../systems/online/onlineCheckpointClock.js';
 import { setPracticeFree, setPracticeRoom } from '../systems/practiceDoor.js';
 import { setDeedDoor, deedHeard, tellDeed } from '../systems/deedDoor.js';
+import { setTongueHeld } from '../systems/tongueDoor.js';
 import { BUILD_TAG } from '../buildTag.js';
 import { CLOSE_OLD_PAGE } from '../net/pageBuild.js';
 import { pageOutdated } from '../ui/updateScreen.js';
@@ -191,6 +192,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   });
   // a pocket, a question's tone, a plea and a front door go up where the server runs the room (seatDeeds.js)
   setDeedDoor({ live: () => open && foes.live, send });
+  // a held foe's first meeting with the player is the server's language roll where the home holds every skill
+  setTongueHeld((ai) => led.door.ofAi(ai));
   onLockOpened(({ key, snaps }) => String(key).startsWith('front:') && tellDeed({ k: 'dr', m: deedMarkOf(String(key).slice(6)), sn: Math.max(0, Math.trunc(Number(snaps)) || 0) }));
 
   /** Door and platform records up to the server, as many frames as they need. */

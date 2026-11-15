@@ -62,18 +62,33 @@ export function senseSeat(room, f, body, minute, nowMs) {
  * joins again rolls no second time; a risen foe is a new body and meets the seat anew.
  */
 function meet(/** @type {any} */ room, /** @type {any} */ f, /** @type {any} */ seat, /** @type {number} */ nowMs) {
+  const r = meetRoll(room, f, seat, nowMs);
+  if (r?.calmed) seat.send?.({ t: 'calm', i: f.i, m: f.t, s: r.lang, ...(f.enc ? { xs: 1 } : {}) });
+}
+
+/** The meeting's language roll and its uses (meet, above): `{ calmed, lang }`, or null for a foe with no tongue. */
+function meetRoll(/** @type {any} */ room, /** @type {any} */ f, /** @type {any} */ seat, /** @type {number} */ nowMs) {
   (f.met ??= new Set()).add(keyOf(seat));
-  if (f.entity.pacifyImmune) return;
+  if (f.entity.pacifyImmune) return null;
   const lang = enemyLanguageSkill(f.entity);
-  if (lang === -1) return;
+  if (lang === -1) return null;
   const comprehend = room.spells?.tongueChance?.(seat, nowMs) ?? 0;
   const calmed = calculateEnemyPacification(reader(seat), lang, seat.shadow?.sheathed === true, room.rolls(), comprehend);
-  if (calmed) {
-    f.ai.isHostile = false;
-    seat.send?.({ t: 'calm', i: f.i, m: f.t, s: lang, ...(f.enc ? { xs: 1 } : {}) });
-  }
+  if (calmed) f.ai.isHostile = false;
   const n = tongueUses(calmed, lang);
   if (n) tallyUse(seat, lang, n, false, nowMs);
+  return { calmed, lang };
+}
+
+/**
+ * A held foe's first contact with the seat, which its page saw (the `tg` deed): a held foe's brain is its page's, so
+ * only the page knows when it detected the seat. The roll and its uses are the server's, once for that body and
+ * character, as meet's. Answers `{ calmed, lang }`, null for a foe with no tongue, or false for one met before.
+ * @param {any} room the room's foes (foes.js), whose dice roll it @param {any} f @param {any} seat @param {number} nowMs
+ */
+export function heldMeet(room, f, seat, nowMs) {
+  if (f.met?.has(keyOf(seat))) return false;
+  return meetRoll(room, f, seat, nowMs);
 }
 
 /**
