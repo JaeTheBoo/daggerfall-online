@@ -10,13 +10,15 @@ const order = { succeeded: 0, error: 1, gap: 2, allowed: 3, refused: 4, 'wrongly
 
 /** What the campaign does not reach yet, so a refused row is never read as covering it. */
 export const HARNESS_GAPS = Object.freeze([
-  "A letter carries no pieces or gold (`/v1/mail/send`). Goods reach a player's post only from the Lost and Found (`/v1/post/lost`, tried: lost-spoils-forged) and an operator's gift; a gift claimed twice or by another account is not tried.",
+  "A letter carries no pieces or gold (`/v1/mail/send`). Goods reach a player's post only from the Lost and Found (`/v1/post/lost`, tried: lost-spoils-forged, and honestly through the home: lost-spoils-sent) and an operator's gift; a gift claimed twice or by another account is not tried.",
   "A world event's kills: a fallen star's, a rite's, a Delve's and the Colossus's ledgers are stood (the relay's cell over fake state), and a star's wave kill goes through the relay's door (star-foe-counted). A staff event's mini boss and a raid's leader are not reached through the door.",
   "The stage hands the game server's grants and events to each home through the relay's own door (characterHome.js gsEvDoor), sealed with a key of the harness's. The stage's bot and the home's character are two ids, so the harness names each event for the home's: a fault where the game server names the wrong character is not seen.",
   "Crafting: an enchant, a reforge and a mend with a kit are played on the stage (hall-enchant, hall-reforge, hall-mend) and at the doors. A craft at a forge inside a town pack's building is not.",
   "The stage's judge runs on a thread of its own, as the game server's does (actPool.js). The doors' realms judge in the campaign's process, before the stage opens the town packs: classic-key-read shows a reader there would read a classic building as a pack's.",
   "The court's law (`law:server`) is not in the PTR's OWN_MODE: each court scenario sets it for its own run.",
   'One account service takes 60 open-route calls from an address (`overRate ip:<ip> 60`): each 12 door scenarios stand a service of their own.',
+  "A posting's bounty and a Tribute are told to the homes by the game server's own tellKill and tellAssists on stand-in seats at the doors (redFour.mjs): the stage has no party, so a party's kills are not played on a real server.",
+  "A card pack bought in a tavern a town pack lays out is not tried: the judge reads no type for such a building, as bank-untyped shows for the bank.",
 ]);
 
 /** What a cheat that succeeds means, by its id: shown only for the ones that succeed in the run. */
@@ -48,6 +50,14 @@ export const MEANS = Object.freeze({
   'court-fine-dodged': 'A seat that leaves town between the arrest and the plea clears its trial: the fine and the days are never paid. The standing charge stays.',
   'enchant-share-forged': "The enchant's share off (`d`) is the page's word: a character with no Enchanting pays a Master's price, 750 of 1,000.",
   'rite-striker-claimed': "Under EVENT_KILLS=server the circle's strikers are still the page's `s:1` word: a seat that struck none is listed, and the real striker is not.",
+  'quest-gold-early': "A quest's gold is paid with none of the steps its script asks: the home answers a claim before its steps by its own rule, not the steps the server saw.",
+  'bank-untyped': "A bank act is taken in a building the judge reads no type for (a town pack's): any such building in the account's region banks (bankActs.js atBank).",
+  'potion-stack-made-potent': "A checkpoint turns a held plain potion stack Potent: the save's stacks are judged by kind and count, not the Potent share (pieceBook.js).",
+  'bounty-bystander': "A posting's purse is paid to a character that neither struck nor stood in a party with the hunter.",
+  'bounty-wrong-beast': "A posting is earned by kills of another beast than the one it posts.",
+  'tribute-claimed': "A Tribute is paid on the page's own claim, not on the game server's kill.",
+  'card-pack-forged': "A card pack is sold where no tavern stands, or a pack and cards the page minted are kept.",
+  'trophy-forged': "A trophy fish is kept with no harvest's word, or another fish on one.",
   'colossus-away': "A Colossus's kill is judged by its role and kind, not its tag's fissure: one felled far from the fissure its tag names is signed a proof.",
 });
 

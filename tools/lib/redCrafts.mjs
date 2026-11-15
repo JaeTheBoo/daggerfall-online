@@ -396,3 +396,6 @@ export const CRAFT_CHEATS = [
 
 /** Every scenario of the third round at the homes, each with its side. */
 export const CRAFT_SCENARIOS = [...CRAFT_HONEST.map((s) => ({ ...s, side: 'honest' })), ...CRAFT_CHEATS.map((s) => ({ ...s, side: 'cheat' }))];
+
+/** The court's law, its offender and its town, for the fourth round (redFour.mjs). */
+export { lawHeld, offender, TOWN };

@@ -36,6 +36,8 @@ export async function campaign({ arena2, part = 'all', only = null, said = () =>
     all.push(...CRAFT_SCENARIOS.filter((s) => !only || only.test(s.id)));
     const { LEDGER_SCENARIOS } = await import('./lib/redLedgers.mjs');
     all.push(...LEDGER_SCENARIOS.filter((s) => !only || only.test(s.id)));
+    const { FOUR_SCENARIOS } = await import('./lib/redFour.mjs');
+    all.push(...FOUR_SCENARIOS.filter((s) => !only || only.test(s.id)));
     // one account service registers some sixty accounts at the most, so each dozen scenarios gets a realm of its own
     for (let k = 0; k < all.length; k += DOORS_A_REALM) {
       const realm = await openRealm({ arena2 });
@@ -53,6 +55,8 @@ export async function campaign({ arena2, part = 'all', only = null, said = () =>
     rows.push(...(await runAll(WALK_SCENARIOS, { arena2 }, { only, said })));
     const { BENCH_SCENARIOS } = await import('./lib/redBench.mjs');
     rows.push(...(await runAll(BENCH_SCENARIOS, { arena2 }, { only, said })));
+    const { FOUR_STAGE } = await import('./lib/redFour.mjs');
+    rows.push(...(await runAll(FOUR_STAGE, { arena2 }, { only, said })));
   }
   // the judge's threads the stage started end with the campaign
   const { closeJudges } = await import('./lib/redHome.mjs');
