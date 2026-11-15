@@ -14462,7 +14462,10 @@
   "dbfe10da5e71": []
  },
  "jump": {
-  "30c6916ff8c9": [],
+  "30c6916ff8c9": [
+   "sheath_bow_long_dwarven",
+   "sheath_dagger_steel"
+  ],
   "c4804f800aa5": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -14803,7 +14806,6 @@
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
-   "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
@@ -14869,7 +14871,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
@@ -15123,7 +15124,10 @@
   "138b8d4a9a80": []
  },
  "mantle": {
-  "550cfaf8ba65": [],
+  "550cfaf8ba65": [
+   "sheath_bow_long_dwarven",
+   "sheath_dagger_steel"
+  ],
   "a803ad28321b": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -15391,7 +15395,6 @@
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
-   "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
@@ -15457,7 +15460,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
@@ -17475,7 +17477,10 @@
   "fe5ddaddaca8": []
  },
  "pistolrun": {
-  "bb446894e200": [],
+  "bb446894e200": [
+   "sheath_bow_long_dwarven",
+   "sheath_dagger_steel"
+  ],
   "c8cb06555b83": [
    "anticlere_surcoat",
    "anticlere_surcoat_drape",
@@ -17746,7 +17751,6 @@
    "sheath_axe",
    "sheath_bow_long_adamantium",
    "sheath_bow_long_daedric",
-   "sheath_bow_long_dwarven",
    "sheath_bow_long_ebony",
    "sheath_bow_long_elven",
    "sheath_bow_long_iron",
@@ -17812,7 +17816,6 @@
    "sheath_dagger_orcish_l",
    "sheath_dagger_silver",
    "sheath_dagger_silver_l",
-   "sheath_dagger_steel",
    "sheath_dagger_steel_l",
    "sheath_greatsword",
    "sheath_pistolet",
