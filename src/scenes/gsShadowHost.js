@@ -37,6 +37,7 @@ import { pageOutdated } from '../ui/updateScreen.js';
 import { deedMarkOf } from '../net/gsDeedLaw.js';
 import { setGsPullSay } from './gsStaffPull.js';
 import { createMarkTell } from './gsMarkTell.js';
+import { createGsRenownUp } from '../net/gsRenownUp.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
@@ -166,6 +167,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
   setGsPullSay(send);
   // a Recall's anchor laid in a dungeon is told on it too, so the Recall back is a cause the server knows
   const marks = createMarkTell({ entity, motor });
+  // a Renown level signed while the player stands in the room goes up on it too, so its seat stands at it (gsRenownUp.js)
+  const renownUp = createGsRenownUp();
   const foes = createGsFoesHost(session, modes, { send, log });
   const files = createGsFileCheck({ send, log });
   // a batch sent free is never stepped, so the server counts none of its motion and the page counts it
@@ -280,6 +283,7 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
           loot.welcome(frame.loot, frame.lb === 1);
           vitals.welcome(frame.foes === true && frame.vt === 1);
           magic.welcome();
+          renownUp.welcome();
           bodyAt = null;
           led.welcome(frame.foes === true, room);
           wear.welcome();
@@ -375,6 +379,8 @@ export function createGsShadowHost(motor, session, modes = null, { mint = () => 
     if (room !== wsRoom && now() >= retryAt) connect(room);
     if (open) renewId();
     if (open) passAsk.pump(passOf(wsRoom));
+    // before the report, which may show what the layer moved
+    if (open) renownUp.pump(session()?.heldRenown?.() ?? null, send);
     if (open) vitals.pump(now());
     if (open) led.pump(now());
     if (open) wear.pump();

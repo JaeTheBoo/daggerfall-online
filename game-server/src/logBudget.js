@@ -7,7 +7,7 @@
  * The start of each line that says something threw. Each begins as only its own code begins a line: a name or a room
  * key a player chose comes later in it, so no player's word makes a line pass.
  */
-export const FAULT_LINE = /^(?:room: \S+ (?:threw in its step|kept nothing, its drop threw)|frame: \d+ threw, |tick: the \w+ threw: |loot: \S+ threw in |flights: a flight's step threw|(?:hello|join|frame|leave|lag|reread|pupil|entry|promise): .* threw \(\d+ since it last said\): )/;
+export const FAULT_LINE = /^(?:room: \S+ (?:threw in its step|kept nothing, its drop threw)|frame: \d+ threw, |tick: the \w+ threw: |loot: \S+ threw in |flights: a flight's step threw|(?:hello|join|frame|leave|lag|reread|pupil|word|entry|promise): .* threw \(\d+ since it last said\): )/;
 
 /**
  * A log that hands `say` at most `perS` lines a second of `clock`, and every fault line besides. `dropped()` answers
