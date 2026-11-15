@@ -234,7 +234,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -399,6 +398,7 @@
   "cb53813e096b": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_silver"
   ]
@@ -617,7 +617,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -709,6 +708,7 @@
   "8475f7f25435": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "staff_silver"
   ]
  },
@@ -716,6 +716,7 @@
   "e61effc2884e": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "sword_orcish"
   ],
@@ -952,7 +953,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -1361,7 +1361,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -1509,6 +1508,7 @@
   "a5001c3ffbd0": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "shield_round_orcish",
    "sword_orcish"
   ]
@@ -1517,6 +1517,7 @@
   "4b0e95192224": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_silver"
   ],
@@ -1760,7 +1761,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -1906,6 +1906,7 @@
   "45b69af8335c": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l"
   ],
   "f58e4a2583ed": [
@@ -2121,7 +2122,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -2234,6 +2234,7 @@
   "57a236e1cfc3": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -2452,7 +2453,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -2684,6 +2684,7 @@
   "09ac727a4bf1": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l"
   ],
   "ef9403cf45c8": [
@@ -2899,7 +2900,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -3222,7 +3222,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -3333,6 +3332,7 @@
   "885aa121e547": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l"
   ]
  },
@@ -3340,6 +3340,7 @@
   "4ca54fa9870f": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "staff_silver",
    "sword_orcish"
@@ -3598,7 +3599,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -3989,7 +3989,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -4071,7 +4070,8 @@
   ],
   "8489418765b8": [
    "casual_cloak_hooded_skirted",
-   "loin_panels"
+   "loin_panels",
+   "pauldrons_dwarven"
   ]
  },
  "carry": {
@@ -4119,6 +4119,7 @@
   "29446f8315d4": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -4337,7 +4338,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -4859,7 +4859,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -5012,6 +5011,7 @@
   "c12ecafe74cc": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "staff_silver",
    "sword_orcish"
@@ -5231,7 +5231,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -5456,6 +5455,7 @@
   "d11249bc916c": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -5740,7 +5740,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -6021,6 +6020,7 @@
   "5088905a12a6": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -6033,6 +6033,7 @@
   "904ebb38b668": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -6314,7 +6315,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -6914,7 +6914,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -7230,6 +7229,7 @@
   "cf86871f0b4a": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -7284,6 +7284,7 @@
   "9ef7a7f312f0": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -7572,7 +7573,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -8160,7 +8160,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -8309,6 +8308,7 @@
   "af84c8638649": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "shield_round_orcish",
    "sword_orcish"
   ]
@@ -8316,7 +8316,8 @@
  "gunready": {
   "21f1433630e6": [
    "casual_cloak_hooded_skirted",
-   "loin_panels"
+   "loin_panels",
+   "pauldrons_dwarven"
   ],
   "515a39e48d95": [
    "anticlere_surcoat",
@@ -8531,7 +8532,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -8616,7 +8616,8 @@
  "gunreload": {
   "20c6b6b4d6f8": [
    "casual_cloak_hooded_skirted",
-   "loin_panels"
+   "loin_panels",
+   "pauldrons_dwarven"
   ],
   "6c15aa280ea9": [
    "anticlere_surcoat",
@@ -8831,7 +8832,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -9127,7 +9127,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -9330,6 +9329,7 @@
   "f60ba0107871": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_elven",
    "slung_shield_buckler_silver"
@@ -9549,7 +9549,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -9632,7 +9631,8 @@
   ],
   "72d1b26b5cd3": [
    "casual_cloak_hooded_skirted",
-   "loin_panels"
+   "loin_panels",
+   "pauldrons_dwarven"
   ]
  },
  "gunwalk": {
@@ -9849,7 +9849,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -9932,13 +9931,15 @@
   ],
   "582e054ad6dc": [
    "casual_cloak_hooded_skirted",
-   "loin_panels"
+   "loin_panels",
+   "pauldrons_dwarven"
   ]
  },
  "hang": {
   "0a596047685f": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -10157,7 +10158,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -10425,6 +10425,7 @@
   "312691a9d61e": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -10648,7 +10649,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -11078,7 +11078,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -11291,6 +11290,7 @@
   "203178d76e23": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -11516,7 +11516,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -11729,6 +11728,7 @@
   "ab1365579849": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -11739,6 +11739,7 @@
   "980b5b2ee452": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -11999,7 +12000,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -12265,6 +12265,7 @@
   "2b3ab81cf6d4": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
    "slung_shield_buckler_silver"
@@ -12508,7 +12509,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -12666,6 +12666,7 @@
   "537db983e46c": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "staff_silver"
   ],
   "61c35fddce1a": [
@@ -12881,7 +12882,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -12975,6 +12975,7 @@
   "87e1f6bba91c": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -13235,7 +13236,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -13732,7 +13732,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -13888,6 +13887,7 @@
   "ce2e2d8384a1": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
    "slung_shield_buckler_silver"
@@ -14107,7 +14107,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -14199,6 +14198,7 @@
   "8579bc792d24": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "staff_silver"
   ]
  },
@@ -14519,7 +14519,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -14800,6 +14799,7 @@
   "d5223caf139a": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -15106,7 +15106,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -15331,6 +15330,7 @@
   "69c8e4d03a68": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -15571,7 +15571,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -15720,6 +15719,7 @@
   "a6cc1b050d80": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "shield_round_orcish",
    "sword_orcish"
   ]
@@ -15728,6 +15728,7 @@
   "2de141161334": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "staff_silver",
    "sword_orcish"
@@ -15986,7 +15987,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -16140,7 +16140,8 @@
  "parry_bow": {
   "b3c4e9347098": [
    "casual_cloak_hooded_skirted",
-   "loin_panels"
+   "loin_panels",
+   "pauldrons_dwarven"
   ],
   "e4f9708fad49": [
    "anticlere_surcoat",
@@ -16381,7 +16382,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -16466,6 +16466,7 @@
   "1d545656b352": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_silver"
   ],
@@ -16682,7 +16683,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -16842,6 +16842,7 @@
   "6d0472c32d03": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_silver"
   ],
@@ -17058,7 +17059,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -17428,7 +17428,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -17656,6 +17655,7 @@
   "c20c7171abef": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -17876,7 +17876,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -18034,6 +18033,7 @@
   "76f53b9b1836": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_silver"
   ]
@@ -18042,6 +18042,7 @@
   "35fb4c6f8696": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "slung_shield_buckler_silver"
   ],
@@ -18258,7 +18259,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -18417,7 +18417,8 @@
  "play_flute": {
   "038105065a7c": [
    "casual_cloak_hooded_skirted",
-   "loin_panels"
+   "loin_panels",
+   "pauldrons_dwarven"
   ],
   "2ff3d22635b2": [
    "anticlere_surcoat",
@@ -18633,7 +18634,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -18928,7 +18928,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -19009,7 +19008,8 @@
   ],
   "be984b07b23c": [
    "casual_cloak_hooded_skirted",
-   "loin_panels"
+   "loin_panels",
+   "pauldrons_dwarven"
   ]
  },
  "play_recorder": {
@@ -19226,7 +19226,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -19308,7 +19307,8 @@
   ],
   "ef27fd77abbb": [
    "casual_cloak_hooded_skirted",
-   "loin_panels"
+   "loin_panels",
+   "pauldrons_dwarven"
   ]
  },
  "play_tambourine": {
@@ -19525,7 +19525,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -19607,7 +19606,8 @@
   ],
   "d6e9bcf6edb6": [
    "casual_cloak_hooded_skirted",
-   "loin_panels"
+   "loin_panels",
+   "pauldrons_dwarven"
   ]
  },
  "pray": {
@@ -19925,7 +19925,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -20249,6 +20248,7 @@
   "4bc9bdd78e84": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -20265,6 +20265,7 @@
   "7b84cc294ea3": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -20483,7 +20484,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -20716,6 +20716,7 @@
   "0cbd10c22e0a": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "shield_round_orcish",
    "sword_orcish"
   ],
@@ -20952,7 +20953,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -21396,7 +21396,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -21669,6 +21668,7 @@
   "c318dd7d1e8c": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -21722,6 +21722,7 @@
   "89df409f8c6f": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "staff_silver",
    "sword_orcish"
@@ -21980,7 +21981,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -22135,6 +22135,7 @@
   "88277e6e9dec": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "staff_silver",
    "sword_orcish"
@@ -22393,7 +22394,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -22554,6 +22554,7 @@
   "6af05c73da28": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "sword_orcish"
   ],
@@ -22810,7 +22811,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -22953,6 +22953,7 @@
   "45ef831691d3": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "sword_orcish"
   ],
@@ -23209,7 +23210,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -23352,6 +23352,7 @@
   "2b811a952727": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "sword_orcish"
   ],
@@ -23608,7 +23609,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -23751,6 +23751,7 @@
   "29441398ea80": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -23969,7 +23970,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -24196,6 +24196,7 @@
   "609d37c2adb9": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
@@ -24456,7 +24457,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -24717,6 +24717,7 @@
   "a3f4fbd6d31d": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_elven",
    "slung_shield_buckler_silver"
@@ -24960,7 +24961,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -25118,6 +25118,7 @@
   "3fd93f1d2e62": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "staff_silver"
   ],
   "63302d6fd213": [
@@ -25333,7 +25334,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -25427,6 +25427,7 @@
   "0ab63d1e110b": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_dagger_adamantium_l",
    "staff_silver",
    "sword_orcish"
@@ -25685,7 +25686,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -26076,7 +26076,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
@@ -26158,13 +26157,15 @@
   ],
   "b763902ca1ec": [
    "casual_cloak_hooded_skirted",
-   "loin_panels"
+   "loin_panels",
+   "pauldrons_dwarven"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
    "casual_cloak_hooded_skirted",
    "loin_panels",
+   "pauldrons_dwarven",
    "sheath_bow_short_mithril",
    "sheath_dagger_elven",
    "slung_shield_buckler_silver"
@@ -26388,7 +26389,6 @@
    "pauldrons_adamantium",
    "pauldrons_brotherhood",
    "pauldrons_daedric",
-   "pauldrons_dwarven",
    "pauldrons_ebony",
    "pauldrons_elven",
    "pauldrons_fighters",
