@@ -361,6 +361,8 @@
     "file": "game-server/src/pastTheBayLairs.js",
     "old": "if (loc?.exterior?.exteriorData) rows.push(loc);",
     "new": "if (loc) rows.push(loc);",
-    "tests": ["test/server/gameserver_lairs.test.js"]
+    "tests": ["test/server/gameserver_lairs.test.js"],
+    "equivalent": true,
+    "why": "Both readers of these rows, countryTemplates and lairTemplates, keep only a row with an exterior themselves, so a row without one changes no template, count or pool. The filter is kept because it is the world host's own rule for its rows, and a later reader of them may not filter."
   }
 ]
