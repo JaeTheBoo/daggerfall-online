@@ -5312,11 +5312,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -5407,7 +5405,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -5459,7 +5456,10 @@
   ],
   "d11249bc916c": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ]
  },
  "crouch": {
@@ -5723,7 +5723,6 @@
    "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
-   "mace_steel",
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
@@ -5833,11 +5832,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -5928,7 +5925,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -6026,13 +6022,21 @@
   ],
   "5088905a12a6": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "mace_steel",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ]
  },
  "crouch_walk": {
   "904ebb38b668": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "mace_steel",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ],
   "dc5e78406fe3": [
    "anticlere_surcoat",
@@ -6291,7 +6295,6 @@
    "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
-   "mace_steel",
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
@@ -6401,11 +6404,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -6496,7 +6497,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -6898,7 +6898,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -7010,11 +7009,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -7080,7 +7077,6 @@
    "shield_kite_ebony",
    "shield_kite_elven",
    "shield_kite_iron",
-   "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
    "shield_kite_silver",
@@ -7149,7 +7145,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -7236,7 +7231,12 @@
   ],
   "cf86871f0b4a": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "mace_steel",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "shield_kite_mithril",
+   "slung_shield_round_mithril"
   ]
  },
  "drink": {
@@ -7283,7 +7283,12 @@
  "fallen": {
   "9ef7a7f312f0": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "mace_steel",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "shield_kite_mithril",
+   "slung_shield_round_mithril"
   ],
   "a805fe4435e4": [
    "anticlere_surcoat",
@@ -7549,7 +7554,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -7661,11 +7665,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -7731,7 +7733,6 @@
    "shield_kite_ebony",
    "shield_kite_elven",
    "shield_kite_iron",
-   "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
    "shield_kite_silver",
@@ -7800,7 +7801,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -8144,7 +8144,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -8220,7 +8219,6 @@
    "shield_kite_ebony",
    "shield_kite_elven",
    "shield_kite_iron",
-   "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
    "shield_kite_silver",
@@ -8310,7 +8308,9 @@
   ],
   "af84c8638649": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "mace_steel",
+   "shield_kite_mithril"
   ]
  },
  "gunready": {
@@ -9196,11 +9196,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -9278,7 +9276,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -9332,7 +9329,10 @@
   ],
   "f60ba0107871": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ]
  },
  "gunshot": {
@@ -9938,7 +9938,10 @@
  "hang": {
   "0a596047685f": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ],
   "e9e9b4cd5faa": [
    "anticlere_surcoat",
@@ -10234,11 +10237,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -10329,7 +10330,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -10424,7 +10424,10 @@
  "horsegallop": {
   "312691a9d61e": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ],
   "634ab4339d1b": [
    "anticlere_surcoat",
@@ -10713,11 +10716,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -10808,7 +10809,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -11147,11 +11147,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -11242,7 +11240,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -11294,7 +11291,10 @@
   ],
   "203178d76e23": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ]
  },
  "horsewalk": {
@@ -11585,11 +11585,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -11680,7 +11678,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -11732,13 +11729,20 @@
   ],
   "ab1365579849": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ]
  },
  "hurt": {
   "980b5b2ee452": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "mace_steel",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ],
   "9af2daff6bd5": [
    "anticlere_surcoat",
@@ -11978,7 +11982,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -12090,11 +12093,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -12185,7 +12186,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -12264,7 +12264,9 @@
  "hurt_bow": {
   "2b3ab81cf6d4": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ],
   "a29acd541ab9": [
    "anticlere_surcoat",
@@ -12541,7 +12543,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -12610,7 +12611,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -12974,7 +12974,11 @@
  "idle": {
   "87e1f6bba91c": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "mace_steel",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ],
   "e81f46247c88": [
    "anticlere_surcoat",
@@ -13214,7 +13218,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -13324,11 +13327,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -13419,7 +13420,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -13768,7 +13768,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium",
    "sheath_dagger_adamantium_l",
@@ -13837,7 +13836,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -13890,7 +13888,9 @@
   ],
   "ce2e2d8384a1": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ]
  },
  "idle_staff": {
@@ -14501,7 +14501,6 @@
    "mace_orcish_l",
    "mace_silver",
    "mace_silver_l",
-   "mace_steel",
    "mace_steel_l",
    "mage_belt",
    "mage_gloves",
@@ -14611,11 +14610,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -14706,7 +14703,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -14804,7 +14800,11 @@
   ],
   "d5223caf139a": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "mace_steel",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ]
  },
  "kneel": {
@@ -15186,11 +15186,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -15281,7 +15279,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -15333,7 +15330,10 @@
   ],
   "69c8e4d03a68": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ]
  },
  "march": {
@@ -15554,7 +15554,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -15630,7 +15629,6 @@
    "shield_kite_ebony",
    "shield_kite_elven",
    "shield_kite_iron",
-   "shield_kite_mithril",
    "shield_kite_orcish",
    "shield_kite_plain",
    "shield_kite_silver",
@@ -15720,13 +15718,16 @@
   ],
   "a6cc1b050d80": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "mace_steel",
+   "shield_kite_mithril"
   ]
  },
  "parry": {
   "2de141161334": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "mace_steel"
   ],
   "ced8e4b3d297": [
    "anticlere_surcoat",
@@ -15966,7 +15967,6 @@
    "mace_mithril",
    "mace_orcish",
    "mace_silver",
-   "mace_steel",
    "mage_belt",
    "mage_gloves",
    "mage_loincloth",
@@ -16464,7 +16464,9 @@
  "pistolready": {
   "1d545656b352": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ],
   "d7c339c87dec": [
    "anticlere_surcoat",
@@ -16729,7 +16731,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -16786,7 +16787,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -16840,7 +16840,9 @@
  "pistolreload": {
   "6d0472c32d03": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ],
   "a15e4f0a9d69": [
    "anticlere_surcoat",
@@ -17105,7 +17107,6 @@
    "sheath_crossbow_elven",
    "sheath_crossbow_iron",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_silver",
    "sheath_crossbow_steel",
    "sheath_dagger_adamantium_l",
    "sheath_dagger_daedric_l",
@@ -17162,7 +17163,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -17511,11 +17511,9 @@
    "sheath_crossbow_iron_round",
    "sheath_crossbow_iron_tower",
    "sheath_crossbow_mithril",
-   "sheath_crossbow_mithril_buckler",
    "sheath_crossbow_mithril_kite",
    "sheath_crossbow_mithril_round",
    "sheath_crossbow_mithril_tower",
-   "sheath_crossbow_silver",
    "sheath_crossbow_silver_buckler",
    "sheath_crossbow_silver_kite",
    "sheath_crossbow_silver_round",
@@ -17606,7 +17604,6 @@
    "slung_shield_round_ebony",
    "slung_shield_round_elven",
    "slung_shield_round_iron",
-   "slung_shield_round_mithril",
    "slung_shield_round_orcish",
    "slung_shield_round_plain",
    "slung_shield_round_silver",
@@ -17658,7 +17655,10 @@
   ],
   "c20c7171abef": [
    "casual_dress",
-   "casual_dress_drape"
+   "casual_dress_drape",
+   "sheath_crossbow_mithril_buckler",
+   "sheath_crossbow_silver",
+   "slung_shield_round_mithril"
   ]
  },
  "pistolshot": {

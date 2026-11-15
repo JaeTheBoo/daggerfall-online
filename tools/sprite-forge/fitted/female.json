@@ -6752,7 +6752,11 @@
  "death": {
   "ae38a231f726": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler",
+   "shield_kite_daedric",
+   "staff_mithril",
+   "sword_adamantium"
   ],
   "d23254f981fe": [
    "anticlere_surcoat",
@@ -7120,7 +7124,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -7200,7 +7203,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -7297,7 +7299,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -7308,7 +7309,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -7774,7 +7774,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -7854,7 +7853,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -7951,7 +7949,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -7962,7 +7959,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -8016,7 +8012,11 @@
   ],
   "b5cf31265077": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler",
+   "shield_kite_daedric",
+   "staff_mithril",
+   "sword_adamantium"
   ]
  },
  "gesture": {
@@ -8358,7 +8358,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -8411,7 +8410,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -8454,7 +8452,9 @@
   ],
   "48698fee878d": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "shield_kite_daedric",
+   "sword_adamantium"
   ]
  },
  "gunready": {
@@ -9072,7 +9072,8 @@
  "gunrun": {
   "7cbaf511a6cb": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "dae74c99e4c9": [
    "anticlere_surcoat",
@@ -9346,7 +9347,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -10112,7 +10112,8 @@
  "hang": {
   "8c1599982389": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "965fdb90a374": [
    "anticlere_surcoat",
@@ -10398,7 +10399,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -10884,7 +10884,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -11047,7 +11046,8 @@
   ],
   "c7f0f8e07691": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "horseidle": {
@@ -11328,7 +11328,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -11491,13 +11490,15 @@
   ],
   "4fbcaae78a7c": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "horsewalk": {
   "70b676917710": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "a1f4af4ebaba": [
    "anticlere_surcoat",
@@ -11776,7 +11777,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -11941,7 +11941,9 @@
  "hurt": {
   "d70800b47753": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler",
+   "sword_adamantium"
   ],
   "dbe018189fec": [
    "anticlere_surcoat",
@@ -12283,7 +12285,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -12416,7 +12417,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -13148,7 +13148,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -13189,7 +13188,8 @@
   ],
   "ecf0ee16e9ab": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "staff_mithril"
   ]
  },
  "idle": {
@@ -13531,7 +13531,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -13664,7 +13663,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -13716,7 +13714,9 @@
   ],
   "a218c694ec9c": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler",
+   "sword_adamantium"
   ]
  },
  "idle_bow": {
@@ -14129,7 +14129,8 @@
  "idle_staff": {
   "2414b0cc63ad": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "staff_mithril"
   ],
   "977d439dfd97": [
    "anticlere_surcoat",
@@ -14401,7 +14402,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -14490,7 +14490,10 @@
  "jump": {
   "30c6916ff8c9": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler",
+   "staff_mithril",
+   "sword_adamantium"
   ],
   "c4804f800aa5": [
    "anticlere_surcoat",
@@ -14849,7 +14852,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -14982,7 +14984,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -14993,7 +14994,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -15154,7 +15154,8 @@
  "mantle": {
   "550cfaf8ba65": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "a803ad28321b": [
    "anticlere_surcoat",
@@ -15440,7 +15441,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -15605,7 +15605,9 @@
  "march": {
   "85f67ae39cb3": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "shield_kite_daedric",
+   "sword_adamantium"
   ],
   "e1e8732c8dda": [
    "anticlere_surcoat",
@@ -15900,7 +15902,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -15953,7 +15954,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -16346,7 +16346,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -16357,7 +16356,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -16411,7 +16409,9 @@
   ],
   "d76b7acb77d0": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "staff_mithril",
+   "sword_adamantium"
   ]
  },
  "parry_bow": {
@@ -17512,7 +17512,8 @@
  "pistolrun": {
   "bb446894e200": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "c8cb06555b83": [
    "anticlere_surcoat",
@@ -17801,7 +17802,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -20350,7 +20350,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -20430,7 +20429,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -20527,7 +20525,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -20538,7 +20535,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -20603,7 +20599,11 @@
   ],
   "b804342195f0": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler",
+   "shield_kite_daedric",
+   "staff_mithril",
+   "sword_adamantium"
   ]
  },
  "serve": {
@@ -20894,7 +20894,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -21057,7 +21056,8 @@
   ],
   "f7d58f0aff03": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler"
   ]
  },
  "sit": {
@@ -21069,7 +21069,9 @@
  "slash": {
   "33462e2b6e62": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "shield_kite_daedric",
+   "sword_adamantium"
   ],
   "ce6e7024c6a1": [
    "anticlere_surcoat",
@@ -21364,7 +21366,6 @@
    "shield_buckler_silver",
    "shield_buckler_steel",
    "shield_kite_adamantium",
-   "shield_kite_daedric",
    "shield_kite_dwarven",
    "shield_kite_ebony",
    "shield_kite_elven",
@@ -21417,7 +21418,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -21846,7 +21846,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -21980,7 +21979,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -21991,7 +21989,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -22045,7 +22042,10 @@
   ],
   "a3b92f7534b9": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler",
+   "staff_mithril",
+   "sword_adamantium"
   ]
  },
  "sweep": {
@@ -22097,7 +22097,9 @@
  "swing2h": {
   "b9a8a6eb15aa": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "staff_mithril",
+   "sword_adamantium"
   ],
   "c0f7abf9d6f9": [
    "anticlere_surcoat",
@@ -22449,7 +22451,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -22460,7 +22461,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -22870,7 +22870,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -22881,7 +22880,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -22935,7 +22933,9 @@
   ],
   "c8137b46c1c6": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "staff_mithril",
+   "sword_adamantium"
   ]
  },
  "twinguard": {
@@ -23286,7 +23286,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -23340,13 +23339,15 @@
   ],
   "df0773cc99f5": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sword_adamantium"
   ]
  },
  "twinmarch": {
   "0b7797388405": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sword_adamantium"
   ],
   "44a40a4d1720": [
    "anticlere_surcoat",
@@ -23695,7 +23696,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -24096,7 +24096,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_adamantium_l",
    "sword_daedric",
    "sword_daedric_l",
@@ -24150,13 +24149,15 @@
   ],
   "ea21ae12d7ba": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sword_adamantium"
   ]
  },
  "vault": {
   "91eb88113a05": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler"
   ],
   "b5d1f95a1dd8": [
    "anticlere_surcoat",
@@ -24442,7 +24443,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -24943,7 +24943,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -25076,7 +25075,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -25128,7 +25126,9 @@
   ],
   "f0aaa5871baf": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler",
+   "sword_adamantium"
   ]
  },
  "walk_bow": {
@@ -25541,7 +25541,8 @@
  "walk_staff": {
   "6474815df1d7": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "staff_mithril"
   ],
   "eb540caaaabf": [
    "anticlere_surcoat",
@@ -25813,7 +25814,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -26204,7 +26204,6 @@
    "staff_ebony",
    "staff_elven",
    "staff_iron",
-   "staff_mithril",
    "staff_orcish",
    "staff_silver",
    "staff_steel",
@@ -26215,7 +26214,6 @@
    "straps_cross",
    "straps_disc",
    "sword",
-   "sword_adamantium",
    "sword_daedric",
    "sword_dwarven",
    "sword_ebony",
@@ -26269,7 +26267,9 @@
   ],
   "cc97d6d9a937": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "staff_mithril",
+   "sword_adamantium"
   ]
  },
  "warcry_bow": {
@@ -26882,7 +26882,6 @@
    "sheath_bow_short_silver",
    "sheath_bow_short_steel",
    "sheath_crossbow_dwarven",
-   "sheath_crossbow_dwarven_buckler",
    "sheath_crossbow_dwarven_kite",
    "sheath_crossbow_dwarven_round",
    "sheath_crossbow_dwarven_tower",
@@ -27032,7 +27031,8 @@
   ],
   "f8e80bbf79ef": [
    "hair_braid_cloaked",
-   "priestess_robes_plated"
+   "priestess_robes_plated",
+   "sheath_crossbow_dwarven_buckler"
   ]
  }
 }
