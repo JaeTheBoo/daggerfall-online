@@ -25851,7 +25851,6 @@
  "warcry_bow": {
   "44733f87586c": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -26100,7 +26099,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -26163,27 +26161,31 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ],
   "b763902ca1ec": [
+   "anticlere_surcoat_drape",
    "bow_short_daedric",
    "cuffed_boots",
    "greaves_daedric",
-   "helm_mages"
+   "helm_mages",
+   "plain_robes",
+   "wrap_plated"
   ]
  },
  "xbowrun": {
   "6a030c12be43": [
+   "anticlere_surcoat_drape",
    "cuffed_boots",
    "greaves_daedric",
    "helm_mages",
+   "plain_robes",
    "sheath_crossbow_dwarven_tower",
-   "slung_shield_kite_dwarven"
+   "slung_shield_kite_dwarven",
+   "wrap_plated"
   ],
   "6b9e8aff8e6a": [
    "anticlere_surcoat",
-   "anticlere_surcoat_drape",
    "anticlere_surcoat_plated",
    "arm_plate",
    "armbands",
@@ -26413,7 +26415,6 @@
    "pauldrons_steel",
    "pauldrons_thieves",
    "peasant_blouse",
-   "plain_robes",
    "plain_robes_drape",
    "plain_robes_hooded",
    "plain_robes_hooded_drape",
@@ -26595,8 +26596,7 @@
    "vest",
    "waist_sash",
    "war_belt",
-   "wrap_drape",
-   "wrap_plated"
+   "wrap_drape"
   ]
  }
 }

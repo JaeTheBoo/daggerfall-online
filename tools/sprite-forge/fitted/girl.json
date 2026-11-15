@@ -25,7 +25,9 @@
   ]
  },
  "carry": {
-  "2895cbfc5eb8": [],
+  "2895cbfc5eb8": [
+   "prop_yoke"
+  ],
   "375d8f25cfdf": [
    "belt",
    "boots",
@@ -41,7 +43,6 @@
    "long_skirt",
    "long_skirt_drape",
    "peasant_blouse",
-   "prop_yoke",
    "shirt_long_round",
    "shirt_short_round",
    "shoes",

@@ -95,8 +95,8 @@
  "anticlere_surcoat_drape_walk_bow": {"key":"30b27a24fdc8b134fc0f15dd","cell":[[77,115],[38,111]]},
  "anticlere_surcoat_drape_walk_staff": {"key":"c378f8ed8e8dea4707354b26","cell":[[91,117],[45,111]]},
  "anticlere_surcoat_drape_warcry": {"key":"cc3797037b3c60afacd2adda","cell":[[97,112],[48,109]]},
- "anticlere_surcoat_drape_warcry_bow": {"key":"0d0c01ffcdc18b13a2b2f28f","cell":[[101,112],[50,109]]},
- "anticlere_surcoat_drape_xbowrun": {"key":"0e5972d528312a7f4cb2c83b","cell":[[91,103],[45,97]]},
+ "anticlere_surcoat_drape_warcry_bow": {"key":"18c75228d955e7e60b75d3e5","cell":[[101,112],[50,109]]},
+ "anticlere_surcoat_drape_xbowrun": {"key":"937f45a80211416491a407d6","cell":[[91,103],[45,97]]},
  "anticlere_surcoat_drink": {"key":"2cc643636162b4a35d3a7170","cell":[[59,116],[29,114]]},
  "anticlere_surcoat_fallen": {"key":"8ae4b9843fb587940784622f","cell":[[225,44],[112,34]]},
  "anticlere_surcoat_gesture": {"key":"61e057076eeeacba3d6cb8db","cell":[[89,116],[44,114]]},
@@ -16918,8 +16918,8 @@
  "plain_robes_walk_bow": {"key":"e9066e86823d3b31431f847e","cell":[[77,115],[38,111]]},
  "plain_robes_walk_staff": {"key":"a313b3848b04b3f2291db243","cell":[[91,117],[45,111]]},
  "plain_robes_warcry": {"key":"f27b937bbe8089e7e0596f1f","cell":[[97,112],[48,109]]},
- "plain_robes_warcry_bow": {"key":"4fda7bf6b8c31532e990b074","cell":[[101,112],[50,109]]},
- "plain_robes_xbowrun": {"key":"a9db4b06cf9852676c2403d3","cell":[[91,103],[45,97]]},
+ "plain_robes_warcry_bow": {"key":"72cb101964d5640730dc7572","cell":[[101,112],[50,109]]},
+ "plain_robes_xbowrun": {"key":"a8e4824df8eac2865029578f","cell":[[91,103],[45,97]]},
  "priest_robes_attack_axe": {"key":"e4390b417f04e260411698a7","cell":[[93,126],[46,123]]},
  "priest_robes_attack_staff": {"key":"3a65e77267c07f7b40fc56d5","cell":[[103,116],[51,112]]},
  "priest_robes_attack_sword": {"key":"efb8fc18f066bc1325d4342b","cell":[[89,116],[44,112]]},
@@ -26484,6 +26484,6 @@
  "wrap_plated_walk_bow": {"key":"f166055b343e76d20937ab76","cell":[[77,115],[38,111]]},
  "wrap_plated_walk_staff": {"key":"f7593bf9a31df07a8a34a649","cell":[[91,117],[45,111]]},
  "wrap_plated_warcry": {"key":"6788fbbc08d5e697520d6a79","cell":[[97,112],[48,109]]},
- "wrap_plated_warcry_bow": {"key":"3022e5ce1195e80d5c62b7ac","cell":[[101,112],[50,109]]},
- "wrap_plated_xbowrun": {"key":"45379ac656dcb97c628297a5","cell":[[91,103],[45,97]]}
+ "wrap_plated_warcry_bow": {"key":"89c8406911670df7121ffff6","cell":[[101,112],[50,109]]},
+ "wrap_plated_xbowrun": {"key":"9041e81604e1f48862051598","cell":[[91,103],[45,97]]}
 }
