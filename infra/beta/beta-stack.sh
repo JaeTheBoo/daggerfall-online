@@ -90,13 +90,17 @@ case "$GS_CELL_PACE" in '' | journey | log | own) ;; *) echo "GS_CELL_PACE is jo
 # the homes hold past the stock's proof (src/net/realm/stockBook.js), what a home took in unproved
 # (src/net/realm/handOverLaw.js), an event's asked foes (game-server/src/eventAsks.js) and the bank a count keeps
 # (game-server/src/seatVitals.js). Left unset, the file keeps what it holds; with none there, as it was.
+# STAFF_METRICS is the staff's measure of the servers (src/net/metricsLaw.js): the homes and the game server each
+# count and tell the account service, so the one word goes into both files. The name METRICS is the relay's own.
 STOCK_WORD='(takes|sales|buys|wagers|sea|prizes)'
 LAWS="ARENA_PVP relay.env open|queue|closed
 BOSS_BLOWS relay.env page|log|server
 STOCK_LAW relay.env none|all|$STOCK_WORD(,$STOCK_WORD)*
 HANDOVER relay.env off|log|on
 GS_EVENT_ASKS gs.env page|log|server
-GS_VIT_BANK gs.env on|off"
+GS_VIT_BANK gs.env on|off
+STAFF_METRICS relay.env off|on
+STAFF_METRICS gs.env off|on"
 while read -r name file takes; do
   said=${!name:-}
   [[ -z "$said" || "$said" =~ ^($takes)$ ]] || { echo "$name is $takes, not $said"; exit 1; }

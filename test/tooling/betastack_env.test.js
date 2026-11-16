@@ -17,6 +17,8 @@ import { ARENA_PVP_MODES } from '../../server/src/arenaPvp.js';
 import { STOCK_LAW_WORDS } from '../../src/net/realm/stockBook.js';
 import { handOverModeOf } from '../../src/net/realm/handOverLaw.js';
 import { lostByHome } from '../../server-account/src/lostSpoils.js';
+import { metricsOn } from '../../server-account/src/staffMetrics.js';
+import { METRICS_MODES, metricsFromEnv } from '../../src/net/metricsLaw.js';
 import { betaAccountToml, betaRelayToml, betaDevelopersOf, BETA_DEVELOPERS_MAX, servedRoomsWrong, tideEnv, BETA_GS, TIDE_VARS } from '../../infra/beta/betaConfigs.mjs';
 
 const NAME = '[A-Za-z_][A-Za-z0-9_]*';
@@ -179,6 +181,38 @@ test("the VPS stack: the hand-over law and the lost spoils' sender reach the ser
   }
   assert.deepEqual([lostByHome({ LOST_SPOILS: 'home' }), lostByHome({ LOST_SPOILS: 'page' }), lostByHome({})], [true, false, false]);
   assert.ok(vs.indexOf('LAWS="HANDOVER') < vs.indexOf('chown -R dfo:dfo "$APP" "$BETA"'), 'written before the files are owned and shut again');
+});
+
+test("the stacks: the staff's measure is one word for the three sides, off or on: the box's stack writes it into the relay's and the game server's files and the VPS's into the service's, and a run that names none keeps each", () => {
+  const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const dir = mkdtempSync(join(tmpdir(), 'mlaws-')).replace(/\\/g, '/');
+  const held = (f) => readFileSync(join(dir, 'secrets', f), 'utf8');
+  try {
+    spawnSync('bash', ['-c', 'mkdir -p "$1/secrets"; for f in relay gs account; do printf "KEPT=1\\n" > "$1/secrets/$f.env"; done', 'bash', dir]);
+    const box = (sets) => lawRun(script, ["STOCK_WORD='", '# Each law the caller names'], sets, dir);
+    const vps = (sets) => lawRun(vs, ['LAWS="HANDOVER'], sets, dir);
+    assert.deepEqual([box([]).status, vps([]).status], [0, 0]);
+    assert.deepEqual(['relay.env', 'gs.env', 'account.env'].map(held), ['KEPT=1\n', 'KEPT=1\n', 'KEPT=1\n'], 'never named: no line, so each side is off');
+    assert.deepEqual([box([['STAFF_METRICS', 'on']]).status, vps([['STAFF_METRICS', 'on']]).status], [0, 0]);
+    assert.deepEqual(['relay.env', 'gs.env', 'account.env'].map(held), ['KEPT=1\nSTAFF_METRICS=on\n', 'KEPT=1\nSTAFF_METRICS=on\n', 'KEPT=1\nSTAFF_METRICS=on\n']);
+    assert.deepEqual([box([]).status, vps([['HANDOVER', 'log']]).status], [0, 0]);
+    assert.deepEqual(['relay.env', 'gs.env', 'account.env'].map(held), ['KEPT=1\nSTAFF_METRICS=on\n', 'KEPT=1\nSTAFF_METRICS=on\n', 'KEPT=1\nSTAFF_METRICS=on\nHANDOVER=log\n'], 'unnamed: kept');
+    assert.deepEqual([box([['STAFF_METRICS', 'off']]).status, vps([['STAFF_METRICS', 'off']]).status], [0, 0]);
+    assert.deepEqual(['relay.env', 'gs.env'].map(held), ['KEPT=1\nSTAFF_METRICS=off\n', 'KEPT=1\nSTAFF_METRICS=off\n'], 'the old line gone');
+    for (const run of [box, vps]) {
+      const r = run([['STAFF_METRICS', 'log']]);
+      assert.equal(r.status, 1);
+      assert.match(r.stdout, /^STAFF_METRICS is off\|on, not log$/m);
+    }
+    assert.equal(held('account.env'), 'KEPT=1\nHANDOVER=log\nSTAFF_METRICS=off\n', 'a refused word writes nothing');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  // the words are the law's own, and each side reads the file's word as the law reads it
+  assert.deepEqual([...METRICS_MODES], ['off', 'on']);
+  assert.deepEqual(['on', 'off', undefined].map((w) => [metricsFromEnv(w), metricsOn({ STAFF_METRICS: w })]), [['on', true], ['off', false], ['off', false]]);
+  // the relay's and the service's own METRICS is their request counter's binding: no stack writes the switch under it
+  for (const text of [script, vs]) assert.equal(/^METRICS\b/m.test(text), false);
 });
 
 test("beta stack: the judge's key is minted into the relay's file where it has none, copied to the game server's on every run and never printed; the relay asks the judge at the port the game server listens on", () => {

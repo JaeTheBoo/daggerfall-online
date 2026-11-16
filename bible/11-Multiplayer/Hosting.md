@@ -290,6 +290,14 @@ The account service reads `HANDOVER` too, and `LOST_SPOILS` (`page` or `home`). 
 into the service's own file, whose names stand over its config's. The deploy hands both scripts the same names, so
 one word sets the relay's homes and the service together.
 
+**The staff's measure.** `STAFF_METRICS` (`off` or `on`) is one word for three sides. `beta-stack.sh` writes a named
+one into the relay's file and the game server's, and `vault-stack.sh` into the account service's. On, the homes
+and the game server count and tell the service once a minute, and the service keeps it and serves it to its admins
+(`Staff-Metrics-Service.md`). Never named, no file holds a line and each side is off. Name it to both scripts in
+one deploy: tellers with no keeper are answered `not-found`. The game server posts to the address its grants go
+to, so no other address is set. The name `METRICS` is not used: on the relay and the service it is the request
+counter's binding.
+
 `GS_RISE` says what a dead player's rise in place meets when the game server knows no reason for it: `log` or
 `refuse` (`Server-Combat.md`, A rise with no reason). The script writes it the same way. With none there, `log`.
 `GS_DECLARED` says what a number a page tells on a held foe meets: `log` or `refuse` (`Server-Combat.md`, What a

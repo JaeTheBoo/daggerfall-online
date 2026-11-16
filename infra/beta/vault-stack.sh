@@ -57,9 +57,12 @@ grep -q '^VAULT_KEY=.' "$BETA/secrets/account.env" || { echo "account.env has no
 grep -q '^GS_GRANT_PUBLIC_KEY=.' "$BETA/secrets/account.env" || echo "account.env has no GS_GRANT_PUBLIC_KEY: no grant is recorded until grant-key.sh brings it"
 # The laws the service reads beside the relay's homes, named in the deploy for both: what a home took in unproved
 # (src/net/realm/handOverLaw.js) and who sends a boss's lost spoils (server-account/src/lostSpoils.js). A named one is
-# written into the service's own file, whose names stand over its config's, and stays for later runs.
+# written into the service's own file, whose names stand over its config's, and stays for later runs. STAFF_METRICS is
+# the staff's measure (server-account/src/staffMetrics.js): on, the service keeps what the servers tell and serves it
+# to its admins. The deploy names it to the box's stack too, so the tellers and the keeper turn on together.
 LAWS="HANDOVER off|log|on
-LOST_SPOILS page|home"
+LOST_SPOILS page|home
+STAFF_METRICS off|on"
 while read -r name takes; do
   said=${!name:-}
   [[ -z "$said" || "$said" =~ ^($takes)$ ]] || { echo "$name is $takes, not $said"; exit 1; }
