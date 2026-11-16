@@ -325,18 +325,18 @@
   },
   {
     "name": "HOST-cache-one-lot",
-    "file": "src/scenes/naval/navalHost.js",
-    "old": "    for (let i = 0; i < CACHE_LOTS; i++) for (const it of deps.hold?.(STRONGBOX_KEY, STRONGBOX_RARITY_TIER) ?? []) items.push(it);",
-    "new": "    for (const it of deps.hold?.(STRONGBOX_KEY, STRONGBOX_RARITY_TIER) ?? []) items.push(it);",
+    "file": "src/scenes/naval/cacheHaul.js",
+    "old": "  for (let i = 0; i < CACHE_LOTS; i++) for (const it of deps.hold?.(STRONGBOX_KEY, STRONGBOX_RARITY_TIER) ?? []) items.push(it);",
+    "new": "  for (const it of deps.hold?.(STRONGBOX_KEY, STRONGBOX_RARITY_TIER) ?? []) items.push(it);",
     "tests": [
       "test/systems/naval/capttrade.test.js"
     ]
   },
   {
     "name": "HOST-cache-unraised",
-    "file": "src/scenes/naval/navalHost.js",
-    "old": "    const gold = deps.captain?.raiseCache?.(e.lot.slice(SITE_LOT.length)) ?? 0;",
-    "new": "    const gold = 0;",
+    "file": "src/scenes/naval/cacheHaul.js",
+    "old": "  const paid = deps.captain?.raiseCache?.(site) ?? 0;",
+    "new": "  const paid = 0;",
     "tests": [
       "test/systems/naval/capttrade.test.js"
     ]

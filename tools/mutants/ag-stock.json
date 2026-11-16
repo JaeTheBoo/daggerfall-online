@@ -171,5 +171,168 @@
     "tests": [
       "test/server/seasales_played.test.js"
     ]
+  },
+  {
+    "name": "SEA-chart-not-read",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "  at.list.splice(at.list.indexOf(at.it), 1);",
+    "new": "  void at;",
+    "tests": [
+      "test/server/seacharts_played.test.js"
+    ]
+  },
+  {
+    "name": "SEA-raised-not-kept",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "  rows[i] = [rows[i][0], 1];",
+    "new": "  rows[i] = [rows[i][0], 0];",
+    "tests": [
+      "test/server/seacharts_played.test.js"
+    ]
+  },
+  {
+    "name": "SEA-cache-gold-not-charts",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "  let gold = cacheGold(a.s, level);",
+    "new": "  let gold = 0;",
+    "tests": [
+      "test/server/seacharts_played.test.js"
+    ]
+  },
+  {
+    "name": "SEA-cache-seed-unread",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "const i = rows.findIndex((c) => c[0] === a.s >>> 0 && c[1] === 0);",
+    "new": "const i = rows.findIndex((c) => c[1] === 0);",
+    "tests": [
+      "test/server/seacharts_played.test.js"
+    ]
+  },
+  {
+    "name": "SEA-charts-only-fleet",
+    "file": "src/scenes/seaHeld.js",
+    "old": "export const chartsHeld = () => actThroughHome() && !!actEntity();",
+    "new": "export const chartsHeld = () => yardHeld();",
+    "tests": [
+      "test/server/seacharts_played.test.js"
+    ]
+  },
+  {
+    "name": "SEA-cache-claim-left",
+    "file": "server/src/homeCaches.js",
+    "old": "  if (caches.length && mode === 'on') m.cs = m.cs.filter(",
+    "new": "  if (false) m.cs = m.cs.filter(",
+    "tests": [
+      "test/server/seacharts_played.test.js",
+      "test/server/seaprize_played.test.js"
+    ]
+  },
+  {
+    "name": "SEA-office-chart-page",
+    "file": "src/scenes/harbourOffice.js",
+    "old": "    if (chartsHeld()) {\n      void readHeld(item, site);",
+    "new": "    if (false) {\n      void readHeld(item, site);",
+    "tests": [
+      "test/server/seacharts_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-kind-unread",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "  if (boardStream({ key: port }, day).kinds[n % HARBOUR_CONTRACT_KINDS.length] !== 'delivery') return false;",
+    "new": "  if (false) return false;",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-pay-unread",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "  return px >= DELIVERY_PX_MIN && RANK_PAYS.some((p) => payOf('delivery', { level, px, pay: p }) === pay);",
+    "new": "  return px >= DELIVERY_PX_MIN;",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-far-unread",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "  return px >= DELIVERY_PX_MIN && RANK_PAYS.some((p) => payOf('delivery', { level, px, pay: p }) === pay);",
+    "new": "  return RANK_PAYS.some((p) => payOf('delivery', { level, px, pay: p }) === pay);",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-day-unread",
+    "file": "src/systems/naval/seaActs.js",
+    "old": " || Math.abs(day - today()) > DAY_SLACK) return false;",
+    "new": ") return false;",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-take-seat-unread",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "  if (!seatedBy(a, port)) return notPort();",
+    "new": "  if (false) return notPort();",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-done-seat-unread",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "  if (!seatedBy(a, row[1])) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-paid-twice",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "  const row = rows.find((c) => c[0] === a.o && c[3] !== 2);",
+    "new": "  const row = rows.find((c) => c[0] === a.o);",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-taken-twice",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "  if (rows.some((c) => c[0] === a.o)) return noJob();",
+    "new": "  if (false) return noJob();",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-kept-unpaid-at-seat",
+    "file": "server/src/characterHome.js",
+    "old": "      if (on && seaJobsKept(this, this.held)) void this._serial(",
+    "new": "      if (false) void this._serial(",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-office-paid-by-page",
+    "file": "src/scenes/harbourOffice.js",
+    "old": "ended: (/** @type {any} */ r) => told(r, false) });",
+    "new": "ended: (/** @type {any} */ r) => told(r, true) });",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-berth-unheard",
+    "file": "src/scenes/naval/heldDeliveries.js",
+    "old": "      void handOver(c);",
+    "new": "      void c;",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
   }
 ]

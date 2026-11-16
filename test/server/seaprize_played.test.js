@@ -29,9 +29,10 @@ const settle = async () => {
   for (let n = 0; n < 40; n++) await new Promise((r) => setImmediate(r));
 };
 
-/** A character at sea whose home holds the claims under the stock's `law`, and the page's gain door to it. */
-async function atSea(/** @type {string | null} */ law) {
-  const H = await standHome('on', { items: [], goldPieces: 100 });
+/** A character at sea whose home holds the claims under the stock's `law` (or only watches them, `mode` `log`), and the
+ *  page's gain door to it. */
+async function atSea(/** @type {string | null} */ law, mode = 'on') {
+  const H = await standHome(mode, { items: [], goldPieces: 100 });
   if (law) H.env.STOCK_LAW = law;
   await H.home._seat(CELL, true);
   let q = 0;
@@ -100,7 +101,7 @@ test('the law: a bare take and a bare sea sale pay nothing; `prizes` refuses the
   assert.equal((await C.gained([{ i: U(7), k: 'prize', c: 300 }])).rs[0].c, 300, 'no law: paid as a soft claim');
 });
 
-test('a chart\'s cache: raised by the harbour office, paid its chart\'s own sum, once; a forged sum and a chart raised twice are refused', async () => {
+test('a chart\'s cache: claimed by the page off its chart: where the home holds the rules it is refused whatever its sum, as a forged sum, a chart raised twice and no chart are (mutants: the cache claim left to the claim book)', async () => {
   const A = await atSea(SEA_LAW);
   try {
     const seed = 0x1234abcd;
@@ -115,17 +116,35 @@ test('a chart\'s cache: raised by the harbour office, paid its chart\'s own sum,
     await settle();
     assert.equal(g, cacheGold(seed, lv));
     assert.deepEqual(A.claims.map((c) => [c.k, c.key, c.c]), [['cache', `${CHART_SITE}${seed}`, g]], 'claimed by its chart');
-    assert.deepEqual(A.H.ws.last('gained').rs.map((r) => [r.c, r.why ?? null]), [[g, null]]);
+    // where the home holds the rules a cache is the act's, off the chart the home holds (seacharts_played.test.js): the
+    // page's claim is refused whatever its sum
+    assert.deepEqual(A.H.ws.last('gained').rs.map((r) => [r.c, r.why ?? null]), [[0, 'kind']]);
     // a changed page: the same chart raised again, a sum past the chart's, a key that names no chart
     const again = await A.gained([{ i: U(10), k: 'cache', key: `${CHART_SITE}${seed}`, c: g }]);
-    assert.deepEqual([again.rs[0].c, again.rs[0].why], [0, 'paid'], 'the same chart twice');
+    assert.deepEqual([again.rs[0].c, again.rs[0].why], [0, 'kind'], 'the same chart twice');
     const other = 0x0badf00d;
     const greedy = await A.gained([{ i: U(11), k: 'cache', key: `${CHART_SITE}${other}`, c: 1_000_000 }]);
-    assert.deepEqual([greedy.rs[0].c, greedy.rs[0].why], [cacheGold(other, lv), 'cap'], 'a chart pays its own sum, never the page\'s');
+    assert.deepEqual([greedy.rs[0].c, greedy.rs[0].why], [0, 'kind'], 'a made-up chart');
     const none = await A.gained([{ i: U(12), k: 'cache', key: 'chart:nothing', c: 500 }, { i: U(13), k: 'cache', c: 500 }]);
     assert.deepEqual(none.rs.map((r) => r.c), [0, 0], 'no chart, no cache');
   } finally {
     gainLeft(A.session);
+  }
+  // where the home only watches, the claim book pays a chart's own sum, once
+  const W = await atSea(SEA_LAW, 'log');
+  try {
+    const seed = 0x1234abcd;
+    const lv = W.H.home._fieldsOf(W.H.home.held).level ?? 1;
+    const g = cacheGold(seed, lv);
+    const first = await W.gained([{ i: U(20), k: 'cache', key: `${CHART_SITE}${seed}`, c: g }]);
+    assert.deepEqual([first.rs[0].c, first.rs[0].why ?? null], [g, null]);
+    const again = await W.gained([{ i: U(21), k: 'cache', key: `${CHART_SITE}${seed}`, c: g }]);
+    assert.equal(again.rs[0].why, 'paid', 'the same chart twice is found, though the watching home pays it');
+    const other = 0x0badf00d;
+    const greedy = await W.gained([{ i: U(22), k: 'cache', key: `${CHART_SITE}${other}`, c: cacheGold(other, lv) + 5 }]);
+    assert.equal(greedy.rs[0].why, 'cap', "a sum past the chart's own is found, though the watching home pays it");
+  } finally {
+    gainLeft(W.session);
   }
 });
 

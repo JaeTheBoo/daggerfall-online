@@ -441,6 +441,8 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   // the yard's ships and goods the server sold the character (yardActs.js), once it holds any: an empty record is said
   if (Array.isArray(entity.yardShips)) snap.yardShips = entity.yardShips.map((s) => ({ ...s, ...(s?.r ? { r: { ...s.r } } : {}) }));
   if (entity.yardCargo && typeof entity.yardCargo === 'object' && !Array.isArray(entity.yardCargo)) snap.yardCargo = { ...entity.yardCargo };
+  if (Array.isArray(entity.yardCharts)) snap.yardCharts = entity.yardCharts.map((c) => [c[0], c[1]]);
+  if (Array.isArray(entity.yardJobs)) snap.yardJobs = entity.yardJobs.map((c) => [c[0], c[1], c[2], c[3]]);
   snap.loanAmnesty = Number.isSafeInteger(entity.loanAmnesty) ? entity.loanAmnesty : LOAN_AMNESTY;
   // online a loan falls due on the held clock, and a deed's decor refunds what the server recorded (banking.js)
   if (Number.isSafeInteger(entity.loanHeldDue) && entity.loanHeldDue > 0) snap.loanHeldDue = entity.loanHeldDue;
@@ -961,6 +963,8 @@ export function restorePlayer(entity, snap, spellsByIndex = null, { repairCurses
   if (snap.shipCrossed === true) entity.shipCrossed = true; else delete entity.shipCrossed;   // RESTORE: its customs mark, or none
   if (Array.isArray(snap.yardShips)) entity.yardShips = snap.yardShips.filter((s) => s && typeof s === 'object').map((s) => ({ ...s, ...(s.r ? { r: { ...s.r } } : {}) })); else delete entity.yardShips;
   if (snap.yardCargo && typeof snap.yardCargo === 'object' && !Array.isArray(snap.yardCargo)) entity.yardCargo = { ...snap.yardCargo }; else delete entity.yardCargo;
+  if (Array.isArray(snap.yardCharts)) entity.yardCharts = snap.yardCharts.filter((c) => Array.isArray(c)).map((c) => [c[0], c[1]]); else delete entity.yardCharts;
+  if (Array.isArray(snap.yardJobs)) entity.yardJobs = snap.yardJobs.filter((c) => Array.isArray(c)).map((c) => [c[0], c[1], c[2], c[3]]); else delete entity.yardJobs;
   entity.loanAmnesty = Number.isSafeInteger(snap.loanAmnesty) ? snap.loanAmnesty : 0;   // LOAN-AMNESTY: a save from before the first amnesty has had none
   if (Number.isSafeInteger(snap.loanHeldDue) && snap.loanHeldDue > 0) entity.loanHeldDue = snap.loanHeldDue; else delete entity.loanHeldDue;
   if (snap.sceneDecorPaid && typeof snap.sceneDecorPaid === 'object' && !Array.isArray(snap.sceneDecorPaid)) entity.sceneDecorPaid = { ...snap.sceneDecorPaid };

@@ -84,6 +84,10 @@ export const SERVER_FIELDS = Object.freeze({
   // the yard's ships and the exchange's goods the server sold the character (systems/yardActs.js): their acts alone
   yardShips: 'act',
   yardCargo: 'act',
+  // the treasure charts read into the server's record, and whether each one's cache is raised (systems/naval/seaActs.js)
+  yardCharts: 'act',
+  // the deliveries taken off a harbour's board, kept until each is paid (systems/naval/seaActs.js)
+  yardJobs: 'act',
 });
 
 /** A finite number. @param {unknown} v @returns {v is number} */
@@ -149,6 +153,16 @@ export const YARD_GOOD_MOST = 1_000_000;
 /** The most men the record holds aboard one ship: past any hull's whole. */
 const YARD_CREW_MOST = 1_000;
 const YARD_KEY_RE = /^[a-z]{1,24}$/;
+/** The most charts the record keeps: read and not raised, and raised (seaActs.js), well past a captain's own marks. */
+export const YARD_CHARTS_MOST = 64;
+/** A chart's row of the record: its seed, and 1 once its cache is raised. @param {unknown} v */
+const chartRow = (v) => Array.isArray(v) && v.length === 2 && Number.isSafeInteger(v[0]) && v[0] >= 0 && v[0] <= 0xffffffff && (v[1] === 0 || v[1] === 1);
+/** The most deliveries the record keeps: open, and paid while their board's offer could still be taken (seaActs.js). */
+export const YARD_JOBS_MOST = 32;
+/** A board offer's id (harbourBoard.js boardFor): its port's key, the board's day and its place on the board. */
+export const JOB_ID_RE = /^-?\d{1,5},-?\d{1,5}:\d{1,7}:\d{1,2}$/;
+/** A delivery's row of the record: the offer's id, its port's key, its pay, and 0 open, 1 asked early, 2 paid. @param {unknown} v */
+const jobRow = (v) => Array.isArray(v) && v.length === 4 && typeof v[0] === 'string' && JOB_ID_RE.test(v[0]) && typeof v[1] === 'string' && /^-?\d{1,5},-?\d{1,5}$/.test(v[1]) && Number.isSafeInteger(v[2]) && v[2] >= 0 && v[2] <= 1_000_000 && (v[3] === 0 || v[3] === 1 || v[3] === 2);
 const tierCount = (/** @type {unknown} */ n) => Number.isInteger(n) && /** @type {number} */ (n) >= 0 && /** @type {number} */ (n) <= YARD_TIERS_MOST;
 /** A ship of the yard's record: her number, her hull, the value her sale reads, and her refits by line. @param {unknown} v */
 const yardShip = (v) => {
@@ -202,6 +216,8 @@ export const FIELD_LAWS = Object.freeze({
     record(v) &&
     Object.keys(v).length <= YARD_GOODS_MOST &&
     Object.entries(v).every(([k, n]) => YARD_KEY_RE.test(k) && Number.isSafeInteger(n) && n > 0 && n <= YARD_GOOD_MOST),
+  yardCharts: (v) => Array.isArray(v) && v.length <= YARD_CHARTS_MOST && v.every(chartRow) && new Set(v.map((c) => c[0])).size === v.length,
+  yardJobs: (v) => Array.isArray(v) && v.length <= YARD_JOBS_MOST && v.every(jobRow) && new Set(v.map((c) => c[0])).size === v.length,
 });
 /** Whether each value of `set` keeps its field's bounds. @param {Record<string, unknown>} set */
 export const lawfulSet = (set) =>

@@ -70,6 +70,8 @@ import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, que
 import { questStanding, questEndAsk, questLineAsk } from './homeQuests.js';
 import { questJoinTold } from './homeQuests.js';
 import { questGoldDue } from './homeQuestGold.js';
+import { cacheClaims, cachesRefused } from './homeCaches.js';
+import { seaJobsDue, seaJobsKept } from './homeSeaJobs.js';
 import { questPiecesKeptIn } from './homeQuestPieces.js';
 import { giftsStamped } from './homeGifts.js';
 import { estateStamped } from './homeEstate.js';
@@ -1492,6 +1494,8 @@ export class Character {
       if (unpicked.length && mode === 'on') m.cs = m.cs.filter((/** @type {any} */ c) => c.k !== 'pick');
       // coin off one of the server's lists is the stock's to give up (homeStockCoin.js)
       const coins = stockCoinClaims(m, mode, stockLawNow(this.env));
+      // a chart's cache is its act's, off the chart the home holds: a cache the page claims is refused, or counted
+      const caches = cacheClaims(m, mode);
       salesTrimmed(m, heldOf(h.heldClock), mode, stockLawNow(this.env));
       // a receipt's gold is paid out of its roll's slot, once (homeSpoils.js)
       m.cs = spoilsClaimed(h, m.cs, mode);
@@ -1504,6 +1508,7 @@ export class Character {
       if (unsold.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'trade-held' : 'log-trade-held');
       if (unpicked.length && mode === 'on') for (const c of unpicked) w.rs.push({ i: c.i, c: 0, why: 'kind' });
       if (unpicked.length) w.flags = flagsWith(w.flags, mode === 'on' ? 'pick-held' : 'log-pick-held');
+      cachesRefused(w, caches, mode);
       // a sale that waits for its sold pieces: the page asks again, and where the home only watches the next ask is paid
       if (this.saleWaits.size > 512) this.saleWaits.clear();
       for (const r of w.rs) if (r.why === 'wait') this.saleWaits.add(r.i);
@@ -2782,6 +2787,8 @@ export class Character {
       }
       if (on) await questGoldDue(this, this.held, claimModeNow(this.env));
       if (on) await questLawDue(this, this.held);
+      // a delivery handed over before the seat stood by its port is paid at the seat by it (homeSeaJobs.js)
+      if (on && seaJobsKept(this, this.held)) void this._serial(() => seaJobsDue(this, this.held, room)).catch((err) => console.warn('sea: the kept delivery failed', err));
       return { ok: true };
     });
   }

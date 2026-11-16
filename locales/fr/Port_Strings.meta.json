@@ -40739,6 +40739,11 @@
   "tr": "55e53fed2b28",
   "by": "claude-in-session"
  },
+ "sea.cache.none": {
+  "en": "1f4ea4b34751",
+  "tr": "a5253e89431a",
+  "by": "claude-in-session"
+ },
  "sea.chart.anIsle": {
   "en": "bc01689faa3d",
   "tr": "3d9e519437a7",
@@ -40777,6 +40782,11 @@
  "sea.chart.fleetSunk": {
   "en": "4a0a19006e92",
   "tr": "c7a3f24c95a6",
+  "by": "claude-in-session"
+ },
+ "sea.chart.full": {
+  "en": "1400eb78f8a6",
+  "tr": "14cf98d9fe61",
   "by": "claude-in-session"
  },
  "sea.chart.haunt": {
@@ -41102,6 +41112,16 @@
  "sea.fleet.taken": {
   "en": "372b33ffc836",
   "tr": "d555ae3ca207",
+  "by": "claude-in-session"
+ },
+ "sea.job.kept": {
+  "en": "7aa3392526ca",
+  "tr": "f73c38cdac4c",
+  "by": "claude-in-session"
+ },
+ "sea.job.none": {
+  "en": "5fbcf2a60974",
+  "tr": "d788769dd05b",
   "by": "claude-in-session"
  },
  "sea.pvp.back": {

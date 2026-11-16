@@ -240,5 +240,7 @@
   "boss-body-unsaid": "refused",
   "arena-pvp-asked-shut": "refused",
   "collapse-exhausted": "kept",
-  "collapse-rested": "refused"
+  "collapse-rested": "refused",
+  "sea-cache-no-chart": "refused",
+  "sea-cache-act-twice": "refused"
 }

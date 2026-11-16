@@ -713,6 +713,7 @@ import { mulberry32 } from '../combat/blood/bloodArt.js';   // CAPT-BOARD: a sit
 import { CHART_TEMPLATE } from '../systems/naval/treasureCharts.js';   // CAPT-CHARTS: a treasure chart read   // CAPT-BOARD: the harbourmaster's board, the contracts, the letters
 import { mintDeed } from '../systems/comeSailAway/comeSailAwayItems.js';   // CAPT-BOARD: the Admiralty's carrack's deed, the shelf's own mint   // CAPT-LOG: the captain's ledger - the log, the crowns' regard, the ranks, the letter of marque
 import { navalLootWorth, prizeMarked } from '../systems/naval/navalTransfer.js';   // CAPT-LOG: what plunder is worth to the log
+import { holdLots } from '../systems/naval/holdLots.js';   // a sea lot's pieces, the chain the judge rolls a chart's cache on
 import { watersOf } from '../systems/naval/navalDirector.js';   // CAPT-WATERS: the coast's waters, the open and the deep
 import { draftOf as navalDraftOf } from '../systems/naval/shipLife.js';   // AUDIT GN2-PF6: a hull's draft, hull 2's off her keel as she stands
 import { createNavalFlames } from './naval/navalFlames.js';   // NAV-B: a burning ship's deck fires
@@ -9101,13 +9102,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       add: (boat, n) => { if (!boat?.Cargo?.Items) return false; addItem(boat.Cargo.Items, mintStores(n)); return true; },
     },
     crewSeed: (boat) => _crewSeedOf(boat),   // SHIP-CREW: her crew's names off the seed her living crew stands on
-    hold: (key, tier) => {
-      const items = generateLootItems(key, { level: playerEntity.level, gender: playerEntity.gender });
-      addPileLootExtras(items, key, undefined, { level: playerEntity.level });   // THE MERGE (REALM P0.4): a hold is a pile - online, the level's gold divided back
-      rollLootRarity(items, pileSource(tier), { luck: liveStat(playerEntity, 'luck') });   // LR1: every list a host mints, at its source
-      stampWonWeapons(items, 1);   // NAV-D: a hold taken online - SIGIL1's sigils rolled at the mint, as a found pile's
-      return prizeMarked(items);   // its gold a prize's, claimed so (systems/prizeOrigin.js)
-    },
+    // a hold's lots as a pile rolls them (systems/naval/holdLots.js), its gold a prize's, claimed so (systems/prizeOrigin.js)
+    hold: (key, tier) => prizeMarked(holdLots(key, tier, { level: playerEntity.level, gender: playerEntity.gender, luck: liveStat(playerEntity, 'luck') })),
     get online() {
       if (!online || online.status !== 'open' || !isCellRoom(online.room)) return null;
       return { id: () => online?.id ?? null, peers: () => peersNear() ?? [] };

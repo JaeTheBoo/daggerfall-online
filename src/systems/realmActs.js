@@ -86,6 +86,10 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     cargoSell: () => null,
     crewBuy: () => null,
     crewSell: () => null,
+    // a delivery's: the harbour office asks them as the board and the berth say
+    jobTake: () => null,
+    jobDone: () => null,
+    jobDrop: () => null,
     // the hall's Join asked its own test already, and its review ran its own
     guildJoin: () => null,
     guildReview: () => null,

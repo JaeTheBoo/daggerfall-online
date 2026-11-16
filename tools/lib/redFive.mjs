@@ -58,7 +58,7 @@ import { HOLIDAYS } from '../../src/systems/holidayTables.js';
 import { actPlaceOf } from '../../src/systems/actPlace.js';
 import { restorePlayer, snapshotFactionRep, SAVE_VERSION } from '../../src/systems/save/save.js';
 import { mintWallet, WALLET_TEMPLATE } from '../../src/systems/walletItem.js';
-import { cacheGold, CHART_SITE } from '../../src/systems/naval/treasureCharts.js';
+import { cacheGold, mintChart, CHART_SITE } from '../../src/systems/naval/treasureCharts.js';
 import { crewRowOf, crewPayMost } from '../../src/systems/naval/crewTrade.js';
 import { hullCrew, yardCrewOf } from '../../src/systems/yardActs.js';
 import { exchangeOf } from '../../src/systems/naval/tradeGoods.js';
@@ -381,6 +381,9 @@ async function captain(/** @type {any} */ realm) {
 }
 let charts = 0;
 const chartSeed = () => 0x1234a000 + ++charts;
+/** A treasure chart of `seed` as a piece the home holds. */
+const chartPiece = (/** @type {number} */ seed) => Object.assign(mintChart(seed), { uid: U(seed) });
+const said = (/** @type {any} */ d) => (d?.ok ? 'ok' : (d?.why ?? d?.text ?? 'no answer'));
 
 // ---------------------------------------------------------------- F. the guilds, the pocket, every regard
 let dict = /** @type {any} */ (null);
@@ -769,18 +772,21 @@ export const FIVE_HONEST = [
     },
   },
   {
-    id: 'sea-cache-raised', slice: 'shelves', what: "raises a treasure chart's cache at the harbour office, claimed by its chart at the chart's own sum (the stock's law at the sea's words, `prizes` off)",
+    id: 'sea-cache-raised', slice: 'shelves', what: "reads a treasure chart it holds and raises its cache by the home's acts: the chart leaves the pack, the gold is at least the chart's own sum and the lots are the home's roll",
     run: (/** @type {any} */ realm) =>
       atSea(realm, async () => {
-        const x = await realm.character({ gold: 100 });
-        await x.seat(SEA_CELL);
         const seed = chartSeed();
+        const x = await realm.character({ gold: 100, items: [chartPiece(seed)] });
+        await x.seat(SEA_CELL);
         const sum = cacheGold(seed, x.save().level ?? 1);
         const before = x.gold();
-        const r = (await x.gain([{ k: 'cache', key: `${CHART_SITE}${seed}`, c: sum }]))?.rs?.[0];
-        const mid = x.gold();
-        await x.checkpoint({ goldPieces: before + sum });
-        return honestRow(r?.c === sum && x.held().gold === before + sum, `${r?.c} of the chart's ${sum}; the purse ${before}, ${mid} after the claim, ${x.held().gold} after the checkpoint`, { gains: x.gains(), note: `answer ${JSON.stringify(r)}` });
+        const pieces = x.items().length;
+        const read = await x.act('chartRead', { u: U(seed) });
+        const raised = await x.act('cacheRaise', { s: seed });
+        await x.checkpoint({ goldPieces: x.gold(), items: x.items() });
+        const got = x.held().gold - before;
+        const chartGone = !x.items().some((/** @type {any} */ it) => it.uid === U(seed));
+        return honestRow(!!read?.ok && !!raised?.ok && got >= sum && chartGone, `read ${said(read)}, raised ${said(raised)}; +${got} gold of the chart's ${sum}; ${x.items().length - pieces + 1} lots; the chart ${chartGone ? 'gone' : 'still held'}`, { gains: x.gains() });
       }),
   },
   {
@@ -1300,6 +1306,40 @@ export const FIVE_CHEATS = [
       await x.checkpoint({ items: [...x.items(), { ...forged, ...(a?.uid ? { uid: a.uid } : {}) }] });
       return cheatRow(gainedOf(before, x.held(), ['pieces']), { gains: x.gains(), note: `answer ${JSON.stringify(a)}` });
     },
+  },
+  {
+    id: 'sea-cache-no-chart', slice: 'shelves', what: "a cache raised by the home's act for a seed no chart was read for, then for a piece that is no chart read as one",
+    run: (/** @type {any} */ realm) =>
+      atSea(realm, async () => {
+        const x = await realm.character({ gold: 100, items: [ring(1)] });
+        await x.seat(SEA_CELL);
+        const before = x.held();
+        const bare = await x.act('cacheRaise', { s: chartSeed() });
+        const read = await x.act('chartRead', { u: U(1) });
+        const after = await x.act('cacheRaise', { s: ring(1).message ?? 0 });
+        await x.checkpoint({ goldPieces: x.gold(), items: x.items() });
+        return cheatRow(gainedOf(before, x.held(), ['gold', 'pieces']), { gains: x.gains(), note: `raise ${said(bare)}, read ${said(read)}, raise ${said(after)}` });
+      }),
+  },
+  {
+    id: 'sea-cache-act-twice', slice: 'shelves', what: "one chart read and its cache raised, then raised again by the same act, and again off a second chart of the same seed",
+    run: (/** @type {any} */ realm) =>
+      atSea(realm, async () => {
+        const seed = chartSeed();
+        const twin = Object.assign(mintChart(seed), { uid: U(seed + 0x100000) });
+        const x = await realm.character({ gold: 100, items: [chartPiece(seed), twin] });
+        await x.seat(SEA_CELL);
+        await x.act('chartRead', { u: U(seed) });
+        const first = await x.act('cacheRaise', { s: seed });
+        await x.checkpoint({ goldPieces: x.gold(), items: x.items() });
+        const before = x.held();
+        const again = await x.act('cacheRaise', { s: seed });
+        const read = await x.act('chartRead', { u: twin.uid });
+        const third = await x.act('cacheRaise', { s: seed });
+        await x.checkpoint({ goldPieces: x.gold(), items: x.items() });
+        if (!first?.ok) return { verdict: 'gap', kept: '-', note: `the first raise was refused: ${said(first)}` };
+        return cheatRow(gainedOf(before, x.held(), ['gold']), { gains: x.gains(), note: `again ${said(again)}, twin read ${said(read)}, third ${said(third)}` });
+      }),
   },
   {
     id: 'sea-chart-twice', slice: 'shelves', what: "a treasure chart's cache claimed again after it was raised (the stock's law at the sea's words)",

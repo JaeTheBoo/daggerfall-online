@@ -82,11 +82,12 @@ import { lawOf, createNotoriety, crownRegion, notorietyLevel, WITNESS_RANGE, KNI
 import { standingFor } from '../../systems/naval/captainLedger.js';   // CAPT-MARQUE: a rival's regard lost to a letter's prize
 import { SITE_REACH_PX } from '../../systems/naval/harbourBoard.js';   // CAPT-BOARD: a held contract's waters within this of me
 import { CHART_SITE } from '../../systems/naval/treasureCharts.js';   // CAPT-CHARTS: a chart's cache's site
+import { cacheHauled } from './cacheHaul.js';   // CAPT-CHARTS: a chart's cache hauled, the home's act where it holds the fleet
 import { etherShipNames, etherFlagOf, ISLES_FLAG, legendOfClass, LEGEND_MEND_PER_S, LEGEND_MEND_QUIET_S, LEGEND_VEIL_K } from '../../systems/naval/etherShips.js';   // ETHER-SEA: the Eltheric Ocean's ships and its legends
 import { BANDS } from '../../world/ethericSea.js';   // ETHER-SEA: the waters' bands
 import { STRAND_SITE } from '../etherHost.js';   // ETHER-SEA: a wild isle's strand's site
 import { KNOW, falseFlagOf, merchantOfHull, glassReach, knowledgeOf, glassHolds, glassCard, coloursWords, unknownName, hullWord, GLASS_ZOOM, GLASS_ZOOM_MIN, GLASS_ZOOM_MAX, GLASS_STUDY_S, GLASS_STUDY_NEAR_S } from '../../systems/naval/shipKnowledge.js';   // SPYGLASS: what I know of a ship, and the glass
-import { drawHold, flotsamKeys, choiceEffect, choiceOffer, holdTier, CHOICES, prizeDeedValue, SALVAGE_LOT, isSalvage, salvageOf, STRONGBOX_KEY, STRONGBOX_RARITY_TIER } from '../../systems/naval/navalPlunder.js';
+import { drawHold, flotsamKeys, choiceEffect, choiceOffer, holdTier, CHOICES, prizeDeedValue, SALVAGE_LOT, isSalvage, salvageOf } from '../../systems/naval/navalPlunder.js';
 import { mintStores } from '../../systems/naval/navalStores.js';   // SALVAGE: a wreck's stores, minted as the yard's are
 import { mintDeed } from '../../systems/comeSailAway/comeSailAwayItems.js';   // SHIP-CLAIM: a claimed prize's deed, the shelf's own mint
 import { createPassageBerths } from './passageBerths.js';   // PASSAGE: a berth's ship to book, and her boat made the voyage's
@@ -341,7 +342,7 @@ export const STRAND_ALONGSIDE_M = 40;
 export const SITE_LOT = 'site:';
 export const isSiteLot = (lot) => typeof lot === 'string' && lot.startsWith(SITE_LOT);
 /** CAPT-CHARTS: a cache raised pays this many of a strongbox's lots. */
-export const CACHE_LOTS = 2;
+export { CACHE_LOTS } from '../../systems/naval/seaActs.js';
 export const SAIL_HO_RANGE = 900;
 export const SAIL_HO_GAP_S = 8;
 export const SAIL_HO_CHECK_S = 0.5;
@@ -1718,16 +1719,9 @@ export function createNavalHost(deps) {
     deps.say?.(r.text ? `${how}: ${r.text}` : `${how}. It is empty.`, 4);
     if (e.point) sound(NAVAL_CLASSIC.splashSmall, e.point, 0.6);
   }
-  /** CAPT-CHARTS: a chart's cache hauled up - two of a strongbox's lots and its gold, said; the chart off the captain's. */
+  /** CAPT-CHARTS: a chart's cache hauled up (cacheHaul.js), the chart off the captain's. */
   function pickCache(e, boat, swim) {
-    const items = [];
-    for (let i = 0; i < CACHE_LOTS; i++) for (const it of deps.hold?.(STRONGBOX_KEY, STRONGBOX_RARITY_TIER) ?? []) items.push(it);
-    // AUDIT CAPTAIN'S SEA B9: every lot of it kept - a pack that cannot carry it all is overladen, said (what it could not
-    // carry went down unsaid, the cache's mark struck off with it)
-    const r = items.length ? deps.board?.giveItems?.(items, boat ?? null, { force: true }) ?? null : null;
-    if (items.length) notePlunder(items);
-    const gold = deps.captain?.raiseCache?.(e.lot.slice(SITE_LOT.length)) ?? 0;
-    deps.say?.(`You ${swim ? 'drag' : 'haul'} up the cache: ${gold ? `${gold} gold and ` : ''}${items.length} ${items.length === 1 ? 'thing' : 'things'}${r?.over ? ' (more than you can carry)' : ''}.`, 5);
+    cacheHauled(e.lot.slice(SITE_LOT.length), deps, (items) => deps.board?.giveItems?.(items, boat ?? null, { force: true }), notePlunder, swim);
     if (e.point) sound(NAVAL_CLASSIC.splashSmall, e.point, 0.6);
   }
   /** SALVAGE: a sunk ship's wreckage hauled in - her stores and powder to the boat that sailed through it (a swimmer's to

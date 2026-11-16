@@ -333,8 +333,8 @@
   },
   {
     "name": "ACS-B9-cache-plunder",
-    "file": "src/scenes/naval/navalHost.js",
-    "old": "if (items.length) notePlunder(items);",
+    "file": "src/scenes/naval/cacheHaul.js",
+    "old": "if (items.length) note(items);",
     "new": "void items;",
     "tests": [
       "test/systems/naval/auditcaptsea.test.js"
@@ -2769,8 +2769,8 @@
   {
     "name": "ACS-X10-join",
     "file": "src/ui/naval/navalYardWindow.js",
-    "old": "        officeRow(\n          b.title,\n          b.words,\n          b.can ? b.terms : [b.terms, b.why].filter(Boolean).join(' - '),\n          b.press,\n          b.can,\n          () => {\n            const r = o.take(b.id);\n            note = r?.text ? { text: r.text, warn: !r.ok } : null;\n            render();\n          },\n        ),",
-    "new": "        officeRow(b.title, b.words, b.can ? b.terms : `${b.terms} - ${b.why}`, b.press, b.can, () => {\n          const r = o.take(b.id);\n          note = r?.text ? { text: r.text, warn: !r.ok } : null;\n          render();\n        }),",
+    "old": "b.can ? b.terms : [b.terms, b.why].filter(Boolean).join(' - '),",
+    "new": "b.can ? b.terms : `${b.terms} - ${b.why}`,",
     "tests": [
       "test/systems/naval/auditcaptsea.test.js"
     ]
