@@ -377,12 +377,10 @@ test('AUDIT 39: a recenter DURING a spawn moves the foe that is still being buil
   let land;
   const pool = createExteriorFoes({
     ...poolDeps(freed),
-    // one 74-byte CLASS*.CFG record: zeroes parse, and this pin is
-    // about the await, not about the career's numbers
-    fetchBytes: () => new Promise((res) => { land = () => res(new Uint8Array(74)); }),
-    getTexture: async () => ({ ...stubTex, getFrameCount: () => 1 }),
+    // the foe's art, parked: this pin is about the await, not about the art
+    getTexture: () => new Promise((res) => { land = () => res({ ...stubTex, getFrameCount: () => 1 }); }),
   });
-  const spawning = pool.spawnFoe(GUARD_MOBILE_TYPE, [10, 0, 10]);   // a CLASS foe, so the career is a CFG read
+  const spawning = pool.spawnFoe(GUARD_MOBILE_TYPE, [10, 0, 10]);
   await settle();
   assert.equal(pool.foes.length, 0, 'the record has not landed yet');
   pool.offsetAll([-819.2, 0, 0]);   // the floating origin moves under it
@@ -404,8 +402,7 @@ test('AUDIT-39r: and the WATCH, whose spawn crosses the same two awaits', async 
   let land;
   const pool = createCityGuards({
     ...poolDeps(freed),
-    fetchBytes: () => new Promise((res) => { land = () => res(new Uint8Array(74)); }),   // CLASS18.CFG, parked
-    getTexture: async () => ({ ...stubTex, getFrameCount: () => 1 }),
+    getTexture: () => new Promise((res) => { land = () => res({ ...stubTex, getFrameCount: () => 1 }); }),   // its art, parked
   });
   // restoreWorld is the pool's own door onto spawnGuardAt
   pool.restoreWorld([{ nativeX: 10, nativeZ: 10, y: 0, yaw: 0, health: 10, maxHealth: 10 }], (x, z) => [x, z]);

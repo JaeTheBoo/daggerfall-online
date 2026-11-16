@@ -9,8 +9,8 @@
 // (DaggerfallEntity.CustomCareerTemplates :935-962, the TextProvider's GetCustomEnemyName chain) and nothing else: a
 // leaf, so the enemy table and the entity builder both read it without a cycle.
 //
-// A career here is a TEMPLATE, not a career: the port's careers are read out of the player's ARENA2 (MONSTER.BSA's
-// ENEMY*.CFG, CLASS*.CFG) when they are first asked for, and a mod's career may be one of those under the mod's edits.
+// A career here is a TEMPLATE, not a career: the port's careers are off the career table (careerTable.js: ENEMY*.CFG's
+// and CLASS*.CFG's rules), resolved when first asked for, and a mod's career may be one of those under its edits.
 // So a template carries the career's name - all a name lookup needs - and `load(fetchBytes)`, which resolves the career
 // itself (enemy/enemyEntity.js loadEnemyCareer).
 

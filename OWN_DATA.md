@@ -98,7 +98,9 @@ census of its part (section 5) is zero.
    neither reads a file. Next: a listen with the owner's word, and the owner's or a licensed set where one is wanted.
 6. **The map.** World 2.0's (`WORLD_2.0.md`): the Bay's places, regions, climates and heights as DFO Online's own
    world data, the way the provinces past the Bay are already made.
-7. **Text.** Our own books, rumours and letters; the rules tables in code; quest prose in the text core.
+7. **Text.** Our own books, rumours and letters; the rules tables in code; quest prose in the text core. Under way:
+   every creature's and class's career is a code table (`bible/04-Characters/Career-Table.md`), and MONSTER.BSA has
+   left the required files.
 8. **No folder.** `REQUIRED_ARENA2` empty, the picker removed, `fetch-data.sh` kept for the readers' corpus gates.
 
 # 5. How progress is measured

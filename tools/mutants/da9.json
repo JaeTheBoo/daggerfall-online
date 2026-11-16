@@ -66,8 +66,8 @@
   {
     "name": "DA9-10-the-shell-and-the-game-disagree-on-a-whole-set",
     "file": "app/lib/arena2Detect.cjs",
-    "old": "  'ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'MONSTER.BSA', 'WOODS.WLD', 'TEXT.RSC', 'ART_PAL.COL',\n]);\n\n/** The Elder Scrolls II",
-    "new": "  'ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'WOODS.WLD', 'TEXT.RSC', 'ART_PAL.COL',\n]);\n\n/** The Elder Scrolls II",
+    "old": "  'ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'WOODS.WLD', 'TEXT.RSC', 'ART_PAL.COL',\n]);\n\n/** The Elder Scrolls II",
+    "new": "  'ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'TEXT.RSC', 'ART_PAL.COL',\n]);\n\n/** The Elder Scrolls II",
     "tests": ["test/tooling/da9_arena2detect.test.js"]
   }
 ]

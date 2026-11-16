@@ -2809,6 +2809,7 @@
 !/tools/cardPanelsProbe.mjs
 !/tools/cardsPhoneProbe.mjs
 !/tools/cardsProbe.mjs
+!/tools/careerTable.mjs
 !/tools/carryPins.mjs
 !/tools/carryTextPins.mjs
 !/tools/castProbe.mjs

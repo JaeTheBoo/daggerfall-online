@@ -18,7 +18,7 @@
 // codes, which it translates through the SHARED overlayAction table
 // rather than a second mapping of its own.
 
-import { ClassFile } from '../formats/classFile.js';
+import { tableCareer } from '../characters/enemy/enemyEntity.js';   // the classes' careers, off the career table
 import { TextRsc } from '../formats/textRsc.js';   // U18: the class questions ride TEXT.RSC 9000
 import { parseQuestionLibrary } from './classQuestions.js';   // U18
 import { ChargenFlow, handHeroGenderToGrammar } from '../ui/chargen.js';   // L10N3g: the live hero's gender, handed to the grammar at the start
@@ -106,12 +106,11 @@ export async function loadClassQuestionData(fetchBytes) {
 }
 
 /** The 18 classic careers (CLASS00..17.CFG), each through CLASS-USE's revision (stockClasses.js). */
-export async function loadCareers(fetchBytes) {
+export async function loadCareers(_fetchBytes) {
   const careers = [];
   for (let i = 0; i < CLASS_CAREERS.length; i++) {
-    const cf = new ClassFile();
-    cf.load(await fetchBytes(`CLASS${String(i).padStart(2, '0')}.CFG`));
-    careers.push({ name: cf.career.name || CLASS_CAREERS[i], career: reviseStockCareer(i, cf.career) });
+    const career = tableCareer('classes', i);   // CLASS{nn}.CFG's rules, off the career table
+    careers.push({ name: career.name || CLASS_CAREERS[i], career: reviseStockCareer(i, career) });
   }
   return careers;
 }
@@ -124,9 +123,7 @@ export async function loadCareers(fetchBytes) {
  *  U8d/U8e/U8g probes without a gate noticing. One implementation,
  *  three hosts. */
 export async function applyHeadlessChargen(playerEntity, classIndex, { fetchBytes, spellsByIndex = null } = {}) {
-  const cf = new ClassFile();
-  cf.load(await fetchBytes(`CLASS${String(classIndex).padStart(2, '0')}.CFG`));
-  const career = reviseStockCareer(classIndex, cf.career);   // CLASS-USE: the career loadCareers hands the wizard
+  const career = reviseStockCareer(classIndex, tableCareer('classes', classIndex));   // CLASS-USE: the career loadCareers hands the wizard
   createCharacter(playerEntity, career, classIndex);
   playerEntity.spells = assignStartingSpells(classIndex, spellsByIndex, career);
   // S3d: the same kit every other creation path gets
