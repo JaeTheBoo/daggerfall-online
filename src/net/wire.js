@@ -6249,8 +6249,10 @@ export function validDelveIn(m) {
   }
   if (m.k === 'a') return intIn(m.a, 0, DELVE_ACTS.length - 1) && intIn(m.j, -1, DELVE_PIECES_MAX - 1) ? { k: 'a', h: m.h, i: m.i, a: m.a, j: m.j } : null;
   if (m.k === 'x') {
-    if (!intIn(m.j, 0, DELVE_PIECES_MAX - 1) || !(typeof m.d === 'number' && m.d > 0 && m.d <= DELVE_HIT_MAX) || !intIn(m.r, 0, 2) || !intIn(m.q, 0, 0x7fffffff)) return null;
-    return { k: 'x', h: m.h, i: m.i, j: m.j, d: m.d, r: m.r, q: m.q };
+    // a miss (`d` 0) and the blow's terms go out where the game server rolls it (bossBlowLaw.js readBossTerms)
+    if (!intIn(m.j, 0, DELVE_PIECES_MAX - 1) || !(typeof m.d === 'number' && m.d >= 0 && m.d <= DELVE_HIT_MAX) || !intIn(m.r, 0, 2) || !intIn(m.q, 0, 0x7fffffff)) return null;
+    const named = readBossTerms(m, m.r);
+    return named ? { k: 'x', h: m.h, i: m.i, j: m.j, d: m.d, r: m.r, q: m.q, ...named } : null;
   }
   if (m.k === 'v') return { k: 'v', h: m.h, i: m.i };
   return null;
@@ -6293,7 +6295,8 @@ export function validDelveOut(m) {
   if (m.wt !== undefined && !(Array.isArray(m.wt) && m.wt.length <= 3 && m.wt.every(weightWire))) return null;
   if (m.hd !== undefined && !(Number.isSafeInteger(m.hd) && m.hd >= -1)) return null;
   if (m.or !== undefined && !(Array.isArray(m.or) && m.or.length <= DELVE_PIECES_MAX && m.or.every((x) => intIn(x, 0, DELVE_PIECES_MAX - 1)))) return null;
-  for (const f of ['n', 'h', 'hx', 'lt', 'lb', 'fl', 'fx', 'wt', 'hd', 'or']) if (m[f] !== undefined) out[f] = Array.isArray(m[f]) ? m[f].map((x) => (Array.isArray(x) ? [...x] : x)) : m[f];
+  if (m.bb !== undefined && m.bb !== 1) return null;   // the game server rolls my blows on its pieces (server/src/delveBlows.js)
+  for (const f of ['n', 'h', 'hx', 'lt', 'lb', 'fl', 'fx', 'wt', 'hd', 'or', 'bb']) if (m[f] !== undefined) out[f] = Array.isArray(m[f]) ? m[f].map((x) => (Array.isArray(x) ? [...x] : x)) : m[f];
   return out;
 }
 /** An event the room says moved a site, projected to the fields the host reads (delveLaw.js's events), or null. */

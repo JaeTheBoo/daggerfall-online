@@ -2496,6 +2496,15 @@ construct's look. The answer then goes through the voyage's own law as the page'
 the ward, the reach and the bridge. The ship's welcome says `bb`, and the page sends a miss, a swing's terms and a
 named spell or round to all three. The crew's body counts go to the game server's after each beat.
 
+### A Delve's pieces
+
+A blow on a Delve's Wellsprings source or seal is the fifth on the setting (`server/src/delveBlows.js`), one door a
+dungeon room (`dv:<room>`). It is asked as body `p`, by its kind and its own number, and rolled on the crystal
+stand-in the page makes (`DELVE_STAND_IN` in `bossBlows.js`). The site's law (`delvePieceReaches`, `foldDelveHit`)
+judges it before the ask and folds the answer: the party, the ward, the reach, the hand and the purse. A shaft that
+misses on the page goes out as nothing. A swing that misses there is not sent: the dungeon's crystal seam sends a
+shaft's miss alone, so the game server rolls only the swings that landed on the page.
+
 ### What a boss's blow spends
 
 The game server spends what the record would spend for the blow. A cast is paid from the count's magicka, by the

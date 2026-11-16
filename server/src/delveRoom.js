@@ -40,6 +40,7 @@ import { instanceOwnerOf } from '../../src/net/instanceRoom.js';
 import { delveWordUnderServer } from '../../src/net/delve/delveLaw.js';
 import { eventKillsMode } from './eventKillsMode.js';
 import { mintDelveReceipt } from '../../src/net/delve/delveReceipt.js';
+import { delveBlowAsked, delveServed } from './delveBlows.js';
 
 /** A word that moves nothing but its speaker's moment is written at most this often (the Starfall's STAR_SAVE_MS). */
 export const DELVE_SAVE_MS = 5_000;
@@ -130,8 +131,9 @@ function poseOf(a) {
 const no = (room, ws, why, i) =>
   room._send(ws, JSON.stringify({ t: 'dv', k: 'no', m: why, ...(i == null ? {} : { i }) }));
 
-/** A site's state to one socket: its plan's hash, the law's screen state, its rest, and `me` - what this account holds. */
-export function delveWordFor(P, site, rec, acct, now) {
+/** A site's state to one socket: its plan's hash, the law's screen state, its rest, and `me` - what this account holds;
+ *  `bb` 1 where the game server rolls the blows on its pieces (delveBlows.js). */
+export function delveWordFor(P, site, rec, acct, now, bb = false) {
   const led = rec.led;
   const st = led
     ? delveState(led, now)
@@ -148,7 +150,7 @@ export function delveWordFor(P, site, rec, acct, now) {
     pa: led && Object.hasOwn(led.a, acct) ? 1 : 0,
   };
   const or = led?.kind === 'litany' && led.p === DP.show ? { or: [...led.order] } : {}; // the order while it is shown, never after
-  return { t: 'dv', k: 'dl', ph: P.h, i: site.i, ...rest, ...or, rs: restLeft(rec, site, now), me }; // `ph`: the state's own `h` is its pieces' health
+  return { t: 'dv', k: 'dl', ph: P.h, i: site.i, ...rest, ...or, rs: restLeft(rec, site, now), me, ...(bb ? { bb: 1 } : {}) }; // `ph`: the state's own `h` is its pieces' health
 }
 /** An event to the wire: no account named in it (the win's earners stay the room's). */
 const eventWire = (e) => {
@@ -276,7 +278,9 @@ export async function delveFrame(room, ws, a, m, now) {
         { ...ctx, plate: ctx.inWard ? plateAt(delvePlates(site), pose[0], pose[1], pose[2]) : -1 },
       );
     } else if (m.k === 'a') out = foldDelveAct(led, site, acct, { a: DELVE_ACTS[m.a], j: m.j }, { ...ctx, pose });
-    else if (m.k === 'x') out = foldDelveHit(led, site, acct, { j: m.j, d: m.d, r: m.r, q: m.q }, { ...ctx, pose });
+    else if (m.k === 'x')
+      // under BOSS_BLOWS the game server rolls it (delveBlows.js); else the page's number, as before
+      out = (await delveBlowAsked(room, site, rec, a, acct, m, { ...ctx, pose })) ?? foldDelveHit(led, site, acct, { j: m.j, d: m.d, r: m.r, q: m.q }, { ...ctx, pose });
     if (out.length) {
       ev.push(...out);
       moved = true;
@@ -303,14 +307,14 @@ async function settle(room, P, site, rec, ev, moved, ws, acct, now) {
     await writeRec(room, P, site.i, rec);
   }
   if (!moved) {
-    if (ws) room._send(ws, JSON.stringify(delveWordFor(P, site, rec, acct, now)));
+    if (ws) room._send(ws, JSON.stringify(delveWordFor(P, site, rec, acct, now, delveServed(room))));
     return;
   }
   const said = ev.length ? JSON.stringify({ t: 'dv', k: 'ev', ph: P.h, i: site.i, ev: ev.map(eventWire) }) : null;
   for (const [s, b] of [...room._all()]) {
     if (!b.id) continue;
     if (said) room._send(s, said);
-    room._send(s, JSON.stringify(delveWordFor(P, site, rec, acctOf(b), now)));
+    room._send(s, JSON.stringify(delveWordFor(P, site, rec, acctOf(b), now, delveServed(room))));
   }
 }
 /** A plan heard: kept beside the room's others (DELVE_PLANS_MAX at most - past them the least used with nothing at stake
@@ -339,7 +343,7 @@ async function takePlan(room, dv, ws, m, now) {
   P.usedAt = now;
   const acct = acctOf(room._attach(ws));
   for (const site of P.sites.values())
-    room._send(ws, JSON.stringify(delveWordFor(P, site, recOf(P, site.i), acct, now)));
+    room._send(ws, JSON.stringify(delveWordFor(P, site, recOf(P, site.i), acct, now, delveServed(room))));
 }
 /** A plan forgotten: its word and every site's record. */
 async function forgetPlan(room, dv, P) {
@@ -357,7 +361,7 @@ async function openShare(room, P, ws, site, rec, acct, now, w) {
   // the share's receipt: what its home has the game server roll, so the vault is the server's
   const r = ok ? await shareReceipt(room, P, site, acct, now, w) : null;
   room._send(ws, JSON.stringify({ t: 'dv', k: 'v', ph: P.h, i: site.i, ok: ok ? 1 : 0, ...(r ? { r } : {}) }));
-  if (ok) room._send(ws, JSON.stringify(delveWordFor(P, site, rec, acct, now)));
+  if (ok) room._send(ws, JSON.stringify(delveWordFor(P, site, rec, acct, now, delveServed(room))));
 }
 /** A share's receipt (delveReceipt.js), signed with the relay's key, or null where it cannot be minted. */
 async function shareReceipt(room, P, site, acct, now, w) {

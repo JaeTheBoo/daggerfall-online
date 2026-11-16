@@ -103,6 +103,9 @@ export const bodyKeyOf = (/** @type {any} */ t) => {
 /** The Shattered Hour's stand-ins as its page makes them (scenes/superDungeon/sdRemnant.js): an Iron Atronach's look,
  *  and the names its blows say. */
 export const SD_STAND_INS = Object.freeze({ mobile: 36, remnant: 'The Brass Remnant', echoes: Object.freeze(['The Gold Echo', 'The Silver Echo']), heart: 'Heart of the Hour' });
+/** A Delve's piece's stand-in, as its page makes it (scenes/delve/delveBodies.js createStandIns): an unarmoured crystal
+ *  of this look, a source and a seal alike. */
+export const DELVE_STAND_IN = Object.freeze({ mobile: 31 });
 /** The Dwarven Dragon's stand-in's name, as its page makes it (scenes/dragonHost.js): its own look, no traits. */
 export const DRAGON_STAND_IN_NAME = 'The Dwarven Dragon';
 /** The Sky Ketch's stand-ins as its page makes them (scenes/ketch/ketchFight.js): the Tonal Warden's look and name, her
@@ -133,12 +136,12 @@ export function bossBodyOf(/** @type {Map<string, any>} */ bodies, /** @type {an
   const key = bodyKeyOf(t);
   const kept = bodies.get(key);
   if (kept) return kept;
-  const look = t.k === 'r' || t.k === 'e' || t.k === 'h' ? { mobile: SD_STAND_INS.mobile } : t.k === 'd' ? { mobile: DWARVEN_DRAGON_ID } : t.k === 'w' || t.k === 'f' ? { mobile: KT_STAND_INS.warden.mobile } : bossLookOf(t.b);
+  const look = t.k === 'r' || t.k === 'e' || t.k === 'h' ? { mobile: SD_STAND_INS.mobile } : t.k === 'd' ? { mobile: DWARVEN_DRAGON_ID } : t.k === 'w' || t.k === 'f' ? { mobile: KT_STAND_INS.warden.mobile } : t.k === 'p' ? { mobile: DELVE_STAND_IN.mobile } : bossLookOf(t.b);
   let e;
   if (t.k === 'd') e = bossStandIn(look, dragonRowed(DRAGON_STAND_IN_NAME));
   else if (t.k === 'k') e = hostStandIn(KT_STAND_INS.kinds[t.m] ?? KT_STAND_INS.kinds[0], t.m);
   else if (t.k === 'f') e = crystalStandIn(look);
-  else if (t.k === 'x') e = crystalStandIn(look);
+  else if (t.k === 'x' || t.k === 'p') e = crystalStandIn(look);
   else if (t.k === 'h') e = Object.assign(crystalStandIn(look, t.m), { name: SD_STAND_INS.heart });
   else if (t.k === 'a') e = hostStandIn(hostLookOf(t.m, t.ap));
   else if (t.k === 'e') e = hostStandIn({ ...look, name: SD_STAND_INS.echoes[t.m] ?? SD_STAND_INS.echoes[0] }, t.m);

@@ -35,9 +35,10 @@ export const BOSS_KINDS = Object.freeze({ Melee: 0, Shaft: 1, Spell: 2 });
  * The bodies a blow can be rolled against, by the stand-in the page rolls it on (world/gate/gateBoss.js): the court's
  * Warden (`b`), a crystal of Oblivion (`x`), one of his host (`a`, by its mobile); in the Shattered Hour the Brass
  * Remnant (`r`), an Echo (`e`) and a Heart (`h`), each of those two by its number (`m`); the Dwarven Dragon (`d`); on
- * the Sky Ketch the Tonal Warden (`w`), one of her forks (`f`, by its number) and a construct (`k`, by its kind).
+ * the Sky Ketch the Tonal Warden (`w`), one of her forks (`f`, by its number) and a construct (`k`, by its kind); a
+ * Delve's piece (`p`, by its kind: 0 a Wellsprings source, 1 a seal).
  */
-export const BOSS_BODIES = Object.freeze(['b', 'x', 'a', 'r', 'e', 'h', 'd', 'w', 'f', 'k']);
+export const BOSS_BODIES = Object.freeze(['b', 'x', 'a', 'r', 'e', 'h', 'd', 'w', 'f', 'k', 'p']);
 const BOSS_ID_RE = /^[a-z][a-z0-9]{0,23}$/;
 const SUB_RE = /^[\x21-\x7e]{1,128}$/;
 
@@ -59,6 +60,7 @@ export function readBossBody(t) {
   const i = t.i === undefined ? {} : { i: t.i };
   if (t.k === 'a') return intIn(t.m, 0, 63) && typeof t.ap === 'string' && BOSS_ID_RE.test(t.ap) ? { k: 'a', b: t.b, m: t.m, ap: t.ap, ...i } : null;
   if (t.k === 'e' || t.k === 'h' || t.k === 'f' || t.k === 'k') return intIn(t.m, 0, 63) ? { k: t.k, b: t.b, m: t.m, ...i } : null;
+  if (t.k === 'p') return intIn(t.m, 0, 1) ? { k: 'p', b: t.b, m: t.m, ...i } : null;
   if (t.k === 'x' && t.m !== undefined) return intIn(t.m, 0, 63) ? { k: 'x', b: t.b, m: t.m, ...i } : null;
   return { k: t.k, b: t.b, ...i };
 }

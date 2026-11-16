@@ -809,6 +809,23 @@ export function breakSpots(site, led) {
   return [];
 }
 /**
+ * Whether a blow on piece `hit.j` of kind `hit.r` from `ctx.pose` is one foldDelveHit would judge, whatever its number:
+ * a member of the party in the ward, the piece standing in a phase it breaks in, a swing within reach of its body.
+ * Asked before the game server rolls a blow, so a blow the site refuses is never rolled. Pure.
+ * @param {DelveLedger} led @param {DelveSite} site @param {string} acct @param {{ j: number, r: number }} hit
+ * @param {{ party: boolean, inWard: boolean, pose: number[]|null }} ctx
+ */
+export function delvePieceReaches(led, site, acct, hit, ctx) {
+  const pose = ctx.pose;
+  if (led.p === DP.won || !ctx.party || !led.a[acct] || !ctx.inWard || !posed(pose)) return false;
+  if (!((led.kind === 'wellsprings' && led.p === DP.spring) || (led.kind === 'seals' && led.p === DP.work))) return false;
+  const q = Number.isInteger(hit.j) ? breakSpots(site, led)[hit.j] : null;
+  if (!q || !(led.hp[hit.j] > 0)) return false;
+  const body = led.kind === 'seals' ? SEAL_R : SPRING_R;
+  return hit.r !== HIT_KINDS.Melee || Math.hypot(pose[0] - q[0], pose[2] - q[2]) - body <= MELEE_REACH + POSE_SLACK;
+}
+
+/**
  * ONE BLOW ON A PIECE, from a member of the party (`ctx.party`) standing at `ctx.pose` in the ward: `hit.j` the piece,
  * `hit.d` the damage its screen counted, `hit.r` the blow's kind (net/gate/gateBrain.js HIT_KINDS), `hit.q` its sequence.
  * Dagon's crystals' caps (applyCrystalHit): the member's hand and purse (spendBlow, spendPurse), a swing within reach of

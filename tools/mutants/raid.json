@@ -761,5 +761,124 @@
     "old": "(KT_KINDS[/** @type {keyof typeof KT_KINDS} */ (B.kind)] ?? KT_KIND_BY_K[B.k] ?? null)",
     "new": "(KT_KIND_BY_K[B.k] ?? null)",
     "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-dv-stand-in-look",
+    "file": "game-server/src/bossBlows.js",
+    "old": "export const DELVE_STAND_IN = Object.freeze({ mobile: 31 });",
+    "new": "export const DELVE_STAND_IN = Object.freeze({ mobile: 36 });",
+    "tests": ["test/server/delveblows.test.js"]
+  },
+  {
+    "name": "RAID-dv-stand-in-armoured",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  else if (t.k === 'x' || t.k === 'p') e = crystalStandIn(look);",
+    "new": "  else if (t.k === 'x') e = crystalStandIn(look);",
+    "tests": ["test/server/delveblows.test.js"]
+  },
+  {
+    "name": "RAID-dv-body-unread",
+    "file": "src/net/bossBlowLaw.js",
+    "old": "  if (t.k === 'p') return intIn(t.m, 0, 1) ? { k: 'p', b: t.b, m: t.m, ...i } : null;",
+    "new": "  if (t.k === 'p') return intIn(t.m, 0, 63) ? { k: 'p', b: t.b, m: t.m, ...i } : null;",
+    "tests": ["test/server/delveblows.test.js"]
+  },
+  {
+    "name": "RAID-dv-piece-unnumbered",
+    "file": "server/src/delveBlows.js",
+    "old": "i: site.i * DELVE_PIECES_MAX + j });",
+    "new": "i: site.i });",
+    "tests": ["test/server/delveblows.test.js"]
+  },
+  {
+    "name": "RAID-dv-seal-a-source",
+    "file": "server/src/delveBlows.js",
+    "old": "m: site.kind === 'seals' ? 1 : 0,",
+    "new": "m: 0,",
+    "tests": ["test/server/delveblows.test.js"]
+  },
+  {
+    "name": "RAID-dv-page-under-server",
+    "file": "server/src/delveBlows.js",
+    "old": "  if (mode === 'page') return null;",
+    "new": "  if (mode !== 'log') return null;",
+    "tests": ["test/server/delveblows.test.js"]
+  },
+  {
+    "name": "RAID-dv-judged-after",
+    "file": "server/src/delveBlows.js",
+    "old": "  if (!door || (!reaches && !terms.rd)) return [];",
+    "new": "  if (!door) return [];",
+    "tests": ["test/server/delveblows.test.js"]
+  },
+  {
+    "name": "RAID-dv-no-character-asked",
+    "file": "server/src/delveBlows.js",
+    "old": "  const ok = named && typeof a.ci === 'string' && !!a.ci;",
+    "new": "  const ok = named;",
+    "tests": ["test/server/delveblows.test.js"]
+  },
+  {
+    "name": "RAID-dv-page-number-folded",
+    "file": "server/src/delveBlows.js",
+    "old": "  return foldDelveHit(led, site, acct, { j: m.j, d, r: m.r, q: m.q }, { ...ctx, nowMs: Date.now() });",
+    "new": "  return foldDelveHit(led, site, acct, { j: m.j, d: Math.max(d, m.d), r: m.r, q: m.q }, { ...ctx, nowMs: Date.now() });",
+    "tests": ["test/server/delveblows.test.js"]
+  },
+  {
+    "name": "RAID-dv-log-unasked",
+    "file": "server/src/delveBlows.js",
+    "old": "    if (door && reaches) void door.blow(blow).then((d) => logged(door, a.ci, m.d, d));",
+    "new": "    void logged;",
+    "tests": ["test/server/delveblows.test.js"]
+  },
+  {
+    "name": "RAID-dv-word-unsaid",
+    "file": "server/src/delveBlows.js",
+    "old": "export const delveServed = (room) => bossModeOf(room) === 'server';",
+    "new": "export const delveServed = (room) => bossModeOf(room) === 'never';",
+    "tests": ["test/server/delveblows.test.js"]
+  },
+  {
+    "name": "RAID-dv-reach-unjudged",
+    "file": "src/net/delve/delveLaw.js",
+    "old": "  return hit.r !== HIT_KINDS.Melee || Math.hypot(pose[0] - q[0], pose[2] - q[2]) - body <= MELEE_REACH + POSE_SLACK;",
+    "new": "  return true;",
+    "tests": ["test/server/delveblows.test.js"]
+  },
+  {
+    "name": "RAID-dv-wire-terms-dropped",
+    "file": "src/net/wire.js",
+    "old": "    return named ? { k: 'x', h: m.h, i: m.i, j: m.j, d: m.d, r: m.r, q: m.q, ...named } : null;",
+    "new": "    return named ? { k: 'x', h: m.h, i: m.i, j: m.j, d: m.d, r: m.r, q: m.q } : null;",
+    "tests": ["test/server/delveblows.test.js"]
+  },
+  {
+    "name": "RAID-dv-wire-word-unread",
+    "file": "src/net/wire.js",
+    "old": "  for (const f of ['n', 'h', 'hx', 'lt', 'lb', 'fl', 'fx', 'wt', 'hd', 'or', 'bb']) if",
+    "new": "  for (const f of ['n', 'h', 'hx', 'lt', 'lb', 'fl', 'fx', 'wt', 'hd', 'or']) if",
+    "tests": ["test/server/delveblows.test.js", "test/scenes/delve/dlv3_online.test.js"]
+  },
+  {
+    "name": "RAID-dv-host-word-unheard",
+    "file": "src/scenes/delve/delveHost.js",
+    "old": "      served = w.bb === 1;",
+    "new": "      served = false;",
+    "tests": ["test/scenes/delve/dlv3_online.test.js"]
+  },
+  {
+    "name": "RAID-dv-host-miss-unsent",
+    "file": "src/scenes/delve/delveHost.js",
+    "old": "      if (!run?.led || down() || !lastFeet || !(d > 0 || rolled)) return false;",
+    "new": "      if (!run?.led || down() || !lastFeet || !(d > 0)) return false;",
+    "tests": ["test/scenes/delve/dlv3_online.test.js"]
+  },
+  {
+    "name": "RAID-dv-host-spell-unnamed",
+    "file": "src/scenes/delve/delveHost.js",
+    "old": "      if (online() && terms)\n",
+    "new": "      if (online())\n",
+    "tests": ["test/scenes/delve/dlv3_online.test.js"]
   }
 ]
