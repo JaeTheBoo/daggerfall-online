@@ -22,7 +22,8 @@ piece's own.
 - A wall whose foot meets a floor takes a skirting off it, and one whose head meets a ceiling a cornice: each a strip's
   face and its lip, kept in the box.
 - Each door is framed by the props' door code (`src/world/props/propDoors.js`), with no cut and no second picture: the
-  door's face is in the plan already.
+  door's face is in the plan already. A frame stands only where the box has room behind the door: a flat door panel
+  (most of the kit's doors) keeps none, since a frame would stand out of its box.
 
 ## Classic reads
 
@@ -31,6 +32,13 @@ stands. The data pipeline's classic-model reader (`classicModelOf` in `src/scene
 so does the loading of a custom model's named pieces' pictures. A host that builds from a classic piece (a town's wall
 from its towers and gate, a city wall's corner from the 445, a street's fence and crates) builds from Daggerfall Online's
 own, and reads no ARCH3D record for it.
+
+`modelMeasure` answers a model's DFMesh.Size and DFMesh.Radius as the world stands it: the forge's model's extent and
+reach, else the ARCH3D record's. A forged building may stand short of its classic's box, so the HasHit boxes
+(`world.js`, `exterior.js`), a house's price and footprint (`worldModes.js`) and a decor's reach (`decorScan.js`) read
+it. A model's icon (`src/ui/modelIcon.js`) draws the forge's model too. A few readers still open the ARCH3D record of
+a forged id: the dungeon-entrance law (`lairHost.js`, `travelViewDungeonModels.js`) reads its door submeshes, which
+the forge keeps as measured, and the delve bench reads a model's foot.
 
 ## Code and tests
 

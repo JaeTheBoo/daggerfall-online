@@ -40,6 +40,7 @@ import { attachTouch } from '../ui/touch/touch.js';
 import { attachGamepad, GLASS_PAD_ZOOM } from '../ui/gamepadInput.js';   // GP1: the pad speaks the same hooks - AUDIT CAPTAIN'S SEA S3: the glass's magnifying click
 import { BlocksFile } from '../formats/blocksFile.js';
 import { bindWorldDataBlocks } from '../formats/worldData/worldDataReplacement.js';   // RR3b
+import { modelMeasure } from '../world/forgedModels.js';
 import { customModelFor, hasCustomModel, customModelNeeds, classicModelIdOf } from '../world/customModels.js';   // ARENA1: RuntimeMaterials' ApplyClimate 0 - the colosseum wears its own pictures; AUDIT MERCHANT-YARDS G1: the yards measure the registered models
 import { isUndercroftDoor, undercroftLocation, isArenaUndercroft, standsArena, inArenaCell, ARENA_REGION, ARENA_LOCATION, ARENA_BLOCK, ARENA_GATE_PEOPLE } from '../world/arena/arenaCity.js';   // ARENA1: the undercroft's stair and its record, the city's cell; ARENA2: the colosseum's block in a built pixel, the Herald's place; ARENA-MAP: its name on the town map
 import { isFurnishing } from '../systems/decor/decorFurnish.js';   // ARENA2: a moved house's furniture back among the furnishings
@@ -3910,8 +3911,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const dfMeshSize = (id) => {
     let sz = dfMeshSizes.get(id);
     if (sz === undefined) {
-      const index = arch.getRecordIndex(id);
-      sz = index === -1 ? null : (arch.getMesh(index)?.size ?? null);
+      sz = modelMeasure(arch, id)?.size ?? null;   // a forged model's own extent where a forge stands the id
       dfMeshSizes.set(id, sz);
     }
     return sz;

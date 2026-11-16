@@ -40,13 +40,14 @@ import { addDecorMods } from './decorMods.js'; // DECOR-MODS: the town mods' fur
 import { customModelFor, customModelNeeds, classicModelIdOf } from '../../world/customModels.js'; // DECOR-MODS: a stand-in's own size
 import { BLOCK_TYPES } from '../../formats/blocksFile.js'; // DECOR-DUNGEON: the host's deps, built once (decorScanDeps)
 import { GLOBAL_SCALE } from '../../world/meshReader.js';
+import { modelMeasure } from '../../world/forgedModels.js';
 import { billboardSize } from '../../world/rmbFlats.js';
 
 /**
  * DECOR-DUNGEON: THE HOSTS' SCAN DEPS, ONE CONSTRUCTOR. The interior host (worldModes.js) and the yards (world.js) each
  * built theirs by hand, so what the scan grows - the dungeons, here - had to be remembered twice (THE ONE CONSTRUCTION
- * SEAM). `blocks` the host's BlocksFile; `arch` its ARCH3D - a model's radius off its header, as the house price reads it
- * (worldModes.js houseMeshRadius), in metres; `getTexture` its texture door - a flat's billboard as the room stands it,
+ * SEAM). `blocks` the host's BlocksFile; `arch` its ARCH3D - a model's radius as the world stands it (a forge's model,
+ * else the ARCH3D header's), as the house price reads it (worldModes.js houseMeshRadius), in metres; `getTexture` its texture door - a flat's billboard as the room stands it,
  * half its diagonal.
  * @param {{ blocks: any, arch: any, getTexture: (archive: number) => any }} host
  */
@@ -58,11 +59,8 @@ export function decorScanDeps({ blocks, arch, getTexture }) {
     nature: true, // DECOR-OUTDOOR: a yard's trees and plants, its own climate's
     mods: true, // DECOR-MODS: the town mods' furnishings (offered while the port stands them)
     modelRadius: (id) => {
-      const rec = arch?.getRecordIndex?.(classicModelIdOf(id)); // DECOR-MODS: an alias (a coloured bed) is its classic model's size
-      if (rec != null && rec >= 0) {
-        const r = arch.getMesh(rec)?.radius ?? 0;
-        return r > 0 ? r * GLOBAL_SCALE : null;
-      }
+      const measure = modelMeasure(arch, classicModelIdOf(id)); // an alias (a coloured bed) is its classic model's size
+      if (measure) return measure.radius > 0 ? measure.radius * GLOBAL_SCALE : null;
       return standInRadius(id);
     },
     flatRadius: async (a, r) => {

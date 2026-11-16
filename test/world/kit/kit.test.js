@@ -9,6 +9,8 @@ import { forgedModel, isForgedId } from '../../../src/world/forgedModels.js';
 import { registerPropModels } from '../../../src/world/props/propForge.js';
 import { registerBuildingModels } from '../../../src/world/buildings/buildingForge.js';
 import { customModelFor } from '../../../src/world/customModels.js';
+import { boxFrame, doorAxes } from '../../../src/world/props/propParts.js';
+import { DOOR_FRAME_M } from '../../../src/world/props/propDoors.js';
 
 const ids = Object.keys(KIT_TABLE).map(Number);
 const models = new Map(ids.map((id) => [id, roomKitModel(id)]));
@@ -68,7 +70,7 @@ test('every piece stands in its box, its faces wound to their normals, in its ow
     const own = new Set(k.pictures.map(([a, r]) => `${a}.${r}`));
     for (const sm of m.subMeshes) assert.ok(own.has(`${sm.textureArchive}.${sm.textureRecord}`), `${id}: wears ${sm.textureArchive}.${sm.textureRecord}, its own`);
     const xyz = ([x, y, z]) => ({ x, y, z });
-    assert.deepEqual(m.doors ?? [], (k.doors ?? []).map((d, index) => ({ index, type: d.type, vert0: xyz(d.a), vert1: xyz(d.b), vert2: xyz(d.c), normal: xyz(d.n) })), `${id}: the doors as measured`);
+    assert.deepEqual(m.doors ?? [], (k.doors ?? []).map((d, place) => ({ index: d.index ?? place, type: d.type, vert0: xyz(d.a), vert1: xyz(d.b), vert2: xyz(d.c), normal: xyz(d.n) })), `${id}: the doors as measured`);
   }
 });
 
@@ -114,9 +116,30 @@ test('a wall meeting a floor takes a skirting off it, a wall under a ceiling a c
   const room = KIT_TABLE[31006];
   const floor = room.faces.find((face) => face[0] === 3)[1];
   assert.ok(lips(models.get(31006), floor + SKIRTING_M[0]) >= 4, 'a room cell\'s walls each take a skirting\'s lip');
-  const framed = ids.filter((id) => KIT_TABLE[id].doors);
-  assert.ok(framed.length >= 80, `${framed.length} pieces with doors`);
-  for (const id of framed) assert.ok(models.get(id).indices.length / 3 > (KIT_TABLE[id].faces.length + (KIT_TABLE[id].sloped?.length ?? 0)) * 2 / 2, `${id}: more than its faces: its frames`);
+  const withDoors = ids.filter((id) => KIT_TABLE[id].doors);
+  assert.ok(withDoors.length >= 80, `${withDoors.length} pieces with doors`);
+  // A frame's own triangles: off the door's plane, inside its frame's square and its depth. A door with room behind it
+  // in the box takes its jambs at least (two blocks); a flat panel's box has none, and a frame there would leave it.
+  let framed = 0;
+  for (const id of withDoors) {
+    const m = models.get(id), k = KIT_TABLE[id], fit = boxFrame(k);
+    for (const door of k.doors) {
+      const { corners, centre, n, across, up } = doorAxes(door);
+      const plane = dot(n, centre), wide = corners.map((p) => dot(p, across)), tall = corners.map((p) => dot(p, up));
+      const within = (p) => dot(p, across) >= Math.min(...wide) - DOOR_FRAME_M - 1e-3 && dot(p, across) <= Math.max(...wide) + DOOR_FRAME_M + 1e-3 && dot(p, up) >= Math.min(...tall) - DOOR_FRAME_M - 1e-3 && dot(p, up) <= Math.max(...tall) + DOOR_FRAME_M + 1e-3 && dot(p, n) - plane >= -0.501 && dot(p, n) - plane <= 0.05;
+      let own = 0;
+      for (let t = 0; t < m.indices.length; t += 3) {
+        const tri = [0, 1, 2].map((j) => vertex(m, m.indices[t + j]));
+        if (tri.every(within) && tri.some((p) => Math.abs(dot(p, n) - plane) > 1e-4)) own++;
+      }
+      const behind = [[fit.x0, fit.x1], [fit.y0, fit.y1], [fit.z0, fit.z1]].reduce((least, [lo, hi], axis) => Math.min(least, n[axis] > 0.9 ? centre[axis] - lo : n[axis] < -0.9 ? hi - centre[axis] : Infinity), Infinity);
+      if (behind > 0.03) {
+        assert.ok(own >= 24, `${id}: its door framed, ${own} triangles of its frame`);
+        framed++;
+      } else assert.equal(own, 0, `${id}: a flat panel's door, no frame out of its box`);
+    }
+  }
+  assert.ok(framed >= 1, `${framed} doors framed`);
 });
 
 test('a forge\'s piece is the forge\'s wherever a host asks for the classic one; registered once', () => {

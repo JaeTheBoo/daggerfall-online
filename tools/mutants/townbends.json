@@ -38,8 +38,8 @@
   {
     "name": "TS8-turn-unturned",
     "file": "src/world/townWalls.js",
-    "old": "    const s = turn ? -1 : 1;",
-    "new": "    const s = 1;",
+    "old": "const s = turn ? -1 : 1, normalX",
+    "new": "const s = 1, normalX",
     "tests": [
       "test/world/townbends.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "TS8-body-off-origin",
     "file": "src/world/townWalls.js",
-    "old": "    positions.push(s * (P[v * 3] - cx), P[v * 3 + 1], s * (P[v * 3 + 2] - cz));",
-    "new": "    positions.push(s * P[v * 3], P[v * 3 + 1], s * P[v * 3 + 2]);",
+    "old": "positions.push(s * (P[v * 3] - cx) * stretchX, P[v * 3 + 1], s * (P[v * 3 + 2] - cz) * stretchZ);",
+    "new": "positions.push(s * P[v * 3] * stretchX, P[v * 3 + 1], s * P[v * 3 + 2] * stretchZ);",
     "tests": [
       "test/world/townbends.test.js"
     ]
@@ -65,8 +65,8 @@
   {
     "name": "TS8-towers-whole",
     "file": "src/world/townWalls.js",
-    "old": "m = wallDoorless(tower ? bendTower(classicModel(p.model)) : classicModel(p.model));",
-    "new": "m = wallDoorless(classicModel(p.model));",
+    "old": "m = tower ? bendTower(piece) : piece;",
+    "new": "m = piece;",
     "tests": [
       "test/world/townbends.test.js"
     ]

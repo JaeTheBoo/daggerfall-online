@@ -412,6 +412,7 @@ import { createDecorRoom, decorIdOfKey, askDecorList, offerDecorFigures, primeDe
 import { createDecorTool } from './decor/decorTool.js';
 import { decorScanDeps } from '../systems/decor/decorScan.js';   // DECOR-DUNGEON: the scan's deps, one constructor for both hosts
 import { GLOBAL_SCALE } from '../world/meshReader.js';
+import { modelMeasure } from '../world/forgedModels.js';
 import { loadIcon } from '../ui/textureCanvas.js';
 import { isTouchDevice } from '../ui/touch/touchDevice.js';
 import { holdCursor, cursorKeyClaimed } from '../player/pointerLock.js';
@@ -4612,8 +4613,8 @@ export function createWorldModes(host) {
   /**
    * H2 - GetHousePrice's input (:164-171): the mesh RADIUS of the
    * building's own model, which DFU reads through MeshReader and the
-   * port reads off the same ARCH3D record (arch3dFile:380 already
-   * divides by POINT_DIVISOR, as DFU's DFMesh.Radius does).
+   * port reads off the model as the world stands it (forgedModels.js
+   * modelMeasure: a forge's model, else the ARCH3D record).
    * Answers 0 for a model the reader cannot resolve, which prices the
    * house at 0 rather than throwing - a house nobody can value is not
    * one the window should refuse to list.
@@ -4622,9 +4623,7 @@ export function createWorldModes(host) {
     const id = building?.modelIdNum;
     if (id == null) return 0;
     try {
-      const rec = arch?.getRecordIndex?.(id);
-      if (rec == null || rec < 0) return 0;
-      return arch.getMesh(rec)?.radius ?? 0;
+      return modelMeasure(arch, id)?.radius ?? 0;   // a forged building's own, where a forge stands it
     } catch { return 0; }
   }
   /** HOME-PRICE: the ground a building's own model stands on, in square metres (its ARCH3D box, as houseMeshRadius reads
@@ -4633,9 +4632,7 @@ export function createWorldModes(host) {
     const id = building?.modelIdNum;
     if (id == null || building.footprintM2 > 0) return building?.footprintM2 > 0 ? building.footprintM2 : 0;   // IC-HOMES: a fabric building's own ground (talkTopics.js footprintOf)
     try {
-      const rec = arch?.getRecordIndex?.(id);
-      if (rec == null || rec < 0) return 0;
-      return homeFootprintM2(arch.getMesh(rec)?.size, GLOBAL_SCALE);
+      return homeFootprintM2(modelMeasure(arch, id)?.size, GLOBAL_SCALE);
     } catch { return 0; }
   }
   /** AUDIT HOME-PRICE C1: WHAT THE BANK PAYS FOR THIS REGION'S DEED. Online, the deed share of that house's ONLINE price

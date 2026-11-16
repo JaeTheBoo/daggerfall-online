@@ -10,6 +10,7 @@ import { PROP_TABLE } from '../../../src/world/props/propTable.js';
 import { PIECES } from '../../../src/world/interior/fabricInteriorKit.js';
 import { customModelFor } from '../../../src/world/customModels.js';
 import { CHAIR_SEAT_MIN, CHAIR_SEAT_MAX } from '../../../src/world/chairSeat.js';
+import { subMeshDoorType, DOOR_TYPE } from '../../../src/world/meshReader.js';
 
 const ids = Object.keys(PROP_ROLES).map(Number);
 const vertex = (m, k) => [m.positions[k * 3], m.positions[k * 3 + 1], m.positions[k * 3 + 2]];
@@ -59,7 +60,7 @@ test('every piece fills its box: inside it, on its floor and touching each face 
     for (const sm of m.subMeshes) assert.ok(allowed.has(`${sm.textureArchive}.${sm.textureRecord}`), `${id}: wears ${sm.textureArchive}.${sm.textureRecord}, its own`);
     assert.ok(m.indices.length / 3 < 400, `${id}: ${m.indices.length / 3} triangles`);
     const xyz = ([x, y, z]) => ({ x, y, z });
-    const doors = (box.doors ?? []).map((d, index) => ({ index, type: d.type, vert0: xyz(d.a), vert1: xyz(d.b), vert2: xyz(d.c), normal: xyz(d.n) }));
+    const doors = (box.doors ?? []).map((d, place) => ({ index: d.index ?? place, type: d.type, vert0: xyz(d.a), vert1: xyz(d.b), vert2: xyz(d.c), normal: xyz(d.n) }));
     assert.deepEqual(m.doors ?? [], doors, `${id}: the doors as measured`);
   }
 });
@@ -106,7 +107,8 @@ test('a piece with a door keeps its way in clear: nothing of it stands before th
 test('a door wears its picture on its face, over its middle, and a frame round it', () => {
   for (const id of doorIds) {
     const m = propModel(id), box = PROP_TABLE[id];
-    const look = box.doorLook ?? box.looks[0];
+    const look = box.doorLook;
+    assert.notEqual(subMeshDoorType(look[0], look[1]), DOOR_TYPE.NONE, `${id}: its door wears a door's picture, not a wall's (${look})`);
     for (const door of box.doors) {
       const { centre, n } = doorAxes(door);
       const sm = m.subMeshes.find((x) => x.textureArchive === look[0] && x.textureRecord === look[1]);

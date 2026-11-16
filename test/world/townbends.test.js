@@ -7,7 +7,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { bendTower, townWall, townWallModel, townWallCells, CORNER_TOWER, WALL_MODELS, TOWN_WALL } from '../../src/world/townWalls.js';
+import { bendTower, wallDoorless, townWall, townWallModel, townWallCells, CORNER_TOWER, WALL_MODELS, TOWN_WALL } from '../../src/world/townWalls.js';
+import { buildingModel } from '../../src/world/buildings/buildingForge.js';
+import { BUILDING_TABLE } from '../../src/world/buildings/buildingTable.js';
+import { subMeshDoorType, DOOR_TYPE } from '../../src/world/meshReader.js';
 import { outlineTownLocation, TOWN_OUTLINE_BLOCK } from '../../src/world/townOutline.js';
 import { isWallCarrier } from '../../src/world/townShape.js';
 
@@ -106,6 +109,44 @@ test('TS8 a bend\'s tower: the corner tower\'s body alone at the origin - its st
   const big = modelOf([{ q: [[-9.24, 0, -9.2], [9.24, 0, -9.2], [9.24, 15, 9.2], [-9.24, 15, 9.2]], n: [0, 0, -1], tex: [317, 0] }]);
   assert.equal(bendTower(big), big);
   assert.equal(bendTower(null), null);
+});
+
+test('the forged corner tower (444) fills the classic\'s box and is made a bend\'s: its doors gone, nothing under its crown outside its body, its four sides closed to the crown', () => {
+  const m = buildingModel(WALL_MODELS.tower);
+  const xs = [], zs = [];
+  for (let v = 0; v < m.positions.length; v += 3) { xs.push(m.positions[v]); zs.push(m.positions[v + 2]); }
+  const [ex0, ex1, ez0, ez1] = CORNER_TOWER.extent;
+  assert.deepEqual([Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)].map((v) => Math.round(v * 100) / 100), [ex0, ex1, ez0, ez1], 'the classic\'s box');
+  const doorless = wallDoorless(m), b = bendTower(doorless);
+  assert.notEqual(b, doorless, 'made a bend\'s');
+  assert.ok(b.subMeshes.every((s) => subMeshDoorType(s.textureArchive, s.textureRecord) === DOOR_TYPE.NONE), 'no door\'s picture');
+  const tris = triangles(b);
+  for (const t of tris) for (const p of t.p) if (p[1] < CORNER_TOWER.crown - 0.02) assert.ok(Math.abs(p[0]) <= HALF + 1e-3 && Math.abs(p[2]) <= HALF + 1e-3, `(${p.map((v) => v.toFixed(2))}) in the body`);
+  assertClosed(tris, 'the forged 444');
+  // as the wall stands it: the bend's towers bodies, the lengths cut clear of them
+  const wall = townWallModel([{ model: WALL_MODELS.tower, at: [0, 0], out: [0, 1], stretch: 1 }], (id) => buildingModel(id));
+  for (let v = 0; v < wall.positions.length; v += 3) if (wall.positions[v + 1] < CORNER_TOWER.crown - 0.02) assert.ok(Math.abs(wall.positions[v]) <= HALF + 1e-3 && Math.abs(wall.positions[v + 2]) <= HALF + 1e-3, 'the wall\'s tower its body alone');
+});
+
+test('a forged length (445) and gate (446) on a city\'s own outline stand with no door: no door\'s picture, no frame, the wall whole where each door stood', () => {
+  for (const id of [WALL_MODELS.wall, WALL_MODELS.gate]) {
+    const doors = BUILDING_TABLE[id].doors;
+    assert.ok(doors?.length, `${id}: the classic's doors`);
+    const m = wallDoorless(buildingModel(id));
+    assert.deepEqual(m.doors, [], `${id}: no door`);
+    assert.ok(m.subMeshes.every((s) => subMeshDoorType(s.textureArchive, s.textureRecord) === DOOR_TYPE.NONE), `${id}: no door's picture`);
+    const tris = triangles(m);
+    for (const door of doors) {
+      const corners = [door.a, door.b, door.c], n = door.n;
+      const across = [-n[2], 0, n[0]], mid = [0, 1, 2].map((a) => (Math.min(...corners.map((p) => p[a])) + Math.max(...corners.map((p) => p[a]))) / 2);
+      const half = Math.max(...corners.map((p) => Math.abs((p[0] - mid[0]) * across[0] + (p[2] - mid[2]) * across[2])));
+      // the door's middle and its jambs' (a frame stands proud): each a ray in meets the wall's own face, a metre out
+      for (const side of [0, -(half + 0.06), half + 0.06]) {
+        const from = [0, 1, 2].map((a) => mid[a] + n[a] + across[a] * side);
+        assert.ok(meetsFace(tris, from, n.map((v) => -v), 1.001) && !meetsFace(tris, from, n.map((v) => -v), 0.995), `${id}: the wall whole at ${side.toFixed(2)} across a door`);
+      }
+    }
+  }
 });
 
 test('TS8 the wall\'s model and cells: a tower piece the bend\'s tower, a length Daggerfall\'s own; a tower\'s cells its body\'s square (mutants: the towers whole; the lengths cut)', () => {

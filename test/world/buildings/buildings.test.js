@@ -8,6 +8,9 @@ import { buildingModel, registerBuildingModels } from '../../../src/world/buildi
 import { doorAxes } from '../../../src/world/props/propParts.js';
 import { customModelFor } from '../../../src/world/customModels.js';
 import { isExteriorWindow } from '../../../src/world/climateSwaps.js';
+import { GATE_OPENING, WALL_MODELS } from '../../../src/world/townWalls.js';
+import { subMeshDoorType, DOOR_TYPE, GLOBAL_SCALE } from '../../../src/world/meshReader.js';
+import { modelMeasure } from '../../../src/world/forgedModels.js';
 
 const ids = Object.keys(BUILDING_TABLE).map(Number);
 const models = new Map(ids.map((id) => [id, buildingModel(id)]));
@@ -73,9 +76,12 @@ test('every building stands in its box, its faces outward, in its own pictures, 
     const allowed = new Set([...b.walls, ...b.roofs, ...b.looks, ...(b.glass ? [b.glass] : []), ...(b.doorLook ? [b.doorLook] : [])].map(([x, r]) => `${x}.${r}`));
     for (const sm of m.subMeshes) assert.ok(allowed.has(`${sm.textureArchive}.${sm.textureRecord}`), `${id}: wears ${sm.textureArchive}.${sm.textureRecord}, its own`);
     const xyz = ([x, y, z]) => ({ x, y, z });
-    const doors = (b.doors ?? []).map((d, index) => ({ index, type: d.type, vert0: xyz(d.a), vert1: xyz(d.b), vert2: xyz(d.c), normal: xyz(d.n) }));
+    const doors = (b.doors ?? []).map((d, place) => ({ index: d.index ?? place, type: d.type, vert0: xyz(d.a), vert1: xyz(d.b), vert2: xyz(d.c), normal: xyz(d.n) }));
     assert.deepEqual(m.doors ?? [], doors, `${id}: the doors as measured`);
   }
+  // Daggerfall Unity counts each door submesh's doors from 0, and saves and anchors match a door on that index.
+  for (const [id, indices] of [[444, [0, 1, 2, 0]], [521, [0, 1, 2, 3, 0, 1, 2, 3, 4, 5]], [522, [0, 0]]])
+    assert.deepEqual(models.get(id).doors.map((door) => door.index), indices, `${id}: the classic's door indices`);
 });
 
 test('a building stands on its plan: solid to its eaves, open beneath its covered ways, its open ground clear to walk', () => {
@@ -99,7 +105,7 @@ test('a building stands on its plan: solid to its eaves, open beneath its covere
         const top = b.max[1] + 1 - down;
         assert.ok(top >= (stepTop ?? wing.eaves) - 0.02, `${id}: the wing's middle stands to its top (${top.toFixed(2)} for ${stepTop ?? wing.eaves})`);
         if (wing.low !== undefined) {
-          const up = hit(m, [centre[0] + 1e-3, b.min[1] + 0.05, centre[2] + 2e-3], [0, 1, 0], 10);
+          const up = hit(m, [centre[0] + 1e-3, b.min[1] + 0.05, centre[2] + 2e-3], [0, 1, 0], b.max[1] - b.min[1]);
           assert.ok(up !== null && b.min[1] + 0.05 + up >= wing.low - 0.02, `${id}: open beneath the covered way to its low (${up === null ? 'nothing over' : (b.min[1] + 0.05 + up).toFixed(2)} for ${wing.low}, rect ${[c0, r0, c1, r1]})`);
         }
       }
@@ -116,6 +122,19 @@ test('a building stands on its plan: solid to its eaves, open beneath its covere
   }
 });
 
+test('a town gate (446) is open: rays through its passage, a post\'s width in from each side, meet nothing; a covered way stays open under its ceiling', () => {
+  const m = models.get(WALL_MODELS.gate), b = BUILDING_TABLE[WALL_MODELS.gate];
+  const { along, half } = GATE_OPENING;
+  for (let x = along - half + 0.9; x <= along + half - 0.9; x += 0.5)
+    for (const y of [0.5, 1.5, 3])
+      for (const sign of [1, -1]) {
+        const from = [x, y, sign > 0 ? b.min[2] - 1 : b.max[2] + 1];
+        assert.equal(hit(m, from, [0, 0, sign], b.max[2] - b.min[2] + 2), null, `the gate shut at x ${x.toFixed(2)}, y ${y}`);
+      }
+  const over = hit(m, [along, 0.05, 0.1], [0, 1, 0], b.max[1]);
+  assert.ok(over !== null && over > 4.5, `the passage roofed over its way: ${over?.toFixed(2)}`);
+});
+
 test('a building\'s way in is clear: nothing of it stands within two metres before a door, seen from nine points across it; each door pictured', () => {
   const withDoors = ids.filter((id) => BUILDING_TABLE[id].doors);
   assert.ok(withDoors.length >= 350, `${withDoors.length} buildings with doors`);
@@ -130,7 +149,8 @@ test('a building\'s way in is clear: nothing of it stands within two metres befo
           const blocked = hit(m, at, n, 1.9);
           assert.equal(blocked, null, `${id}: before its door at ${s},${t}, a face ${blocked?.toFixed(2)} m out`);
         }
-      const look = b.doorLook ?? b.looks[0];
+      const look = b.doorLook;
+      assert.notEqual(subMeshDoorType(look[0], look[1]), DOOR_TYPE.NONE, `${id}: its door wears a door's picture, not a wall's (${look})`);
       const pictured = m.subMeshes
         .filter((sm) => sm.textureArchive === look[0] && sm.textureRecord === look[1])
         .some((sm) => hit({ positions: m.positions, indices: m.indices.slice(sm.startIndex, sm.startIndex + sm.primitiveCount * 3) }, centre.map((v, i) => v + n[i]), n.map((v) => -v), 1.01) !== null);
@@ -168,4 +188,22 @@ test('registered on the custom-model door: each building answered by its own mod
   registerBuildingModels();
   for (const id of ids.slice(0, 60)) assert.deepEqual(Array.from(customModelFor(id).positions), Array.from(models.get(id).positions), `${id}`);
   assert.equal(buildingModel(99999), null, 'an id the Building Forge does not stand');
+});
+
+test('a forged building is measured as it stands: modelMeasure reads its own extent and reach, never the classic box; an id no forge stands reads ARCH3D', () => {
+  registerBuildingModels();
+  const arch = { getRecordIndex: (id) => (id === 99999 ? 0 : 109), getMesh: () => ({ size: { x: 1, y: 2, z: 3 }, radius: 4 }) };
+  for (const id of [109, 444, 909]) {
+    const m = models.get(id), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    let far = 0;
+    for (let k = 0; k < m.positions.length / 3; k++) {
+      const p = vertex(m, k);
+      p.forEach((v, axis) => { lo[axis] = Math.min(lo[axis], v); hi[axis] = Math.max(hi[axis], v); });
+      far = Math.max(far, Math.hypot(...p));
+    }
+    const { size, radius } = modelMeasure(arch, id);
+    assert.deepEqual([size.x, size.y, size.z].map((v) => Math.round(v * GLOBAL_SCALE * 1000)), hi.map((v, axis) => Math.round((v - lo[axis]) * 1000)), `${id}: its own extent`);
+    assert.ok(Math.abs(radius * GLOBAL_SCALE - far) < 1e-3, `${id}: its own reach`);
+  }
+  assert.deepEqual(modelMeasure(arch, 99999), { size: { x: 1, y: 2, z: 3 }, radius: 4 }, 'ARCH3D\'s record');
 });

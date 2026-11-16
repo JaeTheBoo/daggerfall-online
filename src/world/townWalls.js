@@ -45,6 +45,7 @@ import { inBay } from './tamriel/tamrielFrame.js';
 import { ROAD_RECORDS } from './road/roadEdge.js';
 import { GATE_ROAD } from './road/gateRoads.js';   // AUDIT CAPITAL-CARRIAGES L2: a gate's passage, as it is laid   // GATE-ROADS: Daggerfall's paving, a town's streets
 import { subMeshDoorType, DOOR_TYPE } from './meshReader.js';   // FB1028 DOORS: a wall piece's door faces, by DFU's door law
+import { withoutDoors } from './buildings/buildingForge.js';
 
 /** Daggerfall's wall pieces (ARCH3D): a tower, a length of wall (25.6 m, 9.6 m thick, its inside its local -z), a gate. */
 export const WALL_MODELS = Object.freeze({ tower: 444, wall: 445, gate: 446 });
@@ -741,6 +742,21 @@ export function townBlockedCells(dfLocation, wall, rmbOf) {
  *  corner's two lengths meet it. `body` is [x0, x1, z0, z1], `extent` the whole model's [x0, x1, z0, z1]. */
 export const CORNER_TOWER = Object.freeze({ body: Object.freeze([-7.6, 2, -1.95, 7.65]), crown: 12.85, extent: Object.freeze([-8.4, 8.4, -8.35, 8.35]) });
 const _bends = new WeakMap();
+/** The corner tower's body as `m` stands it, [x0, x1, z0, z1]: each side the upright face under the crown nearest
+ *  CORNER_TOWER.body's within 0.2 m, or the measure where none is near. A forged tower's sides stand on its plan's
+ *  0.4 m grid, a few centimetres off the classic's. */
+function bodyOf(model) {
+  const points = model.positions, near = CORNER_TOWER.body.map(() => Infinity), sides = [...CORNER_TOWER.body];
+  for (let tri = 0; tri < model.indices.length; tri += 3) {
+    const ids = [0, 1, 2].map((k) => model.indices[tri + k]);
+    if (ids.some((vertex) => points[vertex * 3 + 1] > CORNER_TOWER.crown)) continue;
+    CORNER_TOWER.body.forEach((at, k) => {
+      const axis = k < 2 ? 0 : 2, on = points[ids[0] * 3 + axis], off = Math.abs(on - at);
+      if (off < 0.2 && off < near[k] && ids.every((vertex) => Math.abs(points[vertex * 3 + axis] - on) < 1e-3)) { near[k] = off; sides[k] = on; }
+    });
+  }
+  return sides.map((on, k) => (near[k] < 1e-3 ? CORNER_TOWER.body[k] : on));
+}
 /**
  * TS8: A BEND'S TOWER - the corner tower's body alone, its middle the origin. TS4 stood the whole corner tower at every
  * bend of a line that is no corner (its origin on the line, its +z out): one stub stood 3.55 m into the town past the
@@ -761,13 +777,15 @@ export function bendTower(m) {
   for (let v = 0; v < P.length; v += 3) { lo[0] = Math.min(lo[0], P[v]); hi[0] = Math.max(hi[0], P[v]); lo[1] = Math.min(lo[1], P[v + 2]); hi[1] = Math.max(hi[1], P[v + 2]); }
   const [ex0, ex1, ez0, ez1] = CORNER_TOWER.extent;
   if ([lo[0] - ex0, hi[0] - ex1, lo[1] - ez0, hi[1] - ez1].some((d) => Math.abs(d) > 0.05)) { _bends.set(m, m); return m; }
-  const [x0, x1, z0, z1] = CORNER_TOWER.body, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const [x0, x1, z0, z1] = bodyOf(m), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  // a body that stands a few centimetres off the measure is drawn out to it: the bend's tower is the wall's 9.6 m square
+  const [bx0, bx1, bz0, bz1] = CORNER_TOWER.body, stretchX = (bx1 - bx0) / (x1 - x0), stretchZ = (bz1 - bz0) / (z1 - z0);
   const positions = [], normals = [], uvs = [], subMeshes = [];
   // a vertex at the body's middle - or turned a half round about it (x and z, and the normal's, negated)
   const put = (v, turn) => {
-    const s = turn ? -1 : 1;
-    positions.push(s * (P[v * 3] - cx), P[v * 3 + 1], s * (P[v * 3 + 2] - cz));
-    normals.push(s * N[v * 3], N[v * 3 + 1], s * N[v * 3 + 2]);
+    const s = turn ? -1 : 1, normalX = N[v * 3] / stretchX, normalZ = N[v * 3 + 2] / stretchZ, length = Math.hypot(normalX, N[v * 3 + 1], normalZ) || 1;
+    positions.push(s * (P[v * 3] - cx) * stretchX, P[v * 3 + 1], s * (P[v * 3 + 2] - cz) * stretchZ);
+    normals.push((s * normalX) / length, N[v * 3 + 1] / length, (s * normalZ) / length);
     uvs.push(U[v * 2], U[v * 2 + 1]);
   };
   for (const s of m.subMeshes) {
@@ -930,11 +948,11 @@ export async function townWallModelSliced(pieces, classicModel, breathe) {
 }
 function* townWallModelSteps(pieces, classicModel) {
   const parts = [], towers = pieces.filter((p) => p.model === WALL_MODELS.tower);
-  const corner = classicModel(WALL_MODELS.tower), bodies = corner && bendTower(corner) !== corner ? towers : [];   // a mod's tower none
+  const corner = wallDoorless(classicModel(WALL_MODELS.tower)), bodies = corner && bendTower(corner) !== corner ? towers : [];   // a mod's tower none
   let made = 0;
   for (const p of pieces) {
     if (++made % WALL_PIECES_A_BREATH === 0) yield;
-    const tower = p.model === WALL_MODELS.tower, m = wallDoorless(tower ? bendTower(classicModel(p.model)) : classicModel(p.model));
+    const tower = p.model === WALL_MODELS.tower, piece = wallDoorless(classicModel(p.model)), m = tower ? bendTower(piece) : piece;
     if (!m) continue;
     const [wx, wz] = p.out, ux = wz, uz = -wx, th = tower ? p.thick ?? 1 : 1;   // local +x: u = (w.z, -w.x), so u x up = w (no mirror)
     const n = m.positions.length / 3, positions = new Float32Array(n * 3), normals = new Float32Array(n * 3);
@@ -1017,6 +1035,9 @@ export function wallDoorless(m) {
   if (!m?.positions || !m.indices || !m.subMeshes) return m;
   let made = _doorless.get(m);
   if (made) return made;
+  // a forged piece is built again with none: its doors' pictures and frames stand off its faces, in no face to lay in
+  made = withoutDoors(m);
+  if (made) { _doorless.set(m, made); return made; }
   const isDoor = (s) => subMeshDoorType(s.textureArchive, s.textureRecord) !== DOOR_TYPE.NONE;
   if (!m.subMeshes.some(isDoor)) { _doorless.set(m, m); return m; }
   const P = m.positions, N = m.normals, U = m.uvs, at = (v) => [P[v * 3], P[v * 3 + 1], P[v * 3 + 2]];

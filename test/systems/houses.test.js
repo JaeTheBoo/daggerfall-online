@@ -461,7 +461,7 @@ test('H2: the bank routes BUY HOUSE to the window, and the refusals stay the law
     'closing the market returns to the teller, not to the room');
   // and the price comes from the model, not a guess
   assert.match(modes, /function houseMeshRadius\(building\)/);
-  assert.match(modes, /arch\.getMesh\(rec\)\?\.radius/);
+  assert.match(modes, /return modelMeasure\(arch, id\)\?\.radius \?\? 0;/);
 });
 
 test('H2: a house on the real market resolves a model and a price', { skip: skipReal }, () => {

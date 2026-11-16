@@ -557,7 +557,7 @@ test('DECOR1d the host (worldModes.js, world.js) by source: one tool on the room
   assert.match(w, /scanDeps: \(\) => decorScanDeps\(\{ blocks, arch, getTexture \}\),/);
   const sd = src('src/systems/decor/decorScan.js');
   assert.match(sd, /isTownBlock: \(t\) => t === BLOCK_TYPES\.Rmb,/);
-  assert.match(sd, /return r > 0 \? r \* GLOBAL_SCALE : null;/);
+  assert.match(sd, /if \(measure\) return measure\.radius > 0 \? measure\.radius \* GLOBAL_SCALE : null;/);
   assert.match(sd, /return Math\.hypot\(size\.w, size\.h\) \/ 2;/);
   assert.match(m, /pay: \(n\) => purse\.pay\(n, account\),/);   // MARKET-AUDIT (PIN MOVED): the purse, then the account - answering its exact undo
   assert.match(m, /pay: \(n, account = null\) => payUndoable\(playerEntity, n, account\),/);

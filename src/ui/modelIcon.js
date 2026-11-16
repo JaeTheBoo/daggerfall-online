@@ -213,30 +213,35 @@ const _waiting = new Map();
 const _urls = new Map();
 let _source = null;
 
-/** The game's own data, read through the seams the DOM icons read: ARCH3D.BSA through the data source, each
- *  submesh's TEXTURE archive through textureCanvas's reader, a user replacement of a record first (M-TEX - the
- *  world's wagon wears it, so its picture does). Answers `{model, texels}` or null. */
+/** The game's own data, read through the seams the DOM icons read: a forge's model where one stands the id (the shape
+ *  the world shows), else ARCH3D.BSA through the data source; each submesh's TEXTURE archive through textureCanvas's
+ *  reader, a user replacement of a record first (M-TEX - the world's wagon wears it, so its picture does). Answers
+ *  `{model, texels}` or null. */
 function arena2Source() {
   let arch = null;
   return async (id) => {
     if (PORT_ICON_KINDS.has(id)) return portSource(id); // WAGONS1
-    const [{ getBytes }, { Arch3dFile }, { dfMeshToModel }, { textureArchive }, repl] = await Promise.all([
-      import('../scenes/dataSource.js'),
-      import('../formats/arch3dFile.js'),
-      import('../world/meshReader.js'),
-      import('./textureCanvas.js'),
-      import('../systems/textureReplacement.js'),
-    ]);
-    arch ??= getBytes('ARCH3D.BSA').then((bytes) => {
-      const a = new Arch3dFile();
-      return a.load(bytes) ? a : null;
-    });
-    const a = await arch;
+    const [{ getBytes }, { Arch3dFile }, { dfMeshToModel }, { textureArchive }, repl, { forgedModel }] =
+      await Promise.all([
+        import('../scenes/dataSource.js'),
+        import('../formats/arch3dFile.js'),
+        import('../world/meshReader.js'),
+        import('./textureCanvas.js'),
+        import('../systems/textureReplacement.js'),
+        import('../world/forgedModels.js'),
+      ]);
+    const forged = forgedModel(id);
+    if (!forged)
+      arch ??= getBytes('ARCH3D.BSA').then((bytes) => {
+        const a = new Arch3dFile();
+        return a.load(bytes) ? a : null;
+      });
+    const a = forged ? null : await arch;
     const index = a ? a.getRecordIndex(id) : -1;
-    if (index < 0) return null;
-    const dfMesh = a.getMesh(index);
+    if (!forged && index < 0) return null;
+    const dfMesh = forged ? null : a.getMesh(index);
     const files = new Map();
-    for (const sm of dfMesh.subMeshes) {
+    for (const sm of (forged ?? dfMesh).subMeshes) {
       if (!files.has(sm.textureArchive))
         files.set(sm.textureArchive, (await textureArchive(sm.textureArchive))?.file ?? null);
     }
@@ -244,10 +249,12 @@ function arena2Source() {
       const f = files.get(arc);
       return f && rec >= 0 && rec < f.recordCount ? f : null;
     };
-    const model = dfMeshToModel(dfMesh, (arc, rec) => {
-      const f = has(arc, rec);
-      return f ? { width: f.getWidth(rec), height: f.getHeight(rec) } : { width: 64, height: 64 };
-    });
+    const model =
+      forged ??
+      dfMeshToModel(dfMesh, (arc, rec) => {
+        const f = has(arc, rec);
+        return f ? { width: f.getWidth(rec), height: f.getHeight(rec) } : { width: 64, height: 64 };
+      });
     const tex = new Map();
     for (const sm of model.subMeshes) {
       const key = `${sm.textureArchive}_${sm.textureRecord}`;
