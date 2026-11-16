@@ -26,9 +26,8 @@ const flush = async (n = 4) => { for (let i = 0; i < n; i++) await Promise.resol
 
 test('NT1 (F215): every ensure caller rides the SAME boot promise', async () => {
   const eng = new AudioEngine();
-  const f = async () => { throw new Error('no archive in this test'); };
-  const p1 = eng.ensure(f);
-  const p2 = eng.ensure(f);
+  const p1 = eng.ensure();
+  const p2 = eng.ensure();
   assert.equal(p1, p2, 'the flag IS the promise - two callers, one boot');
   await p1;
 });
@@ -37,21 +36,23 @@ test('NT1 (F215): a second caller does not resolve before init has finished', as
   const eng = new AudioEngine();
   // the boolean version resolved caller 2 IMMEDIATELY, while `enabled` was
   // still false - its one-shots dropped. Both callers share init's promise.
-  let read = 0;
-  const fetchBytes = async () => { read++; throw new Error('no file'); };
-  let hold = null;
+  // init itself turns sound on at once, so it is held here behind a gate:
+  // only an init that takes time can tell a shared promise from a flag.
+  let open = null;
+  const gate = new Promise((resolve) => { open = resolve; });
   const init = eng.init.bind(eng);
-  eng.init = (f) => { hold = init(f); return hold; };
-  const first = eng.ensure(fetchBytes);
+  eng.init = async () => { await gate; return init(); };
+  const first = eng.ensure();
   let settled = false;
-  eng.ensure(fetchBytes).then(() => { settled = true; assert.equal(eng.enabled, true, 'on by the time caller 2 resolves'); });
-  assert.equal(settled, false, 'caller 2 waits on init');
+  const second = eng.ensure().then(() => { settled = true; assert.equal(eng.enabled, true, 'on by the time caller 2 resolves'); });
+  await flush(8);
+  assert.equal(eng.enabled, false, 'init is still held');
+  assert.equal(settled, false, 'so caller 2 is still waiting on it');
+  open();
   await first;
-  await flush();
-  assert.ok(hold, 'init ran');
+  await second;
   assert.equal(settled, true, 'and resolves once init has actually run');
   assert.equal(eng.enabled, true, 'every clip is the Synth\'s: sound is on with no file');
-  assert.equal(read, 0, 'and no file is read');
 });
 
 // ---------------------------------------------------------------

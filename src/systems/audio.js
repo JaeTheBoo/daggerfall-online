@@ -412,7 +412,7 @@ export class AudioEngine {
    *  Idempotent by construction, so every host entry point can call it
    *  unconditionally - which is the point: a host that forgets is the
    *  bug this replaces. */
-  ensure(fetchBytes) {
+  ensure() {
     // ES2: the equip sound rings through this engine wherever it is
     // booted - registered HERE because every host's boot passes
     // through ensure, so no host can forget the wire (the FOUR HOSTS
@@ -425,10 +425,10 @@ export class AudioEngine {
     // The boolean version returned to a concurrent second caller BEFORE
     // init finished, so that caller's immediate one-shots dropped while
     // `enabled` was still false. Every caller now awaits the same boot.
-    return (this._booted ??= this._boot(fetchBytes));
+    return (this._booted ??= this._boot());
   }
 
-  async _boot(fetchBytes) {
+  async _boot() {
     if (typeof window !== 'undefined') {
       // AUDIT 19 F2(vid): create the context EAGERLY, suspended. A browser
       // will not let it RUN before a gesture, but it will let it exist -
@@ -444,7 +444,7 @@ export class AudioEngine {
       this.attachGestureResume();
       this.warmClips();
     }
-    await this.init(fetchBytes);
+    await this.init();
   }
 
   /** Make every clip's buffer in the page's idle time, so no first play makes one (a clip costs up to tens of
@@ -465,9 +465,9 @@ export class AudioEngine {
     idle(slice);
   }
 
-  /** Turn sound on. The Synth makes every clip, so no file is read: `_fetchBytes` is the data seam the hosts hand, kept
-   *  for a sound a later pack may read through it. Safe before any gesture; the context is made lazily on resume. */
-  async init(_fetchBytes) {
+  /** Turn sound on. The Synth makes every clip, so no file is read. Safe before any gesture; the context is made
+   *  lazily on resume. */
+  async init() {
     this.enabled = true;
   }
 

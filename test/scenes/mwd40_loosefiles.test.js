@@ -5,7 +5,7 @@
 // to keep them by canonical relative path, one {has, get} duck ranks
 // ahead of every archive through the exact seam fpArm already speaks,
 // and the audio engine takes a registered string key anywhere it took
-// a DAGGERFALL.SND index.
+// a clip's index.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -56,16 +56,24 @@ test('MW-D40: the store keeps archives by basename and loose files by canonical 
   assert.ok(looseAt > 0 && bsaAt > looseAt, 'loose data files override archives - the engine\'s own load law');
 });
 
-test('MW-D40: _buffer answers registered string keys and never sends a string to the SND file', () => {
-  const fake = { buffers: new Map(), snd: { getSound: () => { throw new Error('a string reached the SND reader'); } } };
+test('MW-D40: _buffer answers registered string keys and never sends a string to the Synth', () => {
+  // a context stands, so only the string guard keeps a key from the Synth's maker
+  const made = [];
+  const fake = {
+    buffers: new Map(),
+    ctx: {},
+    _made(index) { if (typeof index === 'string') throw new Error('a string reached the Synth'); made.push(index); return { index }; },
+  };
   assert.equal(AudioEngine.prototype._buffer.call(fake, 'pegas:trot'), null, 'unregistered string is a missing clip');
   const buf = { duration: 1.5 };
   fake.buffers.set('pegas:trot', buf);
   assert.equal(AudioEngine.prototype._buffer.call(fake, 'pegas:trot'), buf, 'a registered buffer answers by key');
-  // and with no SND mounted at all, strings still answer
-  const noSnd = { buffers: new Map([['k', buf]]), snd: null };
-  assert.equal(AudioEngine.prototype._buffer.call(noSnd, 'k'), buf);
-  assert.equal(AudioEngine.prototype._buffer.call(noSnd, 3), null, 'integers without SND stay null');
+  assert.deepEqual(AudioEngine.prototype._buffer.call(fake, 3), { index: 3 }, 'an integer is the Synth\'s clip');
+  assert.deepEqual(made, [3], 'and only the integer reached it');
+  // and with no context yet, strings still answer
+  const noCtx = { buffers: new Map([['k', buf]]), ctx: null, _made: fake._made };
+  assert.equal(AudioEngine.prototype._buffer.call(noCtx, 'k'), buf);
+  assert.equal(AudioEngine.prototype._buffer.call(noCtx, 3), null, 'integers with no context stay null');
 });
 
 test('MW-D40: registerSound decodes once, caches, and a rejected clip registers nothing', async () => {

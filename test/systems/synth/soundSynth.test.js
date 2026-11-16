@@ -136,15 +136,11 @@ test('the engine plays the Synth\'s clips and reads no sound file', async () => 
   assert.notEqual(synthClip(3), shared, 'the Synth let its copy go: the buffer holds the clip');
   buffer.getChannelData(0)[100] = 0.25;
   assert.equal(engine.samplesOf(3)[100], 0.25, 'samplesOf reads the buffer back once it is made');
-  let read = 0;
-  await engine.ensure(async () => {
-    read++;
-    return new Uint8Array(0);
-  });
+  assert.equal(engine.ensure.length, 0, 'the boot takes no data seam: there is nothing to read');
+  await engine.ensure();
   assert.equal(engine.enabled, true);
-  assert.equal(read, 0, 'no file read');
   const source = readFileSync(new URL('../../../src/systems/audio.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(source, /SndFile|DAGGER\.SND'\)/, 'the engine names no sound file');
+  assert.doesNotMatch(source, /SndFile|DAGGER\.SND'\)|fetchBytes\(|getBytes\(/, 'the engine names no sound file and fetches none');
 });
 
 test('the engine makes every clip in the page\'s idle time, a slice at a time, so no first play makes one', () => {

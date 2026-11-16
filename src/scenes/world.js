@@ -1503,7 +1503,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     warn: (m) => console.warn(m),
   }) : null;
 
-  audio.ensure(fetchBytes);   // AUDIT 18 F6: sound was booted ONLY by buildDungeonContext, so this host was silent until a dungeon was entered
+  audio.ensure();   // AUDIT 18 F6: sound was booted ONLY by buildDungeonContext, so this host was silent until a dungeon was entered
   // MW-EARLY (Mac: "The player shouldnt load into the game and have to
   // wait for the morrowind models to load"): THE LOAD DOOR IS KNOWN HERE.
   // The door at the end of this boot restores the save `bootLoadPick`

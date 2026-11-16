@@ -340,12 +340,11 @@ test('AUDIT 18 F6: audio.ensure boots once and is safe to call from every host',
   const eng = new AudioEngine();
   let calls = 0;
   const init = eng.init.bind(eng);
-  eng.init = (f) => { calls++; return init(f); };
-  const fetchBytes = async () => { throw new Error('no data in this test'); };
+  eng.init = () => { calls++; return init(); };
   eng.attachGestureResume = () => {};                     // no window in Node
-  await eng.ensure(fetchBytes);
-  await eng.ensure(fetchBytes);
-  await eng.ensure(fetchBytes);
+  await eng.ensure();
+  await eng.ensure();
+  await eng.ensure();
   assert.equal(calls, 1, 'ensure must boot exactly once across all hosts');
   assert.equal(eng.enabled, true, 'on with no file: every clip is the Synth\'s');
 });

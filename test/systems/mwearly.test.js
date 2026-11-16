@@ -228,7 +228,7 @@ test('MW-EARLY wiring: the world host starts the arms off the load door\'s own p
   const early = world.indexOf('if (bootLoadPick) prebuildArmsForSave(bootSnap);');
   const reads = world.indexOf("status('loading data');");
   assert.ok(early > 0 && reads > 0 && early < reads, 'the build starts before the first archive of the world is read');
-  assert.ok(world.lastIndexOf('audio.ensure(fetchBytes);', early) > world.indexOf('export async function bootWorld('), 'inside the boot, beside the audio boot');
+  assert.ok(world.lastIndexOf('audio.ensure();', early) > world.indexOf('export async function bootWorld('), 'inside the boot, beside the audio boot');
   // AUDIT FINAL F9 (the Sigil Sets branch's merge): the pick and its one parse are declared at the boot's top, so the Test
   // Room's check reads them too (test/systems/auditset_c.test.js D4); the early build still hands the function over, below them
   assert.ok(world.indexOf('let bootSnapRead;') < early, 'the parse declared before the early build asks it');
