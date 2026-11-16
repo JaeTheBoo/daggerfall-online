@@ -199,6 +199,9 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
     yardCargo: (entity, v) => {
       entity.yardCargo = v && typeof v === 'object' && !Array.isArray(v) ? { ...v } : {};
     },
+    yardCharts: (entity, v) => {
+      entity.yardCharts = Array.isArray(v) ? v.filter((c) => Array.isArray(c)).map((c) => [c[0], c[1]]) : [];
+    },
   })
 );
 

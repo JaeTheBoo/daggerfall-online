@@ -50,7 +50,8 @@ import {
   STANDING_ABANDONED,
 } from '../systems/naval/harbourBoard.js';
 import { MINUTES_PER_DAY } from '../systems/gameDate.js';
-import { perksOf, PERKS_REFUSED_AT, LEAGUE_M } from '../systems/naval/captainLedger.js';
+import { perksOf, PERKS_REFUSED_AT, LEAGUE_M, CHARTS_MAX } from '../systems/naval/captainLedger.js';
+import { seaHeld, chartReadHeld, cacheRaiseHeld } from './seaHeld.js'; // the charts' acts where the server holds the fleet
 import { exchangeOf, goodById, goodIn, takeGood, mintGood, goodsWeight, CREW } from '../systems/naval/tradeGoods.js';
 import { crewRowOf, CREW_TRADE_TEXT, handsNamed } from '../systems/naval/crewTrade.js'; // CREW-TRADE: crew at the exchange
 import { markCounterBought } from '../systems/tradeModes.js'; // SEA-TRADE: a good bought of the exchange carries what it cost (LAW-3)
@@ -496,6 +497,15 @@ export function createHarbourOffice(deps) {
   function readChart(item) {
     const site = chartSite(item?.message ?? 0, deps.ports?.() ?? [], deps.seaAt ?? (() => false));
     if (!site) return { ok: false, text: "The chart's ink has run. You know no coast on it." };
+    // where the server holds the fleet the home takes the chart off the pack, and the cache is marked on its yes
+    if (seaHeld()) {
+      void readHeld(item, site);
+      return { ok: false, text: '' };
+    }
+    return chartMarked(site);
+  }
+  /** A chart's site marked on the captain's charts, said: once, never a cache raised before. */
+  function chartMarked(site) {
     if (L.charts().some((c) => c.id === site.id))
       return { ok: true, text: `You have marked this cache already: ${site.words}.` };
     if (L.wasRaised?.(site.id))
@@ -506,8 +516,24 @@ export function createHarbourOffice(deps) {
       text: `You mark the chart's cache on your own charts: ${site.words}. Sail there and your lookout will find it.`,
     };
   }
-  /** A cache raised (its site's id): off the charts, its gold paid. Answers the gold, or 0 for none. */
+  /** A chart read by the home's act, its site marked on the yes; either answer said. */
+  async function readHeld(item, site) {
+    const known = L.charts().some((c) => c.id === site.id) || L.wasRaised?.(site.id);
+    if (!known && L.charts().length >= CHARTS_MAX) return deps.mid?.('Your charts are full of marks. Raise a cache first.', 4);
+    const r = await chartReadHeld(item);
+    deps.mid?.(r.ok ? chartMarked(site).text : r.text, 5);
+  }
+  /** A cache raised (its site's id): off the charts, its gold paid. Answers the gold, or 0 for none. Where the server
+   *  holds the fleet it is raised by the home's act: a promise of `{ ok, text, gold, things }`. */
   function raiseCache(id) {
+    if (seaHeld()) {
+      const c = L.charts().find((x) => x.id === id);
+      if (!c) return 0;
+      return cacheRaiseHeld(c.seed).then((r) => {
+        if (r.ok) L.raiseChart(id);
+        return r;
+      });
+    }
     const c = L.raiseChart(id);
     if (!c) return 0;
     const g = cacheGold(c.seed, deps.level?.() ?? 1);

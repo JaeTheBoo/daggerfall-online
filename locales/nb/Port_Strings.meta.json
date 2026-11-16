@@ -40739,6 +40739,11 @@
   "tr": "2eec2df932fa",
   "by": "claude-in-session"
  },
+ "sea.cache.none": {
+  "en": "1f4ea4b34751",
+  "tr": "c7fbd3d559ed",
+  "by": "claude-in-session"
+ },
  "sea.chart.anIsle": {
   "en": "bc01689faa3d",
   "tr": "1ab8e440a466",
@@ -40777,6 +40782,11 @@
  "sea.chart.fleetSunk": {
   "en": "4a0a19006e92",
   "tr": "cc94856c344e",
+  "by": "claude-in-session"
+ },
+ "sea.chart.full": {
+  "en": "1400eb78f8a6",
+  "tr": "a17301d1d952",
   "by": "claude-in-session"
  },
  "sea.chart.haunt": {

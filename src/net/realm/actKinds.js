@@ -366,6 +366,10 @@ export const ACT_KINDS = Object.freeze({
   // men signed on and off ship `u` of the record at an exchange: `n` of them at `p` a man, `k` the port's key
   crewBuy: money(['yardShips'], (a) => shipNumber(a?.u) && cargoAsk({ ...a, g: 'crew' })),
   crewSell: money(['yardShips'], (a) => shipNumber(a?.u) && cargoAsk({ ...a, g: 'crew' })),
+  // a treasure chart read off the pack by its id `u`, and its cache raised by the chart's seed `s` (systems/naval/
+  // seaActs.js): crafts on the home's seed `r`, whose pieces move in the answer
+  chartRead: money(['yardCharts'], (a) => seedOk(a?.r) && uidOk(a.u), ACT_FRAME_MAX),
+  cacheRaise: money(['yardCharts'], (a) => seedOk(a?.r) && whole(a.s, 0, 0xffffffff), ACT_FRAME_MAX),
   // a guild's walk-in join where the server holds the guilds (systems/guildActs.js): `f` the guild's faction
   guildJoin: Object.freeze({ keys: Object.freeze(['guildMemberships', 'factionRep']), ok: (/** @type {any} */ a) => whole(a?.f, 0, 100_000) }),
   // its rank review at the hall: `c` the page's ceiling, `w` a promotion unwaited, `o` what the Roll owes the guild
@@ -405,7 +409,7 @@ export const ACT_KINDS = Object.freeze({
   pardon: money(['legalRep'], (a) => lawSaid(a), ACT_FRAME_MAX),
 });
 /** The crafts: their pieces move in the judge's answer (`pc`), which the home lays on its save at once. */
-export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant', 'potionMix', 'cook', 'imprint', 'cardPackBuy', 'cardPackOpen']);
+export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant', 'chartRead', 'cacheRaise', 'potionMix', 'cook', 'imprint', 'cardPackBuy', 'cardPackOpen']);
 /** Whether act `k` is a craft. @param {string} k */
 export const craftKind = (k) => CRAFT_KINDS.includes(k);
 /** Whether act `k`'s answer carries the pieces it moved: a craft's, and a counter's identification, whose pieces are
