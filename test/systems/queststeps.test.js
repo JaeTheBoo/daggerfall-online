@@ -66,8 +66,8 @@ test('quest steps: an ending asks the script\'s pay, the fallback the pay alone,
   const facts = { foes: { _rat_: 0 }, places: {}, questor: '_questgiver_' };
   assert.deepEqual(questEndingSteps(lines, facts, { id: 'done' }, true), [['k0', 'q']]);
   assert.deepEqual(questEndingSteps(lines, facts, { id: 'spared', on: { choice: 'spare' } }, false), [['k0', 'q']]);
-  // a script that pays nothing a server sees asks nothing of its ending but its binding
+  // a script that pays nothing a server sees: its plain ending has no seen step, so no way, never an empty one
   const unpaid = lines.slice(0, -1);
-  assert.deepEqual(questEndingSteps(unpaid, facts, { id: 'done' }, true), [[]]);
+  assert.deepEqual(questEndingSteps(unpaid, facts, { id: 'done' }, true), []);
   assert.deepEqual(questEndingSteps(unpaid, facts, { id: 'slain', on: { foeDead: '_rat_' } }, false), [['k0']]);
 });

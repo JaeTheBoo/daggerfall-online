@@ -40,13 +40,16 @@ const askOk = (a) =>
  */
 export function questGearOf(entity, a) {
   const sheet = sheetFor(a.s);
-  const ending = (sheet?.outcomes ?? []).find((/** @type {any} */ x) => x.id === a.o);
-  if (!sheet || !ending || ending.failure || !payProfileOf(ending).gear) return null;
+  const claimed = (sheet?.outcomes ?? []).find((/** @type {any} */ x) => x.id === a.o);
+  if (!sheet || !claimed || !gearOf(claimed) || !Array.isArray(sheet.outcomes)) return null;
   const lines = questLines(a.s);
   const read = lines ? questRead({ s: a.s, sd: a.sd, n: a.n, lv: a.lv ?? 1, f: 0, rp: 0 }) : null;
   if (!lines || !read) return null;
-  const steps = questEndingSteps(lines, read.facts, ending, ending.id === (sheet.success ?? 'done'));
+  const stepsOf = (/** @type {any} */ x) => questEndingSteps(lines, read.facts, x, x.id === (sheet.success ?? 'done'));
+  // never on nothing: an ending no step of whose play the server sees mints none
+  const steps = stepsOf(claimed);
   if (!steps?.length) return null;
+  const ending = leastOf(sheet, claimed, steps, stepsOf);
   // the tier its page stamped as the quest began: its list's row, the level it was taken at, the sheet's own
   const meta = questMetaOf(a.s);
   const tier = questTierOf({
@@ -55,12 +58,34 @@ export function questGearOf(entity, a) {
     level: a.lv ?? entity.level ?? 1,
     sheetTier: sheet.tier ?? null,
   });
+  // the mint, its dice and its named piece are the least ending's: the same pieces as that ending's own
   const named = a.nd === 1 ? (ending.named ?? null) : null;
-  const pieces = rollRewardChoice({ seed: questGearSeed(a.sd, a.n, a.s, a.o), level: entity.level ?? 1, tier: rewardTier(tier, ending), entity, named });
+  const pieces = rollRewardChoice({ seed: questGearSeed(a.sd, a.n, a.s, ending.id), level: entity.level ?? 1, tier: rewardTier(tier, ending), entity, named });
   return {
     pieces: pieces.map((p, i) => ({ ...p, item: { ...p.item, questKey: questKeyOf(a.s, a.n, questGearSym(i)) } })),
     steps,
   };
+}
+
+/** Whether ending `x` pays gear. @param {any} x */
+const gearOf = (x) => !!x && !x.failure && payProfileOf(x).gear === true;
+/** Whether every way of `a` holds a way of `b`: a play of `a` is one of `b` too (a building of another town is a
+ *  building). @param {string[][]} a @param {string[][]} b */
+const holds = (a, b) => a.every((t) => b.some((u) => u.every((x) => t.includes(x) || (x === 'b' && t.includes('r')))));
+/**
+ * The ending the gear of `claimed` is minted as: of the endings that pay gear and that a play the server sees cannot
+ * tell from it (each way of a sibling's steps holds a way of `steps`), the one paying the least step, `claimed` on a
+ * tie. So the page's pick between endings the server cannot tell apart never raises the mint.
+ * @param {any} sheet @param {any} claimed @param {string[][]} steps @param {(x: any) => string[][] | null} stepsOf
+ */
+export function leastOf(sheet, claimed, steps, stepsOf) {
+  let least = claimed;
+  for (const x of sheet.outcomes ?? []) {
+    if (x === claimed || !gearOf(x) || payProfileOf(x).step >= payProfileOf(least).step) continue;
+    const s = stepsOf(x);
+    if (s?.length && holds(s, steps)) least = x;
+  }
+  return least;
 }
 
 /** The answer to a gear ask's body `{ id, k, a, save }`, as the judge answers an act: never the save.

@@ -1727,8 +1727,16 @@ the rest are held is kept under its id and laid on them. A book keeps `QUEST_WON
 never fewer than the page keeps offers waiting. Past that, the oldest that names no piece goes first.
 
 **What no server sees of an ending.** A choice, a `not`, a clock, an act the page heard, and a task that nothing the
-reader knows sets, each ask nothing. Of the 352 endings that pay gear, 39 ask nothing at all, so the server pays
-whichever of them the page names. Which ending the quest settled on is the page's word, held to that ending's steps.
+reader knows sets add no step, so an ending falls to the steps the server sees on the way to it. Each way must keep a
+kill, a dungeon, a building other than the questor's (`b`) or a building of another town (`r`). A `remote` person is
+met in a building of another town: the take marks `so` when its seat's town differs from the questor's. A quest piece
+is held on the task that hands it over, since pieces are minted at the take. An ending with no such way mints nothing,
+and the home refuses a judge answer with an empty way. Of the 352 endings that pay gear, 31 mint nothing so.
+
+**Endings the server cannot tell apart.** Which ending the quest settled on is the page's word, held to that
+ending's steps. Where another gear ending's every way holds a way of the claimed one's (`b` met by `r`), and it pays
+a lower step, the gear is minted as that ending: its tier, its dice and its named piece (`leastOf`). So the page's
+pick never raises the mint. This lowers 27 endings by one step.
 
 **What is not the home's yet.** A step no fact shows is the page's word; so are the questor's faction, the faction's
 power and the region's prices, within the game's bounds. A questline's legal reputation is the page's, and so is its

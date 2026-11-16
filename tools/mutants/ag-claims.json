@@ -203,8 +203,8 @@
   {
     "name": "AGC-23-the-questors-own-hall-is-another-building",
     "file": "src/net/realm/questBook.js",
-    "old": "(kind === 'sb' && take.tr === room)",
-    "new": "false",
+    "old": "if (take.tr === room) return take;",
+    "new": "if (false) return take;",
     "tests": [
       "test/net/questbook.test.js"
     ]
@@ -734,8 +734,8 @@
   {
     "name": "AGC-81-an-ending-asks-only-its-binding",
     "file": "src/systems/quest/questSteps.js",
-    "old": "  return and(fallback ? TRUE : bound(outcome?.on), seen(paid));",
-    "new": "  return fallback ? TRUE : bound(outcome?.on);",
+    "old": "const ways = and(fallback ? TRUE : bound(outcome?.on), seen(paid))",
+    "new": "const ways = and(fallback ? TRUE : bound(outcome?.on), TRUE)",
     "tests": [
       "test/server/claims_questgear.test.js",
       "test/systems/queststeps.test.js"
@@ -1068,5 +1068,150 @@
       "test/systems/claims_ownrounds.test.js"
     ],
     "why": "an archer's own shafts picked up in a read held to the count are cut at the next save"
+  },
+  {
+    "name": "AGC-116-a-way-of-no-seen-step-kept",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "    .filter((t) => t.some(playAtom));",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js",
+      "test/systems/queststeps.test.js"
+    ]
+  },
+  {
+    "name": "AGC-117-an-unseen-term-drops-the-seen",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "const drops = (/** @type {string[]} */ u) => !strict || u.some(playAtom);",
+    "new": "const drops = (/** @type {string[]} */ u) => true;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-118-a-bare-task-name-unread",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "(ql ? /^(_[\\w.$-]+_|[\\w.$-]+)\\s+task:$/i : /^(_[\\w.$-]+_)\\s+task:$/i)",
+    "new": "(/^(_[\\w.$-]+_)\\s+task:$/i)",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-119-a-piece-held-on-no-way",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "const by = ql ? (gives.get(s) ?? []) : [];",
+    "new": "const by = ql ? [] : [];",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-120-a-piece-given-to-a-foe-not-its-kill",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "foe ? foeOf(foe) : TRUE",
+    "new": "TRUE",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-121-no-ending-minted-as-its-least-sibling",
+    "file": "game-server/src/questGear.js",
+    "old": "if (s?.length && holds(s, steps)) least = x;",
+    "new": "if (false) least = x;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-122-the-claimed-ending-s-dice",
+    "file": "game-server/src/questGear.js",
+    "old": "questGearSeed(a.sd, a.n, a.s, ending.id)",
+    "new": "questGearSeed(a.sd, a.n, a.s, claimed.id)",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-123-the-claimed-ending-s-tier",
+    "file": "game-server/src/questGear.js",
+    "old": "tier: rewardTier(tier, ending)",
+    "new": "tier: rewardTier(tier, claimed)",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-124-a-far-building-no-building",
+    "file": "game-server/src/questGear.js",
+    "old": "t.includes(x) || (x === 'b' && t.includes('r'))",
+    "new": "t.includes(x)",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-125-any-building-far",
+    "file": "src/net/realm/questBook.js",
+    "old": "const far = !!townOf(room) && townOf(room) !== townOf(take.tr ?? '');",
+    "new": "const far = !!townOf(room);",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-126-the-far-step-held-by-any-building",
+    "file": "src/net/realm/questBook.js",
+    "old": "(a === 'r' && take.so === 1)",
+    "new": "(a === 'r' && take.sb === 1)",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-127-a-far-person-any-building",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "[[ql && far[s] === 'r' ? 'r' : 'b']]",
+    "new": "[['b']]",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-128-the-home-pays-on-no-seen-step",
+    "file": "server/src/homeQuestGear.js",
+    "old": "if (!steps?.length || !steps.every((t) => t.some((x) => PLAY_RE.test(x)))) return null;",
+    "new": "if (!steps) return null;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-129-no-person-another-town-holds",
+    "file": "game-server/src/questRolls.js",
+    "old": "else if (decl && /^person$/i.test(decl[1]) && /\\bremote\\b/i.test(decl[3])) far[decl[2]] = 'r';",
+    "new": "else if (false) far[decl[2]] = 'r';",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-130-a-piece-handed-at-the-take-a-step",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "t.filter((a) => !handed.has(a))",
+    "new": "t.filter(() => true)",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-134-a-kept-piece-laid-on-any-building",
+    "file": "src/net/realm/questBook.js",
+    "old": "a === 'r' ? take.so === 1",
+    "new": "a === 'r' ? take.sb === 1",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
   }
 ]
