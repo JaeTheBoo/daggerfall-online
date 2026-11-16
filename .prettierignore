@@ -2585,6 +2585,7 @@
 !/src/world/props/propFamiliesOutdoor.js
 !/src/world/props/propForge.js
 !/src/world/props/propParts.js
+!/src/world/props/propRadial.js
 !/src/world/props/propRoles.js
 !/src/world/props/propTable.js
 !/src/world/puddleDry.js

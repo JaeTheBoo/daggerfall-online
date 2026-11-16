@@ -15,6 +15,7 @@ import { dfMeshToModel } from '../src/world/meshReader.js';
 import { PROP_ROLES } from '../src/world/props/propRoles.js';
 import { measureDoors } from './lib/forgeDoors.mjs';
 import { measureBend } from './lib/forgeBends.mjs';
+import { measureRadial } from './lib/forgeRadial.mjs';
 import { CHAIR_SEAT_DEFAULT, CHAIR_SEAT_MIN, CHAIR_SEAT_MAX } from '../src/world/chairSeat.js';
 
 const MODULE = 'src/world/props/propTable.js';
@@ -699,8 +700,10 @@ export function measureProp(arch, sizeOf, id) {
   const wears = BOXED.has(PROP_ROLES[id]) ? wearsOf(tris, worn, (key) => look(key)[2]) : null;
   // A ruin's wall that bends as it runs stands as its bend, not as parts.
   const bend = PROP_ROLES[id] === 'ruin' ? measureBend(tris, min, worn) : null;
+  // A great tree spreads round its trunk: its roots slope out as its reach along each bearing.
+  const radial = PROP_ROLES[id] === 'greatTree' ? radialWear(measureRadial(tris, min, max), tris, worn) : null;
   const parts =
-    !bend && PARTED.has(PROP_ROLES[id])
+    !bend && !radial && PARTED.has(PROP_ROLES[id])
       ? partsOf(tris, min, max, worn, WALLED[PROP_ROLES[id]] ?? 0, model.doors?.length ?? 0)
       : null;
   const looks = worn.map(look);
@@ -735,8 +738,23 @@ export function measureProp(arch, sizeOf, id) {
     ...(wears ? { wears } : {}),
     ...(parts ? { parts } : {}),
     ...(bend ? { bend } : {}),
+    ...(radial ? { radial } : {}),
     ...(PROP_ROLES[id] === 'chair' ? { seat: seatOf(tris, min, max) } : {}),
   };
+}
+
+/** Radii with what they wear (indices into `keys`, each added where it is not): the sides the faces standing more
+ *  than lying, the top those lying flat. */
+function radialWear(radial, tris, keys) {
+  if (!radial) return null;
+  const best = (pick) => {
+    const area = new Map();
+    for (const tri of tris) if (pick(tri)) area.set(tri.pic, (area.get(tri.pic) ?? 0) + tri.area);
+    const [top] = [...area].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
+    if (!keys.includes(top)) keys.push(top);
+    return keys.indexOf(top);
+  };
+  return { ...radial, wear: [best((tri) => tri.n[1] < 0.9), best((tri) => tri.n[1] >= 0.9)] };
 }
 
 /** Every piece's measure, by id. */

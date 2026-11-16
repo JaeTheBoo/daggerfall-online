@@ -24,6 +24,10 @@ the same parts. Its geometry is its own, built in code from measures. It stands 
   the wall stands there. `propBends.js` rounds its corners twice in plan and keeps the broken top's peaks. Each side
   stands from the floor to its top, the top lies across it and a cap closes each open end, each in the picture the
   classic wore there.
+- The great tree has radii instead of parts (`tools/lib/forgeRadial.mjs`): from a middle three quarters up its trunk,
+  its reach along each of 24 bearings, at the fewest levels (up to six) that keep the rest within 0.1 m on their
+  mean. `propRadial.js` joins each ring of points to the next and closes the top, so its roots slope out from the
+  trunk as wide wedges.
 - `propParts.js` `loft` stacks a solid along an outline. Each level is a square or an octagon, its corners drawn or cut a
   little off the measure, so no corner of it is a corner of the classic's. A run's broad faces wear their picture once
   over the face where its narrow faces wear another: a sign's board, an inscription, a cupboard's front.
@@ -79,7 +83,7 @@ is not the door's place in the list.
 ## Code and tests
 
 - `src/world/props/propForge.js` - the assembly and the door; `test/world/props/props.test.js`
-- `src/world/props/propParts.js`, `propBends.js`, `propDoors.js` and the four family files - the solids, the lofts,
-  the bends, the doors and the families
+- `src/world/props/propParts.js`, `propBends.js`, `propRadial.js`, `propDoors.js` and the four family files - the
+  solids, the lofts, the bends, the radii, the doors and the families
 - `src/world/props/propTable.js`, `tools/propBoxes.mjs` - the measures; `test/world/props/props_arena2.test.js`
 - `tools/mutants/props.json` - the mutants

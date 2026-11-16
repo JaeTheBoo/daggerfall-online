@@ -36,9 +36,9 @@ export function propModel(id) {
   if (!role || !measure) return null;
   const parts = propParts();
   const fit = boxFrame(measure);
-  // A piece built from its measured outline or parts stands in the classic's own frame, never turned.
+  // A piece built from its measured outline, parts, bend or radii stands in the classic's own frame, never turned.
   const view =
-    measure.outline || measure.parts
+    measure.outline || measure.parts || measure.bend || measure.radial
       ? { add: parts, fit, doors: measure.doors ?? [] }
       : measure.doors?.length
         ? towardDoor(parts, fit, measure.doors)
