@@ -102,8 +102,8 @@
   {
     "name": "BOSS-DOT-the-wards-round-sent",
     "file": "src/scenes/gate/standInSpell.js",
-    "old": "land: (d) => !turned(body) && !!land(body, d, HIT_KINDS.Spell, true) };",
-    "new": "land: (d) => !!land(body, d, HIT_KINDS.Spell, true) };",
+    "old": "land: (d) => !turned(body) && !!asRound(() => land(body, d, HIT_KINDS.Spell, true)) };",
+    "new": "land: (d) => !!asRound(() => land(body, d, HIT_KINDS.Spell, true)) };",
     "tests": [
       "test/net/gate/fb1019f_bossdot.test.js"
     ],
@@ -112,8 +112,8 @@
   {
     "name": "BOSS-DOT-a-round-unmarked",
     "file": "src/scenes/gate/standInSpell.js",
-    "old": "land: (d) => !turned(body) && !!land(body, d, HIT_KINDS.Spell, true) };",
-    "new": "land: (d) => !turned(body) && !!land(body, d, HIT_KINDS.Spell) };",
+    "old": "land: (d) => !turned(body) && !!asRound(() => land(body, d, HIT_KINDS.Spell, true)) };",
+    "new": "land: (d) => !turned(body) && !!asRound(() => land(body, d, HIT_KINDS.Spell)) };",
     "tests": [
       "test/net/gate/fb1019f_bossdot.test.js"
     ],
@@ -212,8 +212,8 @@
   {
     "name": "BOSS-DOT-the-host-door-unmarked",
     "file": "src/scenes/dungeonContext.js",
-    "old": "!!opts.onHostHit?.({ i: hb.host, d: damage, r, tick }));",
-    "new": "!!opts.onHostHit?.({ i: hb.host, d: damage, r }));",
+    "old": "!!opts.onHostHit?.(bossSwing({ i: hb.host, d: damage, r, tick }, playerWeapon)));",
+    "new": "!!opts.onHostHit?.(bossSwing({ i: hb.host, d: damage, r }, playerWeapon)));",
     "tests": [
       "test/net/gate/fb1019f_bossdot.test.js"
     ],
@@ -242,8 +242,8 @@
   {
     "name": "AUDIT-FB1019f-G7-a-round-of-one-dropped",
     "file": "src/scenes/gate/standInSpell.js",
-    "old": "        if (got.n >= 1) body.land(got.n);",
-    "new": "        if (got.n > 1) body.land(got.n);",
+    "old": "        if (got.n >= 1 || bossServed()) body.land(got.n);",
+    "new": "        if (got.n > 1 || bossServed()) body.land(got.n);",
     "tests": [
       "test/net/gate/fb1019f_bossdot.test.js"
     ],

@@ -2423,7 +2423,19 @@ A swing is rolled with the record's right-hand weapon against the body's stand-i
 referee judges the back. A shaft is rolled with the bow in the record's hands, else the best bow its pack holds, its
 draw the time since its last shaft. A spell is the one the frame names, its place and key in the record's book
 (`sp`), counted on the stand-in as the page counts it. Each kind keeps the record's own pace: two swings banked
-against the weapon's floor, the shot bank, the cast bank. A blow past it rolls nothing.
+against the weapon's floor on each body, the shot bank, the cast bank. A blow past it rolls nothing.
+
+A swing names its way (`sw`), the off hand of a pair (`oh`) and a technique with its press (`tc`, `tu`), as a swing
+at a held foe does (`src/net/bossBlowLaw.js` readBossTerms). Each is held to the record as a seat's is
+(`game-server/src/seatSwing.js`): an off hand the record does not hold, or a technique its weapon and its path do not
+carry, rolls as a plain swing. A technique keeps its cooldown on the character's own clock. A weapon's or a bow's Cast
+When Strikes spell rides its blow, counted on the stand-in and added to the blow's number.
+
+An item's cast names its piece (`it`: its id or its place, and the spell's index), and the game server casts the
+spell only when the record's piece casts it when used. A spell's lasting harm is kept on the game server for each
+character and body. The page tells each of its rounds as `rd`, and the server ticks the rounds due on the court's
+round, one game minute of the shared world. A round asked early, or on a body the character laid nothing on, rolls
+nothing.
 
 The answer's number then goes through the brain's referee as the page's number went: the fight, the ward, the blow
 rate, the pose the striker stood at when the blow came, the reach, the cap and the bucket. A blow with no answer
@@ -2431,8 +2443,9 @@ lands nothing and is not asked again: the next blow is asked. A blow from a gues
 standing, and a spell the frame does not name land nothing under `server`.
 
 Under `server` the court's welcome says `bb`. The page then sends every blow that reached a body, a miss as `d` 0,
-since the game server rolls the to-hit too (`src/scenes/gate/bossBlowTerms.js`). A spell goes out named. A spell from
-an item, and a round of a lasting harm, cannot be named, so they go out not at all.
+since the game server rolls the to-hit too (`src/scenes/gate/bossBlowTerms.js`). This holds for the Warden, a crystal
+and one of his host, swing and shaft alike. A spell goes out named, an item's by its piece, a round as a round. A
+weapon's Cast When Strikes spell goes out with its blow, never on its own; the page keeps only its rounds.
 
 The boss's blows go the other way. The room's body count (`src/net/bossBody.js`) still judges his blows, the
 fighters' mends and their new lives. Each beat, under `server`, each change it made to a fighter since the last beat

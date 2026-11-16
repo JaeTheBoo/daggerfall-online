@@ -228,7 +228,7 @@ import { GATE_COURTS_MAX } from './gate/gateCourts.js';   // GATE-COURTS: a cour
 import { validGateMods, GATE_FEEDS_MAX, validGatePortents } from './gate/gateMods.js';   // WB8b: the Warden's marks on a gate's state - gateMods.js imports nothing, so the worker's graph stays flat
 import { egStampOk } from './eliteGates/egShape.js';   // EG-FULL: a Spire blow's FULL shape stamp, checked as the wire carries it - egShape.js imports nothing, so the worker's graph stays flat
 import { KT_WATCH_WAVES } from './ketch/ketchLaw.js';   // AUDIT KETCH II L2-2: the Watch's waves, one number for the `wave` and the `st` words (the `st`'s stood at three) - ketchLaw.js imports instanceRoom.js alone, which the relay walks already
-import { readBossSpell } from './bossBlowLaw.js';   // a gate blow's spell, named as the game server reads it - bossBlowLaw.js imports nothing
+import { readBossTerms } from './bossBlowLaw.js';   // a gate blow's terms, named as the game server reads them - bossBlowLaw.js imports nothing
 import { validWireAppearance } from './appearanceLaw.js';   // APPEARANCES: a worn piece's look on a look's item - appearanceLaw.js imports systems/armorMaterials.js alone, a leaf, so the worker's graph stays flat
 export { validRollSpec, validRoll, rollDice, ROLL_DICE_MAX, ROLL_SIDES_MAX, ROLL_MOD_MAX };
 export { validHoldemIn, validHoldemOut };
@@ -5518,9 +5518,9 @@ export function validGateIn(m) {
   // spell's names its place and key in the book (`sp`)
   if (!finite(m.d) || m.d < 0 || m.d > GATE_DMG_WIRE_MAX) return null;
   if (m.r !== 0 && m.r !== 1 && m.r !== 2) return null;
-  const sp = m.sp === undefined ? null : readBossSpell(m.sp);
-  if ((m.sp !== undefined && !sp) || (sp && m.r !== 2)) return null;
-  const named = sp ? { sp } : {};
+  // and a swing's way, hand and technique, and an item's cast or a lasting harm's round (bossBlowLaw.js readBossTerms)
+  const named = readBossTerms(m, m.r);
+  if (!named) return null;
   if (m.k === 'xhit') return intIn(m.c, 0, GATE_CRYSTALS_MAX - 1) ? { k: 'xhit', c: m.c, q: m.q, d: m.d, r: m.r, ...named } : null;   // WB9c: which crystal
   if (m.k === 'ahit') return Number.isSafeInteger(m.i) && m.i >= 1 && m.i <= GATE_SEQ_MAX ? { k: 'ahit', i: m.i, q: m.q, d: m.d, r: m.r, ...named } : null;   // WB11b: which of his host
   if (m.b !== undefined && m.b !== 0 && m.b !== 1) return null;   // WB14d: the half it lands on

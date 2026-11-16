@@ -101,6 +101,7 @@ import { setBatchDissolve } from '../systems/dissolve.js';   // STOREFRONT: a ki
 import { landServed, roundServed } from '../systems/servedSpell.js';
 import { toldPower } from './gsToldHost.js';   // a power's own blow on a foe the game server holds is told as the player's
 import { servedCasts, servedFoeCasts } from '../systems/servedCasts.js';   // a game server that runs the foes lands my spells on them
+import { bossItemCast } from './gate/bossBlowTerms.js';   // an item's release names its piece on a body the relay runs
 import '../systems/killEffects.js';   // STOREFRONT: my kills play the effect I wear, through this engine's door
 import { playStorefrontSound } from '../systems/storefrontSounds.js';   // STOREFRONT: a kill effect's own sound   // SPELL-HAND: a spell in the free hand beside a weapon - the swing is the weapon's
 export { CAST_PRESS };   // SPELL-HAND: the cast's own press, handed on - the hosts ask the magic door for it, never a two-hands module (TWO-HANDS, THE FOUR HOSTS)
@@ -1244,6 +1245,7 @@ export function createPlayerMagic({
     }
     const touched = sp.rangeType === 1 ? pickTouch(eye, dir, sp) : null;   // picked before the server is told: a touch on a body it does not run lands on none of its foes
     const cast = newCast(cost);   // AUDIT SCHOOLS: this release's token, carried by every landing of it
+    if (readiedFree && readiedItem?.sp === sp) bossItemCast(cast, playerEntity.items, readiedItem.item, sp);   // its claims on a relay body name the piece
     servedCasts()?.cast(sp, eye, dir, readiedFree, !!touched && !servedCasts().holds(touched, isPuppet, sp), cast, readiedFree && readiedItem?.sp === sp ? readiedItem.item : null);   // the game server is told of the release; the spend and the draw stay here
     if (sp.rangeType === 0) {
       // S7: CasterOnly applies to SELF (Balyna's Balm heals) - no

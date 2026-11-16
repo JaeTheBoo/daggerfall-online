@@ -351,9 +351,9 @@ export function createGateHost({ renderer = null, getTexture = null, uploadRecor
      * sequence - the court's, AUDIT WB11 W3); the relay's caps decide what lands and say its health back. A blow under one point is none, and one on a
      * body not standing goes nowhere. Answers whether it went.
      */
-    hit({ i, d, r } = /** @type {any} */ ({}), t = 0) {
+    hit({ i, d, r, how = null } = /** @type {any} */ ({}), t = 0) {
       const b = bodies.get(i);
-      const dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg);   // a miss too, its spell named, where the game server rolls it
+      const dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg, how);   // a miss too, its swing's terms and its spell named, where the game server rolls it
       if (!b || !terms) return false;
       b.hurtAt = t;
       return !!send({ i, q: seqOf(`a${i}`), d: dmg, r, ...terms });

@@ -1,15 +1,19 @@
 // What a blow of mine on a body the relay runs (him, a crystal, one of his host) carries out, when the game server rolls
 // it (net/bossBlowLaw.js: the court's welcome says `bb`). The server rolls the blow whole, its to-hit too, so a swing or
 // a shaft that reached a body goes out even when it missed here, or the server's to-hit would come on top of this
-// machine's. A spell goes out named, its place and key in my book, as the server casts it from my record; one it cannot
-// name (an item's, a round of a lasting harm) goes out not at all. Under the page's own numbers nothing changes: a blow
-// under one point is none.
-import { spellKey } from '../../net/gsWire.js';
+// machine's. A swing names its way, its hand and its technique (net/gsSwingTerms.js), as a swing at a held foe does. A
+// spell goes out named: its place and key in my book, the piece an item's cast came from, or a round of the lasting
+// harm my casts laid on that body; one it cannot name goes out not at all. Under the page's own numbers nothing
+// changes: a blow under one point is none.
+import { spellKey, usedPart } from '../../net/gsWire.js';
+import { gsSwingTerms } from '../../net/gsSwingTerms.js';
 import { HIT_KINDS } from '../../net/gate/gateBrain.js';
 
 let servedBy = () => false;
-/** @type {[number, number] | null} */
+/** @type {{ sp: [number, number] } | { it: any } | { rd: 1 } | null} */
 let named = null;
+/** The piece each item's release came from, by its token, as the server names it (gsWire.js usedPart). @type {WeakMap<object, any>} */
+const itemCasts = new WeakMap();
 
 /** The court's word of who rolls my blows, asked as each blow goes. @param {() => boolean} fn */
 export function setBossServed(fn) {
@@ -19,18 +23,38 @@ export function setBossServed(fn) {
 export const bossServed = () => !!servedBy();
 
 /**
- * Runs `fn` with spell `sp` named as my book holds it (its place, else the first with its key): the claim `fn` sends
- * carries it. @template T @param {any} sp @param {any[] | null | undefined} book @param {() => T} fn @returns {T}
+ * An item's release `token` came from `item` in `items` (my pack), casting `spell`: its claims on a body name the
+ * piece. @param {any} token @param {any[]} items @param {any} item @param {any} spell
  */
-export function namingSpell(sp, book, fn) {
+export function bossItemCast(token, items, item, spell) {
+  const it = token && typeof token === 'object' ? usedPart(items, item, spell) : null;
+  if (it) itemCasts.set(token, it);
+}
+
+/** Runs `fn` with `name` the claim's name. @template T @param {any} name @param {() => T} fn @returns {T} */
+function naming(name, fn) {
   const was = named;
-  named = bookName(sp, book);
+  named = name;
   try {
     return fn();
   } finally {
     named = was;
   }
 }
+
+/**
+ * Runs `fn` with spell `sp` named: the piece its release `token` came from, else its place in my book (else the first
+ * with its key). The claim `fn` sends carries it. @template T @param {any} sp @param {any[] | null | undefined} book
+ * @param {() => T} fn @param {any} [token] @returns {T}
+ */
+export function namingSpell(sp, book, fn, token = null) {
+  const it = token && typeof token === 'object' ? itemCasts.get(token) : null;
+  const k = it ? null : bookName(sp, book);
+  return naming(it ? { it } : k ? { sp: k } : null, fn);
+}
+/** Runs `fn` with its claim named a round of the lasting harm my casts laid on the body. @template T @param {() => T} fn @returns {T} */
+export const asRound = (fn) => naming({ rd: 1 }, fn);
+
 /** A spell's name in `book`, or null when the book holds none with its key. @param {any} sp @param {any} book @returns {[number, number] | null} */
 function bookName(sp, book) {
   if (!sp || !Array.isArray(book)) return null;
@@ -41,11 +65,28 @@ function bookName(sp, book) {
 }
 
 /**
- * What a claim of `dmg` of kind `r` adds to its frame, or null when it goes out not at all.
- * @param {number} r @param {number} dmg @returns {{ sp?: [number, number] } | null}
+ * A blow's claim `hit` (`{ d, r, ... }`) with the terms of the swing `weapon` (my PlayerWeapon) struck it with (`how`),
+ * where the game server rolls it; as it is for a shaft or a spell, or under the page's own numbers.
+ * @template {{ r: number }} T @param {T} hit @param {any} weapon @returns {T & { how?: any }}
  */
-export function blowTerms(r, dmg) {
+export const bossSwing = (hit, weapon) => (hit.r === HIT_KINDS.Melee && bossServed() ? { ...hit, how: gsSwingTerms(weapon) } : hit);
+
+/**
+ * Where the game server rolls my blows, one that reached `body` for nothing here (`dealt` under one) goes out as
+ * nothing through its door `land(body, 0, r)`, for the server to roll. @param {number} dealt
+ * @param {(body: any, d: number, r: number) => any} land @param {any} body @param {number} r
+ */
+export function servedMiss(dealt, land, body, r) {
+  if (bossServed() && !(dealt > 0)) land(body, 0, r);
+}
+
+/**
+ * What a claim of `dmg` of kind `r` adds to its frame, or null when it goes out not at all; `how` a swing's terms.
+ * @param {number} r @param {number} dmg @param {any} [how]
+ * @returns {{ sp?: [number, number], it?: any, rd?: 1, sw?: number, oh?: 1, tc?: string, tu?: number } | null}
+ */
+export function blowTerms(r, dmg, how = null) {
   if (!bossServed()) return dmg >= 1 ? {} : null;
-  if (r !== HIT_KINDS.Spell) return {};
-  return named ? { sp: named } : null;
+  if (r !== HIT_KINDS.Spell) return r === HIT_KINDS.Melee && how ? { ...how } : {};
+  return named ? { ...named } : null;
 }

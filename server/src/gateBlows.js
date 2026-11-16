@@ -30,6 +30,15 @@ function bodyOf(f, m) {
   return a ? { k: 'a', b: f.boss, m: a.k, ap: profileOf(f).aspect?.id ?? 'burning' } : null;
 }
 
+/** What a frame the wire read (validGateIn) says of its blow for the game server's roll: a swing's way, hand and
+ *  technique, a spell's name, an item's cast or a round (bossBlowLaw.js readBossTerms). @param {any} m */
+export function blowTermsOf(m) {
+  /** @type {any} */
+  const out = {};
+  for (const k of ['sw', 'oh', 'tc', 'tu', 'sp', 'it', 'rd']) if (m[k] != null) out[k] = m[k];
+  return out;
+}
+
 /** The answer's roll landed through the brain, as the page's number was before. */
 async function land(/** @type {any} */ room, /** @type {any} */ f, /** @type {any} */ a, /** @type {any} */ m, /** @type {number} */ d, /** @type {any} */ at, /** @type {boolean} */ behind) {
   const now = Date.now();
@@ -63,11 +72,12 @@ export async function gateBlowAsked(room, f, a, m, at, now) {
   if (mode === 'page') return false;
   const server = mode === 'server';
   const t = bodyOf(f, m);
-  const named = m.r !== HIT_KINDS.Spell || Array.isArray(m.sp);
+  const terms = blowTermsOf(m);
+  const named = m.r !== HIT_KINDS.Spell || !!(terms.sp || terms.it || terms.rd);
   if (!t || typeof a.ci !== 'string' || !a.ci || typeof a.sub !== 'string' || !named) return server;
   const behind = m.k === 'hit' && !f.sd && m.r === HIT_KINDS.Melee && !!at && backTurned(f.yaw, f.pos[0], f.pos[1], at.x, at.z);
   const door = gateDoorOf(room, f);
-  const blow = { s: a.sub, ci: a.ci, r: m.r, t, at: now, ...(behind ? { bk: 1 } : {}), ...(m.r === HIT_KINDS.Spell ? { sp: m.sp } : {}) };
+  const blow = { s: a.sub, ci: a.ci, r: m.r, t, at: now, ...(behind ? { bk: 1 } : {}), ...terms };
   if (!server) {
     void door.blow(blow).then((d) => logged(door, a.ci, m.d, d));
     return false;

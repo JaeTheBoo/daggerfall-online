@@ -60,9 +60,60 @@ export function readBossBody(t) {
 export const readBossSpell = (sp) =>
   Array.isArray(sp) && sp.length === 2 && intIn(sp[0], 0, GS_BOOK_MAX - 1) && intIn(sp[1], 0, 0xffffffff) ? [sp[0], sp[1]] : null;
 
+/** The ways a swing strikes, as net/gsWire.js GS_SWING_WAYS numbers them, and a technique's press and id, as its
+ *  readGsSwingTerms bounds them. */
+export const BOSS_SWING_WAYS = 6;
+export const BOSS_PRESS_MAX = 0xffff;
+const TECHNIQUE_ID_MAX = 32;
+/** A piece's id and place, and a stock spell's index, as gsWire.js bounds an item's cast (`it`). */
+const ITEM_ID_RE = /^[0-9a-f]{16}$/;
+const PACK_MAX = 0xffff;
+const SPELL_INDEX_MAX = 4096;
+
+/** An item's cast as a blow names it: the piece by its id `u` or its place `p`, and its spell's index `s`. @param {any} it */
+function readBossItem(it) {
+  if (!it || typeof it !== 'object' || !intIn(it.s, 0, SPELL_INDEX_MAX - 1) || (it.u == null) === (it.p == null)) return null;
+  if (it.u != null) return typeof it.u === 'string' && ITEM_ID_RE.test(it.u) ? { u: it.u, s: it.s } : null;
+  return intIn(it.p, 0, PACK_MAX - 1) ? { p: it.p, s: it.s } : null;
+}
+
+/**
+ * What a blow of kind `r` says of itself beside its number, as the gate's wire and the game server read it alike. A
+ * swing: its way `sw`, the off hand of a pair `oh` 1, a technique `tc` with its press `tu`. A spell: its name in the
+ * book `sp`, an item's cast `it`, or `rd` 1, a round of the lasting harm its earlier casts laid on that body; one at
+ * most, as a page under its own numbers names none. A shaft says nothing. Answers the terms read, `{}` for none, or
+ * null for a malformed one.
+ * @param {any} m @param {number} r
+ */
+export function readBossTerms(m, r) {
+  if (!m || typeof m !== 'object') return null;
+  const swing = m.sw != null || m.oh != null || m.tc != null || m.tu != null;
+  const spell = [m.sp, m.it, m.rd].filter((x) => x != null).length;
+  if (r === BOSS_KINDS.Spell) {
+    if (swing || spell > 1) return null;
+    if (!spell) return {};
+    if (m.rd != null) return m.rd === 1 ? { rd: 1 } : null;
+    if (m.it != null) {
+      const it = readBossItem(m.it);
+      return it ? { it } : null;
+    }
+    const sp = readBossSpell(m.sp);
+    return sp ? { sp } : null;
+  }
+  if (spell) return null;
+  if (!swing) return {};
+  if (r !== BOSS_KINDS.Melee) return null;
+  if (m.sw != null && !intIn(m.sw, 0, BOSS_SWING_WAYS - 1)) return null;
+  if (m.oh != null && m.oh !== 1) return null;
+  if (m.tc != null && !(typeof m.tc === 'string' && m.tc.length > 0 && m.tc.length <= TECHNIQUE_ID_MAX)) return null;
+  if (m.tu != null && !(m.tc != null && intIn(m.tu, 1, BOSS_PRESS_MAX))) return null;
+  return { ...(m.sw != null ? { sw: m.sw } : {}), ...(m.oh === 1 ? { oh: 1 } : {}), ...(m.tc != null ? { tc: m.tc } : {}), ...(m.tu != null ? { tu: m.tu } : {}) };
+}
+
 /**
  * One blow the room asks the roll of: `q` the room's own number for it, `s` the account, `ci` the realm character,
- * `r` its kind, `t` the body, `at` the room's clock, `bk` 1 a blow on the body's back, `sp` a spell's name.
+ * `r` its kind, `t` the body, `at` the room's clock, `bk` 1 a blow on the body's back, and its terms (readBossTerms).
+ * A spell names itself; a swing or a shaft may name nothing.
  * @param {any} b
  */
 function readBlow(b) {
@@ -70,9 +121,9 @@ function readBlow(b) {
   if (typeof b.ci !== 'string' || !REALM_CHARACTER_RE.test(b.ci) || !intIn(b.r, 0, 2) || !intIn(b.at, 0, Number.MAX_SAFE_INTEGER)) return null;
   const t = readBossBody(b.t);
   if (!t || (b.bk != null && b.bk !== 1)) return null;
-  const sp = b.sp == null ? null : readBossSpell(b.sp);
-  if ((b.sp != null && !sp) || (sp && b.r !== BOSS_KINDS.Spell) || (b.r === BOSS_KINDS.Spell && !sp)) return null;
-  return { q: b.q, s: b.s, ci: b.ci, r: b.r, t, at: b.at, ...(b.bk === 1 ? { bk: 1 } : {}), ...(sp ? { sp } : {}) };
+  const terms = readBossTerms(b, b.r);
+  if (!terms || (b.r === BOSS_KINDS.Spell && !terms.sp && !terms.it && !terms.rd)) return null;
+  return { q: b.q, s: b.s, ci: b.ci, r: b.r, t, at: b.at, ...(b.bk === 1 ? { bk: 1 } : {}), ...terms };
 }
 
 /**
