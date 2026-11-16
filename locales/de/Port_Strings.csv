@@ -8224,6 +8224,8 @@ sea.fleet.sails,"Eine Schatzflotte lichtet den Anker ({band}): die {ship} und ih
 sea.fleet.scattered,"Das Flaggschiff der Schatzflotte ist gesunken. Die Flotte zerstreut sich."
 sea.fleet.sunk,"Die {ship} ist gesunken! {gold} Gold treiben aus ihrer Schatzkammer nach oben."
 sea.fleet.taken,"Die {ship} ist gekapert! {gold} Gold aus ihrer Schatzkammer."
+sea.job.kept,"Der Hafenmeister zahlt, wenn du den Hafen erreichst."
+sea.job.none,"Der Hafenmeister hat keine solche Fracht für dich."
 sea.pvp.back,"{n, plural, one {# Stück} other {# Stücke}} aus deinem Laderaum, nie abgeholt von dem Kapitän, der dich geentert hat."
 sea.pvp.backTitle,"Die Waren deines Laderaums"
 sea.pvp.boarded,"Du gehst längsseits von {name}s Wrack und enterst es. Ihr Laderaum steht dir offen."

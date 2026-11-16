@@ -8224,6 +8224,8 @@ sea.fleet.sails,"Una flota del tesoro leva anclas ({band}): el {ship} y sus esco
 sea.fleet.scattered,"El buque insignia de la flota del tesoro se ha hundido. La flota se dispersa."
 sea.fleet.sunk,"¡El {ship} se hunde! {gold} monedas de oro suben a flote desde su cámara del tesoro."
 sea.fleet.taken,"¡El {ship} es capturado! {gold} monedas de oro de su cámara del tesoro."
+sea.job.kept,"El capitán de puerto pagará cuando llegues al puerto."
+sea.job.none,"El capitán de puerto no tiene esa carga para ti."
 sea.pvp.back,"{n, plural, one {# pieza} other {# piezas}} de tu bodega que el capitán que te abordó nunca recogió."
 sea.pvp.backTitle,"Las mercancías de tu bodega"
 sea.pvp.boarded,"Te pones al costado del pecio de {name} y lo abordas. Su bodega está abierta para ti."

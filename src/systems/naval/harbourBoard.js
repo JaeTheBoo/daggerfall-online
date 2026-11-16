@@ -207,13 +207,8 @@ export function boardFor({
   taken = [],
 }) {
   if (!port || !crown) return [];
-  const r = mulberry32((hashKey(port.key) ^ Math.imul((day | 0) + 1, 0x9e3779b1) ^ BOARD_SALT) >>> 0);
+  const { r, kinds } = boardStream(port, day);
   const want = BOARD_OFFERS + Math.max(0, perks?.offers | 0);
-  const kinds = [...HARBOUR_CONTRACT_KINDS];
-  for (let i = kinds.length - 1; i > 0; i--) {
-    const j = Math.floor(r() * (i + 1));
-    [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
-  }
   const gone = new Set(taken);
   const out = [];
   let posted = 0;
@@ -235,6 +230,22 @@ export function boardFor({
     if (!gone.has(id)) out.push(o);
   }
   return out;
+}
+
+/**
+ * A board's stream on a day and the order its kinds are posted in: offer `i` is of kind `kinds[i % kinds.length]`
+ * wherever the port posts it. The stream is the port's key and the day's alone, so a server that holds neither the
+ * map's ports nor its sea still knows which of a board's ids can be a delivery.
+ * @param {{ key: string }} port @param {number} day
+ */
+export function boardStream(port, day) {
+  const r = mulberry32((hashKey(port.key) ^ Math.imul((day | 0) + 1, 0x9e3779b1) ^ BOARD_SALT) >>> 0);
+  const kinds = [...HARBOUR_CONTRACT_KINDS];
+  for (let i = kinds.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
+  }
+  return { r, kinds };
 }
 
 /** @param {readonly number[]} range @param {() => number} r */

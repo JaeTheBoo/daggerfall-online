@@ -71,6 +71,7 @@ import { questStanding, questEndAsk, questLineAsk } from './homeQuests.js';
 import { questJoinTold } from './homeQuests.js';
 import { questGoldDue } from './homeQuestGold.js';
 import { cacheClaims, cachesRefused } from './homeCaches.js';
+import { seaJobsDue, seaJobsKept } from './homeSeaJobs.js';
 import { questPiecesKeptIn } from './homeQuestPieces.js';
 import { giftsStamped } from './homeGifts.js';
 import { estateStamped } from './homeEstate.js';
@@ -2784,6 +2785,8 @@ export class Character {
       }
       if (on) await questGoldDue(this, this.held, claimModeNow(this.env));
       if (on) await questLawDue(this, this.held);
+      // a delivery handed over before the seat stood by its port is paid at the seat by it (homeSeaJobs.js)
+      if (on && seaJobsKept(this, this.held)) void this._serial(() => seaJobsDue(this, this.held, room)).catch((err) => console.warn('sea: the kept delivery failed', err));
       return { ok: true };
     });
   }

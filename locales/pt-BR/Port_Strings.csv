@@ -8224,6 +8224,8 @@ sea.fleet.sails,"Uma frota do tesouro levanta âncora ({band}): o {ship} e suas 
 sea.fleet.scattered,"A nau capitânia da frota do tesouro afundou. A frota se dispersa."
 sea.fleet.sunk,"O {ship} afundou! {gold} moedas de ouro sobem de sua casa-forte."
 sea.fleet.taken,"O {ship} foi tomado! {gold} moedas de ouro de sua casa-forte."
+sea.job.kept,"O capitão do porto pagará quando você chegar ao porto."
+sea.job.none,"O capitão do porto não tem essa carga para você."
 sea.pvp.back,"{n, plural, one {# peça} other {# peças}} do seu porão que o capitão que abordou você nunca recolheu."
 sea.pvp.backTitle,"As mercadorias do seu porão"
 sea.pvp.boarded,"Você encosta no naufrágio de {name} e o aborda. O porão dele está aberto para você."

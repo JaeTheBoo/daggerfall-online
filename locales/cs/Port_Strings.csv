@@ -8224,6 +8224,8 @@ sea.fleet.sails,"Pokladová flotila zvedá kotvy ({band}): {ship} a její doprov
 sea.fleet.scattered,"Vlajková loď pokladové flotily šla ke dnu. Flotila se rozprchává."
 sea.fleet.sunk,"{ship} je potopena! Z její pokladnice vyplave {gold} zlatých."
 sea.fleet.taken,"{ship} je ukořistěna! {gold} zlatých z její pokladnice."
+sea.job.kept,"Přístavní mistr zaplatí, až doplujete do přístavu."
+sea.job.none,"Přístavní mistr pro vás takový náklad nemá."
 sea.pvp.back,"{n, plural, one {# kus} few {# kusy} other {# kusů}} z tvého podpalubí, které kapitán, jenž tě vzal útokem, nikdy nevyzvedl."
 sea.pvp.backTitle,"Zboží z tvého podpalubí"
 sea.pvp.boarded,"Přirazíš k vraku lodi {name} a vtrhneš na palubu. Její podpalubí je ti otevřené."

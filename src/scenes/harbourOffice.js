@@ -52,6 +52,7 @@ import {
 import { MINUTES_PER_DAY } from '../systems/gameDate.js';
 import { perksOf, PERKS_REFUSED_AT, LEAGUE_M, CHARTS_MAX } from '../systems/naval/captainLedger.js';
 import { chartsHeld, chartReadHeld, cacheRaiseHeld } from './seaHeld.js'; // the charts' acts where a home holds the character
+import { createHeldDeliveries } from './naval/heldDeliveries.js'; // the deliveries' acts where the server holds the fleet
 import { exchangeOf, goodById, goodIn, takeGood, mintGood, goodsWeight, CREW } from '../systems/naval/tradeGoods.js';
 import { crewRowOf, CREW_TRADE_TEXT, handsNamed } from '../systems/naval/crewTrade.js'; // CREW-TRADE: crew at the exchange
 import { markCounterBought } from '../systems/tradeModes.js'; // SEA-TRADE: a good bought of the exchange carries what it cost (LAW-3)
@@ -100,6 +101,8 @@ export function createHarbourOffice(deps) {
   const townAt = (port) => deps.town?.exchangeAt?.(port) ?? null;
   /** The favours of the waters the captain sails (the yard's, the hands'): their crown's rank's. */
   const perksHere = () => perksAt(portHere()?.crown ?? deps.waters?.() ?? null);
+  /** The deliveries the record holds where the server holds the fleet: their acts, and their ends said here. */
+  const heldJobs = createHeldDeliveries({ ledger: L, now, mid: (/** @type {string} */ s, /** @type {number} */ n) => deps.mid?.(s, n), days: (/** @type {number} */ n) => days(n), ended: (/** @type {any} */ r) => told(r, false) });
 
   /** QL11 / VOYAGE-HOLD: a berth on the voyage's count (PORT_VOYAGE_M) - the port reached, or where she lies now. A berth
    *  that does not say `still` lies still (the old shape: every berth its own departure). */
@@ -118,9 +121,15 @@ export function createHarbourOffice(deps) {
   /** What happened at sea, to the contracts held: each done paid and said, each failed said, each come further said. */
   function event(ev) {
     if (ev?.type === 'berth' && typeof ev.port === 'string') berthed(ev);
-    const r = L.contractEvent(ev);
+    heldJobs.event(ev);
+    return told(L.contractEvent(ev), true);
+  }
+  /** The ledger's answer `r` to what happened, said: each done paid by the page where `pay` says so (a delivery the
+   *  record holds is the home's to pay). @param {any} r @param {boolean} pay */
+  function told(r, pay) {
+    for (const c of r.voided ?? []) heldJobs.dropped(c);
     for (const c of r.done) {
-      deps.credit?.(c.pay, 'contract');
+      if (pay) deps.credit?.(c.pay, 'contract');
       deps.mid?.(`Contract done - ${c.title}. ${gold(c.pay)} paid by ${c.port?.name ?? c.crown}'s harbormaster.`, 5);
     }
     for (const c of r.done) if (c.kind === 'delivery') noteAct('cargo-delivered'); // QL11: a cargo delivered - its port's harbormaster paid it
@@ -140,8 +149,10 @@ export function createHarbourOffice(deps) {
    *  Options' every place a ship may put in at as a port posted cargoes to tombs, farms and inland capitals, which no
    *  ship can lie at. Asked once the map's ports and the sea stand. */
   function tick() {
+    heldJobs.tick();
     const failed = L.expireContracts(now());
     for (const c of failed) deps.mid?.(`Contract failed - ${c.title}. Its term ran out.`, 5);
+    for (const c of failed) heldJobs.dropped(c);
     const ports = deps.ports?.() ?? [];
     if (ports.length && typeof deps.seaAt === 'function') {
       for (const c of L.contracts()) {
@@ -175,6 +186,8 @@ export function createHarbourOffice(deps) {
       return { ok: false, text: `You hold ${CONTRACTS_MAX} contracts already.` };
     if (o.kind === 'delivery' && boat?.uid == null)
       return { ok: false, text: 'A cargo needs a ship of your own to carry it.' };
+    // where the server holds the fleet a cargo is booked by its act, and paid by the home at its port
+    if (o.kind === 'delivery' && heldJobs.held()) return heldJobs.take(o, boat);
     const c = takeContract(o, { now: now(), boat: o.kind === 'delivery' ? boat.uid : null });
     if (!L.holdContract(c)) return { ok: false, text: 'The harbormaster will not give it to you.' };
     return {
@@ -188,6 +201,7 @@ export function createHarbourOffice(deps) {
   /** A held contract given up. */
   function abandon(id) {
     const c = L.abandonContract(id);
+    if (c) heldJobs.dropped(c);
     return c
       ? { ok: true, text: `You give up ${c.title}. ${c.crown} thinks the less of you (${STANDING_ABANDONED}).` }
       : { ok: false, text: '' };

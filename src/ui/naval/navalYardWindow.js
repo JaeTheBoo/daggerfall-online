@@ -733,9 +733,13 @@ export function mountNavalYardWindow(host, deps) {
           b.press,
           b.can,
           () => {
-            const r = o.take(b.id);
-            note = r?.text ? { text: r.text, warn: !r.ok } : null;
-            render();
+            const said = (/** @type {any} */ r) => {
+              // a delivery the realm books answers later: its words when they come
+              if (typeof r?.then === 'function') return void r.then(said);
+              note = r?.text ? { text: r.text, warn: !r.ok } : null;
+              render();
+            };
+            said(o.take(b.id));
           },
         ),
       ); // AUDIT CAPTAIN'S SEA X10: a rumour's row carried a stray " - "

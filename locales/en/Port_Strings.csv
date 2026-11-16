@@ -8224,6 +8224,8 @@ sea.fleet.sails,"A treasure fleet weighs anchor ({band}): the {ship} and her esc
 sea.fleet.scattered,"The treasure fleet's flagship has gone down. The fleet scatters."
 sea.fleet.sunk,"The {ship} is sunk! {gold} gold floats up from her strongroom."
 sea.fleet.taken,"The {ship} is taken! {gold} gold from her strongroom."
+sea.job.kept,"The harbormaster will pay when you reach the port."
+sea.job.none,"The harbormaster has no such cargo for you."
 sea.pvp.back,"{n, plural, one {# piece} other {# pieces}} of your hold, never collected by the captain who boarded you."
 sea.pvp.backTitle,"Your hold's goods"
 sea.pvp.boarded,"You come alongside {name}'s wreck and board her. Her hold is open to you."

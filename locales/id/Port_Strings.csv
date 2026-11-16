@@ -8224,6 +8224,8 @@ sea.fleet.sails,"Sebuah armada harta mengangkat sauh ({band}): {ship} dan kapal 
 sea.fleet.scattered,"Kapal bendera armada harta telah tenggelam. Armadanya tercerai-berai."
 sea.fleet.sunk,"{ship} tenggelam! {gold} keping emas mengapung dari ruang hartanya."
 sea.fleet.taken,"{ship} direbut! {gold} keping emas dari ruang hartanya."
+sea.job.kept,"Syahbandar akan membayar saat Anda tiba di pelabuhan."
+sea.job.none,"Syahbandar tidak punya muatan seperti itu untuk Anda."
 sea.pvp.back,"{n, plural, other {# barang}} dari palkamu yang tak pernah diambil oleh kapten yang menaikimu."
 sea.pvp.backTitle,"Barang-barang palkamu"
 sea.pvp.boarded,"Kamu merapat ke bangkai kapal {name} dan menaikinya. Palkanya terbuka untukmu."

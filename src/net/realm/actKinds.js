@@ -5,6 +5,7 @@
 // own ask at a checkout, never the page's: the record as this build writes it.
 import { SERVER_FIELDS, serverSetOf, ruleOf, lawfulSet, slotField, DECOR_PAID_MOST } from './saveOwners.js';
 import { heldPageField } from './saveOwners.js';
+import { JOB_ID_RE } from './saveOwners.js';
 import { OWN_HELD_GROUPS } from './ownedFields.js';
 import { REALM_TEXT_MAX_BYTES } from './realmSaveCodec.js';
 import { worldPixelOk } from '../wire.js';
@@ -370,6 +371,11 @@ export const ACT_KINDS = Object.freeze({
   // seaActs.js): crafts on the home's seed `r`, whose pieces move in the answer
   chartRead: money(['yardCharts'], (a) => seedOk(a?.r) && uidOk(a.u), ACT_FRAME_MAX),
   cacheRaise: money(['yardCharts'], (a) => seedOk(a?.r) && whole(a.s, 0, 0xffffffff), ACT_FRAME_MAX),
+  // a delivery off a harbour's board (systems/naval/seaActs.js): taken as offer `o` to port `t` for `p`, paid at that
+  // port, or given up
+  jobTake: money(['yardJobs'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o) && typeof a.t === 'string' && /^-?\d{1,5},-?\d{1,5}$/.test(a.t) && whole(a.p, 5, 1_000_000)),
+  jobDone: money(['yardJobs'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o)),
+  jobDrop: money(['yardJobs'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o)),
   // a guild's walk-in join where the server holds the guilds (systems/guildActs.js): `f` the guild's faction
   guildJoin: Object.freeze({ keys: Object.freeze(['guildMemberships', 'factionRep']), ok: (/** @type {any} */ a) => whole(a?.f, 0, 100_000) }),
   // its rank review at the hall: `c` the page's ceiling, `w` a promotion unwaited, `o` what the Roll owes the guild
@@ -447,6 +453,8 @@ export const SEAT_OF = Object.freeze({
   cargoSell: 'any',
   crewBuy: 'any',
   crewSell: 'any',
+  jobTake: 'any',
+  jobDone: 'any',
   guildJoin: 'building',
   guildReview: 'building',
   arrest: 'town',

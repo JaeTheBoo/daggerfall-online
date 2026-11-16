@@ -44,3 +44,28 @@ export function chartReadHeld(item) {
 
 /** The cache of chart `seed` raised by the act. @param {number} seed */
 export const cacheRaiseHeld = (seed) => seaCraft('cacheRaise', { s: seed >>> 0 });
+
+/** Money act `k` asked of the home: answers `{ ok, text, gold }`, `gold` the coin its change paid. @param {string} k @param {any} a */
+async function seaMoney(k, a) {
+  let gold = 0;
+  const r = await doAct(actEntity(), k, a, {
+    half: (/** @type {any} */ g) => {
+      gold = Math.max(0, g?.c ?? 0) + Math.max(0, g?.p ?? 0);
+      return null;
+    },
+  });
+  return { ok: r.ok, text: r.text, gold };
+}
+
+/** Delivery offer `id` to port `to` for `pay`, booked by the act at this port. @param {string} id @param {string} to @param {number} pay */
+export const jobTakeHeld = (id, to, pay) => seaMoney('jobTake', { o: id, t: to, p: pay });
+/** Delivery `id` handed over at its port: paid, or kept until the seat is by it. @param {string} id */
+export const jobDoneHeld = (id) => seaMoney('jobDone', { o: id });
+/** Delivery `id` given up, lost or out of its term. @param {string} id */
+export const jobDropHeld = (id) => seaMoney('jobDrop', { o: id });
+/** The record's state of delivery `id`: 0 open, 1 kept, 2 paid, or null for none. @param {string} id */
+export function jobState(id) {
+  const rows = actEntity()?.yardJobs;
+  const row = Array.isArray(rows) ? rows.find((/** @type {any} */ c) => Array.isArray(c) && c[0] === id) : null;
+  return row ? row[3] : null;
+}

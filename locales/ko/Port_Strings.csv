@@ -8224,6 +8224,8 @@ sea.fleet.sails,"보물 선단이 닻을 올립니다({band}): {ship}와(과) �
 sea.fleet.scattered,"보물 선단의 기함이 침몰했습니다. 선단이 흩어집니다."
 sea.fleet.sunk,"{ship}이(가) 침몰했습니다! 금고에서 금화 {gold}닢이 떠오릅니다."
 sea.fleet.taken,"{ship}을(를) 나포했습니다! 금고에서 금화 {gold}닢을 얻습니다."
+sea.job.kept,"항구에 도착하면 항만장이 값을 치릅니다."
+sea.job.none,"항만장에게 당신을 위한 그런 화물이 없습니다."
 sea.pvp.back,"당신을 나포한 선장이 끝내 가져가지 않은 화물칸 물품 {n, plural, other {#개}}."
 sea.pvp.backTitle,"당신 화물칸의 물품"
 sea.pvp.boarded,"{name}의 난파선에 배를 대고 올라탑니다. 화물칸이 당신에게 열려 있습니다."

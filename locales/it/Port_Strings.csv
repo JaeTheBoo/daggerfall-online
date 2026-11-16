@@ -8224,6 +8224,8 @@ sea.fleet.sails,"Una flotta del tesoro salpa ({band}): la {ship} e la sua scorta
 sea.fleet.scattered,"La nave ammiraglia della flotta del tesoro è affondata. La flotta si disperde."
 sea.fleet.sunk,"La {ship} è affondata! {gold} monete d’oro risalgono dalla sua camera blindata."
 sea.fleet.taken,"La {ship} è catturata! {gold} monete d’oro dalla sua camera blindata."
+sea.job.kept,"Il capitano di porto pagherà quando raggiungerai il porto."
+sea.job.none,"Il capitano di porto non ha un simile carico per te."
 sea.pvp.back,"{n, plural, one {# pezzo} other {# pezzi}} della tua stiva, mai ritirat{n, plural, one {o} other {i}} dal capitano che ti ha abbordato."
 sea.pvp.backTitle,"Le merci della tua stiva"
 sea.pvp.boarded,"Ti affianchi al relitto di {name} e lo abbordi. La sua stiva è tua."

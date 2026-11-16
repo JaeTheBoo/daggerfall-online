@@ -1,0 +1,215 @@
+// A harbour's delivery where the server holds the fleet (systems/naval/seaActs.js): taken off the board by its act at
+// the port that posted it, kept in the record, and paid by its act once where the seat stands by the port it is for. One
+// handed over before the seat is there is kept, and the home pays it the moment the character sits down by that port
+// (server/src/homeSeaJobs.js). The honest captain takes a cargo through the harbour office and is paid at its port with
+// no coin of the page's; the cheats take an offer that is no delivery, at a forged pay, to a port too near, off a
+// board long past, from far away or twice, and hand over a cargo never taken, twice, or from afar. Played through the
+// real home, vault, account service and judge.
+import '../modsOff.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
+import { playerEntity } from '../../src/characters/playerEntity.js';
+import { snapshotPlayer } from '../../src/systems/save/save.js';
+import { claimModeNow } from '../../server/src/characterHome.js';
+import { standHome } from '../homeHarness.mjs';
+import { holdGroups, groupsHeard } from '../../src/net/realm/heldGroups.js';
+import { holdAllSkills } from '../../src/net/realm/saveOwners.js';
+import { setActHome } from '../../src/systems/realmActs.js';
+import { createHarbourOffice } from '../../src/scenes/harbourOffice.js';
+import { createCaptainLedger } from '../../src/systems/naval/captainLedger.js';
+import { boardStream, payOf, HARBOUR_CONTRACT_KINDS } from '../../src/systems/naval/harbourBoard.js';
+import { SEA_RULES, yardJobsOf, deliveryOffer } from '../../src/systems/naval/seaActs.js';
+import { sharedClassicMinutes } from '../../src/net/wire.js';
+
+const ARENA2 = process.env.ARENA2_PATH;
+const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
+const judgeCtx = skip ? null : await judgeSetup({ arena2: ARENA2 });
+const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
+const today = () => Math.floor(sharedClassicMinutes(Date.now()) / 1440);
+const settle = async () => {
+  for (let n = 0; n < 60; n++) await new Promise((r) => setImmediate(r));
+};
+const until = async (/** @type {() => boolean} */ done) => {
+  for (let n = 0; n < 5000 && !done(); n++) await new Promise((r) => setImmediate(r));
+};
+const BASE = structuredClone({ ...playerEntity });
+const sheetOf = (gold = 1_000) => Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone(BASE), { goldPieces: gold, items: [] });
+const free = () => {
+  holdGroups([]);
+  holdAllSkills(false);
+  setActHome(null);
+};
+
+/** A port in world cell 6,6 whose board today posts a delivery among its first three offers, and the place of it. */
+const FROM = (() => {
+  for (let x = 96; x < 112; x++)
+    for (let y = 96; y < 112; y++) {
+      const n = boardStream({ key: `${x},${y}` }, today()).kinds.indexOf('delivery');
+      if (n >= 0 && n < 3) return { key: `${x},${y}`, name: 'Fromport', px: x, py: y, region: 17, crown: 'Daggerfall', n };
+    }
+  throw new Error('no port posts a delivery today');
+})();
+const FROM_SEAT = 'world:6,6';
+/** The port the cargo goes to, two cells on, and the cell it lies in. */
+const TO = { key: '140,100', name: 'Toport', px: 140, py: 100, region: 17, crown: 'Daggerfall' };
+const TO_SEAT = 'world:8,6';
+const PX = Math.max(Math.abs(TO.px - FROM.px), Math.abs(TO.py - FROM.py));
+const offerId = (n = FROM.n, day = today(), key = FROM.key) => `${key}:${day}:${n}`;
+
+/** A home with claims on and the fleet held, seated at `room`, the real judge behind it. */
+async function homeIn(room = FROM_SEAT, gold = 1_000) {
+  const A = await standHome('on', snapshotPlayer(sheetOf(gold)));
+  A.env.OWN_MODE = 'fleet:server';
+  A.env.STOCK_LAW = 'all';
+  claimModeNow(A.env);
+  A.env.GS_JUDGE_KEY = 'k'.repeat(40);
+  A.env.JUDGE = { fetch: async (/** @type {Request} */ req) => Response.json(judgeBody(new Uint8Array(await req.arrayBuffer()), /** @type {any} */ (judgeCtx)).body) };
+  await A.home._seat(room, true);
+  let n = 0;
+  const ask = async (/** @type {string} */ k, /** @type {any} */ a) => {
+    n += 1;
+    await A.send({ t: 'do', n, k, a: { i: U(1000 + n), ...a } });
+    await settle();
+    return A.ws.all('did').find((f) => f.n === n);
+  };
+  const gold_ = () => JSON.parse(A.home.held.save).goldPieces;
+  const level = () => JSON.parse(A.home.held.save).level ?? 1;
+  const jobs = () => JSON.parse(A.home.held.save).yardJobs ?? [];
+  /** Seated at `to`, the seat at `from` let go. @param {string} from @param {string} to */
+  const move = async (from, to) => {
+    await A.home._seat(from, false);
+    await A.home._seat(to, true);
+    await settle();
+  };
+  return { ...A, ask, gold: gold_, level, jobs, move };
+}
+const payAt = (/** @type {number} */ level, rank = 0) => payOf('delivery', { level, px: PX, pay: [0, 0.1, 0.2, 0.3, 0.4][rank] });
+
+test("a delivery's rules: an offer the board posts as a delivery is taken once at its port, at the board's pay at some rank; handed over by its port it is paid once, from afar it is kept; a forged pay, a port too near, an offer that is no delivery, a board long past and an offer never taken are refused (mutants: the board's kind unread; the pay unread; the seat unread at the hand-over)", { skip }, () => {
+  const e = sheetOf();
+  const lv = e.level ?? 1;
+  const pay = payAt(lv);
+  const other = (FROM.n + 1) % HARBOUR_CONTRACT_KINDS.length;
+  assert.equal(deliveryOffer(offerId(), TO.key, pay, lv), true);
+  assert.equal(deliveryOffer(offerId(), TO.key, payAt(lv, 4), lv), true, 'at the highest rank');
+  assert.equal(deliveryOffer(offerId(), TO.key, pay + 5, lv), false, 'a forged pay');
+  assert.equal(deliveryOffer(offerId(other), TO.key, pay, lv), false, 'an offer that is no delivery');
+  assert.equal(deliveryOffer(offerId(FROM.n, today() - 5), TO.key, pay, lv), false, 'a board long past');
+  assert.equal(deliveryOffer(offerId(), `${FROM.px + 2},${FROM.py}`, payOf('delivery', { level: lv, px: 2 }), lv), false, 'a port too near');
+  assert.equal(deliveryOffer(offerId(), FROM.key, pay, lv), false, 'its own port');
+  assert.equal(SEA_RULES.jobDone(e, { o: offerId() }).ok, false, 'never taken');
+  assert.equal(SEA_RULES.jobTake(e, { o: offerId(), t: TO.key, p: pay }).ok, true);
+  assert.equal(SEA_RULES.jobTake(e, { o: offerId(), t: TO.key, p: pay }).ok, false, 'twice');
+  assert.deepEqual(yardJobsOf(e), [[offerId(), TO.key, pay, 0]]);
+  const gold = e.goldPieces;
+  assert.equal(SEA_RULES.jobDone(e, { o: offerId() }).ok, true, "the page's own run pays as it stands");
+  assert.equal(e.goldPieces, gold + pay);
+  assert.equal(SEA_RULES.jobDone(e, { o: offerId() }).ok, false, 'paid twice');
+  assert.equal(SEA_RULES.jobDrop(e, { o: offerId() }).ok, false, 'a paid one is no open one');
+});
+
+test('the honest captain through the harbour office: the cargo booked by its act, handed over at its port in the boat that took it, and paid by the home with no coin of the page\'s; its regard and log as before (mutants: the cargo paid by the page; the berth unheard)', { skip }, async (t) => {
+  t.after(free);
+  const X = await homeIn(FROM_SEAT);
+  const entity = sheetOf();
+  let n = 500;
+  setActHome({
+    act: async (/** @type {string} */ k, /** @type {any} */ a, /** @type {any} */ settled) => {
+      n += 1;
+      await X.send({ t: 'do', n, k, a });
+      await settle();
+      return settled(X.ws.all('did').find((f) => f.n === n), false);
+    },
+  }, entity);
+  groupsHeard({ hg: ['fleet'] });
+  const L = createCaptainLedger();
+  const said = /** @type {string[]} */ ([]);
+  const credited = /** @type {any[]} */ ([]);
+  let here = FROM;
+  const office = createHarbourOffice({
+    ledger: L,
+    now: () => 0,
+    day: () => today(),
+    level: () => X.level(),
+    gold: () => entity.goldPieces,
+    credit: (/** @type {number} */ g, /** @type {any} */ kind) => credited.push([g, kind]),
+    mid: (/** @type {string} */ text) => said.push(text),
+    port: () => here,
+    ports: () => [FROM, TO],
+    seaAt: () => true,
+  });
+  const boat = { uid: 7 };
+  const offer = office.model(boat).board.find((/** @type {any} */ o) => o.kind === 'delivery');
+  assert.ok(offer, 'the board posts the delivery');
+  assert.equal(offer.id, offerId());
+  const took = await office.take(offer.id, boat);
+  assert.equal(took.ok, true, took.text);
+  assert.match(took.text, /The cargo is stowed in your hold/);
+  assert.deepEqual(X.jobs().map((/** @type {any} */ c) => [c[0], c[1], c[3]]), [[offerId(), TO.key, 0]]);
+  assert.equal(L.contracts().length, 1);
+  // she sails to its port and lies to its quay: the home pays, the page none
+  here = TO;
+  await X.move(FROM_SEAT, TO_SEAT);
+  const gold = X.gold();
+  office.event({ type: 'berth', port: TO.key, boat: 7 });
+  await until(() => said.some((s) => s.startsWith('Contract done')));
+  assert.equal(X.gold(), gold + payAt(X.level()), 'the home paid the board\'s pay');
+  assert.deepEqual(credited, [], 'the page paid nothing of its own');
+  assert.deepEqual(L.contracts(), [], 'off the ledger');
+  assert.equal(X.jobs()[0][3], 2);
+  assert.equal(L.standing('Daggerfall') > 0, true, 'the crown\'s regard as before');
+  // another boat's berth there hands nothing over, and a berth again asks nothing
+  const asks = X.ws.all('did').length;
+  office.event({ type: 'berth', port: TO.key, boat: 7 });
+  await settle();
+  assert.equal(X.ws.all('did').length, asks);
+});
+
+test('a delivery handed over before the seat is by its port is kept, and the home pays it the moment the character sits down there, once (mutants: the kept row paid at no seat; the seat not heard)', { skip }, async () => {
+  const X = await homeIn(FROM_SEAT);
+  const pay = payAt(X.level());
+  assert.equal((await X.ask('jobTake', { o: offerId(), t: TO.key, p: pay }))?.ok, true);
+  const gold = X.gold();
+  const early = await X.ask('jobDone', { o: offerId() });
+  assert.equal(early?.ok, true, JSON.stringify(early));
+  assert.equal(X.gold(), gold, 'nothing paid away from its port');
+  assert.equal(X.jobs()[0][3], 1, 'kept');
+  await X.move(FROM_SEAT, TO_SEAT);
+  await until(() => X.jobs()[0]?.[3] === 2);
+  assert.equal(X.gold(), gold + pay, 'paid at the seat by its port');
+  assert.ok(X.ws.all('own').some((/** @type {any} */ f) => f.c === pay || f.c + (f.p ?? 0) === pay), 'told as a numbered change');
+  await X.move(TO_SEAT, FROM_SEAT);
+  await X.move(FROM_SEAT, TO_SEAT);
+  assert.equal(X.gold(), gold + pay, 'once');
+});
+
+test('the cheating bots through the home: an offer that is no delivery, a forged pay, a port too near, a board long past, a cargo taken far from its port or twice, a hand-over never taken or twice, and the old contract claim are all refused (mutants: the take\'s seat unread)', { skip }, async () => {
+  const X = await homeIn(FROM_SEAT);
+  const lv = X.level();
+  const pay = payAt(lv);
+  const other = (FROM.n + 1) % HARBOUR_CONTRACT_KINDS.length;
+  const no = async (/** @type {string} */ k, /** @type {any} */ a, /** @type {string} */ why) => assert.equal((await X.ask(k, a))?.ok, false, why);
+  await no('jobDone', { o: offerId() }, 'never taken');
+  await no('jobTake', { o: offerId(other), t: TO.key, p: pay }, 'no delivery');
+  await no('jobTake', { o: offerId(), t: TO.key, p: pay * 10 }, 'a forged pay');
+  await no('jobTake', { o: offerId(), t: `${FROM.px + 2},${FROM.py}`, p: payOf('delivery', { level: lv, px: 2 }) }, 'a port too near');
+  await no('jobTake', { o: offerId(FROM.n, today() - 4), t: TO.key, p: pay }, 'a board long past');
+  // a cargo booked far from the port whose board posted it
+  const Y = await homeIn(TO_SEAT);
+  assert.equal((await Y.ask('jobTake', { o: offerId(), t: TO.key, p: pay }))?.ok, false, 'far from its port');
+  assert.deepEqual(X.jobs(), []);
+  assert.equal((await X.ask('jobTake', { o: offerId(), t: TO.key, p: pay }))?.ok, true);
+  await no('jobTake', { o: offerId(), t: TO.key, p: pay }, 'twice');
+  await X.move(FROM_SEAT, TO_SEAT);
+  const gold = X.gold();
+  assert.equal((await X.ask('jobDone', { o: offerId() }))?.ok, true);
+  assert.equal(X.gold(), gold + pay);
+  await no('jobDone', { o: offerId() }, 'twice');
+  assert.equal(X.gold(), gold + pay);
+  // the page's old way: a contract's pay claimed as its gain pays nothing
+  await X.send({ t: 'gain', q: 1, cs: [{ i: U(60), k: 'contract', c: pay }] });
+  await settle();
+  assert.equal(X.gold(), gold + pay, 'no gold off a claim');
+});

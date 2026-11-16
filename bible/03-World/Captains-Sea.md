@@ -49,6 +49,14 @@ the chart's gold and rolls the two strongbox lots on its own seed, and the lots 
 pays nothing of its own. Under `claims on` a cache the page claims is refused (`server/src/homeCaches.js`); under
 `claims log` it is paid and counted.
 
+**Deliveries where the server holds the fleet** (`src/scenes/naval/heldDeliveries.js`). A cargo is taken by the home's
+act at the port whose board posted it, into the record's `yardJobs`. The judge checks that the board posts a delivery
+in that place on a day about today, that the port it names lies as far as a cargo goes, and that the pay is the
+board's at some rank. A berth at its port in the boat that took it hands it over by its act: paid once where the seat
+stands by that port, kept where it does not, and paid by the home the moment the character sits down there
+(`server/src/homeSeaJobs.js`). A wreck, a term run out or a contract given up drops it. Hunts, bounties, salvage and
+surveys stay the page's.
+
 ## Rules
 
 - Make the naval experience rewarding and deep without overcomplicating it; replace observable ship names with a

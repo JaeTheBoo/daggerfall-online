@@ -8224,6 +8224,8 @@ sea.fleet.sails,"Une flotte au trésor lève l’ancre ({band}) : le {ship} et s
 sea.fleet.scattered,"Le navire amiral de la flotte au trésor a sombré. La flotte se disperse."
 sea.fleet.sunk,"Le {ship} a sombré ! {gold} pièces d’or remontent de sa chambre forte."
 sea.fleet.taken,"Le {ship} est pris ! {gold} pièces d’or de sa chambre forte."
+sea.job.kept,"Le capitaine du port paiera quand vous atteindrez le port."
+sea.job.none,"Le capitaine du port n'a pas une telle cargaison pour vous."
 sea.pvp.back,"{n, plural, one {# pièce} other {# pièces}} de votre cale, jamais récupérée{n, plural, one {} other {s}} par le capitaine qui vous a abordé."
 sea.pvp.backTitle,"Les marchandises de votre cale"
 sea.pvp.boarded,"Vous accostez l’épave de {name} et l’abordez. Sa cale vous est ouverte."

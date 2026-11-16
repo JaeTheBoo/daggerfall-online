@@ -8224,6 +8224,8 @@ sea.fleet.sails,"En skatteflåde letter anker ({band}): {ship} og hendes eskorte
 sea.fleet.scattered,"Skatteflådens flagskib er gået ned. Flåden spredes."
 sea.fleet.sunk,"{ship} er sænket! {gold} guld flyder op fra hendes skatkammer."
 sea.fleet.taken,"{ship} er taget! {gold} guld fra hendes skatkammer."
+sea.job.kept,"Havnefogeden betaler, når du når havnen."
+sea.job.none,"Havnefogeden har ingen sådan last til dig."
 sea.pvp.back,"{n, plural, one {# genstand} other {# genstande}} fra dit lastrum, som kaptajnen, der entrede dig, aldrig hentede."
 sea.pvp.backTitle,"Varerne fra dit lastrum"
 sea.pvp.boarded,"Du lægger dig langs siden af {name}s vrag og entrer det. Lastrummet står åbent for dig."

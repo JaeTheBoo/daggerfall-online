@@ -8224,6 +8224,8 @@ sea.fleet.sails,"O flotă a comorii ridică ancora ({band}): {ship} și escorta 
 sea.fleet.scattered,"Nava amiral a flotei comorii s-a scufundat. Flota se risipește."
 sea.fleet.sunk,"{ship} s-a scufundat! {gold} monede de aur se ridică din camera tezaurului."
 sea.fleet.taken,"{ship} este capturată! {gold} monede de aur din camera tezaurului."
+sea.job.kept,"Căpitanul portului va plăti când ajungi în port."
+sea.job.none,"Căpitanul portului nu are o asemenea marfă pentru tine."
 sea.pvp.back,"{n, plural, one {# piesă} few {# piese} other {# de piese}} din cala ta, neridicate niciodată de căpitanul care te-a abordat."
 sea.pvp.backTitle,"Mărfurile din cala ta"
 sea.pvp.boarded,"Te apropii bord la bord de epava lui {name} și o abordezi. Cala ei îți stă deschisă."
