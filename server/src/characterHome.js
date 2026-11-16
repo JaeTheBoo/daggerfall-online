@@ -59,8 +59,9 @@ import { enchantShareOf } from './homeEnchant.js';
 import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
 import { roundsLaid } from './homeRounds.js';
 import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
-import { arrivalsLaid } from './homeArrivals.js';
-import { takenOf, stacksKept, servedStackOf, servedPiece, servedTold, handedKept, handedGiven, servedRecordsOf, servedRoomed } from './homeServedArrivals.js';
+import { arrivalsLaid, servedLaid } from './homeArrivals.js';
+import { takenOf, servedStackOf, servedPiece, servedTold, handedKept, handedGiven, servedPut, servedTaken, servedByKind, servedRoomed } from './homeServedArrivals.js';
+import { pieceMarked, markOf, markedCopy, leastPiece, provedKept, grantsMarked } from './homeServedArrivals.js';
 import { claimsProved, packProved, proofAtOf, proofsWaited } from './homeProofs.js';
 import { handPlaced, handPlaceRefused } from '../../src/net/realm/handPlace.js';
 import { handOverModeOf, handOverSaid, pileUnproved, goldTotalOf } from '../../src/net/realm/handOverLaw.js';
@@ -604,12 +605,6 @@ export class Character {
     this.stolen = [];
     /** @type {Map<string, string>} the arrivals answered `wait` after their proof held, by ask, each with its print (homeProofs.js) */
     this.proofWaits = new Map();
-    /** @type {{ pieces: Map<string, any>, stacks: Map<string, { it: any, n: number }[]> }} what left the save for others, as it was (homeServedArrivals.js) */
-    this.handed = { pieces: new Map(), stacks: new Map() };
-    /** @type {Map<string, { it: any, n: number }[]>} the stacks the game server granted, as it granted them, until they are laid */
-    this.grantStacks = new Map();
-    /** @type {Map<string, any[]>} each receipt's rolled list, as the game server answered it, by the receipt's id (homeSpoils.js) */
-    this.spoilLists = new Map();
     /** Whether this home has logged a rise of wear yet: each is counted, the first is said. */
     this.wearSaid = false;
     /** @type {{ text: string | null, firm: string | null, mps: { foot: number, ride: number, jump?: number } | null, at: number, busy: boolean, wanted: number, firmAt: number, again?: boolean }} the character's own top speeds, the save and the sky they were read off, the last ask of the judge, the last time a room wanted them and the last read of the sky */
@@ -772,8 +767,9 @@ export class Character {
     standingDrifted(f, lawNow());
     h.heldClock = f.held;
     h.save = JSON.stringify(f.save);
-    // what left the save for others is kept as it was, for the taker's home to lay (homeServedArrivals.js)
-    handedKept(this.handed, f.taken);
+    // what left the save for others is kept in the piece book as it was, for the taker's home to lay (homeServedArrivals.js)
+    const kept = handedKept(this._pieceBook(h), f.taken);
+    this._servedSet(h, kept.book, kept.out);
     this._sheetSet(h.save, f.save);
     h.owned.pend = {};
     h.owned.pc = 0;
@@ -1053,7 +1049,10 @@ export class Character {
         this._pieceBookSet(h, v.book);
         // a save lent to an act is not the home's to write: the piece left it when it was put down
         if (!h.lent && this._handed(h)) this._fold(h);
-        given = handedGiven(this.handed, m);
+        // what it kept of it, or the save held where it still holds it
+        const g = handedGiven(this._pieceBook(h), m, this._piecesOf(h));
+        this._pieceBookSet(h, g.book);
+        given = g.given;
       }
       h.dirty = true;
       h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
@@ -1079,6 +1078,20 @@ export class Character {
     h.heldClock = pb ? { ...clock, pb } : clock;
   }
   /**
+   * The piece book `book` kept, and the grants its bound let go (`out`) laid in the save at once: nothing the server
+   * granted waits on the page past what the book holds (homeArrivals.js servedLaid). A save lent to an act is not
+   * the home's to write: those are let go, and said. @param {any} h @param {any} book @param {{ it: any, n: number }[]} out
+   */
+  _servedSet(h, book, out) {
+    const laid = out.length && !h.lent ? servedLaid(h.save, book, out) : null;
+    if (out.length) console.log(`gains: ${h.id} pieces: ${out.reduce((t, r) => t + r.n, 0)} granted ${laid ? 'laid at once' : 'let go'}, past the records kept`);
+    this._pieceBookSet(h, laid ? laid.book : book);
+    if (!laid) return;
+    h.save = laid.save;
+    h.dirty = true;
+    h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+  }
+  /**
    * Whether an arrival nothing proves may yet be proved. The game server tells the home of a grant a moment after
    * its page holds the piece, so an arrival waits from its first ask until ARRIVAL_LATE_MS have passed, and the
    * page asks again. One not asked for four times as long starts afresh. @param {{ it: any }} a
@@ -1101,13 +1114,16 @@ export class Character {
     if (stacks(it)) {
       const k = stackKeyOf(it);
       b.sk = { ...(b.sk ?? {}), [k]: (b.sk?.[k] ?? 0) + countOf(it) };
-      // its record is the one laid when it arrives, and the one a checkpoint holds the room to
-      stacksKept(this.grantStacks, [{ it, n: countOf(it) }]);
-    } else if (typeof it?.uid === 'string' && PIECE_UID_RE.test(it.uid)) {
-      b.ar = [...(b.ar ?? []), [it.uid, powerPrint(it)]].slice(-ACCEPTED_MAX);
-      this.arrived.set(it.uid, it);
-    } else return false;
-    this._pieceBookSet(h, b);
+      // its record, kept in the book, is the one laid when it arrives and the one a checkpoint holds the room to
+      const r = servedPut(b, 'g', [{ it, n: countOf(it) }]);
+      this._servedSet(h, r.book, r.out);
+      return true;
+    }
+    if (typeof it?.uid !== 'string' || !PIECE_UID_RE.test(it.uid)) return false;
+    b.ar = [...(b.ar ?? []), [it.uid, powerPrint(it)]].slice(-ACCEPTED_MAX);
+    this.arrived.set(it.uid, it);
+    // and what is known of it and its wear, so a restart lays the same
+    this._pieceBookSet(h, pieceMarked(b, 'g', it));
     return true;
   }
 
@@ -1196,10 +1212,15 @@ export class Character {
           const gave = await askHome(this.env, a.from, { t: 'give', uid: a.it.uid, print: powerPrint(a.it), at: seatFor(h.owned.rooms ?? [], 'any') });
           if (gave?.ok) granted.add(a.it.uid);
           if (gave?.ok && gave.it && typeof gave.it === 'object') copies.set(a.i, gave.it);
+          // what the giver's home kept of it: what is known of it and its wear, laid on the print the giver held
+          const mk = gave?.ok && Array.isArray(gave.mk) ? markedCopy(a.it, [powerPrint(a.it), gave.mk[0], gave.mk[1]]) : null;
+          if (mk) copies.set(a.i, mk);
         }
       }
       // an arrival or a change of a proved kind is its prover's word first (homeProofs.js)
       const lv = this._fieldsOf(h).level;
+      /** @type {Record<string, number>} the room each kind had before a proof gave any */
+      const unproved = { ...(book?.sk ?? {}) };
       const atOf = proofAtOf(h, this.env, mode, Number.isSafeInteger(lv) && lv >= 1 ? lv : 1, parsed);
       const proofs = await packProved(heldOf(h.heldClock) ?? newHeld(), book, flags, m, (u) => held.by.get(u) ?? this.arrived.get(u), atOf, { log, again: this.proofWaits });
       ({ book, flags } = proofs);
@@ -1219,6 +1240,9 @@ export class Character {
       // a counter's pieces the stock judged stolen arrive for nothing, once each (homeTheft.js)
       this.stolen = stolenArrivals(this.stolen, m.as ?? [], quested, Date.now());
       for (const [k, n] of Object.entries(quested.room)) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + n } });
+      // the room a proof gave is a record from here, as a grant's: what arrives of its kind is laid as that mint
+      const minted = log ? { book, out: [] } : provedKept(book, unproved, m.as ?? [], new Set([...proofs.spends.keys(), ...quested.proved]));
+      book = minted.book;
       const asks = stockAsksOf((m.as ?? []).filter((/** @type {any} */ a) => !quested.proved.has(a.i) && !quested.waits.has(a.i) && !proofs.stocked.has(a.i) && !proofs.no.has(a.i)), held, book, this.arrived);
       // a shelf's piece is paid for out of the gold the home holds: where the home only watches, none is refused for gold
       const funds = log ? {} : { gold: Math.max(0, this._goldHeld(h)) };
@@ -1236,7 +1260,7 @@ export class Character {
       /** @type {Set<string>} */
       const stocked = new Set([...quested.proved, ...proofs.stocked]);
       // a piece a receipt's roll holds is proved by it, once (homeSpoils.js)
-      ({ book } = spoilsArrived(h, m.as ?? [], held, book, this.arrived, stocked, { lists: this.spoilLists, served, copies }));
+      ({ book } = spoilsArrived(h, m.as ?? [], held, book, this.arrived, stocked, { served, copies }));
       /** @type {Map<string, { cost: number, key?: string, n?: number }>} what each arrival off a shelf costs */
       const costs = new Map();
       /** @type {Set<string>} */
@@ -1297,7 +1321,8 @@ export class Character {
         const late = this._late(a);
         const v = arrivalVerdict(book, a, { held, granted, stocked, lawful: lawfulItem, mint: mintItemId, log, late });
         book = v.book;
-        if (!v.no && fromStock.has(a.i)) rounds.push({ it: served.get(a.i)?.[0]?.it ?? a.it, n: /** @type {number} */ (fromStock.get(a.i)) });
+        // rounds go in as the list gave them up: none it holds no record of
+        if (!v.no && fromStock.has(a.i) && served.get(a.i)?.length) rounds.push({ it: served.get(a.i)?.[0]?.it, n: /** @type {number} */ (fromStock.get(a.i)) });
         if (!v.no) accepted.push({ a, uid: v.uid ?? (v.has && typeof a.it?.uid === 'string' ? a.it.uid : null) });
         if (!v.no) this.late.delete(arrivalKeyOf(a));
         // an arrival that waits for its proof is no rule's word yet
@@ -1308,9 +1333,13 @@ export class Character {
           named.push(arrivalNamed(a));
         }
         // a fresh piece is the home's as the server made it: what is known of it and its wear are never the page's
-        const own = v.uid ? ((!log && servedPiece(a.it, copies.get(a.i) ?? quested.copies.get(a.i), v.uid)) || { ...a.it, uid: v.uid }) : null;
+        // a piece no record is held for is laid as the least, but a prover's, which proved its print (homeProofs.js)
+        const rec = copies.get(a.i) ?? quested.copies.get(a.i);
+        const least = () => (proofs.stocked.has(a.i) && !rec ? { ...a.it, uid: v.uid } : leastPiece(a.it, /** @type {string} */ (v.uid)));
+        const own = !v.uid ? null : log ? { ...a.it, uid: v.uid } : (servedPiece(a.it, rec, v.uid) ?? least());
         if (own) this.arrived.set(/** @type {string} */ (v.uid), own);
-        const grant = v.has && typeof a.it?.uid === 'string' && !held.by.has(a.it.uid) ? this.arrived.get(a.it.uid) : null;
+        const uid = typeof a.it?.uid === 'string' ? a.it.uid : '';
+        const grant = v.has && uid && !held.by.has(uid) ? (this.arrived.get(uid) ?? markedCopy(a.it, /** @type {any} */ (markOf(book, 'g', uid)?.slice(2) ?? null))) : null;
         const told = servedTold(a.it, own ?? grant);
         if (told) flags = flagsWith(flags, log ? 'log-item-arrival' : 'item-arrival');
         // what the home takes for a shelf's piece, and keeps beside the piece for its resale
@@ -1372,19 +1401,26 @@ export class Character {
       const laid = roundsLaid(h.save, book, rounds);
       if (laid) ({ save: h.save, book } = laid);
       // every other arrival the home took is the save's at once too, as the home holds it (homeArrivals.js)
-      // a stack goes in as the server's records of it: its door's, else a grant's or what this character put down
-      // and took back; one a prover or a take proved by its print is its proof's (homeServedArrivals.js)
+      // a stack goes in as the server's records of it: its door's, else a grant's or a proof's, or what this
+      // character put down and took back, as the piece book keeps them (homeServedArrivals.js). Where the home only
+      // watches, the page's row stands, as all its words do
+      let records = book;
       const own = (/** @type {any} */ a, /** @type {string} */ k, /** @type {number} */ n) => {
-        if (log) return [];
-        if (served.has(a.i) || quested.proved.has(a.i) || proofs.spends.has(a.i)) return servedStackOf(served.get(a.i), null, k, n);
-        const recs = servedStackOf(undefined, this.grantStacks, k, n);
-        const left = n - recs.reduce((t, r) => t + r.n, 0);
-        return left > 0 ? [...recs, ...servedStackOf(undefined, this.handed.stacks, k, left)] : recs;
+        if (log) return [{ it: a.it, n }];
+        if (served.has(a.i)) return servedStackOf(served.get(a.i), n);
+        const g = servedTaken(records, 'g', k, n);
+        const left = n - g.recs.reduce((t, r) => t + r.n, 0);
+        const put = left > 0 ? servedTaken(g.book, 'h', k, left) : { book: g.book, recs: [] };
+        records = put.book;
+        return [...g.recs, ...put.recs];
       };
+      const before = records;
       const takenIn = arrivalsLaid(h.save, book, accepted, this.arrived, own);
       if (takenIn) ({ save: h.save, book } = takenIn);
+      if (records !== before) book = pieceBookOf({ ...(book ?? {}), sr: pieceBookOf(records)?.sr ?? [] });
       const moved = !sameValue(flagsOf(h.flags), flags) || !sameValue(was, book) || offeredGold > 0 || (m.of ?? []).length > 0 || soldWorth > 0 || bought > 0;
       this._pieceBookSet(h, book);
+      if (minted.out.length) this._servedSet(h, book, minted.out);
       // where it was put down, for a taker's home to stand in (handPlace.js)
       if ((m.of ?? []).length) {
         const clock = /** @type {any} */ ({ ...(heldOf(h.heldClock) ?? newHeld()) });
@@ -1497,11 +1533,13 @@ export class Character {
    * @param {any} h @param {any} paged @param {any} heldSave @param {string} mode @param {number} since the save's number: wear told after it is newer
    */
   _packed(h, paged, heldSave, mode, since) {
-    const s = packSettled(paged, heldSave, this._pieceBook(h), { on: mode === 'on', mint: mintItemId, arrived: this.arrived, since, served: servedRecordsOf(this.grantStacks) });
-    this._pieceBookSet(h, s.book);
-    this.arrived.clear();
+    const book = this._pieceBook(h);
+    // a grant not yet laid is held to its records and marks, as the piece book keeps them (homeServedArrivals.js)
+    const arrived = grantsMarked(paged, book, this.arrived);
+    const s = packSettled(paged, heldSave, book, { on: mode === 'on', mint: mintItemId, arrived, since, served: servedByKind(book, 'g') });
     // a grant's records go with the room it gave: once the room is used, the save holds what it became
-    servedRoomed(this.grantStacks, s.book?.sk);
+    this._pieceBookSet(h, servedRoomed(s.book));
+    this.arrived.clear();
     const names = Object.keys(s.said);
     // wear laid over the page's save moved it, so the save kept is not the page's text
     if (!names.length) return s.laid ? { cut: null } : null;

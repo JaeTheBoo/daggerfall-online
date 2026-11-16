@@ -6,9 +6,10 @@ import { JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_WAIT_MS } from '../../src/net/realm
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 import { HOME_FLUSH_LATER_MS } from '../../src/net/realm/charHome.js';
 import { flagsWith } from '../../src/net/realm/claimBook.js';
-import { stacks, stackKeyOf, countOf } from '../../src/net/realm/pieceBook.js';
+import { stacks, stackKeyOf, countOf, pieceBookOf } from '../../src/net/realm/pieceBook.js';
+import { servedPut, pieceMarked, markOf, markedCopy } from './homeServedArrivals.js';
 import {
-  SPOIL_ROLL_KIND, SPOIL_EARNED, spoilBookOf, spoilIdOf, spoilFrameOk, spoilTermsOf, spoilLevelOf, spoilSlotsOf, spoilOpen, spoilDone,
+  SPOIL_ROLL_KIND, SPOIL_EARNED, SPOIL_SLOTS_MAX, spoilBookOf, spoilIdOf, spoilFrameOk, spoilTermsOf, spoilLevelOf, spoilSlotsOf, spoilOpen, spoilDone,
   spoilTaken, spoilShown, spoilGoldAsked, spoilPieceAsked, spoilsTidied, spoilTributeAsked,
 } from '../../src/net/realm/spoilBook.js';
 import { _b64url } from '../../src/net/identityToken.js';
@@ -163,8 +164,6 @@ export function spoilAsked(home, ws, m, mode) {
     const list = await askSpoilRoll(home.env, { p: m.p, c: terms.seed, lv: level, t: terms.terms });
     if (home.held !== h) return;
     if (!list) return no('judge');
-    // the roll as the game server answered it: what arrives off it is laid as these records (homeServedArrivals.js)
-    spoilListKept(home.spoilLists, id, list);
     if (!open) {
       book = spoilTaken(book, { id, until: v.claims.e, level, slots: spoilSlotsOf(list) }, nowS);
       spoilBookSet(h, book);
@@ -174,46 +173,87 @@ export function spoilAsked(home, ws, m, mode) {
       await home._arm();
       console.log(`spoils: ${h.id} ${mode} ${m.p} rolled at level ${level}: ${list.length} things`);
     }
+    // the roll as the game server answered it: what arrives off it is laid as these records (homeServedArrivals.js)
+    await spoilRolled(home, h, id, list);
     const entry = spoilOpen(book, id);
     home._tellOne(ws, { t: 'spoiled', q, ok: true, s: id, ls: entry ? spoilShown(list, entry) : [] });
   });
 }
 
-/** The most rolled lists a home keeps in memory: one for each receipt it holds open. */
-const SPOIL_LISTS_MAX = 32;
-/** `lists` with receipt `id`'s roll kept, the oldest let go. @param {Map<string, any[]>} lists @param {string} id @param {any[]} list */
-export function spoilListKept(lists, id, list) {
-  lists.delete(id);
-  lists.set(id, list);
-  while (lists.size > SPOIL_LISTS_MAX) lists.delete(/** @type {string} */ (lists.keys().next().value));
-}
+const slotTag = (/** @type {string} */ id, /** @type {number} */ i) => `s:${id}.${i}`;
 /**
- * The records of roll lists `lists` whose slots went from `was` to spent in `now`: each the rolled piece and how many.
- * @param {any} was @param {any} now @param {Map<string, any[]>} lists
+ * Piece book `book` with receipt `id`'s roll `list` kept slot by slot, as the game server rolled it: a stack's record,
+ * a piece's marks (homeServedArrivals.js), each slot still open in `slots`. A receipt's that `open` no longer holds is
+ * let go. `out` the grants its bound pushed out, to lay. @param {any} book @param {string} id @param {any[]} list
+ * @param {Set<string>} open @param {any[]} slots
  */
-function slotsSpent(was, now, lists) {
+export function spoilRecordsKept(book, id, list, open, slots) {
+  const b = pieceBookOf(book) ?? {};
+  const live = (/** @type {string} */ tag) => !tag.startsWith('s:') || (open.has(tag.slice(2).split('.')[0]) && !tag.startsWith(`s:${id}.`));
+  let next = pieceBookOf({ ...b, sr: (b.sr ?? []).filter((e) => live(e[0])), pm: (b.pm ?? []).filter((e) => live(e[0])) });
   /** @type {{ it: any, n: number }[]} */
   const out = [];
+  for (const [i, p] of list.slice(0, SPOIL_SLOTS_MAX).entries()) {
+    if (p?.kind !== 'item' || !record(p.item) || !slots[i]) continue;
+    if (!stacks(p.item)) next = pieceMarked(next, slotTag(id, i), p.item);
+    else {
+      const r = servedPut(next, slotTag(id, i), [{ it: p.item, n: countOf(p.item) }]);
+      next = r.book;
+      out.push(...r.out);
+    }
+  }
+  return { book: next, out };
+}
+
+/** Receipt `id`'s roll `list` kept in the piece book of character `h` of home `home`, and stored, where it moved
+ *  anything: a restart lays what arrives off it as rolled. @param {any} home @param {any} h @param {string} id @param {any[]} list */
+export async function spoilRolled(home, h, id, list) {
+  const sb = spoilBookHeld(h);
+  const entry = spoilOpen(sb, id);
+  if (!entry || !Array.isArray(list)) return;
+  const was = home._pieceBook(h);
+  const r = spoilRecordsKept(was, id, list, new Set((sb?.o ?? []).map((e) => e[0])), entry[3]);
+  if (!r.out.length && JSON.stringify(pieceBookOf(was)) === JSON.stringify(r.book)) return;
+  home._servedSet(h, r.book, r.out);
+  h.dirty = true;
+  h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
+  await home._keepLight();
+}
+
+/**
+ * The records the piece book `pb` holds of the slots that went from `was` to spent in `now`: a stack's by its slot,
+ * a piece's marks. Answers them and the book with them let go.
+ * @param {any} was @param {any} now @param {any} pb @returns {{ pb: any, recs: { it: any, n: number }[], mk: any[] | null }}
+ */
+function slotsSpent(was, now, pb) {
+  /** @type {{ it: any, n: number }[]} */
+  const recs = [];
+  let mk = null;
+  let book = pb;
   for (const e of was?.o ?? []) {
     const after = (now?.o ?? []).find((/** @type {any} */ x) => x[0] === e[0]);
     for (const [i, slot] of e[3].entries()) {
       if (slot === 0 || (after && after[3][i] !== 0)) continue;
-      const it = lists.get(e[0])?.[i]?.item;
-      if (record(it)) out.push({ it, n: slot[1] });
+      const tag = slotTag(e[0], i);
+      const rec = (pieceBookOf(book)?.sr ?? []).find((x) => x[0] === tag);
+      if (rec) recs.push({ it: rec[1], n: slot[1] });
+      mk = markOf(book, tag)?.slice(2) ?? mk;
+      const b = pieceBookOf(book);
+      if (b) book = pieceBookOf({ ...b, sr: (b.sr ?? []).filter((x) => x[0] !== tag), pm: (b.pm ?? []).filter((x) => x[0] !== tag) });
     }
   }
-  return out;
+  return { pb: book, recs, mk };
 }
 
 /**
  * The arrivals of a pack frame a roll proves: a fresh piece whose print an open slot holds, a stacking kind's rise
- * by the slots of its key, spent from the book. Answers the piece book after, with the room each stacking kind is
- * given, and adds each single piece proved to `stocked`. Where the home holds the roll (`lists`), what each slot
- * rolled is noted by its arrival, a stack's records in `served` and a piece in `copies`: the home lays the roll's own.
+ * by the slots of its key, spent from the book. Answers the piece book after, with each stacking kind's room, and adds
+ * each single piece proved to `stocked`. Each slot's roll as the piece book keeps it (spoilRecordsKept) is noted by its
+ * arrival, in `served` or `copies`, and let go; a slot with no record is laid as the least (homeServedArrivals.js).
  * @param {any} h @param {any[]} arrivals @param {{ by: Map<string, any>, counts: Map<string, number> }} held @param {any} book
- * @param {Map<string, any>} arrived @param {Set<string>} stocked @param {{ lists?: Map<string, any[]>, served?: Map<string, { it: any, n: number }[]>, copies?: Map<string, any> }} [rolls]
+ * @param {Map<string, any>} arrived @param {Set<string>} stocked @param {{ served?: Map<string, { it: any, n: number }[]>, copies?: Map<string, any> }} [rolls]
  */
-export function spoilsArrived(h, arrivals, held, book, arrived, stocked, { lists = new Map(), served = new Map(), copies = new Map() } = {}) {
+export function spoilsArrived(h, arrivals, held, book, arrived, stocked, { served = new Map(), copies = new Map() } = {}) {
   let sb = spoilBookHeld(h);
   if (!sb?.o?.length) return { book };
   let pb = book;
@@ -226,9 +266,9 @@ export function spoilsArrived(h, arrivals, held, book, arrived, stocked, { lists
       const got = spoilPieceAsked(sb, a.it, need);
       if (!got.n) continue;
       sb = got.book;
-      const recs = slotsSpent(was, sb, lists);
-      if (recs.length) served.set(a.i, recs);
-      pb = { ...(pb ?? {}), sk: { ...(pb?.sk ?? {}), [k]: (pb?.sk?.[k] ?? 0) + got.n } };
+      const spent = slotsSpent(was, sb, pb);
+      if (spent.recs.length) served.set(a.i, spent.recs);
+      pb = { ...(spent.pb ?? {}), sk: { ...(pb?.sk ?? {}), [k]: (pb?.sk?.[k] ?? 0) + got.n } };
       continue;
     }
     const uid = typeof a.it.uid === 'string' ? a.it.uid : null;
@@ -237,8 +277,10 @@ export function spoilsArrived(h, arrivals, held, book, arrived, stocked, { lists
     const got = spoilPieceAsked(sb, a.it);
     if (!got.n) continue;
     sb = got.book;
-    const rec = slotsSpent(was, sb, lists)[0];
-    if (rec) copies.set(a.i, rec.it);
+    const spent = slotsSpent(was, sb, pb);
+    pb = spent.pb;
+    const copy = markedCopy(a.it, spent.mk);
+    if (copy) copies.set(a.i, copy);
     stocked.add(a.i);
   }
   spoilBookSet(h, sb);

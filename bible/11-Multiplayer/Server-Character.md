@@ -1267,12 +1267,20 @@ worn is the game server's word (What is worn, below). The checkpoint that carrie
 counts it once.
 
 **The record laid is the server's** (`server/src/homeServedArrivals.js`). A door proves an arrival; the home then
-lays the server's own record of it. A place's stock answers each take's records (`ps`), a receipt's roll is kept in
-memory as it was answered, a grant is held until it is laid, a hand-over brings the giver's held piece or stack, and a
-quest's minted piece keeps its known flag and wear on its take (`pk`). A page that calls a piece known, or less worn,
-is answered with the record (`it`) and counted as `item-arrival`. Room given as a grant's records counts at the
-checkpoint by their power. A home that starts again holds none of the memory, and lays a stack as the page described
-it.
+lays the server's own record of it. A place's stock answers each take's records (`ps`). A quest's minted piece keeps
+its known flag and wear on its take (`pk`). A grant, a receipt's roll and what a character puts down for others are
+kept in the piece book, so a home that starts again lays the same. A page that calls a piece known, or less worn, is
+answered with the record (`it`) and counted as `item-arrival`. Room given as a grant's records counts at the
+checkpoint by their power. Room with no record is no power.
+
+**The records kept.** The book keeps stack records (`sr`: a tag, the stack's record, its count) and a piece's marks
+(`pm`: a tag, its id, its print, whether it is known, its wear). A grant is tagged `g`, a put-down `h`, a receipt's
+slot `s:` and the slot. Records of one tag, kind and print are one. A stack goes in only as its records, oldest
+first. Room a prover or a quest's take proved is kept as a grant's record of the mint's own,
+with none of the page's counter marks. At most `SERVED_KEPT_MAX` records and `SERVED_CHARS_MAX` characters are kept.
+A grant past them goes into the save at once; another record past them is let go. A piece with no record goes in at
+the least the server stands behind: not known, at the record's wear or `LEAST_WEAR`. Under `log` the page's row is
+laid.
 
 Under `log` nothing is taken, and each rule that would have spoken is counted as `log-item-` and its name.
 

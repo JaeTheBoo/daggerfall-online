@@ -148,12 +148,15 @@ test('arrivals: what goes in is only what the book recorded, a piece held or giv
   assert.deepEqual(JSON.parse(home.save).items.at(-1), own, "the home's copy, worn by nothing");
   assert.equal(arrivalsLaid(save, book, [{ a: { it: kept }, uid: kept.uid }], new Map()), null, 'held already');
   assert.equal(arrivalsLaid(save, book, [{ a: { it: away }, uid: away.uid }], new Map()), null, 'given away');
+  // a stack goes in only as the server's records: with none, nothing does, and its room stands
+  assert.equal(arrivalsLaid(save, book, [{ a: { it: potions(1), n: 4 }, uid: null }], new Map()), null, 'no record of the stack');
+  const rec = (/** @type {any} */ _a, /** @type {string} */ _k, /** @type {number} */ n) => [{ it: potions(1), n }];
   // the page holds four of the kind and the save two: two go in, of the five the room allows
-  const laid = /** @type {any} */ (arrivalsLaid(save, book, [{ a: { it: potions(1), n: 4 }, uid: null }], new Map()));
+  const laid = /** @type {any} */ (arrivalsLaid(save, book, [{ a: { it: potions(1), n: 4 }, uid: null }], new Map(), rec));
   assert.equal(JSON.parse(laid.save).items.filter((/** @type {any} */ it) => it.potionRecipeKey === HEALING).reduce((/** @type {number} */ n, /** @type {any} */ it) => n + it.stackCount, 0), 4);
   assert.equal(laid.book?.sk?.[stackKeyOf(potions(1))], 3, 'the room they took is given back');
   // and never past the room
-  const most = /** @type {any} */ (arrivalsLaid(save, book, [{ a: { it: potions(1), n: 20 }, uid: null }], new Map()));
+  const most = /** @type {any} */ (arrivalsLaid(save, book, [{ a: { it: potions(1), n: 20 }, uid: null }], new Map(), rec));
   assert.equal(JSON.parse(most.save).items.filter((/** @type {any} */ it) => it.potionRecipeKey === HEALING).reduce((/** @type {number} */ n, /** @type {any} */ it) => n + it.stackCount, 0), 7);
   assert.equal(most.book?.sk, undefined);
 });

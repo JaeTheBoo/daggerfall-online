@@ -666,6 +666,8 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
   b.uc = Object.fromEntries(Object.entries(b.uc ?? {}).map(([k, n]) => [k, Math.min(n, (counts.get(k) ?? 0) + (b.os?.[k] ?? 0))]));
   delete b.wr;
   delete b.ar;
+  // a grant's marks go with the arrivals accepted: the save holds the piece now, or it is gone
+  if (b.pm) b.pm = b.pm.filter((e) => e[0] !== 'g');
   delete b.up;
   delete b.gv;
   delete b.on;
@@ -748,8 +750,9 @@ function stackPowersKept(paged, held, b, { on, room, say, out, served = new Map(
     }
   }
   const left = new Map([...have].map(([p, e]) => [p, e.n]));
-  // the room the home gave a kind, and a rise its count rule spoke of already, are no power's
-  const blind = new Map([...pageKey].map(([k, n]) => [k, Math.max(0, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0))]));
+  // where it only watches, the room it gave a kind and a rise its count rule spoke of are no power's; where it holds
+  // the rules, room no record stands for is no power at all: what the server made is a record it holds
+  const blind = new Map([...pageKey].map(([k, n]) => [k, on ? 0 : Math.max(0, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0))]));
   /** @type {{ it: any, list: any[], k: string, x: number }[]} */
   const over = [];
   for (const r of rows) {

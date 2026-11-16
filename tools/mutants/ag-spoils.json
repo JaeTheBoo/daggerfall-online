@@ -62,8 +62,8 @@
   {
     "name": "SPOILS-7-a-rolled-piece-arrives-unproved",
     "file": "server/src/homeSpoils.js",
-    "old": "    if (rec) copies.set(a.i, rec.it);\n    stocked.add(a.i);",
-    "new": "    if (rec) copies.set(a.i, rec.it);",
+    "old": "    if (copy) copies.set(a.i, copy);\n    stocked.add(a.i);",
+    "new": "    if (copy) copies.set(a.i, copy);",
     "tests": [
       "test/tooling/playtour_spoils.test.js"
     ],

@@ -142,12 +142,21 @@ test('stack power, room the home gave: a Potent grant not yet in the save stands
   const mint = () => 'f'.repeat(16);
   // three plain drunk and three Potent granted, the grant not yet laid in the save the home holds
   const page = saveOf([potion(2), potion(3, 25)]);
-  const s = packSettled(page, saveOf([potion(5)]), { sk: { [KEY]: 3 } }, { on: true, mint });
+  const granted = new Map([[KEY, [{ it: potion(1, 25), n: 3 }]]]);
+  const s = packSettled(page, saveOf([potion(5)]), { sk: { [KEY]: 3 } }, { on: true, mint, served: granted });
   assert.deepEqual([s.said, shares(page)], [{}, [2, 3, 0]]);
   // four Potent on room for three: the one past it is plain again
   const over = saveOf([potion(1), potion(4, 25)]);
-  const t = packSettled(over, saveOf([potion(5)]), { sk: { [KEY]: 3 } }, { on: true, mint });
+  const t = packSettled(over, saveOf([potion(5)]), { sk: { [KEY]: 3 } }, { on: true, mint, served: granted });
   assert.deepEqual([t.said, shares(over)], [{ 'stack-power': 1 }, [2, 3, 0]]);
+  // room the home holds no record of is no power: the three Potent are the plain ones the save holds unused
+  const blind = saveOf([potion(2), potion(3, 25)]);
+  const u = packSettled(blind, saveOf([potion(5)]), { sk: { [KEY]: 3 } }, { on: true, mint });
+  assert.deepEqual([u.said, shares(blind)], [{ 'stack-power': 1 }, [5, 0, 0]]);
+  // only watched: the room the grant's records stand for is theirs, so Potent past them is counted
+  const watched = saveOf([potion(2), potion(6, 25)]);
+  const w = packSettled(watched, saveOf([potion(5)]), { sk: { [KEY]: 3 } }, { on: false, mint, served: granted });
+  assert.deepEqual([w.said, shares(watched)], [{ 'stack-power': 1 }, [2, 6, 0]]);
 });
 
 test('stack power, watched under claims log: the page\'s copy is kept and the finding counted', async () => {

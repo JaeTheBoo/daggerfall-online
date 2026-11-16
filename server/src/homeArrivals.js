@@ -6,6 +6,7 @@
 // the piece finds it held already, and counts it once. A piece put in is worn by nothing: what the page wears is its
 // own word until a checkpoint carries it.
 import { stacks, stackKeyOf, countOf, printOf, piecesOf, isPurse, pieceBookOf, PIECE_UID_RE } from '../../src/net/realm/pieceBook.js';
+import { servedPiece, markedCopy, markOf, leastPiece } from './homeServedArrivals.js';
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 /** A piece as the save takes it: worn in no slot. @param {any} it */
@@ -14,6 +15,49 @@ const unworn = (it) => {
   delete out.equipSlot;
   return out;
 };
+/** Stack records `recs` laid in `items`, in place: each joins a row of its kind and print, or stands as its own.
+ *  @param {any[]} items @param {{ it: any, n: number }[]} recs */
+function rowsLaid(items, recs) {
+  for (const { it: rec, n: m } of recs) {
+    const row = { ...unworn(rec), stackCount: m };
+    const k = stackKeyOf(row);
+    const same = items.find((/** @type {any} */ x) => record(x) && stacks(x) && stackKeyOf(x) === k && printOf(x) === printOf(row) && !!x.questItem === !!row.questItem);
+    if (same) same.stackCount = countOf(same) + m;
+    else items.push(row);
+  }
+}
+
+/**
+ * The save `text` with grant records `recs` laid by the home where none waits for a pack: a record its bound let go
+ * goes in at once, in the room its grant gave, and that room is given back. Null when nothing went in.
+ * @param {string} text @param {any} book @param {{ it: any, n: number }[]} recs @returns {{ save: string, book: any } | null}
+ */
+export function servedLaid(text, book, recs) {
+  if (!recs.length || typeof text !== 'string') return null;
+  let save;
+  try {
+    save = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!record(save)) return null;
+  if (!Array.isArray(save.items)) save.items = [];
+  /** @type {Record<string, number>} */
+  const sk = { ...(pieceBookOf(book)?.sk ?? {}) };
+  /** @type {{ it: any, n: number }[]} */
+  const laid = [];
+  for (const r of recs) {
+    const k = stackKeyOf(r.it);
+    const m = Math.min(r.n, sk[k] ?? 0);
+    if (!(m > 0)) continue;
+    laid.push({ it: r.it, n: m });
+    sk[k] -= m;
+    if (sk[k] <= 0) delete sk[k];
+  }
+  if (!laid.length) return null;
+  rowsLaid(save.items, laid);
+  return { save: JSON.stringify(save), book: pieceBookOf({ ...(book ?? {}), sk }) };
+}
 
 /**
  * The save `text` with the arrivals the home took in its pack (`accepted`: each as the page asked it, `a`, and the id
@@ -50,24 +94,25 @@ export function arrivalsLaid(text, book, accepted, arrived, served = () => []) {
       const n = Math.min(past, sk[k] ?? 0);
       if (!(n > 0)) continue;
       const recs = served(a, k, n);
-      const own = recs.reduce((t, r) => t + r.n, 0);
-      // the server's records first; what none is held for goes in as the page described it
-      for (const { it: rec, n: m } of [...recs, ...(n > own ? [{ it, n: n - own }] : [])]) {
-        const row = { ...unworn(rec), stackCount: m };
-        const same = save.items.find((/** @type {any} */ x) => record(x) && stacks(x) && stackKeyOf(x) === k && printOf(x) === printOf(row) && !!x.questItem === !!row.questItem);
-        if (same) same.stackCount = countOf(same) + m;
-        else save.items.push(row);
-      }
-      held.counts.set(k, (held.counts.get(k) ?? 0) + n);
-      sk[k] -= n;
+      const own = Math.min(n, recs.reduce((t, r) => t + r.n, 0));
+      // only the server's records: what none is held for is no piece the server made, and its room stands unused
+      if (!(own > 0)) continue;
+      rowsLaid(save.items, recs);
+      held.counts.set(k, (held.counts.get(k) ?? 0) + own);
+      sk[k] -= own;
       if (sk[k] <= 0) delete sk[k];
-      laid += n;
+      laid += own;
       continue;
     }
     if (typeof uid !== 'string' || !PIECE_UID_RE.test(uid) || held.by.has(uid) || given.has(uid)) continue;
-    // never the page's word on a piece's power: only a copy whose print the book recorded
-    const own = [arrived.get(uid), { ...it, uid }].find((x) => record(x) && recorded.get(uid) === printOf(x));
-    if (!own) continue;
+    // never the page's word on a piece's power: only a copy whose print the book recorded; what is known of it and
+    // its wear are the copy's the home made, a grant's marks, or the least
+    const mine = arrived.get(uid);
+    const made = record(mine) && recorded.get(uid) === printOf(mine);
+    if (!made && recorded.get(uid) !== printOf(it)) continue;
+    // a grant's marks, or this character's own as it put the piece down and took it back
+    const mk = /** @type {any} */ ((markOf(b, 'g', uid) ?? markOf(b, 'h', uid))?.slice(2) ?? null);
+    const own = made ? mine : (servedPiece(it, markedCopy(it, mk), uid) ?? leastPiece(it, uid));
     const piece = { ...unworn(own), uid };
     save.items.push(piece);
     held.by.set(uid, piece);
