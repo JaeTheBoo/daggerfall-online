@@ -90,13 +90,17 @@ export function synthClip(index) {
     let pitch = period ? SYNTH_RATE / period : 0;
     if (role === 'voice') pitch *= 1 + Math.sin(seconds * 2 * Math.PI * 5.5) * 0.04;
     if (role === 'door') pitch *= 1 + (random() - 0.5) * 0.08;
-    // The tone: a few partials of its pitch, more as it brightens.
+    // The tone: a few partials of its pitch, more as it brightens. The phase is kept in turns, so it never grows.
     let tone = 0;
     if (pitch) {
       phase = (phase + pitch / SYNTH_RATE) % 1;
+      const angle = phase * (2 * Math.PI);
       const partials = Math.max(1, Math.min(8, Math.round(bright * 3)));
-      for (let partial = 1; partial <= partials; partial++) tone += Math.sin(2 * Math.PI * phase * partial) / partial;
-      if (role === 'spell') tone += Math.sin(2 * Math.PI * phase * 7.02) * 0.3 * Math.sin(seconds * 2 * Math.PI * 9);
+      for (let partial = 1; partial <= partials; partial++) tone += Math.sin(angle * partial) / partial;
+      if (role === 'spell') {
+        const shimmer = Math.sin(seconds * 2 * Math.PI * 9);
+        tone += Math.sin(angle * 7.02) * 0.3 * shimmer;
+      }
     }
     // The noise: white, let through a low pass as dark as the window is, and a band for air and water.
     const white = random() * 2 - 1;

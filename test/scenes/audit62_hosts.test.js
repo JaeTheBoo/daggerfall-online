@@ -134,13 +134,14 @@ const stubTex = {
   getSize: () => ({ width: 1, height: 1 }),
   getScale: () => ({ width: 0, height: 0 }),
 };
-/** A live encounter pool whose spawn path stops at the career load, so
- *  "did the cap let this through" is observable with no ARENA2. */
+/** A live encounter pool whose spawn path stops at the foe's texture load
+ *  (its career is the in-code table's and reads no seam), so "did the cap
+ *  let this through" is observable. */
 const poolRig = (calls) => ({
   renderer: { createBillboardBatch: () => ({}), destroyBillboardBatch: () => {}, textures: new Map() },
   collider: { raycast: () => 0.5, heightAt: () => 0, raycastHit: () => ({ dist: Infinity, normal: null }), sphereOverlaps: () => false },
-  fetchBytes: async () => { calls.n++; throw new Error('REACHED THE SPAWN'); },
-  getTexture: async () => stubTex,
+  fetchBytes: async () => { throw new Error('no file is read'); },
+  getTexture: async () => { calls.n++; throw new Error('REACHED THE SPAWN'); },
   uploadRecordFrame: () => {},
   currentMinute: () => 0,
   playerEntity: { level: 1, reflexes: 2, skills: 30, items: [], stats: { strength: 50, agility: 50, luck: 50 } },
@@ -168,7 +169,7 @@ test('AUDIT 62 F12: a saturated pool refuses a plain spawn and ACCEPTS the trans
     // struck entity is often a WATCHMAN, whose removal frees a slot in
     // the OTHER pool, so without this the strike erased him and stood
     // nothing at all.
-    assert.equal(await pool.spawnFoe(0, [1, 0, 1], { replacing: true }), null, 'the stub career aborts the stand');
+    assert.equal(await pool.spawnFoe(0, [1, 0, 1], { replacing: true }), null, 'the stub texture aborts the stand');
     assert.equal(calls.n, 1, 'but the transform got past the cap and into the spawn chain');
   } finally { console.error = err; }
 });
@@ -185,16 +186,16 @@ test('AUDIT 62 F12: all three Wabbajack re-stand sites pass it', () => {
 // F13 / F14 - SpawnCityGuards' outer gate and its indoor arm
 // ─────────────────────────────────────────────────────────────────────
 
-/** cityGuards with every seam stubbed and a spawn path that THROWS, so
- *  "did this arm return early" is observable without ARENA2. */
+/** cityGuards with every seam stubbed and a spawn path that THROWS at the
+ *  watchman's texture load, so "did this arm return early" is observable. */
 const guardRig = (flags) => createCityGuards({
   renderer: { createBillboardBatch: () => ({}), destroyBillboardBatch: () => {}, textures: new Map() },
   collider: {
     heightAt: () => 0, raycast: () => Infinity,
     raycastHit: () => ({ dist: Infinity, normal: null }), sphereOverlaps: () => false,
   },
-  fetchBytes: async () => { throw new Error('SPAWNED'); },
-  getTexture: async () => stubTex,
+  fetchBytes: async () => { throw new Error('no file is read'); },
+  getTexture: async () => { throw new Error('SPAWNED'); },
   uploadRecordFrame: () => {},
   currentMinute: () => 0,
   playerEntity: { level: 1, reflexes: 2, skills: 30, stats: { strength: 50, agility: 50, luck: 50 } },
