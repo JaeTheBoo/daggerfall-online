@@ -24,7 +24,9 @@ approach roads.
   lair) lays only the blocks of a unique outline; edge blocks are left out.
 - **Walls** (`src/world/townWalls.js`, `src/world/townOutline.js`). A walled city past the Bay is walled on its outline
   instead of Daggerfall's rectangular WALLAA ring, and the Bay's walled cities are too (`wallBayCity`). A bend's tower is
-  the corner tower's body alone. What stood at Daggerfall's gates (yards, carriages, boards) stands at the new gates.
+  the corner tower's body alone, its sides found on the tower as it stands and drawn out to the wall's 9.6 m. The
+  pieces are the Building Forge's, each built again with no door: a wall on the outline opens into no interior. What
+  stood at Daggerfall's gates (yards, carriages, boards) stands at the new gates.
 - **Gates on roads** (`src/world/townGates.js`). Every walled town's gates are placed where its roads come in, every
   gate opening onto a street, never into a building; a capital's road runs on to its gate. Wall lengths keep clear of
   their towers, and no town fabric stands where the wall stands.

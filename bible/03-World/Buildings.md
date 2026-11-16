@@ -26,14 +26,17 @@ on the plan is Daggerfall Online's own.
 ## How a building is built
 
 - Each rectangle is a mass from the ground, or from a covered way's low, to its eaves. Only the sides that stand in the
-  open are walled, so a taller wing's wall rises over a lower wing's roof.
+  open are walled, so a taller wing's wall rises over a lower wing's roof. A side under a covered mass beside it that
+  starts above its top (a tower's crown) rises to meet that mass's underside.
 - A pitched wing gets a roof per rectangle, hipped or gabled by the building's own seed, its eaves out over open ground
   with a soffit under them, and up to two chimneys. A flat wing gets a parapet. A wing a door opens onto at its eaves is
   a terrace, built flat.
 - Walls wear the building's plain wall picture. Windows are its glass picture, laid once per window, a storey apart
   along each exposed wall and clear of every door, so the window light (`src/render/windowLight.js`) finds them.
 - Doors use the props' door code (`src/world/props/propDoors.js`): kept as measured with the classic's indices, the
-  faces before them cut clear, pictured in the classic door's own picture and framed. A face 2 m or more out that looks back at a door (the far side of a passage) and a floor near
+  faces before them cut clear, pictured in the classic door's own picture and framed.
+- `withoutDoors` builds a model again with no door, its faces whole: a town wall's length or gate on a city's own
+  outline stands that way (`wallDoorless` in `src/world/townWalls.js`). A face 2 m or more out that looks back at a door (the far side of a passage) and a floor near
   the sill are kept.
 
 ## Rules

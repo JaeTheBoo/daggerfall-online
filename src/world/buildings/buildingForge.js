@@ -93,9 +93,13 @@ function exposed(low, high, other) {
 }
 
 /** Each side of a mass that stands in the open, as quads: run along the side's squares, joining those exposed alike.
- *  Answers the runs laid, each { normal, fixed, from, to, low, high }, for the windows. */
+ *  Under a covered mass beside it that starts above its top (a tower's crown) a side rises to meet that mass's
+ *  underside, as the classic's wall does. Answers the runs laid, each { normal, fixed, from, to, low, high }, for the
+ *  windows. */
 function sides(add, look, block, at, xAt, zAt) {
   const laid = [];
+  const open = (other) =>
+    exposed(block.base, other?.wing.low !== undefined && other.base > block.top ? other.base : block.top, other);
   const runs = [
     {
       normal: [-1, 0, 0],
@@ -132,9 +136,9 @@ function sides(add, look, block, at, xAt, zAt) {
   ];
   for (const run of runs) {
     let start = run.from,
-      spans = exposed(block.base, block.top, run.neighbour(run.from));
+      spans = open(run.neighbour(run.from));
     for (let k = run.from + 1; k <= run.to; k++) {
-      const next = k < run.to ? exposed(block.base, block.top, run.neighbour(k)) : null;
+      const next = k < run.to ? open(run.neighbour(k)) : null;
       if (next && JSON.stringify(next) === JSON.stringify(spans)) continue;
       for (const [low, high] of spans) {
         const [from, to] = [run.along(start), run.along(k)];
@@ -253,14 +257,17 @@ function hip(add, look, [x0, x1], [z0, z1], eaves, rise) {
   }
 }
 
+/** Each model buildingModel built with its doors, to its id: withoutDoors builds it again with none. */
+const BUILT = new WeakMap();
+
 /**
  * THE BUILDING'S MODEL (renderer.createMesh's shape, and the collider's): its plan's masses, each side that stands in
  * the open walled, its pitched wings roofed - hipped or gabled by its own seed, the eaves out over the open where the
- * box allows, a soffit under them - its flat ones walled with a parapet, its doors kept. Null for an id the Building
- * Forge does not stand. Pure.
- * @param {number} id
+ * box allows, a soffit under them - its flat ones walled with a parapet, its doors kept (or, with `doors` false, none:
+ * its faces whole, no door's picture or frame laid). Null for an id the Building Forge does not stand. Pure.
+ * @param {number} id @param {{ doors?: boolean }} [options]
  */
-export function buildingModel(id) {
+export function buildingModel(id, { doors = true } = {}) {
   const measure = BUILDING_TABLE[id];
   if (!measure) return null;
   const fit = boxFrame(measure);
@@ -355,7 +362,16 @@ export function buildingModel(id) {
           normal,
         );
   }
-  return withDoors(parts.model(), measure, fit, trim);
+  if (!doors) return { ...parts.model(), doors: [] };
+  const model = withDoors(parts.model(), measure, fit, trim);
+  BUILT.set(model, id);
+  return model;
+}
+
+/** A model buildingModel built, built again with no door - a town wall's length or gate on a city's own outline opens
+ *  into no interior - or null for a model it did not build. @param {any} model */
+export function withoutDoors(model) {
+  return BUILT.has(model) ? buildingModel(BUILT.get(model), { doors: false }) : null;
 }
 
 /** Whether a door opens onto this mass's top at its eaves: a door whose sill stands at the top, the mass within two

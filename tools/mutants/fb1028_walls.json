@@ -29,8 +29,8 @@
   {
     "name": "FB1028-the-towers-doors-kept",
     "file": "src/world/townWalls.js",
-    "old": "m = wallDoorless(tower ? bendTower(classicModel(p.model)) : classicModel(p.model));",
-    "new": "m = tower ? bendTower(classicModel(p.model)) : wallDoorless(classicModel(p.model));",
+    "old": "piece = wallDoorless(classicModel(p.model)), m = tower ? bendTower(piece) : piece;",
+    "new": "piece = wallDoorless(classicModel(p.model)), m = tower ? bendTower(classicModel(p.model)) : piece;",
     "tests": [
       "test/world/fb1028_walls.test.js"
     ]
