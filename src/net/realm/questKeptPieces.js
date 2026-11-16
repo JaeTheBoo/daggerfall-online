@@ -4,7 +4,7 @@
 // pays a quest's gold kept (questKept.js). The page asks nothing again. A take that ends lets its pieces go with it.
 // Pure: the home (server/src/homeQuestPieces.js), the page and the tests run it.
 import { questBookOf, questKeyOf, questKeyParts, questStepsDone, questPieceMarks } from './questBook.js';
-import { printOf } from './pieceBook.js';
+import { printOf, stacks, countOf } from './pieceBook.js';
 import { PIECE_UID_RE } from './pieceBookShape.js';
 
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -32,9 +32,9 @@ export function questPieceKept(book, it, uid) {
 }
 
 /**
- * `book` with a stack of quest piece `it`, `n` of it, kept on the take its key names, as the page holds it: the page
- * keeps the stack, and the home lays it when the steps are held. Answers whether it is kept (a second ask of the same
- * symbol is the same stack). Null book where the take holds no such piece unpacked.
+ * `book` with a stack of quest piece `it`, `n` of it, kept on the take its key names as the judge minted its print:
+ * the stack leaves the page, and the home lays it and tells it back when the steps are held. Answers whether it is
+ * kept (a second ask of the same symbol is the same stack); not where the take holds no such piece unpacked.
  * @param {any} book @param {any} it @param {number} n
  */
 export function questStackKept(book, it, n) {
@@ -42,7 +42,7 @@ export function questStackKept(book, it, n) {
   const k = questKeyParts(it?.questKey);
   const take = k ? (b?.t ?? []).find((t) => t.s === k.s && t.n === k.n) : null;
   const minted = take && k ? (take.p ?? []).find(([sym, p]) => sym === k.sym && p === printOf(it)) : null;
-  if (!b || !k || !take || !minted) return { book: b, kept: false };
+  if (!b || !k || !take || !minted || !(n > 0)) return { book: b, kept: false };
   if ((take.ks ?? []).some(([sym]) => sym === k.sym)) return { book: b, kept: true };
   // never more of it than the judge minted
   const ks = [...(take.ks ?? []), /** @type {[string, any, number]} */ ([k.sym, { ...it, stackCount: 1 }, Math.min(n, minted[2])])];
@@ -74,17 +74,25 @@ export function questPiecesDue(book, rooms) {
 
 /**
  * The pieces a home laid on the character (a change's `a`) put in `target` (a live character): over a piece of the
- * same id it holds, else into its pack. Answers how many it placed. @param {any} target @param {{ a?: unknown }} ch
+ * same id it holds, else into its pack; a stack beside its like in the pack, else as its own row. Answers how many it
+ * placed. @param {any} target @param {{ a?: unknown }} ch
  */
 export function piecesLaidIn(target, ch) {
-  const a = (Array.isArray(ch?.a) ? ch.a : []).filter((it) => record(it) && typeof it.uid === 'string' && PIECE_UID_RE.test(it.uid));
-  if (!a.length || !record(target)) return 0;
+  const all = Array.isArray(ch?.a) ? ch.a : [];
+  const a = all.filter((it) => record(it) && typeof it.uid === 'string' && PIECE_UID_RE.test(it.uid));
+  const rows = all.filter((it) => record(it) && it.uid === undefined && stacks(it) && countOf(it) > 0);
+  if ((!a.length && !rows.length) || !record(target)) return 0;
   const lists = [target.items, target.wagonItems, target.bagItems, target.furnishings, target.otherItems].filter(Array.isArray);
   if (!Array.isArray(target.items)) target.items = [];
+  for (const it of rows) {
+    const like = target.items.find((/** @type {any} */ x) => record(x) && stacks(x) && printOf(x) === printOf(it) && !!x.questItem === !!it.questItem);
+    if (like) like.stackCount = countOf(like) + countOf(it);
+    else target.items.push({ ...it, stackCount: countOf(it) });
+  }
   for (const it of a) {
     const there = lists.flat().find((x) => record(x) && x.uid === it.uid);
     if (there) Object.assign(there, it);
     else target.items.push({ ...it });
   }
-  return a.length;
+  return a.length + rows.length;
 }

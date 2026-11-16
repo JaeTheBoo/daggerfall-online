@@ -73,7 +73,7 @@ import { questJoinTold } from './homeQuests.js';
 import { questGoldDue } from './homeQuestGold.js';
 import { questPiecesKeptIn } from './homeQuestPieces.js';
 import { giftsStamped } from './homeGifts.js';
-import { estateStamped } from './homeEstate.js';
+import { estateStamped, estateKeptDue } from './homeEstate.js';
 import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsTribute } from './homeSpoils.js';
 import { spoilKillsTold } from './homeEarned.js';
 import { servedPiecesLaid, servedPiecesCaught } from './homeServedPieces.js';
@@ -1207,7 +1207,11 @@ export class Character {
       const quested = questArrivals(questBookHeld(h), m.as ?? [], { rooms: h.owned.rooms ?? [], log });
       if (quested.proved.size) h.heldClock = clockQuested(h.heldClock, quested.book);
       // a quest's piece packed before its steps is kept on its take under the id answered (homeQuestPieces.js)
-      const keptIn = log ? new Map() : questPiecesKeptIn(h, m.as ?? [], quested.waits);
+      const mostOf = (/** @type {any} */ a) => {
+        const k = stackKeyOf(a.it);
+        return (held.counts.get(k) ?? 0) - (book?.on?.[k] ?? 0) + (book?.sk?.[k] ?? 0);
+      };
+      const keptIn = log ? new Map() : questPiecesKeptIn(h, m.as ?? [], quested.waits, mostOf);
       // a counter's pieces the stock judged stolen arrive for nothing, once each (homeTheft.js)
       this.stolen = stolenArrivals(this.stolen, m.as ?? [], quested, Date.now());
       for (const [k, n] of Object.entries(quested.room)) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + n } });
@@ -1265,7 +1269,15 @@ export class Character {
           continue;
         }
         if (keptIn.has(a.i)) {
-          rs.push({ i: a.i, uid: keptIn.get(a.i) });
+          const kept = keptIn.get(a.i);
+          rs.push(typeof kept === 'number' ? { i: a.i, no: 'kept', most: kept } : { i: a.i, uid: kept });
+          continue;
+        }
+        // under a take's key, yet no piece its judge minted and nobody packed: no step makes it one
+        if (!log && quested.waits.has(a.i)) {
+          rs.push({ i: a.i, no: 'source', ...(stacks(a.it) ? { most: Math.max(0, mostOf(a)) } : {}) });
+          flags = flagsWith(flags, 'item-source');
+          spoke.push(`${a.k} source`);
           continue;
         }
         if (waits.has(a.i)) {
@@ -2426,6 +2438,7 @@ export class Character {
     if (rested) await this._keepOwn();
     // a room is judging this character's steps: its pace is read again off the save that just came
     if (Date.now() - this.pace.wanted < PACE_WANTED_MS) this._paceAsk(h);
+    await estateKeptDue(this, h, claimModeNow(this.env));
     await this._arm();
   }
 
@@ -2827,6 +2840,8 @@ export class Character {
       }
       if (on) await questGoldDue(this, this.held, claimModeNow(this.env));
       if (on) await questLawDue(this, this.held);
+      // an estate claim kept for its line's write is paid once it has landed (homeEstate.js)
+      if (on) await estateKeptDue(this, this.held, claimModeNow(this.env));
       return { ok: true };
     });
   }
