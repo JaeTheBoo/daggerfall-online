@@ -642,3 +642,151 @@ export function hearth(surf, mats, opts) {
     surf.flat[i] = 1;
   });
 }
+
+/**
+ * Foliage: clumps of `mats.leaf` lit at their tops, `mats.light` catching the sun in flecks (`light` their share),
+ * `mats.shade` in the gaps between clumps, streaked along `streak` ('h' or 'v') where given; with `trunks`, the dark
+ * of `mats.bark` limbs rising from the foot at those shares across.
+ */
+export function foliage(surf, mats, opts) {
+  const seed = opts.seed ?? 691;
+  const across = opts.streak === 'h' ? 0.12 : 1,
+    down = opts.streak === 'v' ? 0.12 : 1;
+  surf.each((x, y, i) => {
+    const clump = fbm(seed, x * across, y * down, surf.w, surf.h, { cells: opts.cells ?? 6, octaves: 4 });
+    const fine = hash01(seed + 1, Math.floor(x), Math.floor(y));
+    const gap = clump < (opts.gaps ?? 0.3);
+    surf.mat[i] = gap && mats.shade !== undefined ? mats.shade : fine < (opts.light ?? 0) && clump > 0.55 ? (mats.light ?? mats.leaf) : mats.leaf;
+    surf.tone[i] = clump + (fine - 0.5) * 0.3;
+    surf.height[i] = clump * 3;
+  });
+  for (const share of opts.trunks ?? []) {
+    const rng = stream(seed + share * 100);
+    let x = share * surf.w,
+      y = surf.h;
+    let wide = 4;
+    while (y > surf.h * 0.55 && wide > 0.8) {
+      const nextX = x + rng.range(-2.5, 2.5),
+        nextY = y - rng.range(2, 4);
+      stroke(x, y, nextX, nextY, wide, wide * 0.85, (px, py, relU, relV) => surf.put(px, py, { mat: mats.bark, tone: 0.4 + (1 - Math.abs(relV)) * 0.3, height: 1 }));
+      if (rng.next() < 0.3) stroke(nextX, nextY, nextX + rng.range(-6, 6), nextY - rng.range(3, 6), wide * 0.5, 0.6, (px, py) => surf.put(px, py, { mat: mats.bark, tone: 0.35, height: 1 }));
+      x = nextX;
+      y = nextY;
+      wide *= 0.88;
+    }
+  }
+}
+
+/** A barrel's side: upright staves of `mats.wood` bellied out from the middle, iron `hoops` of `mats.metal` round it at
+ *  the shares of its height given, the dark (`mats.back`) past its ends. */
+export function barrelSide(surf, mats, opts) {
+  const seed = opts.seed ?? 701;
+  const w = surf.w,
+    tall = surf.h;
+  surf.each((x, y, i) => {
+    const relV = (y + 0.5) / tall;
+    const belly = 1 - Math.pow(Math.abs(relV - 0.5) * 2, 2) * 0.15;
+    const relU = (x + 0.5 - w / 2) / ((w / 2) * belly);
+    if (Math.abs(relU) > 1) {
+      surf.mat[i] = mats.back;
+      surf.tone[i] = 0.3;
+      surf.height[i] = -2;
+      return;
+    }
+    const hoop = (opts.hoops ?? [0.2, 0.8]).some((share) => Math.abs(relV - share) < 0.05);
+    const stave = Math.abs((((relU + 1) * (opts.staves ?? 6)) % 1) - 0.5) > 0.42;
+    surf.mat[i] = hoop ? (mats.metal ?? mats.wood) : mats.wood;
+    surf.tone[i] = 0.55 + Math.cos(relU * Math.PI * 0.5) * 0.25 - (stave && !hoop ? 0.2 : 0) - (hoop ? 0.15 : 0) + (fbm(seed, x, y * 0.3, w, tall, { cells: 4, octaves: 3 }) - 0.5) * 0.25;
+    surf.height[i] = Math.cos(relU * Math.PI * 0.5) * 2 + (hoop ? 0.6 : 0);
+  });
+}
+
+/**
+ * A gravestone's face: a slab of `mats.stone` with a bevelled `border`, carved lines of letters in `mats.carve` across
+ * its middle, an emblem (a round carved knot) above them with `emblem`, and moss of `mats.moss` at `moss` share.
+ */
+export function gravestone(surf, mats, opts) {
+  const seed = opts.seed ?? 711;
+  const rng = stream(seed);
+  const w = surf.w,
+    tall = surf.h;
+  const border = opts.border ?? 4;
+  surf.each((x, y, i) => {
+    const edge = Math.min(x + 0.5, w - x - 0.5, y + 0.5, tall - y - 0.5);
+    const cloud = fbm(seed, x, y, w, tall, { cells: 4, octaves: 4 });
+    surf.mat[i] = mats.stone;
+    surf.tone[i] = 0.5 + (cloud - 0.5) * 0.5 + speckle(seed, x, y) * 0.08 + (edge < border ? (x < y ? 0.15 : -0.15) : 0);
+    surf.height[i] = edge < border ? 1 + edge * 0.2 : 0.5;
+  });
+  const top = opts.emblem ? tall * 0.42 : tall * 0.22;
+  if (opts.emblem)
+    for (let k = 0; k < 7; k++)
+      ellipse(w / 2 + Math.cos(k) * 5, tall * 0.2 + Math.sin(k * 1.7) * 4, 2.6, 2.6, (x, y, relU, relV) => surf.put(x, y, { mat: mats.stone, tone: 0.7 - (relU + relV) * 0.2, height: 2 }));
+  for (let y = top; y < tall - border - 5; y += opts.pitch ?? 7) {
+    let x = border + 4 + rng.next() * 3;
+    while (x < w - border - 6) {
+      const glyph = 2 + rng.int(3);
+      box(x, y, Math.min(x + glyph, w - border - 4), y + 3, (px, py) => surf.put(px, py, { mat: mats.carve ?? mats.stone, tone: 0.2, height: -0.6 }));
+      x += glyph + 1;
+    }
+  }
+  if (mats.moss !== undefined)
+    surf.each((x, y, i) => {
+      if (fbm(seed + 3, x, y, w, tall, { cells: 5, octaves: 3 }) > 1 - (opts.moss ?? 0.1)) surf.mat[i] = mats.moss;
+    });
+}
+
+/**
+ * Blood on stone: a `pool` lying over the foot (a share of the height, its edge ragged), `drips` running down from
+ * the top, and `smears` across the face - all of `mats.blood`, its crusted edges `mats.crust`.
+ */
+export function gore(surf, mats, opts) {
+  const seed = opts.seed ?? 721;
+  const rng = stream(seed);
+  const w = surf.w,
+    tall = surf.h;
+  const wet = (x, y, i, deep) => {
+    surf.mat[i] = deep > 0.25 || mats.crust === undefined ? mats.blood : mats.crust;
+    surf.tone[i] = 0.4 + deep * 0.4 + speckle(seed, x, y) * 0.1;
+    surf.height[i] = 0.3;
+  };
+  if (opts.pool) {
+    surf.each((x, y, i) => {
+      const edge = tall * (1 - opts.pool) + (fbm(seed, x, 0, w, tall, { cells: 6, octaves: 3 }) - 0.5) * 6;
+      if (y + 0.5 > edge) wet(x, y, i, Math.min(1, (y + 0.5 - edge) / 4));
+    });
+  }
+  for (let k = 0; k < (opts.drips ?? 0); k++) {
+    const x0 = rng.next() * w,
+      len = tall * rng.range(0.3, 0.8);
+    const wide = rng.range(1, 2.4);
+    stroke(x0, 0, x0 + rng.range(-1, 1), len, wide, 0.8, (x, y, relU) => {
+      const i = surf.idx(x, y);
+      if (i >= 0) wet(x, y, i, 1 - relU * 0.6);
+    });
+  }
+  for (let k = 0; k < (opts.smears ?? 0); k++) {
+    const x0 = rng.next() * w,
+      y0 = rng.next() * tall;
+    const angle = rng.range(-1, 1);
+    const len = rng.range(6, 16);
+    stroke(x0, y0, x0 + Math.cos(angle) * len, y0 + Math.sin(angle) * len, rng.range(2, 4), 1, (x, y, relU) => {
+      const i = surf.idx(x, y);
+      if (i >= 0) wet(x, y, i, 0.6 - relU * 0.4 + hash01(seed, x, y) * 0.3);
+    });
+  }
+}
+
+/** Tracery on iron: ribs of `mats.metal` standing out in a diamond lattice `pitch` texels apart over the plate. */
+export function tracery(surf, mats, opts) {
+  const seed = opts.seed ?? 731;
+  const pitch = opts.pitch ?? 16;
+  surf.each((x, y, i) => {
+    const up = wrap(x + y + 1, pitch),
+      down = wrap(x - y + 1, pitch);
+    const rib = Math.min(up, down) < 2;
+    surf.mat[i] = mats.metal;
+    surf.tone[i] = (rib ? 0.65 : 0.4) + (fbm(seed, x, y, surf.w, surf.h, { cells: 4, octaves: 3 }) - 0.5) * 0.3 + (rib && up < 1 ? 0.1 : 0);
+    surf.height[i] = rib ? 1.5 : 0;
+  });
+}
