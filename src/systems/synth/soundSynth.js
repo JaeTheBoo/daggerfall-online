@@ -25,10 +25,12 @@ const ROLES = /** @type {Array<[string, string]>} */ ([
   ['air', 'wind storm thunder lightning'],
   [
     'voice',
-    'enemy scream growl roar laugh groan howl bark hiss gasp snoring imp rat bat wolf bear spider skeleton zombie ghost ' +
-      'wraith mummy vampire lich orc centaur giant harpy gargoyle daedra daemon atronach dragon horse animal monster ' +
-      'creature people male female ghoul hound minotaur golem goblin lizard troll homonculus spriggan tiger nymph eel ' +
+    [
+      'enemy scream growl roar laugh groan howl bark hiss gasp snoring imp rat bat wolf bear spider skeleton zombie ghost',
+      'wraith mummy vampire lich orc centaur giant harpy gargoyle daedra daemon atronach dragon horse animal monster',
+      'creature people male female ghoul hound minotaur golem goblin lizard troll homonculus spriggan tiger nymph eel',
       'werewolf wereboar scorpion seducer dreugh lamia human pain halt thief race vengeance',
+    ].join(' '),
   ],
   ['air', 'fire burn burning lava ambient grind rumble ignite spooky wail'],
 ]).map(([role, words]) => /** @type {[string, Set<string>]} */ ([role, new Set(words.split(' '))]));
