@@ -45,13 +45,15 @@ export function propParts() {
     const [, , wide, tall] = pic;
     // The plane its stored normal names (to a float's precision), so a face at a half turn is laid one way only.
     const [alongX, alongY, alongZ] = normal.map((value) => Math.abs(Math.fround(value)));
+    // Up an upright face v rises, as MeshReader lays Daggerfall's own (v = -(texel row / height)): every picture
+    // reaches the GL bottom-up, so a v falling up the wall stands it on its head.
     const [across, upward] =
       alongX >= alongY && alongX >= alongZ
         ? [corner[2], corner[1]]
         : alongY >= alongZ
-          ? [corner[0], corner[2]]
+          ? [corner[0], -corner[2]]
           : [corner[0], corner[1]];
-    return [(across * PROP_TEXELS_M) / wide, (-upward * PROP_TEXELS_M) / tall];
+    return [(across * PROP_TEXELS_M) / wide, (upward * PROP_TEXELS_M) / tall];
   };
   /** A quad, its normal `normal` or its corners' own. */
   const quad = (pic, corners, normal = faceNormal(corners)) =>
@@ -662,10 +664,10 @@ export function face(add, pic, corners, inside, [from, to] = [0, 1]) {
   const out = dotOf(minus(middle, inside), n) >= 0 ? n : n.map((value) => -value);
   // `from` and `to`: the share of the picture across it, where one picture spans several faces (a pair of doors).
   const uv = [
-    [from, 1],
-    [to, 1],
-    [to, 0],
     [from, 0],
+    [to, 0],
+    [to, 1],
+    [from, 1],
   ];
   add.triUv(pic, [corners[0], corners[1], corners[2]], [uv[0], uv[1], uv[2]], out);
   add.triUv(pic, [corners[0], corners[2], corners[3]], [uv[0], uv[2], uv[3]], out);

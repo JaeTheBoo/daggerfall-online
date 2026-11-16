@@ -171,8 +171,8 @@ function polygon(add, look, points, normal, uvOf) {
   }
 }
 
-/** A slope's picture running down its fall line from the ridge, along the ridge across it, at PROP_TEXELS_M a metre;
- *  a level top's along x and z. */
+/** A slope's picture along the ridge across it and up its fall line, v rising toward the ridge as up a wall, at
+ *  PROP_TEXELS_M a metre; a level top's along x and z. */
 function slopeUv(/** @type {Plane} */ plane, look) {
   const fall = Math.hypot(plane.a, plane.b);
   const stretch = Math.sqrt(1 + fall * fall);
@@ -180,7 +180,7 @@ function slopeUv(/** @type {Plane} */ plane, look) {
   const [acrossX, acrossZ] = [-downZ, downX];
   return (/** @type {number[]} */ point) => [
     ((point[0] * acrossX + point[2] * acrossZ) * PROP_TEXELS_M) / look[2],
-    ((point[0] * downX + point[2] * downZ) * stretch * PROP_TEXELS_M) / look[3],
+    (-(point[0] * downX + point[2] * downZ) * stretch * PROP_TEXELS_M) / look[3],
   ];
 }
 

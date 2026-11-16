@@ -67,7 +67,8 @@ never a face of it. Everything built on them is Daggerfall Online's own.
   (`src/world/buildings/buildingSheets.js`). Its picture is laid large across it, about one every three metres, as
   Daggerfall lays a sail's.
 - Each wing's walls wear the picture its classic walls wore most, a rectangle its own where it keeps one, and its
-  level top the picture its top wore. Windows are the classic's panes of glass, laid just off the wall on its plane at
+  level top the picture its top wore. Every picture stands upright: v rises up a wall and toward a roof's ridge, as
+  Daggerfall's own models lay it. Windows are the classic's panes of glass, laid just off the wall on its plane at
   the wall's own scale (a window a tile), up to the roof on a gable and 0.3 m clear of every door, so the window light
   (`src/render/windowLight.js`) finds them.
 - Doors use the props' door code (`src/world/props/propDoors.js`): kept as measured with the classic's indices, the

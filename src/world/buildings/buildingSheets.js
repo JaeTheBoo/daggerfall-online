@@ -38,7 +38,7 @@ export function buildSheets(add, measure) {
       up = cross(way, across);
     const uv = (/** @type {number[]} */ point) => [
       (dot(point, across) * SHEET_TEXELS_M) / look[2],
-      (-dot(point, up) * SHEET_TEXELS_M) / look[3],
+      (dot(point, up) * SHEET_TEXELS_M) / look[3],
     ];
     for (const side of [1, -1]) {
       const off = (/** @type {number[]} */ point) =>
