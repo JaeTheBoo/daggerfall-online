@@ -206,23 +206,35 @@ export function stockPieceOf(e, ask) {
  * @param {StockEntry} e @param {{ p?: string, s?: string, n?: number }} ask
  */
 export function stockTake(e, ask) {
+  return stockTaken(e, ask) !== null;
+}
+/**
+ * Takes `ask` out of the list as stockTake does, and answers the records it gave up, each with how many of it
+ * (`[record, n]`), or null where it took nothing: the piece or stack the home lays is the list's own, never the page's.
+ * @param {StockEntry} e @param {{ p?: string, s?: string, n?: number }} ask @returns {[any, number][] | null}
+ */
+export function stockTaken(e, ask) {
   if (typeof ask.p === 'string') {
     const i = e.prints.findIndex((p, at) => p === ask.p && e.left[at] > 0);
-    if (i < 0) return false;
+    if (i < 0) return null;
     if (!e.endless[i]) e.left[i] = 0;
-    return true;
+    return [[e.items[i], 1]];
   }
   const at = e.kinds.flatMap((k, i) => (k === ask.s && e.left[i] > 0 ? [i] : []));
   let need = ask.n ?? 0;
-  if (!(need > 0) || !at.length) return false;
-  if (at.some((i) => e.endless[i])) return true;
-  if (at.reduce((n, i) => n + e.left[i], 0) < need) return false;
+  if (!(need > 0) || !at.length) return null;
+  const endless = at.find((i) => e.endless[i]);
+  if (endless !== undefined) return [[e.items[endless], need]];
+  if (at.reduce((n, i) => n + e.left[i], 0) < need) return null;
+  /** @type {[any, number][]} */
+  const out = [];
   for (const i of at) {
     const took = Math.min(need, e.left[i]);
     e.left[i] -= took;
     need -= took;
+    if (took > 0) out.push([e.items[i], took]);
   }
-  return true;
+  return out;
 }
 
 /**

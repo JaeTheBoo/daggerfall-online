@@ -98,7 +98,8 @@ export async function claimsProved(held, flags, claims, atOf, { log, provers = P
     }
     const v = proofVerdict(pv, claim.k, await wordOf(prover.gold, atOf(claim.k, pv), [claim]), { log, spent });
     pv = v.pv;
-    if (v.no && v.no !== 'wait') out = flagsWith(out, log ? `log-${v.no}` : v.no);
+    // a claim kept for its cause is no rule's word against the page
+    if (v.no && v.no !== 'wait' && v.no !== 'kept') out = flagsWith(out, log ? `log-${v.no}` : v.no);
     if (v.judge) left.push(claim);
     else if (v.proved) {
       const coin = v.proved.c ?? 0;

@@ -529,9 +529,9 @@ const wearRose = (was, now) => wearOk(was?.currentCondition) && wearOk(now?.curr
  * is dropped; an id is kept once; a changed piece is put back as the home holds it, or dropped where it holds no
  * copy; a stack is cut to the home's count, and a fall gives no room to rise; wear risen past the wear told is set
  * back (wearLaid). Where it only watches, each is counted. Answers the book after, `said` by rule, `dropped`, `back`.
- * @param {any} paged @param {any} held @param {PieceBook | null} book @param {{ on: boolean, mint: () => string, arrived?: ReadonlyMap<string, any>, since?: number }} at
+ * @param {any} paged @param {any} held @param {PieceBook | null} book @param {{ on: boolean, mint: () => string, arrived?: ReadonlyMap<string, any>, since?: number, served?: ReadonlyMap<string, { it: any, n: number }[]> }} at
  */
-export function packSettled(paged, held, book, { on, mint, arrived = new Map(), since = Infinity }) {
+export function packSettled(paged, held, book, { on, mint, arrived = new Map(), since = Infinity, served = new Map() }) {
   const b = pieceBookOf(book) ?? {};
   wearLaid(held, b);
   const laid = wearLaid(paged, b, since);
@@ -638,7 +638,7 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
       offered.delete(id);
     }
   }
-  stackPowersKept(paged, held, b, { on, room, say, out });
+  stackPowersKept(paged, held, b, { on, room, say, out, served });
   decorKept(paged, out, swap);
   // what left with no word is gone: a single piece by its id, a stack by its count
   const gone = [...was.by]
@@ -699,10 +699,10 @@ function heldLaid(it, like, n) {
  * (stackPowerOf) at most the home's, past what the room it gave the kind and a rise the count rule spoke of cover; each
  * record one the home holds of its power, or what a split of one mints. Where the home holds the rules, a record of
  * another make is laid as the home's, and units past their power's count as a power of the kind the save leaves
- * unused, or cut. Where it only watches, each is counted and marked as the page's word.
- * @param {any} paged @param {any} held @param {any} b @param {{ on: boolean, room: Record<string, number>, say: (k: string) => void, out: Set<any> }} at
+ * unused, or cut. Where it only watches, each is counted. Room given as records (`served`) is their power's.
+ * @param {any} paged @param {any} held @param {any} b @param {{ on: boolean, room: Record<string, number>, say: (k: string) => void, out: Set<any>, served?: ReadonlyMap<string, { it: any, n: number }[]> }} at
  */
-function stackPowersKept(paged, held, b, { on, room, say, out }) {
+function stackPowersKept(paged, held, b, { on, room, say, out, served = new Map() }) {
   /** @type {Map<string, { k: string, n: number, recs: any[], shapes: Set<string> }>} each power the home holds */
   const have = new Map();
   /** @type {Map<string, number>} */
@@ -729,9 +729,27 @@ function stackPowersKept(paged, held, b, { on, room, say, out }) {
       rows.push({ it, list, k, p: stackPowerOf(it) });
       pageKey.set(k, (pageKey.get(k) ?? 0) + countOf(it));
     }
+  // what the server gave as records, within the room it gave, counts as their powers
+  /** @type {Map<string, number>} */
+  const given = new Map();
+  for (const [k, recs] of served) {
+    let most = room[k] ?? 0;
+    for (const r of recs) {
+      const m = Math.min(most, r.n);
+      if (!record(r.it) || !stacks(r.it) || stackKeyOf(r.it) !== k || !(m > 0)) continue;
+      most -= m;
+      given.set(k, (given.get(k) ?? 0) + m);
+      const p = stackPowerOf(r.it);
+      const e = have.get(p) ?? { k, n: 0, recs: [], shapes: new Set() };
+      e.n += m;
+      if (!e.shapes.has(shapeOf(r.it))) e.recs.push(r.it);
+      e.shapes.add(shapeOf(r.it)).add(shapeOf(splitOf(r.it)));
+      have.set(p, e);
+    }
+  }
   const left = new Map([...have].map(([p, e]) => [p, e.n]));
   // the room the home gave a kind, and a rise its count rule spoke of already, are no power's
-  const blind = new Map([...pageKey].map(([k, n]) => [k, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0))]));
+  const blind = new Map([...pageKey].map(([k, n]) => [k, Math.max(0, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0))]));
   /** @type {{ it: any, list: any[], k: string, x: number }[]} */
   const over = [];
   for (const r of rows) {
@@ -808,7 +826,8 @@ function decorKept(save, out, swap = new Map()) {
  * What a character put down for others taken out of `save`, in place: the pieces offered or given, and the count
  * of each stacking kind offered since the last save, from the last record back. So the record a trade, a market or
  * a vault reads never holds a thing another character may take. The book then counts no offered stack as in the
- * save; a piece given stays given until the page's next save. Answers the book after and how many records changed.
+ * save; a piece given stays given until the page's next save. Answers the book after, how many records changed, and
+ * the records taken out (`taken`).
  * @param {any} save @param {PieceBook | null} book
  */
 export function handedOut(save, book) {
@@ -817,6 +836,8 @@ export function handedOut(save, book) {
   const over = { ...(b.on ?? {}) };
   /** @type {Set<any>} */
   const out = new Set();
+  /** @type {{ it: any, n: number }[]} each record taken out, and how many of it: the giver's home gives these up */
+  const taken = [];
   let n = 0;
   const lists = possessedItemLists(save, { crossed: true });
   // a count put down with its record leaves the records of its power first (offerVerdict), the rest by its kind
@@ -829,6 +850,7 @@ export function handedOut(save, book) {
       if (take <= 0) continue;
       told[stackPowerOf(it)] -= take;
       over[stackKeyOf(it)] -= take;
+      taken.push({ it: { ...it, stackCount: take }, n: take });
       if (take >= countOf(it)) out.add(lists[l].splice(i, 1)[0]);
       else it.stackCount = countOf(it) - take;
       n++;
@@ -842,10 +864,12 @@ export function handedOut(save, book) {
         const take = Math.min(countOf(it), over[k] ?? 0);
         if (take <= 0) continue;
         over[k] -= take;
+        taken.push({ it: { ...it, stackCount: take }, n: take });
         if (take >= countOf(it)) out.add(lists[l].splice(i, 1)[0]);
         else it.stackCount = countOf(it) - take;
         n++;
       } else if (gone.has(uidOf(it))) {
+        taken.push({ it, n: 1 });
         out.add(lists[l].splice(i, 1)[0]);
         n++;
       }
@@ -853,7 +877,7 @@ export function handedOut(save, book) {
   decorKept(save, out);
   delete b.on;
   delete (/** @type {any} */ (b).ot);
-  return { book: pieceBookOf(b), n };
+  return { book: pieceBookOf(b), n, taken };
 }
 
 /**

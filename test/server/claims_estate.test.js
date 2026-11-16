@@ -3,7 +3,8 @@
 // paid by the line's slow tick as a letter of credit, and claimed of the home as `estate`. The home pays what the
 // estate the line's record holds for the character's person grew past what its book holds paid. The honest heir keeps
 // its letter. A second claim, a claim by a character of no line, a claim larger than the estate and a character whose
-// estate was paid at birth are paid nothing past it.
+// estate was paid at birth are paid nothing past it. A claim asked before the line's write lands is kept, and paid as
+// the home's own change at the checkpoint or seat after it has; where the home only watches, the page asks again.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { letterOfCredit, addItem } from '../../src/systems/inventory.js';
@@ -79,8 +80,8 @@ test('estate, an honest heir under claims on: the estate its line grew after its
   const g = countGold(save);
   assert.equal(g.c + g.p, 2_100, 'the letter is the heir\'s');
   assert.deepEqual(H.home.held.flags ?? null, null);
-  // the same estate claimed again pays nothing: nothing grew
-  assert.deepEqual([(await claimed(H, 2_000)).c, (await claimed(H, 2_000)).why], [0, 'wait']);
+  // the same estate claimed again pays nothing: nothing grew, and the claim is kept for a write to come
+  assert.deepEqual([(await claimed(H, 2_000)).c, (await claimed(H, 2_000)).why], [0, 'kept']);
   // the estate grows again, by another fall: only the growth is paid
   await bound(H, 2_500);
   assert.deepEqual([(await claimed(H, 9_000)).c], [500]);
@@ -89,7 +90,7 @@ test('estate, an honest heir under claims on: the estate its line grew after its
 test('estate, a cheating page under claims on: a character of no line, an heir paid at its birth and a second claim are paid nothing (mutants: the book read as none; the estate not the line\'s)', async () => {
   const H = await standHome('on', { goldPieces: 100, items: [] });
   // of no line: the service holds no estate for it
-  assert.deepEqual([(await claimed(H, 5_000)).c, (await claimed(H, 5_000)).why], [0, 'wait']);
+  assert.deepEqual([(await claimed(H, 5_000)).c, (await claimed(H, 5_000)).why], [0, 'kept']);
   // an heir whose first save held its estate: its checkout writes the estate as paid
   const B = await standHome('on', { goldPieces: 100, items: [] });
   await bound(B, 3_000);
@@ -111,4 +112,34 @@ test('estate route: the service answers a held checkout only, and the person the
   assert.deepEqual(await vaultEstate(ctx, null, { id: h.id, lease: h.lease, epoch: h.epoch }), { e: 750 });
   assert.deepEqual(await vaultEstate(ctx, null, { id: h.id, lease: 'f'.repeat(32), epoch: h.epoch }), { error: 'stale' });
   assert.deepEqual(await vaultEstate(ctx, null, { id: h.id, lease: h.lease }), { error: 'body' });
+});
+
+test('estate, kept under claims on: a claim asked before the line\'s write is kept, and paid once as a change when the write lands (mutants: left waiting; paid twice; paid with nothing grown)', async () => {
+  const H = await standHome('on', { goldPieces: 100, items: [] });
+  await bound(H, 0);
+  const r = await claimed(H, 1_500);
+  assert.deepEqual([r.c, r.why], [0, 'kept']);
+  assert.deepEqual(H.home.held.flags ?? null, null, 'a kept claim is no rule\'s word');
+  // nothing grew: a checkpoint pays nothing
+  await H.checkpoint(H.kept());
+  assert.equal(H.ws.all('own').filter((/** @type {any} */ f) => f.c > 0).length, 0);
+  // the line's write lands: the next checkpoint pays the growth once, as the home's change
+  await bound(H, 1_200);
+  const was = H.home.held.owned.pc;
+  await H.checkpoint(H.kept());
+  const paid = H.ws.all('own').filter((/** @type {any} */ f) => f.c > 0);
+  assert.deepEqual(paid.map((/** @type {any} */ f) => f.c), [1_200], 'the growth, not the page\'s figure');
+  assert.equal(H.home.held.owned.pc, was + 1_200);
+  await H.checkpoint(H.kept());
+  assert.equal(H.ws.all('own').filter((/** @type {any} */ f) => f.c > 0).length, 1, 'paid once');
+  // the same claim asked again is answered as paid before
+  await H.sendOnce({ t: 'gain', q: 990, cs: [{ i: (0x5000 + seq).toString(16).padStart(16, '0'), k: 'estate', c: 1_500 }] });
+  assert.deepEqual([H.ws.last('gained').rs[0].c, H.ws.last('gained').rs[0].was], [0, 1_200]);
+});
+
+test('estate, claims log: a claim with nothing grown is asked again, and nothing is kept', async () => {
+  const H = await standHome('log', { goldPieces: 100, items: [] });
+  await bound(H, 0);
+  assert.equal((await claimed(H, 1_500)).why, 'wait');
+  assert.equal(H.home.held.heldClock.pv?.estate?.b?.k, undefined);
 });

@@ -1120,6 +1120,11 @@ nothing: creation's purse is in the first save the vault takes (`realmnew`), so 
 Gold from a source nobody named (`misc`: the console's and the probes' door) caps at
 nothing too, so it is paid only where the home watches.
 
+**Kinds paid out of a server's record.** Under `claims on` a `held` kind is paid only out of what the server holds: a
+quest's take, a receipt's roll for a bounty, a contract, a spoil or a deed, and a sale's room. The hour's ceiling
+neither cuts it nor counts it, and its cap is that record's. The other kinds still share the ceiling, since part of
+each is the page's word: `cache`, `misc`, `pick`, `prize`, `sea`, `start`, `take`, `trade` and `wager`.
+
 **Load gifts** (`src/net/realm/giftBook.js`, `server/src/homeGifts.js`). A save from before a gift (the wallet, the
 binder and its starter deck, the lockpicks, the Portal Stones, the Portal Book) is given it once as it is restored. The
 page asks for each piece under the kind `gift`, by the gift's name (`src/systems/giftProofs.js`). The checkout writes
@@ -1130,8 +1135,12 @@ and a stack by the gift's own count. A newborn's save carries every mark, so it 
 birth is in its first save. One the line pays later (the mantle passing to a member already played) is a letter of
 credit, claimed of the home as `estate`. The account service answers the estate the line's record holds for the
 person the character was bound to at birth (`VAULT_ESTATE_PATH`). A home's first checkout writes that estate as paid
-in the prover's own book. A claim is paid what the estate grew past the book, and the book moves to it. With nothing
-grown the page asks again, since the line's write may not have landed. A character of no line holds no estate.
+in the prover's own book. A claim is paid what the estate grew past the book, and the book moves to it. A character
+of no line holds no estate.
+
+**An estate claim kept.** With nothing grown the line's write may not have landed. Under `on` the claim is kept in the
+prover's book (`k`, 16 at most) and answered `kept`. At the next checkpoint or seat after the write lands, the home pays
+the growth once as a numbered change and marks the kept claims paid. Under `log` the page asks again.
 
 **What it writes.** The coin is one numbered change. It waits in the owned copy, as the game server's coin does,
 until a fold writes it into the save. The home stores its record and the copy in one write and leaves the save's
@@ -1256,6 +1265,14 @@ again. A single piece goes in under its id, as the home holds it; never the page
 in up to the room the home gave its kind, and that room is given back. A piece goes in worn by nothing: what is
 worn is the game server's word (What is worn, below). The checkpoint that carries the piece finds it held and
 counts it once.
+
+**The record laid is the server's** (`server/src/homeServedArrivals.js`). A door proves an arrival; the home then
+lays the server's own record of it. A place's stock answers each take's records (`ps`), a receipt's roll is kept in
+memory as it was answered, a grant is held until it is laid, a hand-over brings the giver's held piece or stack, and a
+quest's minted piece keeps its known flag and wear on its take (`pk`). A page that calls a piece known, or less worn,
+is answered with the record (`it`) and counted as `item-arrival`. Room given as a grant's records counts at the
+checkpoint by their power. A home that starts again holds none of the memory, and lays a stack as the page described
+it.
 
 Under `log` nothing is taken, and each rule that would have spoken is counted as `log-item-` and its name.
 
@@ -1671,7 +1688,12 @@ before its steps are held is answered an id at once, and the page asks nothing a
 its take (`kq`) only where its print is the one the judge minted, once a symbol, so a second ask gets the same id.
 The save holds none of it yet. The moment the steps are held, before any gold kept, the home spends it from the take,
 lays it in the save under that id, and tells it as a numbered change (`a`) that the page places over its own copy,
-or in its pack. A take that ends lets its pieces go. A stacking piece still answers `wait` until its steps.
+or in its pack. A take that ends lets its pieces go.
+
+**A stack packed early.** A stack has no id. It is kept on its take (`ks`) as the judge minted it, never more than it
+minted, and answered `kept` with the count the page may hold, so it leaves the pack with a line that says why. The
+same change brings it back when the steps are held. A piece under a take's key that the judge never minted is refused
+as `source`.
 
 **What is not the home's yet.** A step no fact shows is the page's word; so are the questor's faction, the faction's
 power and the region's prices, within the game's bounds. A questline's ending gear, standing and legal reputation

@@ -12,7 +12,7 @@ import { openStockKeep } from './stockKeep.js';
 import { judgeTheft } from './stockTheft.js';
 import { shopQuality } from './stockRolls.js';
 import { salePrices, haggleOk } from './stockSale.js';
-import { stockSourceOk, stockAskOk, stockKey, stockEntry, stockShown, stockTake, stockFloorOf, stockPieceOf, searchSource, stockPeriodOf, stockKindOf, stockAtAlone, STOCK_ASKS_MAX, STOCK_ROLL_KIND, STOCK_KINDS } from '../../src/net/realm/stockBook.js';
+import { stockSourceOk, stockAskOk, stockKey, stockEntry, stockShown, stockTaken, stockFloorOf, stockPieceOf, searchSource, stockPeriodOf, stockKindOf, stockAtAlone, STOCK_ASKS_MAX, STOCK_ROLL_KIND, STOCK_KINDS } from '../../src/net/realm/stockBook.js';
 
 /** The buildings whose lists are kept, the ones asked longest ago let go first. */
 export const STOCK_SEATS_MAX = 4000;
@@ -179,6 +179,8 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
         let gold = Number.isSafeInteger(m.gold) && m.gold >= 0 ? m.gold : Infinity;
         /** @type {number[]} */
         const cost = [];
+        /** @type {([any, number][] | null)[]} the records each take gave up, for the home to lay as the list's own */
+        const ps = [];
         const got = m.take.map((/** @type {any} */ t) => {
           const first = named(t);
           // a search's find is the searched thing's alone, as a treasure pile's and a camp's are: no other list gives it up
@@ -192,16 +194,19 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
             const due = l.paid ? Math.max(floor, t.pay ?? 0, shelfPriceOf(l.entry, t, m.hg, skyClassicMinutes(clock()))) : 0;
             cost.push(due);
             // short of gold: nothing is taken, and the cost says why
-            if (due > gold || !stockTake(l.entry, t)) return false;
+            const taken = due > gold ? null : stockTaken(l.entry, t);
+            ps.push(taken);
+            if (!taken) return false;
             gold -= due;
             // what the list gave up is kept, so a restart does not give it again
             keep?.put(l.seat ?? m.seat, keyOf.get(l), l);
             return true;
           }
           cost.push(0);
+          ps.push(null);
           return false;
         });
-        return { status: 200, body: { ok: true, got, cost } };
+        return { status: 200, body: { ok: true, got, cost, ps } };
       }
       if (!Array.isArray(m.asks) || !m.asks.length || m.asks.length > STOCK_ASKS_MAX || !m.asks.every(stockSourceOk)) return SHAPE;
       const found = await Promise.all(m.asks.map((/** @type {any} */ s) => listOf(m, s, day, lists)));

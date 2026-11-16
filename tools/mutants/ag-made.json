@@ -452,7 +452,7 @@
   {
     "name": "STACKPOWER-1-no-power-rule",
     "file": "src/net/realm/pieceBook.js",
-    "old": "  stackPowersKept(paged, held, b, { on, room, say, out });\n",
+    "old": "  stackPowersKept(paged, held, b, { on, room, say, out, served });\n",
     "new": "",
     "tests": [
       "test/server/charhome_stackpower.test.js"
@@ -498,8 +498,8 @@
   {
     "name": "STACKPOWER-6-a-counted-rise-a-powers",
     "file": "src/net/realm/pieceBook.js",
-    "old": "n - (heldKey.get(k) ?? 0))]));",
-    "new": "0)]));",
+    "old": "n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0))]));",
+    "new": "0) - (given.get(k) ?? 0))]));",
     "tests": [
       "test/net/piecebook.test.js",
       "test/server/charhome_stackpower.test.js"

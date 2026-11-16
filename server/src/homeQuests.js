@@ -6,7 +6,7 @@ import { JUDGE_KEY_HEADER, JUDGE_PATH, JUDGE_WAIT_MS } from '../../src/net/realm
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 import { QUEST_ROLL_KIND, questBookOf, questBookSeeded, questsAdopted, questPieceProved, guildRankHeld, questTakeByScript, questRegardGiven } from '../../src/net/realm/questBook.js';
 import { questKeyParts, questStepsDone, questKilled, QUEST_FOES_MAX } from '../../src/net/realm/questBook.js';
-import { questStepsAllDone, GUILD_INITIATIONS } from '../../src/net/realm/questBook.js';
+import { questStepsAllDone, GUILD_INITIATIONS, questPieceMarks } from '../../src/net/realm/questBook.js';
 import { groupHeld } from '../../src/net/realm/heldGroups.js';
 import { printOf, stacks, stackKeyOf, countOf } from '../../src/net/realm/pieceBook.js';
 import { judgeOn, askJudge } from './homeActs.js';
@@ -82,15 +82,32 @@ export async function askQuestRoll(env, ask) {
   }
 }
 
-/** The print of each piece of a mint and how many it is, by its symbol. @param {Record<string, any>} items
- *  @returns {Record<string, [string, number]>} */
-export const questPrints = (items) => Object.fromEntries(Object.entries(items).map(([sym, it]) => [sym, [printOf(it), countOf(it)]]));
+/** The print of each piece of a mint, how many it is, whether it is known and its wear, by its symbol.
+ *  @param {Record<string, any>} items @returns {Record<string, [string, number, number, number]>} */
+export const questPrints = (items) =>
+  Object.fromEntries(
+    Object.entries(items).map(([sym, it]) => [
+      sym,
+      [printOf(it), countOf(it), it?.isIdentified === true ? 1 : 0, Number.isSafeInteger(it?.currentCondition) && it.currentCondition >= 0 ? it.currentCondition : -1],
+    ]),
+  );
+
+/** The piece `it` as the judge minted it, by its marks: known or not, at its wear. @param {any} it
+ *  @param {{ known: boolean, wear: number | null }} marks */
+export function mintedCopy(it, marks) {
+  const out = { ...it };
+  if (marks.known) out.isIdentified = true;
+  else if (out.isIdentified !== undefined) out.isIdentified = false;
+  if (marks.wear !== null) out.currentCondition = marks.wear;
+  return out;
+}
 
 /**
  * The arrivals of a pack frame that a take proves: a piece that names a quest's item by its key and is the piece the
  * judge minted for it, once the server holds the steps its script asks before it gives that piece, the character
  * seated in `rooms` (questBook.js questStepsDone); before, where the home holds the rules, it waits. Answers the book
- * after, the arrivals proved and those that wait by their ids, and the room each stacking kind is given.
+ * after, the arrivals proved and those that wait by their ids, the room each stacking kind is given, and each single
+ * piece proved as the judge minted it (`copies`: what is known of it and its wear are the mint's).
  * @param {QuestBook | null} book @param {any[]} arrivals @param {{ rooms?: readonly string[], log?: boolean }} [at]
  */
 export function questArrivals(book, arrivals, { rooms = [], log = true } = {}) {
@@ -101,6 +118,8 @@ export function questArrivals(book, arrivals, { rooms = [], log = true } = {}) {
   const waits = new Set();
   /** @type {Record<string, number>} */
   const room = {};
+  /** @type {Map<string, any>} */
+  const copies = new Map();
   for (const a of arrivals) {
     if (a?.k !== 'quest' || typeof a.it?.questKey !== 'string') continue;
     const k = questKeyParts(a.it.questKey);
@@ -114,8 +133,10 @@ export function questArrivals(book, arrivals, { rooms = [], log = true } = {}) {
     b = v.book;
     proved.add(a.i);
     if (stacks(a.it)) room[stackKeyOf(a.it)] = (room[stackKeyOf(a.it)] ?? 0) + v.many;
+    const marks = !stacks(a.it) && take && k ? questPieceMarks(take, k.sym) : null;
+    if (marks) copies.set(a.i, mintedCopy(a.it, marks));
   }
-  return { book: b, proved, waits, room };
+  return { book: b, proved, waits, room, copies };
 }
 
 /** The book after the game server told kills of foe kinds `kinds`, one take each (questBook.js questKilled).
