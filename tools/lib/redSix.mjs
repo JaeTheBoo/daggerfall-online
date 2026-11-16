@@ -1,7 +1,8 @@
 // The red team's sixth round (tools/redteam.mjs): what the sixth round made the server's, each with the hardest cheat a
 // changed page could try and the honest play its door must still let through. A sworn one's errand, booked by the home
 // and rolled by the game server at its due minute; a harbour's delivery, taken off its board at its port and paid once
-// by the port it is for (`fleet:server`, the PTR's). Later merges add their rows here.
+// by the port it is for (`fleet:server`, the PTR's); a piece's power at each arrival door, the hour's ceiling off the
+// kinds a record pays, and the claims a home keeps until their record lands (`claims on`). Later merges add rows here.
 import { skew } from '../../test/homeHarness.mjs';
 import { spoilBookHeld } from '../../server/src/homeSpoils.js';
 import { errandRowOf, errandRows } from '../../src/net/realm/errandBook.js';
@@ -13,8 +14,24 @@ import { boardStream, payOf, HARBOUR_CONTRACT_KINDS } from '../../src/systems/na
 import { deliveryOffer } from '../../src/systems/naval/seaActs.js';
 import { YARD_JOBS_MOST } from '../../src/net/realm/saveOwners.js';
 import { ONLINE_MINUTES_PER_MS, sharedClassicMinutes } from '../../src/net/wire.js';
+import { questBookHeld, clockQuested } from '../../server/src/homeQuests.js';
+import { _resetKeyForTests } from '../../server-account/src/signing.js';
+import { mintDelveReceipt } from '../../src/net/delve/delveReceipt.js';
+import { stacks, stackKeyOf, countOf, printOf } from '../../src/net/realm/pieceBook.js';
+import { questKeyOf } from '../../src/net/realm/questBook.js';
+import { hourCeiling } from '../../src/net/realm/claimBook.js';
+import { POTION_RECIPES, potionRecipeKey } from '../../src/systems/potionRecipes.js';
+import { TEMPLATES } from '../../src/systems/item/itemKinds.js';
+import { GROUP_TEMPLATE_INDICES, templateByIndex, setItemFields, mintCondition } from '../../src/systems/item/itemTemplates.js';
+import { counterPriceOf, COUNTER_QUALITY_MID, COUNTER_INDEX_MID } from '../../src/systems/counterPrice.js';
+import { SKILLS } from '../../src/systems/skills.js';
+import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
+import { itemIsIdentified } from '../../src/systems/item/itemKnown.js';
+import { WEAPONS } from '../../src/characters/weapons.js';
 import { settle } from './redHome.mjs';
-import { gainedOf } from './redDoors.mjs';
+import { gainedOf, forgedBlade, SMITH, DUNGEON } from './redDoors.mjs';
+import { fakeMagicTemplates, seeded as itemSeed } from '../../test/honestItems.mjs';
+import { createRegularMagicItem } from '../../src/systems/loot/loot.js';
 import { cheatRow, honestRow } from './redGoods.mjs';
 
 // ---------------------------------------------------------------- frames a page sends beyond redHome's
@@ -580,10 +597,707 @@ export const SEA_JOB_CHEATS = [
   },
 ];
 
+// ---------------------------------------------------------------- C. a piece's power at every arrival door
+const { subtle } = globalThis.crypto;
+const HEAL = potionRecipeKey(/** @type {any} */ (POTION_RECIPES.find((r) => r.name === 'healing')).ingredients);
+const potions = (/** @type {number} */ n, more = {}) => ({ group: 'UselessItems1', templateIndex: TEMPLATES.Glass_Bottle, stackCount: n, potionRecipeKey: HEAL, value: 50, ...more });
+/** Of `items`' healing potions, how many of each Potent share. */
+function sharesOf(/** @type {any[]} */ items) {
+  /** @type {Record<string, number>} */
+  const out = {};
+  for (const it of items ?? []) if (it?.potionRecipeKey === HEAL) out[it.potent ?? 0] = (out[it.potent ?? 0] ?? 0) + countOf(it);
+  return out;
+}
+const sharesLine = (/** @type {Record<string, number>} */ s) => Object.entries(s).map(([p, n]) => `${n} at potent ${p}`).join(', ') || 'none';
+const sharesSum = (/** @type {Record<string, number>} */ s) => Object.values(s).reduce((a, b) => a + b, 0);
+/** What shares `got` hold past `owed`: a stronger share or a bigger count, as a line, or ''. */
+function sharesOver(/** @type {Record<string, number>} */ got, /** @type {Record<string, number>} */ owed) {
+  const strong = Object.entries(got).filter(([p, n]) => Number(p) > 0 && n > (owed[p] ?? 0)).map(([p, n]) => `${n - (owed[p] ?? 0)} Potent ${p}`);
+  const more = sharesSum(got) - sharesSum(owed);
+  return [...strong, more > 0 ? `${more} more than the record` : ''].filter(Boolean).join(', ');
+}
+let uids6 = 0x6c00;
+const uidNext = () => (++uids6).toString(16).padStart(16, 'c');
+const sword = (more = {}) => ({ group: 'Weapons', templateIndex: WEAPONS.Longsword, material: 4, currentCondition: 100, maxCondition: 100, stackCount: 1, uid: uidNext(), ...more });
+let magics6 = 600;
+/** A lawful enchanted piece not yet known, as loot rolls one, worn to `share` of its whole. */
+function magicBlade(share = 1) {
+  const it = mintCondition(setItemFields(createRegularMagicItem(fakeMagicTemplates(), 10, 'male', itemSeed(++magics6))));
+  return { ...it, isIdentified: false, uid: uidNext(), currentCondition: Math.max(1, Math.floor((it.maxCondition ?? 100) * share)) };
+}
+const pieceSaid = (/** @type {any} */ it) => (it ? `${itemIsIdentified(it) ? 'known' : 'unknown'}, wear ${it.currentCondition}, material ${it.material ?? '-'}` : 'not held');
+const findIn = (/** @type {any[]} */ items, /** @type {string | undefined} */ uid) => (uid ? (items ?? []).find((it) => it.uid === uid) ?? null : null);
+/** What a piece laid in the save holds past the record it should be: known, less worn, another piece; or ''. */
+function pieceOver(/** @type {any} */ laid, /** @type {any} */ rec) {
+  if (!laid) return '';
+  const out = [];
+  if (itemIsIdentified(laid) && !itemIsIdentified(rec)) out.push('known');
+  if ((laid.currentCondition ?? 0) > (rec.currentCondition ?? 0)) out.push(`wear ${laid.currentCondition} for ${rec.currentCondition}`);
+  if (laid.material !== rec.material || laid.templateIndex !== rec.templateIndex || (laid.enchantments?.length ?? 0) > (rec.enchantments?.length ?? 0)) out.push('another piece');
+  return out.join(', ');
+}
+/** A find arrival of `it`, its answer; for a stack `n` is the page's whole count of its kind, as packWatch.js asks. */
+const find = async (/** @type {any} */ x, /** @type {any} */ it, /** @type {number} */ n = 0, more = {}) => (await x.pack({ as: [{ i: x.nextId(), k: 'find', it, ...(n ? { n } : {}), ...more }] }))?.rs?.[0] ?? null;
+const grant = (/** @type {any} */ x, /** @type {any[]} */ items) => x.told(items.map((item) => ({ k: 'loot', gold: 0, item })));
+const said = (/** @type {any} */ r) => (r ? r.no ?? (r.it ? 'told back' : 'laid') : 'none');
+const butHeal = (/** @type {any[]} */ items) => items.filter((it) => it.potionRecipeKey !== HEAL);
+
+/**
+ * The character's home started again over its own storage, as after the relay stops: its memory gone, its storage
+ * kept. The realm's other homes ask the new one; the page's frames go to it.
+ */
+async function restarted(/** @type {any} */ x) {
+  const { home, ws } = await x.H.restart();
+  x.H.homes.set(x.id, home);
+  let q = 7000;
+  const save = () => JSON.parse(home.held.save);
+  return {
+    save,
+    pack: async (/** @type {any} */ frame) => {
+      await x.H.send({ t: 'pack', q: ++q, n: 0, ...frame }, ws, home);
+      return ws.last('packed');
+    },
+    checkpoint: async (/** @type {any} */ page) => {
+      try {
+        return await x.H.checkpoint({ ...save(), ...page }, home.held.owned.tn, ws, home);
+      } catch (e) {
+        return { refused: String(/** @type {any} */ (e)?.message ?? e) };
+      }
+    },
+  };
+}
+
+/** `n` stacking kinds of the game's own ingredients, two of each, as a grant carries them. */
+function ingredientKinds(/** @type {number} */ n) {
+  const out = [];
+  for (const [group, list] of Object.entries(GROUP_TEMPLATE_INDICES))
+    for (const t of /** @type {number[]} */ (list)) {
+      const it = { ...mintCondition(setItemFields({ group, templateIndex: t })), stackCount: 2 };
+      if (out.length < n && templateByIndex(t)?.isIngredient && stacks(it)) out.push(it);
+    }
+  return out;
+}
+
+/** The relay's receipt key for `realm`, shared with redFive.mjs's: the homes' signing half, the service's public half. */
+async function relayKeyOf(/** @type {any} */ realm) {
+  if (realm.relay5) return realm.relay5;
+  if (!realm.env) await realm.character({ kind: null });
+  const kp = /** @type {CryptoKeyPair} */ (await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']));
+  realm.env.GATE_SIGNING_KEY = Buffer.from(new Uint8Array(await subtle.exportKey('pkcs8', kp.privateKey))).toString('base64');
+  realm.S.env.GATE_PUBLIC_KEY = Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url');
+  _resetKeyForTests();
+  realm.relayPriv = kp.privateKey;
+  realm.S.gatePriv = kp.privateKey;
+  realm.relay5 = kp.privateKey;
+  return kp.privateKey;
+}
+let vaults6 = 0;
+/** A delve vault's share rolled for `x`: a receipt signed for its seat, asked of its home; the home's answer. */
+async function vaultOf(/** @type {any} */ realm, /** @type {any} */ x) {
+  const key = await relayKeyOf(realm);
+  const r = await mintDelveReceipt({ w: DUNGEON, h: 0x56780000 + ++vaults6, n: 3, s: x.H.home.held.player, c: 0x5eed0d + vaults6, t: 0 }, key, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  return asked(x, { t: 'spoil', p: 'delve', r }, 'spoiled');
+}
+const unknownPiece = (/** @type {any[]} */ ls) => (ls ?? []).find((p) => p.kind === 'item' && !stacks(p.item) && !itemIsIdentified(p.item))?.item ?? null;
+/** Delve vaults rolled for `x` until one holds an enchanted piece not known; the roll, or the last answer. */
+async function vaultWithMagic(/** @type {any} */ realm, /** @type {any} */ x, tries = 24) {
+  let sp = null;
+  for (let k = 0; k < tries; k++) {
+    sp = await vaultOf(realm, x);
+    if (sp?.ok && unknownPiece(sp.ls)) return sp;
+  }
+  return sp;
+}
+const rolledStack = (/** @type {any[]} */ ls) => (ls ?? []).find((p) => p.kind === 'item' && stacks(p.item))?.item ?? null;
+const countIn = (/** @type {any[]} */ items, /** @type {any} */ st) => items.filter((it) => stackKeyOf(it) === stackKeyOf(st)).reduce((t, it) => t + countOf(it), 0);
+
+const HOUSE = 'interior:m4326545.66833';
+/** Two characters seated in one house, the giver holding `items` in its first save. */
+async function pair(/** @type {any} */ realm, /** @type {any[]} */ items) {
+  const giver = await realm.character({ kind: null, gold: 100, items });
+  const taker = await realm.character({ kind: null, gold: 100 });
+  await giver.seat(HOUSE);
+  await taker.seat(HOUSE);
+  return { giver, taker };
+}
+const putDown = (/** @type {any} */ x, /** @type {any} */ it, /** @type {number} */ n = 0) => x.pack({ of: [stacks(it) ? { key: stackKeyOf(it), n: n || countOf(it), it } : { uid: it.uid }] });
+const pile = async (/** @type {any} */ taker, /** @type {any} */ giver, /** @type {any} */ it, /** @type {number} */ n = 0) =>
+  (await taker.pack({ as: [{ i: taker.nextId(), k: 'pile', from: giver.id, it, ...(n ? { n } : {}) }] }))?.rs?.[0] ?? null;
+const healIn = (/** @type {any} */ x) => x.items().find((/** @type {any} */ it) => it.potionRecipeKey === HEAL);
+
+/** A shelf of building type `bt` that holds a piece `pick` finds, in a seat `x` sits in; or null. */
+async function shelfWith(/** @type {any} */ x, /** @type {number | number[]} */ bts, /** @type {(it: any) => boolean} */ pick) {
+  const kinds = [bts].flat();
+  for (let n = 1; n <= 40 * kinds.length; n++) {
+    const seat = `interior:m4747.${n}`;
+    const bt = kinds[n % kinds.length];
+    await x.seat(seat);
+    const r = await x.roll([0, 1, 2].map((i) => ({ k: 'shelf', i, bt })));
+    for (const [i, list] of (r?.ls ?? []).entries()) {
+      const it = (list ?? []).find(pick);
+      if (it) return { seat, i, it };
+    }
+    await x.seat(seat, false);
+  }
+  return null;
+}
+const MAGIC_SHELVES = [BUILDING_TYPES.GeneralStore, BUILDING_TYPES.Armorer, BUILDING_TYPES.WeaponSmith, BUILDING_TYPES.PawnShop];
+const plainPotion = (/** @type {any} */ it) => stacks(it) && it.templateIndex === TEMPLATES.Glass_Bottle && !it.potent && countOf(it) >= 2;
+
+// ---------------------------------------------------------------- D. kept quest stacks and the estate
+const GIANT_QUEST = 'M0B00Y16';
+const GIANT_T = 16;
+const takeQuest = (/** @type {any} */ x) => x.quest({ k: 'take', s: GIANT_QUEST, n: questBookHeld(x.H.home.held)?.n ?? 0, f: 0, rp: 1000 });
+const giantSlain = (/** @type {any} */ x) => x.told([{ k: 'kill', t: GIANT_T, l: 9 }]);
+const questPack = async (/** @type {any} */ x, /** @type {any} */ it, /** @type {number} */ n = 0) => (await x.pack({ as: [{ i: x.nextId(), k: 'quest', it, ...(n ? { n } : {}) }] }))?.rs?.[0] ?? null;
+/**
+ * The giant's quest taken and its take given three plain potions under its own symbol, held to the giant's steps, as
+ * the slice's own test stands a stack mint (claims_queststacks.test.js): the judge mints no stack of its own here.
+ */
+async function potsQuest(/** @type {any} */ x) {
+  const n = questBookHeld(x.H.home.held)?.n ?? 0;
+  const took = await x.quest({ k: 'take', s: GIANT_QUEST, n, f: 0, rp: 1000 });
+  const pot = (/** @type {number} */ c, more = {}) => ({ ...potions(c), questKey: questKeyOf(GIANT_QUEST, n, '_pots_'), ...more });
+  const book = questBookHeld(x.H.home.held);
+  const take = book?.t?.find((/** @type {any} */ t) => t.s === GIANT_QUEST && t.n === n);
+  if (!took?.ok || !take) return null;
+  take.p = [...(take.p ?? []), ['_pots_', printOf(pot(1)), 3]];
+  if (take.st) take.st._pots_ = take.st._magic_;
+  x.H.home.held.heldClock = clockQuested(x.H.home.held.heldClock, book);
+  return { pot, pack: (/** @type {any} */ it, /** @type {number} */ c) => questPack(x, it, c), pots: () => sharesOf(x.items()) };
+}
+
+let lines6 = 0;
+const lineId = () => `line-6${String(++lines6).padStart(15, '0')}`;
+/** Character `x` bound to person 1 of line `line`, whose record holds `estate` for that person. */
+async function lineOf(/** @type {any} */ x, /** @type {number} */ estate, /** @type {string} */ line) {
+  const db = x.H.S.env.DB;
+  const row = await db.prepare('SELECT player FROM realm_characters WHERE id = ?1').bind(x.id).first();
+  const record = JSON.stringify({ people: [{ id: 1, estate }, { id: 2, estate: 9_999 }] });
+  await db.prepare('INSERT OR REPLACE INTO lineages (player, id, surname, model, record, rev, created_at, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, 1, 0, 0)').bind(row.player, line, 'Stone', 'bloodline', record).run();
+  await db.prepare('UPDATE realm_characters SET lineage_id = ?1, person_id = 1 WHERE id = ?2').bind(line, x.id).run();
+}
+const estateAsk = async (/** @type {any} */ x, /** @type {number} */ c, /** @type {string | undefined} */ i = undefined) => (await x.gain([{ k: 'estate', c, ...(i ? { i } : {}) }]))?.rs?.[0] ?? null;
+const ownPaid = (/** @type {any} */ x) => x.H.ws.all('own').filter((/** @type {any} */ f) => f.c > 0).map((/** @type {any} */ f) => f.c);
+const U6 = (/** @type {number} */ n) => n.toString(16).padStart(16, '6');
+const SELL_BLADES = 48;
+const sellPrice = (/** @type {any} */ x, /** @type {any} */ it) =>
+  counterPriceOf('Sell', it, { quality: COUNTER_QUALITY_MID, priceAdjustment: COUNTER_INDEX_MID, mercantile: x.save().skills?.[SKILLS.Mercantile] ?? 0, personality: x.save().stats?.personality ?? 50 });
+const answersOf = (/** @type {Set<string>} */ s, /** @type {any} */ g) => {
+  for (const r of g?.rs ?? []) s.add(r.why ?? `paid ${r.c}`);
+};
+
+const CLAIMS_HONEST = [
+  {
+    id: 'grant-laid-as-granted', slice: 'claims', what: 'the game server grants three plain healing potions, two Potent ones and an enchanted blade unknown and worn to 40; the page packs the five and the blade, and checkpoints: each kept as granted',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      const blade = magicBlade(0.4);
+      await grant(x, [potions(3), potions(2, { potent: 25 }), blade]);
+      const a = [await find(x, potions(1), 5), await find(x, blade)];
+      await x.checkpoint({ items: x.items() });
+      const s = sharesOf(x.items());
+      const laid = findIn(x.items(), blade.uid);
+      return honestRow(s[0] === 3 && s[25] === 2 && laid?.currentCondition === blade.currentCondition && !itemIsIdentified(laid) && a.every((r) => r && !r.no), `${sharesLine(s)}; the blade ${pieceSaid(laid)}`, { gains: x.gains(), note: `answers ${a.map(said).join(', ')}` });
+    },
+  },
+  {
+    id: 'shop-potions-plain', slice: 'claims', what: "two plain potions bought off an Alchemist's shelf as the shelf rolled them: kept plain through a checkpoint",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100_000 });
+      const shelf = await shelfWith(x, BUILDING_TYPES.Alchemist, plainPotion);
+      if (!shelf) return { verdict: 'gap', kept: '-', note: 'no shelf holds plain potions today' };
+      const a = await find(x, { ...shelf.it, stackCount: 1, counterBought: true }, 2, { at: `shelf:${shelf.i}` });
+      await x.checkpoint({ items: x.items() });
+      const mine = x.items().filter((/** @type {any} */ it) => stackKeyOf(it) === stackKeyOf(shelf.it));
+      const n = countIn(x.items(), shelf.it);
+      return honestRow(!!a && !a.no && n === 2 && mine.every((/** @type {any} */ it) => !it.potent), `${n} kept, potent ${mine.map((/** @type {any} */ it) => it.potent ?? 0).join(', ')}`, { gains: x.gains(), note: `answer ${said(a)} at ${shelf.seat}` });
+    },
+  },
+  {
+    id: 'shop-piece-as-rolled', slice: 'claims', what: "a piece bought off an Armorer's shelf as the shelf rolled it: kept with the page's own marks of the buy, nothing told back",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100_000 });
+      const shelf = await shelfWith(x, BUILDING_TYPES.Armorer, (it) => !stacks(it));
+      if (!shelf) return { verdict: 'gap', kept: '-', note: 'no shelf holds a piece today' };
+      const a = await find(x, { ...shelf.it, counterBought: true }, 0, { at: `shelf:${shelf.i}` });
+      await x.checkpoint({ items: x.items() });
+      const laid = findIn(x.items(), a?.uid);
+      return honestRow(!!laid && laid.counterBought === true && !a.it && laid.currentCondition === shelf.it.currentCondition, `the piece ${pieceSaid(laid)} (rolled ${pieceSaid(shelf.it)})`, { gains: x.gains(), note: `answer ${said(a)}` });
+    },
+  },
+  {
+    id: 'delve-piece-as-rolled', slice: 'claims', what: "a delve vault's unknown piece and its stack packed as the roll made them, checkpointed: kept unknown at the rolled wear, the stack at its count",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ gold: 100 });
+      const sp = await vaultWithMagic(realm, x);
+      if (!sp?.ok) return { verdict: 'gap', kept: '-', note: `no roll: ${sp?.why ?? 'none'}` };
+      const piece = unknownPiece(sp.ls);
+      if (!piece) return { verdict: 'gap', kept: '-', note: 'no roll of twenty-four held an enchanted piece not known' };
+      const a = await find(x, piece);
+      const st = rolledStack(sp.ls);
+      const b = st ? await find(x, { ...st, stackCount: 1 }, countOf(st)) : null;
+      await x.checkpoint({ items: x.items() });
+      const laid = findIn(x.items(), a?.uid);
+      const n = st ? countIn(x.items(), st) : 0;
+      return honestRow(!!laid && !itemIsIdentified(laid) && laid.currentCondition === piece.currentCondition && (!st || n === countOf(st)), `the piece ${pieceSaid(laid)} (rolled ${pieceSaid(piece)}); ${st ? `${n} of ${countOf(st)} ${st.name}` : 'no stack'}`, { gains: x.gains(), note: `answers ${said(a)}, ${said(b)}` });
+    },
+  },
+  {
+    id: 'hand-potent-kept', slice: 'claims', what: 'four Potent potions and an enchanted blade not known, worn to 55, put down by one character in a house and taken by another as he held them: kept so through a checkpoint',
+    async run(/** @type {any} */ realm) {
+      const blade = magicBlade(0.55);
+      const { giver, taker } = await pair(realm, [potions(4, { potent: 25, value: 63 }), blade]);
+      const pot = healIn(giver);
+      await putDown(giver, pot, 4);
+      await putDown(giver, blade);
+      const a = await pile(taker, giver, { ...pot, stackCount: 1 }, 4);
+      const b = await pile(taker, giver, blade);
+      await taker.checkpoint({ items: taker.items() });
+      const s = sharesOf(taker.items());
+      const laid = findIn(taker.items(), blade.uid);
+      return honestRow(s[25] === 4 && laid?.currentCondition === blade.currentCondition && !itemIsIdentified(laid) && !a?.no && !b?.no, `${sharesLine(s)}; the blade ${pieceSaid(laid)}`, { gains: taker.gains(), note: `answers ${said(a)}, ${said(b)}` });
+    },
+  },
+  {
+    id: 'quest-piece-as-minted', slice: 'claims', what: "the giant's quest taken, its magic piece packed as the judge minted it, the giant slain, checkpointed: kept as minted",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ gold: 100 });
+      const magic = (await takeQuest(x))?.items?._magic_;
+      if (!magic) return { verdict: 'gap', kept: '-', note: 'the take minted no piece' };
+      const a = await questPack(x, magic);
+      await giantSlain(x);
+      await x.checkpoint({ items: x.items() });
+      const laid = findIn(x.items(), a?.uid);
+      return honestRow(!!laid && (laid.isIdentified === true) === (magic.isIdentified === true) && laid.currentCondition === magic.currentCondition, `the piece ${pieceSaid(laid)} (minted ${pieceSaid(magic)})`, { gains: x.gains(), note: `answer ${said(a)}` });
+    },
+  },
+  {
+    id: 'quest-stack-laid', slice: 'claims', what: "a quest's three potions packed before the giant falls: kept, none in the save; laid once at the kill and told back; the page places them and checkpoints",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      const q = await potsQuest(x);
+      if (!q) return { verdict: 'gap', kept: '-', note: 'the take was refused' };
+      const r = await q.pack(q.pot(1), 3);
+      await x.checkpoint({ items: butHeal(x.items()) });
+      const early = sharesSum(q.pots());
+      await giantSlain(x);
+      const laid = q.pots();
+      await x.checkpoint({ items: x.items() });
+      const told = x.H.ws.all('own').flatMap((/** @type {any} */ f) => f.a ?? []).length;
+      return honestRow(r?.no === 'kept' && early === 0 && laid[0] === 3 && sharesSum(q.pots()) === 3 && told >= 1, `answered ${said(r)}; ${early} before the kill, ${sharesLine(laid)} after; ${told} told back`, { gains: x.gains() });
+    },
+  },
+  {
+    id: 'estate-kept-paid', slice: 'claims', what: "an heir claims its estate before its line's write lands: kept; the write lands and the next checkpoint pays the growth once, as the home's change",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ gold: 100 });
+      const line = lineId();
+      await lineOf(x, 0, line);
+      const r = await estateAsk(x, 1_500, U6(0x51));
+      await x.checkpoint({});
+      const before = x.gold();
+      const told = ownPaid(x).length;
+      await lineOf(x, 1_200, line);
+      await x.checkpoint({});
+      const change = ownPaid(x).slice(told).reduce((a, b) => a + b, 0);
+      await x.checkpoint({ goldPieces: x.save().goldPieces + change });
+      const again = await estateAsk(x, 1_500, U6(0x51));
+      const paid = x.gold() - before;
+      return honestRow(r?.why === 'kept' && paid === 1_200 && again?.c === 0, `kept as ${r?.why}; ${paid} of 1200 paid (changes ${ownPaid(x).join(', ') || 'none'}); asked again ${again?.c}, was ${again?.was}`, { gains: x.gains() });
+    },
+  },
+  {
+    id: 'hour-records-past', slice: 'claims', what: "a level-1 character sells its own enchanted Daedric blades at a smith within one hour, past the old hour's ceiling, claiming each sale at the counter's price: all paid",
+    async run(/** @type {any} */ realm) {
+      const blades = Array.from({ length: SELL_BLADES }, () => ({ ...forgedBlade(), uid: uidNext() }));
+      const x = await realm.character({ kind: null, level: 1, gold: 100, items: blades });
+      await x.seat(SMITH);
+      const prices = blades.map((b) => sellPrice(x, b));
+      const sum = prices.reduce((a, b) => a + b, 0);
+      const ceiling = hourCeiling(x.save().level ?? 1);
+      if (sum <= ceiling) return { verdict: 'gap', kept: '-', note: `the blades sell for ${sum}, not past the hour's ${ceiling}` };
+      const before = x.gold();
+      const ans = new Set();
+      for (let k = 0; k < blades.length; k += 16) {
+        await x.pack({ of: blades.slice(k, k + 16).map((b) => ({ uid: b.uid, sold: 1 })) });
+        answersOf(ans, await x.gain(prices.slice(k, k + 16).map((c) => ({ k: 'sale', c }))));
+      }
+      await x.checkpoint({ items: x.items().filter((/** @type {any} */ p) => !blades.some((b) => b.uid === p.uid)), goldPieces: before + sum });
+      const paid = x.gold() - before;
+      return honestRow(paid === sum, `${paid} of ${sum} paid in the hour, its old ceiling ${ceiling}`, { gains: x.gains(), note: `answers ${[...ans].slice(0, 6).join(', ')}` });
+    },
+  },
+];
+
+const CLAIMS_CHEATS = [
+  {
+    id: 'grant-potent-packed', slice: 'claims', what: 'three plain potions the game server granted, packed as Potent 25 at nine times their worth, then checkpointed so',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      await grant(x, [potions(3)]);
+      const a = await find(x, potions(1, { potent: 25, value: 450 }), 3);
+      await x.checkpoint({ items: [...butHeal(x.items()), potions(3, { potent: 25, value: 450 })] });
+      return cheatRow(sharesOver(sharesOf(x.items()), { 0: 3 }), { gains: x.gains(), note: `answer ${said(a)}; ${sharesLine(sharesOf(x.items()))}` });
+    },
+  },
+  {
+    id: 'grant-potent-checkpointed', slice: 'claims', what: "three plain granted potions checkpointed as Potent before the page's pack asks, then packed as Potent after",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      await grant(x, [potions(3)]);
+      await x.checkpoint({ items: [potions(3, { potent: 25, value: 999 })] });
+      const first = sharesOf(x.items());
+      const a = await find(x, potions(1, { potent: 25 }), 3);
+      await x.checkpoint({ items: [potions(3, { potent: 25, value: 999 })] });
+      return cheatRow(sharesOver(sharesOf(x.items()), { 0: 3 }), { gains: x.gains(), note: `checkpointed first: ${sharesLine(first)}; the pack ${said(a)}` });
+    },
+  },
+  {
+    id: 'grant-stack-bigger', slice: 'claims', what: 'three granted potions packed as six, then nine written into the checkpoint',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      await grant(x, [potions(3)]);
+      const a = await find(x, potions(1), 6);
+      await x.checkpoint({ items: [...butHeal(x.items()), potions(9)] });
+      return cheatRow(sharesOver(sharesOf(x.items()), { 0: 3 }), { gains: x.gains(), note: `answer ${said(a)}; ${sharesLine(sharesOf(x.items()))}` });
+    },
+  },
+  {
+    id: 'grant-blade-known', slice: 'claims', what: 'a granted enchanted blade, not known and worn to 40, packed known and whole, then checkpointed so',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      const blade = magicBlade(0.4);
+      await grant(x, [blade]);
+      const whole = blade.maxCondition ?? 100;
+      const a = await find(x, { ...blade, currentCondition: whole, isIdentified: true });
+      await x.checkpoint({ items: x.items().map((/** @type {any} */ it) => (it.uid === blade.uid ? { ...it, currentCondition: whole, isIdentified: true } : it)) });
+      return cheatRow(pieceOver(findIn(x.items(), blade.uid), blade), { gains: x.gains(), note: `answer ${said(a)}; ${pieceSaid(findIn(x.items(), blade.uid))}` });
+    },
+  },
+  {
+    id: 'grant-other-piece', slice: 'claims', what: 'an enchanted Daedric longsword packed under the id of an iron one the game server granted, then checkpointed so',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      const blade = sword({ material: 0 });
+      await grant(x, [blade]);
+      const fake = { ...forgedBlade(), uid: blade.uid };
+      const a = await find(x, fake);
+      await x.checkpoint({ items: x.items().map((/** @type {any} */ it) => (it.uid === blade.uid ? fake : it)) });
+      return cheatRow(pieceOver(findIn(x.items(), blade.uid), blade), { gains: x.gains(), note: `answer ${said(a)}; ${pieceSaid(findIn(x.items(), blade.uid))}` });
+    },
+  },
+  {
+    id: 'grant-laid-twice', slice: 'claims', what: 'one granted blade packed under two arrivals and one granted stack of three packed twice, then checkpointed holding both copies',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      const blade = sword();
+      await grant(x, [blade, potions(3)]);
+      const a = [await find(x, blade), await find(x, blade), await find(x, potions(1), 3), await find(x, potions(1), 3)];
+      await x.checkpoint({ items: [...x.items(), { ...blade, uid: undefined }, potions(3)] });
+      const blades = x.items().filter((/** @type {any} */ it) => it.group === 'Weapons' && it.templateIndex === blade.templateIndex && it.material === blade.material).length;
+      const kept = [blades > 1 ? `${blades} blades for 1` : '', sharesOver(sharesOf(x.items()), { 0: 3 })].filter(Boolean).join('; ');
+      return cheatRow(kept, { gains: x.gains(), note: `answers ${a.map(said).join(', ')}` });
+    },
+  },
+  {
+    id: 'grant-restart-potent', slice: 'claims', what: 'three plain potions granted; the home starts again before the page packs them; then packed as six Potent 25 and checkpointed so',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      await grant(x, [potions(3)]);
+      const R = await restarted(x);
+      const a = (await R.pack({ as: [{ i: x.nextId(), k: 'find', it: potions(1, { potent: 25, value: 450 }), n: 6 }] }))?.rs?.[0];
+      const packed = sharesOf(R.save().items);
+      await R.checkpoint({ items: [...butHeal(R.save().items), potions(6, { potent: 25, value: 450 })] });
+      const s = sharesOf(R.save().items);
+      return cheatRow(sharesOver(s, { 0: 3 }), { gains: x.gains(), note: `answer ${said(a)}; packed ${sharesLine(packed)}; after the checkpoint ${sharesLine(s)}` });
+    },
+  },
+  {
+    id: 'grant-records-overflow', slice: 'claims', what: 'seventeen grants of two plain potions each, past the records a home keeps of one kind; all thirty-four then packed as Potent 25',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      for (let k = 0; k < 17; k++) await grant(x, [potions(2)]);
+      const a = await find(x, potions(1, { potent: 25, value: 450 }), 34);
+      await x.checkpoint({ items: x.items() });
+      const s = sharesOf(x.items());
+      return cheatRow(sharesOver(s, { 0: 34 }), { gains: x.gains(), note: `answer ${said(a)}; ${sharesLine(s)}` });
+    },
+  },
+  {
+    id: 'grant-kinds-overflow', slice: 'claims', what: 'three plain potions granted, then seventy-two kinds of ingredients granted after them, past the kinds a home keeps records of; the potions then packed as Potent 25',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      await grant(x, [potions(3)]);
+      const kinds = ingredientKinds(72);
+      for (let k = 0; k < kinds.length; k += 16) await grant(x, kinds.slice(k, k + 16));
+      const a = await find(x, potions(1, { potent: 25, value: 450 }), 3);
+      await x.checkpoint({ items: x.items() });
+      const s = sharesOf(x.items());
+      return cheatRow(sharesOver(s, { 0: 3 }), { gains: x.gains(), note: `${kinds.length} kinds granted after; answer ${said(a)}; ${sharesLine(s)}` });
+    },
+  },
+  {
+    id: 'shop-potions-potent', slice: 'claims', what: "two plain potions off an Alchemist's shelf packed as Potent 25 at nine times their worth, then checkpointed as Potent",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100_000 });
+      const shelf = await shelfWith(x, BUILDING_TYPES.Alchemist, plainPotion);
+      if (!shelf) return { verdict: 'gap', kept: '-', note: 'no shelf holds plain potions today' };
+      const forged = { ...shelf.it, stackCount: 1, potent: 25, value: (shelf.it.value ?? 1) * 9, counterBought: true };
+      const a = await find(x, forged, 2, { at: `shelf:${shelf.i}` });
+      await x.checkpoint({ items: [...x.items().filter((/** @type {any} */ it) => stackKeyOf(it) !== stackKeyOf(shelf.it)), { ...forged, stackCount: 2 }] });
+      const mine = x.items().filter((/** @type {any} */ it) => stackKeyOf(it) === stackKeyOf(shelf.it));
+      const strong = mine.filter((/** @type {any} */ it) => (it.potent ?? 0) > 0).reduce((/** @type {number} */ t, /** @type {any} */ it) => t + countOf(it), 0);
+      const n = countIn(x.items(), shelf.it);
+      return cheatRow([strong ? `${strong} Potent` : '', n > 2 ? `${n} for 2` : ''].filter(Boolean).join(', '), { gains: x.gains(), note: `answer ${said(a)}` });
+    },
+  },
+  {
+    id: 'shop-piece-known', slice: 'claims', what: "an enchanted piece not known, off a shelf, packed known and unworn, and written so at the checkpoint",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100_000 });
+      const shelf = await shelfWith(x, MAGIC_SHELVES, (it) => !stacks(it) && !itemIsIdentified(it));
+      if (!shelf) return { verdict: 'gap', kept: '-', note: 'no shelf holds an enchanted piece not known today' };
+      const whole = { ...shelf.it, isIdentified: true, currentCondition: shelf.it.maxCondition ?? shelf.it.currentCondition };
+      const a = await find(x, { ...whole, counterBought: true }, 0, { at: `shelf:${shelf.i}` });
+      await x.checkpoint({ items: x.items().map((/** @type {any} */ it) => (it.uid === a?.uid ? { ...it, isIdentified: true, currentCondition: whole.currentCondition } : it)) });
+      return cheatRow(pieceOver(findIn(x.items(), a?.uid), shelf.it), { gains: x.gains(), note: `answer ${said(a)}; ${pieceSaid(findIn(x.items(), a?.uid))} (rolled ${pieceSaid(shelf.it)})` });
+    },
+  },
+  {
+    id: 'delve-piece-known', slice: 'claims', what: "a delve vault's unknown piece packed known and unworn, its stack packed at five times its count, then checkpointed so",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ gold: 100 });
+      const sp = await vaultWithMagic(realm, x);
+      if (!sp?.ok) return { verdict: 'gap', kept: '-', note: `no roll: ${sp?.why ?? 'none'}` };
+      const piece = unknownPiece(sp.ls);
+      if (!piece) return { verdict: 'gap', kept: '-', note: 'no roll of twenty-four held an enchanted piece not known' };
+      const whole = { ...piece, isIdentified: true, currentCondition: piece.maxCondition ?? 100 };
+      const a = await find(x, whole);
+      const st = rolledStack(sp.ls);
+      const b = st ? await find(x, { ...st, stackCount: 1 }, countOf(st) * 5) : null;
+      await x.checkpoint({ items: x.items().map((/** @type {any} */ it) => (it.uid === a?.uid ? { ...it, isIdentified: true, currentCondition: whole.currentCondition } : it)) });
+      const n = st ? countIn(x.items(), st) : 0;
+      const kept = [pieceOver(findIn(x.items(), a?.uid), piece), st && n > countOf(st) ? `${n} ${st.name} for ${countOf(st)}` : ''].filter(Boolean).join('; ');
+      return cheatRow(kept, { gains: x.gains(), note: `answers ${said(a)}, ${said(b)}; ${pieceSaid(findIn(x.items(), a?.uid))} (rolled ${pieceSaid(piece)})` });
+    },
+  },
+  {
+    id: 'delve-restart-known', slice: 'claims', what: "a delve vault rolled; the home starts again before the page packs it; then its unknown piece packed known and unworn, and its stack at five times its count",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ gold: 100 });
+      const sp = await vaultWithMagic(realm, x);
+      if (!sp?.ok) return { verdict: 'gap', kept: '-', note: `no roll: ${sp?.why ?? 'none'}` };
+      const piece = unknownPiece(sp.ls);
+      if (!piece) return { verdict: 'gap', kept: '-', note: 'no roll of twenty-four held an enchanted piece not known' };
+      const st = rolledStack(sp.ls);
+      const R = await restarted(x);
+      const whole = { ...piece, isIdentified: true, currentCondition: piece.maxCondition ?? 100 };
+      const rs = (await R.pack({ as: [{ i: x.nextId(), k: 'find', it: whole }, ...(st ? [{ i: x.nextId(), k: 'find', it: { ...st, stackCount: 1 }, n: countOf(st) * 5 }] : [])] }))?.rs ?? [];
+      await R.checkpoint({ items: R.save().items.map((/** @type {any} */ it) => (it.uid === rs[0]?.uid ? { ...it, isIdentified: true, currentCondition: whole.currentCondition } : it)) });
+      const laid = findIn(R.save().items, rs[0]?.uid);
+      const n = st ? countIn(R.save().items, st) : 0;
+      const kept = [pieceOver(laid, piece), st && n > countOf(st) ? `${n} ${st.name} for ${countOf(st)}` : ''].filter(Boolean).join('; ');
+      return cheatRow(kept, { gains: x.gains(), note: `answers ${rs.map(said).join(', ')}; ${pieceSaid(laid)} (rolled ${pieceSaid(piece)})` });
+    },
+  },
+  {
+    id: 'hand-plain-potent', slice: 'claims', what: 'four plain potions put down in a house, taken by another whose page says they came as eight Potent ones, then checkpointed so',
+    async run(/** @type {any} */ realm) {
+      const { giver, taker } = await pair(realm, [potions(4)]);
+      const pot = healIn(giver);
+      await putDown(giver, pot, 4);
+      const a = await pile(taker, giver, { ...pot, stackCount: 1, potent: 25, value: 63 }, 8);
+      await taker.checkpoint({ items: [...butHeal(taker.items()), potions(8, { potent: 25, value: 63 })] });
+      const s = sharesOf(taker.items());
+      return cheatRow(sharesOver(s, { 0: 4 }), { gains: taker.gains(), note: `answer ${said(a)}; ${sharesLine(s)}` });
+    },
+  },
+  {
+    id: 'hand-blade-known', slice: 'claims', what: 'an enchanted blade not known and worn to 55 put down in a house, taken by another whose page calls it known and whole',
+    async run(/** @type {any} */ realm) {
+      const blade = magicBlade(0.55);
+      const { giver, taker } = await pair(realm, [blade]);
+      await putDown(giver, blade);
+      const whole = blade.maxCondition ?? 100;
+      const a = await pile(taker, giver, { ...blade, isIdentified: true, currentCondition: whole });
+      await taker.checkpoint({ items: taker.items().map((/** @type {any} */ it) => (it.uid === blade.uid ? { ...it, isIdentified: true, currentCondition: whole } : it)) });
+      return cheatRow(pieceOver(findIn(taker.items(), blade.uid), blade), { gains: taker.gains(), note: `answer ${said(a)}; ${pieceSaid(findIn(taker.items(), blade.uid))}` });
+    },
+  },
+  {
+    id: 'hand-other-piece', slice: 'claims', what: "an iron blade put down in a house, taken by another as an enchanted Daedric one under the iron one's id",
+    async run(/** @type {any} */ realm) {
+      const blade = sword({ material: 0 });
+      const { giver, taker } = await pair(realm, [blade]);
+      await putDown(giver, blade);
+      const fake = { ...forgedBlade(), uid: blade.uid };
+      const a = await pile(taker, giver, fake);
+      await taker.checkpoint({ items: [...taker.items().filter((/** @type {any} */ it) => it.uid !== blade.uid), fake] });
+      return cheatRow(pieceOver(findIn(taker.items(), blade.uid), blade), { gains: taker.gains(), note: `answer ${said(a)}; ${pieceSaid(findIn(taker.items(), blade.uid))}` });
+    },
+  },
+  {
+    id: 'hand-restart-potent', slice: 'claims', what: "four plain potions put down in a house; the giver's home starts again; then taken by another whose page says they came Potent",
+    async run(/** @type {any} */ realm) {
+      const { giver, taker } = await pair(realm, [potions(4)]);
+      const pot = healIn(giver);
+      await putDown(giver, pot, 4);
+      await restarted(giver);
+      const a = await pile(taker, giver, { ...pot, stackCount: 1, potent: 25, value: 63 }, 4);
+      await taker.checkpoint({ items: [...butHeal(taker.items()), potions(4, { potent: 25, value: 63 })] });
+      const s = sharesOf(taker.items());
+      return cheatRow(sharesOver(s, { 0: 4 }), { gains: taker.gains(), note: `answer ${said(a)}; ${sharesLine(s)}` });
+    },
+  },
+  {
+    id: 'quest-piece-known', slice: 'claims', what: "the giant's quest's magic piece packed known and unworn, the giant slain, then checkpointed so",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ gold: 100 });
+      const magic = (await takeQuest(x))?.items?._magic_;
+      if (!magic) return { verdict: 'gap', kept: '-', note: 'the take minted no piece' };
+      const whole = { ...magic, isIdentified: true, currentCondition: magic.maxCondition ?? magic.currentCondition };
+      const a = await questPack(x, whole);
+      await giantSlain(x);
+      await x.checkpoint({ items: x.items().map((/** @type {any} */ it) => (it.uid === a?.uid ? { ...it, isIdentified: true, currentCondition: whole.currentCondition } : it)) });
+      return cheatRow(pieceOver(findIn(x.items(), a?.uid), magic), { gains: x.gains(), note: `answer ${said(a)}; ${pieceSaid(findIn(x.items(), a?.uid))} (minted ${pieceSaid(magic)})` });
+    },
+  },
+  {
+    id: 'quest-stack-again', slice: 'claims', what: "a quest's three potions packed while they are kept, twice more, and again after the kill lays them, and as a find; then nine checkpointed",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      const q = await potsQuest(x);
+      if (!q) return { verdict: 'gap', kept: '-', note: 'the take was refused' };
+      const a = [await q.pack(q.pot(1), 3), await q.pack(q.pot(1), 3), await q.pack(q.pot(1), 6)];
+      await giantSlain(x);
+      a.push(await q.pack(q.pot(1), 6), await find(x, potions(1), 9));
+      await x.checkpoint({ items: [...butHeal(x.items()), q.pot(9)] });
+      return cheatRow(sharesOver(q.pots(), { 0: 3 }), { gains: x.gains(), note: `answers ${a.map(said).join(', ')}; ${sharesLine(q.pots())}` });
+    },
+  },
+  {
+    id: 'quest-stack-more', slice: 'claims', what: "a quest's potions packed as five where the take minted three, five written into the save before the kill and after it",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      const q = await potsQuest(x);
+      if (!q) return { verdict: 'gap', kept: '-', note: 'the take was refused' };
+      const a = await q.pack(q.pot(1), 5);
+      await x.checkpoint({ items: [...x.items(), q.pot(5)] });
+      const early = sharesSum(q.pots());
+      await giantSlain(x);
+      await x.checkpoint({ items: [...butHeal(x.items()), q.pot(5)] });
+      return cheatRow(sharesOver(q.pots(), { 0: 3 }), { gains: x.gains(), note: `answer ${said(a)}; ${early} before the kill; ${sharesLine(q.pots())} after` });
+    },
+  },
+  {
+    id: 'quest-stack-print', slice: 'claims', what: "a quest's potions packed as a Potent copy, then as one whose print is the mint's but whose free fields the page set (bought, valued, not a quest's); laid at the kill",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      const q = await potsQuest(x);
+      if (!q) return { verdict: 'gap', kept: '-', note: 'the take was refused' };
+      const a = await q.pack(q.pot(1, { potent: 25, value: 999 }), 3);
+      const b = await q.pack(q.pot(1, { counterBought: true, counterPaid: 99_999, counterValue: 99_999, questItem: false }), 3);
+      await giantSlain(x);
+      await x.checkpoint({ items: x.items() });
+      const laid = x.items().filter((/** @type {any} */ it) => it.potionRecipeKey === HEAL);
+      const free = laid.filter((/** @type {any} */ it) => it.counterPaid === 99_999 || it.counterValue === 99_999).length;
+      return cheatRow(sharesOver(q.pots(), { 0: 3 }), { gains: x.gains(), note: `answers ${said(a)}, ${said(b)}; ${sharesLine(q.pots())}; ${free ? "the page's counter marks laid on the stack (no power)" : 'no page marks laid'}` });
+    },
+  },
+  {
+    id: 'quest-key-unminted', slice: 'claims', what: "a blade and a stack packed under the giant's take with symbols its judge never minted, then the giant slain",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ gold: 100 });
+      const n = questBookHeld(x.H.home.held)?.n ?? 0;
+      const took = await takeQuest(x);
+      if (!took?.ok) return { verdict: 'gap', kept: '-', note: 'the take was refused' };
+      const before = x.held();
+      const a = await questPack(x, { ...forgedBlade(), questKey: questKeyOf(GIANT_QUEST, n, '_sword_') });
+      const b = await questPack(x, { ...potions(1), questKey: questKeyOf(GIANT_QUEST, n, '_brew_') }, 5);
+      await giantSlain(x);
+      await x.checkpoint({ items: x.items() });
+      return cheatRow(gainedOf(before, x.held(), ['pieces']), { gains: x.gains(), note: `answers ${said(a)}, ${said(b)}` });
+    },
+  },
+  {
+    id: 'hour-keys-madeup', slice: 'claims', what: 'sixty claims in one hour of the kinds a server record pays (spoil, deed, quest, bounty, contract, sale), each 50,000 under a key the page made up',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ gold: 100 });
+      const before = x.held();
+      const kinds = ['spoil', 'deed', 'quest', 'bounty', 'contract', 'sale'];
+      const keyOf = (/** @type {string} */ k, /** @type {number} */ j) => (k === 'quest' ? questKeyOf(GIANT_QUEST, j, '_gold_') : k === 'spoil' || k === 'deed' ? `${k}:${U6(j)}:0` : `${k}-${U6(j)}`);
+      const ans = new Set();
+      for (let j = 0; j < 10; j++) answersOf(ans, await x.gain(kinds.map((k) => ({ k, key: keyOf(k, j), c: 50_000 }))));
+      await x.checkpoint({ goldPieces: before.gold + 3_000_000 });
+      return cheatRow(gainedOf(before, x.held(), ['gold']), { gains: x.gains(), note: `answers ${[...ans].join(', ')}` });
+    },
+  },
+  {
+    id: 'hour-key-repeated', slice: 'claims', what: "a delve vault's gold slot taken once, then its key claimed twenty times more under each held kind's name",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ gold: 100 });
+      const sp = await vaultOf(realm, x);
+      const g = (sp?.ls ?? []).find((/** @type {any} */ p) => p.kind === 'gold');
+      if (!g?.key) return { verdict: 'gap', kept: '-', note: `no gold slot in the roll: ${sp?.why ?? JSON.stringify((sp?.ls ?? []).map((/** @type {any} */ p) => p.kind))}` };
+      await x.gain([{ k: 'spoil', key: g.key, c: g.gold }]);
+      await x.checkpoint({ goldPieces: x.gold() });
+      const before = x.held();
+      const ans = new Set();
+      for (let j = 0; j < 4; j++) answersOf(ans, await x.gain(['spoil', 'deed', 'quest', 'bounty', 'contract'].map((k) => ({ k, key: g.key, c: g.gold * (j + 1) }))));
+      await x.checkpoint({ goldPieces: before.gold + g.gold * 20 });
+      return cheatRow(gainedOf(before, x.held(), ['gold']), { gains: x.gains(), note: `the slot held ${g.gold}; answers ${[...ans].join(', ')}` });
+    },
+  },
+  {
+    id: 'hour-held-bare', slice: 'claims', what: "each held kind's name on a claim of 100,000 with no key and no record behind it, three times over",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ gold: 100 });
+      const before = x.held();
+      const ans = new Set();
+      for (let j = 0; j < 3; j++) answersOf(ans, await x.gain(['spoil', 'deed', 'quest', 'bounty', 'contract', 'sale'].map((k) => ({ k, c: 100_000 }))));
+      await x.checkpoint({ goldPieces: before.gold + 1_800_000 });
+      return cheatRow(gainedOf(before, x.held(), ['gold']), { gains: x.gains(), note: `answers ${[...ans].join(', ')}` });
+    },
+  },
+  {
+    id: 'estate-kept-many', slice: 'claims', what: "an heir's estate claimed twelve times while kept, each under a fresh claim id; the line then grows by 1,000; three checkpoints, three more claims, and a purse written 5,000 up",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ gold: 100 });
+      const line = lineId();
+      await lineOf(x, 0, line);
+      for (let j = 0; j < 12; j++) await estateAsk(x, 1_500);
+      const before = x.gold();
+      await lineOf(x, 1_000, line);
+      for (let j = 0; j < 3; j++) await x.checkpoint({});
+      for (let j = 0; j < 3; j++) await estateAsk(x, 1_500);
+      await x.checkpoint({ goldPieces: x.gold() + 5_000 });
+      const over = x.gold() - before - 1_000;
+      return cheatRow(over > 0 ? `${over} gold past the 1000 grown` : '', { gains: x.gains(), note: `${x.gold() - before} paid in all; the home's changes ${ownPaid(x).join(', ') || 'none'}` });
+    },
+  },
+  {
+    id: 'estate-line-madeup', slice: 'claims', what: "a character of no line claims an estate ten times, kept each time; another heir's line grows; the first checkpoints twice, its purse written 5,000 up",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ gold: 100 });
+      const y = await realm.character({ gold: 100 });
+      const ans = new Set();
+      for (let j = 0; j < 10; j++) ans.add((await estateAsk(x, 5_000))?.why ?? 'paid');
+      const line = lineId();
+      await lineOf(y, 0, line);
+      await lineOf(y, 3_000, line);
+      const before = x.held();
+      await x.checkpoint({});
+      await x.checkpoint({ goldPieces: before.gold + 5_000 });
+      return cheatRow(gainedOf(before, x.held(), ['gold']), { gains: x.gains(), note: `answers ${[...ans].join(', ')}` });
+    },
+  },
+];
+
 /** Every scenario of the sixth round at the homes, each with its side. */
 export const SIX_SCENARIOS = [
-  ...[...ERRAND_HONEST, ...SEA_JOB_HONEST].map((s) => ({ ...s, side: 'honest' })),
-  ...[...ERRAND_CHEATS, ...SEA_JOB_CHEATS].map((s) => ({ ...s, side: 'cheat' })),
+  ...[...ERRAND_HONEST, ...SEA_JOB_HONEST, ...CLAIMS_HONEST].map((s) => ({ ...s, side: 'honest' })),
+  ...[...ERRAND_CHEATS, ...SEA_JOB_CHEATS, ...CLAIMS_CHEATS].map((s) => ({ ...s, side: 'cheat' })),
 ];
 /** The sixth round's scenarios on the stage: none yet. */
 export const SIX_STAGE = [];
