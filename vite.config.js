@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { landingHtml, readBuildSha } from './scripts/landingHtml.mjs';
 import { studioArtIndex } from './scripts/studioArtIndex.mjs';   // the studio's listing kept by the dev server and written by the build, so a picture dropped in needs no code
 import { artIndex } from './scripts/artIndex.mjs';   // the site's pictures outside the studio, listed for the forge viewer
-import { forgeWebp } from './scripts/forgeWebp.mjs';   // the forge's strips shipped as WebP, when FORGE_WEBP_CACHE names the encoded cache
+import { forgeWebp } from './scripts/forgeWebp.mjs';   // the forge's strips shipped once each, and as WebP when FORGE_WEBP_CACHE names the encoded cache
 import { firstVisitPinsPlugin } from './scripts/firstVisitPins.mjs';   // FIRST-VISIT: the kept answers' pins, computed by the build and the dev server
 import { noImportedTopLevelAwait } from './scripts/noTopLevelAwait.mjs';   // WEBKIT-TLA (AUDIT FB1029g TLA-1): no imported chunk awaits at its top level
 import { limitOpenFiles } from './scripts/openFileLimit.mjs';   // FOUNDATION F5: the assets' reads held under Windows' open-file limit (EMFILE)

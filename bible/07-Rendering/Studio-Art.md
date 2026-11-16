@@ -36,6 +36,12 @@ mod.
   (`forgeLayersListed`), so a strip not shipped is never listed, and no look is drawn without it.
 - The deployed site ships the strips as lossless WebP under the same listing: `studioUrl` asks for a strip's `.webp`
   where the build set `FORGE_WEBP` (`src/systems/studioArt/forgeWebp.js`; `Home.md`, Deploy).
+- A built site ships each strip's bytes once. Where strips are byte-for-byte the same, the build keeps the first path
+  in sorted order and removes the others, with or without the WebP cache (`scripts/forgeWebp.mjs` `stripCopies`). The
+  listing names them in `layers.copies`, each kept strip with its copies, and still lists every strip as shipped. The
+  install reads the table before it asks for any strip, and `studioUrl` asks for a copy at the kept strip's address
+  (`setStripCopies`, `servedStudioPath`). The forge viewer reads it the same way. The dev server's listing has no
+  table, so it serves every PNG as it lies in the tree.
 - The dev server's watcher passes the forge's renders by (`vite.config.js` `server.watch`): no module imports them.
   The listing made after each ask still finds a changed render.
 - `installStudioArt` runs once from `src/scenes/shared.js` `ensureAudio`. It registers every picture on the texture

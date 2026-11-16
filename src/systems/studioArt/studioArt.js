@@ -36,7 +36,7 @@ import { APP_ROOT } from '../appRoot.js';
 import { GUILD_SETS } from '../guildSets.js';
 import { forgeMovesScale, isForgeMovesArchive } from './forgeMoves.js';
 import { forgeLookEntries, forgeStripsOf, forgeLayersListed } from './forgeLayers.js';
-import { servedStudioPath } from './forgeWebp.js';
+import { servedStudioPath, setStripCopies } from './forgeWebp.js';
 import { DOLL_SETS, dollDyeEntries, holdDollSets, isClothingArchive, isForgeDollPath } from './forgeDollAsk.js';
 import { FIRST_FEMALE_ARCHIVE, FIRST_MALE_ARCHIVE } from '../armorMaterials.js';
 import { forgeMonstersWorn, isMadeMonsterArchive, isMonsterArchive } from './forgeMonsters.js';
@@ -47,7 +47,8 @@ import { STUDIO_DIR } from './forgeRender.js';
 export { STUDIO_DIR } from './forgeRender.js';
 /** The folder's listing, written by the dev server and the build (scripts/studioArtIndex.mjs) - never a file in the
  *  tree: `{ studio: 1, files: ["<artist>/<name>.png", ...], layers? }`, the forge's strips in `layers`
- *  (forgeLayers.js forgeLayerListing). */
+ *  (forgeLayers.js forgeLayerListing), and on a built site the strips shipped as another's file in `layers.copies`
+ *  (forgeWebp.js). */
 export const STUDIO_INDEX = 'index.json';
 /** What parts a picture's name from its label (`38181_1-0--cart-side.png`): a DFU name never holds it - its record and
  *  frame are digits on either side of ONE dash. */
@@ -217,7 +218,8 @@ export function forgeCifLayerFile(path) {
   return { path, file, record: Number(record), frame: Number(frame), layer, look, depth: !!depth, slot, key: `${slot}${depth ?? ''}` };
 }
 
-/** A studio path's served URL; a forge layer strip's is its WebP where the build ships the strips as WebP (forgeWebp.js). */
+/** A studio path's served URL; a forge layer strip's is its kept twin's where the build left it out as a copy, and its
+ *  WebP where the build ships the strips as WebP (forgeWebp.js). */
 export const studioUrl = (path, root = APP_ROOT ?? globalThis.document?.baseURI ?? 'http://localhost/') =>
   new URL(`${STUDIO_DIR}/${servedStudioPath(path).split('/').map(encodeURIComponent).join('/')}`, root).href;
 
@@ -292,6 +294,7 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
     const r = await fetch(studioUrl(STUDIO_INDEX, root));
     if (!r?.ok) return 0;
     const listing = await r.json();
+    setStripCopies(listing?.layers?.copies);   // a built site's strips shipped as another's file, before any is asked
     files = listing?.files;
     if (listing?.layers) files = [...(Array.isArray(files) ? files : []), ...forgeLayersListed(listing.layers)];   // the forge's strips, by the index's names
     if (!forgeArtOn() && Array.isArray(files)) files = files.filter((path) => !isForgeCharacterArt(path));
@@ -570,7 +573,7 @@ export async function forgeWearPicture(file, record, frame, metal = null, { exac
 export function _resetStudioArt() {
   _install = null; _decoded = Promise.resolve(); _decode = decodePng; _worn = []; _composed = []; _paints = null; _composedArchives = new Set(); _slots.clear();
   _forgeCif = new Map(); _cifPictures = new Map(); _forgeBows = new Map(); _bowPictures = new Map(); _forgeLayers = new Map();
-  _forgeStrips = null; setForgePeopleDoor(null); _standing?._resetStanding();
+  _forgeStrips = null; setForgePeopleDoor(null); _standing?._resetStanding(); setStripCopies(null);
   _forgeHeld = new Map(); _heldPictures = new Map(); _forgeWear = new Map(); _lantern = null;
   _bytes = async () => null;
 }

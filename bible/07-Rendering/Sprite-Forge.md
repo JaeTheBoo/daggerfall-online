@@ -317,7 +317,9 @@ its line where it passes (`layers.py` `on_lines`), and the body hides a string d
 
 The tree keeps the strips as PNG, and the forge writes PNG. The deployed site serves each strip as lossless WebP, every
 texel exact, and the game asks for its `.webp` under the PNG name the listing gives
-(`src/systems/studioArt/forgeWebp.js`; `Home.md`, Deploy). The dev server and the tests read the PNGs.
+(`src/systems/studioArt/forgeWebp.js`; `Home.md`, Deploy). The dev server and the tests read the PNGs. Many strips
+are byte-for-byte copies of another: a face that no run moves, or a depth that two garments share. The site ships
+each such set once, and the listing sends the game to the kept file (`Studio-Art.md`).
 
 A layer drawn past its animation's cell has a cell of its own, round every frame it draws, so nothing of it is cut
 (`layers.py`, `beastfolk.py` `own_cells`, `forgeLooks.json` `cells`). A run that draws a few layers keeps the cell an

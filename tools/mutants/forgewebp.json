@@ -38,8 +38,8 @@
   {
     "name": "FORGE-WEBP-swapped-before-the-refusal",
     "file": "scripts/forgeWebp.mjs",
-    "old": "      const { swaps, problems } = forgeWebpPlan(layers, resolve(cache));\n      if (problems.length) {",
-    "new": "      const { swaps, problems } = forgeWebpPlan(layers, resolve(cache));\n      swapForgeStrips(swaps);\n      if (problems.length) {",
+    "old": "      const { swaps, problems } = cache ? forgeWebpPlan(layers, resolve(cache), kept) : { swaps: [], problems: [] };\n      if (problems.length) {",
+    "new": "      const { swaps, problems } = cache ? forgeWebpPlan(layers, resolve(cache), kept) : { swaps: [], problems: [] };\n      swapForgeStrips(swaps);\n      if (problems.length) {",
     "tests": [
       "test/systems/studioArt/forge_webp.test.js"
     ]
@@ -76,6 +76,87 @@
     "file": ".github/workflows/deploy.yml",
     "old": "        if: steps.next.outcome == 'success' && hashFiles('next/tools/studioWebp.py') != ''\n",
     "new": "        if: steps.next.outcome == 'success'\n",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-copies-last-path-kept",
+    "file": "scripts/forgeWebp.mjs",
+    "old": "  for (const rel of [...hashes.keys()].sort()) {",
+    "new": "  for (const rel of [...hashes.keys()].sort().reverse()) {",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-copy-left-in",
+    "file": "scripts/forgeWebp.mjs",
+    "old": "          unlinkSync(join(layers, rel));\n",
+    "new": "          void rel;\n",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-listing-not-told",
+    "file": "scripts/forgeWebp.mjs",
+    "old": "        writeFileSync(index, listingWithCopies(readFileSync(index, 'utf8'), copies));\n",
+    "new": "",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-copies-removed-before-the-refusal",
+    "file": "scripts/forgeWebp.mjs",
+    "old": "      if (problems.length) {\n        const shown",
+    "new": "      for (const rel of left) unlinkSync(join(layers, rel));\n      if (problems.length) {\n        const shown",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-copies-without-a-listing",
+    "file": "scripts/forgeWebp.mjs",
+    "old": "      if (left.length && !existsSync(index)) {",
+    "new": "      if (left.length && !existsSync(index) && false) {",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-copy-asked-as-itself",
+    "file": "src/systems/studioArt/forgeWebp.js",
+    "old": "  const name = copies.get(String(path)) ?? String(path);",
+    "new": "  const name = String(path);",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-copies-never-read",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "    setStripCopies(listing?.layers?.copies);",
+    "new": "    setStripCopies(null);",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-copies-kept-past-a-reset",
+    "file": "src/systems/studioArt/studioArt.js",
+    "old": "_standing?._resetStanding(); setStripCopies(null);",
+    "new": "_standing?._resetStanding();",
+    "tests": [
+      "test/systems/studioArt/forge_webp.test.js"
+    ]
+  },
+  {
+    "name": "FORGE-WEBP-viewer-never-reads-the-copies",
+    "file": "tools/forgeViewer/viewer.js",
+    "old": "    setStripCopies(index.layers?.copies);",
+    "new": "    void index;",
     "tests": [
       "test/systems/studioArt/forge_webp.test.js"
     ]
