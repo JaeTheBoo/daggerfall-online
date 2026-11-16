@@ -375,8 +375,8 @@
   {
     "name": "EGZR-echo-roll-boundary",
     "file": "src/scenes/eliteGates/egFight.js",
-    "old": "          echo = { q, on: v > 0 && rand() < v };",
-    "new": "          echo = { q, on: v > 0 && rand() <= v };",
+    "old": "          echo = { q, on: v > 0 && (bossServed() || rand() < v) };",
+    "new": "          echo = { q, on: v > 0 && (bossServed() || rand() <= v) };",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],

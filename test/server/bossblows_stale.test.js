@@ -157,3 +157,30 @@ test('a magicka bottle drunk in the fight: the page saves soon, the newer record
     bossSaves(null);
   }
 });
+
+test('the bottles\' credit: an honest mage who drinks 3 is credited 3 times; a bottle put down and picked up again, over and over, is credited once; a bottle gained after a drink takes that drink back, and the next drink pays it (mutants: the take-back; the debt; the debt paid)', { skip: NO_DATA }, async () => {
+  await quiet(async () => {
+    /** The bottles' magicka each newer record credits an emptied pool, from a record of `from` bottles. */
+    const credits = async (counts, from = 3) => {
+      const boss = createBossBlows({ arena2: ARENA2, rolls: seeded(5) });
+      const ci = CI(9);
+      const save = (n) => characterSave(ARENA2, { name: 'Mira', spells: [SPELL.wizardsFire], kit: { potions: { restorePower: n } } });
+      let rev = 10;
+      await boss.answer({ f: 't', saves: [{ ci, rev: REV(rev++), save: await save(from), firm: null }], blows: [], hurts: [] });
+      const sheet = boss.sheets.get(ci).sheet;
+      await boss.answer({ f: 't', saves: [], blows: [{ q: 1, s: 'a', ci, r: BOSS_KINDS.Spell, t: WARDEN, at: 30_000, sp: [0, spellKey(sheet.spells[0])] }], hurts: [] });
+      const m = boss.counts.get(ci).m;
+      const each = (m.max * PVP_VITALS.mpPotion) / VITAL_WHOLE;
+      const out = [];
+      for (const n of counts) {
+        Object.assign(m, { v: 0, credit: 0 });
+        await boss.answer({ f: 't', saves: [{ ci, rev: REV(rev++), save: await save(n), firm: null }], blows: [], hurts: [] });
+        out.push(Math.round(m.v / each));
+      }
+      return out;
+    };
+    assert.deepEqual(await credits([3, 2, 1], 4), [1, 1, 1], 'three drunk, three credited');
+    assert.deepEqual(await credits([2, 3, 2, 3, 2]), [1, 0, 0, 0, 0], 'one bottle put down and picked up: once');
+    assert.deepEqual(await credits([2, 4, 3, 2]), [1, 0, 0, 1], 'a drink, two gained, two drunk: the first of them pays the drink taken back');
+  });
+});

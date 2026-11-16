@@ -4,13 +4,14 @@
 // striker's own record against the stand-in its page makes, then judged by the breach's law as the page's number was
 // (egBlow: the hand, the purse, the lord's weight, the relay's Vestiges). The holder's own Vestiges (Searing Edge,
 // Momentum, Bloodied Fury, Overcharge) are laid on the roll here, as its page lays them on its number. An Arcane Echo
-// is its cast's number again, asked once. Under `log` the page's number lands, the roll asked beside it.
+// is its damage spell's roll again, never asked, once a cast, where the member holds it and this server's die says so.
+// Under `log` the page's number lands, the roll asked beside it.
 import { egBlow, egBlowReaches, egGeo } from '../../src/net/eliteGates/egBrain.js';
 import { egBodyById, EG_ROLE } from '../../src/net/eliteGates/egBodies.js';
 import { egKindLook } from '../../src/net/eliteGates/egLegion.js';
 import { egHallOf } from '../../src/net/eliteGates/egLaw.js';
 import { EG_BOSS_KEYS } from '../../src/net/eliteGates/egLords.js';
-import { EG_ECHO_Q, EG_BLOODIED_UNDER, egHolderBlow } from '../../src/net/eliteGates/egVestige.js';
+import { EG_ECHO_Q, EG_BLOODIED_UNDER, egHolderBlow, egVOf } from '../../src/net/eliteGates/egVestige.js';
 import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
 import { createBossDoor, bossModeOf } from './bossDoor.js';
 import { bodyShareOf } from '../../src/net/bossBlowLaw.js';
@@ -60,6 +61,26 @@ export function egHeldOn(B, sub, m, d, rd) {
   return egHolderBlow(mm.vs, d, m.r, { stacks, low: !!mm.bd && mm.bd.v < EG_BLOODIED_UNDER });
 }
 
+/** `v` kept in `map` by `k`, the oldest let go past ECHO_ROLLS_MOST. @param {Map<string, any>} map @param {string} k @param {any} v */
+function kept(map, k, v) {
+  map.set(k, v);
+  if (map.size > ECHO_ROLLS_MOST) map.delete(map.keys().next().value);
+}
+
+/**
+ * Whether member `sub`'s cast `q` echoes: only where the member holds Arcane Echo, at its chance on this server's die,
+ * rolled once a cast so every body the cast met echoes or none does. The page's own roll says nothing.
+ * @param {any} room @param {any} B @param {string} sub @param {number} q @param {() => number} [die]
+ */
+export function egEchoed(room, B, sub, q, die = Math.random) {
+  const v = egVOf(B.mem?.[sub]?.vs, 'echo');
+  if (!(v > 0)) return false;
+  const dice = (room._egEchoes ??= new Map());
+  const k = `${sub}|${q}`;
+  if (!dice.has(k)) kept(dice, k, die() < v);
+  return dice.get(k);
+}
+
 /** A blow refused before it was rolled: nothing landed, told to its striker as the room tells one. */
 const refused = (/** @type {any} */ m, /** @type {string} */ sub) => [{ k: 'eland', i: m.i, d: 0, to: sub }];
 
@@ -90,12 +111,16 @@ export async function egBlowHeard(room, B, a, m, pose, now) {
   }
   // judged first: a blow the breach's law refuses from where it stood is never rolled, so it spends no arrow
   if (!terms.rd && !egBlowReaches(B, a.sub, m, pose, now)) return refused(m, a.sub);
-  let rolled = echo ? rolls.get(key(m.q - EG_ECHO_Q)) : null;
-  if (!rolled) {
-    if (echo) return refused(m, a.sub);
+  let rolled = null;
+  if (echo) {
+    // a cast's kept roll is let go at its Echo, landed or not: one Echo a cast on each body it met
+    rolled = rolls.get(key(m.q - EG_ECHO_Q)) ?? null;
+    rolls.delete(key(m.q - EG_ECHO_Q));
+    if (!rolled || !egEchoed(room, B, a.sub, m.q - EG_ECHO_Q)) return refused(m, a.sub);
+  } else {
     rolled = ask().then((d) => egHeldOn(B, a.sub, m, d, !!terms.rd));
-    rolls.set(key(m.q), rolled);
-    if (rolls.size > ECHO_ROLLS_MOST) rolls.delete(rolls.keys().next().value);
+    // only a damage spell its cast named may echo, never a round of a lasting harm
+    if (m.r === HIT_KINDS.Spell && !terms.rd && (terms.sp || terms.it)) kept(rolls, key(m.q), rolled);
   }
   const d = await rolled;
   return room._eg === B ? egBlow(B, a.sub, { ...m, d }, pose, Date.now()) : refused(m, a.sub);
