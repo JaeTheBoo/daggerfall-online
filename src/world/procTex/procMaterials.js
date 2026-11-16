@@ -1048,6 +1048,86 @@ export function icicles(surf, opts) {
   }
 }
 
+/** Snow fallen on a wall. On a ledge - where the face steps out going down, a stone's top, a sill - it lies `cap`
+ * texels over it and `drift` up into the hollow above, on `share` of the ledges' run; on the top of a `rails` material
+ * (a timber frame) it banks `bank` texels up the panel, deepest where `banked(x)` (0..1) says. Icicles (`ice` their
+ * material) hang under a foot, `icicles` of them a texel of foot, up to `len` long; a drift `ground` deep lies at the
+ * wall's foot; `cover` buries that share of the face but its hollows; `flakes` is the share of texels a flake sticks
+ * to. The wall's top is a ledge; `step` is the rise a ledge makes. A low picture takes a shallower drift.
+ */
+export function snowfall(surf, opts) {
+  const seed = opts.seed ?? 221;
+  const sub = surf.ss,
+    gridW = surf.gw,
+    gridH = surf.gh;
+  const step = opts.step ?? 0.8;
+  const was = Float32Array.from(surf.height);
+  const matWas = Uint8Array.from(surf.mat);
+  const at = (gridX, gridY) => {
+    const i = surf.grid(gridX, gridY);
+    return i < 0 ? -Infinity : was[i];
+  };
+  // each snowed place's depth in its heap, 0 at the heap's crown and 1 at its foot; -1 bare; icicles apart
+  const lay = new Float32Array(gridW * gridH).fill(-1);
+  const ice = new Uint8Array(gridW * gridH);
+  const mark = (gridX, gridY, depth) => {
+    const i = surf.grid(gridX, gridY);
+    if (i >= 0 && (lay[i] < 0 || depth < lay[i])) lay[i] = depth;
+  };
+  const heap = (gridX, gridY, cap, drift) => {
+    const total = Math.max(1, cap + drift);
+    for (let k = 1; k <= drift; k++) mark(gridX, gridY - k, (drift - k) / total);
+    for (let k = 0; k < cap; k++) mark(gridX, gridY + k, (drift + k) / total);
+  };
+  const lump = (x, y, k, cells = Math.max(2, Math.round(surf.w / 6))) => fbm(seed + k, x, y, surf.w, surf.h, { cells, octaves: 2 });
+  const rails = new Set(opts.rails ?? []);
+  // a low picture (a fence, a course) takes a shallower drift at its foot
+  const short = Math.min(1, surf.h / 96);
+  const feet = new Set();
+  for (let gridY = 0; gridY < gridH; gridY++)
+    for (let gridX = 0; gridX < gridW; gridX++) {
+      const i = gridY * gridW + gridX;
+      const x = (gridX + 0.5) / sub - 0.5,
+        y = (gridY + 0.5) / sub - 0.5;
+      // a ledge is the top of a rise: a place a texel higher than the one a texel above it, the place above not
+      const rise = (gridY0) => at(gridX, gridY0) - at(gridX, gridY0 - sub);
+      const ledge = gridY === 0 ? opts.top !== false : rise(gridY) > step && !(rise(gridY - 1) > step);
+      // a rail is known by its material: its top where the place above is not rail, its foot where the one below is not
+      const railAt = (gridY0) => rails.has(matWas[surf.grid(gridX, gridY0)]);
+      if (gridY > 0 && railAt(gridY) && !railAt(gridY - 1)) {
+        const deep = (opts.bank ?? 0) * (opts.banked ? opts.banked(x) : 1) * (0.7 + lump(x, y, 3) * 0.6);
+        heap(gridX, gridY, Math.round(sub * 0.8), Math.round(deep * sub));
+      } else if (ledge && (gridY === 0 || lump(x, y, 4, 8) < (opts.share ?? 1)))
+        heap(gridX, gridY, Math.round((opts.cap ?? 1) * (0.4 + lump(x, y, 1) * 1.2) * sub), Math.round((opts.drift ?? 1) * (0.2 + lump(x, y, 2) * 1.6) * sub));
+      if ((rise(gridY + sub) < -step && !(rise(gridY + sub + 1) < -step)) || (railAt(gridY) && !railAt(gridY + 1))) feet.add(`${Math.floor(x + 0.5)},${Math.floor(y + 0.5)}`);
+      if (opts.cover && was[i] > (opts.hollow ?? -0.2) && fbm(seed + 3, x, y, surf.w, surf.h, { cells: 4, octaves: 3 }) > 1 - opts.cover) mark(gridX, gridY, 0.3 + hash01(seed + 4, x, y) * 0.4);
+      if (opts.ground) {
+        const deep = opts.ground * short * (0.5 + lump(x, 0, 5));
+        if (surf.h - y < deep) mark(gridX, gridY, (y - (surf.h - deep)) / deep);
+      }
+      if (opts.flakes && hash01(seed + 6, Math.floor(x + 0.5), Math.floor(y + 0.5)) < opts.flakes) mark(gridX, gridY, 0.2);
+    }
+  // icicles: a tapering spike under a foot, some longer than others
+  for (const key of feet) {
+    const [texX, texY] = key.split(',').map(Number);
+    if (hash01(seed + 7, texX, texY) >= (opts.icicles ?? 0)) continue;
+    const len = (opts.len ?? 8) * (0.4 + 0.6 * hash01(seed + 8, texX, texY)),
+      wid = 2 + hash01(seed + 9, texX, texY) * 2;
+    stroke(texX + 0.5, texY + 0.5, texX + 0.5, texY + 0.5 + len, wid, 0.4, (px, py, relU) => {
+      const i = surf.idx(px, py);
+      if (i < 0) return;
+      lay[i] = Math.min(lay[i] < 0 ? 1 : lay[i], 0.25 + relU * 0.6);
+      ice[i] = 1;
+    });
+  }
+  for (let i = 0; i < lay.length; i++) {
+    if (lay[i] < 0 || !surf.alpha[i]) continue;
+    surf.mat[i] = ice[i] && opts.ice !== undefined ? opts.ice : opts.mat;
+    surf.tone[i] = 0.82 - lay[i] * 0.3 + (hash01(seed + 10, i) - 0.5) * 0.06;
+    surf.height[i] = Math.max(surf.height[i], 0) + 0.6 + (1 - lay[i]) * 0.8;
+  }
+}
+
 /** Drips running down from the joints: slime or water streaks (`mat`), about `count` of them. */
 export function drips(surf, opts) {
   const rng = stream(opts.seed ?? 191);
