@@ -42,8 +42,9 @@ export const QUEST_FOES_MAX = 8;
 /** The most terms a reward's steps keep, and the most atoms a term keeps (systems/quest/questSteps.js). */
 export const STEPS_TERMS_MAX = 8;
 export const STEPS_ATOMS_MAX = 6;
-/** A step's atom: a kill of a kind, the questor's seat, another building, a dungeon, a quest piece packed. */
-export const STEP_ATOM_RE = /^(k\d{1,5}|q|b|d|i:[\w$.-]{1,48})$/;
+/** A step's atom: a kill of a kind, the questor's seat, another building, a building of another town, a dungeon, a
+ *  quest piece packed. */
+export const STEP_ATOM_RE = /^(k\d{1,5}|q|b|r|d|i:[\w$.-]{1,48})$/;
 /** The longest seat a take keeps. */
 const ROOM_MAX = 160;
 /** The most gold one item of a quest is minted at. */
@@ -98,8 +99,8 @@ export function questKeyParts(key) {
  * A take: script `s`, roll `n`, held second `at`, gold `g` (symbol, minted, paid), pieces not yet packed `p` (symbol,
  * print, count) and each as minted `pk` (symbol, known 1 or 0, wear or -1), foe kinds `fo`, regard lines given `r`;
  * of its play, each reward's steps `st`, the kinds slain `kt`, its seat `tr`, `sb` `sd` another building or a dungeon
- * sat in, kept gold `kc`, pieces `kq`, stacks `ks`; level `lv`; `w` ended paying gear (`nq` the named piece).
- * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number, fo?: number[], st?: Record<string, string[][]>, kt?: number[], tr?: string, sb?: 1, sd?: 1, r?: [string, number, number][], kc?: [string, string, number][], kq?: [string, any][], ks?: [string, any, number][], lg?: [number, number][], lk?: [number, string][], pk?: [string, number, number][], lv?: number, w?: 1, nq?: string }} Take
+ * sat in (`so` one of another town), kept gold `kc`, pieces `kq`, stacks `ks`; level `lv`; `w` ended, `nq` named.
+ * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number, fo?: number[], st?: Record<string, string[][]>, kt?: number[], tr?: string, sb?: 1, so?: 1, sd?: 1, r?: [string, number, number][], kc?: [string, string, number][], kq?: [string, any][], ks?: [string, any, number][], lg?: [number, number][], lk?: [number, string][], pk?: [string, number, number][], lv?: number, w?: 1, nq?: string }} Take
  */
 /** @param {unknown} v @returns {Take | null} */
 function takeOf(v) {
@@ -144,6 +145,7 @@ function takeOf(v) {
     ...(foesOf(o.kt).length ? { kt: foesOf(o.kt) } : {}),
     ...(typeof o.tr === 'string' && o.tr.length > 0 && o.tr.length <= ROOM_MAX ? { tr: o.tr } : {}),
     ...(o.sb === 1 ? { sb: /** @type {1} */ (1) } : {}),
+    ...(o.so === 1 ? { so: /** @type {1} */ (1) } : {}),
     ...(o.sd === 1 ? { sd: /** @type {1} */ (1) } : {}),
     // each script line of regard the server gave, by its person and amount, and how many times
     ...(r.length ? { r: r.map((e) => /** @type {[string, number, number]} */ ([e[0], e[1], e[2]])) } : {}),
@@ -338,7 +340,7 @@ export function questStepsDone(take, sym, rooms) {
     if (a.startsWith('k')) return kt.includes(Number(a.slice(1)));
     if (a.startsWith('i:')) return !(take.p ?? []).some(([s]) => s === a.slice(2));
     if (a === 'q') return !take.tr || rooms.includes(take.tr);
-    return a === 'b' ? take.sb === 1 : a === 'd' ? take.sd === 1 : true;
+    return a === 'b' ? take.sb === 1 : a === 'r' ? take.so === 1 : a === 'd' ? take.sd === 1 : true;
   };
   const steps = sym === '*' ? Object.values(take.st).flat(1) : take.st[sym];
   return !steps || steps.some((term) => term.every(atom));
@@ -373,9 +375,20 @@ export function questSeated(book, room) {
   const b = questBookOf(book);
   const kind = room.startsWith('dungeon:') ? 'sd' : room.startsWith('interior:') ? 'sb' : null;
   if (!b?.t?.length || !kind) return b;
-  const t = b.t.map((take) => (take[kind] === 1 || (kind === 'sb' && take.tr === room) ? take : { ...take, [kind]: 1 }));
+  /** @param {Take} take */
+  const marked = (take) => {
+    if (kind === 'sd') return take.sd === 1 ? take : { ...take, sd: /** @type {1} */ (1) };
+    if (take.tr === room) return take;
+    // a building of another town than the questor's seat: where a person another town holds is met
+    const far = !!townOf(room) && townOf(room) !== townOf(take.tr ?? '');
+    if (take.sb === 1 && (take.so === 1 || !far)) return take;
+    return { ...take, sb: /** @type {1} */ (1), ...(far ? { so: /** @type {1} */ (1) } : {}) };
+  };
+  const t = b.t.map(marked);
   return t.some((x, i) => x !== b.t?.[i]) ? questBookOf({ ...b, t }) : b;
 }
+/** The town a building's seat is in (`interior:m<place>.<building>`), or '' for none. @param {string} room */
+const townOf = (room) => /^interior:(m\d+)\./.exec(room)?.[1] ?? '';
 
 /** The most a gold item minted at `base` pays, the questlines' best outcome over it. @param {number} base */
 const goldMost = (base) => Math.ceil(base * QUEST_GOLD_FACTOR);
@@ -457,7 +470,7 @@ export function questWon(book, s, { prints, named, steps, rooms }) {
   const seated = !take.tr || rooms.includes(take.tr);
   // and what the record already holds goes: a kill, a building or a dungeon sat in stay held
   const now = (/** @type {string} */ a) =>
-    a.startsWith('i:') || (a === 'q' && seated) || (a === 'b' && take.sb === 1) || (a === 'd' && take.sd === 1) || (a.startsWith('k') && (take.kt ?? []).includes(Number(a.slice(1))));
+    a.startsWith('i:') || (a === 'q' && seated) || (a === 'b' && take.sb === 1) || (a === 'r' && take.so === 1) || (a === 'd' && take.sd === 1) || (a.startsWith('k') && (take.kt ?? []).includes(Number(a.slice(1))));
   const left = terms.filter((term) => term.every((a) => !a.startsWith('i:') || packed(a))).map((term) => term.filter((a) => !now(a)));
   const syms = Object.keys(prints).filter((sym) => NAME_RE.test(sym)).slice(0, QUEST_ITEMS_MAX);
   if (!left.length || !syms.length) return null;
@@ -472,6 +485,7 @@ export function questWon(book, s, { prints, named, steps, rooms }) {
     kt: take.kt,
     tr: take.tr,
     sb: take.sb,
+    so: take.so,
     sd: take.sd,
     st: Object.fromEntries(syms.map((sym) => [sym, left])),
     p: syms.map((sym) => [sym, prints[sym][0], 1]),

@@ -11,6 +11,8 @@ import { questPrints } from './homeQuests.js';
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
 /** The most pieces an ending offers (qlRewards.js REWARD_CHOICES). */
 const PIECES_MOST = 3;
+/** A step of play the server sees itself: a kill, a building other than the questor's, one of another town, a dungeon. */
+const PLAY_RE = /^(k\d{1,5}|b|r|d)$/;
 
 /**
  * The judge's mint of an ending's gear for `a` on the save `text`: each piece and the steps, or null where it cannot
@@ -34,7 +36,9 @@ export async function askQuestGear(env, id, a, text) {
     const out = await res.json().catch(() => null);
     const steps = stepsOf(out?.steps);
     const pieces = Array.isArray(out?.pieces) ? out.pieces.slice(0, PIECES_MOST) : [];
-    if (out?.ok !== true || !steps || !pieces.length || !pieces.every((p) => record(p) && record(p.item) && typeof p.kind === 'string' && typeof p.tier === 'string')) return null;
+    // never on nothing: each way to the gear holds a kill, a dungeon or a building other than the questor's
+    if (!steps?.length || !steps.every((t) => t.some((x) => PLAY_RE.test(x)))) return null;
+    if (out?.ok !== true || !pieces.length || !pieces.every((p) => record(p) && record(p.item) && typeof p.kind === 'string' && typeof p.tier === 'string')) return null;
     return { pieces: pieces.map((p) => ({ item: p.item, kind: p.kind, tier: p.tier, ...(p.named === true ? { named: /** @type {true} */ (true) } : {}) })), steps };
   } catch {
     return null;

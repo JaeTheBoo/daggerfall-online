@@ -140,6 +140,8 @@ export function questRead(m, root = ROOT) {
   const foeKinds = {};
   /** @type {Record<string, 'd' | 'b'>} */
   const places = {};
+  /** @type {Record<string, 'r'>} each Person another town holds */
+  const far = {};
   let questor = null;
   const was = setQuestItemDice((_q, sym) => ({ rolls: seededRolls(questDiceName(m.sd, m.n, m.s, sym)), key: questKeyOf(m.s, m.n, sym) }));
   try {
@@ -155,6 +157,8 @@ export function questRead(m, root = ROOT) {
         continue;
       }
       if (decl && (/\bgroup\s+questor\b/i.test(decl[3]) || decl[2] === '_questgiver_')) questor ??= decl[2];
+      // a person another town holds, met in a building of that town
+      else if (decl && /^person$/i.test(decl[1]) && /\bremote\b/i.test(decl[3])) far[decl[2]] = 'r';
       if (qbn && /^\s*foe\s/i.test(line) && foes.size < QUEST_FOES_MAX) {
         try {
           const foe = new Foe(quest, line);
@@ -186,7 +190,7 @@ export function questRead(m, root = ROOT) {
   const steps = questSteps(lines, { foes: foeKinds, places, questor, rewards: [...Object.keys(gold), ...Object.keys(items)] });
   // the questor faction the take keeps: the one the game would hand this script to (questorFaction.js)
   const qf = questorOf(m.s, m.f, guildFactionBook(), root);
-  return { gold, items, foes: [...foes], ...(steps ? { steps } : {}), qf, facts: { foes: foeKinds, places, questor } };
+  return { gold, items, foes: [...foes], ...(steps ? { steps } : {}), qf, facts: { foes: foeKinds, places, questor, far } };
 }
 
 /** The answer to a mint's body, as the judge answers an act: never a save. @param {any} m */
