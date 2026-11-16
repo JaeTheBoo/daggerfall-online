@@ -11,28 +11,48 @@ town block places: 9,003 placements.
 their picture, the pictures its walls, roofs and glass wear most, and its plan. The plan reads the classic building on
 a 0.4 m grid: where it stands solid from the ground, where it covers an open way (an arch, a passage), and where a low
 platform or a flight of steps stands. Squares whose tops run on smoothly form a wing, with its eaves (lowest top), its
-ridge (highest top) and its rectangles. `test/world/buildings/buildings_arena2.test.js` holds the table to a fresh
-measure.
+ridge (highest top), its rectangles, the picture its walls wear most and the picture its top wears.
+`test/world/buildings/buildings_arena2.test.js` holds the table to a fresh measure.
+
+`tools/lib/forgeWalls.mjs` reads where the walls wear their pictures: each upright face onto the square behind it,
+for its wing's wall picture, and the faces wearing the glass, square to an axis, as panes: rectangles on their wall's
+plane.
 
 A square is a covered way where the first faces over it look down, a walker's height or more up, and the mass over it
 is thicker than an eave. It stays open under its ceiling even where the inside test calls it solid: a town gate's
-passage is open at both ends. A covered strip one square wide is a roof's lip and is left to the roof, unless it runs
-beside a wider covered way (a parapet over a gate's mouth). The plan reads from the ground only: a way through a tower
-at its wall walk stands solid.
+passage is open at both ends. Covered squares whose lows climb no more than 0.45 m a square are one way, standing from
+its lowest: a tower's crown over its corbel. A covered strip one square wide is a roof's lip and is left to the roof,
+unless it runs beside a wider covered way (a parapet over a gate's mouth).
 
-The plan and the heights are the measure: where a building stands and how high, never a face of it. Everything built
-on the plan is Daggerfall Online's own.
+The plan reads from the ground only: a way through a tower at its wall walk stands solid. A solid square under a slab
+no thicker than an eave (a roof's overhang) stands to its own top, so a terrace under a roof is a terrace; under a
+thicker mass (a tower's crown) it stands to the mass's top.
+
+The roof plan (`tools/lib/forgeRoofs.mjs`) reads the classic's roofs as convex pieces: each its outline in plan and
+the planes of its slopes, its top the lowest of them. Faces that look up join a piece where they meet on a ridge or a
+hip; a valley parts them. A piece the lowest of its planes cannot stand is parted into its single slopes. So a gable,
+a hip, a swept verge or a hooded end stands as the classic's does. Faces steeper than a parapet's bevel, and pieces
+wholly level, are left to the plan.
+
+The plan, the roof plan and the heights are the measure: where a building stands, how high and how its roofs fall,
+never a face of it. Everything built on them is Daggerfall Online's own.
 
 ## How a building is built
 
 - Each rectangle is a mass from the ground, or from a covered way's low, to its eaves. Only the sides that stand in the
   open are walled, so a taller wing's wall rises over a lower wing's roof. A side under a covered mass beside it that
   starts above its top (a tower's crown) rises to meet that mass's underside.
-- A pitched wing gets a roof per rectangle, hipped or gabled by the building's own seed, its eaves out over open ground
-  with a soffit under them, and up to two chimneys. A flat wing gets a parapet. A wing a door opens onto at its eaves is
-  a terrace, built flat.
-- Walls wear the building's plain wall picture. Windows are its glass picture, laid once per window, a storey apart
-  along each exposed wall and clear of every door, so the window light (`src/render/windowLight.js`) finds them.
+- Each roof piece is built from the roof plan (`src/world/buildings/buildingRoofs.js`): each slope its plane's share
+  of the outline, its picture running down the fall line, a soffit a slab's thickness under it and a fascia round its
+  edge. A piece whose lowest edge is under 2 m is a ramp, built with no soffit.
+- A mass the roof pieces cover whole, whose wing the roof sits on, takes the roof as its top: its walls rise to the
+  roof's soffit, a gable end to its peak. A roof high over a terrace is not the terrace's roof, and a roof higher than
+  a wing's ridge is another wing's. A mass a roof covers in part rises to it where it stands and is topped level.
+- A pitched wing no roof piece covers gets a roof per rectangle, hipped or gabled by the building's own seed, with up
+  to two chimneys. A flat wing gets a parapet. A wing a door opens onto at its eaves is a terrace, built flat.
+- Each wing's walls wear the picture its classic walls wore most, and its level top the picture its top wore. Windows
+  are the classic's panes of glass, laid just off the wall on its plane at the wall's own scale (a window a tile), up
+  to the roof on a gable and 0.3 m clear of every door, so the window light (`src/render/windowLight.js`) finds them.
 - Doors use the props' door code (`src/world/props/propDoors.js`): kept as measured with the classic's indices, the
   faces before them cut clear, pictured in the classic door's own picture and framed. A face 2 m or more out that
   looks back at a door (the far side of a passage) and a floor near the sill are kept.
@@ -48,12 +68,14 @@ on the plan is Daggerfall Online's own.
 - A building wears the pictures its classic building wore, by archive and record. The procedural textures
   (`src/world/procTex/`, `07-Rendering/Procedural-Textures.md`) paint each of them in code, in the use the table
   names it for (wall, roof, window, door).
-- Never a copy: past the corners of its box, its doors and its plan, no building shares a fifth of its points with its
-  classic model.
+- Never a copy: past the corners of its box and its doors, its plan's grid and its roofs' outlines at the plan's
+  heights, its roof plan's slopes and its panes, no building shares a fifth of its points with its classic model.
 
 ## Code and tests
 
 - `src/world/buildings/buildingForge.js` - the builder and the door; `test/world/buildings/buildings.test.js`
-- `src/world/buildings/buildingTable.js`, `tools/buildingPlans.mjs` - the measures;
+- `src/world/buildings/buildingRoofs.js` - the roofs built from the roof plan
+- `src/world/buildings/buildingTable.js`, `tools/buildingPlans.mjs`, `tools/lib/forgeRoofs.mjs`,
+  `tools/lib/forgeWalls.mjs` - the measures;
   `test/world/buildings/buildings_arena2.test.js`
 - `tools/mutants/buildings.json` - the mutants

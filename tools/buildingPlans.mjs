@@ -17,6 +17,9 @@ import { BlocksFile } from '../src/formats/blocksFile.js';
 import { dfMeshToModel } from '../src/world/meshReader.js';
 import { isExteriorWindow } from '../src/world/climateSwaps.js';
 import { measureDoors } from './lib/forgeDoors.mjs';
+import { measureRoofs } from './lib/forgeRoofs.mjs';
+import { wingWalls, measurePanes } from './lib/forgeWalls.mjs';
+import { subMeshDoorType, DOOR_TYPE } from '../src/world/meshReader.js';
 
 const MODULE = 'src/world/buildings/buildingTable.js';
 /** The plan's square (m). */
@@ -74,7 +77,9 @@ export function measureBuilding(arch, sizeOf, id) {
     downward = new Set();
   const wall = new Map(),
     roof = new Map(),
-    worn = new Map();
+    under = new Map(),
+    worn = new Map(),
+    faces = [];
   for (const sub of model.subMeshes)
     for (let tri = 0; tri < sub.primitiveCount; tri++) {
       const points = [0, 1, 2].map((k) => corner(model.indices[sub.startIndex + tri * 3 + k]));
@@ -92,6 +97,8 @@ export function measureBuilding(arch, sizeOf, id) {
       const kind = Math.abs(normal[1]) / (area * 2 || 1) > 0.3 ? roof : wall;
       kind.set(key, (kind.get(key) ?? 0) + area);
       worn.set(key, (worn.get(key) ?? 0) + area);
+      faces.push({ points, key });
+      if (normal[1] / (area * 2 || 1) < -0.15) under.set(key, (under.get(key) ?? 0) + area);
     }
   const look = (key) => {
     const [archive, record] = key.split('.').map(Number);
@@ -102,6 +109,17 @@ export function measureBuilding(arch, sizeOf, id) {
       .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
       .slice(0, count)
       .map(([key]) => look(key));
+  const keyOf = new Map(faces.map(({ points, key }) => [points, key]));
+  const isGlass = (key) => isExteriorWindow(...key.split('.').map(Number));
+  // The pictures the walls and the roofs wear most, and a list's place for any other a wing or a piece wears.
+  const walls = most(new Map([...wall].filter(([key]) => !isGlass(key))), 2);
+  const roofs = most(roof, 2);
+  const placeIn = (list) => (picture) => {
+    const at = list.findIndex((other) => other[0] === picture[0] && other[1] === picture[1]);
+    return at >= 0 ? at : list.push(picture) - 1;
+  };
+  const wallAt = placeIn(walls),
+    roofAt = placeIn(roofs);
   // The plan: each square's kind (0 open, 1 solid from the ground, 2 covered over an open way), its low and its top.
   const columns = Math.max(1, Math.round((max[0] - min[0]) / PLAN_CELL_M)),
     rows = Math.max(1, Math.round((max[2] - min[2]) / PLAN_CELL_M));
@@ -131,8 +149,19 @@ export function measureBuilding(arch, sizeOf, id) {
       ].filter((hits) => hits.length % 2).length;
       const over = [];
       const up = crossings(tris, [x + 1e-4, min[1] + 0.05, z + 2e-4], 1, 1, over);
-      const down = crossings(tris, [x + 1e-4, max[1] + 1, z + 2e-4], 1, -1);
+      const met = [];
+      const down = crossings(tris, [x + 1e-4, max[1] + 1, z + 2e-4], 1, -1, met);
       const top = down.length ? max[1] + 1 - Math.min(...down) : null;
+      // The top of the mass standing from the ground: under a slab no thicker than an eave (a roof's overhang), the
+      // next face down past its underside - a terrace under a roof stands to its own top. A thicker mass over it (a
+      // tower's crown) stands from the ground.
+      const order = down.map((reach, k) => [reach, downward.has(met[k]), met[k]]).sort((a, b) => a[0] - b[0]);
+      const lastUnder = order.findLastIndex(([, faceDown]) => faceDown);
+      const below =
+        lastUnder < 0 ? null : order.slice(lastUnder + 1).find(([reach]) => reach > order[lastUnder][0] + 0.3);
+      const thin = lastUnder >= 0 && order[lastUnder][0] - order[0][0] <= 0.6;
+      const beneath = thin && below && max[1] + 1 - below[0] - min[1] > 0.1;
+      const stand = beneath ? max[1] + 1 - below[0] : top;
       const low = up.length ? min[1] + 0.05 + Math.min(...up) : null;
       // The faces met first going up all face down: an underside over open ground, not a mass's top seen from within.
       const under = up.length > 0 && up.every((reach, k) => reach > Math.min(...up) + 0.01 || downward.has(over[k]));
@@ -140,9 +169,11 @@ export function measureBuilding(arch, sizeOf, id) {
       // roof's own). It stays open whatever the inside test says: a gate's passage is open at both ends.
       const covered = under && top !== null && low - min[1] > 1.8 && top - low > 0.6;
       // Low: a step or a platform under the ground probe, a hand or more high.
-      const lowStand = top !== null && top - min[1] > 0.1 && top < probe;
-      const kind = covered ? 2 : votes >= 2 && top !== null && top - min[1] > 0.1 ? 1 : lowStand ? 3 : 0;
-      cells.push({ kind, low, top, column, row });
+      const lowStand = stand !== null && stand - min[1] > 0.1 && stand < probe;
+      const kind = covered ? 2 : votes >= 2 && stand !== null && stand - min[1] > 0.1 ? 1 : lowStand ? 3 : 0;
+      // The picture its top wears: the face it stands to.
+      const topKey = keyOf.get(kind !== 2 && beneath ? below[2] : order[0]?.[2]);
+      cells.push({ kind, low, top: kind === 2 ? top : stand, worn: topKey, column, row });
     }
   }
   const at = (column, row) =>
@@ -160,7 +191,7 @@ export function measureBuilding(arch, sizeOf, id) {
       for (const [stepColumn, stepRow] of SIDES) {
         const next = at(here.column + stepColumn, here.row + stepRow);
         if (!next || next.kind !== here.kind || wingOf[next.row * columns + next.column] !== -1) continue;
-        if (Math.abs(next.top - here.top) > 0.6 || (here.kind === 2 && Math.abs(next.low - here.low) > 0.3)) continue;
+        if (Math.abs(next.top - here.top) > 0.6 || (here.kind === 2 && Math.abs(next.low - here.low) > 0.45)) continue;
         wingOf[next.row * columns + next.column] = id2;
         members.push(next);
       }
@@ -190,6 +221,15 @@ export function measureBuilding(arch, sizeOf, id) {
     }
     wings.push(members);
   }
+  const wingAt = (x, z) => {
+    const [column, row] = [Math.floor((x - min[0]) / stepX), Math.floor((z - min[2]) / stepZ)];
+    return column < 0 || row < 0 || column >= columns || row >= rows ? -1 : wingOf[row * columns + column];
+  };
+  const wallWorn = wingWalls(
+    faces,
+    wingAt,
+    (key) => isGlass(key) || subMeshDoorType(...key.split('.').map(Number)) !== DOOR_TYPE.NONE,
+  );
   const plan = wings.map((members, wing) => {
     const rects = [];
     const taken = new Set();
@@ -218,6 +258,9 @@ export function measureBuilding(arch, sizeOf, id) {
       const rect = [cell.column, cell.row, right + 1, bottom + 1];
       rects.push(steps ? [...rect, toCm(min[1] + like * 0.2)] : rect);
     }
+    // The picture most of its squares' tops wear, and its walls'.
+    const topWorn = new Map();
+    for (const cell of members) if (cell.worn) topWorn.set(cell.worn, (topWorn.get(cell.worn) ?? 0) + 1);
     return {
       ...(members[0].kind === 2 ? { low: toCm(Math.min(...members.map((cell) => cell.low))) } : {}),
       ...(members[0].kind === 3 ? { platform: true } : {}),
@@ -225,22 +268,30 @@ export function measureBuilding(arch, sizeOf, id) {
       eaves: toCm(Math.min(...tops)),
       ridge: toCm(Math.max(...tops)),
       rects,
+      ...(wallWorn.has(wing) ? { wall: wallAt(look(wallWorn.get(wing))) } : {}),
+      ...(topWorn.size ? { top: roofAt(most(topWorn, 1)[0]) } : {}),
     };
   });
   const { doors, doorLook } = measureDoors(mesh, model, look);
-  const glass = [...worn]
-    .filter(([key]) => isExteriorWindow(...key.split('.').map(Number)))
-    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
+  const glass = [...worn].filter(([key]) => isGlass(key)).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
+  const panes = glass ? measurePanes(faces, (key) => key === glass[0]) : [];
+  // The roof pieces wear their own pictures, and their undersides the soffit's.
+  const pieces = measureRoofs(faces);
+  const soffit = pieces.length ? most(under, 1)[0] : undefined;
+  const roofPlan = pieces.map(({ outline, planes, key }) => ({ outline, planes, look: roofAt(look(key)) }));
   return {
     min: min.map(toMm),
     max: max.map(toMm),
     grid: [columns, rows],
-    walls: most(new Map([...wall].filter(([key]) => !isExteriorWindow(...key.split('.').map(Number)))), 2),
+    walls,
     ...(glass ? { glass: look(glass[0]) } : {}),
-    roofs: most(roof, 2),
+    ...(panes.length ? { panes } : {}),
+    roofs,
+    ...(soffit ? { soffit: roofAt(soffit) } : {}),
     looks: most(worn, 3),
     ...(doors.length ? { doors, doorLook } : {}),
     plan,
+    ...(roofPlan.length ? { roofPlan } : {}),
   };
 }
 

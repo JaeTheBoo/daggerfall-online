@@ -98,12 +98,14 @@ test('a building stands on its plan: solid to its eaves, open beneath its covere
     for (const wing of b.plan)
       for (const [c0, r0, c1, r1, stepTop] of wing.rects) {
         for (let row = r0; row < r1; row++) for (let column = c0; column < c1; column++) owned.add(row * b.grid[0] + column);
-        const centre = [(x(c0) + x(c1)) / 2, 0, (z(r0) + z(r1)) / 2];
+        // The middle square's middle: a wing's eaves are its squares' lowest top, and a valley may run on a square's edge.
+        const centre = [x(Math.floor((c0 + c1) / 2)) + stepX / 2, 0, z(Math.floor((r0 + r1) / 2)) + stepZ / 2];
         if (inWay(centre, stepTop ?? wing.eaves)) continue;
         const down = hit(m, [centre[0] + 1e-3, b.max[1] + 1, centre[2] + 2e-3], [0, -1, 0], b.max[1] - b.min[1] + 2);
         assert.ok(down !== null, `${id}: something over the wing's middle`);
         const top = b.max[1] + 1 - down;
-        assert.ok(top >= (stepTop ?? wing.eaves) - 0.02, `${id}: the wing's middle stands to its top (${top.toFixed(2)} for ${stepTop ?? wing.eaves})`);
+        // A measured roof's slope is one plane over faces a few centimetres from flat: a hand's grace under the eaves.
+        assert.ok(top >= (stepTop ?? wing.eaves) - 0.05, `${id}: the wing's middle stands to its top (${top.toFixed(2)} for ${stepTop ?? wing.eaves})`);
         if (wing.low !== undefined) {
           const up = hit(m, [centre[0] + 1e-3, b.min[1] + 0.05, centre[2] + 2e-3], [0, 1, 0], b.max[1] - b.min[1]);
           assert.ok(up !== null && b.min[1] + 0.05 + up >= wing.low - 0.02, `${id}: open beneath the covered way to its low (${up === null ? 'nothing over' : (b.min[1] + 0.05 + up).toFixed(2)} for ${wing.low}, rect ${[c0, r0, c1, r1]})`);
@@ -159,7 +161,7 @@ test('a building\'s way in is clear: nothing of it stands within two metres befo
   }
 });
 
-test('windows: a building with glass wears it on its walls, a storey apart, never over a door; one without wears none', () => {
+test('windows: a building with glass wears it on its walls where the classic\'s panes stood, never over a door; one without wears none', () => {
   let walls = 0;
   for (const id of ids) {
     const m = models.get(id), b = BUILDING_TABLE[id];

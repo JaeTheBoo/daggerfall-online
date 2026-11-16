@@ -1,14 +1,15 @@
 // @ts-check
 // THE BUILDING FORGE: Daggerfall Online's own town buildings, made in code, standing where each of Daggerfall's stood - under
 // its model id, so a block, a door, a sign and a quest read it as they read the classic one. A building keeps its plan
-// (buildingTable.js: where it stands on a 0.4 m grid, how high each wing rises) and its doors; its masses, roofs,
-// parapets and steps are built here from the plan alone, dressed in the pictures the classic building's walls and roofs
-// wore.
+// (buildingTable.js: where it stands on a 0.4 m grid, how high each wing rises), its roof plan and its doors; its
+// masses, roofs, parapets and steps are built here from them, dressed in the pictures the classic building's walls and
+// roofs wore.
 import { registerCustomModel, hasCustomModel } from '../customModels.js';
 import { BUILDING_TABLE } from './buildingTable.js';
 import { propParts, boxFrame } from '../props/propParts.js';
 import { withDoors } from '../props/propDoors.js';
 import { laneRandom } from '../dungeon/plan/seedLanes.js';
+import { roofPiecesOf, roofOver, bendsAlong, buildRoofPiece } from './buildingRoofs.js';
 
 /** How far a roof's eave runs past its wall (m), where the box leaves room. */
 export const EAVE_M = 0.3;
@@ -35,12 +36,14 @@ function chimney(add, look, block, rise, fit, random) {
   return true;
 }
 
+/** The most a measured roof's soffit may stand over a wing's top at its lowest and still be the wing's roof (m). */
+const ROOF_SEAT_M = 0.6;
 /** A flat roof's parapet: its height and its thickness (m). */
 export const PARAPET_M = [0.35, 0.2];
 /** The steepest a roof rises over its half-span. */
 const ROOF_PITCH = 0.9;
-/** A window: its side, a storey's height, its sill over the storey's floor and the clearance at a run's ends (m). */
-const WINDOW_M = [1.6, 3.2, 0.9, 0.5];
+/** How far a pane of glass stands clear of a door's edge (m). */
+const GLASS_CLEAR_M = 0.3;
 /** A chimney: the shortest roof that carries one (m), the share of those that do, its stack's side (m), and the most a
  *  building stands. */
 const CHIMNEY_M = [6, 0.6, 0.6, 2];
@@ -96,7 +99,7 @@ function exposed(low, high, other) {
  *  Under a covered mass beside it that starts above its top (a tower's crown) a side rises to meet that mass's
  *  underside, as the classic's wall does. Answers the runs laid, each { normal, fixed, from, to, low, high }, for the
  *  windows. */
-function sides(add, look, block, at, xAt, zAt) {
+function sides(add, look, block, at, xAt, zAt, lid = null) {
   const laid = [];
   const open = (other) =>
     exposed(block.base, other?.wing.low !== undefined && other.base > block.top ? other.base : block.top, other);
@@ -142,6 +145,12 @@ function sides(add, look, block, at, xAt, zAt) {
       if (next && JSON.stringify(next) === JSON.stringify(spans)) continue;
       for (const [low, high] of spans) {
         const [from, to] = [run.along(start), run.along(k)];
+        if (lid && Math.abs(high - block.top) < 1e-6) {
+          const stretches = underLid(add, look, run, from, to, low, lid);
+          const high = Math.max(low, ...stretches.flatMap((stretch) => [stretch.high0, stretch.high1]));
+          if (high > low) laid.push({ normal: run.normal, fixed: run.fixed, from, to, low, high, stretches });
+          continue;
+        }
         const corners = run.normal[0]
           ? [
               [run.fixed, low, from],
@@ -165,61 +174,95 @@ function sides(add, look, block, at, xAt, zAt) {
   return laid;
 }
 
-/** Windows along a wall's run, a storey apart, each its glass's whole picture laid once (WINDOW_M square) just off the
- *  wall, clear of the run's ends and of every door. */
-function windows(add, glass, run, base, doors) {
-  const [side, storey, sill, clear] = WINDOW_M;
-  const length = run.to - run.from;
-  const count = Math.floor((length - clear * 2 + storey - side) / storey);
-  if (count < 1) return;
-  const first = run.from + (length - (count - 1) * storey) / 2;
-  const off = run.fixed + (run.normal[0] + run.normal[2]) * 0.003;
-  for (let level = base + sill; level + side <= run.high - 0.3; level += storey) {
-    if (level < run.low) continue;
-    for (let k = 0; k < count; k++) {
-      const middle = first + k * storey;
-      const [left, right] = [middle - side / 2, middle + side / 2];
-      const point = (along, y) => (run.normal[0] ? [off, y, along] : [along, y, off]);
-      const corners = [point(left, level), point(right, level), point(right, level + side), point(left, level + side)];
-      if (doors.some((door) => near(door, corners))) continue;
-      // Upright and unmirrored as one faces the wall: its left is the run's start on a wall facing -x or +z.
-      const flip = run.normal[2] < 0 || run.normal[0] > 0;
-      add.quadUv(
-        glass,
-        corners,
-        run.normal,
-        flip
-          ? [
-              [1, 1],
-              [0, 1],
-              [0, 0],
-              [1, 0],
-            ]
-          : [
-              [0, 1],
-              [1, 1],
-              [1, 0],
-              [0, 0],
-            ],
-      );
-    }
+/** A wall's top span under a roof (`lid`: the pieces over it and the height it rises to at a point in plan): laid
+ *  between each bend of the roofs over its line, from `low` up to the roof's soffit, a stretch the roof dips under
+ *  `low` left out. Answers the lowest the wall's top stands, for the windows. */
+function underLid(add, look, run, from, to, low, lid) {
+  const point = (along) => (run.normal[0] ? [run.fixed, along] : [along, run.fixed]);
+  const corner = (along, y) => (run.normal[0] ? [run.fixed, y, along] : [along, y, run.fixed]);
+  const bends = bendsAlong(lid.pieces, point, from, to);
+  // The roof runs straight between two bends: read it a hair in from each; a stretch carrying on the one before it
+  // in line joins it.
+  const stretches = [];
+  for (let k = 0; k + 1 < bends.length; k++) {
+    const [start, end] = [bends[k], bends[k + 1]];
+    if (end - start < 1e-3) continue;
+    const [high0, high1] = [lid.height(...point(start + 1e-4)), lid.height(...point(end - 1e-4))];
+    const slope = (high1 - high0) / (end - start);
+    const stretch = { start, end, high0, high1, slope };
+    const last = stretches[stretches.length - 1];
+    if (
+      last &&
+      Math.abs(last.end - start) < 1e-3 &&
+      Math.abs(last.high1 - stretch.high0) < 1e-3 &&
+      Math.abs(last.slope - slope) < 1e-4
+    )
+      Object.assign(last, { end, high1: stretch.high1 });
+    else stretches.push(stretch);
+  }
+  for (const { start, end, high0, high1 } of stretches)
+    upright(add, look, corner, run.normal, [start, end], low, [high0, high1]);
+  return stretches;
+}
+
+/** An upright stretch of wall or glass from `low` up to a top running straight from high0 to high1 along [start, end]
+ *  (`corner(along, y)` its point): a quad, a triangle where the top dips under `low`, or nothing. */
+function upright(add, look, corner, normal, [start, end], low, [high0, high1]) {
+  if (high0 <= low + 0.01 && high1 <= low + 0.01) return;
+  if (high0 > low + 0.01 && high1 > low + 0.01)
+    add.quad(look, [corner(start, low), corner(end, low), corner(end, high1), corner(start, high0)], normal);
+  else {
+    const cross = start + ((low - high0) / (high1 - high0)) * (end - start);
+    if (high0 > low) add.tri(look, [corner(start, low), corner(cross, low), corner(start, high0)], normal);
+    else add.tri(look, [corner(cross, low), corner(end, low), corner(end, high1)], normal);
   }
 }
 
-/** Whether a window's corners come within a hand of a door's square. */
-function near(door, corners) {
-  const doorX = [door.a[0], door.b[0], door.c[0]],
-    doorY = [door.a[1], door.b[1], door.c[1]],
-    doorZ = [door.a[2], door.b[2], door.c[2]];
-  const span = (values, pick) => [
-    Math.min(...values) - 0.3,
-    Math.max(...values) + 0.3,
-    Math.min(...corners.map(pick)),
-    Math.max(...corners.map(pick)),
-  ];
-  return [span(doorX, (point) => point[0]), span(doorY, (point) => point[1]), span(doorZ, (point) => point[2])].every(
-    ([lo, hi, from, to]) => from <= hi && to >= lo,
-  );
+/** The glass panes on a wall's run: each pane on the run's plane laid over its share of the run, just off the wall, its
+ *  picture at the wall's own scale (a window a tile), cut clear of every door by GLASS_CLEAR_M. */
+function panesOn(add, glass, run, panes, doors) {
+  const side = run.normal[0] ? (run.normal[0] > 0 ? 1 : 0) : run.normal[2] > 0 ? 3 : 2;
+  const axis = run.normal[0] ? 0 : 2,
+    across = axis ? 0 : 2;
+  const off = run.fixed + (run.normal[0] + run.normal[2]) * 0.003;
+  for (const [paneSide, plane, paneFrom, paneLow, paneTo, paneHigh] of panes) {
+    if (paneSide !== side || Math.abs(plane - run.fixed) > 0.05) continue;
+    const [low, high] = [Math.max(paneLow, run.low), Math.min(paneHigh, run.high)];
+    if (high - low < 0.05) continue;
+    let spans = [[Math.max(paneFrom, run.from), Math.min(paneTo, run.to)]].filter(([from, to]) => to - from > 0.05);
+    for (const door of doors) {
+      const points = [door.a, door.b, door.c];
+      const range = (pick) => [
+        Math.min(...points.map((point) => point[pick])) - GLASS_CLEAR_M,
+        Math.max(...points.map((point) => point[pick])) + GLASS_CLEAR_M,
+      ];
+      const [[planeLow, planeHigh], [doorLow, doorHigh], [cutFrom, cutTo]] = [range(axis), range(1), range(across)];
+      if (run.fixed < planeLow || run.fixed > planeHigh || doorHigh < low || doorLow > high) continue;
+      spans = spans.flatMap(([from, to]) =>
+        [
+          [from, Math.min(to, cutFrom)],
+          [Math.max(from, cutTo), to],
+        ].filter(([start, end]) => end - start > 0.05),
+      );
+    }
+    // Under a roof the glass runs up to the wall's top, cut where the top crosses the pane's own.
+    const corner = (along, y) => (axis ? [along, y, off] : [off, y, along]);
+    const stretches = run.stretches ?? [{ start: run.from, end: run.to, high0: run.high, high1: run.high }];
+    for (const [from, to] of spans)
+      for (const { start, end, high0, high1 } of stretches) {
+        const [left, right] = [Math.max(from, start), Math.min(to, end)];
+        if (right - left < 0.05) continue;
+        const topAt = (along) => high0 + ((high1 - high0) * (along - start)) / (end - start || 1);
+        const cuts = [left, right];
+        if ((topAt(left) - high) * (topAt(right) - high) < 0)
+          cuts.splice(1, 0, left + ((high - topAt(left)) / (topAt(right) - topAt(left))) * (right - left));
+        for (let k = 0; k + 1 < cuts.length; k++)
+          upright(add, glass, corner, run.normal, [cuts[k], cuts[k + 1]], low, [
+            Math.min(high, topAt(cuts[k])),
+            Math.min(high, topAt(cuts[k + 1])),
+          ]);
+      }
+  }
 }
 
 /** A hipped roof over x0..x1 by z0..z1 from `eaves` up `rise`: its ridge along the longer side, its four slopes; over a
@@ -257,14 +300,57 @@ function hip(add, look, [x0, x1], [z0, z1], eaves, rise) {
   }
 }
 
+/** The highest a mass's roof stands (m): its wing's ridge, carried to the mass's own step, and an eave's grace. A roof
+ *  over it higher still is another wing's (a tower's over a courtyard). */
+const ceilingOf = (block) => block.top + block.wing.ridge - block.wing.eaves + ROOF_SEAT_M;
+
+/** The masses the measured roofs sit on: `whole`, those a roof stands over at each square's middle and corners, and
+ *  `part`, those it stands over in part. A roof sits on a wing whose top its soffit comes within ROOF_SEAT_M of
+ *  somewhere - an overhang high over a terrace is not the terrace's roof. */
+function roofedBy(masses, pieces, xAt, zAt) {
+  const lowest = new Map(),
+    covered = new Map();
+  for (const block of masses) {
+    let held = 0,
+      count = 0;
+    for (let row = block.row0; row < block.row1; row++)
+      for (let column = block.column0; column < block.column1; column++)
+        for (const [x, z] of [
+          [0.5, 0.5],
+          [0.2, 0.2],
+          [0.8, 0.2],
+          [0.2, 0.8],
+          [0.8, 0.8],
+        ]) {
+          const soffit = roofOver(
+            pieces,
+            xAt(column) + (xAt(column + 1) - xAt(column)) * x,
+            zAt(row) + (zAt(row + 1) - zAt(row)) * z,
+            block.top,
+            ceilingOf(block),
+          );
+          count++;
+          if (soffit === null) continue;
+          held++;
+          lowest.set(block.index, Math.min(lowest.get(block.index) ?? Infinity, soffit - block.top));
+        }
+    covered.set(block, held === count ? 'whole' : held ? 'part' : null);
+  }
+  const seated = (block) => lowest.get(block.index) <= ROOF_SEAT_M;
+  return {
+    whole: new Set(masses.filter((block) => covered.get(block) === 'whole' && seated(block))),
+    part: new Set(masses.filter((block) => covered.get(block) === 'part' && seated(block))),
+  };
+}
+
 /** Each model buildingModel built with its doors, to its id: withoutDoors builds it again with none. */
 const BUILT = new WeakMap();
 
 /**
  * THE BUILDING'S MODEL (renderer.createMesh's shape, and the collider's): its plan's masses, each side that stands in
- * the open walled, its pitched wings roofed - hipped or gabled by its own seed, the eaves out over the open where the
- * box allows, a soffit under them - its flat ones walled with a parapet, its doors kept (or, with `doors` false, none:
- * its faces whole, no door's picture or frame laid). Null for an id the Building Forge does not stand. Pure.
+ * the open walled, its roof plan's pieces built and the masses under them risen to meet them; a pitched wing no piece
+ * covers roofed by its own seed, a flat one walled with a parapet; its doors kept (or, with `doors` false, none: its
+ * faces whole, no door's picture or frame laid). Null for an id the Building Forge does not stand. Pure.
  * @param {number} id @param {{ doors?: boolean }} [options]
  */
 export function buildingModel(id, { doors = true } = {}) {
@@ -278,20 +364,37 @@ export function buildingModel(id, { doors = true } = {}) {
   const { masses, at, xAt, zAt } = planOf(measure);
   const random = laneRandom((id * 2246822519) >>> 0);
   const gabled = random.next() < 0.5;
+  const pieces = roofPiecesOf(measure);
+  const under = measure.soffit === undefined ? trim : measure.roofs[measure.soffit];
+  const roofedMasses = roofedBy(masses, pieces, xAt, zAt);
   let stacks = 0;
   for (const block of masses) {
     const { wing } = block;
     const span = Math.min(block.x1 - block.x0, block.z1 - block.z0);
+    // A wing a measured roof covers whole rises to it: its walls meet the roof's soffit and the roof is its top.
+    // A mass a roof covers in part is walled up to it where it stands and topped level where it does not.
+    const roofed = roofedMasses.whole.has(block),
+      partly = roofedMasses.part.has(block);
+    const lid =
+      roofed || partly
+        ? {
+            pieces,
+            height: (x, z) => Math.min(fit.y1, roofOver(pieces, x, z, block.top, ceilingOf(block)) ?? block.top),
+          }
+        : null;
     const pitched =
+      !partly &&
       !wing.steps &&
       !wing.platform &&
       wing.ridge - wing.eaves > 0.5 &&
       span >= 1.2 &&
       fit.y1 - block.top > 0.3 &&
       !terrace(block, measure.doors ?? []);
-    const runs = sides(parts, block.top - block.base < 1.2 ? trim : wall, block, at, xAt, zAt);
-    if (measure.glass && !wing.steps && !wing.platform && wing.low === undefined && block.top - block.base >= 2.6)
-      for (const run of runs) windows(parts, measure.glass, run, block.base, measure.doors ?? []);
+    // Its walls in the picture its wing's walls wore, its top in its own; a wing unmeasured as the building's.
+    const wingWall = wing.wall === undefined ? (block.top - block.base < 1.2 ? trim : wall) : measure.walls[wing.wall];
+    const runs = sides(parts, wingWall, block, at, xAt, zAt, lid);
+    if (measure.glass && measure.panes)
+      for (const run of runs) panesOn(parts, measure.glass, run, measure.panes, measure.doors ?? []);
     if (wing.low !== undefined)
       parts.box(
         trim,
@@ -300,15 +403,16 @@ export function buildingModel(id, { doors = true } = {}) {
         [block.z0, block.z1],
         ['top', '-x', '+x', '-z', '+z'],
       );
+    if (roofed) continue;
     if (!pitched) {
       parts.box(
-        wing.steps || wing.platform ? trim : roof,
+        wing.top !== undefined ? measure.roofs[wing.top] : wing.steps || wing.platform ? trim : roof,
         [block.x0, block.x1],
         [block.top - 0.001, block.top],
         [block.z0, block.z1],
         ['bottom', '-x', '+x', '-z', '+z'],
       );
-      if (!wing.steps && !wing.platform && block.top - fit.y0 > 2.5 && span >= 1.2)
+      if (!partly && !wing.steps && !wing.platform && block.top - fit.y0 > 2.5 && span >= 1.2)
         parapet(parts, trim, block, at, fit);
       continue;
     }
@@ -362,6 +466,7 @@ export function buildingModel(id, { doors = true } = {}) {
           normal,
         );
   }
+  for (const piece of pieces) buildRoofPiece(parts, piece, under, pieces);
   if (!doors) return { ...parts.model(), doors: [] };
   const model = withDoors(parts.model(), measure, fit, trim);
   BUILT.set(model, id);
