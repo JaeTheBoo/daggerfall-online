@@ -39,16 +39,16 @@ const src = (rel) => readFileSync(join(root, rel), 'utf8');
 
 const stubTex = { getFrameCount: () => 1, getSize: () => ({ width: 1, height: 1 }), getScale: () => ({ width: 0, height: 0 }) };
 
-/** The pool with every seam stubbed and a spawn chain that THROWS, so
- *  "did the gate let this through" is observable with no ARENA2
- *  (AUDIT 62 F13's technique). */
+/** The pool with every seam stubbed and a spawn chain that THROWS at
+ *  the watchman's texture load, so "did the gate let this through" is
+ *  observable (AUDIT 62 F13's technique). */
 function pool(playerEntity) {
   const freed = { n: 0 };
   const g = createCityGuards({
     renderer: { createBillboardBatch: () => ({}), destroyBillboardBatch: () => { freed.n++; }, textures: new Map() },
     collider: { heightAt: () => 0, raycast: () => Infinity, raycastHit: () => ({ dist: Infinity, normal: null }), sphereOverlaps: () => false },
-    fetchBytes: async () => { throw new Error('SPAWNED'); },
-    getTexture: async () => stubTex,
+    fetchBytes: async () => { throw new Error('no file is read'); },
+    getTexture: async () => { throw new Error('SPAWNED'); },
     uploadRecordFrame: () => {}, currentMinute: () => 0,
     playerEntity, audio: null, onPlayerHurt: () => {}, rand: () => 0.9,
   });

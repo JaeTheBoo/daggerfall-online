@@ -287,8 +287,8 @@ function guardRig(flags) {
       // D9: the ring fallback places through FoeSpawner.PlaceFoeFreely,
       // which asks the collider for a ray HIT and an overlap test
       raycastHit: () => ({ dist: Infinity, normal: null }), sphereOverlaps: () => false },
-    fetchBytes: async () => { throw new Error('SPAWNED'); },
-    getTexture: async () => ({ getFrameCount: () => 1, getSize: () => ({ width: 1, height: 1 }), getScale: () => ({ width: 0, height: 0 }) }),
+    fetchBytes: async () => { throw new Error('no file is read'); },
+    getTexture: async () => { throw new Error('SPAWNED'); },   // the spawn chain's first seam: the career is the table's
     uploadRecordFrame: () => {},
     currentMinute: () => 0,
     playerEntity: { level: 1, reflexes: 2, skills: 30, stats: { strength: 50, agility: 50, luck: 50 } },
