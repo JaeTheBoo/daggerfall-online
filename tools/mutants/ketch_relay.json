@@ -20,7 +20,7 @@
   {
     "name": "KTX-the-ship-untold",
     "file": "server/src/index.js",
-    "old": "    if (!this._send(ws, JSON.stringify({ t: 'kt', ...voyageStateOf(V, now) }))) return false;",
+    "old": "    if (!this._send(ws, JSON.stringify({ t: 'kt', ...voyageStateOf(V, now), ...gateBlowsSaid(this) }))) return false;",
     "new": "    if (!this._send(ws, JSON.stringify({ t: 'kt', k: 'no', m: 0, n: voyageStateOf(V, now).n }))) return false;",
     "tests": [
       "test/net/ketch/ketch_relay.test.js"

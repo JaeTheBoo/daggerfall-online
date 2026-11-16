@@ -434,7 +434,7 @@ import { egHubGate, EG_HUB_KINDS } from './relay.js';   // AUDIT EG IV (lane3 #5
 import { creditBlow, targetLevelOf } from './refereeCredit.js';   // the skill uses a blow the referees believed earns its striker
 import { creditCast, creditDodge, creditBossBlow, BLOW_KINDS } from './refereeCredit.js';   // and a cast's, a dodge's and a backstab's, in the rooms no game server seats
 import { backTurned } from '../../src/net/refereeUses.js';
-import { gateBlowAsked, bossCountsTold, gateBlowsSaid, sdBlowAsked } from './bossFights.js';   // BOSS_BLOWS: the big fights' blows rolled by the game server
+import { gateBlowAsked, bossCountsTold, gateBlowsSaid, sdBlowAsked, ktBlowAsked } from './bossFights.js';   // BOSS_BLOWS: the big fights' blows rolled by the game server
 import { gsKinDoor, pupilNearInternal } from './gsKin.js';   // the game server's ask about its seats' partners, and a home's about its pupil's
 import { PUPIL_NEAR_PATH } from './pupilNear.js';
 import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journeyRide.js';
@@ -10201,7 +10201,7 @@ export class Room {
    *  when its socket is gone. */
   async _ktWelcome(ws, sub, key, now) {
     const V = await this._ktOf(key);
-    if (!this._send(ws, JSON.stringify({ t: 'kt', ...voyageStateOf(V, now) }))) return false;
+    if (!this._send(ws, JSON.stringify({ t: 'kt', ...voyageStateOf(V, now), ...gateBlowsSaid(this) }))) return false;   // and who rolls my blows aboard (ketchBlows.js)
     const r = sub ? V.rc?.[sub] : null;
     return !r || this._send(ws, JSON.stringify({ t: 'kt', k: 'rcpt', r }));
   }
@@ -10231,7 +10231,7 @@ export class Room {
     // (RETIRED-BLOW): and a pose older than KT_POSE_FRESH_MS speaks for no body, as in the census (_ktBodies) - the Hour's law
     const pose = a.pose && now - (a.pAt ?? a.since ?? 0) <= KT_POSE_FRESH_MS ? this._ktPoseOf(a.pose) : null;
     if (pose && bodyOut(p, line.enforce)) pose.dead = true;
-    const out = voyageWord(V, a.sub, w, pose, now, rand01);
+    const out = voyageWord(V, a.sub, await ktBlowAsked(this, V, a, w, pose, now), pose, Date.now(), rand01);   // BOSS_BLOWS: a blow's number the game server's where it rolls, landed on its answer (ketchBlows.js)
     for (const r of out) if (r.k === 'rez' && V.players[r.s]) { bodyLife(V.players[r.s], now, line.body); V.players[r.s].rzAt = now; }   // AUDIT WORLD-EVENTS L1-4: the raised, a new life on the count (AUDIT KETCH II L1-5: and its dying pose before it forgotten)
     if (w.k === 'in') this._trailSeed(ws, a, now);
     this._ktFan(out);

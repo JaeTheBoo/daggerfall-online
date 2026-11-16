@@ -275,8 +275,8 @@
   {
     "name": "RAID-sd-heart-unnumbered",
     "file": "src/net/bossBlowLaw.js",
-    "old": "  if (t.k === 'e' || t.k === 'h') return intIn(t.m, 0, 63) ? { k: t.k, b: t.b, m: t.m } : null;",
-    "new": "  if (t.k === 'e') return intIn(t.m, 0, 63) ? { k: t.k, b: t.b, m: t.m } : null;",
+    "old": "  if (t.k === 'e' || t.k === 'h' || t.k === 'f' || t.k === 'k') return intIn(t.m, 0, 63) ? { k: t.k, b: t.b, m: t.m } : null;",
+    "new": "  if (t.k === 'e' || t.k === 'f' || t.k === 'k') return intIn(t.m, 0, 63) ? { k: t.k, b: t.b, m: t.m } : null;",
     "tests": ["test/server/bossblows_sd.test.js"]
   },
   {
@@ -338,8 +338,8 @@
   {
     "name": "RAID-dragon-count-untold",
     "file": "server/src/bossFights.js",
-    "old": "const TOLD = Object.freeze({ gate: gateBodiesTold, sd: sdBodiesTold, dragon: dragonBodiesTold });",
-    "new": "const TOLD = Object.freeze({ gate: gateBodiesTold, sd: sdBodiesTold });",
+    "old": "sd: sdBodiesTold, dragon: dragonBodiesTold, kt:",
+    "new": "sd: sdBodiesTold, kt:",
     "tests": ["test/server/bossblows_dragon.test.js"]
   },
   {
@@ -411,5 +411,124 @@
     "old": "  if (!ENEMY_BASICS[DWARVEN_DRAGON_ID]) registerEnemyRows([[DWARVEN_DRAGON_ID, JSON.parse(JSON.stringify(DWARVEN_DRAGON_ROW))]]);",
     "new": "  void registerEnemyRows;",
     "tests": ["test/server/bossblows_dragon.test.js"]
+  },
+  {
+    "name": "RAID-kt-never-asked",
+    "file": "server/src/ketchBlows.js",
+    "old": "  if (mode === 'page') return page;",
+    "new": "  if (mode !== 'nothing') return page;",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-answer-unlanded",
+    "file": "server/src/ketchBlows.js",
+    "old": "  return room._kt === V && d > 0 ? { ...w, d } : null;",
+    "new": "  return room._kt === V && d > 0 ? w : null;",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-body-construct",
+    "file": "server/src/ketchBlows.js",
+    "old": "  return B ? { k: 'k', b: 'kt', m: B.k } : null;",
+    "new": "  return B ? { k: 'k', b: 'kt', m: 0 } : null;",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-body-fork",
+    "file": "server/src/ketchBlows.js",
+    "old": "{ k: 'f', b: 'kt', m: w.o - KW_FORK_ID0 }",
+    "new": "{ k: 'w', b: 'kt' }",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-count-untold",
+    "file": "server/src/bossFights.js",
+    "old": "dragon: dragonBodiesTold, kt: ktBodiesTold });",
+    "new": "dragon: dragonBodiesTold });",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-bb-unsaid",
+    "file": "server/src/index.js",
+    "old": "...voyageStateOf(V, now), ...gateBlowsSaid(this) }",
+    "new": "...voyageStateOf(V, now) }",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-word-unasked",
+    "file": "server/src/index.js",
+    "old": "voyageWord(V, a.sub, await ktBlowAsked(this, V, a, w, pose, now), pose,",
+    "new": "voyageWord(V, a.sub, w, pose,",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-wire-miss-refused",
+    "file": "src/net/wire.js",
+    "old": "!intIn(m.q, 0, GATE_SEQ_MAX) || !finite(m.d) || m.d < 0 || m.d > GATE_DMG_WIRE_MAX) return null;",
+    "new": "!intIn(m.q, 0, GATE_SEQ_MAX) || !finite(m.d) || m.d <= 0 || m.d > GATE_DMG_WIRE_MAX) return null;",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-wire-terms-dropped",
+    "file": "src/net/wire.js",
+    "old": "return { k: 'hit', o: m.o, q: m.q, d: m.d, r: m.r, ...named };",
+    "new": "return { k: 'hit', o: m.o, q: m.q, d: m.d, r: m.r };",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-bb-unwired",
+    "file": "src/net/wire.js",
+    "old": "        ...(m.bb === 1 ? { bb: 1 } : {}),   // the welcome's: who rolls my blows aboard",
+    "new": "",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-link-unserved",
+    "file": "src/net/ketch/ketchLink.js",
+    "old": "      if (w.k === 'st' && w.bb === 1) served = true;",
+    "new": "      if (false) served = true;",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-page-terms-unsent",
+    "file": "src/scenes/ketch/ketchFight.js",
+    "old": "return !!sendHit({ o: KW_ID, d: dmg, r, q: blowQ(KW_ID), ...terms });",
+    "new": "return !!sendHit({ o: KW_ID, d: dmg, r, q: blowQ(KW_ID) });",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-page-miss-kept",
+    "file": "src/scenes/ketch/ketchFight.js",
+    "old": "      const ws = link.state()?.ws, t = now(), dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg, how);",
+    "new": "      const ws = link.state()?.ws, t = now(), dmg = Math.max(0, Math.round(d)), terms = dmg >= 1 ? {} : null;",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-warden-stand-in",
+    "file": "game-server/src/bossBlows.js",
+    "old": "t.k === 'w' ? KT_STAND_INS.warden.name : ",
+    "new": "",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-fork-look",
+    "file": "game-server/src/bossBlows.js",
+    "old": ": t.k === 'w' || t.k === 'f' ? { mobile: KT_STAND_INS.warden.mobile } :",
+    "new": ": t.k === 'w' ? { mobile: KT_STAND_INS.warden.mobile } :",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-construct-stand-in",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  else if (t.k === 'k') e = hostStandIn(KT_STAND_INS.kinds[t.m] ?? KT_STAND_INS.kinds[0], t.m);",
+    "new": "  else if (t.k === 'k') e = hostStandIn(KT_STAND_INS.kinds[0], t.m);",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-body-unnumbered",
+    "file": "src/net/bossBlowLaw.js",
+    "old": "  if (t.k === 'e' || t.k === 'h' || t.k === 'f' || t.k === 'k') return intIn(t.m, 0, 63)",
+    "new": "  if (t.k === 'e' || t.k === 'h') return intIn(t.m, 0, 63)",
+    "tests": ["test/server/bossblows_ketch.test.js"]
   }
 ]

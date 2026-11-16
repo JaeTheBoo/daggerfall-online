@@ -7692,8 +7692,10 @@ export function validKetchIn(m) {
   if (m.k === 'bank') return intIn(m.s, 0, KT_CELL_SPOT_MAX) ? { k: 'bank', s: m.s } : null;
   if (m.k === 'spent') return intIn(m.n, 0, KT_VOYAGE_N_MAX) ? { k: 'spent', n: m.n } : null;
   if (m.k === 'rz') return typeof m.to === 'string' && ID_RE.test(m.to) ? { k: 'rz', to: m.to } : null;   // AUDIT WORLD-EVENTS L1-4: the crewmate raised, by account
-  if (!intIn(m.o, 1, KT_BODY_ID_MAX) || !intIn(m.q, 0, GATE_SEQ_MAX) || !finite(m.d) || m.d <= 0 || m.d > GATE_DMG_WIRE_MAX || (m.r !== 0 && m.r !== 1 && m.r !== 2)) return null;
-  return { k: 'hit', o: m.o, q: m.q, d: m.d, r: m.r };
+  // a blow that reached a body for nothing is told where the game server rolls, with its terms (bossBlowLaw.js)
+  const named = m.r === 0 || m.r === 1 || m.r === 2 ? readBossTerms(m, m.r) : null;
+  if (!named || !intIn(m.o, 1, KT_BODY_ID_MAX) || !intIn(m.q, 0, GATE_SEQ_MAX) || !finite(m.d) || m.d < 0 || m.d > GATE_DMG_WIRE_MAX) return null;
+  return { k: 'hit', o: m.o, q: m.q, d: m.d, r: m.r, ...named };
 }
 const ktXZ = (v) => finite(v) && Math.abs(v) <= KT_XZ_MAX;
 const ktMs = (v) => Number.isSafeInteger(v) && v >= 0;
@@ -7772,6 +7774,7 @@ export function validKetchOut(m) {
         k: 'st', n: m.n, sg: m.sg, sga: m.sga, cr: m.cr.map((c) => [c[0], name(c[1])]), bd, mv, bl, wv: intIn(m.wv, 0, KT_WATCH_WAVES) ? m.wv : 0, cl,
         br: m.br && ktMs(m.br.at) ? { at: m.br.at, by: name(m.br.by) } : null, ws,
         fell: m.fell && ktMs(m.fell.at) ? { at: m.fell.at, top: Array.isArray(m.fell.top) ? m.fell.top.filter((x) => typeof x === 'string').slice(0, 3).map(sanitizeName) : [], n: intIn(m.fell.n, 0, KT_CREW_WIRE_MAX) ? m.fell.n : 0 } : null,
+        ...(m.bb === 1 ? { bb: 1 } : {}),   // the welcome's: who rolls my blows aboard
       };
     }
     default: return null;

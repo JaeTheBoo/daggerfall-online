@@ -2485,6 +2485,16 @@ the cap and the purse. A landed blow earns its use as before. The answer to a fi
 link keeps it for that watch, and the page sends a miss, a swing's terms and a named spell or round. The body
 count goes to the game server's after each beat, and a death there is the fighter's.
 
+### The Sky Ketch
+
+The Ketch is the fourth fight on the setting (`server/src/ketchBlows.js`), one door a voyage (`kt:<room>`). A blow on
+the Tonal Warden (`w`), one of her forks (`f`, by its number) or a construct (`k`, by its kind) is asked before the
+voyage's law hears it. The game server rolls it on the stand-in the page makes (`KT_STAND_INS` in `bossBlows.js`,
+pinned to `src/scenes/ketch/ketchFight.js`): the Warden with the traits her page gives her, an unarmoured fork, each
+construct's look. The answer then goes through the voyage's own law as the page's number did: the pace, the purse,
+the ward, the reach and the bridge. The ship's welcome says `bb`, and the page sends a miss, a swing's terms and a
+named spell or round to all three. The crew's body counts go to the game server's after each beat.
+
 ## Measuring the feel
 
 `?perf=combat` measures what this player feels of a fight and shows it in a small panel at the top left. Reading
