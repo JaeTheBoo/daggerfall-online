@@ -5,6 +5,7 @@
 // panels, dressed in their pictures [archive, record, width, height].
 import { PROP_WOOD, clampTo, lengthwise, assemble, face } from './propParts.js';
 import { FURNITURE } from '../interior/fabricInteriorKit.js';
+import { radialSolid } from './propRadial.js';
 
 /** The first of `looks` that is no plain plank (TEXTURE.067) and no swatch (TEXTURE.000): a shelf's goods, a sign's
  *  face - else the first. */
@@ -204,7 +205,9 @@ export const INDOOR_FAMILIES = {
     assemble(add, looks, measure.parts);
   },
   boat(add, fit, looks, measure) {
-    assemble(add, looks, measure.parts);
+    // Its hull as its reach round its middle, drawn in to its bow and down to its keel, its deck closed over.
+    if (measure.radial) radialSolid(add, looks, measure.radial);
+    else assemble(add, looks, measure.parts);
   },
   hut(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);

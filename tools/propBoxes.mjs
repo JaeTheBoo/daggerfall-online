@@ -700,8 +700,11 @@ export function measureProp(arch, sizeOf, id) {
   const wears = BOXED.has(PROP_ROLES[id]) ? wearsOf(tris, worn, (key) => look(key)[2]) : null;
   // A ruin's wall that bends as it runs stands as its bend, not as parts.
   const bend = PROP_ROLES[id] === 'ruin' ? measureBend(tris, min, worn) : null;
-  // A great tree spreads round its trunk: its roots slope out as its reach along each bearing.
-  const radial = PROP_ROLES[id] === 'greatTree' ? radialWear(measureRadial(tris, min, max), tris, worn) : null;
+  // A great tree spreads round its trunk: its roots slope out as its reach along each bearing. A boat's hull spreads
+  // round its middle as well, drawn in to its bow and down to its keel.
+  const radial = RADIAL.has(PROP_ROLES[id])
+    ? radialWear(measureRadial(tris, min, max, PROP_ROLES[id] === 'boat'), tris, worn)
+    : null;
   const parts =
     !bend && !radial && PARTED.has(PROP_ROLES[id])
       ? partsOf(tris, min, max, worn, WALLED[PROP_ROLES[id]] ?? 0, model.doors?.length ?? 0)
@@ -754,8 +757,27 @@ function radialWear(radial, tris, keys) {
     if (!keys.includes(top)) keys.push(top);
     return keys.indexOf(top);
   };
+  // A hull wears the faces its outline met round its sides, and its top the faces lying flat highest over it, its
+  // deck's cover whichever way it looks.
+  if (radial.stretch) {
+    const outer = new Set(radial.outer);
+    const flat = (tri) => Math.abs(tri.n[1]) >= 0.9;
+    const highest = Math.max(...tris.filter(flat).map((tri) => tri.points[0][1]));
+    return {
+      ...radial,
+      wear: [
+        best((tri) => outer.has(tri) && !flat(tri)),
+        best((tri) => flat(tri) && tri.points[0][1] >= highest - TOP_M),
+      ],
+    };
+  }
   return { ...radial, wear: [best((tri) => tri.n[1] < 0.9), best((tri) => tri.n[1] >= 0.9)] };
 }
+
+/** The families measured as their radii round their middle. */
+const RADIAL = new Set(['greatTree', 'boat']);
+/** A hull's top is the faces lying flat within this (m) of its highest. */
+const TOP_M = 0.3;
 
 /** Every piece's measure, by id. */
 export function measurePropTable(arena2) {

@@ -16,14 +16,17 @@ function face(add, look, corners) {
   if (area > 1e-6) add.tri(look, corners);
 }
 
-/** A radial solid built with `add` (propParts' builder), in `looks` by its `wear` [sides, top]. */
-export function radialSolid(add, looks, { centre, levels, wear }) {
+/** A radial solid built with `add` (propParts' builder), in `looks` by its `wear` [sides, top]; its bearings drawn
+ *  out by its `stretch` ([x, z]) where it has one (a hull's, along its length). */
+export function radialSolid(add, looks, { centre, levels, wear, stretch = [1, 1] }) {
   const [side, top] = wear.map((k) => looks[k]);
   const bearings = levels[0].length - 1;
   const ring = (level) =>
     level.slice(1).map((radius, k) => {
       const turn = (k / bearings) * Math.PI * 2;
-      return [centre[0] + Math.cos(turn) * radius, level[0], centre[1] + Math.sin(turn) * radius];
+      const way = [Math.cos(turn) * stretch[0], Math.sin(turn) * stretch[1]];
+      const length = Math.hypot(way[0], way[1]);
+      return [centre[0] + (way[0] / length) * radius, level[0], centre[1] + (way[1] / length) * radius];
     });
   const rings = levels.map(ring);
   for (let j = 0; j + 1 < rings.length; j++)

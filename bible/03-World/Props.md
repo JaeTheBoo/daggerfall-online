@@ -28,6 +28,9 @@ the same parts. Its geometry is its own, built in code from measures. It stands 
   its reach along each of 24 bearings, at the fewest levels (up to six) that keep the rest within 0.1 m on their
   mean. `propRadial.js` joins each ring of points to the next and closes the top, so its roots slope out from the
   trunk as wide wedges.
+- A boat has radii too, its bearings drawn out along its length so they fall evenly round its hull. Its hull narrows
+  to its bow and down to its keel. It wears the picture its outline meets round its sides, and its deck's cover on
+  top.
 - `propParts.js` `loft` stacks a solid along an outline. Each level is a square or an octagon, its corners drawn or cut a
   little off the measure, so no corner of it is a corner of the classic's. A run's broad faces wear their picture once
   over the face where its narrow faces wear another: a sign's board, an inscription, a cupboard's front.
