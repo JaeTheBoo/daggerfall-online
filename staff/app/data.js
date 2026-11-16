@@ -2,7 +2,7 @@
 // answers that stand in when the page is asked for them. The gate is the service's; this only reacts to it.
 import { sessionOf, serviceOf, localServiceOf, isLocalHost, ask, SERVICE_KEY } from './session.js';
 import { mockAnswer } from './mock.js';
-import { seriesKeysQuery } from './model.js';
+import { seriesKeysQueries } from './model.js';
 
 /** The most events one read asks for, and the most reads one loading makes of them. */
 export const EVENTS_A_READ = 500;
@@ -89,11 +89,22 @@ export async function loadEvents(data, { from, to, c = null, r = null }) {
   return { ok: true, ev, more };
 }
 
+/**
+ * The counters of a window, read a few families at a time and joined. A read the service refuses costs its own
+ * families' graphs and no other's; with every read refused, the first refusal is the answer.
+ */
+export async function loadSeries(data, win) {
+  const reads = await Promise.all(seriesKeysQueries().map((keys) => data.get('/v1/metrics/series', { from: win.from, to: win.to, step: win.step, keys })));
+  const good = reads.filter((r) => r.ok);
+  if (!good.length) return reads[0];
+  return { ...good[0], data: { ...good[0].data, keys: Object.assign({}, ...good.map((r) => r.data?.keys ?? {})) }, short: good.length < reads.length };
+}
+
 /** Everything the Metrics tab shows for a window: the head, the counters, the rooms and the events. */
 export async function loadWindow(data, win, filter = {}) {
   const [now, series, rooms, events] = await Promise.all([
     data.get('/v1/metrics/now'),
-    data.get('/v1/metrics/series', { from: win.from, to: win.to, step: win.step, keys: seriesKeysQuery() }),
+    loadSeries(data, win),
     data.get('/v1/metrics/rooms', { from: win.from, to: win.to }),
     loadEvents(data, { from: win.from, to: win.to, c: filter.c, r: filter.r }),
   ]);

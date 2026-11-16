@@ -21,11 +21,19 @@ export function spanWindow(span, nowMs) {
   return { from: to - span.ms, to, step: span.step, stepMs };
 }
 
-/** Every family's keys, asked both bare and by family, since a family's one key may carry no tail. */
-export const seriesKeysQuery = () =>
-  Object.keys(METRIC_FAMILIES)
-    .flatMap((f) => [f, `${f}.*`])
-    .join(',');
+/** The families asked in one read. One with a long tail of keys is asked alone, so it never crowds the rest out. */
+const SERIES_GROUPS = [['seats', 'rooms', 'homes', 'main', 'tick', 'mem'], ['gold'], ['cheat'], ['watch', 'move', 'vitals']];
+
+/**
+ * The counters' reads: each a `keys` query of some families, asked both bare and by family, since a family's one key
+ * may carry no tail. Every family the law names is in one of them.
+ */
+export function seriesKeysQueries() {
+  const all = Object.keys(METRIC_FAMILIES);
+  const named = SERIES_GROUPS.map((g) => g.filter((f) => all.includes(f))).filter((g) => g.length);
+  const rest = all.filter((f) => !named.some((g) => g.includes(f)));
+  return [...named, ...(rest.length ? [rest] : [])].map((g) => g.flatMap((f) => [f, `${f}.*`]).join(','));
+}
 
 /** The start of each bucket of a window. */
 export function bucketStarts({ from, to, stepMs }) {

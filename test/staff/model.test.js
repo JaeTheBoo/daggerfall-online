@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SPANS, spanOf, spanWindow, seriesKeysQuery, bucketStarts, alignPoints, rowsOf, rowsOfKeys, largestRows, netOf, bucketEvents, eventShown,
+  SPANS, spanOf, spanWindow, seriesKeysQueries, bucketStarts, alignPoints, rowsOf, rowsOfKeys, largestRows, netOf, bucketEvents, eventShown,
   clusterPoints, fanOffsets, eventRadius, roomRadius, tickHeat, roomMean, roomView, roomLate, TICK_BUDGET_MS, freshness, fmtCount, fmtAge, fmtKeyValue, detailRows, whoWords, roomParts, hasPlace,
 } from '../../staff/app/model.js';
 import { KIND_ORDER, kindColour, kindWords } from '../../staff/app/kinds.js';
@@ -26,8 +26,11 @@ test('a span of time: the picker offers five, and a window ends at the close of 
   }
 });
 
-test('the series ask names every family of the law, bare and by family', () => {
-  const asked = seriesKeysQuery().split(',');
+test('the series asks name every family of the law once, bare and by family, a few families a read', () => {
+  const reads = seriesKeysQueries();
+  assert.ok(reads.length > 1 && reads.every((q) => q.split(',').length <= 40), 'each read within the words a read takes');
+  const asked = reads.flatMap((q) => q.split(','));
+  assert.equal(new Set(asked).size, asked.length, 'no family asked twice');
   for (const family of Object.keys(METRIC_FAMILIES)) {
     assert.ok(asked.includes(family), `${family} bare`);
     assert.ok(asked.includes(`${family}.*`), `${family} by family`);

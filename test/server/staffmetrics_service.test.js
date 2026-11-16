@@ -22,6 +22,7 @@ import {
   METRIC_ROOMS_KEEP_MS,
   METRIC_BATCHES_KEEP_MS,
   SERIES_KEYS_MAX,
+  SERIES_FOUND_MAX,
   EVENTS_LIMIT_MAX,
 } from '../../server-account/src/staffMetrics.js';
 
@@ -232,7 +233,9 @@ test("the staff's measure: now, keys and series: the newest settled minute's gau
     assert.equal((await s.get(`/v1/metrics/series?keys=seats&step=1440&from=${NOW - 400 * DAY}&to=${NOW}`, boss.secret)).status, 200, 'a year and more by the day');
     // more keys under a stem than one read answers
     await s.gs(batch({ rows: Array.from({ length: SERIES_KEYS_MAX + 1 }, (_, i) => [`loot.k${i}`, 1]) }));
-    await no('keys=loot.*', 'too-many-keys');
+    assert.equal((await s.get('/v1/metrics/series?keys=loot.*', boss.secret)).status, 200, 'a stem with more keys than a read takes words');
+    await s.gs(batch({ rows: Array.from({ length: SERIES_FOUND_MAX + 1 }, (_, i) => [`cheat.k${i}`, 1]) }));
+    await no('keys=cheat.*', 'too-many-keys');
     assert.deepEqual(await s.get(`/v1/metrics/keys?from=${NOW}&to=${NOW - 1}`, boss.secret).then((r) => [r.status, r.body]), [400, { error: 'span' }]);
   } finally {
     s.restore();

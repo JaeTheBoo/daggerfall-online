@@ -37,8 +37,10 @@ export const METRIC_HOURS_A_SWEEP = 48;
 export const SERIES_SPAN_MAX_MS = 400 * DAY_MS;
 export const SERIES_MINUTE_SPAN_MAX_MS = 7 * DAY_MS;
 export const EVENTS_SPAN_MAX_MS = 31 * DAY_MS;
-/** A series' most keys, most points in all, and the span a read takes when it names none. */
+/** A series' most words asked, most keys answered once a stem is opened, most points in all, and the span a read
+ *  takes when it names none. */
 export const SERIES_KEYS_MAX = 40;
+export const SERIES_FOUND_MAX = 150;
 export const SERIES_POINTS_MAX = 20_000;
 export const SPAN_DEFAULT_MS = HOUR_MS;
 /** An events read's page: what it answers when it names none, and at most. */
@@ -431,7 +433,7 @@ async function readSeries(/** @type {any} */ db, /** @type {URLSearchParams} */ 
         points++;
       }
     }
-  if (found.size > SERIES_KEYS_MAX) return { error: 'too-many-keys' };
+  if (found.size > SERIES_FOUND_MAX) return { error: 'too-many-keys' };
   if (points > SERIES_POINTS_MAX) return { error: 'too-many-points' };
   /** @type {Record<string, { join: string, pts: number[][] }>} */ const keys = {};
   for (const k of [...found.keys()].sort()) {
