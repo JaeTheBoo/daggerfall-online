@@ -29,6 +29,7 @@ MANE_BACK = 220    # its locks from the nape down the back
 MANE_FOOT = 1.3    # the height its lowest locks root at: the middle of the back
 MANE_LEN = 0.32    # a lock's length, metres, at the crown (shorter down the back)
 MANE_SEED = 264
+BLOOD_DROPS, BLOOD_SEED = 22, 7   # the wound's spray: its droplets, apart, each its own dot
 BED_WIDE = 0.7     # the mane's bed reaches this share of the way to its locks' edge, so the locks hang over its border
 NECK_CUT = 0.04    # a creature's own head stands in for the model's from this far above its neck's joint
 JAW_CUT = 0.08     # and its jaw from this far below it
@@ -143,6 +144,10 @@ class ModelWere(were.Were):
 
     def pose_for(self, anim, frame, yaw, adj=None):
         p = super().pose_for(anim, frame, yaw, adj)
+        if anim == 'hurt':   # the blood sprays up, however far the trunk and head are thrown: its joint turned back
+            pitch = sum(p.rot.get(j, (0.0, 0.0, 0.0))[0] for j in SPINE)
+            x, y, z = p.rot.get('wound', (0.0, 0.0, 0.0))
+            p.rot['wound'] = (x - pitch, y, z)
         if anim != 'sprint':
             return p
         W = p.world()   # its hands bear it as its feet do: stood on the lowest of the four, then lifted
@@ -294,8 +299,13 @@ class ModelWere(were.Were):
         for x in (1, -1):   # red eyes on the face
             put(rigid(f'eye_{x}', blob_mesh(f'eye_{x}', [blob((ex * x, ey, ez), (0.016, 0.012, 0.012))], res=0.003),
                       M['eye']), 'head', 'head')
-        w = np.array(self.skel.rest('wound')[:])   # the wound: a column of droplets flung up from the head
-        drops = [blob(tuple(w + np.array((0.015 * np.sin(5 * k), 0.13 * t, 0.3 * t))), (0.02 - 0.008 * t,) * 3)
-                 for k, t in enumerate(np.linspace(0, 1, 14))]
+        # the wound: a spray of separate droplets flung up from the head, fanning out as they rise, as Daggerfall's
+        w = np.array(self.skel.rest('wound')[:])
+        rng = np.random.default_rng(BLOOD_SEED)
+        drops = []
+        for t in np.linspace(0.08, 1.0, BLOOD_DROPS):
+            spread = 0.02 + 0.09 * t
+            off = (rng.uniform(-1, 1) * spread, 0.1 * t + rng.uniform(-1, 1) * spread * 0.5, 0.32 * t)
+            drops.append(blob(tuple(w + np.array(off)), (0.014 - 0.005 * t,) * 3))
         put(rigid('blood', blob_mesh('blood', drops, res=0.005), M['blood']), 'wound', 'head')
         return skins, parts
