@@ -261,6 +261,17 @@ export async function homeBootSave({ storage, id, seq, svc = null, text }) {
 }
 
 /**
+ * A home's `rolled` frame as the session answers it: the building it named, a list a source, what each search came
+ * to (`os`) and the counter's terms (`qy` the shop's quality, `pa` its price index), so the trade window prices at
+ * the server's terms (stockLists.js termsLaid). Terms the home did not name are not made up. @param {any} f
+ */
+export function rollAnswer(f) {
+  if (f?.ok !== true || !Array.isArray(f.ls)) return { ok: false, why: typeof f?.why === 'string' ? f.why : 'refused' };
+  const terms = Number.isSafeInteger(f.qy) && Number.isSafeInteger(f.pa) ? { qy: f.qy, pa: f.pa } : {};
+  return { ok: true, seat: f.seat, ls: f.ls, ...(Array.isArray(f.os) ? { os: f.os } : {}), ...terms };
+}
+
+/**
  * THE BOOT, THROUGH THE HOME: a token, the socket's hello, and the save the home hands over, parsed as a join's boot
  * parses it (realmSaves.js openRealmBoot). Answers what that boot answers, with `home(o)` to make the session over
  * the open socket (`o`: createHomeSession's own, `onLost` among them) and the `waits` its ready told, or `{ ok: false,
@@ -1037,8 +1048,7 @@ export function createHomeSession({
     },
     /**
      * The stock of the building the page stands in, asked of the home (stockBook.js): the sources `s` and the
-     * character's gender. Answers `{ ok: true, seat, ls }`, the building the home named and a list a source, or
-     * `{ ok: false, why }` as `gain` does.
+     * character's gender. Answers rollAnswer's reading of the home's frame, or `{ ok: false, why }` as `gain` does.
      * @param {any[]} s @param {string} [g]
      */
     async roll(s, g) {
@@ -1047,8 +1057,7 @@ export function createHomeSession({
       link.send({ t: 'roll', q, s, ...(g ? { g } : {}) });
       const f = await waitFor((/** @type {any} */ r) => r.t === 'rolled' && r.q === q, HOME_ANSWER_MS, true);
       if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
-      if (f.ok === true && Array.isArray(f.ls)) return { ok: true, seat: f.seat, ls: f.ls };
-      return { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+      return rollAnswer(f);
     },
     /** A theft for the home to ask judged (net/realm/theftLaw.js): `k` its kind, `ps` its pieces as a list's asks. */
     async steal(/** @type {'shop' | 'house'} */ k, /** @type {any[]} */ ps) {

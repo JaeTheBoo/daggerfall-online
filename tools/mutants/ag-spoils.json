@@ -1361,5 +1361,46 @@
       "test/server/road_law.test.js"
     ],
     "note": "A monster's remains."
+  },
+  {
+    "name": "ROLL-1-the-terms-dropped",
+    "file": "src/systems/realmHome.js",
+    "old": "  const terms = Number.isSafeInteger(f.qy) && Number.isSafeInteger(f.pa) ? { qy: f.qy, pa: f.pa } : {};",
+    "new": "  const terms = {};",
+    "tests": [
+      "test/systems/realmHome.test.js",
+      "test/server/counter_played.test.js"
+    ],
+    "note": "The trade window prices at the page's own guess of the shop: an honest buyer sees one price and is charged another."
+  },
+  {
+    "name": "ROLL-2-half-terms-handed-on",
+    "file": "src/systems/realmHome.js",
+    "old": "Number.isSafeInteger(f.qy) && Number.isSafeInteger(f.pa) ?",
+    "new": "Number.isSafeInteger(f.qy) || Number.isSafeInteger(f.pa) ?",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "note": "A term the home did not name whole is laid on the building."
+  },
+  {
+    "name": "ROLL-3-the-outcomes-dropped",
+    "file": "src/systems/realmHome.js",
+    "old": "...(Array.isArray(f.os) ? { os: f.os } : {}), ...terms };",
+    "new": "...terms };",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "note": "A search the server said came to a foe is acted out as loot or nothing."
+  },
+  {
+    "name": "ROLL-4-the-session-reads-the-frame-as-it-did",
+    "file": "src/systems/realmHome.js",
+    "old": "      return rollAnswer(f);",
+    "new": "      return f.ok === true && Array.isArray(f.ls) ? { ok: true, seat: f.seat, ls: f.ls } : rollAnswer(f);",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "note": "The session's own answer drops the terms and the outcomes."
   }
 ]

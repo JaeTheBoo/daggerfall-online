@@ -2569,3 +2569,38 @@ test('a court act\'s record rides its answer (`cr`), a record that is no object 
   home.last().say({ t: 'did', n: 2, m: MARK, ok: true, set: {}, cr: [1, 2] });
   assert.deepEqual(await settled(q), { ok: true, set: {} });
 });
+
+test("a roll's answer hands on the counter's terms and the searches' outcomes the home named, and the page lays the terms on the building it trades in (mutants: the terms or the outcomes dropped)", async () => {
+  const { setStockHome, stockLeft, stockEnter, stockMount, stockFor } = await import('../../src/systems/stockLists.js');
+  const { home, s } = await booted();
+  home.hold.add('roll');
+  const SEAT = 'interior:m4646.7';
+  /** The home's `rolled` to the last roll the page sent. @param {any} frame */
+  const rolled = async (frame) => {
+    await flush();
+    const f = home.got.findLast((/** @type {any} */ g) => g.t === 'roll');
+    home.last().say({ t: 'rolled', q: f.q, ...frame });
+  };
+  let r = s.roll([{ k: 'search', i: 0, sk: 'chest' }], 'male');
+  await rolled({ ok: true, seat: SEAT, ls: [[]], os: ['foe'], qy: 12, pa: 940 });
+  assert.deepEqual(await r, { ok: true, seat: SEAT, ls: [[]], os: ['foe'], qy: 12, pa: 940 });
+  r = s.roll([{ k: 'shelf', i: 0 }], 'male');
+  await rolled({ ok: true, seat: SEAT, ls: [[]], qy: 12, pa: 9.5 });
+  assert.deepEqual(await r, { ok: true, seat: SEAT, ls: [[]] }, 'terms the home did not name whole are not made up');
+  r = s.roll([{ k: 'shelf', i: 0 }], 'male');
+  await rolled({ ok: false, why: 'seat' });
+  assert.deepEqual(await r, { ok: false, why: 'seat' });
+  // the stock asks through this session, as the page does: the terms land on the building
+  const building = { buildingType: 1, quality: 17, regionIndex: 17 };
+  setStockHome(s, { gender: 'male' }, { later: (fn) => (fn(), () => {}) });
+  try {
+    stockEnter(SEAT, building);
+    stockMount({ shelves: [{}] }, { shop: true });
+    stockFor({ k: 'shelf', i: 0 });
+    await rolled({ ok: true, seat: SEAT, ls: [[]], qy: 12, pa: 940 });
+    await flush();
+    assert.deepEqual([building.quality, /** @type {any} */ (building).priceIndex], [12, 940]);
+  } finally {
+    stockLeft(s);
+  }
+});
