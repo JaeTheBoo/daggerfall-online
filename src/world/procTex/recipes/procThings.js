@@ -5,7 +5,7 @@
 // by the use the forges name its record for (a wall, a door, a floor, a cloth, a prop).
 import { Surface, box, ellipse } from '../procSurface.js';
 import { RAMPS, materials, shadeSpec } from '../procRamps.js';
-import { hash01, stream, fbm, wrap } from '../procNoise.js';
+import { hash01, stream, fbm, wrap, speckle } from '../procNoise.js';
 import { straw, barrelTiles, shingles, mottle, blocks, rubble, planks, grass, cracks, drips, fleck, crag, grime, plates, ivy } from '../procMaterials.js';
 import { door, windowAt, frame, band, shelves, runes, strap, arch } from '../procFeatures.js';
 import { paintSurfaceKind } from './procRooms.js';
@@ -445,6 +445,32 @@ Object.assign(RECORDS, {
   ],
 });
 
+// the keeps' walls: a face of coursed stone, its corner stones, pilasters, and a slit window
+const QUOIN = 'gry 10.6 2/1.6 *.67, lav 11.9 4/1.3 *.29, org 8.2 .2/2.1 *.04';
+const SLIT = 'org 9 .2/.2 *.9, gry 13 .2/.2 *.1';
+const KEEP = (face, lay, post, pilasters, glass = SLIT, quoin = QUOIN) => [
+  ['dungeon', { grey: face, dark: '=grey', quoin, post }, { ...lay, quoins: 10, pilasters }],
+  ['dungeon', { grey: face, dark: '=grey', post }, { ...lay, pilasters }],
+  ['dungeon', { grey: face, dark: '=grey', post }, { ...lay, pilasters }],
+  ['dungeon', { grey: face, dark: '=grey', post, frame: quoin, glass }, { ...lay, pilasters, window: [0.36, 0.26, 0.64, 0.62] }],
+];
+const ASHLAR = { lay: 'blocks', rows: 11, widths: [12, 24], gap: 1, toneVar: 0.35 };
+const DARK_FACE = 'lav 13.4 2.5/.7 *.71, gry 11.7 .4/1.8 *.18, org 11.5 5/.2 *.11';
+Object.assign(RECORDS, {
+  131: KEEP('gry 11 1.2/1.1 *.8, lav 12.5 2.5/.8 *.18, tea 14 .2/1 *.02', ASHLAR, 'gry 10.9 1.7/1.2 *.72, lav 12.4 2.4/1 *.24, org 8.1 .3/2.5 *.04', [[0.88, 5]]),
+  133: KEEP(DARK_FACE, ASHLAR, DARK_FACE, [], 'org 9.2 .5/.2 *.68, gry 13.2 .6/.5 *.24, lav 14.5 3.9/.2 *.08'),
+  149: KEEP('lav 9 .6/1.2 *.66, gry 11 1.5/1.3 *.34', { lay: 'blocks', rows: 4, widths: [64, 64], gap: 1, toneVar: 0.2 }, 'lav 8.4 .2/2.9 *.49, gry 10.4 .2/1.7 *.47, tea 13.7 .2/.8 *.04', [[0.06, 5], [0.9, 5]]),
+  156: KEEP('gry 12 2.8/1.5 *.47, lav 11.4 .2/3.2 *.23, org 8.3 5/.4 *.16, grs 11.9 2.7/1.3 *.11, tea 15 .7/.2 *.03', { lay: 'cobbles', cx: 6, cy: 12, gap: 1.2 }, 'gry 11.5 1.4/.9 *.46, lav 12.2 2.2/2.1 *.31, org 8.1 5/1.7 *.13, grs 12.6 1.5/.2 *.1', [[0.04, 5], [0.9, 5]]),
+  349: KEEP(DARK_FACE, ASHLAR, DARK_FACE, [], 'org 9.2 .5/.2 *.68, gry 13.2 .6/.5 *.24, lav 14.5 3.9/.2 *.08'),
+  351: KEEP('gry 11 .5/1.3 *.92, lav 12 .2/.2 *.05, tea 14 .2/.2 *.03', { lay: 'blocks', rows: 7, widths: [16, 30], gap: 1.2, toneVar: 0.35 }, 'gry 10.3 .2/.9 *.95, lav 12 .2/.2 *.05', [], 'gry 14.2 .7/.4', 'gry 10.4 1.6/1.7 *.66, lav 12.5 4.3/.3 *.23, blu 12.4 .2/2.7 *.11'),
+  331: [
+    ['dungeon', { grey: 'gry 8.9 1.8/3.9 *.9, lav 11.4 .2/2 *.1', warm: 'snd 15 4.3/.2 *.5, mau 13.2 5/5 *.35, pch 13.2 .3/2.5 *.15', dark: 'org 10.7 1.2/.2' }, { lay: 'cobbles', stones: ['grey', 'warm'], cx: 6, cy: 7, gap: 1.4 }],
+    ['dungeon', { grey: 'gry 10.6 2.6/2.3 *.81, lav 11.5 .2/.9 *.1, tea 14.1 .2/.3 *.09', warm: 'mau 15 2.6/.2 *.43, snd 15 3.9/.2 *.29, rbr 14.4 .2/1 *.19, pch 12.5 .2/1.8 *.09', dark: '=grey', hole: 'org 14.4 .8/.3' }, { lay: 'cobbles', stones: ['grey', 'warm'], cx: 6, cy: 7, gap: 1.2, breach: true }],
+    ['door', { wood: 'snd 15 2.2/.2 *.6, pch 13.5 .3/1 *.29, red 14 .2/.2 *.06, mau 15 2.6/.2 *.05', moss: 'sag 12.3 1.7/1.2 *.95, grs 13 .4/.4 *.05', metal: 'gry 11.6 3.2/2.1 *.85, lav 11.5 .2/1.5 *.15', dark: 'org 10.6 1.5/.2' }, { rails: [[0.15, 6], [0.85, 6]], stiles: 6, straps: [0.15, 0.85], moss: 0.18 }],
+    ['dungeon', { grey: 'gry 11.9 3.1/2.1 *.75, lav 11.5 .2/2.1 *.15, tea 13.9 .2/.4 *.07, blu 15 .2/.2 *.03', warm: 'snd 15 3.6/.2 *.49, mau 15 3.4/.2 *.37, pch 12.6 .2/5 *.14', dark: '=grey', hole: 'org 13.5 2.8/.4' }, { lay: 'cobbles', stones: ['grey', 'warm'], cx: 6, cy: 10, gap: 1.2, breach: true }],
+  ],
+});
+
 /** A record's materials by part, each drawn in its shade rule's proportions; a rule `=part` ranks with that part as
  *  one, so a joint takes its stone's darkest shades. `more` names plain materials beside them. */
 function partMats(rules, more = []) {
@@ -485,6 +511,8 @@ const KINDS = {
   },
   door(surf, mats, ctx, opts) {
     doorLeaf(surf, mats, { seed: ctx.seed, ...opts });
+    // an old door greened with damp along its boards
+    if (opts.moss) fleck(surf, { from: mats.wood, to: mats.moss, share: opts.moss, size: 2, seed: ctx.seed + 4 });
   },
   clad(surf, mats, ctx, opts) {
     cladDoor(surf, mats, { seed: ctx.seed, ...opts });
@@ -524,12 +552,26 @@ const KINDS = {
     }
     if (opts.bands) for (const y0 of [0, ctx.height - opts.bands]) timber(0, y0, ctx.width, y0 + opts.bands);
     for (const x of opts.posts ?? []) timber(x - 2.5, 0, x + 2.5, ctx.height);
+    // a keep's corner stones up the left edge, long and short by turns, and its pilasters standing proud
+    if (opts.quoins)
+      surf.each((x, y, i) => {
+        const course = Math.floor((y + 0.5) / 9);
+        const reach = course % 2 ? opts.quoins * 0.6 : opts.quoins;
+        if (x + 0.5 > reach) return;
+        const joint = wrap(y + 0.5, 9) < 1 || x + 0.5 > reach - 1;
+        surf.mat[i] = joint && mats.dark !== undefined ? mats.dark : mats.quoin;
+        surf.tone[i] = joint ? 0.15 : 0.6 + (hash01(seed, course) - 0.5) * 0.3 + speckle(seed, x, y) * 0.1;
+        surf.height[i] = joint ? 0 : 2;
+      });
+    for (const [share, width] of opts.pilasters ?? [])
+      box(share * ctx.width - width / 2, 0, share * ctx.width + width / 2, ctx.height, (x, y, relU) => surf.put(x, y, { mat: mats.post, tone: 0.55 + Math.sin(relU * Math.PI) * 0.2 - (relU > 0.8 ? 0.25 : 0), height: 3 }));
     let glazed = false;
     if (opts.window) {
       const [x0, y0, x1, y1] = opts.window;
-      windowAt(surf, x0 * ctx.width, y0 * ctx.height, x1 * ctx.width, y1 * ctx.height, { kind: 'slit', frame: stones[0], frameTone: 0.75, glass: mats.glass, frameW: 2, seed });
+      windowAt(surf, x0 * ctx.width, y0 * ctx.height, x1 * ctx.width, y1 * ctx.height, { kind: 'slit', frame: mats.frame ?? stones[0], frameTone: 0.75, glass: mats.glass, frameW: 3, seed });
       glazed = true;
     }
+    if (opts.breach) ellipse(ctx.width / 2, ctx.height / 2, ctx.width * 0.4, ctx.height * 0.36, (x, y, relU, relV) => surf.put(x, y, { mat: mats.hole, tone: 0.2 + Math.hypot(relU, relV) * 0.4, height: -3 }));
     // ivy [x share, spread, reach share, stems] climbing from the foot
     if (opts.ivy) {
       const [share, spread, reach, stems] = opts.ivy;
