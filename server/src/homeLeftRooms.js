@@ -54,6 +54,8 @@ export async function askLeftRooms(wants, seats, ask, gold) {
       // a piece found that the character cannot pay for stays on the shelf, and the arrival is refused for gold
       w.got = got[n] === true;
       w.cost = Number.isSafeInteger(answer.cost?.[n]) && answer.cost[n] > 0 ? answer.cost[n] : 0;
+      // what the shelf gave up, as the stock holds it: the record laid (homeServedArrivals.js)
+      /** @type {any} */ (w).ps = answer.ps?.[n];
     }
   }
 }

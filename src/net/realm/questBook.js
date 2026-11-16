@@ -76,10 +76,10 @@ export function questKeyParts(key) {
 
 /**
  * A take: script `s`, roll `n`, held second `at`, gold `g` (symbol, minted, paid), pieces not yet packed `p` (symbol,
- * print, count), foe kinds `fo`, regard lines given `r`; of its play, each reward's steps `st`, the kinds slain `kt`,
- * its seat `tr`, `sb` and `sd` once sat in another building or a dungeon, gold claims kept for its steps `kc`, pieces kept for them `kq`. The book: seed `sd`, next roll `n`, takes `t`, ended keys `dn`, `ad`.
- * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number, fo?: number[], st?: Record<string, string[][]>, kt?: number[], tr?: string, sb?: 1, sd?: 1, r?: [string, number, number][], kc?: [string, string, number][], kq?: [string, any][], lg?: [number, number][], lk?: [number, string][] }} Take
- * @typedef {{ sd?: string, n?: number, ad?: 1, t?: Take[], dn?: string[] }} QuestBook
+ * print, count) and each as minted `pk` (symbol, known 1 or 0, wear or -1), foe kinds `fo`, regard lines given `r`;
+ * of its play, each reward's steps `st`, the kinds slain `kt`, its seat `tr`, `sb` and `sd` once sat in another
+ * building or a dungeon, kept for its steps gold claims `kc`, pieces `kq`, stacks `ks` (symbol, record, count).
+ * @typedef {{ s: string, n: number, at: number, g?: [string, number, number][], p?: [string, string, number][], f?: number, fo?: number[], st?: Record<string, string[][]>, kt?: number[], tr?: string, sb?: 1, sd?: 1, r?: [string, number, number][], kc?: [string, string, number][], kq?: [string, any][], ks?: [string, any, number][], lg?: [number, number][], lk?: [number, string][], pk?: [string, number, number][] }} Take
  */
 /** @param {unknown} v @returns {Take | null} */
 function takeOf(v) {
@@ -106,6 +106,10 @@ function takeOf(v) {
     .slice(0, QUEST_ITEMS_MAX);
   // a script's `legal repute` lines given by amount and how often, and the gains kept for the take's steps (questLegal.js)
   const lg = (Array.isArray(o.lg) ? o.lg : []).filter((e) => Array.isArray(e) && e.length === 2 && legalOk(e[0]) && within(e[1], 1000)).slice(0, QUEST_ITEMS_MAX);
+  // what each minted piece arrives with, as the judge made it: whether it is known, and its wear
+  const pk = (Array.isArray(o.pk) ? o.pk : [])
+    .filter((e) => Array.isArray(e) && e.length === 3 && NAME_RE.test(e[0]) && (e[1] === 0 || e[1] === 1) && Number.isSafeInteger(e[2]) && e[2] >= -1 && e[2] <= 1_000_000)
+    .slice(0, QUEST_ITEMS_MAX);
   const lk = (Array.isArray(o.lk) ? o.lk : []).filter((e) => Array.isArray(e) && e.length === 2 && legalOk(e[0]) && e[0] > 0 && typeof e[1] === 'string' && e[1].length > 0 && e[1].length <= ROOM_MAX).slice(0, QUEST_ITEMS_MAX);
   return {
     s: o.s,
@@ -125,8 +129,10 @@ function takeOf(v) {
     ...(r.length ? { r: r.map((e) => /** @type {[string, number, number]} */ ([e[0], e[1], e[2]])) } : {}),
     ...(keptOf(o.kc).length ? { kc: keptOf(o.kc) } : {}),
     ...(keptPiecesOf(o.kq).length ? { kq: keptPiecesOf(o.kq) } : {}),
+    ...(keptStacksOf(o.ks).length ? { ks: keptStacksOf(o.ks) } : {}),
     ...(lg.length ? { lg: lg.map((e) => /** @type {[number, number]} */ ([e[0], e[1]])) } : {}),
     ...(lk.length ? { lk: lk.map((e) => /** @type {[number, string]} */ ([e[0], e[1]])) } : {}),
+    ...(pk.length ? { pk: pk.map((e) => /** @type {[string, number, number]} */ ([e[0], e[1], e[2]])) } : {}),
   };
 }
 /** `v` as the pieces a take keeps for its steps (questKeptPieces.js): symbol, the piece under the id it was answered.
@@ -136,6 +142,13 @@ const keptPiecesOf = (v) =>
     .filter((e) => Array.isArray(e) && e.length === 2 && NAME_RE.test(e[0]) && record(e[1]) && KEPT_ID_RE.test(e[1].uid) && typeof e[1].questKey === 'string')
     .slice(0, QUEST_ITEMS_MAX)
     .map((e) => /** @type {[string, any]} */ ([e[0], e[1]]));
+/** `v` as the stacks a take keeps for its steps (questKeptPieces.js): symbol, the stack's record, how many.
+ *  @param {unknown} v @returns {[string, any, number][]} */
+const keptStacksOf = (v) =>
+  (Array.isArray(v) ? v : [])
+    .filter((e) => Array.isArray(e) && e.length === 3 && NAME_RE.test(e[0]) && record(e[1]) && typeof e[1].questKey === 'string' && within(e[2], 65_535) && e[2] > 0)
+    .slice(0, QUEST_ITEMS_MAX)
+    .map((e) => /** @type {[string, any, number]} */ ([e[0], e[1], e[2]]));
 /** `v` as the gold claims a take keeps for its steps (questKept.js): id, reward, coin. @param {unknown} v @returns {[string, string, number][]} */
 const keptOf = (v) =>
   (Array.isArray(v) ? v : [])
@@ -167,6 +180,10 @@ function stepsBookOf(v) {
 }
 /** `v` as the foe kinds a take keeps: distinct, each a kind's id. @param {unknown} v @returns {number[]} */
 const foesOf = (v) => [...new Set((Array.isArray(v) ? v : []).filter((t) => within(t, 65_535)))].slice(0, QUEST_FOES_MAX);
+/**
+ * The book: seed `sd`, next roll `n`, takes `t`, ended keys `dn`, `ad`.
+ * @typedef {{ sd?: string, n?: number, ad?: 1, t?: Take[], dn?: string[] }} QuestBook
+ */
 /** `v` as a quest book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {QuestBook | null} */
 export function questBookOf(v) {
   if (!record(v)) return null;
@@ -236,7 +253,7 @@ export function takeRefused(book, s, n) {
  * `prints` the print of each piece and how many, `f` the questor's faction, `foes` the kinds of foe its script names.
  * The book's number moves past the roll.
  * @param {QuestBook | null} book
- * @param {{ s: string, n: number, at: number, gold?: Record<string, number>, prints?: Record<string, [string, number]>, f?: number, foes?: number[], steps?: unknown, room?: string | null }} take
+ * @param {{ s: string, n: number, at: number, gold?: Record<string, number>, prints?: Record<string, [string, number, number?, number?]>, f?: number, foes?: number[], steps?: unknown, room?: string | null }} take
  * @returns {QuestBook}
  */
 export function questTaken(book, { s, n, at, gold = {}, prints = {}, f = 0, foes = [], steps = null, room = null }) {
@@ -254,6 +271,9 @@ export function questTaken(book, { s, n, at, gold = {}, prints = {}, f = 0, foes
     ...(room ? { tr: room } : {}),
     g: Object.entries(gold).map(([sym, c]) => [sym, Math.min(QUEST_GOLD_MOST, Math.max(0, Math.floor(c) || 0)), 0]),
     p: Object.entries(prints).map(([sym, [print, many]]) => [sym, print, Math.max(1, Math.floor(many) || 1)]),
+    pk: Object.entries(prints)
+      .filter(([, e]) => e.length >= 3)
+      .map(([sym, [, , known, wear]]) => [sym, known === 1 ? 1 : 0, Number.isSafeInteger(wear) ? wear : -1]),
   });
   if (!t) return b;
   return { ...b, n: Math.max(b.n ?? 0, n + 1), t: [...(b.t ?? []), t].slice(-QUEST_TAKES_MAX) };
@@ -378,6 +398,13 @@ export function questPieceProved(book, key, print) {
     return { ...take, p: (take.p ?? []).filter((_, j) => j !== one) };
   });
   return { book: questBookOf({ ...b, t }), ok: true, many };
+}
+
+/** What piece `sym` of take `take` arrives with, as the judge minted it: whether it is known, and its wear (null for
+ *  none); null where the take kept none. @param {Take | null} take @param {string} sym */
+export function questPieceMarks(take, sym) {
+  const e = (take?.pk ?? []).find(([s]) => s === sym);
+  return e ? { known: e[1] === 1, wear: e[2] >= 0 ? e[2] : null } : null;
 }
 
 /** The take of script `s`, or null. @param {QuestBook | null} book @param {string} s @returns {Take | null} */

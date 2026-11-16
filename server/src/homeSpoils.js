@@ -161,6 +161,8 @@ export function spoilAsked(home, ws, m, mode) {
     const list = await askSpoilRoll(home.env, { p: m.p, c: terms.seed, lv: level, t: terms.terms });
     if (home.held !== h) return;
     if (!list) return no('judge');
+    // the roll as the game server answered it: what arrives off it is laid as these records (homeServedArrivals.js)
+    spoilListKept(home.spoilLists, id, list);
     if (!open) {
       book = spoilTaken(book, { id, until: v.claims.e, level, slots: spoilSlotsOf(list) }, nowS);
       spoilBookSet(h, book);
@@ -175,14 +177,41 @@ export function spoilAsked(home, ws, m, mode) {
   });
 }
 
+/** The most rolled lists a home keeps in memory: one for each receipt it holds open. */
+const SPOIL_LISTS_MAX = 32;
+/** `lists` with receipt `id`'s roll kept, the oldest let go. @param {Map<string, any[]>} lists @param {string} id @param {any[]} list */
+export function spoilListKept(lists, id, list) {
+  lists.delete(id);
+  lists.set(id, list);
+  while (lists.size > SPOIL_LISTS_MAX) lists.delete(/** @type {string} */ (lists.keys().next().value));
+}
+/**
+ * The records of roll lists `lists` whose slots went from `was` to spent in `now`: each the rolled piece and how many.
+ * @param {any} was @param {any} now @param {Map<string, any[]>} lists
+ */
+function slotsSpent(was, now, lists) {
+  /** @type {{ it: any, n: number }[]} */
+  const out = [];
+  for (const e of was?.o ?? []) {
+    const after = (now?.o ?? []).find((/** @type {any} */ x) => x[0] === e[0]);
+    for (const [i, slot] of e[3].entries()) {
+      if (slot === 0 || (after && after[3][i] !== 0)) continue;
+      const it = lists.get(e[0])?.[i]?.item;
+      if (record(it)) out.push({ it, n: slot[1] });
+    }
+  }
+  return out;
+}
+
 /**
  * The arrivals of a pack frame a roll proves: a fresh piece whose print an open slot holds, a stacking kind's rise
- * by the slots of its key. Spent from the book as they are proved. Answers the piece book after, with the room each
- * stacking kind is given, and adds each single piece proved to `stocked`, as a place's stock proves one.
- * @param {any} h @param {any[]} arrivals @param {{ by: Map<string, any>, counts: Map<string, number> }} held
- * @param {any} book the piece book @param {Map<string, any>} arrived @param {Set<string>} stocked
+ * by the slots of its key, spent from the book. Answers the piece book after, with the room each stacking kind is
+ * given, and adds each single piece proved to `stocked`. Where the home holds the roll (`lists`), what each slot
+ * rolled is noted by its arrival, a stack's records in `served` and a piece in `copies`: the home lays the roll's own.
+ * @param {any} h @param {any[]} arrivals @param {{ by: Map<string, any>, counts: Map<string, number> }} held @param {any} book
+ * @param {Map<string, any>} arrived @param {Set<string>} stocked @param {{ lists?: Map<string, any[]>, served?: Map<string, { it: any, n: number }[]>, copies?: Map<string, any> }} [rolls]
  */
-export function spoilsArrived(h, arrivals, held, book, arrived, stocked) {
+export function spoilsArrived(h, arrivals, held, book, arrived, stocked, { lists = new Map(), served = new Map(), copies = new Map() } = {}) {
   let sb = spoilBookHeld(h);
   if (!sb?.o?.length) return { book };
   let pb = book;
@@ -191,17 +220,23 @@ export function spoilsArrived(h, arrivals, held, book, arrived, stocked) {
     if (stacks(a.it)) {
       const k = stackKeyOf(a.it);
       const need = (a.n ?? countOf(a.it)) - (held.counts.get(k) ?? 0) + (pb?.on?.[k] ?? 0) - (pb?.sk?.[k] ?? 0);
+      const was = JSON.parse(JSON.stringify(sb));
       const got = spoilPieceAsked(sb, a.it, need);
       if (!got.n) continue;
       sb = got.book;
+      const recs = slotsSpent(was, sb, lists);
+      if (recs.length) served.set(a.i, recs);
       pb = { ...(pb ?? {}), sk: { ...(pb?.sk ?? {}), [k]: (pb?.sk?.[k] ?? 0) + got.n } };
       continue;
     }
     const uid = typeof a.it.uid === 'string' ? a.it.uid : null;
     if (uid && (held.by.has(uid) || arrived.has(uid))) continue;
+    const was = JSON.parse(JSON.stringify(sb));
     const got = spoilPieceAsked(sb, a.it);
     if (!got.n) continue;
     sb = got.book;
+    const rec = slotsSpent(was, sb, lists)[0];
+    if (rec) copies.set(a.i, rec.it);
     stocked.add(a.i);
   }
   spoilBookSet(h, sb);

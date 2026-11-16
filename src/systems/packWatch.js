@@ -452,16 +452,20 @@ export async function packRead() {
       continue;
     }
     const obj = ask.obj;
+    // the piece as the server made it: what is known of it and its wear at its arrival are the home's word
+    const made = (/** @type {string} */ uid) => (a.it && uidOf(a.it) === uid ? placePieces(w.entity, { b: [a.it] }) : 0);
     if (typeof a.uid === 'string' && PIECE_UID_RE.test(a.uid)) {
       if (Object.isExtensible(obj) || obj.uid !== undefined) obj.uid = a.uid;
       w.known.add(a.uid);
       w.prints.set(a.uid, printOf(obj));
+      taken += made(a.uid);
       settled(w, ask.pay ?? 0, a);
     } else if (a.has) {
       const uid = uidOf(obj);
       if (uid) {
         w.known.add(uid);
         w.prints.set(uid, printOf(obj));
+        taken += made(uid);
       }
     } else if (a.no === 'wait' && (w.waits.get(obj)?.tries ?? 0) < PACK_WAIT_TRIES) {
       // its giver's home has not let it go yet: it stands in the pack, and is asked again a few reads on
