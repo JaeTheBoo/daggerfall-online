@@ -135,6 +135,30 @@ const pool = () => ({ v: 0, max: 0, heard: false, credit: 0, creditAt: -Infinity
  */
 export const CAST_PREPAID_MS = 2_000;
 
+/**
+ * Pool `P` (magicka or fatigue: a seat's, or the bridge's to a big boss's room, bossBlows.js) carried to `nowMs`:
+ * unseen regen at `rate` into its credit up to `bankShare` of its most, a credit unclaimed for PVP_VITALS.creditMs
+ * lapsing to that, and the record's own round gifts (`P.round`, poolCount.js), never past what the pool lacks, as its
+ * page's rounds stop at full.
+ * @param {any} P @param {number} rate @param {number} bankShare @param {number} nowMs
+ */
+export function poolAccrued(P, rate, bankShare, nowMs) {
+  const s = Math.max(0, nowMs - P.at) / 1000;
+  P.at = Math.max(P.at, nowMs);
+  const bank = P.max * bankShare;
+  if (nowMs - P.creditAt > PVP_VITALS.creditMs) P.credit = Math.min(P.credit, bank);
+  if (P.credit < bank) P.credit = Math.min(bank, P.credit + (s * rate * P.max) / VITAL_WHOLE);
+  const gift = roundGift(P.round, P.v, P.max, s);
+  if (gift > 0) P.credit = Math.min(P.credit + gift, Math.max(P.credit, P.max - P.v));
+}
+
+/** Cost `n` taken off pool `P`: what the count itself does not hold out of its credit, so one rise is not paid twice.
+ *  @param {any} P @param {number} n */
+export function poolTaken(P, n) {
+  P.credit = Math.max(0, P.credit - Math.max(0, n - P.v));
+  P.v = Math.max(0, P.v - n);
+}
+
 /** The potions a sheet carries, every stack counted. */
 function potionsOf(sheet) {
   let n = 0;
@@ -1092,21 +1116,11 @@ export class RoomVitals {
     if (n > P.v + P.credit && P.short++ === 0) {
       this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} spent ${n} ${which === 'm' ? 'magicka' : 'fatigue'} with ${Math.floor(P.v)} left on the count`);
     }
-    // what the count itself does not hold comes out of the credit, so one rise is not paid twice
-    P.credit = Math.max(0, P.credit - Math.max(0, n - P.v));
-    P.v = Math.max(0, P.v - n);
+    poolTaken(P, n);
   }
 
   _poolAccrue(P, which, nowMs) {
-    const s = Math.max(0, nowMs - P.at) / 1000;
-    P.at = Math.max(P.at, nowMs);
-    const bank = P.max * this.bankShare;
-    if (nowMs - P.creditAt > PVP_VITALS.creditMs) P.credit = Math.min(P.credit, bank);
-    const rate = which === 'm' ? VIT_PVE.mpRegen : VIT_PVE.fpRegen;
-    if (P.credit < bank) P.credit = Math.min(bank, P.credit + (s * rate * P.max) / VITAL_WHOLE);
-    // the record's own round gifts (poolCount.js), never past what the pool lacks, as its page's rounds stop at full
-    const gift = roundGift(P.round, P.v, P.max, s);
-    if (gift > 0) P.credit = Math.min(P.credit + gift, Math.max(P.credit, P.max - P.v));
+    poolAccrued(P, which === 'm' ? VIT_PVE.mpRegen : VIT_PVE.fpRegen, this.bankShare, nowMs);
   }
 
   _poolCredit(P, n, nowMs) {

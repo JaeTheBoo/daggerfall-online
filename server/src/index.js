@@ -434,7 +434,7 @@ import { egHubGate, EG_HUB_KINDS } from './relay.js';   // AUDIT EG IV (lane3 #5
 import { creditBlow, targetLevelOf } from './refereeCredit.js';   // the skill uses a blow the referees believed earns its striker
 import { creditCast, creditDodge, creditBossBlow, BLOW_KINDS } from './refereeCredit.js';   // and a cast's, a dodge's and a backstab's, in the rooms no game server seats
 import { backTurned } from '../../src/net/refereeUses.js';
-import { gateBlowAsked, bossCountsTold, gateBlowsSaid, sdBlowAsked, ktBlowAsked } from './bossFights.js';   // BOSS_BLOWS: the big fights' blows rolled by the game server
+import { gateBlowAsked, bossCountsTold, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised } from './bossFights.js';   // BOSS_BLOWS: the big fights' blows rolled by the game server
 import { gsKinDoor, pupilNearInternal } from './gsKin.js';   // the game server's ask about its seats' partners, and a home's about its pupil's
 import { PUPIL_NEAR_PATH } from './pupilNear.js';
 import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journeyRide.js';
@@ -10503,8 +10503,7 @@ export class Room {
       // INT12: ITS BLOWS JUDGED HERE first, on the census as the count has it - one life: a fall by the count, enforced,
       // is the realm's own (_sdMarkFallenAt), and no death rises again here - SD-REZ: but the body a friend raised, that
       // the realm let back in (neither lying nor dead in it now), is a new life
-      const realm = this._sdRealm?.s === f.s ? this._sdRealm : null;
-      const raised = (sub) => !!realm && !realm.dead.includes(sub) && !realm.down.some(([x]) => x === sub);
+      const raised = (sub) => sdRaised(this, f, sub);
       const line = this._bodyLine(), bodies = this._sdFightBodies(f, now), census = () => bodyCensus(f, bodies, now, line.body, line.enforce, { lives: raised });   // AUDIT INT11: read once a beat
       await this._bodyCount('sd', f, SD_SEAM.judge(f, census(), now), now, line.body, (sub) => this._sdMarkFallenAt(f.s, sub));
       this._bodyTell('sd', f, now);   // AUDIT INT11: a fall its game has not taken, told again

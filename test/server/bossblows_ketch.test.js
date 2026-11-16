@@ -177,6 +177,7 @@ test('the Sky Ketch under BOSS_BLOWS=server: the welcome says `bb`; a page that 
       await far.r.hello(bob, 'bobby', at(0, 0, 200), { charLevel: 20, rc: 1, ci: CI(78) });
       await far.r.raw(bob, JSON.stringify({ t: 'kt', k: 'hit', o: KW_ID, q: 9000, d: 5000, r: 1 }));
       assert.equal(far.V.wf.hp, far.V.wf.max, 'a crewmate not in the fight lands nothing');
+      assert.equal(far.asked.reduce((s, a) => s + a.blows.length, 0), 0, 'judged first: neither is ever rolled');
       const down = await ship('server', { judge: false });
       assert.equal(await down.strike(6, HIT_KINDS.Shaft, 5000, 2500), 0, 'no answer: nothing, never the page\'s number');
     });
@@ -205,12 +206,16 @@ test('the Sky Ketch under BOSS_BLOWS=server, honest crews: a ranger whose page s
       assert.ok((await near.strike(20, HIT_KINDS.Melee, 0, 2500, () => ({ sw: 2 }))) > 0, 'a swing at her side');
       const across = await ship('server', { kind: 'fighter', pose: at(0, 0, 186) });
       assert.equal(await across.strike(6, HIT_KINDS.Melee, 5000, 2500, () => ({ sw: 2 })), 0, 'a swing from across the bridge');
+      assert.equal(across.asked.reduce((s, a) => s + a.blows.length, 0), 0, 'judged first: a swing out of her reach is never rolled');
       const n = ranger.asked.length;
+      // a fork asks only while its song stands, and names the song; a construct its own number
       await ranger.strike(1, HIT_KINDS.Shaft, 0, 2500, () => ({}), KW_FORK_ID0 + 1, () => 0);
-      ranger.V.bodies.push({ id: 9, k: 3, h: 50, m: 50, floor: 'waist', x: 0, z: 30, y: 0, up: 0, upAt: 0, wake: 0 });
+      ranger.V.wf.fk = { i: 7, at: Date.now() + 600_000, m: 50, c: [{ x: 0, z: 200, h: 50 }, { x: 0, z: 204, h: 50 }] };
+      await ranger.strike(1, HIT_KINDS.Shaft, 0, 2500, () => ({}), KW_FORK_ID0 + 1, () => 0);
+      ranger.V.bodies.push({ id: 9, kind: 'warden', h: 50, m: 50, floor: 'waist', x: 0, z: 30, y: 0, up: 0, upAt: 0, wake: 0 });
       await ranger.strike(1, HIT_KINDS.Shaft, 0, 2500, () => ({}), 9, () => 0);
       const ts = ranger.asked.slice(n).flatMap((a) => a.blows.map((b) => b.t));
-      assert.deepEqual(ts, [{ k: 'f', b: 'kt', m: 1 }, { k: 'k', b: 'kt', m: 3 }]);
+      assert.deepEqual(ts, [{ k: 'f', b: 'kt', m: 1, i: 7 }, { k: 'k', b: 'kt', m: 3, i: 9 }]);
     });
   } finally {
     Date.now = realNow;

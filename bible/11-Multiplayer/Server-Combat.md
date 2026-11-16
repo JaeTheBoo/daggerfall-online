@@ -2489,11 +2489,43 @@ count goes to the game server's after each beat, and a death there is the fighte
 
 The Ketch is the fourth fight on the setting (`server/src/ketchBlows.js`), one door a voyage (`kt:<room>`). A blow on
 the Tonal Warden (`w`), one of her forks (`f`, by its number) or a construct (`k`, by its kind) is asked before the
-voyage's law hears it. The game server rolls it on the stand-in the page makes (`KT_STAND_INS` in `bossBlows.js`,
+voyage's law hears it, a construct by its own number too. Only a crewmate of the voyage is asked, and a blow on the
+Warden or a fork only from one in her fight. The game server rolls it on the stand-in the page makes (`KT_STAND_INS` in `bossBlows.js`,
 pinned to `src/scenes/ketch/ketchFight.js`): the Warden with the traits her page gives her, an unarmoured fork, each
-construct's look. The answer then goes through the voyage's own law as the page's number did: the pace, the purse,
+construct's look.
+
+The answer then goes through the voyage's own law as the page's number did: the pace, the purse,
 the ward, the reach and the bridge. The ship's welcome says `bb`, and the page sends a miss, a swing's terms and a
 named spell or round to all three. The crew's body counts go to the game server's after each beat.
+
+### What a boss's blow spends
+
+The game server spends what the record would spend for the blow. A cast is paid from the count's magicka, by the
+seat's cost (`calculateCastCost`) and the seat's pool law (`seatVitals.js` poolAccrued, poolTaken): its regen, its
+bank and its round gifts. The pool starts from the carries' magicka when a count heard it, else from the record's
+saved magicka, and is written back to the carries, so the next room goes on from it. A cast the pool cannot pay rolls
+nothing.
+
+A cast from a piece spends its wear: the record's condition, less 10 a use, as a seat's `_use` counts it. A
+shaft spends one of the rounds the record holds for its bow, real or conjured. A new record folded starts both counts
+again from what it holds. The game server tells no home of a round or wear spent: they reach the home through the
+page's save. A magicka potion drunk in the fight is not credited.
+
+### Judged first, and one body of several
+
+Before the game server is asked, each fight's own law judges where the striker stood (`gateReaches`, `sdReaches`,
+`dragonReaches`, `ktReaches`): on the floor or the deck, in the court that body stands in, and a swing within reach
+of it. A blow the law refuses is never rolled, so a refused cast spends nothing and lays no lasting harm. A round is
+still asked: its clock runs on the game server. A body one of several shares a stand-in with carries its own number
+(`i`): a host's, a construct's, the Reckoning or song a crystal, Heart or fork belongs to. A lasting harm is kept on
+that body alone.
+
+### A new life
+
+A death on the game server's count is a new life there only for a cause the fight's law knows. In the court and at
+the dragon, it is the fighter back in on a socket that joined since the death. On the Ketch, it is a Resurrect the
+voyage heard since. In the Hour, it is the realm letting the fighter back in. A living pose alone is none: the count's
+death stands, and the room's count falls by it (`bodiesTold` in `gateBlows.js`).
 
 ## Measuring the feel
 

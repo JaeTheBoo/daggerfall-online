@@ -40,6 +40,11 @@ import { usedItem } from './itemSpells.js';
 import { magicFiles } from './magicFiles.js';
 import { DWARVEN_DRAGON_ID, DWARVEN_DRAGON_ROW } from '../../src/characters/dwarvenDragon.js';
 import { ENEMY_BASICS, registerEnemyRows } from '../../src/characters/enemy/enemyBasics.js';
+import { realRoundsOf, conjuredRoundsOf } from './shots.js';
+import { calculateCastCost } from '../../src/systems/spellcost.js';
+import { DURABILITY_LOSS_ON_USE } from '../../src/systems/enchantments.js';
+import { poolAccrued, poolTaken, VIT_PVE } from './seatVitals.js';
+import { poolBookOf } from './poolCount.js';
 
 /** Swings a character may bank against its weapon's floor, one in each hand, as a seat's (foes.js SWING_BANK). */
 const SWING_BANK = 2;
@@ -89,8 +94,11 @@ function touch(/** @type {Map<string, any>} */ map, /** @type {string} */ key, /
   return value;
 }
 
-/** A body's key: its stand-in's, its pace's and its lasting harm's. */
-export const bodyKeyOf = (/** @type {any} */ t) => (t.k === 'a' ? `a:${t.b}:${t.m}:${t.ap}` : t.m != null ? `${t.k}:${t.b}:${t.m}` : `${t.k}:${t.b}`);
+/** A body's key: its stand-in's, its pace's and its lasting harm's, one body's of several by its own number `i`. */
+export const bodyKeyOf = (/** @type {any} */ t) => {
+  const kind = t.k === 'a' ? `a:${t.b}:${t.m}:${t.ap}` : t.m != null ? `${t.k}:${t.b}:${t.m}` : `${t.k}:${t.b}`;
+  return t.i != null ? `${kind}#${t.i}` : kind;
+};
 
 /** The Shattered Hour's stand-ins as its page makes them (scenes/superDungeon/sdRemnant.js): an Iron Atronach's look,
  *  and the names its blows say. */
@@ -264,13 +272,33 @@ function swingTermsOf(/** @type {any} */ sheet, /** @type {any} */ weapon, /** @
 }
 
 /**
- * The roll of one blow on `sheet` against stand-in `e`, after the record's own pace (`clocks`, the character's): a
- * melee blow with the record's lead weapon on its swing's terms, a shaft with its bow, a spell from its book or from a
- * piece that casts it when used, a round of a lasting harm laid before. A weapon's or a bow's Cast When Strikes spell
- * rides its blow (`book`, SPELLS.STD by index). Answers the damage, 0 for a miss or a blow the record cannot strike;
- * `why` names a refusal or a term rolled plain.
+ * The rounds the record holds for `bow`, real and conjured, and how many the bridge has seen loosed since it read that
+ * record, as a seat counts them (shots.js `_spend`): a record read again holds what its page spent.
  */
-export function rollBossBlow(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} */ blow, /** @type {any} */ clocks, /** @type {() => number} */ rolls, /** @type {any} */ book = null) {
+function roundsOf(/** @type {any} */ clocks, /** @type {any} */ sheet, /** @type {any} */ bow) {
+  if (clocks.ammo?.of !== sheet) clocks.ammo = { of: sheet, held: realRoundsOf(sheet.items, bow) + conjuredRoundsOf(sheet.items, bow), spent: 0 };
+  return clocks.ammo;
+}
+
+/**
+ * What wear a piece has left for its casts: its record's condition, less DURABILITY_LOSS_ON_USE for each use the bridge
+ * saw since it read that record, as a seat counts them (spells.js `_use`). A piece with none casts nothing.
+ */
+function wearOf(/** @type {any} */ clocks, /** @type {any} */ sheet, /** @type {any} */ item) {
+  if (clocks.worn?.of !== sheet) clocks.worn = { of: sheet, left: new Map() };
+  const left = clocks.worn.left.get(item) ?? (Number.isFinite(item.currentCondition) ? item.currentCondition : 0);
+  return { left, use: () => clocks.worn.left.set(item, Math.max(0, left - DURABILITY_LOSS_ON_USE)) };
+}
+
+/**
+ * The roll of one blow on `sheet` against stand-in `e`, after the record's own pace (`clocks`, the character's): a
+ * melee blow with the record's lead weapon on its swing's terms, a shaft with its bow and an arrow its record holds, a
+ * spell from its book paid from its magicka (`pool`, the count's) or from a piece with wear left that casts it when
+ * used, a round of a lasting harm laid before. A weapon's or a bow's Cast When Strikes spell rides its blow (`book`,
+ * SPELLS.STD by index). Answers the damage, 0 for a miss or a blow the record cannot strike; `why` names a refusal or a
+ * term rolled plain.
+ */
+export function rollBossBlow(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} */ blow, /** @type {any} */ clocks, /** @type {() => number} */ rolls, /** @type {any} */ book = null, /** @type {any} */ pool = null) {
   const at = blow.at;
   const key = bodyKeyOf(blow.t);
   const struck = { n: 0 };
@@ -290,6 +318,9 @@ export function rollBossBlow(/** @type {any} */ sheet, /** @type {any} */ e, /**
     const bow = bowOf(sheet);
     if (!bow) return { d: 0, why: 'a shaft with no bow in its hands' };
     if (!take((clocks.shot ??= { n: SHOT_BANK, at }), at, 1 / SHOT_FLOOR_S, SHOT_BANK)) return { d: 0, why: 'a shaft quicker than its bow' };
+    const ammo = roundsOf(clocks, sheet, bow);
+    if (ammo.spent >= ammo.held) return { d: 0, why: 'a shaft past the rounds its record holds' };
+    ammo.spent++;
     // the draw is the time since its last loose, as the server's own clock holds a seat's (shots.js)
     const drawMs = Math.min(DRAW_MS_MOST, at - (clocks.drawnAt ?? -Infinity));
     const kind = bowKindOf(bow);
@@ -306,6 +337,18 @@ export function rollBossBlow(/** @type {any} */ sheet, /** @type {any} */ e, /**
   const sp = blow.it ? (item ? (book?.get(blow.it.s) ?? null) : null) : bookSpell(sheet.spells, blow.sp[0], blow.sp[1]);
   if (!sp || !duelSpellOf(sp)) return { d: 0, why: blow.it ? 'an item its record does not hold casting it' : 'a spell its book does not hold' };
   if (!take((clocks.cast ??= { n: CAST_BANK, at }), at, 1 / CAST_FLOOR_S, CAST_BANK)) return { d: 0, why: 'a cast quicker than casting allows' };
+  if (item) {
+    const wear = wearOf(clocks, sheet, item);
+    if (!(wear.left > 0)) return { d: 0, why: 'a cast from a piece worn past its use' };
+    wear.use();
+  } else {
+    // the cost a seat's cast pays (spells.js), from the count's magicka as a seat's count holds it (seatVitals.js)
+    const cost = calculateCastCost(sp, sheet, { online: true }).sp;
+    if (!pool) return { d: 0, why: 'a cast with no count of its magicka' };
+    poolAccrued(pool, VIT_PVE.mpRegen, VIT_PVE.bank, at);
+    if (cost > pool.v + pool.credit) return { d: 0, why: 'a cast its magicka cannot pay' };
+    poolTaken(pool, cost);
+  }
   return { d: castOn(sp, e, key, sheet, clocks, at, rolls) };
 }
 
@@ -319,7 +362,7 @@ export function rollBossBlow(/** @type {any} */ sheet, /** @type {any} */ e, /**
 export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.random, vitals = null } = {}) {
   /** @type {Map<string, { rev: string, sheet: any, clocks: any, told: Set<string> }>} */
   const sheets = new Map();
-  /** @type {Map<string, { hp: number, max: number, dead: boolean, at: number }>} */
+  /** @type {Map<string, { hp: number, max: number, dead: boolean, at: number, m: any }>} */
   const counts = new Map();
   const bodies = new Map();
   /** A fold under way for a character, so two asks fold one save once. @type {Map<string, Promise<any>>} */
@@ -349,11 +392,26 @@ export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.ra
     const kept = counts.get(ci);
     const carried = vitals?.read(s, ci) ?? null;
     const fresh = carried && Number.isFinite(carried.hp) && carried.max > 0 && (!kept || (carried.at ?? 0) > kept.at);
-    if (fresh) return touch(counts, ci, { hp: carried.dead ? 0 : carried.hp, max: carried.max, dead: !!carried.dead, at: carried.at ?? 0 });
+    if (fresh) return touch(counts, ci, { hp: carried.dead ? 0 : carried.hp, max: carried.max, dead: !!carried.dead, at: carried.at ?? 0, m: carried.m ?? null });
     if (kept) return touch(counts, ci, kept);
     const sheet = sheets.get(ci)?.sheet;
     if (!(sheet?.maxHealth > 0)) return null;
-    return touch(counts, ci, { hp: sheet.maxHealth, max: sheet.maxHealth, dead: false, at: 0 });
+    return touch(counts, ci, { hp: sheet.maxHealth, max: sheet.maxHealth, dead: false, at: 0, m: null });
+  }
+
+  /**
+   * The count's magicka at `at`: its carries' where a count heard it, else the record's as its home saved it, with no
+   * credit yet, so a record that holds none casts nothing until its regen pays. The record's round gifts run in it.
+   */
+  function magickaOf(/** @type {any} */ c, /** @type {any} */ sheet, /** @type {number} */ at) {
+    if (!c.m) {
+      const max = Number(sheet?.maxMagicka);
+      if (!(max > 0)) return null;
+      c.m = { v: Math.max(0, Math.min(max, Number(sheet.magicka) || 0)), max, credit: 0, creditAt: -Infinity };
+    }
+    c.m.at ??= at;
+    c.m.round ??= poolBookOf(sheet).round.m;
+    return c.m;
   }
 
   function hurt(/** @type {any} */ h) {
@@ -387,7 +445,15 @@ export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.ra
         }
         touch(sheets, b.ci, held);
         // the dead strike nothing, by this server's count, whatever the room's says
-        const r = countOf(b.s, b.ci)?.dead ? { d: 0, why: 'a blow from one this server counts dead' } : rollBossBlow(held.sheet, bossBodyOf(bodies, b.t), b, held.clocks, rolls, book);
+        const c = countOf(b.s, b.ci);
+        const cast = b.r === BOSS_KINDS.Spell && b.rd !== 1 && !b.it && c && !c.dead;
+        const pool = cast ? magickaOf(c, held.sheet, b.at) : null;
+        const r = c?.dead ? { d: 0, why: 'a blow from one this server counts dead' } : rollBossBlow(held.sheet, bossBodyOf(bodies, b.t), b, held.clocks, rolls, book, pool);
+        // what a cast spent is the character's, in the carries its next room goes on from
+        if (pool && c) {
+          c.at = Date.now();
+          vitals?.write(b.s, b.ci, c);
+        }
         if (r.why && !held.told.has(r.why)) {
           held.told.add(r.why);
           log(`boss: ${b.ci} in ${ask.f}: ${r.why}, rolled as nothing`);

@@ -308,8 +308,8 @@
   {
     "name": "GSVIT-magicka-spent-unheard",
     "file": "game-server/src/seatVitals.js",
-    "old": "    P.v = Math.max(0, P.v - n);",
-    "new": "    P.v = Math.max(0, P.v);",
+    "old": "  P.v = Math.max(0, P.v - n);",
+    "new": "  P.v = Math.max(0, P.v);",
     "tests": [
       "test/server/gameserver_vitals.test.js"
     ]

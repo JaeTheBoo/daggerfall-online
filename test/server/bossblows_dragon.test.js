@@ -150,6 +150,7 @@ test('the Dwarven Dragon under BOSS_BLOWS=server: the answer to an `in` says `bb
       const far = await sky('server', { mx: 40 });
       far.r.room._all().get(far.me).pose = at(900, 0);
       assert.equal(await strike(far, 6, HIT_KINDS.Shaft, 5000, 2500), 0, 'past a shot\'s reach');
+      assert.equal(far.asked.reduce((s, a) => s + a.blows.length, 0), 0, 'judged first: a shaft the dragon\'s law refuses is never rolled, so it spends no arrow');
       const stranger = far.r.connect();
       await far.r.hello(stranger, 'peer-0009', at(40, 0), { charLevel: 10, rc: 1, ci: CI(78) });
       const n = far.asked.length;

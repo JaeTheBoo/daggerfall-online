@@ -108,7 +108,9 @@ test('SD-REZ THE WINDOW\'S LAW, pure: dead for good is fallen; down inside SD_RE
   assert.equal(sdDownWord({ dead: [] }, 'b', 0), null, 'a realm kept before SD-REZ has no `down`');
   // the relay's count asks the realm whether a body was raised (net/bossBody.js bodyCensus's `lives`, test/net/int11_body.test.js)
   const relay = read('server/src/index.js');
-  assert.match(relay, /const raised = \(sub\) => !!realm && !realm\.dead\.includes\(sub\) && !realm\.down\.some\(\(\[x\]\) => x === sub\);\n[^\n]*bodyCensus\(f, bodies, now, line\.body, line\.enforce, \{ lives: raised \}\)/, 'the raised rise in the count');
+  assert.match(relay, /const raised = \(sub\) => sdRaised\(this, f, sub\);\n[^\n]*bodyCensus\(f, bodies, now, line\.body, line\.enforce, \{ lives: raised \}\)/, 'the raised rise in the count');
+  // the realm's word of a raise is one law, read by the count and by the game server's count alike (server/src/sdBlows.js)
+  assert.match(read('server/src/sdBlows.js'), /return !!realm && !realm\.dead\.includes\(sub\) && !realm\.down\.some\(\([^)]*\[x\]\) => x === sub\);/, 'neither dead nor down in the realm');
 });
 
 test('SD-ONELIFE THE RIFT\'S WORD: a slot whose Hour this player died in is refused at its Rift for good - found, or in its collapse though they went through - in the realm\'s own words; another slot\'s word is its own (mutants: the fallen let through; the fallen before the slot)', () => {
