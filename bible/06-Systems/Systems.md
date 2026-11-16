@@ -16,6 +16,7 @@ the folder named. The core RPG systems ported from Daggerfall Unity are describe
 | Loot and rarity | `src/systems/loot/` (`loot.js`, `lootRarity.js`, `lootCurse.js`, `lootScry.js`, `gemGrades.js`, `lootLevelGate.js`), `eliteFoes.js`, `champions.js`, `reforge.js`, `gems.js` | `Loot-Arc.md`, `Loot-II-Arc.md`, `Loot-Rarity.md`, `Gem-Sockets.md` |
 | Character | `chargen.js`, `chargenSession.js`, `skills.js`, `advancement.js`, `races.js`, `biography.js`, `oblivionLeveling.js`, `levelClimb.js` | `Systems-Arc.md`, `Oblivion-Remaster-Leveling.md` |
 | Magic | `effects.js`, `effectBroker.js`, `spellcast.js`, `spellcost.js`, `enchantments.js`, `diseases.js`, `poisons.js`, `src/systems/spell/` | `Systems-Arc.md` |
+| Classic rules | `src/systems/rules/` (the spells, magic items and class questions, as a code table) | `Rules-Table.md` |
 | Saves | `src/systems/save/` (`save.js`, `saveSlots.js`, `saveTransfer.js`), `classicSave.js`, `cloudSaves.js`, `realmSaves.js`, `characterId.js` | `Accounts-And-Cloud-Saves-Arc.md`, `Realm-Arc.md` |
 | Law and standing | `crimes.js`, `court.js`, `standing.js`, `legalBands.js`, `theft.js`, `stolenGoods.js` | `Standing-Arc.md` |
 | Factions, guilds | `src/systems/faction/`, `src/systems/guild/`, `knightlyGifts.js`, `crimeGuilds.js` | `Systems-Arc.md` |

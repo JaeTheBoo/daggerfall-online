@@ -10,6 +10,7 @@
 // replaces an array), each effect EffectRecordData's zeros under the item's fields.
 // A LEAF over the file reader.
 import { readSpellsStd, spellsByIndexMap } from '../../formats/spellsStd.js';
+import { classicSpellRecords } from '../rules/rules.js';
 
 /** EffectRecordData's fields the port's records carry (SpellRecord.cs:77-94), a struct's zeros where unnamed. */
 const EFFECT_FIELDS = Object.freeze(['type', 'subType', 'durationBase', 'durationMod', 'durationPerLevel', 'chanceBase', 'chanceMod',
@@ -53,5 +54,7 @@ export function mergeSpellRecords(records) {
   return records;
 }
 
-/** RebuildClassicSpellsDict: SPELLS.STD's bytes to the index -> record dictionary every list reads. */
-export const standardSpellsByIndex = (bytes) => spellsByIndexMap(mergeSpellRecords(readSpellsStd(bytes)));
+/** RebuildClassicSpellsDict: SPELLS.STD's records to the index -> record dictionary every list reads - the rules
+ *  table's (systems/rules/rules.js) with no argument, else the bytes handed in. */
+export const standardSpellsByIndex = (bytes = null) =>
+  spellsByIndexMap(mergeSpellRecords(bytes ? readSpellsStd(bytes) : classicSpellRecords()));

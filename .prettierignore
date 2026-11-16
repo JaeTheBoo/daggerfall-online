@@ -1714,6 +1714,9 @@
 !/src/systems/roleplayRealismItems/rriKits.js
 !/src/systems/roleplayRealismItems/rriRealism.js
 !/src/systems/roomLoot.js
+!/src/systems/rules/
+/src/systems/rules/*
+!/src/systems/rules/rules.js
 !/src/systems/rumorMill.js
 !/src/systems/sailingCabin.js
 !/src/systems/save/
@@ -3204,6 +3207,7 @@
 !/tools/roadsCalibrate.mjs
 !/tools/rriExtract.mjs
 !/tools/rscTableDiff.mjs
+!/tools/rulesTable.mjs
 !/tools/sailDrive.mjs
 !/tools/sameProgram.mjs
 !/tools/saveTileProbe.mjs

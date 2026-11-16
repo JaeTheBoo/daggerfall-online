@@ -22,8 +22,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MAGIC_ITEM_RECORD_SIZE, ENCHANTMENT_TYPES as T, readMagicDef } from '../../../src/formats/magicDef.js';
 import { SPELL_RECORD_SIZE, readSpellsStd, spellsByIndexMap } from '../../../src/formats/spellsStd.js';
-import { loadMagicRegistries } from '../../../src/scenes/shared.js';
-import { createRegularMagicItem, setSpellRecordsByIndex } from '../../../src/systems/loot/loot.js';
+import { standardSpellsByIndex } from '../../../src/systems/spell/standardSpells.js';
+import { createRegularMagicItem, setSpellRecordsByIndex, setMagicItemTemplates } from '../../../src/systems/loot/loot.js';
 import { magicPowersLines } from '../../../src/systems/item/itemPowers.js';
 import { resolveItemName } from '../../../src/systems/item/itemInfo.js';
 import { templateByIndex } from '../../../src/systems/item/itemTemplates.js';
@@ -70,12 +70,15 @@ function spellsStdBytes(spells) {
   return buf;
 }
 
-/** The four hosts' own door (scenes/shared.js loadMagicRegistries) over
- *  the given files - it sets both registries, as a boot does. */
-const bootRegistries = (files) => loadMagicRegistries(async (name) => {
-  if (!files[name]) throw new Error(`${name} absent`);
-  return files[name];
-});
+/** Both registries set from the given files, as loadMagicRegistries sets them from the rules table - the same fold
+ *  (standardSpellsByIndex) and the same reader, over these crafted records. */
+const bootRegistries = (files) => {
+  const spellsByIndex = files['SPELLS.STD'] ? standardSpellsByIndex(files['SPELLS.STD']) : null;
+  setSpellRecordsByIndex(spellsByIndex);
+  const magicItemTemplates = files['MAGIC.DEF'] ? readMagicDef(files['MAGIC.DEF']) : null;
+  if (magicItemTemplates) setMagicItemTemplates(magicItemTemplates);
+  return { spellsByIndex, magicItemTemplates };
+};
 
 test('FB 2026-09-29: the Mark of Featherweight names its spell - "Cast when used: Slowfalling", not ERROR', async () => {
   const { spellsByIndex, magicItemTemplates } = await bootRegistries({

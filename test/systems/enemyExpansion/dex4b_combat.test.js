@@ -196,7 +196,7 @@ test('AUDIT DEX C6 a rider\'s spell is readied from the merged standard list in 
   assert.match(dc, /const \{ spellsByIndex \} = await loadMagicRegistries\(fetchBytes\);/, 'and its map the registries\' - the one fold over SPELLS.STD and every mod\'s records');
   assert.match(xf, /readySpell: \(index\) => \{[^\n]*\n\s*const sp = spellsByIndex\?\.\(\)\?\.get\(index\);\n\s*if \(sp\) castSpellFrom\(f, sp, playerFeet, true\);/, 'the street\'s pool the same');
   const shared = read('src/scenes/shared.js');
-  assert.match(shared, /const byIndex = standardSpellsByIndex\(await fetch\('SPELLS\.STD'\)\);/, 'the registries\' map is the merged fold (DEX4a)');
+  assert.match(shared, /const byIndex = standardSpellsByIndex\(\);/, 'the registries\' map is the merged fold (DEX4a)');
 });
 
 test('DEX4b the forced gender: after the unit\'s roll, never instead of it - the DFRandom draw is spent as it was, and the row\'s gender stands over the roll, a given gender and a monster\'s unspecified', (t) => {

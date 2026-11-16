@@ -315,6 +315,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/region/` | A region's conditions, hubs and power - the law. |
 | `src/systems/replacements/` | The player's own pictures (`10-UI/Replacements.md`): what can be replaced and its originals, the rules a picture or CIF must keep, the store, the doors the game's readers ask, Import and Export, and the checks a file meets before it is read. |
 | `src/systems/rest/` | Resting: the rest window, its supplies and its warning - the law. |
+| `src/systems/rules/` | The classic rules a boot reads, as a code table (`06-Systems/Rules-Table.md`): the spells, the magic items and the class questions. |
 | `src/systems/revenant/` | The Revenant: the feud, its companions (their kit, their errands abroad, their stars), its art, personality, voice, trophy and fate. |
 | `src/systems/roleplayRealism/` | The Roleplay Realism mod - the law. |
 | `src/systems/roleplayRealismItems/` | The Roleplay Realism: Items mod - the law. |

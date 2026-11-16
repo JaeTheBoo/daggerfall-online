@@ -100,7 +100,7 @@ census of its part (section 5) is zero.
    world data, the way the provinces past the Bay are already made.
 7. **Text.** Our own books, rumours and letters; the rules tables in code; quest prose in the text core. Under way:
    every creature's and class's career is a code table (`bible/04-Characters/Career-Table.md`), and MONSTER.BSA has
-   left the required files.
+   left the required files; the spells, magic items and class questions are another (`bible/06-Systems/Rules-Table.md`).
 8. **No folder.** `REQUIRED_ARENA2` empty, the picker removed, `fetch-data.sh` kept for the readers' corpus gates.
 
 # 5. How progress is measured
