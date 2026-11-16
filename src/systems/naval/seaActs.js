@@ -165,7 +165,8 @@ const levelOf = (entity) => Math.max(1, Math.floor(Number(entity.level) || 1));
 
 /**
  * A delivery taken: offer `o` to port `t` for `p`, at the port that posted it. A paid row whose board is past goes,
- * and past the most contracts a captain holds the oldest open one, given up on a page that no longer holds it.
+ * and past the most contracts a captain holds the oldest open one, given up on a page that no longer holds it. A paid
+ * row stays while its board can still be taken from, so no offer is paid twice: a record full of them takes no more.
  * @param {any} entity @param {any} a
  */
 function jobTake(entity, a) {
@@ -176,7 +177,7 @@ function jobTake(entity, a) {
   if (rows.some((c) => c[0] === a.o)) return noJob();
   rows = rows.filter((c) => c[3] !== 2 || jobParts(c[0]).day >= today() - DAY_SLACK);
   while (rows.filter((c) => c[3] !== 2).length >= CONTRACTS_MAX) rows.splice(rows.findIndex((c) => c[3] !== 2), 1);
-  while (rows.length >= YARD_JOBS_MOST) rows.splice(0, 1);
+  if (rows.length >= YARD_JOBS_MOST) return noJob();
   rows.push([a.o, a.t, a.p, 0]);
   entity.yardJobs = rows;
   return DONE;

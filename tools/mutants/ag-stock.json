@@ -334,5 +334,23 @@
     "tests": [
       "test/server/seajobs_played.test.js"
     ]
+  },
+  {
+    "name": "JOB-full-evicts-a-paid-row",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "  if (rows.length >= YARD_JOBS_MOST) return noJob();",
+    "new": "  while (rows.length >= YARD_JOBS_MOST) rows.splice(0, 1);",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-full-takes-on",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "  if (rows.length >= YARD_JOBS_MOST) return noJob();",
+    "new": "",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
   }
 ]

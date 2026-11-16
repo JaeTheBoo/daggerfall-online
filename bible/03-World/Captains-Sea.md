@@ -57,6 +57,9 @@ stands by that port, kept where it does not, and paid by the home the moment the
 (`server/src/homeSeaJobs.js`). A wreck, a term run out or a contract given up drops it. Hunts, bounties, salvage and
 surveys stay the page's.
 
+A paid row stays in `yardJobs` while its board can still be taken from, so no offer is paid twice. Once its board's
+day is past, the next take lets it go. A record that holds 32 rows takes no more until then.
+
 ## Rules
 
 - Make the naval experience rewarding and deep without overcomplicating it; replace observable ship names with a

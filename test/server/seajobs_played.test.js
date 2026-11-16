@@ -15,7 +15,7 @@ import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { claimModeNow } from '../../server/src/characterHome.js';
 import { standHome } from '../homeHarness.mjs';
 import { holdGroups, groupsHeard } from '../../src/net/realm/heldGroups.js';
-import { holdAllSkills } from '../../src/net/realm/saveOwners.js';
+import { holdAllSkills, YARD_JOBS_MOST } from '../../src/net/realm/saveOwners.js';
 import { setActHome } from '../../src/systems/realmActs.js';
 import { createHarbourOffice } from '../../src/scenes/harbourOffice.js';
 import { createCaptainLedger } from '../../src/systems/naval/captainLedger.js';
@@ -113,6 +113,24 @@ test("a delivery's rules: an offer the board posts as a delivery is taken once a
   assert.equal(e.goldPieces, gold + pay);
   assert.equal(SEA_RULES.jobDone(e, { o: offerId() }).ok, false, 'paid twice');
   assert.equal(SEA_RULES.jobDrop(e, { o: offerId() }).ok, false, 'a paid one is no open one');
+});
+
+test('a record full of paid deliveries: while their boards can still be taken from, none leaves and no more is taken, so none is paid twice; once their day is past they go', () => {
+  const e = sheetOf();
+  const pay = payAt(e.level ?? 1);
+  const paid = Array.from({ length: YARD_JOBS_MOST }, (_, i) => [`${900 + i},7:${today()}:0`, TO.key, 10, 2]);
+  e.yardJobs = structuredClone(paid);
+  assert.equal(SEA_RULES.jobTake(e, { o: offerId(), t: TO.key, p: pay }).ok, false, 'the record is full');
+  assert.deepEqual(yardJobsOf(e), paid, 'and no paid row left it');
+  // one short of full, the offer is taken, and the next is refused with every row still held
+  e.yardJobs = structuredClone(paid.slice(1));
+  assert.equal(SEA_RULES.jobTake(e, { o: offerId(), t: TO.key, p: pay }).ok, true);
+  assert.deepEqual(yardJobsOf(e), [...paid.slice(1), [offerId(), TO.key, pay, 0]]);
+  // paid rows of a board long past are let go, and the record takes again
+  const old = paid.map((c) => [c[0].replace(`:${today()}:`, `:${today() - 2}:`), c[1], c[2], c[3]]);
+  e.yardJobs = structuredClone(old);
+  assert.equal(SEA_RULES.jobTake(e, { o: offerId(), t: TO.key, p: pay }).ok, true);
+  assert.deepEqual(yardJobsOf(e), [[offerId(), TO.key, pay, 0]]);
 });
 
 test('the honest captain through the harbour office: the cargo booked by its act, handed over at its port in the boat that took it, and paid by the home with no coin of the page\'s; its regard and log as before (mutants: the cargo paid by the page; the berth unheard)', { skip }, async (t) => {
