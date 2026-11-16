@@ -22,10 +22,10 @@ import { actPlaceOf } from '../actPlace.js';
 import { portOfPlace, yardPaid } from '../yardActs.js';
 import { sharedClassicMinutes } from '../../net/wire.js';
 import { YARD_JOBS_MOST } from '../../net/realm/saveOwners.js';
-import { boardStream, payOf, BOARD_OFFERS, CONTRACTS_MAX, DELIVERY_PX_MIN, HARBOUR_CONTRACT_KINDS } from './harbourBoard.js';
+import { boardStream, payOf, BOARD_OFFERS, CONTRACTS_MAX, DELIVERY_PX_MIN, DELIVERY_DAYS_BASE, DELIVERY_PX_DAY, HARBOUR_CONTRACT_KINDS } from './harbourBoard.js';
 import { RANK_PERKS } from './captainLedger.js';
 import { SEA_FIGHT_RULES } from './seaFight.js';
-import { SEA_TASK_RULES } from './seaTasks.js';
+import { SEA_TASK_RULES, termOut } from './seaTasks.js';
 
 /** A chart's cache holds this many of a strongbox's lots. */
 export const CACHE_LOTS = 2;
@@ -186,14 +186,29 @@ function jobTake(entity, a) {
 }
 
 /**
+ * The realm's day a delivery's term has run out on: the board's term for the way from its port to the one it is for,
+ * from the last day its offer could be taken on. @param {JobRow} row
+ */
+export function jobDueDay(row) {
+  const { port, day } = jobParts(row[0]);
+  const from = pixelOf(port);
+  const to = pixelOf(row[1]);
+  if (!from || !to) return -Infinity;
+  const px = Math.max(Math.abs(from.px - to.px), Math.abs(from.py - to.py));
+  return day + DAY_SLACK + 1 + DELIVERY_DAYS_BASE + Math.ceil(px / DELIVERY_PX_DAY);
+}
+
+/**
  * A delivery handed over: an open one of the record, paid once where the seat stands by its port. Asked from anywhere
- * else it is kept (state 1), and the home asks it again at the seat by its port (server/src/homeSeaJobs.js).
+ * else it is kept (state 1), and the home asks it again at the seat by its port (server/src/homeSeaJobs.js). One first
+ * asked past its term is refused; one kept within it is paid when the seat is there.
  * @param {any} entity @param {any} a
  */
 function jobDone(entity, a) {
   const rows = yardJobsOf(entity);
   const row = rows.find((c) => c[0] === a.o && c[3] !== 2);
   if (!row) return noJob();
+  if (row[3] === 0 && today() >= jobDueDay(row)) return termOut();
   if (!seatedBy(a, row[1])) {
     row[3] = 1;
     entity.yardJobs = rows;

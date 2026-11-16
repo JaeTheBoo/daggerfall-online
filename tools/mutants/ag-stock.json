@@ -892,5 +892,41 @@
     "tests": [
       "test/server/seatasks_played.test.js"
     ]
+  },
+  {
+    "name": "JOB-term-unread",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "if (row[3] === 0 && today() >= jobDueDay(row)) return termOut();",
+    "new": "if (row[3] === 0 && today() < -1) return termOut();",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-term-kept-row-held",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "if (row[3] === 0 && today() >= jobDueDay(row)) return termOut();",
+    "new": "if (today() >= jobDueDay(row)) return termOut();",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-term-from-take-day",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "return day + DAY_SLACK + 1 + DELIVERY_DAYS_BASE + Math.ceil(px / DELIVERY_PX_DAY);",
+    "new": "return day + DELIVERY_DAYS_BASE + Math.ceil(px / DELIVERY_PX_DAY) - 1;",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "CHART-read-silent",
+    "file": "src/scenes/harbourOffice.js",
+    "old": "return { ok: false, text: t('sea.chart.reading', 'You study the chart.') };",
+    "new": "return { ok: false, text: '' };",
+    "tests": [
+      "test/server/seacharts_played.test.js"
+    ]
   }
 ]

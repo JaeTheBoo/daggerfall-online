@@ -516,7 +516,7 @@ export function createHarbourOffice(deps) {
     // where a home holds the character it takes the chart off the pack, and the cache is marked on its yes
     if (chartsHeld()) {
       void readHeld(item, site);
-      return { ok: false, text: '' };
+      return { ok: false, text: t('sea.chart.reading', 'You study the chart.') };
     }
     return chartMarked(site);
   }

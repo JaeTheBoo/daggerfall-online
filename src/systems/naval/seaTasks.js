@@ -30,7 +30,7 @@ const DONE = Object.freeze({ ok: true, text: '' });
 const noTask = () => ({ ok: false, text: t('sea.task.none', 'The harbormaster has no such contract for you.') });
 const notPort = () => ({ ok: false, text: t('yard.exchange.notPort', 'Trade at the exchange in port.') });
 const notThere = () => ({ ok: false, text: t('sea.task.far', 'The realm does not see you where this contract is worked.') });
-const termOut = () => ({ ok: false, text: t('sea.task.over', "This contract's term has run out.") });
+export const termOut = () => ({ ok: false, text: t('sea.task.over', "This contract's term has run out.") });
 
 /** The days about the judge's own a board's offer is taken on, the most offers a board posts and each rank's pay. */
 const DAY_SLACK = 1;
