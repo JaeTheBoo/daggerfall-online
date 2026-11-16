@@ -11,6 +11,7 @@ import { STOCK_PATH, STOCK_BODY_MAX } from '../../src/net/realm/stockBook.js';
 import { createStock } from './stock.js';
 import { memoryFromEnv } from './roomMemory.js';
 import { BOSS_PATH, BOSS_BODY_MAX, readBossAsk } from '../../src/net/bossBlowLaw.js';
+import { count } from './measure.js';
 
 /** The one address the judge listens on: its key is all that stands before it. */
 export const JUDGE_HOST = '127.0.0.1';
@@ -108,6 +109,7 @@ export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_W
       })
       .catch(() => res.destroy());
   const said = (a) => {
+    count(a.body?.ok ? 'acts.ok' : a.refused ? 'acts.refused' : 'acts.failed');
     if (!a.body.ok) log(`judge: ${a.k ?? '?'} for ${a.id ?? '-'}: ${a.refused ? 'refused' : a.body.why}${a.note ? ` (${a.note})` : ''}`);
   };
   const server = createServer({ requestTimeout: REQUEST_MS, headersTimeout: REQUEST_MS }, (req, res) => {

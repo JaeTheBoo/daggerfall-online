@@ -2,6 +2,7 @@
 // and how late it began, is reported every REPORT_MS so the 50 ms budget is watched from day one.
 import { SIM_TICK_MS } from '../../src/sim/index.js';
 import { stackWords } from './threadFaults.js';
+import { tellError } from './measure.js';
 
 export const REPORT_MS = 10_000;
 /** The least time between two lines for a tick's step, or its report, that throws. */
@@ -29,6 +30,7 @@ export function startTicking(rooms, report, now = () => performance.now(), { aft
   /** When each of the loop's own faults was last said: a step that throws does so every tick. */
   const said = { step: -Infinity, report: -Infinity };
   const faulted = (what, e, t0) => {
+    tellError(`tick-${what}`, e);
     if (t0 - said[what] < FAULT_SAY_MS) return;
     said[what] = t0;
     rooms.log?.(`tick: the ${what} threw: ${stackWords(e)}`);

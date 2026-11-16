@@ -22,11 +22,18 @@ import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
 import { budgetedLog } from './logBudget.js';
 import { setDeclared } from './ledFoes.js';
 import { openRoomMemory } from './roomMemory.js';
+import { setMeasure } from './measure.js';
+import { roomMeterFor, threadReport } from './roomMeter.js';
 
 const { index, arena2 = null, places = null, accountUrl = null, homeUrl = null, enforce = false, foes = false, vitals = 'measure', foeSpells = 'page', heldSwings = 'page', rise = 'log', bank = 'on', spawnGrants = null, grants = false, events = false, emptyKeepMs, reportMs, passKey = null, reach = 'bay' } = workerData;
 // GS_DECLARED, as the game server's setup hands it on: this worker's for the rooms it keeps
 setDeclared(workerData.declared);
 const clock = () => performance.now();
+// STAFF_METRICS, as the setup hands it on: this thread's tally and its rooms' meter, neither when it is off
+setMeasure(workerData.measure);
+const meter = roomMeterFor(workerData.measure, clock);
+/** What this thread measured since its last report, for the main thread's keep (measureKeep.js). */
+let measured = null;
 // The relay's pass is read here as well as on the main thread: a seat's `id` frame comes to the seat's own thread.
 // Frames posted meanwhile wait in the port until its listener stands.
 const pass = await seatPassOf(passKey);
@@ -51,6 +58,8 @@ const flush = () => {
   if (granted.length) turn.grants = granted;
   if (evented.length) turn.evs = evented;
   if (carried.length) turn.carries = carried;
+  if (measured) turn.met = measured;
+  measured = null;
   try {
     parentPort.postMessage(turn);
   } catch {
@@ -98,7 +107,7 @@ const onEvent = (ev) => {
 const kin = events ? await kinAskerOf({ url: homeUrl, secret: passKey, log }) : null;
 // The rooms' memory on disk, this worker's own file (roomMemory.js): read before any join, so its rooms stand as kept.
 const memory = workerData.memory ? openRoomMemory({ ...workerData.memory, index, log }) : null;
-const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: grants ? onGrant : null, onEvent: events ? onEvent : null, kin, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}), memory });
+const rooms = new RoomTable({ placeOf: builds.placeOf, log, onKeep, onGrant: grants ? onGrant : null, onEvent: events ? onEvent : null, kin, ...(Number.isFinite(emptyKeepMs) ? { emptyKeepMs } : {}), memory, meter });
 for (const [key, kept] of memory?.keeps ?? []) rooms.offer(key, kept);
 const seatOf = accountUrl ? createSeatSource({ url: accountUrl, homeUrl, arena2, log, passKey }) : null;
 /** @type {Map<number, any>} */
@@ -203,6 +212,8 @@ startTicking(
     busySince = performance.eventLoopUtilization();
     const heapMb = getHeapStatistics().used_heap_size / 1e6;
     const ms = (v) => v.toFixed(2);
+    // the rooms' times and this thread's tally ride the turn the report's line goes with
+    if (meter) measured = threadReport(meter, rooms, seats.size, spent, late);
     say(
       `worker ${index}: rooms ${rooms.size} seats ${seats.size} ticks ${spent.length} p50 ${ms(percentile(spent, 0.5))} ms p99 ${ms(percentile(spent, 0.99))} ms` +
         ` late p99 ${ms(percentile(late, 0.99))} ms busy ${Math.round(busy.utilization * 100)}% heap ${heapMb.toFixed(0)} MB builds waiting ${builds.waiting}` +

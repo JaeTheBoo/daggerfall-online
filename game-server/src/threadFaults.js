@@ -1,6 +1,7 @@
 // What a thread does when a piece of its own work throws or rejects: the work of one seat ends with that seat, and
 // the thread goes on for every other. A room worker that dies closes every seat it holds, and the main thread that
 // dies closes them all, so nothing a single seat's join, leave or record can do is left to end either.
+import { tellError } from './measure.js';
 
 /** What a seat is closed with when the server's own work for it failed: the standard "internal error", which the page retries. */
 export const CLOSE_FAULT = 1011;
@@ -21,6 +22,7 @@ export function faultLines(log, nowMs = () => performance.now()) {
     const told = said.get(kind) ?? { n: 0, at: -Infinity };
     said.set(kind, told);
     told.n++;
+    tellError(kind, e);
     const now = nowMs();
     if (now - told.at < FAULT_LINE_MS) return;
     log(`${kind}: ${what} threw (${told.n} since it last said): ${stackWords(e)}`);
@@ -35,6 +37,7 @@ export function faultLines(log, nowMs = () => performance.now()) {
  * @param {{ name: string, roomKey: string }} seat @param {{ close: (code: number, why: string) => void }} conn
  */
 export function welcomeFailed(seat, conn, e, log) {
+  tellError('welcome', e, seat.roomKey);
   log(`seat: the welcome of ${seat.name} into ${seat.roomKey} threw: ${stackWords(e)}`);
   conn.close(CLOSE_FAULT, 'welcome failed');
 }

@@ -37,6 +37,7 @@ import { exerted } from './poolDue.js';
 import { readGsPull } from '../../src/net/gsWire.js';
 import { staffPulls, pulledHere } from './staffPull.js';
 import { tripFrame, tripPace, tripActed } from './seatTrip.js';
+import { tell, tellError, measureOn } from './measure.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -106,7 +107,15 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     const report = (flag) => {
       log(`shadow: ${seat.name} in ${roomKey} ${flag.why} ${flag.metres} m at ${flag.at.join(',')}`);
       seat.send({ t: 'flag', ...flag });
+      tell('move', flag.why, seat, { m: flag.metres });
     };
+    // a fix the shadow sends puts the body back: counted for the staff's measure where one is kept
+    const fixed = !measureOn()
+      ? seat.send
+      : (frame) => {
+          if (frame.t === 'fix') tell('move', 'put-back', seat, { why: frame.why });
+          return seat.send(frame);
+        };
     // Its trail keeps where its body stood lately, for a foe's landing judged as the seat saw it (windups.js).
     seat.trail = new SeatTrail();
     const moved = seat.events ? (m, dt) => tallyMotion(seat, m, dt) : null;
@@ -116,7 +125,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     // A room with no walls replays no steps: the body is where its page says, at the open world's pace (fieldBody.js).
     seat.shadow = room.level.field
       ? new FieldBody({ level: room.level, clock, trail: seat.trail })
-      : new MovementShadow({ level: room.level, stats, report, enforce, send: seat.send, clock, trail: seat.trail, moved, picked, lot });
+      : new MovementShadow({ level: room.level, stats, report, enforce, send: fixed, clock, trail: seat.trail, moved, picked, lot });
     // a cell's body is held to its character's own pace, on the sheet the seat stands now (fieldBody.js fieldMps)
     if (seat.shadow instanceof FieldBody) seat.shadow.sheetOf = () => seat.sheet;
     // and its steps owe the fatigue its page's band charges, as a replayed body's do (poolDue.js)
@@ -126,6 +135,8 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     // what explains a long placement of the body here (placeCause.js): the room's spots, its save, where it stood
     if (seat.shadow instanceof MovementShadow || seat.shadow instanceof FieldBody) seat.shadow.causes = new PlaceCauses({ level: room.level, room: roomKey, carry: seat.events?.carry ?? null, sheet: read?.record?.sheet ?? null, staff: seat.staff });
     if (seat.shadow instanceof MovementShadow || seat.shadow instanceof FieldBody) seat.shadow.said = (line) => log(`shadow: ${seat.name} in ${roomKey} ${line}`);
+    // a cell's body held to its pace, or placed with no cause, is a flag as a walled room's is
+    if (seat.shadow instanceof FieldBody && measureOn()) seat.shadow.flagged = (why, metres) => tell('move', why, seat, { m: metres });
     // a dead count's respawn lands at its temple or town, which in the open may stand in the same cell
     if (seat.shadow instanceof FieldBody) seat.shadow.causes.fallen = (atMs) => seat.vitals?.dead === true || atMs - (seat.vitals?.roseMs ?? -Infinity) <= GRANT_MS;
     // a staff member in this room who pulls this player lets its body land at the member's feet
@@ -234,6 +245,7 @@ export function seatFrame(rooms, seat, text) {
     return out;
   } catch (e) {
     thrown.n++;
+    tellError('frame', e, seat.roomKey);
     const now = Date.now();
     if (now - thrown.at >= THROWN_LOG_MS) {
       (seat.log ?? console.log)(`frame: ${thrown.n} threw, the last from ${seat.name} in ${seat.roomKey}: ${e?.stack ?? e}`);

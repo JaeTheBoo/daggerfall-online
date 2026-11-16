@@ -85,6 +85,9 @@ export class FieldBody {
     this.said = null;
     this.caused = 0;
     this.uncaused = 0;
+    /** Told of each batch held to the pace and each placement held (seats.js sets it, for the staff's measure). */
+    /** @type {((why: string, metres: number) => void) | null} */
+    this.flagged = null;
     /** Where each step's fatigue is owed (seats.js sets it: poolDue.js exerted). */
     /** @type {((m: any, dt: number) => void) | null} */
     this.exerted = null;
@@ -200,6 +203,7 @@ export class FieldBody {
       if (this.cellPace === 'log' && !this.causes?.staff) this._dryJudged(b, d, far, at, got, long, cause);
     }
     if (k < 1) this.far++;
+    if (k < 1) this.flagged?.('speed', far * (1 - k));
     // under the own law a fall is the ground's, and costs the body's pace nothing
     const fall = own && d[1] < 0;
     pos[0] += d[0] * k;
@@ -309,6 +313,7 @@ export class FieldBody {
   /** A long placement no cause explains: counted and said. Answers whether it stands, as the log law lets it. */
   _uncaused(b, far) {
     this.uncaused++;
+    if (this.placeLaw === 'on') this.flagged?.('placed', far);
     this.said?.(`placed with no cause the server knows ${far.toFixed(1)} m at ${b.pos.map((/** @type {number} */ v) => v.toFixed(1)).join(',')}`);
     return this.placeLaw !== 'on';
   }
