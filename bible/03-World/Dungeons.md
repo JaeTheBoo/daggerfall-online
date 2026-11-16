@@ -158,8 +158,9 @@ A castle's block takes the court's style, great square rooms with their pillars,
 palace's music, crime and rest read it as Daggerfall's did.
 
 A block whose source asked a riddle (the Mantellan Crux's three, Shedungent's, Castle Daggerfall's foyer guard) lays a
-riddle vault (`src/world/forge/forgeRiddle.js`). It is the block's smallest room with no way out but corridor doorways,
-and each doorway holds a portcullis. The riddle stands in the corridor beside the first: its own figure, or the Forge's
+riddle vault (`src/world/forge/forgeRiddle.js`). It is the block's smallest room with no way out but corridor doorways
+whose sealing cuts no other room, stair or opening off, and each doorway holds a portcullis. A block that asks a riddle
+takes its first sound layout with such a room. The riddle stands in the corridor beside the first: its own figure, or the Forge's
 riddle stone where a statue asked. The right answer lifts every portcullis through the action system, as Daggerfall's
 riddles open their ways. The vault holds treasure and no quest place, person or foe, so a riddle left unanswered never
 shuts a quest away.

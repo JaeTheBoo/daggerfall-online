@@ -1184,7 +1184,8 @@ block falls back to its simplest form (one small room a storey, the edge contrac
   through its other rooms, a water creature left out; a castle's block takes the court's style and its start marker's
   flag. A capital's castle takes its Bay palace's court as the capitals' law seats it.
 - **The riddle vault:** the first set piece. A block whose source asked a riddle lays its smallest sealed room behind
-  portcullises that the riddle lifts (`forgeRiddle.js`); the vault holds treasure and no quest place.
+  portcullises that the riddle lifts (`forgeRiddle.js`); the vault holds treasure and no quest place. A room a way runs
+  through is never sealed, so the block stays one walk with its vault shut.
 
 ## 17.5 Identity, saves and online
 

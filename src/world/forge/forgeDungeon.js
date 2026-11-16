@@ -18,7 +18,7 @@ import { gateModel, riddleStoneModel } from './forgeRiddle.js';
 import { forgeCastOf } from './forgePeople.js';
 
 /** The Forge's version: a change to what it lays is a new version, so a save or a room of the old one is told apart. */
-export const FORGE_VERSION = 1;
+export const FORGE_VERSION = 2;
 /** Ranges no other block or model of the game's or the port's takes. A block's index and a dungeon's model window are
  *  the session's own, handed out in turn, so no two dungeons ever share one: the meshes the pipeline keeps are keyed by
  *  model id. Neither travels - the print names a Forge block's models by their place (dungeonPlan.js layoutDigest). */

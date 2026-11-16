@@ -56,8 +56,8 @@
   {
     "name": "FORGE-way-in-without-a-way-out",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "    if (!forgeLayoutError(block) && (!spec.start || exitSpot(block))) return block;",
-    "new": "    if (!forgeLayoutError(block)) return block;",
+    "old": "    if (forgeLayoutError(block) || (spec.start && !exitSpot(block))) continue;",
+    "new": "    if (forgeLayoutError(block)) continue;",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -566,5 +566,25 @@
       "test/world/forge/forge.test.js"
     ],
     "why": "a fixed foe stands at the way in"
+  },
+  {
+    "name": "FORGE-RIDDLE-vault-cuts-the-block",
+    "file": "src/world/forge/forgeRiddle.js",
+    "old": "    if (sealsNothing(layout, area)) best = { area, ways };",
+    "new": "    best = { area, ways };",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a vault that a way runs through, shut, cuts rooms off"
+  },
+  {
+    "name": "FORGE-RIDDLE-no-room-sought",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "    if (!asks || riddleVault(block, spec.start ? exitSpot(block) : null)) return block;",
+    "new": "    return block;",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a riddle block takes a layout with no room to seal while a later seed has one"
   }
 ]

@@ -456,9 +456,11 @@ test('a riddle vault: a small sealed room, a portcullis in every doorway chained
   assert.ok(vaults >= 6, `vaults stood in most specs (${vaults})`);
 });
 
-test('a vault is sealed: over many blocks, every way out of the room chosen is a corridor doorway - none a stair or another room - and each is listed', async () => {
+test('a vault is sealed: over many blocks, every way out of the room chosen is a corridor doorway - none a stair or another room - and each is listed; shut, it cuts nothing else off', async () => {
   const { vaultOf } = await import('../../../src/world/forge/forgeRiddle.js');
-  let chosen = 0, refused = 0;
+  // the block with a room's cells turned to rock: how many walks it falls into
+  const walksWithout = (layout, area) => forgeComponents({ ...layout, kind: layout.kind.map((k, level) => (level === area.storey ? k.map((v, i) => (layout.room[level][i] === area.id ? CELL.ROCK : v)) : k)) }).count;
+  let chosen = 0, refused = 0, cutters = 0;
   for (let seed = 1; seed <= 400; seed++) {
     const layout = soundLayout(randomSpec(seed));
     const vault = vaultOf(layout);
@@ -478,11 +480,33 @@ test('a vault is sealed: over many blocks, every way out of the room chosen is a
       if (vault?.area === area) {
         assert.equal(open, 0, `seed ${seed}: the vault has no way out but its doorways`);
         assert.equal(vault.ways.length, ways, `seed ${seed}: each doorway listed`);
+        assert.equal(walksWithout(layout, area), 1, `seed ${seed}: the block stays one walk with its vault shut`);
         chosen++;
       } else if (open > 0) refused++;
+      else if (ways > 0 && walksWithout(layout, area) > 1) cutters++;
     }
   }
-  assert.ok(chosen > 100 && refused > 50, `vaults chosen (${chosen}) and open rooms passed over (${refused})`);
+  assert.ok(chosen > 100 && refused > 50 && cutters > 20, `vaults chosen (${chosen}), open rooms (${refused}) and rooms a way runs through (${cutters}) passed over`);
+});
+
+test('a block that asks a riddle takes its first sound layout with a room to seal; one that asks none, or has no portcullis, its first sound layout', async () => {
+  const { vaultOf } = await import('../../../src/world/forge/forgeRiddle.js');
+  const vaulted = (L, start) => {
+    const exit = start ? exitSpot(L) : null;
+    return L.rooms.length - (exit ? 1 : 0) >= 2 && !!vaultOf(L, { exitRoom: exit?.room });
+  };
+  let first = 0, preferred = 0;
+  for (let seed = 1; seed <= 400; seed++) {
+    const spec = { ...randomSpec(seed), start: seed % 2 === 0, style: { ...DEFAULT_STYLE, rooms: [2, 2] } };
+    const asks = { ...spec, riddles: [{ index: 1, figure: null }] };
+    assert.deepEqual(soundLayout(spec, { vault: true }).rooms, soundLayout(spec).rooms, `seed ${seed}: no riddle, the first sound layout`);
+    assert.deepEqual(soundLayout(asks).rooms, soundLayout(spec).rooms, `seed ${seed}: no portcullis, the first sound layout`);
+    const L = soundLayout(asks, { vault: true });
+    assert.equal(forgeLayoutError(L), null, `seed ${seed}: sound`);
+    if (vaulted(soundLayout(spec), spec.start)) first++;
+    if (vaulted(L, spec.start)) preferred++;
+  }
+  assert.ok(preferred > first + 40, `vaults: ${first} in the first sound layouts, ${preferred} preferred`);
 });
 
 test('the riddle answered lifts every portcullis of its vault, through the game\'s own action system; a wrong answer lifts none', async () => {

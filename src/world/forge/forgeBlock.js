@@ -146,14 +146,23 @@ const units = (spot) => [
 const floorY = (level) => -level * FORGE.storeyM;
 
 /** The layout for a spec: its own seed, then sub-seeds, then the simplest form - one small room a storey. A sound
- *  layout is one walk, and a way-in block's has a place for its exit door. */
-export function soundLayout(spec) {
+ *  layout is one walk, and a way-in block's has a place for its exit door. With `vault`, a spec that asks a riddle
+ *  takes the first sound layout with a room to seal, else the first sound one. */
+export function soundLayout(spec, { vault = false } = {}) {
+  const asks = vault && (spec.riddles ?? []).length > 0;
+  let sound = null;
   for (let k = 0; k < FORGE_TRIES; k++) {
     const block = forgeBlockLayout({ ...spec, seed: (spec.seed + k * 0x9e3779b1) >>> 0 });
-    if (!forgeLayoutError(block) && (!spec.start || exitSpot(block))) return block;
+    if (forgeLayoutError(block) || (spec.start && !exitSpot(block))) continue;
+    if (!asks || riddleVault(block, spec.start ? exitSpot(block) : null)) return block;
+    sound ??= block;
   }
-  return forgeBlockLayout({ ...spec, style: { ...DEFAULT_STYLE, rooms: [1, 1], roomCells: [3, 3] } });
+  return sound ?? forgeBlockLayout({ ...spec, style: { ...DEFAULT_STYLE, rooms: [1, 1], roomCells: [3, 3] } });
 }
+
+/** A layout's riddle vault: only where a room besides the way in's is left for the quest places, people and foes. */
+const riddleVault = (layout, exit) =>
+  layout.rooms.length - (exit ? 1 : 0) >= 2 ? vaultOf(layout, { exitRoom: exit?.room }) : null;
 
 /** A room's own cells on a storey. */
 function roomCells(block, level, roomId) {
@@ -256,7 +265,7 @@ export function forgeBlockRecord(
   spec,
   { models, exitModel, doorModelId = null, gateModelId = null, stoneModelId = null, sets, alt } = {},
 ) {
-  const layout = soundLayout(spec);
+  const layout = soundLayout(spec, { vault: gateModelId != null });
   const meshes = forgeMeshes(layout, { sets, alt });
   const rng = laneRandom((spec.seed ^ 0x51ed270b) >>> 0);
   const refs = [],
@@ -312,11 +321,9 @@ export function forgeBlockRecord(
   // quiet floor, the quest places first so the foes never crowd them out
   const exit = spec.start ? exitSpot(layout) : null;
   const taken = new Set(exit ? [`0:${exit.x}:${exit.z}`] : []);
-  // the riddle vault (forgeRiddle.js): a room its riddle's portcullises seal, holding no quest place, person or foe, and
-  // only where another room besides the way in's is left for them
+  // the riddle vault (forgeRiddle.js): a room its riddle's portcullises seal, holding no quest place, person or foe
   const riddle = (spec.riddles ?? [])[0] ?? null;
-  const spare = layout.rooms.length - (exit ? 1 : 0) >= 2;
-  const vault = riddle && gateModelId != null && spare ? vaultOf(layout, { exitRoom: exit?.room }) : null;
+  const vault = riddle && gateModelId != null ? riddleVault(layout, exit) : null;
   const shut = vault ? vault.area.id : -1;
   const pick = (level, roomId, loose = false, shared = false) => {
     const cells = loose ? roomCells(layout, level, roomId) : quietCells(layout, level, roomId);
