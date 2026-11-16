@@ -224,7 +224,7 @@
   {
     "name": "BOSS-TRAITS-the-stand-in-untraited",
     "file": "src/scenes/dungeonContext.js",
-    "old": "    if (!b.entity.bossTraits && giveBossTraits(b.entity, relayBossTraits(b.entity.name, b.mobile), { own: false })) hudText.add(",
+    "old": "    if (!b.entity.bossTraits && giveBossTraits(b.entity, relayBossTraits(b.entity.traitsKey ?? b.entity.name, b.mobile), { own: false })) hudText.add(",
     "new": "    if (false) hudText.add(",
     "tests": [
       "test/scenes/bosstraits_hosts.test.js"
