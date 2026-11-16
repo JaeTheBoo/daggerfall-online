@@ -60,6 +60,7 @@ GRADE_RGB = ('fur', 'mane')
 GRADE_RAMP = ('fur', 'mane')   # each a ramp: brightness onto Daggerfall's colour there (beastcolour.ramp)
 RAMP_CLASSES = {'mane': (2, 3)}   # the mane's ramp reads Daggerfall's hair, its brown and lit tan, not the body's shadow
 LIGHT_MODEL = False   # lit from the camera: each view's chest or back as lit as it faces the eye (beastcolour)
+RAMP_WHOLE = {'fur': (1, 2, 3)}   # the fur's view ramps: all of it onto all Daggerfall's body there, lit hair and all
 
 
 def ref_class(rgb):

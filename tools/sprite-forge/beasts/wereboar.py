@@ -8,7 +8,7 @@ import were
 import weremodel
 from beastkit import rigid, tube
 from body import blob, blob_mesh
-from were import CLASS, GRADE_RAMP, GRADE_RGB, LIGHT_MODEL, RAMP_CLASSES, ref_class  # noqa: F401
+from were import CLASS, GRADE_RAMP, GRADE_RGB, LIGHT_MODEL, RAMP_CLASSES, RAMP_WHOLE, ref_class  # noqa: F401
 
 BODY = 'werewolf'
 _J = weremodel.load(BODY)[0]['joints']

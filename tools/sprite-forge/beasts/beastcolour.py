@@ -42,6 +42,7 @@ def frames_of(beast, ids, spec, ref, refs, tmp, grade=False):
     """Every frame's pixels: (material index, ours sRGB, the reference's sRGB, the reference's class, the view) where
     both draw and the pixel lies inside its material's region; and each material's own pixels wherever it shows."""
     ids_all, ours_all, theirs_all, cls_all, views_all, own = [], [], [], [], [], {}
+    own_view, whole = {}, {}   # each material's own pixels' views; each view's whole reference (sRGB, class)
     for r, rec in enumerate(spec['records']):
         beastforge.aim(beastforge.density(rec) * beastshape.SHAPE['scale'])
         ids.scale = 1.0
@@ -55,6 +56,9 @@ def frames_of(beast, ids, spec, ref, refs, tmp, grade=False):
             shown = (pic[..., 3] > 0) & (m > 0)
             for k in np.unique(m[shown]):
                 own.setdefault(int(k), []).append(pic[shown & (m == k)][:, :3].astype(np.float64))
+                own_view.setdefault(int(k), []).append(np.full(int((shown & (m == k)).sum()), rec.get('view', 0)))
+            drawn = dfc > 0
+            whole.setdefault(rec.get('view', 0), []).append((df[drawn].astype(np.float64), dfc[drawn]))
             keep = interior(m) & (dfc > 0) & shown
             ids_all.append(m[keep])
             ours_all.append(pic[keep][:, :3].astype(np.float64))
@@ -62,6 +66,8 @@ def frames_of(beast, ids, spec, ref, refs, tmp, grade=False):
             cls_all.append(dfc[keep])
             views_all.append(np.full(int(keep.sum()), rec.get('view', 0)))
     own = {k: np.concatenate(v) for k, v in own.items()}
+    own.update({('view', k): np.concatenate(v) for k, v in own_view.items()})
+    own['whole'] = {v: (np.concatenate([a for a, _ in w]), np.concatenate([c for _, c in w])) for v, w in whole.items()}
     return (np.concatenate(ids_all), np.concatenate(ours_all), np.concatenate(theirs_all), np.concatenate(cls_all),
             np.concatenate(views_all), own)
 
@@ -250,8 +256,15 @@ def main():
                 sel = sel if on is None else (m == k + 1) & np.isin(dfc, on)
                 if sel.sum() >= MIN_PIXELS:
                     grade[n] = {'ramp': ramp(ours[sel], theirs[sel])}
+                whole_on = getattr(beast.kind, 'RAMP_WHOLE', {}).get(n)
                 for v in np.unique(views):   # and each view its own, so each is as dark as Daggerfall drew it
-                    if (sel & (views == v)).sum() >= MIN_PIXELS * 5:
+                    if whole_on is not None:   # all of its pixels in the view onto all Daggerfall's there of these classes
+                        mine_v = mine[own[('view', k + 1)] == v]
+                        ref_v, cls_v = own['whole'][int(v)]
+                        theirs_v = ref_v[np.isin(cls_v, whole_on)]
+                        if len(mine_v) >= MIN_PIXELS * 5 and len(theirs_v) >= MIN_PIXELS * 5:
+                            grade[f'{n}@v{int(v)}'] = {'ramp': ramp(mine_v, theirs_v)}
+                    elif (sel & (views == v)).sum() >= MIN_PIXELS * 5:
                         grade[f'{n}@v{int(v)}'] = {'ramp': ramp(ours[sel & (views == v)], theirs[sel & (views == v)])}
                 continue
             if sel.sum() >= MIN_PIXELS:

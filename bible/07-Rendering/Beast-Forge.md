@@ -111,7 +111,8 @@ wereboar) are forged.
 - **Their mane.** Daggerfall's were-creatures wear a bushy crest of wavy locks from the crown down the nape, over the
   shoulders and along the back to its middle. The forge roots each lock on the skin, raises it off and lays it back
   and down, fanning out (`weremodel.py` `_mane`). The skin under the mane is drawn in the mane's colour, so the back
-  shows hair between the locks, not bare hide.
+  shows hair between the locks, not bare hide. That bed stops short of the locks' reach (`BED_WIDE`), so the locks
+  hang over its border and no clean edge shows.
 - **Their moves.** The lope, the swipe and the hurt stand in for Daggerfall's own frames, so they are the shared
   body's keys (`were.py`), with the model's gentler hunch, fitted to those frames. The moves Daggerfall draws none of
   are made clips. Its breath and its war cry are imitate's werewolf (CC BY 4.0), baked by `wereclips.py`: the Idle at
@@ -200,6 +201,10 @@ wereboar) are forged.
   for share, onto Daggerfall's own colour at that share of its brightness (`beastcolour.py` `ramp`). Mapping each
   channel alone can turn a dark pixel a hue Daggerfall's shadow never has. `RAMP_CLASSES` names the reference classes
   a ramp reads: the mane reads Daggerfall's hair, its brown and lit tan, not the body's shadow its locks fall on.
+- **A view's ramp.** Each view also takes its own ramp (`fur@v0` to `fur@v4`), so it is as light or as dark as
+  Daggerfall drew it; the renderer grades a frame by its view's where there is one. `RAMP_WHOLE` names the classes a
+  hide's view ramps read over the whole view: the were fur maps all of its pixels in a view onto all of Daggerfall's
+  body there, lit hair and all, not only where the two outlines meet, which in a front view is mostly dark body.
 - **The light.** The stage's lights stay with the camera. A creature may have its own instead
   (`<archive>-light.json`): a key, a fill and a top light fixed to the creature, turning with it, so each view takes
   the light that side of it takes (`beastforge.py` `lights_for`). `beastcolour.py --light N` fits them before the

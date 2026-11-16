@@ -29,6 +29,7 @@ MANE_BACK = 220    # its locks from the nape down the back
 MANE_FOOT = 1.3    # the height its lowest locks root at: the middle of the back
 MANE_LEN = 0.32    # a lock's length, metres, at the crown (shorter down the back)
 MANE_SEED = 264
+BED_WIDE = 0.7     # the mane's bed reaches this share of the way to its locks' edge, so the locks hang over its border
 NECK_CUT = 0.04    # a creature's own head stands in for the model's from this far above its neck's joint
 JAW_CUT = 0.08     # and its jaw from this far below it
 # the shared body's lope and swipe (were.py), keyed to Daggerfall's own frames, hunch the model as they hunch the forge's
@@ -197,7 +198,7 @@ class ModelWere(were.Were):
         z = c[:, 2]
         top = J['chest'][2] + 0.1
         bed = ((z > MANE_FOOT - 0.03) & (z < J['neck'][2] + NECK_CUT) & (arm[faces].mean(axis=1) < 0.5)
-               & (np.abs(c[:, 0]) < self._mane_wide(z) + 0.03) & ((n[:, 1] > 0.25) | ((z > top) & (n[:, 2] > 0.4))))
+               & (np.abs(c[:, 0]) < BED_WIDE * self._mane_wide(z)) & ((n[:, 1] > 0.25) | ((z > top) & (n[:, 2] > 0.4))))
         out[bed] = 2
         for root, tip in (('wrist', 'finger'), ('ankle', 'toe')):
             for s in 'LR':
