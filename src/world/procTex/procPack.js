@@ -8,6 +8,7 @@ import { PROP_TABLE } from '../props/propTable.js';
 import { BUILDING_TABLE } from '../buildings/buildingTable.js';
 import { KIT_TABLE } from '../kit/kitTable.js';
 import { FORGE_STYLE_SETS, FORGE_ROLE, FORGE_EXIT_TEXTURE } from '../forge/forgePictures.js';
+import { ALTERNATE_VALID_ARCHIVES } from '../dungeon/dungeonTexturePool.js';
 import { applyClimate, SEASON, getClimateTextureInfo, CLIMATE_SET_NAMES } from '../climateSwaps.js';
 import { catalogRecords } from './procCatalog.js';
 import { paintScale, currentPaintScale } from './procSurface.js';
@@ -49,8 +50,9 @@ function forgedUses() {
     for (const tri of piece.sloped ?? []) note(piece.pictures[tri[0]], 'slope');
   }
   note([67, 0], 'prop');
-  // the Forge's dungeons: every set a style wears, each record by the role its faces take, and the way out's door
-  for (const set of new Set(Object.values(FORGE_STYLE_SETS).flat()))
+  // the Forge's dungeons: every set a style wears and every set a dungeon's texture table may draw in its place, each
+  // record by the role its faces take, and the way out's door
+  for (const set of new Set([...Object.values(FORGE_STYLE_SETS).flat(), ...ALTERNATE_VALID_ARCHIVES]))
     for (const [role, record] of Object.entries(FORGE_ROLE)) note([set, record], role === 'floor' || role === 'ceiling' ? role : 'wall');
   note(FORGE_EXIT_TEXTURE, 'door');
   // each named picture's every climate and season, its uses carried to them
