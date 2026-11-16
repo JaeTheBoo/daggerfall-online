@@ -1769,7 +1769,6 @@
 /src/systems/song/*
 !/src/systems/song/*.js
 !/src/systems/song/*.mjs
-!/src/systems/song/composer.js
 !/src/systems/soundClips.js
 !/src/systems/soundReplacer.js
 !/src/systems/soundscape/

@@ -5,11 +5,12 @@
 // its own song from them, never a note of the classic one.
 //
 //   ARENA2_PATH=... node tools/songMeasure.mjs            prints the module
-//   ARENA2_PATH=... node tools/songMeasure.mjs --write    writes src/systems/song/songTable.js
+//   ARENA2_PATH=... node tools/songMeasure.mjs --write    writes src/systems/song/songTable.js, formatted as its folder is
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isMain } from './lib/isMain.mjs';
 import { MidiBsaFile } from '../src/formats/hmiFile.js';
+import { transform } from './format.mjs';
 
 const MODULE = 'src/systems/song/songTable.js';
 /** The sections a song's notes are counted over. */
@@ -135,7 +136,7 @@ export function songTableModule(source, table) {
 if (isMain(import.meta.url)) {
   const arena2 = process.env.ARENA2_PATH;
   if (!arena2) throw new Error('set ARENA2_PATH');
-  const text = songTableModule(readFileSync(MODULE, 'utf8'), measureSongTable(arena2));
+  const text = transform(songTableModule(readFileSync(MODULE, 'utf8'), measureSongTable(arena2)), MODULE);
   if (process.argv.includes('--write')) writeFileSync(MODULE, text);
   else process.stdout.write(text);
 }
