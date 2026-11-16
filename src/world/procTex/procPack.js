@@ -117,6 +117,7 @@ export function paintPackPicture(archive, record, frame = 0) {
       width: size.width,
       height: size.height,
       seed: wallSeed(own, record),
+      winter: summer !== null,
       uses: packUses().get(`${archive}.${record}`) ?? packUses().get(`${own}.${record}`) ?? new Set(),
     };
     const job = recipeFor(ctx);

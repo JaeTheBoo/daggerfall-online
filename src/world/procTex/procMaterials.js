@@ -1053,7 +1053,7 @@ export function icicles(surf, opts) {
  * (a timber frame) it banks `bank` texels up the panel, deepest where `banked(x)` (0..1) says. Icicles (`ice` their
  * material) hang under a foot, `icicles` of them a texel of foot, up to `len` long; a drift `ground` deep lies at the
  * wall's foot; `cover` buries that share of the face but its hollows; `flakes` is the share of texels a flake sticks
- * to. The wall's top is a ledge; `step` is the rise a ledge makes. A low picture takes less of it all.
+ * to. The wall's top is a ledge; `step` is the rise a ledge makes. A low picture takes a shallower drift.
  */
 export function snowfall(surf, opts) {
   const seed = opts.seed ?? 221;
@@ -1081,7 +1081,7 @@ export function snowfall(surf, opts) {
   };
   const lump = (x, y, k, cells = Math.max(2, Math.round(surf.w / 6))) => fbm(seed + k, x, y, surf.w, surf.h, { cells, octaves: 2 });
   const rails = new Set(opts.rails ?? []);
-  // a low picture (a fence, a course) takes a shallower drift and shorter icicles
+  // a low picture (a fence, a course) takes a shallower drift at its foot
   const short = Math.min(1, surf.h / 96);
   const feet = new Set();
   for (let gridY = 0; gridY < gridH; gridY++)
@@ -1111,7 +1111,7 @@ export function snowfall(surf, opts) {
   for (const key of feet) {
     const [texX, texY] = key.split(',').map(Number);
     if (hash01(seed + 7, texX, texY) >= (opts.icicles ?? 0)) continue;
-    const len = (opts.len ?? 8) * short * (0.4 + 0.6 * hash01(seed + 8, texX, texY)),
+    const len = (opts.len ?? 8) * (0.4 + 0.6 * hash01(seed + 8, texX, texY)),
       wid = 2 + hash01(seed + 9, texX, texY) * 2;
     stroke(texX + 0.5, texY + 0.5, texX + 0.5, texY + 0.5 + len, wid, 0.4, (px, py, relU) => {
       const i = surf.idx(px, py);

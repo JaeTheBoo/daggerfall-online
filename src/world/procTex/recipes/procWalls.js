@@ -15,7 +15,8 @@ import { timberFrame, quoins, blockBand, windowAt, pillar, reliefFace, frame } f
  * joints take the darkest shades), `tones` other materials' rules by name; `frame` a timber frame (`brace` on the
  * edge record), `quoin` corner stones, `pier` a pilaster and `strip` bricks up the edge record; `ivy` a vine ('edge',
  * 'third'), `vines` leaves, `moss` mossy joints; `top`, `foot` bands; `pillars`; `window` its kind and materials.
- * `records` a record's own words where it differs; `snow` how its winter lies (SNOWS), `buried` a record it buries.
+ * `records` a record's own words where it differs; `snow` how its winter lies (SNOWS), `buried` a record it buries,
+ * `fall` its leaves' winter shades or 'bare'.
  */
 export const WALL_FAMILIES = Object.freeze({
   // ---- desert -------------------------------------------------------------------------------------------------
@@ -37,13 +38,13 @@ export const WALL_FAMILIES = Object.freeze({
   26: { face: 'adobe', mat: 'adobe', shades: 'snd 7.5 .3/1.8, ~pch 11.1 4.4/1.6 *.037', pegs: 'woodDark', window: { kind: 'hole', frame: 'adobe' } },
   29: {
     face: 'cobbles', mat: 'cobbleBrown', shades: 'snd 11.6 2.8/1.6 *.51, org 9.4 .2/1.5 *.27, pch 15 1.5/.2 *.22, ~mau 10.5 1.8/1.8 *.049', big: true,
-    records: { 1: { face: 'boulders', shades: 'snd 10.7 1.5/2.4 *.6, org 9.7 1.4/2 *.22, pch 13.5 .7/5 *.18', buried: true }, 4: { face: 'fence', mat: 'wood', shades: 'pch 13.6 2/.2 *.7, snd 15 2.3/.2 *.15, org 14.4 .2/1.1 *.15, ~rbr 11.9 .8/.8 *.045' } },
+    records: { 1: { face: 'boulders', shades: 'snd 10.7 1.5/2.4 *.6, org 9.7 1.4/2 *.22, pch 13.5 .7/5 *.18', buried: true }, 4: { face: 'fence', mat: 'wood', shades: 'pch 13.6 2/.2 *.7, snd 15 2.3/.2 *.15, org 14.4 .2/1.1 *.15, ~rbr 11.9 .8/.8 *.045', snow: 'laden' } },
   },
   35: {
     face: 'blocks', mat: 'stoneGreen', shades: 'org 8.8 .5/2, ~gry 9.8 1.9/1.3 *.052, ~lav 12.8 3.9/.5 *.026, ~mau 15 .8/0 *.04',
     quoin: 'stone', moss: 0.12, tones: { moss: 'sag 11.5 2.2/1.4, grs 12.7 .3/.9 *.27', stone: 'gry 11.2 3.2/1.3 *.6, lav 10.7 3.5/1.3 *.4' }, window: { kind: 'lattice', frame: 'iron', lead: 'iron' },
   },
-  38: { face: 'plaster', mat: 'sandstone', shades: 'snd 2.3 .9/.4 *.68, pch 1.4 .7/.7 *.32', quoin: 'sandstone', window: { kind: 'arch', frame: 'sandstone', lead: 'iron' } },
+  38: { face: 'plaster', mat: 'sandstone', shades: 'snd 2.3 .9/.4 *.68, pch 1.4 .7/.7 *.32', pier: 'stoneWarm', tones: { stoneWarm: 'snd 9.8 1.1/1.6 *.88, pch 8.4 .2/1.1 *.12' }, window: { kind: 'arch', frame: 'sandstone', lead: 'iron' } },
   42: { face: 'bricks', mat: 'sandstone', shades: 'snd 3.1 1/2.1 *.85, pch 2.5 .9/.3 *.15, ~mau 4.3 .9/2.3 *.016', small: true, top: 'stoneGreen', strip: 'stoneGreen', window: { kind: 'arch', frame: 'stoneGreen', lead: 'iron' } },
   58: { face: 'panel', mat: 'woodRed', shades: 'org 5.5 1.5/.7, ~pch 6.4 1/1 *.06', trim: 'woodDark', tones: { woodDark: 'pch 10.5 .7/.6, ~rbr 10.5 2.2/1 *.027' }, window: { kind: 'tall', frame: 'woodDark', lead: 'iron' } },
   61: {
@@ -70,11 +71,11 @@ export const WALL_FAMILIES = Object.freeze({
   126: { face: 'plaster', mat: 'sandstone', shades: 'snd 2.4 .2/2.5, ~pch 8.8 3.1/2.5 *.057', quoin: 'stone', patches: true, window: { kind: 'grid', frame: 'stone', lead: 'iron' }, snow: 'flakes' },
   129: {
     face: 'rubble', mat: 'stone', shades: 'gry 9.7 .9/1.6 *.71, org 14.6 3.2/.2 *.17, pch 13.8 1.7/.2 *.12, ~lav 12.7 .7/.5 *.042', snow: 'deep',
-    records: { 1: { face: 'slabs', shades: 'gry 9.7 .9/1.7 *.86, pch 14.2 2.4/.3 *.14, ~org 11 1.2/1.6 *.098', cracked: true, buried: true }, 4: { face: 'fence', mat: 'woodDark', shades: 'snd 12.6 1/.6 *.84, org 14.4 .2/1.1 *.16, ~pch 14.2 .5/.3 *.048', snow: 'heavy' } },
+    records: { 1: { face: 'slabs', shades: 'gry 9.7 .9/1.7 *.86, pch 14.2 2.4/.3 *.14, ~org 11 1.2/1.6 *.098', cracked: true, buried: true }, 4: { face: 'fence', mat: 'woodDark', shades: 'snd 12.6 1/.6 *.84, org 14.4 .2/1.1 *.16, ~pch 14.2 .5/.3 *.048', snow: 'laden' } },
   },
   135: {
     face: 'rubble', mat: 'stone', shades: 'gry 10.9 5/5 *.76, org 10.3 1.6/.9 *.24, ~mau 7.7 3.1/2.9 *.064, ~snd 11.3 4.5/1.5 *.065', quoin: 'stoneDark', moss: 0.1, vines: 0.15,
-    tones: { moss: 'sag 9.5 1.3/5', leafDark: 'sag 9.5 1.3/5, grs 13 1/.8 *.15' }, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'icicles',
+    tones: { moss: 'sag 9.5 1.3/5', leafDark: 'sag 9.5 1.3/5, grs 13 1/.8 *.15' }, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'icicles', fall: 'bare',
   },
   138: { face: 'rubble', mat: 'stoneDark', window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'icicles' },
   142: { face: 'blocks', mat: 'stone', shades: 'gry 9.2 2.3/2.8 *.64, lav 11.5 5/1.9 *.36, ~org 9.5 .6/1.4 *.078', small: true, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'icicles' },
@@ -95,14 +96,14 @@ export const WALL_FAMILIES = Object.freeze({
   314: { face: 'stucco', mat: 'plaster', frame: 'timber', brace: true, cracked: true, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'drifts' },
   317: {
     face: 'rubble', mat: 'stone', shades: 'lav 8.5 .3/4.7 *.45, gry 12 2.6/1.5 *.41, org 8.1 5/2.3 *.15, ~tea 14.3 .2/.3 *.032', window: { kind: 'slit', frame: 'stoneDark' }, snow: 'caps',
-    records: { 2: { face: 'slabs', mat: 'stoneDark', shades: 'tea 14.4 .2/.2 *.47, org 11.5 3.4/.3 *.27, gry 12.6 .2/2 *.15, lav 14 .4/.9 *.11', buried: true } },
+    records: { 1: { snow: 'flakes' }, 2: { face: 'slabs', mat: 'stoneDark', shades: 'tea 14.4 .2/.2 *.47, org 11.5 3.4/.3 *.27, gry 12.6 .2/2 *.15, lav 14 .4/.9 *.11', buried: true } },
   },
   326: { face: 'bricks', mat: 'brickDark', frame: 'timber', brace: true, window: { kind: 'grid', frame: 'iron', lead: 'iron' }, snow: 'drifts' },
   329: {
     face: 'cobbles', mat: 'cobbleBrown', shades: 'org 8.2 .2/1.9 *.42, snd 11.3 1.9/5 *.28, gry 15 2.6/.2 *.17, pch 12.7 .4/5 *.13, ~lav 14 1.6/.4 *.043', big: true, snow: 'deep',
-    records: { 1: { face: 'boulders', shades: 'snd 11.9 1.1/5 *.39, org 8.1 .3/3.2 *.25, pch 13.5 .8/2 *.22, gry 15 2.9/.2 *.13, ~lav 12.1 1.6/1.2 *.062', buried: true }, 4: { face: 'fence', mat: 'wood', shades: 'pch 13.9 1.6/1 *.56, snd 15 1.7/.2 *.24, org 15 .7/.2 *.21, ~rbr 11.4 .6/1.4 *.068', snow: 'heavy' } },
+    records: { 1: { face: 'boulders', shades: 'snd 11.9 1.1/5 *.39, org 8.1 .3/3.2 *.25, pch 13.5 .8/2 *.22, gry 15 2.9/.2 *.13, ~lav 12.1 1.6/1.2 *.062', buried: true }, 4: { face: 'fence', mat: 'wood', shades: 'pch 13.9 1.6/1 *.56, snd 15 1.7/.2 *.24, org 15 .7/.2 *.21, ~rbr 11.4 .6/1.4 *.068', snow: 'laden' } },
   },
-  335: { face: 'rubble', mat: 'cobbleBrown', quoin: 'stone', moss: 0.06, vines: 0.12, foot: 'stone', window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'icicles' },
+  335: { face: 'rubble', mat: 'cobbleBrown', quoin: 'stone', moss: 0.06, vines: 0.12, foot: 'stone', window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'icicles', fall: 'ylw 14 3.6/.9' },
   338: { face: 'bricks', mat: 'brick', frame: 'timber', brace: true, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'drifts' },
   342: { face: 'herringbone', mat: 'brickDark', frame: 'timber', brace: true, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'drifts' },
   358: { face: 'cobbles', mat: 'stone', frame: 'timber', brace: true, posts: 'timber', ivy: 'third', window: { kind: 'tall', frame: 'iron', lead: 'iron' }, snow: 'icicles', ice: true },
@@ -115,26 +116,26 @@ export const WALL_FAMILIES = Object.freeze({
   },
   409: {
     face: 'rubble', mat: 'cobbleBrown', shades: 'snd 12.4 1.4/5, ~org 9.6 .7/.9 *.069, ~tea 14.2 .9/.3 *.032, ~pch 13.8 .3/.5 *.027', moss: 0.12, vines: 0.4, ivy: 'edge',
-    pier: 'stone', tones: { stone: 'lav 12.1 2.4/.7 *.55, gry 10.7 1/2.7 *.45', leafDark: 'sag 9.8 1.7/4, grs 13.3 .5/.7 *.08' }, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'icicles',
+    pier: 'stone', tones: { stone: 'lav 12.1 2.4/.7 *.55, gry 10.7 1/2.7 *.45', leafDark: 'sag 9.8 1.7/4, grs 13.3 .5/.7 *.08' }, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'icicles', fall: 'ylw 10.4 .3/4.6',
     records: { 2: { face: 'slabs', mat: 'stone', shades: 'lav 9.8 .8/1.8 *.4, gry 10.6 1.2/1.7 *.32, org 8.5 .2/.9 *.28', vines: 0.6 }, 4: { face: 'flags', mat: 'sandstone', shades: 'snd 7.2 .2/3.7 *.86, pch 13.5 .4/.5 *.14', vines: 0, moss: 0 } },
   },
-  412: { face: 'cobbles', mat: 'stone', frame: 'timber', brace: true, moss: 0.1, vines: 0.15, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'drifts' },
-  414: { face: 'bricks', mat: 'brickDark', frame: 'timber', brace: true, vines: 0.25, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'drifts' },
+  412: { face: 'cobbles', mat: 'stone', frame: 'timber', brace: true, moss: 0.1, vines: 0.15, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'drifts', fall: 'bare' },
+  414: { face: 'bricks', mat: 'brickDark', frame: 'timber', brace: true, vines: 0.25, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'drifts', fall: 'ylw 10.8 1/2.2' },
   417: {
-    face: 'cobbles', mat: 'sandstone', shades: 'snd 10.3 2.1/1.7 *.72, pch 12.4 .2/2.8 *.28', window: { kind: 'slit', frame: 'sandstone' }, snow: 'icicles',
+    face: 'cobbles', mat: 'sandstone', shades: 'snd 10.3 2.1/1.7 *.72, pch 12.4 .2/2.8 *.28', window: { kind: 'slit', frame: 'sandstone' }, snow: 'heavy',
     records: { 2: { face: 'slabs', shades: 'snd 10.8 1.7/2.5 *.79, pch 12.6 .2/1.1 *.21, ~gry 12.8 1.5/.9 *.026', buried: true } },
   },
-  426: { face: 'vplanks', mat: 'wood', shades: 'snd 11.3 1.4/.4 *.78, pch 13.4 .6/.6 *.22', vines: 0.35, tones: { leafDark: 'sag 10.6 .9/2.3' }, window: { kind: 'lattice', frame: 'woodDark', lead: 'iron' }, snow: 'flakes' },
+  426: { face: 'vplanks', mat: 'wood', shades: 'snd 11.3 1.4/.4 *.78, pch 13.4 .6/.6 *.22', vines: 0.35, tones: { leafDark: 'sag 10.6 .9/2.3' }, window: { kind: 'lattice', frame: 'woodDark', lead: 'iron' }, snow: 'flakes', fall: 'ylw 10.8 1/2.2' },
   429: {
     face: 'cobbles', mat: 'cobbleBrown', shades: 'org 8.2 .2/1.9 *.42, snd 11.3 1.9/5 *.28, gry 15 2.6/.2 *.17, pch 12.7 .4/5 *.13, ~lav 14 1.6/.4 *.043', big: true, snow: 'deep',
-    records: { 1: { face: 'boulders', shades: 'snd 11.9 1.1/5 *.39, org 8.1 .3/3.2 *.25, pch 13.5 .8/2 *.22, gry 15 2.9/.2 *.13, ~lav 12.1 1.6/1.2 *.062', buried: true }, 4: { face: 'fence', mat: 'wood', shades: 'pch 13.9 1.6/1 *.56, snd 15 1.7/.2 *.24, org 15 .7/.2 *.21, ~rbr 11.4 .6/1.4 *.068', snow: 'heavy' } },
+    records: { 1: { face: 'boulders', shades: 'snd 11.9 1.1/5 *.39, org 8.1 .3/3.2 *.25, pch 13.5 .8/2 *.22, gry 15 2.9/.2 *.13, ~lav 12.1 1.6/1.2 *.062', buried: true }, 4: { face: 'fence', mat: 'wood', shades: 'pch 13.9 1.6/1 *.56, snd 15 1.7/.2 *.24, org 15 .7/.2 *.21, ~rbr 11.4 .6/1.4 *.068', snow: 'laden' } },
   },
   435: { face: 'rubble', mat: 'cobbleBrown', quoin: 'stone', moss: 0.1, vines: 0.12, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'icicles' },
-  438: { face: 'plaster', mat: 'sandstone', shades: 'snd 3.5 .3/4, pch 2 .5/.5 *.08', frame: 'timber', brace: true, vines: 0.3, tones: { leafDark: 'sag 9.1 2.1/1.9' }, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'drifts' },
-  442: { face: 'plaster', mat: 'sandstone', shades: 'snd 8.7 3.4/2.3, ~pch 8.8 2.3/2.5 *.02', vines: 0.5, tones: { leafDark: 'sag 8.5 1.8/2.3, grs 9.1 1.6/2 *.05' }, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'flakes' },
-  458: { face: 'blocks', mat: 'stone', moss: 0.08, vines: 0.1, window: { kind: 'lattice', frame: 'woodRed', lead: 'woodRed' }, snow: 'icicles' },
+  438: { face: 'plaster', mat: 'sandstone', shades: 'snd 3.5 .3/4, pch 2 .5/.5 *.08', frame: 'timber', brace: true, vines: 0.3, tones: { leafDark: 'sag 9.1 2.1/1.9' }, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'drifts', fall: 'ylw 10.8 1/2.2' },
+  442: { face: 'plaster', mat: 'sandstone', shades: 'snd 8.7 3.4/2.3, ~pch 8.8 2.3/2.5 *.02', vines: 0.5, tones: { leafDark: 'sag 8.5 1.8/2.3, grs 9.1 1.6/2 *.05' }, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'flakes', fall: 'bare' },
+  458: { face: 'blocks', mat: 'stone', moss: 0.08, vines: 0.1, window: { kind: 'lattice', frame: 'woodRed', lead: 'woodRed' }, snow: 'icicles', fall: 'ylw 9.9 2.7/2.1' },
   461: { face: 'blocks', mat: 'stone', shades: 'gry 7.4 .2/3.4 *.79, lav 12.6 1.8/.2 *.21, ~tea 13.7 1.5/.5 *.03', posts: 'wood', tones: { wood: 'snd 8 1.8/1.7' }, vines: 0.08, window: { kind: 'gothic', frame: 'wood', lead: 'iron' }, snow: 'flakes' },
-  464: { face: 'blocks', mat: 'stoneDark', vines: 0.7, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'flakes' },
+  464: { face: 'blocks', mat: 'stoneDark', vines: 0.7, window: { kind: 'lattice', frame: 'iron', lead: 'iron' }, snow: 'flakes', fall: 'snd 9.3 .2/2.1' },
 });
 
 /**
@@ -149,8 +150,9 @@ const SNOWS = {
   icicles: { cap: 0.8, drift: 0.4, share: 0.25, icicles: 0.04, len: 14, ground: 2 },
   heavy: { cap: 1, drift: 0.6, share: 0.4, icicles: 0.05, len: 18, ground: 7 },
   drifts: { cap: 0.6, drift: 0.4, share: 0.1, bank: 20, icicles: 0.05, len: 16, ground: 3 },
-  caps: { cap: 1.8, drift: 0.8, share: 0.7, icicles: 0.04, len: 8, ground: 3 },
-  deep: { cap: 2.4, drift: 1, share: 1, icicles: 0.1, len: 10, ground: 6, cover: 0.15 },
+  caps: { cap: 2.4, drift: 1, share: 0.9, icicles: 0.04, len: 8, ground: 3 },
+  deep: { cap: 2.4, drift: 1, share: 1, icicles: 0.1, len: 10, ground: 6, cover: 0.4 },
+  laden: { cap: 3, drift: 2, share: 1, icicles: 0.3, len: 16, ground: 6 },
 };
 /** Daggerfall's snow: near white, a little lavender, a rare blush. */
 const SNOW_SHADES = 'gry 1 .6/1.2 *.82, lav .3 .4/.6 *.13, mau .3 .3/.4 *.05';
@@ -355,6 +357,9 @@ export function paintWall(ctx) {
   if (!set) return paintSpecial(ctx);
   const { width, height, record, seed } = ctx;
   const family = { ...set, ...set.records?.[record], tones: { ...set.tones, ...set.records?.[record]?.tones } };
+  // in winter a family's leaves turn to its `fall` colour, or fall away (`bare`)
+  if (ctx.winter && family.fall === 'bare') Object.assign(family, { vines: 0, moss: 0, ivy: null });
+  else if (ctx.winter && family.fall) family.tones = { ...family.tones, leafDark: family.fall, moss: family.fall };
   const mats = familyMats(family);
   const surf = new Surface(width, height);
   const tall = height >= 96 && width >= 64;
@@ -435,10 +440,10 @@ function paintSpecial(ctx) {
   const rails = tall ? [3, 40, 88, 125] : [3, height / 2];
   const glazed = kind === 'window' && tall;
   if (kind === 'brace') {
-    timberFrame(surf, { mat: mats.paint, base: 0.5, posts: [18], rails, braces: [[22, 40, width + 2, 4, 0.25], [22, 88, width + 2, 124, -0.25]], w: 8 });
+    timberFrame(surf, { mat: mats.paint, base: 0.5, posts: [18], rails, braces: [[22, 40, width + 2, 4, 0.25], [22, 88, width + 2, 124, -0.25]], w: 10 });
     // the rails run only from the post rightward: the brick strip stays whole
     blocks(surf, { mat: mats.brickTan, mortar: mats.mortar, rows: Math.round(height / 7), widths: [8, 14], gap: 1, bevel: 0.8, seed: seed + 2, base: 0.55, toneVar: 0.15, relief: 0.8, mortarTone: 0.3 }, { x0: 0, y0: 0, x1: 14, y1: height });
-  } else timberFrame(surf, { mat: mats.paint, base: 0.5, posts: [0, width / 2], rails, w: 9 });
+  } else timberFrame(surf, { mat: mats.paint, base: 0.5, posts: [0, width / 2], rails, w: 11 });
   if (glazed)
     for (const [x0, x1] of [[13, 27], [37, 51]])
       windowAt(surf, x0, 46, x1, 84, { kind: 'lattice', pitch: 7, leadW: 1.3, frame: mats.iron, frameTone: 0.55, glass: mats.glassDark, glassTone: 0.03, lead: mats.iron, leadTone: 0.65, frameW: 1, seed });
