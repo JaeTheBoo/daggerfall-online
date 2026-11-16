@@ -34,10 +34,10 @@ on the plan is Daggerfall Online's own.
 - Walls wear the building's plain wall picture. Windows are its glass picture, laid once per window, a storey apart
   along each exposed wall and clear of every door, so the window light (`src/render/windowLight.js`) finds them.
 - Doors use the props' door code (`src/world/props/propDoors.js`): kept as measured with the classic's indices, the
-  faces before them cut clear, pictured in the classic door's own picture and framed.
+  faces before them cut clear, pictured in the classic door's own picture and framed. A face 2 m or more out that
+  looks back at a door (the far side of a passage) and a floor near the sill are kept.
 - `withoutDoors` builds a model again with no door, its faces whole: a town wall's length or gate on a city's own
-  outline stands that way (`wallDoorless` in `src/world/townWalls.js`). A face 2 m or more out that looks back at a door (the far side of a passage) and a floor near
-  the sill are kept.
+  outline stands that way (`wallDoorless` in `src/world/townWalls.js`).
 
 ## Rules
 
@@ -45,8 +45,9 @@ on the plan is Daggerfall Online's own.
   ways and on its open ground.
 - Every way through a building at its floor that the classic leaves open stays open, the town gate (446) among them.
 - Nothing stands within 2 m before a door; each door is pictured over its middle, in a door's picture.
-- A building wears its classic building's pictures only. Pictures stay the player's own until the pictures phase of
-  `OWN_DATA.md`.
+- A building wears the pictures its classic building wore, by archive and record. The procedural textures
+  (`src/world/procTex/`, `07-Rendering/Procedural-Textures.md`) paint each of them in code, in the use the table
+  names it for (wall, roof, window, door).
 - Never a copy: past the corners of its box, its doors and its plan, no building shares a fifth of its points with its
   classic model.
 

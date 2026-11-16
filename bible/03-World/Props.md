@@ -44,8 +44,9 @@ is not the door's place in the list.
 - A chair's seat stands at the seat law's height (`src/world/chairSeat.js` `CHAIR_SEAT_DEFAULT`), so sitting reads it
   as before.
 - Nothing of a piece stands before its door: a ray from the door's face meets none of it.
-- A piece wears its classic piece's pictures, or Daggerfall's plain plank where it wore no wood. Pictures stay the
-  player's own until the pictures phase of `OWN_DATA.md`.
+- A piece wears the pictures its classic piece wore, by archive and record, or Daggerfall's plain plank where it wore
+  no wood. The procedural textures (`src/world/procTex/`, `07-Rendering/Procedural-Textures.md`) paint each of them
+  in code, in the use the table names it for (a prop, a door, a cloth).
 - Never a copy: past the corners of its box and of its doors, which are the measure, no piece shares a fifth of its
   points with its classic model.
 
