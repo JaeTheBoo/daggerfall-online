@@ -39,6 +39,22 @@ function chimney(add, look, block, rise, fit, random) {
 
 /** The most a measured roof's soffit may stand over a wing's top at its lowest and still be the wing's roof (m). */
 const ROOF_SEAT_M = 0.6;
+/** Whether higher masses stand round most of a mass's edge: a floor within a tower's walls, never roofed by guess. */
+function walledIn(block, at) {
+  const round = [];
+  for (let column = block.column0; column < block.column1; column++)
+    round.push(at(column, block.row0 - 1), at(column, block.row1));
+  for (let row = block.row0; row < block.row1; row++) round.push(at(block.column0 - 1, row), at(block.column1, row));
+  // Its own wing's other masses carry its floor on; the rest is its edge.
+  const edge = round.filter((other) => other?.wing !== block.wing);
+  return (
+    edge.length > 0 &&
+    edge.filter((other) => other && other.top > block.top + WALLED_IN[0]).length >= edge.length * WALLED_IN[1]
+  );
+}
+
+/** A mass is walled in where masses this much higher (m) stand round this share of its edge. */
+const WALLED_IN = [1, 0.75];
 /** A flat roof's parapet: its height and its thickness (m). */
 export const PARAPET_M = [0.35, 0.2];
 /** The steepest a roof rises over its half-span. */
@@ -68,6 +84,7 @@ function planOf(measure) {
         wing,
         index,
         wall: own.get(k),
+        level: wing.level?.includes(k) ?? false,
         column0,
         row0,
         column1,
@@ -376,8 +393,9 @@ export function buildingModel(id, { doors = true } = {}) {
     const span = Math.min(block.x1 - block.x0, block.z1 - block.z0);
     // A wing a measured roof covers whole rises to it: its walls meet the roof's soffit and the roof is its top.
     // A mass a roof covers in part is walled up to it where it stands and topped level where it does not.
-    const roofed = roofedMasses.whole.has(block),
-      partly = roofedMasses.part.has(block);
+    // A tread stands to its own step: a roof beside a flight is not its top.
+    const roofed = !wing.steps && roofedMasses.whole.has(block),
+      partly = !wing.steps && roofedMasses.part.has(block);
     const lid =
       roofed || partly
         ? {
@@ -387,12 +405,14 @@ export function buildingModel(id, { doors = true } = {}) {
         : null;
     const pitched =
       !partly &&
+      !block.level &&
       !wing.steps &&
       !wing.platform &&
       wing.ridge - wing.eaves > 0.5 &&
       span >= 1.2 &&
       fit.y1 - block.top > 0.3 &&
-      !terrace(block, measure.doors ?? []);
+      !terrace(block, measure.doors ?? []) &&
+      !walledIn(block, at);
     // Its walls in the picture its own or its wing's walls wore, its top in its own; a wing unmeasured as the building's.
     const wingWall =
       block.wall !== undefined

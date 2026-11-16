@@ -14,6 +14,11 @@ platform or a flight of steps stands. Squares whose tops run on smoothly form a 
 ridge (highest top), its rectangles, the picture its walls wear most and the picture its top wears.
 `test/world/buildings/buildings_arena2.test.js` holds the table to a fresh measure.
 
+A wing that climbs more than a metre from near the ground is a flight of steps, each rectangle one 0.2 m tread. So is
+a wing that climbs more than 0.5 m with four in five of its squares topped level, each rectangle at its squares'
+lowest top: a stair up a tower, a deck that rises to its bow. A rectangle of a pitched wing whose squares all stand
+within 0.5 m of its eaves is named level: a flat court the wing's slopes do not reach.
+
 `tools/lib/forgeWalls.mjs` reads where the walls wear their pictures: each upright face onto the square behind it,
 for its wing's wall picture, and the faces wearing the glass, square to an axis, as panes: rectangles on their wall's
 plane. A rectangle whose walls wear another picture than its wing's keeps its own, where that picture covers 4 m² or
@@ -55,7 +60,9 @@ never a face of it. Everything built on them is Daggerfall Online's own.
   roof's soffit, a gable end to its peak. A roof high over a terrace is not the terrace's roof, and a roof higher than
   a wing's ridge is another wing's. A mass a roof covers in part rises to it where it stands and is topped level.
 - A pitched wing no roof piece covers gets a roof per rectangle, hipped or gabled by the building's own seed, with up
-  to two chimneys. A flat wing gets a parapet. A wing a door opens onto at its eaves is a terrace, built flat.
+  to two chimneys, except a level rectangle and one walled in (masses a metre or more higher round three quarters of
+  its edge past its own wing: a tower's floor), each built flat. A flat wing gets a parapet. A wing a door opens onto
+  at its eaves is a terrace, built flat. A flight of steps stands to its own treads, never to a roof beside it.
 - Each sheet is its rim drawn a little in and fanned to its belly, its two sides back to back
   (`src/world/buildings/buildingSheets.js`). Its picture is laid large across it, about one every three metres, as
   Daggerfall lays a sail's.
