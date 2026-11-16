@@ -696,10 +696,13 @@ test('audit18 hosts: the ARENA2 diet keeps every file a live reader asks for', (
       assert.equal(KEEP(biogFileName(i), lean), true, `${biogFileName(i)} (lean=${lean})`);
     }
     assert.equal(KEEP('FACTION.TXT', lean), true);
-    assert.equal(KEEP('CLASSES.DAT', lean), true);
     // The kinds that were already right must stay right.
-    for (const n of ['TEXT.RSC', 'MAGIC.DEF', 'ART_PAL.COL', 'TEXTURE.000', 'SPELLS.STD', 'WOODS.WLD', 'BLOCKS.BSA']) {
+    for (const n of ['TEXT.RSC', 'ART_PAL.COL', 'TEXTURE.000', 'WOODS.WLD', 'BLOCKS.BSA', 'MIDI.BSA', 'FLATS.CFG']) {
       assert.equal(KEEP(n, lean), true, n);
+    }
+    // The sound, the careers and the rules are made in code: their files are no longer stored.
+    for (const n of ['DAGGER.SND', 'MONSTER.BSA', 'MAGIC.DEF', 'SPELLS.STD', 'CLASSES.DAT', 'CLASS00.CFG', 'CLASS18.CFG']) {
+      assert.equal(KEEP(n, lean), false, n);
     }
   }
   // And the diet must NOT be silently widened - a bare \.DAT$ would
@@ -750,11 +753,7 @@ test('audit F2: editing the diet without bumping MANIFEST_V fails HERE', () => {
   assert.ok(keep, 'the diet is still one expression');
   const version = Number(text.match(/const MANIFEST_V = (\d+);/)[1]);
   const sum = createHash('sha256').update(keep).digest('hex').slice(0, 16);
-  // MOVED at AUDIT 39 F156: PAINT.DAT joined the diet - the painting
-  // descriptions had no reader host at all, and a name KEEP rejects
-  // has no source in production. v8 -> v9 re-ingests the stale sets.
-  // v9 -> v10 (HC1, 2026-09-14): .CFA joined the diet - the riding sprites the deployed site never held.
-  assert.deepEqual([version, sum], [10, '4c7b641cf6ba72fe'],
+  assert.deepEqual([version, sum], [11, '6cf0ec48f3df7796'],
     'THE DIET CHANGED: bump MANIFEST_V so stale stores re-ingest, then re-pin [version, sum] here');
 });
 
