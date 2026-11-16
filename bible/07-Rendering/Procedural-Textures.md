@@ -36,6 +36,9 @@ paint them. Their palette is the textures' own (`procPalette.js`).
 - `recipes/procRooms.js` paints the rooms: upper face and wainscot, timber grids, trims, window, floor and ceiling,
   set by set; the marble floors; the paintings. `recipes/procThings.js` paints the rest: solid colours, roofs, doors,
   the dungeons' three sets, and the archives that stand alone, by kind and by the use the forges name a record for.
+- A painting shows its record's subject as Daggerfall does - a portrait, a profile, a figure, fruit, blooms, a field,
+  a misty shore, trees at dusk - in its own shade rule, the rule's shades laid by where the subject's light falls,
+  broken into a painter's dabs, in the record's moulded frame (brown, near black, red-brown, slate or dark gilt).
 
 ## In the game
 

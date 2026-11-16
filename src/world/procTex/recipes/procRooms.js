@@ -4,8 +4,8 @@
 // pillars, trims, the window; the floor's and the ceiling's kind. And the marble floors, and the paintings hung on
 // the walls.
 import { Surface } from '../procSurface.js';
-import { materials } from '../procRamps.js';
-import { hash01, stream } from '../procNoise.js';
+import { materials, shadeSpec, RAMPS } from '../procRamps.js';
+import { hash01, fbm, smooth } from '../procNoise.js';
 import { trowel, plaster, mottle, blocks, rubble, planks, marble, tiles, cracks, grime } from '../procMaterials.js';
 import { timberFrame, band, windowAt, pillar, reliefFace, runes, shelves, frame } from '../procFeatures.js';
 
@@ -245,28 +245,127 @@ function paintRoomWindow(surf, mats, kind, width, seed) {
   });
 }
 
-/** A painting: a gilt frame round a landscape - sky, far hills, near ground - its own every record. */
+/** The paintings' frames by record, the same six in every climate: brown, near black, red-brown, slate, dark gilt,
+ *  brown. Each is a moulding four texels wide, dark outside, lit along its crest, a dark line round the canvas. */
+const PAINTING_FRAMES = {
+  brown: 'snd 6.5 .2/4.6 *.79, pch 14.9 .4/.5 *.21',
+  black: 'snd 15 5/.2',
+  red: 'pch 11.5 3.9/.2 *.67, red 14 .2/.2 *.17, snd 14.1 .2/1.8 *.16',
+  slate: 'org 8.1 5/1.7 *.59, blu 13.2 .5/.4 *.41',
+  gilt: 'ylw 13.7 5/.7 *.86, snd 13.9 .8/.5 *.14',
+  umber: 'snd 8.1 .2/3.9 *.87, ylw 14.8 1.4/.3 *.13',
+};
+const FRAME_OF = ['brown', 'black', 'red', 'slate', 'gilt', 'umber'];
+
+/** Where each subject's light falls over the canvas (`across` and `down` 0..1, `n` a slow mottle): the shades of
+ *  its rule are laid by this light, so its lightest colours take the lightest places. */
+const blob = (across, down, midU, midV, radU, radV) => Math.max(0, 1 - ((across - midU) / radU) ** 2 - ((down - midV) / radV) ** 2);
+const SUBJECTS = {
+  // a pool among reeds: light leaves above, dark water below
+  pool: (across, down, n) => 0.3 + 0.45 * (1 - smooth(0.12, 0.45, down)) + 0.25 * n,
+  // a figure standing at the right, lit; the room dim about it
+  figure: (across, down, n) => 0.3 + 0.55 * blob(across, down, 0.82, 0.5, 0.13, 0.65) + 0.2 * n,
+  // a figure in shadow, a little light on it
+  shadow: (across, down, n) => 0.3 + 0.3 * blob(across, down, 0.62, 0.45, 0.2, 0.5) + 0.25 * n,
+  // fruit: round shapes heaped in the middle on a dark cloth
+  fruit: (across, down, n) => 0.25 + 0.6 * Math.max(blob(across, down, 0.38, 0.55, 0.2, 0.32), blob(across, down, 0.62, 0.5, 0.2, 0.35)) + 0.2 * n,
+  // blooms over all of it, the foot darker
+  blooms: (across, down, n) => 0.45 + 0.4 * n - 0.2 * down,
+  // a warm glow filling the middle
+  glow: (across, down, n) => 0.35 + 0.4 * blob(across, down, 0.55, 0.55, 0.5, 0.5) + 0.25 * n,
+  // a field under a dark sky
+  field: (across, down, n) => (down < 0.32 + 0.06 * Math.sin(across * 5) ? 0.2 : 0.55 + 0.1 * down) + 0.25 * n,
+  // a face low at the left under dark hair, the field behind it dark at the right
+  portrait: (across, down, n) => 0.3 + 0.55 * blob(across, down, 0.3, 0.72, 0.32, 0.5) + 0.2 * blob(across, down, 0.25, 0.12, 0.4, 0.25) - 0.25 * blob(across, down, 0.45, 0.4, 0.12, 0.22) - 0.2 * smooth(0.6, 0.75, across) + 0.15 * n,
+  // a sky of grey cloud, a gleam low at the right
+  clouds: (across, down, n) => 0.55 + 0.25 * n - 0.15 * down + 0.2 * blob(across, down, 0.85, 0.8, 0.2, 0.25),
+  // all in shade, mottled
+  shade: (across, down, n) => 0.4 + 0.5 * n,
+  // two robed figures, purple and red, at the right
+  robes: (across, down, n) => 0.2 + 0.55 * Math.max(blob(across, down, 0.5, 0.65, 0.14, 0.45), blob(across, down, 0.8, 0.55, 0.16, 0.5)) + 0.15 * n,
+  // night: dark, a gleam of water at the left
+  night: (across, down, n) => 0.2 + 0.45 * blob(across, down, 0.35, 0.45, 0.3, 0.3) + 0.2 * n,
+  // mist: a pale sky over dark land, darkest at the foot of the left
+  mist: (across, down, n) => (down < 0.3 ? 0.85 - down : 0.4 - 0.2 * smooth(0.7, 1, down) * (1 - across)) + 0.15 * n,
+  // a head in profile looking left, on a dark field
+  profile: (across, down, n) => 0.2 + 0.5 * Math.max(blob(across, down, 0.55, 0.45, 0.28, 0.4), blob(across, down, 0.3, 0.55, 0.08, 0.08)) + 0.15 * n,
+  // dusk: a bright sky over dark trees, their tops ragged
+  dusk: (across, down, n) => (down < 0.7 - 0.25 * Math.abs(Math.sin(across * 7.5 + 0.4)) - 0.08 * n ? 0.85 - down * 0.5 : 0.2) + 0.15 * n,
+  // lights: a lit band high in a dark room
+  lights: (across, down, n) => 0.2 + 0.5 * blob(across, down, 0.45, 0.3, 0.4, 0.2) + 0.2 * n,
+};
+
+/** Each painting by archive and record: its subject and the shades it is painted in, and its frame where it is not
+ *  the record's own. */
+const PAINTINGS = {
+  48: [
+    ['pool', 'tea 8.5 3.6/.7 *.45, blu 9 2.6/1.8 *.28, lav 9.9 4/.9 *.27, gry 8.9 2.8/1.6 *.098, sag 7 1.2/1.2 *.028'],
+    ['figure', 'gry 8.4 2.2/2.2 *.53, lav 6.6 1.9/1.6 *.26, snd 10.2 1.9/1.6 *.22, tea 5.3 1.3/1.9 *.087, sag 4.6 1.4/3.4 *.087, mau 5.3 1.3/1.9 *.07'],
+    ['fruit', 'gry 10.6 1.2/.6 *.41, sag 5.7 .8/1.1 *.22, snd 5.6 1/1.9 *.21, pch 14.4 .4/.2 *.15, grs 4 .4/.8 *.049'],
+    ['shadow', 'snd 12.3 3.1/.9 *.47, gry 12.2 1.6/1.1 *.37, sag 8.7 1/1.3 *.16, grs 6.8 1.9/2.5 *.055, pch 11.8 2.3/1.3 *.039'],
+    ['blooms', 'mau 4.3 2.8/1.7 *.44, snd 8.3 5/1.9 *.31, gry 5.5 2.8/2.1 *.25, pch 1.7 .7/.9 *.048, sag 3.3 .9/.7 *.026'],
+    ['glow', 'snd 2.3 .2/4.8 *.35, fir 12.7 1.7/.2 *.23, mau 7.6 2.6/.3 *.15, pch 3.5 1.7/.2 *.14, org .6 .8/.2 *.13, gry 9.2 .5/.3 *.033'],
+  ],
+  148: [
+    ['field', 'snd 2.1 .6/5 *.43, gry 12.7 4.8/.2 *.21, sag 1.6 .3/1 *.13, grs 1.5 .6/.9 *.13, mau 2.8 1/1.9 *.11, pch 6 2/3.2 *.052'],
+    ['portrait', 'snd 2.6 .4/5 *.45, gry 10.7 1.4/1.1 *.25, blu 11.3 .4/1 *.17, lav 8.4 .3/2.4 *.12, tea 10.1 .8/.8 *.058, mau 6.2 .9/2.7 *.05'],
+    ['fruit', 'snd 3.4 .2/3.3 *.37, gry 10.8 1.8/.9 *.3, pch 14.5 .6/.2 *.17, sag 6.5 2.7/1.3 *.15, grs 3.1 .5/1.1 *.054, mau 6 .8/1.2 *.04'],
+    ['clouds', 'gry 2.4 .2/1.9 *.83, lav 2 .5/1.2 *.17, tea 1.9 .4/1.6 *.074'],
+    ['shade', 'gry 11.6 2/.7 *.38, snd 11.1 1.4/1.6 *.33, sag 7.6 .3/1.9 *.29, mau 8.1 .9/1.1 *.052, lav 9.6 1.1/.9 *.041, tea 9.2 .9/1.9 *.041'],
+    ['robes', 'mau 13.2 5/1.4 *.32, red 3.2 1.3/5 *.3, snd 11 5/2.2 *.24, pch 13.2 .7/.7 *.14, rbr 7.6 .6/1.8 *.038, fir 12.8 1.1/.5 *.027'],
+  ],
+  348: [
+    ['night', 'gry 12.5 1.6/1.4 *.5, lav 12.7 4.8/.7 *.19, tea 4.1 .7/5 *.18, snd 11.8 .8/2.9 *.13, blu 9.6 2.2/2.2 *.094, sag 7.1 1.6/2.8 *.068'],
+    ['figure', 'gry 12.3 .9/.4 *.57, snd 8 1.4/2.7 *.43, mau 8.6 1.4/2.2 *.036, pch 9.5 1.8/1.8 *.025, lav 11.6 .7/.5 *.021, sag 7.3 .9/.7 *.021'],
+    ['mist', 'gry 11.1 2.1/1 *.38, lav 7.3 .2/2.1 *.23, tea .5 .2/4.6 *.15, snd 12.3 5/.7 *.13, blu 4.6 2.2/.2 *.11, sag 5.9 2/1.2 *.079', 'slate'],
+    ['mist', 'gry 11.1 2.1/1 *.38, lav 7.3 .2/2.1 *.23, tea .5 .2/4.6 *.15, snd 12.3 5/.7 *.13, blu 4.6 2.2/.2 *.11, sag 5.9 2/1.2 *.079'],
+    ['blooms', 'mau 4.3 2.8/1.7 *.44, snd 8.3 5/1.9 *.31, gry 5.5 2.8/2.1 *.25, pch 1.7 .7/.9 *.048, sag 3.3 .9/.7 *.026'],
+    ['profile', 'rbr 12.6 3.5/.2 *.55, pch 14.6 4.3/.2 *.24, red 14.5 2.4/.2 *.21, snd 13.9 1.6/.4 *.071, org 3.9 .8/1.2 *.06'],
+  ],
+  448: [
+    ['glow', 'snd 3.7 .4/4.4 *.52, gry 10.7 2.1/.9 *.34, mau 3.5 .3/2.5 *.14, pch 5.1 1.2/3.2 *.084, fir 12.3 .5/.7 *.024'],
+    ['figure', 'gry 12.3 .9/.4 *.57, snd 8 1.4/2.7 *.43, mau 8.6 1.4/2.2 *.036, pch 9.5 1.8/1.8 *.025, lav 11.6 .7/.5 *.021, sag 7.3 .9/.7 *.021'],
+    ['lights', 'gry 12 3.1/.6 *.48, pch 13.8 .4/.3 *.18, snd 8.2 1.1/3.5 *.18, mau 6.1 1.1/1.6 *.16, ylw 14.2 .1/.3 *.044, lav 10.9 .8/.4 *.023'],
+    ['dusk', 'gry 13.6 2.1/.2 *.42, snd 1.3 .2/5 *.38, grs 1.5 .6/1.1 *.2, sag 6 2/1.6 *.07, fir 4.2 1.3/1.9 *.065, lav 11.7 .7/.9 *.045, tea 13.7 .7/.1 *.044'],
+    ['shade', 'gry 11.6 2/.7 *.38, snd 11.1 1.4/1.6 *.33, sag 7.6 .3/1.9 *.29, mau 8.1 .9/1.1 *.052, lav 9.6 1.1/.9 *.041, tea 9.2 .9/1.9 *.041'],
+    ['profile', 'rbr 12.6 3.5/.2 *.55, pch 14.6 4.3/.2 *.24, red 14.5 2.4/.2 *.21, snd 13.9 1.6/.4 *.071, org 3.9 .8/1.2 *.06'],
+  ],
+};
+
+/**
+ * A painting: Daggerfall's own subjects - a portrait, a figure, fruit, blooms, a field, a misty shore - in its own
+ * colours, each laid by the subject's light and broken into a painter's dabs, in the record's moulded frame.
+ */
 export function paintPainting(ctx) {
-  const { width, height, seed } = ctx;
-  const mats = materials(['gold', 'glassBlue', 'grassMountain', 'rockGrey', 'sand', 'leafDark', 'white']);
-  const surf = new Surface(width, height);
-  const rng = stream(seed);
-  const horizon = height * (0.45 + rng.next() * 0.2),
-    hillAmp = height * 0.12,
-    phase = rng.next() * 6;
+  const { archive, record, width, height, seed } = ctx;
+  const [subject, canvasRule, frameName] = PAINTINGS[archive]?.[record] ?? PAINTINGS[48][record % 6];
+  const canvas = shadeSpec(canvasRule),
+    moulding = shadeSpec(PAINTING_FRAMES[frameName ?? FRAME_OF[record % 6]]);
+  const mats = materials([
+    ['canvas', RAMPS.clothRed, canvas.runs, canvas.counts],
+    ['frame', RAMPS.wood, moulding.runs, moulding.counts],
+  ]);
+  const surf = new Surface(width, height, { tile: false });
+  const light = SUBJECTS[subject];
+  const rim = 4,
+    innerW = width - rim * 2,
+    innerH = height - rim * 2;
+  // the moulding's light across it, outside in: dark, lit, lit crest, a dark line at the canvas
+  const MOULD = [0.3, 0.55, 0.85, 0.05];
   surf.each((x, y, i) => {
-    const hill = horizon - Math.abs(Math.sin(x / width * 3 + phase)) * hillAmp;
-    if (y < hill) {
-      surf.mat[i] = mats.glassBlue;
-      surf.tone[i] = 0.75 - (y / height) * 0.4;
-    } else if (y < horizon + height * 0.1) {
-      surf.mat[i] = mats.rockGrey;
-      surf.tone[i] = 0.45 + hash01(seed, x, y) * 0.1;
-    } else {
-      surf.mat[i] = mats.grassMountain;
-      surf.tone[i] = 0.4 + hash01(seed + 1, x, y) * 0.2;
+    const edge = Math.min(x, y, width - 1 - x, height - 1 - y);
+    surf.height[i] = 0;
+    if (edge < rim) {
+      surf.mat[i] = mats.frame;
+      surf.tone[i] = MOULD[Math.floor(Math.max(0, edge))] + (hash01(seed, x, y) - 0.5) * 0.08;
+      return;
     }
+    const across = (x + 0.5 - rim) / innerW,
+      down = (y + 0.5 - rim) / innerH;
+    const mottle = fbm(seed + 1, x, y, width, height, { cells: 4, octaves: 3 });
+    surf.mat[i] = mats.canvas;
+    // a painter's dabs: each texel its own touch
+    surf.tone[i] = light(across, down, mottle) + (hash01(seed + 2, Math.floor(x + 0.5), Math.floor(y + 0.5)) - 0.5) * 0.18;
   });
-  frame(surf, Math.max(2, Math.round(Math.min(width, height) / 12)), { mat: mats.gold, base: 0.55 });
-  return { surf, mats, finish: { strength: 0.6, edge: 0 } };
+  return { surf, mats, finish: { strength: 0, edge: 0, ao: 0, cast: 0 } };
 }
