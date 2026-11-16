@@ -58,6 +58,15 @@ export const INDOOR_FAMILIES = {
   throne(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);
   },
+  organ(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
+  },
+  spinningWheel(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
+  },
+  anvil(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
+  },
   rack(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);
   },

@@ -22,14 +22,17 @@ the same parts. Its geometry is its own, built in code from measures. It stands 
 - `propParts.js` `loft` stacks a solid along an outline. Each level is a square or an octagon, its corners drawn or cut a
   little off the measure, so no corner of it is a corner of the classic's. A run's broad faces wear their picture once
   over the face where its narrow faces wear another: a sign's board, an inscription, a cupboard's front.
-- A rock taller than a walker (1.2 m) has a relief: the classic's top on a grid of nodes about a metre apart, and its
-  peak. The forged rock's middle stands under the peak, every point keeps under the relief, and its highest point is
-  lifted to the box's top. So the ways past a rock that the classic left open stay open.
+- A rock is a rough blob drawn out at each height to its outline's section, along each point's bearing from its
+  middle. A rock taller than a walker (1.2 m) also has a relief: the classic's top on a grid of nodes about a metre
+  apart. Every point keeps under the relief, and its highest point is lifted to the box's top. So the ways past a rock
+  that the classic left open stay open.
 - `src/world/props/propRoles.js` names each piece's family. The interior kit's parts
   (`src/world/interior/fabricInteriorKit.js` `PIECES`) say it where they can; the rest are named by hand.
 - The families live in four files by place: `propFamiliesHome.js`, `propFamiliesIndoor.js`, `propFamiliesOutdoor.js` and
   `propFamiliesGrave.js`. A measured family lofts its outline or its parts; the rest (shelves, crates, wardrobes,
-  rocks, huts, tents) build from the box with the solids of `propParts.js`.
+  huts, tents) build from the box with the solids of `propParts.js`.
+- Some families add what a measure cannot hold. A hearth opens a firebox under its mantel, its fire picture on the back
+  wall over two logs. A fountain's parts are five-sided rings, its water standing below the basin's rim.
 - `registerPropModels` puts each piece on the custom-model door (`src/world/customModels.js`), which
   `src/scenes/dataPipeline.js` asks before ARCH3D. An alias of a piece, such as the town mods' coloured beds, builds on
   the forged piece and swaps its pictures as before.

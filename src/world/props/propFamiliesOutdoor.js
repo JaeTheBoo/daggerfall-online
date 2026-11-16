@@ -3,7 +3,7 @@
 // arcades, rocks and caves, ruins and fallen columns, posts, the great tree, gazebos, well houses, park benches, ramps
 // and statues - each built in its piece's box (`fit`) out of the parts (propParts.js), dressed in its pictures. A rock's,
 // a ruin's and a column's break are its id's own seed's, so every client stands the same stone.
-import { lengthwise, doorAxes, behindDoor, room, loft, assemble } from './propParts.js';
+import { lengthwise, doorAxes, behindDoor, room, loft, assemble, spanAt } from './propParts.js';
 
 /** Each family: (its builder, its box's frame, its pictures, its measure, its id) -> its parts, added to the builder. */
 export const OUTDOOR_FAMILIES = {
@@ -14,10 +14,8 @@ export const OUTDOOR_FAMILIES = {
     assemble(add, looks, measure.parts);
   },
   fountain(add, fit, looks, measure) {
-    assemble(add, looks, measure.parts);
-  },
-  signboard(add, fit, looks, measure) {
-    assemble(add, looks, measure.parts);
+    // A five-sided basin round its water and the spout standing up out of it, as Daggerfall's fountains are.
+    assemble(add, looks, measure.parts, 5);
   },
   gateFrame(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);
@@ -32,7 +30,8 @@ export const OUTDOOR_FAMILIES = {
     assemble(add, looks, measure.parts);
   },
   rock(add, fit, looks, measure, id) {
-    add.rock(looks[0], [fit.x0, fit.x1], [fit.y0, fit.y1], [fit.z0, fit.z1], id * 2654435761, measure.relief);
+    const span = (y) => spanAt(measure.outline, y);
+    add.rock(looks[0], [fit.x0, fit.x1], [fit.y0, fit.y1], [fit.z0, fit.z1], id * 2654435761, measure.relief, span);
   },
   caveMouth(add, fit, looks, measure, id) {
     const seed = id * 2654435761,
@@ -73,6 +72,12 @@ export const OUTDOOR_FAMILIES = {
     assemble(add, looks, measure.parts);
   },
   signFrame(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
+  },
+  pillory(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
+  },
+  noticeBoard(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);
   },
   signPole(add, fit, looks, measure) {

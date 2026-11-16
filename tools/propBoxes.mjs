@@ -72,6 +72,7 @@ const OUTLINED = new Set([
   'ankh',
   'signPole',
   'pillar',
+  'rock',
 ]);
 /** At most this many levels an outline keeps, and a part's. */
 const OUTLINE_RINGS = 16;
@@ -96,6 +97,12 @@ const PART_FACES = 300;
 /** The families made of parts, whose parts' outlines are measured. */
 const PARTED = new Set([
   'chair',
+  'anvil',
+  'spinningWheel',
+  'organ',
+  'pillory',
+  'noticeBoard',
+  'crypt',
   'signpost',
   'signFrame',
   'table',
@@ -125,7 +132,6 @@ const PARTED = new Set([
   'wallPanel',
   'hearth',
   'beam',
-  'signboard',
   'cupboard',
   'ruin',
   'bed',
@@ -279,7 +285,7 @@ function outlineFrom(levels, tris, keys, { box, size, least, most, within = () =
         within(tri, rings[k + 1]),
     );
     // A run more lying than standing is a gentle top (a ledger's), its slopes in the look of the flat faces within it.
-    const amid = (tri) => middleY(tri) >= low - 0.005 && middleY(tri) <= high + 0.005;
+    const amid = (tri) => middleY(tri) > low + 0.01 && middleY(tri) < high - 0.01;
     const areaOf = (pick) => tris.reduce((sum, tri) => sum + (pick(tri) ? tri.area : 0), 0);
     const flat = (tri) => tri.n[1] >= 0.95 && amid(tri) && within(tri, rings[k]);
     const lying = areaOf(flat) > areaOf(upright) ? best(flat) : -1;

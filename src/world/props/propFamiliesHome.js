@@ -2,7 +2,7 @@
 // THE PROP FORGE'S HOME FAMILIES: a room's furniture - beds, wardrobes, cupboards, dressers, cabinets, crates, tables,
 // counters, chairs, benches, hearths and pedestals - each built in its piece's box (`fit`, front +z) out of the parts
 // (propParts.js), dressed in its pictures [archive, record, width, height].
-import { PROP_WOOD, clampTo, assemble } from './propParts.js';
+import { PROP_WOOD, clampTo, assemble, loft, face } from './propParts.js';
 import { CHAIR_SEAT_DEFAULT } from '../chairSeat.js';
 
 /** A seat's top over the floor: the seat law's own height, so sitting reads a forged chair as before. */
@@ -149,7 +149,59 @@ export const HOME_FAMILIES = {
     assemble(add, looks, measure.parts);
   },
   hearth(add, fit, looks, measure) {
-    assemble(add, looks, measure.parts);
+    // The classic's front and hood, opened: a firebox under the mantel, its fire on its back wall over a pair of logs.
+    const [body] = measure.parts;
+    const mantel = Math.max(...body.rings.filter((ring) => ring[4] >= fit.z1 - 0.01).map((ring) => ring[0]));
+    const [fire, side, top] = body.wear[0].map((look) => looks[look]);
+    const stone = [side, top, ...looks].find((look) => look !== fire) ?? fire;
+    const deep = fit.z1 - Math.min(...body.rings.map((ring) => ring[3]));
+    const front = deep >= 0.2 ? deep : 0.12,
+      recess = clampTo(fit.D * 0.6, 0.25, 0.4);
+    const [left, right] = [fit.cx - fit.L * 0.28, fit.cx + fit.L * 0.28],
+      head = fit.y0 + (mantel - fit.y0) * 0.62,
+      back = fit.z1 - recess;
+    const frame = [fit.z1 - front, fit.z1];
+    add.box(stone, [fit.x0, left], [fit.y0, mantel], frame);
+    add.box(stone, [right, fit.x1], [fit.y0, mantel], frame);
+    add.box(stone, [left, right], [head, mantel], frame);
+    // Where the front is a wall's depth the firebox is cut into it; a thin front has its firebox built out behind.
+    const wall = 0.06;
+    if (front >= recess + wall) add.box(stone, [left, right], [fit.y0, head], [frame[0], back]);
+    else {
+      add.box(stone, [left - wall, right + wall], [fit.y0, head + wall], [back - wall, back]);
+      add.box(stone, [left - wall, right + wall], [head, head + wall], [back, frame[0]]);
+      for (const [from, to] of [
+        [left - wall, left],
+        [right, right + wall],
+      ])
+        add.box(stone, [from, to], [fit.y0, head], [back, frame[0]]);
+    }
+    add.box(top, [left, right], [fit.y0, fit.y0 + 0.04], [back, fit.z1], ['bottom', '-z']);
+    face(
+      add,
+      fire,
+      [
+        [left, fit.y0 + 0.04, back + 0.003],
+        [right, fit.y0 + 0.04, back + 0.003],
+        [right, head, back + 0.003],
+        [left, head, back + 0.003],
+      ],
+      [fit.cx, (fit.y0 + head) / 2, back - 1],
+    );
+    const log = Math.min(0.05, (head - fit.y0) * 0.12);
+    for (const [z, rise] of [
+      [back + recess * 0.35, 0],
+      [back + recess * 0.6, log * 0.6],
+    ])
+      add.lying(PROP_WOOD, left + 0.06, right - 0.06, fit.y0 + 0.04 + log + rise, z, log, log, 6);
+    // The hood over the mantel, as measured.
+    for (const part of measure.parts) {
+      const from = part.rings.findIndex((ring) => ring[0] >= mantel - 1e-3);
+      // Its stone where the classic hood wore the front's fire picture.
+      const own = (look) => (looks[look] === fire ? looks.indexOf(stone) : look);
+      if (from >= 0 && part.rings.length - from >= 2)
+        loft(add, looks, { rings: part.rings.slice(from), wear: part.wear.slice(from).map((run) => run.map(own)) });
+    }
   },
   pedestal(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);

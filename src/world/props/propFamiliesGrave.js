@@ -37,6 +37,9 @@ export const GRAVE_FAMILIES = {
   mausoleum(add, fit, looks, measure) {
     loft(add, looks, measure.outline);
   },
+  crypt(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
+  },
   ankh(add, fit, looks, measure) {
     loft(add, looks, measure.outline);
   },

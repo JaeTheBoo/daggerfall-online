@@ -438,7 +438,7 @@ function solids(quad, tri) {
    * under the classic's peak and every point keeps under the classic's top, so the ways the classic left open stay
    * open; its highest point is lifted to the box's top.
    */
-  function rock(pic, [x0, x1], [y0, y1], [z0, z1], seed, relief = null) {
+  function rock(pic, [x0, x1], [y0, y1], [z0, z1], seed, relief = null, spanAt = null) {
     const random = laneRandom(seed >>> 0);
     const golden = (1 + Math.sqrt(5)) / 2;
     let points = [
@@ -519,11 +519,62 @@ function solids(quad, tri) {
       if (middle === undefined) return from + share * (to - from);
       return share < 0.5 ? from + (share / 0.5) * (middle - from) : middle + ((share - 0.5) / 0.5) * (to - middle);
     };
-    const placed = points.map((point) => {
-      const x = across(point[0], 0, x0, x1, relief?.peak[0]),
-        z = across(point[2], 2, z0, z1, relief?.peak[1]);
+    // With its outline's section at each height, the blob's girth there is drawn out to the classic's, its corners
+    // cut as the classic's are, along each point's own bearing from the blob's middle.
+    const girth = (point, y, section) => {
+      const [sx0, sx1, sz0, sz1, ...cuts] = section;
+      const [frontLeft, frontRight, backRight, backLeft] = [0, 1, 2, 3].map((k) => cuts[k] ?? 0);
+      const ring = [
+        [sx0 + frontLeft, sz1],
+        [sx1 - frontRight, sz1],
+        [sx1, sz1 - frontRight],
+        [sx1, sz0 + backRight],
+        [sx1 - backRight, sz0],
+        [sx0 + backLeft, sz0],
+        [sx0, sz0 + backLeft],
+        [sx0, sz1 - frontLeft],
+      ];
+      const middle = [0, 1].map((i) => ring.reduce((sum, corner) => sum + corner[i], 0) / ring.length);
+      const rise = (point[1] - (lo[1] + hi[1]) / 2) / ((hi[1] - lo[1]) / 2);
+      const across = (point[0] - (lo[0] + hi[0]) / 2) / ((hi[0] - lo[0]) / 2),
+        along = (point[2] - (lo[2] + hi[2]) / 2) / ((hi[2] - lo[2]) / 2);
+      const out = Math.min(1, Math.hypot(across, along) / Math.sqrt(Math.max(0.05, 1 - rise * rise)));
+      const bearing = Math.atan2(along, across);
+      const way = [Math.cos(bearing), Math.sin(bearing)];
+      // How far the section's edge lies from its middle along that bearing.
+      let reach = 0;
+      for (let k = 0; k < ring.length; k++) {
+        const [start, end] = [ring[k], ring[(k + 1) % ring.length]];
+        const edge = [end[0] - start[0], end[1] - start[1]],
+          from = [start[0] - middle[0], start[1] - middle[1]];
+        const det = way[0] * -edge[1] + way[1] * edge[0];
+        if (Math.abs(det) < 1e-12) continue;
+        const far = (from[0] * -edge[1] + from[1] * edge[0]) / det,
+          share = (way[0] * from[1] - way[1] * from[0]) / det;
+        if (far > 0 && share >= -1e-9 && share <= 1 + 1e-9) reach = Math.max(reach, far);
+      }
+      return [middle[0] + way[0] * reach * out, y, middle[1] + way[1] * reach * out];
+    };
+    const drawn = points.map((point) => {
       const y = y0 + ((Math.max(point[1], ground) - ground) / (hi[1] - ground)) * (y1 - y0);
-      return [x, relief ? Math.min(y, y0 + reliefAt(relief, [x0, x1], [z0, z1], x, z)) : y, z];
+      const section = spanAt?.(y);
+      return section
+        ? girth(point, y, section)
+        : [across(point[0], 0, x0, x1, relief?.peak[0]), y, across(point[2], 2, z0, z1, relief?.peak[1])];
+    });
+    // Drawn out to its outline, the blob still reaches each side of its box.
+    const reach = [0, 2].map((axis) => [
+      Math.min(...drawn.map((point) => point[axis])),
+      Math.max(...drawn.map((point) => point[axis])),
+    ]);
+    const placed = drawn.map(([x, y, z]) => {
+      const [drawnX, drawnZ] = spanAt
+        ? [
+            x0 + ((x - reach[0][0]) / (reach[0][1] - reach[0][0])) * (x1 - x0),
+            z0 + ((z - reach[1][0]) / (reach[1][1] - reach[1][0])) * (z1 - z0),
+          ]
+        : [x, z];
+      return [drawnX, relief ? Math.min(y, y0 + reliefAt(relief, [x0, x1], [z0, z1], drawnX, drawnZ)) : y, drawnZ];
     });
     if (relief) placed.reduce((best, point) => (point[1] > best[1] ? point : best))[1] = y1;
     for (const [a, b, third] of faces) {
@@ -624,8 +675,9 @@ const dotOf = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
  * runs from the lower's to the upper's, its square corners cut back a little, so a dressed stone's edges catch the
  * light; each run in the looks its outline names for its front, its sides and its top. A front whose picture is not its
  * sides' (an inscription, a panel) wears it once over the face, as a carved face is. Its bottom is open on the floor.
+ * @param {any} add @param {any} looks @param {{ rings: number[][], wear: number[][], inner?: number }} outline
  */
-export function loft(add, looks, { rings, wear, inner }, square = false) {
+export function loft(add, looks, { rings, wear, inner }, square = false, round = 0) {
   const pic = (k) => looks[k] ?? looks[0];
   // Each corner cut back as far as its section's is, and a little at least, a little less along z than along x so no
   // cut faces two ways at once (its picture laid by one plane); a cut kept a little short of the classic's own.
@@ -635,6 +687,18 @@ export function loft(add, looks, { rings, wear, inner }, square = false) {
       cuts = ring.slice(5, 9);
     // A square part's corners each drawn a little along one side, so none stands on a corner of the classic's - a
     // little less along z, so no face of a part leaning corner-first looks two ways at once.
+    // A round part (a fountain's basin): a ring of `round` corners stretched to its span, turned a little off the
+    // classic's own corners, a corner first along +x.
+    if (round) {
+      const angles = Array.from({ length: round }, (_, k) => ROUND_TURN + (k / round) * Math.PI * 2);
+      const span = (trig) => [Math.min(...angles.map(trig)), Math.max(...angles.map(trig))];
+      const [[cosLow, cosHigh], [sinLow, sinHigh]] = [span(Math.cos), span(Math.sin)];
+      return angles.map((angle) => [
+        x0 + ((Math.cos(angle) - cosLow) / (cosHigh - cosLow)) * (x1 - x0),
+        y,
+        z0 + ((Math.sin(angle) - sinLow) / (sinHigh - sinLow)) * (z1 - z0),
+      ]);
+    }
     if (square) {
       const shift = Math.min(0.015, (x1 - x0) * 0.2, (z1 - z0) * 0.2),
         shiftZ = shift * 0.8;
@@ -711,8 +775,16 @@ export function loft(add, looks, { rings, wear, inner }, square = false) {
     for (let i = 0; i < edges; i++) {
       const j = (i + 1) % edges;
       const quad = [a[i], a[j], b[j], b[i]];
-      const look = i === 0 ? front : i === back ? pic(wear[k][3] ?? wear[k][0]) : side;
-      if (span && wide.includes(i)) {
+      const look = round
+        ? Math.abs(a[j][0] - a[i][0]) >= Math.abs(a[j][2] - a[i][2])
+          ? front
+          : side
+        : i === 0
+          ? front
+          : i === back
+            ? pic(wear[k][3] ?? wear[k][0])
+            : side;
+      if (span && wide.includes(i) && !round) {
         // Left to right as one faces it, its foot the picture's foot.
         const down = (point) => (span.high - point[1]) / (span.high - span.low);
         const uv = quad.map((point, place) => [place === 1 || place === 2 ? 1 : 0, down(point)]);
@@ -756,15 +828,31 @@ export function loft(add, looks, { rings, wear, inner }, square = false) {
     }
   }
 }
-/** A piece built of its parts, each stacked along its own outline (propTable's) as a monument is. */
-export function assemble(add, looks, parts) {
+/** An outline's section at height y - its span [x0, x1, z0, z1] and its corners' cuts - read between the two levels
+ *  round it. */
+export function spanAt({ rings }, y) {
+  const above = rings.findIndex((ring) => ring[0] >= y);
+  const channels = [1, 2, 3, 4, 5, 6, 7, 8];
+  if (above <= 0) return channels.map((i) => rings[Math.max(0, above)][i] ?? 0);
+  const [low, high] = [rings[above - 1], rings[above]];
+  const share = high[0] > low[0] ? (y - low[0]) / (high[0] - low[0]) : 1;
+  return channels.map((i) => (low[i] ?? 0) + ((high[i] ?? 0) - (low[i] ?? 0)) * share);
+}
+
+/** How far a round part's corners turn off the classic's (radians). */
+const ROUND_TURN = 0.05;
+
+/** A piece built of its parts, each stacked along its own outline (propTable's) as a monument is; with `round`, each a
+ *  ring of that many corners. */
+export function assemble(add, looks, parts, round = 0) {
   // A part whose corners its section does not cut back is laid square: four faces a run, not eight.
   for (const part of parts)
     loft(
       add,
       looks,
       part,
-      part.rings.every((ring) => ring.slice(5, 9).every((cut) => cut < SQUARE_CUT_M)),
+      !round && part.rings.every((ring) => ring.slice(5, 9).every((cut) => cut < SQUARE_CUT_M)),
+      round,
     );
 }
 /** A corner cut back less than this (m) is a square part's. */
