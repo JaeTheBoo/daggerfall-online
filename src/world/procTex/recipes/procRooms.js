@@ -3,7 +3,7 @@
 // ceiling - each family written as a few words: the wall's upper face and its wainscot, a timber grid of panels,
 // pillars, trims, the window; the floor's and the ceiling's kind. And the marble floors, and the paintings hung on
 // the walls.
-import { Surface } from '../procSurface.js';
+import { Surface, ellipse } from '../procSurface.js';
 import { materials, shadeSpec, RAMPS } from '../procRamps.js';
 import { hash01, fbm, smooth } from '../procNoise.js';
 import { trowel, plaster, mottle, blocks, rubble, planks, marble, tiles, cracks, grime } from '../procMaterials.js';
@@ -415,10 +415,21 @@ export function paintRoom(ctx) {
   }
   if (sight === 'lion' || sight === 'man') reliefFace(surf, 12, 10, 52, 64, { mat: sight === 'lion' ? mats.bronze : mats.stone, kind: sight === 'lion' ? 'beast' : 'man', base: 0.45 });
   if (sight === 'statue') reliefFace(surf, 14, 12, 50, 110, { mat: mats.stone, kind: 'man', base: 0.5 });
-  if (sight === 'emblem') reliefFace(surf, 18, 24, 46, 60, { mat: mats.gold, kind: 'demon', base: 0.5 });
+  if (sight === 'emblem') emblem(surf, mats, 32, 44, 14);
   if (record === 2) paintRoomWindow(surf, mats, family.window, width, seed, family.pane);
   grime(surf, { k: 0.04, blot: 0.2, seed });
   return { surf, mats, finish: { strength: 0.7 }, window: record === 2 };
+}
+
+/** A guild's emblem hung on the wall: a dark disc ringed in teal, a red star of eight points on it. */
+function emblem(surf, mats, midX, midY, rad) {
+  ellipse(midX, midY, rad, rad, (x, y, relU, relV) => {
+    const away = Math.hypot(relU, relV);
+    const star = away < 0.6 * (0.45 + 0.55 * Math.abs(Math.cos(Math.atan2(relV, relU) * 4)));
+    if (away > 0.82) surf.put(x, y, { mat: mats.glassCyan, tone: 0.3 + (relV < 0 ? 0.1 : 0), height: 2.6 });
+    else if (star) surf.put(x, y, { mat: mats.clothRed, tone: 0.65 - away * 0.4, height: 2.4 });
+    else surf.put(x, y, { mat: mats.black, tone: 0.25, height: 2 });
+  });
 }
 
 /** A room's window, its glass the night's blue; `pane` the box of a great window filling most of the wall, its
