@@ -60,6 +60,20 @@ surveys stay the page's.
 A paid row stays in `yardJobs` while its board can still be taken from, so no offer is paid twice. Once its board's
 day is past, the next take lets it go. A record that holds 32 rows takes no more until then.
 
+**Sea fights where the server holds the fleet** (`src/systems/naval/seaFight.js`, `src/scenes/naval/seaFightHeld.js`).
+The first ball of mine that strikes a ship of the sea meets her by the home's act: a class the sea sends at the
+server's level in the seat's waters, met by a pixel of the seat's cell, her hull, canvas and men her class's whole in
+the record's `seaFights`. Each volley's balls are one act. The judge takes them from a ship of the record (`yardShips`)
+from a battery she carries, no more balls than her guns there, and the battery's first ball no sooner than its reload
+at the men the record holds aboard, at the quickest a drilled crew makes it. It rolls each ball's harm and fire on the
+home's seed, with her refit and the page's stars held to the most a sky and the Captain's Due allow.
+
+The page lays the judge's count on her through the host's own strike, so her state, the crew's cries and the law go
+as before. A fire's harm is laid when it is set; her flames burn on for the eye. Another ship's blow lays nothing on a
+ship the judge counts. Struck by that count she is taken once by the home's act, and her hold is rolled on the home's
+seed into the pack, a lawful ship's goods marked as her owner's. Sunk by it, each of her casks is hauled once the same
+way. A ship of the sea fought from a ship the record does not hold counts nothing, and says so.
+
 ## Rules
 
 - Make the naval experience rewarding and deep without overcomplicating it; replace observable ship names with a

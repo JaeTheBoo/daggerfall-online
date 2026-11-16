@@ -265,6 +265,7 @@ export function createShotField(deps) {
         target: ship.t.id,
         gun: b.gun,
         shot: b.shot,
+        side: b.side,
         t: flight(ship.e.t),
         weight: b.weight,
         point: ship.e.point,

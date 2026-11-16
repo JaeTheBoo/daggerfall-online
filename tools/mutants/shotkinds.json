@@ -200,8 +200,8 @@
   {
     "name": "SHOT-hit-unsaid",
     "file": "src/systems/naval/navalShots.js",
-    "old": "        gun: b.gun,\n        shot: b.shot,\n        t: flight(ship.e.t),",
-    "new": "        gun: b.gun,\n        shot: null,\n        t: flight(ship.e.t),",
+    "old": "        gun: b.gun,\n        shot: b.shot,\n        side: b.side,\n        t: flight(ship.e.t),",
+    "new": "        gun: b.gun,\n        shot: null,\n        side: b.side,\n        t: flight(ship.e.t),",
     "tests": [
       "test/systems/naval/shotkinds.test.js"
     ]

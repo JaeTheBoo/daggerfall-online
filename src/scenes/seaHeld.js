@@ -21,7 +21,7 @@ const unheldText = () => t('realm.service.unheld', 'The realm does not hold one 
  * Craft `k` asked of the home: its pieces laid on the character's lists on the yes. Answers `{ ok, text, gold, things }`,
  * `gold` the coin the home's change paid and `things` the pieces it laid. @param {string} k @param {any} a
  */
-async function seaCraft(k, a) {
+export async function seaCraft(k, a) {
   const entity = actEntity();
   let gold = 0;
   let things = 0;

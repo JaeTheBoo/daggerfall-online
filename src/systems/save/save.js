@@ -78,7 +78,7 @@ import { reviveForPlay } from '../deathRespawn.js';   // ONLINE-DEATH-FIX: the S
 import { setLightSource } from '../lightSource.js';   // DISC7: the light in hand's one door
 import { renownHpOf, onlineMpOf, offlineVitals } from '../renownLayer.js';   // RENOWN1: the online layer never reaches a save (EG15: nor the folds' magicka)
 import { keptListsOf } from '../skillSwapKept.js';   // the lists the character's swaps gave up
-import { careerWithMirrors } from '../../net/realm/saveOwners.js';   // the career's path mirrors, written one way here and by the home
+import { careerWithMirrors, seaFightsCopy } from '../../net/realm/saveOwners.js';   // the career's path mirrors, written one way here and by the home
 import { storedRewardBook } from '../../net/realm/rewardBook.js';   // the paid services' book, as their acts write it
 import { stashedItemLists } from '../../net/realm/realmGoldLaw.js';   // AUDIT PRE-MERGE 0929 D3: every list of the character's own things a save carries
 import { DEPOSIT_MAX, depositOrderOk } from '../../net/bagLaw.js';   // AUDIT2 BAG1: a deposit's stamp, kept to a deposit's bounds
@@ -443,6 +443,7 @@ export function snapshotPlayer(entity, { position = null, pose = null, classicMi
   if (entity.yardCargo && typeof entity.yardCargo === 'object' && !Array.isArray(entity.yardCargo)) snap.yardCargo = { ...entity.yardCargo };
   if (Array.isArray(entity.yardCharts)) snap.yardCharts = entity.yardCharts.map((c) => [c[0], c[1]]);
   if (Array.isArray(entity.yardJobs)) snap.yardJobs = entity.yardJobs.map((c) => [c[0], c[1], c[2], c[3]]);
+  if (entity.seaFights && typeof entity.seaFights === 'object') snap.seaFights = seaFightsCopy(entity.seaFights);
   snap.loanAmnesty = Number.isSafeInteger(entity.loanAmnesty) ? entity.loanAmnesty : LOAN_AMNESTY;
   // online a loan falls due on the held clock, and a deed's decor refunds what the server recorded (banking.js)
   if (Number.isSafeInteger(entity.loanHeldDue) && entity.loanHeldDue > 0) snap.loanHeldDue = entity.loanHeldDue;
@@ -965,6 +966,7 @@ export function restorePlayer(entity, snap, spellsByIndex = null, { repairCurses
   if (snap.yardCargo && typeof snap.yardCargo === 'object' && !Array.isArray(snap.yardCargo)) entity.yardCargo = { ...snap.yardCargo }; else delete entity.yardCargo;
   if (Array.isArray(snap.yardCharts)) entity.yardCharts = snap.yardCharts.filter((c) => Array.isArray(c)).map((c) => [c[0], c[1]]); else delete entity.yardCharts;
   if (Array.isArray(snap.yardJobs)) entity.yardJobs = snap.yardJobs.filter((c) => Array.isArray(c)).map((c) => [c[0], c[1], c[2], c[3]]); else delete entity.yardJobs;
+  if (snap.seaFights && typeof snap.seaFights === 'object') entity.seaFights = seaFightsCopy(snap.seaFights); else delete entity.seaFights;
   entity.loanAmnesty = Number.isSafeInteger(snap.loanAmnesty) ? snap.loanAmnesty : 0;   // LOAN-AMNESTY: a save from before the first amnesty has had none
   if (Number.isSafeInteger(snap.loanHeldDue) && snap.loanHeldDue > 0) entity.loanHeldDue = snap.loanHeldDue; else delete entity.loanHeldDue;
   if (snap.sceneDecorPaid && typeof snap.sceneDecorPaid === 'object' && !Array.isArray(snap.sceneDecorPaid)) entity.sceneDecorPaid = { ...snap.sceneDecorPaid };
