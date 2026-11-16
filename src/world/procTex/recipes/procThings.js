@@ -281,7 +281,7 @@ Object.assign(RECORDS, {
   ],
   72: [
     ['wares', { wood: 'snd 13 5/5 *.79, pch 14.7 2.9/.2 *.15, rbr 13.6 .2/1.1 *.06', back: 'org 9.5 .2/2.1', green: 'tea 15 5/.2 *.61, sag 11.6 5/.3 *.39' }, { rows: 2, goods: [['bottle', 'jar', 'bottle', 'jar'], ['sack']], colours: { bottle: ['green'], jar: ['wood', 'green'] } }],
-    ['wares', { wood: 'snd 12 2.6/5 *.66, pch 14.4 1.4/.4 *.27, rbr 13.7 .3/.8 *.06', back: 'org 9.4 .2/3.9', grey: 'gry 14.6 3.3/.2 *.7, lav 15 .7/.2 *.3', green: 'tea 14 5/5 *.72, grs 12.1 5/5 *.28', red: 'red 14.6 1.1/.2' }, { rows: 2, goods: [['bottle', 'bottle', 'barrel'], ['tool', 'bottle', 'tool']], colours: { bottle: ['green', 'red', 'grey'] } }],
+    ['wares', { wood: 'snd 12 2.6/5 *.66, pch 14.4 1.4/.4 *.27, rbr 13.7 .3/.8 *.06', back: 'org 9 .6/2.5', grey: 'gry 14.6 3.3/.2 *.7, lav 15 .7/.2 *.3', green: 'tea 14 5/5 *.72, grs 12.1 5/5 *.28', red: 'red 14.6 1.1/.2', blue: 'blu 9 2/2', gold: 'ylw 11 1.5/1.5', straw: 'snd 6 1.5/1.5' }, { rows: 2, heights: [0.42, 0.58], fill: [0.62, 1], lineup: true, goods: [['bottle', 'bottle', 'bottle', 'barrel', 'bottle'], ['ladle', 'pan', 'broom']], colours: { bottle: ['green', 'blue', 'gold', 'red', 'grey'], pan: ['grey'], ladle: ['grey'], broom: ['straw'] } }],
     ['wares', { ...BOOKSHELF, wood: 'snd 11.1 2.3/5 *.52, pch 13.6 .6/.5 *.44, rbr 12.4 .2/3.1 *.05', back: 'org 13.7 1.1/.2', grey: 'gry 11.9 4.2/2.1 *.65, lav 13.7 4.1/.2 *.35', green: 'tea 13.6 5/2 *.54, sag 14.4 4.9/.2 *.3, grs 11.4 .2/2.8 *.16', red: 'red 11.2 3.1/2.2 *.62, mau 10.7 1.3/2.5 *.38', gold: 'ylw 15 3.8/.2' }, { rows: 4, goods: ['bottle', 'jar', 'skull', 'book', 'bottle'], colours: { book: SPINES, skull: ['grey'], ...VESSELS } }],
     ['dungeon', { grey: 'gry 12.6 .9/.2', dark: '=grey', wood: 'snd 12.3 2/.2 *.9, pch 13.3 .3/.7 *.1' }, { lay: 'blocks', rows: 6, widths: [24, 30], frame: 7, toneVar: 0.05 }],
   ],
@@ -304,7 +304,7 @@ Object.assign(RECORDS, {
     ['dungeon', { water: 'blu 2.8 .3/.5' }, { lay: 'earth', stones: ['water'] }],
   ],
   87: [
-    ['hearth', { stone: 'gry 12.4 2.2/1.6 *.53, lav 11.7 3.3/1.6 *.47', brick: 'snd 11.6 1.5/5 *.45, rbr 13.7 1.8/.2 *.33, pch 13.6 4.8/.7 *.13, mau 14.6 .2/.6 *.04, red 14.5 3.2/.3 *.04', back: 'org 10.8 2/1.6', fire: null }, { ringW: 8, finish: { spread: { back: null, fire: null } } }],
+    ['hearth', { stone: 'gry 12.4 2.2/1.6 *.53, lav 11.7 3.3/1.6 *.47', brick: 'snd 11.6 1.5/5 *.45, rbr 13.7 1.8/.2 *.33, pch 13.6 4.8/.7 *.13, mau 14.6 .2/.6 *.04, red 14.5 3.2/.3 *.04', back: 'rbr 12 2.5/3', fire: null }, { ringW: 9, finish: { spread: { back: null, fire: null } } }],
     ['dungeon', { grey: 'lav 12.6 1.6/.2 *.71, gry 12.6 1.7/.2 *.19, blu 14.5 .6/.2 *.1' }, { lay: 'slab' }],
     ['dungeon', { grey: 'lav 11.8 3.5/.9 *.75, gry 11 1.6/1.5 *.2, blu 14 .5/.7 *.05', dark: '=grey' }, { lay: 'blocks', rows: 6, widths: [20, 20] }],
     ['wares', { wood: 'pch 10.3 1.2/3.1 *.58, snd 10.3 .7/5 *.29, rbr 10.3 .2/1.4 *.12', back: 'org 10.4 .2/1.3', green: 'tea 14.8 5/5 *.62, sag 11.2 4.9/.6 *.2, grs 13.5 5/.2 *.17', red: 'red 14.3 .8/.3', blue: 'blu 7.9 4.5/2.3' }, { rows: 2, goods: ['bottle', 'bottle', 'barrel'], colours: { bottle: ['green', 'green', 'red', 'blue'] } }],

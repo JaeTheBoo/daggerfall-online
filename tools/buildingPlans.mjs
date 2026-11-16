@@ -18,12 +18,21 @@ import { dfMeshToModel } from '../src/world/meshReader.js';
 import { isExteriorWindow } from '../src/world/climateSwaps.js';
 import { measureDoors } from './lib/forgeDoors.mjs';
 import { measureRoofs } from './lib/forgeRoofs.mjs';
-import { wingWalls, measurePanes } from './lib/forgeWalls.mjs';
+import { measureSheets } from './lib/forgeSheets.mjs';
+import { wingWalls, wallsWorn, measurePanes } from './lib/forgeWalls.mjs';
 import { subMeshDoorType, DOOR_TYPE } from '../src/world/meshReader.js';
 
 const MODULE = 'src/world/buildings/buildingTable.js';
 /** The plan's square (m). */
 export const PLAN_CELL_M = 0.4;
+/** A face lies level where its normal's rise passes this; a wing whose squares' tops lie level this share or more of
+ *  them climbs by treads. */
+const LEVEL = 0.999;
+const TREADS = 0.8;
+/** A wing whose top rises more than this (m) is pitched. */
+const PITCHED_M = 0.5;
+/** A rectangle keeps its own wall picture where it wears it over this much (m²) and this share of its walls. */
+const RECT_WALL = [4, 0.6];
 const toMm = (value) => Math.round(value * 1000) / 1000 || 0;
 const toCm = (value) => Math.round(value * 100) / 100 || 0;
 /** A square's four neighbours, as steps of column and row. */
@@ -33,6 +42,18 @@ const SIDES = [
   [0, 1],
   [0, -1],
 ];
+
+/** Whether a face (three points) lies level. */
+function levelFace(points) {
+  if (!points) return false;
+  const [edgeB, edgeC] = [1, 2].map((k) => points[k].map((value, axis) => value - points[0][axis]));
+  const normal = [
+    edgeB[1] * edgeC[2] - edgeB[2] * edgeC[1],
+    edgeB[2] * edgeC[0] - edgeB[0] * edgeC[2],
+    edgeB[0] * edgeC[1] - edgeB[1] * edgeC[0],
+  ];
+  return Math.abs(normal[1]) > LEVEL * Math.hypot(...normal);
+}
 
 /** A ray from `from` along one axis (`axis`, `sign`) against triangles: the distances to every face it meets, each
  *  face it meets pushed to `met` in the same order where one is given. */
@@ -80,26 +101,35 @@ export function measureBuilding(arch, sizeOf, id) {
     under = new Map(),
     worn = new Map(),
     faces = [];
-  for (const sub of model.subMeshes)
-    for (let tri = 0; tri < sub.primitiveCount; tri++) {
-      const points = [0, 1, 2].map((k) => corner(model.indices[sub.startIndex + tri * 3 + k]));
-      tris.push(points);
-      if (model.normals[model.indices[sub.startIndex + tri * 3] * 3 + 1] < 0) downward.add(points);
-      const edgeB = points[1].map((value, axis) => value - points[0][axis]),
-        edgeC = points[2].map((value, axis) => value - points[0][axis]);
-      const normal = [
-        edgeB[1] * edgeC[2] - edgeB[2] * edgeC[1],
-        edgeB[2] * edgeC[0] - edgeB[0] * edgeC[2],
-        edgeB[0] * edgeC[1] - edgeB[1] * edgeC[0],
-      ];
-      const area = Math.hypot(...normal) / 2;
-      const key = `${sub.textureArchive}.${sub.textureRecord}`;
-      const kind = Math.abs(normal[1]) / (area * 2 || 1) > 0.3 ? roof : wall;
-      kind.set(key, (kind.get(key) ?? 0) + area);
-      worn.set(key, (worn.get(key) ?? 0) + area);
-      faces.push({ points, key });
-      if (normal[1] / (area * 2 || 1) < -0.15) under.set(key, (under.get(key) ?? 0) + area);
-    }
+  const all = model.subMeshes.flatMap((sub) =>
+    Array.from({ length: sub.primitiveCount }, (_, tri) => ({
+      points: [0, 1, 2].map((k) => corner(model.indices[sub.startIndex + tri * 3 + k])),
+      key: `${sub.textureArchive}.${sub.textureRecord}`,
+      down: model.normals[model.indices[sub.startIndex + tri * 3] * 3 + 1] < 0,
+    })),
+  );
+  // A sail's faces stand as a sheet: from the ground the plan would read it a wall to its top.
+  const sheets = measureSheets(all);
+  const inSheet = new Set(sheets.flatMap((sheet) => sheet.faces));
+  for (const face of all) {
+    if (inSheet.has(face)) continue;
+    const { points, key, down } = face;
+    tris.push(points);
+    if (down) downward.add(points);
+    const edgeB = points[1].map((value, axis) => value - points[0][axis]),
+      edgeC = points[2].map((value, axis) => value - points[0][axis]);
+    const normal = [
+      edgeB[1] * edgeC[2] - edgeB[2] * edgeC[1],
+      edgeB[2] * edgeC[0] - edgeB[0] * edgeC[2],
+      edgeB[0] * edgeC[1] - edgeB[1] * edgeC[0],
+    ];
+    const area = Math.hypot(...normal) / 2;
+    const kind = Math.abs(normal[1]) / (area * 2 || 1) > 0.3 ? roof : wall;
+    kind.set(key, (kind.get(key) ?? 0) + area);
+    worn.set(key, (worn.get(key) ?? 0) + area);
+    faces.push({ points, key });
+    if (normal[1] / (area * 2 || 1) < -0.15) under.set(key, (under.get(key) ?? 0) + area);
+  }
   const look = (key) => {
     const [archive, record] = key.split('.').map(Number);
     return [archive, record, ...sizeOf(archive, record)];
@@ -160,7 +190,9 @@ export function measureBuilding(arch, sizeOf, id) {
       const below =
         lastUnder < 0 ? null : order.slice(lastUnder + 1).find(([reach]) => reach > order[lastUnder][0] + 0.3);
       const thin = lastUnder >= 0 && order[lastUnder][0] - order[0][0] <= 0.6;
-      const beneath = thin && below && max[1] + 1 - below[0] - min[1] > 0.1;
+      // A deeper roof with a walker's height of air under it covers a ledge too: its roof is the roof plan's.
+      const aired = below && below[0] - order[lastUnder][0] >= 1.8;
+      const beneath = (thin || aired) && below && max[1] + 1 - below[0] - min[1] > 0.1;
       const stand = beneath ? max[1] + 1 - below[0] : top;
       const low = up.length ? min[1] + 0.05 + Math.min(...up) : null;
       // The faces met first going up all face down: an underside over open ground, not a mass's top seen from within.
@@ -172,8 +204,9 @@ export function measureBuilding(arch, sizeOf, id) {
       const lowStand = stand !== null && stand - min[1] > 0.1 && stand < probe;
       const kind = covered ? 2 : votes >= 2 && stand !== null && stand - min[1] > 0.1 ? 1 : lowStand ? 3 : 0;
       // The picture its top wears: the face it stands to.
-      const topKey = keyOf.get(kind !== 2 && beneath ? below[2] : order[0]?.[2]);
-      cells.push({ kind, low, top: kind === 2 ? top : stand, worn: topKey, column, row });
+      const topFace = kind !== 2 && beneath ? below[2] : order[0]?.[2];
+      const topKey = keyOf.get(topFace);
+      cells.push({ kind, low, top: kind === 2 ? top : stand, worn: topKey, level: levelFace(topFace), column, row });
     }
   }
   const at = (column, row) =>
@@ -225,18 +258,18 @@ export function measureBuilding(arch, sizeOf, id) {
     const [column, row] = [Math.floor((x - min[0]) / stepX), Math.floor((z - min[2]) / stepZ)];
     return column < 0 || row < 0 || column >= columns || row >= rows ? -1 : wingOf[row * columns + column];
   };
-  const wallWorn = wingWalls(
-    faces,
-    wingAt,
-    (key) => isGlass(key) || subMeshDoorType(...key.split('.').map(Number)) !== DOOR_TYPE.NONE,
-  );
+  const notWall = (key) => isGlass(key) || subMeshDoorType(...key.split('.').map(Number)) !== DOOR_TYPE.NONE;
+  const wallWorn = wingWalls(faces, wingAt, notWall);
   const plan = wings.map((members, wing) => {
     const rects = [];
     const taken = new Set();
     const tops = members.map((cell) => cell.top);
-    // A wing that climbs from near the ground is a flight of steps: its rectangles keep to one tread's height each.
-    const steps =
-      members[0].kind !== 2 && Math.min(...tops) - min[1] < 1.2 && Math.max(...tops) - Math.min(...tops) > 1;
+    // A wing that climbs from near the ground, or climbs by level treads, is a flight of steps: its rectangles keep
+    // to one tread's height each.
+    const treads = members.filter((cell) => cell.level).length >= members.length * TREADS;
+    const climb = Math.max(...tops) - Math.min(...tops);
+    const fromGround = Math.min(...tops) - min[1] < 1.2 && climb > 1;
+    const steps = members[0].kind !== 2 && (fromGround || (treads && climb > PITCHED_M));
     const tread = (cell) => (steps ? Math.round((cell.top - min[1]) / 0.2) : 0);
     const mine = (column, row, like) =>
       wingOf[row * columns + column] === wing &&
@@ -256,7 +289,13 @@ export function measureBuilding(arch, sizeOf, id) {
       for (let row = cell.row; row <= bottom; row++)
         for (let column = cell.column; column <= right; column++) taken.add(row * columns + column);
       const rect = [cell.column, cell.row, right + 1, bottom + 1];
-      rects.push(steps ? [...rect, toCm(min[1] + like * 0.2)] : rect);
+      // A flight from the ground stands each tread at its step; one climbing by treads, at its squares' lowest top.
+      let lowest = Infinity;
+      for (let row = cell.row; row <= bottom; row++)
+        for (let column = cell.column; column <= right; column++)
+          lowest = Math.min(lowest, cells[row * columns + column].top);
+      const stepTop = fromGround ? Math.min(max[1], min[1] + like * 0.2) : lowest;
+      rects.push(steps ? [...rect, toCm(stepTop)] : rect);
     }
     // The picture most of its squares' tops wear, and its walls'.
     const topWorn = new Map();
@@ -272,6 +311,43 @@ export function measureBuilding(arch, sizeOf, id) {
       ...(topWorn.size ? { top: roofAt(most(topWorn, 1)[0]) } : {}),
     };
   });
+  // A rectangle whose walls wear another picture than its wing's, most of them and a door's breadth or more (a gate's
+  // leaf standing open against its passage), keeps its own.
+  const rectOf = new Array(cells.length).fill(-1),
+    rectIds = [];
+  plan.forEach((wing, at) =>
+    wing.rects.forEach(([column0, row0, column1, row1], k) => {
+      for (let row = row0; row < row1; row++)
+        for (let column = column0; column < column1; column++) rectOf[row * columns + column] = rectIds.length;
+      rectIds.push([at, k]);
+    }),
+  );
+  const rectWorn = wallsWorn(
+    faces,
+    (x, z) => {
+      const [column, row] = [Math.floor((x - min[0]) / stepX), Math.floor((z - min[2]) / stepZ)];
+      return column < 0 || row < 0 || column >= columns || row >= rows ? -1 : rectOf[row * columns + column];
+    },
+    notWall,
+  );
+  for (const [id, worn] of [...rectWorn].sort((a, b) => a[0] - b[0])) {
+    const [at, k] = rectIds[id];
+    const [key, area] = worn[0];
+    const total = worn.reduce((sum, [, share]) => sum + share, 0);
+    if (key === wallWorn.get(at) || area < RECT_WALL[0] || area < total * RECT_WALL[1]) continue;
+    (plan[at].rectWalls ??= []).push([k, wallAt(look(key))]);
+  }
+  // A rectangle of a pitched wing whose squares all stand level at its eaves is a flat top the wing's slopes do not
+  // reach (a court between two roofs): named, so it is not roofed by guess.
+  plan.forEach((wing, at) => {
+    if (wing.ridge - wing.eaves <= PITCHED_M || wing.steps || wing.low !== undefined) return;
+    wing.rects.forEach(([column0, row0, column1, row1], k) => {
+      let high = -Infinity;
+      for (let row = row0; row < row1; row++)
+        for (let column = column0; column < column1; column++) high = Math.max(high, cells[row * columns + column].top);
+      if (high - wing.eaves <= PITCHED_M) (plan[at].level ??= []).push(k);
+    });
+  });
   const { doors, doorLook } = measureDoors(mesh, model, look);
   const glass = [...worn].filter(([key]) => isGlass(key)).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
   const panes = glass ? measurePanes(faces, (key) => key === glass[0]) : [];
@@ -279,6 +355,11 @@ export function measureBuilding(arch, sizeOf, id) {
   const pieces = measureRoofs(faces);
   const soffit = pieces.length ? most(under, 1)[0] : undefined;
   const roofPlan = pieces.map(({ outline, planes, key }) => ({ outline, planes, look: roofAt(look(key)) }));
+  const sheetPlan = sheets.map(({ rim, belly, key }) => ({
+    rim: rim.flat(),
+    ...(belly ? { belly } : {}),
+    look: wallAt(look(key)),
+  }));
   return {
     min: min.map(toMm),
     max: max.map(toMm),
@@ -292,6 +373,7 @@ export function measureBuilding(arch, sizeOf, id) {
     ...(doors.length ? { doors, doorLook } : {}),
     plan,
     ...(roofPlan.length ? { roofPlan } : {}),
+    ...(sheetPlan.length ? { sheets: sheetPlan } : {}),
   };
 }
 

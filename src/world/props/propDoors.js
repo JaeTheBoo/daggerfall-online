@@ -121,10 +121,10 @@ function dressDoor(parts, door, fit, face, side, cut) {
       [at(left, low, DOOR_OFF_M), at(right, low, DOOR_OFF_M), at(right, high, DOOR_OFF_M), at(left, high, DOOR_OFF_M)],
       n,
       [
-        [0, 1],
-        [1, 1],
-        [1, 0],
         [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
       ],
     );
   const lo = [fit.x0, fit.y0, fit.z0],

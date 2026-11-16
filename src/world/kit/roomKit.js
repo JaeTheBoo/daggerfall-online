@@ -50,20 +50,24 @@ function mappingOf(side, corners, picture, once) {
   const level = side >> 1 === 1;
   // As one faces a wall, its right is up crossed with its normal: (normal z, 0, -normal x).
   const across = level ? [1, 0, 0] : [normal[2], 0, -normal[0]];
-  const down = level ? [0, 0, 1] : [0, -1, 0];
+  // Up a wall v rises to 0 at its top, as MeshReader lays Daggerfall's own: the GL takes every picture bottom-up.
+  const rise = level ? [0, 0, 1] : [0, 1, 0];
   const dot = (point, axis) => point[0] * axis[0] + point[1] * axis[1] + point[2] * axis[2];
   const acrossAt = corners.map((point) => dot(point, across)),
-    downAt = corners.map((point) => dot(point, down));
-  const [acrossLow, acrossHigh, downLow, downHigh] = [
+    riseAt = corners.map((point) => dot(point, rise));
+  const [acrossLow, acrossHigh, riseLow, riseHigh] = [
     Math.min(...acrossAt),
     Math.max(...acrossAt),
-    Math.min(...downAt),
-    Math.max(...downAt),
+    Math.min(...riseAt),
+    Math.max(...riseAt),
   ];
   return corners.map((point, k) =>
     once
-      ? [(acrossAt[k] - acrossLow) / (acrossHigh - acrossLow || 1), (downAt[k] - downLow) / (downHigh - downLow || 1)]
-      : [((acrossAt[k] - acrossLow) * PROP_TEXELS_M) / wide, ((downAt[k] - downLow) * PROP_TEXELS_M) / tall],
+      ? [(acrossAt[k] - acrossLow) / (acrossHigh - acrossLow || 1), (riseAt[k] - riseLow) / (riseHigh - riseLow || 1)]
+      : [
+          ((acrossAt[k] - acrossLow) * PROP_TEXELS_M) / wide,
+          ((riseAt[k] - (level ? riseLow : riseHigh)) * PROP_TEXELS_M) / tall,
+        ],
   );
 }
 

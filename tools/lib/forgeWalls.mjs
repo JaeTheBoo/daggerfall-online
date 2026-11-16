@@ -30,26 +30,35 @@ function uprights(faces) {
 }
 
 /**
- * The picture each wing's walls wear most: `wingAt(x, z)` names the wing of the plan's square at a point in plan (or
- * -1), `skip(key)` a picture that is no wall's (glass, a door). Answers a Map wing -> key.
+ * The pictures the walls of each part of a plan wear, most first: `partAt(x, z)` names the part (a wing, a rectangle)
+ * of the plan's square at a point in plan (or -1), `skip(key)` a picture that is no wall's (glass, a door). Answers a
+ * Map part -> [[key, area], ...].
  */
-export function wingWalls(faces, wingAt, skip) {
+export function wallsWorn(faces, partAt, skip) {
   const tally = new Map();
   for (const face of uprights(faces)) {
     if (skip(face.key)) continue;
     const flat = Math.hypot(face.normal[0], face.normal[2]) || 1;
-    const wing = wingAt(
+    const part = partAt(
       face.middle[0] - (face.normal[0] / flat) * BEHIND_M,
       face.middle[2] - (face.normal[2] / flat) * BEHIND_M,
     );
-    if (wing < 0) continue;
-    if (!tally.has(wing)) tally.set(wing, new Map());
-    tally.get(wing).set(face.key, (tally.get(wing).get(face.key) ?? 0) + face.area);
+    if (part < 0) continue;
+    if (!tally.has(part)) tally.set(part, new Map());
+    tally.get(part).set(face.key, (tally.get(part).get(face.key) ?? 0) + face.area);
   }
   const out = new Map();
-  for (const [wing, areas] of tally)
-    out.set(wing, [...areas].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0][0]);
+  for (const [part, areas] of tally)
+    out.set(
+      part,
+      [...areas].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)),
+    );
   return out;
+}
+
+/** The picture each wing's walls wear most (wallsWorn's leader for each): a Map wing -> key. */
+export function wingWalls(faces, wingAt, skip) {
+  return new Map([...wallsWorn(faces, wingAt, skip)].map(([wing, worn]) => [wing, worn[0][0]]));
 }
 
 /** Whether a point (u, v) lies within a triangle's shadow on the plane of axes (across, along). */

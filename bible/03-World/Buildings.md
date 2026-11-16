@@ -14,9 +14,15 @@ platform or a flight of steps stands. Squares whose tops run on smoothly form a 
 ridge (highest top), its rectangles, the picture its walls wear most and the picture its top wears.
 `test/world/buildings/buildings_arena2.test.js` holds the table to a fresh measure.
 
+A wing that climbs more than a metre from near the ground is a flight of steps, each rectangle one 0.2 m tread. So is
+a wing that climbs more than 0.5 m with four in five of its squares topped level, each rectangle at its squares'
+lowest top: a stair up a tower, a deck that rises to its bow. A rectangle of a pitched wing whose squares all stand
+within 0.5 m of its eaves is named level: a flat court the wing's slopes do not reach.
+
 `tools/lib/forgeWalls.mjs` reads where the walls wear their pictures: each upright face onto the square behind it,
 for its wing's wall picture, and the faces wearing the glass, square to an axis, as panes: rectangles on their wall's
-plane.
+plane. A rectangle whose walls wear another picture than its wing's keeps its own, where that picture covers 4 m² or
+more and most of its walls: a gate's leaf standing open against its passage, a tower's corner stones.
 
 A square is a covered way where the first faces over it look down, a walker's height or more up, and the mass over it
 is thicker than an eave. It stays open under its ceiling even where the inside test calls it solid: a town gate's
@@ -25,14 +31,20 @@ its lowest: a tower's crown over its corbel. A covered strip one square wide is 
 unless it runs beside a wider covered way (a parapet over a gate's mouth).
 
 The plan reads from the ground only: a way through a tower at its wall walk stands solid. A solid square under a slab
-no thicker than an eave (a roof's overhang) stands to its own top, so a terrace under a roof is a terrace; under a
-thicker mass (a tower's crown) it stands to the mass's top.
+no thicker than an eave (a roof's overhang), or under a deeper roof with a walker's height of air beneath it, stands
+to its own top, so a terrace or a ledge under a roof is a terrace; under a thicker mass (a tower's crown) it stands
+to the mass's top.
 
 The roof plan (`tools/lib/forgeRoofs.mjs`) reads the classic's roofs as convex pieces: each its outline in plan and
 the planes of its slopes, its top the lowest of them. Faces that look up join a piece where they meet on a ridge or a
 hip; a valley parts them. A piece the lowest of its planes cannot stand is parted into its single slopes. So a gable,
 a hip, a swept verge or a hooded end stands as the classic's does. Faces steeper than a parapet's bevel, and pieces
 wholly level, are left to the plan.
+
+The sheet plan (`tools/lib/forgeSheets.mjs`) reads a thin upright sheet, a ship's sail, as its rim and the point it
+bellies out to. A sheet is faces of one picture joined at their corners, each looking its way or its back, both sides
+worn, thin beside its span and standing more than lying. From the ground the plan would read a sail as a wall to its
+top, so its faces are left out of the plan.
 
 The plan, the roof plan and the heights are the measure: where a building stands, how high and how its roofs fall,
 never a face of it. Everything built on them is Daggerfall Online's own.
@@ -47,12 +59,20 @@ never a face of it. Everything built on them is Daggerfall Online's own.
   edge. A piece whose lowest edge is under 2 m is a ramp, built with no soffit.
 - A mass the roof pieces cover whole, whose wing the roof sits on, takes the roof as its top: its walls rise to the
   roof's soffit, a gable end to its peak. A roof high over a terrace is not the terrace's roof, and a roof higher than
-  a wing's ridge is another wing's. A mass a roof covers in part rises to it where it stands and is topped level.
+  a wing's ridge is another wing's. A mass a roof covers in part rises to it where it stands and is topped level. A
+  piece no wall rises to, up to 1.5 m over the mass under it (a merlon's cap), stands on its own walls.
 - A pitched wing no roof piece covers gets a roof per rectangle, hipped or gabled by the building's own seed, with up
-  to two chimneys. A flat wing gets a parapet. A wing a door opens onto at its eaves is a terrace, built flat.
-- Each wing's walls wear the picture its classic walls wore most, and its level top the picture its top wore. Windows
-  are the classic's panes of glass, laid just off the wall on its plane at the wall's own scale (a window a tile), up
-  to the roof on a gable and 0.3 m clear of every door, so the window light (`src/render/windowLight.js`) finds them.
+  to two chimneys, except a level rectangle and one walled in (masses a metre or more higher round three quarters of
+  its edge past its own wing: a tower's floor), each built flat. A flat wing gets a parapet. A wing a door opens onto
+  at its eaves is a terrace, built flat. A flight of steps stands to its own treads, never to a roof beside it.
+- Each sheet is its rim drawn a little in and fanned to its belly, its two sides back to back
+  (`src/world/buildings/buildingSheets.js`). Its picture is laid large across it, about one every three metres, as
+  Daggerfall lays a sail's.
+- Each wing's walls wear the picture its classic walls wore most, a rectangle its own where it keeps one, and its
+  level top the picture its top wore. Every picture stands upright: v rises up a wall and toward a roof's ridge, as
+  Daggerfall's own models lay it. Windows are the classic's panes of glass, laid just off the wall on its plane at
+  the wall's own scale (a window a tile), up to the roof on a gable and 0.3 m clear of every door, so the window light
+  (`src/render/windowLight.js`) finds them.
 - Doors use the props' door code (`src/world/props/propDoors.js`): kept as measured with the classic's indices, the
   faces before them cut clear, pictured in the classic door's own picture and framed. A face 2 m or more out that
   looks back at a door (the far side of a passage) and a floor near the sill are kept.
@@ -74,8 +94,8 @@ never a face of it. Everything built on them is Daggerfall Online's own.
 ## Code and tests
 
 - `src/world/buildings/buildingForge.js` - the builder and the door; `test/world/buildings/buildings.test.js`
-- `src/world/buildings/buildingRoofs.js` - the roofs built from the roof plan
+- `src/world/buildings/buildingRoofs.js` - the roofs built from the roof plan; `buildingSheets.js` - the sheets
 - `src/world/buildings/buildingTable.js`, `tools/buildingPlans.mjs`, `tools/lib/forgeRoofs.mjs`,
-  `tools/lib/forgeWalls.mjs` - the measures;
+  `tools/lib/forgeWalls.mjs`, `tools/lib/forgeSheets.mjs` - the measures;
   `test/world/buildings/buildings_arena2.test.js`
 - `tools/mutants/buildings.json` - the mutants

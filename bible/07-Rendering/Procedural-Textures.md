@@ -25,24 +25,25 @@ paint them. Their palette is the textures' own (`procPalette.js`).
   falls off and how much darker it is. Shores get stones and weed, water edges mud, grass reaches into dirt, and
   islands read the same rules by their distance from the shore.
 - `recipes/procWalls.js` paints the town's walls. Each exterior set in each climate is a family of a few words: its
-  face and the shade rule it is drawn in, its frame, its corner stones, its bands, its window. Records follow
-  Daggerfall's layout: an edge, a plain wall, a weathered wall and the wall with the window; a record that differs
-  (a castle's slabs or flagstones, a fence) names its own words. A family's face takes its rule's shades, its joints
-  the darkest of them.
+  face and the shade rule it is drawn in, its frame, its corner stones, its bands, its window (its glass lit where
+  Daggerfall's is). Records follow Daggerfall's layout: an edge, a plain wall, a weathered wall and the wall with the
+  window; a record that differs (a castle's slabs or flagstones, a fence) names its own words. A family's face takes
+  its rule's shades, its joints the darkest of them.
 - A winter wall is its summer one with the snow its family names (`SNOWS`): a dusting of flakes, icicles under the
   ledges, heavy snow along the joints with a drift at the foot, drifts banked in a timber frame's panels against its
-  posts, a cap on every stone, or the face buried but its joints. Its leaves turn to its `fall` colour or fall
-  away. A roof slab winter buries is snow all over, and a roof is one flat sheet of snow (`blanket` in `procPack.js`).
+  posts, a cap on every stone, or the face buried but its joints. Its leaves turn to its `fall` colour, thinning
+  where its family says, or fall away. A roof slab winter buries is snow all over, and a roof is one flat sheet of snow (`blanket` in `procPack.js`).
 - `recipes/procRooms.js` paints the rooms: upper face and wainscot, timber grids, trims, window, floor and ceiling,
   set by set, each face in its own shade rule (a floor of two - a checker, light insets - names two); the marble
-  floors, each slab a granite, a streaked stone or a veined marble in its rule; the paintings.
+  floors, each slab a granite, a streaked stone, or a veined or swirled marble in its rule; the paintings.
 - A painting shows its record's subject as Daggerfall does - a portrait, a profile, a figure, fruit, blooms, a field,
   a misty shore, trees at dusk - in its own shade rule, the rule's shades laid by where the subject's light falls,
   broken into a painter's dabs, in the record's moulded frame (brown, near black, red-brown, slate or dark gilt).
 - `recipes/procThings.js` paints the rest, record by record: solid colours, roofs, doors, the dungeons' three sets in
   each climate, and the archives that stand alone. Each record names a kind, its parts' shade rules (the words the
   ground's classes use, so each part is drawn in its original's proportions) and the kind's options: a door's rails,
-  braces, straps and grille; a dungeon floor's lay, frame and moss. `recipes/procThingParts.js` holds the parts the
+  braces, straps and grille; a dungeon floor's lay, frame and moss; a shelf's rows, each its goods in order or by
+  chance; a hearth's arch under its mantel, its firebox glowing round its fire. `recipes/procThingParts.js` holds the parts the
   kinds paint with, and `recipes/procEmblems.js` the small pictures drawn from shapes: goods on shelves, a notice,
   a shop sign's ware, a banner's beast, an organ's keys and pipes. A roof stands wholly above its eaves, so its winter
   turn is white all over.

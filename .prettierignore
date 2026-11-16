@@ -2415,6 +2415,7 @@
 /src/world/buildings/*
 !/src/world/buildings/buildingForge.js
 !/src/world/buildings/buildingRoofs.js
+!/src/world/buildings/buildingSheets.js
 !/src/world/cageModel.js
 !/src/world/campShared.js
 !/src/world/capitalAlinor.js
@@ -2576,6 +2577,7 @@
 !/src/world/propBodies.js
 !/src/world/props/
 /src/world/props/*
+!/src/world/props/propBends.js
 !/src/world/props/propDoors.js
 !/src/world/props/propFamiliesGrave.js
 !/src/world/props/propFamiliesHome.js
@@ -2583,6 +2585,7 @@
 !/src/world/props/propFamiliesOutdoor.js
 !/src/world/props/propForge.js
 !/src/world/props/propParts.js
+!/src/world/props/propRadial.js
 !/src/world/props/propRoles.js
 !/src/world/props/propTable.js
 !/src/world/puddleDry.js
@@ -3054,6 +3057,7 @@
 !/tools/lib/*.js
 !/tools/lib/*.mjs
 !/tools/lib/forgeRoofs.mjs
+!/tools/lib/forgeSheets.mjs
 !/tools/lib/forgeWalls.mjs
 !/tools/lightClusterProbe.mjs
 !/tools/lightFlickerProbe.mjs

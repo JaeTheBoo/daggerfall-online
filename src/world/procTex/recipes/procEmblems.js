@@ -95,6 +95,35 @@ const GOODS = {
     );
     return wide + 1;
   },
+  broom(surf, mat, x, foot, room) {
+    // leant against the back: its handle up to the shelf above, its straw fanned out at its foot
+    const wide = Math.max(5, room * 0.22);
+    stroke(x + wide * 0.95, foot - room * 0.97, x + wide * 0.5, foot - room * 0.38, 1.3, 1.1, (px, py) => surf.put(px, py, { mat, tone: 0.4, height: 2.5 }));
+    polygon(
+      [
+        [x, foot],
+        [x + wide, foot],
+        [x + wide * 0.62, foot - room * 0.4],
+        [x + wide * 0.38, foot - room * 0.4],
+      ],
+      (px, py) => surf.put(px, py, { mat, tone: 0.62 - (((px - x) * 1.7) % 1) * 0.25 + speckle(7, px, py) * 0.08, height: 2 }),
+    );
+    return wide + 1.5;
+  },
+  pan(surf, mat, x, foot, room) {
+    // hung by its handle: a dark round pan, its rim catching the light
+    const rad = Math.max(3, room * 0.17);
+    stroke(x + rad, foot - room * 0.95, x + rad, foot - room * 0.45, 1.4, 1.4, (px, py) => surf.put(px, py, { mat, tone: 0.45, height: 2.5 }));
+    ellipse(x + rad, foot - room * 0.45 + rad * 0.2, rad, rad * 1.1, (px, py, relU, relV) =>
+      surf.put(px, py, { mat, tone: Math.hypot(relU, relV) > 0.8 ? 0.6 : 0.25 - relV * 0.08, height: 2.6 }),
+    );
+    return rad * 2 + 2;
+  },
+  ladle(surf, mat, x, foot, room) {
+    stroke(x + 1.5, foot - room * 0.95, x + 1.5, foot - room * 0.35, 1.1, 1.1, (px, py) => surf.put(px, py, { mat, tone: 0.5, height: 2.4 }));
+    ellipse(x + 1.5, foot - room * 0.3, 2.2, 1.8, (px, py, relU, relV) => surf.put(px, py, { mat, tone: 0.55 - relV * 0.2, height: 2.6 }));
+    return 5;
+  },
   herbs(surf, mat, x, foot, room, rng) {
     for (let k = 0; k < 5; k++) {
       const tone = 0.55 + rng.range(-0.1, 0.1);
@@ -106,8 +135,10 @@ const GOODS = {
 
 /**
  * Shelves of wares: a frame of `mats.wood` round `rows` shelves over the dark back (`mats.back`), each lined with goods
- * of the kinds `goods` names (book, bottle, jar, sack, skull, scroll, helm, blade, hat, barrel, tool, herbs), each in
- * one of the parts `colours` names for its kind (`{ book: ['red', 'green'] }`; the wood where it names none).
+ * of the kinds `goods` names (book, bottle, jar, sack, skull, scroll, helm, blade, hat, barrel, tool, broom, pan, ladle,
+ * herbs), each in one of the parts `colours` names for its kind (`{ book: ['red', 'green'] }`; the wood where it names
+ * none). `heights` shares the height among the rows; with `lineup` each row stands its goods once, in order, spread
+ * across it, as tall as its share `fill` of the row, and each kind takes its colours in turn.
  */
 export function wares(surf, mats, opts) {
   const seed = opts.seed ?? 631;
@@ -117,14 +148,30 @@ export function wares(surf, mats, opts) {
   const side = opts.side ?? 4,
     board = opts.board ?? 3;
   const rows = opts.rows ?? 4;
-  const rowH = (tall - board) / rows;
+  const shares = opts.heights ?? Array.from({ length: rows }, () => 1 / rows);
+  const feet = shares.map((_, k) => board + shares.slice(0, k + 1).reduce((sum, share) => sum + share, 0) * (tall - board));
   surf.each((x, y, i) => {
     surf.mat[i] = mats.back;
     surf.tone[i] = 0.4 + (fbm(seed, x, y, w, tall, { cells: 6, octaves: 3 }) - 0.5) * 0.4;
     surf.height[i] = -2;
   });
+  const turns = new Map();
   for (let k = 0; k < rows; k++) {
-    const foot = (k + 1) * rowH;
+    const foot = feet[k],
+      rowH = foot - (k ? feet[k - 1] : board) + board;
+    if (opts.lineup) {
+      const line = opts.goods[Math.min(k, opts.goods.length - 1)];
+      const step = (w - side * 2 - 2) / line.length;
+      line.forEach((kind, at) => {
+        const own = (opts.colours ?? {})[kind] ?? ['wood'];
+        const turn = turns.get(kind) ?? 0;
+        turns.set(kind, turn + 1);
+        const room = (rowH - board) * (opts.fill?.[k] ?? 1);
+        GOODS[kind](surf, mats[own[turn % own.length]] ?? mats.wood, side + 1 + at * step + rng.next(), foot, room, rng, mats.back);
+      });
+      box(0, foot, w, foot + board, (px, py, relU, relV) => surf.put(px, py, { mat: mats.wood, tone: 0.65 - relV * 0.35, height: 3 }));
+      continue;
+    }
     let x = side + 1 + rng.next() * 2;
     while (x < w - side - 4) {
       // a shelf may name its own goods, row by row from the top

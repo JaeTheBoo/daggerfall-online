@@ -52,8 +52,8 @@
   {
     "name": "PROPS-uv-unscaled",
     "file": "src/world/props/propParts.js",
-    "old": "    return [(across * PROP_TEXELS_M) / wide, (-upward * PROP_TEXELS_M) / tall];",
-    "new": "    return [across, -upward];",
+    "old": "    return [(across * PROP_TEXELS_M) / wide, (upward * PROP_TEXELS_M) / tall];",
+    "new": "    return [across, upward];",
     "tests": [
       "test/world/props/props.test.js"
     ],
@@ -82,8 +82,8 @@
   {
     "name": "PROPS-door-unpictured",
     "file": "src/world/props/propDoors.js",
-    "old": "    parts.quadUv(\n      face,\n      [at(left, low, DOOR_OFF_M), at(right, low, DOOR_OFF_M), at(right, high, DOOR_OFF_M), at(left, high, DOOR_OFF_M)],\n      n,\n      [\n        [0, 1],\n        [1, 1],\n        [1, 0],\n        [0, 0],\n      ],\n    );",
-    "new": "    if (!face)\n      parts.quadUv(\n        face,\n        [\n          at(left, low, DOOR_OFF_M),\n          at(right, low, DOOR_OFF_M),\n          at(right, high, DOOR_OFF_M),\n          at(left, high, DOOR_OFF_M),\n        ],\n        n,\n        [\n          [0, 1],\n          [1, 1],\n          [1, 0],\n          [0, 0],\n        ],\n      );",
+    "old": "    parts.quadUv(\n      face,\n      [at(left, low, DOOR_OFF_M), at(right, low, DOOR_OFF_M), at(right, high, DOOR_OFF_M), at(left, high, DOOR_OFF_M)],\n      n,\n      [\n        [0, 0],\n        [1, 0],\n        [1, 1],\n        [0, 1],\n      ],\n    );",
+    "new": "    if (!face)\n      parts.quadUv(\n        face,\n        [\n          at(left, low, DOOR_OFF_M),\n          at(right, low, DOOR_OFF_M),\n          at(right, high, DOOR_OFF_M),\n          at(left, high, DOOR_OFF_M),\n        ],\n        n,\n        [\n          [0, 0],\n          [1, 0],\n          [1, 1],\n          [0, 1],\n        ],\n      );",
     "tests": [
       "test/world/props/props.test.js"
     ],

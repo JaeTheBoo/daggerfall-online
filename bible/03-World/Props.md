@@ -19,6 +19,15 @@ the same parts. Its geometry is its own, built in code from measures. It stands 
   outline. A part runs up the slabs between the heights the classic's corners stand at, as long as its section stays
   one piece. A thin wall that turns a corner or bends is a part for each way its faces look. A hollow part (a trough,
   a fountain's basin, a cart's bed) keeps its inside's span too.
+- A ruin's wall that bends gently as it runs (a curved wall, a broken round tower) has a bend instead of parts
+  (`tools/lib/forgeBends.mjs`): its stations, each the point on either side where its faces' feet meet and how high
+  the wall stands there. `propBends.js` rounds its corners twice in plan and keeps the broken top's peaks. Each side
+  stands from the floor to its top, the top lies across it and a cap closes each open end, each in the picture the
+  classic wore there.
+- The great tree has radii instead of parts (`tools/lib/forgeRadial.mjs`): from a middle three quarters up its trunk,
+  its reach along each of 24 bearings, at the fewest levels (up to six) that keep the rest within 0.1 m on their
+  mean. `propRadial.js` joins each ring of points to the next and closes the top, so its roots slope out from the
+  trunk as wide wedges.
 - `propParts.js` `loft` stacks a solid along an outline. Each level is a square or an octagon, its corners drawn or cut a
   little off the measure, so no corner of it is a corner of the classic's. A run's broad faces wear their picture once
   over the face where its narrow faces wear another: a sign's board, an inscription, a cupboard's front.
@@ -64,7 +73,8 @@ is not the door's place in the list.
   up or down with the seat, so sitting reads it as before.
 - Nothing of a piece stands before its door: a ray from the door's face meets none of it.
 - A piece wears the pictures its classic piece wore, by archive and record, or Daggerfall's plain plank where it wore
-  no wood. Each picture is laid at 40 texels a metre by its face's plane, or once over its face. The procedural textures
+  no wood. Each picture is laid at 40 texels a metre by its face's plane, or once over its face, upright: v rises up
+  a face, as Daggerfall's own models lay it, since the GL takes every picture bottom-up. The procedural textures
   (`src/world/procTex/`, `07-Rendering/Procedural-Textures.md`) paint each of them in code, in the use the table names
   it for (a prop, a door, a cloth).
 - A piece stands in under 400 triangles: a piece of many parts has them measured coarser and squarer.
@@ -74,7 +84,7 @@ is not the door's place in the list.
 ## Code and tests
 
 - `src/world/props/propForge.js` - the assembly and the door; `test/world/props/props.test.js`
-- `src/world/props/propParts.js`, `propDoors.js` and the four family files - the solids, the lofts, the doors and the
-  families
+- `src/world/props/propParts.js`, `propBends.js`, `propRadial.js`, `propDoors.js` and the four family files - the
+  solids, the lofts, the bends, the radii, the doors and the families
 - `src/world/props/propTable.js`, `tools/propBoxes.mjs` - the measures; `test/world/props/props_arena2.test.js`
 - `tools/mutants/props.json` - the mutants

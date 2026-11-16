@@ -12,7 +12,7 @@ import { timberFrame, band, windowAt, pillar, reliefFace, runes, shelves, frame 
 /**
  * Each set's family by archive: `upper` and `lower` the wall's faces (`[face, material, shades]`, the shade rule
  * optional; no lower, the upper runs down), `split` where they meet; `grid` a timber grid of panels; `posts` a timber
- * post at each side; `pillars` stone ones; `top` and `foot` trims; `runes` a carved band; `window` its kind; `floor`
+ * post at each side and `rails` beams across at these heights; `pillars` stone ones; `top` and `foot` trims; `runes` a carved band; `window` its kind; `floor`
  * and `ceiling` as the faces are (a second material and rule after, for a floor of two); `tones` other materials'
  * rules; `first` and `second` what the first two walls carry (shelves, a relief, a statue, an emblem).
  */
@@ -123,7 +123,7 @@ export const ROOM_FAMILIES = Object.freeze({
     floor: ['diamond', 'gold', 'ylw 13.7 1.4/.2 *.82, snd 10.1 1.5/1.4 *.13, ylw 3 .6/.6 *.05'], ceiling: ['granite', 'stoneDark', 'lav 12 1.1/.6 *.8, blu 14.3 .4/.3 *.2, gry 11.9 4/1.2 *.095'],
   },
   463: {
-    upper: ['marble', 'marblePink', 'mau 2.2 .9/1.1 *.62, gry 2.9 1.1/2 *.38'], lower: ['vplanks', 'wood', 'snd 10.3 1.2/.9 *.82, pch 13.5 .7/.8 *.18'], split: 104, posts: 'wood', second: 'emblem', window: 'gothic', pane: [18, 16, 46, 60],
+    upper: ['marble', 'marblePink', 'mau 2.2 .9/1.1 *.62, gry 2.9 1.1/2 *.38'], lower: ['vplanks', 'wood', 'snd 10.3 1.2/.9 *.82, pch 13.5 .7/.8 *.18'], split: 104, posts: 'wood', second: 'emblem', window: 'gothic', pane: [21, 26, 43, 62], paneFrame: 5, sill: true, lattice: true, rails: [3],
     floor: ['marbleTiles', 'marblePink', 'mau 13.7 2.2/.2 *.72, pch 13.8 .7/1.3 *.17, snd 10.6 1/2.5 *.11'], ceiling: ['panel', 'marblePink', 'snd 10.7 2.5/.2 *.46, mau 1.5 .3/1.8 *.38, gry 2.3 .2/2.1 *.16'],
   },
   66: {
@@ -145,7 +145,7 @@ export const ROOM_FAMILIES = Object.freeze({
 });
 
 /** The marble floors' four slabs by archive: each record's kind - a speckled granite, a streaked stone (its grain
- *  'level' or slanting), a veined marble - and its shade rule. */
+ *  'level' or slanting), a veined or a swirled marble - and its shade rule. */
 const MARBLE_FLOORS = {
   41: [
     ['granite', 'gry 15 .9/.2 *.69, tea 14.9 .4/.2 *.17, org 8.4 .3/.2 *.13, pch 15 .8/0 *.077, mau 12.9 1.6/0 *.034'],
@@ -156,13 +156,13 @@ const MARBLE_FLOORS = {
   141: [
     ['streaked', 'gry 8.5 .8/2.1 *.64, snd 9.2 1.1/3.3 *.21, mau 7.7 1.6/3.6 *.15, pch 14 1.6/.4 *.067'],
     ['granite', 'gry 1.1 .5/1.3 *.89, lav .6 .5/.5 *.11, sag 0 .2/.2 *.095'],
-    ['granite', 'gry 10.5 2.9/.7 *.55, snd 9.1 .7/2 *.26, mau 8.6 2.8/.6 *.19'],
+    ['swirled', 'gry 10.5 2.9/.7 *.55, snd 9.1 .7/2 *.26, mau 8.6 2.8/.6 *.19'],
     ['granite', 'mau 5.6 1.8/2.6 *.53, gry 6.3 1.8/2.4 *.3, snd 11 2.2/.9 *.17, pch 12.1 4.4/1.2 *.043'],
   ],
   341: [
     ['streaked', 'gry 7.6 1/1.3, sag 4.8 1.1/1.3 *.067'],
     ['veined', 'gry 3.2 1.2/.8, lav 2.9 .8/2 *.061'],
-    ['streaked', 'gry 9 1.9/1.3 *.88, mau 6.9 1.7/1.8 *.12, snd 10.1 2.4/2 *.065'],
+    ['swirled', 'gry 9 1.9/1.3 *.88, mau 6.9 1.7/1.8 *.12, snd 10.1 2.4/2 *.065'],
     ['granite', 'grs 14.7 .3/.3 *.47, org 8.3 2.1/.4 *.35, gry 15 .6/.2 *.18, tea 14.5 .6/.2 *.086, pch 15 .2/0 *.085, sag 10.2 2.5/1.5 *.039'],
   ],
 };
@@ -274,6 +274,25 @@ export function paintSurfaceKind(surf, mats, kind, matName, seed, box, otherName
     }
     case 'veined':
       marble(surf, { mat, veins: 0.25, seed, base: 0.55, amp: 0.15, sharp: 14 }, box);
+      break;
+    case 'swirled':
+      // a marble's bands swept round in broad swirls, clouded, a thin dark vein through them
+      surf.each(
+        (x, y, i) => {
+          const sweep = (k) => (fbm(seed + k, x, y, surf.w, surf.h, { cells: 2, octaves: 4 }) - 0.5) * surf.w * 0.8;
+          const turn = ((x + sweep(1)) / surf.w + (y + sweep(2)) / surf.h) * Math.PI * 2;
+          const band = Math.sin(turn * 2) * 0.6 + Math.sin(turn * 5 + 2) * 0.4;
+          const cloud = fbm(seed + 3, x, y, surf.w, surf.h, { cells: 4, octaves: 4 });
+          const vein = Math.abs(Math.sin(turn * 3 + 1)) < 0.06 ? -0.16 : 0;
+          surf.mat[i] = mat;
+          surf.tone[i] = 0.5 + band * 0.09 + (cloud - 0.5) * 0.5 + vein + (hash01(seed + 4, x, y) - 0.5) * 0.16;
+          surf.height[i] = band * 0.15;
+        },
+        x0,
+        y0,
+        x1,
+        y1,
+      );
       break;
     case 'plaster':
       trowel(surf, { mat, seed, cells: 9, cloud: 0.8, texel: 0.1, count: 5, wid: 2, amp: 0.7 }, box);
@@ -398,7 +417,7 @@ export function paintRoom(ctx) {
     band(surf, split - 3, split + 3, { mat: mats[family.grid ?? family.posts ?? 'woodDark'] ?? mats.woodDark, base: 0.45, relief: 1.6 });
   }
   if (family.grid) timberFrame(surf, { mat: mats[family.grid], base: 0.42, posts: [0, 32], rails: [2, 30, 60, split - 2], w: 6 });
-  if (family.posts) timberFrame(surf, { mat: mats[family.posts], base: 0.5, posts: [0], rails: [], w: 7 });
+  if (family.posts) timberFrame(surf, { mat: mats[family.posts], base: 0.5, posts: [0], rails: family.rails ?? [], w: 7 });
   if (family.pillars) {
     pillar(surf, 0, 8, { mat: mats[family.pillars], base: 0.45 });
     pillar(surf, width - 8, width, { mat: mats[family.pillars], base: 0.45 });
@@ -416,7 +435,7 @@ export function paintRoom(ctx) {
   if (sight === 'lion' || sight === 'man') reliefFace(surf, 12, 10, 52, 64, { mat: sight === 'lion' ? mats.bronze : mats.stone, kind: sight === 'lion' ? 'beast' : 'man', base: 0.45 });
   if (sight === 'statue') statue(surf, mats, 14, 12, 50, 118);
   if (sight === 'emblem') emblem(surf, mats, 32, 44, 14);
-  if (record === 2) paintRoomWindow(surf, mats, family.window, width, seed, family.pane);
+  if (record === 2) paintRoomWindow(surf, mats, family, width, seed);
   grime(surf, { k: 0.04, blot: 0.2, seed });
   return { surf, mats, finish: { strength: 0.7 }, window: record === 2 };
 }
@@ -447,17 +466,17 @@ function emblem(surf, mats, midX, midY, rad) {
 }
 
 /** A room's window, its glass the night's blue; `pane` the box of a great window filling most of the wall, its
- *  glass the night's deeper blue. */
-function paintRoomWindow(surf, mats, kind, width, seed, pane) {
+ *  glass the night's deeper blue; `paneFrame` its frame's width, `sill` a ledge under it, `lattice` its leads. */
+function paintRoomWindow(surf, mats, { window: kind, pane, paneFrame = 3, sill, lattice }, width, seed) {
   if (kind === 'hole') {
     windowAt(surf, 22, 44, 42, 66, { kind: 'arch', frame: mats.black, frameTone: 0.3, glass: mats.glassDark, glassTone: 0.02, frameW: 2, seed });
     return;
   }
   const box = pane ?? (kind === 'tall' ? [20, 16, 44, 104] : kind === 'gothic' ? [18, 18, 46, 76] : kind === 'arch' ? [8, 30, 56, 66] : [12, 28, 52, 66]);
   windowAt(surf, box[0], box[1], Math.min(width, box[2]), box[3], {
-    kind: kind === 'grid' ? 'grid' : kind === 'arch' ? 'arch' : kind === 'gothic' ? 'gothic' : 'lattice',
+    kind: kind === 'grid' ? 'grid' : lattice ? 'lattice' : kind === 'arch' ? 'arch' : kind === 'gothic' ? 'gothic' : 'lattice',
     head: kind === 'arch' ? 'round' : kind === 'gothic' ? 'pointed' : undefined,
-    pitch: 11,
+    pitch: lattice ? 6 : 11,
     leadW: 1.6,
     frame: mats.wood,
     frameTone: 0.5,
@@ -465,8 +484,9 @@ function paintRoomWindow(surf, mats, kind, width, seed, pane) {
     glassTone: pane ? 0.12 : 0.2,
     lead: mats.iron,
     leadTone: 0.65,
-    frameW: 3,
-    mullion: kind !== 'grid',
+    frameW: paneFrame,
+    ...(sill ? { sill: mats.wood } : {}),
+    mullion: kind !== 'grid' && !lattice,
     lit: true,
     seed,
   });
