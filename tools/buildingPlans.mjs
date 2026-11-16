@@ -323,16 +323,15 @@ export function measureBuilding(arch, sizeOf, id) {
     const treads = members.filter((cell) => cell.level).length >= members.length * TREADS;
     const climb = Math.max(...tops) - Math.min(...tops);
     const fromGround = Math.min(...tops) - min[1] < 1.2 && climb > 1;
-    const steps = members[0].kind !== 2 && (fromGround || (treads && climb > PITCHED_M));
+    // A covered way climbing by level treads is a flight over a passage (a covered stair).
+    const steps = members[0].kind === 2 ? treads && climb > PITCHED_M : fromGround || (treads && climb > PITCHED_M);
     // A covered way's rectangles keep to one step of its underside each (a crown's corbel stepping out).
     const covered = members[0].kind === 2;
     const wingLow = covered ? Math.min(...members.map((cell) => cell.low)) : 0;
     const tread = (cell) =>
-      steps
-        ? Math.round((cell.top - min[1]) / 0.2)
-        : covered
-          ? Math.floor((cell.low - wingLow) / LOW_STEP_M + 1e-6)
-          : 0;
+      `${steps ? Math.round((cell.top - min[1]) / 0.2) : 0}:${
+        covered ? Math.floor((cell.low - wingLow) / LOW_STEP_M + 1e-6) : 0
+      }`;
     const mine = (column, row, like) =>
       wingOf[row * columns + column] === wing &&
       !taken.has(row * columns + column) &&
@@ -356,7 +355,7 @@ export function measureBuilding(arch, sizeOf, id) {
       for (let row = cell.row; row <= bottom; row++)
         for (let column = cell.column; column <= right; column++)
           lowest = Math.min(lowest, cells[row * columns + column].top);
-      const stepTop = fromGround ? Math.min(max[1], min[1] + like * 0.2) : lowest;
+      const stepTop = fromGround ? Math.min(max[1], min[1] + Number(like.split(':')[0]) * 0.2) : lowest;
       rects.push(steps ? [...rect, toCm(stepTop)] : rect);
       if (covered) {
         let under = Infinity;

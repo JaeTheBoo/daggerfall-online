@@ -53,6 +53,8 @@ function walledIn(block, at) {
   );
 }
 
+/** A wing climbing more than this (m) from its eaves to its ridge is a shell no roof is guessed over. */
+const SHELL_M = 8;
 /** The most a roof piece no wall rises to stands over the mass under it and is stood on its own walls (m). */
 const CAP_M = 1.5;
 /** A mass is walled in where masses this much higher (m) stand round this share of its edge. */
@@ -359,7 +361,12 @@ function roofedBy(masses, pieces, xAt, zAt) {
         }
     covered.set(block, held === count ? 'whole' : held ? 'part' : null);
   }
-  const seated = (block) => lowest.get(block.index) <= ROOF_SEAT_M;
+  // A wing whose own tops climb further than any roof rises (a ship's curved hull) is seated under a roof as high as
+  // its ridge: that roof is its top.
+  const seated = (block) =>
+    lowest.get(block.index) <= ROOF_SEAT_M ||
+    (block.wing.ridge - block.wing.eaves > SHELL_M &&
+      lowest.get(block.index) <= block.wing.ridge - block.top + ROOF_SEAT_M);
   return {
     whole: new Set(masses.filter((block) => covered.get(block) === 'whole' && seated(block))),
     part: new Set(masses.filter((block) => covered.get(block) === 'part' && seated(block))),

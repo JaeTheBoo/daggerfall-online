@@ -16,7 +16,7 @@ ridge (highest top), its rectangles, the picture its walls wear most and the pic
 
 A wing that climbs more than a metre from near the ground is a flight of steps, each rectangle one 0.2 m tread. So is
 a wing that climbs more than 0.5 m with four in five of its squares topped level, each rectangle at its squares'
-lowest top: a stair up a tower, a deck that rises to its bow. A rectangle of a pitched wing whose squares all stand
+lowest top: a stair up a tower, a deck that rises to its bow, a covered stair over a passage. A rectangle of a pitched wing whose squares all stand
 within 0.5 m of its eaves is named level: a flat court the wing's slopes do not reach.
 
 `tools/lib/forgeWalls.mjs` reads where the walls wear their pictures: each upright face onto the square behind it,
@@ -72,7 +72,8 @@ never a face of it. Everything built on them is Daggerfall Online's own.
   another piece's slope (a dormer on a roof), a gable in the building's wall rises from that slope to the piece.
 - A mass the roof pieces cover whole, whose wing the roof sits on, takes the roof as its top: its walls rise to the
   roof's soffit, a gable end to its peak. A roof high over a terrace is not the terrace's roof, and a roof higher than
-  a wing's ridge is another wing's. A mass a roof covers in part rises to it where it stands and is topped level. A
+  a wing's ridge is another wing's; a wing climbing more than 8 m (a ship's curved hull) takes a roof up to its ridge
+  as its own. A mass a roof covers in part rises to it where it stands and is topped level. A
   piece no wall rises to, up to 1.5 m over the mass under it (a merlon's cap), stands on its own walls.
 - A pitched wing no roof piece covers gets a roof per rectangle, hipped or gabled by the building's own seed, with up
   to two chimneys, except a level rectangle and one walled in (masses a metre or more higher round three quarters of
