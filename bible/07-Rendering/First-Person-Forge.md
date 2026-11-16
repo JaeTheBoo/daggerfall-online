@@ -738,16 +738,16 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   leggings laced up the front with bright eyelets. Its ankle and foot are one rounded mass, bent `ankle` degrees from
   the shin. The root is the knee. The ankle flexes through the swing: a pose's `bend` turns the foot about it
   (`fpmodel.py` `joint`, `posed`), in the fitter and the render alike.
-- **The claws.** A werecreature's arm, right or left (`specs/WEAPON11.json`, `tools/sprite-forge/fpclaws.py`): the
-  forge's jointed hand under a pelt, a long claw past every finger and the thumb hooked toward the palm, dark pads on
-  the palm, and a shaggy fur sleeve. Daggerfall draws the claws in its metal band, so they are grey. It draws the fur
+- **The claws.** A werecreature's arm, right or left (`beasts/claws/WEAPON11.json`, `tools/sprite-forge/fpclaws.py`):
+  the forge's jointed hand under a pelt, a long claw past every finger and the thumb hooked toward the palm, dark pads
+  on the palm, and a shaggy fur sleeve. Daggerfall draws the claws in its metal band, so they are grey. It draws the fur
   in its other ramps, and the pads and the pink round the nails in the red-brown ramp's darks: the fitter reads each
   so (`fpforge.py` `CLASSES`). Every joint of the hand and each finger's own curl are fitted.
 - **The claws' fit.** An open hand's outline is much the same from its back and its palm, so no score tells them
   apart. Each frame's key holds the hand's turn and the bend of its knuckles and middle joints, chosen by eye: the
   frame drawn at eight turns, open and hooked, beside Daggerfall's, and the one that reads as Daggerfall's kept
-  (`WEAPON11-keys.json`). The fit places the hand and sets its wrist, thumb, spread and each finger's own curl round
-  them. It also searches what a key leaves free from where the hand lies (`fpmodel.py` `grid`, `fpfit.py`
+  (`beasts/claws/WEAPON11-keys.json`). The fit places the hand and sets its wrist, thumb, spread and each finger's own
+  curl round them. It also searches what a key leaves free from where the hand lies (`fpmodel.py` `grid`, `fpfit.py`
   `grid_seeds`).
 - **The claws' score.** Daggerfall's red-brown darks are its fur's shadows as well as the pads, and the claws draw
   nothing tan. Scored there, the fit would turn the palm to the eye wherever the fur is shaded. So the claws are scored
@@ -1737,8 +1737,8 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
   only the coat's painted shading gives it form. Its view also shows the head from behind, where Daggerfall's shows the
   face's near cheek.
 - WEAPON01.CIF, WEAPON02.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON06.CIF, WEAPON07.CIF, WEAPON08.CIF, WEAPON09.CIF and
-  WEAPON10.CIF are forged. The claws (WEAPON11) have a weapon and a spec of their own, but their frames are not yet in
-  the game.
+  WEAPON10.CIF are forged. The claws (WEAPON11) have a weapon and a spec of their own, kept outside the specs
+  (`tools/sprite-forge/beasts/claws`) until their frames are drawn: the game draws Daggerfall's claws.
 - The Pick-Axe's stand-in fits the warhammer's idle at 0.83 and its strike down's far frames at 0.74 to 0.83; its two
   nearest, the haft close before the eye, fit least (0.43 to 0.50). It is fitted apart from the forged warhammer.
 - Peers still see a tool as the weapon it stood in for (`peerGather.js` `GATHER_POSE_TOOLS`), and no rod, Basket or

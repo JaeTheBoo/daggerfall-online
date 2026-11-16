@@ -1,8 +1,8 @@
 // The first-person forge's frames: the staff (WEAPON01.CIF), the dagger (WEAPON02.CIF), the sword (WEAPON04.CIF),
 // the mace (WEAPON05.CIF), the flail (WEAPON06.CIF), the warhammer (WEAPON07.CIF), the battleaxe (WEAPON08.CIF), the bow
-// (WEAPON09.CIF), the fists (WEAPON10.CIF) and a werecreature's claws (WEAPON11.CIF), rendered from the forge's own
-// weapons seen by the eye, listed by the studio and worn by the first-person weapon in place of the classic frames, dyed
-// by metal.
+// (WEAPON09.CIF) and the fists (WEAPON10.CIF), rendered from the forge's own weapons seen by the eye, listed by the
+// studio and worn by the first-person weapon in place of the classic frames, dyed by metal. A werecreature's claws
+// (WEAPON11.CIF) wait outside the specs (tools/sprite-forge/beasts/claws) until their frames are drawn.
 //
 //   - each spec: its archive's records in the game's own table, each canvas where the game draws it on the screen (the
 //     sword's at its own size and place, on the screen's foot)
@@ -95,9 +95,9 @@ const swayFiles = (spec) => spec.records.flatMap((rec) => (rec.sway ? Array.from
 const frameCount = (spec) => spec.records.reduce((n, rec) => n + rec.frames, 0) + swayFiles(spec).length;
 const grey = (d, i) => d[i] === d[i + 1] && d[i + 1] === d[i + 2];
 
-test('FP0: the forged archives are the staff, the dagger, the long blade, the mace, the flail, the warhammer, the battleaxe, the bow, the fists and the claws', () => {
+test('FP0: the forged archives are the staff, the dagger, the long blade, the mace, the flail, the warhammer, the battleaxe, the bow and the fists', () => {
   assert.deepEqual(specs.map((s) => s.archive), ['WEAPON01.CIF', 'WEAPON02.CIF', 'WEAPON04.CIF', 'WEAPON05.CIF',
-    'WEAPON06.CIF', 'WEAPON07.CIF', 'WEAPON08.CIF', 'WEAPON09.CIF', 'WEAPON10.CIF', 'WEAPON11.CIF']);
+    'WEAPON06.CIF', 'WEAPON07.CIF', 'WEAPON08.CIF', 'WEAPON09.CIF', 'WEAPON10.CIF']);
 });
 
 test('FP1: each spec is its archive\'s table - each record its state\'s, its canvas where the game draws it', () => {
