@@ -17,6 +17,8 @@ export const SLICES = Object.freeze({
   declared: 'fights',
   uses: 'guilds',
   vitals: 'health, magicka',
+  raid: "the raid bosses' blows and bodies",
+  arena: "the arena's PvP switch",
   moves: 'speed and placement (no slice this round)',
   gate: 'the page gate and spawn grants (no slice this round)',
 });
