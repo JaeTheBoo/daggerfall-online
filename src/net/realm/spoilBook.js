@@ -9,6 +9,7 @@ import { keyOf } from './claimBook.js';
 import { printOf, stacks, stackKeyOf, countOf } from './pieceBook.js';
 import { SPOIL_POOLS, SPOIL_EARNED, SPOIL_RECEIPT_MAX, SPOIL_SLOTS_MAX, SPOIL_LEVEL_MOST, SPOIL_OPEN_MAX, SPOIL_DONE_MAX, spoilBookOf } from './spoilBookShape.js';
 import { killDayAt, killRowsLive, killRowsHeard, killRowsSpent } from './spoilKills.js';
+import { SITE_POOLS, siteTermsOk } from './siteTerms.js';
 
 export { SPOIL_ROLL_KIND, SPOIL_POOLS, SPOIL_EARNED, SPOIL_RECEIPT_MAX, SPOIL_OPEN_MAX, SPOIL_DONE_MAX, SPOIL_SLOTS_MAX, SPOIL_LEVEL_MOST, SPOIL_KILL_ROWS_MAX, SPOIL_KILL_MARK, spoilBookOf } from './spoilBookShape.js';
 
@@ -31,7 +32,8 @@ export const spoilFrameOk = (m) =>
   m.r.length > 0 &&
   m.r.length <= SPOIL_RECEIPT_MAX &&
   (m.hd === undefined || m.hd === 0 || m.hd === 1) &&
-  (m.w === undefined || (SPOIL_EARNED.includes(m.p) && hintsOk(m.w)));
+  (m.w === undefined || (SPOIL_EARNED.includes(m.p) && hintsOk(m.w))) &&
+  (m.tm === undefined || (SITE_POOLS.includes(m.p) && siteTermsOk(m.p, m.tm)));
 
 /** The most a hint of an earned pool names. */
 const HINT_MOST = 1_000_000;
@@ -77,6 +79,9 @@ export const spoilOpen = (book, id) => (book?.o ?? []).find((e) => e[0] === id) 
 /** Whether receipt `id` was rolled and is spent. @param {SpoilBook | null} book @param {string} id */
 export const spoilDone = (book, id) => (book?.d ?? []).some((e) => e[0] === id);
 
+/** A site's rows (siteTerms.js) whose receipt is still open. @param {any[] | undefined} st @param {any[]} open */
+const sitesOpen = (st, open) => (st ?? []).filter((e) => open.some((o) => o[0] === e[0]));
+
 /** `book` with what lapsed at epoch second `nowS` gone, a kill by the boards' own law (spoilKills.js), and an open
  *  receipt with nothing left moved to the spent. @param {SpoilBook | null} book @param {number} nowS */
 export function spoilsTidied(book, nowS) {
@@ -85,7 +90,7 @@ export function spoilsTidied(book, nowS) {
   const empty = open.filter((e) => e[3].every((s) => s === 0));
   const done = [...(b.d ?? []).filter((e) => e[1] > nowS), ...empty.map((e) => /** @type {[string, number]} */ ([e[0], e[1]]))];
   const kills = killRowsLive(b.k ?? [], killDayAt(nowS * 1000));
-  return spoilBookOf({ o: open.filter((e) => !empty.includes(e)), d: done, k: kills, tp: b.tp, er: b.er, rc: b.rc });
+  return spoilBookOf({ o: open.filter((e) => !empty.includes(e)), d: done, k: kills, tp: b.tp, er: b.er, rc: b.rc, st: sitesOpen(b.st, open.filter((e) => !empty.includes(e))) });
 }
 
 /**
@@ -126,7 +131,7 @@ export function spoilTaken(book, { id, until, level, slots }, nowS) {
   const open = [...(b.o ?? []), /** @type {[string, number, number, SpoilSlot[]]} */ ([id, until, level, slots])];
   const over = open.slice(0, Math.max(0, open.length - SPOIL_OPEN_MAX));
   const done = [...(b.d ?? []), ...over.map((e) => /** @type {[string, number]} */ ([e[0], e[1]]))];
-  return spoilsTidied({ o: open.slice(-SPOIL_OPEN_MAX), d: done, k: b.k, tp: b.tp, er: b.er, rc: b.rc }, nowS);
+  return spoilsTidied({ o: open.slice(-SPOIL_OPEN_MAX), d: done, k: b.k, tp: b.tp, er: b.er, rc: b.rc, st: b.st }, nowS);
 }
 
 /** The key a page claims a roll's gold by: the receipt's id and the slot's place. @param {string} id @param {number} i */

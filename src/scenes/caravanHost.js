@@ -37,6 +37,8 @@ import { firstNameOf } from '../systems/livingWorld/lines.js';
 import { mintResident } from '../systems/livingWorld/census.js';
 import { placeKeyOf } from '../systems/livingWorld/lives.js';
 import { CRIMES } from '../systems/crimes.js';
+import { escortGold, counterTold } from '../systems/livingWorld/watchedOrigin.js';
+import { roadBought } from '../systems/tradeModes.js';
 
 /** The words of the door and the deeds. */
 export const CARAVAN_LINES = Object.freeze({
@@ -101,7 +103,7 @@ export function tripOfId(id, t, townOf, tripsOf) {
  *   stock: (counter: any, trip: any) => any[], openTrade: (o: any) => boolean, openLoot: (o: any) => boolean,
  *   choose: (lines: string[], options: { code: string, label: string, action: () => void }[]) => void, say: (text: string) => void,
  *   regionAt: (x: number, z: number) => number, charge: (region: number, crime: number) => void, deadAt: (res: any, t: number) => boolean,
- *   here: () => ({ x: number, z: number } | null), level: () => number, pay: (gold: number) => void, goldItem: (n: number) => any,
+ *   here: () => ({ x: number, z: number } | null), level: () => number, pay: (gold: number, from?: any) => void, goldItem: (n: number) => any,
  *   online: () => boolean, travelWith?: (trip: any, until: number) => boolean, travelFree?: () => boolean,
  * }} deps - `tripById(id, t)` undefined while the trips wait on their ways; AUDIT LW-II C4 `slainAt(res, t)` whether the
  *   player's own hand struck `res` down by `t` (relations.js `slain`); AUDIT LW-II-2 C6 `travelFree()` whether a journey
@@ -269,6 +271,7 @@ export function createCaravanHost(deps) {
         s.items.push(deps.goldItem(left));
         keep(trip, left);
       }
+      counterTold(s.items, trip.id); // its goods and purse the counter's: the home takes them on the page's word, logged
       return deps.openLoot({ items: s.items, title: counter.name });
     }
     const at = partyAt(trip, t);
@@ -295,10 +298,14 @@ export function createCaravanHost(deps) {
           deps.say(CARAVAN_LINES.noCoin(name));
           return false;
         }
+        if (mode === 'Buy') roadBought(staged); // its price the page's spend: no shelf of the server's holds it
         return true;
       },
       /** a deal done: the goods gone (or sold to it), the coin it paid out */
-      done: (mode, staged, price) => keep(trip, mode === 'Sell' || mode === 'SellMagic' ? price : 0),
+      done: (mode, staged, price) => {
+        if (mode === 'Buy') counterTold(staged, trip.id); // bought off the counter: the home takes them on the page's word, logged
+        keep(trip, mode === 'Sell' || mode === 'SellMagic' ? price : 0);
+      },
       /** the window's steal caught: the road's crime - the party's regard, and a report */
       caught: () => {
         const day = deps.day(deps.clock());
@@ -491,7 +498,7 @@ export function createCaravanHost(deps) {
       }
       if (t >= trip.outT1) {
         const gold = c.pay + ESCORT_FIGHT * c.fights;
-        deps.pay(gold);
+        deps.pay(gold, escortGold(trip.id)); // the home pays it on the page's word, logged (homeWatched.js)
         for (const m of membersAt(trip, end)) r.note(m.id, 'helped', deps.day(t));
         // AUDIT LW-II-2 C9 (the lead's call, for Mac): a caravan a band robbed under the escort pays all the same - its
         // people came through - but never "in one piece"

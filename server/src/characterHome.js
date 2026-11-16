@@ -81,6 +81,7 @@ import { giftsStamped } from './homeGifts.js';
 import { estateStamped, estateKeptDue } from './homeEstate.js';
 import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsTribute } from './homeSpoils.js';
 import { errandSent } from './homeErrand.js';
+import { watchedFlags, watchedArrived } from './homeWatched.js';
 import { spoilKillsTold } from './homeEarned.js';
 import { servedPiecesLaid, servedPiecesCaught } from './homeServedPieces.js';
 import { identifiedHeld } from './homeIdentified.js';
@@ -1249,6 +1250,7 @@ export class Character {
       const atOf = proofAtOf(h, this.env, mode, Number.isSafeInteger(lv) && lv >= 1 ? lv : 1, parsed);
       const proofs = await packProved(heldOf(h.heldClock) ?? newHeld(), book, flags, m, (u) => held.by.get(u) ?? this.arrived.get(u), atOf, { log, again: this.proofWaits });
       ({ book, flags } = proofs);
+      flags = watchedArrived(flags, m.as ?? [], proofs);
       h.heldClock = proofs.held;
       // what only a place's stock explains is asked of it, in one ask: a list gives a piece up once (homeStock.js).
       // The place is the building the character stands in, or the town whose yards stand in its streets
@@ -1626,6 +1628,7 @@ export class Character {
       m.cs = spoilsClaimed(h, m.cs, mode);
       // a claim of a proved kind is its prover's word first (homeProofs.js); the rest are the claim book's
       const pf = await claimsProved(heldOf(h.heldClock) ?? newHeld(), h.flags, m.cs.filter((/** @type {any} */ c) => c.k !== 'pile'), proofAtOf(h, this.env, mode, level, parsed), { log: mode === 'log' });
+      pf.flags = watchedFlags(pf.flags, m.cs, pf.rs);
       const w = claimsWorked(pf.held, pf.flags, pf.left, { level, log: mode === 'log', waited: this.saleWaits, rooms: o.rooms ?? [] });
       w.c += pf.c;
       w.rs.push(...pf.rs);

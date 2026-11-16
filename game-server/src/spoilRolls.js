@@ -20,6 +20,8 @@ import { SPOIL_ROLL_KIND, SPOIL_POOLS, SPOIL_EARNED, SPOIL_LEVEL_MOST, SPOIL_SLO
 import { asOnlinePage } from './lootRolls.js';
 import { earnedRolledBody } from './earnedRolls.js';
 import { errandRolledBody } from './errandRolls.js';
+import { siteRolledBody } from './siteRolls.js';
+import { SITE_POOLS } from '../../src/net/realm/siteTerms.js';
 
 const SHAPE = Object.freeze({ ok: false, why: 'shape' });
 const FAILED = Object.freeze({ ok: false, why: 'error' });
@@ -76,6 +78,7 @@ export function spoilRolled(m) {
 export function spoilRolledBody(m) {
   if (SPOIL_EARNED.includes(m?.p)) return earnedRolledBody(m);
   if (m?.p === 'errand') return errandRolledBody(m);
+  if (SITE_POOLS.includes(m?.p)) return siteRolledBody(m);
   if (!askOk(m)) return { status: 400, body: SHAPE, k: SPOIL_ROLL_KIND, id: '-' };
   try {
     return { status: 200, body: { ok: true, ls: asOnlinePage(() => spoilRolled(m)) }, k: SPOIL_ROLL_KIND, id: '-' };

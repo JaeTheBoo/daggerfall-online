@@ -36,6 +36,7 @@ import { DAY_MIN } from '../systems/livingWorld/dayPlan.js';
 import { takeOf, TAKE_DAYS } from '../systems/livingWorld/outlaws.js'; // AUDIT LW-II-2 P5: the chest's law, here to be run
 import { isBagItem } from '../net/bagLaw.js'; // AUDIT LW-II-2 C4: a general store's fixed pieces, none of a chest's
 import { isSurvivalItem } from '../systems/survival/items.js';
+import { chestServed } from './livingWorld/siteServed.js';
 
 /** A hideout this near the player on foot (m) is stood; let go past BAND_KEEP_M. */
 export const BAND_LIVE_M = 200;
@@ -275,8 +276,12 @@ export function createHideouts(deps) {
   function layChest(s, c) {
     s.robbed = c.robbed; // its robbed parties, looted or not: the rout's thanks
     if (!rel()?.turns?.()?.looted?.has(s.band.key) && c.items.length) {
-      s.pile = deps.dropPile(c.items, s.centre);
-      s.minted = c.items.map((it) => [it, it?.stackCount]); // AUDIT LW-II C2: the take's minting, the latch's measure
+      // under the character's home the chest holds the home's roll, laid once it answers (siteServed.js)
+      const items = chestServed(s.band.key, c);
+      s.chestDue = items === undefined ? c : null;
+      if (!items?.length) return;
+      s.pile = deps.dropPile(items, s.centre);
+      s.minted = items.map((it) => [it, it?.stackCount]); // AUDIT LW-II C2: the take's minting, the latch's measure
     }
   }
 
@@ -419,6 +424,7 @@ export function createHideouts(deps) {
       // at the let-go alone, and by its count, a piece swapped in (or a save made while it stood) refilled it without end
       if (stood) lootedYet(stood);
       if (stood?.chest) workChest(stood, CHEST_SLICE_MS); // AUDIT LW-II-2 C5: the chest's take, a slice a frame
+      if (stood?.chestDue && !stood.pile) layChest(stood, stood.chestDue); // its home's roll, once it answers
       if ((timer -= dt) > 0) return;
       timer = 1;
       const here = deps.here();

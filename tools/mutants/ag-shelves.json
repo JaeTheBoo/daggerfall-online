@@ -65,8 +65,8 @@
   {
     "name": "SHELVES-coin-claimed-bare",
     "file": "src/systems/gainGate.js",
-    "old": "(stockCoinOf(from) ?? stockCoinOf(coin) ?? prizeCoinOf(from) ?? prizeCoinOf(coin) ?? 'take')",
-    "new": "(prizeCoinOf(from) ?? prizeCoinOf(coin) ?? 'take')",
+    "old": "(stockCoinOf(from) ?? stockCoinOf(coin) ?? prizeCoinOf(from) ?? prizeCoinOf(coin) ?? coinOriginOf(from) ?? coinOriginOf(coin) ?? 'take')",
+    "new": "(prizeCoinOf(from) ?? prizeCoinOf(coin) ?? coinOriginOf(from) ?? coinOriginOf(coin) ?? 'take')",
     "tests": [
       "test/server/containers_played.test.js"
     ]

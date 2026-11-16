@@ -9,6 +9,7 @@ import { countGold } from '../net/realm/homeChange.js';
 import { questWholeKey } from '../net/realm/questBook.js';
 import { stockCoinOf } from './stockOrigin.js';
 import { prizeCoinOf } from './prizeOrigin.js';
+import { coinOriginOf } from './coinOrigin.js';
 
 /** How long before claims that did not go are sent again, doubling to the most. */
 export const GAIN_RETRY_MS = 2_000;
@@ -33,10 +34,11 @@ export const questGold = (_amount, from) => {
   return key ? { kind: 'quest', key } : 'quest';
 };
 /** The source of coin taken off a pile: a quest's reward by its key, coin off one of the server's lists by that list
- *  (`from`, the piece the coin was split off), a sea fight's prize (prizeOrigin.js), any other coin a take.
+ *  (`from`, the piece the coin was split off), a sea fight's prize (prizeOrigin.js), a site's or a caravan counter's
+ *  coin by its mark (coinOrigin.js), any other coin a take.
  *  @param {any} coin @param {any} [from] */
 export const coinTaken = (coin, from = coin) =>
-  typeof coin?.questKey === 'string' ? { kind: 'quest', key: coin.questKey } : (stockCoinOf(from) ?? stockCoinOf(coin) ?? prizeCoinOf(from) ?? prizeCoinOf(coin) ?? 'take');
+  typeof coin?.questKey === 'string' ? { kind: 'quest', key: coin.questKey } : (stockCoinOf(from) ?? stockCoinOf(coin) ?? prizeCoinOf(from) ?? prizeCoinOf(coin) ?? coinOriginOf(from) ?? coinOriginOf(coin) ?? 'take');
 
 /** The home's refusals of a whole frame that no later try clears: the gold stands as the page wrote it. */
 const FINAL = ['off', 'shape', 'hello'];

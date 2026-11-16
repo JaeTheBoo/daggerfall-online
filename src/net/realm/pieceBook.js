@@ -52,6 +52,8 @@ export const PIECE_KINDS = Object.freeze({
   made: { checked: false },
   // a load gift: its prover's word (server/src/homeGifts.js), else the page's
   gift: { checked: false },
+  // a caravan counter's piece, bought or taken: a watched word (claimBook.js CLAIM_WATCHED, server/src/homeWatched.js)
+  counter: { checked: false },
 });
 
 /** The fields a page may change on a piece with no word to the home: wear, where it is worn, the player's marks,
