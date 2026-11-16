@@ -1,5 +1,5 @@
-// The rules table: the classic rules files a boot reads - SPELLS.STD, MAGIC.DEF, CLASSES.DAT - as a code table
-// (tools/rulesTable.mjs), so the spells, the magic items and the class questions stand with no file.
+// The rules table: three classic rules files - SPELLS.STD, MAGIC.DEF, CLASSES.DAT - as a code table
+// (tools/rulesTable.mjs), so no rules file is read for the spells, the magic items or the class questions.
 import '../../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ import { loadMagicRegistries } from '../../../src/scenes/shared.js';
 const ARENA2 = process.env.ARENA2_PATH;
 const needsData = !ARENA2 || !existsSync(ARENA2) ? { skip: 'ARENA2_PATH not set or the path does not exist' } : {};
 
-test('the spells, the magic items and the class questions stand with no file, each answer a fresh copy', async () => {
+test('no rules file is read for the spells, the magic items or the class questions; each answer a fresh copy', async () => {
   assert.equal(classicSpellRecords().length, RULES_TABLE.spells.length);
   assert.notEqual(classicSpellRecords()[0], classicSpellRecords()[0], 'a fresh copy each call');
   assert.equal(classicMagicItems().length, 59);

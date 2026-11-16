@@ -1,15 +1,21 @@
 # Rules Table
 
-The classic rules files a boot reads are a code table (`src/systems/rules/rulesTable.js`): SPELLS.STD's spells,
-MAGIC.DEF's magic items and CLASSES.DAT's class-question weights. No file is read for them, so the spellbook, the
-magic items, the artifacts and the class questions stand with no Daggerfall folder.
+Three classic rules files are a code table (`src/systems/rules/rulesTable.js`): SPELLS.STD's spells, MAGIC.DEF's
+magic items and CLASSES.DAT's class-question weights. No rules file is read: the spells', the magic items' and the
+class questions' numbers come from code.
+
+Their words and pictures still come from the player's folder. The class questions' text is TEXT.RSC record 9000
+(`src/systems/chargenSession.js`). The spell icons are `ICON00I0.IMG`, and the classic skin's spellbook draws its
+scroll art (`SPBK00I0.IMG`, `SPBK01I0.IMG`).
 
 ## What it holds
 
 Rules: names and the numbers the game's logic runs on - each spell's effects, durations, chances and magnitudes, each
-magic item's type, group and enchantments, and the class questions' weights and results. `tools/rulesTable.mjs` reads
-each file through the game's own reader (`src/formats/spellsStd.js`, `src/formats/magicDef.js`), as DFU's own tables
-carry such numbers. `test/systems/rules/rules.test.js` holds the table to a fresh read.
+magic item's type, group and enchantments, and the class questions' weights and results. The table holds Daggerfall's
+own values, byte for byte: DFU reads these files at runtime, and this game keeps them in code instead, by the owner's
+rule (`01-Overview/Port-Doctrine.md`, "Rules in code"). `tools/rulesTable.mjs` reads each file from the freeware
+through the game's own reader (`src/formats/spellsStd.js`, `src/formats/magicDef.js`).
+`test/systems/rules/rules.test.js` holds the table to a fresh read.
 
 ## Who reads it
 

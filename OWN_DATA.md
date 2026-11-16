@@ -25,8 +25,12 @@ stands where ARCH3D's chest stood, fitted to the box the classic chest filled, a
 
 What a replacement may know of Daggerfall: ids, counts, boxes, plans, factions, positions and rules - the numbers a
 layout, a quest or a save addresses things by. A building's plan is where it stands on a 0.4 m grid and how high each
-wing rises. Those are facts the game's logic runs on, as DFU's own tables are. What it may not carry: geometry,
-pictures, sound or prose taken from ARENA2.
+wing rises. What it may not carry: geometry, pictures, sound or prose taken from ARENA2.
+
+**Rules in code (the owner).** Four tables in code hold Daggerfall's own values, byte for byte, and the game needs no
+ARENA2 file for them: the career table (MONSTER.BSA's `ENEMY*.CFG` and the `CLASS*.CFG` files), the rules table
+(SPELLS.STD, MAGIC.DEF, CLASSES.DAT), and the texture pack's palette (Daggerfall's 256 colours) and record-size catalog.
+They are numbers and names only. The Port Doctrine (`bible/01-Overview/Port-Doctrine.md`) carries the same rule.
 
 # 2. What ARENA2 supplies
 

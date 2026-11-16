@@ -1,6 +1,7 @@
-// THE RULES TABLE: the classic rules files a boot reads, as a code table - SPELLS.STD's spells, MAGIC.DEF's magic items
-// and CLASSES.DAT's class-question weights - read through the game's own readers. Rules: names and the numbers the
-// game's logic runs on (effects, durations, chances, magnitudes, enchantments, weights), as DFU's own tables are.
+// THE RULES TABLE: three classic rules files as a code table - SPELLS.STD's spells, MAGIC.DEF's magic items and
+// CLASSES.DAT's class-question weights - read through the game's own readers. Rules: names and the numbers the
+// game's logic runs on (effects, durations, chances, magnitudes, enchantments, weights): Daggerfall's own values,
+// kept in code so the game needs no rules file.
 //
 //   ARENA2_PATH=... node tools/rulesTable.mjs            prints the module
 //   ARENA2_PATH=... node tools/rulesTable.mjs --write    writes src/systems/rules/rulesTable.js
