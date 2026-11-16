@@ -8230,6 +8230,8 @@ sea.fleet.sunk,"{ship}이(가) 침몰했습니다! 금고에서 금화 {gold}닢
 sea.fleet.taken,"{ship}을(를) 나포했습니다! 금고에서 금화 {gold}닢을 얻습니다."
 sea.job.kept,"항구에 도착하면 항만장이 값을 치릅니다."
 sea.job.none,"항만장에게 당신을 위한 그런 화물이 없습니다."
+sea.legend.sunk,"{name}을(를) 격침했습니다! {sea}이(가) 이 일을 이야기할 것입니다."
+sea.legend.taken,"{name}을(를) 나포했습니다! {sea}이(가) 이 일을 이야기할 것입니다."
 sea.prize.haul,"선원들이 전리품을 가방으로 옮깁니다: 금화 {gold}개와 물건 {n}개."
 sea.prize.none,"왕국은 그런 나포선을 보지 못했습니다."
 sea.pvp.back,"당신을 나포한 선장이 끝내 가져가지 않은 화물칸 물품 {n, plural, other {#개}}."

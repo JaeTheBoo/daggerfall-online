@@ -88,7 +88,7 @@ export const SERVER_FIELDS = Object.freeze({
   yardCharts: 'act',
   // the deliveries taken off a harbour's board, kept until each is paid (systems/naval/seaActs.js)
   yardJobs: 'act',
-  // the sea fights the server counted and its batteries' clocks (systems/naval/seaFight.js)
+  // the sea fights the server counted, its batteries' clocks and the legends it ended (systems/naval/seaFight.js)
   seaFights: 'act',
 });
 
@@ -176,7 +176,10 @@ const gunRow = (v) => Array.isArray(v) && v.length === 4 && whole(v[0], 0, 3) &&
 export const seaFightsCopy = (v) => ({
   f: Array.isArray(v?.f) ? v.f.filter((/** @type {unknown} */ r) => Array.isArray(r)).map((/** @type {any[]} */ r) => [...r]) : [],
   g: Array.isArray(v?.g) ? v.g.filter((/** @type {unknown} */ r) => Array.isArray(r)).map((/** @type {any[]} */ r) => [...r]) : [],
+  ...(Array.isArray(v?.l) ? { l: v.l.filter((/** @type {unknown} */ r) => Array.isArray(r)).map((/** @type {any[]} */ r) => [...r]) } : {}),
 });
+/** A legend's end in the record: her place in the legends' list and the day the judge's count ended her. @param {unknown} v */
+const legendRow = (v) => Array.isArray(v) && v.length === 2 && whole(v[0], 0, 15) && whole(v[1], 0, 100_000_000);
 const tierCount = (/** @type {unknown} */ n) => Number.isInteger(n) && /** @type {number} */ (n) >= 0 && /** @type {number} */ (n) <= YARD_TIERS_MOST;
 /** A ship of the yard's record: her number, her hull, the value her sale reads, and her refits by line. @param {unknown} v */
 const yardShip = (v) => {
@@ -232,7 +235,7 @@ export const FIELD_LAWS = Object.freeze({
     Object.entries(v).every(([k, n]) => YARD_KEY_RE.test(k) && Number.isSafeInteger(n) && n > 0 && n <= YARD_GOOD_MOST),
   yardCharts: (v) => Array.isArray(v) && v.length <= YARD_CHARTS_MOST && v.every(chartRow) && new Set(v.map((c) => c[0])).size === v.length,
   yardJobs: (v) => Array.isArray(v) && v.length <= YARD_JOBS_MOST && v.every(jobRow) && new Set(v.map((c) => c[0])).size === v.length,
-  seaFights: (v) => record(v) && Object.keys(v).every((k) => k === 'f' || k === 'g') && Array.isArray(v.f) && v.f.length <= SEA_FIGHTS_MOST && v.f.every(fightRow) && new Set(v.f.map((/** @type {any[]} */ r) => r[0])).size === v.f.length && Array.isArray(v.g) && v.g.length <= 4 && v.g.every(gunRow) && new Set(v.g.map((/** @type {any[]} */ r) => r[0])).size === v.g.length,
+  seaFights: (v) => record(v) && Object.keys(v).every((k) => k === 'f' || k === 'g' || k === 'l') && (v.l === undefined || (Array.isArray(v.l) && v.l.length <= 16 && v.l.every(legendRow) && new Set(v.l.map((/** @type {any[]} */ r) => r[0])).size === v.l.length)) && Array.isArray(v.f) && v.f.length <= SEA_FIGHTS_MOST && v.f.every(fightRow) && new Set(v.f.map((/** @type {any[]} */ r) => r[0])).size === v.f.length && Array.isArray(v.g) && v.g.length <= 4 && v.g.every(gunRow) && new Set(v.g.map((/** @type {any[]} */ r) => r[0])).size === v.g.length,
 });
 /** Whether each value of `set` keeps its field's bounds. @param {Record<string, unknown>} set */
 export const lawfulSet = (set) =>

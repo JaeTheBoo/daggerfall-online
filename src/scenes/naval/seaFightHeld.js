@@ -3,9 +3,10 @@
 // A ball of mine that strikes a ship of the sea is not laid here: the ship is met by her act, each volley's balls go
 // as theirs, and what the judge counted is laid on her through the host's own strike, so her state, her crew's cries
 // and the law follow as they always did. Another's blow on her lays nothing: her numbers are the judge's. Taken, her
-// hold is the home's roll into the pack; sunk, each of her casks is the home's roll as it is hauled.
+// hold is the home's roll into the pack and, claimed, she is the record's ship; sunk, each of her casks is the home's
+// roll as it is hauled. A legend's purse and piece are the home's when its count ends her.
 import { doAct, actEntity } from '../../systems/realmActs.js';
-import { yardHeld } from '../yardHeld.js';
+import { yardHeld, yardShown } from '../yardHeld.js';
 import { seaCraft } from '../seaHeld.js';
 import { captainsDue } from '../../systems/sigil/sigilSetPowers.js';
 import { statScale } from '../../systems/naval/captainTree.js';
@@ -102,6 +103,8 @@ export function createSeaFightsOf(deps) {
     const r = await seaCraft('seaShot', p.a);
     refusal(p.entry, r);
     shown(p.entry);
+    // a legend's end: her purse and her piece are the home's
+    if (r.ok && (r.gold > 0 || r.things > 0)) deps.say(haulWords(r.gold, r.things));
   }
 
   return {
@@ -151,6 +154,18 @@ export function createSeaFightsOf(deps) {
         })();
         return [];
       };
+    },
+    /**
+     * Ship `entry` claimed on prize deed `deed`: where the server holds the fleet she joins the record's ships by her
+     * act, on the deed's number, so the yard sells her and her guns count by the record. Answers her fate's word.
+     * @param {any} entry @param {any} deed
+     */
+    claimed(entry, deed) {
+      if (yardHeld() && Number.isSafeInteger(deed?.UID))
+        void meet(entry)
+          .then(() => doAct(actEntity(), 'seaClaim', { s: entry.ship.seed >>> 0, u: deed.UID }, { half: () => null }))
+          .then((r) => (r.ok ? yardShown() : deps.say(r.text)));
+      return 'claim';
     },
     /**
      * Cask `e` hauled: one of a ship the judge sank, her class's and her lot's, is the home's roll into the pack, said,

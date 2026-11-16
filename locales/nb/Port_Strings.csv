@@ -8230,6 +8230,8 @@ sea.fleet.sunk,"{ship} er senket! {gold} gull flyter opp fra skattekammeret henn
 sea.fleet.taken,"{ship} er tatt! {gold} gull fra skattekammeret hennes."
 sea.job.kept,"Havnefogden betaler når du når havnen."
 sea.job.none,"Havnefogden har ingen slik last til deg."
+sea.legend.sunk,"{name} er senket! {sea} vil snakke om dette."
+sea.legend.taken,"{name} er erobret! {sea} vil snakke om dette."
 sea.prize.haul,"Mannskapet ditt bærer byttet til sekken din: {gold} gull og {n} ting."
 sea.prize.none,"Riket så ikke noe slikt prisskip."
 sea.pvp.back,"{n, plural, one {# gjenstand} other {# gjenstander}} fra lasterommet ditt som kapteinen som entret deg, aldri hentet."
