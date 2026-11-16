@@ -32,6 +32,8 @@ MANE_SEED = 264
 BED_WIDE = 0.7     # the mane's bed reaches this share of the way to its locks' edge, so the locks hang over its border
 NECK_CUT = 0.04    # a creature's own head stands in for the model's from this far above its neck's joint
 JAW_CUT = 0.08     # and its jaw from this far below it
+TAIL_BACK, TAIL_TOP = 0.2, 0.88   # the tail: behind the legs past this, below this (wereprep.py's own)
+TAIL_RUN = -40.0   # degrees the gallop turns the tail at its root, laying it back along the level trunk
 # the shared body's lope and swipe (were.py), keyed to Daggerfall's own frames, hunch the model as they hunch the forge's
 # sculpted body, gentler: the model already carries its head low and forward
 ARM_OUT = 25.0   # degrees the lope holds each arm out from the body (a turn about Y: the left's way is -Y)
@@ -55,6 +57,11 @@ def members(piece):
         return list(SPINE[:4]) if piece == 'trunk' else ['head']
     kind, s = piece.split('_')
     return [f'{j}_{s}' for j in LIMB[kind][:3]]
+
+
+def tail_of(co):
+    """The tail's vertices (rest, metres): behind the legs, below the buttocks, near the middle (wereprep.py's)."""
+    return (co[:, 1] > TAIL_BACK) & (co[:, 2] < TAIL_TOP) & (np.abs(co[:, 0]) < 0.12)
 
 
 def head_cut(co, J, w, names):
@@ -89,6 +96,10 @@ class ModelWere(were.Were):
             self.skel.joints[j] = (self.skel.joints[j][0], tuple(at))
         self.skel.joints['wound'] = ('head', (0.0, J['head'][1] - 0.16, J['head'][2] + 0.15))
         self.skel.order.append('wound')
+        co = self.mesh['co'].astype(np.float64)
+        root = co[tail_of(co) & (co[:, 2] > TAIL_TOP - 0.06)]
+        self.skel.joints['tail'] = ('pelvis', tuple(root.mean(axis=0)) if len(root) else tuple(J['pelvis']))
+        self.skel.order.append('tail')
         self.eyes, self.crown, self.head, self.extra = eyes, crown, head, parts
         self.clips = json.load(open(CLIPS))
 
@@ -113,6 +124,7 @@ class ModelWere(were.Were):
         """The sprint on all fours, baked from the wolf's run (weresprint.py): stood on whichever of its four paws
         is lowest (`pose_for`), then lifted as the wolf leaves the ground."""
         rot, lift = self._clip('sprint', frame)
+        rot['tail'] = (TAIL_RUN, 0.0, 0.0)
         return rot, None, lift, {'wound': 0.0}
 
     def idle(self, frame, n=4):
@@ -157,12 +169,15 @@ class ModelWere(were.Were):
 
     def _skin(self, M):
         """The model's skin, weighted over its joints, cut where a creature's own head stands in for its own."""
-        names = self.table['weights']
+        names = list(self.table['weights']) + ['tail']
         co = self.mesh['co'].astype(np.float64)
         faces = self.mesh['faces'].astype(np.int64)
         w = np.zeros((len(co), len(names)))   # summed: a vertex's unused slots name joint 0 with no weight
         np.add.at(w, (np.repeat(np.arange(len(co)), 4), self.mesh['idx'].astype(np.int64).ravel()),
                   self.mesh['w'].astype(np.float64).ravel())
+        tail = tail_of(co)   # the tail rides a joint of its own at its root, still at rest but in the gallop
+        w[tail] = 0.0
+        w[tail, names.index('tail')] = 1.0
         if self.head is not None:
             keep = ~self.head[0](co, self.table['joints'], w, names)
             faces = faces[keep[faces].all(axis=1)]

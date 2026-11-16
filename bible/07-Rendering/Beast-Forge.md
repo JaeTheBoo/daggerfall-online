@@ -118,7 +118,8 @@ wereboar) are forged.
   are made clips. Its breath and its war cry are imitate's werewolf (CC BY 4.0), baked by `wereclips.py`: the Idle at
   even quarters, and the roar after its Attack's first blow. Its sprint on all fours is CoinCoin's wolf (CC BY 4.0),
   baked by `weresprint.py`: the forelegs onto the arms, the hind legs onto the legs, the trunk laid level. All three go
-  to `specs/were-clips.json`.
+  to `specs/were-clips.json`. The tail rides a joint of its own at its root, still in every move but the gallop, which
+  lays it back along the level trunk (`weremodel.py` `TAIL_RUN`).
 - **One pose, five views.** Each frame is one pose over all five views, as Daggerfall posed one model and turned it
   before the camera (`beastfit.py --joint`): each view keeps only its own turn and lift. Fitted view by view, a back
   view could bend its spine where the front's stood straight, and the creature changed pose as it turned. The lope
