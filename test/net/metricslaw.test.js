@@ -63,3 +63,18 @@ test('metrics law: a tally sums, keeps a gauge, merges events alike and counts t
   assert.deepEqual(got.ev.map((e) => [e.w, e.n ?? 1]), [['sale-seat', 2], ['item-source', 1]]);
   assert.deepEqual(t.take(), { rows: [], ev: [] }, 'and it starts again');
 });
+
+test('metrics law: the game server seals a batch and the service opens it, for one environment and no other', async () => {
+  const { sealGsMetrics, openGsMetrics } = await import('../../src/net/gsMetricsLaw.js');
+  const subtle = globalThis.crypto.subtle;
+  const keys = /** @type {CryptoKeyPair} */ (await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']));
+  const at = { subtle, nowMs: NOW, audience: 'beta' };
+  const sealed = await sealGsMetrics(batch(), keys.privateKey, at);
+  assert.ok(sealed);
+  const opened = await openGsMetrics(sealed.body, sealed.sig, keys.publicKey, at);
+  assert.deepEqual([opened.ok, opened.batch?.rows], [true, [['seats', 12]]]);
+  assert.deepEqual(await openGsMetrics(sealed.body, sealed.sig, keys.publicKey, { ...at, audience: 'live' }), { error: 'gs-signature' });
+  assert.deepEqual(await openGsMetrics(sealed.body, sealed.sig, null, at), { error: 'gs-closed' });
+  assert.equal(await sealGsMetrics(batch({ src: 'home' }), keys.privateKey, at), null, 'a home\'s batch is not the game server\'s to sign');
+  assert.equal(await sealGsMetrics(batch({ rows: [['made.up', 1]] }), keys.privateKey, at), null);
+});
