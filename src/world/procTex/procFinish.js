@@ -6,6 +6,20 @@ import { light, occlude, outline, soften, render } from './procSurface.js';
 import { paletteShades } from './procRamps.js';
 import { dfLookPaletteRgb, lookSeed } from '../dfLook.js';
 
+/** The render's spread from a share or a map by material name (`default` for the rest; a null keeps a material's
+ *  painted tones): fire and glow keep theirs unless named. */
+function spreadOf(mats, spread) {
+  if (spread === null || typeof spread === 'number') {
+    if (spread === null) return null;
+    const out = { default: spread };
+    for (const name of ['fire', 'glassLit', 'lava']) if (mats[name] !== undefined) out[mats[name]] = null;
+    return out;
+  }
+  const out = { default: spread.default ?? 0.7 };
+  for (const [name, share] of Object.entries(spread)) if (name !== 'default' && mats[name] !== undefined) out[mats[name]] = share;
+  return out;
+}
+
 /**
  * @param {import('./procSurface.js').Surface} surf
  * @param {any} mats - the picture's materials (procRamps.js materials)
@@ -27,7 +41,7 @@ export function finish(surf, mats, opts = {}) {
   const rgb = dfLookPaletteRgb();
   return render(surf, mats.ramps, {
     contrast,
-    spread: opts.spread === undefined ? 0.7 : opts.spread,
+    spread: spreadOf(mats, opts.spread === undefined ? 0.7 : opts.spread),
     palette: rgb ? paletteShades(mats, rgb) : null,
     seed: lookSeed(opts.archive ?? 0, opts.record ?? 0),
   });

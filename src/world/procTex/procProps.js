@@ -13,51 +13,54 @@ export function barrel(surf, opts) {
   const fullW = surf.w,
     fullH = surf.h;
   const top = fullH * 0.12;
+  const hoops = [0.1, 0.3, 0.7, 0.9];
   lathe(surf, fullW / 2, fullH, fullH - top, (frac) => (fullW / 2 - 0.5) * (0.84 + 0.16 * Math.sin(frac * Math.PI)), opts.wood, {
     seed: opts.seed,
-    amp: 0.25,
-    matAt: (frac) => (Math.abs(frac - 0.14) < 0.05 || Math.abs(frac - 0.86) < 0.05 ? opts.hoop : opts.wood),
-    tone: (frac, relU) => (Math.abs((relU * 3.2 + 10) % 1 - 0.5) > 0.45 ? -0.2 : 0) - relU * 0.1,
+    amp: 0.3,
+    matAt: (frac) => (hoops.some((at) => Math.abs(frac - at) < 0.045) ? opts.hoop : opts.wood),
+    tone: (frac, relU) => {
+      const stave = (relU * 3.4 + 10) % 1;
+      return (Math.abs(stave - 0.5) > 0.42 ? -0.28 : (0.5 - Math.abs(stave - 0.5)) * 0.1) - relU * 0.18 + (relU > -0.55 && relU < -0.3 ? 0.12 : 0);
+    },
   });
-  ellipse(fullW / 2, top + 1, fullW / 2 - 1, top + 1, (x, y, relU, relV) =>
-    surf.put(x, y, { mat: opts.wood, tone: 0.55 - Math.hypot(relU, relV) * 0.15 + (Math.hypot(relU, relV) > 0.8 ? -0.15 : 0), height: fullH, alpha: 255, flat: 1 }),
-  );
+  ellipse(fullW / 2, top + 1, fullW / 2 - 1, top + 1, (x, y, relU, relV) => {
+    const rim = Math.hypot(relU, relV);
+    surf.put(x, y, { mat: rim > 0.78 ? opts.hoop : opts.wood, tone: rim > 0.78 ? 0.6 - relV * 0.2 : 0.45 + (Math.floor((x + 0.5) / 2.5) % 2 ? 0.06 : -0.06), height: fullH, alpha: 255, flat: 1 });
+  });
 }
 
 /** A chest seen a little from above: a box with a lid band, iron corners and a lock plate. */
 export function chest(surf, opts) {
   const fullW = surf.w,
     fullH = surf.h;
-  const dist = Math.max(2, Math.round(fullW * 0.16));
-  const lidH = fullH * 0.38;
-  const face = (x0, y0, x1, y1, mat, tone) =>
-    box(x0, y0, x1, y1, (x, y, relU, relV) => {
-      const n = fbm(opts.seed ?? 3, x * 2, y * 0.4, surf.w, surf.h, { cells: 4, octaves: 2 });
-      surf.put(x, y, { mat, tone: tone + (n - 0.5) * 0.2 + speckle(opts.seed ?? 3, x, y) * 0.04 - relV * 0.08, height: 2, alpha: 255, flat: 1 });
-    });
-  face(0, dist, fullW - dist, fullH, opts.wood, 0.42);
+  const depth = Math.max(2, Math.round(fullW * 0.14));
+  const lidH = fullH * 0.42;
+  const bodyTop = lidH;
+  // the body: front face and its shaded side
+  box(0, bodyTop, fullW - depth, fullH, (x, y, relU, relV) => {
+    const grain = fbm(opts.seed ?? 3, x * 2, y * 0.4, surf.w, surf.h, { cells: 4, octaves: 2 });
+    surf.put(x, y, { mat: opts.wood, tone: 0.44 + (grain - 0.5) * 0.25 + speckle(opts.seed ?? 3, x, y) * 0.04 - relV * 0.1, height: 2, alpha: 255, flat: 1 });
+  });
   polygon(
     [
-      [0, dist],
-      [dist, 0],
-      [fullW, 0],
-      [fullW - dist, dist],
+      [fullW - depth, bodyTop],
+      [fullW, bodyTop - depth * 0.6],
+      [fullW, fullH - depth * 0.6],
+      [fullW - depth, fullH],
     ],
-    (x, y) => surf.put(x, y, { mat: opts.wood, tone: 0.62 + speckle(4, x, y) * 0.04, height: 3, alpha: 255, flat: 1 }),
+    (x, y) => surf.put(x, y, { mat: opts.wood, tone: 0.22 + speckle(5, x, y) * 0.04, height: 2, alpha: 255, flat: 1 }),
   );
-  polygon(
-    [
-      [fullW - dist, dist],
-      [fullW, 0],
-      [fullW, fullH - dist],
-      [fullW - dist, fullH],
-    ],
-    (x, y) => surf.put(x, y, { mat: opts.wood, tone: 0.26 + speckle(5, x, y) * 0.04, height: 2, alpha: 255, flat: 1 }),
-  );
-  // the lid's seam and the iron bands and corners
-  box(0, dist + lidH - 1, fullW - dist, dist + lidH + 0.5, (x, y) => surf.put(x, y, { mat: opts.wood, tone: 0.15 }));
-  for (const latB of [fullW * 0.12, fullW * 0.62]) box(latB, dist, latB + Math.max(1.5, fullW * 0.08), fullH, (x, y, relU) => surf.put(x, y, { mat: opts.metal, tone: 0.45 + (relU < 0.4 ? 0.15 : -0.05) }));
-  box(fullW * 0.36, dist + lidH - 2, fullW * 0.5, dist + lidH + 3, (x, y, relU, relV) => surf.put(x, y, { mat: opts.trim ?? opts.metal, tone: 0.65 - relV * 0.25 }));
+  // the lid: a half barrel lying along the chest, lit along its crown
+  box(0, 0, fullW, bodyTop, (x, y, relU, relV) => {
+    const across = relV * 2 - 1;
+    const curve = Math.sqrt(Math.max(0, 1 - across * across));
+    if (y + 0.5 < bodyTop * (1 - curve) * 0.5 && relU > 0.04) return;
+    const side = relU > 1 - depth / fullW;
+    surf.put(x, y, { mat: opts.wood, tone: side ? 0.25 : 0.38 + curve * 0.28 - Math.max(0, across) * 0.15, height: 3, alpha: 255, flat: 1 });
+  });
+  box(0, bodyTop - 1, fullW - depth, bodyTop + 0.6, (x, y) => surf.put(x, y, { mat: opts.wood, tone: 0.12 }));
+  for (const at of [0.1, 0.62]) box(fullW * at, 0, fullW * at + Math.max(1.5, fullW * 0.09), fullH, (x, y, relU) => surf.put(x, y, { mat: opts.metal, tone: 0.45 + (relU < 0.4 ? 0.18 : -0.05) }));
+  box(fullW * 0.36, bodyTop - 2, fullW * 0.5, bodyTop + 3, (x, y, relU, relV) => surf.put(x, y, { mat: opts.trim ?? opts.metal, tone: 0.7 - relV * 0.3 }));
 }
 
 /** A sack: a heavy, slumped bag tied at its neck. */
@@ -138,27 +141,46 @@ export function vessel(surf, opts) {
   if (opts.rim !== undefined) box(fullW / 2 - shape(0.97) * (fullW / 2), 0, fullW / 2 + shape(0.97) * (fullW / 2), Math.max(1, fullH * 0.06), (x, y) => surf.put(x, y, { mat: opts.rim, tone: 0.55, height: 4, alpha: 255 }));
 }
 
-/** A flame `w` wide and `h` tall whose foot sits at (cx, foot): its frame of `frames` sways and licks. */
-export function flame(surf, midX, foot, w, hgt, opts) {
-  const pos = (opts.frame ?? 0) / Math.max(1, opts.frames ?? 1);
-  const seed = opts.seed ?? 11;
+/**
+ * A fire `w` wide and `tall` high whose foot sits at (midX, foot): a few tongues of differing height, each white-hot
+ * low on its axis, orange about it and red at its rim, gaps between them and sparks above. Its frame of `frames`
+ * moves every tongue, so a light flickers as the classic ones do.
+ */
+export function flame(surf, midX, foot, w, tall, opts) {
+  const phase = ((opts.frame ?? 0) / Math.max(1, opts.frames ?? 1)) * Math.PI * 2;
+  const rng = stream(opts.seed ?? 11);
+  const count = Math.max(1, Math.min(5, Math.round(w / 3)));
+  const tongues = [];
+  for (let k = 0; k < count; k++) {
+    const spot = count === 1 ? 0 : (k / (count - 1) - 0.5) * w * 0.55;
+    const lift = (k === Math.floor(count / 2) ? 1 : rng.range(0.45, 0.85)) * (0.85 + 0.15 * Math.sin(phase + k * 1.9));
+    tongues.push({ spot, reach: tall * lift, width: (w / count) * rng.range(1.1, 1.5), sway: rng.range(0.6, 1.4) * (k % 2 ? 1 : -1) });
+  }
   surf.each(
     (x, y) => {
-      const relV = (foot - (y + 0.5)) / hgt;
-      if (relV < 0 || relV > 1) return;
-      const sway = Math.sin(pos * Math.PI * 2 + relV * 3) * w * 0.12 * relV;
-      const lick = fbm(seed, x * 0.7, y * 0.5 + pos * hgt * 2, surf.w, surf.h, { cells: 4, octaves: 2 });
-      const half = (w / 2) * Math.pow(1 - relV, 0.7) * (0.65 + lick * 0.6);
-      const relU = (x + 0.5 - midX - sway) / Math.max(0.5, half);
-      if (Math.abs(relU) > 1) return;
-      const core = (1 - Math.abs(relU)) * (1 - relV * 0.6);
-      surf.put(x, y, { mat: opts.fire, tone: 0.25 + core * 0.75, height: 0, alpha: 255, flat: 1 });
+      let heat = 0;
+      for (const tongue of tongues) {
+        const rise = (foot - (y + 0.5)) / tongue.reach;
+        if (rise < 0 || rise > 1) continue;
+        const axis = midX + tongue.spot * (1 - rise * 0.5) + Math.sin(phase + rise * 4 + tongue.spot) * tongue.sway * rise * 1.4;
+        const half = (tongue.width / 2) * Math.pow(1 - rise, 0.65);
+        const across = Math.abs(x + 0.5 - axis) / Math.max(0.4, half);
+        if (across > 1) continue;
+        heat = Math.max(heat, (1 - across) * (1 - rise * 0.75) + (1 - rise) * 0.15);
+      }
+      if (heat <= 0) return;
+      surf.put(x, y, { mat: opts.fire, tone: 0.08 + Math.pow(Math.min(1, heat), 1.6) * 0.92, height: 0, alpha: 255, flat: 1 });
     },
     midX - w,
-    foot - hgt,
+    foot - tall,
     midX + w,
     foot,
   );
+  for (let k = 0; k < (opts.sparks ?? 3); k++) {
+    const sparkX = midX + rng.range(-w * 0.4, w * 0.4) + Math.sin(phase + k) * 1.5,
+      sparkY = foot - tall * rng.range(0.95, 1.25) - ((opts.frame ?? 0) % 3);
+    if (sparkY > 0) box(sparkX, sparkY, sparkX + 1, sparkY + 1, (x, y) => surf.put(x, y, { mat: opts.fire, tone: 0.45, alpha: 255, flat: 1 }));
+  }
 }
 
 /** A candle: a wax column with a dark wick and its flame, on a holder dish when `dish` is given. */

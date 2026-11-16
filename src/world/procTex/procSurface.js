@@ -235,7 +235,8 @@ function probit(pic) {
 
 /**
  * Each place's position among its material's shades (0 the darkest): its tone, or with `spread` its tone's rank,
- * spread normally about the material's mean over that share of its shades (the middle 90% of them).
+ * spread normally about the material's mean over that share of its shades (the middle 90% of them). `spread` may
+ * be one share for all, or per material index with a `default`; null leaves a material's tones as painted.
  */
 function shadePositions(surf, frac, shades, spread) {
   const pos = new Float32Array(frac.length);
@@ -253,10 +254,15 @@ function shadePositions(surf, frac, shades, spread) {
   for (const [mats, list] of groups) {
     const len = shades[mats]?.length ?? 0;
     if (!len) continue;
+    const share = typeof spread === 'number' ? spread : spread[mats] === undefined ? (spread.default ?? 0.6) : spread[mats];
+    // a material given no spread (null) keeps its painted tones as they are - a fire's white core stays white
+    if (share === null) {
+      for (const i of list) pos[i] = frac[i] * (len - 1);
+      continue;
+    }
     let mean = 0;
     for (const i of list) mean += frac[i];
     mean /= list.length;
-    const share = typeof spread === 'number' ? spread : (spread[mats] ?? spread.default ?? 0.6);
     const sigma = (share * (len - 1)) / 3.29;
     list.sort((a, b) => frac[a] - frac[b] || a - b);
     list.forEach((i, span2) => {
