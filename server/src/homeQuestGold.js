@@ -8,6 +8,7 @@ import { GOLD_CHANGE_MOST } from '../../src/net/realm/homeChange.js';
 import { heldOf, newHeld } from '../../src/net/realm/heldClock.js';
 import { questClaimsDue } from '../../src/net/realm/questKept.js';
 import { questPiecesLaid } from './homeQuestPieces.js';
+import { metricsGold } from './homeMetrics.js';
 
 /**
  * The kept quest claims of held character `h` whose steps are on its record, paid, stored and told. Only where the
@@ -34,6 +35,7 @@ export async function questGoldDue(home, h, mode) {
   h.dirty = true;
   h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
   console.log(`gains: ${h.id} ${mode} quest gold kept and paid ${w.c}: ${due.map((c) => c.key).join(' ')}`);
+  metricsGold(home, 'in', 'quest', w.c);
   await home._keepLight();
   if (told) home._tell({ t: 'own', ...told });
   await home._arm();

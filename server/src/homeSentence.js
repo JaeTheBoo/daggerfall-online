@@ -10,6 +10,7 @@ import { actArgs, askJudge } from './homeActs.js';
 import { serverFieldsOf, summaryOwned } from '../../src/net/realm/saveOwners.js';
 import { HOME_FLUSH_SOON_MS } from '../../src/net/realm/charHome.js';
 import { printOf } from './characterHome.js';
+import { metricsSentenced } from './homeMetrics.js';
 
 /** A plea of guilty (courtActs.js PLEAS.guilty): the court's own answer to a trial its prisoner did not plead. */
 const GUILTY = 0;
@@ -54,6 +55,7 @@ export async function lawSentenced(home, h) {
   await home._keep(true);
   if (own) await home._keepOwn();
   console.log(`law: ${h.id} sentenced on trial ${t.n} in absence: ${r.cr.o}, fine ${r.cr.f}, ${r.cr.d} day(s)`);
+  metricsSentenced(home, h, r.cr, r.own);
   // the trial's crime and the standing it was charged on with the record, so the page gives back the People's half
   // the court's exit gives
   home._tell({ t: 'sentenced', cr: { ...r.cr, c: t.c, fr: t.fr }, set });

@@ -73,6 +73,7 @@ import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, que
 import { questStanding, questEndAsk, questLineAsk } from './homeQuests.js';
 import { questJoinTold } from './homeQuests.js';
 import { questGearEnded } from './homeQuestGear.js';
+import { metricsAround, metricsAnswer, metricsClaims, metricsGained, metricsPacked, metricsActed, metricsLooted, metricsDeath, metricsNote, metricsPurse } from './homeMetrics.js';
 import { questGoldDue } from './homeQuestGold.js';
 import { cacheClaims, cachesRefused } from './homeCaches.js';
 import { seaJobsDue, seaJobsKept } from './homeSeaJobs.js';
@@ -881,6 +882,7 @@ export class Character {
 
   /** @param {() => Promise<unknown>} fn */
   _serial(fn) {
+    fn = metricsAround(this, fn);
     const run = this.work.then(fn, fn);
     this.work = run.catch(() => {});
     return run;
@@ -1432,6 +1434,7 @@ export class Character {
       if (named.length) console.log(`gains: ${h.id} ${mode} these: ${named.join(', ')} in ${(h.owned.rooms ?? []).at(-1) ?? 'no room'}`);
       // the gold for what was bought comes off the home's count at once: the home's own taking, never the page's word
       if (bought > 0) h.owned.pd = this._paidOut(h) + Math.min(bought, Math.max(0, this._goldHeld(h)));
+      metricsPacked(this, bought, offeredGold, spoke, named);
       // a buy the home priced is a use it judged: Mercantile folds as the game server's uses do (homeSkills.js)
       const traded = judgedCredit(this, h, boughtUses(bought));
       const mended = judgedCredit(this, h, bandageUses(bandaged));
@@ -1617,6 +1620,7 @@ export class Character {
       if (!gainFrameOk(m)) return no('shape');
       if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
       if (!this.gains.take()) return no('busy');
+      metricsClaims(this, m.cs);
       this._heldFold(h);
       const o = h.owned;
       const lv = this._fieldsOf(h).level;
@@ -1701,6 +1705,7 @@ export class Character {
       await this._keepLight();
       // the page that asked hears the change with its answer, so its own count of the coin and the home's swap at once
       const own = told ? { n: told.n, c: told.c } : null;
+      metricsGained(this, w.rs, spent);
       this._tellOne(ws, { t: 'gained', q, ok: true, rs: w.rs, ...(own ? { own } : {}) });
       if (own) this._tell({ t: 'own', ...own });
       if (traded) this._tell({ t: 'own', ...traded });
@@ -2238,6 +2243,7 @@ export class Character {
       spoilKillsTold(this, h, heard, claimModeNow(this.env));
       if (made.length) await servedPiecesLaid(this, h, made, claimModeNow(this.env));
       o.pc += c;
+      metricsLooted(this, c, tg);
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
       // the page says what of the coin its Tributes paid
       if (tg) Object.assign(ch, { tg });
@@ -2277,6 +2283,7 @@ export class Character {
     const save = parsed(h.save);
     const owed = !held ? 0 : raised ? (coinIn(o.dt) ? o.dt : 0) : deathTollOf(save, heldPurse(save, o.pc + coin, this._paidOut(h)));
     o.dt = raised ? 0 : owed;
+    metricsDeath(this, h, k, owed);
     if (!owed) return null;
     o.own.gold.c += raised ? owed : -owed;
     if (raised) o.pc += owed;
@@ -2555,6 +2562,7 @@ export class Character {
     if (!(over > 0)) return null;
     h.flags = flagsWith(h.flags, mode === 'log' ? 'log-purse' : 'purse');
     console.log(`gains: ${h.id} ${mode} purse over by ${over}`);
+    metricsPurse(this, mode, over);
     if (mode !== 'on' || !h.owned) return null;
     const c = Math.min(over, now.c);
     const p = Math.min(over - c, now.p);
@@ -2806,6 +2814,7 @@ export class Character {
         const yard = judgedCredit(this, h, yardUses(m.k));
         if (yard) this._tell({ t: 'own', ...yard });
         if (yard) await this._keepOwn();
+        metricsActed(this, m.k, gold);
         tell({ t: 'did', n, ...said, ...id, ok: true, ...told });
         await this._arm();
       } finally {
@@ -3085,6 +3094,7 @@ export class Character {
       const moved = !r.from || r.from[0] !== at[0] || r.from[1] !== at[1];
       if (!['start', 'near', 'paced'].includes(r.v)) console.log(`moves: ${h.id} ${mode} landed in ${m.room} by ${r.v}: ${r.from} to ${at}, ${Math.round(r.px)} px, ${m.k}${m.far !== undefined ? `, ${m.far} m` : ''}${m.tv !== undefined ? `, pace ${m.tv}` : ''}`);
       if (r.v === 'warp') h.flags = flagsAdded(h.flags, mode === 'log' ? 'log-step-warp' : 'step-warp', 1);
+      if (r.v === 'warp') metricsNote(this, { r: m.room, d: { from: r.from, to: at, px: Math.round(r.px), k: m.k } });
       if (r.v !== 'warp' && !moved) return;
       h.dirty = true;
       h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
@@ -3249,6 +3259,7 @@ export class Character {
       if (!h?.owned || h.dead || mode === 'off') return { ok: false };
       // where the rooms only watch, each count is named so: `log-step-fast`; where they put a body back, `step-fast`
       const pre = mode === 'log' ? 'log-step-' : 'step-';
+      metricsNote(this, { r: m.room, d: { o: m.o, v: m.v } });
       for (const [name, n] of /** @type {[string, number][]} */ ([['fast', m.f], ['jump', m.j], ['told', m.d], ['back', m.b ?? 0]])) h.flags = flagsAdded(h.flags, `${pre}${name}`, n);
       console.log(`moves: ${h.id} ${mode} in ${m.room}: fast ${m.f}, jumps ${m.j}, told ${m.d}, put back ${m.b ?? 0}, ${m.o} m over, top ${m.v} m/s, held to ${m.lf ?? '?'} on foot and ${m.lr ?? '?'} riding`);
       h.dirty = true;
@@ -3611,6 +3622,7 @@ export class Character {
   }
   /** @param {any} ws @param {any} msg */
   _tellOne(ws, msg) {
+    metricsAnswer(this, msg);
     try {
       ws.send(JSON.stringify(msg));
     } catch {

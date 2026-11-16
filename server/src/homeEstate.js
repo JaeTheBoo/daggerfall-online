@@ -11,6 +11,7 @@ import { proofBookOf, proverBookOf, proverBookSet, proofSpend } from '../../src/
 import { claimKept } from '../../src/net/realm/claimBook.js';
 import { GOLD_CHANGE_MOST } from '../../src/net/realm/homeChange.js';
 import { HOME_FLUSH_LATER_MS } from '../../src/net/realm/charHome.js';
+import { metricsGold } from './homeMetrics.js';
 
 /** The kind an estate is claimed under, and its prover's name. */
 export const ESTATE_KIND = 'estate';
@@ -84,6 +85,7 @@ export async function estateKeptDue(home, h, mode) {
   h.dirty = true;
   h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
   console.log(`gains: ${h.id} ${mode} estate kept and paid ${c}: ${kept.join(' ')}`);
+  metricsGold(home, 'in', 'estate', c);
   await home._keepLight();
   home._tell({ t: 'own', ...told });
   await home._arm();
