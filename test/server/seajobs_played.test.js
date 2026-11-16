@@ -57,6 +57,11 @@ const TO = { key: '140,100', name: 'Toport', px: 140, py: 100, region: 17, crown
 const TO_SEAT = 'world:8,6';
 const PX = Math.max(Math.abs(TO.px - FROM.px), Math.abs(TO.py - FROM.py));
 const offerId = (n = FROM.n, day = today(), key = FROM.key) => `${key}:${day}:${n}`;
+/** A day long past whose board posted a delivery in the same place, so only its day refuses it. */
+const PAST = (() => {
+  for (let d = today() - 3; d > today() - 400; d--) if (boardStream({ key: FROM.key }, d).kinds[FROM.n % HARBOUR_CONTRACT_KINDS.length] === 'delivery') return d;
+  throw new Error('no past board posts it');
+})();
 
 /** A home with claims on and the fleet held, seated at `room`, the real judge behind it. */
 async function homeIn(room = FROM_SEAT, gold = 1_000) {
@@ -96,7 +101,7 @@ test("a delivery's rules: an offer the board posts as a delivery is taken once a
   assert.equal(deliveryOffer(offerId(), TO.key, payAt(lv, 4), lv), true, 'at the highest rank');
   assert.equal(deliveryOffer(offerId(), TO.key, pay + 5, lv), false, 'a forged pay');
   assert.equal(deliveryOffer(offerId(other), TO.key, pay, lv), false, 'an offer that is no delivery');
-  assert.equal(deliveryOffer(offerId(FROM.n, today() - 5), TO.key, pay, lv), false, 'a board long past');
+  assert.equal(deliveryOffer(offerId(FROM.n, PAST), TO.key, pay, lv), false, 'a board long past');
   assert.equal(deliveryOffer(offerId(), `${FROM.px + 2},${FROM.py}`, payOf('delivery', { level: lv, px: 2 }), lv), false, 'a port too near');
   assert.equal(deliveryOffer(offerId(), FROM.key, pay, lv), false, 'its own port');
   assert.equal(SEA_RULES.jobDone(e, { o: offerId() }).ok, false, 'never taken');
@@ -195,7 +200,7 @@ test('the cheating bots through the home: an offer that is no delivery, a forged
   await no('jobTake', { o: offerId(other), t: TO.key, p: pay }, 'no delivery');
   await no('jobTake', { o: offerId(), t: TO.key, p: pay * 10 }, 'a forged pay');
   await no('jobTake', { o: offerId(), t: `${FROM.px + 2},${FROM.py}`, p: payOf('delivery', { level: lv, px: 2 }) }, 'a port too near');
-  await no('jobTake', { o: offerId(FROM.n, today() - 4), t: TO.key, p: pay }, 'a board long past');
+  await no('jobTake', { o: offerId(FROM.n, PAST), t: TO.key, p: pay }, 'a board long past');
   // a cargo booked far from the port whose board posted it
   const Y = await homeIn(TO_SEAT);
   assert.equal((await Y.ask('jobTake', { o: offerId(), t: TO.key, p: pay }))?.ok, false, 'far from its port');
