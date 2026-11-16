@@ -128,6 +128,8 @@ export function createDragonLink({ now, say = () => {}, onReceipt = () => {}, si
   let state = DRAGON_STATE_EMPTY;
   const receipts = new Map();
   const refused = new Set();
+  /** the watch whose answer to my `in` said the game server rolls my blows (`bb`) */
+  let servedW = -1;
   return {
     /** A word from the cell or the hub. */
     word(w) {
@@ -151,13 +153,17 @@ export function createDragonLink({ now, say = () => {}, onReceipt = () => {}, si
       const mine = site();
       if (!mine || w.w !== mine.w || !sameDragonSite(mine, w)) return;
       state = foldDragon(state, w, now());
+      if (w.k === 'st' && w.bb === 1) servedW = w.w;
     },
     state: () => state,
+    /** Whether the game server rolls my blows on this watch's dragon: each that reached it goes out, a miss too. */
+    served: () => servedW >= 0 && state.w === servedW,
     receipt: (w, p = -1) => receipts.get(`${w}|${p}`) ?? null,
     /** Out of its fight: the state forgotten, a refusal said again next time. */
     leave() {
       state = DRAGON_STATE_EMPTY;
       refused.clear();
+      servedW = -1;
     },
   };
 }

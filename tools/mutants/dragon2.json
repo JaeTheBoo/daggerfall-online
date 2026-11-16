@@ -249,7 +249,7 @@
   {
     "name": "DRAGON2-the-state-fanned-to-all",
     "file": "server/src/dragonFights.js",
-    "old": "  say(room, ws, { ...DRAGON_SEAM.stateOf(f) });",
+    "old": "  say(room, ws, { ...DRAGON_SEAM.stateOf(f), ...(ok ? gateBlowsSaid(room) : {}) }); // and who rolls its blows (dragonBlows.js)",
     "new": "  fan(room, id, f, [DRAGON_SEAM.stateOf(f)]);",
     "tests": [
       "test/net/dragon/dragon2_relay.test.js"

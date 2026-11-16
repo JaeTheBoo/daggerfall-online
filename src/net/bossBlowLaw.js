@@ -34,9 +34,9 @@ export const BOSS_KINDS = Object.freeze({ Melee: 0, Shaft: 1, Spell: 2 });
 /**
  * The bodies a blow can be rolled against, by the stand-in the page rolls it on (world/gate/gateBoss.js): the court's
  * Warden (`b`), a crystal of Oblivion (`x`), one of his host (`a`, by its mobile); in the Shattered Hour the Brass
- * Remnant (`r`), an Echo (`e`) and a Heart (`h`), each of those two by its number (`m`).
+ * Remnant (`r`), an Echo (`e`) and a Heart (`h`), each of those two by its number (`m`); the Dwarven Dragon (`d`).
  */
-export const BOSS_BODIES = Object.freeze(['b', 'x', 'a', 'r', 'e', 'h']);
+export const BOSS_BODIES = Object.freeze(['b', 'x', 'a', 'r', 'e', 'h', 'd']);
 const BOSS_ID_RE = /^[a-z][a-z0-9]{0,23}$/;
 const SUB_RE = /^[\x21-\x7e]{1,128}$/;
 

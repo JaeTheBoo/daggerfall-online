@@ -29,6 +29,7 @@ import { playerPainVoice, playPlayerVoice } from './hostCombat.js';
 import { flashPlayerDamage } from '../ui/damageFlash.js';
 import { fillStamp } from './eliteGates/egFight.js';
 import { createSerpentSpell } from './gate/standInSpell.js';
+import { blowTerms, bossServed, bossSwing, setBossServed } from './gate/bossBlowTerms.js';   // who rolls my blows on it, and what each carries out for it
 import { TELEGRAPH_STYLE, TELEGRAPH_EDGE, TELEGRAPH_POOL, TELEGRAPH_KIND } from '../render/gate/gateTelegraph.js';
 import { DragonTelegraphPass, drapeBounds, drapeGrid } from '../render/dragon/dragonTelegraph.js';
 import { dragonName, dragonTitle, DRAGON_WORDS, DRAGON_BLOW_NAMES, DRAGON_NO_TEXT } from '../systems/dragon/dragonWords.js';
@@ -165,6 +166,7 @@ export function createDragonHost(deps) {
   let _rewards = null;
   const rewards = () => (_rewards ??= createDragonRewards(deps));
   const spell = createSerpentSpell({ player: player(), standIn, land: (_box, d) => hit(d, HIT_KINDS.Spell), cap: () => standInBlowCap(standIn(), lv()) });
+  setBossServed(() => !!live?.mine && !!deps.link.served?.(), 'dragon');   // its cell's answer to my `in` says who rolls my blows
 
   /** A new watch's dragon forgets the last one's: its blows are numbered from one again. */
   function forget(w) {
@@ -199,12 +201,15 @@ export function createDragonHost(deps) {
     playPlayerVoice(deps.audio, playerPainVoice(e, n));
     surfacePlayer();
   }
-  /** One of my blows on it, queued for the cell (one word each, DRAGON_HIT_GAP_MS apart). */
-  function hit(d, r) {
+  /** One of my blows on it, queued for the cell (one word each, DRAGON_HIT_GAP_MS apart); `how` a swing's terms. Where
+   *  the game server rolls them a miss goes too, and a spell named (gate/bossBlowTerms.js). */
+  function hit(d, r, how = null) {
     const s = deps.link.state();
-    if (!live?.mine || s.fell || s.gone || !(d > 0) || live.t < s.sh) return false;
-    if (queue.length < DRAGON_HITS_QUEUED) queue.push({ d: Math.min(5000, Math.round(d * 100) / 100), r });
-    hurtAt = live.t;
+    if (!live?.mine || s.fell || s.gone || live.t < s.sh) return false;
+    const dmg = Math.max(0, Math.min(5000, Math.round(d * 100) / 100)), terms = bossServed() ? blowTerms(r, dmg, how) : d > 0 ? {} : null;
+    if (!terms) return false;
+    if (queue.length < DRAGON_HITS_QUEUED) queue.push({ d: dmg, r, ...terms });
+    if (d > 0) hurtAt = live.t;
     return true;
   }
   function flush(t) {
@@ -385,7 +390,7 @@ export function createDragonHost(deps) {
     arrow(m, target) {
       if (target?.id !== DRAGON_TARGET) return false;
       const e = standIn(), dmg = shaftOnRelayBody(m, e, calculateAttackDamage(player(), e, { weapon: m.weapon ?? null, rolls: Math.random }));
-      if (dmg > 0) hit(dmg, HIT_KINDS.Shaft);
+      hit(dmg, HIT_KINDS.Shaft);   // a miss too, where the game server rolls the shaft whole
       return true;
     },
     /** A HARMFUL MISSILE OF MINE on `q`: the dragon's door when it is the dragon's, else null. */
@@ -398,7 +403,7 @@ export function createDragonHost(deps) {
       let any = false;
       for (const { damage } of playerWeapon.resolveHit([foe], player(), canSee, Math.random, () => 0, null, null)) {
         any = true;
-        if (damage > 0 && hit(damage, HIT_KINDS.Melee)) play({ clip: hitSoundFor(playerWeapon.strikingWeapon), pitch: 1, volume: ENEMY_HIT_VOLUME, reach: 24 }, foe.ai.feet);
+        if (hit(damage, HIT_KINDS.Melee, bossSwing({ r: HIT_KINDS.Melee }, playerWeapon).how) && damage > 0) play({ clip: hitSoundFor(playerWeapon.strikingWeapon), pitch: 1, volume: ENEMY_HIT_VOLUME, reach: 24 }, foe.ai.feet);
       }
       return any;
     },

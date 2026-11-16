@@ -162,8 +162,8 @@
   {
     "name": "BOSS-DOT-the-serpent-past-its-fight",
     "file": "src/scenes/gate/standInSpell.js",
-    "old": "      rounds.frame(() => (met ? { entity: standIn(), land: (d) => land(met, d) } : null), !!alive && player.health > 0);",
-    "new": "      rounds.frame(() => (met ? { entity: standIn(), land: (d) => land(met, d) } : null), player.health > 0);",
+    "old": "      rounds.frame(() => (met ? { entity: standIn(), land: (d) => asRound(() => land(met, d)) } : null), !!alive && player.health > 0);",
+    "new": "      rounds.frame(() => (met ? { entity: standIn(), land: (d) => asRound(() => land(met, d)) } : null), player.health > 0);",
     "tests": [
       "test/net/gate/fb1019f_bossdot.test.js"
     ],

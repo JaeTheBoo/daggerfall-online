@@ -38,6 +38,8 @@ import { swingTechnique, PRESS_MS } from './seatSwing.js';
 import { SHOT_CLOCK_SLACK_MS } from './shots.js';
 import { usedItem } from './itemSpells.js';
 import { magicFiles } from './magicFiles.js';
+import { DWARVEN_DRAGON_ID, DWARVEN_DRAGON_ROW } from '../../src/characters/dwarvenDragon.js';
+import { ENEMY_BASICS, registerEnemyRows } from '../../src/characters/enemy/enemyBasics.js';
 
 /** Swings a character may bank against its weapon's floor, one in each hand, as a seat's (foes.js SWING_BANK). */
 const SWING_BANK = 2;
@@ -93,6 +95,13 @@ export const bodyKeyOf = (/** @type {any} */ t) => (t.k === 'a' ? `a:${t.b}:${t.
 /** The Shattered Hour's stand-ins as its page makes them (scenes/superDungeon/sdRemnant.js): an Iron Atronach's look,
  *  and the names its blows say. */
 export const SD_STAND_INS = Object.freeze({ mobile: 36, remnant: 'The Brass Remnant', echoes: Object.freeze(['The Gold Echo', 'The Silver Echo']), heart: 'Heart of the Hour' });
+/** The Dwarven Dragon's stand-in's name, as its page makes it (scenes/dragonHost.js): its own look, no traits. */
+export const DRAGON_STAND_IN_NAME = 'The Dwarven Dragon';
+/** `name`, once the dragon's row stands in the enemy table as every page installs it (characters/dwarvenDragon.js). @param {string} name */
+function dragonRowed(name) {
+  if (!ENEMY_BASICS[DWARVEN_DRAGON_ID]) registerEnemyRows([[DWARVEN_DRAGON_ID, JSON.parse(JSON.stringify(DWARVEN_DRAGON_ROW))]]);
+  return name;
+}
 
 /**
  * The stand-in a blow on body `t` is rolled against (world/gate/gateBoss.js), made once a body and kept: the Warden or
@@ -103,9 +112,10 @@ export function bossBodyOf(/** @type {Map<string, any>} */ bodies, /** @type {an
   const key = bodyKeyOf(t);
   const kept = bodies.get(key);
   if (kept) return kept;
-  const look = t.k === 'r' || t.k === 'e' || t.k === 'h' ? { mobile: SD_STAND_INS.mobile } : bossLookOf(t.b);
+  const look = t.k === 'r' || t.k === 'e' || t.k === 'h' ? { mobile: SD_STAND_INS.mobile } : t.k === 'd' ? { mobile: DWARVEN_DRAGON_ID } : bossLookOf(t.b);
   let e;
-  if (t.k === 'x') e = crystalStandIn(look);
+  if (t.k === 'd') e = bossStandIn(look, dragonRowed(DRAGON_STAND_IN_NAME));
+  else if (t.k === 'x') e = crystalStandIn(look);
   else if (t.k === 'h') e = Object.assign(crystalStandIn(look, t.m), { name: SD_STAND_INS.heart });
   else if (t.k === 'a') e = hostStandIn(hostLookOf(t.m, t.ap));
   else if (t.k === 'e') e = hostStandIn({ ...look, name: SD_STAND_INS.echoes[t.m] ?? SD_STAND_INS.echoes[0] }, t.m);

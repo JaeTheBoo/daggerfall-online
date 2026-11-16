@@ -371,8 +371,8 @@ export function createSerpentSpell({
       const { dealt, r, kept } = countOnStandIn(harm, e, player.level, player, rolls, rounds.carried('s'));
       if (kept.length) met = box;
       rounds.keep('s', kept);
-      if (!(dealt >= 1)) return kept.length > 0;
-      tellSpellLanded({
+      if (!(dealt >= 1) && !bossServed()) return kept.length > 0;
+      if (dealt >= 1) tellSpellLanded({
         caster: player,
         target: e,
         foe: null,
@@ -382,11 +382,11 @@ export function createSerpentSpell({
         took: standInShown(dealt, cap()),
         cast: caster?.cast ?? null,
       }); // AUDIT SCHOOLS L2 F4: told to the riders - what can land, STAND-IN-WHOLE's law
-      land(box, dealt);
+      namingSpell(sp, player.spells, () => land(box, dealt), caster?.cast); // named where the game server rolls it
       return true;
     },
     frame(alive) {
-      rounds.frame(() => (met ? { entity: standIn(), land: (d) => land(met, d) } : null), !!alive && player.health > 0);
+      rounds.frame(() => (met ? { entity: standIn(), land: (d) => asRound(() => land(met, d)) } : null), !!alive && player.health > 0);
     },
   };
 }

@@ -3,6 +3,7 @@
 // fight's frame asked by its own module, and the body counts its beat moved told by the fight's word.
 import { gateBlowAsked, gateBodiesTold, gateBlowsSaid } from './gateBlows.js';
 import { sdBlowAsked, sdBodiesTold } from './sdBlows.js';
+import { dragonBodiesTold } from './dragonBlows.js';
 
 export { gateBlowAsked, gateBlowsSaid, sdBlowAsked };
 
@@ -10,11 +11,11 @@ export { gateBlowAsked, gateBlowsSaid, sdBlowAsked };
 export const bossBlowsSaid = gateBlowsSaid;
 
 /** The counts a beat moved, by the fight's word `t`, told to the game server's where it rolls that fight. */
-const TOLD = Object.freeze({ gate: gateBodiesTold, sd: sdBodiesTold });
+const TOLD = Object.freeze({ gate: gateBodiesTold, sd: sdBodiesTold, dragon: dragonBodiesTold });
 
 /** Under `server`, the body counts of fight `f` (word `t`) told after its beat judged them. @param {any} room
  *  @param {string} t @param {any} f @param {number} now */
 export async function bossCountsTold(room, t, f, now) {
-  const told = Object.hasOwn(TOLD, t) ? TOLD[/** @type {'gate' | 'sd'} */ (t)] : null;
+  const told = Object.hasOwn(TOLD, t) ? TOLD[/** @type {'gate' | 'sd' | 'dragon'} */ (t)] : null;
   if (told) await told(room, f, now);
 }

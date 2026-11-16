@@ -247,8 +247,8 @@
   {
     "name": "RAID-sd-count-untold",
     "file": "server/src/bossFights.js",
-    "old": "const TOLD = Object.freeze({ gate: gateBodiesTold, sd: sdBodiesTold });",
-    "new": "const TOLD = Object.freeze({ gate: gateBodiesTold });",
+    "old": "{ gate: gateBodiesTold, sd: sdBodiesTold, dragon:",
+    "new": "{ gate: gateBodiesTold, dragon:",
     "tests": ["test/server/bossblows_sd.test.js"]
   },
   {
@@ -320,5 +320,96 @@
     "old": "  else if (!was || servedBy.get(key) === was) servedBy.delete(key);",
     "new": "  else if (!was) servedBy.delete(key);",
     "tests": ["test/server/bossblows_sd.test.js"]
+  },
+  {
+    "name": "RAID-dragon-never-asked",
+    "file": "server/src/dragonBlows.js",
+    "old": "  if (mode === 'page') return false;",
+    "new": "  if (mode !== 'nothing') return false;",
+    "tests": ["test/server/bossblows_dragon.test.js"]
+  },
+  {
+    "name": "RAID-dragon-answer-unlanded",
+    "file": "server/src/dragonBlows.js",
+    "old": "  if (fights.get(id) === f && d > 0 && DRAGON_SEAM.hit(f, a.sub, d, m.r, pose, Date.now()) > 0) await creditDragonBlow(room, a, m.r, Date.now(), level);",
+    "new": "  if (false) await creditDragonBlow(room, a, m.r, Date.now(), level);",
+    "tests": ["test/server/bossblows_dragon.test.js"]
+  },
+  {
+    "name": "RAID-dragon-count-untold",
+    "file": "server/src/bossFights.js",
+    "old": "const TOLD = Object.freeze({ gate: gateBodiesTold, sd: sdBodiesTold, dragon: dragonBodiesTold });",
+    "new": "const TOLD = Object.freeze({ gate: gateBodiesTold, sd: sdBodiesTold });",
+    "tests": ["test/server/bossblows_dragon.test.js"]
+  },
+  {
+    "name": "RAID-dragon-bb-unsaid",
+    "file": "server/src/dragonFights.js",
+    "old": "  say(room, ws, { ...DRAGON_SEAM.stateOf(f), ...(ok ? gateBlowsSaid(room) : {}) });",
+    "new": "  say(room, ws, { ...DRAGON_SEAM.stateOf(f) });",
+    "tests": ["test/server/bossblows_dragon.test.js"]
+  },
+  {
+    "name": "RAID-dragon-wire-miss-refused",
+    "file": "src/net/wire.js",
+    "old": "m.d >= 0 && m.d <= DRAGON_DMG_WIRE_MAX",
+    "new": "m.d > 0 && m.d <= DRAGON_DMG_WIRE_MAX",
+    "tests": ["test/server/bossblows_dragon.test.js"]
+  },
+  {
+    "name": "RAID-dragon-wire-terms-dropped",
+    "file": "src/net/wire.js",
+    "old": "{ k: 'hit', d: m.d, r: m.r, ...named }",
+    "new": "{ k: 'hit', d: m.d, r: m.r }",
+    "tests": ["test/server/bossblows_dragon.test.js"]
+  },
+  {
+    "name": "RAID-dragon-bb-unwired",
+    "file": "src/net/wire.js",
+    "old": "gone: m.gone ?? null, ...(m.bb === 1 ? { bb: 1 } : {}) };",
+    "new": "gone: m.gone ?? null };",
+    "tests": ["test/server/bossblows_dragon.test.js"]
+  },
+  {
+    "name": "RAID-dragon-link-unserved",
+    "file": "src/net/dragon/dragonLink.js",
+    "old": "if (w.k === 'st' && w.bb === 1) servedW = w.w;",
+    "new": "if (false) servedW = w.w;",
+    "tests": ["test/server/bossblows_dragon.test.js"]
+  },
+  {
+    "name": "RAID-dragon-page-terms-unsent",
+    "file": "src/scenes/dragonHost.js",
+    "old": "queue.push({ d: dmg, r, ...terms });",
+    "new": "queue.push({ d: dmg, r });",
+    "tests": ["test/scenes/dragon3_host.test.js"]
+  },
+  {
+    "name": "RAID-dragon-page-miss-kept",
+    "file": "src/scenes/dragonHost.js",
+    "old": "terms = bossServed() ? blowTerms(r, dmg, how) : d > 0 ? {} : null;",
+    "new": "terms = d > 0 ? {} : null;",
+    "tests": ["test/scenes/dragon3_host.test.js"]
+  },
+  {
+    "name": "RAID-dragon-spell-unnamed",
+    "file": "src/scenes/gate/standInSpell.js",
+    "old": "      namingSpell(sp, player.spells, () => land(box, dealt), caster?.cast); // named where the game server rolls it",
+    "new": "      land(box, dealt);",
+    "tests": ["test/net/gate/fb1019f_bossdot.test.js"]
+  },
+  {
+    "name": "RAID-dragon-round-unnamed",
+    "file": "src/scenes/gate/standInSpell.js",
+    "old": "land: (d) => asRound(() => land(met, d)) } : null), !!alive && player.health > 0);",
+    "new": "land: (d) => land(met, d) } : null), !!alive && player.health > 0);",
+    "tests": ["test/net/gate/fb1019f_bossdot.test.js"]
+  },
+  {
+    "name": "RAID-dragon-row-unregistered",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  if (!ENEMY_BASICS[DWARVEN_DRAGON_ID]) registerEnemyRows([[DWARVEN_DRAGON_ID, JSON.parse(JSON.stringify(DWARVEN_DRAGON_ROW))]]);",
+    "new": "  void registerEnemyRows;",
+    "tests": ["test/server/bossblows_dragon.test.js"]
   }
 ]

@@ -2475,6 +2475,16 @@ Hour's never mix. The body count goes to the game server's after each beat (`ser
 bossCountsTold), and a death there is the Hour's one life: the realm marks the fighter fallen as its own count's
 fall does.
 
+### The Dwarven Dragon
+
+The dragon is the third fight on the setting (`server/src/dragonBlows.js`). A blow on it is asked as body `d`, one
+door a fight in the cell (`dragon:<fight>`). The game server rolls it on the dragon's own stand-in: its mobile,
+its row as every page installs it, and no traits (`DRAGON_STAND_IN_NAME` in `bossBlows.js`). The dragon's law then
+judges the number as it judged the page's (`DRAGON_SEAM.hit`): its ward, the pace, the pose, its mode, its reach,
+the cap and the purse. A landed blow earns its use as before. The answer to a fighter's `in` says `bb`; the page's
+link keeps it for that watch, and the page sends a miss, a swing's terms and a named spell or round. The body
+count goes to the game server's after each beat, and a death there is the fighter's.
+
 ## Measuring the feel
 
 `?perf=combat` measures what this player feels of a fight and shows it in a small panel at the top left. Reading

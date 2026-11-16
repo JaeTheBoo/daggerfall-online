@@ -18,6 +18,8 @@ import { GATE_STATE_EMPTY } from '../../../src/net/gate/gateLink.js';
 import { validGateIn, validEgOut } from '../../../src/net/wire.js';
 import { createStandInSpell, createStandInRounds, createSerpentSpell, countOnStandIn, carriedOnStandIn } from '../../../src/scenes/gate/standInSpell.js';
 import { createGateCourt, COURT_ROUND_MS } from '../../../src/scenes/gate/gateCourt.js';
+import { setBossServed, blowTerms } from '../../../src/scenes/gate/bossBlowTerms.js';
+import { spellKey } from '../../../src/net/gsWire.js';
 import { courtToDungeon } from '../../../src/world/gate/gateArena.js';
 import { applySpell, tickActiveEffects } from '../../../src/systems/effects.js';
 import { duelSpellOf } from '../../../src/combat/duelCombat.js';
@@ -272,6 +274,23 @@ test('BOSS-DOT THE SERPENT (createSerpentSpell, out of bootWorld): a hand\'s Bur
       t += COURT_ROUND_MS; S.frame(true);
       assert.equal(handed.length, 4, 'the fight over: its rounds end');
     } finally { registerSpellLandedListener('fb1019f-dot', null); }
+  });
+});
+
+test('BOSS-DOT THE SERPENT\'S DOOR where the game server rolls my blows (the Dwarven Dragon\'s): the cast goes out named by its place in my book, each round named a round (mutants: the cast unnamed; the rounds unnamed)', () => {
+  atLevel(20, () => {
+    let t = 300 * COURT_ROUND_MS;
+    const box = { id: 'dragon' }, hide = bossStandIn({ mobile: 31 }, 'the sea serpent'), named = [];
+    const was = playerEntity.spells;
+    playerEntity.spells = [BOLT, BURN];
+    setBossServed(() => true, 'dragon');
+    try {
+      const S = createSerpentSpell({ player: playerEntity, standIn: () => hide, land: (_b, d) => named.push(blowTerms(HIT_KINDS.Spell, d)), now: () => t, rolls: HALF });
+      assert.equal(S.cast(BURN, box), true);
+      S.frame(true);
+      t += COURT_ROUND_MS; S.frame(true);
+      assert.deepEqual(named, [{ sp: [1, spellKey(BURN)] }, { rd: 1 }]);
+    } finally { setBossServed(null, 'dragon'); playerEntity.spells = was; }
   });
 });
 

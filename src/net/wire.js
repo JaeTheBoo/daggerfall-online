@@ -6764,7 +6764,9 @@ export function validDragonIn(m) {
     if (!finite(m.sx) || !finite(m.sz) || Math.abs(m.sx) > POSE_BOUND || Math.abs(m.sz) > POSE_BOUND) return null;
     return { k: 'in', w: m.w, bv: m.bv, lv: m.lv, sx: m.sx, sz: m.sz };
   }
-  return finite(m.d) && m.d > 0 && m.d <= DRAGON_DMG_WIRE_MAX && intIn(m.r, 0, 2) ? { k: 'hit', d: m.d, r: m.r } : null;
+  // a blow that reached it for nothing is told where the game server rolls, with its terms (bossBlowLaw.js)
+  const named = intIn(m.r, 0, 2) ? readBossTerms(m, m.r) : null;
+  return named && finite(m.d) && m.d >= 0 && m.d <= DRAGON_DMG_WIRE_MAX ? { k: 'hit', d: m.d, r: m.r, ...named } : null;
 }
 /** A leg of its plan on the wire (net/dragon/dragonBody.js's shapes), or null. */
 function dgLeg(l) {
@@ -6827,7 +6829,7 @@ function dragonOutOf(m) {
       if (m.fell != null && !fell) return null;
       if (!(m.gone == null || dgMs(m.gone))) return null;
       if (m.ma !== undefined && !dgMs(m.ma)) return null;
-      return { k: 'st', b: m.b, ph: m.ph, h: m.h, m: m.m, md: m.md, ...(m.ma !== undefined ? { ma: m.ma } : {}), mu: m.mu, sh: m.sh, legs, blows, n: m.n, lv: m.lv, op: m.op, fell, gone: m.gone ?? null };   // AUDIT DRAGON: `ma`, when its mode takes hold
+      return { k: 'st', b: m.b, ph: m.ph, h: m.h, m: m.m, md: m.md, ...(m.ma !== undefined ? { ma: m.ma } : {}), mu: m.mu, sh: m.sh, legs, blows, n: m.n, lv: m.lv, op: m.op, fell, gone: m.gone ?? null, ...(m.bb === 1 ? { bb: 1 } : {}) };   // AUDIT DRAGON: `ma`, when its mode takes hold; `bb`, who rolls my blows
     }
     case 'mv': { const legs = dgLegs(m.legs); return legs ? { k: 'mv', legs } : null; }
     case 'atk': { const b = dgBlow(m); return b ? { k: 'atk', ...b } : null; }
