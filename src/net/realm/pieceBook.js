@@ -657,7 +657,7 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
       offered.delete(id);
     }
   }
-  stackPowersKept(paged, held, b, { on, room, say, out, served });
+  const relaid = stackPowersKept(paged, held, b, { on, room, say, out, served });
   decorKept(paged, out, swap);
   // what left with no word is gone: a single piece by its id, a stack by its count
   const gone = [...was.by]
@@ -691,7 +691,7 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
   delete b.gv;
   delete b.on;
   delete (/** @type {any} */ (b).ot);
-  return { book: pieceBookOf(b), said, dropped, back, laid };
+  return { book: pieceBookOf(b), said, dropped, back, laid: laid + relaid };
 }
 
 /** Whether a page may change field `k` of a stack with no word: a free field, its name, or a time it carries. @param {string} k */
@@ -707,35 +707,61 @@ function splitOf(it) {
     return it;
   }
 }
-/** `it` laid over, in place, as `like` (a record the home holds) with `n` of it: the fields a page may change stay its own.
- *  @param {any} it @param {any} like @param {number} n */
-function heldLaid(it, like, n) {
-  for (const k of Object.keys(it)) if (!stackFree(k)) delete it[k];
-  for (const [k, v] of Object.entries(like)) if (!stackFree(k)) it[k] = structuredClone(v);
+/** What a stack row holds as the page's own: where it lies and the player's marks on it. Its wear, its name, a
+ *  counter's marks and all else are the record's, so a save that sets one sets nothing. @param {string} k */
+const stackOwn = (k) =>
+  ['uid', 'stackCount', 'equipSlot', 'acquired', 'locked', 'junk', 'appearance', 'glowSet', 'wagonLook', 'wagonEntry'].includes(k) ||
+  (k.startsWith('time') && k !== 'timeForItemToDisappear');
+/** A record as text whatever the order of its fields. @param {any} it */
+const rowText = (it) => JSON.stringify(Object.keys(it).sort().map((k) => [k, it[k]]));
+const wearIn = (/** @type {any} */ it) => (typeof it?.currentCondition === 'number' && Number.isFinite(it.currentCondition) ? it.currentCondition : null);
+/** `it` laid over, in place, as `like` (a record the home holds) with `n` of it: the page's own fields stay; its wear
+ *  only where it fell, a stolen mark where it set one; its name where `names` has it.
+ *  @param {any} it @param {any} like @param {number} n @param {ReadonlySet<unknown>} [names] */
+function heldLaid(it, like, n, names = new Set()) {
+  const was = { ...it };
+  for (const k of Object.keys(it)) if (!stackOwn(k)) delete it[k];
+  for (const [k, v] of Object.entries(like)) if (!stackOwn(k)) it[k] = structuredClone(v);
+  const [had, now] = [wearIn(like), wearIn(was)];
+  if (had !== null && now !== null && now < had) it.currentCondition = now;
+  if (was.stolen === true) it.stolen = true;
+  if (names.has(was.name)) it.name = was.name;
   it.stackCount = n;
 }
 
 /**
- * Each stack of a page's save held to the power the home holds, in place (packSettled): the count of each power
- * (stackPowerOf) at most the home's, past what the room it gave the kind and a rise the count rule spoke of cover; each
- * record one the home holds of its power, or what a split of one mints. Where the home holds the rules, a record of
- * another make is laid as the home's, and units past their power's count as a power of the kind the save leaves
- * unused, or cut. Where it only watches, each is counted. Room given as records (`served`) is their power's.
+ * Each stack of a page's save held to the power the home holds, in place (packSettled): each power's count (stackPowerOf)
+ * at most the home's, past the room it gave the kind (`served`, records, is their power's) and a rise the count rule
+ * spoke of; each record one the home holds of its power, or a split's mint. Under the rules a record of another make is
+ * laid as the home's, one of its make as that record quietly, and units past their count as an unused power of the
+ * kind, or cut; watched, each is counted. Answers how many rows the quiet lay moved.
  * @param {any} paged @param {any} held @param {any} b @param {{ on: boolean, room: Record<string, number>, say: (k: string) => void, out: Set<any>, served?: ReadonlyMap<string, { it: any, n: number }[]> }} at
  */
 function stackPowersKept(paged, held, b, { on, room, say, out, served = new Map() }) {
-  /** @type {Map<string, { k: string, n: number, recs: any[], shapes: Set<string> }>} each power the home holds */
+  let relaid = 0;
+  /** @typedef {{ k: string, n: number, recs: any[], shapes: Map<string, { rec: any, names: Set<unknown> }> }} Power */
+  /** @type {Map<string, Power>} each power the home holds */
   const have = new Map();
+  /** Record `it` and what a split of it mints, each under its shape: the least worn of a shape and every name it bears.
+   *  @param {Power} e @param {any} it */
+  const shaped = (e, it) => {
+    if (!e.shapes.has(shapeOf(it))) e.recs.push(it);
+    for (const r of [it, splitOf(it)]) {
+      const s = e.shapes.get(shapeOf(r)) ?? { rec: r, names: new Set() };
+      if ((wearIn(r) ?? -Infinity) > (wearIn(s.rec) ?? -Infinity)) s.rec = r;
+      s.names.add(r.name);
+      e.shapes.set(shapeOf(r), s);
+    }
+  };
   /** @type {Map<string, number>} */
   const heldKey = new Map();
   for (const list of possessedItemLists(held, { crossed: true }))
     for (const it of list) {
       if (!record(it) || isPurse(it) || !stacks(it)) continue;
       const p = stackPowerOf(it);
-      const e = have.get(p) ?? { k: stackKeyOf(it), n: 0, recs: [], shapes: new Set() };
+      const e = have.get(p) ?? { k: stackKeyOf(it), n: 0, recs: [], shapes: new Map() };
       e.n += countOf(it);
-      if (!e.shapes.has(shapeOf(it))) e.recs.push(it);
-      e.shapes.add(shapeOf(it)).add(shapeOf(splitOf(it)));
+      shaped(e, it);
       have.set(p, e);
       heldKey.set(e.k, (heldKey.get(e.k) ?? 0) + countOf(it));
     }
@@ -761,10 +787,9 @@ function stackPowersKept(paged, held, b, { on, room, say, out, served = new Map(
       most -= m;
       given.set(k, (given.get(k) ?? 0) + m);
       const p = stackPowerOf(r.it);
-      const e = have.get(p) ?? { k, n: 0, recs: [], shapes: new Set() };
+      const e = have.get(p) ?? { k, n: 0, recs: [], shapes: new Map() };
       e.n += m;
-      if (!e.shapes.has(shapeOf(r.it))) e.recs.push(r.it);
-      e.shapes.add(shapeOf(r.it)).add(shapeOf(splitOf(r.it)));
+      shaped(e, r.it);
       have.set(p, e);
     }
   }
@@ -781,10 +806,17 @@ function stackPowersKept(paged, held, b, { on, room, say, out, served = new Map(
     const free = Math.min(n - mine, blind.get(r.k) ?? 0);
     blind.set(r.k, (blind.get(r.k) ?? 0) - free);
     const e = have.get(r.p);
-    if (e && !e.shapes.has(shapeOf(r.it))) {
+    const s = e?.shapes.get(shapeOf(r.it));
+    if (e && !s) {
       say('stack-power');
       if (on) heldLaid(r.it, e.recs[0], n);
       else unprovedCount(b, r.k, n);
+    } else if (s) {
+      // its power the home's: the fields no key covers are the record's too; a wear risen or a name given is said
+      if ((wearIn(r.it) ?? -Infinity) > (wearIn(s.rec) ?? Infinity) || !s.names.has(r.it.name)) say('stack-row');
+      const was = rowText(r.it);
+      if (on) heldLaid(r.it, s.rec, n, s.names);
+      if (rowText(r.it) !== was) relaid++;
     }
     if (n - mine - free > 0) over.push({ it: r.it, list: r.list, k: r.k, x: n - mine - free });
   }
@@ -821,6 +853,7 @@ function stackPowersKept(paged, held, b, { on, room, say, out, served = new Map(
     if (laid.length && !Array.isArray(paged.items)) paged.items = [];
     if (laid.length) paged.items.push(...laid);
   }
+  return relaid;
 }
 
 /**
