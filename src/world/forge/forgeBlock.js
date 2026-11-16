@@ -327,8 +327,9 @@ export function forgeBlockRecord(
     return [x, z];
   };
   /** A free quiet cell of the first room from `from` on that has one, and its room; `loose`, then any free room cell,
-   *  and last any room cell at all, shared with another marker (a cramped block keeps its quest places). */
-  const pickAny = (from, loose = false) => {
+   *  and last any room cell at all, shared with another marker (a cramped block keeps its quest places). Never the
+   *  vault, nor the room `avoid`. */
+  const pickAny = (from, loose = false, avoid = -1) => {
     const passes = loose
       ? [
           [false, false],
@@ -339,7 +340,7 @@ export function forgeBlockRecord(
     for (const [anyCell, shared] of passes)
       for (let k = 0; k < layout.rooms.length; k++) {
         const area = layout.rooms[(from + k) % layout.rooms.length];
-        if (area.id === shut) continue;
+        if (area.id === shut || area.id === avoid) continue;
         const cell = pick(area.storey, area.id, anyCell, shared);
         if (cell) return { cell, area };
       }
@@ -374,10 +375,12 @@ export function forgeBlockRecord(
       nextObjectOffset: 0,
     });
   }
-  // the foes the source block named by kind, through its rooms from the one after the court's
+  // the foes the source block named by kind, through its rooms from the one after the court's; the way-in room only
+  // where no other room has a floor for them
   const first = court ? (layout.rooms.indexOf(court) + 1) % layout.rooms.length : 0;
+  const fixedAt = (from) => pickAny(from, true, exit?.room ?? -1) ?? pickAny(from, true);
   (spec.foes ?? []).forEach(([mobile, flags, sound, action], k) =>
-    markAt(FORGE_MARK.fixed, pickAny((first + k) % layout.rooms.length, true), {
+    markAt(FORGE_MARK.fixed, fixedAt((first + k) % layout.rooms.length), {
       factionOrMobileId: mobile,
       flags,
       soundIndex: sound,

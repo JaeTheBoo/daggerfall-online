@@ -110,3 +110,33 @@ test('the Forge\'s cast on ARENA2: the tables are the block file\'s; the palaces
     assert.equal(dungeonItemMarkerCount(read, forged), 2 * forged.dungeon.blocks.length, `${name}: two quest items a block`);
   }
 });
+
+test('fair on ARENA2: in every dungeon the Forge lays, no fixed foe stands in the way-in room while another room stands', needsData, async () => {
+  const { loadData } = await import('../../../tools/climbDungeonProbe.mjs');
+  const { everyDungeon } = await import('../../../tools/delveSiteProbe.mjs');
+  const { forgeDungeonSpec, forgeTakes } = await import('../../../src/world/forge/forgeDungeon.js');
+  const { forgeBlockRecord, exitSpot, FORGE_MARK } = await import('../../../src/world/forge/forgeBlock.js');
+  const { FORGE } = await import('../../../src/world/forge/forgeGrid.js');
+  const { GLOBAL_SCALE } = await import('../../../src/world/meshReader.js');
+  const data = loadData(ARENA2);
+  const opts = { models: (s) => 100 + s, exitModel: 199, doorModelId: 900, gateModelId: 901, stoneModelId: 902 };
+  let blocks = 0, fixed = 0;
+  for (const [r, l] of everyDungeon(data.maps)) {
+    const loc = data.maps.getLocation(r, l);
+    if (!forgeTakes(loc)) continue;
+    for (const spec of forgeDungeonSpec(loc).blocks) {
+      if (!spec.start || !spec.foes.length) continue;
+      const rec = forgeBlockRecord(spec, opts), L = rec.layout, exit = exitSpot(L);
+      blocks++;
+      for (const o of rec.rdbBlock.objectRootList[0].rdbObjects) {
+        const f = o.resources.flatResource;
+        if (f?.textureArchive !== 199 || f.textureRecord !== FORGE_MARK.fixed) continue;
+        fixed++;
+        const x = Math.floor((o.xPos * GLOBAL_SCALE) / FORGE.cellM), z = Math.floor((o.zPos * GLOBAL_SCALE) / FORGE.cellM);
+        const inExit = Math.round((o.yPos * GLOBAL_SCALE) / FORGE.storeyM) === 0 && L.room[0][z * FORGE.grid + x] === exit.room;
+        assert.ok(L.rooms.length === 1 || !inExit, `${loc.name}: fixed foe ${f.factionOrMobileId} out of the way-in room`);
+      }
+    }
+  }
+  assert.ok(blocks > 300 && fixed > 600, `way-in blocks with fixed foes read (${blocks}, ${fixed} foes)`);
+});

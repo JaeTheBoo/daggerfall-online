@@ -510,8 +510,8 @@
   {
     "name": "FORGE-RIDDLE-vault-crowded",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "        if (area.id === shut) continue;\n",
-    "new": "",
+    "old": "        if (area.id === shut || area.id === avoid) continue;\n",
+    "new": "        if (area.id === avoid) continue;\n",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -556,5 +556,15 @@
       "test/world/forge/forge.test.js"
     ],
     "why": "the riddle answered, nothing lifts"
+  },
+  {
+    "name": "FORGE-fixed-foe-at-the-way-in",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  const fixedAt = (from) => pickAny(from, true, exit?.room ?? -1) ?? pickAny(from, true);",
+    "new": "  const fixedAt = (from) => pickAny(from, true);",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a fixed foe stands at the way in"
   }
 ]

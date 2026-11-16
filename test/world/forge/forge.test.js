@@ -361,6 +361,22 @@ test('a block\'s fixed foes stand as Daggerfall named them, never in the court w
   assert.deepEqual(forgeBlockRecord({ seed: 5, storeys: 1, start: false, foes: [] }, opts).rdbBlock, forgeBlockRecord({ seed: 5, storeys: 1, start: false }, opts).rdbBlock, 'no foes: as it was');
 });
 
+test('fair: no foe marker, random or fixed, in the way-in room while another room stands, however many foes the block names', () => {
+  const opts = { models: (s) => 100 + s, exitModel: 199, doorModelId: 900, gateModelId: 901 };
+  const many = Array.from({ length: 12 }, (_, k) => [145 + k, 0, 0, 0]);
+  let fixed = 0;
+  for (let seed = 1; seed <= 300; seed++) {
+    const spec = { ...randomSpec(seed), start: true, foes: many, people: seed % 3 ? [] : forgePeopleOf('S0000180.RDB'), riddles: seed % 2 ? [] : [{ index: 4, figure: null, flags: 2, faction: 0, magnitude: 0, lift: 0 }] };
+    const rec = forgeBlockRecord(spec, opts), L = rec.layout, exit = exitSpot(L);
+    const objects = rec.rdbBlock.objectRootList[0].rdbObjects.filter((o) => o.type === RDB_RESOURCE_TYPES.Flat && o.resources.flatResource.textureArchive === 199);
+    const foes = objects.filter((o) => [FORGE_MARK.foe, FORGE_MARK.fixed].includes(o.resources.flatResource.textureRecord));
+    const inExit = (o) => Math.round((o.yPos * GLOBAL_SCALE) / FORGE.storeyM) === 0 && L.room[0][at(Math.floor((o.xPos * GLOBAL_SCALE) / FORGE.cellM), Math.floor((o.zPos * GLOBAL_SCALE) / FORGE.cellM))] === exit.room;
+    fixed += foes.filter((o) => o.resources.flatResource.textureRecord === FORGE_MARK.fixed).length;
+    if (L.rooms.length > 1) assert.deepEqual(foes.filter(inExit).map((o) => o.resources.flatResource.textureRecord), [], `seed ${seed}: none in the way-in room`);
+  }
+  assert.equal(fixed, 300 * many.length, 'every fixed foe stands');
+});
+
 test('the cast by its block\'s name: a palace\'s court and castle; a capital\'s copy of it seated by the capitals\' law; a block the tables do not name, none', async () => {
   const { CASTLE_SEATS, castleBlockName } = await import('../../../src/world/capitalCastles.js');
   const bay = forgeCastOf('S0000160.RDB');
