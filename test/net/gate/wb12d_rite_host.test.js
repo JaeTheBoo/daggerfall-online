@@ -25,30 +25,12 @@ const FAITHFUL = riteFaithfulOf(DAY);
 const settle = async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setImmediate(r)); };
 
 // ── the pool's rig (WOD7's) ──
-function craftCfg() {
-  const b = new Uint8Array(74); const v = new DataView(b.buffer);
-  b[10] = 0x08; v.setUint16(52, 4, true);
-  const attrs = [40, 50, 50, 85, 50, 50, 90, 55];
-  for (let i = 0; i < 8; i++) v.setUint16(58 + i * 2, attrs[i], true);
-  return b;
-}
-function craftMonsterBsa(records) {
-  const NAME_FIELD = 14, ENTRY = 18;
-  const dataLen = records.reduce((a, [, b]) => a + b.length, 0);
-  const out = new Uint8Array(4 + dataLen + ENTRY * records.length); const v = new DataView(out.buffer);
-  v.setInt16(0, records.length, true); v.setUint16(2, 0x0100, true);
-  let pos = 4;
-  for (const [, bytes] of records) { out.set(bytes, pos); pos += bytes.length; }
-  for (const [name, bytes] of records) { for (let i = 0; i < name.length; i++) out[pos + i] = name.charCodeAt(i); v.setInt32(pos + NAME_FIELD, bytes.length, true); pos += ENTRY; }
-  return out;
-}
-const bsa = craftMonsterBsa([['ENEMY000.CFG', craftCfg()]]);
 const stubTex = { getSize: () => ({ width: 64, height: 100 }), getScale: () => ({ width: 0, height: 0 }), recordCount: 8, getFrameCount: () => 1 };
 const playerEntity = () => ({ isPlayer: true, level: 10, reflexes: 2, health: 50, maxHealth: 50, skills: new Array(40).fill(20), skillUses: new Array(40).fill(0), items: [], activeEffects: [], stats: { strength: 50, agility: 50, luck: 50, speed: 50, endurance: 50 }, armorValues: new Array(7).fill(60) });
 const pool = () => createExteriorFoes({
   renderer: { createBillboardBatch: () => ({}), destroyBillboardBatch: () => {}, textures: new Map() },
   collider: { raycast: () => Infinity, heightAt: () => 0, raycastHit: () => ({ dist: Infinity, normal: null }), sphereOverlaps: () => false, capsuleCast: () => ({ dist: Infinity, key: null }), sphereCast: () => ({ dist: Infinity, key: null }), move: (feet, mx, my, mz) => { feet[0] += mx; feet[2] += mz; return { grounded: true, hitCeiling: false, groundKey: 'floor' }; } },
-  fetchBytes: async (n) => { if (n === 'MONSTER.BSA') return bsa; if (/^CLASS\d\d\.CFG$/.test(n)) return craftCfg(); throw new Error(`no ${n} in this pin`); },
+  fetchBytes: async (n) => { throw new Error(`no ${n} in this pin`); },
   getTexture: async () => stubTex, uploadRecordFrame: () => {},
   currentMinute: () => 0, currentPixelKey: () => `${PX},${PY}`,
   playerEntity: playerEntity(), audio: null, onPlayerHurt: () => {}, rolls: () => 0.01, rand: () => 0.01,

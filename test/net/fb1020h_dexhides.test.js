@@ -93,22 +93,12 @@ test('DEX-HIDES: the three new hides - the Wolf Pelt and the Boar Hide tier 2, a
 
 // ─── THE CLIENT: the kill stamps the body, the body is a node, the Tracker marks the living ─────────────────────────
 
-function craftCfg() { const b = new Uint8Array(74); const v = new DataView(b.buffer); b[10] = 0x08; v.setUint16(52, 40, true); const at = [40, 50, 50, 85, 50, 50, 90, 55]; for (let k = 0; k < 8; k++) v.setUint16(58 + k * 2, at[k], true); return b; }
-function craftMonsterBsa(records) {
-  const NAME_FIELD = 14, ENTRY = 18; const dataLen = records.reduce((a, [, b]) => a + b.length, 0);
-  const out = new Uint8Array(4 + dataLen + ENTRY * records.length); const v = new DataView(out.buffer);
-  v.setInt16(0, records.length, true); v.setUint16(2, 0x0100, true); let pos = 4;
-  for (const [, bytes] of records) { out.set(bytes, pos); pos += bytes.length; }
-  for (const [name, bytes] of records) { for (let k = 0; k < name.length; k++) out[pos + k] = name.charCodeAt(k); v.setInt32(pos + NAME_FIELD, bytes.length, true); pos += ENTRY; }
-  return out;
-}
-const bsa = craftMonsterBsa([['ENEMY003.CFG', craftCfg()]]);   // the Giant Bat's career, which the mod's Bat is built on
 const stubTex = { getSize: () => ({ width: 64, height: 100 }), getScale: () => ({ width: 0, height: 0 }), recordCount: 8, getFrameCount: () => 1 };
 const pe = () => ({ level: 1, reflexes: 2, health: 50, maxHealth: 50, skills: new Array(40).fill(20), skillUses: new Array(40).fill(0), items: [], activeEffects: [], stats: { strength: 50, agility: 50, luck: 50, speed: 50, endurance: 50 }, armorValues: new Array(7).fill(60) });
 const pool = () => createExteriorFoes({
   renderer: { createBillboardBatch: () => ({}), destroyBillboardBatch: () => {}, textures: new Map() },
   collider: { raycast: () => Infinity, heightAt: () => 0, raycastHit: () => ({ dist: Infinity, normal: null }), sphereOverlaps: () => false, capsuleCast: () => ({ dist: Infinity, key: null }), sphereCast: () => ({ dist: Infinity, key: null }), move: (feet, mx, my, mz) => { feet[0] += mx; feet[2] += mz; return { grounded: true, hitCeiling: false, groundKey: 'floor' }; } },
-  fetchBytes: async (n) => { if (n === 'MONSTER.BSA') return bsa; throw new Error(`no ${n} in this pin`); },
+  fetchBytes: async (n) => { throw new Error(`no ${n} in this pin`); },
   getTexture: async () => stubTex, uploadRecordFrame: () => {}, currentMinute: () => 0,
   playerEntity: pe(), audio: null, onPlayerHurt: () => {}, rolls: () => 0.01, rand: () => 0.01,
 });

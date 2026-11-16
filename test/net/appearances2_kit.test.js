@@ -19,24 +19,12 @@ import { WEAPONS } from '../../src/characters/weapons.js';
 import { MOBILE_TYPES as M } from '../../src/characters/mobile/mobileTypes.js';
 import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
 
-// ---- the street's pool on crafted data (test/characters/mwnpc_audit2.test.js's rig): a class's career and the room's net
-function craftCfg() { const b = new Uint8Array(74); const v = new DataView(b.buffer); b[10] = 8; v.setUint16(52, 4, true); for (let i = 0; i < 8; i++) v.setUint16(58 + i * 2, 50, true); return b; }
-function classCfg() { const b = new Uint8Array(80); const v = new DataView(b.buffer); v.setUint16(52, 10, true); for (let i = 0; i < 8; i++) v.setUint16(58 + i * 2, 50, true); return b; }
-function craftMonsterBsa(records) {
-  const NAME_FIELD = 14, ENTRY = 18;
-  const out = new Uint8Array(4 + records.reduce((a, [, b]) => a + b.length, 0) + ENTRY * records.length); const v = new DataView(out.buffer);
-  v.setInt16(0, records.length, true); v.setUint16(2, 0x0100, true);
-  let pos = 4;
-  for (const [, bytes] of records) { out.set(bytes, pos); pos += bytes.length; }
-  for (const [name, bytes] of records) { for (let i = 0; i < name.length; i++) out[pos + i] = name.charCodeAt(i); v.setInt32(pos + NAME_FIELD, bytes.length, true); pos += ENTRY; }
-  return out;
-}
-const bsa = craftMonsterBsa([['ENEMY000.CFG', craftCfg()]]);
+// ---- the street's pool (test/characters/mwnpc_audit2.test.js's rig): the career table's careers and the room's net
 const stubTex = { getSize: () => ({ width: 64, height: 100 }), getScale: () => ({ width: 0, height: 0 }), recordCount: 8, getFrameCount: () => 4 };
 const poolRig = () => ({
   renderer: { createBillboardBatch: () => ({}), destroyBillboardBatch: () => {}, textures: new Map() },
   collider: { raycast: () => Infinity, heightAt: () => 0, raycastHit: () => ({ dist: Infinity, normal: null }), sphereOverlaps: () => false },
-  fetchBytes: async (n) => { if (n === 'MONSTER.BSA') return bsa; if (/^CLASS\d\d\.CFG$/.test(n)) return classCfg(); throw new Error(`no ${n} in this pin`); },
+  fetchBytes: async (n) => { throw new Error(`no ${n} in this pin`); },
   getTexture: async () => stubTex, uploadRecordFrame: () => {}, currentMinute: () => 0, currentPixelKey: () => '3,12',
   playerEntity: { level: 5, reflexes: 2, skills: new Array(40).fill(20), skillUses: new Array(40).fill(0), items: [], activeEffects: [], stats: { strength: 50, agility: 50, luck: 50, speed: 50 } },
   audio: null, onPlayerHurt: () => {}, rolls: () => 0.5, rand: () => 0.5,

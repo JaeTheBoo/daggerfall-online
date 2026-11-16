@@ -83,31 +83,9 @@ function closet({ deep = 3, locked = 0 } = {}) {
   return { collider: c, actions, player: [6.35, 0, end - 0.4], end, door, ctx: { collider: c, actions, doors: [door], waysIn: [] } };
 }
 
-// the watch1 rig's synthetic CLASS18.CFG (disc19.test.js, fb1012e_watchleaves.test.js) - the real spawn, no ARENA2
-function stubClassCfg() {
-  const b = new Uint8Array(80); const v = new DataView(b.buffer);
-  v.setUint16(52, 10, true);
-  for (let i = 0; i < 8; i++) v.setUint16(58 + i * 2, 50, true);
-  return b;
-}
-function craftCfg() {
-  const b = new Uint8Array(74); const v = new DataView(b.buffer);
-  b[10] = 0x08; v.setUint16(52, 4, true);
-  [40, 50, 50, 85, 50, 50, 90, 55].forEach((a, i) => v.setUint16(58 + i * 2, a, true));
-  return b;
-}
-function craftMonsterBsa(records) {
-  const dataLen = records.reduce((a, [, b]) => a + b.length, 0);
-  const out = new Uint8Array(4 + dataLen + 18 * records.length); const v = new DataView(out.buffer);
-  v.setInt16(0, records.length, true); v.setUint16(2, 0x0100, true);
-  let pos = 4;
-  for (const [, bytes] of records) { out.set(bytes, pos); pos += bytes.length; }
-  for (const [name, bytes] of records) { for (let i = 0; i < name.length; i++) out[pos + i] = name.charCodeAt(i); v.setInt32(pos + 14, bytes.length, true); pos += 18; }
-  return out;
-}
-const bsa = craftMonsterBsa([['ENEMY000.CFG', craftCfg()]]);
+// the watch's real spawn: the Knight's career is the career table's, so no file is read
 const stubTex = { getSize: () => ({ width: 64, height: 100 }), getScale: () => ({ width: 0, height: 0 }), recordCount: 8, getFrameCount: () => 4 };
-const fetchBytes = async (n) => { if (n === 'CLASS18.CFG') return stubClassCfg(); if (n === 'MONSTER.BSA') return bsa; throw new Error(`no ${n} in this pin`); };
+const fetchBytes = async (n) => { throw new Error(`no ${n} in this pin`); };
 const thief = () => ({ level: 1, reflexes: 2, skills: new Array(40).fill(20), skillUses: new Array(40).fill(0), items: [], activeEffects: [],
   stats: { strength: 50, agility: 50, luck: 50, speed: 50, endurance: 50, willpower: 50, intelligence: 50, personality: 50 },
   health: 100000, maxHealth: 100000, crimeCommitted: 5 });   // a failed theft's crime stands: the watch hunts, and never despawns

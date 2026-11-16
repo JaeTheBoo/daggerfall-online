@@ -6,20 +6,15 @@
 // under every breeze. Seen live (the retail data, outdoors at Daggerfall: 45 starts of the moan in two minutes, the gap
 // never under 1.97 s). The wind is now a BED the port makes - white noise shaped into a soft whoosh, periodic so the
 // engine's native loop has no seam, at the moan's own RMS - played once through audio.loop with its gain and pitch set
-// live; the gain law is WIND3's. The last test reads the retail DAGGER.SND (ARENA2_PATH): the clips were a voice and a
-// whistle, and the bed stands at the moan's level.
+// live; the gain law is WIND3's. The last test reads the moan the game makes now (the Synth's): a voice that swells,
+// and the bed stands at its level.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
 import * as wind from '../../src/systems/wind/windAudio.js';
-import { AudioEngine, pcm8ToFloat32 } from '../../src/systems/audio.js';
+import { AudioEngine } from '../../src/systems/audio.js';
 import { windDrive, WIND_NONE } from '../../src/systems/wind/windDrive.js';
-import { SndFile, SAMPLE_RATE } from '../../src/formats/sndFile.js';
+import { synthClip, SYNTH_RATE } from '../../src/systems/synth/soundSynth.js';
 import { SOUND } from '../../src/systems/soundClips.js';
-
-const ARENA2 = process.env.ARENA2_PATH;
-const skipReal = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set or missing - real-data validation skipped' : false;
 
 const rmsOf = (x, a = 0, n = x.length - a) => { let s = 0; for (let i = a; i < a + n; i++) s += x[i] * x[i]; return Math.sqrt(s / n); };
 /** The level over each quarter second. */
@@ -183,15 +178,11 @@ test('FIELD-WIND1: the engine\'s two doors - registerSamples makes a mono buffer
   assert.equal(new AudioEngine().registerSamples('wind:test', samples, 22050), false);
 });
 
-test('FIELD-WIND1 on the retail DAGGER.SND: AmbientWindMoan is the moan the players heard - 1.96 s, a voice in most of its fifths of a second, a swell four times over - AmbientWindBlow1 a whistle; the bed stands at the moan\'s level', { skip: skipReal }, () => {
-  const snd = new SndFile();
-  assert.ok(snd.load(readFileSync(join(ARENA2, 'DAGGER.SND'))));
-  const clip = (i) => pcm8ToFloat32(snd.getSound(i).waveData);
-  const moan = clip(SOUND.AmbientWindMoan);
-  assert.ok(Math.abs(moan.length / SAMPLE_RATE - 1.96) < 0.01, `${(moan.length / SAMPLE_RATE).toFixed(3)} s`);
-  assert.ok(median(pitchiness(moan, SAMPLE_RATE)) > 0.5, 'a voice');
-  const lv = levels(moan, SAMPLE_RATE);
+test('FIELD-WIND1 on the Synth: AmbientWindMoan as the game makes it - 1.96 s, a voice in most of its fifths of a second, a swell four times over; the bed stands at the moan\'s level', () => {
+  const moan = synthClip(SOUND.AmbientWindMoan);
+  assert.ok(Math.abs(moan.length / SYNTH_RATE - 1.96) < 0.01, `${(moan.length / SYNTH_RATE).toFixed(3)} s`);
+  assert.ok(median(pitchiness(moan, SYNTH_RATE)) > 0.5, 'a voice');
+  const lv = levels(moan, SYNTH_RATE);
   assert.ok(Math.max(...lv) / Math.min(...lv) > 3, 'a swell from nothing and back');
-  assert.ok(median(pitchiness(clip(SOUND.AmbientWindBlow1), SAMPLE_RATE)) > 0.5, 'the blow: a whistle');
   assert.ok(Math.abs(rmsOf(moan) - wind.WIND_BED_RMS) < 1e-4, `the moan's level ${rmsOf(moan).toFixed(6)}: the bed's`);
 });
