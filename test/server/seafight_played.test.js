@@ -15,7 +15,7 @@ import { snapshotPlayer } from '../../src/systems/save/save.js';
 import { claimModeNow } from '../../server/src/characterHome.js';
 import { standHome } from '../homeHarness.mjs';
 import { holdGroups, groupsHeard } from '../../src/net/realm/heldGroups.js';
-import { holdAllSkills, FIELD_LAWS, SEA_FIGHTS_MOST } from '../../src/net/realm/saveOwners.js';
+import { holdAllSkills, FIELD_LAWS, SEA_FIGHTS_MOST, seaFightsCopy } from '../../src/net/realm/saveOwners.js';
 import { setActHome } from '../../src/systems/realmActs.js';
 import { SEA_RULES } from '../../src/systems/naval/seaActs.js';
 import { seaFightsOf, fightRowOf, FIGHT_STATE, HARM_MOST, DUE_GUNS_MOST, RELOAD_SLACK_MS } from '../../src/systems/naval/seaFight.js';
@@ -24,6 +24,12 @@ import { flotsamKeys, drawHold } from '../../src/systems/naval/navalPlunder.js';
 import { createShipDamage } from '../../src/systems/naval/navalDamage.js';
 import { createSeaFightsOf } from '../../src/scenes/naval/seaFightHeld.js';
 import { SIGIL_SETS } from '../../src/systems/sigil/sigilSets.js';
+import { FIGHT_CLAIMED } from '../../src/systems/naval/seaFight.js';
+import { prizeDeedValue } from '../../src/systems/naval/navalPlunder.js';
+import { LEGENDS, hauntOf, legendOfClass, LEGEND_RISE_DAYS } from '../../src/systems/naval/etherShips.js';
+import { BANDS, etherBandAt } from '../../src/world/ethericSea.js';
+import { ONLINE_MINUTES_PER_MS, WORLD_CELL } from '../../src/net/wire.js';
+import { createEtherHost } from '../../src/scenes/etherHost.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -168,6 +174,10 @@ test("the record's bounds: a full record lets a finished fight go first; the Cap
   assert.equal(FIELD_LAWS.seaFights({ f: [[1, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0]], g: [] }), false);
   assert.equal(FIELD_LAWS.seaFights({ f: [], g: [[4, 0, 0, 0]] }), false);
   assert.equal(FIELD_LAWS.seaFights({ f: [], g: [], x: 1 }), false);
+  assert.equal(FIELD_LAWS.seaFights({ f: [], g: [], l: [[2, 9]] }), true);
+  assert.equal(FIELD_LAWS.seaFights({ f: [], g: [], l: [[16, 9]] }), false, 'no legend past the list');
+  assert.equal(FIELD_LAWS.seaFights({ f: [], g: [], l: [[2, 9], [2, 10]] }), false, 'one end a legend');
+  assert.deepEqual(seaFightsCopy({ f: [], g: [], l: [[2, 9]] }).l, [[2, 9]], "the legends' ends go where the save goes");
   // a ship whose fight the judge counts burns for the eye alone
   const d = createShipDamage({ hullHp: 200, sailHp: 100, crew: 10 });
   d.held = true;
@@ -280,4 +290,169 @@ test('the cheats through the real home: a prize never won, taken twice, a ship t
   const paid = X.saved().goldPieces;
   assert.equal((await X.ask('seaTake', { s: SEED }))?.ok, false, 'taken twice');
   assert.equal(X.saved().goldPieces, paid);
+});
+
+/** A legend's class, her haunt and its waters' word. @param {string} id */
+const legendAt = (id) => {
+  const legend = /** @type {any} */ (LEGENDS.find((l) => l.id === id));
+  const h = hauntOf(legend);
+  return { legend, c: SHIP_CLASSES.findIndex((c) => c.id === legend.classId), x: h.px, y: h.py, w: 2 + BANDS.indexOf(/** @type {any} */ (etherBandAt(h.px))) };
+};
+/** The ms of the judge's clock the aether takes to raise a legend again. */
+const RISE_MS = Math.ceil((LEGEND_RISE_DAYS * 1440) / ONLINE_MINUTES_PER_MS) + 1;
+/** Broadsides at the reload until row `s` of `e` is sunk. @param {any} e @param {number} s @param {number} v0 */
+function sinkByRules(e, s, v0) {
+  for (let v = v0; v < v0 + 400 && fightRowOf(e, s)[5] < FIGHT_STATE.sunk; v++) {
+    tick(10_000);
+    assert.equal(SEA_RULES.seaShot(e, { r: R(v), ...broadside(v, { s }) }).ok, true);
+  }
+  assert.equal(fightRowOf(e, s)[5], FIGHT_STATE.sunk);
+}
+
+test("a prize claimed and a legend ended: a taken ship joins the record's ships once, on her prize deed's value; a legend is met only in her haunt, and her end pays her purse and rolls her piece once until the aether raises her (mutants: the claim's state unread; the claim kept twice; the haunt unread; the legend paid every time)", { skip }, (t) => {
+  t.after(clockOff);
+  clockOn();
+  const e = sheetOf();
+  assert.equal(SEA_RULES.seaMeet(e, { s: SEED, c: SLOOP, ...AT, w: 0 }).ok, true);
+  assert.equal(SEA_RULES.seaClaim(e, { s: SEED, u: 900 }).ok, false, 'a prize never struck');
+  for (let v = 1; fightRowOf(e, SEED)[5] === FIGHT_STATE.afloat; v++) {
+    tick(10_000);
+    assert.equal(SEA_RULES.seaShot(e, { r: R(v), ...broadside(v, { z: [0] }) }).ok, true);
+  }
+  assert.equal(SEA_RULES.seaClaim(e, { s: SEED, u: 900 }).ok, false, 'struck, not yet taken');
+  assert.equal(SEA_RULES.seaTake(e, { r: R(80), s: SEED }).ok, true);
+  assert.equal(SEA_RULES.seaClaim(e, { s: SEED, u: SHIP.u }).ok, false, 'a number the record holds');
+  assert.equal(SEA_RULES.seaClaim(e, { s: SEED, u: 900 }).ok, true);
+  const h = SHIP_CLASSES[SLOOP].hull;
+  assert.deepEqual(e.yardShips.at(-1), { u: 900, h, v: prizeDeedValue(h), c: 0 });
+  assert.ok(fightRowOf(e, SEED)[8] & FIGHT_CLAIMED);
+  assert.equal(SEA_RULES.seaClaim(e, { s: SEED, u: 901 }).ok, false, 'claimed twice');
+  assert.equal(e.yardShips.length, 2);
+  // a legend: only in her haunt, past the Veil in her band
+  const W = legendAt('wake');
+  assert.equal(SEA_RULES.seaMeet(e, { s: 77, c: W.c, x: W.x + 80, y: W.y, w: 2 + BANDS.indexOf(/** @type {any} */ (etherBandAt(W.x + 80))) }).ok, false, 'outside her haunt');
+  assert.equal(SEA_RULES.seaMeet(e, { s: 77, c: W.c, x: W.x, y: W.y, w: W.w }).ok, true);
+  const gold = e.goldPieces;
+  sinkByRules(e, 77, 100);
+  assert.equal(e.goldPieces - gold >= W.legend.purse, true, 'her purse paid');
+  assert.equal(FIELD_LAWS.seaFights(e.seaFights), true);
+  assert.equal(SEA_RULES.seaMeet(e, { s: 78, c: W.c, x: W.x, y: W.y, w: W.w }).ok, false, 'ended, she sails no more until the aether raises her');
+  tick(RISE_MS);
+  assert.equal(SEA_RULES.seaMeet(e, { s: 78, c: W.c, x: W.x, y: W.y, w: W.w }).ok, true, 'risen again');
+  const again = e.goldPieces;
+  sinkByRules(e, 78, 600);
+  assert.equal(e.goldPieces - again >= W.legend.purse, true, 'risen, her purse is paid again');
+  // two copies of her met while she sailed: the second's end pays nothing
+  tick(RISE_MS);
+  assert.equal(SEA_RULES.seaMeet(e, { s: 81, c: W.c, x: W.x, y: W.y, w: W.w }).ok, true);
+  assert.equal(SEA_RULES.seaMeet(e, { s: 82, c: W.c, x: W.x, y: W.y, w: W.w }).ok, true);
+  sinkByRules(e, 81, 700);
+  const once = e.goldPieces;
+  sinkByRules(e, 82, 800);
+  assert.equal(e.goldPieces - once < W.legend.purse, true, 'her purse paid once a rising');
+  // the Abyss's legend carries her piece every time
+  const S = legendAt('starless');
+  const items = e.items.length;
+  assert.equal(SEA_RULES.seaMeet(e, { s: 79, c: S.c, x: S.x, y: S.y, w: S.w }).ok, true);
+  sinkByRules(e, 79, 1000);
+  assert.equal(e.items.length > items, true, 'her piece of the Tidemail');
+  assert.equal(e.items.some((it) => it.aetheric || /Tidemail|Eltheric/i.test(String(it.name ?? ''))), true, JSON.stringify(e.items.map((it) => it.name)));
+});
+
+test("the honest captain claims her prize and sells it at the yard by the record; a legend's purse and piece are the home's, the page's own purse paid nothing where the server holds the fleet (mutants: the page's claim unsent; the page pays the legend's purse)", { skip }, async (t) => {
+  t.after(() => {
+    free();
+    clockOff();
+  });
+  clockOn();
+  const X = await homeIn();
+  const entity = sheetOf();
+  let n = 700;
+  setActHome({
+    act: async (/** @type {string} */ k, /** @type {any} */ a, /** @type {any} */ settled) => {
+      n += 1;
+      const mine = n;
+      await X.send({ t: 'do', n: mine, k, a });
+      await until(() => X.ws.all('did').some((f) => f.n === mine));
+      return settled(X.ws.all('did').find((f) => f.n === mine), false);
+    },
+  }, entity);
+  groupsHeard({ hg: ['fleet'] });
+  const said = /** @type {string[]} */ ([]);
+  let landed = 0;
+  const fights = createSeaFightsOf({
+    say: (text) => said.push(text),
+    land: (en, hurt) => {
+      landed += 1;
+      en.ship.damage.apply(hurt, 0);
+    },
+    at: () => AT,
+    stats: () => null,
+    uidOf: (s) => Number(String(s).slice(3)),
+  });
+  const cls = SHIP_CLASSES[SLOOP];
+  const entry = { id: 'sea:9', ship: { seed: SEED + 9, cls, damage: createShipDamage({ hullHp: cls.hullHp, sailHp: cls.sailHp, crew: cls.crew }) } };
+  const hit = (/** @type {number} */ v) => ({ type: 'hit', side: 'starboard', volley: v, gun: 'long', shot: null, shooter: `me:${SHIP.u}` });
+  for (let v = 100; v < 160 && entry.ship.damage.state === 'afloat'; v++) {
+    tick(10_000);
+    fights.ball(entry, hit(v), 'hull', true);
+    fights.ball(entry, hit(v), 'hull', true);
+    const was = landed;
+    await until(() => landed > was);
+  }
+  assert.equal(entry.ship.damage.state, 'struck');
+  drawHold(cls, SEED + 9, fights.lots(entry, () => []));
+  await until(() => fightRowOf(X.saved(), SEED + 9)?.[5] === FIGHT_STATE.taken);
+  assert.equal(fights.claimed(entry, { UID: 4242 }), 'claim');
+  await until(() => (X.saved().yardShips ?? []).some((s) => s.u === 4242));
+  const rec = X.saved().yardShips.find((s) => s.u === 4242);
+  assert.deepEqual(rec, { u: 4242, h: cls.hull, v: prizeDeedValue(cls.hull), c: 0 });
+  const gold = X.saved().goldPieces;
+  assert.equal((await X.ask('shipyardSell', { u: 4242, s: 1000 }))?.ok, true, 'the yard buys the record\'s prize');
+  assert.ok(X.saved().goldPieces > gold, 'and the home pays for her');
+  // a legend ended on the page: no purse of its own where the server holds the fleet
+  let credited = 0;
+  const mids = /** @type {string[]} */ ([]);
+  const ether = createEtherHost({ ledger: { legendDay: () => null, endLegend: () => {} }, day: () => 1, credit: (/** @type {number} */ g) => (credited += g), mid: (/** @type {string} */ s) => mids.push(s) });
+  assert.equal(ether.legendEnded('wake', 'sink'), 0);
+  assert.equal(credited, 0, "the page's purse pays nothing of hers");
+  assert.match(mids[0], /sunk/);
+  free();
+  assert.equal(ether.legendEnded('wake', 'sink') > 0, true, 'where the page holds the fleet it pays as before');
+});
+
+test('the prize cheats through the real home: a claim of a ship never taken, twice, from far away, and a legend met outside her haunt are refused (mutants: the claim\'s seat unread)', { skip }, async (t) => {
+  t.after(clockOff);
+  clockOn();
+  const X = await homeIn();
+  assert.equal((await X.ask('seaClaim', { s: SEED, u: 900 }))?.ok, false, 'a ship never met');
+  assert.equal((await X.ask('seaMeet', { s: SEED, c: SLOOP, ...AT, w: 0 }))?.ok, true);
+  await fightTo(X, FIGHT_STATE.struck, 1);
+  assert.equal((await X.ask('seaClaim', { s: SEED, u: 900 }))?.ok, false, 'a ship never taken');
+  assert.equal((await X.ask('seaTake', { s: SEED }))?.ok, true);
+  await X.move(SEAT, FAR);
+  assert.equal((await X.ask('seaClaim', { s: SEED, u: 900 }))?.ok, false, 'a claim from far away');
+  await X.move(FAR, SEAT);
+  assert.equal((await X.ask('seaClaim', { s: SEED, u: 900 }))?.ok, true);
+  assert.equal((await X.ask('seaClaim', { s: SEED, u: 901 }))?.ok, false, 'claimed twice');
+  assert.equal(X.saved().yardShips.filter((s) => s.u === 900 || s.u === 901).length, 1);
+  const W = legendAt('wake');
+  assert.equal((await X.ask('seaMeet', { s: 77, c: W.c, x: W.x, y: W.y, w: W.w }))?.ok, false, 'a legend from the Bay');
+  const cell = `world:${Math.floor(W.x / WORLD_CELL)},${Math.floor(W.y / WORLD_CELL)}`;
+  await X.move(SEAT, cell);
+  assert.equal((await X.ask('seaMeet', { s: 77, c: W.c, x: W.x, y: W.y, w: W.w }))?.ok, true, 'a legend in her haunt');
+  assert.equal(legendOfClass(SHIP_CLASSES[W.c].id)?.id, 'wake');
+  // the Abyss's legend sunk through the home: her purse and her piece of the Tidemail in the record
+  const S = legendAt('starless');
+  await X.move(cell, `world:${Math.floor(S.x / WORLD_CELL)},${Math.floor(S.y / WORLD_CELL)}`);
+  assert.equal((await X.ask('seaMeet', { s: 79, c: S.c, x: S.x, y: S.y, w: S.w }))?.ok, true);
+  const gold = X.saved().goldPieces;
+  const items = X.saved().items.length;
+  for (let v = 500; v < 900 && fightRowOf(X.saved(), 79)[5] < FIGHT_STATE.sunk; v++) {
+    tick(10_000);
+    assert.equal((await X.ask('seaShot', broadside(v, { s: 79 })))?.ok, true);
+  }
+  assert.equal(X.saved().goldPieces - gold >= S.legend.purse, true, 'her purse paid by the home');
+  assert.equal(X.saved().items.length > items, true, 'her piece in the pack');
+  assert.equal((await X.ask('seaMeet', { s: 80, c: S.c, x: S.x, y: S.y, w: S.w }))?.ok, false, 'ended, she is met no more this month');
 });

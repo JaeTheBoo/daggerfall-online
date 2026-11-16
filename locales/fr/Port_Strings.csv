@@ -8230,6 +8230,8 @@ sea.fleet.sunk,"Le {ship} a sombré ! {gold} pièces d’or remontent de sa cham
 sea.fleet.taken,"Le {ship} est pris ! {gold} pièces d’or de sa chambre forte."
 sea.job.kept,"Le capitaine du port paiera quand vous atteindrez le port."
 sea.job.none,"Le capitaine du port n'a pas une telle cargaison pour vous."
+sea.legend.sunk,"{name} est coulé ! {sea} en parlera."
+sea.legend.taken,"{name} est pris ! {sea} en parlera."
 sea.prize.haul,"Votre équipage porte le butin dans votre sac : {gold} pièces d'or et {n} objets."
 sea.prize.none,"Le royaume n'a vu aucune prise de ce genre."
 sea.pvp.back,"{n, plural, one {# pièce} other {# pièces}} de votre cale, jamais récupérée{n, plural, one {} other {s}} par le capitaine qui vous a abordé."

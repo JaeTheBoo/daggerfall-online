@@ -3815,7 +3815,7 @@ export function createNavalHost(deps) {
     let boat = null;
     try { boat = r.LaunchFromDeed(deed, pack, at, forwardOfYaw(s.yaw), deps.board.terrainAt?.(at)); } catch (err) { console.warn('[naval] a claimed prize would not be placed', err); }
     if (!boat) { const list = pack(), i = list.indexOf(deed); if (i >= 0) list.splice(i, 1); deps.board?.forgetDeed?.(deed); return false; }   // AUDIT HOLDINGS F8: and the ledger's record of her with it
-    pz.fate = 'claim';
+    pz.fate = fights.claimed(entry, deed);   // the record's ship where the server holds the fleet
     tallyPlunder(pz.drawn ?? []);   // AUDIT CAPTAIN'S SEA L12: every one of hers mine now - in my hands, or in her hold with her
     if (pz.hold.length) deps.board?.giveItems?.(pz.hold.splice(0), boat);
     const st = myBoatState(boat);

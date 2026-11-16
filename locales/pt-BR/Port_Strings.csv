@@ -8230,6 +8230,8 @@ sea.fleet.sunk,"O {ship} afundou! {gold} moedas de ouro sobem de sua casa-forte.
 sea.fleet.taken,"O {ship} foi tomado! {gold} moedas de ouro de sua casa-forte."
 sea.job.kept,"O capitão do porto pagará quando você chegar ao porto."
 sea.job.none,"O capitão do porto não tem essa carga para você."
+sea.legend.sunk,"{name} foi afundado! {sea} falará disso."
+sea.legend.taken,"{name} foi capturado! {sea} falará disso."
 sea.prize.haul,"Sua tripulação leva o saque para sua mochila: {gold} de ouro e {n} itens."
 sea.prize.none,"O reino não viu tal presa."
 sea.pvp.back,"{n, plural, one {# peça} other {# peças}} do seu porão que o capitão que abordou você nunca recolheu."

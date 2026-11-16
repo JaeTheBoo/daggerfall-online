@@ -14,6 +14,12 @@
    "why": "the boards' day - the judge takes a delivery off a board posted about that day, the same day for every player and the judge"
   },
   {
+   "file": "src/systems/naval/seaFight.js",
+   "has": "const today = () => Math.floor(sharedClassicMinutes(Date.now()) / 1440);",
+   "clock": "event",
+   "why": "a legend's rising - the judge counts LEGEND_RISE_DAYS from the day its count ended her, the same day for every player and the judge"
+  },
+  {
    "file": "src/net/crewSignLaw.js",
    "has": "export const crewDayAt = (/** @type {number} */ nowMs) => Math.floor(sharedClassicMinutes(nowMs) / 1440);",
    "clock": "event",

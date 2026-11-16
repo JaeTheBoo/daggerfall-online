@@ -356,7 +356,7 @@
   {
     "name": "FIGHT-level-unread",
     "file": "src/systems/naval/seaFight.js",
-    "old": "  return cls.legend || cls.minLevel <= level + DEEP_LEVEL + (band?.level ?? 0);",
+    "old": "  return cls.minLevel <= level + DEEP_LEVEL + (band?.level ?? 0);",
     "new": "  return true;",
     "tests": [
       "test/server/seafight_played.test.js"
@@ -574,6 +574,159 @@
     "file": "src/systems/naval/navalDamage.js",
     "old": "        const k = held ? 0 : 1;",
     "new": "        const k = 1;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-claim-untaken",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (!row || row[5] !== FIGHT_STATE.taken || row[8] & FIGHT_CLAIMED) return noPrize();",
+    "new": "  if (!row || row[8] & FIGHT_CLAIMED) return noPrize();",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-claim-twice",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (!row || row[5] !== FIGHT_STATE.taken || row[8] & FIGHT_CLAIMED) return noPrize();",
+    "new": "  if (!row || row[5] !== FIGHT_STATE.taken) return noPrize();",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-claim-seat-unread",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (!seatedNear(a, row[6], row[7])) return tooFar();\n  const h = SHIP_CLASSES[row[1]].hull;",
+    "new": "  const h = SHIP_CLASSES[row[1]].hull;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-claim-number-reused",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "book.some((s) => s.u === a.u) || ",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-claim-deed-value",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "{ u: a.u, h, v: prizeDeedValue(h), c: 0 }",
+    "new": "{ u: a.u, h, v: 1_000_000, c: 0 }",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-haunt-unread",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (cls.legend) return hauntHolds(cls, x, y);",
+    "new": "  if (cls.legend) return true;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-paid-every-time",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (!legend || !legendRisen(cls, l)) return;",
+    "new": "  if (!legend) return;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-met-ended",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (cls.legend && !legendRisen(cls, l)) return noFight();\n",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-unpaid",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  addGold(entity, legend.purse);\n",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-no-piece",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (piece) addItem(entity.items, piece);\n",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-end-unkept",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  else l.push([at, today()]);\n",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-sunk-legend-unended",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (row[5] === FIGHT_STATE.sunk) legendEnded(entity, cls, l, roll);\n",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-claim-page-unsent",
+    "file": "src/scenes/naval/seaFightHeld.js",
+    "old": "      if (yardHeld() && Number.isSafeInteger(deed?.UID))",
+    "new": "      if (false)",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-ether-page-purse",
+    "file": "src/scenes/etherHost.js",
+    "old": "    if (yardHeld()) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-law-unbounded",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "whole(v[0], 0, 15) && whole(v[1], 0, 100_000_000)",
+    "new": "whole(v[0], 0, 99) && whole(v[1], 0, 100_000_000)",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-law-twice",
+    "file": "src/net/realm/saveOwners.js",
+    "old": " && new Set(v.l.map((/** @type {any[]} */ r) => r[0])).size === v.l.length",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-copy-drops-legends",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  ...(Array.isArray(v?.l) ? { l: v.l.filter((/** @type {unknown} */ r) => Array.isArray(r)).map((/** @type {any[]} */ r) => [...r]) } : {}),\n",
+    "new": "",
     "tests": [
       "test/server/seafight_played.test.js"
     ]

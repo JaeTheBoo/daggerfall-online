@@ -74,6 +74,13 @@ ship the judge counts. Struck by that count she is taken once by the home's act,
 seed into the pack, a lawful ship's goods marked as her owner's. Sunk by it, each of her casks is hauled once the same
 way. A ship of the sea fought from a ship the record does not hold counts nothing, and says so.
 
+A ship taken by that count and claimed joins the record's ships by the home's act, once, on her prize deed's value
+with no men aboard, so the yard buys her by the record. A legend is met only in her haunt in her band. Ended by the
+count, sunk or taken, she pays her purse and rolls her piece of the Tidemail on the home's seed into the pack, once
+until the aether raises her (`LEGEND_RISE_DAYS` on the judge's day). The page's own purse pays nothing of hers. A
+prize's coin the page claims is still refused under the stock's law `prizes`: what a fight proved is paid by these
+acts, not by a claim. Piracy at sea is not yet the law book's: the book keeps crimes in a town or a building.
+
 ## Rules
 
 - Make the naval experience rewarding and deep without overcomplicating it; replace observable ship names with a

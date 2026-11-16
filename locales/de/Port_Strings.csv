@@ -8230,6 +8230,8 @@ sea.fleet.sunk,"Die {ship} ist gesunken! {gold} Gold treiben aus ihrer Schatzkam
 sea.fleet.taken,"Die {ship} ist gekapert! {gold} Gold aus ihrer Schatzkammer."
 sea.job.kept,"Der Hafenmeister zahlt, wenn du den Hafen erreichst."
 sea.job.none,"Der Hafenmeister hat keine solche Fracht für dich."
+sea.legend.sunk,"{name} ist versenkt! {sea} wird davon erzählen."
+sea.legend.taken,"{name} ist gekapert! {sea} wird davon erzählen."
 sea.prize.haul,"Eure Mannschaft trägt die Beute in Euren Rucksack: {gold} Gold und {n} Dinge."
 sea.prize.none,"Das Reich hat keine solche Prise gesehen."
 sea.pvp.back,"{n, plural, one {# Stück} other {# Stücke}} aus deinem Laderaum, nie abgeholt von dem Kapitän, der dich geentert hat."

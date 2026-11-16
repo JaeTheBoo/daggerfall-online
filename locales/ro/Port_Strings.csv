@@ -8230,6 +8230,8 @@ sea.fleet.sunk,"{ship} s-a scufundat! {gold} monede de aur se ridică din camera
 sea.fleet.taken,"{ship} este capturată! {gold} monede de aur din camera tezaurului."
 sea.job.kept,"Căpitanul portului va plăti când ajungi în port."
 sea.job.none,"Căpitanul portului nu are o asemenea marfă pentru tine."
+sea.legend.sunk,"{name} a fost scufundat! {sea} va vorbi despre asta."
+sea.legend.taken,"{name} a fost capturat! {sea} va vorbi despre asta."
 sea.prize.haul,"Echipajul tău duce prada în rucsacul tău: {gold} aur și {n} lucruri."
 sea.prize.none,"Regatul nu a văzut o asemenea pradă."
 sea.pvp.back,"{n, plural, one {# piesă} few {# piese} other {# de piese}} din cala ta, neridicate niciodată de căpitanul care te-a abordat."
