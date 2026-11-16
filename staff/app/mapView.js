@@ -1,0 +1,366 @@
+// The world map: Tamriel drawn by code on the picture grid, the events as dots and the rooms as hotspots laid
+// over it, with zoom and pan. The land is redrawn only when the view moves; the dots keep their size on the
+// screen at every zoom, and dots that would sit on one another are gathered into one with a count.
+import d3 from './d3.js';
+import { h } from './dom.js';
+import { PICTURE, worldToPicture, bayRect, landRings, borderRuns, mapNames } from './worldFrame.js';
+import { loadBayLand, landPicture } from './bayLand.js';
+import { clusterPoints, fanOffsets, FAN_MOST, eventRadius, roomRadius, tickHeat, roomView, roomLate, hasPlace, eventCount, whoWords, fmtCount } from './model.js';
+import { kindColour, kindWords, kindGravity, KIND_ORDER } from './kinds.js';
+
+const ZOOM_MOST = 90;
+/** Dots nearer than this on the screen are gathered, and a gathering at one place opens as a ring from this zoom. */
+const GATHER_PX = 15;
+const FAN_FROM = 5;
+const LABELS_MOST = 28;
+const LAND_RGB = [35, 44, 54];
+const COAST_RGB = [61, 74, 88];
+
+/** A room's colour by its heat, calm to hot. */
+export const heatColour = (t) => d3.interpolateRgbBasis(['#3f7f96', '#e8c547', '#f0603a'])(Math.max(0, Math.min(1, t)));
+
+const ringPath = (ring) => `M${ring.map(([x, y]) => `${x},${y}`).join('L')}Z`;
+const runPath = (run) => `M${run.map(([x, y]) => `${x},${y}`).join('L')}`;
+
+/**
+ * @param {{ onPick: (pick: { type: 'event', e: any } | { type: 'room', room: any } | { type: 'cluster', items: any[] }) => void }} deps
+ */
+export function createMap({ onPick }) {
+  const tip = h('div', { class: 'tip', hidden: true });
+  const note = h('div', { class: 'mapnote' });
+  const tools = h('div', { class: 'maptools' });
+  const el = h('div', { class: 'map', tabindex: '0', role: 'group', 'aria-label': 'World map. Arrow keys move it. Plus and minus zoom.' }, tools, note, tip);
+  const svg = d3.select(el).insert('svg', ':first-child').attr('aria-hidden', 'true');
+  const world = svg.append('g');
+  const gNames = svg.append('g');
+  const gRooms = svg.append('g');
+  const gEvents = svg.append('g');
+  const gLabels = svg.append('g');
+  const gPick = svg.append('g');
+
+  // the land, in picture units: the provinces past the Bay, then the Bay's own ground over the hole they leave
+  const bay = bayRect();
+  for (const p of landRings()) for (const ring of p.rings) world.append('path').attr('class', 'land').attr('d', ringPath(ring));
+  for (const run of borderRuns()) world.append('path').attr('class', 'border').attr('d', runPath(run));
+  world.append('rect').attr('class', 'baysea').attr('x', bay.x0).attr('y', bay.y0).attr('width', bay.x1 - bay.x0).attr('height', bay.y1 - bay.y0);
+  const bayImage = world.append('image').attr('x', bay.x0).attr('y', bay.y0).attr('width', bay.x1 - bay.x0).attr('height', bay.y1 - bay.y0).attr('preserveAspectRatio', 'none');
+  world.append('rect').attr('class', 'bayframe').attr('x', bay.x0).attr('y', bay.y0).attr('width', bay.x1 - bay.x0).attr('height', bay.y1 - bay.y0);
+  const names = mapNames();
+  const provinces = landRings().map((p) => ({ name: p.name, at: p.label }));
+  let baySketch = false;
+  loadBayLand().then((land) => {
+    bayImage.attr('href', landPicture(land, LAND_RGB, COAST_RGB));
+    baySketch = !land.real;
+    say();
+  });
+
+  let W = 1;
+  let H = 1;
+  let s0 = 1;
+  let ox = 0;
+  let oy = 0;
+  let T = d3.zoomIdentity;
+  let events = [];
+  let rooms = [];
+  let layers = { events: true, rooms: true };
+  let picked = null;
+  let hint = '';
+  let hintTimer = 0;
+  let queued = 0;
+  let fitted = false;
+
+  const base = ([px, py]) => [px * s0 + ox, py * s0 + oy];
+  const screen = (pic) => T.apply(base(pic));
+  const say = () => {
+    note.textContent = hint || (baySketch ? 'The coast inside the Bay is a sketch. Open the game once in this browser to draw the real one.' : '');
+  };
+  const hintFor = (words) => {
+    hint = words;
+    say();
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => {
+      hint = '';
+      say();
+    }, 2600);
+  };
+
+  const zoom = d3
+    .zoom()
+    .scaleExtent([1, ZOOM_MOST])
+    .filter((ev) => {
+      if (ev.type === 'wheel') {
+        if (ev.ctrlKey || ev.metaKey) return true;
+        hintFor('Hold Ctrl and scroll to zoom the map.');
+        return false;
+      }
+      if (ev.type.startsWith('touch')) {
+        if (ev.touches.length > 1) return true;
+        if (ev.type === 'touchmove') hintFor('Use two fingers to move the map.');
+        return false;
+      }
+      return !ev.button;
+    })
+    .on('zoom', (ev) => {
+      T = ev.transform;
+      later();
+    });
+  svg.call(zoom).on('dblclick.zoom', null);
+  svg.on('dblclick', (ev) => {
+    const [x, y] = d3.pointer(ev, svg.node());
+    svg.transition().duration(160).call(zoom.scaleBy, 2, [x, y]);
+  });
+
+  function tipShow(ev, strong, rest) {
+    const [x, y] = d3.pointer(ev, el);
+    tip.replaceChildren(h('b', { text: strong }), rest ? ` ${rest}` : '');
+    tip.hidden = false;
+    tip.style.left = `${Math.min(Math.max(4, x + 12), Math.max(4, W - 240))}px`;
+    tip.style.top = `${Math.max(4, y - 30)}px`;
+  }
+  const tipHide = () => {
+    tip.hidden = true;
+  };
+
+  const eventTip = (e) => [`${kindWords(e.k)}: ${e.w}`, `${whoWords(e)}${eventCount(e) > 1 ? `, ${fmtCount(eventCount(e))} alike` : ''}`];
+  function clusterTip(c) {
+    const parts = KIND_ORDER.filter((k) => c.kinds[k]).map((k) => `${fmtCount(c.kinds[k])} ${kindWords(k).toLowerCase()}`);
+    return [`${c.items.length} events`, parts.join(', ')];
+  }
+
+  function drawOne(g, e, dx = 0, dy = 0) {
+    const r = eventRadius(e.sev ?? kindGravity(e.k), eventCount(e));
+    const dot = g.append('g').attr('class', 'dot').attr('transform', `translate(${dx},${dy})`);
+    if ((e.sev ?? kindGravity(e.k)) >= 3) dot.append('circle').attr('class', 'ring').attr('r', r + 3).attr('stroke', kindColour(e.k));
+    dot.append('circle').attr('class', 'core').attr('r', r).attr('fill', kindColour(e.k));
+    dot
+      .on('click', (ev) => {
+        ev.stopPropagation();
+        onPick({ type: 'event', e });
+      })
+      .on('pointermove', (ev) => tipShow(ev, ...eventTip(e)))
+      .on('pointerleave', tipHide);
+  }
+
+  function drawGathered(g, c) {
+    const R = Math.min(22, 8 + 2.2 * Math.log2(c.items.length));
+    const dot = g.append('g').attr('class', 'dot');
+    const arcs = d3
+      .pie()
+      .sort(null)
+      .value((d) => d[1])(KIND_ORDER.filter((k) => c.kinds[k]).map((k) => [k, c.kinds[k]]));
+    const arc = d3.arc().innerRadius(R - 4).outerRadius(R);
+    for (const a of arcs) dot.append('path').attr('d', arc(a)).attr('fill', kindColour(a.data[0]));
+    dot.append('circle').attr('class', 'hub').attr('r', R - 4);
+    dot.append('text').attr('class', 'count').text(c.items.length > 999 ? '999+' : c.items.length);
+    dot
+      .on('click', (ev) => {
+        ev.stopPropagation();
+        if (c.same || T.k >= ZOOM_MOST * 0.8) onPick({ type: 'cluster', items: c.items });
+        else zoomTo(c.items.map((e) => base(worldToPicture(e.x, e.y))));
+      })
+      .on('pointermove', (ev) => tipShow(ev, ...clusterTip(c)))
+      .on('pointerleave', tipHide);
+    return R;
+  }
+
+  function drawEvents() {
+    gEvents.selectAll('*').remove();
+    gLabels.selectAll('*').remove();
+    if (!layers.events) return;
+    const points = [];
+    for (const e of events) {
+      const [sx, sy] = screen(e.pic);
+      if (sx < -24 || sy < -24 || sx > W + 24 || sy > H + 24) continue;
+      points.push({ sx, sy, e });
+    }
+    const clusters = clusterPoints(points, GATHER_PX);
+    const taken = [];
+    let labels = 0;
+    // drawn gravest last so they lie on top; labelled gravest first so they win the room
+    for (const c of [...clusters].reverse()) {
+      const g = gEvents.append('g').attr('transform', `translate(${c.sx},${c.sy})`);
+      if (c.items.length === 1) {
+        drawOne(g, c.items[0]);
+        c.r = eventRadius(c.sev, c.n);
+      } else if (c.same && c.items.length <= FAN_MOST && T.k >= FAN_FROM) {
+        const at = fanOffsets(c.items.length);
+        at.forEach(([dx, dy]) => g.append('line').attr('class', 'fanline').attr('x2', dx).attr('y2', dy));
+        c.items.forEach((e, i) => drawOne(g, e, at[i][0], at[i][1]));
+        c.r = 0;
+      } else {
+        c.r = drawGathered(g, c);
+      }
+    }
+    for (const c of clusters) {
+      if (labels >= LABELS_MOST || !c.r || c.sev < 2) continue;
+      const words = c.items.length === 1 ? c.items[0].w : `${c.items[0].w} +${c.items.length - 1}`;
+      const box = { x0: c.sx + c.r + 3, y0: c.sy - 7, x1: c.sx + c.r + 5 + words.length * 6.2, y1: c.sy + 7 };
+      if (box.x1 > W || taken.some((t) => box.x0 < t.x1 && box.x1 > t.x0 && box.y0 < t.y1 && box.y1 > t.y0)) continue;
+      taken.push(box);
+      labels += 1;
+      gLabels.append('text').attr('x', box.x0).attr('y', c.sy).attr('dominant-baseline', 'central').attr('fill', kindColour(c.kind)).attr('font-size', 10.5).attr('paint-order', 'stroke').attr('stroke', '#0b0e12').attr('stroke-width', 3).text(words);
+    }
+  }
+
+  function drawRooms() {
+    const shown = layers.rooms ? rooms : [];
+    const sel = gRooms
+      .selectAll('g')
+      .data(shown, (d) => d.r)
+      .join((enter) => {
+        const g = enter.append('g');
+        g.append('circle').attr('class', 'room');
+        g.append('text').attr('class', 'roomseats');
+        g.on('click', (ev, d) => {
+          ev.stopPropagation();
+          onPick({ type: 'room', room: d });
+        })
+          .on('pointermove', (ev, d) => tipShow(ev, d.r, `${fmtCount(d.seats)} players, mean step ${fmtCount(d.mean)} ms`))
+          .on('pointerleave', tipHide);
+        return g;
+      });
+    sel.attr('transform', (d) => `translate(${screen(d.pic).join(',')})`);
+    sel
+      .select('circle')
+      .attr('r', (d) => roomRadius(d.seats))
+      .attr('fill', (d) => heatColour(tickHeat(d.mean)))
+      .attr('stroke', (d) => heatColour(tickHeat(d.mean)))
+      .classed('hot', roomLate);
+    sel.select('text').text((d) => (roomRadius(d.seats) >= 11 ? Math.round(d.seats) : ''));
+  }
+
+  function drawNames() {
+    gNames.selectAll('*').remove();
+    for (const p of provinces) {
+      const [x, y] = screen(p.at);
+      gNames.append('text').attr('class', 'province').attr('x', x).attr('y', y).text(p.name);
+    }
+    for (const s of names.seas) {
+      const [x, y] = screen(s.at);
+      gNames.append('text').attr('class', 'seaname').attr('x', x).attr('y', y).text(s.name);
+    }
+    for (const c of names.cities) {
+      if (!(c.capital ? T.k >= 1.4 : T.k >= 3.2)) continue;
+      const [x, y] = screen(c.at);
+      if (x < -40 || y < -10 || x > W + 10 || y > H + 10) continue;
+      gNames.append('circle').attr('class', 'citydot').attr('cx', x).attr('cy', y).attr('r', c.capital ? 2.2 : 1.6);
+      gNames.append('text').attr('class', 'city').attr('x', x + 5).attr('y', y + 3.5).text(c.name);
+    }
+    const [bx, by] = screen([bay.x0, bay.y0]);
+    if ((bay.x1 - bay.x0) * s0 * T.k > 110) gNames.append('text').attr('class', 'bayname').attr('x', bx + 5).attr('y', by + 14).text('Iliac Bay');
+  }
+
+  function drawPicked() {
+    gPick.selectAll('*').remove();
+    const at = picked?.type === 'event' ? picked.e : picked?.type === 'room' ? picked.room : null;
+    if (!at || !hasPlace(at)) return;
+    const [x, y] = screen(worldToPicture(at.x, at.y));
+    const r = picked.type === 'room' ? roomRadius(at.seats) + 3 : eventRadius(at.sev ?? kindGravity(at.k), eventCount(at)) + 5;
+    gPick.append('circle').attr('class', 'picked').attr('cx', x).attr('cy', y).attr('r', r);
+  }
+
+  function draw() {
+    queued = 0;
+    world.attr('transform', `translate(${T.x},${T.y}) scale(${T.k}) translate(${ox},${oy}) scale(${s0})`);
+    drawNames();
+    drawRooms();
+    drawEvents();
+    drawPicked();
+  }
+  function later() {
+    if (!queued) queued = requestAnimationFrame(draw);
+  }
+
+  /** Move the view so these base points fill it, never past the zoom's bound. */
+  function zoomTo(pts, { most = ZOOM_MOST, quick = false } = {}) {
+    if (!pts.length) return;
+    const x0 = Math.min(...pts.map((p) => p[0]));
+    const x1 = Math.max(...pts.map((p) => p[0]));
+    const y0 = Math.min(...pts.map((p) => p[1]));
+    const y1 = Math.max(...pts.map((p) => p[1]));
+    const k = Math.max(1, Math.min(most, 0.8 / Math.max((x1 - x0) / W, (y1 - y0) / H, 1e-6)));
+    const to = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+    if (quick) svg.call(zoom.transform, to);
+    else svg.transition().duration(180).call(zoom.transform, to);
+  }
+
+  function fit(what, quick = false) {
+    const placed = [...events, ...rooms].map((d) => base(d.pic));
+    if (what === 'data' && placed.length) zoomTo(placed, { most: 24, quick });
+    else if (what === 'all') zoomTo([base([0, 0]), base([PICTURE.w, PICTURE.h])], { quick });
+    else zoomTo([base([bay.x0, bay.y0]), base([bay.x1, bay.y1])], { quick });
+  }
+
+  function resize() {
+    const w = el.clientWidth;
+    const hgt = el.clientHeight;
+    if (!w || !hgt || (w === W && hgt === H)) return;
+    W = w;
+    H = hgt;
+    s0 = Math.min(W / PICTURE.w, H / PICTURE.h);
+    ox = (W - PICTURE.w * s0) / 2;
+    oy = (H - PICTURE.h * s0) / 2;
+    svg.attr('viewBox', `0 0 ${W} ${H}`);
+    zoom.extent([[0, 0], [W, H]]).translateExtent([[0, 0], [W, H]]);
+    firstFit();
+    later();
+  }
+  /** The first view: what there is to see, once the map has a size and something to show. */
+  function firstFit() {
+    if (fitted || W <= 1 || !(events.length + rooms.length)) return;
+    fitted = true;
+    fit('data', true);
+  }
+
+  const button = (words, label, act) => h('button', { class: 'btn', type: 'button', title: label, 'aria-label': label, onclick: act }, words);
+  tools.append(
+    button('Fit', 'Fit the map to what is shown', () => fit('data')),
+    button('Bay', 'Show the Iliac Bay', () => fit('bay')),
+    button('Tamriel', 'Show all Tamriel', () => fit('all')),
+    button('+', 'Zoom in', () => svg.transition().duration(140).call(zoom.scaleBy, 1.6)),
+    button('−', 'Zoom out', () => svg.transition().duration(140).call(zoom.scaleBy, 1 / 1.6)),
+  );
+  el.addEventListener('keydown', (ev) => {
+    if (ev.target !== el) return;
+    const step = 60;
+    const moves = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] };
+    if (moves[ev.key]) svg.call(zoom.translateBy, moves[ev.key][0] / T.k, moves[ev.key][1] / T.k);
+    else if (ev.key === '+' || ev.key === '=') svg.call(zoom.scaleBy, 1.5);
+    else if (ev.key === '-') svg.call(zoom.scaleBy, 1 / 1.5);
+    else return;
+    ev.preventDefault();
+  });
+  new ResizeObserver(resize).observe(el);
+
+  return {
+    el,
+    /** The events and rooms to draw: those with no pixel are the lists' to show, not the map's. */
+    setData(next) {
+      events = next.events.filter(hasPlace).map((e) => ({ ...e, pic: worldToPicture(e.x, e.y) }));
+      rooms = next.rooms
+        .filter(hasPlace)
+        .map((r) => ({ ...roomView(r), pic: worldToPicture(r.x, r.y) }))
+        .sort((a, b) => b.seats - a.seats);
+      resize();
+      firstFit();
+      later();
+    },
+    setLayers(next) {
+      layers = { ...layers, ...next };
+      later();
+    },
+    setPicked(pick) {
+      picked = pick;
+      later();
+    },
+    /** Bring a pixel of the world into view, near enough to tell it from its neighbours. */
+    focusOn(x, y) {
+      const p = base(worldToPicture(x, y));
+      const [sx, sy] = T.apply(p);
+      const inView = sx > 30 && sy > 30 && sx < W - 30 && sy < H - 30;
+      if (inView && T.k >= 4) return;
+      const k = Math.max(T.k, 8);
+      svg.transition().duration(180).call(zoom.transform, d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-p[0], -p[1]));
+    },
+  };
+}
