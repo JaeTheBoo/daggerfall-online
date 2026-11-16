@@ -140,6 +140,13 @@ Iron Atronach's career made a boss. No encounter table names it: staff bring it 
 pace, the saddle drawn by `src/scenes/staffDragonHost.js`, and cannons that take `DRAGON_BOLT_DAMAGE` off the first
 monster they meet - never a player, party mate or court boss. `/dragon blue` and `/dragon brass` pick the look.
 
+**The rider's fists** (`src/player/dragonFists.js`). In first person each free hand closes round its saddle post just
+under the crystal knob, and pushes in while the cannons fire. The fists are the forge's (`tools/sprite-forge/fpreins.py
+--dragon`, `public/art/ride/DRAGONFIST_*.png`) in the gauntlets worn and their dye, as the reins' fists are. The left is
+drawn as a right hand turned back about the screen's middle. A hand holding something else lets its post go. The mount's
+rig wires them (`src/player/mountRig.js`), and the saddle draws them over itself (`src/player/dragonSaddle.js`), so an
+Admin's ride and a tamed dragon's show the same fists.
+
 ## Rules
 
 - Online the relay runs the fight and signs each kill; the account service rolls the tame (the owner). Offline only a
@@ -173,15 +180,18 @@ Daggerfall has no other players, no world boss and no flying mount; none of this
 - `server/src/dragonFights.js` - the relay's half: the tell, the budget, the fight, the receipts
 - `server-account/src/dragons.js` - claim, hoard, tame
 - `src/systems/staffDragon.js`, `src/scenes/staffDragonHost.js` - the Admin's ride
+- `src/player/dragonSaddle.js`, `src/player/dragonFists.js` - the saddle over the view and the rider's fists on its posts
 - `test/net/dragon/` - law, relay, client, claims, service, mount, keep, care, Aetherbright, hidden omens, audits
 - `test/net/dragon/dragoncell.test.js`, `dragonbudget.test.js`, `dragoneach.test.js` - the cell's tell, the budget, a
   kill a dragon
 - `test/net/dragonride_wire.test.js` - the ride's relay gate and pose law
 - `test/systems/toyboxdragon_local.test.js`, `test/server/dragon_called_relay.test.js` - a called dragon, offline and online
 - `test/systems/travel/dragon6_flight.test.js` - the flown journey
+- `test/player/dragonfists.test.js` - the fists' files, box, draw and wiring
 
 ## Open
 
+- The dragon in third person: its rider is drawn on the dragon's 3D model, which the owner has not supplied yet.
 - Under the Overworld a peer's ridden dragon is grown with the traveller and a waiting tamed dragon is not.
 
 - Guest accounts cost nothing to make, and the cell budget is an account's, so many guests can still sweep the cells;

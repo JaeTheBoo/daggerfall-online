@@ -10,6 +10,7 @@ import { aetherbrightUrl } from '../characters/dwarvenDragonShiny.js';
 import { loadLogo } from '../ui/titleScreen.js';
 import { uiCanvas, onUiScreen } from '../ui/uiScreen.js';
 import { horseOffsetHeight } from '../ui/hud/hudLarge.js';
+import { drawDragonFists } from './dragonFists.js';
 
 /** DRAGON-POV (2026-10-30): the host's word that something stands over the view the
  *  saddle would be painted on - a chat, a friends panel, the F-menu (the surfaces that free the pointer without pausing the
@@ -68,11 +69,11 @@ export function createDragonSaddle({ renderer, load = loadLogo, look = () => 0, 
       const a = art[firing ? 1 : 0];
       const w = ui.width,
         h = (a.height * w) / a.width;
-      onUiScreen(renderer, ui, () =>
-        renderer.drawScreenQuad(a.tex, { x: 0, y: ui.height - h - horseOffsetHeight(), w, h }, undefined, undefined, {
-          blend: true,
-        }),
-      );
+      const at = { x: 0, y: ui.height - h - horseOffsetHeight(), w, h };
+      onUiScreen(renderer, ui, () => {
+        renderer.drawScreenQuad(a.tex, at, undefined, undefined, { blend: true });
+        drawDragonFists(at, a, firing); // the rider's fists on its posts (player/dragonFists.js)
+      });
     },
   };
 }

@@ -28,7 +28,7 @@ import { climbForgeFiles, climbSetFiles } from '../../src/combat/climbForge.js';
 import { toolForgeFiles, toolTableFiles } from '../../src/combat/toolForge.js';   // the life skills' tools' forged frames' rows
 import { castForgeFiles, castSetFiles } from '../../src/combat/castForge.js';   // the casting hands' forged frames' rows
 import { runForgeFiles, RUN_SETS } from '../../src/combat/runForge.js';   // the running arms' forged frames' rows
-import { rideFrameFiles, rideCoatFiles, rideLookFiles, rideHandsFiles, cartFrameFiles, BENCH_KINDS, benchFrameFiles, benchCoatFiles, benchLineFiles, TOUCH_SHOTS, touchFrameFile, touchCoatFile, touchFiles } from '../../src/systems/horse/rideForge.js';   // the ride's forged frames' rows
+import { rideFrameFiles, rideCoatFiles, rideLookFiles, rideHandsFiles, dragonFistFiles, cartFrameFiles, BENCH_KINDS, benchFrameFiles, benchCoatFiles, benchLineFiles, TOUCH_SHOTS, touchFrameFile, touchCoatFile, touchFiles } from '../../src/systems/horse/rideForge.js';   // the ride's forged frames' rows
 import { SADDLE_PICTURES } from '../../src/systems/staffDragon.js';   // DRAGON-RIDE: its saddle's two
 import { SKYRIM_FLORA_PATHS } from '../../src/world/tamriel/skyrimFlora.js';   // Skyrim's plant PNGs
 
@@ -98,6 +98,8 @@ const PUBLIC_ALLOWLIST = new Map([
   ...[...rideFrameFiles(), ...rideCoatFiles()].map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpride.py) from the Courser (src/assets/horse), seen from its rider\'s eye; no ARENA2 pixel in it']),
   ...rideLookFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpride.py --looks): a shop mount look\'s own pieces (tools/sprite-forge/barding.py), built from numbers over the Courser, the horse held out; no ARENA2 pixel in it']),
   ...rideHandsFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpreins.py) from the fists\' own arm in every armour set, holding a rein to the Courser\'s bit; no ARENA2 pixel in it']),
+  // The rider's fists on the Dwarven Dragon's saddle posts (src/player/dragonFists.js)
+  ...dragonFistFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpreins.py --dragon) from the fists\' own arm in every armour set, closed round the saddle\'s posts; no ARENA2 pixel in it']),
   ...cartFrameFiles().map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpride.py --cart) from the Courser in its driving harness (tack.py), seen from its rider\'s eye; no ARENA2 pixel in it']),
   // The bench wagons' pair from the driver's bench (src/systems/horse/benchView.js): Daggerfall has no bench wagon
   ...BENCH_KINDS.flatMap((k) => [...benchFrameFiles(k), ...benchCoatFiles(k)]).map((f) => [`public/${f}`, 'OURS - rendered by the first-person forge (tools/sprite-forge/fpbench.py) from the Courser twice in a pole team\'s harness (tack.py), with the pole and traces of the game\'s own wagons, seen from the driver\'s bench; no ARENA2 pixel in it']),

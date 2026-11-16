@@ -21,7 +21,7 @@ import { horseTexelMap } from '../../../src/world/horseModel.js';
 import { HORSE_TEXTURE, CART_TEXTURE, SCALE_FACTOR_X, loadRidingArt, ridingRect } from '../../../src/systems/riding.js';
 import { TRANSPORT_MODES } from '../../../src/systems/transport.js';
 import { horseLookCode, horseLookOfCode } from '../../../src/systems/horse/horseCoats.js';
-import { RIDE_UPLOAD, RIDE_HANDS_CANVAS, evictRideArt } from '../../../src/systems/horse/rideForge.js';
+import { RIDE_UPLOAD, RIDE_HANDS_CANVAS, evictRideArt, dragonFistFiles } from '../../../src/systems/horse/rideForge.js';
 import { loadRideHandsArt } from '../../../src/systems/horse/rideHands.js';
 import { Renderer, uploadTextureKey } from '../../../src/render/renderer.js';
 
@@ -70,7 +70,7 @@ test('RIDE-FORGE the catalogue: each gait\'s stride, turned either way, and the 
   assert.equal(rideFrameFile('gallop-3_tL'), `${RIDE_FORGE_DIR}RIDE_gallop-3_tL.png`);
   assert.equal(rideCoatFile('earR-1'), `${RIDE_FORGE_DIR}RIDE_earR-1_uv.png`);
   assert.deepEqual(rideCoatFiles(), rideFrameFiles().map((f) => f.replace('.png', '_uv.png')), 'a coat map a frame, in its order');
-  assert.deepEqual(rideForgeFiles(), [...rideFrameFiles(), ...rideCoatFiles(), ...rideLookFiles(), ...rideHandsFiles(), ...cartFrameFiles(), ...benchFiles(), ...touchFiles()], 'the mount looks\' pieces, and the hands on the reins, the cart, the bench, and the touch');
+  assert.deepEqual(rideForgeFiles(), [...rideFrameFiles(), ...rideCoatFiles(), ...rideLookFiles(), ...rideHandsFiles(), ...cartFrameFiles(), ...benchFiles(), ...touchFiles(), ...dragonFistFiles()], 'the mount looks\' pieces, and the hands on the reins, the cart, the bench, the dragon\'s fists, and the touch');
   assert.deepEqual(readdirSync(new URL(`public/${RIDE_FORGE_DIR}`, root)).sort(), rideForgeFiles().map((f) => f.slice(RIDE_FORGE_DIR.length)).sort());
 });
 

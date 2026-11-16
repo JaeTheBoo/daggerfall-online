@@ -100,6 +100,17 @@ export const rideHandsFiles = () => [...reinFiles(), ...[null, ...RUN_SETS].flat
 /** The hands' one canvas: centred on the screen's middle, from the highest row a fist or a rein reaches to the screen's
  *  foot (fpreins.py), so a right hand's frame turned back over the same box is the left's. */
 export const RIDE_HANDS_CANVAS = Object.freeze({ width: 390, height: 65 });
+/** The rider's fists on the Dwarven Dragon's saddle posts (fpreins.py --dragon): at rest, and pushed in on the volley. */
+export const DRAGON_FIST_POSES = Object.freeze(['rest', 'fire']);
+/** A dragon fist pose of `side`'s hand, as served: `set` an armour set's gauntlets (`_Iron`), none the leather glove's. */
+export const dragonFistFile = (pose, side, set = null) =>
+  `${RIDE_FORGE_DIR}DRAGONFIST_${pose}_${side}${set ? `_${set}` : ''}.png`;
+/** Every dragon fist: the leather glove's, then each set's the running hands wear, each pose of each hand. */
+export const dragonFistFiles = () =>
+  [null, ...RUN_SETS].flatMap((set) => RIDE_SIDES.flatMap((side) => DRAGON_FIST_POSES.map((pose) => dragonFistFile(pose, side, set))));
+/** The dragon fists' one canvas (fpreins.py `dragon_out`) in the ride eye's texels, 400 across the screen and 200 down:
+ *  its size, and its left texel and top row. Centred on the screen's middle, so a right fist turned back is the left. */
+export const DRAGON_FISTS_CANVAS = Object.freeze({ width: 222, height: 33, x: 89, y: 167 });
 /** The bench wagons' kinds the bench is forged for (fpbench.py `KINDS`; systems/wagon/wagonKinds.js). */
 export const BENCH_KINDS = Object.freeze(['openWagon', 'caravan']);
 /** The one canvas every frame of both bench pairs is cut on (fpbench.py `CANVAS`): the screen's width, from the highest
@@ -166,6 +177,7 @@ export const rideForgeFiles = () => [
   ...cartFrameFiles(),
   ...benchFiles(),
   ...touchFiles(),
+  ...dragonFistFiles(),
 ];
 
 /** How far each gait's frames are eased toward one height: a frame sunk this share of the rows its ears stand above the

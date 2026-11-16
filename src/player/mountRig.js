@@ -33,6 +33,7 @@
 import { TRANSPORT_MODES, isRiding, isHorseRide, hasHorse, hasCart, hasDragon } from '../systems/transport.js';
 import { dragonMountOf, dragonLookOfItem } from '../systems/dragon/dragonMount.js';   // DRAGON7: the ridden dragon's look, for its saddle's colours
 import { createDragonSaddle } from './dragonSaddle.js';   // DRAGON5: the tamed dragon's saddle over the view
+import { wireDragonFists } from './dragonFists.js';   // the rider's fists on the dragon's posts, in the gauntlets worn
 import { onDragonFlight, setDragonMounter } from './dragonRide.js';   // AUDIT DRAGON: its takeoff and its landing heard; DRAGON5b: the keep's way onto it
 import { dragonKeepDoor } from '../systems/dragon/dragonKeep.js';   // DRAGON5b: the tamed dragon where it waits
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
@@ -233,6 +234,7 @@ export function createMountRig({
     return viewDrew;
   }
   const saddle = createDragonSaddle({ renderer, look: () => dragonLookOfItem(dragonMountOf(playerEntity?.items ?? [])) });   // DRAGON5: a dragon's rider sees its saddle, never a horse's neck; DRAGON7: in its look's colours
+  wireDragonFists({ renderer, palette, armour: armourNow });   // over every dragon's saddle, an Admin's ride's too
   // AUDIT DRAGON: its takeoff is the dragon's own roar (a Dragonling's bark an octave down, scenes/dragonHost.js's voice),
   // its landing the body's thud pitched down - on the mount's volume
   onDragonFlight((what) => audio.playOneShot(what === 'took-off' ? ENEMY_BASICS[DRAGONLING]?.barkSound ?? SOUND.BodyFall : SOUND.BodyFall, RIDING_VOLUME_SCALE * horseVolume(), what === 'took-off' ? 0.5 : 0.6));
