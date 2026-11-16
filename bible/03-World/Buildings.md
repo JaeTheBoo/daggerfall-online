@@ -28,7 +28,8 @@ A square is a covered way where the first faces over it look down, a walker's he
 is thicker than an eave. It stays open under its ceiling even where the inside test calls it solid: a town gate's
 passage is open at both ends. Covered squares whose lows climb no more than 0.45 m a square are one way, standing from
 its lowest: a tower's crown over its corbel. A covered strip one square wide is a roof's lip and is left to the roof,
-unless it runs beside a wider covered way (a parapet over a gate's mouth).
+unless it runs beside a wider covered way (a parapet over a gate's mouth, a crown's rim over its corbel). A covered
+way's rectangles each keep to a 0.4 m step of its underside, so a crown's corbel steps out from its tower.
 
 The plan reads from the ground only: a way through a tower at its wall walk stands solid. A solid square under a slab
 no thicker than an eave (a roof's overhang), or under a deeper roof with a walker's height of air beneath it, stands
@@ -56,9 +57,12 @@ never a face of it. Everything built on them is Daggerfall Online's own.
 
 ## How a building is built
 
-- Each rectangle is a mass from the ground, or from a covered way's low, to its eaves. Only the sides that stand in the
-  open are walled, so a taller wing's wall rises over a lower wing's roof. A side under a covered mass beside it that
-  starts above its top (a tower's crown) rises to meet that mass's underside.
+- Each rectangle is a mass from the ground, or from its covered way's step of the underside, to its eaves. Only the
+  sides that stand in the open are walled, so a taller wing's wall rises over a lower wing's roof. A side under a
+  covered mass beside it that starts above its top (a tower's crown) rises to meet that mass's underside.
+- A flat wing's edge that steps a square at a time runs on the diagonal, as the classic's does: each open square in
+  such a staircase, between two squares of the wing, is filled half, a wall on its diagonal. An octagonal crown and a
+  round tower stand so; a lone notch (an L's inner corner) and one beside a door stay square.
 - Each vault is a mass from its ceiling up to the roof over it: its ceiling and each step down to a lower ceiling
   beside it in the picture the classic's underside wore, and walled to the roof in the building's wall where it
   meets open air. So a vault opens over its floor as the classic's arch does.

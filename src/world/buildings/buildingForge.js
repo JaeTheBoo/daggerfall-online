@@ -77,11 +77,12 @@ function planOf(measure) {
   const mass = new Array(columns * rows).fill(null);
   const masses = [];
   measure.plan.forEach((wing, index) => {
-    const base = wing.low ?? measure.min[1];
     const own = new Map(wing.rectWalls ?? []);
     wing.rects.forEach((rect, k) => {
       const [column0, row0, column1, row1, stepTop] = rect;
       const top = stepTop ?? wing.eaves;
+      // a covered way's rectangle stands from its own step of the underside (a crown over its corbel)
+      const base = wing.lows?.[k] ?? wing.low ?? measure.min[1];
       const block = {
         wing,
         index,
@@ -437,8 +438,10 @@ export function buildingModel(id, { doors = true } = {}) {
       );
     if (roofed) continue;
     if (!pitched) {
+      const topLook = wing.top !== undefined ? measure.roofs[wing.top] : wing.steps || wing.platform ? trim : roof;
+      if (!wing.steps) block.flat = { wall: wingWall, top: topLook, under: trim };
       parts.box(
-        wing.top !== undefined ? measure.roofs[wing.top] : wing.steps || wing.platform ? trim : roof,
+        topLook,
         [block.x0, block.x1],
         [block.top - 0.001, block.top],
         [block.z0, block.z1],
@@ -498,6 +501,7 @@ export function buildingModel(id, { doors = true } = {}) {
           normal,
         );
   }
+  chamfers(parts, measure, { at, xAt, zAt, fit });
   vaults(parts, measure, pieces, { at, xAt, zAt, wall, fit });
   for (const piece of pieces) {
     buildRoofPiece(parts, piece, under, pieces);
@@ -530,6 +534,67 @@ export function buildingModel(id, { doors = true } = {}) {
  *  into no interior - or null for a model it did not build. @param {any} model */
 export function withoutDoors(model) {
   return BUILT.has(model) ? buildingModel(BUILT.get(model), { doors: false }) : null;
+}
+
+/** A flat wing's edge that steps a square at a time on the plan's grid runs as the classic's does, on the diagonal:
+ *  each open square in such a staircase, between two squares of one wing alike in base and top and beside another
+ *  such square along the stair, is filled half, a wall on its diagonal (an octagonal crown's, a round tower's). A
+ *  lone notch (an L's inner corner) and one beside a door stay square. */
+function chamfers(add, measure, { at, xAt, zAt, fit }) {
+  const [columns, rows] = measure.grid;
+  const alike = (/** @type {any} */ one, /** @type {any} */ other) =>
+    one?.flat &&
+    other?.flat &&
+    one.wing === other.wing &&
+    Math.abs(one.base - other.base) < 0.01 &&
+    Math.abs(one.top - other.top) < 0.01;
+  const notch = (/** @type {number} */ column, /** @type {number} */ row, /** @type {number[]} */ [dx, dz]) =>
+    column >= 0 &&
+    row >= 0 &&
+    column < columns &&
+    row < rows &&
+    !at(column, row) &&
+    alike(at(column + dx, row), at(column, row + dz));
+  const nearDoor = (/** @type {number} */ x, /** @type {number} */ z) =>
+    (measure.doors ?? []).some(
+      (/** @type {any} */ door) => Math.hypot((door.a[0] + door.c[0]) / 2 - x, (door.a[2] + door.c[2]) / 2 - z) < 2,
+    );
+  for (let row = 0; row < rows; row++)
+    for (let column = 0; column < columns; column++)
+      for (const way of [
+        [1, 1],
+        [1, -1],
+        [-1, 1],
+        [-1, -1],
+      ]) {
+        const [dx, dz] = way;
+        if (!notch(column, row, way)) continue;
+        if (!notch(column + dx, row - dz, way) && !notch(column - dx, row + dz, way)) continue;
+        const block = at(column + dx, row);
+        const [x0, x1, z0, z1] = [xAt(column), xAt(column + 1), zAt(row), zAt(row + 1)];
+        const [cornerX, cornerZ] = [dx > 0 ? x1 : x0, dz > 0 ? z1 : z0],
+          [otherX, otherZ] = [dx > 0 ? x0 : x1, dz > 0 ? z0 : z1];
+        if (nearDoor((x0 + x1) / 2, (z0 + z1) / 2)) continue;
+        const [low, high] = [block.base, block.top];
+        const out = [-dx / Math.SQRT2, 0, -dz / Math.SQRT2];
+        add.quad(
+          block.flat.wall,
+          [
+            [cornerX, low, otherZ],
+            [otherX, low, cornerZ],
+            [otherX, high, cornerZ],
+            [cornerX, high, otherZ],
+          ],
+          out,
+        );
+        const half = (/** @type {number} */ y) => [
+          [cornerX, y, cornerZ],
+          [cornerX, y, otherZ],
+          [otherX, y, cornerZ],
+        ];
+        add.tri(block.flat.top, half(high), [0, 1, 0]);
+        if (low > fit.y0 + 0.01) add.tri(block.flat.under, half(low), [0, -1, 0]);
+      }
 }
 
 /** The measure's vaults: each rectangle a mass from its ceiling up to the roof over it, its ceiling and the steps

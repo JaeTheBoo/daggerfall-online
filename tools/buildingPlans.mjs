@@ -37,6 +37,8 @@ const RECT_WALL = [4, 0.6];
 const STOREY_M = 2.5;
 /** An underside this much (m) or more under the top over it is a vault's ceiling, deeper than a roof's slab. */
 const VAULT_M = 0.5;
+/** A covered way's rectangles each keep to a step this high (m) of its underside. */
+const LOW_STEP_M = 0.4;
 /** A vault's ceiling stepping no more than this (m) from square to square is one rectangle's. */
 const VAULT_STEP_M = 0.2;
 const toMm = (value) => Math.round(value * 1000) / 1000 || 0;
@@ -293,7 +295,9 @@ export function measureBuilding(arch, sizeOf, id) {
         SIDES.some(([stepColumn, stepRow]) => {
           const next = at(cell.column + stepColumn, cell.row + stepRow);
           return (
-            next?.kind === 2 && wingOf[next.row * columns + next.column] !== id2 && Math.abs(next.low - cell.low) <= 0.3
+            next?.kind === 2 &&
+            wingOf[next.row * columns + next.column] !== id2 &&
+            Math.abs(next.low - cell.low) <= 0.45
           );
         }),
       );
@@ -310,7 +314,8 @@ export function measureBuilding(arch, sizeOf, id) {
   const notWall = (key) => isGlass(key) || subMeshDoorType(...key.split('.').map(Number)) !== DOOR_TYPE.NONE;
   const wallWorn = wingWalls(faces, wingAt, notWall);
   const plan = wings.map((members, wing) => {
-    const rects = [];
+    const rects = [],
+      lows = [];
     const taken = new Set();
     const tops = members.map((cell) => cell.top);
     // A wing that climbs from near the ground, or climbs by level treads, is a flight of steps: its rectangles keep
@@ -319,7 +324,15 @@ export function measureBuilding(arch, sizeOf, id) {
     const climb = Math.max(...tops) - Math.min(...tops);
     const fromGround = Math.min(...tops) - min[1] < 1.2 && climb > 1;
     const steps = members[0].kind !== 2 && (fromGround || (treads && climb > PITCHED_M));
-    const tread = (cell) => (steps ? Math.round((cell.top - min[1]) / 0.2) : 0);
+    // A covered way's rectangles keep to one step of its underside each (a crown's corbel stepping out).
+    const covered = members[0].kind === 2;
+    const wingLow = covered ? Math.min(...members.map((cell) => cell.low)) : 0;
+    const tread = (cell) =>
+      steps
+        ? Math.round((cell.top - min[1]) / 0.2)
+        : covered
+          ? Math.floor((cell.low - wingLow) / LOW_STEP_M + 1e-6)
+          : 0;
     const mine = (column, row, like) =>
       wingOf[row * columns + column] === wing &&
       !taken.has(row * columns + column) &&
@@ -345,12 +358,20 @@ export function measureBuilding(arch, sizeOf, id) {
           lowest = Math.min(lowest, cells[row * columns + column].top);
       const stepTop = fromGround ? Math.min(max[1], min[1] + like * 0.2) : lowest;
       rects.push(steps ? [...rect, toCm(stepTop)] : rect);
+      if (covered) {
+        let under = Infinity;
+        for (let row = cell.row; row <= bottom; row++)
+          for (let column = cell.column; column <= right; column++)
+            under = Math.min(under, cells[row * columns + column].low);
+        lows.push(toCm(under));
+      }
     }
     // The picture most of its squares' tops wear, and its walls'.
     const topWorn = new Map();
     for (const cell of members) if (cell.worn) topWorn.set(cell.worn, (topWorn.get(cell.worn) ?? 0) + 1);
     return {
       ...(members[0].kind === 2 ? { low: toCm(Math.min(...members.map((cell) => cell.low))) } : {}),
+      ...(lows.some((low) => low !== lows[0]) ? { lows } : {}),
       ...(members[0].kind === 3 ? { platform: true } : {}),
       ...(steps ? { steps } : {}),
       eaves: toCm(Math.min(...tops)),

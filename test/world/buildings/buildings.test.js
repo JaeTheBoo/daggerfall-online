@@ -148,6 +148,16 @@ test('a gatehouse\'s vault (446) opens over its wall walk as the classic\'s arch
   }
 });
 
+test('a tower\'s crown (852) stands octagonal over its corbel, as the classic\'s does: its corners cut on the diagonal', () => {
+  const m = models.get(852);
+  for (const [sx, sz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    const from = [sx * 7.4, 12, sz * 7.4], way = [-sx / Math.SQRT2, 0, -sz / Math.SQRT2];
+    const ahead = hit(m, from, way, 10);
+    // the box's corner stands 1.41 m along the ray; the classic's diagonal face about 2 m further in
+    assert.ok(ahead !== null && ahead - Math.SQRT2 > 1.2, `the crown's corner ${sx},${sz}: met ${ahead === null ? 'never' : (ahead - Math.SQRT2).toFixed(2)} m in from the box's corner`);
+  }
+});
+
 test('a dormer stands closed: its gable is walled from the roof it stands on up to its own roof (900)', () => {
   const m = models.get(900);
   for (const x of [-4.8, 4.8]) {

@@ -22,8 +22,8 @@
   {
     "name": "BUILD-covered-way-shut",
     "file": "src/world/buildings/buildingForge.js",
-    "old": "    const base = wing.low ?? measure.min[1];",
-    "new": "    const base = measure.min[1];",
+    "old": "      const base = wing.lows?.[k] ?? wing.low ?? measure.min[1];",
+    "new": "      const base = measure.min[1];",
     "tests": [
       "test/world/buildings/buildings.test.js"
     ],
