@@ -44,16 +44,23 @@ const SUB_RE = /^[\x21-\x7e]{1,128}$/;
 const intIn = (/** @type {unknown} */ n, /** @type {number} */ lo, /** @type {number} */ hi) => Number.isSafeInteger(n) && /** @type {number} */ (n) >= lo && /** @type {number} */ (n) <= hi;
 const share = (/** @type {unknown} */ n) => typeof n === 'number' && Number.isFinite(n) && n > 0 && n <= 1;
 
+/** The highest number a fight gives one body of many (a host's, a construct's, a Reckoning's or a song's). */
+export const BOSS_BODY_ID_MAX = 0x7fffffff;
+
 /**
- * The body a blow is rolled against: `{ k, b, m?, ap? }`, `k` one of BOSS_BODIES, `b` the boss's id (gate law's
+ * The body a blow is rolled against: `{ k, b, m?, ap?, i? }`, `k` one of BOSS_BODIES, `b` the boss's id (gate law's
  * GATE_BOSSES), and for one of his host its kind `m` and the night's aspect `ap` (world/gate/gateBoss.js hostLookOf).
- * Null when malformed. @param {any} t
+ * `i` names the one body of several that share a stand-in (a host's, a construct's, the Reckoning or song a crystal,
+ * Heart or fork belongs to), so a lasting harm laid on one never ticks on another. Null when malformed. @param {any} t
  */
 export function readBossBody(t) {
   if (!t || typeof t !== 'object' || !BOSS_BODIES.includes(t.k) || typeof t.b !== 'string' || !BOSS_ID_RE.test(t.b)) return null;
-  if (t.k === 'a') return intIn(t.m, 0, 63) && typeof t.ap === 'string' && BOSS_ID_RE.test(t.ap) ? { k: 'a', b: t.b, m: t.m, ap: t.ap } : null;
-  if (t.k === 'e' || t.k === 'h' || t.k === 'f' || t.k === 'k') return intIn(t.m, 0, 63) ? { k: t.k, b: t.b, m: t.m } : null;
-  return { k: t.k, b: t.b };
+  if (t.i !== undefined && !intIn(t.i, 0, BOSS_BODY_ID_MAX)) return null;
+  const i = t.i === undefined ? {} : { i: t.i };
+  if (t.k === 'a') return intIn(t.m, 0, 63) && typeof t.ap === 'string' && BOSS_ID_RE.test(t.ap) ? { k: 'a', b: t.b, m: t.m, ap: t.ap, ...i } : null;
+  if (t.k === 'e' || t.k === 'h' || t.k === 'f' || t.k === 'k') return intIn(t.m, 0, 63) ? { k: t.k, b: t.b, m: t.m, ...i } : null;
+  if (t.k === 'x' && t.m !== undefined) return intIn(t.m, 0, 63) ? { k: 'x', b: t.b, m: t.m, ...i } : null;
+  return { k: t.k, b: t.b, ...i };
 }
 
 /**

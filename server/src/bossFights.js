@@ -2,11 +2,11 @@
 // The big fights whose blows the game server rolls under BOSS_BLOWS (bossDoor.js), as the room wires them: each
 // fight's frame asked by its own module, and the body counts its beat moved told by the fight's word.
 import { gateBlowAsked, gateBodiesTold, gateBlowsSaid } from './gateBlows.js';
-import { sdBlowAsked, sdBodiesTold } from './sdBlows.js';
+import { sdBlowAsked, sdBodiesTold, sdRaised } from './sdBlows.js';
 import { dragonBodiesTold } from './dragonBlows.js';
 import { ktBlowAsked, ktBodiesTold } from './ketchBlows.js';
 
-export { gateBlowAsked, gateBlowsSaid, sdBlowAsked, ktBlowAsked };
+export { gateBlowAsked, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised };
 
 /** What a fighter's welcome says of the mode (gateBlowsSaid), for any fight. */
 export const bossBlowsSaid = gateBlowsSaid;

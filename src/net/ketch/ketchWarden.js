@@ -347,7 +347,8 @@ export function joinWarden(f, sub, name, lv, now, present = null) {
   return true;
 }
 
-const poseIn = (pose) =>
+/** Whether a blow's pose stands on the bridge, where the Warden and her forks take one from. */
+export const poseIn = (pose) =>
   !!pose && onBridge(pose.x, pose.z, 1.5) && (!Number.isFinite(pose.y) || Math.abs(pose.y - KT_BRIDGE.y) <= 4);
 /** RPT1026-FIGHTS (RETIRED-BLOW - net/superDungeon/sdRemnant.js sighted, the Hour's law rung for rung): A BLOW IS A SIGHTING.
  *  A member the beat had not seen on the bridge ABSENT_RETIRE_MS has its share out of the Warden, and its blows from a pose

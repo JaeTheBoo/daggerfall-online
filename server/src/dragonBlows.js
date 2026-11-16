@@ -5,7 +5,9 @@
 // and the purse), from where the striker stood when it came. The count's changes go to the game server's count of the
 // character, whose death is the fight's. Under `log` the page's number lands as before, the server's rolled beside it.
 import { DRAGON_SEAM } from '../../src/net/bossSeam.js';
-import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
+import { HIT_KINDS, MELEE_REACH, POSE_SLACK } from '../../src/net/gate/gateBrain.js';
+import { dragonPlaceAt, dragonGroundedAt, DRAGON_SHOT_R } from '../../src/net/dragon/dragonBrain.js';
+import { DRAGON_BODY_R } from '../../src/net/dragon/dragonBody.js';
 import { dragonFightId } from '../../src/net/dragon/dragonLaw.js';
 import { creditDragonBlow } from './refereeCredit.js';
 import { createBossDoor, bossModeOf } from './bossDoor.js';
@@ -27,6 +29,18 @@ export function dragonDoorOf(room, f) {
 }
 
 /**
+ * Whether the dragon's law takes a blow of kind `r` from `pose` at `now`: a swing while it stands grounded within reach,
+ * a shaft or a spell within DRAGON_SHOT_R (dragonBrain.js applyDragonHit). Asked before the game server rolls, as the
+ * gate's are (gateBlows.js gateReaches). @param {any} f @param {number} r @param {any} pose @param {number} now
+ */
+export function dragonReaches(f, r, pose, now) {
+  if (!pose || !Number.isFinite(pose.x) || !Number.isFinite(pose.z)) return false;
+  const at = dragonPlaceAt(f, now);
+  const gap = Math.hypot(pose.x - at.x, pose.z - at.z) - DRAGON_BODY_R;
+  return r === HIT_KINDS.Melee ? dragonGroundedAt(f, now) && gap <= MELEE_REACH + POSE_SLACK : gap <= DRAGON_SHOT_R;
+}
+
+/**
  * A dragon `hit` under the room's mode (gateBlowAsked's law): true when it was the game server's to roll, landed on its
  * answer; false leaves it to the page's number. A blow with no character, no pose, on a fight over, or a spell it does
  * not name lands nothing under `server`. `level` the fight's challenge, for the striker's uses.
@@ -40,13 +54,15 @@ export async function dragonBlowAsked(room, fights, id, f, a, m, pose, now, leve
   const server = mode === 'server';
   const terms = blowTermsOf(m);
   const named = m.r !== HIT_KINDS.Spell || !!(terms.sp || terms.it || terms.rd);
-  if (f.fell || f.gone || !pose || typeof a.ci !== 'string' || !a.ci || typeof a.sub !== 'string' || !named) return server;
+  if (f.fell || f.gone || !pose || typeof a.ci !== 'string' || !a.ci || typeof a.sub !== 'string' || !named || !f.players[a.sub]) return server;
   const door = dragonDoorOf(room, f);
   const blow = { s: a.sub, ci: a.ci, r: m.r, t: { k: 'd', b: 'dragon' }, at: now, ...terms };
   if (!server) {
     void door.blow(blow).then((d) => logged(door, a.ci, m.d, d));
     return false;
   }
+  // judged first: a blow the dragon's law refuses from where it stood is never rolled, so a cast lays nothing
+  if (!terms.rd && !dragonReaches(f, m.r, pose, now)) return true;
   const d = await door.blow(blow);
   if (fights.get(id) === f && d > 0 && DRAGON_SEAM.hit(f, a.sub, d, m.r, pose, Date.now()) > 0) await creditDragonBlow(room, a, m.r, Date.now(), level);
   return true;

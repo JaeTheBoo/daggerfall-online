@@ -37,8 +37,8 @@
   {
     "name": "RAID-the-dead-strike",
     "file": "game-server/src/bossBlows.js",
-    "old": "        const r = countOf(b.s, b.ci)?.dead ? { d: 0, why: 'a blow from one this server counts dead' } : rollBossBlow(held.sheet, bossBodyOf(bodies, b.t), b, held.clocks, rolls, book);",
-    "new": "        const r = rollBossBlow(held.sheet, bossBodyOf(bodies, b.t), b, held.clocks, rolls, book);",
+    "old": "        const r = c?.dead ? { d: 0, why: 'a blow from one this server counts dead' } : rollBossBlow(held.sheet, bossBodyOf(bodies, b.t), b, held.clocks, rolls, book, pool);",
+    "new": "        const r = rollBossBlow(held.sheet, bossBodyOf(bodies, b.t), b, held.clocks, rolls, book, pool);",
     "tests": ["test/server/bossblows.test.js"]
   },
   {
@@ -240,8 +240,8 @@
   {
     "name": "RAID-sd-fall-not-the-realm-s",
     "file": "server/src/sdBlows.js",
-    "old": "'sd', (/** @type {string} */ sub) => room._sdMarkFallenAt(f.s, sub))",
-    "new": "'sd', null)",
+    "old": "'sd', (/** @type {string} */ sub) => room._sdMarkFallenAt(f.s, sub), ",
+    "new": "'sd', null, ",
     "tests": ["test/server/bossblows_sd.test.js"]
   },
   {
@@ -275,8 +275,8 @@
   {
     "name": "RAID-sd-heart-unnumbered",
     "file": "src/net/bossBlowLaw.js",
-    "old": "  if (t.k === 'e' || t.k === 'h' || t.k === 'f' || t.k === 'k') return intIn(t.m, 0, 63) ? { k: t.k, b: t.b, m: t.m } : null;",
-    "new": "  if (t.k === 'e' || t.k === 'f' || t.k === 'k') return intIn(t.m, 0, 63) ? { k: t.k, b: t.b, m: t.m } : null;",
+    "old": "  if (t.k === 'e' || t.k === 'h' || t.k === 'f' || t.k === 'k') return intIn(t.m, 0, 63) ? { k: t.k, b: t.b, m: t.m, ...i } : null;",
+    "new": "  if (t.k === 'e' || t.k === 'f' || t.k === 'k') return intIn(t.m, 0, 63) ? { k: t.k, b: t.b, m: t.m, ...i } : null;",
     "tests": ["test/server/bossblows_sd.test.js"]
   },
   {
@@ -429,14 +429,14 @@
   {
     "name": "RAID-kt-body-construct",
     "file": "server/src/ketchBlows.js",
-    "old": "  return B ? { k: 'k', b: 'kt', m: B.k } : null;",
-    "new": "  return B ? { k: 'k', b: 'kt', m: 0 } : null;",
+    "old": "  return B && K ? { k: 'k', b: 'kt', m: K.k, i: B.id } : null;",
+    "new": "  return B && K ? { k: 'k', b: 'kt', m: 0, i: B.id } : null;",
     "tests": ["test/server/bossblows_ketch.test.js"]
   },
   {
     "name": "RAID-kt-body-fork",
     "file": "server/src/ketchBlows.js",
-    "old": "{ k: 'f', b: 'kt', m: w.o - KW_FORK_ID0 }",
+    "old": "{ k: 'f', b: 'kt', m: w.o - KW_FORK_ID0, i: V.wf.fk.i }",
     "new": "{ k: 'w', b: 'kt' }",
     "tests": ["test/server/bossblows_ketch.test.js"]
   },
@@ -529,6 +529,237 @@
     "file": "src/net/bossBlowLaw.js",
     "old": "  if (t.k === 'e' || t.k === 'h' || t.k === 'f' || t.k === 'k') return intIn(t.m, 0, 63)",
     "new": "  if (t.k === 'e' || t.k === 'h') return intIn(t.m, 0, 63)",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-arrows-uncounted",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    if (ammo.spent >= ammo.held) return { d: 0, why: 'a shaft past the rounds its record holds' };",
+    "new": "    if (ammo.spent > ammo.held) return { d: 0, why: 'a shaft past the rounds its record holds' };",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-arrows-unspent",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    ammo.spent++;",
+    "new": "    ammo.spent += 0;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-arrows-conjured-only",
+    "file": "game-server/src/bossBlows.js",
+    "old": "held: realRoundsOf(sheet.items, bow) + conjuredRoundsOf(sheet.items, bow), spent: 0 };",
+    "new": "held: 1e9, spent: 0 };",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-wand-unworn",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    if (!(wear.left > 0)) return { d: 0, why: 'a cast from a piece worn past its use' };",
+    "new": "    if (!(wear.left > -1e9)) return { d: 0, why: 'a cast from a piece worn past its use' };",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-wand-never-worn",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    wear.use();",
+    "new": "    void wear;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-wand-wear-step",
+    "file": "game-server/src/bossBlows.js",
+    "old": "Math.max(0, left - DURABILITY_LOSS_ON_USE))",
+    "new": "Math.max(0, left - 1))",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-magicka-unpaid",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    if (cost > pool.v + pool.credit) return { d: 0, why: 'a cast its magicka cannot pay' };",
+    "new": "    if (cost > pool.max + pool.credit) return { d: 0, why: 'a cast its magicka cannot pay' };",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-magicka-never-spent",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    poolTaken(pool, cost);",
+    "new": "    poolTaken(pool, 0);",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-magicka-unknown-pays",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    if (!pool) return { d: 0, why: 'a cast with no count of its magicka' };",
+    "new": "    if (!pool) pool = { v: 1e9, max: 1e9, credit: 0, creditAt: 0, at, round: null };",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-magicka-from-the-most",
+    "file": "game-server/src/bossBlows.js",
+    "old": "      c.m = { v: Math.max(0, Math.min(max, Number(sheet.magicka) || 0)), max, credit: 0, creditAt: -Infinity };",
+    "new": "      c.m = { v: max, max, credit: 0, creditAt: -Infinity };",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-magicka-no-regen",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    poolAccrued(pool, VIT_PVE.mpRegen, VIT_PVE.bank, at);",
+    "new": "    void at;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-magicka-not-carried",
+    "file": "game-server/src/bossBlows.js",
+    "old": "          vitals?.write(b.s, b.ci, c);\n        }",
+    "new": "        }",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-magicka-carry-unread",
+    "file": "game-server/src/bossBlows.js",
+    "old": "at: carried.at ?? 0, m: carried.m ?? null });",
+    "new": "at: carried.at ?? 0, m: null });",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-body-own-number",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  return t.i != null ? `${kind}#${t.i}` : kind;",
+    "new": "  return kind;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-carry-magicka-unwritten",
+    "file": "game-server/src/bossCarry.js",
+    "old": "    if (P) vit.m = { ...(vit.m ?? {}), v: P.v, max: P.max, heard: true, credit: P.credit, creditAt: P.creditAt };",
+    "new": "    void P;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-carry-magicka-unread",
+    "file": "game-server/src/bossCarry.js",
+    "old": "m: poolOf(vit.m) };",
+    "new": "m: null };",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-carry-stamp",
+    "file": "game-server/src/bossCarry.js",
+    "old": "    vit.at = count.at > 0 ? count.at : wallMs;",
+    "new": "    vit.at = wallMs;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-body-number-unbounded",
+    "file": "src/net/bossBlowLaw.js",
+    "old": "  if (t.i !== undefined && !intIn(t.i, 0, BOSS_BODY_ID_MAX)) return null;",
+    "new": "",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-body-number-dropped",
+    "file": "src/net/bossBlowLaw.js",
+    "old": "  const i = t.i === undefined ? {} : { i: t.i };",
+    "new": "  const i = {};",
+    "tests": ["test/server/bossblows.test.js", "test/server/bossblows_ketch.test.js", "test/server/bossblows_sd.test.js"]
+  },
+  {
+    "name": "RAID-gate-judged-after",
+    "file": "server/src/gateBlows.js",
+    "old": "  if (!terms.rd && !gateReaches(f, m, at, now)) return true;",
+    "new": "",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-gate-melee-reach",
+    "file": "server/src/gateBlows.js",
+    "old": "  return gap <= MELEE_REACH + POSE_SLACK;\n}",
+    "new": "  return gap <= 1e9;\n}",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-gate-rise-on-a-pose",
+    "file": "server/src/gateBlows.js",
+    "old": "    const life = k.dd != null && b.dd == null && (/** @type {number} */ (since.get(sub)) > k.dd || !!rose?.(sub, k.dd));",
+    "new": "    const life = k.dd != null && b.dd == null;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-gate-rise-no-rejoin",
+    "file": "server/src/gateBlows.js",
+    "old": "(/** @type {number} */ (since.get(sub)) > k.dd || !!rose?.(sub, k.dd))",
+    "new": "(!!rose?.(sub, k.dd))",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-gate-crystal-unnumbered",
+    "file": "server/src/gateBlows.js",
+    "old": "{ k: 'x', b: f.boss, m: m.c, i: f.cx.i }",
+    "new": "{ k: 'x', b: f.boss, m: m.c }",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-gate-host-unnumbered",
+    "file": "server/src/gateBlows.js",
+    "old": "ap: profileOf(f).aspect?.id ?? 'burning', i: a.i }",
+    "new": "ap: profileOf(f).aspect?.id ?? 'burning' }",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-sd-judged-after",
+    "file": "server/src/sdBlows.js",
+    "old": "  if (!terms.rd && !sdReaches(f, m, pose)) return true;",
+    "new": "",
+    "tests": ["test/server/bossblows_sd.test.js"]
+  },
+  {
+    "name": "RAID-sd-heart-own-number",
+    "file": "server/src/sdBlows.js",
+    "old": "{ k: 'h', b: 'sd', m: m.c, i: f.cx.i }",
+    "new": "{ k: 'h', b: 'sd', m: m.c }",
+    "tests": ["test/server/bossblows_sd.test.js"]
+  },
+  {
+    "name": "RAID-sd-rise-any",
+    "file": "server/src/sdBlows.js",
+    "old": "  return !!realm && !realm.dead.includes(sub) && !realm.down.some((/** @type {any[]} */ [x]) => x === sub);",
+    "new": "  return true;",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-dragon-judged-after",
+    "file": "server/src/dragonBlows.js",
+    "old": "  if (!terms.rd && !dragonReaches(f, m.r, pose, now)) return true;",
+    "new": "",
+    "tests": ["test/server/bossblows_dragon.test.js"]
+  },
+  {
+    "name": "RAID-kt-judged-after",
+    "file": "server/src/ketchBlows.js",
+    "old": "  if (!terms.rd && !ktReaches(V, w, t, pose, now)) return null;",
+    "new": "",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-stranger-asked",
+    "file": "server/src/ketchBlows.js",
+    "old": "  const inFight = !!V.players[a.sub] && (t?.k === 'k' || !!V.wf?.players?.[a.sub]);",
+    "new": "  const inFight = true;",
+    "tests": ["test/server/bossblows_ketch.test.js"]
+  },
+  {
+    "name": "RAID-kt-rise-any",
+    "file": "server/src/ketchBlows.js",
+    "old": "(V.players[sub]?.rzAt ?? -Infinity) >= diedAt)",
+    "new": "true)",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID-kt-kind-by-key",
+    "file": "server/src/ketchBlows.js",
+    "old": "(KT_KINDS[/** @type {keyof typeof KT_KINDS} */ (B.kind)] ?? KT_KIND_BY_K[B.k] ?? null)",
+    "new": "(KT_KIND_BY_K[B.k] ?? null)",
     "tests": ["test/server/bossblows_ketch.test.js"]
   }
 ]

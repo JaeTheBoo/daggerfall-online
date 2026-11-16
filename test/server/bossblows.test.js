@@ -6,17 +6,21 @@ import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { readBossAsk, readBossAnswer, readBossSpell, bossBlowsModeOf, BOSS_KINDS, BOSS_PATH } from '../../src/net/bossBlowLaw.js';
+import { readBossAsk, readBossAnswer, readBossSpell, readBossBody, bossBlowsModeOf, BOSS_KINDS, BOSS_PATH } from '../../src/net/bossBlowLaw.js';
+import { calculateCastCost } from '../../src/systems/spellcost.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { GS_REC_REV_RE } from '../../src/net/realm/charHome.js';
 import { GS_BOOK_MAX, spellKey } from '../../src/net/gsWire.js';
 import { JUDGE_KEY_HEADER } from '../../src/net/realm/actKinds.js';
 import { validGateIn, GATE_BRAIN_V } from '../../src/net/wire.js';
 import { RELAY_CFG_VARS } from '../../src/net/relayCfg.js';
-import { createBossBlows, bossBodyOf } from '../../game-server/src/bossBlows.js';
+import { createBossBlows, bossBodyOf, bodyKeyOf, BOSS_ROUND_MS } from '../../game-server/src/bossBlows.js';
 import { bossCarried } from '../../game-server/src/bossCarry.js';
 import { createActJudge } from '../../game-server/src/actJudge.js';
 import { createBossDoor } from '../../server/src/bossDoor.js';
+import { gateBodiesTold } from '../../server/src/gateBlows.js';
+import { sdBodiesTold } from '../../server/src/sdBlows.js';
+import { ktBodiesTold } from '../../server/src/ketchBlows.js';
 import { calculateAttackDamage } from '../../src/combat/formulas.js';
 import { playerAttackOptions } from '../../src/combat/playerWeapon.js';
 import { rollAsSeat } from '../../game-server/src/seatRolls.js';
@@ -165,6 +169,91 @@ test('the game server counts the boss\'s blows on the character: off its carries
   assert.deepEqual([a.v[0][1], a.v[0][3]], [max, 0], 'a new life in the fight, whole');
 });
 
+test('the game server spends what a blow costs on the record: a mage\'s magicka falls by each cast\'s cost and a record of none casts nothing; a ranger\'s arrows fall, and past them a shaft rolls nothing; a wand casts while its wear lasts; a lasting harm laid on one of his host ticks on no other (mutants: the magicka; the arrows; the wear; the body\'s own number)', { skip: NO_DATA }, async () => {
+  const vits = new Map();
+  const vitals = { read: (s, ci) => bossCarried(vits.get(ci), false), write: (s, ci, c) => bossCarried(vits.get(ci), false, c) };
+  const cast = (boss, ci, q, at, sp, t = WARDEN) => boss.answer({ f: 't', saves: [], blows: [{ q, s: 'a', ci, r: BOSS_KINDS.Spell, t, at, ...sp }], hurts: [] });
+  // an honest mage: her record's roll lands, and her pool falls by the spell's cost, in the carries her next room reads
+  const { boss, ci, sheet } = await folded('mage', 10, { n: 50, vitals });
+  vits.set(ci, { at: 1, hp: sheet.maxHealth, max: sheet.maxHealth, dead: false });
+  const cost = calculateCastCost(sheet.spells[0], sheet, { online: true }).sp;
+  const full = Math.min(sheet.maxMagicka, sheet.magicka);
+  assert.ok(cost > 0 && full >= cost * 3, `a pool of ${full} pays three casts of ${cost}`);
+  let landed = 0;
+  for (let i = 0; i < 3; i++) landed += (await cast(boss, ci, i, 1_000_000 + i * 3000, { sp: [0, spellKey(sheet.spells[0])] })).d[0][1];
+  assert.ok(landed > 0, 'her record\'s rolls land');
+  assert.ok(Math.abs(vits.get(ci).m.v - (full - 3 * cost)) < 1, `her magicka fell by three casts: ${vits.get(ci).m.v} of ${full}`);
+  // a record that holds no magicka casts nothing, its regen too slow to pay a cast in a minute
+  const empty = JSON.parse(await characterSave(ARENA2, { name: 'mage0', kind: 'mage', level: 10, spells: [SPELL.wizardsFire, SPELL.shock] }));
+  const nb = createBossBlows({ arena2: ARENA2, rolls: seeded(7) });
+  await nb.answer({ f: 't', saves: [{ ci: CI(51), rev: REV(51), save: JSON.stringify({ ...empty, magicka: 0, currentMagicka: 0 }), firm: null }], blows: [], hurts: [] });
+  const ns = nb.sheets.get(CI(51)).sheet;
+  let none = 0;
+  for (let i = 0; i < 20; i++) none += (await cast(nb, CI(51), i, 2_000_000 + i * 3000, { sp: [0, spellKey(ns.spells[0])] })).d[0][1];
+  assert.equal(none, 0, 'no magicka, no cast');
+  const later = [];
+  for (let i = 0; i < 4; i++) later.push((await cast(nb, CI(51), 100 + i, 2_000_000 + 3_600_000 + i * 3000, { sp: [0, spellKey(ns.spells[0])] })).d[0][1]);
+  assert.ok(later.some((d) => d > 0), `an hour on, its regen pays a cast: ${later}`);
+  // a pool another room counted rides the carries in: one that heard no magicka left casts nothing on a full record
+  const { boss: cb, ci: cci, sheet: cs } = await folded('mage', 10, { n: 56, vitals });
+  vits.set(cci, { at: 1, hp: cs.maxHealth, max: cs.maxHealth, dead: false, m: { v: 0, max: cs.maxMagicka, heard: true, credit: 0, creditAt: 0 } });
+  let carried = 0;
+  for (let i = 0; i < 6; i++) carried += (await cast(cb, cci, i, 7_000_000 + i * 3000, { sp: [0, spellKey(cs.spells[0])] })).d[0][1];
+  assert.equal(carried, 0, 'the carried count\'s empty pool, not the record\'s full one');
+  // an honest ranger's arrows fall, one a shaft; past the record's, nothing
+  const { boss: rb, ci: rci, sheet: rs } = await folded('ranger', 10, { n: 52 });
+  const held = rb.sheets.get(rci).clocks;
+  const shoot = (q, at) => rb.answer({ f: 't', saves: [], blows: [{ q, s: 'a', ci: rci, r: BOSS_KINDS.Shaft, t: WARDEN, at }], hurts: [] });
+  await shoot(0, 3_000_000);
+  const arrows = held.ammo.held;
+  assert.ok(arrows > 2 && held.ammo.spent === 1, `one of ${arrows} arrows spent`);
+  held.ammo.spent = arrows - 1;
+  assert.ok((await shoot(1, 3_003_000)).d[0][1] >= 0 && held.ammo.spent === arrows, 'the last arrow flies');
+  const past = [];
+  for (let i = 0; i < 10; i++) past.push((await shoot(2 + i, 3_006_000 + i * 3000)).d[0][1]);
+  assert.deepEqual(past, Array(10).fill(0), 'no arrow, no shaft');
+  void rs;
+  // a ranger whose record holds no arrow looses nothing
+  const bare = JSON.parse(await characterSave(ARENA2, { name: 'ranger0', kind: 'ranger', level: 10 }));
+  for (const it of bare.items) if (/arrow/i.test(it?.name ?? '')) it.stackCount = 0;
+  const qb = createBossBlows({ arena2: ARENA2, rolls: seeded(7) });
+  await qb.answer({ f: 't', saves: [{ ci: CI(58), rev: REV(58), save: JSON.stringify(bare), firm: null }], blows: [], hurts: [] });
+  const dry = [];
+  for (let i = 0; i < 10; i++) dry.push((await qb.answer({ f: 't', saves: [], blows: [{ q: i, s: 'a', ci: CI(58), r: BOSS_KINDS.Shaft, t: WARDEN, at: 3_500_000 + i * 3000 }], hurts: [] })).d[0][1]);
+  assert.deepEqual([dry, qb.sheets.get(CI(58)).clocks.ammo.held], [Array(10).fill(0), 0], 'no arrow in the record, no shaft');
+  // a record with no magicka to count casts nothing
+  const { boss: zb, ci: zci, sheet: zs } = await folded('mage', 10, { n: 57 });
+  Object.defineProperty(zs, 'maxMagicka', { value: 0 });
+  let unpooled = 0;
+  for (let i = 0; i < 10; i++) unpooled += (await cast(zb, zci, i, 8_000_000 + i * 3000, { sp: [0, spellKey(zs.spells[0])] })).d[0][1];
+  assert.equal(unpooled, 0, 'no pool, no cast');
+  // a wand worn to 15: two uses of DURABILITY_LOSS_ON_USE, then nothing
+  const fighter = JSON.parse(await characterSave(ARENA2, { name: 'wand', kind: 'fighter', level: 10, kit: { wand: SPELL.wizardsFire } }));
+  const place = fighter.items.findIndex((it) => it?.name === 'Wand');
+  fighter.items[place].currentCondition = 15;
+  const said = [];
+  const wb = createBossBlows({ arena2: ARENA2, rolls: seeded(7), log: (l) => said.push(l) });
+  await wb.answer({ f: 't', saves: [{ ci: CI(53), rev: REV(53), save: JSON.stringify(fighter), firm: null }], blows: [], hurts: [] });
+  const zaps = [];
+  for (let i = 0; i < 6; i++) zaps.push((await cast(wb, CI(53), i, 4_000_000 + i * 3000, { it: { p: place, s: SPELL.wizardsFire } })).d[0][1]);
+  const worn = wb.sheets.get(CI(53)).clocks.worn.left;
+  assert.ok(zaps[0] + zaps[1] > 0 && zaps.slice(2).every((d) => d === 0), `two uses rolled, then none: ${zaps}`);
+  assert.deepEqual([[...worn.values()], said.some((l) => l.includes('a piece worn past its use'))], [[0], true], 'its wear spent');
+  // a Wildfire on one Harrier ticks on it, never on a second of his host
+  const { boss: hb, ci: hci, sheet: hs } = await folded('mage', 20, { n: 54, spells: [33] });
+  const k = hs.spells.findIndex((x) => x.index === 33);
+  const harrier = (i) => ({ k: 'a', b: 'ruhn', m: 0, ap: 'burning', i });
+  assert.notEqual(bodyKeyOf(harrier(1)), bodyKeyOf(harrier(2)), 'each body its own key');
+  assert.deepEqual([readBossBody(harrier(-1)), readBossBody({ k: 'x', b: 'ruhn', m: 64 })], [null, null], 'its number a whole one, a crystal\'s place under 64');
+  const t0 = 5_000_000 * BOSS_ROUND_MS;
+  await cast(hb, hci, 0, t0 + 10, { sp: [k, spellKey(hs.spells[k])] }, harrier(1));
+  const round = async (q, i) => (await hb.answer({ f: 't', saves: [], blows: [{ q, s: 'a', ci: hci, r: BOSS_KINDS.Spell, t: harrier(i), at: t0 + 10 + q * BOSS_ROUND_MS, rd: 1 }], hurts: [] })).d[0][1];
+  let other = 0;
+  for (let q = 1; q <= 4; q++) other += await round(q, 2);
+  assert.equal(other, 0, 'the second, never cast at, takes none of it');
+  assert.ok((await round(5, 1)) > 0, 'the first takes its rounds');
+});
+
 test('the judge\'s door hears a boss room\'s ask behind its key alone, and refuses one that does not read', async () => {
   const asks = [];
   const judge = await createActJudge({ key: KEY, port: 0, workers: 1, log: () => {}, onBoss: async (ask) => (asks.push(ask), { ok: true, d: [[1, 9]], need: [], v: [] }) });
@@ -213,13 +302,13 @@ const DAY = 200;
  * A court of Dagon's Breach over the real Room with `mode`, its game server in this process (createBossBlows behind a
  * fake JUDGE binding, the character's home a fake that hands its save): one fighter of `kind` whose token signs `cl`.
  */
-async function court(mode, { kind = 'fighter', level = 10, cl = level, judge = true, url = null, vits = null, rolls = seeded(11) } = {}) {
+async function court(mode, { kind = 'fighter', level = 10, cl = level, judge = true, url = null, vits = null, rolls = seeded(11), spells = [SPELL.wizardsFire, SPELL.shock] } = {}) {
   const TT = gateTimes(DAY);
   let clock = TT.openAt + 1000;
   Date.now = () => clock;   // the caller puts the real clock back
   const vitals = vits ? { read: (s, ci) => bossCarried(vits.get(ci), false), write: (s, ci, c) => bossCarried(vits.get(ci), false, c) } : null;
   const boss = createBossBlows({ arena2: ARENA2, rolls, vitals });
-  const save = await characterSave(ARENA2, { name: 'Brakka', kind, level, spells: [SPELL.wizardsFire, SPELL.shock] });
+  const save = await characterSave(ARENA2, { name: 'Brakka', kind, level, spells });
   const ci = CI(77);
   const W = fakeRooms({ now: () => clock, vars: mode ? { BOSS_BLOWS: mode } : {} });
   const F = W.room(gateRoomKey(DAY));
@@ -366,6 +455,97 @@ test('Dagon\'s Breach under BOSS_BLOWS=server: the room\'s count of the boss\'s 
   } finally {
     Date.now = realNow;
   }
+});
+
+test('Dagon\'s Breach under BOSS_BLOWS=server: a fighter the game server counts dead rises for no living pose, however long after, but cast out and stepped back in on a new socket it is whole; a cast the court refuses from where it stood is never rolled, so its rounds land nothing in reach (mutants: the rise\'s cause; judged first)', { skip: NO_DATA }, async () => {
+  const realNow = Date.now;
+  try {
+    await quiet(async () => {
+      const vits = new Map();
+      const c = await court('server', { vits });
+      Date.now = c.now;
+      await strike(c, 1, HIT_KINDS.Melee, 0, 2500);
+      const max = c.boss.sheets.get(c.ci).sheet.maxHealth;
+      vits.set(c.ci, { at: c.now() + 1, hp: 0, max, dead: true, died: c.now() });
+      const att = () => c.F.room._all().get(c.me);
+      const beat = async () => (c.tick(300), await c.F.fire());
+      att().pose = { ...c.pose(0, 3), dd: 1 };
+      await beat();
+      c.tick(16_000);
+      att().pose = c.pose(0, 3);
+      await beat();
+      await beat();
+      assert.equal(vits.get(c.ci).dead, true, 'a living pose is no rise');
+      assert.equal(await strike(c, 3, HIT_KINDS.Melee, 0, 2500), 0, 'and it strikes nothing');
+      // its page took the fall, was cast out before the gate, and stepped back in
+      att().pose = { ...c.pose(0, 3), dd: 1 };
+      await beat();
+      c.me.close(1000, 'cast out');
+      c.tick(5000);
+      const back = c.F.connect();
+      await c.F.hello(back, 'peer-0001', c.pose(0, 3), { charLevel: 10, rc: 1, ci: c.ci });
+      await beat();
+      await beat();
+      assert.deepEqual([vits.get(c.ci).dead, vits.get(c.ci).hp], [false, max], 'back in on a new socket: a new life, whole');
+      // a crystal names its Reckoning and one of his host its own number, so a harm on one never ticks on another
+      c.f.cx = { i: 5, m: 100, c: [{ x: 0, z: 3, h: 100 }] };
+      c.f.lg = { ...(c.f.lg ?? {}), ads: [{ i: 7, k: 0, x: 0, z: 3, h: 50, m: 50 }] };
+      const n0 = c.asked.length;
+      for (const [q, o] of [[60, { k: 'xhit', c: 0 }], [61, { k: 'ahit', i: 7 }]]) {
+        c.tick(2500);
+        await c.F.raw(back, JSON.stringify({ t: 'gate', q, d: 0, r: HIT_KINDS.Melee, ...o }));
+      }
+      const ts = c.asked.slice(n0).flatMap((a) => a.blows.map((b) => b.t));
+      assert.deepEqual(ts.map((t) => [t.k, t.m, t.i]), [['x', 0, 5], ['a', 0, 7]]);
+      // a swing at the Warden from across the court, on its floor, is out of reach: never asked
+      c.F.room._all().get(back).pose = c.pose(0, 14);
+      const n1 = c.asked.length;
+      c.tick(2500);
+      await c.F.raw(back, JSON.stringify({ t: 'gate', q: 62, d: 0, r: HIT_KINDS.Melee, k: 'hit' }));
+      c.tick(2500);
+      await c.F.raw(back, JSON.stringify({ t: 'gate', q: 63, d: 0, r: HIT_KINDS.Melee, k: 'hit' }));
+      assert.equal(c.asked.slice(n1).reduce((s, a) => s + a.blows.length, 0), 0, 'a swing out of reach is never asked');
+      assert.equal(bossCarried({ hp: 1, max: 2, at: 0 }, false, { hp: 2, dead: false, at: 123 }, 999).at, 123, 'its write stamped as the bridge stamped its count');
+      // a Wildfire from off the court, then its rounds sent from in reach
+      const m = await court('server', { kind: 'mage', level: 20, spells: [33] });
+      Date.now = m.now;
+      const book = (await folded('mage', 20, { n: 55, spells: [33] })).sheet.spells;
+      const k = book.findIndex((x) => x.index === 33);
+      assert.ok(k >= 0, 'her book holds Wildfire');
+      m.F.room._all().get(m.me).pose = m.pose(0, 60);
+      const n = m.asked.length;
+      m.tick(BOSS_ROUND_MS - (m.now() % BOSS_ROUND_MS) + 10);
+      await strike(m, 1, HIT_KINDS.Spell, 0, 0, () => ({ sp: [k, spellKey(book[k])] }));
+      assert.equal(m.asked.slice(n).reduce((s, a) => s + a.blows.length, 0), 0, 'never asked of the game server');
+      m.F.room._all().get(m.me).pose = m.pose(0, 3);
+      assert.equal(await strike(m, 8, HIT_KINDS.Spell, 0, BOSS_ROUND_MS, () => ({ rd: 1 })), 0, 'its rounds land nothing');
+    });
+  } finally {
+    Date.now = realNow;
+  }
+});
+
+test('each fight\'s cause for a new life on the game server\'s count: the court\'s and the dragon\'s a socket that joined since the death, the Sky Ketch\'s a crewmate\'s Resurrect heard since, the Hour\'s a raise its realm let back in; a living pose alone none (mutants: the rise\'s cause, fight by fight)', async () => {
+  const told = async (fightTold, door, f, { since = 0, kept = 0, room = {} } = {}) => {
+    const hs = [];
+    const R = { env: {}, _relayCfg: { bossBlows: 'server' }, _courtSockets: () => [[{}, { sub: 's1', ci: CI(9), since }]], _bodyLine: () => ({ body: { depth: 1, perS: 0 } }), _bodyWord() {}, ...room };
+    Object.assign(door, { bodies: new Map([['s1', { ci: CI(9), v: 0, dd: kept }]]), hurts: async (h) => (hs.push(...h), new Map()) });
+    await fightTold(R, f, 5000, door);
+    return hs.some((h) => h.l === 1);
+  };
+  const body = () => ({ players: { s1: { bd: { v: 1, dd: null } } } });
+  const gateF = { ...body(), day: 1, cn: 0 };
+  const gateDoor = { f: 'gate:1.0' };
+  const gate = (o) => told((room, f, now) => gateBodiesTold(Object.assign(room, { _bossDoor: gateDoor }), f, now), gateDoor, gateF, o);
+  assert.deepEqual([await gate({ since: 500, kept: 1000 }), await gate({ since: 1500, kept: 1000 })], [false, true], 'the court: a new socket since the death');
+  const V = { ...body(), key: 'kt1', players: { s1: { bd: { v: 1, dd: null } } } };
+  const ktDoor = { f: 'kt:kt1' };
+  const kt = (rz, o) => ((V.players.s1.rzAt = rz), told((room, f, now) => ktBodiesTold(Object.assign(room, { _ktDoor: ktDoor }), f, now), ktDoor, V, o));
+  assert.deepEqual([await kt(500, { kept: 1000 }), await kt(1200, { kept: 1000 })], [false, true], 'the Ketch: a Resurrect heard since the death');
+  const sdF = { ...body(), s: 3, fi: 1 };
+  const sdDoor = { f: 'sd:3.1' };
+  const sd = (realm, o) => told((room, f, now) => sdBodiesTold(Object.assign(room, { _bossDoor: sdDoor, _sdRealm: realm, _sdMarkFallenAt() {} }), f, now), sdDoor, sdF, o);
+  assert.deepEqual([await sd({ s: 3, dead: ['s1'], down: [] }, { kept: 1000 }), await sd({ s: 3, dead: [], down: [] }, { kept: 1000 })], [false, true], 'the Hour: a raise its realm let back in');
 });
 
 test('the bridge\'s round trip, measured: a fighter striking at its weapon\'s pace over the real Room, the game server in this process',{ skip: NO_DATA }, async (t) => {

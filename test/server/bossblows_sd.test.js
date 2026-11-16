@@ -13,7 +13,7 @@ import { createBossBlows, bossBodyOf, SD_STAND_INS } from '../../game-server/src
 import { bossCarried } from '../../game-server/src/bossCarry.js';
 import { SD_REMNANT_MOBILE, SD_REMNANT_NAMES, createSdRemnant } from '../../src/scenes/superDungeon/sdRemnant.js';
 import { createSdFightLink } from '../../src/net/superDungeon/sdFightLink.js';
-import { newRemnantFight, joinRemnant, remnantStateOf, SD_OPENING_MS, SD_PHASE_AT, SD_BREAK_MS } from '../../src/net/superDungeon/sdRemnant.js';
+import { newRemnantFight, joinRemnant, remnantStateOf, SD_OPENING_MS, SD_PHASE_AT, SD_BREAK_MS, SD_BLOWS } from '../../src/net/superDungeon/sdRemnant.js';
 import { realmToDungeon, SD_ARENA } from '../../src/net/superDungeon/sdBrain.js';
 import { PIXEL_M } from '../../src/net/gate/gateLaw.js';
 import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
@@ -174,6 +174,12 @@ test('the Shattered Hour under BOSS_BLOWS=server: the welcome says `bb`; a page 
       t.diagnostic(`20 blows claiming 50,000: the page's ${capped}, the server's ${rolled}`);
       assert.ok(rolled > 0 && rolled < capped / 3, `the record's rolls (${rolled}), not the cap the page claimed (${capped})`);
       assert.ok(server.asked.length >= 20 && server.asked[0].saves.length === 1 && server.asked[0].f.startsWith('sd:'), 'asked each blow in the fight\'s name, the record handed with the first');
+      // a Heart of the Reset names its place and its Reset, so a harm laid in one Reset never ticks in the next
+      server.f.rem.atk = { a: SD_BLOWS.reset.id, at: server.now() + 600_000 };
+      server.f.cx = { i: 9, m: 100, c: [{ x: server.f.rem.x, z: server.f.rem.z - 2.5, h: 100 }] };
+      const h0 = server.asked.length;
+      await strike(server, 1, HIT_KINDS.Melee, 0, 2500, { k: 'xhit', extra: () => ({ c: 0 }) });
+      assert.deepEqual(server.asked.slice(h0).flatMap((a) => a.blows.map((b) => b.t)), [{ k: 'h', b: 'sd', m: 0, i: 9 }]);
       const lowPage = await hour(null, { level: 1, cl: 1 });
       const lowCapped = await strike(lowPage, 20, HIT_KINDS.Melee, 50_000, 2500);
       const low = await hour('server', { level: 1, cl: 1 });
@@ -185,6 +191,7 @@ test('the Shattered Hour under BOSS_BLOWS=server: the welcome says `bb`; a page 
       assert.ok(burst.filter((d) => d > 0).length <= 2, `a burst lands its bank at most: ${burst}`);
       const far = await hour('server');
       assert.equal(await strike(far, 6, HIT_KINDS.Melee, 50_000, 2500, { at: 30 }), 0, 'out of its reach');
+      assert.equal(far.asked.reduce((s, a) => s + a.blows.length, 0), 0, 'judged first: a swing the Remnant\'s law refuses is never rolled, so its struck piece lays nothing');
       const stranger = far.realm.connect();
       await far.realm.hello(stranger, 'peer-cy', inArenaAt(0, 5), { name: 'Cy', charLevel: 10, rc: 1, ci: CI(78) });
       const n = far.asked.length;

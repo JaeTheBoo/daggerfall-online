@@ -449,8 +449,8 @@
   {
     "name": "POOLS-pool-round-gives-nothing",
     "file": "game-server/src/seatVitals.js",
-    "old": "    const gift = roundGift(P.round, P.v, P.max, s);\n",
-    "new": "    const gift = 0;\n",
+    "old": "  const gift = roundGift(P.round, P.v, P.max, s);\n",
+    "new": "  const gift = 0;\n",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]
@@ -458,8 +458,8 @@
   {
     "name": "POOLS-pool-round-past-headroom",
     "file": "game-server/src/seatVitals.js",
-    "old": "    if (gift > 0) P.credit = Math.min(P.credit + gift, Math.max(P.credit, P.max - P.v));\n",
-    "new": "    if (gift > 0) P.credit += gift;\n",
+    "old": "  if (gift > 0) P.credit = Math.min(P.credit + gift, Math.max(P.credit, P.max - P.v));\n",
+    "new": "  if (gift > 0) P.credit += gift;\n",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]
@@ -2064,8 +2064,8 @@
   {
     "name": "BANK-pool-share",
     "file": "game-server/src/seatVitals.js",
-    "old": "const bank = P.max * this.bankShare;",
-    "new": "const bank = P.max * VIT_PVE.bank;",
+    "old": "poolAccrued(P, which === 'm' ? VIT_PVE.mpRegen : VIT_PVE.fpRegen, this.bankShare, nowMs);",
+    "new": "poolAccrued(P, which === 'm' ? VIT_PVE.mpRegen : VIT_PVE.fpRegen, VIT_PVE.bank, nowMs);",
     "tests": [
       "test/server/gameserver_vitbank.test.js"
     ]
