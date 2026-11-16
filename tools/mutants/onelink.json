@@ -1,0 +1,76 @@
+[
+  {
+    "name": "OL-1-a-taken-discord-account-is-taken-again",
+    "file": "server-account/src/pdaLink.js",
+    "old": "  if (rows.some((r) => r.discord_id === discordId && r.player_id !== player.id)) return { error: 'discord-taken' };",
+    "new": "  if (rows.some((r) => r.discord_id === discordId && r.player_id === 'nobody')) return { error: 'discord-taken' };",
+    "tests": [
+      "test/server/pda_core.test.js",
+      "test/server/botlink.test.js"
+    ],
+    "note": "A link opens its account: a Discord user who could move onto another account would sign in as its player.",
+    "equivalent": true,
+    "why": "Kept as the early answer: without it the batch still refuses, since the old link's delete is guarded and the insert takes no held Discord user, and the check after it says discord-taken."
+  },
+  {
+    "name": "OL-2-the-bot-link-needs-no-password",
+    "file": "server-account/src/discordOauth.js",
+    "old": "  const refused = await passwordRefused(ctx, player, body?.password);",
+    "new": "  const refused = null;",
+    "tests": [
+      "test/server/pda_core.test.js",
+      "test/server/botlink.test.js"
+    ],
+    "note": "A stolen session could link its thief's Discord, and the thief would keep a way in after the session ended."
+  },
+  {
+    "name": "OL-3-a-link-gives-no-role",
+    "file": "server-account/src/discordSite.js",
+    "old": "  await setLinkedRole(env, fetchFn, String(user.id), true);",
+    "new": "  void 0;",
+    "tests": [
+      "test/server/site_discord.test.js"
+    ],
+    "note": "A member who links would never get the linked role."
+  },
+  {
+    "name": "OL-4-an-unlink-keeps-the-role",
+    "file": "server-account/src/discordSite.js",
+    "old": "  await setLinkedRole(env, fetchFn, gone.discordId, false);",
+    "new": "  void 0;",
+    "tests": [
+      "test/server/site_discord.test.js"
+    ],
+    "note": "A member who unlinks would keep the linked role."
+  },
+  {
+    "name": "OL-5-the-website-box-dies-on-the-signed-out-card",
+    "file": "src/ui/enhanced/enhancedAccount.js",
+    "old": "    if (flow.websiteBox && stage !== 'out') {",
+    "new": "    if (flow.websiteBox && stage !== 'login') {",
+    "tests": [
+      "test/net/website_signin.test.js"
+    ],
+    "note": "The game never shows the sign-in form, so a code asked for would go on being asked after the card left it."
+  },
+  {
+    "name": "OL-6-the-website-box-says-nothing",
+    "file": "src/ui/accountFlow.js",
+    "old": "    if (self.stage !== 'out') return;",
+    "new": "    if (self.stage !== 'login') return;",
+    "tests": [
+      "test/net/website_signin.test.js"
+    ],
+    "note": "A code that ran out would vanish with no word on the card that offered it."
+  },
+  {
+    "name": "OL-7-the-row-forgets-the-player-went-to-link",
+    "file": "src/ui/enhanced/discordRow.js",
+    "old": "    flow.awayToLinkDiscord();",
+    "new": "    void 0;",
+    "tests": [
+      "test/ui/enhanced/discord_row.test.js"
+    ],
+    "note": "Back from the account page, the card would not read the link the player just made."
+  }
+]

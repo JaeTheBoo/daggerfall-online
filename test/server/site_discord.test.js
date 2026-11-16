@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
 import {
-  discordLinkOn, discordSignInOn, linkedRoleOn, mintState, readState, mintTicket, readTicket, discordCallback, discordLinkFinish, discordLoginFinish, setLinkedRole, DISCORD_AUTHORIZE, DISCORD_STATE_S, DISCORD_TICKET_S, DISCORD_RESULTS,
+  discordLinkOn, discordSignInOn, linkedRoleOn, mintState, readState, mintTicket, readTicket, discordCallback, discordLinkFinish, discordLoginFinish, discordUnlink, setLinkedRole, DISCORD_AUTHORIZE, DISCORD_STATE_S, DISCORD_TICKET_S, DISCORD_RESULTS,
 } from '../../server-account/src/discordSite.js';
 import { siteUrl } from '../../server-account/src/siteSwitches.js';
 import { discordNewsStep, discordEventsStep, reckoningEvent, newsPost, sweepDiscordEvents, discordNewsOn, discordEventsOn, NEWS_A_STEP, NEWS_TEXT_MAX, NEWS_FRESH_S, EVENT_AHEAD_S } from '../../server-account/src/discordClock.js';
@@ -109,6 +109,12 @@ test('DISCORD an account is linked by a trip to Discord and the ticket it comes 
   const link = (await stood.call(DISCORD_LINK_PATH, {}, who.secret)).body;
   assert.deepEqual([link.on, link.linked.name], [true, 'Linker D']);
   assert.deepEqual(Object.keys(stood.env.DB._raw.prepare('SELECT discord_id, discord_name FROM discord_links').get()), ['discord_id', 'discord_name']);
+  // unlinked: the link goes, and the role is taken back
+  const before = discord.calls.length;
+  assert.deepEqual(await discordUnlink(ctx, stood.env, playerOf(stood, who), discord.fetchFn), { unlinked: 1, name: 'Linker' });
+  const taken = discord.calls.slice(before).find(([, at]) => at.includes('/roles/'));
+  assert.deepEqual([taken?.[0], taken?.[1].endsWith(`/members/424242424242/roles/${ROLES.DISCORD_LINKED_ROLE}`)], ['DELETE', true], 'unlinking takes the role back');
+  assert.equal(stood.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_links').get().n, 0);
 
   for (const [query, why] of [[{ code: 'good', state: 'x.y' }, 'a state that is not the service\'s'], [{ code: 'nope', state: stateOf(started.url) }, 'a code Discord refuses'], [{ state: stateOf(started.url) }, 'no code']])
     assert.deepEqual(await discordCallback(ctx, stood.env, query, ORIGIN, discord.fetchFn), { redirect: 'https://site.example/account/?discord=failed#overview' }, why);
