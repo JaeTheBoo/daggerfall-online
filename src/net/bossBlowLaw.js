@@ -38,9 +38,12 @@ export const BOSS_KINDS = Object.freeze({ Melee: 0, Shaft: 1, Spell: 2 });
  * the Sky Ketch the Tonal Warden (`w`), one of her forks (`f`, by its number) and a construct (`k`, by its kind); a
  * Delve's piece (`p`, by its kind: 0 a Wellsprings source, 1 a seal); a siege's own fighter (`n`, by its kind's code:
  * 1 a town guard, 2 a rebel, 3 the Rebel Captain), struck as a fighter is, on the neutral stand-in; the sea serpent
- * (`s`), struck by a hand's shaft or spell.
+ * (`s`), struck by a hand's shaft or spell; in an Elite Breach a lord (`l`, by its number twice and its twin's part),
+ * an add of the legion (`g`, by the mobile it wears) and a struck object (`o`).
  */
-export const BOSS_BODIES = Object.freeze(['b', 'x', 'a', 'r', 'e', 'h', 'd', 'w', 'f', 'k', 'p', 'n', 's']);
+export const BOSS_BODIES = Object.freeze(['b', 'x', 'a', 'r', 'e', 'h', 'd', 'w', 'f', 'k', 'p', 'n', 's', 'l', 'g', 'o']);
+/** The highest mobile an add of a breach's legion wears on the wire. */
+export const BOSS_MOBILE_MAX = 4095;
 const BOSS_ID_RE = /^[a-z][a-z0-9]{0,23}$/;
 const SUB_RE = /^[\x21-\x7e]{1,128}$/;
 
@@ -64,6 +67,7 @@ export function readBossBody(t) {
   if (t.k === 'e' || t.k === 'h' || t.k === 'f' || t.k === 'k') return intIn(t.m, 0, 63) ? { k: t.k, b: t.b, m: t.m, ...i } : null;
   if (t.k === 'p') return intIn(t.m, 0, 1) ? { k: 'p', b: t.b, m: t.m, ...i } : null;
   if (t.k === 'n') return intIn(t.m, 1, 3) ? { k: 'n', b: t.b, m: t.m, ...i } : null;
+  if (t.k === 'l' || t.k === 'g') return intIn(t.m, 0, t.k === 'l' ? 63 : BOSS_MOBILE_MAX) ? { k: t.k, b: t.b, m: t.m, ...i } : null;
   if (t.k === 'x' && t.m !== undefined) return intIn(t.m, 0, 63) ? { k: 'x', b: t.b, m: t.m, ...i } : null;
   return { k: t.k, b: t.b, ...i };
 }

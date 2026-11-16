@@ -7503,7 +7503,11 @@ export function validEgIn(m) {
     case 'rz': return egId(m.to) ? { k: 'rz', to: m.to } : null;   // AUDIT WORLD-EVENTS L1-4: the member raised, by account
     case 'tonic': return { k: 'tonic' };   // AUDIT EG III (lane1 #5): a Spire Tonic of my run drunk (section 17.1 - the room heals it)
     case 'pot': return { k: 'pot' };   // AUDIT POTION-MIGHT C2: a health potion of my own drunk (section 17.4 - the room believes its heal on its own clock)
-    case 'hit': return intIn(m.i, 1, 1e9) && intIn(m.q, 0, 0x7fffffff) && finite(m.d) && m.d >= 1 && m.d <= 1e6 && intIn(m.r, 0, 2) ? { k: 'hit', i: m.i, q: m.q, d: m.d, r: m.r } : null;
+    case 'hit': {
+      // a blow the game server rolls carries its terms, and a miss goes as nothing (server/src/egBlows.js)
+      const terms = intIn(m.r, 0, 2) ? readBossTerms(m, m.r) : null;
+      return intIn(m.i, 1, 1e9) && intIn(m.q, 0, 0x7fffffff) && finite(m.d) && m.d >= 0 && m.d <= 1e6 && terms ? { k: 'hit', i: m.i, q: m.q, d: m.d, r: m.r, ...terms } : null;
+    }
     case 'pick': return intIn(m.v, 0, 199) ? { k: 'pick', v: m.v } : null;
     case 'surplus': return m.use === 0 || m.use === 1 ? { k: 'surplus', use: m.use } : null;
     case 'vote': return typeof m.q === 'string' && /^[a-z:]{1,24}$/.test(m.q) && intIn(m.y, 0, 9) ? { k: 'vote', q: m.q, y: m.y } : null;
@@ -7568,6 +7572,7 @@ export function validEgOut(m) {
       const wg = Array.isArray(m.wg) && m.wg.length <= 3 && m.wg.every((x) => intIn(x, 0, 31)) ? [...m.wg] : [];
       return { k: 'st', b: m.b, seed: m.seed, egv: m.egv, op: m.op, wk: m.wk, ...st, co, rd: m.rd, rh: m.rh, dg: m.dg, end: m.end ?? null,
         dc, nx, pr: m.pr ?? '', wg, td: m.td ?? '', sr, geo: m.geo ?? 0, ms, ca2: m.ca2 ?? '', mm, rp: m.rp ?? 0, sp: m.sp ?? 0, as, ds,
+        ...(m.bb === 1 ? { bb: 1 } : {}),   // the welcome's: who rolls my blows here
         site: egSite(m.site) };   // EG-F (section 6.3): the arch's site, kept by the room - a cast-out member with no landing of its own lands there
     }
     case 'sg': { const st = egStage(m); return st ? { k: 'sg', ...st } : null; }

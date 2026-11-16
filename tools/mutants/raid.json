@@ -970,8 +970,8 @@
   {
     "name": "RAID-sp-body-unknown",
     "file": "src/net/bossBlowLaw.js",
-    "old": "'k', 'p', 'n', 's']",
-    "new": "'k', 'p', 'n']",
+    "old": "'k', 'p', 'n', 's', 'l'",
+    "new": "'k', 'p', 'n', 'l'",
     "tests": ["test/server/serpentblows.test.js"]
   },
   {
@@ -1078,5 +1078,168 @@
     "old": "near.d <= SERPENT_HAND_REACH_M + SERPENT_POSE_SLACK;",
     "new": "near.d <= 3 * GUN_REACH_M;",
     "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-bodies-unknown",
+    "file": "src/net/bossBlowLaw.js",
+    "old": "'n', 's', 'l', 'g', 'o']",
+    "new": "'n', 's']",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-lord-unbounded",
+    "file": "src/net/bossBlowLaw.js",
+    "old": "intIn(t.m, 0, t.k === 'l' ? 63 : BOSS_MOBILE_MAX)",
+    "new": "intIn(t.m, 0, BOSS_MOBILE_MAX)",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-body-lord-plain",
+    "file": "server/src/egBlows.js",
+    "old": "* 2 + (b.pt === 1 ? 1 : 0), ...i };",
+    "new": "* 2, ...i };",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-body-add-unbanded",
+    "file": "server/src/egBlows.js",
+    "old": "m: egKindLook(b.k, band).mobile",
+    "new": "m: egKindLook(b.k, 0).mobile",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-lord-untraited",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  giveBossTraits(e, relayBossTraits(name, look.mobile), { own: false });\n  return e;\n}",
+    "new": "  return e;\n}",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-lord-twin-unread",
+    "file": "game-server/src/bossBlows.js",
+    "old": "pt = t.m & 1, look",
+    "new": "pt = 0, look",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-object-armoured",
+    "file": "game-server/src/bossBlows.js",
+    "old": "if (t.k === 'o') return crystalStandIn(",
+    "new": "if (t.k === 'o') return hostStandIn(",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-wire-miss-refused",
+    "file": "src/net/wire.js",
+    "old": "finite(m.d) && m.d >= 0 && m.d <= 1e6 && terms",
+    "new": "finite(m.d) && m.d >= 1 && m.d <= 1e6 && terms",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-wire-terms-dropped",
+    "file": "src/net/wire.js",
+    "old": "{ k: 'hit', i: m.i, q: m.q, d: m.d, r: m.r, ...terms }",
+    "new": "{ k: 'hit', i: m.i, q: m.q, d: m.d, r: m.r }",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-wire-bb-dropped",
+    "file": "src/net/wire.js",
+    "old": "        ...(m.bb === 1 ? { bb: 1 } : {}),   // the welcome's: who rolls my blows here\n",
+    "new": "",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-link-unserved",
+    "file": "src/net/eliteGates/egLink.js",
+    "old": "if (w.k === 'st' && w.bb === 1) servedB = w.b;",
+    "new": "",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-host-miss-dropped",
+    "file": "src/scenes/eliteGates/egFight.js",
+    "old": "!(Math.round(d) >= 1 || bossServed())",
+    "new": "!(Math.round(d) >= 1)",
+    "tests": ["test/net/eliteGates/egz_vestiges.test.js"]
+  },
+  {
+    "name": "RAID-eg-host-terms-dropped",
+    "file": "src/scenes/eliteGates/egFight.js",
+    "old": "sendHit({ i, q, d: dmg, r, ...terms })",
+    "new": "sendHit({ i, q, d: dmg, r })",
+    "tests": ["test/net/eliteGates/egz_vestiges.test.js"]
+  },
+  {
+    "name": "RAID-eg-host-word-unread",
+    "file": "src/scenes/eliteGates/egFight.js",
+    "old": "setBossServed(() => !!link?.served?.(), 'eg');",
+    "new": "",
+    "tests": ["test/net/eliteGates/egz_vestiges.test.js"]
+  },
+  {
+    "name": "RAID-eg-relay-not-asked",
+    "file": "server/src/egBlows.js",
+    "old": "  const d = await rolled;\n",
+    "new": "  const d = m.d;\n",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-relay-unjudged",
+    "file": "server/src/egBlows.js",
+    "old": "if (!terms.rd && !egBlowReaches(B, a.sub, m, pose, now)) return refused(m, a.sub);",
+    "new": "",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-relay-page-landed",
+    "file": "server/src/egBlows.js",
+    "old": "egBlow(B, a.sub, { ...m, d }, pose, Date.now())",
+    "new": "egBlow(B, a.sub, m, pose, Date.now())",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-relay-echo-asked",
+    "file": "server/src/egBlows.js",
+    "old": "let rolled = echo ? rolls.get(key(m.q - EG_ECHO_Q)) : null;",
+    "new": "let rolled = null;",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-relay-stranger-asked",
+    "file": "server/src/egBlows.js",
+    "old": "if (!t || typeof a.ci !== 'string' || !a.ci || !named)",
+    "new": "if (!t || !named)",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-relay-unnamed-asked",
+    "file": "server/src/egBlows.js",
+    "old": "const named = m.r !== HIT_KINDS.Spell || !!(terms.sp || terms.it || terms.rd);\n  const b = B.F",
+    "new": "const named = true;\n  const b = B.F",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-room-word-unsaid",
+    "file": "server/src/index.js",
+    "old": "...egStateOf(B, now), ...gateBlowsSaid(this) }))",
+    "new": "...egStateOf(B, now) }))",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-reach-melee-unjudged",
+    "file": "src/net/eliteGates/egBodies.js",
+    "old": "return r !== HIT_KINDS.Melee || dist(pose.x, pose.z, bx, bz) - (b.r ?? 0.6) <= MELEE_REACH + POSE_SLACK;",
+    "new": "return true;",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID-eg-reach-member-unjudged",
+    "file": "src/net/eliteGates/egBrain.js",
+    "old": "  const spec = specOf(B), p = local(spec, { sub, sx: pose.sx, y: pose.y, z: pose.z, dead: false });\n  const body = p ? egBodyById(F, m.i) : null;\n  if (!body || egFairRefuses",
+    "new": "  const spec = specOf(B), p = local(spec, { sub, sx: pose.sx, y: pose.y, z: pose.z, dead: false }) ?? { x: pose.sx, y: pose.y, z: pose.z };\n  const body = p ? egBodyById(F, m.i) : null;\n  if (!body || egFairRefuses",
+    "tests": ["test/server/egblows.test.js"],
+    "equivalent": true,
+    "why": "A pose outside the hall stands more than 40 m from its floor, so egOutOfReach refuses it from every body before any ask. The hall check is kept so the reach is judged in the hall's own frame."
   }
 ]

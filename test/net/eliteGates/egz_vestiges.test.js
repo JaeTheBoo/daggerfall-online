@@ -22,6 +22,7 @@ import { EG_FAST_RUN_MPS, EG_CRUMBLE_DELAY_S } from '../../../src/net/eliteGates
 import { foldEg, EG_STATE_EMPTY, egRunOfMember } from '../../../src/net/eliteGates/egLink.js';
 import { realmToDungeon } from '../../../src/net/superDungeon/sdBrain.js';
 import { createEgFight, EG_ECHO_Q } from '../../../src/scenes/eliteGates/egFight.js';
+import { setBossServed } from '../../../src/scenes/gate/bossBlowTerms.js';
 import { createEgClient, egMenderOf } from '../../../src/scenes/eliteGates/egClient.js';
 import { createEgSpan, egStepKey } from '../../../src/scenes/eliteGates/egSpan.js';
 import { spireHolderStep, spireHeld, spireCrumbleWait, egHolderBlow, _resetSpireVestigesForTests } from '../../../src/systems/eliteGates/spireVestiges.js';
@@ -492,6 +493,21 @@ test('EG-ZR A BLOW OF MINE ON A SPIRE BODY (systems/eliteGates/spireVestiges.js 
   assert.equal(fight.hostHit({ i: lord.i, d: 100, r: HIT_KINDS.Shaft }), false, 'refused: not sent');
   refuse = false; fight.frame();
   assert.deepEqual(hit(lord.i, 100, HIT_KINDS.Shaft), [[lord.i, 104, 1]], 'one stack, the refused blow none');
+});
+
+test('a blow of mine on a Spire body where the game server rolls it (the breach\'s welcome says `bb`): a miss goes out as nothing, a swing with its terms, a spell only named (server/src/egBlows.js) (mutants: the word unread; a miss dropped; the terms dropped)', () => {
+  const C = court(2), { B, spec } = C;
+  const lord = B.F.bodies[0];
+  const E = screenOf(B, C.t);
+  const sent = [];
+  const fight = createEgFight({ link: { state: () => E, now: () => C.t, served: () => true }, now: () => C.t, player: () => ({ health: 1000, maxHealth: 1000 }), me: () => C.subs[0], sendHit: (h) => { sent.push(h); return true; }, feet: () => realmToDungeon(spec.x0 + lord.x, 0, lord.z - 3) });
+  fight.frame();
+  assert.equal(fight.hostHit({ i: lord.i, d: 0, r: HIT_KINDS.Shaft }), true, 'a miss goes');
+  assert.equal(fight.hostHit({ i: lord.i, d: 40, r: HIT_KINDS.Melee, how: { sw: 2 } }), true);
+  assert.equal(fight.hostHit({ i: lord.i, d: 40, r: HIT_KINDS.Spell }), false, 'a spell no book names: not sent');
+  assert.deepEqual(sent.map((h) => [h.d, h.r, h.sw]), [[0, HIT_KINDS.Shaft, undefined], [40, HIT_KINDS.Melee, 2]]);
+  for (const h of sent) assert.ok(validEgIn({ k: 'hit', ...h }), 'the wire takes each');
+  setBossServed(null, 'eg');
 });
 
 // ── MENDER'S GRACE ───────────────────────────────────────────────────────────────────────────────────────────────────

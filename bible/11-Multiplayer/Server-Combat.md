@@ -2524,6 +2524,16 @@ spell named, in place of its gathered word. The serpent's law (`serpentHandReach
 pose before the ask and lands the answer on the hand's purse. A ship's guns stay the page's: a gun is the ship's,
 never the character's record, and the game server holds no ship.
 
+### An Elite Breach's bodies
+
+A blow on a Spire lord, an add of the legion or a struck object is the eighth on the setting (`server/src/egBlows.js`),
+one door a breach (`eg:<breach>`). A lord is body `l`, by its number and its twin's part, rolled on its page's
+stand-in with the two traits its page gives it. An add is body `g`, by the mobile its kind wears in the hall's band.
+An object is body `o`, an unarmoured crystal. The breach's law judges the pose before the ask (`egBlowReaches`,
+`egBodyReaches`) and lands the answer through `egBlow`: the hand, the purse, the lord's weight and the relay's
+Vestiges. The welcome says `bb`, and the page sends a miss, a swing's terms and a named spell. The Vestiges the page
+added to its own number are not on the roll. An Arcane Echo lands its cast's answer again and is never asked.
+
 ### What a boss's blow spends
 
 The game server spends what the record would spend for the blow. A cast is paid from the count's magicka, by the

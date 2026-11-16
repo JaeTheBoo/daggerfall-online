@@ -39,6 +39,7 @@ import { SHOT_CLOCK_SLACK_MS } from './shots.js';
 import { usedItem } from './itemSpells.js';
 import { magicFiles } from './magicFiles.js';
 import { DWARVEN_DRAGON_ID, DWARVEN_DRAGON_ROW } from '../../src/characters/dwarvenDragon.js';
+import { EG_BOSS_KEYS, egBossLook, egBossName } from '../../src/net/eliteGates/egLords.js';
 import { ENEMY_BASICS, registerEnemyRows } from '../../src/characters/enemy/enemyBasics.js';
 import { realRoundsOf, conjuredRoundsOf } from './shots.js';
 import { siegeStrike } from './siegeBlows.js';
@@ -131,6 +132,22 @@ function dragonRowed(name) {
   return name;
 }
 
+/** An Elite Breach's struck object's look, as its page makes it (scenes/eliteGates/egFight.js drawStruck). */
+export const EG_OBJECT_MOBILE = 31;
+/**
+ * An Elite Breach's body as its page makes it (scenes/eliteGates/egFight.js drawBody, drawStruck): a lord by its number
+ * and its twin's part, with the two traits its page gives it; an add by the mobile it wears; an object an unarmoured
+ * crystal. @param {any} t
+ */
+function breachBodyOf(t) {
+  if (t.k === 'o') return crystalStandIn({ mobile: EG_OBJECT_MOBILE }, t.i ?? null);
+  if (t.k === 'g') return hostStandIn({ mobile: t.m }, t.i ?? null);
+  const lord = EG_BOSS_KEYS[t.m >> 1] ?? 'kynreeve', pt = t.m & 1, look = egBossLook(lord, pt), name = egBossName(lord, pt);
+  const e = hostStandIn({ mobile: look.mobile, name }, t.i ?? null);
+  giveBossTraits(e, relayBossTraits(name, look.mobile), { own: false });
+  return e;
+}
+
 /**
  * The stand-in a blow on body `t` is rolled against (world/gate/gateBoss.js), made once a body and kept: the Warden or
  * the Brass Remnant with the two traits the page gives them (dungeonContext.js gateBossBody), a crystal or a Heart, one
@@ -142,6 +159,7 @@ export function bossBodyOf(/** @type {Map<string, any>} */ bodies, /** @type {an
   const key = bodyKeyOf(t);
   const kept = bodies.get(key);
   if (kept) return kept;
+  if (t.k === 'l' || t.k === 'g' || t.k === 'o') return touch(bodies, key, breachBodyOf(t), 64);
   const look = t.k === 'r' || t.k === 'e' || t.k === 'h' ? { mobile: SD_STAND_INS.mobile } : t.k === 'd' ? { mobile: DWARVEN_DRAGON_ID } : t.k === 'w' || t.k === 'f' ? { mobile: KT_STAND_INS.warden.mobile } : t.k === 'p' ? { mobile: DELVE_STAND_IN.mobile } : t.k === 's' ? { mobile: SERPENT_STAND_IN.mobile } : bossLookOf(t.b);
   let e;
   if (t.k === 'd') e = bossStandIn(look, dragonRowed(DRAGON_STAND_IN_NAME));

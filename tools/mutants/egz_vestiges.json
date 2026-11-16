@@ -345,8 +345,8 @@
   {
     "name": "EGZR-stacks-unsent",
     "file": "src/scenes/eliteGates/egFight.js",
-    "old": "      if (!sendHit({ i, q, d: dmg, r })) return false;",
-    "new": "      sendHit({ i, q, d: dmg, r });",
+    "old": "      if (!terms || !sendHit({ i, q, d: dmg, r, ...terms })) return false;",
+    "new": "      if (!terms) return false; sendHit({ i, q, d: dmg, r, ...terms });",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],
@@ -385,8 +385,8 @@
   {
     "name": "EGZR-echo-full",
     "file": "src/scenes/eliteGates/egFight.js",
-    "old": "        if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: dmg, r });",
-    "new": "        if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: Math.max(1, Math.round(dmg / 2)), r });",
+    "old": "        if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: dmg, r, ...terms });",
+    "new": "        if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: Math.max(1, Math.round(dmg / 2)), r, ...terms });",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],
@@ -395,8 +395,8 @@
   {
     "name": "EGZR-echo-same-number",
     "file": "src/scenes/eliteGates/egFight.js",
-    "old": "        if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: dmg, r });",
-    "new": "        if (echo.on) sendHit({ i, q, d: dmg, r });",
+    "old": "        if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: dmg, r, ...terms });",
+    "new": "        if (echo.on) sendHit({ i, q, d: dmg, r, ...terms });",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],

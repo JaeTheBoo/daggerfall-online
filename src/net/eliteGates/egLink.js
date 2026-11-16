@@ -550,6 +550,8 @@ export function egGatherOf(s) {
  */
 export function createEgLink({ now, say = () => {}, onReceipt = () => {}, onRefused = () => {}, might = () => null }) {
   let s = EG_STATE_EMPTY;
+  /** The breach whose welcome said the game server rolls my blows, or null. @type {string | null} */
+  let servedB = null;
   return {
     word(w) {
       if (!w) return;
@@ -558,19 +560,24 @@ export function createEgLink({ now, say = () => {}, onReceipt = () => {}, onRefu
         return;
       }
       s = foldEg(s, w, now());
+      if (w.k === 'st' && w.bb === 1) servedB = w.b;
       if (w.k === 'no' && !onRefused(w.m)) say(w.m.charAt(0).toUpperCase() + w.m.slice(1) + '.'); // EG-F: a refusal the client words itself (the late line) is said once, in its words
     },
     state: () => /** @type {any} */ (s),
     now,
     might,
+    /** Whether the game server rolls my blows in this breach: each that reached a body goes out, a miss too. */
+    served: () => servedB !== null && s.b === servedB,
     /** Out of the breach: everything but a call still standing forgotten. */
     clear() {
+      servedB = null;
       s = s.call
         ? { ...EG_STATE_EMPTY, call: s.call, b: s.call.b, seed: s.call.seed, op: s.call.op, rh: s.call.rh }
         : EG_STATE_EMPTY;
     },
     /** The call forgotten too (its window over, or the breach ended). */
     forget() {
+      servedB = null;
       s = EG_STATE_EMPTY;
     },
   };

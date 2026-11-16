@@ -398,7 +398,7 @@ import { mintSdReceipt, readSdReceipt, SD_RECEIPT_TTL_S } from '../../src/net/su
 // sixteen kinds), net/eliteGates/egLords.js (the thirteen lords and the champions), net/eliteGates/egVestige.js and net/eliteGates/egRun.js (the run: the
 // Vestiges, the company's word, the decrees, the caches, the Sutler).
 import { isEgRoom, egRoomKey, egBreachOfRoom, EG_SEALED_MS, EG_ADMIT_MAX_MS } from '../../src/net/eliteGates/egLaw.js';
-import { egBreachNew, egEnter, egAdmitWord, egStep, egBlow, egDown, egHome, egWord, egStateOf, egFightStateOf, egLive } from '../../src/net/eliteGates/egBrain.js';
+import { egBreachNew, egEnter, egAdmitWord, egStep, egDown, egHome, egWord, egStateOf, egFightStateOf, egLive } from '../../src/net/eliteGates/egBrain.js';
 // EG-H2 (2026-10-12, Elite-Gates.md section 22): DURABILITY - net/eliteGates/egDurable.js (time across a restart, THE HOLD, the law
 // pin, the secret receipt seeds, the live list and its cap); the breach's end and its ground, a hall's spec for `spec`
 import { egResume, egHoldDone, egRelease, egBeatGap, egReceiptSeed, EG_LIVE_MAX, EG_LIVE_KEY, EG_LIVE_PATH, EG_INTERNAL_LIVE, EG_INTERNAL_STAGE, EG_LIVE_SAID_MS } from '../../src/net/eliteGates/egDurable.js';   // AUDIT EG III: and how long the live door's answer is kept
@@ -434,7 +434,7 @@ import { egHubGate, EG_HUB_KINDS } from './relay.js';   // AUDIT EG IV (lane3 #5
 import { creditBlow, targetLevelOf } from './refereeCredit.js';   // the skill uses a blow the referees believed earns its striker
 import { creditCast, creditDodge, creditBossBlow, BLOW_KINDS } from './refereeCredit.js';   // and a cast's, a dodge's and a backstab's, in the rooms no game server seats
 import { backTurned } from '../../src/net/refereeUses.js';
-import { gateBlowAsked, bossCountsTold, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised, siegeNpcStruck, serpentHitHeard } from './bossFights.js';   // BOSS_BLOWS: the big fights' blows rolled by the game server
+import { gateBlowAsked, bossCountsTold, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised, siegeNpcStruck, serpentHitHeard, egBlowHeard } from './bossFights.js';   // BOSS_BLOWS: the big fights' blows rolled by the game server
 import { gsKinDoor, pupilNearInternal } from './gsKin.js';   // the game server's ask about its seats' partners, and a home's about its pupil's
 import { PUPIL_NEAR_PATH } from './pupilNear.js';
 import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journeyRide.js';
@@ -9740,7 +9740,7 @@ export class Room {
   async _egHello(ws, sub, now) {
     const B = await this._egOf();
     if (!B) return true;
-    if (!this._send(ws, JSON.stringify({ t: 'eg', ...egStateOf(B, now) }))) return false;
+    if (!this._send(ws, JSON.stringify({ t: 'eg', ...egStateOf(B, now), ...gateBlowsSaid(this) }))) return false;   // and who rolls my blows (egBlows.js)
     const fst = egFightStateOf(B, now);
     if (fst && !this._send(ws, JSON.stringify({ t: 'eg', ...fst }))) return false;
     // AUDIT EG IV (lane3 #2): THE RECEIPTS THE HUB DOES NOT HOLD YET, alone - those still owed it (`B.rq`); the hub is their
@@ -9809,7 +9809,7 @@ export class Room {
     // AUDIT EG IV (lane3 #3; section 16.1): a healer's part in the hall only where this room relayed its cast to the member
     if (m.k === 'heal') { egHeal(B, a.sub, m.h.map(([id, n]) => [this._idFirst(id)?.[1]?.sub ?? '', n]), now, this._egLine(), EG_BODY_ENFORCE, (by) => this._egCastSaw(by, a.sub, now)); return; }
     if (m.k === 'hit') {
-      const out = egBlow(B, a.sub, m, pose, now);
+      const out = await egBlowHeard(this, B, a, m, pose, now);   // rolled by the game server under BOSS_BLOWS (egBlows.js)
       this._egFan(out);
       // a blow the hall landed: its striker's uses, as a gate's
       if (out.some((o) => o.k === 'eland' && o.to === a.sub && o.d > 0)) await creditBossBlow(this, a, m.r, now, targetLevelOf(a, 0));
