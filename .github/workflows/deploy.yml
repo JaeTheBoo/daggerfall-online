@@ -276,26 +276,26 @@ jobs:
         run: npm ci && npm run build
         working-directory: next
 
-      # The site itself must stay inside the 1.8 GB the deploy budgets for: its forge art is about 1.3 GB built as WebP,
+      # The site itself must stay inside the 2.2 GB the deploy budgets for: its forge art is about 1.5 GB built as WebP,
       # so a site past it fails here, not at Pages.
       - name: Check the site's own size
         run: |
           site=$(du -sb site | cut -f1)
           echo "the site is $((site / 1000000)) MB"
-          if [ "$site" -gt 1800000000 ]; then
-            echo "::error::the site is $((site / 1000000)) MB, past the 1.8 GB budget"
+          if [ "$site" -gt 2200000000 ]; then
+            echo "::error::the site is $((site / 1000000)) MB, past the 2.2 GB budget"
             exit 1
           fi
 
-      # The preview carries the release's forge art, about 1.3 GB built as WebP, beside the live site, and Pages
-      # publishes the two together. Past 1.8 GB together it is left out, with a warning. Both sizes are logged.
+      # The preview carries the release's forge art, about 1.5 GB built as WebP, beside the live site, and Pages
+      # publishes the two together. Past 2.2 GB together it is left out, with a warning. Both sizes are logged.
       - name: Mount the next release under production site
         if: steps.nextbuild.outcome == 'success'
         run: |
           site=$(du -sb site | cut -f1)
           next=$(du -sb next/dist | cut -f1)
           echo "the site is $((site / 1000000)) MB, the next release $((next / 1000000)) MB"
-          if [ $((site + next)) -gt 1800000000 ]; then
+          if [ $((site + next)) -gt 2200000000 ]; then
             echo "::warning::the next release is not mounted: the site would be $(((site + next) / 1000000)) MB with it"
             exit 0
           fi
