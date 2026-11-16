@@ -199,6 +199,9 @@ test('a piece wears its own pictures, its first among them, each laid at PROP_TE
       for (let t = 0; t < sm.primitiveCount; t++) {
         const [i, j] = [m.indices[sm.startIndex + t * 3], m.indices[sm.startIndex + t * 3 + 1]];
         if (onDoor(i) && onDoor(j)) continue;
+        // A picture laid once over its face (a sign's board, an inscription) keeps within the picture.
+        const tri = [0, 1, 2].map((k) => m.indices[sm.startIndex + t * 3 + k]);
+        if (tri.every((v) => [m.uvs[v * 2], m.uvs[v * 2 + 1]].every((x) => x >= -1e-6 && x <= 1 + 1e-6)) && tri.some((v) => Math.abs(m.uvs[v * 2] - 1) < 1e-6)) continue;
         const n = [0, 1, 2].map((k) => Math.abs(m.normals[i * 3 + k]));
         const [ua, va] = n[0] >= n[1] && n[0] >= n[2] ? [2, 1] : n[1] >= n[2] ? [0, 2] : [0, 1];
         const du = m.positions[j * 3 + ua] - m.positions[i * 3 + ua], dv = m.positions[j * 3 + va] - m.positions[i * 3 + va];
@@ -227,7 +230,7 @@ test('a chair\'s and a bench\'s seat stands where the seat law probes: an upward
   }
 });
 
-test('the families\' own marks: a wide wardrobe four doors and a narrow one two; a long table six legs, a short one four; a canopy bed\'s posts to its top', () => {
+test('the families\' own marks: a wide wardrobe four doors and a narrow one two; a table on its four legs, long or short, as Daggerfall\'s; a canopy bed\'s posts to its top', () => {
   const partsAt = (id, test) => {
     const m = propModel(id);
     let n = 0;
@@ -236,8 +239,18 @@ test('the families\' own marks: a wide wardrobe four doors and a narrow one two;
   };
   const front = (id) => partsAt(id, (tri) => tri.every((p) => Math.abs(p[2] - PROP_TABLE[id].max[2] + 0.03 * 0.4) < 1e-6));
   assert.equal(front(41004), 2 * front(41003), 'the wide wardrobe twice the doors');
-  const feet = (id) => partsAt(id, (tri) => tri.every((p) => Math.abs(p[1] - PROP_TABLE[id].min[1]) < 1e-6) === false && tri.some((p) => Math.abs(p[1] - PROP_TABLE[id].min[1]) < 1e-6));
-  assert.ok(feet(41121) > feet(41108), 'the long table more legs');
+  const legs = (id) => {
+    const m = propModel(id), floor = PROP_TABLE[id].min[1], feet = [];
+    for (let t = 0; t < m.indices.length; t += 3) {
+      const tri = [0, 1, 2].map((k) => vertex(m, m.indices[t + k]));
+      if (!tri.some((p) => Math.abs(p[1] - floor) < 1e-6)) continue;
+      const [x, z] = [0, 2].map((axis) => tri.reduce((sum, p) => sum + p[axis], 0) / 3);
+      if (!feet.some(([fx, fz]) => Math.hypot(fx - x, fz - z) < 0.3)) feet.push([x, z]);
+    }
+    return feet.length;
+  };
+  assert.equal(legs(41121), 4, 'the long table on four legs');
+  assert.equal(legs(41108), 4, 'the short table on four legs');
   const tall = partsAt(41002, (tri) => tri.some((p) => Math.abs(p[1] - PROP_TABLE[41002].max[1]) < 1e-6));
   assert.ok(tall >= 4, 'the canopy\'s posts and frame reach its top');
 });

@@ -12,8 +12,8 @@
   {
     "name": "PROPS-seat-anywhere",
     "file": "src/world/props/propFamiliesHome.js",
-    "old": "      seatTop = fit.y0 + clampTo(PROP_SEAT_M, fit.H * 0.3, fit.H * 0.6),",
-    "new": "      seatTop = fit.y0 + fit.H * 0.6,",
+    "old": "    const seat = fit.y0 + PROP_SEAT_M,",
+    "new": "    const seat = fit.y0 + fit.H * 0.6,",
     "tests": [
       "test/world/props/props.test.js"
     ],
@@ -30,14 +30,14 @@
     "why": "a wide wardrobe two broad doors"
   },
   {
-    "name": "PROPS-long-table-sags",
-    "file": "src/world/props/propFamiliesHome.js",
-    "old": "    const along =\n      fit.L > 2.6\n        ? [fit.x0 + inset, (fit.x0 + fit.x1 - leg) / 2, fit.x1 - inset - leg]\n        : [fit.x0 + inset, fit.x1 - inset - leg];",
-    "new": "    const along = [fit.x0 + inset, fit.x1 - inset - leg];",
+    "name": "PROPS-parts-dropped",
+    "file": "src/world/props/propParts.js",
+    "old": "  for (const part of parts)",
+    "new": "  for (const part of parts.slice(1))",
     "tests": [
       "test/world/props/props.test.js"
     ],
-    "why": "a four-metre table on four legs"
+    "why": "a table stood on three legs"
   },
   {
     "name": "PROPS-pictures-unworn",

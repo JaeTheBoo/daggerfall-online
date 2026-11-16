@@ -2,7 +2,7 @@
 // THE PROP FORGE'S HOME FAMILIES: a room's furniture - beds, wardrobes, cupboards, dressers, cabinets, crates, tables,
 // counters, chairs, benches, hearths and pedestals - each built in its piece's box (`fit`, front +z) out of the parts
 // (propParts.js), dressed in its pictures [archive, record, width, height].
-import { PROP_WOOD, clampTo, posts } from './propParts.js';
+import { PROP_WOOD, clampTo, assemble } from './propParts.js';
 import { CHAIR_SEAT_DEFAULT } from '../chairSeat.js';
 
 /** A seat's top over the floor: the seat law's own height, so sitting reads a forged chair as before. */
@@ -10,76 +10,11 @@ export const PROP_SEAT_M = CHAIR_SEAT_DEFAULT;
 
 /** Each family: (its builder, its box's frame, its pictures) -> its parts, added to the builder. */
 export const HOME_FAMILIES = {
-  bed(add, fit, [cloth, sheet = cloth]) {
-    const post = clampTo(fit.D * 0.06, 0.05, 0.09),
-      rail = fit.y0 + fit.H * 0.42,
-      top = fit.y0 + fit.H * 0.66;
-    posts(add, PROP_WOOD, { ...fit, x1: fit.x0 + post }, 0, post, fit.y0, fit.H);
-    posts(add, PROP_WOOD, { ...fit, x0: fit.x1 - post }, 0, post, fit.y0, fit.H * 0.8);
-    add.box(
-      PROP_WOOD,
-      [fit.x0, fit.x0 + post * 0.6],
-      [fit.y0 + fit.H * 0.3, fit.y1 - post * 0.3],
-      [fit.z0 + post, fit.z1 - post],
-    );
-    add.box(
-      PROP_WOOD,
-      [fit.x1 - post * 0.6, fit.x1],
-      [fit.y0 + fit.H * 0.3, fit.y0 + fit.H * 0.72],
-      [fit.z0 + post, fit.z1 - post],
-    );
-    for (const z of [fit.z0, fit.z1 - post * 0.6])
-      add.box(PROP_WOOD, [fit.x0 + post, fit.x1 - post], [fit.y0 + fit.H * 0.22, rail], [z, z + post * 0.6]);
-    add.box(
-      sheet,
-      [fit.x0 + post, fit.x1 - post],
-      [rail, top - 0.03],
-      [fit.z0 + post * 0.6, fit.z1 - post * 0.6],
-      ['bottom'],
-    );
-    const fold = fit.x0 + fit.L * 0.3;
-    add.box(cloth, [fold, fit.x1 - post * 0.6], [top - 0.04, top], [fit.z0 + post * 0.3, fit.z1 - post * 0.3]);
-    for (const [z0, z1] of [
-      [fit.z0 + post * 0.3, fit.z0 + post * 0.32],
-      [fit.z1 - post * 0.32, fit.z1 - post * 0.3],
-    ])
-      add.box(cloth, [fold, fit.x1 - post * 0.6], [rail - 0.06, top], [z0, z1], ['bottom', 'top']);
-    add.box(
-      sheet,
-      [fit.x0 + post + 0.04, fold - 0.06],
-      [top - 0.03, top + Math.min(0.1, fit.H * 0.2)],
-      [fit.z0 + fit.D * 0.18, fit.z1 - fit.D * 0.18],
-    );
+  bed(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
   },
-  canopy(add, fit, [cloth], measure) {
-    const post = clampTo(fit.D * 0.05, 0.06, 0.1),
-      bedTop = fit.y0 + Math.min(0.62, fit.H * 0.3);
-    // The bed under the canopy wears the bedding, so a town's coloured canopy bed recolours its sheets.
-    HOME_FAMILIES.bed(add, { ...fit, y1: bedTop, H: bedTop - fit.y0 }, [measure?.bedding ?? cloth, PROP_WOOD]);
-    posts(add, PROP_WOOD, fit, 0, post, fit.y0, fit.H);
-    for (const z of [fit.z0, fit.z1 - post])
-      add.box(PROP_WOOD, [fit.x0, fit.x1], [fit.y1 - post, fit.y1], [z, z + post]);
-    for (const x of [fit.x0, fit.x1 - post])
-      add.box(PROP_WOOD, [x, x + post], [fit.y1 - post, fit.y1], [fit.z0, fit.z1]);
-    add.box(
-      cloth,
-      [fit.x0 + post, fit.x1 - post],
-      [fit.y1 - post * 1.4, fit.y1 - post],
-      [fit.z0 + post, fit.z1 - post],
-    );
-    const valance = Math.min(0.28, fit.H * 0.12);
-    for (const [z0, z1] of [
-      [fit.z0 - 0.01, fit.z0],
-      [fit.z1, fit.z1 + 0.01],
-    ])
-      add.box(cloth, [fit.x0, fit.x1], [fit.y1 - post - valance, fit.y1 - post], [z0, z1], ['bottom', 'top']);
-    add.box(
-      cloth,
-      [fit.x0 - 0.01, fit.x0],
-      [fit.y0 + fit.H * 0.25, fit.y1 - post],
-      [fit.z0 + post, fit.z1 - post],
-      ['bottom', 'top'],
-    );
+  canopy(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
   },
   wardrobe(add, fit, [body, door = body]) {
     const plinth = 0.08,
@@ -122,29 +57,8 @@ export const HOME_FAMILIES = {
       );
     }
   },
-  cupboard(add, fit, [body, door = body]) {
-    const side = 0.04,
-      lower = fit.y0 + fit.H * 0.45;
-    for (const x of [fit.x0, fit.x1 - side])
-      add.box(body, [x, x + side], [fit.y0, fit.y1], [fit.z0, fit.z1], ['-z', 'bottom']);
-    add.box(body, [fit.x0 + side, fit.x1 - side], [fit.y0, fit.y1], [fit.z0, fit.z0 + 0.02], ['-z']);
-    add.box(body, [fit.x0, fit.x1], [fit.y1 - side, fit.y1], [fit.z0, fit.z1], ['-z']);
-    add.box(body, [fit.x0 + side, fit.x1 - side], [lower - side, lower], [fit.z0, fit.z1 - 0.01], ['-z']);
-    for (let k = 1; k <= 2; k++) {
-      const y = lower + ((fit.y1 - lower) * k) / 3;
-      add.box(body, [fit.x0 + side, fit.x1 - side], [y - 0.025, y], [fit.z0 + 0.02, fit.z1 - 0.03], ['-z']);
-    }
-    const half = (fit.L - side * 2) / 2;
-    for (let k = 0; k < 2; k++) {
-      const x = fit.x0 + side + k * half;
-      add.box(
-        door,
-        [x + 0.006, x + half - 0.006],
-        [fit.y0 + 0.02, lower - side - 0.01],
-        [fit.z1 - 0.025, fit.z1],
-        ['-z', 'bottom'],
-      );
-    }
+  cupboard(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
   },
   dresser(add, fit, [front, body = PROP_WOOD]) {
     const top = 0.04,
@@ -214,116 +128,30 @@ export const HOME_FAMILIES = {
     for (const x of [fit.x0, fit.x1 - b])
       for (const z of [fit.z0, fit.z1 - b]) add.box(batten, [x, x + b], [fit.y0 + b, fit.y1 - b], [z, z + b]);
   },
-  table(add, fit, [top]) {
-    const slab = clampTo(fit.H * 0.08, 0.04, 0.07),
-      leg = clampTo(Math.min(fit.L, fit.D) * 0.06, 0.05, 0.09),
-      inset = Math.min(0.1, fit.D * 0.1),
-      apron = 0.08;
-    add.box(top, [fit.x0, fit.x1], [fit.y1 - slab, fit.y1], [fit.z0, fit.z1]);
-    const lift = fit.y1 - slab;
-    const along =
-      fit.L > 2.6
-        ? [fit.x0 + inset, (fit.x0 + fit.x1 - leg) / 2, fit.x1 - inset - leg]
-        : [fit.x0 + inset, fit.x1 - inset - leg];
-    for (const x of along)
-      for (const z of [fit.z0 + inset, fit.z1 - inset - leg])
-        add.box(PROP_WOOD, [x, x + leg], [fit.y0, lift], [z, z + leg]);
-    for (const z of [fit.z0 + inset, fit.z1 - inset - leg * 0.5])
-      add.box(PROP_WOOD, [fit.x0 + inset, fit.x1 - inset], [lift - apron, lift], [z, z + leg * 0.5]);
-    for (const x of [fit.x0 + inset, fit.x1 - inset - leg * 0.5])
-      add.box(PROP_WOOD, [x, x + leg * 0.5], [lift - apron, lift], [fit.z0 + inset + leg, fit.z1 - inset - leg]);
+  table(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
   },
-  counter(add, fit, [body, top = body]) {
-    const slab = 0.05,
-      lip = 0.04,
-      kick = 0.08;
-    add.box(body, [fit.x0 + lip, fit.x1 - lip], [fit.y0, fit.y0 + kick], [fit.z0 + lip * 2, fit.z1 - lip * 2]);
-    add.box(body, [fit.x0 + lip, fit.x1 - lip], [fit.y0 + kick, fit.y1 - slab], [fit.z0 + lip, fit.z1 - lip]);
-    add.box(top, [fit.x0, fit.x1], [fit.y1 - slab, fit.y1], [fit.z0, fit.z1]);
-    for (let k = 1; k < 4; k++) {
-      const x = fit.x0 + lip + ((fit.L - lip * 2) * k) / 4 - 0.02;
-      add.box(
-        body,
-        [x, x + 0.04],
-        [fit.y0 + kick, fit.y1 - slab],
-        [fit.z1 - lip, fit.z1 - lip + 0.015],
-        ['-z', 'bottom'],
-      );
-    }
+  counter(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
   },
-  chair(add, fit, [wood, seat = wood]) {
-    const leg = clampTo(fit.L * 0.08, 0.04, 0.06),
-      seatTop = fit.y0 + clampTo(PROP_SEAT_M, fit.H * 0.3, fit.H * 0.6),
-      pad = 0.05;
-    for (const x of [fit.x0 + 0.03, fit.x1 - 0.03 - leg])
-      for (const z of [fit.z0 + 0.03, fit.z1 - 0.03 - leg])
-        add.box(wood, [x, x + leg], [fit.y0, seatTop - pad], [z, z + leg]);
-    add.box(seat, [fit.x0, fit.x1], [seatTop - pad, seatTop], [fit.z0, fit.z1]);
-    for (const x of [fit.x0 + 0.03, fit.x1 - 0.03 - leg])
-      add.box(wood, [x, x + leg], [seatTop, fit.y1], [fit.z0 + 0.03, fit.z0 + 0.03 + leg]);
-    for (let k = 0; k < 3; k++) {
-      const y = seatTop + ((fit.y1 - seatTop) * (k + 1)) / 4;
-      add.box(
-        wood,
-        [fit.x0 + 0.03 + leg, fit.x1 - 0.03 - leg],
-        [y - 0.05, y + 0.02],
-        [fit.z0 + 0.04, fit.z0 + 0.04 + leg * 0.6],
-      );
-    }
-    add.box(wood, [fit.x0 + 0.01, fit.x1 - 0.01], [fit.y1 - 0.06, fit.y1], [fit.z0 + 0.02, fit.z0 + 0.05 + leg]);
+  chair(add, fit, looks, measure) {
+    // The classic's chair, its seat drawn to the seat law's height and the rest of it with it, so sitting reads it.
+    const seat = fit.y0 + PROP_SEAT_M,
+      was = measure.seat;
+    const at = (y) =>
+      y <= was
+        ? fit.y0 + ((y - fit.y0) * (seat - fit.y0)) / (was - fit.y0)
+        : seat + ((y - was) * (fit.y1 - seat)) / (fit.y1 - was);
+    const parts = measure.parts.map((part) => ({ ...part, rings: part.rings.map(([y, ...rest]) => [at(y), ...rest]) }));
+    assemble(add, looks, parts);
   },
-  bench(add, fit, [wood]) {
-    const plank = 0.05,
-      leg = 0.05,
-      inset = Math.min(0.18, fit.L * 0.12);
-    add.box(wood, [fit.x0, fit.x1], [fit.y1 - plank, fit.y1], [fit.z0, fit.z1]);
-    for (const x of [fit.x0 + inset, fit.x1 - inset - leg])
-      add.box(wood, [x, x + leg], [fit.y0, fit.y1 - plank], [fit.z0 + 0.04, fit.z1 - 0.04]);
-    add.box(
-      wood,
-      [fit.x0 + inset + leg, fit.x1 - inset - leg],
-      [fit.y0 + fit.H * 0.25, fit.y0 + fit.H * 0.25 + 0.06],
-      [(fit.z0 + fit.z1) / 2 - 0.025, (fit.z0 + fit.z1) / 2 + 0.025],
-    );
+  bench(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
   },
-  hearth(add, fit, [stone, hearthStone = stone]) {
-    const jamb = clampTo(fit.L * 0.2, 0.22, 0.45),
-      mantel = 0.1,
-      opening = fit.y0 + fit.H * 0.62,
-      back = fit.z0 + fit.D * 0.3;
-    for (const [x0, x1] of [
-      [fit.x0 + 0.04, fit.x0 + jamb],
-      [fit.x1 - jamb, fit.x1 - 0.04],
-    ])
-      add.box(stone, [x0, x1], [fit.y0, fit.y1 - mantel], [fit.z0, fit.z1 - 0.05], ['-z', 'bottom']);
-    add.box(stone, [fit.x0 + jamb, fit.x1 - jamb], [fit.y0, fit.y1 - mantel], [fit.z0, back], ['-z', 'bottom']);
-    add.box(stone, [fit.x0 + jamb, fit.x1 - jamb], [opening, fit.y1 - mantel], [back, fit.z1 - 0.05], ['-z', 'bottom']);
-    add.box(stone, [fit.x0, fit.x1], [fit.y1 - mantel, fit.y1], [fit.z0, fit.z1], ['-z']);
-    add.box(
-      hearthStone,
-      [fit.x0 + jamb * 0.6, fit.x1 - jamb * 0.6],
-      [fit.y0, fit.y0 + 0.05],
-      [back, fit.z1],
-      ['-z', 'bottom'],
-    );
+  hearth(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
   },
-  pedestal(add, fit, [stone]) {
-    const base = fit.H * 0.14,
-      cap = fit.H * 0.12,
-      inset = fit.L * 0.2;
-    add.box(stone, [fit.x0, fit.x1], [fit.y0, fit.y0 + base], [fit.z0, fit.z1]);
-    add.box(
-      stone,
-      [fit.x0 + inset, fit.x1 - inset],
-      [fit.y0 + base, fit.y1 - cap],
-      [fit.z0 + inset, fit.z1 - inset],
-      ['bottom'],
-    );
-    add.box(
-      stone,
-      [fit.x0 + inset * 0.4, fit.x1 - inset * 0.4],
-      [fit.y1 - cap, fit.y1],
-      [fit.z0 + inset * 0.4, fit.z1 - inset * 0.4],
-    );
+  pedestal(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
   },
 };

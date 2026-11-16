@@ -36,9 +36,13 @@ export function propModel(id) {
   if (!role || !measure) return null;
   const parts = propParts();
   const fit = boxFrame(measure);
-  const view = measure.doors?.length
-    ? towardDoor(parts, fit, measure.doors)
-    : { add: FURNITURE[id]?.[5] === '+z' ? parts.mirror(fit.z0 + fit.z1) : parts, fit, doors: [] };
+  // A piece built from its measured outline or parts stands in the classic's own frame, never turned.
+  const view =
+    measure.outline || measure.parts
+      ? { add: parts, fit, doors: measure.doors ?? [] }
+      : measure.doors?.length
+        ? towardDoor(parts, fit, measure.doors)
+        : { add: FURNITURE[id]?.[5] === '+z' ? parts.mirror(fit.z0 + fit.z1) : parts, fit, doors: [] };
   const looks = /** @type {any} */ (measure.looks.length ? measure.looks : [PROP_WOOD]);
   PROP_FAMILIES[role](view.add, view.fit, looks, { ...measure, doors: view.doors }, id);
   return withDoors(parts.model(), measure, fit);

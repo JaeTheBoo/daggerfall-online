@@ -43,12 +43,12 @@ export function propParts() {
   const mesh = meshBuilder();
   const uvOf = (pic, corner, normal) => {
     const [, , wide, tall] = pic;
-    const alongX = Math.abs(normal[0]),
-      alongY = Math.abs(normal[1]);
+    // The plane its stored normal names (to a float's precision), so a face at a half turn is laid one way only.
+    const [alongX, alongY, alongZ] = normal.map((value) => Math.abs(Math.fround(value)));
     const [across, upward] =
-      alongX >= alongY && alongX >= Math.abs(normal[2])
+      alongX >= alongY && alongX >= alongZ
         ? [corner[2], corner[1]]
-        : alongY >= Math.abs(normal[2])
+        : alongY >= alongZ
           ? [corner[0], corner[2]]
           : [corner[0], corner[1]];
     return [(across * PROP_TEXELS_M) / wide, (-upward * PROP_TEXELS_M) / tall];
@@ -76,10 +76,14 @@ export function propParts() {
   const seen = (turn, turnNormal) => {
     const turnedQuad = (pic, corners, normal = faceNormal(corners)) => quad(pic, corners.map(turn), turnNormal(normal));
     const turnedTri = (pic, corners, normal = faceNormal(corners)) => tri(pic, corners.map(turn), turnNormal(normal));
+    /** A triangle with its own UVs, a picture laid once over the face it is part of (a sign's, a front's). */
+    const turnedTriUv = (pic, corners, uv, normal = faceNormal(corners)) =>
+      mesh.tri([pic[0], pic[1]], corners.map(turn), turnNormal(normal), uv);
     return {
       ...solids(turnedQuad, turnedTri),
       quad: turnedQuad,
       tri: turnedTri,
+      triUv: turnedTriUv,
       quadUv,
       model,
       crosswise: () =>
@@ -592,6 +596,179 @@ export const boxFrame = (/** @type {{ min: number[], max: number[] }} */ b) => {
   return { x0, x1, y0, y1, z0, z1, L: x1 - x0, H: y1 - y0, D: z1 - z0, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 };
 };
 export const clampTo = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
+
+/** Twice a triangle's area. */
+const doubleArea = (corners) => Math.hypot(...crossOf(minus(corners[1], corners[0]), minus(corners[2], corners[0])));
+
+/**
+ * A picture laid once over a flat face (a sign's board, a cupboard's front, an inscription): `corners` round its edge
+ * from its bottom left as one faces it, the picture upright on it, facing away from `inside`.
+ */
+export function face(add, pic, corners, inside) {
+  const n = faceNormal(corners);
+  const middle = [0, 1, 2].map((axis) => corners.reduce((sum, corner) => sum + corner[axis], 0) / corners.length);
+  const out = dotOf(minus(middle, inside), n) >= 0 ? n : n.map((value) => -value);
+  const uv = [
+    [0, 1],
+    [1, 1],
+    [1, 0],
+    [0, 0],
+  ];
+  add.triUv(pic, [corners[0], corners[1], corners[2]], [uv[0], uv[1], uv[2]], out);
+  add.triUv(pic, [corners[0], corners[2], corners[3]], [uv[0], uv[2], uv[3]], out);
+}
+const dotOf = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+/**
+ * A monument stacked from its floor up along its outline (propTable's): between each two levels a solid whose section
+ * runs from the lower's to the upper's, its square corners cut back a little, so a dressed stone's edges catch the
+ * light; each run in the looks its outline names for its front, its sides and its top. A front whose picture is not its
+ * sides' (an inscription, a panel) wears it once over the face, as a carved face is. Its bottom is open on the floor.
+ */
+export function loft(add, looks, { rings, wear, inner }, square = false) {
+  const pic = (k) => looks[k] ?? looks[0];
+  // Each corner cut back as far as its section's is, and a little at least, a little less along z than along x so no
+  // cut faces two ways at once (its picture laid by one plane); a cut kept a little short of the classic's own.
+  /** @param {number[]} ring */
+  const octagon = (ring) => {
+    const [y, x0, x1, z0, z1] = ring,
+      cuts = ring.slice(5, 9);
+    // A square part's corners each drawn a little along one side, so none stands on a corner of the classic's - a
+    // little less along z, so no face of a part leaning corner-first looks two ways at once.
+    if (square) {
+      const shift = Math.min(0.015, (x1 - x0) * 0.2, (z1 - z0) * 0.2),
+        shiftZ = shift * 0.8;
+      return [
+        [x0 + shift, y, z1],
+        [x1, y, z1 - shiftZ],
+        [x1 - shift, y, z0],
+        [x0, y, z0 + shiftZ],
+      ];
+    }
+    const least = Math.min(0.035, (x1 - x0) * 0.18, (z1 - z0) * 0.18);
+    const [frontLeft, frontRight, backRight, backLeft] = [0, 1, 2, 3].map((k) =>
+      Math.max(least, (cuts[k] ?? 0) * 0.88),
+    );
+    const along = (cut, room) => Math.min(cut, room * 0.5);
+    const [wide, deep] = [x1 - x0, z1 - z0];
+    return [
+      [x0 + along(frontLeft, wide), y, z1],
+      [x1 - along(frontRight, wide), y, z1],
+      [x1, y, z1 - along(frontRight, deep) * 0.94],
+      [x1, y, z0 + along(backRight, deep) * 0.94],
+      [x1 - along(backRight, wide), y, z0],
+      [x0 + along(backLeft, wide), y, z0],
+      [x0, y, z0 + along(backLeft, deep) * 0.94],
+      [x0, y, z1 - along(frontLeft, deep) * 0.94],
+    ];
+  };
+  // A hollow level's inside: its hollow's span, its corners cut a little.
+  const within = (ring) => (ring.length > 9 ? octagon([ring[0], ...ring.slice(9, 13)]) : null);
+  const centreOf = (ring) => [(ring[1] + ring[2]) / 2, ring[0], (ring[3] + ring[4]) / 2];
+  // A run's broad faces (its front and back where it is wider than deep, else its sides) wear their picture once over
+  // each stretch of runs that wears it there and another at its narrow faces: an inscription, a sign's board.
+  const broad = (k) =>
+    rings[k][2] - rings[k][1] + rings[k + 1][2] - rings[k + 1][1] >=
+    rings[k][4] - rings[k][3] + rings[k + 1][4] - rings[k + 1][3]
+      ? 0
+      : 1;
+  const once = (k) =>
+    rings[k + 1][0] > rings[k][0] && (wear[k][0] !== wear[k][1] || (wear[k][3] ?? wear[k][1]) !== wear[k][1]);
+  const stretch = rings.map(() => null);
+  for (let k = 0; k + 1 < rings.length; k++)
+    if (once(k)) {
+      const joins = k > 0 && stretch[k - 1] && broad(k - 1) === broad(k) && wear[k - 1][broad(k)] === wear[k][broad(k)];
+      const from = joins ? stretch[k - 1] : { low: rings[k][0] };
+      from.high = rings[k + 1][0];
+      stretch[k] = from;
+    }
+  /** A triangle facing away from `from` (toward it, with `toward`). */
+  const emit = (look, corners, from, uv = null, toward = false) => {
+    if (doubleArea(corners) < 1e-9) return;
+    const n = faceNormal(corners);
+    const middle = [0, 1, 2].map((axis) => (corners[0][axis] + corners[1][axis] + corners[2][axis]) / 3);
+    const out = dotOf(minus(middle, from), n) >= 0 !== toward ? n : n.map((value) => -value);
+    if (uv) add.triUv(look, corners, uv, out);
+    else add.tri(look, corners, out);
+  };
+  /** @param {number[][]} quad */
+  const band = (look, quad, from, toward = false) => {
+    emit(look, [quad[0], quad[1], quad[2]], from, null, toward);
+    emit(look, [quad[0], quad[2], quad[3]], from, null, toward);
+  };
+  for (let k = 0; k + 1 < rings.length; k++) {
+    const [low, high] = [rings[k], rings[k + 1]];
+    if (high[0] - low[0] < 1e-4) continue;
+    const a = octagon(low),
+      b = octagon(high);
+    const [middleLow, middleHigh] = [centreOf(low), centreOf(high)];
+    const inside = [(middleLow[0] + middleHigh[0]) / 2, (low[0] + high[0]) / 2, (middleLow[2] + middleHigh[2]) / 2];
+    const [front, side] = [pic(wear[k][0]), pic(wear[k][1])];
+    const edges = a.length,
+      back = edges / 2;
+    const span = stretch[k],
+      wide = broad(k) === 0 ? [0, back] : [edges / 4, (edges * 3) / 4];
+    for (let i = 0; i < edges; i++) {
+      const j = (i + 1) % edges;
+      const quad = [a[i], a[j], b[j], b[i]];
+      const look = i === 0 ? front : i === back ? pic(wear[k][3] ?? wear[k][0]) : side;
+      if (span && wide.includes(i)) {
+        // Left to right as one faces it, its foot the picture's foot.
+        const down = (point) => (span.high - point[1]) / (span.high - span.low);
+        const uv = quad.map((point, place) => [place === 1 || place === 2 ? 1 : 0, down(point)]);
+        emit(look, [quad[0], quad[1], quad[2]], inside, [uv[0], uv[1], uv[2]]);
+        emit(look, [quad[0], quad[2], quad[3]], inside, [uv[0], uv[2], uv[3]]);
+        continue;
+      }
+      band(look, quad, inside);
+    }
+    // A hollow run's inside faces in, toward its middle.
+    const [hollowLow, hollowHigh] = [within(low), within(high)];
+    if (hollowLow && hollowHigh)
+      for (let i = 0; i < edges; i++)
+        band(
+          pic(inner),
+          [hollowLow[i], hollowLow[(i + 1) % edges], hollowHigh[(i + 1) % edges], hollowHigh[i]],
+          inside,
+          true,
+        );
+    // Its top where it is the last or the next steps in at its head (a hollow's a rim round it), and the next's
+    // underside where it overhangs.
+    const last = k + 2 >= rings.length;
+    const step = !last && rings[k + 2][0] - high[0] < 1e-4 ? rings[k + 2] : null;
+    const wider = (outer, held) =>
+      outer[1] <= held[1] + 1e-4 &&
+      outer[2] >= held[2] - 1e-4 &&
+      outer[3] <= held[3] + 1e-4 &&
+      outer[4] >= held[4] - 1e-4;
+    if (last || (step && !wider(step, high))) {
+      const top = pic(step ? wear[k + 1][2] : wear[k][2]),
+        below = [middleHigh[0], high[0] - 1, middleHigh[2]];
+      if (hollowHigh)
+        for (let i = 0; i < edges; i++)
+          band(top, [b[i], b[(i + 1) % edges], hollowHigh[(i + 1) % edges], hollowHigh[i]], below);
+      else for (let i = 1; i < edges - 1; i++) emit(top, [b[0], b[i], b[i + 1]], below);
+    }
+    if (step && !wider(high, step)) {
+      const over = octagon(step);
+      for (let i = 1; i < edges - 1; i++)
+        emit(side, [over[0], over[i], over[i + 1]], [middleHigh[0], high[0] + 1, middleHigh[2]]);
+    }
+  }
+}
+/** A piece built of its parts, each stacked along its own outline (propTable's) as a monument is. */
+export function assemble(add, looks, parts) {
+  // A part whose corners its section does not cut back is laid square: four faces a run, not eight.
+  for (const part of parts)
+    loft(
+      add,
+      looks,
+      part,
+      part.rings.every((ring) => ring.slice(5, 9).every((cut) => cut < SQUARE_CUT_M)),
+    );
+}
+/** A corner cut back less than this (m) is a square part's. */
+const SQUARE_CUT_M = 0.03;
 
 /** Four posts at a frame's corners, `inset` in, `side` square, from y0 up `high`. */
 export function posts(add, pic, fit, inset, side, y0, high) {
