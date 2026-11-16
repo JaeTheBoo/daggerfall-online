@@ -1199,8 +1199,8 @@
   {
     "name": "RAID-eg-relay-echo-asked",
     "file": "server/src/egBlows.js",
-    "old": "let rolled = echo ? rolls.get(key(m.q - EG_ECHO_Q)) : null;",
-    "new": "let rolled = null;",
+    "old": "    rolled = rolls.get(key(m.q - EG_ECHO_Q)) ?? null;",
+    "new": "    rolled = ask().then((d) => egHeldOn(B, a.sub, m, d, !!terms.rd));",
     "tests": ["test/server/egblows.test.js"]
   },
   {
@@ -1794,5 +1794,54 @@
     "old": "    if (m && moved) bottlesMoved(m, moved, (m.max * PVP_VITALS.mpPotion) / VITAL_WHOLE);",
     "new": "    if (m && moved > 0) bottlesMoved(m, moved, (m.max * PVP_VITALS.mpPotion) / VITAL_WHOLE);",
     "tests": ["test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID9-echo-unheld",
+    "file": "server/src/egBlows.js",
+    "old": "  const v = egVOf(B.mem?.[sub]?.vs, 'echo');",
+    "new": "  const v = 1;",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID9-echo-page-die",
+    "file": "server/src/egBlows.js",
+    "old": "    if (!rolled || !egEchoed(room, B, a.sub, m.q - EG_ECHO_Q)) return refused(m, a.sub);",
+    "new": "    if (!rolled) return refused(m, a.sub);",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID9-echo-chance-edge",
+    "file": "server/src/egBlows.js",
+    "old": "  if (!dice.has(k)) kept(dice, k, die() < v);",
+    "new": "  if (!dice.has(k)) kept(dice, k, die() <= v);",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID9-echo-rerolled",
+    "file": "server/src/egBlows.js",
+    "old": "  if (!dice.has(k)) kept(dice, k, die() < v);",
+    "new": "  kept(dice, k, die() < v);",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID9-echo-twice",
+    "file": "server/src/egBlows.js",
+    "old": "    rolls.delete(key(m.q - EG_ECHO_Q));\n",
+    "new": "",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID9-echo-shaft-kept",
+    "file": "server/src/egBlows.js",
+    "old": "    if (m.r === HIT_KINDS.Spell && !terms.rd && (terms.sp || terms.it)) kept(rolls, key(m.q), rolled);",
+    "new": "    kept(rolls, key(m.q), rolled);",
+    "tests": ["test/server/egblows.test.js"]
+  },
+  {
+    "name": "RAID9-echo-page-offers-none",
+    "file": "src/scenes/eliteGates/egFight.js",
+    "old": "          echo = { q, on: v > 0 && (bossServed() || rand() < v) };",
+    "new": "          echo = { q, on: v > 0 && rand() < v };",
+    "tests": ["test/net/eliteGates/egz_vestiges.test.js"]
   }
 ]

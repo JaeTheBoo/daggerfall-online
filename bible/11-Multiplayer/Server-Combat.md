@@ -2582,7 +2582,10 @@ The relay lays the
 holder's own Vestiges on the roll as the page lays them on its number (`egHeldOn`, `egVestige.js` egHolderBlow):
 Searing Edge's fire on a swing, Momentum's stacks on one body, Bloodied Fury while the room's count of the member is
 under half, Overcharge on a spell. Only a blow the server landed builds a stack, and a miss stays nothing. A round of
-a lasting harm takes and builds none. An Arcane Echo lands its cast's number again and is never asked.
+a lasting harm takes and builds none. An Arcane Echo is never asked. It lands its share of a damage spell's roll
+that the cast named, once a cast on each body the cast met, and only for a member who holds it. The relay's own die
+says whether the cast echoes, at the Vestige's chance, once for the whole cast (`egEchoed`). The page offers each
+cast's Echo and its own roll says nothing.
 
 ### What a boss's blow spends
 
