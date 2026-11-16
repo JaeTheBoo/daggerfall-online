@@ -41379,6 +41379,31 @@
   "tr": "4ca632b124b9",
   "by": "claude-in-session"
  },
+ "sea.task.far": {
+  "en": "b3e78e5f631d",
+  "tr": "6029930132a2",
+  "by": "claude-in-session"
+ },
+ "sea.task.none": {
+  "en": "dffe79ee1bbb",
+  "tr": "8d8af86f40c7",
+  "by": "claude-in-session"
+ },
+ "sea.task.over": {
+  "en": "5060da05e120",
+  "tr": "066e37bc8312",
+  "by": "claude-in-session"
+ },
+ "sea.task.refused": {
+  "en": "03fb90b61186",
+  "tr": "f731219b71a9",
+  "by": "claude-in-session"
+ },
+ "sea.task.taken": {
+  "en": "e271838586fe",
+  "tr": "8e18605b39e6",
+  "by": "claude-in-session"
+ },
  "sea.tidemail.fleet": {
   "en": "b68f91634f6f",
   "tr": "31ef2bc80534",

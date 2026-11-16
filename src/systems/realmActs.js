@@ -93,6 +93,11 @@ export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: 
     // a sea fight's: the naval host asks them as its balls strike
     seaMeet: () => null,
     seaClaim: () => null,
+    // a harbour contract's: the office and the naval host ask them as the board and the sea say
+    taskTake: () => null,
+    taskStudy: () => null,
+    taskHaul: () => null,
+    taskDrop: () => null,
     // the hall's Join asked its own test already, and its review ran its own
     guildJoin: () => null,
     guildReview: () => null,

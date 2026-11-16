@@ -563,8 +563,8 @@
   {
     "name": "FIGHT-law-unbounded",
     "file": "src/net/realm/saveOwners.js",
-    "old": "const fightRow = (v) => Array.isArray(v) && v.length === 11 && whole(v[0], 0, 0xffffffff) && whole(v[1], 0, 63)",
-    "new": "const fightRow = (v) => Array.isArray(v) && v.length === 11 && whole(v[0], 0, 0xffffffff) && whole(v[1], 0, 99)",
+    "old": "&& whole(v[11], 0, 0xffffffff) && whole(v[0], 0, 0xffffffff) && whole(v[1], 0, 63)",
+    "new": "&& whole(v[11], 0, 0xffffffff) && whole(v[0], 0, 0xffffffff) && whole(v[1], 0, 99)",
     "tests": [
       "test/server/seafight_played.test.js"
     ]
@@ -729,6 +729,168 @@
     "new": "",
     "tests": [
       "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-kind-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "if (boardStream({ key: o.port }, o.day).kinds[o.n % HARBOUR_CONTRACT_KINDS.length] !== kind) return false;",
+    "new": "if (boardStream({ key: o.port }, o.day).kinds.length < 0) return false;",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-pay-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "return needOk(kind, a.d) && RANK_PAYS.some((pay) => payOf(kind, { level, need: a.d, pay }) === a.p);",
+    "new": "return needOk(kind, a.d);",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-need-unbounded",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "return !!r && need >= r[0] && need <= r[1];",
+    "new": "return !!r && need >= r[0];",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-ring-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "return site && a.d === 1 && bountyPool(level)",
+    "new": "return a.d === 1 && bountyPool(level)",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-quarry-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "bountyPool(level).includes(cls) && RANK_PAYS",
+    "new": "!!cls && RANK_PAYS",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-port-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "if (place !== null && (!place || place.kind === 'dungeon' || !at)) return notPort();",
+    "new": "if (place !== null && (!place || place.kind === 'dungeon')) return notPort();",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-taken-twice",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "if (rows.some((r) => r[0] === a.o)) return noTask();",
+    "new": "if (rows.length < 0) return noTask();",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-met-before",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "r[5] === TASK_STATE.open && row[11] > r[6] && inTerm",
+    "new": "r[5] === TASK_STATE.open && row[11] >= 0 && inTerm",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-merchant-counted",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "if (cls?.faction !== 'pirate' || row[9] >= 2) return false;",
+    "new": "if (!cls || row[9] >= 2) return false;",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-one-deed-twice",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "counted(entity, one, row[0]);",
+    "new": "for (const x of rows.filter(fits)) counted(entity, x, row[0]);",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-term-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "const inTerm = (r, now) => now <= r[7] +",
+    "new": "const inTerm = (r, now) => now <= Infinity + r[7] +",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-waters-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "if (!seatInWaters(a, r[10])) return notThere();",
+    "new": "if (!seatInWaters(a, r[10]) && a.k === 'never') return notThere();",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-study-each-once",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "if (r[12].includes(a.s >>> 0)) return DONE;",
+    "new": "if (r[12].length < 0) return DONE;",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-survey-paid-twice",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "x[0] === a.o && x[5] === TASK_STATE.open && TASK_KINDS[x[1]] === 'survey'",
+    "new": "x[0] === a.o && TASK_KINDS[x[1]] === 'survey'",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-wreck-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "seatNear(place, { x: r[8], y: r[9] })))",
+    "new": "(seatNear(place, { x: r[8], y: r[9] }) || true)))",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-page-own",
+    "file": "src/scenes/naval/heldTasks.js",
+    "old": "held.task = true;",
+    "new": "held.task = false;",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-record-pay-unread",
+    "file": "src/scenes/naval/heldTasks.js",
+    "old": "if (row[5] === TASK_STATE.paid) deps.ended",
+    "new": "if (row[5] === -1) deps.ended",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "SEAQUEUE-unqueued",
+    "file": "src/scenes/seaHeld.js",
+    "old": "const p = line.then(ask, ask);",
+    "new": "const p = ask();",
+    "tests": [
+      "test/server/seatasks_played.test.js"
     ]
   }
 ]

@@ -25,6 +25,7 @@ import { YARD_JOBS_MOST } from '../../net/realm/saveOwners.js';
 import { boardStream, payOf, BOARD_OFFERS, CONTRACTS_MAX, DELIVERY_PX_MIN, HARBOUR_CONTRACT_KINDS } from './harbourBoard.js';
 import { RANK_PERKS } from './captainLedger.js';
 import { SEA_FIGHT_RULES } from './seaFight.js';
+import { SEA_TASK_RULES } from './seaTasks.js';
 
 /** A chart's cache holds this many of a strongbox's lots. */
 export const CACHE_LOTS = 2;
@@ -215,4 +216,4 @@ function jobDrop(entity, a) {
 }
 
 /** The sea's rules (realmActRules.js). */
-export const SEA_RULES = Object.freeze({ chartRead, cacheRaise, jobTake, jobDone, jobDrop, ...SEA_FIGHT_RULES });
+export const SEA_RULES = Object.freeze({ chartRead, cacheRaise, jobTake, jobDone, jobDrop, ...SEA_FIGHT_RULES, ...SEA_TASK_RULES });

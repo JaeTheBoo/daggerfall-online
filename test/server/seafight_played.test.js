@@ -120,7 +120,7 @@ test("a sea fight's rules: a ship met where the seat sails at a class the sea se
   assert.equal(SEA_RULES.seaShot(e, { r: R(1), ...broadside(1) }).ok, false, 'a ship never met');
   assert.equal(SEA_RULES.seaMeet(e, { s: SEED, c: SLOOP, ...AT, w: 0 }).ok, true);
   const cls = SHIP_CLASSES[SLOOP];
-  assert.deepEqual(fightRowOf(e, SEED), [SEED, SLOOP, cls.hullHp, cls.sailHp, cls.crew, 0, AT.x, AT.y, 0, 0, 0]);
+  assert.deepEqual(fightRowOf(e, SEED), [SEED, SLOOP, cls.hullHp, cls.sailHp, cls.crew, 0, AT.x, AT.y, 0, 0, 0, 1]);
   assert.equal(SEA_RULES.seaTake(e, { r: R(1), s: SEED }).ok, false, 'a prize never struck');
   assert.equal(SEA_RULES.seaShot(e, { r: R(1), ...broadside(1, { u: 99 }) }).ok, false, 'a ship the record does not hold');
   assert.equal(SEA_RULES.seaShot(e, { r: R(1), ...broadside(1, { z: [0, 0, 0, 0, 0, 0] }) }).ok, false, 'six balls from five guns');
@@ -162,7 +162,7 @@ test("a sea fight's rules: a ship met where the seat sails at a class the sea se
 
 test("the record's bounds: a full record lets a finished fight go first; the Captain's Due's most is the set's own; a fight's value outside its law is refused", () => {
   const e = sheetOf();
-  e.seaFights = { f: Array.from({ length: SEA_FIGHTS_MOST }, (_, i) => [i + 1, SLOOP, 0, 0, 0, i === 3 ? FIGHT_STATE.taken : 0, 0, 0, 0, 0, 0]), g: [] };
+  e.seaFights = { f: Array.from({ length: SEA_FIGHTS_MOST }, (_, i) => [i + 1, SLOOP, 0, 0, 0, i === 3 ? FIGHT_STATE.taken : 0, 0, 0, 0, 0, 0, i + 1]), g: [] };
   assert.equal(SEA_RULES.seaMeet(e, { s: SEED, c: SLOOP, ...AT, w: 0 }).ok, true);
   const rows = seaFightsOf(e).f;
   assert.equal(rows.length, SEA_FIGHTS_MOST);
@@ -171,7 +171,8 @@ test("the record's bounds: a full record lets a finished fight go first; the Cap
   const due = SIGIL_SETS.eltheric.tiers.flat(2).map((x) => (Array.isArray(x?.guns) ? x.guns[1] : null)).filter((x) => x != null);
   assert.ok(due.length === 0 || 1 + Math.max(...due) / 100 <= DUE_GUNS_MOST);
   assert.ok(HARM_MOST >= DUE_GUNS_MOST);
-  assert.equal(FIELD_LAWS.seaFights({ f: [[1, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0]], g: [] }), false);
+  assert.equal(FIELD_LAWS.seaFights({ f: [[1, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]], g: [] }), true);
+  assert.equal(FIELD_LAWS.seaFights({ f: [[1, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]], g: [] }), false);
   assert.equal(FIELD_LAWS.seaFights({ f: [], g: [[4, 0, 0, 0]] }), false);
   assert.equal(FIELD_LAWS.seaFights({ f: [], g: [], x: 1 }), false);
   assert.equal(FIELD_LAWS.seaFights({ f: [], g: [], l: [[2, 9]] }), true);

@@ -54,8 +54,19 @@ act at the port whose board posted it, into the record's `yardJobs`. The judge c
 in that place on a day about today, that the port it names lies as far as a cargo goes, and that the pay is the
 board's at some rank. A berth at its port in the boat that took it hands it over by its act: paid once where the seat
 stands by that port, kept where it does not, and paid by the home the moment the character sits down there
-(`server/src/homeSeaJobs.js`). A wreck, a term run out or a contract given up drops it. Hunts, bounties, salvage and
-surveys stay the page's.
+(`server/src/homeSeaJobs.js`). A wreck, a term run out or a contract given up drops it.
+
+**The board's other contracts where the server holds the fleet** (`src/systems/naval/seaTasks.js`,
+`src/scenes/naval/heldTasks.js`). A bounty, a hunt, a salvage or a survey is taken by its act at the port that posted
+it, into the record's `seaFights` `c`. The judge checks the board's kind in that place on a day about today, the need
+in its kind's range, the site within the board's ring and the pay at some rank; a bounty's quarry is a class the board
+posts at the level.
+
+The fights the server counts move a bounty and a hunt: a pirate met after the take and sunk or
+taken by that count is one contract's deed, the bounty she is the quarry of (her class, near its site), else the hunt
+due soonest whose crown's waters she was met in. A survey's ship is studied by its act where the seat sails in that
+crown's waters, each ship once. A salvage's cask is hauled by its act at the wreck. Within its term the home pays the
+board's purse once, and the page ends the contract when the record says so. The page's own word of a deed moves none.
 
 A paid row stays in `yardJobs` while its board can still be taken from, so no offer is paid twice. Once its board's
 day is past, the next take lets it go. A record that holds 32 rows takes no more until then.
