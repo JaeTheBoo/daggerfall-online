@@ -169,6 +169,15 @@ export default [
         { object: 'Math', property: 'random', message: 'Use a stream from src/sim/rng.js.' }],
     },
   },
+  {
+    // The staff page: a browser page of its own, held to the rules the shipped code is.
+    files: ['staff/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 'latest', sourceType: 'module',
+      globals: { console: 'readonly', document: 'readonly', globalThis: 'readonly', URL: 'readonly', URLSearchParams: 'readonly', ResizeObserver: 'readonly', requestAnimationFrame: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly', setInterval: 'readonly', clearInterval: 'readonly' },
+    },
+    rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }], 'no-dupe-keys': 'error', 'no-dupe-class-members': 'error', 'no-unsafe-negation': 'error', 'no-sequences': ['error', { allowInParentheses: false }] },
+  },
   // generated and gitignored trees the lint paths above reach into
   { ignores: ['app/release/**', 'tools/parity/dfu/**', 'tools/parity/cs/api/**', 'tools/parity/out/**'] },
 ];

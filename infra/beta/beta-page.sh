@@ -7,7 +7,7 @@ WWW=/var/www/dfo-beta
 NEW=${1:-$WWW}
 
 cat > /tmp/beta-inject.mjs <<'NODE'
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 const file = `${process.argv[2]}/play/index.html`;
 // charhome=1 keeps the character in its home on the relay. A tester turns it off with charhome=0.
 const tag = `<script data-beta>(function(){try{
@@ -18,10 +18,20 @@ if(!q.get('gs')){q.set('gs','wss://beta-gs.daggerfalljs.dev');c=true}
 if(!q.get('charhome')){q.set('charhome','1');c=true}
 if(c)history.replaceState(null,'',location.pathname+'?'+q+location.hash);
 }catch(e){}})();</script>`;
-let html = readFileSync(file, 'utf8');
-html = html.replace(/<script data-beta>[\s\S]*?<\/script>/, '');
-if (!/<head[^>]*>/i.test(html)) throw new Error('no head in the page');
-writeFileSync(file, html.replace(/<head[^>]*>/i, (h) => `${h}\n${tag}`));
+const put = (to, what) => {
+  let html = readFileSync(to, 'utf8');
+  html = html.replace(/<script data-beta>[\s\S]*?<\/script>/, '');
+  if (!/<head[^>]*>/i.test(html)) throw new Error('no head in the page');
+  writeFileSync(to, html.replace(/<head[^>]*>/i, (h) => `${h}\n${what}`));
+};
+put(file, tag);
+// The staff page reads the same account service. It is opened without the game's page first, so it is told too;
+// a build from before the page has none.
+const staff = `${process.argv[2]}/staff/index.html`;
+const staffTag = `<script data-beta>(function(){try{
+localStorage.setItem('dagger.account.service','https://beta-accounts.daggerfalljs.dev');
+}catch(e){}})();</script>`;
+if (existsSync(staff)) put(staff, staffTag);
 NODE
 node /tmp/beta-inject.mjs "$NEW"
 rm -f /tmp/beta-inject.mjs
