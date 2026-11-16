@@ -2505,6 +2505,15 @@ judges it before the ask and folds the answer: the party, the ward, the reach, t
 misses on the page goes out as nothing. A swing that misses there is not sent: the dungeon's crystal seam sends a
 shaft's miss alone, so the game server rolls only the swings that landed on the page.
 
+### A siege's own fighters
+
+A blow on a siege's town guard, rebel or Rebel Captain is the sixth on the setting (`server/src/siegeBlows.js`), one
+door a siege room (`sg:<room>`). It is asked as body `n`, by its kind's code and its own number. The game server rolls
+it as the page does, as a blow between players on the neutral stand-in (`game-server/src/siegeBlows.js`,
+`src/combat/duelCombat.js`), with the record's lead weapon or bow. The referee judges where it came from before the
+ask (`siegeBlowReaches`) and clips the answer as it clipped the page's number. The page sends no swing's way here, so
+a swing is rolled plain. A cast lands nothing.
+
 ### What a boss's blow spends
 
 The game server spends what the record would spend for the blow. A cast is paid from the count's magicka, by the

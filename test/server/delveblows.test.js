@@ -120,7 +120,7 @@ test('a Delve\'s pieces under BOSS_BLOWS=server: the site\'s word says `bb`; a p
     const log = await wellsprings('log');
     assert.equal(log.seen().bb, undefined);
     const logged = await log.strike(0, DELVE_HIT_MAX);
-    await new Promise((res) => setTimeout(res, 20));
+    for (let i = 0; i < 200 && log.asked.length < 1; i++) await new Promise((res) => setTimeout(res, 10));   // the ask beside it is not awaited
     assert.ok(logged > 0 && log.asked.length === 1, 'the page\'s number lands, the roll asked beside it');
     log.done();
   } finally {

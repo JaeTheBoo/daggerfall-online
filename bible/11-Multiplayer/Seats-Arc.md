@@ -82,6 +82,12 @@ and change the battle, never the defence. A Bay seat's Bounty pays for camps cle
 hideouts and lairs (`BOUNTY_DEN_KINDS`). Holders wear titles and glyphs (`SEAT_CROWN_GLYPHS`); crowns take vassals by
 fealty (`FEALTY`).
 
+**The relay's own fighters under the game server.** Under the relay setting `BOSS_BLOWS` at `server`, a swing or a
+shaft on the Barracks' guards, the rebels or the Rebel Captain is rolled by the game server on the striker's record,
+as its page rolls it (`game-server/src/siegeBlows.js`). The referee then clips that number
+(`server/src/siegeBlows.js`). A cast on one lands nothing there, because its frame names no spell. A blow between two
+players stays the page's.
+
 **Seasons, records and Tides.** A Season is `SEASON_WEEKS` (8) weeks; Season 0 ran `SEASON_ZERO_WEEKS`. Each seat keeps
 a Chronicle and a Hall of Records (`HALL_OF_RECORDS_ROWS`). Each kingdom, the Marches and the Free Lands roll one Tide a
 week (`src/net/tideLaw.js` `TIDES`) that bends the economy and the Edicts' costs.

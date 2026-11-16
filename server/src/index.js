@@ -434,7 +434,7 @@ import { egHubGate, EG_HUB_KINDS } from './relay.js';   // AUDIT EG IV (lane3 #5
 import { creditBlow, targetLevelOf } from './refereeCredit.js';   // the skill uses a blow the referees believed earns its striker
 import { creditCast, creditDodge, creditBossBlow, BLOW_KINDS } from './refereeCredit.js';   // and a cast's, a dodge's and a backstab's, in the rooms no game server seats
 import { backTurned } from '../../src/net/refereeUses.js';
-import { gateBlowAsked, bossCountsTold, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised } from './bossFights.js';   // BOSS_BLOWS: the big fights' blows rolled by the game server
+import { gateBlowAsked, bossCountsTold, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised, siegeNpcStruck } from './bossFights.js';   // BOSS_BLOWS: the big fights' blows rolled by the game server
 import { gsKinDoor, pupilNearInternal } from './gsKin.js';   // the game server's ask about its seats' partners, and a home's about its pupil's
 import { PUPIL_NEAR_PATH } from './pupilNear.js';
 import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journeyRide.js';
@@ -7085,9 +7085,7 @@ export class Room {
     if (m.k === 'blow' && !look) { look = (await this.state.storage.get(lookKey(a.id))) ?? null; if (look) this._looks.set(a.id, look); }
     const at = siegeNpcPose(n, now, b.ground ?? null, by.pose?.y ?? 0);
     const held = m.k === 'cast' ? null : siegeHeld(look, m.w, m.m);
-    const res = m.k === 'cast'
-      ? refereeCast(by, n, { from: by.pose, at, d: m.d }, now)
-      : refereeBlow(by, n, { from: by.pose, at, held, d: m.d, r: m.r, wa: a.wa ?? null }, now);   // INT7
+    const res = await siegeNpcStruck(this, a, by, n, m, at, held, now);   // INT7; under BOSS_BLOWS the game server rolls a blow (siegeBlows.js)
     if (res.ok && held) creditBlow(this, a, m.r, held.w, now, n.lv);
     if (res.ok && m.k === 'cast') creditCast(this, a, false, now, n.lv);
     if (!res.ok || !res.dealt) return;
