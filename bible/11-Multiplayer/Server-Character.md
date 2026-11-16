@@ -1695,13 +1695,33 @@ minted, and answered `kept` with the count the page may hold, so it leaves the p
 same change brings it back when the steps are held. A piece under a take's key that the judge never minted is refused
 as `source`.
 
+**A questline's ending gear** (`server/src/homeQuestGear.js`, `game-server/src/questGear.js`). Where a home keeps
+the quests, the judge mints an ending's gear at the end (`QUEST_GEAR_KIND`). It rolls the choice of three the sheet
+pays (`rollRewardChoice`), fitted to the character the home's save restores, at the tier of the level the quest was
+taken at (`lv`) and the ending's step, on dice the home's seed names (`questGearSeed`). It also reads the ending's
+steps (`questEndingSteps`): the tasks its binding names, and the script's pay, since the page gives gear only to a
+quest that paid. The take then stands for that gear alone (`questWon`, `w`), with three pieces under the symbols
+`ql-0` to `ql-2`. The answer to the end carries them (`gear`), and the page offers those and never a roll of its own
+(`qlLayer.js` `gearHeard`). Under `off` the page rolls its own, as it mints a quest's own items.
+
+**The choice, once.** The piece chosen arrives as any quest piece and is proved by its take's print. It spends the
+other two, and a named piece spends its script's name (`nm`, `questNameFree`). What the record holds at the end
+leaves the steps: a piece packed, the questor's seat, a kill, a building or a dungeon sat in. A piece packed before
+the rest are held is kept under its id and laid on them. A book keeps `QUEST_WON_MAX` ended takes for their gear,
+never fewer than the page keeps offers waiting. Past that, the oldest that names no piece goes first.
+
+**What no server sees of an ending.** A choice, a `not`, a clock, an act the page heard, and a task that nothing the
+reader knows sets, each ask nothing. Of the 352 endings that pay gear, 39 ask nothing at all, so the server pays
+whichever of them the page names. Which ending the quest settled on is the page's word, held to that ending's steps.
+
 **What is not the home's yet.** A step no fact shows is the page's word; so are the questor's faction, the faction's
-power and the region's prices, within the game's bounds. A questline's ending gear, standing and legal reputation
-are the page's.
+power and the region's prices, within the game's bounds. A questline's legal reputation is the page's, and so is its
+standing where the server does not hold the guilds.
 
 | Line | When |
 | --- | --- |
 | `quests: <id> <mode> took <script> on roll N: gold {...}, pieces N` | The home kept a take. |
+| `quests: <id> <mode> <script> ended <ending>: its gear minted, N to choose from` | The judge minted an ending's gear. |
 | `quests: <id> <mode> take of <script> on roll N refused: <why>` | `stale`, `held`, `again`, `full` or `seed`. |
 
 ## Spoils

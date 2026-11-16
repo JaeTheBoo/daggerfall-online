@@ -70,6 +70,7 @@ import { craftOnSave, craftBooked } from './homeCrafts.js';
 import { questBookHeld, clockQuested, questsReady, questAskOf, askQuestRoll, questPrints, questArrivals, questKillsSeen } from './homeQuests.js';
 import { questStanding, questEndAsk, questLineAsk } from './homeQuests.js';
 import { questJoinTold } from './homeQuests.js';
+import { questGearEnded } from './homeQuestGear.js';
 import { questGoldDue } from './homeQuestGold.js';
 import { cacheClaims, cachesRefused } from './homeCaches.js';
 import { seaJobsDue, seaJobsKept } from './homeSeaJobs.js';
@@ -84,7 +85,7 @@ import { identifiedHeld } from './homeIdentified.js';
 import { SERVED_PIECE_KINDS } from '../../src/net/realm/servedPieceLaw.js';
 import { lostAsked } from './homeLost.js';
 import { questFrameOk, questBookSeeded, questTaken, questEnded, takeRefused } from '../../src/net/realm/questBook.js';
-import { questStepsDone, questBookOf, questSeated, questRegarded } from '../../src/net/realm/questBook.js';
+import { questStepsDone, questBookOf, questSeated, questRegarded, questTakeByScript } from '../../src/net/realm/questBook.js';
 import { askPace } from './homePace.js';
 import { skillsHeldBy, skillsSaid, relayedUses, renownKills } from './homeSkills.js';
 import { nightUses, boughtUses, saleUses, judgedCredit } from './homeSkills.js';
@@ -3094,7 +3095,7 @@ export class Character {
       if (m.k === 'end') {
         // a success's regard and an ending's are the judge's where the server holds the guilds (homeQuests.js), for
         // a quest whose steps the server holds
-        const take = (book.t ?? []).find((t) => t.s === m.s) ?? null;
+        const take = questTakeByScript(book, m.s);
         const played = questStepsDone(take, '*', h.owned.rooms ?? []) || mode === 'log';
         const ask = groupHeld('guilds') && played ? questEndAsk(book, m, { rooms: h.owned.rooms ?? [], log: mode === 'log' }) : null;
         const stood = ask ? await questStanding(this.env, h.id, h.save, ask) : null;
@@ -3102,8 +3103,12 @@ export class Character {
         if (stood) h.save = stood;
         // a won quest's Renown, the server's where it holds every skill (homeSkills.js renownQuest)
         if (m.ok === 1) renownQuest((path, body) => vaultAsk(this.env, path, body), h, take, this._fieldsOf(h).level);
-        await kept(questEnded(book, m.s));
-        return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n, ...questJoinTold(take, m, h.save) });
+        // a questline's ending gear: the judge's for the save's own character, held to the ending's steps (homeQuestGear.js)
+        const won = await questGearEnded(this.env, h, book, take, m);
+        if (this.held !== h) return;
+        if (won) console.log(`quests: ${h.id} ${mode} ${m.s} ended ${m.o}: its gear minted, ${won.gear.length} to choose from`);
+        await kept(won?.book ?? questEnded(book, m.s));
+        return this._tellOne(ws, { t: 'quested', q, ok: true, n: book.n, ...questJoinTold(take, m, h.save), ...(won ? { gear: won.gear } : {}) });
       }
       if (m.k === 'law') {
         // a script's `legal repute` line: the judge gives it where the home holds the standing (homeLegal.js)
@@ -3141,7 +3146,7 @@ export class Character {
       if (this.held !== h) return;
       if (!minted) return no('judge', { n: book.n });
       const seconds = (heldOf(h.heldClock) ?? newHeld()).seconds;
-      const next = questTaken(book, { s: m.s, n: m.n, at: seconds, gold: minted.gold, prints: questPrints(minted.items), f: minted.qf, foes: minted.foes, steps: minted.steps, room: seatFor(h.owned.rooms ?? [], 'building') ?? seatFor(h.owned.rooms ?? [], 'any') });
+      const next = questTaken(book, { s: m.s, n: m.n, at: seconds, gold: minted.gold, prints: questPrints(minted.items), f: minted.qf, foes: minted.foes, steps: minted.steps, room: seatFor(h.owned.rooms ?? [], 'building') ?? seatFor(h.owned.rooms ?? [], 'any'), lv: level });
       await kept(next);
       console.log(`quests: ${h.id} ${mode} took ${m.s} on roll ${m.n}: gold ${JSON.stringify(minted.gold)}, pieces ${Object.keys(minted.items).length}`);
       this._tellOne(ws, { t: 'quested', q, ok: true, n: next.n, gold: minted.gold, items: minted.items });

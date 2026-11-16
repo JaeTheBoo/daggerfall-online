@@ -34,6 +34,8 @@ import { PACE_KIND } from '../../src/net/realm/stepLaw.js';
 import { PLACE_KIND } from '../../src/net/realm/leapLaw.js';
 import { QUEST_ROLL_KIND } from '../../src/net/realm/questBook.js';
 import { questRolledBody } from './questRolls.js';
+import { QUEST_GEAR_KIND } from '../../src/net/realm/questBook.js';
+import { questGearBody } from './questGear.js';
 import { SPOIL_ROLL_KIND } from '../../src/net/realm/spoilBook.js';
 import { spoilRolledBody } from './spoilRolls.js';
 import { earnedGroundReady } from './earnedRolls.js';
@@ -208,6 +210,8 @@ export function judgeBody(bytes, { spellsByIndex = null } = {}) {
   const boot = m.k === BOOT_KIND;
   // a regard the home heard, which no page asks
   if (m.k === STANDING_KIND) return asOnlinePage(() => stood(m, id, spellsByIndex));
+  // a questline's ending gear, fitted to the character the save restores (questGear.js)
+  if (m.k === QUEST_GEAR_KIND) return asOnlinePage(() => questGearBody(m, id, spellsByIndex));
   // and the legal standing a cause the home heard moves (legalStood.js)
   if (m.k === LEGAL_KIND) return asOnlinePage(() => legalStood(m, id));
   if (!boot && !actValid({ k: m.k, a: m.a })) return { status: 400, body: SHAPE, k, id };

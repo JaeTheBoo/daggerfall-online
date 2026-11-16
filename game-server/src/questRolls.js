@@ -110,6 +110,18 @@ const askOk = (m) =>
  * @param {any} m @param {string} [root]
  */
 export function questMinted(m, root = ROOT) {
+  const read = questRead(m, root);
+  if (!read) return null;
+  const minted = /** @type {Partial<typeof read>} */ ({ ...read });
+  delete minted.facts;
+  return minted;
+}
+
+/**
+ * A mint as questMinted answers it, with the script's facts its steps are read in: each Foe symbol's kind, each
+ * Place's kind and the questor's symbol (questSteps.js). @param {any} m @param {string} [root]
+ */
+export function questRead(m, root = ROOT) {
   const lines = questLines(m.s, root);
   if (!lines) return null;
   const guild = m.g ? { guildGroup: m.g.gg, rank: m.g.rk, power: m.g.pw, isNonMember: false } : null;
@@ -174,7 +186,7 @@ export function questMinted(m, root = ROOT) {
   const steps = questSteps(lines, { foes: foeKinds, places, questor, rewards: [...Object.keys(gold), ...Object.keys(items)] });
   // the questor faction the take keeps: the one the game would hand this script to (questorFaction.js)
   const qf = questorOf(m.s, m.f, guildFactionBook(), root);
-  return { gold, items, foes: [...foes], ...(steps ? { steps } : {}), qf };
+  return { gold, items, foes: [...foes], ...(steps ? { steps } : {}), qf, facts: { foes: foeKinds, places, questor } };
 }
 
 /** The answer to a mint's body, as the judge answers an act: never a save. @param {any} m */
