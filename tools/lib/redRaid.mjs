@@ -56,22 +56,31 @@ async function quietly(/** @type {() => Promise<any>} */ fn) {
 async function bridged(/** @type {string} */ arena2, /** @type {any} */ env, /** @type {any} */ o) {
   const vits = o.vits ?? null;
   const vitals = vits ? { read: (/** @type {any} */ _s, /** @type {string} */ ci) => bossCarried(vits.get(ci), false), write: (/** @type {any} */ _s, /** @type {string} */ ci, /** @type {any} */ c) => bossCarried(vits.get(ci), false, c) } : null;
-  const boss = createBossBlows({ arena2, rolls: o.rolls ?? dieOf(11), vitals });
+  /** @type {string[]} */
+  const why = [];
+  const boss = createBossBlows({ arena2, rolls: o.rolls ?? dieOf(11), vitals, log: (/** @type {string} */ l) => why.push(l) });
   const raw = await characterSave(arena2, { name: 'Brakka', kind: o.kind, level: o.level, spells: o.spells ?? [SPELL.wizardsFire, SPELL.shock], kit: o.kit ?? {} });
   const save = o.edit ? JSON.stringify(o.edit(JSON.parse(raw))) : raw;
   const ci = CI(77);
+  // the home's copy, which a row may change mid-fight (a piece sold, a bottle put down), and its reads counted
+  const held = { rev: REV(1), save, reads: 0 };
   /** @type {any[]} */
   const asked = [];
+  /** @type {number[]} */
+  const rolled = [];
   const home = (/** @type {string} */ n) => ({
     fetch: async (/** @type {Request} */ req) => {
       const m = await req.json();
-      return Response.json(m.t === 'rec' && n === ci ? { held: true, seq: 1, rev: REV(1), ...(m.rev === REV(1) ? {} : { save }) } : { ok: true, applied: 1 });
+      if (m.t === 'rec' && n === ci) held.reads++;
+      return Response.json(m.t === 'rec' && n === ci ? { held: true, seq: 1, rev: held.rev, ...(m.rev === held.rev ? {} : { save: held.save }) } : { ok: true, applied: 1 });
     },
   });
   const judge = async (/** @type {Request} */ req) => {
     const ask = readBossAsk(await req.json());
     asked.push(ask);
-    return Response.json(ask ? await boss.answer(ask) : { ok: false });
+    const out = ask ? await boss.answer(ask) : { ok: false };
+    for (const [, d] of out.d ?? []) rolled.push(d);
+    return Response.json(out);
   };
   Object.assign(env, { GS_JUDGE_KEY: KEY, CHARACTERS: { idFromName: (/** @type {string} */ n) => n, get: home }, ...(o.judge === false ? {} : { JUDGE: { fetch: judge } }) });
   /** The record folded and its count set to `share` of its health (`dead` with none). */
@@ -81,7 +90,7 @@ async function bridged(/** @type {string} */ arena2, /** @type {any} */ env, /**
     vits?.set(ci, { at: at + 1, hp: share * max, max, dead: share <= 0 });
     return max;
   };
-  return { boss, save, ci, asked, counted, vits };
+  return { boss, save, ci, asked, counted, vits, held, rolled, why };
 }
 const fill = (/** @type {any} */ o) => ({ kind: 'fighter', level: 10, cl: undefined, far: false, ...o });
 
@@ -647,3 +656,5 @@ const ALL = FIGHTS.map(rowsOf);
 export const RAID_HONEST = ALL.flatMap((x) => x.honest);
 /** The raid rows a cheating page tries, each under `server` and `log`. */
 export const RAID_CHEATS = [...ALL.flatMap((x) => x.cheats), ...GATE_MORE, ...SD_MORE, ...KT_MORE];
+/** The rigs and helpers the eighth round's boss rows stand on (tools/lib/redEight.mjs). */
+export { quietly, bridged, fill, gate, bothWays, firstSpell, dieOf, CI, REV, UNHELD_KEY, WILDFIRE, KIND_BLOW };
