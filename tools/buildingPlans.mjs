@@ -16,6 +16,7 @@ import { TextureFile, texName } from '../src/formats/textureFile.js';
 import { BlocksFile } from '../src/formats/blocksFile.js';
 import { dfMeshToModel } from '../src/world/meshReader.js';
 import { isExteriorWindow } from '../src/world/climateSwaps.js';
+import { measureDoors } from './lib/forgeDoors.mjs';
 
 const MODULE = 'src/world/buildings/buildingTable.js';
 /** The plan's square (m). */
@@ -60,7 +61,8 @@ function crossings(tris, from, axis, sign, met = null) {
 export function measureBuilding(arch, sizeOf, id) {
   const index = arch.getRecordIndex(id);
   if (index < 0) return null;
-  const model = dfMeshToModel(arch.getMesh(index), () => ({ width: 1, height: 1 }));
+  const mesh = arch.getMesh(index);
+  const model = dfMeshToModel(mesh, () => ({ width: 1, height: 1 }));
   const corner = (k) => [model.positions[k * 3], model.positions[k * 3 + 1], model.positions[k * 3 + 2]];
   const min = [Infinity, Infinity, Infinity],
     max = [-Infinity, -Infinity, -Infinity];
@@ -225,35 +227,7 @@ export function measureBuilding(arch, sizeOf, id) {
       rects,
     };
   });
-  const round = (point) => [point.x, point.y, point.z].map(toMm);
-  const doors = (model.doors ?? []).map((door) => ({
-    type: door.type,
-    a: round(door.vert0),
-    b: round(door.vert1),
-    c: round(door.vert2),
-    n: [door.normal.x, door.normal.y, door.normal.z].map((x) => Math.round(x * 1e4) / 1e4 || 0),
-  }));
-  let doorLook = null;
-  for (const door of doors) {
-    const middle = [0, 1, 2].map((axis) => (door.a[axis] + door.c[axis]) / 2);
-    let best = null;
-    for (const sub of model.subMeshes)
-      for (let tri = 0; tri < sub.primitiveCount; tri++) {
-        const points = [0, 1, 2].map((k) => corner(model.indices[sub.startIndex + tri * 3 + k]));
-        const off = points.map(
-          (point) =>
-            (point[0] - middle[0]) * door.n[0] +
-            (point[1] - middle[1]) * door.n[1] +
-            (point[2] - middle[2]) * door.n[2],
-        );
-        if (off.some((value) => Math.abs(value) > 0.02)) continue;
-        const near = Math.min(
-          ...points.map((point) => Math.hypot(point[0] - middle[0], point[1] - middle[1], point[2] - middle[2])),
-        );
-        if (!best || near < best.near) best = { near, key: `${sub.textureArchive}.${sub.textureRecord}` };
-      }
-    if (best) doorLook = look(best.key);
-  }
+  const { doors, doorLook } = measureDoors(mesh, model, look);
   const glass = [...worn]
     .filter(([key]) => isExteriorWindow(...key.split('.').map(Number)))
     .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];

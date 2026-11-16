@@ -9,6 +9,7 @@ import { doorAxes } from '../../../src/world/props/propParts.js';
 import { customModelFor } from '../../../src/world/customModels.js';
 import { isExteriorWindow } from '../../../src/world/climateSwaps.js';
 import { GATE_OPENING, WALL_MODELS } from '../../../src/world/townWalls.js';
+import { subMeshDoorType, DOOR_TYPE } from '../../../src/world/meshReader.js';
 
 const ids = Object.keys(BUILDING_TABLE).map(Number);
 const models = new Map(ids.map((id) => [id, buildingModel(id)]));
@@ -74,9 +75,12 @@ test('every building stands in its box, its faces outward, in its own pictures, 
     const allowed = new Set([...b.walls, ...b.roofs, ...b.looks, ...(b.glass ? [b.glass] : []), ...(b.doorLook ? [b.doorLook] : [])].map(([x, r]) => `${x}.${r}`));
     for (const sm of m.subMeshes) assert.ok(allowed.has(`${sm.textureArchive}.${sm.textureRecord}`), `${id}: wears ${sm.textureArchive}.${sm.textureRecord}, its own`);
     const xyz = ([x, y, z]) => ({ x, y, z });
-    const doors = (b.doors ?? []).map((d, index) => ({ index, type: d.type, vert0: xyz(d.a), vert1: xyz(d.b), vert2: xyz(d.c), normal: xyz(d.n) }));
+    const doors = (b.doors ?? []).map((d, place) => ({ index: d.index ?? place, type: d.type, vert0: xyz(d.a), vert1: xyz(d.b), vert2: xyz(d.c), normal: xyz(d.n) }));
     assert.deepEqual(m.doors ?? [], doors, `${id}: the doors as measured`);
   }
+  // Daggerfall Unity counts each door submesh's doors from 0, and saves and anchors match a door on that index.
+  for (const [id, indices] of [[444, [0, 1, 2, 0]], [521, [0, 1, 2, 3, 0, 1, 2, 3, 4, 5]], [522, [0, 0]]])
+    assert.deepEqual(models.get(id).doors.map((door) => door.index), indices, `${id}: the classic's door indices`);
 });
 
 test('a building stands on its plan: solid to its eaves, open beneath its covered ways, its open ground clear to walk', () => {
@@ -144,7 +148,8 @@ test('a building\'s way in is clear: nothing of it stands within two metres befo
           const blocked = hit(m, at, n, 1.9);
           assert.equal(blocked, null, `${id}: before its door at ${s},${t}, a face ${blocked?.toFixed(2)} m out`);
         }
-      const look = b.doorLook ?? b.looks[0];
+      const look = b.doorLook;
+      assert.notEqual(subMeshDoorType(look[0], look[1]), DOOR_TYPE.NONE, `${id}: its door wears a door's picture, not a wall's (${look})`);
       const pictured = m.subMeshes
         .filter((sm) => sm.textureArchive === look[0] && sm.textureRecord === look[1])
         .some((sm) => hit({ positions: m.positions, indices: m.indices.slice(sm.startIndex, sm.startIndex + sm.primitiveCount * 3) }, centre.map((v, i) => v + n[i]), n.map((v) => -v), 1.01) !== null);

@@ -4,7 +4,7 @@
 // not whole. Written by tools/propBoxes.mjs off the freeware's ARCH3D and
 // TEXTURE files, which test/world/props/props_arena2.test.js holds equal. Numbers only: no shape of a classic model.
 
-/** @typedef {{ type: number, a: number[], b: number[], c: number[], n: number[] }} PropDoor */
+/** @typedef {{ type: number, index?: number, a: number[], b: number[], c: number[], n: number[] }} PropDoor */
 /** @type {Readonly<Record<number, { min: number[], max: number[], looks: number[][], doors?: PropDoor[], doorLook?: number[] | null, cover?: number, bedding?: number[] }>>} */
 export const PROP_TABLE = Object.freeze({
   5103: {
@@ -985,7 +985,7 @@ export const PROP_TABLE = Object.freeze({
       [141, 1, 64, 64],
     ],
     doors: [{ type: 2, a: [-0.625, -0.975, -4.8], b: [-0.625, -3.225, -4.8], c: [0.625, -3.225, -4.8], n: [0, 0, -1] }],
-    doorLook: [41, 3, 64, 64],
+    doorLook: [56, 3, 64, 128],
   },
   41700: {
     min: [-0.125, -0.65, -0.025],
@@ -2797,7 +2797,7 @@ export const PROP_TABLE = Object.freeze({
       [7, 3, 64, 64],
     ],
     doors: [{ type: 2, a: [-0.648, -1.226, 1.52], b: [-0.648, 0.974, 1.52], c: [0.552, 0.974, 1.52], n: [0, 0, 1] }],
-    doorLook: [112, 1, 64, 128],
+    doorLook: [331, 2, 64, 128],
   },
   43702: {
     min: [-0.1, -1.6, -1.1],

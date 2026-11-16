@@ -23,10 +23,11 @@ const crossOf = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
 const step = (point, dir, by) => [point[0] + dir[0] * by, point[1] + dir[1] * by, point[2] + dir[2] * by];
 const xyz = (point) => ({ x: point[0], y: point[1], z: point[2] });
 
-/** The piece's doors as dfMeshToModel gives a model's: the table's, as they were measured. */
+/** The piece's doors as dfMeshToModel gives a model's: the table's, as they were measured, each its classic index
+ *  (its place in the list, unless the table names another). */
 export const doorsOf = (measure) =>
-  (measure.doors ?? []).map((door, index) => ({
-    index,
+  (measure.doors ?? []).map((door, place) => ({
+    index: door.index ?? place,
     type: door.type,
     vert0: xyz(door.a),
     vert1: xyz(door.b),

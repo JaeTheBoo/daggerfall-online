@@ -17,6 +17,7 @@ import { BlocksFile } from '../src/formats/blocksFile.js';
 import { dfMeshToModel } from '../src/world/meshReader.js';
 import { PROP_ROLES } from '../src/world/props/propRoles.js';
 import { BUILDING_TABLE } from '../src/world/buildings/buildingTable.js';
+import { measureDoors } from './lib/forgeDoors.mjs';
 
 const MODULE = 'src/world/kit/kitTable.js';
 /** The chest's own model stands its three ids (world/chestModel.js). */
@@ -68,7 +69,8 @@ function rectangles(tris, acrossAxis, alongAxis) {
 export function measureKitPiece(arch, sizeOf, id) {
   const index = arch.getRecordIndex(id);
   if (index < 0) return null;
-  const model = dfMeshToModel(arch.getMesh(index), () => ({ width: 1, height: 1 }));
+  const mesh = arch.getMesh(index);
+  const model = dfMeshToModel(mesh, () => ({ width: 1, height: 1 }));
   const corner = (k) => [model.positions[k * 3], model.positions[k * 3 + 1], model.positions[k * 3 + 2]];
   const min = [Infinity, Infinity, Infinity],
     max = [-Infinity, -Infinity, -Infinity];
@@ -139,14 +141,7 @@ export function measureKitPiece(arch, sizeOf, id) {
       for (const tri of tris) sloped.push([pic, ...tri.flat().map(toMm)]);
     else for (const rect of rects) faces.push([side, plane, ...rect, pic]);
   }
-  const round = (point) => [point.x, point.y, point.z].map(toMm);
-  const doors = (model.doors ?? []).map((door) => ({
-    type: door.type,
-    a: round(door.vert0),
-    b: round(door.vert1),
-    c: round(door.vert2),
-    n: [door.normal.x, door.normal.y, door.normal.z].map((x) => Math.round(x * 1e4) / 1e4 || 0),
-  }));
+  const { doors } = measureDoors(mesh, model, String);
   return {
     min: min.map(toMm),
     max: max.map(toMm),

@@ -12,6 +12,7 @@ import { Arch3dFile } from '../src/formats/arch3dFile.js';
 import { TextureFile, texName } from '../src/formats/textureFile.js';
 import { dfMeshToModel } from '../src/world/meshReader.js';
 import { PROP_ROLES } from '../src/world/props/propRoles.js';
+import { measureDoors } from './lib/forgeDoors.mjs';
 
 const MODULE = 'src/world/props/propTable.js';
 // A plain zero for a negative one rounded away, as the written table reads it back.
@@ -23,7 +24,8 @@ const mm = (value) => Math.round(value * 1000) / 1000 || 0;
 export function measureProp(arch, sizeOf, id) {
   const index = arch.getRecordIndex(id);
   if (index < 0) return null;
-  const model = dfMeshToModel(arch.getMesh(index), () => ({ width: 1, height: 1 }));
+  const mesh = arch.getMesh(index);
+  const model = dfMeshToModel(mesh, () => ({ width: 1, height: 1 }));
   const min = [Infinity, Infinity, Infinity],
     max = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < model.positions.length; i += 3)
@@ -59,14 +61,7 @@ export function measureProp(arch, sizeOf, id) {
     .map(([key]) => look(key));
   // A bed's bedding: the most-worn of the bedclothes the town's coloured beds recolour (TEXTURE.090's sheets).
   const bedding = [...area].filter(([key]) => /^90\.[567]$/.test(key)).sort((a, b) => b[1] - a[1])[0];
-  const round = (p) => [p.x, p.y, p.z].map(mm);
-  const doors = (model.doors ?? []).map((door) => ({
-    type: door.type,
-    a: round(door.vert0),
-    b: round(door.vert1),
-    c: round(door.vert2),
-    n: [door.normal.x, door.normal.y, door.normal.z].map((x) => Math.round(x * 1e4) / 1e4 || 0),
-  }));
+  const { doors, doorLook } = measureDoors(mesh, model, look);
   const inside = (p, [a, b, c]) => {
     const side = (q, r, s) => (r[0] - q[0]) * (s[2] - q[2]) - (r[2] - q[2]) * (s[0] - q[0]);
     const flat = (q) => [q[0], 0, q[2]];
@@ -76,22 +71,6 @@ export function measureProp(arch, sizeOf, id) {
       d3 = side(pc, pa, pp);
     return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
   };
-  let doorLook = null;
-  for (const door of doors) {
-    const middle = [0, 1, 2].map((axis) => (door.a[axis] + door.c[axis]) / 2);
-    const on = tris
-      .filter((tri) => Math.abs(tri.n[0] * door.n[0] + tri.n[1] * door.n[1] + tri.n[2] * door.n[2]) > 0.95)
-      .filter(
-        (tri) =>
-          Math.abs(
-            (middle[0] - tri.points[0][0]) * tri.n[0] +
-              (middle[1] - tri.points[0][1]) * tri.n[1] +
-              (middle[2] - tri.points[0][2]) * tri.n[2],
-          ) < 0.05,
-      )
-      .sort((a, b) => b.area - a.area);
-    if (on.length) doorLook = look(on[0].pic);
-  }
   let cover = 0;
   [0.25, 0.75].forEach((fx, i) =>
     [0.25, 0.75].forEach((fz, k) => {

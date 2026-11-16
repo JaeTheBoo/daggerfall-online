@@ -68,7 +68,7 @@ test('every piece stands in its box, its faces wound to their normals, in its ow
     const own = new Set(k.pictures.map(([a, r]) => `${a}.${r}`));
     for (const sm of m.subMeshes) assert.ok(own.has(`${sm.textureArchive}.${sm.textureRecord}`), `${id}: wears ${sm.textureArchive}.${sm.textureRecord}, its own`);
     const xyz = ([x, y, z]) => ({ x, y, z });
-    assert.deepEqual(m.doors ?? [], (k.doors ?? []).map((d, index) => ({ index, type: d.type, vert0: xyz(d.a), vert1: xyz(d.b), vert2: xyz(d.c), normal: xyz(d.n) })), `${id}: the doors as measured`);
+    assert.deepEqual(m.doors ?? [], (k.doors ?? []).map((d, place) => ({ index: d.index ?? place, type: d.type, vert0: xyz(d.a), vert1: xyz(d.b), vert2: xyz(d.c), normal: xyz(d.n) })), `${id}: the doors as measured`);
   }
 });
 

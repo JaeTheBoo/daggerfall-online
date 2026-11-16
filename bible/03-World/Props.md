@@ -32,6 +32,11 @@ clear of each door's passage, lays the door's picture once over the door, uprigh
 and a sill that run back into the piece and forward through any cut. A part of the frame that would leave the box is
 left out.
 
+A door's picture is the classic door's own: the picture of its door submesh (a door archive, such as 74 or 56), never
+a wall's that shares the door's corners. Each door keeps the classic's index. Daggerfall Unity counts each door
+submesh's doors from 0, and saves and anchors match a door on that index, so the table names a door's index where it
+is not the door's place in the list.
+
 ## Rules
 
 - A piece fits inside its classic box, stands on its floor and touches each of the box's faces. A piece with a door

@@ -32,8 +32,8 @@ on the plan is Daggerfall Online's own.
   a terrace, built flat.
 - Walls wear the building's plain wall picture. Windows are its glass picture, laid once per window, a storey apart
   along each exposed wall and clear of every door, so the window light (`src/render/windowLight.js`) finds them.
-- Doors use the props' door code (`src/world/props/propDoors.js`): kept as measured, the faces before them cut clear,
-  pictured and framed. A face 2 m or more out that looks back at a door (the far side of a passage) and a floor near
+- Doors use the props' door code (`src/world/props/propDoors.js`): kept as measured with the classic's indices, the
+  faces before them cut clear, pictured in the classic door's own picture and framed. A face 2 m or more out that looks back at a door (the far side of a passage) and a floor near
   the sill are kept.
 
 ## Rules
@@ -41,7 +41,7 @@ on the plan is Daggerfall Online's own.
 - A building stands inside its classic box and on its floor, solid to its eaves over each wing, open under its covered
   ways and on its open ground.
 - Every way through a building at its floor that the classic leaves open stays open, the town gate (446) among them.
-- Nothing stands within 2 m before a door; each door is pictured over its middle.
+- Nothing stands within 2 m before a door; each door is pictured over its middle, in a door's picture.
 - A building wears its classic building's pictures only. Pictures stay the player's own until the pictures phase of
   `OWN_DATA.md`.
 - Never a copy: past the corners of its box, its doors and its plan, no building shares a fifth of its points with its

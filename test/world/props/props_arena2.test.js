@@ -37,3 +37,23 @@ test('the Prop Forge on ARENA2: the table measured again is the table; past its 
     assert.ok(shared <= own.length * 0.2, `${id}: ${shared} of ${own.length} points the classic's`);
   }
 });
+
+test('the Prop Forge on ARENA2: every door keeps its classic index and wears the picture of the classic door\'s own submesh, never a wall\'s beside it', needsData, async () => {
+  const { PROP_TABLE } = await import('../../../src/world/props/propTable.js');
+  const { propModel } = await import('../../../src/world/props/propForge.js');
+  const { Arch3dFile } = await import('../../../src/formats/arch3dFile.js');
+  const { dfMeshToModel, subMeshDoorType, DOOR_TYPE } = await import('../../../src/world/meshReader.js');
+  const arch = new Arch3dFile();
+  arch.load(new Uint8Array(readFileSync(join(ARENA2, 'ARCH3D.BSA'))));
+  let doors = 0;
+  for (const id of Object.keys(PROP_TABLE).map(Number)) {
+    const measure = PROP_TABLE[id];
+    if (!measure.doors) continue;
+    const classic = dfMeshToModel(arch.getMesh(arch.getRecordIndex(id)), () => ({ width: 1, height: 1 }));
+    assert.deepEqual(propModel(id).doors.map((door) => door.index), classic.doors.map((door) => door.index), `${id}: the classic's door indices`);
+    const pictures = classic.subMeshes.filter((sm) => subMeshDoorType(sm.textureArchive, sm.textureRecord) !== DOOR_TYPE.NONE).map((sm) => `${sm.textureArchive}.${sm.textureRecord}`);
+    assert.ok(pictures.includes(`${measure.doorLook[0]}.${measure.doorLook[1]}`), `${id}: its door wears ${measure.doorLook.slice(0, 2).join('.')}, the classic's door is ${pictures.join(', ')}`);
+    doors++;
+  }
+  assert.ok(doors >= 10, `${doors} with doors`);
+});
