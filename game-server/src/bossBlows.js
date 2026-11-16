@@ -1,11 +1,11 @@
 // The game server's half of the bridge to a big boss's room on the relay (src/net/bossBlowLaw.js). The room asks the
 // roll of each blow its referee believed; the server rolls it on the character's own record against the body's
 // stand-in, as the page rolls it on its machine (scenes/dungeonContext.js swingOnBoss, standInSpell.js onBody): the
-// record's weapon, bow or spell, the blow's own to-hit, the boss's traits. The record comes from the character's home
-// through the room, once a revision, and is folded here as a seat's is (character.js recordStats). A blow quicker than
-// the record's weapon, bow or casting allows rolls nothing. The room also tells the boss's blows its count judged: they
-// come off this server's count of the character's health, the one its next room goes on from (vitalsCarry.js), and that
-// count's death is the fight's.
+// record's weapon on the swing's terms, its bow or spell, a piece's spell, a lasting harm's rounds, the blow's own
+// to-hit, the boss's traits. The record comes from the character's home through the room, once a revision, folded as a
+// seat's is (character.js recordStats). A blow quicker than the record allows rolls nothing. The room also tells the
+// boss's blows its count judged: they come off this server's count of the character's health, the one its next room
+// goes on from (vitalsCarry.js), and that count's death is the fight's.
 import { recordStats, wearSky } from './character.js';
 import { rollAsSeat } from './seatRolls.js';
 import { swingFloorOf } from './seatHands.js';
@@ -26,9 +26,28 @@ import { siegeIsBow } from '../../src/net/siege/siegeRef.js';
 import { GATE_BOSSES } from '../../src/net/gate/gateLaw.js';
 import { bossStandIn, crystalStandIn, hostStandIn, bossLookOf, hostLookOf } from '../../src/world/gate/gateBoss.js';
 import { BOSS_KINDS, BOSS_DMG_MAX } from '../../src/net/bossBlowLaw.js';
+import { GS_SWING_WAYS } from '../../src/net/gsWire.js';
+import { ONLINE_MINUTES_PER_MS } from '../../src/net/wire.js';
+import { tickActiveEffects } from '../../src/systems/effects.js';
+import { offHandToHit, OFF_HAND_BLOW } from '../../src/combat/twoHands/handsLaw.js';
+import { liveStat } from '../../src/systems/statMods.js';
+import { blowMult, scaleBlowDamage } from '../../src/combat/technique/techniqueBlow.js';
+import { swingBlow } from '../../src/combat/techniques.js';
+import { holdsPair } from './seatHands.js';
+import { swingTechnique, PRESS_MS } from './seatSwing.js';
+import { SHOT_CLOCK_SLACK_MS } from './shots.js';
+import { usedItem } from './itemSpells.js';
+import { magicFiles } from './magicFiles.js';
+import { DWARVEN_DRAGON_ID, DWARVEN_DRAGON_ROW } from '../../src/characters/dwarvenDragon.js';
+import { ENEMY_BASICS, registerEnemyRows } from '../../src/characters/enemy/enemyBasics.js';
 
 /** Swings a character may bank against its weapon's floor, one in each hand, as a seat's (foes.js SWING_BANK). */
 const SWING_BANK = 2;
+/** The round a relay body's lasting harm ticks on: one game minute of the shared world, as the page's court counts it
+ *  (scenes/gate/gateCourt.js COURT_ROUND_MS). */
+export const BOSS_ROUND_MS = Math.round(1 / ONLINE_MINUTES_PER_MS);
+/** The lasting harm a relay body carries, as the page's stand-in keeps it (scenes/gate/standInSpell.js carriedOnStandIn). */
+export const carriedOnBody = (/** @type {any} */ a) => a?.kind === 'continuousDamage' && !a.ended && a.roundsRemaining > 0;
 /** The longest draw the bow machine holds before it lets the arrow down. */
 const DRAW_MS_MOST = MAX_BOW_HELD_DRAWN_SECONDS * 1000;
 /** The resting bow's swing terms, as a seat's shaft is rolled (shots.js). */
@@ -70,52 +89,202 @@ function touch(/** @type {Map<string, any>} */ map, /** @type {string} */ key, /
   return value;
 }
 
+/** A body's key: its stand-in's, its pace's and its lasting harm's. */
+export const bodyKeyOf = (/** @type {any} */ t) => (t.k === 'a' ? `a:${t.b}:${t.m}:${t.ap}` : t.m != null ? `${t.k}:${t.b}:${t.m}` : `${t.k}:${t.b}`);
+
+/** The Shattered Hour's stand-ins as its page makes them (scenes/superDungeon/sdRemnant.js): an Iron Atronach's look,
+ *  and the names its blows say. */
+export const SD_STAND_INS = Object.freeze({ mobile: 36, remnant: 'The Brass Remnant', echoes: Object.freeze(['The Gold Echo', 'The Silver Echo']), heart: 'Heart of the Hour' });
+/** The Dwarven Dragon's stand-in's name, as its page makes it (scenes/dragonHost.js): its own look, no traits. */
+export const DRAGON_STAND_IN_NAME = 'The Dwarven Dragon';
+/** The Sky Ketch's stand-ins as its page makes them (scenes/ketch/ketchFight.js): the Tonal Warden's look and name, her
+ *  forks an unarmoured crystal of that look, and each construct's look and name by its kind (net/ketch/ketchConstructs.js
+ *  KT_KINDS `k`). The names are the page's English: the Warden's traits are rolled on hers. */
+export const KT_STAND_INS = Object.freeze({
+  warden: Object.freeze({ mobile: 36, name: 'The Tonal Warden' }),
+  kinds: Object.freeze([
+    Object.freeze({ mobile: 289, name: 'Dwarven Sphere' }),
+    Object.freeze({ mobile: 289, name: 'Dwarven Sentry' }),
+    Object.freeze({ mobile: 6, name: 'Dwarven Spider' }),
+    Object.freeze({ mobile: 270, name: 'Hammer Warden' }),
+    Object.freeze({ mobile: 290, name: 'Watch-Captain' }),
+  ]),
+});
+/** `name`, once the dragon's row stands in the enemy table as every page installs it (characters/dwarvenDragon.js). @param {string} name */
+function dragonRowed(name) {
+  if (!ENEMY_BASICS[DWARVEN_DRAGON_ID]) registerEnemyRows([[DWARVEN_DRAGON_ID, JSON.parse(JSON.stringify(DWARVEN_DRAGON_ROW))]]);
+  return name;
+}
+
 /**
- * The stand-in a blow on body `t` is rolled against (world/gate/gateBoss.js), made once a body and kept: the Warden with
- * his two traits as the page gives them (dungeonContext.js gateBossBody), a crystal, one of his host by its kind and
- * the night's aspect.
+ * The stand-in a blow on body `t` is rolled against (world/gate/gateBoss.js), made once a body and kept: the Warden or
+ * the Brass Remnant with the two traits the page gives them (dungeonContext.js gateBossBody), a crystal or a Heart, one
+ * of his host by its kind and the night's aspect, or an Echo.
  */
 export function bossBodyOf(/** @type {Map<string, any>} */ bodies, /** @type {any} */ t) {
-  const key = t.k === 'a' ? `a:${t.b}:${t.m}:${t.ap}` : `${t.k}:${t.b}`;
+  const key = bodyKeyOf(t);
   const kept = bodies.get(key);
   if (kept) return kept;
-  const look = bossLookOf(t.b);
+  const look = t.k === 'r' || t.k === 'e' || t.k === 'h' ? { mobile: SD_STAND_INS.mobile } : t.k === 'd' ? { mobile: DWARVEN_DRAGON_ID } : t.k === 'w' || t.k === 'f' ? { mobile: KT_STAND_INS.warden.mobile } : bossLookOf(t.b);
   let e;
-  if (t.k === 'x') e = crystalStandIn(look);
+  if (t.k === 'd') e = bossStandIn(look, dragonRowed(DRAGON_STAND_IN_NAME));
+  else if (t.k === 'k') e = hostStandIn(KT_STAND_INS.kinds[t.m] ?? KT_STAND_INS.kinds[0], t.m);
+  else if (t.k === 'f') e = crystalStandIn(look);
+  else if (t.k === 'x') e = crystalStandIn(look);
+  else if (t.k === 'h') e = Object.assign(crystalStandIn(look, t.m), { name: SD_STAND_INS.heart });
   else if (t.k === 'a') e = hostStandIn(hostLookOf(t.m, t.ap));
+  else if (t.k === 'e') e = hostStandIn({ ...look, name: SD_STAND_INS.echoes[t.m] ?? SD_STAND_INS.echoes[0] }, t.m);
   else {
-    e = bossStandIn(look, GATE_BOSSES.find((b) => b.id === t.b)?.name ?? GATE_BOSSES[0].name);
+    e = bossStandIn(look, t.k === 'r' ? SD_STAND_INS.remnant : t.k === 'w' ? KT_STAND_INS.warden.name : GATE_BOSSES.find((b) => b.id === t.b)?.name ?? GATE_BOSSES[0].name);
     giveBossTraits(e, relayBossTraits(e.name, look.mobile), { own: false });
   }
   return touch(bodies, key, e, 64);
 }
 
-/** A harmful spell's hurts on a stand-in, counted and never taken (scenes/gate/standInSpell.js countOnStandIn). */
-function spellOnStandIn(/** @type {any} */ harm, /** @type {any} */ e, /** @type {any} */ sheet, /** @type {() => number} */ rolls) {
+/**
+ * A harmful spell's hurts on a stand-in, counted and never taken (scenes/gate/standInSpell.js countOnStandIn), laid on
+ * copies of the lasting harm the body carries from this character, so a recast renews it. Answers the sum and the
+ * lasting harm after the cast.
+ */
+function spellOnStandIn(/** @type {any} */ harm, /** @type {any} */ e, /** @type {any} */ sheet, /** @type {() => number} */ rolls, /** @type {any[]} */ carried = []) {
   const got = { n: 0 };
   const sinks = { hurt: (/** @type {number} */ n) => (got.n += Math.max(0, n)), heal() {}, drainFatigue() {}, restoreFatigue() {}, drainMagicka() {}, restoreMagicka() {} };
-  e.activeEffects = [];
+  let kept = [];
+  e.activeEffects = carried.map((a) => ({ ...a }));
   try {
     applySpell(harm, sheet.level, e, sinks, rolls, { entity: sheet });
+    kept = (e.activeEffects ?? []).filter(carriedOnBody);
   } finally {
     e.activeEffects = [];
   }
-  return got.n;
+  return { n: got.n, kept };
+}
+
+/**
+ * Spell `sp` landed on body `key` (stand-in `e`): its hurt now, resisted as the boss resists its element, and its
+ * lasting harm kept on the character's clocks for its rounds. A body that carried none ticks from the next round.
+ */
+function castOn(/** @type {any} */ sp, /** @type {any} */ e, /** @type {string} */ key, /** @type {any} */ sheet, /** @type {any} */ clocks, /** @type {number} */ at, /** @type {() => number} */ rolls) {
+  const harm = duelSpellOf(sp);
+  if (!harm) return 0;
+  const rounds = (clocks.rounds ??= new Map());
+  const was = rounds.get(key);
+  const { n, kept } = spellOnStandIn(harm, e, sheet, rolls, was?.entries ?? []);
+  if (kept.length) rounds.set(key, { entries: kept, round: was?.round ?? Math.floor(at / BOSS_ROUND_MS) });
+  else rounds.delete(key);
+  return n >= 1 ? bossStrike(e, n, { kind: 'spell', element: sp.element ?? null }).damage : 0;
+}
+
+/**
+ * A round of the lasting harm the character's casts laid on body `key`: every round due by the shared world's clock
+ * since the last, ticked by the one law every entity's rounds run by (effects.js tickActiveEffects), each hurt resisted
+ * as the page's own round is. A round asked before it is due, or on a body the character laid nothing on, rolls nothing.
+ */
+function roundOn(/** @type {any} */ e, /** @type {string} */ key, /** @type {any} */ clocks, /** @type {number} */ at, /** @type {() => number} */ rolls) {
+  const kept = clocks.rounds?.get(key);
+  if (!kept) return { d: 0, why: 'a round of a harm it laid on no body' };
+  const r = Math.floor(at / BOSS_ROUND_MS);
+  const due = r - kept.round;
+  if (due <= 0) return { d: 0, why: 'a round before its time' };
+  kept.round = r;
+  const got = { n: 0 };
+  const hurt = (/** @type {number} */ n, /** @type {any} */ o) => (got.n += Math.max(0, n > 0 ? bossStrike(e, n, { kind: 'spell', element: o?.element ?? null }).damage : n));
+  const sinks = { hurt, heal() {}, drainFatigue() {}, restoreFatigue() {}, drainMagicka() {}, restoreMagicka() {} };
+  let left = [];
+  e.activeEffects = kept.entries;
+  try {
+    for (let k = 0; k < due && e.activeEffects.some(carriedOnBody); k++) tickActiveEffects(e, sinks, rolls);
+    left = e.activeEffects.filter(carriedOnBody);
+  } finally {
+    e.activeEffects = [];
+  }
+  if (left.length) kept.entries = left;
+  else clocks.rounds.delete(key);
+  return { d: got.n };
+}
+
+/**
+ * The Cast When Strikes door a blow is rolled with (formulas.js calculateAttackDamage `enchantCtx`, itemSpells.js
+ * strikeCtx): a spell the piece casts on the struck stand-in lands as the character's cast on it, its hurt in `got.n`.
+ */
+function strikesOn(/** @type {any} */ book, /** @type {any} */ e, /** @type {string} */ key, /** @type {any} */ sheet, /** @type {any} */ clocks, /** @type {number} */ at, /** @type {() => number} */ rolls, /** @type {{ n: number }} */ got) {
+  if (!book) return null;
+  return {
+    spellsByIndex: () => book,
+    applySpellToTarget: (/** @type {any} */ record, /** @type {any} */ _attacker, /** @type {any} */ target) => {
+      if (record && target === e) got.n += castOn(record, e, key, sheet, clocks, at, rolls);
+    },
+  };
+}
+
+/**
+ * A technique's press this swing is part of, on the character's own clocks of it, as a seat's (seatSwing.js
+ * judgePress): the first blow opens it once its cooldown has run; a later blow of the same press (`tu`) lands while it
+ * is fresh, on a body it has not struck. Answers why it may not.
+ */
+function pressOf(/** @type {any} */ clocks, /** @type {any} */ tech, /** @type {any} */ blow, /** @type {string} */ key, /** @type {number} */ at) {
+  const c = (clocks.tech ??= { ready: new Map(), press: null });
+  const slot = tech.rule.path ? `sig:${tech.rule.path}` : tech.id;
+  const open = c.press;
+  if (open && open.slot === slot && open.u === (blow.tu ?? null) && at - open.at <= PRESS_MS) {
+    if (open.struck.has(key) || (tech.rule.single && open.struck.size > 0)) return 'a body its press already struck';
+    open.struck.add(key);
+    return null;
+  }
+  if (at < (c.ready.get(slot) ?? -Infinity)) return 'a technique before its cooldown';
+  c.ready.set(slot, at + tech.rule.cooldown * 1000 - SHOT_CLOCK_SLACK_MS);
+  c.press = { slot, u: blow.tu ?? null, at, struck: new Set([key]) };
+  return null;
+}
+
+/**
+ * The terms of a melee blow as a seat's are read (seatSwing.js seatSwing), held to the record: its way, the off hand
+ * of a pair the record holds, a technique its weapon or its path carries on its own clock. A term the record cannot
+ * carry is rolled plain and named in `plain`.
+ */
+function swingTermsOf(/** @type {any} */ sheet, /** @type {any} */ weapon, /** @type {any} */ blow, /** @type {any} */ clocks, /** @type {string} */ key, /** @type {any} */ e, /** @type {() => number} */ rolls) {
+  let plain = null;
+  let tech = blow.tc != null ? swingTechnique(sheet, weapon, blow.tc) : null;
+  if (blow.tc != null && !tech) plain = 'a technique its record does not carry';
+  const late = tech ? pressOf(clocks, tech, blow, key, blow.at) : null;
+  if (late) [plain, tech] = [late, null];
+  const tb = tech ? swingBlow(tech.id, tech.value, null) : null;
+  // a technique strikes the way its own swing goes; a plain swing the way its page says
+  const way = tb ? tech.rule.strike : GS_SWING_WAYS[blow.sw ?? -1];
+  const opts = playerAttackOptions(weapon, way ?? null, blow.bk ? backstabChanceOf(sheet, true, null) : 0, rolls);
+  const pair = !tech && blow.oh === 1 && holdsPair(sheet);
+  if (!tech && blow.oh === 1 && !pair) plain = 'an off hand its record does not hold';
+  if (pair) {
+    opts.toHitMod += offHandToHit(liveStat(sheet, 'agility'));
+    Object.assign(opts, OFF_HAND_BLOW);
+  }
+  if (tb && Number.isFinite(tb.toHit)) opts.toHitMod += tb.toHit;
+  const weigh = tb ? (/** @type {number} */ d) => scaleBlowDamage(d, blowMult(tb, { entity: e })) : (/** @type {number} */ d) => d;
+  return { opts, weigh, plain };
 }
 
 /**
  * The roll of one blow on `sheet` against stand-in `e`, after the record's own pace (`clocks`, the character's): a
- * melee blow with the record's lead weapon, a shaft with its bow, a spell from its book. Answers the damage, 0 for a
- * miss or a blow the record cannot strike; `why` names a refusal.
+ * melee blow with the record's lead weapon on its swing's terms, a shaft with its bow, a spell from its book or from a
+ * piece that casts it when used, a round of a lasting harm laid before. A weapon's or a bow's Cast When Strikes spell
+ * rides its blow (`book`, SPELLS.STD by index). Answers the damage, 0 for a miss or a blow the record cannot strike;
+ * `why` names a refusal or a term rolled plain.
  */
-export function rollBossBlow(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} */ blow, /** @type {any} */ clocks, /** @type {() => number} */ rolls) {
+export function rollBossBlow(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} */ blow, /** @type {any} */ clocks, /** @type {() => number} */ rolls, /** @type {any} */ book = null) {
   const at = blow.at;
+  const key = bodyKeyOf(blow.t);
+  const struck = { n: 0 };
   if (blow.r === BOSS_KINDS.Melee) {
-    if (!take((clocks.swing ??= { n: SWING_BANK, at }), at, 1 / swingFloorOf(sheet), SWING_BANK)) return { d: 0, why: 'a swing quicker than its weapon' };
+    // each body its own bank, as a held foe keeps one for each seat that swings at it (foes.js)
+    const banks = (clocks.swings ??= new Map());
+    if (!banks.has(key)) banks.set(key, { n: SWING_BANK, at });
+    if (!take(banks.get(key), at, 1 / swingFloorOf(sheet), SWING_BANK)) return { d: 0, why: 'a swing quicker than its weapon' };
     const weapon = weaponOf(sheet);
-    const opts = playerAttackOptions(weapon, null, blow.bk ? backstabChanceOf(sheet, true, null) : 0, rolls);
-    const d = rollAsSeat(sheet, e, () => calculateAttackDamage(sheet, e, { ...opts, weapon, rolls }));
-    return { d: bossStrike(e, d, { kind: 'melee', weapon }).damage };
+    const swing = swingTermsOf(sheet, weapon, blow, clocks, key, e, rolls);
+    const enchantCtx = strikesOn(book, e, key, sheet, clocks, at, rolls, struck);
+    const d = rollAsSeat(sheet, e, () => calculateAttackDamage(sheet, e, { ...swing.opts, weapon, rolls, ...(enchantCtx ? { enchantCtx } : {}) }));
+    const landed = bossStrike(e, swing.weigh(d), { kind: 'melee', weapon }).damage + struck.n;
+    return swing.plain ? { d: landed, why: `${swing.plain}: rolled plain` } : { d: landed };
   }
   if (blow.r === BOSS_KINDS.Shaft) {
     const bow = bowOf(sheet);
@@ -128,15 +297,16 @@ export function rollBossBlow(/** @type {any} */ sheet, /** @type {any} */ e, /**
     clocks.drawnAt = at;
     const shaft = { weapon: bow, fast: clocks.stacks, pull: kind.pull, summoned: false };
     const foe = { entity: e, ai: { detected: true } };
-    const rolled = rollAsSeat(sheet, e, () => playerArrowDamage(shaft, foe, { playerEntity: sheet, swing: RESTING_SWING, back: !!blow.bk, weaponAnimTime: drawMs, rolls }));
-    return { d: bossStrike(e, Math.max(0, bowFastDamage(shaft, rolled)), { kind: 'arrow' }).damage };
+    const enchantCtx = strikesOn(book, e, key, sheet, clocks, at, rolls, struck);
+    const rolled = rollAsSeat(sheet, e, () => playerArrowDamage(shaft, foe, { playerEntity: sheet, swing: RESTING_SWING, back: !!blow.bk, weaponAnimTime: drawMs, rolls, enchantCtx }));
+    return { d: bossStrike(e, Math.max(0, bowFastDamage(shaft, rolled)), { kind: 'arrow' }).damage + struck.n };
   }
-  const sp = bookSpell(sheet.spells, blow.sp[0], blow.sp[1]);
-  const harm = sp ? duelSpellOf(sp) : null;
-  if (!harm) return { d: 0, why: 'a spell its book does not hold' };
+  if (blow.rd === 1) return roundOn(e, key, clocks, at, rolls);
+  const item = blow.it ? usedItem(sheet, blow.it) : null;
+  const sp = blow.it ? (item ? (book?.get(blow.it.s) ?? null) : null) : bookSpell(sheet.spells, blow.sp[0], blow.sp[1]);
+  if (!sp || !duelSpellOf(sp)) return { d: 0, why: blow.it ? 'an item its record does not hold casting it' : 'a spell its book does not hold' };
   if (!take((clocks.cast ??= { n: CAST_BANK, at }), at, 1 / CAST_FLOOR_S, CAST_BANK)) return { d: 0, why: 'a cast quicker than casting allows' };
-  const dealt = spellOnStandIn(harm, e, sheet, rolls);
-  return { d: dealt >= 1 ? bossStrike(e, dealt, { kind: 'spell', element: sp.element ?? null }).damage : 0 };
+  return { d: castOn(sp, e, key, sheet, clocks, at, rolls) };
 }
 
 /**
@@ -154,6 +324,8 @@ export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.ra
   const bodies = new Map();
   /** A fold under way for a character, so two asks fold one save once. @type {Map<string, Promise<any>>} */
   const folding = new Map();
+  /** SPELLS.STD by index, the book a piece's spell is read from, loaded once; null with no game files. */
+  const std = magicFiles({ arena2, log }).then((m) => m?.spellsByIndex ?? null).catch(() => null);
 
   async function fold(/** @type {{ ci: string, rev: string, save: string, firm: string|null }} */ v) {
     if (sheets.get(v.ci)?.rev === v.rev) return;
@@ -203,6 +375,7 @@ export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.ra
     /** @param {{ f: string, saves: any[], blows: any[], hurts: any[] }} ask */
     async answer(ask) {
       for (const v of ask.saves) await fold(v);
+      const book = ask.blows.length ? await std : null;
       const need = new Set();
       /** @type {[number, number][]} */
       const d = [];
@@ -214,7 +387,7 @@ export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.ra
         }
         touch(sheets, b.ci, held);
         // the dead strike nothing, by this server's count, whatever the room's says
-        const r = countOf(b.s, b.ci)?.dead ? { d: 0, why: 'a blow from one this server counts dead' } : rollBossBlow(held.sheet, bossBodyOf(bodies, b.t), b, held.clocks, rolls);
+        const r = countOf(b.s, b.ci)?.dead ? { d: 0, why: 'a blow from one this server counts dead' } : rollBossBlow(held.sheet, bossBodyOf(bodies, b.t), b, held.clocks, rolls, book);
         if (r.why && !held.told.has(r.why)) {
           held.told.add(r.why);
           log(`boss: ${b.ci} in ${ask.f}: ${r.why}, rolled as nothing`);

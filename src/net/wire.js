@@ -228,7 +228,7 @@ import { GATE_COURTS_MAX } from './gate/gateCourts.js';   // GATE-COURTS: a cour
 import { validGateMods, GATE_FEEDS_MAX, validGatePortents } from './gate/gateMods.js';   // WB8b: the Warden's marks on a gate's state - gateMods.js imports nothing, so the worker's graph stays flat
 import { egStampOk } from './eliteGates/egShape.js';   // EG-FULL: a Spire blow's FULL shape stamp, checked as the wire carries it - egShape.js imports nothing, so the worker's graph stays flat
 import { KT_WATCH_WAVES } from './ketch/ketchLaw.js';   // AUDIT KETCH II L2-2: the Watch's waves, one number for the `wave` and the `st` words (the `st`'s stood at three) - ketchLaw.js imports instanceRoom.js alone, which the relay walks already
-import { readBossSpell } from './bossBlowLaw.js';   // a gate blow's spell, named as the game server reads it - bossBlowLaw.js imports nothing
+import { readBossTerms } from './bossBlowLaw.js';   // a gate blow's terms, named as the game server reads them - bossBlowLaw.js imports nothing
 import { validWireAppearance } from './appearanceLaw.js';   // APPEARANCES: a worn piece's look on a look's item - appearanceLaw.js imports systems/armorMaterials.js alone, a leaf, so the worker's graph stays flat
 export { validRollSpec, validRoll, rollDice, ROLL_DICE_MAX, ROLL_SIDES_MAX, ROLL_MOD_MAX };
 export { validHoldemIn, validHoldemOut };
@@ -5518,9 +5518,9 @@ export function validGateIn(m) {
   // spell's names its place and key in the book (`sp`)
   if (!finite(m.d) || m.d < 0 || m.d > GATE_DMG_WIRE_MAX) return null;
   if (m.r !== 0 && m.r !== 1 && m.r !== 2) return null;
-  const sp = m.sp === undefined ? null : readBossSpell(m.sp);
-  if ((m.sp !== undefined && !sp) || (sp && m.r !== 2)) return null;
-  const named = sp ? { sp } : {};
+  // and a swing's way, hand and technique, and an item's cast or a lasting harm's round (bossBlowLaw.js readBossTerms)
+  const named = readBossTerms(m, m.r);
+  if (!named) return null;
   if (m.k === 'xhit') return intIn(m.c, 0, GATE_CRYSTALS_MAX - 1) ? { k: 'xhit', c: m.c, q: m.q, d: m.d, r: m.r, ...named } : null;   // WB9c: which crystal
   if (m.k === 'ahit') return Number.isSafeInteger(m.i) && m.i >= 1 && m.i <= GATE_SEQ_MAX ? { k: 'ahit', i: m.i, q: m.q, d: m.d, r: m.r, ...named } : null;   // WB11b: which of his host
   if (m.b !== undefined && m.b !== 0 && m.b !== 1) return null;   // WB14d: the half it lands on
@@ -6764,7 +6764,9 @@ export function validDragonIn(m) {
     if (!finite(m.sx) || !finite(m.sz) || Math.abs(m.sx) > POSE_BOUND || Math.abs(m.sz) > POSE_BOUND) return null;
     return { k: 'in', w: m.w, bv: m.bv, lv: m.lv, sx: m.sx, sz: m.sz };
   }
-  return finite(m.d) && m.d > 0 && m.d <= DRAGON_DMG_WIRE_MAX && intIn(m.r, 0, 2) ? { k: 'hit', d: m.d, r: m.r } : null;
+  // a blow that reached it for nothing is told where the game server rolls, with its terms (bossBlowLaw.js)
+  const named = intIn(m.r, 0, 2) ? readBossTerms(m, m.r) : null;
+  return named && finite(m.d) && m.d >= 0 && m.d <= DRAGON_DMG_WIRE_MAX ? { k: 'hit', d: m.d, r: m.r, ...named } : null;
 }
 /** A leg of its plan on the wire (net/dragon/dragonBody.js's shapes), or null. */
 function dgLeg(l) {
@@ -6827,7 +6829,7 @@ function dragonOutOf(m) {
       if (m.fell != null && !fell) return null;
       if (!(m.gone == null || dgMs(m.gone))) return null;
       if (m.ma !== undefined && !dgMs(m.ma)) return null;
-      return { k: 'st', b: m.b, ph: m.ph, h: m.h, m: m.m, md: m.md, ...(m.ma !== undefined ? { ma: m.ma } : {}), mu: m.mu, sh: m.sh, legs, blows, n: m.n, lv: m.lv, op: m.op, fell, gone: m.gone ?? null };   // AUDIT DRAGON: `ma`, when its mode takes hold
+      return { k: 'st', b: m.b, ph: m.ph, h: m.h, m: m.m, md: m.md, ...(m.ma !== undefined ? { ma: m.ma } : {}), mu: m.mu, sh: m.sh, legs, blows, n: m.n, lv: m.lv, op: m.op, fell, gone: m.gone ?? null, ...(m.bb === 1 ? { bb: 1 } : {}) };   // AUDIT DRAGON: `ma`, when its mode takes hold; `bb`, who rolls my blows
     }
     case 'mv': { const legs = dgLegs(m.legs); return legs ? { k: 'mv', legs } : null; }
     case 'atk': { const b = dgBlow(m); return b ? { k: 'atk', ...b } : null; }
@@ -7005,10 +7007,13 @@ export function validSdIn(m) {
   if (m.k === 'rz') return typeof m.to === 'string' && ID_RE.test(m.to) ? { k: 'rz', to: m.to } : null;   // AUDIT WORLD-EVENTS L1-1: the account I raise
   // SD8b: the fight - an `in` (my level; my game's brain), else a blow (its number, its damage, its kind - the gate's bounds)
   if (m.k === 'in') return intIn(m.lv, 1, GATE_LV_WIRE_MAX) ? { k: 'in', lv: m.lv, ...(intIn(m.bv, 0, 999) ? { bv: m.bv } : {}) } : null;
-  if (!intIn(m.q, 0, GATE_SEQ_MAX) || !finite(m.d) || m.d <= 0 || m.d > GATE_DMG_WIRE_MAX || (m.r !== 0 && m.r !== 1 && m.r !== 2)) return null;
-  if (m.k === 'ehit') return intIn(m.e, 0, SD_ECHOES - 1) ? { k: 'ehit', e: m.e, q: m.q, d: m.d, r: m.r } : null;
-  if (m.k === 'xhit') return intIn(m.c, 0, SD_HEARTS_MAX - 1) ? { k: 'xhit', c: m.c, q: m.q, d: m.d, r: m.r } : null;
-  return { k: 'hit', d: m.d, q: m.q, r: m.r };   // on the Remnant
+  // a blow that reached its body for nothing is told where the game server rolls, with its terms (bossBlowLaw.js)
+  if (!intIn(m.q, 0, GATE_SEQ_MAX) || !finite(m.d) || m.d < 0 || m.d > GATE_DMG_WIRE_MAX || (m.r !== 0 && m.r !== 1 && m.r !== 2)) return null;
+  const named = readBossTerms(m, m.r);
+  if (!named) return null;
+  if (m.k === 'ehit') return intIn(m.e, 0, SD_ECHOES - 1) ? { k: 'ehit', e: m.e, q: m.q, d: m.d, r: m.r, ...named } : null;
+  if (m.k === 'xhit') return intIn(m.c, 0, SD_HEARTS_MAX - 1) ? { k: 'xhit', c: m.c, q: m.q, d: m.d, r: m.r, ...named } : null;
+  return { k: 'hit', d: m.d, q: m.q, r: m.r, ...named };   // on the Remnant
 }
 /** SD8b: the fight's words' parts, bounded (the gate's helpers where its shapes are the gate's). */
 const sdXZ = (v) => finite(v) && Math.abs(v) <= SD_ARENA_BOUND;
@@ -7071,7 +7076,7 @@ function validSdFightOut(m) {
       }
       const clk = m.clk == null ? null : sdAtk(m.clk), cx = m.cx == null ? null : sdCx(m.cx, true), fell = m.fell == null ? null : gateFell(m.fell);
       if ((m.clk != null && (!clk || clk.b !== SD_BODIES - 1)) || (m.cx != null && !cx) || (m.fell != null && !fell)) return null;
-      return { k: 'st', s: m.s, fi: m.fi, ph: m.ph, h: m.h, m: m.m, op: m.op, ou: m.ou, rem, ec, clk, pu: m.pu, pa: m.pa, ends: m.ends, ended: m.ended, cx, su: m.su, rk: m.rk, n: m.n, fell, lost: m.lost, ...(m.me === 1 ? { me: 1 } : {}), ...(validSdMarks(m.mk) ? { mk: [...m.mk] } : {}) };   // SD8c: `me` - the answer to my own `in`; SD18a: `mk` its Hollow's marks
+      return { k: 'st', s: m.s, fi: m.fi, ph: m.ph, h: m.h, m: m.m, op: m.op, ou: m.ou, rem, ec, clk, pu: m.pu, pa: m.pa, ends: m.ends, ended: m.ended, cx, su: m.su, rk: m.rk, n: m.n, fell, lost: m.lost, ...(m.me === 1 ? { me: 1 } : {}), ...(m.bb === 1 ? { bb: 1 } : {}), ...(validSdMarks(m.mk) ? { mk: [...m.mk] } : {}) };   // SD8c: `me` - the answer to my own `in`; SD18a: `mk` its Hollow's marks
     }
     case 'mv': { const mv = intIn(m.b, 0, SD_BODIES - 2) ? sdMove(m) : null; return mv ? { k: 'mv', b: m.b, ...mv } : null; }
     case 'atk': { const a = sdAtk(m); return a ? { k: 'atk', ...a } : null; }
@@ -7687,8 +7692,10 @@ export function validKetchIn(m) {
   if (m.k === 'bank') return intIn(m.s, 0, KT_CELL_SPOT_MAX) ? { k: 'bank', s: m.s } : null;
   if (m.k === 'spent') return intIn(m.n, 0, KT_VOYAGE_N_MAX) ? { k: 'spent', n: m.n } : null;
   if (m.k === 'rz') return typeof m.to === 'string' && ID_RE.test(m.to) ? { k: 'rz', to: m.to } : null;   // AUDIT WORLD-EVENTS L1-4: the crewmate raised, by account
-  if (!intIn(m.o, 1, KT_BODY_ID_MAX) || !intIn(m.q, 0, GATE_SEQ_MAX) || !finite(m.d) || m.d <= 0 || m.d > GATE_DMG_WIRE_MAX || (m.r !== 0 && m.r !== 1 && m.r !== 2)) return null;
-  return { k: 'hit', o: m.o, q: m.q, d: m.d, r: m.r };
+  // a blow that reached a body for nothing is told where the game server rolls, with its terms (bossBlowLaw.js)
+  const named = m.r === 0 || m.r === 1 || m.r === 2 ? readBossTerms(m, m.r) : null;
+  if (!named || !intIn(m.o, 1, KT_BODY_ID_MAX) || !intIn(m.q, 0, GATE_SEQ_MAX) || !finite(m.d) || m.d < 0 || m.d > GATE_DMG_WIRE_MAX) return null;
+  return { k: 'hit', o: m.o, q: m.q, d: m.d, r: m.r, ...named };
 }
 const ktXZ = (v) => finite(v) && Math.abs(v) <= KT_XZ_MAX;
 const ktMs = (v) => Number.isSafeInteger(v) && v >= 0;
@@ -7767,6 +7774,7 @@ export function validKetchOut(m) {
         k: 'st', n: m.n, sg: m.sg, sga: m.sga, cr: m.cr.map((c) => [c[0], name(c[1])]), bd, mv, bl, wv: intIn(m.wv, 0, KT_WATCH_WAVES) ? m.wv : 0, cl,
         br: m.br && ktMs(m.br.at) ? { at: m.br.at, by: name(m.br.by) } : null, ws,
         fell: m.fell && ktMs(m.fell.at) ? { at: m.fell.at, top: Array.isArray(m.fell.top) ? m.fell.top.filter((x) => typeof x === 'string').slice(0, 3).map(sanitizeName) : [], n: intIn(m.fell.n, 0, KT_CREW_WIRE_MAX) ? m.fell.n : 0 } : null,
+        ...(m.bb === 1 ? { bb: 1 } : {}),   // the welcome's: who rolls my blows aboard
       };
     }
     default: return null;

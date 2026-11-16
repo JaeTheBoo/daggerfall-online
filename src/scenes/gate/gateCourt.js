@@ -1168,12 +1168,12 @@ export function createGateCourt({
      * HIT_KINDS). Out to the relay as the wire's hit (whole points, my blow's sequence - blowQ), and he flinches. The ward
      * turns it (nothing sent - the relay would refuse it); a blow under one point is none. Answers whether it went.
      */
-    hit({ d, r }) {
+    hit({ d, r, how = null }) {
       const s = link.state(), t = now();
       if (!s || s.day === null || s.fell || s.wrath != null || !Object.values(HIT_KINDS).includes(r)) return false;   // AUDIT WB B6
       if (t < s.shieldUntil || (s.sd && t < s.stunUntil)) return false;   // WB14d: nor a kneeling Blade
       if (!fromHisCourt(s, t)) return false;   // AUDIT WB9 (brain F1): the relay takes no blow from outside the court he fights in
-      const dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg);   // a miss too, its spell named, where the game server rolls it
+      const dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg, how);   // a miss too, its swing's terms and its spell named, where the game server rolls it
       if (!terms) return false;
       if (watching()) return false;   // COURT-WATCH: a watcher strikes nothing
       hurtAt = t;
@@ -1197,12 +1197,12 @@ export function createGateCourt({
      * sequence - blowQ); the relay's caps decide what lands and say its health back. A blow under one point is none. Answers
      * whether it went.
      */
-    crystalHit({ c, d, r } = /** @type {any} */ ({})) {
+    crystalHit({ c, d, r, how = null } = /** @type {any} */ ({})) {
       const s = link.state(), t = now();
       if (!s || s.day === null || s.fell || s.wrath != null || !rk || rk.ended || !Object.values(HIT_KINDS).includes(r)) return false;
       if (!Number.isInteger(c) || c < 0 || c >= rk.n || rk.brokeAt[c] !== null) return false;
       if ((rk.landAt !== null && t >= rk.landAt - RECKON_CLOSE_MS) || !fromHisCourt(s, t)) return false;   // AUDIT WB9 (brain F1, F2)
-      const dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg);   // a miss too, its spell named, where the game server rolls it
+      const dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg, how);   // a miss too, its swing's terms and its spell named, where the game server rolls it
       if (!terms) return false;
       if (watching()) return false;   // COURT-WATCH: a watcher breaks nothing
       rk.flashAt[c] = t;
@@ -1248,11 +1248,11 @@ export function createGateCourt({
      * it flinches here at once and the number goes out as the wire's `ahit` (scenes/gate/gateHost.js hit). Answers whether it
      * went.
      */
-    hostHit({ i, d, r } = /** @type {any} */ ({})) {
+    hostHit({ i, d, r, how = null } = /** @type {any} */ ({})) {
       const s = link.state(), t = now();
       if (i === FLAME_I) return !!s && s.day !== null && flame.hit(s, { d, r }, t);   // WB14d: a blow on his Flame - the `hit` word's `b` 1
       if (!s || s.day === null || s.fell || s.wrath != null || !s.lg || !Object.values(HIT_KINDS).includes(r) || !fromItsFloor(s, i, t)) return false;   // WB14f (AUDIT of WB14c): from the floor its body stands on
-      return host.hit({ i, d, r }, t);
+      return host.hit({ i, d, r, how }, t);
     },
     /** AUDIT WBX F6: my soul trap on him while it runs (`{chance}`), or null - a recast renews it as it would on any
      *  foe (effects.js renewRounds: its rounds, no new save), where his stand-in forgets every trap between casts. */

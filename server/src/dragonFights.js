@@ -6,6 +6,8 @@
 // index.js holds the few hooks that call in here; the state rides the room under `_dg`.
 import { DRAGON_SEAM } from '../../src/net/bossSeam.js';
 import { creditDragonBlow } from './refereeCredit.js';
+import { dragonBlowAsked } from './dragonBlows.js'; // BOSS_BLOWS: its blows rolled by the game server
+import { gateBlowsSaid } from './gateBlows.js';
 
 /** The level the dragon teaches at: the Dwarven Dragon's row (characters/dwarvenDragon.js DWARVEN_DRAGON_ROW, pinned equal). */
 export const DRAGON_CHALLENGE_LEVEL = 24;
@@ -247,7 +249,10 @@ export async function dragonWord(room, ws, a, m, now) {
   const own = room._siegeSocketOf(a.sub)?.[0] === ws;
   // one the count has felled strikes nothing while the count is enforced, as the dead strike nothing
   const pose = a.pose && !a.pose.dd && own && !bodyOut(f.players[a.sub], line.enforce) ? frameOf(f, a.pose) : null;
-  if (DRAGON_SEAM.hit(f, a.sub, m.d, m.r, pose, now) > 0)
+  // under BOSS_BLOWS `server` the blow's roll is the game server's, landed through the same law on its answer
+  if (await dragonBlowAsked(room, fights, id, f, a, m, pose, now, DRAGON_CHALLENGE_LEVEL)) {
+    /* landed on its answer (dragonBlows.js) */
+  } else if (DRAGON_SEAM.hit(f, a.sub, m.d, m.r, pose, now) > 0)
     await creditDragonBlow(room, a, m.r, now, DRAGON_CHALLENGE_LEVEL);
   if (f.fell && !f.said) {
     await fall(room, id, f, now);
@@ -470,7 +475,7 @@ async function dragonIn(room, ws, a, m, now, fights) {
   // the level its token signs is the fighter's; the page's word stands only where the token signs none
   const lv = Number.isSafeInteger(a.cl) && a.cl >= 1 ? a.cl : m.lv;
   const ok = DRAGON_SEAM.join(f, a.sub, a.name ?? '', lv, now, present, { admits: dragonAdmits(o, now) });
-  say(room, ws, { ...DRAGON_SEAM.stateOf(f) });
+  say(room, ws, { ...DRAGON_SEAM.stateOf(f), ...(ok ? gateBlowsSaid(room) : {}) }); // and who rolls its blows (dragonBlows.js)
   if (!ok) {
     no(f.fell ? 'slain' : Object.keys(f.players).length >= dragonBrain.DRAGON_FIGHTERS_MAX ? 'full' : 'gone');
     return;

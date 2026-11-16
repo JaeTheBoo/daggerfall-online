@@ -30,6 +30,15 @@ function bodyOf(f, m) {
   return a ? { k: 'a', b: f.boss, m: a.k, ap: profileOf(f).aspect?.id ?? 'burning' } : null;
 }
 
+/** What a frame the wire read (validGateIn) says of its blow for the game server's roll: a swing's way, hand and
+ *  technique, a spell's name, an item's cast or a round (bossBlowLaw.js readBossTerms). @param {any} m */
+export function blowTermsOf(m) {
+  /** @type {any} */
+  const out = {};
+  for (const k of ['sw', 'oh', 'tc', 'tu', 'sp', 'it', 'rd']) if (m[k] != null) out[k] = m[k];
+  return out;
+}
+
 /** The answer's roll landed through the brain, as the page's number was before. */
 async function land(/** @type {any} */ room, /** @type {any} */ f, /** @type {any} */ a, /** @type {any} */ m, /** @type {number} */ d, /** @type {any} */ at, /** @type {boolean} */ behind) {
   const now = Date.now();
@@ -41,7 +50,7 @@ async function land(/** @type {any} */ room, /** @type {any} */ f, /** @type {an
 }
 
 /** Under `log`, a character's page and server sums, said every BOSS_LOG_EVERY blows. */
-function logged(/** @type {any} */ door, /** @type {string} */ ci, /** @type {number} */ page, /** @type {number} */ server) {
+export function logged(/** @type {any} */ door, /** @type {string} */ ci, /** @type {number} */ page, /** @type {number} */ server) {
   const sums = (door.sums ??= new Map());
   const s = sums.get(ci) ?? { n: 0, page: 0, server: 0 };
   sums.set(ci, s);
@@ -63,11 +72,12 @@ export async function gateBlowAsked(room, f, a, m, at, now) {
   if (mode === 'page') return false;
   const server = mode === 'server';
   const t = bodyOf(f, m);
-  const named = m.r !== HIT_KINDS.Spell || Array.isArray(m.sp);
+  const terms = blowTermsOf(m);
+  const named = m.r !== HIT_KINDS.Spell || !!(terms.sp || terms.it || terms.rd);
   if (!t || typeof a.ci !== 'string' || !a.ci || typeof a.sub !== 'string' || !named) return server;
   const behind = m.k === 'hit' && !f.sd && m.r === HIT_KINDS.Melee && !!at && backTurned(f.yaw, f.pos[0], f.pos[1], at.x, at.z);
   const door = gateDoorOf(room, f);
-  const blow = { s: a.sub, ci: a.ci, r: m.r, t, at: now, ...(behind ? { bk: 1 } : {}), ...(m.r === HIT_KINDS.Spell ? { sp: m.sp } : {}) };
+  const blow = { s: a.sub, ci: a.ci, r: m.r, t, at: now, ...(behind ? { bk: 1 } : {}), ...terms };
   if (!server) {
     void door.blow(blow).then((d) => logged(door, a.ci, m.d, d));
     return false;
@@ -84,9 +94,15 @@ export async function gateBlowAsked(room, f, a, m, at, now) {
  * count says is dead falls in the fight by it, and its game is told. A change with no answer is told with the next.
  * @param {any} room @param {any} f @param {number} now
  */
-export async function gateBodiesTold(room, f, now) {
-  if (bossModeOf(room) !== 'server') return;
-  const door = gateDoorOf(room, f);
+export const gateBodiesTold = (/** @type {any} */ room, /** @type {any} */ f, /** @type {number} */ now) => (bossModeOf(room) === 'server' ? bodiesTold(room, f, now, gateDoorOf(room, f), 'gate') : undefined);
+
+/**
+ * The fight's body counts told through `door` (gateBodiesTold's law), its fall's word `t`; `fell(sub)` what a fall by
+ * the game server's count makes of the fighter besides, as the room's own count's fall does (an Abyss Dungeon's one life).
+ * @param {any} room @param {any} f @param {number} now @param {any} door @param {string} t
+ * @param {((sub: string) => any) | null} [fell]
+ */
+export async function bodiesTold(room, f, now, door, t, fell = null) {
   /** @type {Map<string, { ci: string, v: number, dd: number | null }>} */
   const kept = (door.bodies ??= new Map());
   const cis = new Map();
@@ -113,8 +129,9 @@ export async function gateBodiesTold(room, f, now) {
     if (!p?.bd || !k) continue;
     if (counts.get(h.ci)?.dead && !p.bd.dn && p.bd.dd == null) {
       bodyStruck(p, 1, now, line.body);
+      if (fell) await fell(h.s);
       p.bd.ta = now;
-      room._bodyWord('gate', h.s);
+      room._bodyWord(t, h.s);
     }
     k.v = p.bd.v;
     k.dd = p.bd.dd ?? null;
