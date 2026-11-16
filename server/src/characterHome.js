@@ -1324,6 +1324,8 @@ export class Character {
         // rounds go in as the list gave them up: none it holds no record of
         if (!v.no && fromStock.has(a.i) && served.get(a.i)?.length) rounds.push({ it: served.get(a.i)?.[0]?.it, n: /** @type {number} */ (fromStock.get(a.i)) });
         if (!v.no) accepted.push({ a, uid: v.uid ?? (v.has && typeof a.it?.uid === 'string' ? a.it.uid : null) });
+        // a stack held to the home's count keeps what it allowed: the character's own come back is laid from its records
+        else if (stacks(a.it) && Number.isSafeInteger(v.most) && /** @type {number} */ (v.most) > 0) accepted.push({ a: { ...a, n: v.most }, uid: null });
         if (!v.no) this.late.delete(arrivalKeyOf(a));
         // an arrival that waits for its proof is no rule's word yet
         const said = late && v.no === 'wait' ? null : (v.no ?? v.why);

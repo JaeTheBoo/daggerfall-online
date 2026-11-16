@@ -1057,5 +1057,16 @@
     "tests": [
       "test/server/claims_servedkept.test.js"
     ]
+  },
+  {
+    "name": "AGC-114-a-held-read-lays-none-of-its-own",
+    "file": "server/src/characterHome.js",
+    "old": "else if (stacks(a.it) && Number.isSafeInteger(v.most) && /** @type {number} */ (v.most) > 0) accepted.push(",
+    "new": "else if (false) accepted.push(",
+    "tests": [
+      "test/systems/packwatch.test.js",
+      "test/systems/claims_ownrounds.test.js"
+    ],
+    "why": "an archer's own shafts picked up in a read held to the count are cut at the next save"
   }
 ]
