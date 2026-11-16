@@ -7,7 +7,7 @@ import { PALETTE_RGB } from './procPalette.js';
 
 /** The pack's version. Bump it with any change to what a picture looks like; test/world/procTexVersion.test.js holds
  *  it to the pack's code and to the uses the forges give each picture. */
-export const PACK_VERSION = 'pack3';
+export const PACK_VERSION = 'pack4';
 const DATABASE = 'procedural-textures';
 const STORE = 'pictures';
 const VERSION_KEY = 'version';

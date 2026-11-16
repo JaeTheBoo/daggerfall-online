@@ -20,6 +20,7 @@ const LAW = {
   pack1: '52ec220bba18e87c52da922ae62aee8cc3f6fb46e7945af50ec5b2e1a0463707',   // the first
   pack2: '97d2432e89c91db78362210b905ead05cc5abdf0f885adb288bb6d8bb09312ae',   // the forges' doors wear their own pictures
   pack3: '0b8fd4a48bd3fb8c522900308c0bb4e3d3f1287b467f321a56e90eb150176535',   // every thing's record shows its original's subject, in its shades
+  pack4: '5b468e5f58842260fa1674433ef0b7ee0015d04c8efa998d9ebea3c97a5f2012',   // walls, winter, rooms and paintings to their originals; the forges' new picture uses
 };
 
 function packLaw() {
