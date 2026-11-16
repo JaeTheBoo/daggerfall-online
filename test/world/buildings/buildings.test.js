@@ -8,6 +8,7 @@ import { buildingModel, registerBuildingModels } from '../../../src/world/buildi
 import { doorAxes } from '../../../src/world/props/propParts.js';
 import { customModelFor } from '../../../src/world/customModels.js';
 import { isExteriorWindow } from '../../../src/world/climateSwaps.js';
+import { GATE_OPENING, WALL_MODELS } from '../../../src/world/townWalls.js';
 
 const ids = Object.keys(BUILDING_TABLE).map(Number);
 const models = new Map(ids.map((id) => [id, buildingModel(id)]));
@@ -99,7 +100,7 @@ test('a building stands on its plan: solid to its eaves, open beneath its covere
         const top = b.max[1] + 1 - down;
         assert.ok(top >= (stepTop ?? wing.eaves) - 0.02, `${id}: the wing's middle stands to its top (${top.toFixed(2)} for ${stepTop ?? wing.eaves})`);
         if (wing.low !== undefined) {
-          const up = hit(m, [centre[0] + 1e-3, b.min[1] + 0.05, centre[2] + 2e-3], [0, 1, 0], 10);
+          const up = hit(m, [centre[0] + 1e-3, b.min[1] + 0.05, centre[2] + 2e-3], [0, 1, 0], b.max[1] - b.min[1]);
           assert.ok(up !== null && b.min[1] + 0.05 + up >= wing.low - 0.02, `${id}: open beneath the covered way to its low (${up === null ? 'nothing over' : (b.min[1] + 0.05 + up).toFixed(2)} for ${wing.low}, rect ${[c0, r0, c1, r1]})`);
         }
       }
@@ -114,6 +115,19 @@ test('a building stands on its plan: solid to its eaves, open beneath its covere
         assert.equal(hit(m, centre, [0, 1, 0], 1.8), null, `${id}: open ground at ${column},${row} clear to walk`);
       }
   }
+});
+
+test('a town gate (446) is open: rays through its passage, a post\'s width in from each side, meet nothing; a covered way stays open under its ceiling', () => {
+  const m = models.get(WALL_MODELS.gate), b = BUILDING_TABLE[WALL_MODELS.gate];
+  const { along, half } = GATE_OPENING;
+  for (let x = along - half + 0.9; x <= along + half - 0.9; x += 0.5)
+    for (const y of [0.5, 1.5, 3])
+      for (const sign of [1, -1]) {
+        const from = [x, y, sign > 0 ? b.min[2] - 1 : b.max[2] + 1];
+        assert.equal(hit(m, from, [0, 0, sign], b.max[2] - b.min[2] + 2), null, `the gate shut at x ${x.toFixed(2)}, y ${y}`);
+      }
+  const over = hit(m, [along, 0.05, 0.1], [0, 1, 0], b.max[1]);
+  assert.ok(over !== null && over > 4.5, `the passage roofed over its way: ${over?.toFixed(2)}`);
 });
 
 test('a building\'s way in is clear: nothing of it stands within two metres before a door, seen from nine points across it; each door pictured', () => {

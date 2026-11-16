@@ -22,9 +22,17 @@ const MODULE = 'src/world/buildings/buildingTable.js';
 export const PLAN_CELL_M = 0.4;
 const toMm = (value) => Math.round(value * 1000) / 1000 || 0;
 const toCm = (value) => Math.round(value * 100) / 100 || 0;
+/** A square's four neighbours, as steps of column and row. */
+const SIDES = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+];
 
-/** A ray from `from` along one axis (`axis`, `sign`) against triangles: the distances to every face it meets. */
-function crossings(tris, from, axis, sign) {
+/** A ray from `from` along one axis (`axis`, `sign`) against triangles: the distances to every face it meets, each
+ *  face it meets pushed to `met` in the same order where one is given. */
+function crossings(tris, from, axis, sign, met = null) {
   const out = [];
   const [first, second] = [0, 1, 2].filter((other) => other !== axis);
   for (const tri of tris) {
@@ -38,9 +46,12 @@ function crossings(tris, from, axis, sign) {
     if ((sideA < 0 || sideB < 0 || sideC < 0) && (sideA > 0 || sideB > 0 || sideC > 0)) continue;
     const area = sideA + sideB + sideC;
     if (Math.abs(area) < 1e-12) continue;
-    const met = (tri[0][axis] * sideB + tri[1][axis] * sideC + tri[2][axis] * sideA) / area;
-    const reach = (met - from[axis]) * sign;
-    if (reach > 1e-6) out.push(reach);
+    const at = (tri[0][axis] * sideB + tri[1][axis] * sideC + tri[2][axis] * sideA) / area;
+    const reach = (at - from[axis]) * sign;
+    if (reach > 1e-6) {
+      out.push(reach);
+      met?.push(tri);
+    }
   }
   return out;
 }
@@ -57,7 +68,8 @@ export function measureBuilding(arch, sizeOf, id) {
     corner(k).forEach(
       (value, axis) => ([min[axis], max[axis]] = [Math.min(min[axis], value), Math.max(max[axis], value)]),
     );
-  const tris = [];
+  const tris = [],
+    downward = new Set();
   const wall = new Map(),
     roof = new Map(),
     worn = new Map();
@@ -65,6 +77,7 @@ export function measureBuilding(arch, sizeOf, id) {
     for (let tri = 0; tri < sub.primitiveCount; tri++) {
       const points = [0, 1, 2].map((k) => corner(model.indices[sub.startIndex + tri * 3 + k]));
       tris.push(points);
+      if (model.normals[model.indices[sub.startIndex + tri * 3] * 3 + 1] < 0) downward.add(points);
       const edgeB = points[1].map((value, axis) => value - points[0][axis]),
         edgeC = points[2].map((value, axis) => value - points[0][axis]);
       const normal = [
@@ -114,15 +127,19 @@ export function measureBuilding(arch, sizeOf, id) {
         crossings(level, at, 2, 1),
         crossings(level, at, 2, -1),
       ].filter((hits) => hits.length % 2).length;
-      const up = crossings(tris, [x + 1e-4, min[1] + 0.05, z + 2e-4], 1, 1);
+      const over = [];
+      const up = crossings(tris, [x + 1e-4, min[1] + 0.05, z + 2e-4], 1, 1, over);
       const down = crossings(tris, [x + 1e-4, max[1] + 1, z + 2e-4], 1, -1);
       const top = down.length ? max[1] + 1 - Math.min(...down) : null;
       const low = up.length ? min[1] + 0.05 + Math.min(...up) : null;
-      // Covered: a mass over an open way at a walker's height, thicker than a roof's eave (an eave is the roof's own).
-      const covered = top !== null && low !== null && low - min[1] > 1.8 && low - min[1] < 5 && top - low > 0.6;
+      // The faces met first going up all face down: an underside over open ground, not a mass's top seen from within.
+      const under = up.length > 0 && up.every((reach, k) => reach > Math.min(...up) + 0.01 || downward.has(over[k]));
+      // Covered: an underside over an open way at a walker's height, thicker than a roof's eave (an eave is the
+      // roof's own). It stays open whatever the inside test says: a gate's passage is open at both ends.
+      const covered = under && top !== null && low - min[1] > 1.8 && top - low > 0.6;
       // Low: a step or a platform under the ground probe, a hand or more high.
       const lowStand = top !== null && top - min[1] > 0.1 && top < probe;
-      const kind = votes >= 2 && top !== null && top - min[1] > 0.1 ? 1 : covered ? 2 : lowStand ? 3 : 0;
+      const kind = covered ? 2 : votes >= 2 && top !== null && top - min[1] > 0.1 ? 1 : lowStand ? 3 : 0;
       cells.push({ kind, low, top, column, row });
     }
   }
@@ -138,12 +155,7 @@ export function measureBuilding(arch, sizeOf, id) {
     wingOf[start.row * columns + start.column] = id2;
     for (let k = 0; k < members.length; k++) {
       const here = members[k];
-      for (const [stepColumn, stepRow] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ]) {
+      for (const [stepColumn, stepRow] of SIDES) {
         const next = at(here.column + stepColumn, here.row + stepRow);
         if (!next || next.kind !== here.kind || wingOf[next.row * columns + next.column] !== -1) continue;
         if (Math.abs(next.top - here.top) > 0.6 || (here.kind === 2 && Math.abs(next.low - here.low) > 0.3)) continue;
@@ -151,15 +163,26 @@ export function measureBuilding(arch, sizeOf, id) {
         members.push(next);
       }
     }
-    // A covered way a single square thin is a roof's lip (a dormer's, a gable's), not a way: left to the roof.
+    // A covered way a single square thin is a roof's lip (a dormer's, a gable's), not a way: left to the roof. One
+    // beside another covered way at its low is that way's edge (a parapet over a gate's mouth) and stays.
     const spanOf = (pick) => Math.max(...members.map(pick)) - Math.min(...members.map(pick)) + 1;
-    if (
+    const thin =
       start.kind === 2 &&
       Math.min(
         spanOf((cell) => cell.column),
         spanOf((cell) => cell.row),
-      ) < 2
-    ) {
+      ) < 2;
+    const edge =
+      thin &&
+      members.some((cell) =>
+        SIDES.some(([stepColumn, stepRow]) => {
+          const next = at(cell.column + stepColumn, cell.row + stepRow);
+          return (
+            next?.kind === 2 && wingOf[next.row * columns + next.column] !== id2 && Math.abs(next.low - cell.low) <= 0.3
+          );
+        }),
+      );
+    if (thin && !edge) {
       for (const cell of members) wingOf[cell.row * columns + cell.column] = -2;
       continue;
     }

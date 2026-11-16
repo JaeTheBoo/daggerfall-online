@@ -14,6 +14,12 @@ platform or a flight of steps stands. Squares whose tops run on smoothly form a 
 ridge (highest top) and its rectangles. `test/world/buildings/buildings_arena2.test.js` holds the table to a fresh
 measure.
 
+A square is a covered way where the first faces over it look down, a walker's height or more up, and the mass over it
+is thicker than an eave. It stays open under its ceiling even where the inside test calls it solid: a town gate's
+passage is open at both ends. A covered strip one square wide is a roof's lip and is left to the roof, unless it runs
+beside a wider covered way (a parapet over a gate's mouth). The plan reads from the ground only: a way through a tower
+at its wall walk stands solid.
+
 The plan and the heights are the measure: where a building stands and how high, never a face of it. Everything built
 on the plan is Daggerfall Online's own.
 
@@ -34,6 +40,7 @@ on the plan is Daggerfall Online's own.
 
 - A building stands inside its classic box and on its floor, solid to its eaves over each wing, open under its covered
   ways and on its open ground.
+- Every way through a building at its floor that the classic leaves open stays open, the town gate (446) among them.
 - Nothing stands within 2 m before a door; each door is pictured over its middle.
 - A building wears its classic building's pictures only. Pictures stay the player's own until the pictures phase of
   `OWN_DATA.md`.
