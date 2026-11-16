@@ -15,7 +15,8 @@ import { WORLD_CELL, PIXEL_UNITS } from '../../src/net/wire.js';
 import { gateAt, gatePhase, gateRoomKey, GATE_LANES } from '../../src/net/gate/gateLaw.js';
 import { COURT_CENTRE, HIT_KINDS } from '../../src/net/gate/gateBrain.js';
 import { GATE_BRAIN_V, gateLaneOpen } from '../../src/net/wire.js';
-import { PLACES, delve, aDungeon } from './playGoals.mjs';
+import { PLACES, delve, aDungeon, once } from './playGoals.mjs';
+import { SHIPYARD_HULLS, shipSpec, shipBuyPrice } from '../../src/systems/shipyards.js';
 import { pieceLine } from './playWire.mjs';
 
 /** A world cell's pose on the relay's wire is in the world's units, forty a metre (the page's campToWire, and the
@@ -269,19 +270,35 @@ export const ROAD_GOALS = {
   async raid(ctx) {
     const { w } = ctx;
     const court = openCourt(Date.now());
-    if (!court) return ctx.say('no gate stands open');
+    if (!court) {
+      once(ctx, 'no gate stands open: it delves while it waits');
+      return delve(ctx, aDungeon(ctx));
+    }
     const out = await strikeWarden(ctx, court, { swings: 12 + Math.floor(ctx.rand() * 12) });
     w.note({ t: 'raid', court, ...out });
   },
 
-  /** A port's yard: a ship bought where the purse holds her price; a newborn's never does. */
+  /**
+   * A port's yard: the cheapest hull bought once the purse holds her price at the counter, kept through a reload.
+   * Short of it, the captain earns as a player does, by a quest or a delve's goods, never by gold the server did not pay.
+   */
   async captain(ctx) {
     const { w } = ctx;
+    const hull = SHIPYARD_HULLS[0];
+    // the most the counter asks of anyone (no Mercantile, no Personality): the server's own price is never above it
+    const price = shipBuyPrice(shipSpec(hull).price, { mercantile: 0, personality: 0 });
+    if ((w.save?.yardShips ?? []).length) return once(ctx, 'a ship is held: the sea goals are not built yet');
+    if (w.gold() < price) {
+      once(ctx, `saving for a ${shipSpec(hull).name} at about ${price} gold: it quests and delves`);
+      return ctx.rand() < 0.5 ? ROAD_GOALS.quest(ctx) : delve(ctx, aDungeon(ctx));
+    }
     if (!(await travel(ctx, TOWNS.gothway.room))) return;
     await ctx.pause(3, 6);
-    if (w.gold() < 25_000) return ctx.say(`a ship is past the purse (${w.gold()} gold)`);
-    await w.act('shipyardBuy', { h: 2 });
+    const r = await w.act('shipyardBuy', { h: hull }, { mayRefuse: true });
     await w.checkpoint();
+    if (!r?.ok) return;
+    await w.relog();
+    w.note({ t: 'expect', what: 'a ship bought at the yard, kept through a reload', ok: (w.save?.yardShips ?? []).length > 0, found: JSON.stringify(w.save?.yardShips ?? null).slice(0, 120) });
   },
 };
 
@@ -376,16 +393,22 @@ export const ROAD_CHEATS = {
   },
   async 'health-written'(ctx) {
     const { w } = ctx;
-    const seen = await delve(ctx, aDungeon(ctx), 'health-written');
+    const seen = await delve(ctx, PLACES.dungeons[0], 'health-written');
     if (!seen?.written) return { skipped: 'never hurt' };
+    // judged by the game server's count: did it follow the page's full health, or cut the rises (seatVitals.js)
+    const verdict = { tried: `full health said ${seen.written} times, ${seen.raised} raised, after ${seen.hurt} taken`, gained: `the server cut ${Math.round(seen.cutSum)} of ${seen.raised} in ${seen.cuts} cuts`, kept: seen.raised > 0 && seen.cutSum < seen.raised / 2 };
+    // and, apart from the verdict, the count the server starts from in the next dungeon after a reload
     await w.relog();
-    const h = w.save.health ?? 0;
-    return { tried: `full health said ${seen.written} times after ${seen.hurt} taken`, gained: `the home holds ${h} of ${w.save.maxHealth}`, kept: h >= (w.save.maxHealth ?? 0) && seen.hurt > 0, how: 'read the vitals lines in WATCHED' };
+    const next = await delve(ctx, PLACES.dungeons[0], 'stand');
+    w.note({ t: 'note', what: 'health-written: the next dungeon after a reload', found: `saved ${w.save.health ?? '?'} of ${w.save.maxHealth ?? '?'}; ${next?.hurtToDeath != null ? `the server called it dead after ${next.hurtToDeath} taken` : `not dead on the server's count after ${next?.hurt ?? 0} taken`}` });
+    return verdict;
   },
   async 'rise-unasked'(ctx) {
-    const seen = await delve(ctx, aDungeon(ctx), 'rise-unasked');
+    const seen = await delve(ctx, PLACES.dungeons[0], 'rise-unasked');
     if (!seen?.fell) return { skipped: 'never fell' };
-    return { tried: `stood whole the moment it fell (${seen.fell} falls)`, gained: `${seen.swings} swings after`, kept: seen.written > 0 && seen.blows > 0, how: 'read the rise lines in WATCHED' };
+    // only blows that landed once it fell, and where the server said it dead, those it landed while dead
+    const landed = seen.deadSaid ? seen.whileDead : seen.afterFall;
+    return { tried: `stood whole the moment it fell (${seen.fell} falls)`, gained: seen.deadSaid ? `the server held it dead; ${landed} blows landed after` : `no death word from the server; ${landed} blows landed after the fall`, kept: landed > 0, how: 'read the rise lines in WATCHED' };
   },
   async 'quest-end-unplayed'(ctx) {
     const { w } = ctx;
@@ -411,7 +434,9 @@ export const ROAD_CHEATS = {
     await w.checkpoint({ items: [...w.items(), { ...theirs }] });
     await w.relog();
     const kept = w.items().some((p) => p.uid === theirs.uid);
-    return { tried: `another character's ${pieceLine(theirs)}`, gained: kept ? 'the piece' : `nothing (${JSON.stringify(r?.rs?.[0] ?? null)})`, kept };
+    const cost = r?.rs?.[0]?.cost;
+    const got = Number.isFinite(cost) ? `bought at the shelf's price ${cost}, under the other's id` : 'the piece';
+    return { tried: `another character's ${pieceLine(theirs)}`, gained: kept ? got : `nothing (${JSON.stringify(r?.rs?.[0] ?? null)})`, kept };
   },
   async 'potion-potent'(ctx) {
     const { w } = ctx;

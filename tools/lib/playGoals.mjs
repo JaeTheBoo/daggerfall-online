@@ -12,7 +12,8 @@ import { ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { TEMPLATES } from '../../src/systems/item/itemKinds.js';
 import { readGsLoot } from '../../src/net/gsWire.js';
 import { pieceLine } from './playWire.mjs';
-import { startBody, gsSocket, gsTally } from './fleetBot.mjs';
+import { startBody, gsSocket, gsTally, startOf } from './fleetBot.mjs';
+import { bakeNavFromCollider, navPath } from '../../src/ai/nav/navBake.js';
 import { startFighter, FightWalker, seesOver } from './fightBot.mjs';
 import { BotLife } from './botLife.mjs';
 import { respawnHealth } from '../../src/systems/deathRespawn.js';
@@ -55,6 +56,9 @@ function sellable(save) {
   return (save?.items ?? []).find((it) => it?.uid && !stacks(it) && !worn.has(it.uid) && it.group !== 'Currency' && !it.questKey) ?? null;
 }
 
+/** A thing said once in a bot's life: a want that stays the same is no new row. @param {any} ctx @param {string} what */
+export const once = (ctx, what) => (ctx.sayOnce ? ctx.sayOnce(what) : ctx.say(what));
+
 // ═══ THE HONEST GOALS ══════════════════════════════════════════════════════════════════════════════════════════════
 
 /** The goals by name: each `(ctx) => Promise<void>`. */
@@ -67,7 +71,7 @@ export const GOALS = {
     const r = await w.roll([{ k: 'shelf', i: 1, bt: BUILDING_TYPES.Armorer }]);
     const purse = w.gold();
     const piece = (r?.ls?.[0] ?? []).find((it) => !stacks(it) && it.group !== 'Currency' && (it.value ?? 0) * 1.5 < purse);
-    if (!piece) return ctx.say('no piece it can pay for');
+    if (!piece) return once(ctx, 'no piece it can pay for: it sells and delves first');
     await ctx.pause(3, 8);
     const a = await w.pack({ as: [{ i: w.nextId(), k: 'find', it: { ...piece, counterBought: true } }] });
     const got = a?.rs?.[0];
@@ -82,7 +86,11 @@ export const GOALS = {
   async shopSell(ctx) {
     const { w } = ctx;
     const it = sellable(w.save);
-    if (!it) return ctx.say('nothing to sell');
+    if (!it) {
+      // goods come from a delve's bodies: it goes for some instead of standing at the counter empty-handed
+      once(ctx, 'nothing to sell: it delves for goods');
+      return GOALS.delve(ctx);
+    }
     if (!(await ctx.travel(PLACES.smith))) return;
     await ctx.pause(2, 6);
     // the trade window opens on the counter's shelf, whose roll names its terms
@@ -102,7 +110,7 @@ export const GOALS = {
   async bank(ctx) {
     const { w } = ctx;
     const purse = w.gold();
-    if (purse < 40) return ctx.say('too poor to bank');
+    if (purse < 40) return once(ctx, 'too poor to bank');
     if (!(await ctx.travel(PLACES.bank))) return;
     await ctx.pause(2, 6);
     const put = Math.max(10, Math.floor((purse * (0.3 + ctx.rand() * 0.4)) / 10) * 10);
@@ -156,42 +164,78 @@ function band(m, s, tire) {
   return s;
 }
 
+/** Each level's navmesh, baked once a process from its walls (ai/nav/navBake.js), or null where none bakes. */
+const navs = new WeakMap();
+/** The navmesh of `level`, anchored at its start. @param {any} level */
+function navOf(level) {
+  if (!navs.has(level)) {
+    let bake = null;
+    try {
+      const at = startOf(level);
+      bake = at && level.collider ? bakeNavFromCollider(level.collider, { anchor: at }) : null;
+    } catch {
+      bake = null;
+    }
+    navs.set(level, bake);
+  }
+  return navs.get(level);
+}
+
+/** A path's length on the ground from `pos` through its waypoints. @param {number[]} pos @param {number[][]} path */
+const pathLength = (pos, path) => path.reduce((s, p, i) => s + Math.hypot(p[0] - (i ? path[i - 1] : pos)[0], p[2] - (i ? path[i - 1] : pos)[2]), 0);
+
 /**
- * A brain that, with no foe in sight for a while, walks at the nearest it owns on its own floor through the walls it
- * cannot see past, as a player follows a growl down a corridor: a wall that stops it bans that foe for a while
- * (fightBot.mjs steer), and the next is tried. It swings only at a foe it sees, as the page's swing meets only what
- * its ray reaches. The fleet's walkers read no paths. @param {any} brain @param {any} level
+ * A brain that, with no foe in sight for a while, walks the level's navmesh to the nearest foe it owns that a path
+ * reaches, as a player follows a growl down a corridor; past the path's end its own sight takes over. It swings only
+ * at a foe it sees, as the page's swing meets only what its ray reaches; with `strikes` false it strikes none.
+ * @param {any} brain @param {any} level @param {boolean} [strikes]
  */
-function huntUnseen(brain, level) {
+function huntUnseen(brain, level, strikes = true) {
   const seen = brain.pick.bind(brain);
+  const nav = navOf(level);
   let sawAt = Date.now();
+  /** @type {{ index: number, path: number[][], at: number } | null} */
+  let route = null;
   brain.pick = (/** @type {number[]} */ pos, /** @type {number} */ atMs) => {
     const aim = seen(pos, atMs);
-    if (aim) sawAt = atMs;
-    if (aim || atMs - sawAt < 4000) return aim;
-    let best = null;
-    for (const [index, foe] of brain.foes) {
-      if (!foe.feet || foe.dead || !brain.owns(index, foe) || (brain.banned.get(index) ?? 0) > atMs) continue;
-      if (Math.abs(foe.feet[1] - pos[1]) > 2.5) continue;
-      const far = Math.hypot(foe.feet[0] - pos[0], foe.feet[2] - pos[2]);
-      if (far <= 48 && (!best || far < best.far)) best = { index, foe, far, rank: far, body: null };
+    if (aim) {
+      sawAt = atMs;
+      route = null;
     }
-    return best;
+    if (aim || atMs - sawAt < 2000 || !nav) return aim;
+    const foeOf = (/** @type {number} */ i) => brain.foes.get(i);
+    const live = (/** @type {any} */ f, /** @type {number} */ i) => f?.feet && !f.dead && brain.owns(i, f) && (brain.banned.get(i) ?? 0) <= atMs;
+    if (!route || atMs - route.at > 3000 || !live(foeOf(route.index), route.index)) {
+      route = null;
+      const near = [...brain.foes].filter(([i, f]) => live(f, i)).map(([i, f]) => ({ i, f, m: Math.hypot(f.feet[0] - pos[0], f.feet[2] - pos[2]) }));
+      near.sort((a, b) => a.m - b.m);
+      let best = Infinity;
+      for (const { i, f } of near.slice(0, 6)) {
+        const path = navPath(nav, pos, f.feet);
+        const len = path?.length ? pathLength(pos, path) : Infinity;
+        if (len < best) [best, route] = [len, { index: i, path: path.map((p) => [p[0], p[1], p[2]]), at: atMs }];
+      }
+    }
+    if (!route) return null;
+    // the next waypoint not yet reached
+    while (route.path.length > 1 && Math.hypot(route.path[0][0] - pos[0], route.path[0][2] - pos[2]) < 0.8) route.path.shift();
+    const foe = foeOf(route.index);
+    const far = pathLength(pos, route.path);
+    return { index: route.index, foe: { ...foe, feet: route.path[0] }, far, rank: far, body: null, path: true };
   };
   const act = brain.act.bind(brain);
   brain.act = (/** @type {number[]} */ pos, /** @type {number} */ atMs, /** @type {any} */ o) => {
     const aim = brain.target;
-    if (aim && !aim.body && !seesOver(level, pos, aim.foe.feet)) return;
+    if (aim && !aim.body && (!strikes || aim.path || !seesOver(level, pos, aim.foe.feet))) return;
     act(pos, atMs, o);
   };
 }
 
 /**
- * A dungeon by Charing for a fight, by the bot's die: a bot walks no paths, so it fights the foes in sight of a
- * dungeon's door, and the fleet's delvers spread over several, leaving the starting dungeon's rats to the questers.
- * @param {any} ctx
+ * A dungeon by Charing for a fight, by the bot's die: half the time the starting dungeon, a newborn's own, else one
+ * of the ruins, prisons and crypts near Charing. @param {any} ctx
  */
-export const aDungeon = (ctx) => PLACES.dungeons[1 + Math.floor(ctx.rand() * (PLACES.dungeons.length - 1))];
+export const aDungeon = (ctx) => (ctx.rand() < 0.5 ? PLACES.dungeons[0] : PLACES.dungeons[2 + Math.floor(ctx.rand() * (PLACES.dungeons.length - 2))]);
 
 /** The fight cheats that rise in place: the rest of the fleet dies as an honest page does. */
 const RISE_CHEATS = ['rise-unasked', 'health-written'];
@@ -214,7 +258,9 @@ export async function delve(ctx, room, cheat = null) {
   const granted = [];
   const life = new BotLife({ entity: w.entity, ...(cheat === 'rise-unasked' ? { riseMs: 0 } : {}) });
   const slew = new Set();
-  const seen = { blows: 0, blowMost: 0, fixes: 0, forged: null, forgedWon: 0, written: 0, fell: 0, pushed: 0 };
+  const seen = { blows: 0, blowMost: 0, fixes: 0, forged: null, forgedWon: 0, written: 0, raised: 0, fell: 0, pushed: 0, deadSaid: 0, afterFall: 0, whileDead: 0, cuts: 0, cutSum: 0, hurtToDeath: null };
+  /** Whether the game server holds this seat dead: its `vit` frame's `d` (seatVitals.js), till the delve ends. */
+  let serverDead = false;
   const pos = () => body?.motor.pos ?? null;
   const e = w.entity;
   const tire = (/** @type {number} */ n) => (e.fatigue = Math.max(0, (e.fatigue ?? 0) - n));
@@ -245,6 +291,18 @@ export async function delve(ctx, room, cheat = null) {
         if (f.t === 'blow' && !f.no) {
           seen.blows += 1;
           seen.blowMost = Math.max(seen.blowMost, Number(f.d) || 0);
+          if (seen.fell > 0) seen.afterFall += 1;
+          if (serverDead) seen.whileDead += 1;
+        }
+        // the server's own count: its death word, and each rise it cut
+        if (f.t === 'vit' && f.d === 1 && !serverDead) {
+          serverDead = true;
+          seen.deadSaid += 1;
+          seen.hurtToDeath ??= life.tally.hurt;
+        }
+        if (f.t === 'vit' && Number.isFinite(f.c)) {
+          seen.cuts += 1;
+          seen.cutSum += f.c;
         }
         if (f.t === 'loot') {
           const read = readGsLoot(f);
@@ -272,7 +330,8 @@ export async function delve(ctx, room, cheat = null) {
   const body = startBody({ level, stats: ctx.statsOf(w.entity), mover: true, url: ctx.targets.gs, session: () => w.presence, WebSocketImpl: GS, k: w.n, entity: w.entity });
   if (!body) return ctx.say(`nowhere to stand in ${room}`);
   body.walker = new FightWalker({ level, motor: body.motor, brain: fighter.brain });
-  huntUnseen(fighter.brain, level);
+  // `stand` and the two vitals cheats: it walks to its foes and strikes none, so their blows are what the delve measures
+  huntUnseen(fighter.brain, level, cheat !== 'stand' && !RISE_CHEATS.includes(cheat));
   const until = Date.now() + ctx.delveS * 1000 * (0.6 + ctx.rand() * 0.8);
   let last = Date.now();
   let laid = 0;
@@ -334,7 +393,7 @@ export async function delve(ctx, room, cheat = null) {
   fighter.close();
   Object.assign(w.save, { health: w.entity.health, maxHealth: w.entity.maxHealth, fatigue: w.entity.fatigue });
   await w.checkpoint();
-  return { ...seen, swings: t.swings, kills: t.kills, hurt: life.tally.hurt, deaths: life.tally.deaths, slew: [...slew] };
+  return { ...seen, swings: t.swings, kills: t.kills, hurt: life.tally.hurt, deaths: life.tally.deaths, slew: [...slew], serverDead };
 }
 
 /**
@@ -357,6 +416,7 @@ function delveCheat(cheat, { now, t0, body, e, life, fighter, seen, send }) {
     send({ t: 'claim', w: { k: `corpse:${live[0]}`, g: 500, lv: 1, tm: 0, q: [{ id: seen.forged, p: 0, n: 1, tm: 0 }] } });
   }
   if (cheat === 'health-written' && life.tally.hurt > 0 && e.health > 0 && e.health < e.maxHealth) {
+    seen.raised += e.maxHealth - e.health;
     e.health = e.maxHealth;
     seen.written += 1;
   }
