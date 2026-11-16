@@ -190,5 +190,5 @@ test('AUDIT KETCH II STAND-IN-BAR THE CONSTRUCTS HAVE A HEALTH BAR: a blow of mi
   assert.equal(foeTargetRef(), null);
   clearFoeTarget();
   const dc = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
-  assert.match(dc, /return markHostStruck\(hb, sdRemnant \? sdRemnant\.echoHit\(\{ i: hb\.host, d: damage, r \}\) : !!opts\.onHostHit\?\.\(\{ i: hb\.host, d: damage, r, tick \}\)\); \};/, 'every host body\'s blow goes through it');
+  assert.match(dc, /return markHostStruck\(hb, sdRemnant \? sdRemnant\.echoHit\(bossSwing\(\{ i: hb\.host, d: damage, r \}, playerWeapon\)\) : !!opts\.onHostHit\?\.\(bossSwing\(\{ i: hb\.host, d: damage, r, tick \}, playerWeapon\)\)\); \};/, 'every host body\'s blow goes through it');
 });

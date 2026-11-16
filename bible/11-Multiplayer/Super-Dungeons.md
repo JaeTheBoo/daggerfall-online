@@ -73,6 +73,10 @@ break first or it lands for 70%. The Mantella Pulse beats every 30 s throughout,
 after the first blow. Each Hollow keeps one of six Endings (its element and signature) and two of nine omens
 (`src/net/superDungeon/sdMarks.js`).
 
+Under the relay setting `BOSS_BLOWS` at `server`, a fighter's blow on the Remnant, an Echo or a Heart is rolled by
+the game server on the character's record, and its count of the character's health decides the one life
+(Server-Combat.md, "The Shattered Hour").
+
 **The feat.** Each fighter who earned the kill gets a signed `h1` receipt (`src/net/superDungeon/sdReceipt.js`). The
 spoils are rolled from its seed (`src/systems/superDungeon/sdSpoils.js`): 400 gold a level (+-20%), one piece Legendary
 a quarter of the time else Rare, two Rare or better, a Brass of Numidium piece one time in three

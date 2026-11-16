@@ -2423,7 +2423,19 @@ A swing is rolled with the record's right-hand weapon against the body's stand-i
 referee judges the back. A shaft is rolled with the bow in the record's hands, else the best bow its pack holds, its
 draw the time since its last shaft. A spell is the one the frame names, its place and key in the record's book
 (`sp`), counted on the stand-in as the page counts it. Each kind keeps the record's own pace: two swings banked
-against the weapon's floor, the shot bank, the cast bank. A blow past it rolls nothing.
+against the weapon's floor on each body, the shot bank, the cast bank. A blow past it rolls nothing.
+
+A swing names its way (`sw`), the off hand of a pair (`oh`) and a technique with its press (`tc`, `tu`), as a swing
+at a held foe does (`src/net/bossBlowLaw.js` readBossTerms). Each is held to the record as a seat's is
+(`game-server/src/seatSwing.js`): an off hand the record does not hold, or a technique its weapon and its path do not
+carry, rolls as a plain swing. A technique keeps its cooldown on the character's own clock. A weapon's or a bow's Cast
+When Strikes spell rides its blow, counted on the stand-in and added to the blow's number.
+
+An item's cast names its piece (`it`: its id or its place, and the spell's index), and the game server casts the
+spell only when the record's piece casts it when used. A spell's lasting harm is kept on the game server for each
+character and body. The page tells each of its rounds as `rd`, and the server ticks the rounds due on the court's
+round, one game minute of the shared world. A round asked early, or on a body the character laid nothing on, rolls
+nothing.
 
 The answer's number then goes through the brain's referee as the page's number went: the fight, the ward, the blow
 rate, the pose the striker stood at when the blow came, the reach, the cap and the bucket. A blow with no answer
@@ -2431,8 +2443,9 @@ lands nothing and is not asked again: the next blow is asked. A blow from a gues
 standing, and a spell the frame does not name land nothing under `server`.
 
 Under `server` the court's welcome says `bb`. The page then sends every blow that reached a body, a miss as `d` 0,
-since the game server rolls the to-hit too (`src/scenes/gate/bossBlowTerms.js`). A spell goes out named. A spell from
-an item, and a round of a lasting harm, cannot be named, so they go out not at all.
+since the game server rolls the to-hit too (`src/scenes/gate/bossBlowTerms.js`). This holds for the Warden, a crystal
+and one of his host, swing and shaft alike. A spell goes out named, an item's by its piece, a round as a round. A
+weapon's Cast When Strikes spell goes out with its blow, never on its own; the page keeps only its rounds.
 
 The boss's blows go the other way. The room's body count (`src/net/bossBody.js`) still judges his blows, the
 fighters' mends and their new lives. Each beat, under `server`, each change it made to a fighter since the last beat
@@ -2445,6 +2458,42 @@ would have it.
 When the game server's count reaches nothing, the character is dead there once, and the room falls
 the fighter by it and tells its game (`bd`), whether or not its page ever said its body. The dead strike nothing by
 the game server's count. A change with no answer goes with the next beat's.
+
+### The Shattered Hour
+
+The Abyss Dungeon's last fight is the second on the setting (`server/src/sdBlows.js`). A blow on the Brass Remnant
+(`r`), an Echo of the Dragon Break (`e`, by its number) or a Heart of the Reset (`h`, by its number) is asked as a
+blow on the Warden is. The game server rolls it on the stand-in the page makes (`SD_STAND_INS` in `bossBlows.js`,
+pinned to `src/scenes/superDungeon/sdRemnant.js`): an Iron Atronach's look, the Remnant with the two traits its page
+gives it. The Remnant's own law then judges the number (`src/net/superDungeon/sdRemnant.js`): the fight, the hand,
+the purse, the pose, the reach and the stun's weight. A body not standing, or a striker with no fresh pose, is never
+asked. Each fight the realm numbers has its own door (`sd:<slot>.<fight>`).
+
+The realm's welcome says `bb` as the court's does, and the page sends a miss, the terms and a named spell the same
+way. Each fight registers its own word of who rolls (`setBossServed` with its key), so the court's word and the
+Hour's never mix. The body count goes to the game server's after each beat (`server/src/bossFights.js`
+bossCountsTold), and a death there is the Hour's one life: the realm marks the fighter fallen as its own count's
+fall does.
+
+### The Dwarven Dragon
+
+The dragon is the third fight on the setting (`server/src/dragonBlows.js`). A blow on it is asked as body `d`, one
+door a fight in the cell (`dragon:<fight>`). The game server rolls it on the dragon's own stand-in: its mobile,
+its row as every page installs it, and no traits (`DRAGON_STAND_IN_NAME` in `bossBlows.js`). The dragon's law then
+judges the number as it judged the page's (`DRAGON_SEAM.hit`): its ward, the pace, the pose, its mode, its reach,
+the cap and the purse. A landed blow earns its use as before. The answer to a fighter's `in` says `bb`; the page's
+link keeps it for that watch, and the page sends a miss, a swing's terms and a named spell or round. The body
+count goes to the game server's after each beat, and a death there is the fighter's.
+
+### The Sky Ketch
+
+The Ketch is the fourth fight on the setting (`server/src/ketchBlows.js`), one door a voyage (`kt:<room>`). A blow on
+the Tonal Warden (`w`), one of her forks (`f`, by its number) or a construct (`k`, by its kind) is asked before the
+voyage's law hears it. The game server rolls it on the stand-in the page makes (`KT_STAND_INS` in `bossBlows.js`,
+pinned to `src/scenes/ketch/ketchFight.js`): the Warden with the traits her page gives her, an unarmoured fork, each
+construct's look. The answer then goes through the voyage's own law as the page's number did: the pace, the purse,
+the ward, the reach and the bridge. The ship's welcome says `bb`, and the page sends a miss, a swing's terms and a
+named spell or round to all three. The crew's body counts go to the game server's after each beat.
 
 ## Measuring the feel
 

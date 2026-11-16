@@ -60,6 +60,10 @@ it judged landed, and believes a mend from the fighter's own word (`vt`, its bod
 of a budget. While the relay's `BOSS_BODY` line enforces the count, a fighter it has felled is told so, dies, and
 lands no blow.
 
+**Who rolls a blow.** Under the relay's `BOSS_BLOWS` `server` the game server rolls each blow on the striker's own
+record, and the dragon's law judges that number (Server-Combat, The Dwarven Dragon). Under `page` and `log` the
+page's number lands.
+
 **Its blows** (`DRAGON_BLOWS`). Each is a shape on the ground from the Spire's stamps
 (`src/net/eliteGates/egShape.js`), laid with its wind-up and judged on each player's own feet. A hit is a share of the
 struck player's maximum health; shock and fire take the player's saving throw.
@@ -155,12 +159,14 @@ Daggerfall has no other players, no world boss and no flying mount; none of this
 - `src/scenes/dragonHost.js`, `src/scenes/dragonKeepHost.js`, `src/scenes/dragonRewards.js` - the dragon on screen, the
   keep, the hoard
 - `server/src/dragonFights.js` - the relay's half: the tell, the budget, the fight, the receipts
+- `server/src/dragonBlows.js` - its blows rolled by the game server under `BOSS_BLOWS`
 - `server-account/src/dragons.js` - claim, hoard, tame
 - `src/systems/staffDragon.js`, `src/scenes/staffDragonHost.js` - the Admin's ride
 - `test/net/dragon/` - law, relay, client, claims, service, mount, keep, care, Aetherbright, hidden omens, audits
 - `test/net/dragon/dragoncell.test.js`, `dragonbudget.test.js`, `dragoneach.test.js` - the cell's tell, the budget, a
   kill a dragon
 - `test/net/dragonride_wire.test.js` - the ride's relay gate and pose law
+- `test/server/bossblows_dragon.test.js` - its blows rolled by the game server: honest fighters, cheats, the count
 - `test/systems/travel/dragon6_flight.test.js` - the flown journey
 
 ## Open

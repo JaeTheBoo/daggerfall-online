@@ -407,8 +407,8 @@
   {
     "name": "SD8C-no-me",
     "file": "server/src/index.js",
-    "old": "      this._send(ws, JSON.stringify({ t: 'sd', ...SD_SEAM.stateOf(f), me: 1 }));",
-    "new": "      this._send(ws, JSON.stringify({ t: 'sd', ...SD_SEAM.stateOf(f) }));",
+    "old": "      this._send(ws, JSON.stringify({ t: 'sd', ...SD_SEAM.stateOf(f), me: 1, ...gateBlowsSaid(this) }));",
+    "new": "      this._send(ws, JSON.stringify({ t: 'sd', ...SD_SEAM.stateOf(f), ...gateBlowsSaid(this) }));",
     "tests": [
       "test/net/superDungeon/sd8c_remnant_page.test.js"
     ]
@@ -434,8 +434,8 @@
   {
     "name": "SD8C-any-me",
     "file": "src/net/wire.js",
-    "old": "...(m.me === 1 ? { me: 1 } : {}), ...(validSdMarks",
-    "new": "...(m.me != null ? { me: 1 } : {}), ...(validSdMarks",
+    "old": "...(m.me === 1 ? { me: 1 } : {}), ...(m.bb === 1 ? { bb: 1 } : {}), ...(validSdMarks",
+    "new": "...(m.me != null ? { me: 1 } : {}), ...(m.bb === 1 ? { bb: 1 } : {}), ...(validSdMarks",
     "tests": [
       "test/net/superDungeon/sd8c_remnant_page.test.js"
     ]

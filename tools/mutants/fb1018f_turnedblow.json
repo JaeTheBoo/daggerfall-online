@@ -172,8 +172,8 @@
   {
     "name": "TURNED-BLOW-shaft-ring-dropped",
     "file": "src/scenes/dungeonContext.js",
-    "old": "            if (hb.entity.warded) { wardTurns(hb); reportPlayerAttack({ hit: true, damage: 0, target: hb.entity }); }   // FIELD BUGS 2026-10-18f TURNED-BLOW: a shaft its referee turns whole rings off it, as his ward turns one - AUDIT FB1018f L3-7: and says its word, as a swing's formula does on the same stand-in (\"No footing\", \"Warded\")\n            else playerArrowHitFoe(m, hb,",
-    "new": "            playerArrowHitFoe(m, hb,",
+    "old": "            if (hb.entity.warded) { wardTurns(hb); reportPlayerAttack({ hit: true, damage: 0, target: hb.entity }); }   // FIELD BUGS 2026-10-18f TURNED-BLOW: a shaft its referee turns whole rings off it, as his ward turns one - AUDIT FB1018f L3-7: and says its word, as a swing's formula does on the same stand-in (\"No footing\", \"Warded\")\n            else servedMiss(playerArrowHitFoe(m, hb,",
+    "new": "            servedMiss(playerArrowHitFoe(m, hb,",
     "tests": [
       "test/net/eliteGates/fb1018f_turnedblow.test.js"
     ],
