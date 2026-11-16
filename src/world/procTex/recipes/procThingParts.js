@@ -381,15 +381,15 @@ export function joinery(surf, mats, opts) {
     }
   if (opts.brackets) {
     const arm = opts.brackets;
-    for (const [cx, cy] of [
+    for (const [cornerX, cornerY] of [
       [0, 0],
       [w, 0],
       [0, tall],
       [w, tall],
     ])
       surf.each((x, y, i) => {
-        const dx = Math.abs(x + 0.5 - cx),
-          dy = Math.abs(y + 0.5 - cy);
+        const dx = Math.abs(x + 0.5 - cornerX),
+          dy = Math.abs(y + 0.5 - cornerY);
         if (!((dx < arm && dy < 3.5) || (dy < arm && dx < 3.5))) return;
         surf.mat[i] = mats.metal;
         surf.tone[i] = 0.5 + speckle(seed, x, y) * 0.1 + (Math.abs(dx - 2) < 0.8 && Math.abs(dy - 2) < 0.8 ? 0.3 : 0);
@@ -518,13 +518,13 @@ export function timberWork(surf, mats, opts) {
     });
   for (const y of opts.straps ?? []) strap(surf, 0, w - 3, y * tall, { mat: mats.metal, h: 2.5 });
   if (opts.brackets)
-    for (const [cx, cy] of [
+    for (const [cornerX, cornerY] of [
       [0, 0],
       [w, 0],
       [0, tall],
       [w, tall],
     ])
-      stroke(cx, cy, cx + (cx ? -opts.brackets : opts.brackets), cy + (cy ? -opts.brackets : opts.brackets), 3, 2, (x, y) => surf.put(x, y, { mat: mats.metal, tone: 0.6, height: 4 }));
+      stroke(cornerX, cornerY, cornerX + (cornerX ? -opts.brackets : opts.brackets), cornerY + (cornerY ? -opts.brackets : opts.brackets), 3, 2, (x, y) => surf.put(x, y, { mat: mats.metal, tone: 0.6, height: 4 }));
   if (!opts.window) return false;
   const [wx0, wy0, wx1, wy1] = opts.window;
   const x0 = wx0 * w,
