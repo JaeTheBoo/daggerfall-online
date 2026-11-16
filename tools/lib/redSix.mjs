@@ -33,6 +33,8 @@ import { gainedOf, forgedBlade, SMITH, DUNGEON } from './redDoors.mjs';
 import { fakeMagicTemplates, seeded as itemSeed } from '../../test/honestItems.mjs';
 import { createRegularMagicItem } from '../../src/systems/loot/loot.js';
 import { cheatRow, honestRow } from './redGoods.mjs';
+import { RAID_HONEST, RAID_CHEATS } from './redRaid.mjs';
+import { UNMOVED_CHEATS } from './redUnmoved.mjs';
 
 // ---------------------------------------------------------------- frames a page sends beyond redHome's
 let q6 = 160_000;
@@ -1299,5 +1301,8 @@ export const SIX_SCENARIOS = [
   ...[...ERRAND_HONEST, ...SEA_JOB_HONEST, ...CLAIMS_HONEST].map((s) => ({ ...s, side: 'honest' })),
   ...[...ERRAND_CHEATS, ...SEA_JOB_CHEATS, ...CLAIMS_CHEATS].map((s) => ({ ...s, side: 'cheat' })),
 ];
-/** The sixth round's scenarios on the stage: none yet. */
-export const SIX_STAGE = [];
+/** The sixth round's scenarios on the stage: the raid bosses, and the fights still on the page's numbers. */
+export const SIX_STAGE = [
+  ...RAID_HONEST.map((s) => ({ ...s, side: 'honest' })),
+  ...[...RAID_CHEATS, ...UNMOVED_CHEATS].map((s) => ({ ...s, side: 'cheat' })),
+];
