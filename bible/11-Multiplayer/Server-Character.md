@@ -1658,6 +1658,11 @@ The home decides what a quest pays (`src/net/realm/questBook.js`, `server/src/ho
 book on the held clock (`qb`), so the book is read with the save at the hello and written with it. No act of a
 quest reads or writes a store.
 
+**A take is a live change.** A book that moved since the save's clock goes into the save at the next commit, as a
+use does (`_folded`), stamped save or not. A take, the steps it saw and what it paid are then in the vault's
+record. A page that goes with no checkpoint (a crash, a closed tab, a lost link) finds them at its next boot. A
+reward paid before the crash is not paid again, and a take the page never made is still refused.
+
 **The seed.** The book holds a seed and the number of the next roll. The home says both in its `ready` frame
 (`qs`). A quest's items are minted on dice named by the seed, the roll, the script and the item's symbol
 (`questDiceName`). The page mints on them as it parses the script (`setQuestItemDice`, `src/systems/quest/item.js`,
