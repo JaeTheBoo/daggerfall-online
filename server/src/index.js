@@ -434,7 +434,7 @@ import { egHubGate, EG_HUB_KINDS } from './relay.js';   // AUDIT EG IV (lane3 #5
 import { creditBlow, targetLevelOf } from './refereeCredit.js';   // the skill uses a blow the referees believed earns its striker
 import { creditCast, creditDodge, creditBossBlow, BLOW_KINDS } from './refereeCredit.js';   // and a cast's, a dodge's and a backstab's, in the rooms no game server seats
 import { backTurned } from '../../src/net/refereeUses.js';
-import { gateBlowAsked, bossCountsTold, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised, siegeNpcStruck } from './bossFights.js';   // BOSS_BLOWS: the big fights' blows rolled by the game server
+import { gateBlowAsked, bossCountsTold, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised, siegeNpcStruck, serpentHitHeard } from './bossFights.js';   // BOSS_BLOWS: the big fights' blows rolled by the game server
 import { gsKinDoor, pupilNearInternal } from './gsKin.js';   // the game server's ask about its seats' partners, and a home's about its pupil's
 import { PUPIL_NEAR_PATH } from './pupilNear.js';
 import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journeyRide.js';
@@ -8325,7 +8325,7 @@ export class Room {
       const own = this._siegeSocketOf(a.sub)?.[0] === ws;
       const pose = a.pose && !a.pose.dd && !sunk && own ? this._serpentFrameOf(f, a.pose) : null;   // the dead strike nothing
       // the kill is said by _serpentFall alone, its receipts minted and kept first (AUDIT WB A10's law) - never the brain's word of it here
-      await this._serpentSay(fights, id, f, SERPENT_SEAM.hit(f, a.sub, m.d, m.r, pose, now, null, { z: m.z }).filter((o) => o.k !== 'fell'), now);   // SERPENT4: `r` 1 - a hand's own weapons
+      await this._serpentSay(fights, id, f, (await serpentHitHeard(this, fights, id, f, a, m, pose, now)).filter((o) => o.k !== 'fell'), now);   // SERPENT4: `r` 1 - a hand's own weapons, rolled by the game server (serpentBlows.js)
       if (f.fell && !f.said) { await this._serpentFall(id, f, now); return; }
     } else if (m.k === 'wr') {
       // AUDIT 2 XC5: a coil holding her lets her go. AUDIT INT13: her own word of a wreck makes it hers (`cw` gone - the
@@ -8389,7 +8389,7 @@ export class Room {
       no(f.fell ? 'it is already slain' : Object.keys(f.players).length >= serpentBrain.SERPENT_FIGHTERS_MAX ? 'the waters are full' : 'the serpent is gone');   // SERPENT4: no storm closes its waters
       return;
     }
-    this._send(ws, JSON.stringify({ t: 'serpent', ...SERPENT_SEAM.stateOf(f) }));
+    this._send(ws, JSON.stringify({ t: 'serpent', ...SERPENT_SEAM.stateOf(f), ...gateBlowsSaid(this) }));   // and who rolls my hand's blows (serpentBlows.js)
     this._trailSeed(ws, a, now);   // AUDIT INT11
     if (joined || born) await this._serpentSave(id, f, now, true);
     if (!f.fell && !f.gone) await this._serpentArm(now);

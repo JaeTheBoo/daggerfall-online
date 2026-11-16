@@ -2514,6 +2514,16 @@ it as the page does, as a blow between players on the neutral stand-in (`game-se
 ask (`siegeBlowReaches`) and clips the answer as it clipped the page's number. The page sends no swing's way here, so
 a swing is rolled plain. A cast lands nothing.
 
+### The sea serpent
+
+A hand's own shaft or spell on the sea serpent is the seventh on the setting (`server/src/serpentBlows.js`), one door
+a fight in the cell (`serpent:<fight>`). It is asked as body `s` and rolled on the stand-in the page makes
+(`SERPENT_STAND_IN` in `bossBlows.js`): the Dreugh's look, a hide no armour turns, nothing dodging. The answer to a
+fighter's `in` says `bb`. The page then sends each blow alone, at once, with its kind (`h`), a shaft's miss too and a
+spell named, in place of its gathered word. The serpent's law (`serpentHandReaches`, `applySerpentHit`) judges the
+pose before the ask and lands the answer on the hand's purse. A ship's guns stay the page's: a gun is the ship's,
+never the character's record, and the game server holds no ship.
+
 ### What a boss's blow spends
 
 The game server spends what the record would spend for the blow. A cast is paid from the count's magicka, by the

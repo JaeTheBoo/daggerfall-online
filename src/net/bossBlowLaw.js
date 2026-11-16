@@ -37,9 +37,10 @@ export const BOSS_KINDS = Object.freeze({ Melee: 0, Shaft: 1, Spell: 2 });
  * Remnant (`r`), an Echo (`e`) and a Heart (`h`), each of those two by its number (`m`); the Dwarven Dragon (`d`); on
  * the Sky Ketch the Tonal Warden (`w`), one of her forks (`f`, by its number) and a construct (`k`, by its kind); a
  * Delve's piece (`p`, by its kind: 0 a Wellsprings source, 1 a seal); a siege's own fighter (`n`, by its kind's code:
- * 1 a town guard, 2 a rebel, 3 the Rebel Captain), struck as a fighter is, on the neutral stand-in.
+ * 1 a town guard, 2 a rebel, 3 the Rebel Captain), struck as a fighter is, on the neutral stand-in; the sea serpent
+ * (`s`), struck by a hand's shaft or spell.
  */
-export const BOSS_BODIES = Object.freeze(['b', 'x', 'a', 'r', 'e', 'h', 'd', 'w', 'f', 'k', 'p', 'n']);
+export const BOSS_BODIES = Object.freeze(['b', 'x', 'a', 'r', 'e', 'h', 'd', 'w', 'f', 'k', 'p', 'n', 's']);
 const BOSS_ID_RE = /^[a-z][a-z0-9]{0,23}$/;
 const SUB_RE = /^[\x21-\x7e]{1,128}$/;
 

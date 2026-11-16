@@ -6580,7 +6580,13 @@ export function validSerpentIn(m) {
     return { k: 'in', d: m.d, bv: m.bv, lv: m.lv, hl: m.hl, sx: m.sx, sz: m.sz };
   }
   // SERPENT4: `r` 1 - a hand's own weapons (a shaft, a spell), judged on a hand's purse (serpentBrain.js applySerpentHit)
-  if (m.k === 'hit') return finite(m.d) && m.d > 0 && m.d <= SERPENT_DMG_WIRE_MAX && intIn(m.z, 0, 2) && (m.r === undefined || m.r === 0 || m.r === 1) ? { k: 'hit', d: m.d, z: m.z, ...(m.r === 1 ? { r: 1 } : {}) } : null;
+  // `h` a hand's one blow, its kind (1 a shaft, 2 a spell) with its terms, for the game server to roll: a miss goes too
+  if (m.k === 'hit') {
+    if (!finite(m.d) || m.d > SERPENT_DMG_WIRE_MAX || !intIn(m.z, 0, 2) || !(m.r === undefined || m.r === 0 || m.r === 1)) return null;
+    if (m.h === undefined) return m.d > 0 ? { k: 'hit', d: m.d, z: m.z, ...(m.r === 1 ? { r: 1 } : {}) } : null;
+    const terms = m.r === 1 && (m.h === 1 || m.h === 2) && m.d >= 0 ? readBossTerms(m, m.h) : null;
+    return terms ? { k: 'hit', d: m.d, z: m.z, r: 1, h: m.h, ...terms } : null;
+  }
   if (m.k === 'wr') return m.w === 0 || m.w === 1 ? { k: 'wr', w: m.w } : null;
   if (m.k === 'vt') return intIn(m.v, 0, BODY_WORD_MAX) ? { k: 'vt', v: m.v } : null;   // INT13: my hull's share, thousandths
   if (m.k === 'site') {   // SERPENT2: the day, the site's native point to the whole unit, the port it lies off (gatePlaceWire's law)
@@ -6668,7 +6674,7 @@ function serpentOutOf(m) {
       const fell = m.fell == null ? null : spFell(m.fell);
       if (m.fell != null && !fell) return null;
       if (!(m.gone == null || spMs(m.gone))) return null;
-      return { k: 'st', d: m.d, b: m.b, sx: m.sx, sz: m.sz, ph: m.ph, h: m.h, m: m.m, legs, modes, coil, mael, atk, sh: m.sh, su: m.su, sa: m.sa, n: m.n, op: m.op, fell, gone: m.gone ?? null };
+      return { k: 'st', d: m.d, b: m.b, sx: m.sx, sz: m.sz, ph: m.ph, h: m.h, m: m.m, legs, modes, coil, mael, atk, sh: m.sh, su: m.su, sa: m.sa, n: m.n, op: m.op, fell, ...(m.bb === 1 ? { bb: 1 } : {}), gone: m.gone ?? null };   // `bb`: who rolls my hand's blows
     }
     case 'sw': { const l = spLeg(m.l); return l ? { k: 'sw', l } : null; }
     case 'dv': { const d = spMode(m); return d ? { k: 'dv', ...d } : null; }

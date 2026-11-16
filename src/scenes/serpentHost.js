@@ -65,6 +65,8 @@ import {
   SERPENT_DIVE_MS,
 } from '../net/serpent/serpentLaw.js';
 import { cellRoomOfWire } from '../net/wire.js';
+import { HIT_KINDS } from '../net/gate/gateBrain.js';
+import { blowTerms, setBossServed } from './gate/bossBlowTerms.js'; // who rolls my hand's blows on it, and what each carries out
 import { bodySayer } from '../net/bossBody.js'; // INT15: my hull, said to the cell
 import { wordShare } from '../combat/healthShare.js'; // FIELD BUGS 2026-10-18f RELAY-SHARE: its health's share, the relay's word
 import {
@@ -172,6 +174,10 @@ export function createSerpentHost(deps) {
   let galeSaid = false; // SERPENT4: the gale's line said this day
 
   const mine = () => meNow;
+  /** Whether the game server rolls my hand's blows now: its cell's answer to my `in` said so, and I stand on no ship
+   *  of my own (a captain's purse is her guns, which stay this machine's). */
+  const served = () => !!live && !!deps.link.served?.() && !deps.boat?.();
+  setBossServed(served, 'serpent');
   /** AUDIT SERPENT H3: a new day's fight forgets the last one's - its attacks are numbered from one again, so its first
    *  were taken for the last day's and never judged. (Left and come back the same day, the memory holds: an attack
    *  already judged is never judged twice.) */
@@ -643,16 +649,29 @@ export function createSerpentHost(deps) {
       return this.targets();
     },
     /** SERPENT4: A HAND'S OWN WEAPON ON IT (world.js - a shaft or a harmful missile of mine that met `target`, its damage
-     *  computed against its stand-in): gathered into the next hand's word of its zone (`r` 1). */
-    handStruck(target, d) {
+     *  computed against its stand-in, `r` its kind): gathered into the next hand's word of its zone (`r` 1). Where the
+     *  game server rolls it, it goes out alone at once with its kind (`h`) and terms, a miss too, a spell named.
+     *  @param {any} target @param {number} d @param {number} [r] */
+    handStruck(target, d, r = HIT_KINDS.Spell) {
       const s = deps.link.state(),
-        seg = segmentOfTarget(target?.id);
-      if (!live || s.day !== live.day || s.fell || s.gone || !(d > 0) || seg == null || deps.boat?.()) return;
+        seg = segmentOfTarget(target?.id),
+        rolled = served();
+      if (!live || s.day !== live.day || s.fell || s.gone || !(d > 0 || rolled) || seg == null || deps.boat?.()) return;
       const z = zoneOf(seg);
-      if (!handPending.size) handAt = live.t;
-      handPending.set(z, (handPending.get(z) ?? 0) + d);
+      if (rolled) {
+        const dmg = Math.max(0, Math.min(5000, Math.round(d * 100) / 100)),
+          terms = blowTerms(r, dmg);
+        if (terms) deps.online?.send?.({ k: 'hit', d: dmg, z, r: 1, h: r, ...terms }, cellRoomOfWire(live.sw.site.sx, live.sw.site.sz));
+      } else {
+        if (!handPending.size) handAt = live.t;
+        handPending.set(z, (handPending.get(z) ?? 0) + d);
+      }
       const c = target.box?.c;
-      if (c) deps.fx?.('wake', [c[0], c[1], c[2]], 0.5); // the sea thrown up off its hide, as a ball's
+      if (c && d > 0) deps.fx?.('wake', [c[0], c[1], c[2]], 0.5); // the sea thrown up off its hide, as a ball's
+    },
+    /** A shaft of mine that met `target` (world.js): handStruck's, of a shaft's kind. */
+    handShot(target, d) {
+      this.handStruck(target, d, HIT_KINDS.Shaft);
     },
     /** FIELD BUGS 2026-10-18f RELAY-SHARE: ITS HEALTH'S SHARE as the relay says it (the bar's `hp` of its `max`), or null
      *  with no fight of mine - what its stand-in (scenes/world.js serpentStandIn) answers an "under its health" power

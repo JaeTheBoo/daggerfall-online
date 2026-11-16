@@ -966,5 +966,117 @@
     "old": "  return metres(from, at) <= (shaft ? SIEGE_REACH.shaft : SIEGE_REACH.melee) + SIEGE_REACH.slack;\n}",
     "new": "  return true;\n}",
     "tests": ["test/server/siegeblows.test.js"]
+  },
+  {
+    "name": "RAID-sp-body-unknown",
+    "file": "src/net/bossBlowLaw.js",
+    "old": "'k', 'p', 'n', 's']",
+    "new": "'k', 'p', 'n']",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID-sp-stand-in-dodges",
+    "file": "game-server/src/bossBlows.js",
+    "old": "armorValues: new Array(7).fill(SERPENT_STAND_IN.armor), skills: 0 }",
+    "new": "armorValues: new Array(7).fill(SERPENT_STAND_IN.armor) }",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID-sp-wire-miss-refused",
+    "file": "src/net/wire.js",
+    "old": "m.d >= 0 ? readBossTerms(m, m.h) : null",
+    "new": "m.d > 0 ? readBossTerms(m, m.h) : null",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID-sp-wire-swing-heard",
+    "file": "src/net/wire.js",
+    "old": "(m.h === 1 || m.h === 2) && m.d >= 0",
+    "new": "m.h >= 0 && m.d >= 0",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID-sp-wire-bb-dropped",
+    "file": "src/net/wire.js",
+    "old": "fell, ...(m.bb === 1 ? { bb: 1 } : {}), gone: m.gone ?? null };",
+    "new": "fell, gone: m.gone ?? null };",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID-sp-link-unserved",
+    "file": "src/net/serpent/serpentLink.js",
+    "old": "if (w.k === 'st' && w.bb === 1) servedD = w.d;",
+    "new": "",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID-sp-host-gathered",
+    "file": "src/scenes/serpentHost.js",
+    "old": "      if (rolled) {\n",
+    "new": "      if (false) {\n",
+    "tests": ["test/net/serpent/serpent4.test.js"]
+  },
+  {
+    "name": "RAID-sp-host-miss-dropped",
+    "file": "src/scenes/serpentHost.js",
+    "old": "!(d > 0 || rolled)",
+    "new": "!(d > 0)",
+    "tests": ["test/net/serpent/serpent4.test.js"]
+  },
+  {
+    "name": "RAID-sp-host-kind-unsaid",
+    "file": "src/scenes/serpentHost.js",
+    "old": "r: 1, h: r, ...terms",
+    "new": "r: 1, ...terms",
+    "tests": ["test/net/serpent/serpent4.test.js"]
+  },
+  {
+    "name": "RAID-sp-relay-not-asked",
+    "file": "server/src/serpentBlows.js",
+    "old": "const d = await door.blow(blow);",
+    "new": "const d = m.d;",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID-sp-relay-unjudged",
+    "file": "server/src/serpentBlows.js",
+    "old": "if (!terms.rd && !serpentHandReaches(f, a.sub, pose, now)) return [];",
+    "new": "",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID-sp-relay-page-landed",
+    "file": "server/src/serpentBlows.js",
+    "old": "SERPENT_SEAM.hit(f, a.sub, d, 1, pose, Date.now()",
+    "new": "SERPENT_SEAM.hit(f, a.sub, m.d, 1, pose, Date.now()",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID-sp-relay-gathered-asked",
+    "file": "server/src/serpentBlows.js",
+    "old": "if (m.h === undefined || typeof a.ci",
+    "new": "if (typeof a.ci",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID-sp-relay-unnamed-asked",
+    "file": "server/src/serpentBlows.js",
+    "old": "const named = m.h !== HIT_KINDS.Spell || ",
+    "new": "const named = true || ",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID-sp-room-word-unsaid",
+    "file": "server/src/index.js",
+    "old": "...SERPENT_SEAM.stateOf(f), ...gateBlowsSaid(this) }));",
+    "new": "...SERPENT_SEAM.stateOf(f) }));",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID-sp-reach-a-guns",
+    "file": "src/net/serpent/serpentBrain.js",
+    "old": "near.d <= SERPENT_HAND_REACH_M + SERPENT_POSE_SLACK;",
+    "new": "near.d <= 3 * GUN_REACH_M;",
+    "tests": ["test/server/serpentblows.test.js"]
   }
 ]

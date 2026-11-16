@@ -4141,7 +4141,7 @@
  "test/net/serpent/serpent1_relay.test.js": 13,
  "test/net/serpent/serpent2_herald.test.js": 15,
  "test/net/serpent/serpent3.test.js": 19,
- "test/net/serpent/serpent4.test.js": 4,
+ "test/net/serpent/serpent4.test.js": 3,
  "test/net/serpent/serpent5_honours.test.js": 24,
  "test/net/serpent/serpentretry.test.js": 2,
  "test/net/serpent/serpentset_service.test.js": 7,

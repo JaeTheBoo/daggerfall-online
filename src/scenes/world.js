@@ -7238,7 +7238,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   /** SERPENT4: a shaft of mine in its hide (arrowFlight.js boxTargets) - WeaponManager's own damage of it, to the host (AUDIT MARTIAL L2 F5: a technique's weighed and told, what the blow owes it carried - shaftOnRelayBody). */
   function serpentArrowOn(m, target) {
     const dmg = shaftOnRelayBody(m, serpentStandIn(), calculateAttackDamage(playerEntity, serpentStandIn(), { weapon: m.weapon ?? null, rolls: Math.random }));
-    if (dmg > 0) serpentHost?.handStruck?.(target, dmg);
+    serpentHost?.handShot?.(target, dmg);   // a miss too, where the game server rolls the shaft whole
   }
   /** SERPENT4: a harmful missile of mine on its hide (hostMagic.js boxMarks) - its door, the hurt counted on the stand-in and
    *  handed to the host (FIELD BUGS 2026-10-19f BOSS-DOT: out of bootWorld to scenes/gate/standInSpell.js createSerpentSpell,
