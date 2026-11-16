@@ -28,8 +28,12 @@ paint them. Their palette is the textures' own (`procPalette.js`).
   face, its frame, its corner stones, its bands, its window. Records follow Daggerfall's layout: an edge, a plain wall,
   a weathered wall and the wall with the window. A winter set is its summer one with snow on every ledge.
 - `recipes/procRooms.js` paints the rooms: upper face and wainscot, timber grids, trims, window, floor and ceiling,
-  set by set; the marble floors; the paintings. `recipes/procThings.js` paints the rest: solid colours, roofs, doors,
-  the dungeons' three sets, and the archives that stand alone, by kind and by the use the forges name a record for.
+  set by set; the marble floors; the paintings.
+- `recipes/procThings.js` paints the rest, record by record: solid colours, roofs, doors, the dungeons' three sets in
+  each climate, and the archives that stand alone. Each record names a kind, its parts' shade rules (the words the
+  ground's classes use, so each part is drawn in its original's proportions) and the kind's options: a door's rails,
+  braces, straps and grille; a dungeon floor's lay, frame and moss. `recipes/procThingParts.js` holds the parts the
+  kinds paint with. A roof stands wholly above its eaves, so its winter turn is white all over.
 
 ## In the game
 

@@ -1,0 +1,300 @@
+// @ts-check
+// The parts procThings.js paints its records with, beyond the shared materials and features: roofing tabs and sod,
+// woven patterns, and the small pictures a thing carries - a sign's wares, a banner's beast, an organ's pipes. Each
+// lays material, tone and height on a Surface as the other painters do, in texel units; the light comes later.
+import { fbm, speckle, stream, hash01, smooth, wrap } from '../procNoise.js';
+import { box, ellipse, stroke } from '../procSurface.js';
+import { planks, plates } from '../procMaterials.js';
+import { beam, strap, ringHandle } from '../procFeatures.js';
+
+/** @typedef {import('../procSurface.js').Surface} Surface */
+
+/**
+ * Roofing tabs - wooden shingles or slates - in `rows` rows of `perRow`, each row offset half a tab. A tab's foot is
+ * rounded by `round`; past it, and in the slit between two tabs, the shadowed head of the row below shows in `gapMat`.
+ * A tab is lit at its head and falls into shadow toward its foot (`fall`).
+ */
+export function tabs(surf, opts) {
+  const seed = opts.seed ?? 501;
+  const rows = opts.rows ?? 4,
+    per = opts.perRow ?? 6;
+  const rowH = surf.h / rows,
+    tabW = surf.w / per;
+  surf.each((x, y, i) => {
+    const k = Math.floor((y + 0.5) / rowH);
+    const along = wrap(x + 0.5 + (k % 2) * tabW * 0.5, surf.w);
+    const col = Math.floor(along / tabW);
+    const relU = along / tabW - col,
+      relV = (y + 0.5) / rowH - k;
+    const arc = Math.sqrt(Math.max(0, 1 - (2 * relU - 1) ** 2));
+    const foot = 1 - (opts.round ?? 0.35) * (1 - arc);
+    const side = Math.min(relU, 1 - relU) * tabW;
+    const lift = opts.lift ?? 0;
+    if (relV > foot || side < (opts.gap ?? 0.6)) {
+      surf.mat[i] = opts.gapMat ?? opts.mat;
+      surf.tone[i] = 0.3 + (relV > foot ? (relV - foot) * 0.5 : 0) + speckle(seed, x, y) * 0.1;
+      surf.height[i] = lift;
+      return;
+    }
+    const id = wrap(k, rows) * 64 + col;
+    const n = fbm(seed + id, x, y, surf.w, surf.h, { cells: 8, octaves: 3 });
+    surf.mat[i] = opts.mat;
+    surf.tone[i] = (opts.base ?? 0.55) + (hash01(seed, id) - 0.5) * 2 * (opts.toneVar ?? 0.08) + (n - 0.5) * (opts.amp ?? 0.25) - smooth(0.3, 1, relV / foot) * (opts.fall ?? 0.4) + arc * 0.1;
+    surf.height[i] = lift + 0.5 + arc * (opts.curve ?? 1) + (1 - relV) * 0.4;
+  });
+}
+
+/**
+ * Sod: tufts of leaves over a ground, `across` by `down` clumps on a staggered grid, each a fan of `blades` tapering
+ * blades `len` texels long, rising from its foot, light at the tips. The clumps wrap at the edges, so a roof tiles.
+ */
+export function tufts(surf, opts) {
+  const rng = stream(opts.seed ?? 511);
+  const across = opts.across ?? 6,
+    down = opts.down ?? 7;
+  const cellW = surf.w / across,
+    cellH = surf.h / down;
+  for (let row = 0; row < down; row++)
+    for (let col = 0; col < across; col++) {
+      const footX = (col + 0.25 + rng.next() * 0.5 + (row % 2) * 0.5) * cellW;
+      const footY = (row + 0.7 + rng.next() * 0.3) * cellH;
+      const blades = opts.blades ?? 5;
+      for (let k = 0; k < blades; k++) {
+        const lean = (k / Math.max(1, blades - 1) - 0.5) * (opts.fan ?? 1.6) + (rng.next() - 0.5) * 0.3;
+        const len = (opts.len ?? 7) * (0.7 + rng.next() * 0.5);
+        const tipX = footX + Math.sin(lean) * len,
+          tipY = footY - Math.cos(lean) * len;
+        stroke(footX, footY, tipX, tipY, opts.width ?? 2.4, 0.8, (x, y, along, side) =>
+          surf.put(x, y, { mat: opts.mat, tone: 0.3 + along * 0.45 - Math.abs(side) * 0.12 + speckle(opts.seed ?? 511, x, y) * 0.05, height: 1 + along * 1.6 }),
+        );
+      }
+    }
+}
+
+/**
+ * Small courses of brick in a render: `rows` courses over the box of bricks `widths` long, their joints in `mortar`
+ * (lighter or darker, as its shades say), and `bands` - [y0, y1, lift, mat] strips of plain render streaked along
+ * the wall, `lift` lighter than the rest, in `mat` or `bandMat`.
+ */
+export function courses(surf, opts) {
+  const seed = opts.seed ?? 521;
+  const rowH = opts.rowH ?? 5;
+  const [minW, maxW] = opts.widths ?? [8, 12];
+  const rows = Math.round(surf.h / rowH);
+  const joints = [];
+  for (let k = 0; k < rows; k++) {
+    const rng = stream(seed + k * 31);
+    const row = [];
+    for (let at = (k % 2) * maxW * 0.5; at < surf.w; at += minW + rng.next() * (maxW - minW)) row.push(at);
+    joints.push(row);
+  }
+  surf.each((x, y, i) => {
+    const band = (opts.bands ?? []).find(([y0, y1]) => y + 0.5 >= y0 && y + 0.5 < y1);
+    if (band) {
+      const streak = fbm(seed + 3, x * 0.15, y, surf.w, surf.h, { cells: 2, octaves: 3, aspect: 12 });
+      surf.mat[i] = band[3] ?? opts.bandMat ?? opts.mat;
+      surf.tone[i] = 0.5 + (streak - 0.5) * 0.7 + speckle(seed, x, y) * 0.06 + (band[2] ?? 0);
+      surf.height[i] = 0.4;
+      return;
+    }
+    const k = Math.min(rows - 1, Math.floor((y + 0.5) / rowH));
+    const inY = y + 0.5 - k * rowH;
+    const row = joints[k];
+    let toJoint = Infinity;
+    for (const at of row) toJoint = Math.min(toJoint, Math.abs(wrap(x + 0.5 - at + surf.w / 2, surf.w) - surf.w / 2));
+    if (inY < 1 || toJoint < 0.6) {
+      surf.mat[i] = opts.mortar ?? opts.mat;
+      surf.tone[i] = 0.5 + speckle(seed + 1, x, y) * 0.1;
+      surf.height[i] = 0;
+      return;
+    }
+    const id = k * 64 + row.findIndex((at, j) => wrap(x + 0.5 - at, surf.w) < wrap((row[j + 1] ?? row[0] + surf.w) - at, surf.w));
+    surf.mat[i] = opts.mat;
+    surf.tone[i] = 0.5 + (hash01(seed, id) - 0.5) * 0.3 + (fbm(seed + 2, x, y, surf.w, surf.h, { cells: 8, octaves: 2 }) - 0.5) * 0.4 + speckle(seed, x, y) * 0.08;
+    surf.height[i] = 0.6 + smooth(0, 1.5, Math.min(inY - 1, rowH - inY, toJoint)) * 0.4;
+  });
+}
+
+/**
+ * A woven field of diamonds: one at each of `centres` (y), reaching `halfW` and `halfH` texels from its middle (past
+ * the picture's sides, so the next one along meets it), filled in `fill` and edged in `edge` from `inner` of its
+ * reach out - a kilim hung on a wall. Leaves the ground as painted.
+ */
+export function diamonds(surf, opts) {
+  const seed = opts.seed ?? 531;
+  surf.each((x, y, i) => {
+    for (const midY of opts.centres) {
+      const reach = Math.abs(x + 0.5 - surf.w / 2) / opts.halfW + Math.abs(y + 0.5 - midY) / opts.halfH;
+      if (reach > 1) continue;
+      const thread = weave(seed, x, y) * 1.6;
+      surf.mat[i] = reach > (opts.inner ?? 0.9) ? opts.edge : opts.fill;
+      surf.tone[i] = 0.5 + thread + (fbm(seed + 1, x, y, surf.w, surf.h, { cells: 6, octaves: 2 }) - 0.5) * 0.4;
+      surf.height[i] = 0.5 + thread;
+    }
+  });
+}
+
+/** A place's weave on a cloth: the threads' over-and-under, a little noise. */
+export const weave = (seed, x, y) => ((Math.floor(x) + Math.floor(y)) & 1) * 0.05 + (hash01(seed, x, y) - 0.5) * 0.08;
+
+/**
+ * A door filling the picture, by its parts - each place and size a share of the picture's width (x) or height (y):
+ * `boards` upright boards of `mats.wood`; `rails` cross boards [y, depth in texels]; `stiles` an upright board that
+ * wide down each side; a `brace` ('z', 'x', 'xlow' between the lower two rails); iron `straps` (hinges from the left)
+ * at heights; a `grille` [x0, y0, x1, y1] of bars over the dark, `arch` rounding its head; an iron `lattice`
+ * [columns, rows] over the whole; an inset `panel` [x0, y0, x1, y1]; a lock `plate` [x, y] in `mats.trim`; a ring
+ * `handle` or a `latch` at a height.
+ */
+export function doorLeaf(surf, mats, opts) {
+  const seed = opts.seed ?? 541;
+  const w = surf.w,
+    tall = surf.h;
+  const at = (y) => y * tall;
+  planks(surf, { mat: mats.wood, dir: 'v', count: opts.boards ?? 5, seed, joints: false, base: 0.5, knots: 2, gapTone: 0.05, toneVar: 0.16, amp: 0.45, grain: 0.2 });
+  if (opts.panel) {
+    const [px0, py0, px1, py1] = opts.panel;
+    const panelW = (px1 - px0) * w,
+      panelH = (py1 - py0) * tall;
+    box(px0 * w, at(py0), px1 * w, at(py1), (x, y, relU, relV) => {
+      const e = Math.min(relU * panelW, (1 - relU) * panelW, relV * panelH, (1 - relV) * panelH);
+      const rim = e < 2.5;
+      const tone = rim ? 0.5 + (relU < relV ? 0.15 : -0.15) : 0.5 + (fbm(seed + 7, x, y, w, tall, { cells: 4, octaves: 3 }) - 0.5) * 0.5;
+      surf.put(x, y, { mat: rim ? mats.wood : (mats.panel ?? mats.wood), tone, height: rim ? 1.5 - e * 0.3 : -0.4 });
+    });
+  }
+  const grainOf = (x, y) => 0.5 + (fbm(seed + 9, x, y, w, tall, { cells: 4, octaves: 2 }) - 0.5) * 0.5 + speckle(seed, x, y) * 0.05;
+  const rails = opts.rails ?? [];
+  for (const [y, depth] of rails)
+    box(0, at(y), w, at(y) + depth, (x, py, relU, relV) =>
+      surf.put(x, py, { mat: mats.wood, tone: grainOf(x * 0.3, py) + (relV < 0.3 ? 0.12 : relV > 0.75 ? -0.15 : 0), height: 2.4 + Math.sin(relV * Math.PI) * 0.8 }),
+    );
+  const side = opts.stiles ?? 0;
+  if (side)
+    for (const x0 of [0, w - side])
+      box(x0, 0, x0 + side, tall, (x, y, relU) => surf.put(x, y, { mat: mats.wood, tone: grainOf(x, y * 0.3) + (relU < 0.3 ? 0.1 : relU > 0.7 ? -0.12 : 0), height: 2.6 + Math.sin(relU * Math.PI) * 0.8 }));
+  if (opts.brace && rails.length >= 2) {
+    const [top, foot] = opts.brace === 'xlow' ? rails.slice(-2) : [rails[0], rails[rails.length - 1]];
+    const y0 = at(top[0]) + top[1],
+      y1 = at(foot[0]);
+    const braceBeam = (fromX, fromY, toX, toY) => beam(surf, fromX, fromY, toX, toY, opts.braceW ?? 6, { mat: mats.wood, seed: seed + 3, base: 0.5, lift: 2.2 });
+    braceBeam(side + 3, y1 - 2, w - side - 3, y0 + 2);
+    if (opts.brace !== 'z') braceBeam(side + 3, y0 + 2, w - side - 3, y1 - 2);
+  }
+  if (opts.grille) grille(surf, mats, opts, seed);
+  if (opts.lattice) {
+    const [cols, rows] = opts.lattice;
+    const cellW = w / cols,
+      cellH = tall / rows;
+    surf.each((x, y, i) => {
+      const onCol = Math.abs(wrap(x + 0.5 - cellW / 2, cellW) - cellW / 2) < 1.1;
+      const onRow = Math.abs(wrap(y + 0.5 - cellH / 2, cellH) - cellH / 2) < 1.1;
+      if (!onCol && !onRow) return;
+      surf.mat[i] = mats.metal;
+      surf.tone[i] = 0.55 + (onCol && onRow ? 0.15 : 0) + speckle(seed + 5, x, y) * 0.08;
+      surf.height[i] = 3.5;
+    });
+  }
+  for (const y of opts.straps ?? []) strap(surf, 1, w * (opts.strapLen ?? 0.6), at(y), { mat: mats.metal, h: opts.strapH ?? 3 });
+  if (opts.plate) {
+    const [midX, midY] = opts.plate;
+    box(midX * w - 4, at(midY) - 3, midX * w + 4, at(midY) + 3, (x, y, relU, relV) =>
+      surf.put(x, y, { mat: mats.trim ?? mats.metal, tone: 0.6 - relV * 0.3 + (Math.abs(relU - 0.5) < 0.12 && Math.abs(relV - 0.5) < 0.3 ? -0.4 : 0), height: 3 }),
+    );
+  }
+  if (opts.latch) stroke(w * 0.62, at(opts.latch), w * 0.86, at(opts.latch), 2, 2, (x, y, relU, relV) => surf.put(x, y, { mat: mats.metal, tone: 0.55 - relV * 0.2, height: 3.5 }));
+  if (opts.handle) ringHandle(surf, w * 0.8, at(opts.handle), { mat: mats.metal });
+}
+
+/** A door's barred window: `opts.grille` [x0, y0, x1, y1] as shares, its head round with `opts.arch`, bars every
+ *  `opts.pitch` texels over `mats.dark`, in a wooden surround. */
+function grille(surf, mats, opts, seed) {
+  const [gx0, gy0, gx1, gy1] = opts.grille;
+  const x0 = gx0 * surf.w,
+    x1 = gx1 * surf.w,
+    y0 = gy0 * surf.h,
+    y1 = gy1 * surf.h;
+  const rad = (x1 - x0) / 2;
+  const head = opts.arch ? y0 + rad : y0;
+  const inside = (x, y, grow) => {
+    if (x < x0 - grow || x >= x1 + grow || y >= y1 + grow || y < y0 - grow) return false;
+    return y >= head || Math.hypot(x + 0.5 - (x0 + x1) / 2, y + 0.5 - head) <= rad + grow;
+  };
+  surf.each((x, y, i) => {
+    if (!inside(x, y, 2)) return;
+    if (!inside(x, y, 0)) return surf.put(x, y, { mat: mats.wood, tone: 0.35 + speckle(seed, x, y) * 0.1, height: 2.6 });
+    const bar = wrap(x + 0.5 - x0 - 1, opts.pitch ?? 4) < 1.5;
+    surf.mat[i] = bar ? mats.metal : (mats.dark ?? mats.black);
+    surf.tone[i] = bar ? 0.6 - ((y - y0) / (y1 - y0)) * 0.3 : 0.2 + speckle(seed, x, y) * 0.05;
+    surf.height[i] = bar ? 1.5 : -1.5;
+  });
+}
+
+/**
+ * A copper-clad door: sheets of `mats.copper` in a riveted `mats.dark` border, a wooden stile down the hinge side and
+ * two wooden braces meeting in a chevron at the latch side (`mats.wood`).
+ */
+export function cladDoor(surf, mats, opts) {
+  const seed = opts.seed ?? 551;
+  const w = surf.w,
+    tall = surf.h;
+  plates(surf, { mat: mats.copper, nx: 1, ny: 2, seed, base: 0.55 });
+  const border = opts.border ?? 4;
+  surf.each((x, y, i) => {
+    const e = Math.min(x + 0.5, w - x - 0.5, y + 0.5, tall - y - 0.5);
+    if (e >= border) return;
+    surf.mat[i] = mats.dark;
+    surf.tone[i] = 0.35 + speckle(seed, x, y) * 0.1 + (e < 1 ? -0.2 : 0);
+    surf.height[i] = 3 + e * 0.2;
+  });
+  const beamW = opts.beamW ?? 9;
+  const woodTone = (x, y, across) => 0.5 + (1 - Math.abs(across)) * 0.2 + (fbm(seed + 4, x, y, w, tall, { cells: 6, octaves: 3 }) - 0.5) * 0.4;
+  // the frame: a stile down each side and a rail across the head and the foot
+  for (const [x0, y0, x1, y1] of [
+    [border, border, border + beamW, tall - border],
+    [w - border - beamW * 0.7, border, w - border, tall - border],
+    [border, border, w - border, border + beamW * 0.7],
+    [border, tall - border - beamW * 0.7, w - border, tall - border],
+  ])
+    box(x0, y0, x1, y1, (x, y, relU, relV) => surf.put(x, y, { mat: mats.wood, tone: woodTone(x, y, (x1 - x0 < y1 - y0 ? relU : relV) * 2 - 1), height: 5 + Math.sin((x1 - x0 < y1 - y0 ? relU : relV) * Math.PI) }));
+  const tip = [w - border - 4, tall / 2];
+  for (const fromY of [border + beamW / 2, tall - border - beamW / 2])
+    stroke(border + beamW / 2, fromY, tip[0], tip[1], beamW, beamW, (x, y, relU, relV) => surf.put(x, y, { mat: mats.wood, tone: woodTone(x, y, relV), height: 6 + (1 - relV * relV) * 1.5 }));
+  for (const midY of [border + beamW / 2, tall / 2, tall - border - beamW / 2])
+    ellipse(border + beamW / 2, midY, 1.6, 1.6, (x, y, relU, relV) => surf.put(x, y, { mat: mats.dark, tone: 0.6 - (relU + relV) * 0.2, height: 8 }));
+}
+
+/**
+ * An iron door: `mats.metal` ribs upright every `pitch` texels over `mats.dark`, or a riveted frame round `panels`
+ * [columns, rows] sunk in the dark; a `bar` across at a share of its height, a ring `handle`.
+ */
+export function ironDoor(surf, mats, opts) {
+  const seed = opts.seed ?? 561;
+  const w = surf.w,
+    tall = surf.h;
+  const pitch = opts.pitch ?? 5;
+  surf.each((x, y, i) => {
+    let metal = false,
+      tone = 0.4;
+    if (opts.panels) {
+      const [cols, rows] = opts.panels;
+      const cellW = w / cols,
+        cellH = tall / rows;
+      const inX = wrap(x + 0.5, cellW),
+        inY = wrap(y + 0.5, cellH);
+      const e = Math.min(inX, cellW - inX, inY, cellH - inY);
+      metal = e < (opts.rim ?? 5);
+      tone = metal ? 0.5 + (e < 1 ? -0.25 : inX < inY ? 0.1 : -0.05) : 0.45 + (fbm(seed, x, y, w, tall, { cells: 4, octaves: 3 }) - 0.5) * 0.5;
+      if (metal && e > 1.5 && e < 3 && wrap(inX + inY, 7) < 1.2) tone = 0.9;
+    } else {
+      const rib = wrap(x + 0.5, pitch);
+      metal = rib < 1.4;
+      tone = metal ? 0.6 : 0.35 + (rib / pitch) * 0.3;
+    }
+    surf.mat[i] = metal ? mats.metal : mats.dark;
+    surf.tone[i] = tone + speckle(seed + 1, x, y) * 0.06;
+    surf.height[i] = metal ? 1.5 : 0;
+  });
+  if (opts.bar) box(0, tall * opts.bar - 2, w, tall * opts.bar + 2, (x, y, relU, relV) => surf.put(x, y, { mat: mats.metal, tone: 0.7 - relV * 0.4, height: 3 }));
+  if (opts.handle) ringHandle(surf, w * 0.8, tall * opts.handle, { mat: mats.metal });
+}
+
