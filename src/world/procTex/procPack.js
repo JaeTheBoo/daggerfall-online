@@ -10,6 +10,8 @@ import { applyClimate, SEASON, getClimateTextureInfo, CLIMATE_SET_NAMES } from '
 import { catalogRecords } from './procCatalog.js';
 import { paintScale, currentPaintScale } from './procSurface.js';
 import { finish } from './procFinish.js';
+import { shadeSpec, RAMPS } from './procRamps.js';
+import { hash01 } from './procNoise.js';
 import { paintTerrain, TERRAIN_ARCHIVES } from './recipes/procGround.js';
 import { paintWall, winterOver, wallSeed, WALL_FAMILIES, SPECIAL_SUMMER } from './recipes/procWalls.js';
 import { paintRoom, paintPainting } from './recipes/procRooms.js';
@@ -120,26 +122,55 @@ export function paintPackPicture(archive, record, frame = 0) {
     const job = recipeFor(ctx);
     if (!job) return null;
     if (job.picture) return { ...job.picture, glass: null };
+    const opts = { archive: own, record, ...job.finish };
+    // a winter wall is its summer picture with the snow's texels laid over it, so the two differ only where the
+    // snow lies: a face drawn in shade proportions would otherwise shift its shades round the snow
+    const under = summer !== null && !isRoofSet(own) ? finish(copySurface(job.surf), job.mats, opts) : null;
     if (summer !== null) {
       if (isRoofSet(own)) blanket(job, ctx.seed);
-      else winterOver(job.surf, job.mats, ctx.seed);
+      else winterOver(job.surf, job.mats, ctx.seed, job.snow);
     }
-    // a winter picture is finished as its summer one, so the two differ only where the snow lies
-    const picture = finish(job.surf, job.mats, { archive: own, record, ...job.finish });
+    const picture = finish(job.surf, job.mats, opts);
+    if (under) keepUnderSnow(picture, under, job.surf, job.mats);
     return { ...picture, glass: job.window ? glassOf(job.surf, job.mats) : null };
   } finally {
     paintScale(was);
   }
 }
 
-/** A snowed roof: snow over nearly all of it, the roof showing through in the hollows where it lies thinnest. */
-function blanket(job, seed) {
-  job.surf.each((x, y, i) => {
-    const thin = Math.sin((x + y * 0.3 + seed) * 0.7) * 0.5 + 0.5;
-    if (thin < 0.85 || job.surf.height[i] > 0) {
-      job.surf.mat[i] = job.mats.snow;
-      job.surf.tone[i] = 0.72 + thin * 0.2;
+/** A surface's copy, every layer its own. */
+function copySurface(surf) {
+  const copy = Object.create(Object.getPrototypeOf(surf));
+  for (const [key, value] of Object.entries(surf)) copy[key] = ArrayBuffer.isView(value) ? /** @type {any} */ (value).slice() : value;
+  return copy;
+}
+
+/** A winter picture's texels that are not mostly snow or ice, put back as its summer picture painted them. */
+function keepUnderSnow(picture, under, surf, mats) {
+  const snowy = new Set([mats.snow, mats.ice].filter((k) => k !== undefined));
+  const sub = surf.ss;
+  for (let y = 0; y < surf.h; y++)
+    for (let x = 0; x < surf.w; x++) {
+      let n = 0;
+      for (let j = 0; j < sub; j++) for (let i = 0; i < sub; i++) if (snowy.has(surf.mat[(y * sub + j) * surf.gw + x * sub + i])) n++;
+      if (n * 2 > sub * sub) continue;
+      const at = (y * surf.w + x) * 4;
+      for (let k = 0; k < 4; k++) picture.data[at + k] = under.data[at + k];
     }
+}
+
+/** Daggerfall's snowed roof: one even sheet, its palest lavender and grey dithered. */
+const ROOF_SNOW = 'lav 0 .2/.2 *.51, gry 0 .2/.2 *.49';
+
+/** A snowed roof: the whole roof under one flat sheet of snow, as Daggerfall's winter roofs lie. */
+function blanket(job, seed) {
+  const sheet = shadeSpec(ROOF_SNOW);
+  const snow = job.mats.ramps.length;
+  job.mats = { ...job.mats, ramps: [...job.mats.ramps, RAMPS.snow], runs: [...job.mats.runs, sheet.runs], counts: [...job.mats.counts, sheet.counts] };
+  job.surf.each((x, y, i) => {
+    job.surf.mat[i] = snow;
+    job.surf.tone[i] = 0.5 + (hash01(seed, x, y) - 0.5) * 0.1;
+    job.surf.height[i] = 0;
   });
 }
 
