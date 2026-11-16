@@ -73,6 +73,8 @@ export function createHomeFeed(options) {
     } else if (ev.k === 'join' || ev.k === 'leave') rec.n = ev.n;
     // the worn set the seat's room judged, for its home to lay on the save (seatWear.js)
     else if (ev.k === 'wear') Object.assign(rec, { worn: ev.worn.map((/** @type {[string, number]} */ [u, s]) => [u, s]), n: ev.n });
+    // a piece's wear a big boss's cast spent, for its home to hold the page's next save to (bossBlows.js)
+    else if (ev.k === 'spent') Object.assign(rec, { u: ev.u, c: ev.c, w: ev.w });
     else if (ev.k === 'kill') {
       rec.t = ev.t;
       rec.l = ev.l;

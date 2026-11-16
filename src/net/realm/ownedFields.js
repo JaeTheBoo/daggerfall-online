@@ -12,6 +12,7 @@ import { ownReadTakes } from './ownRead.js';
 import { countGold } from './homeChange.js';
 import { eventKillFieldsOk } from '../eventKillLaw.js';
 import { wornListOk } from './sheetSlice.js';
+import { PIECE_UID_RE } from './pieceBookShape.js';
 import { seatNonceOk } from './ownSeats.js';
 import { killRenownOk } from './killRenown.js';
 import { lawCrimeOk } from './lawBook.js';
@@ -56,8 +57,9 @@ const heldWord = (w) => {
  *  plays the character (ownSeats.js). A worn set it judged (`wear`) moves no value of the copy: its home lays it on the
  *  save it holds (server/src/characterHome.js). A dead seat raised by a Resurrect it heard (`raised`) gets back what
  *  its death took (deathToll.js). A mate's kill the seat stood in the fight of (`beside`) moves none either: it earns
- *  the bounty and the mark it holds (server/src/homeEarned.js). */
-export const OWN_EVENT_KINDS = Object.freeze(['crime', 'loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS, 'wear', 'raised', 'beside']);
+ *  the bounty and the mark it holds (server/src/homeEarned.js). A piece's wear a big boss's cast spent (`spent`: its
+ *  id, its record's wear and the wear left) moves none: its home holds it as told wear (pieceBook.js wearSpent). */
+export const OWN_EVENT_KINDS = Object.freeze(['crime', 'loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS, 'wear', 'raised', 'beside', 'spent']);
 /** The most differences one comparison lists in a group; past it the group says how many more. */
 export const OWN_DIFF_MAX = 64;
 /**
@@ -217,6 +219,8 @@ export function ownEventValid(ev) {
   if (SEAT_EVENT_KINDS.includes(ev.k)) return seatEventValid(ev);
   // the set the seat wears now, by its pieces' ids, and the seat that wore it
   if (ev.k === 'wear') return wornListOk(ev.worn) && seatNonceOk(ev.n);
+  // a piece's wear a boss's cast spent: only ever a fall from its record's
+  if (ev.k === 'spent') return typeof ev.u === 'string' && PIECE_UID_RE.test(ev.u) && whole(ev.c) && whole(ev.w) && ev.w < ev.c;
   // a crime the game server saw the seat do (lawBook.js), and 1 when a watchman fell to it
   if (ev.k === 'crime') return lawCrimeOk(ev.c) && (ev.w === undefined || ev.w === 1);
   return true;

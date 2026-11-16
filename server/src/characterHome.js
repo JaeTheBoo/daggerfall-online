@@ -31,7 +31,7 @@ import { journeyBackAnswer } from './journeyBack.js';
 import { heldOf, newHeld, heldTicked, heldWaits, heldGateOpen, heldActed, heldJourneyed, heldJourneyKept, heldJourneyBack, HELD_GATES, KEPT_ACTS_MAX } from '../../src/net/realm/heldClock.js';
 import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice } from '../../src/net/realm/practicePace.js';
 import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, flagsAdded, claimBookOf, purseMoved, roomGiven, goldOffered, saleRoomed, claimKept, spendValid, overKept, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
-import { wearVerdict, wearFolded } from '../../src/net/realm/pieceBook.js';
+import { wearVerdict, wearFolded, wearSpent } from '../../src/net/realm/pieceBook.js';
 import { mendsPaid, soldUnproved } from '../../src/net/realm/pieceBook.js';
 import { arrivalVerdict, arrivalKeyOf, arrivalNamed, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
 import { lawfulItem, itemWorth } from '../../src/systems/item/itemLaw.js';
@@ -1065,6 +1065,13 @@ export class Character {
   _piecesOf(h) {
     if (this.pieces.text !== h.save || !this.pieces.held) this.pieces = { text: h.save, held: piecesOf(parsed(h.save)) };
     return /** @type {ReturnType<typeof piecesOf>} */ (this.pieces.held);
+  }
+  /** The wear a big boss's casts spent laid in the piece book as told wear (pieceBook.js wearSpent), and stored. @param {any} h @param {any[]} spends */
+  async _wearSpent(h, spends) {
+    let book = this._pieceBook(h);
+    for (const ev of spends) book = wearSpent(book, this._piecesOf(h).by.get(ev.u) ?? this.arrived.get(ev.u) ?? null, ev);
+    this._pieceBookSet(h, book);
+    await this._keepLight();
   }
   /** The home's piece book, as the held clock carries it. @param {any} h */
   _pieceBook(h) {
@@ -2145,6 +2152,8 @@ export class Character {
       const killed = [];
       /** @type {any} the last worn set a room judged, laid on the save once the batch is in */
       let wear = null;
+      /** @type {any[]} the wear a big boss's casts spent, which the page's next save is held to */
+      const spends = [];
       /** @type {any[]} each death's toll and each Resurrect's give-back, a change of its own */
       const tolls = [];
       /** @type {any[]} what the game server rolled that lays a piece in the save (homeServedPieces.js) */
@@ -2155,6 +2164,7 @@ export class Character {
         if (seatEventTakes(o, ev)) {
           // only the seat that plays the record says what it wears: a socket left behind does not
           if (ev.k === 'wear' && (!o.seat || ev.n === o.seat.n)) wear = ev;
+          if (ev.k === 'spent') spends.push(ev);
           applyOwn(o.own, ev, undefined, o.read);
           if (ev.k === 'use') this._pendUses(h, o, ev, u);
           // loot's coin waits in the copy, as the uses do, until a fold writes it into the save
@@ -2192,6 +2202,7 @@ export class Character {
       // a crime the game server saw goes in the law book (homeLaw.js)
       if (lawEventsKept(h, fresh)) await this._keep();
       if (wear) this._wornLaid(h, wear.worn);
+      if (spends.length) await this._wearSpent(h, spends);
       spoilKillsTold(this, h, heard, claimModeNow(this.env));
       if (made.length) await servedPiecesLaid(this, h, made, claimModeNow(this.env));
       o.pc += c;

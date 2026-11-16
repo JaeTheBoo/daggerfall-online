@@ -1307,6 +1307,14 @@ book (`wr`, `wearVerdict`) and writes no save for it. A fold lays the told wear 
 (`wearFolded`): every batch save and the logout's commit fold first, so the vault holds what each piece has
 left. A checkpoint lays the words told after its save was taken over that save (`wearLaid`, `since`).
 
+**Wear a big boss spent.** Where the game server rolls a big boss's blows, each cast from a piece reaches the
+home as a `spent` event: the piece's id, the wear the server counted from and the wear left
+(`game-server/src/bossBlows.js`, `src/net/realm/pieceBook.js` `wearSpent`). The home keeps it as told wear, laid on
+its own copy and never over a page's save, since the server cannot know which save the cast came after. A page
+that wore the piece as the server did saves the same wear; a save that kept it whole is set back, as any rise is.
+A piece the page told more worn keeps the page's wear, and a piece mended past the server's count since it read
+the record keeps the mend. The event names an absolute wear, so the same word told twice moves nothing.
+
 **A rise of wear.** Wear falls freely. A rise the home was not told the cause of is the page's word: a told
 rise is refused and answered with the wear the home holds, which the watch sets on the piece; a save's rise is
 put back (`packSettled`, `wear`). Under `log` both are taken and counted as `log-item-wear`, logged once a
