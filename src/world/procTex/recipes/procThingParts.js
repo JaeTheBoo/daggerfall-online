@@ -602,40 +602,65 @@ export function slats(surf, mats, opts) {
 }
 
 /**
- * A hearth: a surround of `mats.stone` coursed round an arched firebox, dark inside (`mats.back`), and the fire of
- * `mats.fire` in the firebox's foot - flames that change with each `frame`, the stone round them the same in each.
+ * A hearth: a surround of `mats.stone` coursed round an arched firebox under a mantel slab, its arch's stones lit
+ * along their inner edge, the firebox (`mats.back`) glowing round the fire of `mats.fire` that fills its lower half -
+ * flames that change with each `frame`, the stone round them the same in each.
  */
 export function hearth(surf, mats, opts) {
   const seed = opts.seed ?? 681;
   const w = surf.w,
     tall = surf.h;
-  const x0 = w * 0.18,
-    x1 = w * 0.82,
-    spring = tall * 0.62;
+  const x0 = w * 0.12,
+    x1 = w * 0.88,
+    spring = tall * 0.55,
+    mantel = tall * 0.14;
   const rad = (x1 - x0) / 2;
-  // the firebox's head is a flattened arch, half again as wide as it is tall
-  const head = (x, y, grow) => Math.hypot((x + 0.5 - w / 2) / (rad + grow), (y + 0.5 - spring) / (rad * 0.6 + grow));
+  const middle = w / 2;
+  // the firebox's head is an arch a little flattened, under a mantel slab across the top
+  const head = (x, y, grow) => Math.hypot((x + 0.5 - middle) / (rad + grow), (y + 0.5 - spring) / (rad * 0.75 + grow));
   const inside = (x, y) => x >= x0 && x < x1 && y < tall && (y >= spring || head(x, y, 0) <= 1);
+  // the fire's light: brightest at its heart low in the middle, warming the back and the arch's inner edge
+  const lit = (x, y) => Math.max(0, 1 - Math.hypot((x + 0.5 - middle) / (rad * 0.9), (y + 0.5 - tall * 0.95) / (tall * 0.7)));
   surf.each((x, y, i) => {
     if (inside(x, y)) {
       surf.mat[i] = mats.back;
-      surf.tone[i] = 0.3 + ((y + 0.5) / tall) * 0.3;
-      surf.height[i] = -3;
+      surf.tone[i] = 0.08 + lit(x, y) * 0.5 + speckle(seed, x, y) * 0.05;
+      surf.height[i] = 1;
+      // the fire lights it, not the day
+      surf.flat[i] = 1;
+      return;
+    }
+    if (y < mantel) {
+      surf.mat[i] = mats.stone;
+      surf.tone[i] = (y + 0.5 < 1.2 ? 0.75 : 0.5) + speckle(seed + 1, x, y) * 0.06 - (y + 0.5 > mantel - 1 ? 0.25 : 0);
+      surf.height[i] = 2;
       return;
     }
     const reach = rad + (opts.ringW ?? 5);
-    const ring = y < spring ? head(x, y, reach - rad) <= 1 : Math.abs(x + 0.5 - w / 2) < reach;
+    const ring = y < spring ? head(x, y, reach - rad) <= 1 : Math.abs(x + 0.5 - middle) < reach;
+    if (ring) {
+      // the arch's stones, jointed toward its middle, their inner edges lit by the fire
+      const turn = Math.atan2(y + 0.5 - spring, x + 0.5 - middle);
+      const stone = Math.floor((turn / Math.PI) * 9 + (y >= spring ? Math.floor((y + 0.5) / 6) : 0));
+      const edge = y < spring ? (head(x, y, 0) - 1) / ((reach - rad) / rad) : (Math.abs(x + 0.5 - middle) - rad) / (reach - rad);
+      const jointed = wrap((turn / Math.PI) * 9, 1) < 0.12 || edge > 0.9;
+      surf.mat[i] = edge < 0.3 ? (mats.brick ?? mats.stone) : mats.stone;
+      surf.tone[i] = (jointed ? 0.2 : 0.55) + (hash01(seed + 3, stone, 0) - 0.5) * 0.2 + speckle(seed, x, y) * 0.06;
+      surf.height[i] = jointed ? 0.5 : 2;
+      return;
+    }
     const course = Math.floor((y + 0.5) / 5);
     const joint = wrap(y + 0.5, 5) < 0.8 || wrap(x + 0.5 + course * 4, 9) < 0.8;
-    surf.mat[i] = ring ? (mats.brick ?? mats.stone) : mats.stone;
-    surf.tone[i] = (joint && !ring ? 0.2 : 0.55) + (hash01(seed, course, Math.floor((x + course * 4) / 9)) - 0.5) * 0.3 + speckle(seed, x, y) * 0.06 + (ring ? 0.1 : 0);
-    surf.height[i] = joint && !ring ? 0 : 1.5;
+    surf.mat[i] = mats.stone;
+    surf.tone[i] = (joint ? 0.2 : 0.55) + (hash01(seed, course, Math.floor((x + course * 4) / 9)) - 0.5) * 0.3 + speckle(seed, x, y) * 0.06;
+    surf.height[i] = joint ? 0 : 1.5;
   });
   const frame = opts.frame ?? 0;
+  // the flames: tongues licking up from the logs over the firebox's lower half, hottest at their roots
   surf.each((x, y, i) => {
-    if (!inside(x, y) || y + 0.5 < tall * 0.6 || Math.abs(x + 0.5 - w / 2) > w * 0.27) return;
+    if (!inside(x, y) || y + 0.5 < tall * 0.4 || Math.abs(x + 0.5 - middle) > rad * 0.7) return;
     const lick = fbm(seed + 17 + frame * 31, x, y * 0.5, w, tall, { cells: 6, octaves: 3 });
-    const reach = ((y + 0.5 - tall * 0.6) / (tall * 0.4)) * 1.1 + (lick - 0.5) * 0.9 - (Math.abs(x + 0.5 - w / 2) / rad) * 1.4;
+    const reach = ((y + 0.5 - tall * 0.4) / (tall * 0.55)) * 1.2 + (lick - 0.5) * 1.1 - (Math.abs(x + 0.5 - middle) / (rad * 0.7)) * 1.2;
     if (reach < 0.15) return;
     surf.mat[i] = mats.fire;
     surf.tone[i] = Math.min(1, reach) * 0.8 + hash01(seed + frame, x, y) * 0.2;

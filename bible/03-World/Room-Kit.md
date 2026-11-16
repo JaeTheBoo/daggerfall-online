@@ -18,7 +18,8 @@ piece's own.
 ## How a piece is built
 
 - Each face is laid on its plan in its picture, the picture anchored at the face's own top left as one faces it (a
-  floor's along x and z), at 40 texels a metre; a door's face takes its picture once.
+  floor's along x and z), at 40 texels a metre; a door's face takes its picture once. Up a wall v rises, as
+  Daggerfall's own models lay it, so each picture stands upright.
 - A wall whose foot meets a floor takes a skirting off it, and one whose head meets a ceiling a cornice: each a strip's
   face and its lip, kept in the box.
 - Each door is framed by the props' door code (`src/world/props/propDoors.js`), with no cut and no second picture: the

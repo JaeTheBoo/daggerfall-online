@@ -82,7 +82,7 @@
   {
     "name": "BUILD-roofs-unbuilt",
     "file": "src/world/buildings/buildingForge.js",
-    "old": "  for (const piece of pieces) buildRoofPiece(parts, piece, under, pieces);",
+    "old": "    buildRoofPiece(parts, piece, under, pieces);",
     "new": "",
     "tests": [
       "test/world/buildings/buildings.test.js"

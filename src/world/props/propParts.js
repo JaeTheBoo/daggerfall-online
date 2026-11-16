@@ -45,13 +45,15 @@ export function propParts() {
     const [, , wide, tall] = pic;
     // The plane its stored normal names (to a float's precision), so a face at a half turn is laid one way only.
     const [alongX, alongY, alongZ] = normal.map((value) => Math.abs(Math.fround(value)));
+    // Up an upright face v rises, as MeshReader lays Daggerfall's own (v = -(texel row / height)): every picture
+    // reaches the GL bottom-up, so a v falling up the wall stands it on its head.
     const [across, upward] =
       alongX >= alongY && alongX >= alongZ
         ? [corner[2], corner[1]]
         : alongY >= alongZ
-          ? [corner[0], corner[2]]
+          ? [corner[0], -corner[2]]
           : [corner[0], corner[1]];
-    return [(across * PROP_TEXELS_M) / wide, (-upward * PROP_TEXELS_M) / tall];
+    return [(across * PROP_TEXELS_M) / wide, (upward * PROP_TEXELS_M) / tall];
   };
   /** A quad, its normal `normal` or its corners' own. */
   const quad = (pic, corners, normal = faceNormal(corners)) =>
@@ -653,19 +655,21 @@ const doubleArea = (corners) => Math.hypot(...crossOf(minus(corners[1], corners[
 
 /**
  * A picture laid once over a flat face (a sign's board, a cupboard's front, an inscription): `corners` round its edge
- * from its bottom left as one faces it, the picture upright on it, facing away from `inside`.
+ * from its bottom left as one faces it, the picture upright on it, facing away from `inside`; `rise` the share of the
+ * picture up it, where a face shows a part of its picture (a firebox its fire).
  * @param {any} add @param {any} pic @param {number[][]} corners @param {number[]} inside @param {number[]} [share]
+ * @param {number[]} [rise]
  */
-export function face(add, pic, corners, inside, [from, to] = [0, 1]) {
+export function face(add, pic, corners, inside, [from, to] = [0, 1], [low, high] = [0, 1]) {
   const n = faceNormal(corners);
   const middle = [0, 1, 2].map((axis) => corners.reduce((sum, corner) => sum + corner[axis], 0) / corners.length);
   const out = dotOf(minus(middle, inside), n) >= 0 ? n : n.map((value) => -value);
   // `from` and `to`: the share of the picture across it, where one picture spans several faces (a pair of doors).
   const uv = [
-    [from, 1],
-    [to, 1],
-    [to, 0],
-    [from, 0],
+    [from, low],
+    [to, low],
+    [to, high],
+    [from, high],
   ];
   add.triUv(pic, [corners[0], corners[1], corners[2]], [uv[0], uv[1], uv[2]], out);
   add.triUv(pic, [corners[0], corners[2], corners[3]], [uv[0], uv[2], uv[3]], out);

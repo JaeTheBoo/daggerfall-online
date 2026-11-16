@@ -171,8 +171,8 @@ function polygon(add, look, points, normal, uvOf) {
   }
 }
 
-/** A slope's picture running down its fall line from the ridge, along the ridge across it, at PROP_TEXELS_M a metre;
- *  a level top's along x and z. */
+/** A slope's picture along the ridge across it and up its fall line, v rising toward the ridge as up a wall, at
+ *  PROP_TEXELS_M a metre; a level top's along x and z. */
 function slopeUv(/** @type {Plane} */ plane, look) {
   const fall = Math.hypot(plane.a, plane.b);
   const stretch = Math.sqrt(1 + fall * fall);
@@ -180,7 +180,7 @@ function slopeUv(/** @type {Plane} */ plane, look) {
   const [acrossX, acrossZ] = [-downZ, downX];
   return (/** @type {number[]} */ point) => [
     ((point[0] * acrossX + point[2] * acrossZ) * PROP_TEXELS_M) / look[2],
-    ((point[0] * downX + point[2] * downZ) * stretch * PROP_TEXELS_M) / look[3],
+    (-(point[0] * downX + point[2] * downZ) * stretch * PROP_TEXELS_M) / look[3],
   ];
 }
 
@@ -242,4 +242,26 @@ export function buildRoofPiece(add, /** @type {RoofPiece} */ piece, under, /** @
       );
     });
   }
+}
+
+/** A piece's own walls under its outline, from `low` up to its soffit at each corner, each looking out of it. */
+export function pieceFoot(add, /** @type {RoofPiece} */ piece, look, low) {
+  const points = piece.outline;
+  points.forEach(([x, z], k) => {
+    const [nextX, nextZ] = points[(k + 1) % points.length];
+    const [high, nextHigh] = [topOf(piece, x, z) - piece.thick, topOf(piece, nextX, nextZ) - piece.thick];
+    if (high <= low + 0.01 && nextHigh <= low + 0.01) return;
+    const out = [nextZ - z, 0, x - nextX];
+    const reach = Math.hypot(out[0], out[2]) || 1;
+    add.quad(
+      look,
+      [
+        [x, low, z],
+        [x, Math.max(low, high), z],
+        [nextX, Math.max(low, nextHigh), nextZ],
+        [nextX, low, nextZ],
+      ],
+      out.map((value) => value / reach),
+    );
+  });
 }

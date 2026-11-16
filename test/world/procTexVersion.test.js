@@ -22,7 +22,8 @@ const LAW = {
   pack3: '0b8fd4a48bd3fb8c522900308c0bb4e3d3f1287b467f321a56e90eb150176535',   // every thing's record shows its original's subject, in its shades
   pack4: '5b468e5f58842260fa1674433ef0b7ee0015d04c8efa998d9ebea3c97a5f2012',   // walls, winter, rooms and paintings to their originals; the forges' new picture uses
   pack5: '3114e38021a4a6435fcfb3dba063e3eb92b6793d021780664017c9aaa347f2e8',   // helpers only their own module reads are no longer exported
-  pack6: 'fbc93b1629668d94ad011bc20081c2a4677ebc226b8be4a9560eedaf8d64558c',   // the Forge's dungeon sets and its way out, painted
+  pack6: '5c2e249f30d4bcf7c335c2a992e2ede0e660d6e9ed861c3d2d8dafaf9a5f1ae4',   // pictures the right way up on every forged face; the last records to their originals
+  pack7: '8b0bd34cd885e5ba6152a5fa075f90916478d5f22bcf07d7b2ea8f5c9aa4058c',   // the Forge's dungeon sets, all the dungeon texture table reaches, and the way out, painted
 };
 
 function packLaw() {
