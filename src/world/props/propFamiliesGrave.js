@@ -28,7 +28,7 @@ export const GRAVE_FAMILIES = {
     assemble(add, looks, measure.parts);
   },
   ankh(add, fit, looks, measure) {
-    loft(add, looks, measure.outline);
+    assemble(add, looks, measure.parts);
   },
   shrineFront(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);
@@ -37,6 +37,6 @@ export const GRAVE_FAMILIES = {
     assemble(add, looks, measure.parts);
   },
   grave(add, fit, looks, measure) {
-    loft(add, looks, measure.outline);
+    assemble(add, looks, measure.parts);
   },
 };

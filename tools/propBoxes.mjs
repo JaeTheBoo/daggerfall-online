@@ -64,12 +64,10 @@ const OUTLINED = new Set([
   'headstone',
   'obelisk',
   'tomb',
-  'grave',
   'statue',
   'column',
   'sarcophagus',
   'mausoleum',
-  'ankh',
   'signPole',
   'pillar',
   'rock',
@@ -86,6 +84,8 @@ const SPARSE = 0.6;
 /** The families whose thin walls turn or bend (a ruin's corner, a chair's arms round its seat), and how thick such a
  *  wall stands at most (m): two faces of one way this near are its two sides. */
 const WALLED = { ruin: 0.9, chair: 0.15, greatTree: 0.6 };
+/** The families built in their box whose faces' looks are measured: the front, sides, top and back each wear theirs. */
+const BOXED = new Set(['wardrobe', 'cabinet', 'dresser', 'crate']);
 /** About how many triangles a part stands in: four faces a run where its corners are square, else eight, a hollow's
  *  inside as many again, and its caps. */
 function facesOf({ rings, inner }) {
@@ -101,6 +101,10 @@ const SPECK = 0.0002;
 /** The families made of parts, whose parts' outlines are measured. */
 const PARTED = new Set([
   'chair',
+  'stepShelf',
+  'ankh',
+  'panel',
+  'grave',
   'greatTree',
   'boat',
   'tent',
@@ -605,6 +609,31 @@ function partsOf(tris, min, max, keys, wall = 0, doors = 0) {
   return kept;
 }
 
+/** A box-built piece's faces: the looks (indices into `keys`, each added where it is not among them) its front, its
+ *  sides, its top and its back wear most, and how many times across its front the classic lays its front's picture. */
+function wearsOf(tris, keys, widthOf) {
+  const best = (pick) => {
+    const area = new Map();
+    for (const tri of tris) if (pick(tri.n)) area.set(tri.pic, (area.get(tri.pic) ?? 0) + tri.area);
+    const top = [...area].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
+    if (!top) return -1;
+    if (!keys.includes(top[0])) keys.push(top[0]);
+    return keys.indexOf(top[0]);
+  };
+  const front = best((n) => n[2] > 0.9),
+    side = best((n) => Math.abs(n[0]) > 0.9),
+    top = best((n) => n[1] > 0.9),
+    back = best((n) => n[2] < -0.9);
+  const across = Math.max(
+    1,
+    ...tris
+      .filter((tri) => tri.n[2] > 0.9 && keys.indexOf(tri.pic) === front)
+      .map((tri) => (Math.max(...tri.across) - Math.min(...tri.across)) / widthOf(tri.pic)),
+  );
+  const or = (look, ...others) => [look, ...others].find((k) => k >= 0) ?? 0;
+  return [or(front, side), or(side, front), or(top, side, front), or(back, front), Math.round(across)];
+}
+
 /** A chair's seat: the highest flat top over its box's middle within the seat law's reach of its floor (m, the
  *  classic's own frame). */
 function seatOf(tris, min, max) {
@@ -652,6 +681,7 @@ export function measureProp(arch, sizeOf, id) {
         area: twice / 2,
         n: cross.map((c) => c / (twice || 1)),
         pic: `${sub.textureArchive}.${sub.textureRecord}`,
+        across: [0, 1, 2].map((k) => model.uvs[model.indices[sub.startIndex + t * 3 + k] * 2]),
       });
     }
   const area = new Map();
@@ -665,6 +695,7 @@ export function measureProp(arch, sizeOf, id) {
     .slice(0, 3)
     .map(([key]) => key);
   const outline = OUTLINED.has(PROP_ROLES[id]) ? outlineOf(tris, min, max, worn) : null;
+  const wears = BOXED.has(PROP_ROLES[id]) ? wearsOf(tris, worn, (key) => look(key)[2]) : null;
   const parts = PARTED.has(PROP_ROLES[id])
     ? partsOf(tris, min, max, worn, WALLED[PROP_ROLES[id]] ?? 0, model.doors?.length ?? 0)
     : null;
@@ -697,6 +728,7 @@ export function measureProp(arch, sizeOf, id) {
     ...(PROP_ROLES[id] === 'canopy' && bedding ? { bedding: look(bedding[0]) } : {}),
     ...(PROP_ROLES[id] === 'rock' && max[1] - min[1] > RELIEF_TALL_M ? { relief: reliefOf(tris, min, max) } : {}),
     ...(outline ? { outline } : {}),
+    ...(wears ? { wears } : {}),
     ...(parts ? { parts } : {}),
     ...(PROP_ROLES[id] === 'chair' ? { seat: seatOf(tris, min, max) } : {}),
   };

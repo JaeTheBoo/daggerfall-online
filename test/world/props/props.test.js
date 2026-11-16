@@ -199,9 +199,9 @@ test('a piece wears its own pictures, its first among them, each laid at PROP_TE
       for (let t = 0; t < sm.primitiveCount; t++) {
         const [i, j] = [m.indices[sm.startIndex + t * 3], m.indices[sm.startIndex + t * 3 + 1]];
         if (onDoor(i) && onDoor(j)) continue;
-        // A picture laid once over its face (a sign's board, an inscription) keeps within the picture.
+        // A picture laid once over its face (a sign's board, an inscription, a pair of doors) keeps within the picture.
         const tri = [0, 1, 2].map((k) => m.indices[sm.startIndex + t * 3 + k]);
-        if (tri.every((v) => [m.uvs[v * 2], m.uvs[v * 2 + 1]].every((x) => x >= -1e-6 && x <= 1 + 1e-6)) && tri.some((v) => Math.abs(m.uvs[v * 2] - 1) < 1e-6)) continue;
+        if (tri.every((v) => [m.uvs[v * 2], m.uvs[v * 2 + 1]].every((x) => x >= -1e-6 && x <= 1 + 1e-6)) && tri.some((v) => [m.uvs[v * 2], m.uvs[v * 2 + 1]].some((x) => x === 0 || x === 1))) continue;
         const n = [0, 1, 2].map((k) => Math.abs(m.normals[i * 3 + k]));
         const [ua, va] = n[0] >= n[1] && n[0] >= n[2] ? [2, 1] : n[1] >= n[2] ? [0, 2] : [0, 1];
         const du = m.positions[j * 3 + ua] - m.positions[i * 3 + ua], dv = m.positions[j * 3 + va] - m.positions[i * 3 + va];

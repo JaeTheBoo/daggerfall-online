@@ -107,7 +107,8 @@ export const OUTDOOR_FAMILIES = {
     assemble(add, looks, measure.parts);
   },
   gazebo(add, fit, looks, measure) {
-    assemble(add, looks, measure.parts);
+    // Its floor, columns and roof six-sided, as Daggerfall's are.
+    assemble(add, looks, measure.parts, 6);
   },
   wellHouse(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);

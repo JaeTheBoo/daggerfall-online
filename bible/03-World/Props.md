@@ -11,7 +11,7 @@ the same parts. Its geometry is its own, built in code from measures. It stands 
 
 - `tools/propBoxes.mjs` measures each piece into `src/world/props/propTable.js`: its box (metres, in the classic
   model's frame), the pictures it wears most, its doors and each door's picture, a board's top cover (a bar's L-shaped
-  top) and a tall rock's relief. `test/world/props/props_arena2.test.js` holds the table to a fresh measure.
+  top), a tall rock's relief and a chair's seat. `test/world/props/props_arena2.test.js` holds the table to a fresh measure.
 - A monument (a headstone, an obelisk, a tomb, a statue, a column, a sign on its pole) has an outline: the span of its
   section level by level up from its floor, each level where the section turns or steps, and each corner's cut. Each
   run between two levels names the pictures its front, its sides and its top wear.
@@ -31,6 +31,9 @@ the same parts. Its geometry is its own, built in code from measures. It stands 
 - The families live in four files by place: `propFamiliesHome.js`, `propFamiliesIndoor.js`, `propFamiliesOutdoor.js` and
   `propFamiliesGrave.js`. A measured family lofts its outline or its parts; the rest (shelves, crates, wardrobes,
   cabinets, mounds) build from the box with the solids of `propParts.js`.
+- A wardrobe, a cabinet, a dresser and a crate are built in their box, each face in the look the classic's face wears
+  (the table's `wears`). Their front picture is laid across their doors as many times as the classic lays it. A
+  shelf's case holds the classic's picture of its goods, laid once a little behind its front.
 - Some families add what a measure cannot hold. A hearth opens a firebox under its mantel, its fire picture on the back
   wall over two logs. A fountain's parts are five-sided rings, its water standing below the basin's rim.
 - `registerPropModels` puts each piece on the custom-model door (`src/world/customModels.js`), which

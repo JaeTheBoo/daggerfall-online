@@ -654,16 +654,18 @@ const doubleArea = (corners) => Math.hypot(...crossOf(minus(corners[1], corners[
 /**
  * A picture laid once over a flat face (a sign's board, a cupboard's front, an inscription): `corners` round its edge
  * from its bottom left as one faces it, the picture upright on it, facing away from `inside`.
+ * @param {any} add @param {any} pic @param {number[][]} corners @param {number[]} inside @param {number[]} [share]
  */
-export function face(add, pic, corners, inside) {
+export function face(add, pic, corners, inside, [from, to] = [0, 1]) {
   const n = faceNormal(corners);
   const middle = [0, 1, 2].map((axis) => corners.reduce((sum, corner) => sum + corner[axis], 0) / corners.length);
   const out = dotOf(minus(middle, inside), n) >= 0 ? n : n.map((value) => -value);
+  // `from` and `to`: the share of the picture across it, where one picture spans several faces (a pair of doors).
   const uv = [
-    [0, 1],
-    [1, 1],
-    [1, 0],
-    [0, 0],
+    [from, 1],
+    [to, 1],
+    [to, 0],
+    [from, 0],
   ];
   add.triUv(pic, [corners[0], corners[1], corners[2]], [uv[0], uv[1], uv[2]], out);
   add.triUv(pic, [corners[0], corners[2], corners[3]], [uv[0], uv[2], uv[3]], out);

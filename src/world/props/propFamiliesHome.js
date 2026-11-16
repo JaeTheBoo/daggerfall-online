@@ -8,6 +8,21 @@ import { CHAIR_SEAT_DEFAULT } from '../chairSeat.js';
 /** A seat's top over the floor: the seat law's own height, so sitting reads a forged chair as before. */
 export const PROP_SEAT_M = CHAIR_SEAT_DEFAULT;
 
+/** A box-built piece's front, side and top looks, as its classic wears them (propTable's `wears`). */
+const fronted = (looks, measure) => measure.wears.slice(0, 3).map((look) => looks[look] ?? looks[0]);
+/** A lid's top over a piece's box, in its own look. */
+const lidOn = (add, look, fit) =>
+  add.quad(
+    look,
+    [
+      [fit.x0, fit.y1, fit.z1],
+      [fit.x1, fit.y1, fit.z1],
+      [fit.x1, fit.y1, fit.z0],
+      [fit.x0, fit.y1, fit.z0],
+    ],
+    [0, 1, 0],
+  );
+
 /** Each family: (its builder, its box's frame, its pictures) -> its parts, added to the builder. */
 export const HOME_FAMILIES = {
   bed(add, fit, looks, measure) {
@@ -16,117 +31,147 @@ export const HOME_FAMILIES = {
   canopy(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);
   },
-  wardrobe(add, fit, [body, door = body]) {
+  wardrobe(add, fit, looks, measure) {
+    const [front, side, top] = fronted(looks, measure),
+      across = measure.wears[4];
     const plinth = 0.08,
       cornice = 0.07,
       lip = 0.03;
     add.box(
-      body,
+      side,
       [fit.x0 + lip, fit.x1 - lip],
       [fit.y0, fit.y0 + plinth],
       [fit.z0, fit.z1 - lip * 2],
       ['bottom', '-z'],
     );
     add.box(
-      body,
+      side,
       [fit.x0 + lip, fit.x1 - lip],
       [fit.y0 + plinth, fit.y1 - cornice],
       [fit.z0, fit.z1 - lip],
       ['bottom', '-z'],
     );
-    add.box(body, [fit.x0, fit.x1], [fit.y1 - cornice, fit.y1], [fit.z0, fit.z1], ['-z']);
+    add.box(side, [fit.x0, fit.x1], [fit.y1 - cornice, fit.y1], [fit.z0, fit.z1], ['-z', 'top']);
+    lidOn(add, top, fit);
+    // Its doors, the classic's front picture laid across them as many times as the classic lays it.
     const doors = fit.L > 2.4 ? 4 : 2,
       gap = 0.012,
       span = (fit.L - lip * 2 - gap * (doors + 1)) / doors;
+    const each = Math.max(1, Math.round(doors / across));
     for (let k = 0; k < doors; k++) {
       const x = fit.x0 + lip + gap + k * (span + gap);
-      add.box(
-        door,
-        [x, x + span],
-        [fit.y0 + plinth + gap, fit.y1 - cornice - gap],
-        [fit.z1 - lip, fit.z1 - lip * 0.4],
-        ['-z', 'bottom'],
-      );
-      const knob = k % 2 === 0 ? x + span - 0.06 : x + 0.03;
-      add.box(
-        PROP_WOOD,
-        [knob, knob + 0.03],
-        [fit.y0 + fit.H * 0.48, fit.y0 + fit.H * 0.48 + 0.05],
-        [fit.z1 - lip * 0.4, fit.z1],
-        ['-z'],
+      const [y0, y1, z] = [fit.y0 + plinth + gap, fit.y1 - cornice - gap, fit.z1 - lip * 0.4];
+      add.box(side, [x, x + span], [y0, y1], [fit.z1 - lip, z], ['-z', 'bottom', '+z']);
+      face(
+        add,
+        front,
+        [
+          [x, y0, z],
+          [x + span, y0, z],
+          [x + span, y1, z],
+          [x, y1, z],
+        ],
+        [x, y0, fit.z0],
+        [(k % each) / each, ((k % each) + 1) / each],
       );
     }
   },
   cupboard(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);
   },
-  dresser(add, fit, [front, body = PROP_WOOD]) {
-    const top = 0.04,
+  dresser(add, fit, looks, measure) {
+    // A chest of drawers or doors: its front the classic's picture of them, laid once.
+    const [front, side, top] = fronted(looks, measure);
+    const lid = 0.04,
       lip = 0.015;
-    add.box(body, [fit.x0 + lip, fit.x1 - lip], [fit.y0, fit.y1 - top], [fit.z0, fit.z1 - lip], ['-z', 'bottom']);
-    add.box(body, [fit.x0, fit.x1], [fit.y1 - top, fit.y1], [fit.z0, fit.z1], ['-z']);
-    const drawer = (fit.H - top - 0.06) / 3;
-    for (let k = 0; k < 3; k++) {
-      const y = fit.y0 + 0.04 + k * drawer;
-      add.box(
-        front,
-        [fit.x0 + lip + 0.01, fit.x1 - lip - 0.01],
-        [y + 0.008, y + drawer - 0.008],
-        [fit.z1 - lip, fit.z1 - 0.004],
-        ['-z', 'bottom'],
-      );
-      for (const x of [fit.x0 + fit.L * 0.28, fit.x1 - fit.L * 0.28 - 0.03])
-        add.box(
-          PROP_WOOD,
-          [x, x + 0.03],
-          [y + drawer / 2 - 0.012, y + drawer / 2 + 0.012],
-          [fit.z1 - 0.004, fit.z1],
-          ['-z'],
-        );
-    }
+    add.box(side, [fit.x0 + lip, fit.x1 - lip], [fit.y0, fit.y1 - lid], [fit.z0, fit.z1 - lip], ['-z', 'bottom', '+z']);
+    add.box(side, [fit.x0, fit.x1], [fit.y1 - lid, fit.y1], [fit.z0, fit.z1], ['-z', 'top']);
+    lidOn(add, top, fit);
+    const z = fit.z1 - lip;
+    face(
+      add,
+      front,
+      [
+        [fit.x0 + lip, fit.y0, z],
+        [fit.x1 - lip, fit.y0, z],
+        [fit.x1 - lip, fit.y1 - lid, z],
+        [fit.x0 + lip, fit.y1 - lid, z],
+      ],
+      [fit.cx, fit.y0, fit.z0],
+    );
   },
-  cabinet(add, fit, [body, door = body]) {
-    const top = 0.035,
+  cabinet(add, fit, looks, measure) {
+    // A low cupboard: its doors the classic's picture of them, laid once across the pair.
+    const [front, side, top] = fronted(looks, measure);
+    const lid = 0.035,
       lip = 0.02;
-    add.box(body, [fit.x0 + lip, fit.x1 - lip], [fit.y0, fit.y1 - top], [fit.z0 + lip, fit.z1 - lip]);
-    add.box(body, [fit.x0, fit.x1], [fit.y1 - top, fit.y1], [fit.z0, fit.z1]);
+    add.box(side, [fit.x0 + lip, fit.x1 - lip], [fit.y0, fit.y1 - lid], [fit.z0 + lip, fit.z1 - lip], ['+z']);
+    add.box(side, [fit.x0, fit.x1], [fit.y1 - lid, fit.y1], [fit.z0, fit.z1], ['top']);
+    lidOn(add, top, fit);
     const half = (fit.L - lip * 2) / 2;
     for (let k = 0; k < 2; k++) {
       const x = fit.x0 + lip + k * half;
-      add.box(
-        door,
-        [x + 0.008, x + half - 0.008],
-        [fit.y0 + 0.04, fit.y1 - top - 0.03],
-        [fit.z1 - lip, fit.z1 - lip + 0.012],
-        ['-z', 'bottom'],
+      const z = fit.z1 - lip + 0.012;
+      add.box(side, [x + 0.008, x + half - 0.008], [fit.y0, fit.y1 - lid], [fit.z1 - lip, z], ['-z', 'bottom', '+z']);
+      face(
+        add,
+        front,
+        [
+          [x + 0.008, fit.y0, z],
+          [x + half - 0.008, fit.y0, z],
+          [x + half - 0.008, fit.y1 - lid, z],
+          [x + 0.008, fit.y1 - lid, z],
+        ],
+        [fit.cx, fit.y0, fit.z0],
+        [k / 2, (k + 1) / 2],
       );
     }
   },
-  crate(add, fit, [board, batten = board]) {
-    const b = clampTo(Math.min(fit.L, fit.D, fit.H) * 0.07, 0.025, 0.06);
-    add.box(
-      board,
-      [fit.x0 + b * 0.4, fit.x1 - b * 0.4],
-      [fit.y0, fit.y1 - b * 0.4],
-      [fit.z0 + b * 0.4, fit.z1 - b * 0.4],
-    );
-    for (const [y0, y1] of [
-      [fit.y0, fit.y0 + b],
-      [fit.y1 - b, fit.y1],
-    ]) {
-      for (const [z0, z1] of [
-        [fit.z0, fit.z0 + b],
-        [fit.z1 - b, fit.z1],
-      ])
-        add.box(batten, [fit.x0, fit.x1], [y0, y1], [z0, z1]);
-      for (const [x0, x1] of [
-        [fit.x0, fit.x0 + b],
-        [fit.x1 - b, fit.x1],
-      ])
-        add.box(batten, [x0, x1], [y0, y1], [fit.z0 + b, fit.z1 - b]);
-    }
-    for (const x of [fit.x0, fit.x1 - b])
-      for (const z of [fit.z0, fit.z1 - b]) add.box(batten, [x, x + b], [fit.y0 + b, fit.y1 - b], [z, z + b]);
+  crate(add, fit, looks, measure) {
+    // A crate: its sides the classic's picture of boards and battens, each laid once, its lid on top.
+    const [front, side, top] = fronted(looks, measure);
+    add.box(top, [fit.x0, fit.x1], [fit.y0, fit.y1], [fit.z0, fit.z1], ['bottom', '-z', '+z', '-x', '+x']);
+    const middle = [fit.cx, (fit.y0 + fit.y1) / 2, fit.cz];
+    const [x0, x1, y0, y1, z0, z1] = [fit.x0, fit.x1, fit.y0, fit.y1, fit.z0, fit.z1];
+    for (const [look, corners] of [
+      [
+        front,
+        [
+          [x0, y0, z1],
+          [x1, y0, z1],
+          [x1, y1, z1],
+          [x0, y1, z1],
+        ],
+      ],
+      [
+        front,
+        [
+          [x1, y0, z0],
+          [x0, y0, z0],
+          [x0, y1, z0],
+          [x1, y1, z0],
+        ],
+      ],
+      [
+        side,
+        [
+          [x1, y0, z1],
+          [x1, y0, z0],
+          [x1, y1, z0],
+          [x1, y1, z1],
+        ],
+      ],
+      [
+        side,
+        [
+          [x0, y0, z0],
+          [x0, y0, z1],
+          [x0, y1, z1],
+          [x0, y1, z0],
+        ],
+      ],
+    ])
+      face(add, look, corners, middle);
   },
   table(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);

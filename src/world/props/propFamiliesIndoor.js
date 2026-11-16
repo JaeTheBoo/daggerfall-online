@@ -3,7 +3,8 @@
 // anvil, racks, boards, panels, beams and hangings, ladders, troughs, carts, siege engines, boats, huts and tents -
 // built of their measured parts (propTable.js), or in their box (`fit`, front +z) where they are shelves, boards or
 // panels, dressed in their pictures [archive, record, width, height].
-import { PROP_WOOD, clampTo, lengthwise, assemble } from './propParts.js';
+import { PROP_WOOD, clampTo, lengthwise, assemble, face } from './propParts.js';
+import { FURNITURE } from '../interior/fabricInteriorKit.js';
 
 /** The first of `looks` that is no plain plank (TEXTURE.067) and no swatch (TEXTURE.000): a shelf's goods, a sign's
  *  face - else the first. */
@@ -13,41 +14,42 @@ export const woodLook = (looks) => looks.find(([archive]) => archive === 67) ?? 
 
 /** Each family: (its builder, its box's frame, its pictures) -> its parts, added to the builder. */
 export const INDOOR_FAMILIES = {
-  shelf(add, fit, looks) {
+  shelf(add, fit, looks, measure, id) {
+    // A wooden case round the classic's picture of its goods, laid once a little behind its front edge as
+    // Daggerfall's is, and behind its back too where it stands free of a wall.
     const goods = faceLook(looks),
       wood = woodLook(looks);
     const side = 0.04,
-      back = 0.02;
+      kick = 0.08,
+      set = Math.min(0.05, fit.D * 0.25);
     for (const x of [fit.x0, fit.x1 - side])
       add.box(wood, [x, x + side], [fit.y0, fit.y1], [fit.z0, fit.z1], ['bottom', '-z']);
     add.box(wood, [fit.x0, fit.x1], [fit.y1 - side, fit.y1], [fit.z0, fit.z1], ['-z']);
-    add.box(
-      wood,
-      [fit.x0 + side, fit.x1 - side],
-      [fit.y0, fit.y0 + 0.08],
-      [fit.z0 + back, fit.z1 - 0.01],
-      ['bottom', '-z'],
-    );
-    add.box(
-      goods,
-      [fit.x0 + side, fit.x1 - side],
-      [fit.y0 + 0.08, fit.y1 - side],
-      [fit.z0, fit.z0 + back],
-      ['bottom', '-z'],
-    );
-    const boards = clampTo(Math.round(fit.H / 0.45), 2, 5);
-    for (let k = 1; k < boards; k++) {
-      const y = fit.y0 + 0.08 + ((fit.y1 - side - fit.y0 - 0.08) * k) / boards;
-      add.box(wood, [fit.x0 + side, fit.x1 - side], [y - 0.025, y], [fit.z0 + back, fit.z1 - 0.01], ['-z']);
-    }
+    add.box(wood, [fit.x0 + side, fit.x1 - side], [fit.y0, fit.y0 + kick], [fit.z0, fit.z1 - 0.01], ['bottom', '-z']);
+    const [left, right, low, high] = [fit.x0 + side, fit.x1 - side, fit.y0 + kick, fit.y1 - side];
+    const free = FURNITURE[id] && FURNITURE[id][5] === null;
+    for (const [z, inside, flip] of [[fit.z1 - set, fit.z0, false], ...(free ? [[fit.z0 + set, fit.z1, true]] : [])])
+      face(
+        add,
+        goods,
+        flip
+          ? [
+              [right, low, z],
+              [left, low, z],
+              [left, high, z],
+              [right, high, z],
+            ]
+          : [
+              [left, low, z],
+              [right, low, z],
+              [right, high, z],
+              [left, high, z],
+            ],
+        [fit.cx, low, inside],
+      );
   },
-  stepShelf(add, fit, looks) {
-    const split = fit.z0 + fit.D * 0.45;
-    INDOOR_FAMILIES.shelf(add, { ...fit, z1: split, D: split - fit.z0 }, looks);
-    const wood = woodLook(looks),
-      top = fit.y0 + fit.H * 0.42;
-    add.box(faceLook(looks), [fit.x0 + 0.02, fit.x1 - 0.02], [fit.y0, top - 0.04], [split, fit.z1 - 0.02], ['-z']);
-    add.box(wood, [fit.x0, fit.x1], [top - 0.04, top], [split, fit.z1], ['-z']);
+  stepShelf(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
   },
   lectern(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);
@@ -107,10 +109,8 @@ export const INDOOR_FAMILIES = {
     ])
       a.box(edge, [long.x0 + rim, long.x1 - rim], [y0, y1], [long.z0, long.z1]);
   },
-  panel(add, fit, looks) {
-    const { add: a, fit: long } = lengthwise(add, fit);
-    a.box(looks[0], [long.x0, long.x1], [long.y0, long.y1 - 0.04], [long.z0 + long.D * 0.1, long.z1 - long.D * 0.1]);
-    a.box(woodLook(looks), [long.x0, long.x1], [long.y1 - 0.04, long.y1], [long.z0, long.z1]);
+  panel(add, fit, looks, measure) {
+    assemble(add, looks, measure.parts);
   },
   beam(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);
