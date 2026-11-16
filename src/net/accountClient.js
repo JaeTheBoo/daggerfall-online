@@ -1424,7 +1424,7 @@ export const settleBrokerSale = (io, body) => (io ? call(io, '/v1/broker/settle'
 export const unlinkPatreon = (io) => call(io, '/v1/patreon/unlink', {});
 /** The Discord PDA's link: a one-time code to type in Discord (`{ ok, code, expiresAt }`), an address for Discord's
  *  own sign-in (`{ ok, url, expiresAt }`), and the link taken off. The account read carries the link's state. */
-export const unlinkDiscord = (io) => call(io, '/v1/discord/unlink', {});
+export const askDiscordUnlink = (io) => call(io, '/v1/discord/unlink', {});
 
 /** ACC4: ONE BEAT OF TIME PLAYED. It carries no number - the service
  *  credits the gap by its own clock (net/playClock.js says why), and

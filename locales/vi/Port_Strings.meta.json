@@ -24,9 +24,9 @@
   "tr": "b466fc37274b",
   "by": "claude-in-session"
  },
- "account.discord.how": {
-  "en": "6ea892d858fa",
-  "tr": "397656786315",
+ "account.discord.away": {
+  "en": "a2f528aad1b0",
+  "tr": "6480dd83bc3e",
   "by": "claude-in-session"
  },
  "account.discord.label": {
@@ -44,34 +44,9 @@
   "tr": "1c8d2c449563",
   "by": "claude-in-session"
  },
- "account.discord.newCode": {
-  "en": "6499c7afe865",
-  "tr": "f13522d0df1e",
-  "by": "claude-in-session"
- },
- "account.discord.open": {
-  "en": "bc291b0463a0",
-  "tr": "0de9df3ae390",
-  "by": "claude-in-session"
- },
- "account.discord.signIn": {
-  "en": "f53d128960b0",
-  "tr": "8ec25812a8a1",
-  "by": "claude-in-session"
- },
- "account.discord.signInHow": {
-  "en": "19e6e480eae7",
-  "tr": "5813532f2944",
-  "by": "claude-in-session"
- },
  "account.discord.unlink": {
   "en": "0dc2913c6ee9",
   "tr": "5f50b732d0a8",
-  "by": "claude-in-session"
- },
- "account.discord.useCode": {
-  "en": "b88727178389",
-  "tr": "af3e9b28e6fe",
   "by": "claude-in-session"
  },
  "account.discord.why": {
@@ -104,11 +79,6 @@
   "tr": "97537565e414",
   "by": "claude-in-session"
  },
- "account.page.play": {
-  "en": "5d12bd53552c",
-  "tr": "ed98545eb0b4",
-  "by": "claude-in-session"
- },
  "account.refusal.badText": {
   "en": "003919932dc4",
   "tr": "148c773d5e7e",
@@ -139,14 +109,9 @@
   "tr": "91e86a20cf2e",
   "by": "claude-in-session"
  },
- "account.refusal.discordRate": {
-  "en": "86f65c4d639c",
-  "tr": "b1adf00cf546",
-  "by": "claude-in-session"
- },
  "account.refusal.discordSignInOff": {
-  "en": "434426cf29d4",
-  "tr": "48254012b8f8",
+  "en": "3dbb14a9fb43",
+  "tr": "553d4fd85b55",
   "by": "claude-in-session"
  },
  "account.refusal.embers": {
@@ -6307,6 +6272,46 @@
  "settings.pack.replace": {
   "en": "64ca199c859e",
   "tr": "6f6acad802e0",
+  "by": "claude-in-session"
+ },
+ "site.panel.desc": {
+  "en": "059b6be845ad",
+  "tr": "6f8b41fd0b14",
+  "by": "claude-in-session"
+ },
+ "site.panel.english": {
+  "en": "669c4feebadf",
+  "tr": "a6fe18693de1",
+  "by": "claude-in-session"
+ },
+ "site.panel.head": {
+  "en": "0d0d2858ac9c",
+  "tr": "ea40ce350ed0",
+  "by": "claude-in-session"
+ },
+ "site.panel.lede": {
+  "en": "ede99c0b8254",
+  "tr": "599571b75f05",
+  "by": "claude-in-session"
+ },
+ "site.panel.loading": {
+  "en": "f5e15b9a3275",
+  "tr": "30617cf3b2ae",
+  "by": "claude-in-session"
+ },
+ "site.panel.noScript": {
+  "en": "e939b0821ef2",
+  "tr": "70a259ed2f37",
+  "by": "claude-in-session"
+ },
+ "site.panel.title": {
+  "en": "bd328fa7f790",
+  "tr": "f1e84300fb68",
+  "by": "claude-in-session"
+ },
+ "site.shell.navPanel": {
+  "en": "0d0d2858ac9c",
+  "tr": "ea40ce350ed0",
   "by": "claude-in-session"
  },
  "spellbook.effect.chance": {

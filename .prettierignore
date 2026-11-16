@@ -1132,10 +1132,6 @@
 !/src/scenes/yardBlockMerge.js
 !/src/scenes/yardCellSync.js
 !/src/scenes/yardNature.js
-!/src/site/
-/src/site/*
-!/src/site/*.js
-!/src/site/*.mjs
 !/src/systems/
 /src/systems/*
 !/src/systems/absorption.js

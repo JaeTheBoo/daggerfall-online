@@ -34,7 +34,7 @@
 // spawn case (an Admin's) and an Admin's sanction (an Admin's to lift) are refused here as at every other door.
 // ═══════════════════════════════════════════════════════════════════
 
-import { CARD_ACTS, discordModerators, minutesWord } from './discordLaw.js';   // pure: the journal reads them without this module
+import { CARD_ACTS, discordModerators, minutesWord } from './discordLaw.js'; // pure: the journal reads them without this module
 import { displayName, isMuted } from './accounts.js';
 import { isLogoPress, onLogoPress, setGuildLogo, guildByWord } from './guildLogos.js'; // a logo card's two buttons, and /mod logo
 import { GUILD_LOGO_MAX_BYTES, GUILD_LOGO_SIDE_MIN, GUILD_LOGO_SIDE_MAX } from '../../src/net/guild/guildLogoLaw.js';

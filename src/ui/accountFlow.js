@@ -59,7 +59,7 @@ import {
   equipGlyph,
   adoptIdentity,
   unlinkPatreon,
-  unlinkDiscord,
+  askDiscordUnlink,
   buyAurumWare, // AURUM: a ware bought for Aurum (AURUM-ONLY: any but a pack)
   passUnlock,
   passBuy, // PASS-PANELS: a premium track opened and a track's item bought, for Aurum
@@ -636,7 +636,7 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
     self.note = '';
     changed();
     try {
-      const r = await ask(() => unlinkDiscord(door()));
+      const r = await ask(() => askDiscordUnlink(door()));
       if (!r) return false;
       if (!r.ok) return refuse(accountRefusalText(r.error));
       self.discord = { ...(self.discord ?? {}), linked: false, name: null, linkedAt: null };

@@ -31,16 +31,16 @@ export const CARD_ACTS = Object.freeze({
 export function discordModerators(env) {
   const out = new Map();
   for (const pair of String(env?.DISCORD_MODERATORS ?? '').split(',')) {
-    const [id, handle] = pair.split(':').map((s) => s?.trim() ?? '');
+    const [id, handle] = pair.split(':').map((side) => side?.trim() ?? '');
     if (SNOWFLAKE_RE.test(id) && handle) out.set(id, handle.toLowerCase());
   }
   return out;
 }
 
-/** A length of mute in words. @param {number} m */
-export const minutesWord = (m) =>
-  m % 1440 === 0
-    ? `${m / 1440} day${m === 1440 ? '' : 's'}`
-    : m % 60 === 0
-      ? `${m / 60} hour${m === 60 ? '' : 's'}`
-      : `${m} min`;
+/** A length of mute in words. @param {number} minutes */
+export const minutesWord = (minutes) =>
+  minutes % 1440 === 0
+    ? `${minutes / 1440} day${minutes === 1440 ? '' : 's'}`
+    : minutes % 60 === 0
+      ? `${minutes / 60} hour${minutes === 60 ? '' : 's'}`
+      : `${minutes} min`;

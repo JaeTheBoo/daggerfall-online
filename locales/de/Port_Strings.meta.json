@@ -404,9 +404,9 @@
   "tr": "42feae1111ce",
   "by": "claude-in-session"
  },
- "account.discord.how": {
-  "en": "6ea892d858fa",
-  "tr": "857580cfaa42",
+ "account.discord.away": {
+  "en": "a2f528aad1b0",
+  "tr": "e3ca8576103e",
   "by": "claude-in-session"
  },
  "account.discord.label": {
@@ -424,34 +424,9 @@
   "tr": "5f64032b29b0",
   "by": "claude-in-session"
  },
- "account.discord.newCode": {
-  "en": "6499c7afe865",
-  "tr": "928eeace4c5d",
-  "by": "claude-in-session"
- },
- "account.discord.open": {
-  "en": "bc291b0463a0",
-  "tr": "8ec97ff1e6ab",
-  "by": "claude-in-session"
- },
- "account.discord.signIn": {
-  "en": "f53d128960b0",
-  "tr": "e6c0c6ad615b",
-  "by": "claude-in-session"
- },
- "account.discord.signInHow": {
-  "en": "19e6e480eae7",
-  "tr": "66bd2a41869d",
-  "by": "claude-in-session"
- },
  "account.discord.unlink": {
   "en": "0dc2913c6ee9",
   "tr": "c5e185ec5bbb",
-  "by": "claude-in-session"
- },
- "account.discord.useCode": {
-  "en": "b88727178389",
-  "tr": "2cff92b8897f",
   "by": "claude-in-session"
  },
  "account.discord.why": {
@@ -942,11 +917,6 @@
  "account.local.termsUnticked": {
   "en": "9160eb62d9f1",
   "tr": "4792a0ebe3c4",
-  "by": "claude-in-session"
- },
- "account.page.play": {
-  "en": "5d12bd53552c",
-  "tr": "a7879d69e783",
   "by": "claude-in-session"
  },
  "account.patreon.link": {
@@ -1879,14 +1849,9 @@
   "tr": "2b0077e9c0ec",
   "by": "claude-in-session"
  },
- "account.refusal.discordRate": {
-  "en": "86f65c4d639c",
-  "tr": "c76d6f7cb931",
-  "by": "claude-in-session"
- },
  "account.refusal.discordSignInOff": {
-  "en": "434426cf29d4",
-  "tr": "86ddfec073e3",
+  "en": "3dbb14a9fb43",
+  "tr": "1a087b606f52",
   "by": "claude-in-session"
  },
  "account.refusal.edictTier": {
@@ -46459,6 +46424,41 @@
   "tr": "944fc154a436",
   "by": "claude-in-session"
  },
+ "site.panel.desc": {
+  "en": "059b6be845ad",
+  "tr": "fe70bf530387",
+  "by": "claude-in-session"
+ },
+ "site.panel.english": {
+  "en": "669c4feebadf",
+  "tr": "0d8a9b35359a",
+  "by": "claude-in-session"
+ },
+ "site.panel.head": {
+  "en": "0d0d2858ac9c",
+  "tr": "675fc82442e1",
+  "by": "claude-in-session"
+ },
+ "site.panel.lede": {
+  "en": "ede99c0b8254",
+  "tr": "3cbb4f834f5e",
+  "by": "claude-in-session"
+ },
+ "site.panel.loading": {
+  "en": "f5e15b9a3275",
+  "tr": "fdae853a4a79",
+  "by": "claude-in-session"
+ },
+ "site.panel.noScript": {
+  "en": "e939b0821ef2",
+  "tr": "5b838b3010c1",
+  "by": "claude-in-session"
+ },
+ "site.panel.title": {
+  "en": "bd328fa7f790",
+  "tr": "f205295fada5",
+  "by": "claude-in-session"
+ },
  "site.push.appealAnswered": {
   "en": "601c2217b423",
   "tr": "e29e76ad6ceb",
@@ -46567,6 +46567,11 @@
  "site.shell.navNews": {
   "en": "34c808d0a63f",
   "tr": "bc7772144d47",
+  "by": "claude-in-session"
+ },
+ "site.shell.navPanel": {
+  "en": "0d0d2858ac9c",
+  "tr": "675fc82442e1",
   "by": "claude-in-session"
  },
  "site.shell.navPlay": {
