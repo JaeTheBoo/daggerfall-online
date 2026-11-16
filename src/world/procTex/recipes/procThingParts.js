@@ -298,3 +298,347 @@ export function ironDoor(surf, mats, opts) {
   if (opts.handle) ringHandle(surf, w * 0.8, tall * opts.handle, { mat: mats.metal });
 }
 
+/**
+ * A plain face of wood, one board with no joints: grain lines running `dir` ('v' down, 'h' across), bent by a slow
+ * warp (`warp` texels) and arched in a cathedral figure (`arch`), `pitch` texels apart, in the box.
+ */
+export function figure(surf, opts, b = {}) {
+  const seed = opts.seed ?? 571;
+  const vertical = opts.dir !== 'h';
+  const x0 = b.x0 ?? 0,
+    y0 = b.y0 ?? 0,
+    x1 = b.x1 ?? surf.w,
+    y1 = b.y1 ?? surf.h;
+  const span = vertical ? x1 - x0 : y1 - y0,
+    run = vertical ? y1 - y0 : x1 - x0;
+  surf.each(
+    (x, y, i) => {
+      const across = vertical ? x - x0 : y - y0,
+        along = vertical ? y - y0 : x - x0;
+      const warp = (fbm(seed, x, y, surf.w, surf.h, { cells: 2, octaves: 3 }) - 0.5) * (opts.warp ?? 6);
+      const bow = (opts.arch ?? 0) * Math.abs(Math.sin((along / run) * Math.PI * (opts.arches ?? 1))) * (across - span / 2) * 0.3;
+      const line = wrap(across + warp + bow, opts.pitch ?? 3) / (opts.pitch ?? 3);
+      const streak = fbm(seed + 1, vertical ? x : x * 0.15, vertical ? y * 0.15 : y, surf.w, surf.h, { cells: 6, octaves: 3 });
+      surf.mat[i] = opts.mat;
+      surf.tone[i] = 0.5 + (streak - 0.5) * (opts.amp ?? 0.5) - (line < 0.3 ? (opts.depth ?? 0.25) : 0) + speckle(seed, x, y) * 0.05;
+      surf.height[i] = (streak - 0.5) * 0.4 - (line < 0.3 ? 0.2 : 0);
+    },
+    x0,
+    y0,
+    x1,
+    y1,
+  );
+}
+
+/**
+ * Joinery: a frame `frame` texels wide round `cols` by `rows` sunk panels (each a face of wood, or `boards` upright
+ * boards), with a ring or a knob (`handles`: 'rings', 'knobs', 'pairs' - two rings a drawer) on each, iron corner
+ * `brackets` - a cupboard's doors, a chest of drawers, a crate's side. `mats.wood`, `mats.metal`.
+ */
+export function joinery(surf, mats, opts) {
+  const seed = opts.seed ?? 581;
+  const w = surf.w,
+    tall = surf.h;
+  const edge = opts.frame ?? 3;
+  const cols = opts.cols ?? 1,
+    rows = opts.rows ?? 1;
+  figure(surf, { mat: mats.wood, seed, dir: opts.dir ?? 'v', pitch: 3, warp: 4 });
+  const cellW = (w - edge * 2) / cols,
+    cellH = (tall - edge * 2) / rows;
+  surf.each((x, y, i) => {
+    const inX = x + 0.5 - edge,
+      inY = y + 0.5 - edge;
+    const col = Math.floor(inX / cellW),
+      row = Math.floor(inY / cellH);
+    const out = inX < 0 || inY < 0 || col >= cols || row >= rows;
+    const rim = out ? 0 : Math.min(inX - col * cellW, (col + 1) * cellW - inX, inY - row * cellH, (row + 1) * cellH - inY);
+    if (out || rim < (opts.gap ?? 1)) {
+      const lit = Math.min(x + 0.5, y + 0.5) < Math.min(w - x - 0.5, tall - y - 0.5) ? 0.12 : -0.12;
+      surf.tone[i] += out ? lit : -0.3;
+      surf.height[i] = out ? 2 : 1.2;
+      return;
+    }
+    surf.height[i] = 0.4 + smooth(1, 3, rim) * 0.3;
+    if (rim < 2) surf.tone[i] -= 0.15;
+  });
+  if (opts.boards)
+    for (let col = 0; col < cols; col++)
+      for (let row = 0; row < rows; row++)
+        planks(
+          surf,
+          { mat: mats.wood, dir: 'v', count: opts.boards, seed: seed + col * 7 + row, joints: false, base: 0.5, gapTone: 0.1, knots: 0, amp: 0.4 },
+          { x0: edge + col * cellW + 1.5, y0: edge + row * cellH + 1.5, x1: edge + (col + 1) * cellW - 1.5, y1: edge + (row + 1) * cellH - 1.5 },
+        );
+  for (let col = 0; col < cols; col++)
+    for (let row = 0; row < rows; row++) {
+      const midY = edge + (row + 0.5) * cellH;
+      const sides = opts.handles === 'pairs' ? [0.22, 0.78] : opts.handles ? [cols > 1 ? (col === 0 ? 0.85 : 0.15) : 0.5] : [];
+      for (const share of sides) {
+        const midX = edge + (col + share) * cellW;
+        if (opts.handles === 'knobs') ellipse(midX, midY, 1.6, 1.6, (x, y, relU, relV) => surf.put(x, y, { mat: mats.metal, tone: 0.7 - (relU + relV) * 0.25, height: 3 }));
+        else ringHandle(surf, midX, midY - 1, { mat: mats.metal });
+      }
+    }
+  if (opts.brackets) {
+    const arm = opts.brackets;
+    for (const [cx, cy] of [
+      [0, 0],
+      [w, 0],
+      [0, tall],
+      [w, tall],
+    ])
+      surf.each((x, y, i) => {
+        const dx = Math.abs(x + 0.5 - cx),
+          dy = Math.abs(y + 0.5 - cy);
+        if (!((dx < arm && dy < 3.5) || (dy < arm && dx < 3.5))) return;
+        surf.mat[i] = mats.metal;
+        surf.tone[i] = 0.5 + speckle(seed, x, y) * 0.1 + (Math.abs(dx - 2) < 0.8 && Math.abs(dy - 2) < 0.8 ? 0.3 : 0);
+        surf.height[i] = 3;
+      });
+  }
+}
+
+/**
+ * A made bed seen from above: a blanket of `mats.cloth` in soft folds running down it, and a pillow of `mats.pillow`
+ * across its head, `pillow` texels deep (a share of the height); its foot hangs in folds.
+ */
+export function bedding(surf, mats, opts) {
+  const seed = opts.seed ?? 591;
+  const head = (opts.pillow ?? 0) * surf.h;
+  surf.each((x, y, i) => {
+    const fold = fbm(seed, x, y * 0.08, surf.w, surf.h, { cells: 8, octaves: 3 });
+    const soft = fbm(seed + 1, x, y, surf.w, surf.h, { cells: 3, octaves: 3 });
+    if (y + 0.5 < head) {
+      const relV = (y + 0.5) / head;
+      surf.mat[i] = mats.pillow;
+      surf.tone[i] = 0.6 + (soft - 0.5) * 0.4 - smooth(0.6, 1, relV) * 0.4;
+      surf.height[i] = 2 + Math.sin(relV * Math.PI) * 1.5;
+      return;
+    }
+    surf.mat[i] = mats.cloth;
+    surf.tone[i] = 0.5 + (fold - 0.5) * 0.9 + (soft - 0.5) * 0.3 + speckle(seed, x, y) * 0.04 - (y + 0.5 - head < 2 ? 0.3 : 0);
+    surf.height[i] = (fold - 0.5) * 2;
+  });
+}
+
+/**
+ * A round shield of boards, `mats.wood` laid on the slant, two cross straps and a boss of `mats.metal` at its middle;
+ * outside its rim, `mats.dark`.
+ */
+export function roundShield(surf, mats, opts) {
+  const seed = opts.seed ?? 601;
+  const midX = surf.w / 2,
+    midY = surf.h / 2;
+  const rad = Math.min(midX, midY) - 0.5;
+  surf.each((x, y, i) => {
+    const dx = (x + 0.5 - midX) / rad,
+      dy = (y + 0.5 - midY) / rad;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 1) {
+      surf.mat[i] = mats.dark;
+      surf.tone[i] = 0.3 + speckle(seed, x, y) * 0.05;
+      surf.height[i] = -1;
+      return;
+    }
+    const slant = (dx + dy) * rad;
+    const board = wrap(slant, 7);
+    const strap = Math.min(Math.abs(dx - dy), Math.abs(dx + dy * 0.2 - 0.5)) * rad;
+    surf.mat[i] = mats.wood;
+    surf.tone[i] = 0.5 + (fbm(seed, x, y, surf.w, surf.h, { cells: 6, octaves: 3 }) - 0.5) * 0.5 - (board < 1 ? 0.35 : 0) - (dist > 0.9 ? 0.2 : 0) + (strap < 3 ? 0.15 : 0);
+    surf.height[i] = 1 + (strap < 3 ? 1.5 : 0) + (1 - dist) * 0.8;
+  });
+  ellipse(midX, midY, 3.5, 3.5, (x, y, relU, relV) => surf.put(x, y, { mat: mats.metal, tone: 0.6 - (relU + relV) * 0.25, height: 5 }));
+}
+
+/**
+ * Upright iron bars `pitch` texels apart, `bar` thick, with cross bars at `rails` (shares of the height), standing
+ * over the dark behind them (`mats.dark`).
+ */
+export function ironBars(surf, mats, opts) {
+  const seed = opts.seed ?? 611;
+  const pitch = opts.pitch ?? 8;
+  surf.each((x, y, i) => {
+    const inBar = wrap(x + 0.5 - pitch / 2, pitch);
+    const onBar = Math.abs(inBar - pitch / 2) < (opts.bar ?? 1.5);
+    const onRail = (opts.rails ?? []).some((share) => Math.abs(y + 0.5 - share * surf.h) < 1.5);
+    if (!onBar && !onRail) {
+      surf.mat[i] = mats.dark;
+      surf.tone[i] = 0.3 + speckle(seed, x, y) * 0.05;
+      surf.height[i] = -2;
+      return;
+    }
+    const across = onBar ? (inBar - pitch / 2) / (opts.bar ?? 1.5) : 0;
+    surf.mat[i] = mats.metal;
+    surf.tone[i] = 0.55 - across * 0.3 + (onRail ? 0.1 : 0) + (fbm(seed, x, y, surf.w, surf.h, { cells: 6, octaves: 2 }) - 0.5) * 0.4;
+    surf.height[i] = 2 + (1 - across * across);
+  });
+}
+
+
+/**
+ * Timberwork: boards of `mats.wood` (`boards` 'v' upright, 'h' across, 'd' on the slant, `count` of them) with dark
+ * timbers of `mats.beam` over them - `posts` [x, width], `rails` [y, depth], `braces` [x0, y0, x1, y1, width] and
+ * `slants` [[top x, foot x], ...] past which the timber fills to the picture's side - places as shares of the
+ * picture. Iron `straps` cross at heights, iron `brackets` hold the corners, and a `window` [x0, y0, x1, y1] of four
+ * panes of `mats.glass` sits in a frame of `mats.metal`. Answers whether it glazed a window.
+ */
+export function timberWork(surf, mats, opts) {
+  const seed = opts.seed ?? 621;
+  const w = surf.w,
+    tall = surf.h;
+  const boards = opts.boards ?? 'v';
+  const count = opts.count ?? Math.max(2, Math.round((boards === 'h' ? tall : w) / 12));
+  if (boards === 'd') {
+    surf.each((x, y, i) => {
+      const slant = x + 0.5 + (y + 0.5) * 0.8;
+      const pitch = (w * 1.8) / count;
+      const inBoard = wrap(slant, pitch);
+      const streak = fbm(seed, x - y * 0.8, y, w, tall, { cells: 8, octaves: 3 });
+      surf.mat[i] = mats.wood;
+      surf.tone[i] = 0.6 + (streak - 0.5) * 0.4 - (inBoard < 1 ? 0.3 : 0) + speckle(seed, x, y) * 0.05;
+      surf.height[i] = inBoard < 1 ? -0.4 : 0.3;
+    });
+  } else planks(surf, { mat: mats.wood, dir: boards, count, seed, joints: false, base: 0.62, gapTone: 0.3, knots: 1, amp: 0.4, grain: 0.15 });
+  // a timber's grain runs along it: streaks and dark lines `across` it (texels from its edge), its edge in shadow
+  const beamTone = (x, y, across, edge) => {
+    const streak = fbm(seed + 3, x, y, w, tall, { cells: 6, octaves: 3 });
+    return 0.3 + (streak - 0.5) * 0.3 - (wrap(across + streak * 3, 2.6) < 0.7 ? 0.12 : 0) - (edge < 1 ? 0.2 : 0);
+  };
+  for (const [share, width] of opts.posts ?? []) box(share * w - width / 2, 0, share * w + width / 2, tall, (x, y, relU) => surf.put(x, y, { mat: mats.beam, tone: beamTone(x, y, x, Math.min(relU, 1 - relU) * width), height: 1.4 }));
+  for (const [share, depth] of opts.rails ?? []) box(0, share * tall - depth / 2, w, share * tall + depth / 2, (x, y, relU, relV) => surf.put(x, y, { mat: mats.beam, tone: beamTone(x, y, y, Math.min(relV, 1 - relV) * depth), height: 1.5 }));
+  for (const [x0, y0, x1, y1, width] of opts.braces ?? []) beam(surf, x0 * w, y0 * tall, x1 * w, y1 * tall, width, { mat: mats.beam, seed: seed + 5, base: 0.25, lift: 1 });
+  for (const [k, [top, foot]] of (opts.slants ?? []).entries())
+    surf.each((x, y, i) => {
+      const edge = (top + (foot - top) * ((y + 0.5) / tall)) * w;
+      const out = k === 0 ? x + 0.5 < edge : x + 0.5 > edge;
+      if (!out) return;
+      surf.mat[i] = mats.beam;
+      surf.tone[i] = beamTone(x, y, Math.abs(x + 0.5 - edge), Math.abs(x + 0.5 - edge));
+      surf.height[i] = 1.2;
+    });
+  for (const y of opts.straps ?? []) strap(surf, 0, w - 3, y * tall, { mat: mats.metal, h: 2.5 });
+  if (opts.brackets)
+    for (const [cx, cy] of [
+      [0, 0],
+      [w, 0],
+      [0, tall],
+      [w, tall],
+    ])
+      stroke(cx, cy, cx + (cx ? -opts.brackets : opts.brackets), cy + (cy ? -opts.brackets : opts.brackets), 3, 2, (x, y) => surf.put(x, y, { mat: mats.metal, tone: 0.6, height: 4 }));
+  if (!opts.window) return false;
+  const [wx0, wy0, wx1, wy1] = opts.window;
+  const x0 = wx0 * w,
+    x1 = wx1 * w,
+    y0 = wy0 * tall,
+    y1 = wy1 * tall;
+  box(x0 - 2, y0 - 2, x1 + 2, y1 + 2, (x, y) => {
+    const inside = x >= x0 && x < x1 && y >= y0 && y < y1;
+    const lead = Math.abs(x + 0.5 - (x0 + x1) / 2) < 1 || Math.abs(y + 0.5 - (y0 + y1) / 2) < 1;
+    if (!inside || lead) return surf.put(x, y, { mat: mats.metal, tone: inside ? 0.6 : 0.4, height: 2 });
+    surf.put(x, y, { mat: mats.glass, tone: 0.5 + ((y1 - y) / (y1 - y0)) * 0.3, height: -1 });
+  });
+  return true;
+}
+
+/** A log's end: growth rings about its heart `pitch` texels apart, a crack or two running out from it. */
+export function endGrain(surf, mats, opts) {
+  const seed = opts.seed ?? 651;
+  const midX = surf.w / 2,
+    midY = surf.h / 2;
+  surf.each((x, y, i) => {
+    const dx = x + 0.5 - midX,
+      dy = y + 0.5 - midY;
+    const wobble = (fbm(seed, x, y, surf.w, surf.h, { cells: 3, octaves: 3 }) - 0.5) * 4;
+    const dist = Math.hypot(dx, dy) + wobble;
+    const ring = wrap(dist, opts.pitch ?? 3.2) / (opts.pitch ?? 3.2);
+    const crack = Math.abs(Math.sin(Math.atan2(dy, dx) * 2 + seed)) < 0.04 && dist > 4;
+    surf.mat[i] = mats.wood;
+    surf.tone[i] = 0.55 - (ring < 0.3 ? 0.3 : 0) - (crack ? 0.4 : 0) + speckle(seed, x, y) * 0.06;
+    surf.height[i] = (ring < 0.3 ? -0.3 : 0) - (crack ? 1 : 0);
+  });
+}
+
+/** A spoked wheel on the dark (`mats.back`): a rim and a hub of `mats.wood`, `spokes` spokes, its axle of `mats.metal`. */
+export function wheel(surf, mats, opts) {
+  const seed = opts.seed ?? 661;
+  const midX = surf.w / 2,
+    midY = surf.h / 2;
+  const rad = Math.min(midX, midY) - 0.5;
+  const sector = (Math.PI * 2) / (opts.spokes ?? 8);
+  surf.each((x, y, i) => {
+    const dx = x + 0.5 - midX,
+      dy = y + 0.5 - midY;
+    const dist = Math.hypot(dx, dy) / rad;
+    const offSpoke = Math.abs(wrap(Math.atan2(dy, dx) / sector + 0.5, 1) - 0.5) * sector * dist * rad;
+    const rim = dist > 0.8 && dist <= 1;
+    const hub = dist < 0.22;
+    if (!rim && !hub && !(offSpoke < 1.2 && dist < 0.85)) {
+      surf.mat[i] = mats.back;
+      surf.tone[i] = 0.3 + speckle(seed, x, y) * 0.05;
+      surf.height[i] = -2;
+      return;
+    }
+    surf.mat[i] = hub && dist < 0.1 ? (mats.metal ?? mats.wood) : mats.wood;
+    surf.tone[i] = 0.5 + (fbm(seed, x, y, surf.w, surf.h, { cells: 6, octaves: 2 }) - 0.5) * 0.4 + (rim ? Math.sin((dist - 0.8) * 5 * Math.PI) * 0.2 : 0);
+    surf.height[i] = 2;
+  });
+}
+
+/** Slats on the slant over the dark (`mats.back`): boards of `mats.wood` `pitch` texels apart and `width` wide, rising
+ *  `rise` texels a texel across, between upright `posts` [x share, width]. */
+export function slats(surf, mats, opts) {
+  const seed = opts.seed ?? 671;
+  const width = opts.width ?? 6;
+  surf.each((x, y, i) => {
+    const along = wrap(y + 0.5 + (x + 0.5) * (opts.rise ?? 0.6), opts.pitch ?? 10);
+    const on = along < width;
+    surf.mat[i] = on ? mats.wood : mats.back;
+    const grainOf = fbm(seed, x - y, y, surf.w, surf.h, { cells: 6, octaves: 3 });
+    surf.tone[i] = on ? 0.5 + (grainOf - 0.5) * 0.4 + (along < 1 ? 0.15 : along > width - 1.2 ? -0.2 : 0) : 0.3;
+    surf.height[i] = on ? 2 : -1;
+  });
+  for (const [share, postW] of opts.posts ?? [])
+    box(share * surf.w - postW / 2, 0, share * surf.w + postW / 2, surf.h, (x, y, relU) => surf.put(x, y, { mat: mats.wood, tone: 0.55 + Math.sin(relU * Math.PI) * 0.15, height: 3 }));
+}
+
+/**
+ * A hearth: a surround of `mats.stone` coursed round an arched firebox, dark inside (`mats.back`), and the fire of
+ * `mats.fire` in the firebox's foot - flames that change with each `frame`, the stone round them the same in each.
+ */
+export function hearth(surf, mats, opts) {
+  const seed = opts.seed ?? 681;
+  const w = surf.w,
+    tall = surf.h;
+  const x0 = w * 0.18,
+    x1 = w * 0.82,
+    spring = tall * 0.62;
+  const rad = (x1 - x0) / 2;
+  // the firebox's head is a flattened arch, half again as wide as it is tall
+  const head = (x, y, grow) => Math.hypot((x + 0.5 - w / 2) / (rad + grow), (y + 0.5 - spring) / (rad * 0.6 + grow));
+  const inside = (x, y) => x >= x0 && x < x1 && y < tall && (y >= spring || head(x, y, 0) <= 1);
+  surf.each((x, y, i) => {
+    if (inside(x, y)) {
+      surf.mat[i] = mats.back;
+      surf.tone[i] = 0.3 + ((y + 0.5) / tall) * 0.3;
+      surf.height[i] = -3;
+      return;
+    }
+    const reach = rad + (opts.ringW ?? 5);
+    const ring = y < spring ? head(x, y, reach - rad) <= 1 : Math.abs(x + 0.5 - w / 2) < reach;
+    const course = Math.floor((y + 0.5) / 5);
+    const joint = wrap(y + 0.5, 5) < 0.8 || wrap(x + 0.5 + course * 4, 9) < 0.8;
+    surf.mat[i] = ring ? (mats.brick ?? mats.stone) : mats.stone;
+    surf.tone[i] = (joint && !ring ? 0.2 : 0.55) + (hash01(seed, course, Math.floor((x + course * 4) / 9)) - 0.5) * 0.3 + speckle(seed, x, y) * 0.06 + (ring ? 0.1 : 0);
+    surf.height[i] = joint && !ring ? 0 : 1.5;
+  });
+  const frame = opts.frame ?? 0;
+  surf.each((x, y, i) => {
+    if (!inside(x, y) || y + 0.5 < tall * 0.6 || Math.abs(x + 0.5 - w / 2) > w * 0.27) return;
+    const lick = fbm(seed + 17 + frame * 31, x, y * 0.5, w, tall, { cells: 6, octaves: 3 });
+    const reach = ((y + 0.5 - tall * 0.6) / (tall * 0.4)) * 1.1 + (lick - 0.5) * 0.9 - (Math.abs(x + 0.5 - w / 2) / rad) * 1.4;
+    if (reach < 0.15) return;
+    surf.mat[i] = mats.fire;
+    surf.tone[i] = Math.min(1, reach) * 0.8 + hash01(seed + frame, x, y) * 0.2;
+    surf.flat[i] = 1;
+  });
+}

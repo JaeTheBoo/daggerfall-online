@@ -10,7 +10,8 @@ import { straw, barrelTiles, shingles, mottle, blocks, rubble, planks, grass, cr
 import { door, windowAt, frame, band, shelves, runes, strap, arch } from '../procFeatures.js';
 import { paintSurfaceKind } from './procRooms.js';
 import { PALETTE_RGB } from '../procPalette.js';
-import { tabs, tufts, courses, diamonds, doorLeaf, cladDoor, ironDoor } from './procThingParts.js';
+import { tabs, tufts, courses, diamonds, doorLeaf, cladDoor, ironDoor, figure, joinery, bedding, roundShield, ironBars, timberWork, endGrain, wheel, slats, hearth } from './procThingParts.js';
+import { wares, notice } from './procEmblems.js';
 
 /** The shades a sod roof's earth and leaves take, and a wooden shingle roof's, in every climate that has one. */
 const SOD = ['sod', { earth: 'snd 12.1 1.5/.6 *.82, pch 13 .2/.6 *.11, gry 12.6 .8/.3 *.07', leaf: 'grs 10.4 3.2/.2 *.93, sag 9.1 .7/.7 *.07' }];
@@ -173,12 +174,160 @@ Object.assign(RECORDS, {
   ],
 });
 
+// the lone archives' woodwork: plain faces of wood, joinery, a bed, a shield, hay and iron bars
+/** @type {[string, object][]} */
+const GRAINS = [
+  ['pch 13.4 1.8/.2 *.85, snd 13.4 1/.2 *.15', { arch: 1 }],
+  ['pch 8.6 .7/.6 *.87, rbr 6.8 .2/.5 *.08, org 6.1 .4/.9 *.05', { depth: 0.1 }],
+  ['rbr 13.3 1.9/.2 *.64, red 13.5 .4/.3 *.28, pch 14.5 3.5/.2 *.08', { arch: 2, pitch: 4 }],
+  ['rbr 11.4 .7/.5 *.46, pch 14.5 3.1/.2 *.39, red 13 .2/.2 *.12, snd 14.6 .3/.5 *.04', { arch: 2, pitch: 4 }],
+  ['snd 8.8 .7/.4 *.78, org 4.5 .7/.2 *.16, pch 6 .3/.6 *.06', { arch: 1 }],
+  ['snd 7.8 1.7/.3', { arch: 1 }],
+  ['snd 13.5 1.2/.2 *.64, pch 12.6 .6/1.1 *.36', { arch: 1 }],
+  ['pch 13.6 1.5/1.7 *.73, snd 14.5 1.4/.4 *.23, rbr 10.6 .4/.6 *.04', { arch: 2 }],
+];
+Object.assign(RECORDS, {
+  // a board's face of each wood, upright and then edge on
+  67: [...GRAINS.map(([wood, opts]) => ['grain', { wood }, opts]), ...GRAINS.map(([wood, opts]) => ['grain', { wood }, { ...opts, dir: 'h' }])],
+  88: [
+    ['shield', { wood: 'snd 10 1/2.6 *.71, pch 13.6 .7/.6 *.29', metal: 'tea 15 .2/.2 *.52, gry 14 .2/.4 *.22, blu 15 .2/.2 *.21, lav 14 .2/.2 *.05', dark: 'org 14.7 .3/.5' }],
+    ['grain', { wood: 'snd 15 1.4/.2 *.73, org 8.1 5/1 *.11, rbr 14.3 1.5/.5 *.1, pch 13.9 1/.7 *.06' }, { dir: 'h', warp: 10, pitch: 4 }],
+    ['hay', { straw: 'snd 5.9 2.1/3.3 *.95, pch 13.2 1.2/1 *.05' }],
+    ['hay', { straw: 'snd 7.8 3.6/.9 *.96, org 8.5 .9/.2 *.04' }],
+    ['grain', { wood: 'snd 14.6 4.9/.3 *.86, pch 12.9 .4/5 *.09, gry 15 .6/.2 *.05' }],
+    ['bars', { metal: 'gry 11.7 2.8/.2 *.81, snd 12.6 2.1/.2 *.11, pch 7.9 .4/.5 *.08', dark: 'org 13 1/1' }, { rails: [0.47] }],
+    ['bars', { metal: 'gry 9.8 1.5/1 *.44, blu 12 .2/.2 *.28, lav 11.3 .4/.5 *.17, pch 7.7 .5/.4 *.08, snd 11 .2/.2 *.03', dark: 'org 13 1/1' }],
+  ],
+  90: [
+    ['joinery', { wood: 'pch 13.5 1.9/.2 *.74, snd 13.6 2.1/.2 *.22, org 10.7 .8/.6 *.04', metal: 'gry 9.6 1.8/.2 *.55, ylw 15 .2/.2 *.45' }, { cols: 2, handles: 'rings' }],
+    ['joinery', { wood: 'pch 13.5 2/.2 *.59, snd 10.5 .7/5 *.24, rbr 14.4 .6/.3 *.09, org 11 .5/.5 *.07', metal: 'gry 9.6 1.8/.2 *.75, ylw 15 .2/.2 *.25' }, { rows: 4, handles: 'pairs', dir: 'h' }],
+    ['joinery', { wood: 'pch 13 1.3/1.1 *.6, snd 15 3.5/.2 *.27, org 10.8 .8/.6 *.07, rbr 14.6 3.2/.2 *.06', metal: 'ylw 14.8 .3/.4 *.58, gry 12.6 2.9/.2 *.29, lav 10 .4/.4 *.13' }, { frame: 4, boards: 6, brackets: 7 }],
+    ['joinery', { wood: 'pch 13.7 1.9/.2 *.7, snd 13.1 2/3.2 *.23, rbr 9.5 .2/4.7 *.04, org 10.8 .8/.6 *.04', metal: 'ylw 14.8 .3/.4 *.53, gry 14.1 4.1/5 *.34, lav 9.9 .4/.5 *.13' }, { frame: 4, boards: 5, brackets: 7 }],
+    ['joinery', { wood: 'pch 13 1.2/1 *.66, snd 13.6 2.2/5 *.26, rbr 9.5 .2/3.1 *.04, org 11.5 1.3/.3 *.04', metal: 'gry 14.1 4.1/5 *.46, ylw 14.5 .2/.6 *.4, lav 9.7 .3/.6 *.14' }, { frame: 4, boards: 3, brackets: 6 }],
+    ['bed', { cloth: 'sag 8.5 1.1/.3', pillow: 'gry 1.5 .3/1 *.93, lav 0 .2/.6 *.07' }, { pillow: 0.17 }],
+    ['bed', { cloth: 'sag 9.6 2.6/.7', pillow: 'gry 1.5 .2/1.2 *.62, blu 14.9 .3/5 *.21, lav 4 .5/.5 *.17' }, { pillow: 0.14 }],
+    ['bed', { cloth: 'sag 8.9 2.3/2', pillow: 'gry 1.5 .3/1' }],
+    ['joinery', { wood: 'pch 12 1.8/.5 *.71, rbr 10.4 .5/1.2 *.19, snd 14.6 1.2/.3 *.1', metal: 'ylw 5 1/2' }, { cols: 2, handles: 'knobs' }],
+    ['grain', { wood: 'pch 12.8 2.1/.3 *.82, snd 13 .2/.2 *.18' }, { dir: 'h' }],
+    ['grain', { wood: 'pch 12.7 2/.4 *.81, snd 13 .2/.2 *.19' }, { dir: 'h' }],
+    ['joinery', { wood: 'pch 10.5 .8/1.4 *.87, rbr 9.8 .2/1.8 *.1, snd 13.9 1.9/.7 *.03', metal: 'gry 9.6 1.8/.2' }],
+    ['joinery', { wood: 'pch 13.3 .9/1 *.42, snd 10 .8/5 *.37, org 10.4 .3/.3 *.11, rbr 9.5 .2/3.7 *.1', metal: 'ylw 14.5 .4/1.2 *.75, gry 11 .2/.2 *.25' }, { frame: 2, brackets: 4 }],
+    ['joinery', { wood: 'pch 13.3 1.8/.9 *.47, snd 10.1 1.2/5 *.36, rbr 13.6 2.5/.2 *.09, org 9.7 .3/.6 *.08', metal: 'ylw 14.7 .4/.2 *.71, gry 11 .2/.2 *.29' }, { frame: 2, brackets: 4 }],
+    ['joinery', { wood: 'pch 13.7 2.1/.2 *.67, snd 13.3 2.3/5 *.24, rbr 14.6 3.1/.2 *.05, org 11.5 .8/.2 *.03', metal: 'gry 11.1 .5/5 *.56, ylw 15 .2/.2 *.29, lav 9.9 .4/.5 *.15' }, { frame: 3, boards: 3, brackets: 5 }],
+  ],
+});
+
+// timberwork walls: boards with dark timbers over them, the two drawn from one rule so the timbers take its dark end
+const TIMBER = (wood, opts, more = {}) => ['timber', { wood, beam: '=wood', ...more }, opts];
+const PANELLED = { boards: 'v', count: 5, rails: [[0.06, 4], [0.5, 4], [0.92, 4]] };
+Object.assign(RECORDS, {
+  121: [
+    TIMBER('snd 13.7 3/.2 *.71, pch 13.8 1.1/.5 *.25, org 9 .5/.5 *.04', { boards: 'd', posts: [[0.06, 8], [0.84, 9]], rails: [[0.03, 6]] }),
+    TIMBER('snd 10.9 1/3 *.7, pch 13.9 1.1/.2 *.27, org 8.7 .3/.7 *.03', { posts: [[0.06, 7], [0.94, 7]], rails: [[0.03, 6]], braces: [[0.1, 0.95, 0.9, 0.1, 7]] }),
+    TIMBER('snd 10.9 1.1/2.8 *.75, pch 13.8 1.1/.4 *.25', { boards: 'd', posts: [[0.06, 8], [0.84, 9]], rails: [[0.03, 6]] }),
+    TIMBER('snd 13.5 2.6/.3 *.73, pch 13.9 1.2/.3 *.27', { count: 4, posts: [[0.06, 8], [0.94, 8]], rails: [[0.05, 6], [0.95, 6]] }),
+  ],
+  146: [
+    TIMBER('org 8.9 .6/1.2 *.47, snd 15 1.8/.2 *.35, pch 13.6 1.1/.6 *.1, rbr 12.4 .2/4.2 *.08', { count: 30, posts: [[0.02, 6], [0.98, 6]], rails: [[0.02, 6]], braces: [[0.02, 0.4, 0.22, 0.02, 7], [0.98, 0.4, 0.78, 0.02, 7]] }),
+    TIMBER('snd 12.4 .2/1.3 *.59, pch 13.8 1.2/.4 *.3, org 8.3 .2/.9 *.04, ylw 15 .2/.2 *.03, rbr 12.4 .9/.9 *.03', { count: 1, rails: [[0.5, 2]] }),
+    ['dungeon', { grey: 'gry 11 2.8/2.3 *.88, lav 8.4 .2/3.3 *.12', dark: 'org 8.2 .3/2.5 *.73, mau 14.6 .2/.3 *.24, grs 15 .2/.2 *.03' }, { lay: 'slab', spots: 0.13 }],
+    ['dungeon', { grey: 'gry 11.2 2.1/1.1 *.73, lav 11.2 .5/1.4 *.27', dark: 'org 8.1 5/2.6' }, { lay: 'slab', spots: 0.04 }],
+  ],
+  171: [
+    TIMBER('snd 11 1.2/.7 *.88, pch 13.5 .3/.5 *.12', PANELLED),
+    TIMBER('snd 10.9 1.1/.8 *.9, pch 13.9 .6/.4 *.1', PANELLED),
+    TIMBER('snd 11.2 1.3/.7 *.86, pch 13.4 .4/.7 *.14', { ...PANELLED, window: [0.14, 0.3, 0.86, 0.5] }, { glass: 'blu 8.5 .3/.7', metal: 'gry 11 2/1.5' }),
+    TIMBER('snd 7.9 .8/1.1', { count: 5 }),
+    TIMBER('snd 8.8 1/2.1 *.91, pch 13.4 .6/.7 *.09', { count: 6, posts: [[0.05, 5], [0.95, 5]], rails: [[0.05, 5], [0.48, 6], [0.95, 5]] }),
+  ],
+  172: [
+    TIMBER('snd 11 1.2/.7 *.88, pch 13.5 .3/.5 *.12', PANELLED),
+    TIMBER('snd 11.2 1.3/.6 *.88, pch 13.7 .5/.4 *.12', PANELLED),
+    TIMBER('snd 11 1.3/.8 *.9, pch 13.5 .3/.5 *.1', PANELLED),
+    TIMBER('snd 11 1.2/.8 *.86, pch 13.4 .4/.7 *.14', { ...PANELLED, window: [0.14, 0.3, 0.86, 0.5] }, { glass: 'tea 3 .4/.4', metal: 'gry 11 2/1.5 *.93, lav 5.5 .2/4.9 *.07' }),
+  ],
+  321: [
+    TIMBER('snd 13.7 2.1/.2 *.62, pch 13.8 1/.5 *.31, org 8.4 .2/2.6 *.07', { posts: [[0.05, 7]], rails: [[0.02, 5]], braces: [[0.12, 0.98, 0.9, 0.12, 8]] }),
+    TIMBER('snd 13.6 2.5/.2 *.7, pch 13.8 1.2/.4 *.26, org 8.4 .2/.9 *.04', { count: 4, posts: [[0.08, 7], [0.92, 7]], rails: [[0.18, 6], [0.8, 6]] }),
+    TIMBER('snd 14.9 1.1/5 *.47, pch 15 .8/.2 *.33, org 10.7 2.3/.2 *.15, rbr 14.5 1.4/.3 *.04', { count: 3, posts: [[0.08, 6], [0.92, 6]] }),
+    TIMBER('snd 6.7 1.2/2.3', { slants: [[0.2, 0.35], [0.8, 0.65]], rails: [[0.92, 5]] }, { beam: 'snd 13 1.3/1.5 *.47, pch 13.5 1/1 *.35, org 12.7 2.8/.2 *.1, rbr 12.3 .2/2.2 *.04, red 14 .2/.2 *.04' }),
+    TIMBER('snd 12.5 .3/1.2 *.52, pch 13.4 .9/1.2 *.34, org 8.4 .2/2.5 *.11, rbr 12 .6/5 *.03', { count: 2, straps: [0.5] }, { metal: 'gry 9.7 1.9/3.3 *.83, lav 14.6 3.1/.2 *.17' }),
+    TIMBER('snd 7.8 1.7/1.4', { count: 9, slants: [[0.25, 0.3], [0.75, 0.7]], rails: [[0.15, 10]] }, { beam: 'snd 13.3 1.7/5 *.48, pch 13.5 .8/2.1 *.39, org 12.7 2.9/.2 *.1, red 14 .2/.2 *.04' }),
+    TIMBER('snd 7.2 1.6/1.8', { count: 9, slants: [[0.15, 0.3], [0.85, 0.7]], rails: [[0.9, 6]] }, { beam: 'snd 11.2 .4/5 *.52, pch 13.6 1/1.3 *.31, org 12.7 2.4/.2 *.09, red 14 .2/.2 *.04, rbr 12.6 .8/5 *.03' }),
+    TIMBER('snd 7.1 1.4/2', { slants: [[0.05, 0.15], [0.75, 0.5]], rails: [[0.1, 7], [0.92, 5]] }, { beam: 'snd 13.1 1.6/2.3 *.44, pch 13.7 .9/1.6 *.37, org 12.7 2.6/.2 *.12, red 14 .2/.2 *.04, rbr 15 2.1/.2 *.04' }),
+    TIMBER('snd 7.7 1.7/1.7', { slants: [[0.1, 0.1], [0.45, 0.7]], rails: [[0.92, 5]] }, { beam: 'snd 13.2 1.6/4.6 *.44, pch 13.3 .8/1.5 *.32, org 12.7 2.4/.2 *.15, red 14 .2/.2 *.05, rbr 15 2.2/.2 *.04' }),
+    TIMBER('snd 12.4 .2/1.6 *.46, pch 13.8 1.3/.4 *.22, org 8.4 .2/3.1 *.16, rbr 10.6 .2/4.5 *.09, red 13.4 .2/.4 *.04', { count: 4, posts: [[0.05, 6], [0.95, 6]], rails: [[0.05, 6], [0.95, 6]], braces: [[0.1, 0.1, 0.9, 0.9, 6], [0.1, 0.9, 0.9, 0.1, 6]], brackets: 7 }, { metal: 'gry 11.3 1.1/1.6 *.84, lav 13.5 .4/.5 *.16' }),
+  ],
+});
+
+// shelves of wares, a notice, a log's end, a wheel, slats, the hearth, and stone and water by the hearth
+const BOOKSHELF = {
+  wood: 'snd 11.1 1.8/5 *.48, pch 13.5 .4/.5 *.46, rbr 12.6 .3/5 *.06',
+  back: 'org 13.6 2.9/.2',
+  grey: 'gry 13.6 4.3/.2 *.6, lav 13.6 3.1/.2 *.4',
+  green: 'grs 12.8 2.6/2.8 *.59, tea 14.6 3.2/.2 *.23, sag 13.4 1/.5 *.18',
+  blue: 'blu 15 3/.2',
+  red: 'red 11.4 3.6/1.8 *.74, mau 10.4 .3/2 *.26',
+  gold: 'ylw 15 2.4/.2',
+};
+const SPINES = ['red', 'red', 'green', 'gold', 'gold', 'blue', 'wood'];
+const BOOKS = ['wares', BOOKSHELF, { rows: 5, goods: ['book', 'book', 'book', 'book', 'book', 'book', 'skull', 'scroll', 'jar'], colours: { book: SPINES, skull: ['grey'], scroll: ['gold', 'grey'], jar: ['green', 'grey'] } }];
+const VESSELS = { bottle: ['green', 'red', 'grey', 'blue'], jar: ['grey', 'wood', 'green'] };
+Object.assign(RECORDS, {
+  71: [
+    ['wares', { wood: 'snd 10.7 1.3/5 *.6, pch 13.8 1.1/.5 *.4', back: 'org 13.6 .9/.2', grey: 'lav 12.6 .3/.7 *.69, gry 13.6 5/.2 *.31', green: 'sag 14.6 5/.2 *.48, tea 12.3 5/2.2 *.29, grs 9.5 1.3/5 *.22', red: 'red 14.6 2.9/.2 *.54, mau 7.3 3.6/4 *.46' }, { rows: 5, goods: ['herbs', 'bottle', 'jar', 'bottle', 'herbs'], colours: { herbs: ['green'], ...VESSELS } }],
+    ['wares', { wood: 'snd 15 4.1/.2 *.81, rbr 13.7 .2/.6 *.1, pch 13.1 .4/.9 *.09', back: 'org 9.5 .2/1.5', grey: 'gry 13.7 3.3/.6 *.57, lav 10.5 2.7/5 *.43', gold: 'ylw 14.4 .2/1.3' }, { rows: 2, goods: ['blade', 'helm', 'blade', 'helm', 'blade'], colours: { blade: ['grey'], helm: ['grey', 'grey', 'gold'] } }],
+    ['wares', { ...BOOKSHELF, wood: 'snd 11.1 1.8/5 *.48, pch 13.5 .4/.5 *.45, rbr 13 .6/5 *.07', back: 'org 13.8 2.4/.2', red: 'red 10.9 3.4/1.8 *.78, mau 10.4 .3/2 *.22' }, { rows: 4, goods: ['book', 'book', 'book', 'skull', 'bottle', 'jar'], colours: { book: SPINES, skull: ['grey'], ...VESSELS } }],
+    ['wares', { wood: 'snd 10.3 2/5 *.82, pch 14.6 1.2/.2 *.12, rbr 13.8 .3/3.7 *.06', back: 'org 9.4 .2/2.2', grey: 'gry 14.5 2.8/.2 *.69, lav 8.9 1.5/5 *.31', green: 'sag 9 1.4/2.2' }, { rows: 3, goods: ['hat', 'sack', 'hat', 'sack'], colours: { hat: ['wood', 'green', 'grey'] } }],
+  ],
+  72: [
+    ['wares', { wood: 'snd 13 5/5 *.79, pch 14.7 2.9/.2 *.15, rbr 13.6 .2/1.1 *.06', back: 'org 9.5 .2/2.1', green: 'tea 15 5/.2 *.61, sag 11.6 5/.3 *.39' }, { rows: 2, goods: ['bottle', 'jar', 'sack', 'sack'], colours: { bottle: ['green'], jar: ['wood', 'green'] } }],
+    ['wares', { wood: 'snd 12 2.6/5 *.66, pch 14.4 1.4/.4 *.27, rbr 13.7 .3/.8 *.06', back: 'org 9.4 .2/3.9', grey: 'gry 14.6 3.3/.2 *.7, lav 15 .7/.2 *.3', green: 'tea 14 5/5 *.72, grs 12.1 5/5 *.28', red: 'red 14.6 1.1/.2' }, { rows: 2, goods: ['bottle', 'barrel', 'tool', 'bottle', 'tool'], colours: { bottle: ['green', 'red', 'grey'] } }],
+    ['wares', { ...BOOKSHELF, wood: 'snd 11.1 2.3/5 *.52, pch 13.6 .6/.5 *.44, rbr 12.4 .2/3.1 *.05', back: 'org 13.7 1.1/.2', grey: 'gry 11.9 4.2/2.1 *.65, lav 13.7 4.1/.2 *.35', green: 'tea 13.6 5/2 *.54, sag 14.4 4.9/.2 *.3, grs 11.4 .2/2.8 *.16', red: 'red 11.2 3.1/2.2 *.62, mau 10.7 1.3/2.5 *.38', gold: 'ylw 15 3.8/.2' }, { rows: 4, goods: ['bottle', 'jar', 'skull', 'book', 'bottle'], colours: { book: SPINES, skull: ['grey'], ...VESSELS } }],
+    ['dungeon', { grey: 'gry 12.6 .9/.2', dark: '=grey', wood: 'snd 12.3 2/.2 *.9, pch 13.3 .3/.7 *.1' }, { lay: 'blocks', rows: 6, widths: [24, 30], frame: 7, toneVar: 0.05 }],
+  ],
+  81: [BOOKS, BOOKS, BOOKS, BOOKS],
+  85: [
+    ['dungeon', { water: 'blu 8.5 1.2/1.4' }, { lay: 'earth', stones: ['water'] }],
+    ['dungeon', { warm: 'snd 11.6 5/.9 *.77, pch 8.3 3.1/4 *.23', dark: '=warm' }, { lay: 'cobbles', stones: ['warm'], cx: 8, cy: 8, gap: 1.6, mortarTone: 0.9 }],
+    ['dungeon', { grey: 'gry 11.8 5/1.3 *.84, lav 8.5 5/5 *.16', dark: 'org 10 5/.4' }, { lay: 'cobbles', cx: 7, cy: 7, gap: 1.2 }],
+    ['dungeon', { warm: 'snd 14.2 .4/.4 *.85, pch 14 .5/.5 *.15', joint: 'snd 10.8 1.2/.6' }, { lay: 'flags', stones: ['warm'], cx: 3, cy: 3, gap: 3, joint: 'joint' }],
+    ['dungeon', { warm: 'snd 9 1.2/4.4 *.71, pch 14.6 4.1/.3 *.29', dark: 'org 8.1 5/2.9', moss: 'grs 11.4 .3/2.6 *.68, sag 9.7 .8/4.1 *.32' }, { lay: 'cobbles', stones: ['warm'], cx: 6, cy: 6, gap: 1.2, moss: 0.18, mossSize: 2 }],
+    ['grain', { wood: 'snd 11.6 2.2/.2 *.47, pch 13.5 .5/.4 *.4, red 14 .2/.2 *.13' }, { pitch: 2 }],
+    ['slats', { wood: 'snd 13.1 1.1/2.6 *.56, pch 13.2 .3/5 *.44', back: 'org 8.1 5/.7 *.85, gry 15 .2/.2 *.15' }, { pitch: 9, width: 5.5, rise: 0.8 }],
+    ['grain', { wood: 'pch 13.7 3.1/.2 *.94, snd 9.5 .2/3.5 *.06' }],
+  ],
+  86: [
+    ['rings', { wood: 'snd 8.7 1.7/1.2' }],
+    ['grain', { wood: 'pch 13.3 .3/2.9 *.67, snd 13.9 1/.4 *.33' }, { pitch: 4, warp: 8 }],
+    ['notice', { paper: 'snd 3.2 .4/1.5 *.9, org 1.3 .2/2.2 *.1', edge: 'rbr 12.2 5/5 *.53, snd 6.4 .2/5 *.27, pch 14.9 5/5 *.12, red 10.4 .2/.9 *.05', ink: '=edge', back: 'org 8.3 .2/3.6' }, { margin: 3, rim: 6 }],
+    TIMBER('snd 15 1.4/.2 *.38, pch 14.6 1.2/.2 *.37, rbr 11.1 .5/.5 *.17, red 13.1 .4/.5 *.08', { boards: 'h', count: 4 }),
+    ['dungeon', { water: 'blu 2.8 .3/.5' }, { lay: 'earth', stones: ['water'] }],
+  ],
+  87: [
+    ['hearth', { stone: 'gry 12.4 2.2/1.6 *.53, lav 11.7 3.3/1.6 *.47', brick: 'snd 11.6 1.5/5 *.45, rbr 13.7 1.8/.2 *.33, pch 13.6 4.8/.7 *.13, mau 14.6 .2/.6 *.04, red 14.5 3.2/.3 *.04', back: 'org 10.8 2/1.6', fire: null }, { ringW: 8, finish: { spread: { back: null, fire: null } } }],
+    ['dungeon', { grey: 'lav 12.6 1.6/.2 *.71, gry 12.6 1.7/.2 *.19, blu 14.5 .6/.2 *.1' }, { lay: 'slab' }],
+    ['dungeon', { grey: 'lav 11.8 3.5/.9 *.75, gry 11 1.6/1.5 *.2, blu 14 .5/.7 *.05', dark: '=grey' }, { lay: 'blocks', rows: 6, widths: [20, 20] }],
+    ['wares', { wood: 'pch 10.3 1.2/3.1 *.58, snd 10.3 .7/5 *.29, rbr 10.3 .2/1.4 *.12', back: 'org 10.4 .2/1.3', green: 'tea 14.8 5/5 *.62, sag 11.2 4.9/.6 *.2, grs 13.5 5/.2 *.17', red: 'red 14.3 .8/.3', blue: 'blu 7.9 4.5/2.3' }, { rows: 2, goods: ['bottle', 'bottle', 'barrel'], colours: { bottle: ['green', 'green', 'red', 'blue'] } }],
+    TIMBER('pch 10.5 .9/1.5 *.86, snd 13 1.1/1.6 *.08, rbr 9.5 .2/2 *.06', { count: 2 }),
+    ['dungeon', { grey: 'lav 9.1 1.3/2 *.65, gry 9.2 .8/2 *.35', dark: '=grey' }, { lay: 'blocks', rows: 6, widths: [10, 16] }],
+    ['timber', { wood: 'org 8.8 .6/1.5', beam: 'snd 14.7 1.4/.2 *.56, pch 15 1.4/.2 *.44' }, { count: 1, posts: [[0.15, 5], [0.88, 5]] }],
+    ['wheel', { wood: 'snd 14.5 2.3/.3 *.62, pch 13.5 1.3/.8 *.33, red 13.7 .5/.2 *.05', back: 'org 14.6 .2/.5' }],
+    ['slats', { wood: 'snd 15 4.6/.2 *.86, rbr 13.3 .3/1 *.14', back: 'org 8.2 .2/2.7' }, { pitch: 12, width: 7, rise: -0.7, posts: [[0.05, 6], [0.95, 6]] }],
+  ],
+});
+
 /** A record's materials by part, each drawn in its shade rule's proportions; a rule `=part` ranks with that part as
  *  one, so a joint takes its stone's darkest shades. `more` names plain materials beside them. */
 function partMats(rules, more = []) {
   const made = {};
   const list = [];
   for (const [part, text] of Object.entries(rules)) {
+    // a part with no rule is the material of its name, as procRamps.js gives it (a fire keeps its own light)
+    if (text === null) {
+      list.push(part);
+      continue;
+    }
     const spec = text.startsWith('=') ? made[text.slice(1)] : shadeSpec(text);
     made[part] = spec;
     list.push([part, RAMPS.stone, spec.runs, spec.counts]);
@@ -227,7 +376,7 @@ const KINDS = {
     const edge = opts.frame ?? 0;
     const inner = { x0: edge, y0: edge || (opts.bands ?? 0), x1: ctx.width - edge, y1: ctx.height - (edge || (opts.bands ?? 0)) };
     const lay = { mats: stones, mat: stones[0], mortar: joint, seed, base: 0.5 };
-    if (opts.lay === 'cobbles') rubble(surf, { ...lay, cx: opts.cx ?? 5, cy: opts.cy ?? 3, dome: opts.dome ?? 0.8, gap: opts.gap ?? 1.4, toneVar: 0.15, mortarTone: 0.3, relief: 0.8, bevel: 2 }, inner);
+    if (opts.lay === 'cobbles') rubble(surf, { ...lay, cx: opts.cx ?? 5, cy: opts.cy ?? 3, dome: opts.dome ?? 0.8, gap: opts.gap ?? 1.4, toneVar: 0.15, mortarTone: opts.mortarTone ?? 0.3, relief: 0.8, bevel: 2 }, inner);
     else if (opts.lay === 'flags') rubble(surf, { ...lay, cx: opts.cx ?? 5, cy: opts.cy ?? 5, flat: true, gap: opts.gap ?? 1, bevel: 0.8, relief: 0.4, toneVar: 0.1 }, inner);
     else if (opts.lay === 'blocks') blocks(surf, { ...lay, rows: opts.rows ?? 2, widths: opts.widths ?? [16, 28], gap: opts.gap ?? 1, bevel: 1.2, toneVar: opts.toneVar ?? 0.15, relief: 0.8, bond: opts.bond, mortarTone: 0.2 }, inner);
     else if (opts.lay === 'slab') crag(surf, { mat: stones[0], seed, cells: 3, rows: 4, sharp: 6, amp: 0.3, cloud: 0.5, relief: 0.4, bump: 0.3, base: 0.5 }, inner);
@@ -248,6 +397,45 @@ const KINDS = {
     if (opts.bands) for (const y0 of [0, ctx.height - opts.bands]) timber(0, y0, ctx.width, y0 + opts.bands);
     for (const x of opts.posts ?? []) timber(x - 2.5, 0, x + 2.5, ctx.height);
   },
+  wares(surf, mats, ctx, opts) {
+    wares(surf, mats, { seed: ctx.seed, ...opts });
+  },
+  notice(surf, mats, ctx, opts) {
+    notice(surf, mats, { seed: ctx.seed, ...opts });
+  },
+  rings(surf, mats, ctx) {
+    endGrain(surf, mats, { seed: ctx.seed });
+  },
+  wheel(surf, mats, ctx) {
+    wheel(surf, mats, { seed: ctx.seed });
+  },
+  slats(surf, mats, ctx, opts) {
+    slats(surf, mats, { seed: ctx.seed, ...opts });
+  },
+  hearth(surf, mats, ctx, opts) {
+    hearth(surf, mats, { seed: ctx.seed, frame: ctx.frame, ...opts });
+  },
+  timber(surf, mats, ctx, opts) {
+    return timberWork(surf, mats, { seed: ctx.seed, ...opts });
+  },
+  grain(surf, mats, ctx, opts) {
+    figure(surf, { mat: mats.wood, seed: ctx.seed, ...opts });
+  },
+  joinery(surf, mats, ctx, opts) {
+    joinery(surf, mats, { seed: ctx.seed, ...opts });
+  },
+  bed(surf, mats, ctx, opts) {
+    bedding(surf, mats, { seed: ctx.seed, ...opts });
+  },
+  shield(surf, mats, ctx) {
+    roundShield(surf, mats, { seed: ctx.seed });
+  },
+  hay(surf, mats, ctx) {
+    straw(surf, { mat: mats.straw, seed: ctx.seed, strands: Math.round(ctx.width / 1.5), rows: 4, amp: 0.6, cloud: 0.4 });
+  },
+  bars(surf, mats, ctx, opts) {
+    ironBars(surf, mats, { seed: ctx.seed, ...opts });
+  },
   kilim(surf, mats, ctx) {
     courses(surf, { mat: mats.ground, seed: ctx.seed, rowH: 4, widths: [6, 9] });
     diamonds(surf, { fill: mats.fill, edge: mats.edge, centres: [ctx.height / 4, (ctx.height * 3) / 4], halfW: 48, halfH: 36, inner: 0.89, seed: ctx.seed });
@@ -260,13 +448,13 @@ function paintRecord(ctx, [kind, rules, opts = {}]) {
   const roof = ctx.archive % 100 === 69;
   const mats = partMats(roof ? { ...rules, snow: SNOW } : rules, ['black']);
   const surf = new Surface(ctx.width, ctx.height);
-  KINDS[kind](surf, mats, ctx, opts);
+  const glazed = KINDS[kind](surf, mats, ctx, opts) === true;
   if (roof) {
     let low = Infinity;
     for (const hgt of surf.height) low = Math.min(low, hgt);
     for (let i = 0; i < surf.height.length; i++) surf.height[i] += 0.05 - low;
   }
-  return { surf, mats, finish: { strength: 0.8, ...(opts.finish ?? {}) } };
+  return { surf, mats, finish: { strength: 0.8, ...(opts.finish ?? {}) }, window: glazed && ctx.uses.has('window') };
 }
 
 /** The archives that stand alone: their kind and material (the uses a record is named for choose within it). */
