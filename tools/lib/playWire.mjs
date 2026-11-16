@@ -104,8 +104,8 @@ export class WireChar {
   /** The character booted through its home, as a page boots it: the home's save is now this page's. */
   async boot() {
     const wire = this;
-    // the counter's terms ride the home's `rolled` frame; the page's session drops them (realmHome.js roll), the bot
-    // reads them off the wire, so its sales price at what the server pays
+    // the counter's terms ride the home's `rolled` frame; the bot reads them off the wire, so its sales price at what
+    // the server pays (newer sessions also return them from `roll`: realmHome.js rollAnswer)
     const HomeWS = class extends this.RelayWS {
       constructor(/** @type {any[]} */ ...args) {
         super(...args);

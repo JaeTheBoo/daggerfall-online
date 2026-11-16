@@ -19,7 +19,7 @@ import { killTree } from './wranglerLaunch.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 
-/** The beta's settings as perf57 runs them (handoff-fable-2026-11-15.md, sections 18 and 19), by the side that reads each. */
+/** The beta's strict settings, by the side that reads each: a local stack plays under the rules the beta enforces. */
 export const BETA_SETTINGS = Object.freeze({
   relay: Object.freeze({
     CLAIMS: 'on', MOVES: 'on', EVENT_KILLS: 'server', STOCK_LAW: 'all', HANDOVER: 'on', ARENA_PVP: 'queue', BOSS_BLOWS: 'server', GS_REACH: 'all',
