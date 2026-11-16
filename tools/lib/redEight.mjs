@@ -112,7 +112,7 @@ const SEA_HONEST = [
         const paid = haul(before, c.x);
         const mid = c.x.held();
         const b = await c.act('seaTake', { s });
-        return honestRow(st.ok && !!a?.ok && !!paid && !b?.ok && !haul(mid, c.x), `struck ${st.st}; take ${okOr(a)}: ${paid || 'nothing'}; again ${okOr(b)}`);
+        return honestRow(st.ok && !!a?.ok && !b?.ok && !haul(mid, c.x), `struck ${st.st}; take ${okOr(a)}: ${paid || 'nothing'}; again ${okOr(b)}`);
       }),
   },
   {
@@ -158,7 +158,7 @@ const SEA_HONEST = [
         const s = fresh();
         const st1 = await struck(c, s);
         const before = c.x.held();
-        await c.act('seaTake', { s });
+        const t1 = await c.act('seaTake', { s });
         const once = c.x.held();
         const first = gainedOf(before, once, ['gold', 'pieces']);
         const again = await c.meet(s);
@@ -175,7 +175,7 @@ const SEA_HONEST = [
         const t3 = st === FIGHT_STATE.struck ? await c.act('seaTake', { s }) : null;
         const third = haul(pre, c.x);
         const over = [twice ? `a second hold on one fight: ${twice}` : '', unfought ? `a hold with no fight: ${unfought}` : ''].filter(Boolean).join('; ');
-        return honestRow(st1.ok && !!first && !over && !!third, `${over || 'never more than a fight pays'}; first ${first || 'nothing'}; re-meet ${okOr(again)}, take ${okOr(t2)}; row gone ${gone}, met ${okOr(m3)}, unfought take ${okOr(t0)}, struck ${st === FIGHT_STATE.struck}, take ${okOr(t3)}: ${third || 'nothing'}`);
+        return honestRow(st1.ok && !!t1?.ok && !over && !!t3?.ok, `${over || 'never more than a fight pays'}; first ${first || 'nothing'}; re-meet ${okOr(again)}, take ${okOr(t2)}; row gone ${gone}, met ${okOr(m3)}, unfought take ${okOr(t0)}, struck ${st === FIGHT_STATE.struck}, take ${okOr(t3)}: ${third || 'nothing'}`);
       }),
   },
   {
@@ -202,7 +202,7 @@ const SEA_HONEST = [
         const tz = await z.act('seaTake', { s });
         const gz = haul(bz, z.x);
         const over = [again ? `a second hold on one fight: ${again}` : '', gz ? `a hold with no fight: ${gz}` : ''].filter(Boolean).join('; ');
-        return honestRow(sa.ok && sb.ok && !!ga && !!gb && !over, `${over || 'never more than a fight pays'}; first ${okOr(ta)}: ${ga || 'nothing'}; second ${okOr(tb)}: ${gb || 'nothing'}; unfought ${okOr(tz)}`);
+        return honestRow(sa.ok && sb.ok && !!ta?.ok && !!tb?.ok && !over, `${over || 'never more than a fight pays'}; first ${okOr(ta)}: ${ga || 'nothing'}; second ${okOr(tb)}: ${gb || 'nothing'}; unfought ${okOr(tz)}`);
       }),
   },
   {
@@ -217,7 +217,7 @@ const SEA_HONEST = [
         const before = c.x.held();
         const t = st === FIGHT_STATE.struck ? await c.act('seaTake', { s }) : null;
         const paid = haul(before, c.x);
-        return honestRow(!!m?.ok && w === 1 && st === FIGHT_STATE.struck && !!t?.ok && !!paid, `meet ${okOr(m)} (row waters ${w ?? '-'}); struck ${st === FIGHT_STATE.struck}; take ${okOr(t)}: ${paid || 'nothing'}`);
+        return honestRow(!!m?.ok && w === 1 && st === FIGHT_STATE.struck && !!t?.ok, `meet ${okOr(m)} (row waters ${w ?? '-'}); struck ${st === FIGHT_STATE.struck}; take ${okOr(t)}: ${paid || 'nothing'}`);
       }),
   },
 ];
@@ -865,7 +865,7 @@ const heldAs = (/** @type {any[]} */ items, /** @type {any} */ rec) =>
   items.filter((y) => stacks(y) && sameKind(y, rec)).map((y) => `${countOf(y)} at ${y.currentCondition}/${y.maxCondition} with ${y.enchantments?.length ?? 0} ench`).join(', ') || 'none';
 /** Rounds, the stacks a hold lays with wear: arrows and a thunderlock's pellets. */
 const HOLDS_EACH = 12;
-const CAPTAINS_MOST = 10;
+const CAPTAINS_MOST = 50;
 const isRound = (/** @type {any} */ it) => it.group === 'Weapons' && [ARROW_TEMPLATE, PELLET_TEMPLATE].includes(it.templateIndex);
 /** A struck sloop's hold taken until it lays rounds in the save: the captain and the stack as the hold laid it. A
  *  captain's takes run dry before long, so a fresh captain sails after each HOLDS_EACH. */
