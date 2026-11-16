@@ -1,10 +1,10 @@
-# DFO - Dungeons 2.0
+# Daggerfall Online - Dungeons 2.0
 
 ## Technical Design and Development Specification
 
 **Project:** Daggerfall Online
 **Status:** Built in part. Section 0 says what stands, what changed from this design, and what is deferred. The owner decisions are in section 18, each taken as recommended.
-**References read:** DFO `main` at `f5abdeca`; Daggerfall Unity `master` at `3d85a283`; the freeware ARENA2 (`tools/fetch-data.sh`).
+**References read:** Daggerfall Online `main` at `f5abdeca`; Daggerfall Unity `master` at `3d85a283`; the freeware ARENA2 (`tools/fetch-data.sh`).
 **Label:** DUN2 (the label code, tests and pages use for this work).
 
 ---
@@ -73,7 +73,7 @@ and wider than recommended: every dungeon is forged, the main story's too, with 
 
 # 1. Executive summary
 
-DFO's dungeons work. They are Daggerfall Unity's (DFU's) dungeon assembly, ported with exact data, with many good layers on top: Delve's legibility tools, Delve II's encounters, the enhanced AI's navmesh, lighting, instances, online rooms and sizes.
+Daggerfall Online's dungeons work. They are Daggerfall Unity's (DFU's) dungeon assembly, ported with exact data, with many good layers on top: Delve's legibility tools, Delve II's encounters, the enhanced AI's navmesh, lighting, instances, online rooms and sizes.
 
 The problem is structure, not features:
 
@@ -186,7 +186,7 @@ The cited sheet is in Appendix C. The parts that shape this design:
 - **Duplicate LoadIDs.** The LoadID is the block's file position plus the object's offset, so a block laid twice gives the same IDs twice. DFU keeps the first and drops the second's state.
 - **Smaller dungeons** (`MapsFile.cs:1360-1450`) re-lay from the location's own blocks, seeded by MapId, and a quest freezes the setting.
 
-## 2.4 How DFO builds them today
+## 2.4 How Daggerfall Online builds them today
 
 Everything is entered through `src/scenes/worldModes.js`. `tryEnterDungeon` hands off to `dungeonTransition`, which:
 
@@ -332,7 +332,7 @@ DUN2 also adds invariants of its own, the "improve" half:
 
 ## Goals
 
-1. A dungeon engine DFO owns: its own plan format, compiler, runtime modules and generator, with DFU kept as the cited reference and the readers exact.
+1. A dungeon engine Daggerfall Online owns: its own plan format, compiler, runtime modules and generator, with DFU kept as the cited reference and the readers exact.
 2. Zero regressions. Every Daggerfall dungeon builds field-identical outputs until a named, flagged change says otherwise.
 3. Shrink the host. `buildDungeonContext` moves out group by group, and its ceiling comes down with each move.
 4. Make the build testable in Node and in CI without ARENA2, wherever the logic allows.

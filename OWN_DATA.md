@@ -1,4 +1,4 @@
-# DFO - Own Data
+# Daggerfall Online - Own Data
 
 ## Leaving ARENA2: the plan
 
