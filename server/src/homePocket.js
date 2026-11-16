@@ -13,6 +13,7 @@ import { theftJudged, pickpocketHeld } from './homeTheft.js';
 import { judgedCredit } from './homeSkills.js';
 import { lawCrimeAt } from './homeLaw.js';
 import { seatFor } from './homeSeats.js';
+import { metricsGold } from './homeMetrics.js';
 
 /** The marks a held character's pockets keep; past it the oldest is let go, so memory stays bounded. */
 export const POCKET_MARKS_MAX = 4096;
@@ -56,6 +57,7 @@ export function pocketAsked(home, ws, m, { rolls = homeDice } = {}) {
     const r = pocketRolled(pickpocketHeld(home._sheetOf(h)), level, m.lv ?? null, rolls);
     const paid = r.g > 0 && Number.isSafeInteger(o.pc + r.g) && o.pc + r.g <= GOLD_CHANGE_MOST;
     if (paid) o.pc += r.g;
+    if (paid) metricsGold(home, 'in', 'pocket', r.g);
     home._tellOne(ws, { t: 'pocketed', q, ok: true, got: r.ok, g: paid ? r.g : 0 });
     if (credited) home._tell({ t: 'own', ...credited });
     if (paid) home._tell({ t: 'own', ...home._change(o, { c: r.g }) });

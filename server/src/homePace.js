@@ -73,3 +73,6 @@ export async function askPlace(env, room) {
 }
 /** For the tests: no place kept. */
 export const _placesForgotten = () => placed.clear();
+/** The pixel the relay already holds for place room `room`, null where it places none, undefined where never asked:
+ *  read without an ask (homeMetrics.js). @param {string} room @returns {[number, number] | null | undefined} */
+export const placeKnown = (room) => placed.get(room);

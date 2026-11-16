@@ -1900,6 +1900,63 @@ Eltheric Ocean is the page's word, so under `on` its gold is paid nothing.
 | `spoils: <id> <mode> <pool> lost: N pieces to the post, N new` | The home sent a floor's leftovers. |
 | `spoils: <id> <mode> <pool> lost refused: <why>` | A floor's send with a piece the roll does not hold, or not its receipt's. |
 
+## The staff's measure
+
+The homes tell the account service what they did, once a minute, for the staff's page (`src/net/metricsLaw.js`
+holds the shapes; `server/src/homeMetrics.js` is the homes' part). Every home of one relay process shares one tally
+in memory. A home adds to it where it already pays gold or raises a flag, so the measure costs a sum where a thing
+happens and nothing between. It is off unless the relay's `STAFF_METRICS` is `on`; a value that is no mode is logged
+once and reads as off. The relay's `METRICS` is its own point log and is never this switch.
+
+**The send.** There is no timer. The first turn of any home's queue in a new minute closes the last one: its
+counters and events go to the vault's door (`VAULT_METRICS_PATH`, `vaultAsk`) as batches whose `src` is `home`,
+at most `METRIC_EVENTS_MAX` events each, the counters in the first. The send is not awaited. A batch that fails is
+sent once more at the next close under the same id, then dropped and counted under `events.dropped`, as is one
+whose minute is older than the service takes. A process in which no home does anything sends nothing, so the last
+minute before a quiet spell waits for the next turn. Each process sends its own batches for a minute: the service
+adds their rows.
+
+**The counters.** Each key is one sum a minute, but `homes`.
+
+| Key | What it counts |
+| --- | --- |
+| `gold.in.<kind>` | Coin a home paid a purse: a gain's claim by its kind, the game server's `loot` and `tribute`, an act by its name where it paid, `raised` (a toll given back), `estate`, `pocket`, and `over` where the home only watches a purse past its count. |
+| `gold.out.<kind>` | Coin a home took: `buy` (a shelf's price), `spend` (what the page said it paid out), `offer` (gold put down for another), `death` (the toll), `sentence`, and an act by its name where it cost. |
+| `acts.ok`, `acts.refused` | Each answer a home told a page with a yes or a no. |
+| `acts.sentence` | A sentence a home passed in absence. |
+| `deaths` | A death the game server called. |
+| `cheat.<flag>` | A flag raised where the home holds the rules. |
+| `watch.<flag>` | A flag whose name starts `log-` (the whole name) or `watch-` (the name after it). |
+| `move.<step>` | A room's count of steps and a home's landings: `fast`, `jump`, `told`, `back`, `warp`, `anchor`, `stone`. |
+| `homes` | A gauge: the characters this process holds when the minute closes. |
+| `events.dropped` | Events past the minute's room, and the events of a batch that could not be sent. |
+
+An act's gold is its coin and paper together, under the act's name in lower case (`gold.out.train`,
+`gold.in.withdraw`). A process tallies at most `METRIC_ROWS_MAX - 16` keys a minute: a kind past them goes under
+its family's `other` (`gold.in.other`), so a name a page makes up never grows a batch.
+
+**The flags.** A home's flags are read before and after each turn of its queue (`metricsAround`, wired in
+`_serial`), and each count that rose is told. So every rule that raises a flag is measured with no word of its
+own. The home's record is read before the turn, so a home woken by its frame tells that frame's flags too. A flag
+raised in the turn that checks a character out is not told.
+
+**The events.** A risen flag is one event: `cheat` or `watch` as its counter, and `move` for `back`, `warp`,
+`anchor` and `stone` (a step too fast and a jump are counted alone). Its `w` is the flag's name, `c` the character,
+`a` the account, `r` the room the frame named or the character's newest seat, and `n` how far the count rose. A
+death is an event (`death`, its detail the toll), and so is a sentence passed in absence (`watch`, `sentence`). A
+frame refused for an ordinary reason raises no flag, so it is a refused act and no event. Events that are no cheat
+stop at half of `METRIC_EVENTS_A_MINUTE`, so a busy minute keeps room for the cheats.
+
+**The detail.** `d` says what the turn was about, cut to `METRIC_DETAIL_MAX`: a gain's claims as kind, sum asked,
+sum paid and the rule that spoke (`cs`); a pack's words as its log line says them (`spoke`, `these`); a purse's
+gold past the count (`over`); a room's metres over and top speed (`o`, `v`); a warp's two pixels and its distance
+(`from`, `to`, `px`); and the answer the page was told (`t`, `why`). A room key the law's rooms do not take is cut
+to the part they do, and the whole key goes in the detail (`room`).
+
+**The pixel.** An event's `x`,`y` is the room's map pixel where the relay already keeps it (`placeKnown`,
+`server/src/homePace.js`), else the pixel the leap book says the character stands in. A place room never asked is
+asked of the judge then, once a minute a room, for the next event. No event waits for a place.
+
 ## The modes
 
 The relay setting `ownMode` (`src/net/relayCfg.js`) sets each group's mode (`ownModesOf`). `page` or `measure` sets
@@ -2071,6 +2128,8 @@ alone, and a stack carries no id, so its mark is the page's word.
   `infra/beta/beta-stack.sh` mints the key into both env files and never prints it.
 - The relay's `stockLaw` (`STOCK_LAW`): the stock's law past what the stock proves, `takes`, `sales`, `buys`,
   `wagers`, `sea` and `prizes`, or `all`. Unset, none holds (A place's stock).
+- The relay's `STAFF_METRICS`: `on` has the homes tell the account service their measure each minute (The staff's
+  measure). Unset or `off`, a home tallies nothing and sends nothing.
 
 ## Code and tests
 
@@ -2248,6 +2307,10 @@ alone, and a stack carries no id, so its mark is the page's word.
 - `test/systems/realmHome.test.js` - among the page's home tests: the join refused `home` and the boot through the
   home, a tab's save refused `home` and the boot again, the page-hide checkpoint ahead of the `bye`, and a device's
   copy played, forgotten or set aside, and one from before a service move never played.
+- `server/src/homeMetrics.js` - the homes' part of the staff's measure: the process's tally, the minute's send and
+  its second try, a turn's flags told, and the gold a home pays and takes. `test/server/homemetrics.test.js` - a
+  forged claim counted and told, gold under its keys, steps and a warp, the room's pixel, a failed send, a crowded
+  minute, an ordinary refusal, and the switch off.
 
 ## Departures
 
