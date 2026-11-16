@@ -83,7 +83,7 @@ test('AUDIT NAVAL-REFIT the flag\'s cloth: a flag that will not paint is remembe
 
 test('AUDIT NAVAL-REFIT a classic record read for its picture, the one door the paint shop and the cabin share: the player\'s own art in its palette, index 0 clear - none for no archive, a mod\'s own, a record past the file\'s count (the paint shop\'s copy read it), or an empty one (mutants: each guard)', async () => {
   const bitmap = { width: 2, height: 1, data: new Uint8Array([0, 5]) };
-  const file = { recordCount: 2, getDFBitmap: (r) => (r === 1 ? { width: 0 } : bitmap) };
+  const file = { recordCount: 2, getDFBitmap: (r) => (r === 1 ? { width: 0, height: 0, data: new Uint8Array(0) } : bitmap) };   // record 1 empty, as a TEXTURE file's empty record reads
   const palette = { getRed: (i) => i * 10, getGreen: (i) => i * 8, getBlue: (i) => i * 6 };
   const of = (t, record, archive = 50) => classicPictureOf(async () => t, palette, archive, record);
   const pic = await of(file, 0);
