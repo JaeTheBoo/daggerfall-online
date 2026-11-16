@@ -1,6 +1,6 @@
 // The Building Forge on ARENA2: its table is the freeware's measure, and no building is a copy of its classic model -
-// past the corners of its box, of its doors and of its plan (each wing's rectangles at its heights, each roof's slopes),
-// which are the measure, they share under a fifth of a building's points.
+// past the corners of its box, of its doors and of its plan (its grid and its roofs' outlines at its heights, each roof's
+// slopes, each pane of glass), which are the measure, they share under a fifth of a building's points.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -38,9 +38,17 @@ test('the Building Forge on ARENA2: the table measured again is the table; past 
         ),
       ),
       ...roofPiecesOf(b).flatMap((piece) => slopesOf(piece).flatMap((slope) => slope.top.map(key))),
+      ...(b.panes ?? []).flatMap(([side, plane, from, low, to, high]) =>
+        [from, to].flatMap((along) => [low, high].map((y) => key(side < 2 ? [plane, y, along] : [along, y, plane])))),
     ]);
+    // The plan's grid, and its roofs' outlines, at the plan's heights: where its masses' walls meet, measured.
+    const cm = (v) => Math.round(Math.fround(v) * 100);
+    const lines = (from, step, count, roofAxis) => new Set([...Array.from({ length: count + 1 }, (_, k) => cm(from + k * step)), ...(b.roofPlan ?? []).flatMap((piece) => piece.outline.filter((_, k) => k % 2 === roofAxis).map(cm))]);
+    const [linesX, linesZ] = [lines(b.min[0], stepX, b.grid[0], 0), lines(b.min[2], stepZ, b.grid[1], 1)];
+    const heights = new Set([b.min[1], ...b.plan.flatMap((wing) => [wing.low, wing.eaves, ...wing.rects.map((rect) => rect[4])])].filter((y) => y !== undefined).map(cm));
+    const onPlan = (p) => { const [x, y, z] = p.split(',').map(Number); return linesX.has(x) && linesZ.has(z) && heights.has(y); };
     const classic = points(dfMeshToModel(arch.getMesh(arch.getRecordIndex(id)), () => ({ width: 1, height: 1 })));
-    const own = [...points(buildingModel(id))].filter((p) => !known.has(p));
+    const own = [...points(buildingModel(id))].filter((p) => !known.has(p) && !onPlan(p));
     const shared = own.filter((p) => classic.has(p)).length;
     assert.ok(shared <= own.length * 0.2, `${id}: ${shared} of ${own.length} points the classic's`);
   }

@@ -161,7 +161,7 @@ test('a building\'s way in is clear: nothing of it stands within two metres befo
   }
 });
 
-test('windows: a building with glass wears it on its walls, a storey apart, never over a door; one without wears none', () => {
+test('windows: a building with glass wears it on its walls where the classic\'s panes stood, never over a door; one without wears none', () => {
   let walls = 0;
   for (const id of ids) {
     const m = models.get(id), b = BUILDING_TABLE[id];

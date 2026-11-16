@@ -42,12 +42,12 @@
   {
     "name": "BUILD-windows-over-doors",
     "file": "src/world/buildings/buildingForge.js",
-    "old": "      if (doors.some((door) => near(door, corners))) continue;",
-    "new": "",
+    "old": "      if (run.fixed < planeLow || run.fixed > planeHigh || doorHigh < low || doorLow > high) continue;",
+    "new": "      continue;",
     "tests": [
       "test/world/buildings/buildings.test.js"
     ],
-    "why": "a window laid over a door"
+    "why": "a pane of glass laid over a door"
   },
   {
     "name": "BUILD-terrace-pitched",
@@ -78,5 +78,15 @@
       "test/world/buildings/buildings.test.js"
     ],
     "why": "the floor a door opens onto cut away"
+  },
+  {
+    "name": "BUILD-roofs-unbuilt",
+    "file": "src/world/buildings/buildingForge.js",
+    "old": "  for (const piece of pieces) buildRoofPiece(parts, piece, under);",
+    "new": "",
+    "tests": [
+      "test/world/buildings/buildings.test.js"
+    ],
+    "why": "a measured roof never laid: the masses it tops stand open to the sky"
   }
 ]

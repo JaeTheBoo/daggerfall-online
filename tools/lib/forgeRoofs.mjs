@@ -6,7 +6,7 @@
 
 /** A face looks up when its normal's rise passes this; a slope is one short of LEVEL. */
 const UP = 0.3;
-const LEVEL = 0.985;
+const LEVEL = 0.9995;
 /** Two faces are one plane within these: slope and height at the origin (m). */
 const SAME_SLOPE = 0.02;
 const SAME_HEIGHT = 0.03;

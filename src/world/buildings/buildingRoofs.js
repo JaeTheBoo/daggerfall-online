@@ -96,13 +96,13 @@ export const topOf = (/** @type {RoofPiece} */ piece, x, z) =>
   Math.min(...piece.planes.map((plane) => heightOf(plane, x, z)));
 
 /** The roof a wall whose own top is `top` rises to at a point in plan: the highest piece over it standing no more than
- *  ROOF_REACH_M under that top, its soffit's height there; null where none is. */
-export function roofOver(/** @type {RoofPiece[]} */ pieces, x, z, top) {
+ *  ROOF_REACH_M under that top and no higher than `ceiling`, its soffit's height there; null where none is. */
+export function roofOver(/** @type {RoofPiece[]} */ pieces, x, z, top, ceiling = Infinity) {
   let best = null;
   for (const piece of pieces) {
     if (!within(piece, x, z)) continue;
     const y = topOf(piece, x, z);
-    if (y < top - ROOF_REACH_M) continue;
+    if (y < top - ROOF_REACH_M || y > ceiling) continue;
     if (best === null || y - piece.thick > best) best = y - piece.thick;
   }
   return best;
