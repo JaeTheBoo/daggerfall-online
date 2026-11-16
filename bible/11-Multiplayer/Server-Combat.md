@@ -2559,8 +2559,15 @@ a fight in the cell (`serpent:<fight>`). It is asked as body `s` and rolled on t
 (`SERPENT_STAND_IN` in `bossBlows.js`): the Dreugh's look, a hide no armour turns, nothing dodging. The answer to a
 fighter's `in` says `bb`. The page then sends each blow alone, at once, with its kind (`h`), a shaft's miss too and a
 spell named, in place of its gathered word. The serpent's law (`serpentHandReaches`, `applySerpentHit`) judges the
-pose before the ask and lands the answer on the hand's purse. A ship's guns stay the page's: a gun is the ship's,
-never the character's record, and the game server holds no ship.
+pose before the ask and lands the answer on the hand's purse.
+
+A ship's balls go the same way under `server`, as kind `Gun` (`game-server/src/bossGuns.js`). The page names each
+ball as the sea's law names a volley (`src/scenes/naval/seaFightHeld.js` named): the record's ship, her side, the
+load, the volley and the captain's stars. It sends them one word a zone, each word up to eight volleys (`gn`, `gp`).
+The game server rolls each ball by the sea fight's law (`seaShot` in `src/systems/naval/seaFight.js`): a ship the
+record holds, no more balls a volley than her guns there, a new volley no sooner than her reload at the men aboard,
+the harm her bore's on a hull, weighed by her refit and the stars held to their bounds. The ship's purse then clips
+it. A gathered sum with no volley named lands nothing, and a ship the record lacks makes the room ask the home again.
 
 ### An Elite Breach's bodies
 

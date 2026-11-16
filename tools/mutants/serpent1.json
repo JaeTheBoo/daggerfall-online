@@ -213,8 +213,8 @@
   {
     "name": "SERPENT1-host-every-ball-a-word",
     "file": "src/scenes/serpentHost.js",
-    "old": "    if (pending.size && t - pendingAt >= HIT_GATHER_MS) {",
-    "new": "    if (pending.size) {",
+    "old": "    if ((pending.size || volleys.size) && t - pendingAt >= HIT_GATHER_MS) {",
+    "new": "    if (pending.size || volleys.size) {",
     "tests": [
       "test/systems/serpent1_client.test.js"
     ]

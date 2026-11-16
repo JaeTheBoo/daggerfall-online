@@ -45,6 +45,7 @@ import { EG_BOSS_KEYS, egBossLook, egBossName } from '../../src/net/eliteGates/e
 import { ENEMY_BASICS, registerEnemyRows } from '../../src/characters/enemy/enemyBasics.js';
 import { realRoundsOf, conjuredRoundsOf } from './shots.js';
 import { siegeStrike, siegeCast } from './siegeBlows.js';
+import { gunsOn } from './bossGuns.js';
 import { calculateCastCost } from '../../src/systems/spellcost.js';
 import { DURABILITY_LOSS_ON_USE } from '../../src/systems/enchantments.js';
 import { poolAccrued, poolTaken, VIT_PVE } from './seatVitals.js';
@@ -390,6 +391,8 @@ function rollOn(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} 
   const at = blow.at;
   const key = bodyKeyOf(blow.t);
   const struck = { n: 0 };
+  // a ship's balls are her record's, never the character's hand: the stand-in and the body's share are not read
+  if (blow.r === BOSS_KINDS.Gun) return blow.t.k === 's' ? gunsOn(sheet, blow, clocks, rolls) : { d: 0, why: 'a ship\'s balls on a body that is no sea serpent' };
   if (blow.r === BOSS_KINDS.Melee) {
     // a piece its record's pack does not hold may be one drawn since the save: asked again of its home, never rolled
     const hand = handOfBlow(blow);
