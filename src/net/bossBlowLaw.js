@@ -28,8 +28,15 @@ export const BOSS_SAVES_MAX = 8;
 /** The most one blow may land, as the gate's wire bounds a page's number. */
 export const BOSS_DMG_MAX = 100_000;
 
-/** A blow's kind, as the gate's brain names them (net/gate/gateBrain.js HIT_KINDS). */
-export const BOSS_KINDS = Object.freeze({ Melee: 0, Shaft: 1, Spell: 2 });
+/** A blow's kind, as the gate's brain names them (net/gate/gateBrain.js HIT_KINDS); `Gun` a ship's balls on the sea
+ *  serpent, named as the sea's law names a volley (systems/naval/seaFight.js seaShot). */
+export const BOSS_KINDS = Object.freeze({ Melee: 0, Shaft: 1, Spell: 2, Gun: 3 });
+/** The most volleys one gun blow names, the most balls a volley, and the bounds of its sides, loads and stars. */
+export const BOSS_GUN_VOLLEYS_MAX = 8;
+export const BOSS_GUN_BALLS_MAX = 64;
+const GUN_SIDES = 4;
+const GUN_LOADS = 8;
+const GUN_STAR_MAX = 100;
 
 /**
  * The bodies a blow can be rolled against, by the stand-in the page rolls it on (world/gate/gateBoss.js). The court:
@@ -98,8 +105,8 @@ function readBossItem(it) {
  * What a blow of kind `r` says of itself beside its number, as the gate's wire and the game server read it alike. A
  * swing: its way `sw`, the off hand of a pair `oh` 1, a technique `tc` with its press `tu`, the piece it struck with
  * (readBossHand). A spell: its name in the book `sp`, an item's cast `it`, or `rd` 1, a round of the lasting harm
- * its earlier casts laid on that body; one at most. A shaft names its bow's technique `tc` and press `tu` alone.
- * Answers the terms read, `{}` for none, or null for a malformed one.
+ * its earlier casts laid on that body; one at most. A shaft names its bow's technique `tc` and press `tu` alone. A
+ * gun names its volleys and stars (readBossGuns). Answers the terms read, `{}` for none, or null for a malformed one.
  * @param {any} m @param {number} r
  */
 export function readBossTerms(m, r) {
@@ -127,10 +134,26 @@ function readBossHand(m) {
   return m.hu != null ? { hw: [w[0], w[1]], hu: m.hu } : { hw: [w[0], w[1]] };
 }
 
+/**
+ * A gun blow's balls: `gn` each volley as `[ship, side, load, volley, balls]` (the record's ship by its number, the
+ * side's place in the sea's sides, the load's in its shot order), `gp` the page's harm, grape, chain and heated stars.
+ * Null when malformed. @param {any} m @returns {any}
+ */
+function readBossGuns(m) {
+  const gn = m.gn, gp = m.gp;
+  if (!Array.isArray(gn) || gn.length < 1 || gn.length > BOSS_GUN_VOLLEYS_MAX || !Array.isArray(gp) || gp.length !== 4) return null;
+  const volley = (/** @type {any} */ g) => Array.isArray(g) && g.length === 5 && intIn(g[0], 0, Number.MAX_SAFE_INTEGER) && intIn(g[1], 0, GUN_SIDES - 1) && intIn(g[2], 0, GUN_LOADS - 1) && intIn(g[3], 0, 0xffffffff) && intIn(g[4], 1, BOSS_GUN_BALLS_MAX);
+  if (!gn.every(volley) || !gp.every((x) => typeof x === 'number' && Number.isFinite(x) && Math.abs(x) <= GUN_STAR_MAX)) return null;
+  return { gn: gn.map((g) => [...g]), gp: [...gp] };
+}
+
 /** readBossTerms' terms beside the hand. @param {any} m @param {number} r */
 function readTerms(m, r) {
   const swing = m.sw != null || m.oh != null || m.tc != null || m.tu != null;
   const spell = [m.sp, m.it, m.rd].filter((x) => x != null).length;
+  const gun = m.gn != null || m.gp != null;
+  if (r === BOSS_KINDS.Gun) return swing || spell ? null : readBossGuns(m);
+  if (gun) return null;
   if (r === BOSS_KINDS.Spell) {
     if (swing || spell > 1) return null;
     if (!spell) return {};
@@ -172,7 +195,7 @@ export function bodyShareOf(hp, max) {
  */
 function readBlow(b) {
   if (!b || typeof b !== 'object' || !intIn(b.q, 0, 0x7fffffff) || typeof b.s !== 'string' || !SUB_RE.test(b.s)) return null;
-  if (typeof b.ci !== 'string' || !REALM_CHARACTER_RE.test(b.ci) || !intIn(b.r, 0, 2) || !intIn(b.at, 0, Number.MAX_SAFE_INTEGER)) return null;
+  if (typeof b.ci !== 'string' || !REALM_CHARACTER_RE.test(b.ci) || !intIn(b.r, 0, BOSS_KINDS.Gun) || !intIn(b.at, 0, Number.MAX_SAFE_INTEGER)) return null;
   const t = readBossBody(b.t);
   if (!t || (b.bk != null && b.bk !== 1)) return null;
   if (b.hs != null && !(typeof b.hs === 'number' && Number.isFinite(b.hs) && b.hs >= 0 && b.hs < 1)) return null;

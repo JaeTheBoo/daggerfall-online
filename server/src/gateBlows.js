@@ -68,7 +68,7 @@ export function gateReaches(f, m, at, now) {
 export function blowTermsOf(m) {
   /** @type {any} */
   const out = {};
-  for (const k of ['sw', 'oh', 'tc', 'tu', 'hw', 'hu', 'hb', 'sp', 'it', 'rd']) if (m[k] != null) out[k] = m[k];
+  for (const k of ['sw', 'oh', 'tc', 'tu', 'hw', 'hu', 'hb', 'sp', 'it', 'rd', 'gn', 'gp']) if (m[k] != null) out[k] = m[k];
   return out;
 }
 

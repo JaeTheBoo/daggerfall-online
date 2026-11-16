@@ -138,6 +138,20 @@ export function createSeaFightsOf(deps) {
       return true;
     },
     /**
+     * A ball of mine `e` named as `ball` names a volley's for the judge: my ship's number, her side, the load, the
+     * volley and the captain's stars. The sea serpent's guns go so. Null for one it cannot name. @param {any} e
+     */
+    named(e) {
+      const blast = e?.type === 'blast';
+      const d = blast ? 3 : FIGHT_SIDES.indexOf(e?.side);
+      const u = deps.uidOf(e?.shooter);
+      if (d < 0 || !Number.isSafeInteger(u) || u < 0) return null;
+      const stats = deps.stats() ?? null;
+      const l = blast ? 0 : Math.max(0, SHOT_ORDER.indexOf(loadOf(e.gun, e.shot ?? null) ?? 'round'));
+      const harm = blast ? 1 : statScale(stats, 'harm') * captainsDue().guns;
+      return { u, d, l, v: (blast ? Number(e.id) : Number(e.volley)) >>> 0, p: [harm, Number(stats?.grape) || 0, Number(stats?.chain) || 0, Number(stats?.heated) || 0] };
+    },
+    /**
      * Her hold's lots as they are drawn, taken: where the server holds the fleet none here, and the home's act rolls
      * them into the pack once, said; else `local`, the page's own roll. A fishing boat's catch draws no lot.
      * @param {any} entry @param {(key: string, tier: number) => any[]} local

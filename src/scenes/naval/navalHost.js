@@ -1046,7 +1046,7 @@ export function createNavalHost(deps) {
       if (!isMine(e.shooter)) return;
       const hurt = { hull: gun.hull * (e.weight ?? 1) * (0.85 + 0.3 * random()), sail: 0, crew: 0 };   // GALLEON-WEIGHT: her battery's weight of metal
       if (e.type !== 'blast') gunsRefit(hurt, e.shooter);
-      deps.serpent?.struck?.(seg, hurt.hull);
+      deps.serpent?.struck?.(seg, hurt.hull, fights.named(e));   // named for the game server's roll where it rolls my guns
       return;
     }
     // SHIP-PVP: a ball of MINE on a stranger captain's ship in the open sea - its harm as it would strike a sea ship, my Guns
