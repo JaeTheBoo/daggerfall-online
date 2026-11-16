@@ -33,7 +33,9 @@ paint them. Their palette is the textures' own (`procPalette.js`).
   each climate, and the archives that stand alone. Each record names a kind, its parts' shade rules (the words the
   ground's classes use, so each part is drawn in its original's proportions) and the kind's options: a door's rails,
   braces, straps and grille; a dungeon floor's lay, frame and moss. `recipes/procThingParts.js` holds the parts the
-  kinds paint with. A roof stands wholly above its eaves, so its winter turn is white all over.
+  kinds paint with, and `recipes/procEmblems.js` the small pictures drawn from shapes: goods on shelves, a notice,
+  a shop sign's ware, a banner's beast, an organ's keys and pipes. A roof stands wholly above its eaves, so its winter
+  turn is white all over.
 
 ## In the game
 

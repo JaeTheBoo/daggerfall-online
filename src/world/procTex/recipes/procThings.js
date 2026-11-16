@@ -1,14 +1,13 @@
 // @ts-check
 // Everything else the forged world wears: the solid colours, the roofs and the doors of every climate, the dungeons'
-// three sets, and the archives that stand alone - tapestries, signs, hedges, ships, gravestones, furniture, the
-// special places' walls. Each is painted by its kind (a few words an archive) and, where an archive holds many kinds,
-// by the use the forges name its record for (a wall, a door, a floor, a cloth, a prop).
+// three sets, and the archives that stand alone - banners, signs, shelves, foliage, ships, gravestones, furniture, the
+// keeps' walls. Each record names what its original shows: a kind, its parts' shade rules (procRamps.js shadeSpec, so
+// each part is drawn in the original's proportions) and the kind's options.
 import { Surface, box, ellipse } from '../procSurface.js';
 import { RAMPS, materials, shadeSpec } from '../procRamps.js';
-import { hash01, stream, fbm, wrap, speckle } from '../procNoise.js';
-import { straw, barrelTiles, shingles, mottle, blocks, rubble, planks, grass, cracks, drips, fleck, crag, grime, plates, ivy } from '../procMaterials.js';
-import { door, windowAt, frame, band, shelves, runes, strap, arch } from '../procFeatures.js';
-import { paintSurfaceKind } from './procRooms.js';
+import { hash01, fbm, wrap, speckle } from '../procNoise.js';
+import { straw, mottle, blocks, rubble, drips, fleck, crag, plates, ivy } from '../procMaterials.js';
+import { windowAt, frame, arch } from '../procFeatures.js';
 import { PALETTE_RGB } from '../procPalette.js';
 import { tabs, tufts, courses, diamonds, doorLeaf, cladDoor, ironDoor, figure, joinery, bedding, roundShield, ironBars, timberWork, endGrain, wheel, slats, hearth, foliage, barrelSide, gravestone, gore, tracery } from './procThingParts.js';
 import { wares, notice, banner, MOTIFS } from './procEmblems.js';
@@ -278,15 +277,15 @@ Object.assign(RECORDS, {
     ['wares', { wood: 'snd 10.7 1.3/5 *.6, pch 13.8 1.1/.5 *.4', back: 'org 13.6 .9/.2', grey: 'lav 12.6 .3/.7 *.69, gry 13.6 5/.2 *.31', green: 'sag 14.6 5/.2 *.48, tea 12.3 5/2.2 *.29, grs 9.5 1.3/5 *.22', red: 'red 14.6 2.9/.2 *.54, mau 7.3 3.6/4 *.46' }, { rows: 5, goods: ['herbs', 'bottle', 'jar', 'bottle', 'herbs'], colours: { herbs: ['green'], ...VESSELS } }],
     ['wares', { wood: 'snd 15 4.1/.2 *.81, rbr 13.7 .2/.6 *.1, pch 13.1 .4/.9 *.09', back: 'org 9.5 .2/1.5', grey: 'gry 13.7 3.3/.6 *.57, lav 10.5 2.7/5 *.43', gold: 'ylw 14.4 .2/1.3' }, { rows: 2, goods: ['blade', 'helm', 'blade', 'helm', 'blade'], colours: { blade: ['grey'], helm: ['grey', 'grey', 'gold'] } }],
     ['wares', { ...BOOKSHELF, wood: 'snd 11.1 1.8/5 *.48, pch 13.5 .4/.5 *.45, rbr 13 .6/5 *.07', back: 'org 13.8 2.4/.2', red: 'red 10.9 3.4/1.8 *.78, mau 10.4 .3/2 *.22' }, { rows: 4, goods: ['book', 'book', 'book', 'skull', 'bottle', 'jar'], colours: { book: SPINES, skull: ['grey'], ...VESSELS } }],
-    ['wares', { wood: 'snd 10.3 2/5 *.82, pch 14.6 1.2/.2 *.12, rbr 13.8 .3/3.7 *.06', back: 'org 9.4 .2/2.2', grey: 'gry 14.5 2.8/.2 *.69, lav 8.9 1.5/5 *.31', green: 'sag 9 1.4/2.2' }, { rows: 3, goods: ['hat', 'sack', 'hat', 'sack'], colours: { hat: ['wood', 'green', 'grey'] } }],
+    ['wares', { wood: 'snd 10.3 2/5 *.82, pch 14.6 1.2/.2 *.12, rbr 13.8 .3/3.7 *.06', back: 'org 9.4 .2/2.2', grey: 'gry 14.5 2.8/.2 *.69, lav 8.9 1.5/5 *.31', green: 'sag 9 1.4/2.2' }, { rows: 3, goods: [['hat', 'sack', 'hat'], ['helm', 'hat', 'scroll'], ['sack', 'scroll', 'sack']], colours: { hat: ['wood', 'green', 'grey'], scroll: ['green', 'wood'], helm: ['grey'] } }],
   ],
   72: [
-    ['wares', { wood: 'snd 13 5/5 *.79, pch 14.7 2.9/.2 *.15, rbr 13.6 .2/1.1 *.06', back: 'org 9.5 .2/2.1', green: 'tea 15 5/.2 *.61, sag 11.6 5/.3 *.39' }, { rows: 2, goods: ['bottle', 'jar', 'sack', 'sack'], colours: { bottle: ['green'], jar: ['wood', 'green'] } }],
-    ['wares', { wood: 'snd 12 2.6/5 *.66, pch 14.4 1.4/.4 *.27, rbr 13.7 .3/.8 *.06', back: 'org 9.4 .2/3.9', grey: 'gry 14.6 3.3/.2 *.7, lav 15 .7/.2 *.3', green: 'tea 14 5/5 *.72, grs 12.1 5/5 *.28', red: 'red 14.6 1.1/.2' }, { rows: 2, goods: ['bottle', 'barrel', 'tool', 'bottle', 'tool'], colours: { bottle: ['green', 'red', 'grey'] } }],
+    ['wares', { wood: 'snd 13 5/5 *.79, pch 14.7 2.9/.2 *.15, rbr 13.6 .2/1.1 *.06', back: 'org 9.5 .2/2.1', green: 'tea 15 5/.2 *.61, sag 11.6 5/.3 *.39' }, { rows: 2, goods: [['bottle', 'jar', 'bottle', 'jar'], ['sack']], colours: { bottle: ['green'], jar: ['wood', 'green'] } }],
+    ['wares', { wood: 'snd 12 2.6/5 *.66, pch 14.4 1.4/.4 *.27, rbr 13.7 .3/.8 *.06', back: 'org 9.4 .2/3.9', grey: 'gry 14.6 3.3/.2 *.7, lav 15 .7/.2 *.3', green: 'tea 14 5/5 *.72, grs 12.1 5/5 *.28', red: 'red 14.6 1.1/.2' }, { rows: 2, goods: [['bottle', 'bottle', 'barrel'], ['tool', 'bottle', 'tool']], colours: { bottle: ['green', 'red', 'grey'] } }],
     ['wares', { ...BOOKSHELF, wood: 'snd 11.1 2.3/5 *.52, pch 13.6 .6/.5 *.44, rbr 12.4 .2/3.1 *.05', back: 'org 13.7 1.1/.2', grey: 'gry 11.9 4.2/2.1 *.65, lav 13.7 4.1/.2 *.35', green: 'tea 13.6 5/2 *.54, sag 14.4 4.9/.2 *.3, grs 11.4 .2/2.8 *.16', red: 'red 11.2 3.1/2.2 *.62, mau 10.7 1.3/2.5 *.38', gold: 'ylw 15 3.8/.2' }, { rows: 4, goods: ['bottle', 'jar', 'skull', 'book', 'bottle'], colours: { book: SPINES, skull: ['grey'], ...VESSELS } }],
     ['dungeon', { grey: 'gry 12.6 .9/.2', dark: '=grey', wood: 'snd 12.3 2/.2 *.9, pch 13.3 .3/.7 *.1' }, { lay: 'blocks', rows: 6, widths: [24, 30], frame: 7, toneVar: 0.05 }],
   ],
-  81: [BOOKS, BOOKS, BOOKS, BOOKS],
+  81: [BOOKS, BOOKS, BOOKS, BOOKS, BOOKS, BOOKS],
   85: [
     ['dungeon', { water: 'blu 8.5 1.2/1.4' }, { lay: 'earth', stones: ['water'] }],
     ['dungeon', { warm: 'snd 11.6 5/.9 *.77, pch 8.3 3.1/4 *.23', dark: '=warm' }, { lay: 'cobbles', stones: ['warm'], cx: 8, cy: 8, gap: 1.6, mortarTone: 0.9 }],
@@ -701,53 +700,6 @@ function paintRecord(ctx, [kind, rules, opts = {}]) {
   return { surf, mats, finish: { strength: 0.8, ...(opts.finish ?? {}) }, window: glazed && ctx.uses.has('window') };
 }
 
-/** The archives that stand alone: their kind and material (the uses a record is named for choose within it). */
-const LONE = {
-  6: ['building', 'sandstone'],
-  33: ['leaves', 'leafDark'],
-  46: ['stone', 'sandstone'],
-  50: ['ship', 'wood'],
-  56: ['building', 'stoneDark'],
-  57: ['cloth', 'clothRed'],
-  67: ['boards', 'wood'],
-  71: ['shelves', 'wood'],
-  72: ['shelves', 'woodDark'],
-  73: ['grave', 'stone'],
-  81: ['books', 'woodDark'],
-  85: ['stone', 'stone'],
-  86: ['stone', 'stoneDark'],
-  87: ['hearth', 'stone'],
-  88: ['boards', 'woodPale'],
-  89: ['leaves', 'leaf'],
-  90: ['furniture', 'wood'],
-  92: ['furniture', 'woodDark'],
-  93: ['iron', 'iron'],
-  121: ['arch', 'stone'],
-  131: ['building', 'stone'],
-  132: ['building', 'stoneBlue'],
-  133: ['building', 'stoneDark'],
-  146: ['arch', 'stone'],
-  149: ['building', 'stoneDark'],
-  151: ['building', 'wood'],
-  154: ['building', 'stoneGreen'],
-  156: ['building', 'stoneDark'],
-  167: ['arch', 'sandstone'],
-  171: ['boards', 'wood'],
-  172: ['boards', 'woodGrey'],
-  321: ['arch', 'stone'],
-  331: ['building', 'stoneDark'],
-  333: ['sign', 'wood'],
-  349: ['building', 'stoneBlue'],
-  351: ['building', 'stone'],
-};
-
-/** The materials every thing may ask for. */
-const NAMES = ['black', 'mortar', 'iron', 'rust', 'glassDark', 'glassBlue', 'gold', 'bronze', 'stone', 'stoneDark', 'wood', 'woodDark', 'woodPale', 'snow', 'fire', 'clothRed', 'clothBlue', 'clothGreen', 'clothYellow', 'parchment', 'leafDark', 'leaf'];
-const kitMats = (...more) => {
-  const list = [...new Set([...NAMES, ...more])];
-  return materials([...list, ...more.map((n) => `${n}:dim`)]);
-};
-
 /** A solid colour: archive 0's record is that palette index, archive 1's the index past 128. */
 function paintSolid(ctx) {
   const index = (ctx.archive === 1 ? 128 : 0) + ctx.record;
@@ -761,111 +713,11 @@ function paintSolid(ctx) {
   return { picture: { width: ctx.width, height: ctx.height, data } };
 }
 
-/** A roof of `kind` in `mat`. */
-function paintRoof(surf, mats, kind, mat, seed) {
-  if (kind === 'straw') straw(surf, { mat: mats[mat], seed, strands: 28, rows: 3, course: 21, seam: 0.25 });
-  else if (kind === 'tiles') barrelTiles(surf, { mat: mats[mat], gapMat: mats.black, rows: 4, cols: 5, base: 0.55, relief: 6, lobe: 0.3, seed });
-  else if (kind === 'shingles') straw(surf, { mat: mats[mat], seed, strands: 14, rows: 6, course: 16, seam: 0.7, amp: 0.6 });
-  else if (kind === 'slate') shingles(surf, { mat: mats[mat], rows: 5, perRow: 5, round: 0.2, relief: 2, base: 0.5, shadow: 0.6, amp: 0.12, seed });
-  else {
-    mottle(surf, { mat: mats[mat], base: 0.5, amp: 0.25, cells: 4, fine: 0.15, seed });
-    grass(surf, { mat: mats[mat], seed: seed + 1, density: 2.5, noBase: true, lean: [-0.3, 0.3], dark: 0.25, light: 0.15 });
-  }
-}
-
-/** A wall of a special place or a lone archive's: stone or boards, a door or a window where its use says. Answers
- *  whether it painted a window. */
-function paintBuilding(surf, mats, mat, ctx) {
-  const { width, height, seed, uses } = ctx;
-  const wooden = mat.startsWith('wood');
-  if (wooden) planks(surf, { mat: mats[mat], dir: 'h', count: Math.max(3, Math.round(height / 11)), seed, gapMat: mats[`${mat}:dim`], gapTone: 0.3, base: 0.55, knots: 1, grain: 0.06, amp: 0.2, joints: 'few', crown: 0.4 });
-  else blocks(surf, { mat: mats[mat], mortar: mats.mortar, rows: Math.max(2, Math.round(height / 16)), widths: [20, 32], gap: 1, bevel: 1.5, seed, base: 0.48, toneVar: 0.2, amp: 0.4, relief: 0.9, mortarTone: 0.3 });
-  const doorway = uses.has('door') && height >= 96 && !uses.has('wall');
-  if (doorway) door(surf, 6, 8, width - 6, height, { kind: 'strapped', mat: mats.woodDark, metal: mats.iron, boards: 4, seed });
-  const glazed = !doorway && glazeWhereNamed(surf, mats, ctx);
-  grime(surf, { k: 0.05, blot: 0.3, seed });
-  return glazed;
-}
-
-/** A leaded window in a wall the forges name a window, tall enough to hold one. Answers whether it painted one. */
-function glazeWhereNamed(surf, mats, ctx) {
-  const { width, height, seed, uses } = ctx;
-  if (!uses.has('window') || height < 96) return false;
-  windowAt(surf, 14, 36, width - 14, 80, { kind: 'lattice', pitch: 11, frame: mats.iron, glass: mats.glassDark, glassTone: 0.03, lead: mats.iron, leadTone: 0.6, frameW: 2, seed });
-  return true;
-}
-
-/** Cloth: a woven ground with a border and a motif, a tapestry's or a bed's. */
-function paintCloth(surf, mats, mat, seed) {
-  const rng = stream(seed);
-  const accent = [mats.gold, mats.clothYellow, mats.clothBlue, mats.clothGreen][Math.floor(rng.next() * 4)];
-  surf.each((x, y, i) => {
-    const weave = ((Math.floor(x) + Math.floor(y)) & 1) * 0.05 + (hash01(seed, x, y) - 0.5) * 0.08;
-    surf.mat[i] = mats[mat];
-    surf.tone[i] = 0.5 + weave + (fbm(seed + 1, x, y, surf.w, surf.h, { cells: 3 }) - 0.5) * 0.2;
-    surf.height[i] = weave * 4;
-  });
-  const edge = Math.max(2, Math.round(Math.min(surf.w, surf.h) / 10));
-  surf.each((x, y, i) => {
-    const inEdge = x < edge || y < edge || x >= surf.w - edge || y >= surf.h - edge;
-    const midX = surf.w / 2,
-      midY = surf.h / 2;
-    const motif = Math.abs(Math.abs(x + 0.5 - midX) + Math.abs(y + 0.5 - midY) - Math.min(surf.w, surf.h) * 0.25) < 1.5;
-    if (inEdge || motif) {
-      surf.mat[i] = accent;
-      surf.tone[i] = 0.55 + hash01(seed + 2, x, y) * 0.15;
-    }
-  });
-}
-
 /** Paint a thing: `{ surf, mats, finish }` or `{ picture }` (a solid colour), or null for an archive it does not know. */
 export function paintThing(ctx) {
-  const { archive, record, width, height, seed, uses } = ctx;
+  const { archive, record } = ctx;
   if (archive === 0 || archive === 1) return paintSolid(ctx);
   const recipe = RECORDS[archive]?.[record];
   if (recipe) return paintRecord(ctx, recipe);
-  const lone = LONE[archive];
-  if (!lone) return null;
-  const [kind, mat] = lone;
-  const mats = kitMats(mat, 'woodGrey', 'stoneBlue', 'stoneGreen', 'sandstone');
-  const surf = new Surface(width, height);
-  let glazed = false;
-  // a record named for a floor, a ceiling or a roof is painted as one, whatever its archive
-  if (uses.has('floor') && !uses.has('wall')) paintSurfaceKind(surf, mats, mat.startsWith('wood') ? 'planks' : 'blocks', mat, seed);
-  else if (uses.has('ceiling') && !uses.has('wall')) paintSurfaceKind(surf, mats, 'panel', mat.startsWith('wood') ? mat : 'woodDark', seed);
-  else if (uses.has('roof') && !uses.has('wall')) paintRoof(surf, mats, 'shingles', 'woodDark', seed);
-  else if (uses.has('cloth') || kind === 'cloth') paintCloth(surf, mats, kind === 'cloth' ? [mat, 'clothBlue', 'clothGreen'][record % 3] : 'clothRed', seed);
-  else if (kind === 'leaves') {
-    mottle(surf, { mat: mats[mat], base: 0.45, amp: 0.3, cells: 8, fine: 0.2, texel: 0.25, bump: 1.5, seed });
-    crag(surf, { mat: mats[mat], seed, cells: 6, rows: 6, sharp: 4, amp: 0.4, cloud: 0.2, relief: 1.5, mask: (x, y) => hash01(seed, x, y) < 0.5 });
-  } else if (kind === 'boards' || kind === 'ship' || kind === 'furniture') {
-    planks(surf, { mat: mats[mat], dir: width >= height ? 'h' : 'v', count: Math.max(2, Math.round(Math.max(width, height) / 12)), seed, gapMat: mats[`${mat}:dim`], gapTone: 0.25, base: 0.55, knots: 1, grain: 0.1, amp: 0.25, joints: 'few', crown: 0.3, edge: 0.5 });
-    glazed = glazeWhereNamed(surf, mats, ctx);
-  } else if (kind === 'shelves' || kind === 'books') {
-    planks(surf, { mat: mats[mat], dir: 'v', count: 3, seed, gapMat: mats.black, base: 0.45, grain: 0.1, amp: 0.2, joints: false });
-    shelves(surf, 4, 4, width - 4, height - 4, { rows: Math.max(1, Math.round(height / 24)), back: mats.black, wood: mats[mat], goods: kind === 'books' ? ['books', 'books', 'books'] : ['jar', 'books', 'bottle', 'sack'], spines: [mats.clothRed, mats.clothBlue, mats.clothGreen, mats.parchment], vessels: [mats.clothRed, mats.glassBlue, mats.gold] });
-  } else if (kind === 'grave') {
-    blocks(surf, { mat: mats[mat], mortar: mats.mortar, rows: 1, widths: [64, 64], gap: 0, bevel: 2, seed, base: 0.5, toneVar: 0.1, amp: 0.4, relief: 1 });
-    runes(surf, Math.round(width * 0.2), Math.round(height * 0.3), Math.round(width * 0.8), Math.round(height * 0.45), { mat: mats[mat], seed });
-    cracks(surf, { count: 2, seed });
-  } else if (kind === 'sign') {
-    planks(surf, { mat: mats[mat], dir: 'h', count: 2, seed, gapMat: mats.black, base: 0.55, grain: 0.1, amp: 0.25, joints: false });
-    frame(surf, 2, { mat: mats.woodDark, base: 0.4 });
-    const rng = stream(seed);
-    const paint = [mats.gold, mats.clothRed, mats.clothBlue, mats.parchment][Math.floor(rng.next() * 4)];
-    runes(surf, Math.round(width * 0.25), Math.round(height * 0.3), Math.round(width * 0.75), Math.round(height * 0.7), { mat: paint, seed });
-  } else if (kind === 'hearth') {
-    blocks(surf, { mat: mats[mat], mortar: mats.mortar, rows: Math.max(2, Math.round(height / 10)), widths: [12, 18], gap: 1, bevel: 1, seed, base: 0.5, toneVar: 0.18, relief: 0.8 });
-    if (ctx.frames > 1) surf.each((x, y, i) => {
-      if (y > height * 0.35 && Math.abs(x - width / 2) < width * 0.3) {
-        surf.mat[i] = mats.fire;
-        surf.tone[i] = 0.4 + hash01(seed + ctx.frame, x, y) * 0.6;
-      }
-    });
-  } else if (kind === 'iron') {
-    mottle(surf, { mat: mats.iron, base: 0.45, amp: 0.2, cells: 5, fine: 0.1, seed });
-    for (const y of [Math.round(height * 0.25), Math.round(height * 0.75)]) strap(surf, 0, width, y, { mat: mats.iron, h: 3 });
-  } else if (kind === 'arch' || kind === 'building') glazed = paintBuilding(surf, mats, mat, ctx);
-  else blocks(surf, { mat: mats[mat], mortar: mats.mortar, rows: Math.max(2, Math.round(height / 16)), widths: [18, 28], gap: 1, bevel: 1.2, seed, base: 0.5, toneVar: 0.18, relief: 0.8 });
-  return { surf, mats, finish: { strength: 0.75 }, window: glazed };
+  return null;
 }
