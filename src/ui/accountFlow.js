@@ -382,14 +382,29 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
     return false;
   }
 
+  /** Another page signed this device in as someone else: the card is not that account's to act for. It forgets the
+   *  account it showed and reads the one signed in now. */
+  function elsewhere() {
+    self.account = null;
+    self.busy = false;
+    void self.start();
+    return null;
+  }
+
   /** Every call goes through here so `auth` is handled in exactly one
    *  place. A second place is a second chance to forget. */
   async function ask(fn) {
-    const asked = secret();
+    const was = storedSession(storage);
+    // the card acts only for the account it shows, never one another page signed in since
+    if (self.account?.id && was?.id && was.id !== self.account.id) return elsewhere();
+    const asked = was?.secret ?? null;
     let r = await fn();
     // refused for a secret this device has since replaced (a registration in another window gives its session a
-    // new one): nobody is signed out, and the call is asked once more under the secret held now
-    if (!r.ok && r.error === 'auth' && sessionMoved(storage, asked)) r = await fn();
+    // new one): nobody is signed out, and the call is asked once more under the secret held now, for the same account
+    if (!r.ok && r.error === 'auth' && sessionMoved(storage, asked)) {
+      if (storedSession(storage)?.id !== was?.id) return elsewhere();
+      r = await fn();
+    }
     if (!r.ok && r.error === 'auth') {
       signedOut(accountRefusalText('auth'));
       return null;

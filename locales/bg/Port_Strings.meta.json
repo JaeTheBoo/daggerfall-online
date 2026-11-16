@@ -409,9 +409,19 @@
   "tr": "0b8de97d00bf",
   "by": "claude-in-session"
  },
+ "account.discord.closed": {
+  "en": "844d7cd3bf16",
+  "tr": "0ecfd010683b",
+  "by": "claude-in-session"
+ },
  "account.discord.label": {
   "en": "bccc14ee7da1",
   "tr": "bccc14ee7da1",
+  "by": "claude-in-session"
+ },
+ "account.discord.launcher": {
+  "en": "e10b780bcb02",
+  "tr": "8971e83e07e6",
   "by": "claude-in-session"
  },
  "account.discord.link": {

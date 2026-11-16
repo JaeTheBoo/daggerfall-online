@@ -59,6 +59,10 @@ const button = (label, onClick) => {
 /** @param {number} seconds */
 const when = (seconds) => (seconds ? new Date(seconds * 1000).toLocaleString() : 'never');
 
+/** Moves on every route: a page whose answers come back after the person moved on draws nothing, so a slow server's
+ *  page never stands under another server's address, and its Save never reaches the wrong server. */
+let routeNo = 0;
+
 /** @param {Array<Node | string>} children */
 function show(children) {
   root.replaceChildren(...children);
@@ -84,6 +88,13 @@ function bar() {
   ]);
 }
 
+/** Sign in with Discord: the press marks this tab as the one the ticket comes back to. */
+function signInDoor() {
+  const door = linkPlaque('Sign in with Discord', api.signInUrl(pageAddress()), true);
+  door.addEventListener('click', () => api.beginSignIn());
+  return door;
+}
+
 /** @param {string} [error] */
 function signInPage(error = '') {
   const words = error
@@ -93,7 +104,7 @@ function signInPage(error = '') {
     windowOf('DFO Bot', [
       para('Manage the DFO Online bot for your Discord server.'),
       ...(words ? [element('p', { class: 'warn', role: 'alert' }, [words])] : []),
-      linkPlaque('Sign in with Discord', api.signInUrl(pageAddress()), true),
+      signInDoor(),
       element('p', { class: 'small' }, ['The bot asks Discord who you are, and nothing else.']),
     ]),
   ]);
@@ -112,7 +123,9 @@ function failPage(answer) {
 
 async function loadMe() {
   if (me) return true;
+  const at = routeNo;
   const answer = await api.call('GET', '/v1/panel/me');
+  if (at !== routeNo) return false;
   if (!answer.ok) {
     if (answer.status === 401) signInPage();
     else failPage(answer);
@@ -176,7 +189,9 @@ async function gatewayAct(action) {
 
 /** @param {string} guildId */
 async function overviewPage(guildId) {
+  const at = routeNo;
   const answer = await api.call('GET', `/v1/panel/g/${guildId}`);
+  if (at !== routeNo) return;
   if (!answer.ok) return failPage(answer);
   const view = answer.body;
   const groups = [...new Set(BOT_MODULES.map((mod) => mod.group))];
@@ -246,10 +261,12 @@ const composerTools = (guildId, moduleId) => ({
 async function modulePage(guildId, moduleId) {
   const mod = moduleOf(moduleId);
   if (!mod) return failPage({ status: 404, body: { message: 'There is no such module.' } });
+  const at = routeNo;
   const [overview, answer] = await Promise.all([
     api.call('GET', `/v1/panel/g/${guildId}`),
     api.call('GET', `/v1/panel/g/${guildId}/m/${moduleId}`),
   ]);
+  if (at !== routeNo) return;
   if (!overview.ok) return failPage(overview);
   if (!answer.ok) return failPage(answer);
   const saved = answer.body;
@@ -336,7 +353,9 @@ async function modulePage(guildId, moduleId) {
 
 /** A server's uploaded pictures. @param {string} guildId */
 async function picturesPage(guildId) {
+  const at = routeNo;
   const answer = await api.call('GET', `/v1/panel/g/${guildId}`);
+  if (at !== routeNo) return;
   if (!answer.ok) return failPage(answer);
   const canEdit = atLeast(answer.body.level, 'manager');
   show([bar(), windowOf('Pictures', [picturesSection(api, guildId, canEdit), linkPlaque('Back', `#g=${guildId}`)])]);
@@ -344,7 +363,9 @@ async function picturesPage(guildId) {
 
 /** @param {string} guildId */
 async function auditPage(guildId, before = 0) {
+  const at = routeNo;
   const answer = await api.call('GET', `/v1/panel/g/${guildId}/audit${before ? `?before=${before}` : ''}`);
+  if (at !== routeNo) return;
   if (!answer.ok) return failPage(answer);
   const entries = /** @type {any[]} */ (answer.body.entries);
   const rows = entries.map((entry) =>
@@ -383,8 +404,10 @@ async function leaderboardPage(guildId) {
   let offset = 0;
   const more = button('More', () => load());
   const title = element('h2', {}, ['Leaderboard']);
+  const at = routeNo;
   async function load() {
     const answer = await api.call('GET', `/v1/public/levels/${guildId}?offset=${offset}`);
+    if (at !== routeNo) return;
     if (!answer.ok) {
       note.textContent = answer.body?.message ?? 'This leaderboard is not public.';
       more.hidden = true;
@@ -426,12 +449,14 @@ async function leaderboardPage(guildId) {
 }
 
 async function route() {
+  const mine = ++routeNo;
   // the sign-in comes back in the fragment, which never reaches a server: read as a query of its own
   const fragment = location.hash.slice(1);
   const ticket = pageParam('ticket', fragment);
   if (ticket) {
     window.history.replaceState(null, '', location.pathname);
     const done = await api.exchange(ticket);
+    if (mine !== routeNo) return;
     if (!done.ok) return signInPage('ticket');
     return route();
   }
@@ -443,8 +468,10 @@ async function route() {
     return signInPage(error);
   }
   if (!api.signedIn()) return signInPage();
-  if (!(await loadMe())) return;
   const guildId = pageParam('g', fragment) ?? '';
+  // the servers' list is read afresh each time it is shown: a role given or taken since changes it
+  if (!/^\d{5,25}$/.test(guildId)) me = null;
+  if (!(await loadMe()) || mine !== routeNo) return;
   if (!/^\d{5,25}$/.test(guildId)) return serversPage();
   const moduleId = pageParam('m', fragment);
   if (moduleId) return modulePage(guildId, moduleId);
@@ -460,6 +487,7 @@ async function route() {
 export function startPanel(at = document.getElementById('app')) {
   if (!at) return;
   api = createPanelApi({ local: ['localhost', '127.0.0.1'].includes(location.hostname) });
+  void api.finishSignOut();
   root = at;
   window.addEventListener('hashchange', (event) => {
     // leaving a page with changes not saved asks first; staying puts the address back without a reload

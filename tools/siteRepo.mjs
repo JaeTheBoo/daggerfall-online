@@ -49,8 +49,9 @@ export function plainCode(code) {
   return transformSync(tight, { format: 'esm', charset: 'utf8' }).code.replace(/\/\* @__PURE__ \*\/ /g, '');
 }
 
+// only what git holds: a file not added yet (a draft, a note, a key) is never published by accident
 const tracked = (/** @type {string} */ root, /** @type {string[]} */ paths) =>
-  execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '--', ...paths], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+  execFileSync('git', ['ls-files', '--cached', '--', ...paths], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
 
 /** Every file under `dir` of `root`, by its path from `root`; none where the folder is not there. */
 function filesUnder(root, dir) {
@@ -61,10 +62,33 @@ function filesUnder(root, dir) {
     .sort();
 }
 
+/** A path that stays where it says: no `..` takes it out of `src/`. @param {string} file */
+const inPlace = (file) => !file.split('/').includes('..');
 /** Whether a path of the tree is one of the game's parts: under `src/`, and neither the site's own nor a picture. */
-export const isGamePart = (/** @type {string} */ file) => /^src\/(?!site\/|assets\/)[\w./-]+\.js$/.test(file);
+export const isGamePart = (/** @type {string} */ file) => /^src\/(?!site\/|assets\/)[\w./-]+\.js$/.test(file) && inPlace(file);
 /** Whether a path of the tree is one of the game's sheets: under `src/`, outside the site's own folder. */
-export const isGameSheet = (/** @type {string} */ file) => /^src\/(?!site\/|assets\/)[\w./-]+\.css$/.test(file);
+export const isGameSheet = (/** @type {string} */ file) => /^src\/(?!site\/|assets\/)[\w./-]+\.css$/.test(file) && inPlace(file);
+
+/**
+ * The game's parts a public tree may carry: the bot's and the panel's, the wire's laws, the map, and the few helpers
+ * the site reads. A page that reaches past them stops the tool, so nothing else of the game is published by an import.
+ */
+export const SITE_REPO_GAME_ROOTS = Object.freeze([
+  'src/bot/',
+  'src/panel/',
+  'src/net/',
+  'src/world/',
+  'src/ui/menu/menuGlyphs.js',
+  'src/systems/appStorage.js',
+  'src/systems/localeCatalog.js',
+  'src/systems/pageQuery.js',
+  'src/systems/textManager.js',
+]);
+/** Never carried, whatever reaches it: the loot gate's numbers are not published (LOOT-GATE). */
+const NEVER_CARRIED = Object.freeze(['src/systems/loot/']);
+/** Whether a public tree may carry this part of the game. @param {string} file */
+export const mayCarry = (file) =>
+  inPlace(file) && !NEVER_CARRIED.some((root) => file.startsWith(root)) && SITE_REPO_GAME_ROOTS.some((root) => (root.endsWith('/') ? file.startsWith(root) : file === root));
 
 /**
  * The game's sheets a tree's pages link (the bot's panel's), each whole under the line that says where it came from.
@@ -77,7 +101,9 @@ export function siteRepoGameSheets(siteRoot, root = ROOT) {
     const page = join(siteRoot, entry.name, 'index.html');
     if (!entry.isDirectory() || !existsSync(page)) continue;
     for (const [, href] of readFileSync(page, 'utf8').matchAll(/<link rel="stylesheet" href="\.\.\/([^"]+\.css)"/g)) {
-      if (isGameSheet(href)) sheets.set(href, GAME_SHEET_HEAD + readFileSync(join(root, href), 'utf8'));
+      if (!href.startsWith('src/') || href.startsWith('src/site/')) continue;
+      if (!isGameSheet(href) || !mayCarry(href)) throw new Error(`site repo: ${entry.name}/index.html links ${href}, which is not a sheet of the game the site may carry`);
+      sheets.set(href, GAME_SHEET_HEAD + readFileSync(join(root, href), 'utf8'));
     }
   }
   return new Map([...sheets].sort(([one], [two]) => (one < two ? -1 : 1)));
@@ -134,6 +160,7 @@ export async function siteRepoGameParts(siteRoot, root = ROOT) {
       if (inSite.startsWith('..') || isGamePart(inSite)) throw new Error(`site repo: the site reaches ${inGame}, which is neither its own nor a part of the game it may carry`);
       continue;
     }
+    if (!mayCarry(inGame)) throw new Error(`site repo: the site reaches ${inGame}, which is not among the parts it may carry (SITE_REPO_GAME_ROOTS)`);
     parts.set(inGame, GAME_PART_HEAD + plainCode(chunk.code));
   }
   return new Map([...parts].sort(([one], [two]) => (one < two ? -1 : 1)));

@@ -60,8 +60,10 @@ function storedSession(storage) {
 }
 
 /** The service the game talks to: its own override exactly as the game reads it (net/accountClient.js serviceBase), or
- *  the default. */
-function serviceOf(storage) {
+ *  the default. A packaged app takes no override (`override` false): the launcher sends a password there.
+ *  @param {any} storage @param {boolean} [override] */
+function serviceOf(storage, override = true) {
+  if (!override) return DEFAULT_ACCOUNT_SERVICE;
   try {
     const set = storage.getItem(SERVICE_KEY);
     return typeof set === 'string' && /^https:\/\/\S+$/.test(set) ? set : DEFAULT_ACCOUNT_SERVICE;
@@ -71,19 +73,22 @@ function serviceOf(storage) {
 }
 
 /**
- * The launcher's account, as a small machine the shell drives and the page draws.
+ * The launcher's account, as a small machine the shell drives and the page draws. `override` lets the game's service
+ * override in Prefs be used (a development copy); a packaged app passes false.
  * @param {{ storage: { getItem: Function, setItem: Function, removeItem: Function },
  *   fetchFn: (url: string, init: any) => Promise<any>, openExternal: (url: string) => any,
- *   onChange?: () => void, sleep?: (ms: number) => Promise<void> }} deps
+ *   onChange?: () => void, sleep?: (ms: number) => Promise<void>, override?: boolean }} deps
  */
-function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () => {}, sleep }) {
+function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () => {}, sleep, override = true }) {
   const pause = sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   /** `out`, `checking` or `in`; `busy` while a press is out; the Discord row as the account read says it; `guest`
    *  while the PC holds a guest's session, which a sign-in would leave behind. */
-  const state = { status: 'out', busy: false, name: '', discord: null, error: '', note: '', linkOpened: false, guest: false };
+  const state = { status: 'out', busy: false, id: '', name: '', discord: null, error: '', note: '', linkOpened: false, guest: false };
   let guestWarned = false;
-  /** Moves on every sign-in and sign-out: a read that began before one is not let to undo it. */
+  /** Moves on every sign-in and sign-out: a read or a sign-in that began before one is not let to undo it. */
   let epoch = 0;
+  /** Set once the game is launched: the session is the game's from then, and nothing here writes it again. */
+  let released = false;
   const changed = () => {
     try {
       onChange();
@@ -99,7 +104,7 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
     if (secret) headers.authorization = `Bearer ${secret}`;
     let res;
     try {
-      res = await fetchFn(`${serviceOf(storage)}${path}`, {
+      res = await fetchFn(`${serviceOf(storage, override)}${path}`, {
         method: body ? 'POST' : 'GET',
         headers,
         body: body ? JSON.stringify(body) : undefined,
@@ -128,6 +133,7 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
   }
 
   const forget = () => {
+    if (released) return;
     try {
       storage.removeItem(SESSION_KEY);
     } catch {
@@ -135,7 +141,7 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
     }
   };
   const signedOut = (error = '', note = '') => {
-    Object.assign(state, { status: 'out', name: '', discord: null, error, note, linkOpened: false });
+    Object.assign(state, { status: 'out', id: '', name: '', discord: null, error, note, linkOpened: false });
   };
 
   /** Read the account the stored session names. No session is signed out; a refused one is forgotten. */
@@ -148,6 +154,8 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
       changed();
       return;
     }
+    // another account's session (the game signed in as someone else): its own name, never the last one's
+    if (state.id !== String(session.id ?? '')) Object.assign(state, { id: String(session.id ?? ''), name: '', discord: null, linkOpened: false });
     if (state.status !== 'in') state.status = 'checking';
     state.name ||= String(session.name ?? '');
     changed();
@@ -169,6 +177,10 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
     } else if (read.error === 'auth') {
       forget();
       signedOut('', WORDS.auth);
+    } else if (session.kind !== 'linked') {
+      // The service did not answer, and the session is a guest's: the launcher signs in whole accounts alone.
+      signedOut('', wordsOf(read.error));
+      state.guest = true;
     } else {
       // The service did not answer: the game holds the session still, so the launcher says who it is for.
       state.status = 'in';
@@ -188,12 +200,14 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
       guestWarned = true;
       state.error = WORDS.guest;
     }
-    if (state.error) return changed();
-    epoch++;
+    if (state.error || released) return changed();
+    const mine = ++epoch;
     state.busy = true;
     changed();
     try {
       const answer = await inLine('/v1/auth/login', { handle: name, password: secret, label: DEVICE_LABEL });
+      // the game was launched, or the account changed, while the service answered: its session stays as it is
+      if (mine !== epoch || released) return;
       if (!answer.ok) {
         state.error = wordsOf(answer.error);
         return;
@@ -207,6 +221,7 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
       state.guest = false;
       guestWarned = false;
       state.status = 'in';
+      state.id = String(id ?? '');
       state.name = String(shown ?? name);
       await check();
     } catch {
@@ -217,21 +232,28 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
     }
   }
 
-  /** Sign this device out: the service is told, and the session goes whatever it answers. */
+  /** Sign this device out: the session goes first, whatever the service answers, so a game launched meanwhile starts
+   *  signed out as asked; then the service is told. */
   async function signOut() {
-    if (state.busy) return;
+    if (state.busy || released) return;
     const session = storedSession(storage);
     epoch++;
+    forget();
     state.busy = true;
     changed();
     try {
       if (session) await call('/v1/auth/logout', { all: false }, session.secret);
     } finally {
-      forget();
       state.busy = false;
       signedOut('', 'Signed out.');
       changed();
     }
+  }
+
+  /** The game is launched: from now its session is the game's, and nothing still on its way here writes it. */
+  function release() {
+    released = true;
+    epoch++;
   }
 
   /** Start Discord's sign-in for this account, once its password is proved, and open it in the player's browser.
@@ -281,13 +303,13 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
       error: state.error,
       note: state.note || (state.status === 'out' && state.guest ? GUEST_NOTE : ''),
       discord: discord
-        ? { linked: !!discord.linked, name: discord.linked ? String(discord.name ?? '') : '', canLink: !!discord.canLink && !!discord.signIn }
+        ? { linked: !!discord.linked, name: discord.linked ? String(discord.name ?? '') : '', canLink: !!discord.canLink && !!discord.signIn, site: discord.site !== false }
         : null,
       linkOpened: state.linkOpened,
     };
   }
 
-  return { check, signIn, signOut, linkDiscord, view };
+  return { check, signIn, signOut, linkDiscord, release, view };
 }
 
 module.exports = { ACCOUNT_LINKS, ACCOUNT_PAGE, DEFAULT_ACCOUNT_SERVICE, DEVICE_LABEL, SERVICE_KEY, SESSION_KEY, WORDS, createLauncherAccount, serviceOf, storedSession };

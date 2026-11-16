@@ -181,6 +181,10 @@ which never reaches a server or a Referer. The panel trades it for a session tok
 needs no CSRF defence. Only hashes of states, tickets and tokens are stored. A session ends after a week idle or a
 month in all.
 
+The panel trades only a ticket its own tab asked for in the last ten minutes (`SIGNING_KEY`, in the tab's storage),
+sent with no session, so a link with someone else's ticket signs no one in and no one out. A refusal lets go only of
+the session that call carried. A sign-out that cannot reach the bot is told at the next load.
+
 **Levels** (`src/bot/botAccessLaw.js`). Each request works out the person's level in that server from Discord itself:
 the server's owner and `BOT_OWNERS` are owners; Administrator or Manage Server is manager; Kick, Ban, Timeout or Manage
 Messages is moderator; View Audit Log is viewer. The owners can grant a role panel access up to manager. A member's

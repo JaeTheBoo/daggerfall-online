@@ -149,3 +149,27 @@ test('SESSION-MOVED the saves, the sign-in token and the post box: each refused 
     assert.equal(storedSession(storage), null, `${what}: refused under the secret it holds, the session is forgotten`);
   }
 });
+
+test('SESSION-MOVED the account card acts only for the account it shows: another account signed in elsewhere is read, never acted for', async () => {
+  _resetBusyForTests();
+  const storage = fakeStorage({ ...NEW, kind: 'linked' });
+  const OTHER = { id: 'acct-bbbbbbbbbbbb', name: 'Brin', kind: 'linked', sessionId: 's2', secret: 'sec-other' };
+  const asked = [];
+  const fetch = async (url, init) => {
+    const path = String(url).replace(DEFAULT_ACCOUNT_SERVICE, '');
+    asked.push([path, init.headers?.authorization]);
+    const who = init.headers?.authorization === 'Bearer sec-other' ? OTHER : NEW;
+    if (path === '/v1/account') return answerOf(200, { account: { id: who.id, name: who.name, kind: 'linked', handle: who.name }, devices: [], discord: { linked: true, name: 'd', canLink: true } });
+    return answerOf(200, { unlinked: 1, name: who.name });
+  };
+  const flow = AccountFlow({ io: { fetch }, storage });
+  await flow.start();
+  assert.equal(flow.account.name, 'Nystul');
+  // the launcher or the account page signs this device in as Brin; the card still shows Nystul and is pressed
+  keepSession(storage, OTHER);
+  asked.length = 0;
+  assert.equal(await flow.unlinkDiscord(), false);
+  assert.ok(!asked.some(([path]) => path === '/v1/discord/unlink'), 'nothing is done for Brin on Nystul\'s card');
+  for (let i = 0; i < 5 && flow.account?.name !== 'Brin'; i++) await tick();
+  assert.equal(flow.account.name, 'Brin', 'the card reads the account signed in now');
+});

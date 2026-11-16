@@ -4,6 +4,7 @@
 
 import { element } from './panelDom.js';
 import { bindMessage } from './panelMessage.js';
+import { fieldDefault } from '../bot/botConfigLaw.js';
 
 let fieldCount = 0;
 /** @typedef {{ id: string, name: string, type: number, parentId: string | null, position: number }} Channel */
@@ -175,7 +176,8 @@ function bindList(field, value, ctx, path, note) {
   const make = (/** @type {any} */ itemValue) => bindField(field.of, itemValue, ctx, `${path}[${items.length}]`);
   for (const itemValue of value) items.push(make(itemValue));
   add.addEventListener('click', () => {
-    items.push(make(structuredClone(field.of.type === 'group' ? undefined : field.of.default)));
+    // a new row is every one of its settings at its default, as the bot would fill it
+    items.push(make(fieldDefault(field.of)));
     draw();
   });
   draw();

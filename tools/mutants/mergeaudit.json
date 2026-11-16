@@ -1,0 +1,352 @@
+[
+  {
+    "name": "MA-1-a-pending-link-outlives-its-session",
+    "file": "server-account/src/discordOauth.js",
+    "old": "    .prepare(`SELECT 1 AS live FROM discord_oauth_links WHERE nonce = ?1 AND player_id = ?2 AND expires_at >= ?3 AND ${SESSION_LIVES}`)",
+    "new": "    .prepare(`SELECT 1 AS live FROM discord_oauth_links WHERE nonce = ?1 AND player_id = ?2 AND expires_at >= ?3`)",
+    "tests": [
+      "test/server/botlink.test.js"
+    ],
+    "note": "A link begun on a stolen session would finish after the owner changed the password or recovered the account."
+  },
+  {
+    "name": "MA-2-the-spend-forgets-the-session",
+    "file": "server-account/src/discordOauth.js",
+    "old": "    .prepare(`DELETE FROM discord_oauth_links WHERE nonce = ?1 AND ${SESSION_LIVES} RETURNING nonce`)",
+    "new": "    .prepare(`DELETE FROM discord_oauth_links WHERE nonce = ?1 RETURNING nonce`)",
+    "tests": [
+      "test/server/botlink.test.js"
+    ],
+    "note": "Checked once at the peek alone, a session ended while Discord answered would still link."
+  },
+  {
+    "name": "MA-3-rank-roles-kept-after-the-link",
+    "file": "server-account/src/ranks.js",
+    "old": "           LEFT JOIN discord_links l ON l.discord_id = row.discord_id",
+    "new": "           JOIN discord_links l ON l.discord_id = row.discord_id",
+    "tests": [
+      "test/server/ranks.test.js"
+    ],
+    "note": "A recovered or erased account's Discord user would keep the rank roles the account earned."
+  },
+  {
+    "name": "MA-4-banned-keep-rank-roles",
+    "file": "server-account/src/ranks.js",
+    "old": "           WHERE t.tier IS NULL OR COALESCE(p.banned_until, 0) > ?2 LIMIT ?1`,",
+    "new": "           WHERE t.tier IS NULL LIMIT ?1`,",
+    "tests": [
+      "test/server/ranks.test.js"
+    ],
+    "note": "A banned account would keep its rank roles in the server."
+  },
+  {
+    "name": "MA-5-erasure-leaves-journal-letters",
+    "file": "server-account/src/accountErase.js",
+    "old": "    each('DELETE FROM discord_notices WHERE discord_id IN (SELECT discord_id FROM discord_links WHERE player_id = ?1)'),",
+    "new": "",
+    "tests": [
+      "test/server/site_privacy.test.js"
+    ],
+    "note": "An erased account's letters would still be sent to its Discord user."
+  },
+  {
+    "name": "MA-6-erasure-leaves-expeditions",
+    "file": "server-account/src/accountErase.js",
+    "old": "    each('DELETE FROM exp_errands WHERE player_id = ?1'),",
+    "new": "",
+    "tests": [
+      "test/server/site_privacy.test.js"
+    ],
+    "note": "An erased account's expeditions would stay with its companions' names."
+  },
+  {
+    "name": "MA-7-recovery-reads-the-wrong-result",
+    "file": "server-account/src/site.js",
+    "old": "      linked = results?.[LINK_LEAVES.length]?.results?.[0]?.discord_id ?? null;",
+    "new": "      linked = results?.[0]?.results?.[0]?.discord_id ?? null;",
+    "tests": [
+      "test/server/site_passkeys.test.js"
+    ],
+    "note": "The role of the Discord user a recovery unlinked would not be taken back."
+  },
+  {
+    "name": "MA-8-export-without-the-journal",
+    "file": "server-account/src/accountExport.js",
+    "old": "        expeditions: rowsOf(errands).map((/** @type {any} */ row) => ({ companion: row.name, place: row.place, venture: row.venture, state: row.state, sentAt: row.sent_at, points: row.points })),",
+    "new": "        expeditions: [],",
+    "tests": [
+      "test/server/site_privacy.test.js"
+    ],
+    "note": "A copy of the account's data would leave out its expeditions."
+  },
+  {
+    "name": "MA-9-website-link-keeps-the-shown-name",
+    "file": "server-account/src/discordSite.js",
+    "old": "    return { id: String(user.id), username: String(user.username ?? '').slice(0, 64) };",
+    "new": "    return { id: String(user.id), username: String(user.global_name || user.username || '').slice(0, 64) };",
+    "tests": [
+      "test/server/site_discord.test.js"
+    ],
+    "note": "Two links of one person would keep two names, and a nickname is no one's own."
+  },
+  {
+    "name": "MA-10-journal-points-to-a-shut-page",
+    "file": "server-account/src/pdaFrame.js",
+    "old": "  const site = discordLinkOn(who?.env) ? siteUrl(who?.env) : null;",
+    "new": "  const site = siteUrl(who?.env);",
+    "tests": [
+      "test/server/pda_core.test.js"
+    ],
+    "note": "The journal would send players to an account page that cannot link."
+  },
+  {
+    "name": "MA-11-news-posted-unclaimed",
+    "file": "server-account/src/discordClock.js",
+    "old": "    if (!(await ctx.db.prepare('UPDATE site_news SET told = 2 WHERE id = ? AND told = 0 RETURNING id').bind(row.id).first())) continue;",
+    "new": "",
+    "tests": [
+      "test/server/site_discord.test.js"
+    ],
+    "note": "Two steps at once would post one release twice."
+  },
+  {
+    "name": "MA-12-event-made-unclaimed",
+    "file": "server-account/src/discordClock.js",
+    "old": "  if (!claimed?.meta?.changes) return 0;",
+    "new": "  void claimed;",
+    "tests": [
+      "test/server/site_discord.test.js"
+    ],
+    "note": "Two steps at once would put one Reckoning on the calendar twice."
+  },
+  {
+    "name": "MA-13-outcome-read-from-the-seed",
+    "file": "server-account/src/pdaExpLaw.js",
+    "old": "  const key = salt ? `outcome:${seed >>> 0}:${salt >>> 0}:${choice}` : `outcome:${seed >>> 0}:${choice}`;",
+    "new": "  const key = `outcome:${seed >>> 0}:${choice}`;",
+    "tests": [
+      "test/server/pda_exp.test.js"
+    ],
+    "note": "The game holds the seed: the best choice could be read before it was made."
+  },
+  {
+    "name": "MA-14-choice-before-the-encounter",
+    "file": "server-account/src/pdaExpeditions.js",
+    "old": "    if (!r || !e || !Number.isInteger(n) || !e.choices[n] || !(r.enc_at <= who.ctx.nowS)) return mainScreen(who, say('no-errand'));",
+    "new": "    if (!r || !e || !Number.isInteger(n) || !e.choices[n]) return mainScreen(who, say('no-errand'));",
+    "tests": [
+      "test/server/pda_exp.test.js"
+    ],
+    "note": "A choice could be made on the road's first day, from a crafted press."
+  },
+  {
+    "name": "MA-15-any-return-minute-believed",
+    "file": "server-account/src/pdaExpeditions.js",
+    "old": "      const due = Number.isInteger(body?.due) && body.due >= least && body.due - r.due <= 1440 ? body.due : r.due;",
+    "new": "      const due = Number.isInteger(body?.due) && Math.abs(body.due - r.due) <= 1440 ? body.due : r.due;",
+    "tests": [
+      "test/server/pda_exp.test.js"
+    ],
+    "note": "The game could bring an errand home a day early, and farm Seals."
+  },
+  {
+    "name": "MA-16-attacker-name-as-markdown",
+    "file": "server-account/src/seaJournal.js",
+    "old": "      lines: [`${md(me.name, 40)} attacked your ship on the Eltheric Ocean.",
+    "new": "      lines: [`${me.name} attacked your ship on the Eltheric Ocean.",
+    "tests": [
+      "test/server/sea_journal.test.js"
+    ],
+    "note": "A character's name would draw markdown in its rival's messages."
+  },
+  {
+    "name": "MA-17-late-refusal-over-the-card",
+    "file": "server-account/src/pdaRouter.js",
+    "old": "      deferred.type === ANSWER.DEFER_UPDATE && answer?.type === ANSWER.MESSAGE && Number(answer?.data?.flags) & EPHEMERAL",
+    "new": "      false",
+    "tests": [
+      "test/server/pda_core.test.js"
+    ],
+    "note": "A slow press's private refusal would be written over the staff's public card."
+  },
+  {
+    "name": "MA-18-frozen-moderator-acts",
+    "file": "server-account/src/pdaFeedback.js",
+    "old": "  return row && canModerate(row, who.env) && !isBanned(row, who.ctx.nowS) && !isFrozen(row, who.ctx.nowS) ? row : null;",
+    "new": "  return row && canModerate(row, who.env) && !isBanned(row, who.ctx.nowS) ? row : null;",
+    "tests": [
+      "test/server/pda_feedback.test.js"
+    ],
+    "note": "A frozen moderator listed in DISCORD_MODERATORS would still answer feedback."
+  },
+  {
+    "name": "MA-19-inherited-act",
+    "file": "server-account/src/pdaRouter.js",
+    "old": "  const fn = m?.acts && Object.hasOwn(m.acts, act) ? m.acts[act] : null;",
+    "new": "  const fn = m?.acts?.[act];",
+    "tests": [
+      "test/server/pda_core.test.js"
+    ],
+    "note": "A press named constructor would run what every object inherits."
+  },
+  {
+    "name": "MA-20-gif-kept-whole",
+    "file": "server-bot/src/botScrub.js",
+    "old": "  if (type === 'image/gif') return scrubGif(bytes);",
+    "new": "  if (type === 'image/gif') return bytes;",
+    "tests": [
+      "test/server/botscrub.test.js"
+    ],
+    "note": "A GIF's comments and XMP would be served to anyone."
+  },
+  {
+    "name": "MA-21-jpeg-tail-kept",
+    "file": "server-bot/src/botScrub.js",
+    "old": "    if (marker === 0xd9) {\n      parts.push(bytes.subarray(at, at + 2));\n      return done();",
+    "new": "    if (marker === 0xd9) {\n      parts.push(bytes.subarray(at));\n      return done();",
+    "tests": [
+      "test/server/botscrub.test.js"
+    ],
+    "note": "What a camera or a person appended after a JPEG's end would be served."
+  },
+  {
+    "name": "MA-22-everyone-without-the-permission",
+    "file": "server-bot/src/botPanel.js",
+    "old": "    if (louder && !owner && (basePermissions(guild, member) & PERM.MENTION_EVERYONE) === 0n)",
+    "new": "    if (false)",
+    "tests": [
+      "test/server/botworker.test.js"
+    ],
+    "note": "A manager by grant could make the bot ping everyone."
+  },
+  {
+    "name": "MA-23-reward-given-unasked",
+    "file": "server-bot/src/botLevels.js",
+    "old": "        if (refused) return { ok: false,",
+    "new": "        if (false) return { ok: false,",
+    "tests": [
+      "test/server/botcommunity.test.js"
+    ],
+    "note": "Experience given in the panel would hand out roles its giver could not give."
+  },
+  {
+    "name": "MA-24-feeds-read-whole",
+    "file": "server-bot/src/botSocials.js",
+    "old": "  while (size < FEED_BYTES_MAX) {",
+    "new": "  while (true) {",
+    "tests": [
+      "test/server/botengagement.test.js"
+    ],
+    "note": "A feed that runs on would be read whole, holding up every server."
+  },
+  {
+    "name": "MA-25-fatal-for-good",
+    "file": "server-bot/src/botGatewayCore.js",
+    "old": "      if (!this.status.fatalKey || this.status.fatalKey === this.settingsKey) return this.status;",
+    "new": "      return this.status;",
+    "tests": [
+      "test/server/botgateway.test.js"
+    ],
+    "note": "A token put after the first deploy would never bring the bot up."
+  },
+  {
+    "name": "MA-26-sequence-saved-before-handling",
+    "file": "server-bot/src/botGatewayCore.js",
+    "old": "      await deps.storage.put('session', { ...this.session, seq: this.handled });",
+    "new": "      await deps.storage.put('session', this.session);",
+    "tests": [
+      "test/server/botgateway.test.js"
+    ],
+    "note": "A lost object would resume past events it never handled."
+  },
+  {
+    "name": "MA-27-stale-roles-trusted",
+    "file": "server-bot/src/botPanel.js",
+    "old": "  if (!answer.ok && answer.down) return hit && ctx.nowMs - hit.at < MEMBER_STALE_MS ? hit.roles : 'down';",
+    "new": "  if (!answer.ok && answer.down) return hit ? hit.roles : 'down';",
+    "tests": [
+      "test/server/botworker.test.js"
+    ],
+    "note": "Roles taken in Discord would still open the panel while Discord is away."
+  },
+  {
+    "name": "MA-28-cases-open-to-all",
+    "file": "server-bot/src/botModeration.js",
+    "old": "    case 'cases': {\n      // a server may let anyone use the command in its own settings; a member's record is still a moderator's to read\n      if (!actor.owner && !holds(actor.perms, MOD_PERM.MODERATE_MEMBERS))",
+    "new": "    case 'cases': {\n      // a server may let anyone use the command in its own settings; a member's record is still a moderator's to read\n      if (false)",
+    "tests": [
+      "test/server/botmoderation.test.js"
+    ],
+    "note": "A server's command settings could show anyone a member's record."
+  },
+  {
+    "name": "MA-29-launcher-writes-after-play",
+    "file": "app/lib/launcherAccount.cjs",
+    "old": "      if (mine !== epoch || released) return;",
+    "new": "      void mine;",
+    "tests": [
+      "test/tooling/launcheraccount.test.js"
+    ],
+    "note": "A sign-in finishing after Play would change the account under the running game."
+  },
+  {
+    "name": "MA-30-packaged-launcher-takes-the-override",
+    "file": "app/lib/launcherAccount.cjs",
+    "old": "  if (!override) return DEFAULT_ACCOUNT_SERVICE;",
+    "new": "",
+    "tests": [
+      "test/tooling/launcheraccount.test.js"
+    ],
+    "note": "A packaged launcher would send the password to an address in the game's Prefs."
+  },
+  {
+    "name": "MA-31-card-acts-for-another-account",
+    "file": "src/ui/accountFlow.js",
+    "old": "    if (self.account?.id && was?.id && was.id !== self.account.id) return elsewhere();",
+    "new": "",
+    "tests": [
+      "test/net/session_moved.test.js"
+    ],
+    "note": "The card would act for an account another page signed in, while showing the old one."
+  },
+  {
+    "name": "MA-32-loot-gate-carried",
+    "file": "tools/siteRepo.mjs",
+    "old": "  inPlace(file) && !NEVER_CARRIED.some((root) => file.startsWith(root)) && SITE_REPO_GAME_ROOTS.some((root) => (root.endsWith('/') ? file.startsWith(root) : file === root));",
+    "new": "  inPlace(file);",
+    "tests": [
+      "test/tooling/siterepo.test.js"
+    ],
+    "note": "A public page that reached the loot gate would publish its numbers (LOOT-GATE)."
+  },
+  {
+    "name": "MA-33-stale-page-drawn",
+    "file": "src/panel/panelMain.js",
+    "old": "  const answer = await api.call('GET', `/v1/panel/g/${guildId}/audit${before ? `?before=${before}` : ''}`);\n  if (at !== routeNo) return;",
+    "new": "  const answer = await api.call('GET', `/v1/panel/g/${guildId}/audit${before ? `?before=${before}` : ''}`);",
+    "tests": [
+      "test/panel/panel.test.js"
+    ],
+    "note": "A slow server's page would stand under another server's address."
+  },
+  {
+    "name": "MA-34-any-ticket-traded",
+    "file": "src/panel/panelApi.js",
+    "old": "      if (tab && !(began > 0 && now() - began < SIGNING_TTL_MS)) return { ok: false, status: 0, body: { error: 'ticket' } };",
+    "new": "",
+    "tests": [
+      "test/panel/panel.test.js"
+    ],
+    "note": "A link with someone else's ticket would sign the person in as them."
+  },
+  {
+    "name": "MA-35-new-row-without-defaults",
+    "file": "src/panel/panelForm.js",
+    "old": "    items.push(make(fieldDefault(field.of)));",
+    "new": "    items.push(make(structuredClone(field.of.type === 'group' ? undefined : field.of.default)));",
+    "tests": [
+      "test/panel/panel.test.js"
+    ],
+    "note": "A new row would miss the defaults the bot fills."
+  }
+]

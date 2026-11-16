@@ -11,7 +11,8 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import {
-  ROOT, SITE_REPO_PARTS, SITE_SKIN_FILE, GAME_PART_HEAD, GAME_SHEET_HEAD, isGamePart, isGameSheet, plainCode, siteRepoCopies, siteRepoOwnParts, siteRepoSkin,
+  ROOT, SITE_REPO_PARTS, SITE_SKIN_FILE, GAME_PART_HEAD, GAME_SHEET_HEAD, isGamePart, isGameSheet, mayCarry, plainCode, siteRepoCopies, siteRepoOwnParts, siteRepoSkin,
+  siteRepoGameParts, siteRepoGameSheets,
   siteRepoLocale, siteRepoLocaleRefreshed, gameSaidKeys, writeSiteRepo, refreshSiteRepo,
 } from '../../tools/siteRepo.mjs';
 import { SITE_SKIN, SITE_KIT_ROLES } from '../../scripts/siteSkin.mjs';
@@ -268,4 +269,31 @@ test('SITE-REPO a refresh writes the game\'s parts again and leaves the site\'s 
     siteRepoLocaleRefreshed('Key,Value\nsite.a,"theirs"\nsite.z,"kept"\naccount.refusal.x,"theirs"\nother.q,"dropped"\n', 'Key,Value\nsite.a,"ours"\nsite.z,"ours"\naccount.refusal.x,"ours"\n', said),
     'Key,Value\naccount.refusal.x,"ours"\nsite.a,"ours"\nsite.z,"kept"\n',
   );
+});
+
+test('SITE-REPO a public tree carries only the parts named for it: never the loot gate, never a path out of src/, never a file git does not hold', async () => {
+  for (const part of GAME_PARTS) assert.ok(mayCarry(part), part);
+  for (const out of ['src/systems/loot/lootLevelGate.js', 'src/systems/combat.js', 'src/panel/../systems/loot/lootLevelGate.js', 'src/net/../../server-bot/x.js'])
+    assert.equal(mayCarry(out), false, out);
+  assert.equal(isGameSheet('src/panel/../../../etc/x.css'), false);
+  const tree = mkdtempSync(join(tmpdir(), 'site-repo-reach-'));
+  try {
+    const pages = join(tree, 'src', 'site', 'pages');
+    (await import('node:fs')).mkdirSync(pages, { recursive: true });
+    writeFileSync(join(pages, 'gate.js'), "import { RARE_GATE } from '../../systems/loot/lootLevelGate.js';\nconsole.log(RARE_GATE);\n");
+    await assert.rejects(siteRepoGameParts(tree), /not among the parts it may carry/);
+    writeFileSync(join(pages, 'gate.js'), '');
+    (await import('node:fs')).mkdirSync(join(tree, 'peek'), { recursive: true });
+    writeFileSync(join(tree, 'peek', 'index.html'), '<link rel="stylesheet" href="../src/panel/../../../outside.css">');
+    assert.throws(() => siteRepoGameSheets(tree), /not a sheet of the game the site may carry/);
+  } finally {
+    rmSync(tree, { recursive: true, force: true });
+  }
+  const untracked = join(ROOT, 'src', 'site', `untracked-${process.pid}.js`);
+  writeFileSync(untracked, '// a draft nobody added\n');
+  try {
+    assert.ok(!siteRepoCopies().some((file) => file.includes(`untracked-${process.pid}`)), 'a file git does not hold is not copied');
+  } finally {
+    rmSync(untracked, { force: true });
+  }
 });

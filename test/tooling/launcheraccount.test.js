@@ -214,3 +214,98 @@ test('launcher account: the service address is read exactly as the game reads it
     assert.equal(launcherAccount.serviceOf(store(value)), serviceBase(store(value)), `the game's own answer for ${value}`);
   }
 });
+
+/** A launcher over a store of its own and a fetch the test answers by hand. */
+function standByHand(session = null, opts = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'launcher-account-'));
+  const storage = createFileStorage(root);
+  if (session) storage.setItem(SESSION_KEY, JSON.stringify(session));
+  const asked = [];
+  const answer = (status, body) => ({ ok: status < 300, status, json: async () => body });
+  const waiting = [];
+  const account = launcherAccount.createLauncherAccount({
+    storage,
+    fetchFn: (url, init) => {
+      asked.push({ url, body: init?.body ? JSON.parse(init.body) : null });
+      return new Promise((resolve) => waiting.push({ url, done: (status, body) => resolve(answer(status, body)) }));
+    },
+    openExternal: () => {},
+    sleep: async () => {},
+    ...opts,
+  });
+  return { storage, account, asked, waiting, done: () => rmSync(root, { recursive: true, force: true }) };
+}
+const until = async (fn) => {
+  for (let i = 0; i < 50 && !fn(); i++) await new Promise((r) => setImmediate(r));
+};
+
+test('launcher account: once Play is pressed, a sign-in still on its way writes no session under the running game', async () => {
+  const h = standByHand();
+  try {
+    const signing = h.account.signIn('Avel', 'a good long one');
+    await until(() => h.waiting.length === 1);
+    h.account.release();
+    h.waiting[0].done(200, { id: 'a', name: 'Avel', kind: 'linked', sessionId: 's', secret: 'late-secret' });
+    await signing;
+    assert.equal(storedSession(h.storage), null, 'the game started signed out, and stays so');
+    await h.account.signIn('Avel', 'a good long one');
+    assert.equal(h.waiting.length, 1, 'and no sign-in is begun after it');
+  } finally {
+    h.done();
+  }
+});
+
+test('launcher account: a sign-out forgets the session first, so a game launched while the service answers starts signed out', async () => {
+  const h = standByHand({ id: 'a', name: 'Avel', kind: 'linked', sessionId: 's', secret: 'sec' });
+  try {
+    const leaving = h.account.signOut();
+    await until(() => h.waiting.length === 1);
+    assert.equal(storedSession(h.storage), null, 'gone before the service answered');
+    h.waiting[0].done(200, { ok: true });
+    await leaving;
+    assert.equal(h.asked[0].url.endsWith('/v1/auth/logout'), true);
+  } finally {
+    h.done();
+  }
+});
+
+test('launcher account: a packaged app sends a password only to its own service, never to the address in the game\'s Prefs', async () => {
+  for (const [override, want] of [[false, DEFAULT_ACCOUNT_SERVICE], [true, 'https://elsewhere.example']]) {
+    const h = standByHand(null, { override });
+    try {
+      h.storage.setItem(SERVICE_KEY, 'https://elsewhere.example');
+      void h.account.signIn('Avel', 'a good long one');
+      await until(() => h.asked.length === 1);
+      assert.ok(h.asked[0].url.startsWith(`${want}/v1/auth/login`), h.asked[0].url);
+    } finally {
+      h.done();
+    }
+  }
+  assert.equal(launcherAccount.serviceOf({ getItem: () => 'https://elsewhere.example' }, false), DEFAULT_ACCOUNT_SERVICE);
+});
+
+test('launcher account: another account\'s session is named as its own, and a guest\'s is never shown signed in while the service is away', async () => {
+  const h = standByHand({ id: 'a', name: 'Avel', kind: 'linked', sessionId: 's', secret: 'sec' });
+  try {
+    const first = h.account.check();
+    await until(() => h.waiting.length === 1);
+    h.waiting[0].done(200, { account: { kind: 'linked', handle: 'Avel' } });
+    await first;
+    assert.equal(h.account.view().name, 'Avel');
+    // the game signed in as someone else meanwhile, and the service does not answer now
+    h.storage.setItem(SESSION_KEY, JSON.stringify({ id: 'b', name: 'Brin', kind: 'linked', sessionId: 't', secret: 'sec2' }));
+    const second = h.account.check();
+    await until(() => h.waiting.length === 2);
+    h.waiting[1].done(503, { error: 'server' });
+    await second;
+    assert.deepEqual([h.account.view().status, h.account.view().name], ['in', 'Brin'], 'never the last account\'s name');
+    h.storage.setItem(SESSION_KEY, JSON.stringify({ id: 'g', name: 'Guest', kind: 'guest', sessionId: 'u', secret: 'sec3' }));
+    const third = h.account.check();
+    await until(() => h.waiting.length === 3);
+    h.waiting[2].done(503, { error: 'server' });
+    await third;
+    assert.equal(h.account.view().status, 'out', 'a guest is not signed in here, whatever the service says');
+  } finally {
+    h.done();
+  }
+});

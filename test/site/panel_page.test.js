@@ -22,7 +22,8 @@ test('PANEL the bot\'s page is a site page, in the foot, and the one page that s
   assert.ok(SITE_FOOT.some((column) => column.items.some((item) => item.to === 'panel')), 'the foot links the page');
   const built = transformSitePage(read('panel/index.html'), page, { sha: 'abc1234' }).html;
   assert.match(built, /<link rel="stylesheet" href="\.\.\/src\/panel\/panel\.css" \/>/, 'the panel\'s own sheet');
-  assert.match(built, /<main id="main">[\s\S]*<div class="bot-panel" id="app" tabindex="-1" aria-live="polite">[\s\S]*<\/main>/);
+  // the panel is no live region: each page's status line is one, so a screen reader hears what changed and no more
+  assert.match(built, /<main id="main">[\s\S]*<div class="bot-panel" id="app" tabindex="-1">[\s\S]*<\/main>/);
   assert.match(built, /<meta name="referrer" content="no-referrer" \/>/, 'a picture\'s host is not told the page');
 });
 

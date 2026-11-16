@@ -311,15 +311,18 @@
     const line = discord.linked
       ? `Linked as ${discord.name}.`
       : !discord.canLink
-        ? 'Link Discord from the account card in the game.'
+        ? discord.site
+          ? 'Link Discord on your account page.'
+          : 'Linking Discord is not open yet.'
         : account.linkOpened
           ? 'Sign in to Discord in your browser and press Link. Then come back here.'
           : 'Link Discord to keep your journal there: letters, guild, market and more.';
     setText($('account-discord'), line);
     $('account-link').hidden = discord.linked || !discord.canLink;
-    // a link is a way in, so the account proves its password to make one; the box is emptied once it is sent
-    $('account-link-password-box').hidden = $('account-link').hidden || account.linkOpened;
-    if (discord.linked || account.linkOpened) $('account-link-password').value = '';
+    // a link is a way in, so the account proves its password to make one, again for each new address: the box stays
+    // while a link can be made, and is emptied once it is sent
+    $('account-link-password-box').hidden = $('account-link').hidden;
+    if (discord.linked) $('account-link-password').value = '';
     setText($('account-link'), account.linkOpened ? 'Open it again' : 'Link Discord');
     $('account-check').hidden = discord.linked || !account.linkOpened;
   }
@@ -389,7 +392,11 @@
     e.preventDefault();
     bridge.act('account-sign-in', { handle: $('account-handle').value, password: $('account-password').value });
   });
-  $('account-link').addEventListener('click', () => bridge.act('account-link-discord', $('account-link-password').value));
+  $('account-link').addEventListener('click', () => {
+    const password = $('account-link-password').value;
+    $('account-link-password').value = '';
+    bridge.act('account-link-discord', password);
+  });
   $('account-check').addEventListener('click', () => bridge.act('account-check'));
   $('account-sign-out').addEventListener('click', () => bridge.act('account-sign-out'));
   $('private-chip').addEventListener('click', () => show('private'));

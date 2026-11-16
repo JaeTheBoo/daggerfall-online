@@ -1686,7 +1686,7 @@ const accountStorage = () => (accountStore ??= require('./lib/fileStorage.cjs').
 /** The launcher's account calls reach the account service the game itself talks to (its own address, or the game's
  *  https override in Prefs), and nothing else. */
 function accountFetch(address, init) {
-  const service = serviceOf(accountStorage());
+  const service = serviceOf(accountStorage(), !app.isPackaged);
   if (typeof address !== 'string' || !address.startsWith(`${service}/v1/`)) return Promise.reject(new Error('not the account service'));
   return net.fetch(address, init);
 }
@@ -1696,6 +1696,8 @@ const accountOf = () =>
     fetchFn: accountFetch,
     openExternal: (url) => shell.openExternal(url),
     onChange: () => renderLauncher(),
+    // the packaged app sends a password only to its own service, never to an address in the game's Prefs
+    override: !app.isPackaged,
   }));
 
 function renderLauncher() {
@@ -1873,6 +1875,8 @@ async function reinstallFromLauncher() {
  *  without a window (window-all-closed would quit it). The version is
  *  kept as the one last played: the next launch marks what came since. */
 function launchGame() {
+  // the session is the game's from here: a sign-in or sign-out still on its way writes nothing under it
+  launcherAccount?.release();
   launcherDispatch({ type: 'launching' });
   saveConfig({ ...loadConfig(), lastPlayed: gameVersion() });   // DA13: the game's version, the channel's or the install's
   const l = launcher;

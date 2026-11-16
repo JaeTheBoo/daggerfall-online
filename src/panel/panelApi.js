@@ -8,6 +8,12 @@ import { appStorage } from '../systems/appStorage.js';
 export const DEFAULT_BOT_SERVICE = 'https://daggerfall-bot.mackcothran.workers.dev';
 export const BOT_SERVICE_KEY = 'dagger.bot.service';
 export const TOKEN_KEY = 'dagger.bot.panel';
+/** A sign-in this tab began (its time, ms), kept for the tab alone: a ticket it did not begin is not traded. */
+export const SIGNING_KEY = 'dagger.bot.signing';
+/** How long a begun sign-in waits for its ticket. */
+export const SIGNING_TTL_MS = 10 * 60_000;
+/** A session whose sign-out did not reach the bot, told again at the next load. */
+export const PENDING_OUT_KEY = 'dagger.bot.signout';
 
 /** @param {Storage | null} store @param {string} key */
 function read(store, key) {
@@ -28,12 +34,23 @@ function write(store, key, value) {
   }
 }
 
+/** This tab's own storage, or null where the browser refuses it. */
+function tabStorage() {
+  try {
+    return globalThis.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * @param {{ store?: Storage | null, fetchFn?: typeof fetch, local?: boolean }} [deps]
+ * @param {{ store?: Storage | null, tab?: Storage | null, fetchFn?: typeof fetch, local?: boolean, now?: () => number }} [deps]
  *   `local` lets a panel served from this machine use another bot.
  */
 export function createPanelApi(deps = {}) {
   const store = deps.store === undefined ? appStorage() : deps.store;
+  const tab = deps.tab === undefined ? tabStorage() : deps.tab;
+  const now = deps.now ?? (() => Date.now());
   const fetchFn = deps.fetchFn ?? ((url, init) => fetch(url, init));
   const override = deps.local ? read(store, BOT_SERVICE_KEY) : '';
   const base = /^https?:\/\/[^\s/]+$/.test(override) ? override : DEFAULT_BOT_SERVICE;
@@ -44,10 +61,10 @@ export function createPanelApi(deps = {}) {
    * @param {string} method @param {string} path @param {any} [body]
    * @returns {Promise<{ ok: boolean, status: number, body: any }>}
    */
-  async function call(method, path, body) {
+  async function call(method, path, body, { bearer = token } = {}) {
     /** @type {Record<string, string>} */
     const headers = {};
-    if (token) headers.authorization = `Bearer ${token}`;
+    if (bearer) headers.authorization = `Bearer ${bearer}`;
     const file = typeof Blob !== 'undefined' && body instanceof Blob;
     if (body !== undefined)
       headers['content-type'] = file ? body.type || 'application/octet-stream' : 'application/json';
@@ -58,7 +75,11 @@ export function createPanelApi(deps = {}) {
         ...(body !== undefined ? { body: file ? body : JSON.stringify(body) } : {}),
       });
       const parsed = await res.json().catch(() => null);
-      if (res.status === 401) setToken('');
+      // only the session this call carried is let go: another tab may have signed in since
+      if (res.status === 401 && bearer && bearer === token) {
+        token = '';
+        if (read(store, TOKEN_KEY) === bearer) write(store, TOKEN_KEY, '');
+      }
       return { ok: res.ok, status: res.status, body: parsed };
     } catch {
       return { ok: false, status: 0, body: { error: 'offline', message: 'The bot could not be reached.' } };
@@ -80,15 +101,38 @@ export function createPanelApi(deps = {}) {
      * @param {string} back
      */
     signInUrl: (back) => `${base}/v1/auth/discord?to=${encodeURIComponent(back)}`,
-    /** Trade the ticket Discord's round trip left in the address for a session. @param {string} ticket */
+    /** The person pressed Sign in here: this tab will take the ticket that comes back. */
+    beginSignIn() {
+      write(tab, SIGNING_KEY, String(now()));
+    },
+    /**
+     * Trade the ticket Discord's round trip left in the address for a session, where this tab began that sign-in: a
+     * ticket in a link someone else sent is not traded, so no one is signed in as another. It is sent with no session,
+     * and a refusal lets go of nothing. @param {string} ticket
+     */
     async exchange(ticket) {
-      const answer = await call('POST', '/v1/auth/exchange', { ticket });
+      const began = Number(read(tab, SIGNING_KEY));
+      write(tab, SIGNING_KEY, '');
+      // a browser that keeps no tab storage cannot tell, and signs in as before
+      if (tab && !(began > 0 && now() - began < SIGNING_TTL_MS)) return { ok: false, status: 0, body: { error: 'ticket' } };
+      const answer = await call('POST', '/v1/auth/exchange', { ticket }, { bearer: '' });
       if (answer.ok && typeof answer.body?.token === 'string') setToken(answer.body.token);
       return answer;
     },
+    /** Sign out. One that cannot reach the bot is kept and told at the next load, so the session does not live on. */
     async signOut() {
-      await call('POST', '/v1/auth/logout');
+      const held = token;
       setToken('');
+      if (!held) return;
+      const answer = await call('POST', '/v1/auth/logout', undefined, { bearer: held });
+      if (answer.status === 0) write(store, PENDING_OUT_KEY, held);
+    },
+    /** Tell the bot of a sign-out it did not hear. */
+    async finishSignOut() {
+      const held = read(store, PENDING_OUT_KEY);
+      if (!held) return;
+      const answer = await call('POST', '/v1/auth/logout', undefined, { bearer: held });
+      if (answer.status !== 0) write(store, PENDING_OUT_KEY, '');
     },
   };
 }

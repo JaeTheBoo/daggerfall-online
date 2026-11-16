@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { DEFAULT_BOT_SERVICE, BOT_SERVICE_KEY, TOKEN_KEY, createPanelApi } from '../../src/panel/panelApi.js';
+import { DEFAULT_BOT_SERVICE, BOT_SERVICE_KEY, TOKEN_KEY, PENDING_OUT_KEY, SIGNING_KEY, SIGNING_TTL_MS, createPanelApi } from '../../src/panel/panelApi.js';
 import { bindForm } from '../../src/panel/panelForm.js';
 import { defaults, validate } from '../../src/bot/botConfigLaw.js';
 import { blankEmbed } from '../../src/bot/messageLaw.js';
@@ -76,6 +76,17 @@ test('panel form: a list stops at its bound; a viewer\'s form is read-only; a mi
     assert.ok(kept, 'a saved channel that is gone still shows, so a save does not drop it unseen');
     const view = bindForm(core.schema, saved, { ...CTX, disabled: true });
     assert.ok(view.el.findAll((n) => ['INPUT', 'SELECT', 'BUTTON'].includes(n.tagName)).every((n) => n.disabled));
+  }));
+
+test('panel form: a row added to a list is every one of its settings at the schema\'s default, as the bot would fill it', () =>
+  withDocument(() => {
+    const announce = moduleOf('announce');
+    const form = bindForm(announce.schema, defaults(announce.schema), CTX);
+    form.el.find((n) => n.tagName === 'BUTTON' && n.textContent === 'Add').click();
+    const [row] = form.read().messages;
+    const want = defaults(announce.schema.messages.of.fields);
+    for (const key of ['mode', 'ping', 'repeat', 'at', 'weekday']) assert.deepEqual(row[key], want[key], key);
+    assert.equal(validate(announce.schema, form.read()).ok, true, 'and the bot takes it as it stands');
   }));
 
 const WELCOME = moduleOf('welcome');
@@ -204,6 +215,47 @@ test('panel api: the ticket becomes a stored session sent as a bearer header; a 
   assert.equal(w.items.has(TOKEN_KEY), false);
 });
 
+test('panel api: a ticket is traded only by the tab that began its sign-in, with no session sent, and a refusal lets go of nothing', async () => {
+  const w = apiWorld({ '/v1/auth/exchange': [401, { error: 'ticket' }] });
+  const tab = apiWorld().store;
+  let clock = 1_000_000;
+  w.items.set(TOKEN_KEY, 'S'.repeat(43));
+  const api = createPanelApi({ store: w.store, tab, fetchFn: w.fetchFn, now: () => clock });
+  // a link someone else sent: this tab began no sign-in, so its ticket is not traded and nothing is asked
+  assert.equal((await api.exchange('their-ticket')).ok, false);
+  assert.equal(w.asked.length, 0);
+  assert.equal(w.items.get(TOKEN_KEY), 'S'.repeat(43), 'and nobody is signed out by it');
+  // begun here, the ticket is traded with no session sent; a refusal keeps the session there was
+  api.beginSignIn();
+  await api.exchange('bad-ticket');
+  assert.equal(w.asked[0].init.headers.authorization, undefined);
+  assert.equal(w.items.get(TOKEN_KEY), 'S'.repeat(43));
+  assert.equal(tab.getItem(SIGNING_KEY), null, 'a begun sign-in is used once');
+  api.beginSignIn();
+  clock += SIGNING_TTL_MS + 1;
+  assert.equal((await api.exchange('late-ticket')).ok, false, 'one begun long ago is not');
+  assert.equal(w.asked.length, 1);
+});
+
+test('panel api: a 401 lets go only of the session it carried, and a sign-out the bot did not hear is told at the next load', async () => {
+  const w = apiWorld({ '/v1/panel/me': [401, { error: 'auth' }], '/v1/auth/logout': [200, { ok: true }] });
+  w.items.set(TOKEN_KEY, 'A'.repeat(43));
+  const api = createPanelApi({ store: w.store, tab: null, fetchFn: w.fetchFn });
+  // another tab signs in as someone else while this tab's old session is refused
+  w.items.set(TOKEN_KEY, 'B'.repeat(43));
+  await api.call('GET', '/v1/panel/me');
+  assert.equal(api.signedIn(), false);
+  assert.equal(w.items.get(TOKEN_KEY), 'B'.repeat(43), 'the other tab\'s session stays');
+  const away = createPanelApi({ store: w.store, tab: null, fetchFn: async () => { throw new Error('offline'); } });
+  await away.signOut();
+  assert.equal(w.items.has(TOKEN_KEY), false, 'signed out here at once');
+  assert.equal(w.items.get(PENDING_OUT_KEY), 'B'.repeat(43), 'kept to tell the bot');
+  const next = createPanelApi({ store: w.store, tab: null, fetchFn: w.fetchFn });
+  await next.finishSignOut();
+  assert.equal(w.asked.at(-1).init.headers.authorization, `Bearer ${'B'.repeat(43)}`);
+  assert.equal(w.items.has(PENDING_OUT_KEY), false);
+});
+
 test('panel api: the bot\'s address is the default unless a local panel names another; an unreachable bot is an answer, not a throw', async () => {
   const w = apiWorld();
   w.store.setItem(BOT_SERVICE_KEY, 'http://localhost:8788');
@@ -230,7 +282,8 @@ test('panel page: the site\'s kit paints the panel\'s boxes, and the site\'s pag
   for (const box of roles.filter((role) => role.startsWith('.bot-panel'))) assert.ok(SITE_SKIN.kit.includes(box), box);
   const page = readFileSync(new URL('../../panel/index.html', import.meta.url), 'utf8');
   assert.match(page, /<link rel="stylesheet" href="\.\.\/src\/panel\/panel\.css" \/>/);
-  assert.match(page, /<div class="bot-panel" id="app" tabindex="-1" aria-live="polite">/);
+  assert.match(page, /<div class="bot-panel" id="app" tabindex="-1">/);
+  assert.doesNotMatch(page, /aria-live/, 'a page redrawn whole is not read out whole: its status lines say what changed');
 });
 
 test('panel sheet: every rule is under the panel\'s root, and a box the kit paints keeps its colours and ground to the kit', () => {
@@ -266,5 +319,45 @@ test('panel start: it draws into the root it is given; signed out, Discord is as
     assert.equal(go.searchParams.get('to'), 'https://daggerfallonline.com/panel/');
   } finally {
     [globalThis.document, globalThis.window, globalThis.location] = before;
+  }
+});
+
+test('panel route: an answer that comes back after the person moved on draws nothing, so one server\'s page never stands under another\'s address', async () => {
+  const before = [globalThis.document, globalThis.window, globalThis.location, globalThis.localStorage, globalThis.fetch];
+  const heard = {};
+  const A = '900000000000000001';
+  const B = '900000000000000002';
+  const kept = new Map([[TOKEN_KEY, 'panel-token']]);
+  let releaseA = () => {};
+  globalThis.document = { createElement: (tag) => new FakeEl(tag), getElementById: () => null };
+  globalThis.window = { addEventListener: (type, fn) => (heard[type] = fn), history: { replaceState() {} }, confirm: () => true };
+  globalThis.location = { origin: 'https://daggerfallonline.com', pathname: '/panel/', hostname: 'daggerfallonline.com', hash: `#g=${A}&audit` };
+  globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) };
+  const entry = (who) => ({ id: 1, at: 1, actorName: who, actorId: '1', action: 'module.save', target: 'welcome' });
+  const reply = (body) => ({ ok: true, status: 200, json: async () => body });
+  globalThis.fetch = async (url) => {
+    const path = new URL(url).pathname;
+    if (path === '/v1/panel/me') return reply({ user: { username: 'ann' }, guilds: [] });
+    if (path === `/v1/panel/g/${A}/audit`) {
+      await new Promise((resolve) => (releaseA = resolve));
+      return reply({ entries: [entry('from server A')] });
+    }
+    return reply({ entries: [entry('from server B')] });
+  };
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+  try {
+    const root = new FakeEl('main');
+    startPanel(root);
+    await settle();
+    globalThis.location.hash = `#g=${B}&audit`;
+    heard.hashchange({ oldURL: `https://daggerfallonline.com/panel/#g=${A}&audit` });
+    await settle();
+    assert.ok(root.find((node) => node.textContent === 'from server B'), 'the page moved to is drawn');
+    releaseA();
+    await settle();
+    assert.ok(!root.find((node) => node.textContent === 'from server A'), 'the slow answer for the page left draws nothing');
+    assert.ok(root.find((node) => node.textContent === 'from server B'));
+  } finally {
+    [globalThis.document, globalThis.window, globalThis.location, globalThis.localStorage, globalThis.fetch] = before;
   }
 });
