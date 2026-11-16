@@ -163,7 +163,7 @@
   {
     "name": "RAID-terms-not-carried",
     "file": "server/src/gateBlows.js",
-    "old": "  for (const k of ['sw', 'oh', 'tc', 'tu', 'hw', 'hu', 'hb', 'sp', 'it', 'rd']) if (m[k] != null) out[k] = m[k];",
+    "old": "  for (const k of ['sw', 'oh', 'tc', 'tu', 'hw', 'hu', 'hb', 'sp', 'it', 'rd', 'gn', 'gp']) if (m[k] != null) out[k] = m[k];",
     "new": "  for (const k of ['sp', 'it', 'rd']) if (m[k] != null) out[k] = m[k];",
     "tests": ["test/server/bossblows_terms.test.js"]
   },
@@ -989,8 +989,8 @@
   {
     "name": "RAID-sp-wire-swing-heard",
     "file": "src/net/wire.js",
-    "old": "(m.h === 1 || m.h === 2) && m.d >= 0",
-    "new": "m.h >= 0 && m.d >= 0",
+    "old": "(m.h === 1 || m.h === 2)) || gun) && m.d >= 0",
+    "new": "m.h >= 0) || gun) && m.d >= 0",
     "tests": ["test/server/serpentblows.test.js"]
   },
   {
@@ -1038,15 +1038,15 @@
   {
     "name": "RAID-sp-relay-unjudged",
     "file": "server/src/serpentBlows.js",
-    "old": "if (!terms.rd && !serpentHandReaches(f, a.sub, pose, now)) return [];",
+    "old": "if (!gun && !terms.rd && !serpentHandReaches(f, a.sub, pose, now)) return [];",
     "new": "",
     "tests": ["test/server/serpentblows.test.js"]
   },
   {
     "name": "RAID-sp-relay-page-landed",
     "file": "server/src/serpentBlows.js",
-    "old": "SERPENT_SEAM.hit(f, a.sub, d, 1, pose, Date.now()",
-    "new": "SERPENT_SEAM.hit(f, a.sub, m.d, 1, pose, Date.now()",
+    "old": "SERPENT_SEAM.hit(f, a.sub, d, m.r, pose, Date.now()",
+    "new": "SERPENT_SEAM.hit(f, a.sub, m.d, m.r, pose, Date.now()",
     "tests": ["test/server/serpentblows.test.js"]
   },
   {
@@ -1059,7 +1059,7 @@
   {
     "name": "RAID-sp-relay-unnamed-asked",
     "file": "server/src/serpentBlows.js",
-    "old": "const named = m.h !== HIT_KINDS.Spell || ",
+    "old": "const named = gun || m.h !== HIT_KINDS.Spell || ",
     "new": "const named = true || ",
     "tests": ["test/server/serpentblows.test.js"]
   },
@@ -1570,5 +1570,110 @@
     "old": "relayBossTraits(b.entity.traitsKey ?? b.entity.name, b.mobile)",
     "new": "relayBossTraits(b.entity.name, b.mobile)",
     "tests": ["test/scenes/bosstraits_hosts.test.js"]
+  },
+  {
+    "name": "RAID8-gun-ship-unheld",
+    "file": "game-server/src/bossGuns.js",
+    "old": "    const ship = yardShipOf(sheet, u);",
+    "new": "    const ship = yardShipOf(sheet, u) ?? { u, h: 2, v: 0 };",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID8-gun-muzzles",
+    "file": "game-server/src/bossGuns.js",
+    "old": "    if (!bat || n > bat.muzzles.length || l >= SHOT_ORDER.length) {",
+    "new": "    if (!bat || l >= SHOT_ORDER.length) {",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID8-gun-volley-balls",
+    "file": "game-server/src/bossGuns.js",
+    "old": "      if (c.n + n > bat.muzzles.length) {",
+    "new": "      if (false) {",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID8-gun-reload",
+    "file": "game-server/src/bossGuns.js",
+    "old": "      if (c && at < c.ready - RELOAD_SLACK_MS) {",
+    "new": "      if (false) {",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID8-gun-star-held",
+    "file": "game-server/src/bossGuns.js",
+    "old": "  const bore = Math.min(HARM_MOST, Math.max(HARM_LEAST, Number(harm) || 1));",
+    "new": "  const bore = Number(harm) || 1;",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID8-gun-on-any-body",
+    "file": "game-server/src/bossBlows.js",
+    "old": "blow.t.k === 's' ? gunsOn(sheet, blow, clocks, rolls)",
+    "new": "true ? gunsOn(sheet, blow, clocks, rolls)",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID8-gun-relay-sum",
+    "file": "server/src/serpentBlows.js",
+    "old": "  if (gun && m.h !== BOSS_KINDS.Gun) return server ? [] : page();",
+    "new": "  if (gun && m.h !== BOSS_KINDS.Gun) return page();",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID8-gun-relay-terms",
+    "file": "server/src/gateBlows.js",
+    "old": "'sp', 'it', 'rd', 'gn', 'gp']",
+    "new": "'sp', 'it', 'rd']",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID8-gun-wire",
+    "file": "src/net/wire.js",
+    "old": "const gun = m.r !== 1 && m.h === BOSS_KINDS.Gun;",
+    "new": "const gun = false;",
+    "tests": ["test/server/serpentblows.test.js", "test/systems/serpent1_client.test.js"]
+  },
+  {
+    "name": "RAID8-gun-law-kind",
+    "file": "src/net/bossBlowLaw.js",
+    "old": "  if (gun) return null;\n",
+    "new": "",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID8-gun-law-stars",
+    "file": "src/net/bossBlowLaw.js",
+    "old": "|| !Array.isArray(gp) || gp.length !== 4) return null;",
+    "new": ") return null;",
+    "tests": ["test/server/serpentblows.test.js"]
+  },
+  {
+    "name": "RAID8-gun-page-unnamed",
+    "file": "src/scenes/serpentHost.js",
+    "old": "      if (!ball) return;",
+    "new": "      if (!ball) return void pending.set(z, (pending.get(z) ?? 0) + d);",
+    "tests": ["test/systems/serpent1_client.test.js"]
+  },
+  {
+    "name": "RAID8-gun-page-named",
+    "file": "src/scenes/serpentHost.js",
+    "old": "      if (!gunsServed()) {",
+    "new": "      if (true) {",
+    "tests": ["test/systems/serpent1_client.test.js"]
+  },
+  {
+    "name": "RAID8-gun-named-ship",
+    "file": "src/scenes/naval/seaFightHeld.js",
+    "old": "      if (d < 0 || !Number.isSafeInteger(u) || u < 0) return null;",
+    "new": "      if (d < 0) return null;",
+    "tests": ["test/systems/serpent1_client.test.js"]
+  },
+  {
+    "name": "RAID8-gun-host-names",
+    "file": "src/scenes/naval/navalHost.js",
+    "old": "deps.serpent?.struck?.(seg, hurt.hull, fights.named(e));",
+    "new": "deps.serpent?.struck?.(seg, hurt.hull);",
+    "tests": ["test/systems/serpent1_client.test.js"]
   }
 ]

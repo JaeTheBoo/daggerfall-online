@@ -66,6 +66,7 @@ import {
 } from '../net/serpent/serpentLaw.js';
 import { cellRoomOfWire } from '../net/wire.js';
 import { HIT_KINDS } from '../net/gate/gateBrain.js';
+import { BOSS_KINDS, BOSS_GUN_VOLLEYS_MAX, BOSS_GUN_BALLS_MAX } from '../net/bossBlowLaw.js'; // a volley named for the game server's roll
 import { blowTerms, setBossServed } from './gate/bossBlowTerms.js'; // who rolls my hand's blows on it, and what each carries out
 import { bodySayer } from '../net/bossBody.js'; // INT15: my hull, said to the cell
 import { wordShare } from '../combat/healthShare.js'; // FIELD BUGS 2026-10-18f RELAY-SHARE: its health's share, the relay's word
@@ -140,6 +141,7 @@ export function createSerpentHost(deps) {
   const now = () => deps.now();
   let lastIn = { day: null, at: -Infinity, hl: null };
   let pending = new Map(); // zone -> damage gathered
+  let volleys = new Map(); // zone -> the balls of each volley named, where the game server rolls my guns
   let pendingAt = -Infinity;
   let handPending = new Map(); // SERPENT4: zone -> a hand's own weapons' damage gathered (its own purse - never the guns')
   let handAt = -Infinity;
@@ -178,6 +180,8 @@ export function createSerpentHost(deps) {
    *  of my own (a captain's purse is her guns, which stay this machine's). */
   const served = () => !!live && !!deps.link.served?.() && !deps.boat?.();
   setBossServed(served, 'serpent');
+  /** Whether the game server rolls my guns' balls on it: its cell's answer to my `in` said so. */
+  const gunsServed = () => !!live && !!deps.link.served?.();
   /** AUDIT SERPENT H3: a new day's fight forgets the last one's - its attacks are numbered from one again, so its first
    *  were taken for the last day's and never judged. (Left and come back the same day, the memory holds: an attack
    *  already judged is never judged twice.) */
@@ -194,6 +198,7 @@ export function createSerpentHost(deps) {
     pools = [];
     shove = null;
     pending = new Map();
+    volleys = new Map();
     handPending = new Map();
     wreckSaid = null;
     blows = { hull: 0, sail: 0, crew: 0, venom: 0 };
@@ -260,14 +265,30 @@ export function createSerpentHost(deps) {
   /** The gathered balls said, a word a zone. SERPENT4: and a hand's own weapons' blows, a word a zone of their own (`r` 1 -
    *  the hand's purse), gathered alike. */
   function flushHits(t, sw) {
-    if (pending.size && t - pendingAt >= HIT_GATHER_MS) {
+    if ((pending.size || volleys.size) && t - pendingAt >= HIT_GATHER_MS) {
       pending = sayHits(pending, sw, 0);
+      volleys = sayVolleys(volleys, sw);
       pendingAt = t;
     }
     if (handPending.size && t - handAt >= HIT_GATHER_MS) {
       handPending = sayHits(handPending, sw, 1);
       handAt = t;
     }
+  }
+  /** The named volleys said, a word a zone of at most BOSS_GUN_VOLLEYS_MAX of them: the game server rolls each ball on
+   *  my ship of the record; the rest, and a word the socket would not take, go with the next. */
+  function sayVolleys(gathered, sw) {
+    const cell = cellRoomOfWire(sw.site.sx, sw.site.sz);
+    const kept = new Map();
+    for (const [z, vs] of gathered) {
+      const all = [...vs.values()];
+      const now = all.slice(0, BOSS_GUN_VOLLEYS_MAX);
+      const d = now.reduce((n, g) => n + g.d, 0);
+      const word = { k: 'hit', d: Math.min(5000, Math.round(d * 100) / 100), z, h: BOSS_KINDS.Gun, gn: now.map((g) => g.g), gp: now[now.length - 1].p };
+      const left = deps.online?.send?.(word, cell) ? all.slice(BOSS_GUN_VOLLEYS_MAX) : all;
+      if (left.length) kept.set(z, new Map(left.map((g) => [g.g.slice(0, 4).join(':'), g])));
+    }
+    return kept;
   }
   function sayHits(gathered, sw, r) {
     const cell = cellRoomOfWire(sw.site.sx, sw.site.sz);
@@ -632,13 +653,26 @@ export function createSerpentHost(deps) {
       return out;
     },
     /** A BALL OF MINE ON IT (navalHost landHit): `seg` the segment struck, `d` the gun's own harm - gathered into the
-     *  next word of its zone (the head while it is thrown up, a coil while one holds, else the body). */
-    struck(seg, d) {
+     *  next word of its zone (the head while it is thrown up, a coil while one holds, else the body). Where the game
+     *  server rolls my guns, `ball` names it as the sea's law does (seaFightHeld.js named) and its volley goes named;
+     *  one it cannot name goes nowhere. */
+    struck(seg, d, ball = null) {
       const s = deps.link.state();
       if (!live || s.day !== live.day || s.fell || s.gone || !(d > 0)) return;
       const z = zoneOf(seg);
-      if (!pending.size) pendingAt = live.t;
-      pending.set(z, (pending.get(z) ?? 0) + d);
+      if (!pending.size && !volleys.size) pendingAt = live.t;
+      if (!gunsServed()) {
+        pending.set(z, (pending.get(z) ?? 0) + d);
+        return;
+      }
+      if (!ball) return;
+      const vs = volleys.get(z) ?? new Map();
+      volleys.set(z, vs);
+      const key = `${ball.u}:${ball.d}:${ball.l}:${ball.v}`;
+      const g = vs.get(key) ?? { g: [ball.u, ball.d, ball.l, ball.v, 0], d: 0, p: ball.p };
+      vs.set(key, g);
+      g.g[4] = Math.min(BOSS_GUN_BALLS_MAX, g.g[4] + 1);
+      g.d += d;
     },
     /** SERPENT4 (the players: "also let players on the ship be able to hurt it"): ITS SEGMENTS AS A HAND'S MARKS - the
      *  shots' targets (`{id, box}`, the scene's) for a shaft's flight (combat/arrowFlight.js boxTargets) and a missile's
@@ -876,6 +910,7 @@ export function createSerpentHost(deps) {
       pools = [];
       shove = null;
       pending = new Map();
+      volleys = new Map();
       if (deps.link.state().day !== null) deps.link.leave();
     },
     /** The day this frame's fight is (null none), for the probes. */

@@ -228,7 +228,7 @@ import { GATE_COURTS_MAX } from './gate/gateCourts.js';   // GATE-COURTS: a cour
 import { validGateMods, GATE_FEEDS_MAX, validGatePortents } from './gate/gateMods.js';   // WB8b: the Warden's marks on a gate's state - gateMods.js imports nothing, so the worker's graph stays flat
 import { egStampOk } from './eliteGates/egShape.js';   // EG-FULL: a Spire blow's FULL shape stamp, checked as the wire carries it - egShape.js imports nothing, so the worker's graph stays flat
 import { KT_WATCH_WAVES } from './ketch/ketchLaw.js';   // AUDIT KETCH II L2-2: the Watch's waves, one number for the `wave` and the `st` words (the `st`'s stood at three) - ketchLaw.js imports instanceRoom.js alone, which the relay walks already
-import { readBossTerms, readBossSpell, BOSS_SWING_WAYS } from './bossBlowLaw.js';   // a gate blow's terms, named as the game server reads them - bossBlowLaw.js imports nothing
+import { readBossTerms, readBossSpell, BOSS_SWING_WAYS, BOSS_KINDS } from './bossBlowLaw.js';   // a gate blow's terms, named as the game server reads them - bossBlowLaw.js imports nothing
 import { validWireAppearance } from './appearanceLaw.js';   // APPEARANCES: a worn piece's look on a look's item - appearanceLaw.js imports systems/armorMaterials.js alone, a leaf, so the worker's graph stays flat
 export { validRollSpec, validRoll, rollDice, ROLL_DICE_MAX, ROLL_SIDES_MAX, ROLL_MOD_MAX };
 export { validHoldemIn, validHoldemOut };
@@ -6591,8 +6591,9 @@ export function validSerpentIn(m) {
   if (m.k === 'hit') {
     if (!finite(m.d) || m.d > SERPENT_DMG_WIRE_MAX || !intIn(m.z, 0, 2) || !(m.r === undefined || m.r === 0 || m.r === 1)) return null;
     if (m.h === undefined) return m.d > 0 ? { k: 'hit', d: m.d, z: m.z, ...(m.r === 1 ? { r: 1 } : {}) } : null;
-    const terms = m.r === 1 && (m.h === 1 || m.h === 2) && m.d >= 0 ? readBossTerms(m, m.h) : null;
-    return terms ? { k: 'hit', d: m.d, z: m.z, r: 1, h: m.h, ...terms } : null;
+    const gun = m.r !== 1 && m.h === BOSS_KINDS.Gun;   // a ship's volleys named for the game server's roll (bossBlowLaw.js readBossGuns)
+    const terms = ((m.r === 1 && (m.h === 1 || m.h === 2)) || gun) && m.d >= 0 ? readBossTerms(m, m.h) : null;
+    return terms ? { k: 'hit', d: m.d, z: m.z, ...(gun ? {} : { r: 1 }), h: m.h, ...terms } : null;
   }
   if (m.k === 'wr') return m.w === 0 || m.w === 1 ? { k: 'wr', w: m.w } : null;
   if (m.k === 'vt') return intIn(m.v, 0, BODY_WORD_MAX) ? { k: 'vt', v: m.v } : null;   // INT13: my hull's share, thousandths

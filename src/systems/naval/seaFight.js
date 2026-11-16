@@ -60,6 +60,8 @@ const starHeld = (k, v) => {
   const n = Number(v);
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : 0;
 };
+/** A star stat the page says, held as seaShot holds it: the sea serpent's guns read the same (game-server/src/bossGuns.js). */
+export const seaStarHeld = starHeld;
 /** The most and least a ball's harm comes to over its refit: the sky's harm and the Due's guns. */
 export const HARM_MOST = statScale({ harm: STAR_BOUNDS.harm?.[1] ?? 0 }, 'harm') * DUE_GUNS_MOST;
 export const HARM_LEAST = statScale({ harm: STAR_BOUNDS.harm?.[0] ?? 0 }, 'harm');
