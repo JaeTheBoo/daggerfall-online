@@ -1,0 +1,52 @@
+[
+  {
+    "name": "COMPOSE-seeded-randomly",
+    "file": "src/systems/song/composer.js",
+    "old": "  const random = seeded(seedOf(name));",
+    "new": "  const random = seeded(seedOf(name) + Math.floor(Math.random() * 1e6));",
+    "tests": [
+      "test/systems/song/composer.test.js"
+    ],
+    "why": "every client hears its own song"
+  },
+  {
+    "name": "COMPOSE-count-unkept",
+    "file": "src/systems/song/composer.js",
+    "old": "    const keep = Math.round(part.notes * 1.25);",
+    "new": "    const keep = Infinity;",
+    "tests": [
+      "test/systems/song/composer.test.js"
+    ],
+    "why": "a drum the classic struck twice beats every bar"
+  },
+  {
+    "name": "COMPOSE-range-left",
+    "file": "src/systems/song/composer.js",
+    "old": "    let best = Math.max(low, Math.min(high, near)),",
+    "new": "    let best = near,",
+    "tests": [
+      "test/systems/song/composer.test.js"
+    ],
+    "why": "an instrument played outside its range"
+  },
+  {
+    "name": "COMPOSE-leading-tone-everywhere",
+    "file": "src/systems/song/composer.js",
+    "old": "      if (mode === 1 && degree === 4 && step === 2) pitch += 1;",
+    "new": "      if (mode === 1 && step === 2) pitch += 1;",
+    "tests": [
+      "test/systems/song/composer.test.js"
+    ],
+    "why": "a minor song's chords out of its key"
+  },
+  {
+    "name": "COMPOSE-loop-short",
+    "file": "src/systems/song/composer.js",
+    "old": "events, durationTicks: ticks };",
+    "new": "events, durationTicks: end };",
+    "tests": [
+      "test/systems/song/composer.test.js"
+    ],
+    "why": "a song loops before its classic rest"
+  }
+]

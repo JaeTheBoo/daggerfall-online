@@ -1769,6 +1769,7 @@
 /src/systems/song/*
 !/src/systems/song/*.js
 !/src/systems/song/*.mjs
+!/src/systems/song/composer.js
 !/src/systems/soundClips.js
 !/src/systems/soundReplacer.js
 !/src/systems/soundscape/
@@ -3236,6 +3237,7 @@
 !/tools/snowBench.mjs
 !/tools/solitudeProbe.mjs
 !/tools/solitudeView.mjs
+!/tools/songMeasure.mjs
 !/tools/soulTrapProbe.mjs
 !/tools/soulboundProbe.mjs
 !/tools/soundMeasure.mjs

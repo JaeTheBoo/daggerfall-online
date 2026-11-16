@@ -4,7 +4,8 @@
 
 **Project:** DFO Online
 **Status:** Phases 1 (the dungeons) and 2 (every static model a town or a room places) stand in the world; phase 4's
-Painter paints their pictures, and phase 5's Synth makes every sound effect. Towns and the map are World 2.0's.
+Painter paints their pictures, and phase 5's Synth and Composer make every sound and song. Towns and the map are World
+2.0's.
 **Measured on:** the freeware ARENA2 (`tools/fetch-data.sh`), with the game's own readers.
 **Label:** OWN1.
 
@@ -92,9 +93,9 @@ census of its part (section 5) is zero.
    1,169 in 194 archives, from each classic picture's measure; no TEXTURE file is read for them. Next: the flats, the
    sky and the interface, and the licensed packs the owner approves; the ground is World 2.0's. People and creatures move to the 3D characters the Port Doctrine already plans. The interface keeps its
    enhanced skin and drops the classic one's art.
-5. **Sound and music.** Sound stands: the Synth (`bible/08-Audio/Synth.md`) makes all 458 of DAGGER.SND's clips in
-   code from each clip's measure, and the engine reads no sound file. Next: the music, from the owner or a licensed
-   set, and a listen to the clips with the owner's word on them.
+5. **Sound and music.** Done in code: the Synth (`bible/08-Audio/Synth.md`) makes all 458 of DAGGER.SND's clips and
+   the Composer (`bible/08-Audio/Composer.md`) writes all 131 of MIDI.BSA's songs, each from its classic's measure;
+   neither reads a file. Next: a listen with the owner's word, and the owner's or a licensed set where one is wanted.
 6. **The map.** World 2.0's (`WORLD_2.0.md`): the Bay's places, regions, climates and heights as DFO Online's own
    world data, the way the provinces past the Bay are already made.
 7. **Text.** Our own books, rumours and letters; the rules tables in code; quest prose in the text core.

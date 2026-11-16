@@ -519,43 +519,41 @@ test('AUDIT 19: ensure() boots ONCE and every caller awaits the same load', asyn
   const { MusicService } = await import('../../src/systems/music.js');
 
   let fetches = 0;
-  let release;
-  const gate = new Promise((r) => { release = r; });
-  const fetchBytes = async () => { fetches++; await gate; throw new Error('no archive in this test'); };
+  const fetchBytes = async () => { fetches++; throw new Error('no file in this test'); };
 
   const svc = new MusicService();
+  svc._unsubscribe();
+  let boots = 0;
+  const boot = svc._boot.bind(svc);
+  svc._boot = (f) => { boots++; return boot(f); };
   const a = svc.ensure(fetchBytes);
   const b = svc.ensure(fetchBytes);
 
-  // Both callers get a REAL promise, and the same one.
+  // Both callers get a REAL promise, and the same one: the old
+  // flag-and-return let the second through before the boot had run,
+  // which is how the exterior host went silent.
   assert.ok(a instanceof Promise, 'ensure must return a promise, not a flag');
   assert.equal(a, b, 'the second caller gets the SAME boot, not a fresh one');
-
-  // And crucially: the second caller must NOT have resolved yet. The old
-  // flag-and-return let it through while the archive was still loading,
-  // which is how the exterior host went silent.
   let bSettled = false;
-  b.then(() => { bSettled = true; });
-  for (let i = 0; i < 5; i++) await Promise.resolve();
-  assert.equal(bSettled, false, 'the second caller must WAIT for the first boot');
-
-  release();
+  b.then(() => { bSettled = true; assert.equal(svc.enabled, true, 'on by the time the second caller resolves'); });
   await a; await b;
-  assert.equal(fetches, 1, 'the archive is fetched exactly once');
-  assert.equal(svc.enabled, false, 'a failed load disables music rather than throwing');
+  assert.equal(bSettled, true);
+  assert.equal(boots, 1, 'one boot');
+  assert.equal(fetches, 0, 'and no file read: every song is the Composer\'s');
 });
 
 test('AUDIT 19: a successful ensure() actually ENABLES music', async () => {
   // The dead-memo bug left `enabled` false forever while every pin passed,
   // so the happy path is pinned too, not just the failure path.
   const { MusicService } = await import('../../src/systems/music.js');
-  const bytes = skipReal ? null : new Uint8Array(readFileSync(join(ARENA2, 'MIDI.BSA')));
-  if (!bytes) return;                       // corpus-gated half
+  const { composedSong } = await import('../../src/systems/song/composer.js');
   const svc = new MusicService();
-  await svc.ensure(async () => bytes);
-  assert.equal(svc.enabled, true, 'a real archive enables music');
-  assert.equal(svc.bootError ?? null, null);
-  assert.ok(svc.archive.getSongIndex('DUNGEON.HMI') >= 0);
+  svc._unsubscribe();
+  await svc.ensure(async () => { throw new Error('no file'); });
+  assert.equal(svc.enabled, true, 'music is on with no file');
+  svc.player = { playing: false, song: null, play(song) { this.song = song; this.playing = true; return true; }, stop() { this.playing = false; }, fadeTo() {} };
+  assert.equal(svc.playSong('DUNGEON.HMI'), true);
+  assert.equal(svc.player.song, composedSong('DUNGEON.HMI'), 'a MIDI.BSA name plays the Composer\'s song');
 });
 
 test('AUDIT 19: the GM PERCUSSION KEY MAP is spec, and is held to it', async () => {

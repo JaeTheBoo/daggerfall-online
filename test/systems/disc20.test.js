@@ -184,7 +184,7 @@ async function fadingService() {
   const svc = new MusicService();
   svc._unsubscribe();
   svc.enabled = true;
-  svc.archive = { getSongIndex: (n) => songs.findIndex((s) => s.name === n), getSong: (i) => songs[i] };
+  for (const song of songs) svc._made.set(song.name, song);   // the fakes answer by name, as a song made in code does
   svc.player = player('midi');
   const timers = [];
   svc._later = (fn, ms) => timers.push({ fn, ms, off: false });

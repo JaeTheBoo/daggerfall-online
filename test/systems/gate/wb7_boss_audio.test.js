@@ -90,12 +90,12 @@ test('WB7 the law of the court\'s music: no fight no score (the director\'s); th
   assert.equal(courtScoreFor(fell, 50000 + SCORE_STING_MS), SCORE_SILENCE, 'then the court is the Deadlands\' air alone');
 });
 
-test('WB7 the music service\'s door for a song made in code: registered by its own name, played by the same player with the same rise, never asked of MIDI.BSA; junk refused (mutants: the archive asked for a made song; junk registered)', () => {
+test('WB7 the music service\'s door for a song made in code: registered by its own name, played by the same player with the same rise, before the Composer; junk refused (mutants: the Composer asked for a made song; junk registered)', async () => {
+  const { composedSong } = await import('../../../src/systems/song/composer.js');
   const log = [];
   const svc = new MusicService();
   svc._unsubscribe();
   svc.enabled = true;
-  svc.archive = { getSongIndex: (n) => { log.push(`archive ${n}`); return -1; }, getSong: () => { throw new Error('not asked'); } };
   svc.player = { playing: false, song: null, play(song) { this.song = song; this.playing = true; log.push(`play ${song.name}`); return true; }, stop() { this.playing = false; this.song = null; }, fadeTo() {} };
   const war1 = gateScoreSongs().war1;
   assert.equal(svc.registerSong(war1.name, war1), true);
@@ -103,13 +103,15 @@ test('WB7 the music service\'s door for a song made in code: registered by its o
   assert.equal(svc.registerSong('JUNK', { events: 'no' }), false);
   assert.equal(svc.registerSong('JUNK', { events: [], secondsPerTick: 0 }), false);
   assert.equal(svc.playSong(war1.name), true);
-  assert.deepEqual(log, [`play ${war1.name}`], 'played, and the archive never asked');
+  assert.deepEqual(log, [`play ${war1.name}`], 'played');
   assert.equal(svc.player.song, war1);
   assert.equal(svc.current, war1.name);
   svc.stop();
   log.length = 0;
-  assert.equal(svc.playSong('JUNK'), false, 'an unregistered name is the archive\'s to answer');
-  assert.deepEqual(log, ['archive JUNK']);
+  assert.equal(svc.playSong('JUNK'), false, 'a name nobody made and the Composer does not know is no song');
+  assert.deepEqual(log, []);
+  assert.equal(svc.playSong('D1.HMI'), true, 'a MIDI.BSA name is the Composer\'s');
+  assert.equal(svc.player.song, composedSong('D1.HMI'));
 });
 
 /** The court's driver over fakes (test/net/gate/wb4_gate_boss.test.js's harness), with a fixed rng for the growls. */
