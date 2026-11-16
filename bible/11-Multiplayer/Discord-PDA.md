@@ -56,7 +56,8 @@ proves its password, through one of two doors:
 - The launcher asks for the password beside **Link Discord**, then `POST /v1/discord/link/bot`
   (`server-account/src/discordOauth.js`) answers an address on the bot. It carries a state the service seals with the
   account's id, good for `LINK_STATE_TTL_S` (ten minutes). Each state links once, and a new start ends the last
-  (`discord_oauth_links`).
+  (`discord_oauth_links`). A start is good only while the session that began it lives, so a sign-out, a new password
+  or a recovery ends it.
 
 The bot's door opens in the browser. The bot signs the person in with Discord (`server-bot/src/botLink.js`) and shows
 both names: "Link the Discord account A to the DFO Online account B?". Only **Link** makes the link. The bot then hands
@@ -67,7 +68,9 @@ The token is revoked once used, or after five minutes unconfirmed.
 Both doors end in `writeLink`, and `keepLink` gives the linked role. A Discord user holds one account and an account
 one Discord user. A Discord user another account holds is refused (`discord-taken`); an account's own old link gives
 way, and what waited on it goes with it. Every link is told to the account in its mailbox. Either side unlinks:
-`POST /v1/discord/unlink` (the website's route), or Settings, and the linked role is taken back. A guest cannot link.
+`POST /v1/discord/unlink` (the website's route), or Settings, and the linked role is taken back, and the rank roles
+at the next firing (`Ranks.md`). A recovery and an erasure end the link the same way, and the journal's letters not
+yet sent to that Discord user go with it. A guest cannot link.
 A banned or frozen account sees only that it is barred, and may still unlink. The account read carries the link's
 state (`discord`).
 
@@ -133,14 +136,18 @@ read-only and keeps its own ledger (`exp_errands`). **Send** asks who, where, wh
 rules: sworn and home, not resting, at most two abroad, Renown 10. The return is the world minute the game would set,
 with a fresh seed. The game takes a Discord errand up through `sendOnErrand` on its next wake
 (`src/systems/revenant/revenantRemote.js`, `GET /v1/expeditions/pending`, `POST /v1/expeditions/ack`), so the haul is
-still the game's own at return. **Recall** cancels an errand not yet taken up, or asks the game to recall it.
+still the game's own at return. The game's own return minute is kept only on a road the companion's stars could make:
+no shorter than the best stars allow (`remoteRoadLeast`), and at most a day longer than the ledger's. **Recall**
+cancels an errand not yet taken up, or asks the game to recall it.
 
 Errands sent in the game are told to the service (`POST /v1/expeditions/game`), so the PDA shows everyone abroad;
 they are shown and earn nothing, since the service did not send or time them. A Discord errand the game already took
 home is never set out again: its seed is among the save's paid ones.
+
 On top sits a Discord-only game: `CONTRACTS_A_DAY` contracts an account a day, drawn the same for everyone that day,
-and one encounter half-way on each PDA errand, answered from a direct message. The choice changes the report's words
-and points, never the haul. Points come once at return and buy only PDA frame colours and profile titles (`THEMES`,
+and one encounter half-way on each PDA errand, answered from a direct message once it has happened. How a choice
+turns out is drawn with a salt the game is never sent (`enc_salt`), so the seed the game holds cannot read it first.
+The choice changes the report's words and points, never the haul. Points come once at return and buy only PDA frame colours and profile titles (`THEMES`,
 `TITLES`). An errand the game never takes up is let go after `EXP_WAIT_S` and earns nothing.
 
 **Seals.** What the journal's games pay: errands, contracts, the road and the sea. They are the ledger

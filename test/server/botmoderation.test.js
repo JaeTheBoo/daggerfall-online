@@ -150,6 +150,10 @@ test('moderation: a removed warning stops counting toward the steps', async () =
     const list = await bot.send(asMod('cases', [member(TARGET)]));
     assert.match(list.data.content, /#2 Warning/);
     assert.match(list.data.content, /#1 Warning \(cleared\)/);
+    // a server that opened the command to everyone in its own settings still shows a record to moderators alone
+    const open = await bot.send(asMod('cases', [member(TARGET)], { perms: 0n, roles: [] }));
+    assert.match(bot.said(open), /lack the Discord permission/);
+    assert.doesNotMatch(bot.said(open), /Warning/);
   } finally {
     bot.restore();
   }

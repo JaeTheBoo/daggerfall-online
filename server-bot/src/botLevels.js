@@ -7,6 +7,7 @@
 import { messagePayload, payloadEmpty } from '../../src/bot/messageLaw.js';
 import { embed, escapeText, directMessage, optionOf, postTo, privateReply, publicReply } from './botKit.js';
 import { slotsFor } from './botSlots.js';
+import { ROLE_REFUSALS } from '../../src/bot/botAccessLaw.js';
 
 /** The most minutes one stay in voice can earn: a member who idles all night earns a night's cap, not a fortune. */
 export const VOICE_CAP_MIN = 360;
@@ -199,6 +200,9 @@ async function onCommand(ctx, interaction, config) {
   });
 }
 
+/** The deepest the public leaderboard pages: past it, a page answers nothing. */
+export const BOARD_OFFSET_MAX = 100_000;
+
 /**
  * The public leaderboard the website shows, where the settings allow it: names, levels and experience, no ids.
  * @param {import('./botKit.js').BotCtx} ctx @param {string} guildId @param {number} offset
@@ -207,11 +211,11 @@ export async function publicBoard(ctx, guildId, offset) {
   const found = await ctx.config(guildId, 'levels');
   if (!found?.enabled || !found.config.publicBoard) return null;
   const snap = await ctx.snapshot(guildId);
-  // Names, pictures and standing only: a public page carries no user id.
-  const rows = (await boardPage(ctx, guildId, Math.max(0, offset), 100)).map((row) => ({
+  // Names and standing only: a public page carries no user id, and Discord's avatar addresses each hold one.
+  const at = Number.isSafeInteger(offset) && offset > 0 ? Math.min(offset, BOARD_OFFSET_MAX) : 0;
+  const rows = (await boardPage(ctx, guildId, at, 100)).map((row) => ({
     rank: row.rank,
     name: row.name,
-    avatar: row.avatar,
     level: row.level,
     xp: row.xp,
   }));
@@ -258,6 +262,16 @@ export const levelsModule = {
   },
   actions: {
     async give(ctx, guildId, input, actor, config) {
+      // a level reached here gives its reward roles, so the giver must be able to give them in Discord
+      const amount = Number(input.amount);
+      if (amount > 0) {
+        const had = await ctx.db.prepare('SELECT xp FROM levels WHERE guild_id = ? AND user_id = ?').bind(guildId, String(input.user)).first();
+        const from = levelOf(Number(had?.xp ?? 0)).level;
+        const to = levelOf(Number(had?.xp ?? 0) + amount).level;
+        const roles = (config.rewards ?? []).filter((r) => r.role && r.level > from && r.level <= to).map((r) => String(r.role));
+        const refused = !roles.length ? null : actor?.mayGive ? actor.mayGive(roles) : { why: 'permission' };
+        if (refused) return { ok: false, message: `That reaches a reward role you cannot give. ${ROLE_REFUSALS[/** @type {keyof typeof ROLE_REFUSALS} */ (refused.why)] ?? ''}`.trim() };
+      }
       const user = await ctx.rest.get(`/users/${input.user}`);
       const row = await award(ctx, guildId, user.ok ? user.json : { id: input.user }, Number(input.amount), config, {
         quiet: true,

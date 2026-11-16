@@ -40,3 +40,17 @@ export function siteUrl(env) {
   const told = String(env?.SITE_URL ?? '').replace(/\/+$/, '');
   return /^https:\/\/[a-z0-9.-]+(\/[\w./-]*)?$/i.test(told) ? told : null;
 }
+
+// The two doors that link Discord, here so the game's card, the journal and the doors themselves read them one way.
+
+/** The website's door: the switch, the application's id and secret, and the site's address (discordSite.js). @param {any} env */
+export function discordLinkOn(env) {
+  if (!switchOn(env, 'DISCORD_LINK')) return false;
+  if (/^\d{5,25}$/.test(String(env?.DISCORD_CLIENT_ID ?? '')) && settingSet(env, 'DISCORD_CLIENT_SECRET') && siteUrl(env)) return true;
+  switchWarning('DISCORD_LINK', 'it needs DISCORD_CLIENT_ID (the application\'s id), the DISCORD_CLIENT_SECRET secret, and SITE_URL as an https address');
+  return false;
+}
+
+/** The bot's door, which the launcher opens: this service seals the state, and the bot runs the sign-in (discordOauth.js). @param {any} env */
+export const oauthLinkOn = (env) =>
+  String(env?.IDENTITY_PRIVATE_KEY ?? '').length > 0 && /^https:\/\/[^\s/]+$/.test(String(env?.BOT_URL ?? ''));

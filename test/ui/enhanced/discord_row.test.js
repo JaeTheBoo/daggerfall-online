@@ -32,6 +32,21 @@ test('the row: none for a guest or a service without the PDA; Link Discord opens
   assert.match(words(linked), /Unlink/);
 });
 
+test('the row: with the website\'s door shut, no button: the desktop app is sent to the launcher while its door is open, else told linking is not open', () => {
+  const flow = { account: { handle: 'Avel' }, discordAway: false, busy: false, awayToLinkDiscord: () => true };
+  const o = { el, act, open: () => assert.fail('nothing opens'), pageOf: (hash) => `page${hash}` };
+  const shut = (discord, home) => discordRow({ flow: { ...flow, discord: { linked: false, canLink: true, ...discord } }, ...o, home });
+  for (const row of [shut({ site: false, signIn: true }, 'launcher'), shut({ site: false, signIn: false }, 'launcher'), shut({ site: false, signIn: true }, 'website')]) {
+    assert.equal(buttonOf(row, 'Link Discord'), undefined);
+  }
+  assert.match(words(shut({ site: false, signIn: true }, 'launcher')), /in the launcher/);
+  assert.match(words(shut({ site: false, signIn: false }, 'launcher')), /not open yet/);
+  assert.match(words(shut({ site: false, signIn: true }, 'website')), /not open yet/, 'the web has no launcher');
+  assert.ok(buttonOf(shut({ site: true, signIn: false }, 'website'), 'Link Discord'), 'the website\'s door open: the page');
+  const linked = discordRow({ flow: { ...flow, discord: { linked: true, canLink: true, site: false, name: 'avel' } }, ...o });
+  assert.match(words(linked), /Unlink/, 'a link is unlinked here whatever door is open');
+});
+
 test('the flow: back from the account page, a link the next read reports is said once; unlinking asks the service', async () => {
   const calls = [];
   let linked = false;

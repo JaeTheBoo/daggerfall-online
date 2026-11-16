@@ -30,6 +30,7 @@ import { wantsDm, discordOfPlayer } from './pdaLink.js';
 import { discordModerators } from './discordLaw.js';
 import { canModerate } from './titles.js';
 import { isBanned } from './sanctions.js';
+import { isFrozen } from './staffFreeze.js';
 import { cleanSubject, cleanBody } from '../../src/net/letterLaw.js';
 import { REPORT_SUBJECT_MAX, REPORT_WORDS_MAX } from '../../src/net/reportLaw.js';
 
@@ -291,7 +292,8 @@ export async function staffActorOf(who) {
   const handle = discordModerators(who.env).get(who.discordId);
   if (!handle) return null;
   const row = await who.ctx.db.prepare('SELECT * FROM players WHERE handle_lc = ?1').bind(handle).first();
-  return row && canModerate(row, who.env) && !isBanned(row, who.ctx.nowS) ? row : null;
+  // a frozen moderator acts in nothing, as in the game and the moderators' queue
+  return row && canModerate(row, who.env) && !isBanned(row, who.ctx.nowS) && !isFrozen(row, who.ctx.nowS) ? row : null;
 }
 
 /** The form feedback is written in. */
@@ -351,7 +353,7 @@ export const feedbackPda = {
   forms: {
     /** Feedback sent: a report for a bug or an exploit, else a card for the staff. @param {any} who @param {Record<string, string>} values */
     async send(who, values) {
-      const kind = /** @type {any} */ (FEEDBACK_KINDS)[values.kind];
+      const kind = Object.hasOwn(FEEDBACK_KINDS, values.kind) ? /** @type {any} */ (FEEDBACK_KINDS)[values.kind] : null;
       if (!kind) return feedbackScreen(who, feedbackWords('feedback-kind'));
       if (kind.report) {
         const rid = String(who.body?.id ?? '').replace(/[^\w-]/g, '').slice(0, 40);

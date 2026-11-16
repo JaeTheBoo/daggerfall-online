@@ -45,10 +45,10 @@ export function newsPost(/** @type {any} */ row, /** @type {string|null} */ site
 
 /**
  * Post the news the channel has not been told. Answers how many were posted. Only news newer than NEWS_FRESH_S is
- * posted, so a channel switched on late hears the newest release and not every one before it. A post Discord
- * refuses is marked told, so it is not sent again; one Discord could not take waits for the next step. While
- * Discord refuses the bot itself the step stops and marks nothing. Older rows are marked told unsent only in a
- * step in which Discord answered a post and did not refuse the bot: no news is given up while nobody could hear it.
+ * posted, so a channel switched on late hears the newest release alone. A row is claimed (`told` 2) before its post,
+ * so two steps at once post it once. A post Discord refuses is marked told; one it could not take, or one refused
+ * while Discord refuses the bot itself, is given back. Older rows are marked told unsent only in a step in which
+ * Discord answered a post: no news is given up while nobody could hear it.
  * @param {{ db: any, nowS: number }} ctx @param {any} env @param {(url: string, init?: any) => Promise<any>} [fetchFn]
  */
 export async function discordNewsStep(ctx, env, fetchFn = (url, init) => globalThis.fetch(url, init)) {
@@ -57,13 +57,19 @@ export async function discordNewsStep(ctx, env, fetchFn = (url, init) => globalT
   const rows = (await ctx.db.prepare('SELECT id, at, title, notes FROM site_news WHERE told = 0 AND at >= ? ORDER BY at LIMIT ?').bind(fresh, NEWS_A_STEP).all())?.results ?? [];
   let posted = 0;
   let heard = false;
+  const giveBack = (/** @type {string} */ id) => ctx.db.prepare('UPDATE site_news SET told = 0 WHERE id = ? AND told = 2').bind(id).run();
   for (const row of rows) {
+    if (!(await ctx.db.prepare('UPDATE site_news SET told = 2 WHERE id = ? AND told = 0 RETURNING id').bind(row.id).first())) continue;
     const said = await discordAsBot(env, fetchFn, 'POST', `/channels/${env.DISCORD_NEWS_CHANNEL}/messages`, newsPost(row, siteUrl(env)));
     if (botRefused(said.status)) {
       botRefusedSaid('DISCORD_NEWS', said.status);
+      await giveBack(row.id);
       return posted;
     }
-    if (said.status === 0 || said.status === 429 || said.status >= 500) break;
+    if (said.status === 0 || said.status === 429 || said.status >= 500) {
+      await giveBack(row.id);
+      break;
+    }
     heard = true;
     await ctx.db.prepare('UPDATE site_news SET told = 1 WHERE id = ?').bind(row.id).run();
     if (said.status < 300) posted += 1;
@@ -85,16 +91,20 @@ export function reckoningEvent(nowS) {
 }
 
 /**
- * Put the next Reckoning on the server's calendar, once. Answers 1 when an event was made. An event Discord refuses
- * is kept as refused and not tried again; one it could not take is tried next step, and so is one it refused the
- * bot itself over, which is said once and kept as nothing.
+ * Put the next Reckoning on the server's calendar, once. Answers 1 when an event was made. Its key is kept before it
+ * is asked for, so two steps at once ask once. An event Discord refuses is kept as refused and not tried again; one
+ * it could not take is tried next step, and so is one it refused the bot itself over, which is said once.
  * @param {{ db: any, nowS: number }} ctx @param {any} env @param {(url: string, init?: any) => Promise<any>} [fetchFn]
  */
 export async function discordEventsStep(ctx, env, fetchFn = (url, init) => globalThis.fetch(url, init)) {
   if (!discordEventsOn(env)) return 0;
   const event = reckoningEvent(ctx.nowS);
   if (event.starts - ctx.nowS > EVENT_AHEAD_S) return 0;
-  if (await ctx.db.prepare('SELECT 1 AS one FROM discord_events WHERE key = ?').bind(event.key).first()) return 0;
+  const claimed = await ctx.db
+    .prepare('INSERT OR IGNORE INTO discord_events (key, discord_id, starts_at, made_at) VALUES (?, NULL, ?, ?)')
+    .bind(event.key, event.starts, ctx.nowS)
+    .run();
+  if (!claimed?.meta?.changes) return 0;
   const said = await discordAsBot(env, fetchFn, 'POST', `/guilds/${env.DISCORD_GUILD_ID}/scheduled-events`, {
     name: 'The Reckoning',
     description: 'Pledges lock in every town until the Turning, when Charters change hands.',
@@ -105,10 +115,13 @@ export async function discordEventsStep(ctx, env, fetchFn = (url, init) => globa
     scheduled_end_time: new Date(event.ends * 1000).toISOString(),
   });
   if (botRefused(said.status)) botRefusedSaid('DISCORD_EVENTS', said.status);
-  if (said.status === 0 || said.status === 429 || said.status >= 500 || botRefused(said.status)) return 0;
+  if (said.status === 0 || said.status === 429 || said.status >= 500 || botRefused(said.status)) {
+    await ctx.db.prepare('DELETE FROM discord_events WHERE key = ? AND discord_id IS NULL').bind(event.key).run();
+    return 0;
+  }
   const made = said.status < 300 && typeof said.data?.id === 'string' ? said.data.id : null;
   if (!made) console.warn('[discord] an event was refused:', said.status);
-  await ctx.db.prepare('INSERT OR IGNORE INTO discord_events (key, discord_id, starts_at, made_at) VALUES (?, ?, ?, ?)').bind(event.key, made, event.starts, ctx.nowS).run();
+  else await ctx.db.prepare('UPDATE discord_events SET discord_id = ? WHERE key = ?').bind(made, event.key).run();
   return made ? 1 : 0;
 }
 

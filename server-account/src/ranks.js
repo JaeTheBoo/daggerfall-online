@@ -227,8 +227,9 @@ export async function rankRoleIds(ctx, env, fetchFn) {
 
 /**
  * Each linked player's highest tier role on each track, given once: the lower one the bot gave before is taken back,
- * and so is one on a track where the account holds no tier now. A player not in the server is kept as given, so the
- * bot does not ask every hour. Answers how many were given or taken back.
+ * and so is one on a track where the account holds no tier now, one whose Discord account is no longer linked (an
+ * unlink, a recovery, an erasure), and one whose account is banned, until the ban ends. A player not in the server is
+ * kept as given, so the bot does not ask every hour. Answers how many were given or taken back.
  * @param {{ db: any, nowS: number }} ctx @param {any} env @param {any} fetchFn
  */
 export async function giveRoles(ctx, env, fetchFn) {
@@ -239,15 +240,17 @@ export async function giveRoles(ctx, env, fetchFn) {
         .prepare(
           `SELECT l.discord_id AS d, t.track AS track, t.tier AS tier, row.tier AS had FROM rank_tiers t
            JOIN discord_links l ON l.player_id = t.player_id
+           JOIN players p ON p.id = t.player_id
            LEFT JOIN rank_roles row ON row.discord_id = l.discord_id AND row.track = t.track
-           WHERE row.tier IS NULL OR row.tier <> t.tier
+           WHERE (row.tier IS NULL OR row.tier <> t.tier) AND COALESCE(p.banned_until, 0) <= ?2
            UNION ALL
            SELECT row.discord_id, row.track, 0, row.tier FROM rank_roles row
-           JOIN discord_links l ON l.discord_id = row.discord_id
+           LEFT JOIN discord_links l ON l.discord_id = row.discord_id
+           LEFT JOIN players p ON p.id = l.player_id
            LEFT JOIN rank_tiers t ON t.player_id = l.player_id AND t.track = row.track
-           WHERE t.tier IS NULL LIMIT ?1`,
+           WHERE t.tier IS NULL OR COALESCE(p.banned_until, 0) > ?2 LIMIT ?1`,
         )
-        .bind(RANK_ROLES_MAX)
+        .bind(RANK_ROLES_MAX, ctx.nowS)
         .all()
     ).results ?? [];
   if (!rows.length) return 0;

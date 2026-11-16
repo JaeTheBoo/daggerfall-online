@@ -90,7 +90,7 @@ test('config: a role is placed by the setting that names it, a named entry by it
   const menus = moduleOf('rolemenus');
   const value = { menus: [{ name: 'staff', options: [{ role: '900000000000000020' }] }, { name: 'colours', options: [{ role: '900000000000000021' }] }] };
   assert.deepEqual(roleSpots({ menus: menus.schema.menus }, value), ['menus[name:staff].options[].role=900000000000000020', 'menus[name:colours].options[].role=900000000000000021']);
-  assert.deepEqual(roleSpots(moduleOf('levels').schema, { noXpRoles: ['900000000000000020'], rewards: [{ level: 1, role: '900000000000000020' }] }), ['noXpRoles[]=900000000000000020', 'rewards[].role=900000000000000020']);
+  assert.deepEqual(roleSpots(moduleOf('levels').schema, { noXpRoles: ['900000000000000020'], rewards: [{ level: 1, role: '900000000000000020' }] }), ['noXpRoles[]=900000000000000020', 'rewards[level:1].role=900000000000000020'], 'a reward is where its level is, so moving it lower is new');
 });
 
 test('modules: each module has a unique id, valid defaults, and levels that exist', () => {

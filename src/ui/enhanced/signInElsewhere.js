@@ -2,9 +2,16 @@
 // website's account page does. That page is on this page's own origin, so it shares this page's storage, and the card
 // picks the sign-in up when the player comes back (accountFlow.js pickUp).
 import { t } from '../../systems/textManager.js';
+import { SITE_LIVE, SITE_ORIGIN } from '../../site/siteMap.js';
 
-/** The website's account page, for the desktop app, whose own pages are not the website's. */
-export const ACCOUNT_PAGE = 'https://daggerfalljs.dev/account/';
+/** Where the game's own pages are served while the website is not yet live. */
+const GAME_SITE = 'https://daggerfalljs.dev';
+/**
+ * The website's account page, for the desktop app, whose own pages are not the website's. The service sends a
+ * browser back from Discord to its SITE_URL, which must be this page's origin, or a link begun here comes back where
+ * the player is not signed in (test/ui/enhanced/signinelsewhere.test.js pins the two, and the launcher's copy).
+ */
+export const ACCOUNT_PAGE = `${SITE_LIVE ? SITE_ORIGIN : GAME_SITE}/account/`;
 
 /** Where this copy of the game signs in: the launcher in the desktop app, the website's account page elsewhere. */
 export const signInHome = (shell = /** @type {any} */ (globalThis).daggerShell) => (shell ? 'launcher' : 'website');

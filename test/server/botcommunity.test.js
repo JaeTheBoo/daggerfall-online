@@ -170,10 +170,22 @@ test('levels: /rank and /leaderboard answer; the public board carries no user id
     const board = await levelsModule.command(bot.ctx, interactionFrom(TARGET, { name: 'leaderboard' }), config);
     assert.match(board.data.embeds[0].description, /\*\*1\.\*\* user12: level 0 \(60 xp\)/);
     const open = await publicBoard(bot.ctx, GUILD, 0);
-    assert.deepEqual(Object.keys(open.rows[0]).sort(), ['avatar', 'level', 'name', 'rank', 'xp']);
+    assert.deepEqual(Object.keys(open.rows[0]).sort(), ['level', 'name', 'rank', 'xp'], 'no avatar: its address holds the user id');
+    assert.ok(!JSON.stringify(open).includes(TARGET));
+    for (const offset of [Infinity, -5, 1.5, NaN, 1e300]) assert.equal((await publicBoard(bot.ctx, GUILD, offset)).rows[0].rank, 1, String(offset));
+    assert.deepEqual((await publicBoard(bot.ctx, GUILD, 5)).rows, [], 'past the last row, nothing');
+    const giver = { mayGive: () => null };
     await levelsModule.actions.give(bot.ctx, GUILD, { user: TARGET, amount: -1000 }, {}, config);
     assert.equal(bot.db._raw.prepare('SELECT xp FROM levels').get().xp, 0, 'taking stops at nothing');
-    await levelsModule.actions.give(bot.ctx, GUILD, { user: TARGET, amount: 500 }, {}, config);
+    // a level that hands out a reward role is given only by someone who could give that role in Discord
+    const rewarded = { ...config, rewards: [{ level: 2, role: '900000000000000077' }] };
+    const asked = [];
+    const shut = await levelsModule.actions.give(bot.ctx, GUILD, { user: TARGET, amount: 500 }, { mayGive: (ids) => (asked.push(ids), { role: ids[0], why: 'above' }) }, rewarded);
+    assert.equal(shut.ok, false);
+    assert.deepEqual(asked, [['900000000000000077']]);
+    assert.equal(bot.db._raw.prepare('SELECT xp FROM levels').get().xp, 0, 'nothing given');
+    assert.equal((await levelsModule.actions.give(bot.ctx, GUILD, { user: TARGET, amount: 500 }, {}, rewarded)).ok, false, 'with no way to ask, no');
+    await levelsModule.actions.give(bot.ctx, GUILD, { user: TARGET, amount: 500 }, giver, config);
     assert.equal(bot.db._raw.prepare('SELECT level FROM levels').get().level, 3, '500 is past 100 + 155 + 220');
     assert.equal(bot.posts(TEXT_CHANNEL).filter((p) => /level 3/.test(p.content ?? '')).length, 0, 'a panel grant is not announced');
     const closed = await standGateway({ levels: { ...LEVELS_ON, publicBoard: false } });

@@ -4,7 +4,7 @@
 // Companions page. It stays a leaf the Worker can bundle: revenantErrands.js brings the pack and the Materials Bag, so
 // the few numbers the service needs are restated here, and test/systems/revenant/rvn_remote_law.test.js holds each to
 // the game's own (the places, the ventures, the odds, the road's length, the city drawn).
-import { rvnErrandSky } from './revenantStars.js';
+import { rvnErrandSky, RVN_STAR_MOST } from './revenantStars.js';
 import { gearPower } from './revenantGear.js';
 import { idStream, isDevoted } from './revenantFeud.js';
 import { CITIES } from '../../world/tamriel/tamrielGeography.js';
@@ -95,6 +95,12 @@ export function remoteRoadMinutes(/** @type {any} */ r, /** @type {unknown} */ k
   const p = remotePlace(key);
   if (!p) return 0;
   return Math.round(p.days * (1 - rvnErrandSky(r).road) * MINUTES_PER_DAY);
+}
+
+/** The shortest road to `key` any companion has: its stars' greatest share taken off. */
+export function remoteRoadLeast(/** @type {unknown} */ key) {
+  const p = remotePlace(key);
+  return p ? Math.round(p.days * (1 - RVN_STAR_MOST.road) * MINUTES_PER_DAY) : 0;
 }
 
 /** Its chance to come back with the whole haul (revenantErrands.js errandOdds, before it sets out). */

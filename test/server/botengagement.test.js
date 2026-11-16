@@ -6,7 +6,7 @@ import { pollsModule, postPoll, suggestModule } from '../../server-bot/src/botPo
 import { ticketOverwrites, ticketsModule } from '../../server-bot/src/botTickets.js';
 import { birthdaysModule, birthdaysOn, dayNumber } from '../../server-bot/src/botBirthdays.js';
 import { statsModule } from '../../server-bot/src/botStats.js';
-import { feedItems, feedUrl, socialsModule } from '../../server-bot/src/botSocials.js';
+import { feedItems, feedText, feedUrl, socialsModule, FEED_BYTES_MAX, FEED_ITEMS_MAX } from '../../server-bot/src/botSocials.js';
 import { GUILD, MEMBER, MOD, MOD_ROLE, OWNER, TARGET, TEXT_CHANNEL, guildWithRanks, interactionFrom, standGateway } from '../botRig.mjs';
 
 const OTHER = '900000000000000013';
@@ -281,6 +281,36 @@ test('stat channels: renamed every ten minutes, and only when the name changed',
 
 const ATOM = `<feed><entry><id>yt:video:3</id><title>Patch &amp; notes</title><link rel="alternate" href="https://www.youtube.com/watch?v=3"/></entry>
 <entry><id>yt:video:2</id><title>Two</title><link href="https://www.youtube.com/watch?v=2"/></entry></feed>`;
+
+test('feeds: a feed of a million unclosed tags is read in one pass, and no more than FEED_ITEMS_MAX items are looked at', () => {
+  const open = '<entry><title>'.repeat(200_000);
+  const started = performance.now();
+  assert.deepEqual(feedItems(`<feed>${open}</feed>`), []);
+  assert.deepEqual(feedItems('<rss>' + '<item><title>'.repeat(200_000)), []);
+  assert.ok(performance.now() - started < 2000, 'linear, not a pass for each tag');
+  const many = `<rss>${Array.from({ length: 80 }, (_, i) => `<item><guid>g${i}</guid><title>T${i}</title></item>`).join('')}</rss>`;
+  assert.equal(feedItems(many).length, FEED_ITEMS_MAX);
+  assert.deepEqual(feedItems('<feed><entryway>x</entryway><entry id="e"><id>e1</id><link rel="alternate" href="https://x.dev/1"/></entry></feed>'), [{ id: 'e1', title: '', link: 'https://x.dev/1' }], 'a tag is its own name, not one that begins with it');
+});
+
+test('feeds: a feed that runs on is read to FEED_BYTES_MAX and no further, its stream let go', async () => {
+  let pulled = 0;
+  let cancelled = false;
+  const body = new ReadableStream({
+    pull(c) {
+      pulled += 1;
+      if (pulled > 100) return c.close();
+      c.enqueue(new TextEncoder().encode('x'.repeat(64 * 1024)));
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+  const text = await feedText(new Response(body));
+  assert.equal(text.length, FEED_BYTES_MAX);
+  assert.ok(pulled < 20 && cancelled, 'it stopped asking once it had enough');
+  assert.equal(await feedText(new Response('<rss/>')), '<rss/>');
+});
 
 test('feeds: Atom and RSS read; the first read marks the place, later reads post what is new with its mention', async () => {
   assert.deepEqual(feedItems(ATOM)[0], { id: 'yt:video:3', title: 'Patch & notes', link: 'https://www.youtube.com/watch?v=3' });

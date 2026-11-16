@@ -5,7 +5,7 @@
 // Custom ids: `pda:<screen>[:<act>[:<args>]]` redraws in place; `open:<screen>` on a public card or a direct message
 // opens a private PDA; `pdam:<screen>:<form>[:<args>]` is a submitted form; a module's public cards use its own head.
 import { reply, update, formValues, ANSWER, EPHEMERAL, V2, container, text, ACCENT } from './pdaUi.js';
-import { editOriginal } from './pdaDiscordApi.js';
+import { editOriginal, followUp } from './pdaDiscordApi.js';
 import { keepState } from './pdaTerminal.js';
 import { linkScreen, refusalText, refusalNote, refusalScreen, screenOf, SCREEN_KEYS } from './pdaFrame.js';
 import { linkOf } from './pdaLink.js';
@@ -166,8 +166,17 @@ export async function pdaInteraction(ctx, env, body, io) {
   const quick = await within(work, Number(env?.PDA_ANSWER_MS) || PDA_ANSWER_MS);
   if (quick !== LATE) return quick;
   // Too slow for Discord's three seconds (the relay, a save read): say the PDA is working, and draw the answer after.
-  io.later(work.then((answer) => editOriginal(io.fetchFn, String(body?.application_id ?? ''), body?.token, lateData(answer))));
-  return deferredOf(body, head);
+  const deferred = deferredOf(body, head);
+  const app = String(body?.application_id ?? '');
+  io.later(
+    work.then((answer) =>
+      // a private answer to a press that kept its card goes to the presser alone: a staff card is never written over
+      deferred.type === ANSWER.DEFER_UPDATE && answer?.type === ANSWER.MESSAGE && Number(answer?.data?.flags) & EPHEMERAL
+        ? followUp(io.fetchFn, app, body?.token, answer.data)
+        : editOriginal(io.fetchFn, app, body?.token, lateData(answer)),
+    ),
+  );
+  return deferred;
 }
 
 /**
@@ -250,7 +259,8 @@ async function onPress(who, parts, values) {
   if (!act) return update(await screenFor(who, key, []));
   const m = tablesOf().byKey.get(key);
   const s = screenOf(key);
-  const fn = m?.acts?.[act];
+  // a pressed name is the presser's: only a module's own act answers, never one an object inherits
+  const fn = m?.acts && Object.hasOwn(m.acts, act) ? m.acts[act] : null;
   if (!m || !s || !fn) return update(await screenFor(who, 'home', []));
   if (!s.open && !who.player) return update(linkScreen('', who));
   if (s.staff && !who.staff) return update(refusalScreen(who, refusalText('not-staff')));
@@ -264,7 +274,7 @@ async function onForm(who, parts, values) {
   const launched = !who.body?.message || !(Number(who.body.message.flags) & 64);
   const m = tablesOf().byKey.get(key);
   const s = screenOf(key);
-  const fn = m?.forms?.[form];
+  const fn = m?.forms && Object.hasOwn(m.forms, form) ? m.forms[form] : null;
   if (!m || !s || !fn) return refusalNote(refusalText('gone'));
   if (!s.open && !who.player) return answerOf(linkScreen('', who), launched);
   if (s.staff && !who.staff) return refusalNote(refusalText('not-staff'));

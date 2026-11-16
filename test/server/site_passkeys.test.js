@@ -454,16 +454,20 @@ test('PASSKEY a recovery takes every other way in with the old password, in the 
   raw.prepare("INSERT INTO discord_links (discord_id, player_id, discord_name, linked_at) VALUES ('313131313131', ?, 'taker_d', 1)").run(guest.id);
   raw.prepare("INSERT INTO auth_device_codes (code_hash, device_hash, created_at, expires_at, player_id, approved_by, approved_at) VALUES ('c', 'd', 1, 9999999999, ?, 'discord:313131313131', 1)").run(guest.id);
   raw.prepare("INSERT INTO push_subs (endpoint_hash, player_id, endpoint, p256dh, auth, made_at) VALUES ('e', ?, 'https://fcm.googleapis.com/x', 'k', 'a', 1)").run(guest.id);
+  raw.prepare("INSERT INTO discord_oauth_links (nonce, player_id, session_id, expires_at) VALUES ('n', ?, 's', 9999999999)").run(guest.id);
+  // the journal's letters for the taker's Discord account: the one sent stays in their DMs, the rest go with the link
+  for (const [ref, sent] of [['unsent', null], ['sent', 5]]) raw.prepare("INSERT INTO discord_notices (discord_id, kind, ref, card, made_at, sent_at) VALUES ('313131313131', 'mail', ?, '{}', 1, ?)").run(ref, sent);
+  raw.prepare("INSERT INTO discord_reminders (discord_id, family, at) VALUES ('313131313131', 'exp', 1)").run();
   await stood.call(PASSKEY_ADD_START_PATH, { password: PASSWORD }, guest.secret);
   const slipped = (await signIn(stood, key)).body;
   assert.equal((await stood.call(PASSKEYS_PATH, {}, slipped.secret)).status, 200);
-  const ways = ['passkeys', 'passkey_challenges', 'discord_links', 'auth_device_codes', 'push_subs'];
+  const ways = ['passkeys', 'passkey_challenges', 'discord_links', 'auth_device_codes', 'push_subs', 'discord_oauth_links'];
   const held = () => ways.map((table) => raw.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE player_id = ?`).get(guest.id).n);
-  assert.deepEqual(held(), [1, 1, 1, 1, 1]);
+  assert.deepEqual(held(), [1, 1, 1, 1, 1, 1]);
 
   // a wrong code clears nothing
   assert.equal((await stood.call('/v1/auth/recover', { handle: 'Retaken', code: 'AAAA-BBBB-CCCC-DDDD', password: 'somebody guessing here', set: true })).status, 401);
-  assert.deepEqual(held(), [1, 1, 1, 1, 1]);
+  assert.deepEqual(held(), [1, 1, 1, 1, 1, 1]);
   // a recovery whose clean-up cannot be written does not happen: the old password, the code and the ways in all stand
   const real = stood.env.DB.prepare.bind(stood.env.DB);
   stood.env.DB.prepare = (sql) => {
@@ -472,7 +476,7 @@ test('PASSKEY a recovery takes every other way in with the old password, in the 
   };
   assert.equal((await stood.call('/v1/auth/recover', { handle: 'Retaken', code: made.recoveryCodes[0], password: 'the owner has it back', set: true })).status, 500);
   stood.env.DB.prepare = real;
-  assert.deepEqual(held(), [1, 1, 1, 1, 1]);
+  assert.deepEqual(held(), [1, 1, 1, 1, 1, 1]);
   assert.equal((await stood.call('/v1/auth/login', { handle: 'Retaken', password: PASSWORD })).status, 200, 'the password did not move');
 
   const role = [];
@@ -489,7 +493,9 @@ test('PASSKEY a recovery takes every other way in with the old password, in the 
   }
   assert.equal((await stood.call(PASSKEYS_PATH, {}, back.secret)).status, 200, 'the owner is in');
   assert.equal((await stood.call(PASSKEYS_PATH, {}, slipped.secret)).status, 401);
-  assert.deepEqual(held(), [0, 0, 0, 0, 0], 'every way in went with the old password');
+  assert.deepEqual(held(), [0, 0, 0, 0, 0, 0], 'every way in went with the old password');
+  assert.deepEqual(raw.prepare('SELECT ref FROM discord_notices').all().map((row) => row.ref), ['sent'], 'the letters not yet sent to the taker go');
+  assert.equal(raw.prepare('SELECT COUNT(*) AS n FROM discord_reminders').get().n, 0);
   assert.equal((await signIn(stood, key)).status, 401, 'the passkey its taker added opens nothing');
   assert.deepEqual(role.map(([method, url]) => [method, url.endsWith('/members/313131313131/roles/900000000000000002')]), [['DELETE', true]], 'and the role the link gave is taken back');
   assert.deepEqual(raw.prepare('SELECT id FROM sessions WHERE player_id = ?').all(guest.id).map((row) => row.id), [back.sessionId]);

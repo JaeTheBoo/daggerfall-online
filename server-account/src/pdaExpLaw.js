@@ -4,6 +4,7 @@
 // Marks, no gold, no items, since nothing a player earns outside the seated game may be power. The haul stays the game's
 // own, drawn when the revenant comes back. Pure: every draw is a hash of the account, the day or the errand's seed.
 import { REMOTE_PLACES, REMOTE_VENTURES, remotePlace } from '../../src/systems/revenant/revenantRemoteLaw.js';
+import { md } from './pdaUi.js';
 
 /** A 32-bit hash of a string (FNV-1a). */
 export function hash32(/** @type {string} */ s) {
@@ -142,21 +143,23 @@ export const ENCOUNTERS = Object.freeze({
 export const ENCOUNTER_KEYS = Object.freeze(Object.keys(ENCOUNTERS));
 /** An errand's encounter, by its seed. */
 export const encounterOf = (/** @type {number} */ seed) => ENCOUNTER_KEYS[hash32(`enc:${seed >>> 0}`) % ENCOUNTER_KEYS.length];
-/** The encounter's scene, in words. */
+/** The encounter's scene, in Discord's words: the companion's name is the save's, so it is shown as typed. */
 export function encounterScene(/** @type {string} */ kind, /** @type {string} */ name, /** @type {string} */ city) {
   const e = ENCOUNTERS[/** @type {keyof typeof ENCOUNTERS} */ (kind)];
-  return e ? e.scene.replace('{name}', name).replace('{city}', city) : '';
+  return e ? e.scene.replace('{name}', () => md(name, 40)).replace('{city}', () => md(city, 60)) : '';
 }
 /**
- * How a choice turned out, drawn on the errand's seed: `{ good, words, points }`. No choice made: nothing earned.
- * @param {string} kind @param {number|null} choice @param {number} seed
+ * How a choice turned out, drawn on the errand's seed and salt: `{ good, words, points }`. No choice made: nothing
+ * earned. @param {string} kind @param {number|null} choice @param {number} seed @param {number} [salt]
  */
-export function encounterOutcome(kind, choice, seed) {
+export function encounterOutcome(kind, choice, seed, salt = 0) {
   const e = ENCOUNTERS[/** @type {keyof typeof ENCOUNTERS} */ (kind)];
   const c = e && Number.isInteger(choice) ? e.choices[/** @type {number} */ (choice)] : null;
   if (!c) return { good: false, words: 'kept its head down on the road', points: 0 };
   const r = RISK[c.risk] ?? RISK[0];
-  const good = stream(hash32(`outcome:${seed >>> 0}:${choice}`))() < r.chance;
+  // the salt is the service's alone: the game holds the seed, and must not read the dice before the choice
+  const key = salt ? `outcome:${seed >>> 0}:${salt >>> 0}:${choice}` : `outcome:${seed >>> 0}:${choice}`;
+  const good = stream(hash32(key))() < r.chance;
   return { good, words: good ? c.good : c.poor, points: good ? r.good : r.poor };
 }
 
@@ -187,8 +190,8 @@ export function errandReport(/** @type {any} */ row, /** @type {string} */ city)
   const p = remotePlace(row.place);
   const v = REMOTE_VENTURES[/** @type {keyof typeof REMOTE_VENTURES} */ (row.venture)];
   const where = city && p && city !== p.name ? `${city}, in ${p.name}` : (p?.name ?? row.place);
-  const lines = [`${row.name} went to ${where}${v ? ` (${v.label})` : ''}.`];
-  if (row.enc_kind) lines.push(`On the road it ${encounterOutcome(row.enc_kind, row.enc_choice ?? null, row.seed).words}.`);
+  const lines = [`${md(row.name, 40)} went to ${md(where, 80)}${v ? ` (${v.label})` : ''}.`];
+  if (row.enc_kind) lines.push(`On the road it ${encounterOutcome(row.enc_kind, row.enc_choice ?? null, row.seed, row.enc_salt).words}.`);
   lines.push('It is back. Its haul waits for you in the game.');
   return lines.join(' ');
 }

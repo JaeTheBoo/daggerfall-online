@@ -23,6 +23,7 @@ import {
   worldMinuteAt,
   wallSecondOf,
   remoteRoadMinutes,
+  remoteRoadLeast,
   remoteErrandOdds,
   remoteOddsWord,
   remoteErrandCity,
@@ -372,14 +373,15 @@ export async function sendErrand(who, id, place, venture) {
   const due = world + remoteRoadMinutes(c.record, place);
   const dueAt = wallSecondOf(due);
   const seed = mintSeed(rand);
+  const salt = mintSeed(rand) || 1;
   const rowId = mintErrandId(rand);
   const contract = await openContractFor(db, who.player.id, nowS, { place, venture, rank: c.rank });
   const encAt = nowS + Math.max(60, Math.floor((dueAt - nowS) / 2));
   await db
     .prepare(
       `INSERT INTO exp_errands (id, player_id, char_id, companion, name, rank, place, venture, seed, world_at, due, due_at,
-         sent_at, source, state, state_at, contract, contract_day, enc_kind, enc_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, 'discord', 'sent', ?13, ?14, ?15, ?16, ?17)`,
+         sent_at, source, state, state_at, contract, contract_day, enc_kind, enc_at, enc_salt)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, 'discord', 'sent', ?13, ?14, ?15, ?16, ?17, ?18)`,
     )
     .bind(
       rowId,
@@ -399,6 +401,7 @@ export async function sendErrand(who, id, place, venture) {
       contract ? utcDayOf(nowS) : null,
       encounterOf(seed),
       encAt,
+      salt,
     )
     .run();
   return { ok: true, id: rowId, dueAt, contract, city: remoteErrandCity(c.record, place, seed) };
@@ -428,7 +431,7 @@ async function encounterScreen(who, rowId, said = '') {
   const scene = encounterScene(r.enc_kind, r.name, city);
   const e = ENCOUNTERS[/** @type {keyof typeof ENCOUNTERS} */ (r.enc_kind)];
   if (r.enc_choice != null || ['refused', 'cancelled', 'recalled', 'back'].includes(r.state)) {
-    const o = encounterOutcome(r.enc_kind, r.enc_choice, r.seed);
+    const o = encounterOutcome(r.enc_kind, r.enc_choice, r.seed, r.enc_salt);
     return frame(
       who,
       'exp',
@@ -436,6 +439,7 @@ async function encounterScreen(who, rowId, said = '') {
       { title: 'On the way', actions: [button('Back', 'pda:exp')] },
     );
   }
+  if (!(r.enc_at <= who.ctx.nowS)) return mainScreen(who, say('no-errand'));
   return frame(who, 'exp', [text(`${scene}\n-# What does ${md(r.name, 40)} do?`)], {
     title: 'On the way',
     actions: [...e.choices.map((c, i) => button(c.label, `pda:exp:choose:${r.id}:${i}`, { style: STYLE.PRIMARY })), button('Later', 'pda:exp')],
@@ -636,12 +640,13 @@ const acts = {
     const n = Number(args[1]);
     const r = await who.ctx.db.prepare('SELECT * FROM exp_errands WHERE id = ?1 AND player_id = ?2').bind(String(args[0] ?? ''), who.player.id).first();
     const e = r?.enc_kind ? ENCOUNTERS[/** @type {keyof typeof ENCOUNTERS} */ (r.enc_kind)] : null;
-    if (!r || !e || !Number.isInteger(n) || !e.choices[n]) return mainScreen(who, say('no-errand'));
+    // a choice waits for the encounter itself: one made on the road's first day would be made blind of nothing
+    if (!r || !e || !Number.isInteger(n) || !e.choices[n] || !(r.enc_at <= who.ctx.nowS)) return mainScreen(who, say('no-errand'));
     await who.ctx.db
       .prepare(
-        "UPDATE exp_errands SET enc_choice = ?2, enc_told = 1 WHERE id = ?1 AND enc_choice IS NULL AND state IN ('sent', 'out', 'recall')",
+        "UPDATE exp_errands SET enc_choice = ?2, enc_told = 1 WHERE id = ?1 AND enc_choice IS NULL AND enc_at <= ?3 AND state IN ('sent', 'out', 'recall')",
       )
-      .bind(r.id, n)
+      .bind(r.id, n, who.ctx.nowS)
       .run();
     return encounterScreen(who, r.id);
   },
@@ -731,7 +736,7 @@ export async function expMinute(ctx) {
         if (c) lines.push({ amount: c.reward, why: 'contract', ref: `contract:${r.contract_day}:${c.n}` });
       }
       if (r.source === 'discord' && r.enc_kind && r.enc_choice != null) {
-        const o = encounterOutcome(r.enc_kind, r.enc_choice, r.seed);
+        const o = encounterOutcome(r.enc_kind, r.enc_choice, r.seed, r.enc_salt);
         if (o.points) lines.push({ amount: o.points, why: 'road', ref: `enc:${r.id}` });
       }
       const points = lines.reduce((s, x) => s + x.amount, 0);
@@ -813,8 +818,10 @@ async function ackRoute(ctx, _env, player, body) {
   const why = typeof body?.why === 'string' ? body.why.replace(/\s+/g, ' ').trim().slice(0, 120) : null;
   if (r.state === 'sent') {
     if (taken) {
-      // The game's own minute it is back, where it is near the ledger's: the companion's stars may have moved its road.
-      const due = Number.isInteger(body?.due) && Math.abs(body.due - r.due) <= 1440 ? body.due : r.due;
+      // The game's own minute it is back, where its road could be: the companion's stars may have moved it since it
+      // was sent, but never shorter than the best stars make it, and not much longer than the ledger's.
+      const least = r.world_at + remoteRoadLeast(r.place);
+      const due = Number.isInteger(body?.due) && body.due >= least && body.due - r.due <= 1440 ? body.due : r.due;
       await db
         .prepare("UPDATE exp_errands SET state = 'out', state_at = ?2, due = ?3, due_at = ?4 WHERE id = ?1 AND state = 'sent'")
         .bind(id, nowS, due, wallSecondOf(due))
@@ -826,7 +833,7 @@ async function ackRoute(ctx, _env, player, body) {
     if (l)
       await db
         .batch([
-          noticeStatement(db, l.discord_id, 'exp', `refused:${id}`, { title: `${line(r.name, 40)} stayed home`, lines: [`The game could not send it: ${why ?? 'it was not free to go'}.`], open: 'exp', label: 'Open your journal' }, nowS),
+          noticeStatement(db, l.discord_id, 'exp', `refused:${id}`, { title: `${line(r.name, 40)} stayed home`, lines: [`The game could not send it: ${why ? md(why, 120) : 'it was not free to go'}.`], open: 'exp', label: 'Open your journal' }, nowS),
         ]);
     return { status: 200, json: { ok: true, state: 'refused' } };
   }
@@ -898,7 +905,7 @@ export const expPda = {
   key: 'exp',
   /** @param {any} who @param {string[]} args */
   async screen(who, args = []) {
-    const act = args[0] && /** @type {any} */ (acts)[args[0]];
+    const act = args[0] && Object.hasOwn(acts, args[0]) ? /** @type {any} */ (acts)[args[0]] : null;
     return act ? act(who, args.slice(1), []) : mainScreen(who);
   },
   acts,

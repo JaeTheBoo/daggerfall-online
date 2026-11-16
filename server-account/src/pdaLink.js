@@ -7,6 +7,7 @@
 // an account's own old link gives way to its new one. The account is told in its game mailbox each time.
 import { accountKind, displayName } from './accounts.js';
 import { POST_SENDER } from '../../src/net/postLaw.js';
+import { discordLinkOn, oauthLinkOn } from './siteSwitches.js';
 
 /** Each kind of direct message, by its bit in `discord_links.dm`, with the words its switch is shown with. */
 export const NOTICE_KINDS = Object.freeze({
@@ -25,11 +26,8 @@ export const LINK_DM_DEFAULT = Object.values(NOTICE_KINDS).reduce((n, k) => n | 
 export const wantsDm = (link, kind) => (Number(link?.dm) & NOTICE_KINDS[kind].bit) !== 0 && Number(link?.dm_dead) !== 1;
 const SNOWFLAKE_RE = /^\d{5,25}$/;
 
-/** Whether this service can link through Discord's own sign-in: it seals the state, and the bot runs the sign-in. @param {any} env */
-export const oauthLinkOn = (env) =>
-  String(env?.IDENTITY_PRIVATE_KEY ?? '').length > 0 && /^https:\/\/[^\s/]+$/.test(String(env?.BOT_URL ?? ''));
-
-/** What the game shows of an account's link. @param {{ db: any }} ctx @param {any} player @param {any} [env] */
+/** What the game shows of an account's link, and which door may make one: the website's (`site`), the launcher's
+ *  through the bot (`signIn`). @param {{ db: any }} ctx @param {any} player @param {any} [env] */
 export async function discordLinkView({ db }, player, env) {
   const row = await db
     .prepare('SELECT discord_name, linked_at FROM discord_links WHERE player_id = ?1')
@@ -40,6 +38,7 @@ export async function discordLinkView({ db }, player, env) {
     name: row ? String(row.discord_name || '') : null,
     linkedAt: row ? Number(row.linked_at) : null,
     canLink: accountKind(player) === 'linked',
+    site: discordLinkOn(env),
     signIn: oauthLinkOn(env),
   };
 }

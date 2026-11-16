@@ -7,6 +7,17 @@ import { accountCard } from '../../../src/ui/enhanced/enhancedAccount.js';
 import { ACCOUNT_PAGE, accountPageUrl, signedOutCard, signInHome } from '../../../src/ui/enhanced/signInElsewhere.js';
 import { AccountFlow } from '../../../src/ui/accountFlow.js';
 import { SESSION_KEY } from '../../../src/net/accountClient.js';
+import { SITE_LIVE, SITE_ORIGIN } from '../../../src/site/siteMap.js';
+import { readFileSync } from 'node:fs';
+
+test('one account page: the service sends a browser back from Discord to the origin the game opens, and the site\'s own once live', () => {
+  const toml = readFileSync(new URL('../../../server-account/wrangler.toml', import.meta.url), 'utf8');
+  const told = /^#?\s*SITE_URL\s*=\s*"([^"]+)"/m.exec(toml)?.[1];
+  assert.ok(told, 'wrangler.toml names SITE_URL, set or as its example');
+  assert.equal(new URL(told).origin, new URL(ACCOUNT_PAGE).origin);
+  if (SITE_LIVE) assert.equal(new URL(ACCOUNT_PAGE).origin, SITE_ORIGIN);
+  assert.equal(new URL(ACCOUNT_PAGE).pathname, '/account/');
+});
 
 /** Elements as plain objects: a tag, a class, text, children and what a press does. */
 function fakeDoc() {

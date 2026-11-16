@@ -48,11 +48,12 @@ firing is counted failed in the clock's metrics:
   (`DISCORD_MARKET_CHANNEL`), a few to a post: "**Ann** reached **Pathfinder** (100 hours played)." No one is pinged.
   A banned player is not named.
 - **Roles.** A linked player is given the tier role on each track (`rank_roles`), and the lower one the bot gave
-  is taken back, as is one on a track where the account holds no tier now. Up to 50 members a firing
-  (`RANK_ROLES_MAX`); a refusal from Discord, such as a rate limit, waits for the next firing. The bot finds each role
-  by name or makes it (no permissions, never mentionable, the tier's colour). A player not in the server is kept as
-  given, so the bot does not ask again; one who unlinks keeps the roles. Only a linked player is given a role: the
-  game's account card links Discord with a one-time code (`Discord-PDA.md`, The link).
+  is taken back, as is one on a track where the account holds no tier now. A role goes with its link: an unlink, a
+  recovery or an erasure takes it back from that Discord account. A banned account's roles are taken back while the
+  ban stands and given again when it ends. Up to 50 members a firing (`RANK_ROLES_MAX`); a refusal from Discord, such
+  as a rate limit, waits for the next firing. The bot finds each role by name or makes it (no permissions, never
+  mentionable, the tier's colour). A player not in the server is kept as given, so the bot does not ask again. Only a
+  linked player is given a role; a link is made by Discord's own sign-in (`Discord-PDA.md`, The link).
 - **The board.** One card pinned in the market channel: each track's top ten registered players, banned ones left
   out, with their tier. It is edited only when its lists change.
 

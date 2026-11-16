@@ -192,7 +192,7 @@ test('RANKS: a linked player is given the tier role - found by name or made - an
   assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM rank_roles WHERE discord_id = ?').get(shut.discordId).n, 0);
 });
 
-test('RANKS: the market measured again (0223) - its tiers cleared once, the silver and the activity track kept; the next hour finds each tier on the new amounts and the bot takes back a role whose tier is gone, once; an unlinked user keeps theirs', async () => {
+test('RANKS: the market measured again (0223) - its tiers cleared once, the silver and the activity track kept; the next hour finds each tier on the new amounts and the bot takes back a role whose tier is gone, once, and an unlinked user\'s', async () => {
   const r = await stand();
   const keeps = await r.linked('Oren'); // 3,000,000 sold: Trader on the new amounts
   const drops = await r.linked('Pim'); // 150,000 sold: no tier on the new amounts
@@ -221,14 +221,39 @@ test('RANKS: the market measured again (0223) - its tiers cleared once, the silv
   assert.equal(r.tier(keeps.id, 'market').tier, 2, 'found again on the new amounts');
   assert.equal(r.tier(drops.id, 'market'), undefined);
   const d2 = fakeDiscord();
-  assert.equal(await giveRoles(r.ctx(), env, d2.fetchFn), 2);
+  assert.equal(await giveRoles(r.ctx(), env, d2.fetchFn), 3);
   assert.equal(d2.called('PUT', `/guilds/${GUILD}/members/${keeps.discordId}/roles/${roleOf('rank_role:market:2')}`).length, 1);
   assert.equal(d2.called('DELETE', `/guilds/${GUILD}/members/${keeps.discordId}/roles/${roleOf('rank_role:market:3')}`).length, 1);
   assert.equal(d2.called('DELETE', `/guilds/${GUILD}/members/${drops.discordId}/roles/${roleOf('rank_role:market:2')}`).length, 1, 'a role whose tier is gone, taken back');
   assert.equal(d2.called('DELETE', `/guilds/${GUILD}/members/${drops.discordId}/roles/${roleOf('rank_role:activity:1')}`).length, 0);
-  assert.equal(d2.calls.filter((c) => c.path.includes(gone.discordId)).length, 0, 'an unlinked user keeps theirs');
+  assert.equal(d2.called('DELETE', `/guilds/${GUILD}/members/${gone.discordId}/roles/${roleOf('rank_role:market:2')}`).length, 1, 'an unlinked user\'s, taken back');
+  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM rank_roles WHERE discord_id = ?').get(gone.discordId).n, 0);
   assert.equal(r.raw.prepare("SELECT COUNT(*) AS n FROM rank_roles WHERE discord_id = ? AND track = 'market'").get(drops.discordId).n, 0);
   assert.equal(await giveRoles(r.ctx(), env, d2.fetchFn), 0, 'once');
+});
+
+test('RANKS: a banned player\'s roles are taken back while the ban stands and given again when it ends; a Discord account linked to another account holds that one\'s', async () => {
+  const r = await stand();
+  const p = await r.linked('Ruth');
+  r.played(p.id, 30);
+  await findTiers(r.ctx(), r.env, true);
+  const d = fakeDiscord();
+  assert.equal(await giveRoles(r.ctx(), r.env, d.fetchFn), 1);
+  const wayfarer = r.raw.prepare("SELECT value FROM discord_state WHERE key = 'rank_role:activity:1'").get().value;
+  const member = `/guilds/${GUILD}/members/${p.discordId}/roles/${wayfarer}`;
+  r.raw.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(r.nowS() + 3600, p.id);
+  assert.equal(await giveRoles(r.ctx(), r.env, d.fetchFn), 1);
+  assert.equal(d.called('DELETE', member).length, 1, 'taken back while banned');
+  assert.equal(await giveRoles(r.ctx(), r.env, d.fetchFn), 0, 'and not given again while it stands');
+  r.raw.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(r.nowS() - 1, p.id);
+  assert.equal(await giveRoles(r.ctx(), r.env, d.fetchFn), 1);
+  assert.equal(d.called('PUT', member).length, 2, 'given again once it ends');
+  // the Discord account moves to an account with no tier: the role goes with the old link
+  const other = await r.linked('Saul');
+  r.raw.prepare('DELETE FROM discord_links WHERE player_id = ?').run(other.id);
+  r.raw.prepare('UPDATE discord_links SET player_id = ? WHERE player_id = ?').run(other.id, p.id);
+  assert.equal(await giveRoles(r.ctx(), r.env, d.fetchFn), 1);
+  assert.equal(d.called('DELETE', member).length, 2);
 });
 
 test('RANKS: the board is posted and pinned once in the market channel, edited only when its lists change, and names no guest or banned player', async () => {

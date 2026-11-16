@@ -22,26 +22,94 @@ const unescapeXml = (text) =>
     .replace(/&amp;/g, '&')
     .trim();
 
-/** The first value of a tag inside a piece of XML. @param {string} xml @param {string} tag */
-const tagText = (xml, tag) =>
-  unescapeXml(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'i').exec(xml)?.[1] ?? '');
+/** The most of a feed the bot reads, and the most items it looks at: a feed past them is read only so far. */
+export const FEED_BYTES_MAX = 512 * 1024;
+export const FEED_ITEMS_MAX = 50;
+/** The most of one value (an id, a title, a link) the bot reads. */
+const VALUE_MAX = 4000;
 
 /**
- * A feed's items, newest first as feeds list them: Atom entries or RSS items.
+ * Where each `<tag ...>...</tag>` in `xml` starts and ends, the inside's bounds with it, at most `max`. Read by index,
+ * forward only, so a feed of unclosed tags costs one pass and never a pass for each.
+ * @param {string} xml @param {string} lower the same, lower-cased @param {string} tag @param {number} max
+ */
+function spans(xml, lower, tag, max) {
+  const out = [];
+  const open = `<${tag}`;
+  const close = `</${tag}>`;
+  let at = 0;
+  while (out.length < max) {
+    const start = lower.indexOf(open, at);
+    if (start < 0) break;
+    const after = lower[start + open.length];
+    if (after !== '>' && !/\s/.test(after ?? '')) {
+      at = start + open.length;
+      continue;
+    }
+    const inner = lower.indexOf('>', start);
+    const end = inner < 0 ? -1 : lower.indexOf(close, inner);
+    if (end < 0) break;
+    out.push({ start, inner: inner + 1, end, whole: end + close.length });
+    at = end + close.length;
+  }
+  return out;
+}
+
+/** The first value of a tag inside a piece of XML. @param {string} xml @param {string} tag */
+const tagText = (xml, tag) => {
+  const [span] = spans(xml, xml.toLowerCase(), tag, 1);
+  return span ? unescapeXml(xml.slice(span.inner, Math.min(span.end, span.inner + VALUE_MAX))) : '';
+};
+
+/** An Atom entry's link: the first `<link>`'s href. @param {string} entry */
+const hrefOf = (entry) => {
+  const start = entry.toLowerCase().indexOf('<link');
+  if (start < 0) return '';
+  const end = entry.indexOf('>', start);
+  return /href="([^"]+)"/i.exec(entry.slice(start, end < 0 ? start + VALUE_MAX : Math.min(end, start + VALUE_MAX)))?.[1] ?? '';
+};
+
+/**
+ * A feed's items, newest first as feeds list them: Atom entries or RSS items, at most FEED_ITEMS_MAX.
  * @param {string} xml @returns {Array<{ id: string, title: string, link: string }>}
  */
 export function feedItems(xml) {
-  const atom = [...xml.matchAll(/<entry[\s>][\s\S]*?<\/entry>/gi)].map((match) => {
-    const entry = match[0];
-    const link = /<link[^>]*href="([^"]+)"/i.exec(entry)?.[1] ?? '';
+  const lower = xml.toLowerCase();
+  const atom = spans(xml, lower, 'entry', FEED_ITEMS_MAX).map((span) => {
+    const entry = xml.slice(span.start, span.whole);
+    const link = hrefOf(entry);
     return { id: tagText(entry, 'id') || link, title: tagText(entry, 'title'), link: unescapeXml(link) };
   });
   if (atom.length) return atom;
-  return [...xml.matchAll(/<item[\s>][\s\S]*?<\/item>/gi)].map((match) => {
-    const item = match[0];
+  return spans(xml, lower, 'item', FEED_ITEMS_MAX).map((span) => {
+    const item = xml.slice(span.start, span.whole);
     const link = tagText(item, 'link');
     return { id: tagText(item, 'guid') || link, title: tagText(item, 'title'), link };
   });
+}
+
+/** A response's text, at most FEED_BYTES_MAX of it: a feed that runs on is read so far and no further. @param {Response} res */
+export async function feedText(res) {
+  if (!res.body) return (await res.text()).slice(0, FEED_BYTES_MAX);
+  const reader = res.body.getReader();
+  const parts = [];
+  let size = 0;
+  while (size < FEED_BYTES_MAX) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    size += value.length;
+  }
+  await reader.cancel().catch(() => {});
+  const bytes = new Uint8Array(Math.min(size, FEED_BYTES_MAX));
+  let at = 0;
+  for (const part of parts) {
+    const take = part.subarray(0, bytes.length - at);
+    bytes.set(take, at);
+    at += take.length;
+    if (at >= bytes.length) break;
+  }
+  return new TextDecoder().decode(bytes);
 }
 
 /** Where a feed is read from. @param {any} feed */
@@ -64,7 +132,7 @@ async function readFeed(ctx, guildId, feed) {
       signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
     });
     if (!res.ok) return;
-    xml = await res.text();
+    xml = await feedText(res);
   } catch {
     return;
   }

@@ -2767,10 +2767,10 @@ const service = {
         return 'error' in r ? no(r.error, 404, origin) : json(r, 200, origin);
       }
 
-      // THE DISCORD PDA's routes behind a session: the link code, the link's state, and each PDA module's own
-      // (pdaRoutes.js). A route that needs a registered account says so itself.
+      // THE DISCORD PDA's routes behind a session: the link through the bot, and each PDA module's own (pdaRoutes.js).
+      // A route that needs a registered account says so itself; one that starts a link keeps the asking session's id.
       if (pdaRoute) {
-        const r = await answerPdaRoute({ ...ctx, bucket: env.SAVES, self: url.origin }, env, path, who.player, body, request);
+        const r = await answerPdaRoute({ ...ctx, bucket: env.SAVES, self: url.origin, sessionId: who.session?.id ?? null }, env, path, who.player, body, request);
         return r instanceof Response ? r : json(r.json, r.status, origin);
       }
 

@@ -4,9 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
 import {
-  discordLinkOn, discordSignInOn, linkedRoleOn, mintState, readState, mintTicket, readTicket, discordCallback, discordLinkFinish, discordLoginFinish, discordUnlink, setLinkedRole, DISCORD_AUTHORIZE, DISCORD_STATE_S, DISCORD_TICKET_S, DISCORD_RESULTS,
+  discordSignInOn, linkedRoleOn, mintState, readState, mintTicket, readTicket, discordCallback, discordLinkFinish, discordLoginFinish, discordUnlink, setLinkedRole, DISCORD_AUTHORIZE, DISCORD_STATE_S, DISCORD_TICKET_S, DISCORD_RESULTS,
 } from '../../server-account/src/discordSite.js';
-import { siteUrl } from '../../server-account/src/siteSwitches.js';
+import { siteUrl, discordLinkOn } from '../../server-account/src/siteSwitches.js';
 import { discordNewsStep, discordEventsStep, reckoningEvent, newsPost, sweepDiscordEvents, discordNewsOn, discordEventsOn, NEWS_A_STEP, NEWS_TEXT_MAX, NEWS_FRESH_S, EVENT_AHEAD_S } from '../../server-account/src/discordClock.js';
 import { DISCORD_APPROVER } from '../../server-account/src/deviceSignIn.js';
 import { SITE_ASKS_MAX } from '../../server-account/src/site.js';
@@ -103,11 +103,11 @@ test('DISCORD an account is linked by a trip to Discord and the ticket it comes 
   assert.equal(discord.calls.some(([, at]) => at.includes('/roles/')), false, 'and gives no role');
 
   const linked = await discordLinkFinish(ctx, stood.env, playerOf(stood, who), { ticket: ticketOf(back) }, discord.fetchFn);
-  assert.deepEqual([linked.on, linked.linked.name], [true, 'Linker D']);
+  assert.deepEqual([linked.on, linked.linked.name], [true, 'linker_d'], 'the unique username, never the name shown');
   const role = discord.calls.find(([, at]) => at.includes('/roles/'));
   assert.deepEqual([role[0], role[1].endsWith(`/guilds/${ROLES.DISCORD_GUILD_ID}/members/424242424242/roles/${ROLES.DISCORD_LINKED_ROLE}`), role[3].authorization], ['PUT', true, 'Bot bot-token']);
   const link = (await stood.call(DISCORD_LINK_PATH, {}, who.secret)).body;
-  assert.deepEqual([link.on, link.linked.name], [true, 'Linker D']);
+  assert.deepEqual([link.on, link.linked.name], [true, 'linker_d']);
   assert.deepEqual(Object.keys(stood.env.DB._raw.prepare('SELECT discord_id, discord_name FROM discord_links').get()), ['discord_id', 'discord_name']);
   // unlinked: the link goes, and the role is taken back
   const before = discord.calls.length;
@@ -539,6 +539,31 @@ test('DISCORD the week\'s Reckoning is put on the server\'s calendar once', asyn
   for (const status of [401, 403, 404]) assert.equal(await discordEventsStep(ctxOf(shut, at), shut.env, async () => new Response('{}', { status })), 0);
   assert.equal(shut.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_events').get().n, 0);
   assert.equal(await discordEventsStep(ctxOf(shut, at), shut.env, discord.fetchFn), 1);
+});
+
+test('DISCORD two steps at once post a release once and make a Reckoning once: each claims before it asks', async () => {
+  const env = { DISCORD_NEWS: 'on', DISCORD_NEWS_CHANNEL: '800000000000000001', DISCORD_EVENTS: 'on', DISCORD_GUILD_ID: '900000000000000001', DISCORD_BOT_TOKEN: 'bot-token' };
+  const stood = await standService(env);
+  stood.env.DB._raw.prepare("INSERT INTO site_news (id, at, title, notes) VALUES ('v1', ?, 'Update', 'n')").run(Math.floor(Date.now() / 1000));
+  const both = async (step, ctx) => {
+    let second = null;
+    let asked = 0;
+    // a second step begins while the first waits on Discord
+    const slow = async () => {
+      asked += 1;
+      second ??= step(ctx, stood.env, slow);
+      return new Response('{"id":"555000111"}', { status: 200 });
+    };
+    return [await step(ctx, stood.env, slow), await second, asked];
+  };
+  assert.deepEqual(await both(discordNewsStep, ctxOf(stood)), [1, 0, 1]);
+  const starts = reckoningEvent(Math.floor(Date.now() / 1000)).starts;
+  assert.deepEqual(await both(discordEventsStep, ctxOf(stood, starts - 3600)), [1, 0, 1]);
+  assert.equal(stood.env.DB._raw.prepare('SELECT discord_id FROM discord_events').get().discord_id, '555000111');
+  // a release Discord could not take is given back for the next step
+  stood.env.DB._raw.prepare("INSERT INTO site_news (id, at, title, notes) VALUES ('v2', ?, 'Update', 'n')").run(Math.floor(Date.now() / 1000));
+  assert.equal(await discordNewsStep(ctxOf(stood), stood.env, async () => new Response('{}', { status: 503 })), 0);
+  assert.equal(stood.env.DB._raw.prepare("SELECT told FROM site_news WHERE id = 'v2'").get().told, 0);
 });
 
 test('DISCORD the clock asks Discord only in the hour\'s part, and nothing while off', async () => {

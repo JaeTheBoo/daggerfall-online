@@ -20,7 +20,7 @@ import {
   picture,
 } from './pdaUi.js';
 import { artUrl } from './journalArt.js';
-import { siteUrl } from './siteSwitches.js';
+import { siteUrl, discordLinkOn, oauthLinkOn } from './siteSwitches.js';
 
 /**
  * Every screen, in the menu's order. `staff` screens show to staff alone; `open` screens need no link.
@@ -129,7 +129,13 @@ export function frame(who, key, bodyParts, { actions = [], title, accent, nav = 
 /** The page an unlinked user meets: what linking is, and the button that takes the code. @param {string} [why] @param {any} [who] */
 export function linkScreen(why = '', who = null) {
   const heading = headingPicture(who?.env, who?.origin, 'Your Journal', 'Link your DFO Online account');
-  const site = siteUrl(who?.env);
+  // the account page while the website's door is open, the launcher while only the bot's is, and neither said shut
+  const site = discordLinkOn(who?.env) ? siteUrl(who?.env) : null;
+  const steps = site
+    ? ['1. Open your **Account** page, from the game or the website, and sign in.', '2. Press **Link Discord** and sign in to Discord there.']
+    : oauthLinkOn(who?.env)
+      ? ['1. Open the **DFO Online** launcher and sign in.', '2. Press **Link Discord**, type your password, and sign in to Discord.']
+      : ['Linking is not open yet. Look here again soon.'];
   return [
     container(
       [
@@ -138,8 +144,7 @@ export function linkScreen(why = '', who = null) {
         text(
           [
             'Link your DFO Online account to open your journal.',
-            '1. Open your **Account** page, from the game or the website, and sign in.',
-            '2. Press **Link Discord** and sign in to Discord there.',
+            ...steps,
             '-# Only Discord\'s own sign-in links an account. You can unlink at any time.',
           ].join('\n'),
         ),

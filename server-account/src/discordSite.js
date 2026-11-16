@@ -7,7 +7,7 @@ import { isBanned } from './sanctions.js';
 import { siteKey, toBase64Url, fromBase64Url } from './siteKeys.js';
 import { deviceOn, deviceCodeOf, deviceHashOf, devicePoll, DISCORD_APPROVER } from './deviceSignIn.js';
 import { passwordRefused } from './passwordProof.js';
-import { switchOn, switchWarning, settingSet, siteUrl } from './siteSwitches.js';
+import { switchOn, switchWarning, settingSet, siteUrl, discordLinkOn } from './siteSwitches.js';
 import { DISCORD_API, DISCORD_USER_AGENT, DISCORD_POST_MS } from './discord.js';
 import { writeLink, unlinkDiscord } from './pdaLink.js';
 import { DISCORD_CALLBACK_PATH } from '../../src/net/sitePaths.js';
@@ -29,13 +29,6 @@ export const DISCORD_RESULTS = Object.freeze(['linked', 'signed', 'banned', 'fai
 const SNOWFLAKE_RE = /^\d{5,25}$/;
 const utf8 = (/** @type {string} */ text) => new TextEncoder().encode(text);
 
-/** Whether accounts may be linked: the switch, the application's id and secret, and the site's address. @param {any} env */
-export function discordLinkOn(env) {
-  if (!switchOn(env, 'DISCORD_LINK')) return false;
-  if (SNOWFLAKE_RE.test(String(env?.DISCORD_CLIENT_ID ?? '')) && settingSet(env, 'DISCORD_CLIENT_SECRET') && siteUrl(env)) return true;
-  switchWarning('DISCORD_LINK', 'it needs DISCORD_CLIENT_ID (the application\'s id), the DISCORD_CLIENT_SECRET secret, and SITE_URL as an https address');
-  return false;
-}
 /** Whether a link signs its account in: its own switch, on top of the link's and the device code's. @param {any} env */
 export function discordSignInOn(env) {
   if (!switchOn(env, 'DISCORD_SIGN_IN')) return false;
@@ -188,7 +181,8 @@ export async function setLinkedRole(env, fetchFn, discordId, give) {
   return status === 204;
 }
 
-/** Who signed in at Discord: `{ id, name }`, or null. The code is spent with Discord; nothing of its answer is kept. */
+/** Who signed in at Discord: `{ id, username }`, or null. The unique username, never the name shown, as every link
+ *  keeps it (pdaLink.js discordNameOf). The code is spent with Discord; nothing else of its answer is kept. */
 async function discordUser(/** @type {any} */ env, /** @type {any} */ fetchFn, /** @type {string} */ code, /** @type {string} */ origin) {
   try {
     const form = new URLSearchParams({ client_id: String(env.DISCORD_CLIENT_ID), client_secret: String(env.DISCORD_CLIENT_SECRET), grant_type: 'authorization_code', code, redirect_uri: `${origin}${DISCORD_CALLBACK_PATH}` });
@@ -198,7 +192,7 @@ async function discordUser(/** @type {any} */ env, /** @type {any} */ fetchFn, /
     const me = await fetchFn(`${DISCORD_API}/users/@me`, { headers: { authorization: `Bearer ${held.access_token}`, 'user-agent': DISCORD_USER_AGENT }, signal: AbortSignal.timeout(DISCORD_POST_MS) });
     const user = me.ok ? await me.json() : null;
     if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) return null;
-    return { id: String(user.id), name: String(user.global_name || user.username || '').slice(0, 64) };
+    return { id: String(user.id), username: String(user.username ?? '').slice(0, 64) };
   } catch {
     return null;
   }
@@ -228,7 +222,7 @@ export async function discordCallback(ctx, env, query, origin, fetchFn = (url, i
     const ticket = await mintTicket(ctx, env, { kind: 'login', player: link.id, discord: user.id, code: String(what.code) });
     return ticket ? back('signed', view, ticket) : back('failed', view);
   }
-  const ticket = await mintTicket(ctx, env, { kind: 'link', player: String(what.player), discord: user.id, name: user.name });
+  const ticket = await mintTicket(ctx, env, { kind: 'link', player: String(what.player), discord: user.id, name: user.username });
   return ticket ? back('linked', view, ticket) : back('failed', view);
 }
 

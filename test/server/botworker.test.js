@@ -344,6 +344,31 @@ test('panel: a role named in the settings is held to Discord\'s rule for giving 
     const reward = await saveLevels(mod, { noXpRoles: [ADMIN_ROLE], rewards: [{ level: 1, role: ADMIN_ROLE }] }, 1);
     assert.deepEqual([reward.status, (await reward.json()).role], [403, ADMIN_ROLE], 'a role kept from experience is not made a reward by a manager');
     assert.equal((await saveLevels(mod, { noXpRoles: [ADMIN_ROLE], cooldownSeconds: 90 }, 1)).status, 200, 'left where it was, it is not asked about');
+    // a reward the owner set high, moved to the first level by a manager, is new where it now stands
+    assert.equal((await saveLevels(owner, { noXpRoles: [], rewards: [{ level: 50, role: ADMIN_ROLE }] }, 2)).status, 200);
+    const lowered = await saveLevels(mod, { noXpRoles: [], rewards: [{ level: 1, role: ADMIN_ROLE }] }, 3);
+    assert.deepEqual([lowered.status, (await lowered.json()).role], [403, ADMIN_ROLE], 'a reward moved to a lower level is asked about');
+  } finally {
+    bot.restore();
+  }
+});
+
+test('panel: a mention of everyone set in the settings needs Discord\'s Mention Everyone, as it does in Discord; one the owner set is kept', async () => {
+  const bot = await standBot();
+  await bot.dispatcher.dispatch('GUILD_CREATE', guildWithRanks());
+  try {
+    const owner = await signIn(bot, OWNER);
+    const mod = await signIn(bot, MOD);
+    const core = { panelGrants: [{ role: MOD_ROLE, level: 'manager' }], problemsChannel: '', accent: '#8a5a2b' };
+    await bot.call(panel(owner, `/v1/panel/g/${GUILD}/m/core`, { method: 'PUT', body: JSON.stringify({ config: core, rev: 0 }) }));
+    const base = (await (await bot.call(panel(owner, `/v1/panel/g/${GUILD}/m/announce`))).json()).config;
+    const item = { name: 'rules', channels: [], message: { content: 'Read the rules.', embeds: [] }, mode: 'new', ping: 'none', role: '', repeat: 'never' };
+    const save = (who, ping, rev, extra = {}) =>
+      bot.call(panel(who, `/v1/panel/g/${GUILD}/m/announce`, { method: 'PUT', body: JSON.stringify({ config: { ...base, messages: [{ ...item, ...extra, ping }] }, rev, enabled: true }) }));
+    const loud = await save(mod, 'everyone', 0);
+    assert.deepEqual([loud.status, (await loud.json()).error], [403, 'everyone'], 'a manager by grant holds no Mention Everyone');
+    assert.equal((await save(owner, 'everyone', 0)).status, 200);
+    assert.equal((await save(mod, 'everyone', 1, { message: { content: 'Read the rules again.', embeds: [] } })).status, 200, 'one the owner set is kept');
   } finally {
     bot.restore();
   }
@@ -461,4 +486,24 @@ test('clock: each minute makes sure of the Gateway; minute 17 sweeps old sign-in
   } finally {
     bot.restore();
   }
+});
+
+test('panel: while Discord is away, roles read a little while ago stand in; older ones do not, and the panel says Discord is away', async () => {
+  const { levelIn, MEMBER_TTL_MS, MEMBER_STALE_MS } = await import('../../server-bot/src/botPanel.js');
+  const { botDb } = await import('../botRig.mjs');
+  resetMembers();
+  let up = true;
+  const ctx = {
+    nowMs: 1_000_000,
+    env: {},
+    db: botDb(),
+    rest: { get: async () => (up ? { ok: true, json: { roles: [] } } : { ok: false, down: true }) },
+  };
+  const snap = { guildId: '900000000000000301', ownerId: '900000000000000302', roles: [] };
+  assert.equal(await levelIn(ctx, snap, '900000000000000303'), 'none');
+  up = false;
+  ctx.nowMs += MEMBER_TTL_MS + 1;
+  assert.equal(await levelIn(ctx, snap, '900000000000000303'), 'none', 'a minute old: still stands');
+  ctx.nowMs += MEMBER_STALE_MS;
+  assert.equal(await levelIn(ctx, snap, '900000000000000303'), 'down', 'too old to trust: Discord is away');
 });

@@ -6,6 +6,7 @@ import {
   INTENT,
   OPCODE,
   closePolicy,
+  INTENTS_WAIT_MS,
   firstBeatDelay,
   gatewayUrl,
   isZombie,
@@ -22,8 +23,9 @@ test('gateway law: the bot asks for members and message content, and never prese
   assert.equal(BOT_INTENTS & INTENT.GUILD_PRESENCES, 0);
 });
 
-test('gateway law: fatal closes stop, session-ending closes identify, the rest resume', () => {
-  for (const c of [4004, 4010, 4011, 4012, 4013, 4014]) assert.equal(closePolicy(c), 'fatal', String(c));
+test('gateway law: fatal closes stop, intents not allowed yet wait, session-ending closes identify, the rest resume', () => {
+  for (const c of [4004, 4010, 4011, 4012, 4013]) assert.equal(closePolicy(c), 'fatal', String(c));
+  assert.equal(closePolicy(4014), 'later', 'the Developer Portal\'s switch is a person\'s: asked again after a wait');
   for (const c of [4003, 4007, 4009]) assert.equal(closePolicy(c), 'identify', String(c));
   for (const c of [1000, 1001, 1006, 4000, 4001, 4002, 4005, 4008, CLOSE_RESUME]) assert.equal(closePolicy(c), 'resume', String(c));
 });
@@ -206,19 +208,82 @@ test('gateway core: a session saved under other intents is not resumed - a deplo
   assert.equal(next.sent.at(-1).d.intents, BOT_INTENTS);
 });
 
-test('gateway core: a fatal close stops for good and names the cause; force starts again', async () => {
+test('gateway core: a fatal close stops while the settings stand and names the cause; force, or a new token, starts again', async () => {
   const w = world();
   const { core, ws } = await readyCore(w);
-  await ws.emit('close', { code: 4014 });
+  await ws.emit('close', { code: 4004 });
   assert.equal(core.status.state, 'fatal');
-  assert.match(core.status.lastError, /intents/);
+  assert.match(core.status.lastError, /token was refused/);
   assert.equal(await w.storage.get('session'), undefined);
+  assert.ok(core.status.fatalKey && !JSON.stringify(core.status).includes('tok"'), 'a digest, never the token');
   const opens = w.opens;
   await core.ensure();
   await core.alarm();
-  assert.equal(w.opens, opens, 'nothing reconnects after a fatal close');
+  assert.equal(w.opens, opens, 'nothing reconnects with the token refused');
   await core.ensure({ force: true });
   assert.equal(w.opens, opens + 1);
+  // a token rotated since: the clock's next check starts again, in a fresh object as after a deploy
+  await w.sockets.at(-1).emit('close', { code: 4004 });
+  const rotated = new GatewayCore({ ...w.deps(), token: 'tok2' });
+  await rotated.ensure();
+  assert.equal(w.opens, opens + 2);
+});
+
+test('gateway core: with no token the first deploy waits for it, and the owner\'s own stop holds whatever changes', async () => {
+  const w = world();
+  const none = new GatewayCore({ ...w.deps(), token: '' });
+  await none.ensure();
+  assert.deepEqual([none.status.state, none.status.lastError], ['fatal', 'The bot token is not set.']);
+  await none.ensure();
+  assert.equal(w.opens, 0);
+  const put = new GatewayCore(w.deps());
+  await put.ensure();
+  assert.equal(w.opens, 1, 'the token the deploy put is used at the next check');
+  await put.stop();
+  const later = new GatewayCore({ ...w.deps(), token: 'tok3' });
+  await later.ensure();
+  assert.equal(w.opens, 1, 'stopped from the panel, it stays stopped');
+});
+
+test('gateway core: intents Discord has not allowed yet wait an hour, said by their cause, then ask again', async () => {
+  const w = world();
+  const { core, ws } = await readyCore(w);
+  await ws.emit('close', { code: 4014 });
+  assert.deepEqual([core.status.state, w.alarm - w.t], ['waiting', INTENTS_WAIT_MS]);
+  assert.match(core.status.lastError, /intents/);
+  const opens = w.opens;
+  await core.ensure();
+  assert.equal(w.opens, opens, 'the wait stands');
+  w.t = w.alarm;
+  await core.alarm();
+  assert.equal(w.opens, opens + 1);
+});
+
+test('gateway core: the stored sequence is the last event handled, so a lost object resumes from what it had not handled', async () => {
+  const w = world();
+  let release = () => {};
+  const base = w.deps();
+  const deps = { ...base, onDispatch: (t) => (t === 'GUILD_MEMBER_ADD' ? new Promise((r) => (release = r)) : undefined) };
+  const core = new GatewayCore(deps);
+  await core.ensure();
+  const ws = w.sockets.at(-1);
+  await ws.frame(OPCODE.HELLO, { heartbeat_interval: 40_000 });
+  await ws.frame(OPCODE.DISPATCH, { session_id: 'sess1', resume_gateway_url: 'wss://resume.discord.gg', user: { id: '1', username: 'DFO' }, guilds: [] }, 'READY', 1);
+  await ws.frame(OPCODE.DISPATCH, { id: '2' }, 'MESSAGE_CREATE', 2);
+  assert.equal((await w.storage.get('session')).seq, 2);
+  // the next event's handler is still running when a third arrives
+  void ws.frame(OPCODE.DISPATCH, { user: { id: '3' } }, 'GUILD_MEMBER_ADD', 3);
+  await new Promise((r) => setImmediate(r));
+  void ws.frame(OPCODE.DISPATCH, { id: '4' }, 'MESSAGE_CREATE', 4);
+  await new Promise((r) => setImmediate(r));
+  assert.equal((await w.storage.get('session')).seq, 2, 'received but not handled: not kept');
+  // the object is lost: a fresh one resumes from the last event handled, and Discord sends the rest again
+  const fresh = new GatewayCore(base);
+  await fresh.ensure();
+  const next = w.sockets.at(-1);
+  await next.frame(OPCODE.HELLO, { heartbeat_interval: 40_000 });
+  assert.deepEqual(next.sent.at(-1), { op: OPCODE.RESUME, d: { token: 'tok', session_id: 'sess1', seq: 2 } });
+  release();
 });
 
 test('gateway core: a session-ending close identifies afresh', async () => {

@@ -136,6 +136,30 @@ test('discord link: a refused sign-in says why on a page, and a link nobody conf
   }
 });
 
+test('discord link: a start lives only as long as the session that began it, so a new password or a sign-out ends it', async () => {
+  const link = await standLink();
+  try {
+    const ann = await link.s.registered('Ann');
+    const other = (await link.s.call('/v1/auth/login', { handle: 'Ann', password: 'a good long one', label: 'other' })).body;
+    assert.ok(other?.secret, 'a second device signs in');
+    const stateFrom = async (secret, password) => new URL((await link.s.call('/v1/discord/link/bot', { password }, secret)).body.url).searchParams.get('state');
+    const finish = (state) => link.s.call('/v1/discord/link/finish', { state, accessToken: 'acc-token-0000000000' });
+    // begun on the first device; the owner changes the password on the second, which signs the first out
+    const taken = await stateFrom(ann.secret, 'a good long one');
+    assert.equal((await link.s.call('/v1/discord/link/peek', { state: taken })).body.name, 'Ann');
+    assert.equal((await link.s.call('/v1/account/password', { oldPassword: 'a good long one', password: 'a newer long one' }, other.secret)).status, 200);
+    assert.equal((await link.s.call('/v1/discord/link/peek', { state: taken })).body.error, 'state');
+    assert.equal((await finish(taken)).body.error, 'state');
+    // begun on the second device, which then signs out
+    const left = await stateFrom(other.secret, 'a newer long one');
+    assert.equal((await link.s.call('/v1/auth/logout', { all: false }, other.secret)).status, 200);
+    assert.equal((await finish(left)).body.error, 'state');
+    assert.equal(link.s.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_links').get().n, 0, 'nothing was linked');
+  } finally {
+    link.restore();
+  }
+});
+
 test('discord link: a state links once, a new start ends the last, and only the bot may peek or finish', async () => {
   const link = await standLink();
   try {

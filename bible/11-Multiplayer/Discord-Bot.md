@@ -14,16 +14,21 @@ the panel's sign-in under `/v1/auth/`, the panel's API under `/v1/panel/`, and `
 **The Gateway.** One Durable Object, `BotGateway` (`server-bot/src/botGateway.js`), holds the one WebSocket to Discord.
 The state machine is `server-bot/src/botGatewayCore.js`; the protocol is `server-bot/src/botGatewayLaw.js`. The
 heartbeat runs on the object's alarm, not a timer: an alarm keeps the object resident, and an outbound socket alone
-holds it fifteen minutes at most. The session's id, resume address and sequence are kept in storage. An evicted or
-redeployed object wakes on its next alarm, finds no socket, and resumes, so Discord replays what was missed.
+holds it fifteen minutes at most. The session's id, resume address and sequence are kept in storage. The stored
+sequence is the last event handled, not the last received, so an evicted or redeployed object wakes on its next alarm,
+finds no socket, and resumes from there: Discord replays what was missed or not yet handled.
 
-The clock checks the Gateway each minute (`tick`) without cutting short a planned back-off. Fatal closes (a refused
-token, refused intents) stop it with the reason in its status until an owner restarts it. Every other close resumes or
-identifies again, backing off from one second to a minute. Two starts at once share one attempt.
+The clock checks the Gateway each minute (`tick`) without cutting short a planned back-off. A fatal close (a refused
+token, invalid intents) or a missing token stops it with the reason in its status. The stop keeps a digest of the
+token and intents it met, never the token: once a deploy puts or rotates the token, or changes the intents, the next
+check starts again. An owner's own Stop holds until Start. Intents the Developer Portal has not allowed yet (4014) wait
+`INTENTS_WAIT_MS` (an hour) and are asked again. Every other close resumes or identifies again, backing off from one
+second to a minute. Two starts at once share one attempt.
 
 Events are handled one after another, in Discord's order, so no module's read and write runs beside another event's.
 The heartbeat and the socket's own frames never wait behind them. An event held past `DISPATCH_HOLD_MS` (thirty
-seconds) is logged and the next ones go on. The stored sequence only moves forward.
+seconds) is logged and the next ones go on. The stored sequence only moves forward. Events for every server share the
+one queue, as Discord sends them in one stream.
 
 **Intents.** `BOT_INTENTS`: servers, members, moderation, server emoji, invites, voice, messages and reactions, message
 content, scheduled events and AutoMod actions. Presences are left out. The deploy turns on the two privileged intents
@@ -58,7 +63,8 @@ calls that module's exported function, so an act is the same wherever it starts.
 
 **Moderation** (`server-bot/src/botModeration.js`). `/warn`, `/timeout`, `/untimeout`, `/kick`, `/ban` (with an end and
 the messages to delete), `/unban`, `/note`, `/cases`, `/unwarn`, `/purge`, `/slowmode`, `/lock` and `/unlock`, each
-behind its Discord permission, checked again from the interaction's own permissions. One path (`moderate`) does every
+behind its Discord permission, checked again from the interaction's own permissions, so a server's own command
+settings never open one wider. One path (`moderate`) does every
 act: Discord first, then a case numbered per server (`mod_cases`), the member's direct message (before a kick or a ban,
 while it can still reach them), and a card in the log channel. No one acts on the owner, themselves, the bot, or a
 member whose highest role is not below both theirs and the bot's.
@@ -100,11 +106,12 @@ fetched.
 and for each minute in voice (counted when a member leaves or moves, at most six hours a stay). Each level needs
 5L² + 50L + 100 more than the last. No-experience channels and roles, and boosts for some roles. A level reached is
 said once (in the channel, a set channel, or a direct message) and its reward roles given; rewards stack or only the
-highest is kept.
+highest is kept. Experience given from the panel that reaches a reward is refused unless the giver could give its
+role in Discord (`roleRefusal`).
 
 `/rank` and `/leaderboard` answer in Discord. The leaderboard is public on the website
 (`panel/index.html#lb=<server id>`, read from `/v1/public/levels/<server id>`) where the settings allow, with names and
-levels and no user ids. Managers can give, take and reset experience from the panel; a grant there is never announced.
+levels and no user ids, so no avatars: Discord's avatar addresses hold them. It pages to `BOARD_OFFSET_MAX`. Managers can give, take and reset experience from the panel; a grant there is never announced.
 Whether the level-up post mentions the member is a setting.
 The cooldown is held in the Gateway object's memory, so most messages cost no database read.
 
@@ -122,6 +129,9 @@ settings name, put before its words. Send now says how many of its channels took
 changes the post it made last in each channel (`announce_posts`) instead of posting again. Only a post Discord says
 is gone is posted afresh; an edit refused for any other reason leaves that channel untold, so no second copy appears.
 A save forgets the posts of announcements renamed or no longer edited. A mention pings only a new post.
+
+A save that newly mentions everyone needs Discord's Mention Everyone, as in Discord itself (`everyoneSpots`); one an
+owner set is kept by the managers' later saves.
 
 **Giveaways** (`server-bot/src/botGiveaways.js`). `/giveaway start | end | reroll`, or the panel: a card with an Enter
 button (pressed again to leave), an optional role required to enter, ended by the clock or by hand. Winners are drawn
@@ -159,7 +169,8 @@ minutes.
 
 **Feeds** (`server-bot/src/botSocials.js`). New YouTube videos and RSS or Atom posts, read every ten minutes. The first
 read only marks where a feed stands (`social_seen`); after that each new item is posted, oldest first, five at most a
-read, mentioning only the role it names.
+read, mentioning only the role it names. A feed is read to `FEED_BYTES_MAX` (512 KiB) and its first `FEED_ITEMS_MAX`
+(50) items, by index in one pass, so no feed holds up the others.
 
 ## The panel
 
@@ -173,7 +184,8 @@ month in all.
 **Levels** (`src/bot/botAccessLaw.js`). Each request works out the person's level in that server from Discord itself:
 the server's owner and `BOT_OWNERS` are owners; Administrator or Manage Server is manager; Kick, Ban, Timeout or Manage
 Messages is moderator; View Audit Log is viewer. The owners can grant a role panel access up to manager. A member's
-roles are trusted for a minute, so a role taken away in Discord takes the panel away within a minute.
+roles are trusted for a minute, so a role taken away in Discord takes the panel away within a minute. While Discord
+does not answer, roles read in the last `MEMBER_STALE_MS` (ten minutes) stand in; older ones do not.
 
 **Settings** (`src/bot/botModules.js`, `src/bot/botConfigLaw.js`). Each module names its group, the levels that may see
 and change it, and the shape of its settings. The panel draws its form from that shape (`src/panel/panelForm.js`) and
@@ -184,7 +196,7 @@ as it can be (`salvage`): cut to a lowered limit, brought inside a range, or def
 **Roles in settings** (`roleRefusal`). A role a save names where it was not named before is held to Discord's own rule
 for giving it: the server's own and givable, and below the highest role of a person who holds Manage Roles. Where is
 the setting (`roleSpots`), so a role the owner only named, in no-experience roles say, is new when moved into a reward
-or a welcome's roles. The server's owner and `BOT_OWNERS` are held only to the first. So no setting hands out a role its
+or a welcome's roles. A reward is where its level is, so one moved to a lower level is new there too. The server's owner and `BOT_OWNERS` are held only to the first. So no setting hands out a role its
 author could not hand out in Discord.
 
 **Channels in settings.** The bot's token reaches every server it is in, so a channel a save or an act names must be
@@ -231,8 +243,9 @@ the module, goes to the audit log, and a person may send six a minute.
 
 **Pictures** (`server-bot/src/botMedia.js`, `src/panel/panelPictures.js`). Managers upload PNG, JPEG, GIF or WebP
 pictures, up to 8 MB, from an image link's Upload button or the Pictures page. The bot knows a picture's kind by its
-first bytes, takes out what it says about where and by whom it was taken (`server-bot/src/botScrub.js`: EXIF with any
-GPS position, XMP, IPTC, comments; a photo's orientation is kept), keeps it in the `BOT_MEDIA` bucket under 128 random
+first bytes, keeps only what draws it (`server-bot/src/botScrub.js`): a JPEG its scans, colour profile and orientation;
+a PNG and a WebP their picture chunks; a GIF its frames and loop count. EXIF with any GPS position, XMP, IPTC, comments,
+thumbnails and anything after the file's end go. It keeps the picture in the `BOT_MEDIA` bucket under 128 random
 bits, and serves it to anyone with the address, as Discord needs. A server keeps at most 100 pictures and 200 MB, held in
 one statement so uploads at once cannot pass it; each upload and removal is audited.
 
@@ -253,7 +266,8 @@ to what the site reads, and its sheet whole. After a change to the panel, `node 
 writes them there again. That repository's `HOSTING.md` names what the page reaches: the bot, its database and bucket,
 the account service and Discord.
 
-`PANEL_ORIGINS` names every site the panel runs on: only these may call the bot, and a sign-in comes back only to them.
+`PANEL_ORIGINS` names every live site the panel runs on: only these may call the bot, and a sign-in comes back only
+to them. It names no address on a person's own machine; a panel there signs in to a bot run there.
 `PANEL_URL` is where `/panel` and the leaderboard's link send people. It moves to the website's address when the
 website goes live.
 

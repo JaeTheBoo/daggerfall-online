@@ -79,7 +79,7 @@ function eraseStatements(/** @type {any} */ db, /** @type {string} */ id, /** @t
     each('DELETE FROM guild_invites WHERE by_name = (SELECT handle FROM players WHERE id = ?1)'),
     each(
       `UPDATE players SET handle = NULL, handle_lc = NULL, guest_name = '', password = NULL, recovery_hash = NULL, email = NULL, name_as = NULL, title = NULL,
-         patreon_user = NULL, patreon_tiers = NULL, patreon_status = NULL, patreon_at = NULL WHERE id = ?1`,
+         patreon_user = NULL, patreon_tiers = NULL, patreon_status = NULL, patreon_at = NULL, discord_wares = '', rank_tiers = '' WHERE id = ?1`,
     ),
     each('DELETE FROM sessions WHERE player_id = ?1'),
     each('DELETE FROM staff_sessions WHERE player_id = ?1'),
@@ -87,6 +87,10 @@ function eraseStatements(/** @type {any} */ db, /** @type {string} */ id, /** @t
     each('DELETE FROM passkeys WHERE player_id = ?1'),
     each('DELETE FROM passkey_challenges WHERE player_id = ?1'),
     each('DELETE FROM auth_device_codes WHERE player_id = ?1'),
+    each('DELETE FROM discord_oauth_links WHERE player_id = ?1'),
+    // the journal's letters waiting for the linked Discord account read the link, so they go before it
+    each('DELETE FROM discord_notices WHERE discord_id IN (SELECT discord_id FROM discord_links WHERE player_id = ?1)'),
+    each('DELETE FROM discord_reminders WHERE discord_id IN (SELECT discord_id FROM discord_links WHERE player_id = ?1)'),
     each('DELETE FROM discord_links WHERE player_id = ?1'),
     each('DELETE FROM discord_link_codes WHERE player_id = ?1'),
     each('DELETE FROM blocks WHERE player = ?1'),
@@ -107,6 +111,18 @@ function eraseStatements(/** @type {any} */ db, /** @type {string} */ id, /** @t
     each('DELETE FROM appeals WHERE player_id = ?1'),
     each('DELETE FROM push_subs WHERE player_id = ?1'),
     each('DELETE FROM site_public_chars WHERE player_id = ?1'),
+    each('DELETE FROM staff_chat_lines WHERE player = ?1'),
+    each('DELETE FROM staff_chat_threads WHERE player = ?1'),
+    // the journal's own: standing, expeditions, the boards it read. Its poll votes stay, nameless, so a poll adds up.
+    each('DELETE FROM rank_tiers WHERE player_id = ?1'),
+    each('DELETE FROM rank_tally WHERE player_id = ?1'),
+    each('DELETE FROM exp_errands WHERE player_id = ?1'),
+    each('DELETE FROM exp_points WHERE player_id = ?1'),
+    each('DELETE FROM exp_unlocks WHERE player_id = ?1'),
+    each('DELETE FROM pda_boards WHERE player_id = ?1'),
+    // a ship mid-fight stays until the fight's rival is done with it, then fades from every map
+    each("DELETE FROM sea_log WHERE char_id IN (SELECT char_id FROM sea_captains WHERE player_id = ?1 AND state != 'battle')"),
+    each("DELETE FROM sea_captains WHERE player_id = ?1 AND state != 'battle'"),
     db.prepare('UPDATE account_deletions SET erased_at = ?2 WHERE player_id = ?1 AND erased_at IS NULL AND due_at <= ?2').bind(id, nowS),
   ];
 }

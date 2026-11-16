@@ -77,8 +77,9 @@ page trades it for a session token it keeps in the browser (`dagger.bot.panel`) 
 - `PANEL_URL` is where the bot's `/panel` command and the leaderboard's link send people. It names the game's site
   until this site goes live.
 
-A preview address (`*.vercel.app`) is not named, so a preview shows the page but cannot sign in. Test on
-`http://localhost:5173` (`npm run dev`), which is named.
+A preview address (`*.vercel.app`) is not named, and nor is `http://localhost:5173`, so either shows the page but
+cannot sign in to the live bot. To sign in on `npm run dev`, run the bot on this machine with that origin named
+(`npx wrangler dev --var PANEL_ORIGINS:http://localhost:5173` in the game's `server-bot`), and point the page at it.
 
 **Its content policy.** The page shows pictures from any HTTPS address: Discord's, the bot's, and any picture a
 server's message links (`sitePolicy` in `scripts/siteHtml.mjs`). Its scripts are still its own alone. The page tells
@@ -110,7 +111,8 @@ The site is built dark: every page asks search engines not to list it.
 1. Set `SITE_LIVE` to `true` in `src/site/siteMap.js`. Pages then carry their share card and their own address,
    built on `SITE_ORIGIN` in the same file.
 2. Tell the account service the site's address. Its settings are in the game's repository: `SITE_URL` for the way
-   back from Discord, and `PASSKEY_RP_ID` with `PASSKEY_ORIGINS` for passkeys.
+   back from Discord, and `PASSKEY_RP_ID` with `PASSKEY_ORIGINS` for passkeys. `SITE_URL` must be `SITE_ORIGIN`, as
+   the game and the launcher open the account page there; the game's tests say so if they differ.
 3. Point the bot's `PANEL_URL` at `https://daggerfallonline.com/panel/` (the game's `server-bot/wrangler.toml`).
 4. Turn on what the pages should offer. Each part of the Account area shows only where the service has it on
    (`/v1/site/config`), and the news, status and halls answer only while the service's feeds are on.

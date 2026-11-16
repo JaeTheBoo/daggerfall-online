@@ -166,6 +166,8 @@ test('Sea: two captains in a duel - out of the peace, in hail, both awake; a rou
   const x = ETHER_BOX.x0 + 4000, y = -5000;
   r.raw.prepare('UPDATE sea_captains SET x = ?, y = ?, to_x = NULL, to_y = NULL').run(x, y);
   const bId = (await r.ask(b.discordId, 'sea/state')).json.captain.id;
+  // a character's name is the save's: it reaches the rival's messages as typed, never as Discord's markdown
+  r.raw.prepare("UPDATE sea_captains SET name = '**Ash** <@1>' WHERE player_id = ?").run(a.id);
   const st = await r.ask(a.discordId, 'sea/state');
   assert.ok(st.json.near.captains.some((c) => c.id === bId && c.awake), 'the rival in sight and awake');
   const e = await r.ask(a.discordId, 'sea/engage', { target: bId });
@@ -175,6 +177,7 @@ test('Sea: two captains in a duel - out of the peace, in hail, both awake; a rou
   const told = r.raw.prepare("SELECT card FROM discord_notices WHERE discord_id = ? AND kind = 'sea'").all(b.discordId);
   assert.equal(told.length, 1, 'the courier tells the one engaged');
   assert.match(told[0].card, /attacked/);
+  assert.ok(JSON.parse(told[0].card) && told[0].card.includes('\\\\*\\\\*Ash\\\\*\\\\* \\\\<\\\\@1\\\\>'), told[0].card);
   assert.equal((await r.ask(b.discordId, 'sea/course', { x: x - 50, y })).json.error, 'in-battle', 'no sailing away from a fight but by fleeing it');
   let sa = e.json;
   for (let i = 0; i < 30 && !sa.battle?.over; i++) {

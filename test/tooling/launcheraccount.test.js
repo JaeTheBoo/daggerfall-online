@@ -10,6 +10,7 @@ import { join } from 'node:path';
 
 import { standService } from '../accountDb.mjs';
 import { DEFAULT_ACCOUNT_SERVICE, SERVICE_KEY, SESSION_KEY, serviceBase, storedSession } from '../../src/net/accountClient.js';
+import { ACCOUNT_PAGE } from '../../src/ui/enhanced/signInElsewhere.js';
 
 const require = createRequire(import.meta.url);
 const launcherAccount = require('../../app/lib/launcherAccount.cjs');
@@ -42,7 +43,8 @@ test('launcher account: the constants it restates are the game\'s own', () => {
   assert.equal(launcherAccount.SESSION_KEY, SESSION_KEY);
   assert.equal(launcherAccount.SERVICE_KEY, SERVICE_KEY);
   assert.equal(launcherAccount.DEFAULT_ACCOUNT_SERVICE, DEFAULT_ACCOUNT_SERVICE);
-  for (const url of Object.values(launcherAccount.ACCOUNT_LINKS)) assert.match(url, /^https:\/\/daggerfalljs\.dev\/account\//);
+  assert.equal(launcherAccount.ACCOUNT_PAGE, ACCOUNT_PAGE, 'the game\'s account page, so a link begun there comes back where the player is signed in');
+  for (const url of Object.values(launcherAccount.ACCOUNT_LINKS)) assert.ok(url.startsWith(ACCOUNT_PAGE), url);
 });
 
 test('launcher account: a sign-in writes the session the game reads, says who, and never shows the secret', async () => {

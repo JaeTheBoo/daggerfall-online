@@ -214,21 +214,22 @@ export function referencedIds(schema, value) {
 }
 
 /**
- * Every role a config names, with where it is named: its setting's path, a list's place as `[]` or, for an entry with
- * a name, by that name. A role moved from a setting that only names it (no experience) to one that gives it out (a
- * reward, a welcome) is then new where it now stands.
- * @param {Schema} schema @param {Record<string, any>} value @returns {string[]} `path=roleId` for each
+ * Where a config holds what `pick` finds: its setting's path, a list's place as `[]` or, for an entry with a name or a
+ * level, by that. A thing moved to where it does more (a role from a setting that only names it to a reward, a reward
+ * to a lower level) is then new where it now stands.
+ * @param {Schema} schema @param {Record<string, any>} value @param {(field: Field, held: any) => string | null} pick
  */
-export function roleSpots(schema, value) {
+function spotsOf(schema, value, pick) {
   /** @type {Set<string>} */
   const spots = new Set();
   /** @param {Field} field @param {any} held @param {string} at */
   const walk = (field, held, at) => {
-    if (field.type === 'role' && held) spots.add(`${at}=${held}`);
+    const found = pick(field, held);
+    if (found) spots.add(`${at}=${found}`);
     else if (field.type === 'list' && Array.isArray(held))
       held.forEach((item) => {
-        const named =
-          field.of.type === 'group' && typeof item?.name === 'string' && item.name ? `name:${item.name}` : '';
+        const group = field.of.type === 'group';
+        const named = group && typeof item?.name === 'string' && item.name ? `name:${item.name}` : group && Number.isFinite(item?.level) ? `level:${item.level}` : '';
         walk(field.of, item, `${at}[${named}]`);
       });
     else if (field.type === 'group' && held)
@@ -237,6 +238,12 @@ export function roleSpots(schema, value) {
   for (const [k, field] of Object.entries(schema)) walk(field, value?.[k], k);
   return [...spots];
 }
+
+/** Every role a config names, with where it is named (`spotsOf`). @param {Schema} schema @param {Record<string, any>} value @returns {string[]} `path=roleId` */
+export const roleSpots = (schema, value) => spotsOf(schema, value, (field, held) => (field.type === 'role' && held ? String(held) : null));
+
+/** Every setting that mentions everyone, with where it stands (`spotsOf`). @param {Schema} schema @param {Record<string, any>} value @returns {string[]} */
+export const everyoneSpots = (schema, value) => spotsOf(schema, value, (field, held) => (field.type === 'enum' && held === 'everyone' ? 'everyone' : null));
 
 /**
  * A config with each button's server emoji kept only while the server has it: Discord refuses a whole message for a

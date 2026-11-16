@@ -93,6 +93,10 @@ test('PDA feedback: a staff answer pressed on the card redraws it in place and t
   const viaList = await r.press({ id: keeperDiscord, username: 'keeper' }, `fbk:done:${id}`, { message: card });
   assert.equal(viaList.type, 7);
   assert.equal(row(r, 'SELECT status, status_by FROM pda_feedback').status_by, 'Keeper');
+  // frozen, the listed moderator acts in nothing here either
+  r.raw.prepare("UPDATE players SET frozen_until = ? WHERE handle_lc = 'keeper'").run(Math.floor(Date.now() / 1000) + 3600);
+  assert.equal((await r.press({ id: keeperDiscord, username: 'keeper' }, `fbk:planned:${id}`, { message: card })).type, 4);
+  assert.equal(row(r, 'SELECT status FROM pda_feedback').status, 'done');
   const s = screenText(await r.press(p, 'pda:feedback'));
   assert.match(s, /\*\*Bows too strong\*\* · Balance · Done/);
   assert.match(screenText(await r.press(p, 'pda:home')), /Feedback:\*\* the staff answered 1 piece/);

@@ -8,6 +8,7 @@ import * as L from './seaJournalLaw.js';
 import { getRealmBlob, realmSaveTextOf } from './realm.js';
 import { etherHash, etherRng, VEIL_X, BANDS } from '../../src/world/ethericSea.js';
 import { queueNotice } from './pdaNotices.js';
+import { md } from './pdaUi.js';
 import { wantsDm } from './pdaLink.js';
 
 /** The longest course one order sets, chart pixels: a captain sails on by giving another. */
@@ -575,7 +576,7 @@ async function engage(/** @type {any} */ ctx, /** @type {any} */ who, /** @type 
   if (link && wantsDm(link, 'sea'))
     await queueNotice(ctx.db, String(link.discord_id), 'sea', `engaged:${id}`, {
       title: `${me.ship.name} attacked ${rival.ship.name}`,
-      lines: [`${me.name} attacked your ship on the Eltheric Ocean. You have ${L.ROUND_DUE_S} seconds each round to choose orders, or your last orders are used.`],
+      lines: [`${md(me.name, 40)} attacked your ship on the Eltheric Ocean. You have ${L.ROUND_DUE_S} seconds each round to choose orders, or your last orders are used.`],
       open: 'sea',
       label: 'To the ship',
     }, ctx.nowS);

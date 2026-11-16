@@ -3,10 +3,11 @@
 // as on the website (discordSite.js): a link is a way in. The service seals the account into a short-lived state; the
 // bot signs the person in with Discord and, once they confirm, hands back the state and Discord's token. The service
 // asks Discord itself whose token it is, so neither the bot nor the browser names the Discord user. A state links once
-// (its row is spent), and only the bot, through its binding, can peek at it or finish it.
+// (its row is spent), only while the session that began it lives, and only the bot, through its binding, can peek at
+// it or finish it.
 
 import { openWith, sealWith } from './sealed.js';
-import { oauthLinkOn } from './pdaLink.js';
+import { oauthLinkOn } from './siteSwitches.js';
 import { keepLink } from './discordSite.js';
 import { accountKind, displayName } from './accounts.js';
 import { isBanned } from './sanctions.js';
@@ -26,11 +27,12 @@ const secretOf = (env) => String(env?.IDENTITY_PRIVATE_KEY ?? '');
 /**
  * POST /v1/discord/link/bot: the address that links this account to whoever signs in to Discord there, once the
  * account has proved its password. Refused: `discord-needs-account`, `banned`, `discord-sign-in-off`, `rate`, `bad-login`.
- * @param {{ db: any, subtle: SubtleCrypto, rand: (b: Uint8Array) => Uint8Array, nowS: number }} ctx @param {any} env
+ * `ctx.sessionId` is the asking session's: the start is good only while it lives.
+ * @param {{ db: any, subtle: SubtleCrypto, rand: (b: Uint8Array) => Uint8Array, nowS: number, sessionId?: string|null }} ctx @param {any} env
  * @param {any} player @param {{ password?: unknown }} [body]
  */
 export async function startOauthLink(ctx, env, player, body = {}) {
-  if (accountKind(player) !== 'linked' || !player?.password) return { error: 'discord-needs-account' };
+  if (accountKind(player) !== 'linked' || !player?.password || !ctx.sessionId) return { error: 'discord-needs-account' };
   if (isBanned(player, ctx.nowS)) return { error: 'banned' };
   if (!oauthLinkOn(env)) return { error: 'discord-sign-in-off' };
   const refused = await passwordRefused(ctx, player, body?.password);
@@ -42,19 +44,25 @@ export async function startOauthLink(ctx, env, player, body = {}) {
   // one live start an account: a new one ends the last, and the stale ones of every account go with it
   await ctx.db.batch([
     ctx.db.prepare('DELETE FROM discord_oauth_links WHERE player_id = ?1 OR expires_at < ?2').bind(player.id, ctx.nowS),
-    ctx.db.prepare('INSERT INTO discord_oauth_links (nonce, player_id, expires_at) VALUES (?1, ?2, ?3)').bind(nonce, player.id, expiresAt),
+    ctx.db
+      .prepare('INSERT INTO discord_oauth_links (nonce, player_id, session_id, expires_at) VALUES (?1, ?2, ?3, ?4)')
+      .bind(nonce, player.id, ctx.sessionId, expiresAt),
   ]);
   const state = await sealWith(secretOf(env), SALT, KIND, { p: player.id, x: expiresAt, n: nonce }, ctx);
   return { url: `${env.BOT_URL}/v1/link/discord?state=${state}`, expiresAt };
 }
 
-/** The claims a state carries, when it is this service's, unexpired and still unspent. @param {any} ctx @param {any} env @param {unknown} state */
+/** A start's row still stands for its account, and the session that began it still lives. */
+const SESSION_LIVES = 'EXISTS (SELECT 1 FROM sessions s WHERE s.id = discord_oauth_links.session_id AND s.player_id = discord_oauth_links.player_id)';
+
+/** The claims a state carries, when it is this service's, unexpired, still unspent, and its session lives.
+ *  @param {any} ctx @param {any} env @param {unknown} state */
 async function claimsOf(ctx, env, state) {
   if (typeof state !== 'string' || !STATE_RE.test(state) || !secretOf(env)) return null;
   const claims = /** @type {any} */ (await openWith(secretOf(env), SALT, KIND, state, ctx));
   if (!claims || Number(claims.x) < ctx.nowS || typeof claims.n !== 'string') return null;
   const live = await ctx.db
-    .prepare('SELECT 1 AS live FROM discord_oauth_links WHERE nonce = ?1 AND player_id = ?2 AND expires_at >= ?3')
+    .prepare(`SELECT 1 AS live FROM discord_oauth_links WHERE nonce = ?1 AND player_id = ?2 AND expires_at >= ?3 AND ${SESSION_LIVES}`)
     .bind(claims.n, String(claims.p), ctx.nowS)
     .first();
   return live ? claims : null;
@@ -97,8 +105,12 @@ export async function finishOauthLink(ctx, env, state, accessToken, fetchFn) {
     user = null;
   }
   if (!user || !/^\d{5,25}$/.test(String(user.id ?? ''))) return { error: 'discord' };
-  // spent here, once Discord has said whose token it is: of two finishes with one state, one links
-  const spent = await ctx.db.prepare('DELETE FROM discord_oauth_links WHERE nonce = ?1 RETURNING nonce').bind(claims.n).first();
+  // spent here, once Discord has said whose token it is: of two finishes with one state, one links, and only while
+  // the session that began it still lives
+  const spent = await ctx.db
+    .prepare(`DELETE FROM discord_oauth_links WHERE nonce = ?1 AND ${SESSION_LIVES} RETURNING nonce`)
+    .bind(claims.n)
+    .first();
   if (!spent) return { error: 'state' };
   const done = await keepLink(ctx, env, player, user, fetchFn);
   if ('error' in done) return done;

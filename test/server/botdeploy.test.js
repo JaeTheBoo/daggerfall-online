@@ -28,6 +28,12 @@ test('bot deploy: the path filter holds every file the Worker and its setup step
   assert.ok(!graph('tools/botSetup.mjs').some((f) => f === 'server-account/src/discord.js'), 'the setup reads two constants, not the account service');
 });
 
+test('bot deploy: the live bot names only live sites as the panel\'s origins, never this machine', () => {
+  const origins = /^PANEL_ORIGINS = "([^"]*)"/m.exec(rd('server-bot/wrangler.toml'))?.[1].split(',') ?? [];
+  assert.ok(origins.length > 0);
+  for (const origin of origins) assert.match(origin, /^https:\/\/[a-z0-9.-]+$/, origin);
+});
+
 test('bot deploy: the config names the Worker, the Gateway class, the database sentinel, the account binding and the same public key', () => {
   const toml = rd('server-bot/wrangler.toml');
   const wf = rd(WF);
@@ -64,6 +70,10 @@ test('bot deploy: Discord\'s step runs last, the token an env var never on a com
   const secrets = steps.find((s) => s.startsWith('Put the bot\'s secrets'));
   assert.match(secrets, /jq -n 'env \| \{DISCORD_BOT_TOKEN, DISCORD_CLIENT_SECRET\}/, 'secrets go through jq into secret bulk');
   assert.ok(steps.findIndex((s) => s.startsWith('Deploy\n')) < steps.findIndex((s) => s.startsWith('Verify /health')));
+  // no step names a secret in an argument, where any process on the runner can read it: curl reads it on its input
+  assert.doesNotMatch(wf, /-H "authorization: [^"]*\$\{?DISCORD_/);
+  const app = steps.find((s) => s.startsWith('Read the application\'s id'));
+  assert.match(app, /printf 'authorization: Bot %s\\n' "\$\{DISCORD_BOT_TOKEN\}" \| curl [^\n]*-H @-/);
 });
 
 /** A fake Discord for the setup: the application, the moderators' channel, the server's roles, the bot's member. */

@@ -447,7 +447,9 @@ APPEALS_DISCORD = "off"
 ACCOUNT_DELETE = "off"
 ACCOUNT_EXPORT = "off"
 # Discord on the website (src/discordSite.js, src/discordClock.js).
-# SITE_URL: the website's own address, where a browser is sent back after Discord and where cards link.
+# SITE_URL: the website's own address, where a browser is sent back after Discord and where cards link. It is the
+#   origin of the account page the game and the launcher open (src/ui/enhanced/signInElsewhere.js ACCOUNT_PAGE):
+#   daggerfalljs.dev until the website is live, then its own. A test pins the two.
 # DISCORD_LINK: an account links a Discord account by Discord's own sign-in. It needs DISCORD_CLIENT_ID (the
 #   application's id, not a secret), the DISCORD_CLIENT_SECRET secret, and SITE_URL. The application's redirect is
 #   this service's address followed by /v1/discord/callback.
@@ -459,7 +461,7 @@ DISCORD_LINK = "off"
 DISCORD_SIGN_IN = "off"
 DISCORD_NEWS = "off"
 DISCORD_EVENTS = "off"
-# SITE_URL = "https://daggerfallonline.com"
+# SITE_URL = "https://daggerfalljs.dev"
 # DISCORD_CLIENT_ID = ""
 # DISCORD_GUILD_ID = ""
 # DISCORD_LINKED_ROLE = ""

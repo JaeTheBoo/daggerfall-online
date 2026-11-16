@@ -61,8 +61,20 @@ test('PDA link: a link keeps its rules by either door - a Discord user another a
   assert.equal(letters(a.id), 2);
 });
 
+test('PDA router: a pressed name reaches only a module\'s own acts and forms, never what every object inherits', async () => {
+  const r = await pdaRig();
+  const p = await r.linked('Ossa');
+  for (const name of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+    assert.match(screenText(await r.press(p, `pda:mail:${name}`)), /Your Journal|Home|Letters|journal/i, `act ${name}: home`);
+    assert.match(screenText(await r.submit(p, `pdam:feedback:${name}`, { kind: ['idea'] })), /no longer|gone|again/i, `form ${name}: refused`);
+    assert.match(screenText(await r.press(p, `pda:exp:${name}`)), /Expeditions|Send/, `expeditions ${name}: its own screen`);
+  }
+  await r.submit(p, 'pdam:feedback:send', { kind: ['constructor'], title: 'A title here', words: 'Some words for the staff to read.' });
+  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM pda_feedback').get().n, 0, 'a kind not offered sends nothing');
+});
+
 test('PDA router: an unlinked user meets the link screen, which sends them to the account page; a press that is not the PDA\'s stays the moderators\' queue', async () => {
-  const r = await pdaRig({ SITE_URL: 'https://site.example' });
+  const r = await pdaRig({ SITE_URL: 'https://site.example', DISCORD_LINK: 'on', DISCORD_CLIENT_ID: '1234567890123', DISCORD_CLIENT_SECRET: 'client-secret' });
   const stranger = { id: snowflake(), username: 'stranger' };
   const home = assertScreenOk(await r.press(stranger, 'open:home', { message: { flags: 1 << 15 } }), 'link screen');
   assert.equal(home.type, 4, 'a public card opens a new private screen');
@@ -77,6 +89,18 @@ test('PDA router: an unlinked user meets the link screen, which sends them to th
   const mod = await r.press(stranger, 'safe:m30:0123456789abcdef');
   assert.match(mod.data.content, /Only the game's moderators/);
   assert.ok(pdaHeads().has('pda') && !pdaHeads().has('safe'));
+});
+
+test('PDA router: the link screen names the door that is open - the launcher while only the bot\'s is, and says so while neither is', async () => {
+  const bot = await pdaRig({ SITE_URL: 'https://site.example', BOT_URL: 'https://bot.example' });
+  const stranger = { id: snowflake(), username: 'stranger' };
+  const launcher = await bot.press(stranger, 'open:home', { message: { flags: 1 << 15 } });
+  assert.match(screenText(launcher), /DFO Online\*\* launcher/);
+  assert.ok(!JSON.stringify(launcher).includes('/account/'), 'no account page that cannot link');
+  const shut = await pdaRig({ SITE_URL: 'https://site.example', BOT_URL: '' });
+  const none = await shut.press(stranger, 'open:home', { message: { flags: 1 << 15 } });
+  assert.match(screenText(none), /Linking is not open yet/);
+  assert.ok(!JSON.stringify(none).includes('/account/'));
 });
 
 test('PDA router: every screen a linked player can reach is drawn within Discord\'s bounds, and the menu names only what they may open', async () => {
@@ -465,6 +489,13 @@ test('PDA router: a late answer to a press on a public card keeps that card when
   try {
     assert.deepEqual(await r.press(m, 'fbk:seen:0000000000000000', { message: { flags: 1 << 15 } }), { type: 6 });
     assert.deepEqual(await r.press(m, 'poll:v:0000000000000000:0', { message: { flags: 1 << 15 } }), { type: 5, data: { flags: 64 } });
+    // a player's slow press on the staff card is refused to them alone: a new private message, the card untouched
+    const p = await r.linked('Pell');
+    r.discord.calls.length = 0;
+    assert.deepEqual(await r.press(p, 'fbk:seen:0000000000000000', { message: { flags: 1 << 15 } }), { type: 6 });
+    assert.equal(r.discord.calls.filter((c) => c.method === 'PATCH').length, 0, 'the staff card is not written over');
+    const told = r.discord.calls.find((c) => c.method === 'POST' && c.path === '/webhooks/700000000000000001/tok');
+    assert.ok(told && told.payload.flags & 64, 'the refusal is the presser\'s alone');
   } finally {
     feedbackPda.press = slowF;
     pollsPda.press = slowP;

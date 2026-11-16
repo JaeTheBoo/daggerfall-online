@@ -58,17 +58,22 @@ export const BOT_INTENTS =
   INTENT.AUTO_MODERATION_EXECUTION;
 
 /** Close codes after which Discord will never accept the same identify again: retrying only burns the daily budget. */
-const FATAL_CLOSE = new Set([4004, 4010, 4011, 4012, 4013, 4014]);
+const FATAL_CLOSE = new Set([4004, 4010, 4011, 4012, 4013]);
+/** Intents the Developer Portal has not allowed yet: a person's switch there, so the bot asks again after a wait. */
+const LATER_CLOSE = new Set([4014]);
+/** How long the bot waits before asking again with intents Discord refused. */
+export const INTENTS_WAIT_MS = 60 * 60 * 1000;
 /** Close codes that end the session itself: the next connection must identify, not resume. */
 const FRESH_CLOSE = new Set([4003, 4007, 4009]);
 
 /**
  * What to do after the socket closed with `code`.
  * @param {number} code
- * @returns {'resume' | 'identify' | 'fatal'}
+ * @returns {'resume' | 'identify' | 'fatal' | 'later'}
  */
 export function closePolicy(code) {
   if (FATAL_CLOSE.has(code)) return 'fatal';
+  if (LATER_CLOSE.has(code)) return 'later';
   if (FRESH_CLOSE.has(code)) return 'identify';
   return 'resume';
 }

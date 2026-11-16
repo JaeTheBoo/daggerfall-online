@@ -18,14 +18,14 @@ import { standingOf, fileAppeal, tellAppeals, appealsOn, bannedDoor } from './ap
 import { exportAccount, exportOn } from './accountExport.js';
 import { requestErase, cancelErase, eraseStep, eraseOn } from './accountErase.js';
 import {
-  discordLinkOf, discordLinkStart, discordLinkFinish, discordLoginStart, discordLoginFinish, discordCallback, discordUnlink, discordLinkOn, discordSignInOn, setLinkedRole,
+  discordLinkOf, discordLinkStart, discordLinkFinish, discordLoginStart, discordLoginFinish, discordCallback, discordUnlink, discordSignInOn, setLinkedRole,
 } from './discordSite.js';
 import { discordNewsStep, discordEventsStep, sweepDiscordEvents, discordEventsOn } from './discordClock.js';
 import { siteHalls, publicCharacter, publicCharsOf, setPublicChar, shareCardSvg, HALLS_KEPT_S, CHAR_KEPT_S } from './siteHalls.js';
 import { redeemGift, giftsOn } from './giftCodes.js';
 import { GIFT_STATUS } from './siteRoutes.js';
 import { pushDoor, pushAppealsStep, pushOn, pushKeyPaired } from './webPush.js';
-import { switchOn, switchWarning } from './siteSwitches.js';
+import { switchOn, switchWarning, discordLinkOn } from './siteSwitches.js';
 
 /** What a refusal word answers as; a word not here is a 400. */
 export const SITE_STATUS = Object.freeze({
@@ -173,6 +173,13 @@ const WAYS_IN = Object.freeze([
   ['passkey_challenges', 'player_id'],
   ['auth_device_codes', 'player_id'],
   ['push_subs', 'player_id'],
+  ['discord_oauth_links', 'player_id'],
+]);
+
+/** What the journal keeps for a linked Discord account that goes with the link: unsent letters and reminders. */
+const LINK_LEAVES = Object.freeze([
+  'DELETE FROM discord_notices WHERE sent_at IS NULL AND discord_id IN',
+  'DELETE FROM discord_reminders WHERE discord_id IN',
 ]);
 
 /**
@@ -188,12 +195,14 @@ function clearing(db, more = () => []) {
   const stands = 'EXISTS (SELECT 1 FROM players WHERE id = ?1 AND password = ?2)';
   return {
     statements: (/** @type {string} */ id, /** @type {string} */ hash) => [
+      // these read the link to find the Discord account, so they go before it
+      ...LINK_LEAVES.map((head) => db.prepare(`${head} (SELECT discord_id FROM discord_links WHERE player_id = ?1) AND ${stands}`).bind(id, hash)),
       db.prepare(`DELETE FROM discord_links WHERE player_id = ?1 AND ${stands} RETURNING discord_id`).bind(id, hash),
       ...WAYS_IN.map(([table, column]) => db.prepare(`DELETE FROM ${table} WHERE ${column} = ?1 AND ${stands}`).bind(id, hash)),
       ...more(id, hash, stands),
     ],
     took: (/** @type {any[]} */ results) => {
-      linked = results?.[0]?.results?.[0]?.discord_id ?? null;
+      linked = results?.[LINK_LEAVES.length]?.results?.[0]?.discord_id ?? null;
     },
     discordId: () => linked,
   };
@@ -201,8 +210,9 @@ function clearing(db, more = () => []) {
 
 /**
  * WHAT A RECOVERY TAKES WITH THE OLD PASSWORD. A recovery is how an owner takes an account back, so what its taker
- * could have left to come back in by goes: the passkeys, the Discord link, an approved device code, the browsers it
- * is told on. The statements are for the recovery's own batch (accounts.js `recover`).
+ * could have left to come back in by goes: the passkeys, the Discord link and a link begun through the bot, an
+ * approved device code, the browsers it is told on. The journal's letters not yet sent to that Discord account go
+ * too. The statements are for the recovery's own batch (accounts.js `recover`).
  * @param {any} db
  */
 export const recoveryClearing = (db) => clearing(db);

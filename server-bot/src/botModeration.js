@@ -543,6 +543,9 @@ async function onCommand(ctx, interaction, config) {
       });
     }
     case 'cases': {
+      // a server may let anyone use the command in its own settings; a member's record is still a moderator's to read
+      if (!actor.owner && !holds(actor.perms, MOD_PERM.MODERATE_MEMBERS))
+        return privateReply('You lack the Discord permission for that.');
       const userId = String(optionOf(interaction, 'member') ?? '');
       const rows = await casesOf(ctx, guildId, userId);
       if (!rows.length) return privateReply(`${escapeText(nameOf(interaction, userId))} has no cases.`);

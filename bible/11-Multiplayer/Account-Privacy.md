@@ -41,10 +41,11 @@ refuses the bot, or the channel it was given is not there, the step stops, marks
 in the log.
 
 **A copy of the data** (`server-account/src/accountExport.js`). One JSON document, behind `ACCOUNT_EXPORT`: the
-profile, devices, passkeys, characters, saves, purchases, sanctions, appeals, blocks, guilds and letters. It also
-holds the post the service sent the account, and the words the account wrote to the service: its private reports,
-its feedback, and the notes of the chat reports it filed. No secret is in it, and nothing of another person's but a
-name. It says what it leaves out.
+profile, devices, passkeys, characters, saves, purchases, sanctions, appeals, blocks, guilds, and the letters it
+received and sent. It also holds the post the service sent the account, and the words the account wrote to the
+service: its private reports, its feedback, its talks with staff, and the notes of the chat reports it filed. The
+journal's part is its rank tiers, expeditions, poll votes and ships. No secret is in it, and nothing of another
+person's but a name; a line staff wrote says only that staff wrote it. It says what it leaves out.
 
 **Deletion** (`server-account/src/accountErase.js`). The owner asks, with the password, and has `ERASE_GRACE_DAYS`
 to take it back. Once those days have run out nothing takes it back. Then the site's firing erases the account,
@@ -60,8 +61,11 @@ up; nor does a member who is not on the server.
 
 **What erasure removes.** The sign-in name, the name given to it as a guest, the e-mail, password and recovery
 codes; sessions, staff keys, passkeys, device codes and the Discord and Patreon links, with the role a Discord link
-gave; cloud saves; letters and the service's post it received; blocks; appeals; push subscriptions; its feedback;
-its requests to join a guild, and the invitations sent to it or by it; and its characters' public pages.
+gave and a link begun through the bot; cloud saves; letters and the service's post it received; blocks; appeals;
+push subscriptions; its feedback and its talks with staff; its requests to join a guild, and the invitations sent to
+it or by it; and its characters' public pages. The journal's own goes too: the letters and reminders waiting for its
+Discord account, its rank tiers and tally (the rank roles follow at the next firing), its expeditions, the boards it
+read, and its ships at sea. A ship mid-fight stays until the fight ends, and then fades from every map.
 
 **What erasure blanks.** Letters it sent and notes it posted stay with no sender's or author's name. A private
 report it sent keeps its place in the readers' list with its words replaced (`ERASED_SUBJECT`, `ERASED_BODY`). A
@@ -76,7 +80,7 @@ account's name (`wornNameOf`), and staff cannot rename a character to it.
 **What erasure leaves.** The account's row, with no name, and what its characters did in the shared world: the
 boards of champions, a guild's and a town's books, a house's deed. Those keep the names they were written with.
 The record of sanctions against the account stays, with its reasons, for the moderators. A feedback card the bot
-posted in Discord stays in Discord.
+posted in Discord stays in Discord. Its poll votes stay, with no name, so a poll still adds up.
 
 ## Rules
 

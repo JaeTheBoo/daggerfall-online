@@ -12,6 +12,7 @@ import {
   BOT_INTENTS,
   closePolicy,
   fatalReason,
+  INTENTS_WAIT_MS,
   firstBeatDelay,
   gatewayUrl,
   heartbeatPayload,
@@ -41,7 +42,7 @@ export const DISPATCH_HOLD_MS = 30_000;
 /**
  * @typedef {{ state: 'idle' | 'connecting' | 'identifying' | 'resuming' | 'ready' | 'waiting' | 'fatal',
  *   since: number, readyAt: number, latencyMs: number, attempts: number, lastClose: number, lastError: string,
- *   user: { id: string, username: string } | null, events: number, guilds: number, retryAt: number }} Status
+ *   user: { id: string, username: string } | null, events: number, guilds: number, retryAt: number, fatalKey: string }} Status
  * @returns {Status}
  */
 export const blankStatus = () => ({
@@ -56,6 +57,7 @@ export const blankStatus = () => ({
   events: 0,
   guilds: 0,
   retryAt: 0,
+  fatalKey: '',
 });
 
 /**
@@ -85,10 +87,13 @@ export class GatewayCore {
     /** @type {Status} */
     this.status = blankStatus();
     this.loaded = false;
+    this.settingsKey = '';
     /** @type {Promise<void> | null} */
     this.connecting = null;
     /** @type {number | null} */
     this.pendingSeq = null;
+    /** The last event handled, which the stored session names (`onDispatch`). @type {number | null} */
+    this.handled = null;
     /** Events are handled one after another, in Discord's order: a handler that reads and then writes is never run
      *  beside another event's. The heartbeat and the socket's own frames do not wait in it. */
     /** @type {Promise<void>} */
@@ -98,7 +103,11 @@ export class GatewayCore {
   async load() {
     if (this.loaded) return;
     this.session = (await this.deps.storage.get('session')) ?? null;
+    this.handled = this.session?.seq ?? null;
     this.status = { ...blankStatus(), ...((await this.deps.storage.get('status')) ?? {}) };
+    // a digest of the token and intents, never the token: what a fatal stop is met with (`fatal`)
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${this.deps.token}|${this.deps.intents ?? ''}`));
+    this.settingsKey = [...new Uint8Array(digest).subarray(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
     this.loaded = true;
   }
 
@@ -124,7 +133,12 @@ export class GatewayCore {
    */
   async ensure(opts = {}) {
     await this.load();
-    if (this.status.state === 'fatal' && !opts.force) return this.status;
+    if (this.status.state === 'fatal' && !opts.force) {
+      // a stop met with other settings (a token put or rotated since, intents fixed by a deploy) is tried again; one
+      // the owner pressed, which keeps no key, holds
+      if (!this.status.fatalKey || this.status.fatalKey === this.settingsKey) return this.status;
+      this.status.attempts = 0;
+    }
     if (opts.force && this.status.state === 'fatal') this.status.attempts = 0;
     if (this.ws) return this.status;
     // A back-off already planned stands: the clock's check must not turn an outage into a reconnect a minute.
@@ -155,11 +169,7 @@ export class GatewayCore {
 
   async openOnce() {
     const { deps } = this;
-    if (!deps.token) {
-      this.status.lastError = 'The bot token is not set.';
-      await this.setState('fatal');
-      return;
-    }
+    if (!deps.token) return this.fatal('The bot token is not set.');
     let base = this.session?.resumeUrl ?? '';
     if (!base) {
       const info = await this.gatewayInfo();
@@ -260,6 +270,7 @@ export class GatewayCore {
   async onDispatch(type, data, seq) {
     const { deps } = this;
     if (type === 'READY') {
+      this.handled = null;
       this.session = {
         id: String(data?.session_id ?? ''),
         resumeUrl: String(data?.resume_gateway_url ?? ''),
@@ -280,13 +291,18 @@ export class GatewayCore {
     if (this.session) {
       // only ever forward: a later frame may have moved it while this one waited
       if (seq !== null && (this.session.seq === null || seq > this.session.seq)) this.session.seq = seq;
-      await deps.storage.put('session', this.session);
     }
     this.status.events++;
     try {
       await deps.onDispatch(type, data);
     } catch (e) {
       this.log(`[gateway] ${type} handler failed: ${/** @type {any} */ (e)?.message ?? e}`);
+    }
+    // Kept only once handled: the sequence a resume after a lost object asks from is the last event handled, so
+    // Discord sends again what was received but not yet handled. The heartbeat still names the last one received.
+    if (this.session) {
+      if (seq !== null && (this.handled === null || seq > this.handled)) this.handled = seq;
+      await deps.storage.put('session', { ...this.session, seq: this.handled });
     }
   }
 
@@ -354,10 +370,14 @@ export class GatewayCore {
     this.status.lastClose = code;
     const policy = closePolicy(code);
     if (policy === 'fatal') {
-      this.status.lastError = fatalReason(code);
       await this.clearSession();
-      await this.setState('fatal');
+      await this.fatal(fatalReason(code));
       this.log(`[gateway] stopped: ${this.status.lastError}`);
+      return;
+    }
+    if (policy === 'later') {
+      await this.clearSession();
+      await this.retryAt(this.deps.now() + INTENTS_WAIT_MS, fatalReason(code));
       return;
     }
     if (policy === 'identify') await this.clearSession();
@@ -397,8 +417,16 @@ export class GatewayCore {
     await this.deps.setAlarm(at);
   }
 
+  /** Stop until the settings change or the owner presses Start. @param {string} why */
+  async fatal(why) {
+    this.status.lastError = why;
+    this.status.fatalKey = this.settingsKey;
+    await this.setState('fatal');
+  }
+
   async clearSession() {
     this.session = null;
+    this.handled = null;
     this.pendingSeq = null;
     await this.deps.storage.delete('session');
   }
@@ -416,6 +444,7 @@ export class GatewayCore {
     }
     await this.clearSession();
     this.status.lastError = 'Stopped from the panel.';
+    this.status.fatalKey = '';
     await this.setState('fatal');
   }
 }

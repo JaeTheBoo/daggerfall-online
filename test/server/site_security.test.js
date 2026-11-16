@@ -18,7 +18,8 @@ import { SITE_OPEN_ROUTES, SITE_SESSION_ROUTES, SITE_PATHS, SITE_STAFF_PATHS } f
 import { DEVICE_TRIES_MAX, SITE_ASKS_MAX, SEAL_STATE, sealStep, siteTick, siteConfig, _resetSiteClockForTests } from '../../server-account/src/site.js';
 import { switchOn, switchWarning, _resetSwitchWarningsForTests } from '../../server-account/src/siteSwitches.js';
 import { passkeySite } from '../../server-account/src/passkeys.js';
-import { discordLinkOn, discordSignInOn } from '../../server-account/src/discordSite.js';
+import { discordSignInOn } from '../../server-account/src/discordSite.js';
+import { discordLinkOn } from '../../server-account/src/siteSwitches.js';
 import { discordNewsOn, discordEventsOn } from '../../server-account/src/discordClock.js';
 import { appealsToldOn } from '../../server-account/src/appeals.js';
 import { pushOn, pushKeyPaired, _resetPushKeyForTests } from '../../server-account/src/webPush.js';

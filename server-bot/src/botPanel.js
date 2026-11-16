@@ -4,7 +4,7 @@
 // so taking a role away in Discord takes the panel away within a minute.
 
 import { PERM, ROLE_REFUSALS, atLeast, basePermissions, levelOf, roleRefusal } from '../../src/bot/botAccessLaw.js';
-import { referencedIds, roleSpots, validate } from '../../src/bot/botConfigLaw.js';
+import { everyoneSpots, referencedIds, roleSpots, validate } from '../../src/bot/botConfigLaw.js';
 import { BOT_MODULES, moduleOf } from '../../src/bot/botModules.js';
 import { logout, sessionOf } from './botAuth.js';
 import { bearer, fail, json, readJson } from './botHttp.js';
@@ -15,6 +15,8 @@ import { EMOJI_REFUSAL, emojiOutside, messagePreview, testMessage } from './botP
 
 /** How long a member's roles are trusted before Discord is asked again, ms. */
 export const MEMBER_TTL_MS = 60_000;
+/** How old roles may be to stand in while Discord does not answer: past it, the panel says Discord is away. */
+export const MEMBER_STALE_MS = 10 * 60_000;
 
 /**
  * @typedef {import('./botAuth.js').PanelUser} PanelUser
@@ -43,7 +45,8 @@ async function memberRoles(ctx, guildId, userId) {
   const hit = members.get(key);
   if (hit && ctx.nowMs - hit.at < MEMBER_TTL_MS) return hit.roles;
   const answer = await ctx.rest.get(`/guilds/${guildId}/members/${userId}`);
-  if (!answer.ok && answer.down) return hit ? hit.roles : 'down';
+  // while Discord is away, roles read a little while ago stand in; older ones may be roles taken since
+  if (!answer.ok && answer.down) return hit && ctx.nowMs - hit.at < MEMBER_STALE_MS ? hit.roles : 'down';
   const roles = answer.ok && Array.isArray(answer.json?.roles) ? answer.json.roles.map(String) : null;
   if (members.size > 10_000) members.clear();
   members.set(key, { roles, at: ctx.nowMs });
@@ -199,16 +202,18 @@ async function saveModule(ctx, request, snap, mod, level, user) {
   const held = new Set(before ? roleSpots(mod.schema, before.config) : []);
   const fresh = roleSpots(mod.schema, checked.value).filter((spot) => !held.has(spot));
   const added = [...new Set(fresh.map((spot) => spot.slice(spot.lastIndexOf('=') + 1)))];
-  if (added.length) {
+  // a mention of everyone set here is the saver's own, as in Discord: it needs Mention Everyone
+  const loud = new Set(before ? everyoneSpots(mod.schema, before.config) : []);
+  const louder = everyoneSpots(mod.schema, checked.value).some((spot) => !loud.has(spot));
+  const owner = level === 'owner';
+  if (added.length || (louder && !owner)) {
     const roles = await memberRoles(ctx, guildId, user.id);
-    const owner = level === 'owner';
-    const refused = roleRefusal(
-      { id: guildId, owner_id: snap.ownerId, roles: snap.roles },
-      { user_id: user.id, roles: Array.isArray(roles) ? roles : [] },
-      added,
-      { owner },
-    );
+    const guild = { id: guildId, owner_id: snap.ownerId, roles: snap.roles };
+    const member = { user_id: user.id, roles: Array.isArray(roles) ? roles : [] };
+    const refused = roleRefusal(guild, member, added, { owner });
     if (refused) return json({ error: 'role', role: refused.role, message: ROLE_REFUSALS[refused.why] }, 403, ctx.cors);
+    if (louder && !owner && (basePermissions(guild, member) & PERM.MENTION_EVERYONE) === 0n)
+      return fail('everyone', 403, ctx.cors, 'You need Mention Everyone to mention everyone here.');
   }
   const named = referencedIds(mod.schema, checked.value);
   const foreign = channelOutside(snap, named.channels);
@@ -302,6 +307,9 @@ async function moduleAction(ctx, request, snap, mod, actionId, level, user) {
     roles: Array.isArray(roles) ? roles : [],
     perms,
     owner,
+    /** Whether this member could give these roles in Discord: the first refused, or null. @param {string[]} ids */
+    mayGive: (ids) =>
+      roleRefusal({ id: snap.guildId, owner_id: snap.ownerId, roles: snap.roles }, { user_id: user.id, roles: Array.isArray(roles) ? roles : [] }, ids, { owner }),
   };
   const result = await run(ctx.bot, snap.guildId, checked.value, actor, found.config);
   await audit(ctx.db, {

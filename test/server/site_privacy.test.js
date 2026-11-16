@@ -621,6 +621,36 @@ test('PRIVACY export: the words the account wrote to the service, and the post i
   assert.equal(JSON.stringify(data).includes(other.id), false, 'whom it reported is not in it');
 });
 
+test('PRIVACY export: the letters it sent, its talks with staff, and the journal\'s standing, expeditions, votes and ships', async () => {
+  const stood = await standService(ON);
+  const who = await stood.registered('Journaled');
+  const other = await stood.registered('Reader');
+  const raw = stood.env.DB._raw;
+  raw.prepare("INSERT INTO letters (id, to_id, from_id, from_name, subject, body, sent_at) VALUES ('l1', ?, ?, 'Journaled', 'Hello', 'A letter I sent.', 3)").run(other.id, who.id);
+  raw.prepare("INSERT INTO letters (id, to_id, from_id, from_name, subject, body, sent_at) VALUES ('l2', ?, ?, 'Reader', 'Not mine', 'Theirs.', 3)").run(who.id, other.id);
+  raw.prepare("INSERT INTO staff_chat_threads (player, why, opened_at, last_at) VALUES (?, 'talk', 1, 2)").run(who.id);
+  raw.prepare("INSERT INTO staff_chat_lines (player, at, author, staff, text) VALUES (?, 1, 'Moderator Mira', 1, 'Can we talk?')").run(who.id);
+  raw.prepare("INSERT INTO staff_chat_lines (player, at, author, staff, text) VALUES (?, 2, 'Journaled', 0, 'Yes.')").run(who.id);
+  raw.prepare("INSERT INTO rank_tiers (player_id, track, tier, at) VALUES (?, 'activity', 1, 4)").run(who.id);
+  raw.prepare(
+    "INSERT INTO exp_errands (id, player_id, char_id, companion, name, place, venture, seed, world_at, due, due_at, sent_at, source, state, state_at, points) VALUES ('e1', ?, 'c1', 'c', 'Fen', 'Daggerfall', 'scout', 1, 1, 1, 1, 5, 'discord', 'back', 6, 12)",
+  ).run(who.id);
+  raw.prepare("INSERT INTO pda_polls (id, question, options, made_by, made_by_name, made_at, closes_at) VALUES ('p1', 'More boats?', '[\"Yes\",\"No\"]', 'staff', 'Staff', 1, 9)").run();
+  raw.prepare("INSERT INTO pda_poll_votes (poll_id, player_id, choice, at) VALUES ('p1', ?, 0, 7)").run(who.id);
+  raw.prepare("INSERT INTO sea_captains (char_id, player_id, name, ship, x, y, hull, sail, crew, seen_at, wins, losses) VALUES ('c1', ?, 'Jo', '{\"name\":\"Gull\"}', 1, 1, 9, 9, 9, 1, 3, 1)").run(who.id);
+  const data = (await stood.call(EXPORT_PATH, {}, who.secret)).body.export;
+  assert.deepEqual(data.lettersSent, [{ to: 'Reader', subject: 'Hello', body: 'A letter I sent.', sentAt: 3 }]);
+  assert.deepEqual(data.staffTalks, [{ by: 'you', text: 'Yes.', at: 2 }, { by: 'staff', text: 'Can we talk?', at: 1 }]);
+  assert.deepEqual(data.journal, {
+    ranks: [{ track: 'activity', tier: 1, at: 4 }],
+    expeditions: [{ companion: 'Fen', place: 'Daggerfall', venture: 'scout', state: 'back', sentAt: 5, points: 12 }],
+    pollVotes: [{ question: 'More boats?', choice: 'Yes', at: 7 }],
+    ships: [{ captain: 'Jo', ship: 'Gull', wins: 3, losses: 1 }],
+  });
+  const text = JSON.stringify(data);
+  for (const hidden of ['Moderator Mira', other.id]) assert.equal(text.includes(hidden), false, hidden);
+});
+
 test('PRIVACY deletion: asked with the password, taken back, and off when the switch is', async () => {
   const off = await standService();
   const quiet = await off.registered('Staying');
@@ -806,6 +836,51 @@ test('PRIVACY erasure: the words the account wrote to the service go, and what n
   assert.deepEqual(raw.prepare('SELECT by_name FROM guild_invites').all().map((row) => row.by_name), ['Somebody'], 'an invitation to it, and one it sent');
   assert.deepEqual(calls, [['DELETE', 'https://discord.com/api/v10/guilds/900000000000000001/members/424242424242/roles/900000000000000002']], 'and the role its link gave is taken back');
 
+});
+
+test('PRIVACY erasure: the journal\'s own goes too, and a poll vote stays with no name, so the poll adds up', async () => {
+  const stood = await standService({ ...ON });
+  const who = await stood.registered('Wiped');
+  const stays = await stood.registered('Staying');
+  const raw = stood.env.DB._raw;
+  const both = [[who.id, '424242424242', 'cw'], [stays.id, '535353535353', 'cs']];
+  raw.prepare("INSERT INTO pda_polls (id, question, options, made_by, made_by_name, made_at, closes_at) VALUES ('p1', 'Boats?', '[\"yes\",\"no\"]', 'staff', 'Staff', 1, 9)").run();
+  for (const [id, discord, char] of both) {
+    raw.prepare("INSERT INTO discord_links (discord_id, player_id, discord_name, linked_at) VALUES (?, ?, 'd', 1)").run(discord, id);
+    raw.prepare("INSERT INTO discord_notices (discord_id, kind, ref, card, made_at) VALUES (?, 'mail', 'r1', '{}', 1)").run(discord);
+    raw.prepare("INSERT INTO discord_reminders (discord_id, family, at) VALUES (?, 'exp', 1)").run(discord);
+    raw.prepare("INSERT INTO discord_oauth_links (nonce, player_id, session_id, expires_at) VALUES (?, ?, 's', 9999999999)").run(`n-${char}`, id);
+    raw.prepare("INSERT INTO rank_tiers (player_id, track, tier, at) VALUES (?, 'market', 2, 1)").run(id);
+    raw.prepare("INSERT INTO rank_tally (player_id, track, points) VALUES (?, 'market', 50)").run(id);
+    raw.prepare("INSERT INTO exp_points (player_id, amount, why, ref, at) VALUES (?, 5, 'back', 'e1', 1)").run(id);
+    raw.prepare("INSERT INTO exp_unlocks (player_id, key, at) VALUES (?, 'k', 1)").run(id);
+    raw.prepare(
+      "INSERT INTO exp_errands (id, player_id, char_id, companion, name, place, venture, seed, world_at, due, due_at, sent_at, source, state, state_at) VALUES (?, ?, ?, 'c', 'Fen', 'p', 'v', 1, 1, 1, 1, 1, 'discord', 'out', 1)",
+    ).run(`e-${char}`, id, char);
+    raw.prepare('INSERT INTO pda_boards (player_id, char_id, region, at) VALUES (?, ?, 17, 1)').run(id, char);
+    raw.prepare('INSERT INTO pda_poll_votes (poll_id, player_id, choice, at) VALUES (\'p1\', ?, 0, 1)').run(id);
+    raw.prepare("INSERT INTO staff_chat_threads (player, why, opened_at, last_at) VALUES (?, 'talk', 1, 1)").run(id);
+    raw.prepare("INSERT INTO staff_chat_lines (player, at, author, staff, text) VALUES (?, 1, 'me', 0, 'my words')").run(id);
+    raw.prepare("INSERT INTO sea_captains (char_id, player_id, name, ship, x, y, hull, sail, crew, seen_at) VALUES (?, ?, 'Cap', '{}', 1, 1, 9, 9, 9, 1)").run(char, id);
+    raw.prepare("INSERT INTO sea_log (char_id, at, kind, words) VALUES (?, 1, 'duel', 'w')").run(char);
+  }
+  raw.prepare("INSERT INTO sea_captains (char_id, player_id, name, ship, x, y, hull, sail, crew, seen_at, state, battle) VALUES ('cw2', ?, 'Cap', '{}', 1, 1, 9, 9, 9, 1, 'battle', 'b1')").run(who.id);
+  raw.prepare("UPDATE players SET discord_wares = 'hat', rank_tiers = 'market:2'").run();
+  await stood.call(DELETE_PATH, { password: 'a good long one' }, who.secret);
+  assert.equal(await eraseStep({ db: stood.env.DB, nowS: nowS() + ERASE_GRACE_DAYS * 86400 + 1 }, stood.env), 1);
+
+  const count = (sql, ...args) => raw.prepare(`SELECT COUNT(*) AS n FROM ${sql}`).get(...args).n;
+  for (const [table, column] of [['discord_oauth_links', 'player_id'], ['rank_tiers', 'player_id'], ['rank_tally', 'player_id'], ['exp_points', 'player_id'], ['exp_unlocks', 'player_id'], ['exp_errands', 'player_id'], ['pda_boards', 'player_id'], ['staff_chat_threads', 'player'], ['staff_chat_lines', 'player']]) {
+    assert.deepEqual([count(`${table} WHERE ${column} = ?`, who.id), count(`${table} WHERE ${column} = ?`, stays.id)], [0, 1], table);
+  }
+  for (const table of ['discord_notices', 'discord_reminders']) {
+    assert.deepEqual([count(`${table} WHERE discord_id = '424242424242'`), count(`${table} WHERE discord_id = '535353535353'`)], [0, 1], table);
+  }
+  assert.deepEqual(raw.prepare('SELECT char_id FROM sea_captains ORDER BY char_id').all().map((row) => row.char_id), ['cs', 'cw2'], 'a ship not fighting goes; one mid-fight waits for its rival');
+  assert.deepEqual(raw.prepare('SELECT char_id FROM sea_log').all().map((row) => row.char_id), ['cs'], 'and its log');
+  assert.equal(count('pda_poll_votes WHERE poll_id = \'p1\''), 2, 'a vote stays, its account nameless');
+  assert.deepEqual({ ...raw.prepare('SELECT discord_wares, rank_tiers FROM players WHERE id = ?').get(who.id) }, { discord_wares: '', rank_tiers: '' });
+  assert.deepEqual({ ...raw.prepare('SELECT discord_wares, rank_tiers FROM players WHERE id = ?').get(stays.id) }, { discord_wares: 'hat', rank_tiers: 'market:2' });
 });
 
 test('PRIVACY erasure: a linked member\'s role is taken back while the link still says whose it is, and an account whose role Discord could not take back waits', async (t) => {

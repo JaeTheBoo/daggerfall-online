@@ -82,11 +82,21 @@ export const CANNOT_DM = 50007;
  * the interaction's own token (no bot token needed; it lives fifteen minutes). Answers whether Discord took it.
  * @param {(url: string, init: any) => Promise<Response>} fetchFn @param {string} appId @param {string} token @param {any} data
  */
-export async function editOriginal(fetchFn, appId, token, data) {
+export const editOriginal = (fetchFn, appId, token, data) => lateAnswer(fetchFn, appId, token, data, 'PATCH');
+
+/**
+ * A late answer as a new message under the interaction, by its own token: a private refusal to a press that kept its
+ * card, which must reach the presser alone and leave the card as it was.
+ * @param {(url: string, init: any) => Promise<Response>} fetchFn @param {string} appId @param {string} token @param {any} data
+ */
+export const followUp = (fetchFn, appId, token, data) => lateAnswer(fetchFn, appId, token, data, 'POST');
+
+/** @param {(url: string, init: any) => Promise<Response>} fetchFn @param {string} appId @param {string} token @param {any} data @param {'PATCH'|'POST'} method */
+async function lateAnswer(fetchFn, appId, token, data, method) {
   if (!/^\d{5,25}$/.test(String(appId)) || typeof token !== 'string' || !token) return false;
   try {
-    const res = await fetchFn(`${DISCORD_API}/webhooks/${appId}/${encodeURIComponent(token)}/messages/@original`, {
-      method: 'PATCH',
+    const res = await fetchFn(`${DISCORD_API}/webhooks/${appId}/${encodeURIComponent(token)}${method === 'PATCH' ? '/messages/@original' : ''}`, {
+      method,
       headers: { 'content-type': 'application/json', 'user-agent': DISCORD_USER_AGENT },
       body: JSON.stringify(data),
       signal: AbortSignal.timeout(DISCORD_POST_MS),

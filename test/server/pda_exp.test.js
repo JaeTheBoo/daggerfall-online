@@ -6,8 +6,14 @@ import assert from 'node:assert/strict';
 import { pdaRig, screenText, customIds, assertScreenOk } from '../pdaRig.mjs';
 import { freshSave, recordOf } from '../realmSeat.mjs';
 import { expMinute, expHour, pointsOf, rosterOf, EXP_WAIT_S, EXP_KEEP_S } from '../../server-account/src/pdaExpeditions.js';
-import { dayContracts, utcDayOf, POINTS_A_DAY, CONTRACT_REWARD, encounterOutcome, THEMES } from '../../server-account/src/pdaExpLaw.js';
-import { worldMinuteAt, remoteRoadMinutes, wallSecondOf, REMOTE_ERRANDS_MAX, remotePlace } from '../../src/systems/revenant/revenantRemoteLaw.js';
+import { dayContracts, utcDayOf, POINTS_A_DAY, CONTRACT_REWARD, encounterOutcome, encounterScene, errandReport, THEMES } from '../../server-account/src/pdaExpLaw.js';
+
+test('EXPEDITIONS: a companion\'s name is the save\'s, shown as typed in every scene and report', () => {
+  const name = '**Kael** $& <@1>';
+  assert.equal(encounterScene('toll', name, 'Daggerfall'), '\\*\\*Kael\\*\\* $& \\<\\@1\\> meets a toll-keeper on the road to Daggerfall.');
+  assert.match(errandReport({ name, place: 'Skyrim', venture: 'forage' }, ''), /^\\\*\\\*Kael\\\*\\\* \$& \\<\\@1\\> went to Skyrim/);
+});
+import { worldMinuteAt, remoteRoadMinutes, remoteRoadLeast, wallSecondOf, REMOTE_ERRANDS_MAX, remotePlace } from '../../src/systems/revenant/revenantRemoteLaw.js';
 import { NOTICE_KINDS } from '../../server-account/src/pdaLink.js';
 
 /** A sworn record as a save keeps it. */
@@ -155,6 +161,23 @@ test('EXPEDITIONS: the game takes errands up - pending lists them, an answer mar
   assert.equal((await r.call('/v1/expeditions/ack', { id: a.id, taken: true }, g.secret)).status, 403);
 });
 
+test('EXPEDITIONS: the game\'s own minute is believed only on a road its stars could make: never shorter than the best, nor a day longer', async () => {
+  const { r, p } = await rig();
+  await sendVia(r, p, 'kael', 'Skyrim', 'forage');
+  const kael = rows(r, p).find((x) => x.companion === 'kael');
+  const least = kael.world_at + remoteRoadLeast('Skyrim');
+  assert.ok(least <= kael.due && least > kael.world_at, 'the stars may shorten a road, a little');
+  const answer = async (due) => {
+    r.raw.prepare("UPDATE exp_errands SET state = 'sent', due = ? WHERE id = ?").run(kael.due, kael.id);
+    await r.call('/v1/expeditions/ack', { id: kael.id, taken: true, due }, p.secret);
+    return r.raw.prepare('SELECT due FROM exp_errands WHERE id = ?').get(kael.id).due;
+  };
+  assert.equal(await answer(least - 1), kael.due, 'shorter than any stars make it: the ledger\'s');
+  assert.equal(await answer(kael.due + 1441), kael.due, 'more than a day longer: the ledger\'s');
+  assert.equal(await answer(least), least, 'the best stars\' road: believed');
+  assert.equal(await answer(kael.due + 1440), kael.due + 1440);
+});
+
 test('EXPEDITIONS: a recall - one not yet set out is called off at once; one abroad waits for the game to call it home', async () => {
   const { r, p } = await rig();
   await sendVia(r, p, 'kael');
@@ -230,6 +253,12 @@ test('EXPEDITIONS: the clock - the encounter told once and chosen; the return co
   assert.equal(await expMinute({ db: r.env.DB, nowS: mid }), 0, 'told once');
   const told = r.raw.prepare("SELECT * FROM discord_notices WHERE kind = 'exp' AND ref = ?").get(`enc:${a.id}`);
   assert.ok(told.card.includes(`open:exp:enc:${a.id}`), 'its button opens the encounter');
+  // the press's own clock: before the encounter, no choice is taken, and its screen shows none
+  r.raw.prepare('UPDATE exp_errands SET enc_at = ? WHERE id = ?').run(r.nowS() + 3600, a.id);
+  assert.equal(customIds(await r.press(p, `open:exp:enc:${a.id}`, { message: { flags: 1 << 15 } })).filter((c) => c.startsWith('pda:exp:choose:')).length, 0);
+  await r.press(p, `pda:exp:choose:${a.id}:1`);
+  assert.equal(r.raw.prepare('SELECT enc_choice FROM exp_errands WHERE id = ?').get(a.id).enc_choice, null, 'a choice before the encounter is refused');
+  r.raw.prepare('UPDATE exp_errands SET enc_at = ? WHERE id = ?').run(r.nowS() - 1, a.id);
   const scene = assertScreenOk(await r.press(p, `open:exp:enc:${a.id}`, { message: { flags: 1 << 15 } }), 'encounter');
   assert.equal(scene.type, 4);
   const choices = customIds(scene).filter((c) => c.startsWith(`pda:exp:choose:${a.id}:`));
@@ -243,7 +272,8 @@ test('EXPEDITIONS: the clock - the encounter told once and chosen; the return co
   assert.equal(await expMinute({ db: r.env.DB, nowS: after }), 0, 'counted once');
   const back = r.raw.prepare('SELECT * FROM exp_errands WHERE id = ?').get(a.id);
   assert.equal(back.state, 'back');
-  const enc = encounterOutcome(row.enc_kind, 1, row.seed).points;
+  assert.ok(row.enc_salt > 0, 'drawn with a salt the game is never sent');
+  const enc = encounterOutcome(row.enc_kind, 1, row.seed, row.enc_salt).points;
   const want = POINTS_A_DAY * remotePlace(scout.place).days + (row.contract != null ? dayContracts(p.id, day).find((c) => c.n === row.contract).reward : 0) + enc;
   assert.equal(back.points, want);
   assert.equal(await pointsOf(r.env.DB, p.id), want);
