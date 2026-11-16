@@ -7,21 +7,248 @@
   260,
   240
  ],
+ "own": [
+  {
+   "anim": "warcry",
+   "view": 0,
+   "frames": 4,
+   "canvas": [
+    112,
+    112
+   ],
+   "scale": 0,
+   "place": [
+    56,
+    112
+   ],
+   "record": 15
+  },
+  {
+   "anim": "warcry",
+   "view": 1,
+   "frames": 4,
+   "canvas": [
+    112,
+    112
+   ],
+   "scale": 0,
+   "place": [
+    56,
+    113
+   ],
+   "record": 16
+  },
+  {
+   "anim": "warcry",
+   "view": 2,
+   "frames": 4,
+   "canvas": [
+    112,
+    112
+   ],
+   "scale": 0,
+   "place": [
+    56,
+    113
+   ],
+   "record": 17
+  },
+  {
+   "anim": "warcry",
+   "view": 3,
+   "frames": 4,
+   "canvas": [
+    112,
+    112
+   ],
+   "scale": 0,
+   "place": [
+    56,
+    111
+   ],
+   "record": 18
+  },
+  {
+   "anim": "warcry",
+   "view": 4,
+   "frames": 4,
+   "canvas": [
+    112,
+    112
+   ],
+   "scale": 0,
+   "place": [
+    56,
+    110
+   ],
+   "record": 19
+  },
+  {
+   "anim": "idle",
+   "view": 0,
+   "frames": 4,
+   "canvas": [
+    100,
+    108
+   ],
+   "scale": 0,
+   "place": [
+    50,
+    108
+   ],
+   "record": 20
+  },
+  {
+   "anim": "idle",
+   "view": 1,
+   "frames": 4,
+   "canvas": [
+    100,
+    108
+   ],
+   "scale": 0,
+   "place": [
+    50,
+    108
+   ],
+   "record": 21
+  },
+  {
+   "anim": "idle",
+   "view": 2,
+   "frames": 4,
+   "canvas": [
+    100,
+    108
+   ],
+   "scale": 0,
+   "place": [
+    50,
+    106
+   ],
+   "record": 22
+  },
+  {
+   "anim": "idle",
+   "view": 3,
+   "frames": 4,
+   "canvas": [
+    100,
+    108
+   ],
+   "scale": 0,
+   "place": [
+    50,
+    106
+   ],
+   "record": 23
+  },
+  {
+   "anim": "idle",
+   "view": 4,
+   "frames": 4,
+   "canvas": [
+    100,
+    108
+   ],
+   "scale": 0,
+   "place": [
+    50,
+    106
+   ],
+   "record": 24
+  },
+  {
+   "anim": "sprint",
+   "view": 0,
+   "frames": 6,
+   "canvas": [
+    144,
+    104
+   ],
+   "scale": 0,
+   "place": [
+    72,
+    102
+   ],
+   "record": 40
+  },
+  {
+   "anim": "sprint",
+   "view": 1,
+   "frames": 6,
+   "canvas": [
+    144,
+    104
+   ],
+   "scale": 0,
+   "place": [
+    72,
+    102
+   ],
+   "record": 41
+  },
+  {
+   "anim": "sprint",
+   "view": 2,
+   "frames": 6,
+   "canvas": [
+    144,
+    104
+   ],
+   "scale": 0,
+   "place": [
+    72,
+    102
+   ],
+   "record": 42
+  },
+  {
+   "anim": "sprint",
+   "view": 3,
+   "frames": 6,
+   "canvas": [
+    144,
+    104
+   ],
+   "scale": 0,
+   "place": [
+    72,
+    103
+   ],
+   "record": 43
+  },
+  {
+   "anim": "sprint",
+   "view": 4,
+   "frames": 6,
+   "canvas": [
+    144,
+    104
+   ],
+   "scale": 0,
+   "place": [
+    72,
+    103
+   ],
+   "record": 44
+  }
+ ],
  "records": [
-  {"anim": "walk", "view": 0, "frames": 4, "canvas": [63, 72], "scale": 0, "place": [32, 71]},
-  {"anim": "walk", "view": 1, "frames": 4, "canvas": [66, 76], "scale": 0, "place": [29, 73]},
-  {"anim": "walk", "view": 2, "frames": 4, "canvas": [66, 75], "scale": 0, "place": [32, 73]},
-  {"anim": "walk", "view": 3, "frames": 4, "canvas": [59, 71], "scale": 0, "place": [28, 68]},
-  {"anim": "walk", "view": 4, "frames": 4, "canvas": [60, 73], "scale": 0, "place": [29, 70]},
-  {"anim": "attack", "view": 0, "frames": 3, "canvas": [65, 84], "scale": 0, "place": [32, 82]},
-  {"anim": "attack", "view": 1, "frames": 3, "canvas": [52, 84], "scale": 0, "place": [39, 82]},
-  {"anim": "attack", "view": 2, "frames": 3, "canvas": [57, 77], "scale": 0, "place": [41, 79]},
-  {"anim": "attack", "view": 3, "frames": 3, "canvas": [60, 80], "scale": 0, "place": [33, 81]},
-  {"anim": "attack", "view": 4, "frames": 3, "canvas": [59, 88], "scale": 0, "place": [27, 85]},
-  {"anim": "hurt", "view": 0, "frames": 1, "canvas": [52, 90], "scale": 0, "place": [28, 89]},
-  {"anim": "hurt", "view": 1, "frames": 1, "canvas": [47, 98], "scale": 0, "place": [28, 96]},
-  {"anim": "hurt", "view": 2, "frames": 1, "canvas": [46, 95], "scale": 0, "place": [30, 96]},
-  {"anim": "hurt", "view": 3, "frames": 1, "canvas": [42, 92], "scale": 0, "place": [25, 92]},
-  {"anim": "hurt", "view": 4, "frames": 1, "canvas": [47, 93], "scale": 0, "place": [22, 92]}
+  {"anim": "walk", "view": 0, "frames": 4, "canvas": [63, 72], "scale": 0, "place": [32, 70]},
+  {"anim": "walk", "view": 1, "frames": 4, "canvas": [66, 76], "scale": 0, "place": [27, 74]},
+  {"anim": "walk", "view": 2, "frames": 4, "canvas": [66, 75], "scale": 0, "place": [28, 73]},
+  {"anim": "walk", "view": 3, "frames": 4, "canvas": [59, 71], "scale": 0, "place": [27, 69]},
+  {"anim": "walk", "view": 4, "frames": 4, "canvas": [60, 73], "scale": 0, "place": [28, 73]},
+  {"anim": "attack", "view": 0, "frames": 3, "canvas": [65, 84], "scale": 0, "place": [32, 84]},
+  {"anim": "attack", "view": 1, "frames": 3, "canvas": [52, 84], "scale": 0, "place": [37, 82]},
+  {"anim": "attack", "view": 2, "frames": 3, "canvas": [57, 77], "scale": 0, "place": [38, 75]},
+  {"anim": "attack", "view": 3, "frames": 3, "canvas": [60, 80], "scale": 0, "place": [31, 79]},
+  {"anim": "attack", "view": 4, "frames": 3, "canvas": [59, 88], "scale": 0, "place": [28, 87]},
+  {"anim": "hurt", "view": 0, "frames": 1, "canvas": [52, 90], "scale": 0, "place": [28, 88]},
+  {"anim": "hurt", "view": 1, "frames": 1, "canvas": [47, 98], "scale": 0, "place": [28, 95]},
+  {"anim": "hurt", "view": 2, "frames": 1, "canvas": [46, 95], "scale": 0, "place": [29, 93]},
+  {"anim": "hurt", "view": 3, "frames": 1, "canvas": [42, 92], "scale": 0, "place": [24, 91]},
+  {"anim": "hurt", "view": 4, "frames": 1, "canvas": [47, 93], "scale": 0, "place": [23, 93]}
  ]
 }

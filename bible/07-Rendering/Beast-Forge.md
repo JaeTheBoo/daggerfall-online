@@ -315,17 +315,19 @@ switch off, the game draws each monster as DFU does, from its archive (EnemyBasi
   matches: mean (92, 69, 60) against (90, 70, 61).
 - The spriggan's 55 frames overlap Daggerfall's 0.641 a frame, its records between 0.53 and 0.70. Its colour
   matches: mean (95, 78, 48) against (99, 81, 53).
-- The werewolf's 40 frames overlap Daggerfall's 0.668 a frame, its records between 0.55 and 0.76. Its colour runs a
-  little bright: mean (69, 49, 36) against (61, 46, 33).
-- The wereboar's 40 frames overlap Daggerfall's 0.692 a frame, its records between 0.62 and 0.73. Its colour runs a
-  little bright: mean (66, 54, 38) against (58, 48, 35).
+- The werewolf's 40 frames overlap Daggerfall's 0.618 a frame, its records between 0.55 and 0.71. Its colour runs a
+  little bright: mean (67, 49, 35) against (61, 46, 33). One pose a frame over all five views overlaps less than a
+  pose fitted to each view (0.667), and is what Daggerfall drew.
+- The wereboar's 40 frames overlap Daggerfall's 0.639 a frame, its records between 0.54 and 0.73. Its colour runs a
+  little bright: mean (64, 52, 37) against (58, 48, 35).
 - The fitter's raster and Cycles' render agree pixel for pixel at both of the rat's sizes.
 - A fit of the rat's whole size and camera elevation after its poses moved them less than one percent: its sculpt's
   measured proportions hold.
 
 ## Open
 
-- Daggerfall's werewolf and wereboar swipe with one arm raised high; the forge's raise both, lower.
+- Seen from the front, the forge's were-creatures' faces are darker than Daggerfall's, whose face, chest and arm tops
+  catch the light.
 - Daggerfall's spriggan has a narrow face under a crown of points and larger leaves; the forge's head is a plain
   round.
 - Daggerfall's gargoyle swings a thick flail with a large skull; the forge's handle and chain are thin.
