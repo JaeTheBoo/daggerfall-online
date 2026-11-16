@@ -149,6 +149,16 @@ test('B5: the shape and colour tables - proportions finite and positive, tints p
     assert.ok(Object.keys(grade).length > 0, `${spec.archive}`);
     for (const [name, g] of Object.entries(grade)) {
       const at = `${spec.archive} ${name}`;
+      if (g.ramp) {   // a hide's brightness onto Daggerfall's colour at that brightness (beastcolour.py ramp)
+        const [levels, colours] = g.ramp;
+        assert.equal(levels.length, colours.length, at);
+        levels.forEach((v, i) => {
+          assert.ok(v >= 0 && v <= 255, `${at}: ${v}`);
+          if (i) assert.ok(v >= levels[i - 1], `${at}: falls at ${i}`);
+        });
+        for (const c of colours) assert.ok(c.length === 3 && c.every((v) => v >= 0 && v <= 255), `${at}: ${c}`);
+        continue;
+      }
       for (const [src, dst] of g.rgb ?? [g.lum]) {
         assert.equal(src.length, dst.length, at);
         for (const side of [src, dst]) {
@@ -162,12 +172,14 @@ test('B5: the shape and colour tables - proportions finite and positive, tints p
   }
 });
 
-test('B8: a fitted light table - a key, a fill and a top light, each a direction and a strength, fixed to the creature', () => {
+test('B8: a fitted light table - a key, a fill and a top light, each a direction and a strength, fixed to the creature or, where its beast says so, to the eye', () => {
   for (const spec of worn) {
     const path = join(SPECS, `${spec.as ?? spec.archive}-light.json`);
     if (!existsSync(path)) continue;
     const light = JSON.parse(readFileSync(path, 'utf8'));
-    assert.equal(light.model, true, `${spec.archive}: fixed to the creature`);
+    // a beast lit from the camera (were.py LIGHT_MODEL) keeps each view's front as lit as it faces the eye
+    const fromEye = /^from were import [^\n]*\bLIGHT_MODEL\b/m.test(readFileSync(join(BEASTS, `${spec.beast}.py`), 'utf8'));
+    assert.equal(light.model, !fromEye, `${spec.archive}: fixed to ${fromEye ? 'the eye' : 'the creature'}`);
     for (const k of ['key', 'fill', 'top']) {
       assert.equal(light[k].length, 4, `${spec.archive} ${k}`);
       assert.ok(light[k].every(Number.isFinite), `${spec.archive} ${k}`);

@@ -29,6 +29,7 @@ import {
 import {
   installStudioArt, studioUrl, _resetStudioArt, STUDIO_INDEX, isForgeRender, FORGE_FOLDER,
 } from '../../../src/systems/studioArt/studioArt.js';
+import { FORGE_MOVES_ARCHIVE } from '../../../src/systems/studioArt/forgeMoves.js';
 import { dfLook, setDfLookPalette } from '../../../src/world/dfLook.js';
 import { TextureFile, texName } from '../../../src/formats/textureFile.js';
 
@@ -81,9 +82,15 @@ test('F1: each spec is a class sprite\'s table - its animations in five views - 
 
 test('F2: no class archive keeps frames of its own: the game composes them from the bodies\' layers (forge_layers.test.js)', () => {
   const forge = join(root, 'public/art/studio', FORGE_FOLDER);
-  // a creature's archive the beast forge draws whole (forge_beasts.test.js) is no class's
-  const beasts = new Set(readdirSync(join(root, 'tools/sprite-forge/beasts/specs')).map((n) => /^(\d+)\.json$/.exec(n)?.[1]).filter(Boolean));
-  for (const name of readdirSync(forge)) assert.ok(!/^\d+$/.test(name) || beasts.has(name), `forge/${name}: a class archive's frames, baked`);
+  // a creature's archive the beast forge draws whole (forge_beasts.test.js) is no class's, and nor is the archive of
+  // its own moves beside it, where its spec draws any (beastforge.py `own`)
+  const beastSpecs = join(root, 'tools/sprite-forge/beasts/specs');
+  const beasts = new Set(readdirSync(beastSpecs).map((n) => /^(\d+)\.json$/.exec(n)?.[1]).filter(Boolean));
+  const ownMoves = new Set([...beasts].filter((a) => JSON.parse(readFileSync(join(beastSpecs, `${a}.json`), 'utf8')).own?.length)
+    .map((a) => String(FORGE_MOVES_ARCHIVE + Number(a))));
+  for (const name of readdirSync(forge)) {
+    assert.ok(!/^\d+$/.test(name) || beasts.has(name) || ownMoves.has(name), `forge/${name}: a class archive's frames, baked`);
+  }
   for (const spec of specs) assert.ok(!spec.own, `${spec.archive}: its own animations are the bodies' now`);
 });
 
