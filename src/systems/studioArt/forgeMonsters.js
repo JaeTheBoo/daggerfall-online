@@ -16,6 +16,12 @@ export const MONSTER_ARCHIVES = new Set(Object.entries(ENEMY_BASICS)
 /** Whether a monster is drawn from archive `archive`. @param {number} archive */
 export const isMonsterArchive = (archive) => MONSTER_ARCHIVES.has(archive);
 
+/** The monsters the forge draws from a modeler's own model (tools/sprite-forge/beasts/models/README.md): the werewolf
+ *  and the wereboar. A modeler's art is what the switch waits for, so theirs are worn whatever it says. */
+export const MADE_MONSTER_ARCHIVES = Object.freeze(new Set([264, 269]));
+/** Whether archive `archive`'s forge pictures are a made model's. @param {number} archive */
+export const isMadeMonsterArchive = (archive) => MADE_MONSTER_ARCHIVES.has(archive);
+
 let _worn = LOCAL_BUILD && pageHas('forgemonsters');
 
 /** Whether the forge's monster pictures are worn. */

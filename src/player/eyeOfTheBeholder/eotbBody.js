@@ -610,7 +610,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
    *  spriteFor here asked for the werewolf, and a wereboar saw the wolf
    *  on themselves while the others (net/peer/peerRiders.js, off the pose's
    *  `wb`) draw the boar. The look is the settings plus the live form. */
-  const lookNow = () => ({ ...cfg, lycanthropyType: last.lycanthropyType, horse: last.horseLook ?? 0, ...(cfg.wornArmour ? { ...wornOutfit(layeredGenderOf(cfg.layeredChoice, playerEntity?.gender)), ...(isAnimating?.hands ?? layeredHands(last)) } : {}), ...dressedNow() });   // LAYERED-GEAR-ON: the own body read as the character is now   // COATS1: and the horse's look, off the rig's record
+  const lookNow = () => ({ ...cfg, lycanthropyType: last.lycanthropyType, lycanRun: !!last.running, horse: last.horseLook ?? 0, ...(cfg.wornArmour ? { ...wornOutfit(layeredGenderOf(cfg.layeredChoice, playerEntity?.gender)), ...(isAnimating?.hands ?? layeredHands(last)) } : {}), ...dressedNow() });   // LAYERED-GEAR-ON: the own body read as the character is now   // COATS1: and the horse's look, off the rig's record
   /** PR-WW1: the form the lycan tables were last fetched for */
   let preloadedForm = null;
   /** COATS1: the look the mounted tables were last fetched in */
@@ -641,9 +641,11 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   }
   /** The seated look newly composed, fetched whole: every frame of the bench's tables from every view. */
   function preloadBench() {
-    const lk = lookNow();
-    if (lk.dressedBench == null) return;
-    for (const at of benchFrames(lk.dressedBench)) for (let o = 0; o < ORIENTATIONS; o++) ensure(spriteFor('Idle', o, 0, { ...lk, ...at }));
+    const seated = lookNow();
+    if (seated.dressedBench == null) return;
+    for (const at of benchFrames(seated.dressedBench)) {
+      for (let view = 0; view < ORIENTATIONS; view++) ensure(spriteFor('Idle', view, 0, { ...seated, ...at }));
+    }
   }
   /** AUDIT COATS3D A6: a frame's share of the mounted tables' fetch, in the look worn now. */
   function stepHorseQueue() {

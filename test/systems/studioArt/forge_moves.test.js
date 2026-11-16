@@ -58,6 +58,9 @@ test('FM2: the forge\'s own archives are a registered block past TEXTURE.511; ea
   assert.equal(forgeMovesScale(39482), FORGE_MOVES_SCALE);
   assert.equal(forgeMovesScale(482), null, 'a class archive\'s own pictures keep their records\'');
   assert.equal(forgeMovesScale(FORGE_MOVES_ARCHIVE), null);
+  assert.deepEqual(forgeMovesScale(39264, (b) => b === 264), { width: 0, height: 0 },
+    'a monster\'s own stand by its records\' scale 0, as the beast forge draws them');
+  assert.equal(forgeMovesScale(39482, (b) => b === 264), FORGE_MOVES_SCALE, 'a class archive\'s keep the class records\'');
   const views = [0, 1, 2, 3, 4, 5, 6, 7].map((o) => forgeMoveView('death', o));
   assert.deepEqual(views.map((v) => v.record), [0, 1, 2, 3, 4, 3, 2, 1]);
   assert.deepEqual(views.map((v) => v.flip), [false, false, false, false, false, true, true, true]);

@@ -28,6 +28,8 @@
 import { ORIENTATIONS, stateFor, tableArchive, spriteKey, STATE_TABLES, frameCount } from './eotbBillboard.js';
 import { layeredSprite, isLayeredKey, decodeLayered } from './layeredArmor.js';   // WORN-ARMOUR: the on-foot body in the armour it wears
 import { dressedSprite, isDressedSpriteKey, decodeDressedSprite } from './eotbDressed.js';   // a person in the forge's dress of their kit
+import { wereSprite, wereArtScale, isWereSpriteKey, wereSpriteUrl } from './eotbWere.js';   // a beast drawn as the forge's own
+import { studioUrl } from '../../systems/studioArt/studioArt.js';
 import { classSkinOf, classRecord, classFrame, classRecordScale } from '../classSkins.js';   // SKIN2: Daggerfall's classes, past the mod's sixteen
 import { toColor32, toColor32OrderInPlace } from '../../formats/color32Order.js';   // EOTB-FLIP: the ONE row-order door a PNG crosses on its way to a world billboard
 import { horseLookCode, horseLookOfCode, lookSuffix, recolorHorse, wearsMountLook } from '../../systems/horse/horseCoats.js';   // COATS1: the mount's look
@@ -59,7 +61,8 @@ const KEY_BY_URL = new Map(Object.entries(BY_KEY).map(([key, url]) => [url, key]
 // duplicate-declaration ratchet caught the collision - ONE DFU
 // MEMBER, ONE EXPORT - and these two are genuinely different things,
 // so the answer is a distinct name rather than a shared home.
-export const eotbSpriteUrl = (key) => (isLayeredKey(key) || isDressedSpriteKey(key) ? key : BY_KEY[key] ?? null);   // WORN-ARMOUR: a worn-armour key is its own "URL" - the decoders compose it (layeredArmor.js decodeLayered)
+export const eotbSpriteUrl = (key) => (isLayeredKey(key) || isDressedSpriteKey(key) ? key
+  : isWereSpriteKey(key) ? wereSpriteUrl(key, studioUrl) : BY_KEY[key] ?? null);   // WORN-ARMOUR: a worn-armour key is its own "URL" - the decoders compose it (layeredArmor.js decodeLayered)
 /** How many sprites the build actually carries - for the probes, and
  *  so "the art is wired" is a number rather than a hope. AUDIT 68
  *  S15-eotb-spritecount-hot: counted once - the table never changes, and
@@ -102,7 +105,7 @@ export function spriteOffset(archive, record) {
 export function spriteArtScale(/** @type {number} */ archive, /** @type {number} */ record) {
   // ACRO-SHORT: a class sheet's record drawn at another scale carries its own (player/classSkins.js classRecordScale)
   const k = classRecordScale(archive, record);
-  const s = k * eotbRecordScale(archive, record);   // RPT1026-MISC SPELL-SHORT: and a set of the mod's own drawn so
+  const s = k * eotbRecordScale(archive, record) * wereArtScale(archive);   // RPT1026-MISC SPELL-SHORT: and a set of the mod's own drawn so; a forge beast at its own pixels
   return s;
 }
 
@@ -166,6 +169,9 @@ export function spriteFor(table, orientation, frame, look = {}, { flip = false, 
 
 /** spriteFor's answer without the forge's dress: worn armour, a class skin, or the set's own record. */
 function undressedSprite(table, state, frame, look, mirror) {
+  // a beast table answered by the forge's own beast where the studio wears it (eotbWere.js)
+  const were = table.endsWith('Lycan') ? wereSprite(table, state.record - STATE_TABLES[table].base, frame, mirror, look) : null;
+  if (were) return were;
   // SKIN2: an on-foot table of a CLASS skin reads the class sheet's own record and frame (player/classSkins.js); the
   // mounted and the beast tables are the mod's whatever is worn on foot
   // WORN-ARMOUR (player/eyeOfTheBeholder/layeredArmor.js): with the option on, an on-foot table draws the armour the

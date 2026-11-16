@@ -107,10 +107,17 @@ wereboar) are forged.
   were-creatures wear from crown to back, red eyes and the wound's blood, and picks the claws from the skin by place.
   `werewolf.py` keeps the model's wolf head in dark brown. `wereboar.py` cuts that head away for a boar's flat snout,
   ivory tusks and drooping ears, in tan.
-- **Their moves.** The lope and the swipe are imitate's werewolf clips (CC BY 4.0), baked by `wereclips.py` into
-  `specs/were-clips.json`: the Run at even quarters, and the Attack's first blow raised, high and raked down with the
-  left arm, as Daggerfall's is. The trunk keeps its turns from the source's rest, and an arm takes the source's way.
-  The lope sways half as far as the run. The hurt is the forge's own: the arms flung out and up by the head.
+- **Their moves.** The lope, the swipe and the hurt stand in for Daggerfall's own frames, so they are the shared
+  body's keys (`were.py`), with the model's gentler hunch, fitted to those frames. The moves Daggerfall draws none of
+  are made clips. Its breath and its war cry are imitate's werewolf (CC BY 4.0), baked by `wereclips.py`: the Idle at
+  even quarters, and the roar after its Attack's first blow. Its sprint on all fours is CoinCoin's wolf (CC BY 4.0),
+  baked by `weresprint.py`: the forelegs onto the arms, the hind legs onto the legs, the trunk laid level. All three go
+  to `specs/were-clips.json`.
+- **Their own moves.** A spec's `own` records are drawn to the creature's own archive, `TEXTURE.39264` beside 264
+  (`beastforge.py` `OWN_ARCHIVE`), at scale 0 as its records are: the breath (`breathe`, 20-24), the war cry (15-19)
+  and the sprint (`run`, 40-44, six frames). Nothing places or fits them on Daggerfall's. In play they are the
+  forge's own moves (`characters/enemy/foeOwnMoves.js`): a werewolf breathes standing, cries as it first closes and
+  gallops on all fours while it pursues, round the run's own six frames.
 - **The tiger.** `tiger.py` stands on the four-legged plan with its cheeks' ruffs, brow and muzzle fused into its
   head, two ivory sabers and a coat banded across with black. The face takes its own thinner bands, running across it:
   bands along the body would ring the face seen head on. Its pounce lifts it clear of the ground in the middle frames.
@@ -191,7 +198,8 @@ wereboar) are forged.
 - **The monster switch.** The studio wears a forge picture of a monster only while `forgeMonstersWorn()` answers
   yes (`src/systems/studioArt/forgeMonsters.js`). A monster is a foe below the class foes' ids (MobileTypes), so
   `MONSTER_ARCHIVES` is every such foe's texture. The switch is off, so each creature keeps Daggerfall's sprite
-  until a modeler's art replaces the forge's. A local build (`npm run dev`) turns it on with `?forgemonsters` in
+  until a modeler's art replaces the forge's. The werewolf and the wereboar are a modeler's model
+  (`MADE_MONSTER_ARCHIVES`), so theirs are worn whatever the switch says. A local build (`npm run dev`) turns it on with `?forgemonsters` in
   the address, to review the creatures in play. An artist's picture of a monster is worn either way. So are the
   class foes' looks (`07-Rendering/Sprite-Forge.md`), the people the forge's bodies are.
 

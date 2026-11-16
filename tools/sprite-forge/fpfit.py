@@ -150,6 +150,11 @@ class Frame:
         self.canvas = np.zeros((fpstage.H, fpstage.W), dtype=bool)
         self.canvas[y:y + ch, x:x + cw] = True
         self.rect = (x, y, cw, ch)
+        if rec.get('pair'):   # both hands, the drawn one its right: the left is its mirror (fpforge.paired)
+            half = x + cw // 2
+            self.ref[:, :half] = 0
+            self.lum[:, :half] = 0
+            self.canvas[:, :half] = False
         # past an edge the outline runs into, Daggerfall's canvas cut the weapon off: it may go on there
         self.free = np.zeros_like(self.canvas)
         on = classes > 0

@@ -36,6 +36,7 @@ import fpstage  # noqa: E402
 # cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
 CLASSES = {'blade': 5, 'axehead': 5, 'macehead': 5, 'macecore': 5, 'ferrule': 5, 'staff': 1, 'haft': 1, 'macehaft': 1,
            'blade_groove': 5, 'haft_wrap': 1, 'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7, 'flailiron': 5, 'flailwood': 1,
+           'fur': 7, 'pelt': 7, 'claw': 5, 'pad': 1,
            **fpbow.CLASSES, **fpheld.CLASSES, **fpdagger.CLASSES, **fpsword.CLASSES, **fpwarhammer.CLASSES, **lifetools.CLASSES}
 
 
@@ -532,6 +533,15 @@ def flipped(screen, rec):
     return out
 
 
+def paired(screen):
+    """A record of both hands (the werecreature's idle, `pair`): the hand drawn and its mirror across the screen's
+    middle, the drawn hand over its mirror where they meet."""
+    flip = screen[:, ::-1]
+    if screen.ndim == 3 and screen.shape[2] == 4:
+        return np.where(screen[..., 3:4] > 0, screen, flip)
+    return np.where(screen != 0, screen, flip)
+
+
 def screens(eye, spec, records=None, draw=None):
     """Every frame's whole screen, by record: a mirrored record is its source's flipped. `draw` makes a frame's screen
     (eye.screen's arguments), eye.screen's by default."""
@@ -547,6 +557,8 @@ def screens(eye, spec, records=None, draw=None):
         else:
             aim(spec, r)
             out[r] = [draw(FIT[f'{r}:{f}'], part_of(spec, rec), record=r, frame=f) for f in range(rec['frames'])]
+            if rec.get('pair'):
+                out[r] = [paired(s) for s in out[r]]
         return out[r]
     for r in range(len(spec['records'])):
         if records is None or r in records:

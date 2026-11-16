@@ -391,7 +391,8 @@ export function createPeerRiders({ renderer = null, urlFor = eotbSpriteUrl, deco
     // PR-WW1: the form picks the lycan archive (tableArchive: 112380, or 112381 for the wereboar); a mounted table
     // still reads the rider's own set
     const yaw = peerBodyYaw(pose), view = viewOf(yaw, feet, eye);   // A beast on the wall faces it
-    const look = { onHorse: pose.rv | 0, lycanthropyType: beast, horse: peerMountLook(peer.id, pose.rc | 0, feet) };   // `rc` the look their horse wears; STOREFRONT: their mount look over it, by the Others' effects choice
+    const look = { onHorse: pose.rv | 0, lycanthropyType: beast, lycanRun: !!beast && pose.mv === 2 && peerMoving(pose),   // the forge's beast gallops running (eotbWere.js)
+      horse: peerMountLook(peer.id, pose.rc | 0, feet) };   // `rc` the look their horse wears; STOREFRONT: their mount look over it, by the Others' effects choice
     // on the horse, the forge's dress of their kit mounted, once composed (net/peer/peerDress.js)
     const dress = !beast && riding ? dressings.shownFor(peer, { mounted: true, coat: look.horse }) : null;   // a cart's too, as mine
     const s = spriteFor(table, view, r.frame, dress ? { ...look, dressedRide: dress.archive, dressedRideBase: dress.base, dressSheathed: true } : look);

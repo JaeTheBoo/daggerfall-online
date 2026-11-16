@@ -150,8 +150,9 @@ export function ownMoveFrame(foe, out, worn, now = nowMs(), texOf = ownTexture) 
     move = runs ? 'run' : 'breathe';
     frame = Math.floor((now / 1000) * OWN_MOVES[move].fps);
   }
-  const n = OWN_MOVES[/** @type {'parry'} */ (move)].frames;
   const { record, flip } = forgeMoveView(/** @type {string} */ (move), mobile.orientation ?? 0);
+  // a record's own frames where its pictures say (a were-creature's gallop has six), else the move's own count
+  const n = tex.getFrameCount?.(record) > 0 ? tex.getFrameCount(record) : OWN_MOVES[/** @type {'parry'} */ (move)].frames;
   batch.archive = foe._ownArchive = own;
   return { record, frame: move === 'breathe' || move === 'run' ? frame % n : Math.min(frame, n - 1), flip, tex };
 }

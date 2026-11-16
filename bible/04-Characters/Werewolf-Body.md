@@ -21,9 +21,12 @@ blacker, crimson through its edging, the eyes red.
   wolf from the person, so a transformation rebuilds at once. The rider layer (`src/net/peer/peerRiders.js`) draws a
   werewolf on foot only while its wolf body does not stand.
 - **Not a garment.** `mwClothingRecord` never resolves a Daggerfall robe to `werewolfrobe`.
-- **The fallback.** Without Bloodmoon the wolf is refused at its skeleton with a named note. The player is then Eye of
-  the Beholder's lycanthrope sprite in third person and the classic claws in first person. A viewer without Bloodmoon
-  sees a transformed peer as the lycanthrope.
+- **The fallback.** Without Bloodmoon the wolf is refused at its skeleton with a named note. The player is then drawn
+  in third person as the forge's own beast where the studio wears it (`src/player/eyeOfTheBeholder/eotbWere.js`):
+  the werewolf's or the wereboar's own records for the move and the claw swing, and its own moves beside them, its
+  breath standing and its gallop on all fours running. Its death, or a beast the studio does not wear, is Eye of the
+  Beholder's lycanthrope sprite. First person keeps the classic claws. A viewer without Bloodmoon sees a transformed
+  peer the same way.
 - **The Shadow Fang skin** (`src/characters/werewolfSkin.js`). A law over Bloodmoon's pixels, painted on a copy of the
   texture in the build (`skinMips`, `shadowFangPixels`) and cached by image, skin and use (`skinUseKey`). It runs on the
   first mip level; the rest are box-filtered down from it. Eyes burn red where a texture or shape names an eye, or as

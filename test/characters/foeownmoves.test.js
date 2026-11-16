@@ -189,6 +189,23 @@ test('OWN6: a foe pursuing its target runs where the studio draws the run, round
   assert.deepEqual(Object.entries(FORGE_MOVES).at(-1), ['run', 40], 'the run last in the own archive');
 });
 
+test('OWN6b: a were-creature pursuing gallops on all fours, round its own record\'s six frames', () => {
+  const WOLF = 264, WOLF_OWN = FORGE_MOVES_ARCHIVE + WOLF;
+  const worn = Object.values(FORGE_MOVES).map((record) => ({ archive: WOLF_OWN, record }));
+  const tex = { ...TEX, recordCount: FORGE_MOVES.run + 5, getScale: () => ({ width: 0, height: 0 }),
+    getFrameCount: (r) => (r >= FORGE_MOVES.run ? 6 : 4) };
+  const f = { mobile: new MobileUnit(M.Werewolf, ENEMY_BASICS[M.Werewolf], () => 4, () => 0.99), batch: { archive: WOLF }, entity: {} };
+  f.mobile.ownEngaged = true;
+  f.mobile.state = 'move';
+  f.ai = { moving: true, giveUpTimer: 5 };
+  const step = 1000 / OWN_MOVES.run.fps;
+  const seen = [0, 1, 2, 3, 4, 5, 6].map((i) => ownMoveFrame(f, CLASS_OUT, worn, 1000 + i * step + 1, (a) => (a === WOLF_OWN ? tex : null)));
+  assert.equal(seen[0].record, FORGE_MOVES.run);
+  assert.equal(f.batch.archive, WOLF_OWN, 'on its own archive');
+  const first = seen[0].frame;   // the run keeps the world's clock: any frame may come first
+  assert.deepEqual(seen.map((o) => o.frame), [0, 1, 2, 3, 4, 5, 6].map((i) => (first + i) % 6), 'all six frames, then round');
+});
+
 test('OWN7: a dressed foe pursuing runs where its look draws the run after its class moves; where a gun\'s reload stands there, it walks', () => {
   _resetDressed();
   const all = ['idle', ...BODY_MOVES];

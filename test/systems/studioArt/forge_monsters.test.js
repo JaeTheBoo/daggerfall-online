@@ -6,6 +6,7 @@
 //   FM2  off: the install wears no forge picture of a monster, but an artist's picture of one and a forge picture of a
 //        class archive are worn
 //   FM3  on: the forge's monster pictures are worn
+//   FM4  off: a made model's monster (the werewolf, the wereboar) is worn all the same, its own moves with it
 //
 // The pictures are the test's own, written as PNG by tools/pngIO.mjs: no game data (Port-Doctrine).
 import '../../modsOff.js';
@@ -19,7 +20,7 @@ import { setValue } from '../../../src/systems/settings/settings.js';
 import { clearVendorTextures, clearTextureReplacements, setBundleTextures, hasTextureReplacement } from '../../../src/systems/textureReplacement.js';
 import { installStudioArt, studioWorn, studioUrl, _resetStudioArt, STUDIO_INDEX, FORGE_FOLDER } from '../../../src/systems/studioArt/studioArt.js';
 import {
-  MONSTER_ARCHIVES, isMonsterArchive, forgeMonstersWorn, setForgeMonstersWorn,
+  MONSTER_ARCHIVES, MADE_MONSTER_ARCHIVES, isMonsterArchive, isMadeMonsterArchive, forgeMonstersWorn, setForgeMonstersWorn,
 } from '../../../src/systems/studioArt/forgeMonsters.js';
 import { ENEMY_BASICS, isClassEnemyId } from '../../../src/characters/enemy/enemyBasics.js';
 
@@ -78,4 +79,19 @@ test('FM3: on - the forge\'s monster pictures are worn', async () => {
     assert.equal(hasTextureReplacement(RAT, 0), true);
     assert.equal(hasTextureReplacement(LAMIA, 2, 1), true);
   } finally { setForgeMonstersWorn(false); reset(); }
+});
+
+test('FM4: off - a made model\'s monster is worn all the same, and its own moves with it', async () => {
+  reset();
+  const WEREWOLF = 264, OWN = 39264;
+  const files = [...LISTED, `${FORGE_FOLDER}/${WEREWOLF}/${WEREWOLF}_0-0.png`, `${FORGE_FOLDER}/${OWN}/${OWN}_40-0.png`];
+  try {
+    assert.deepEqual([...MADE_MONSTER_ARCHIVES].sort(), [264, 269], 'the werewolf and the wereboar');
+    assert.ok([...MADE_MONSTER_ARCHIVES].every(isMonsterArchive), 'each is a monster\'s archive');
+    assert.equal(isMadeMonsterArchive(RAT), false);
+    await installStudioArt({ fetch: served(files), decode });
+    assert.equal(hasTextureReplacement(WEREWOLF, 0), true, 'the werewolf wears the made model');
+    assert.equal(hasTextureReplacement(RAT, 0), false, 'the rat still Daggerfall\'s');
+    assert.ok(studioWorn().some((e) => e.archive === OWN && e.record === 40), 'its sprint is worn');
+  } finally { reset(); }
 });

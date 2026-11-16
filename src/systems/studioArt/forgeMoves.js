@@ -43,9 +43,16 @@ export function forgeMovesArchive(archive) {
 export const isForgeMovesArchive = (archive) =>
   (archive > FORGE_MOVES_ARCHIVE && archive <= FORGE_MOVES_ARCHIVE + 511) || isDressedArchive(archive - 1);
 
-/** The record scale a studio picture of archive `archive` stands by: the class records' for the forge's own, else null. */
-export function forgeMovesScale(archive) {
-  return isForgeMovesArchive(archive) ? FORGE_MOVES_SCALE : null;
+/** The record scale a monster's own pictures stand by: the beast forge draws a creature's own moves at header scale 0,
+ *  forty pixels a metre, as it draws the creature's records (tools/sprite-forge/beasts/beastforge.py `own`). */
+export const MONSTER_MOVES_SCALE = Object.freeze({ width: 0, height: 0 });
+
+/** The record scale a studio picture of archive `archive` stands by, for the forge's own: a monster's (`monster` says
+ *  whether an archive is one), else the class records'; null for any other archive. */
+/** @param {number} archive @param {(base: number) => boolean} [monster] */
+export function forgeMovesScale(archive, monster = () => false) {
+  if (!isForgeMovesArchive(archive)) return null;
+  return !isDressedArchive(archive - 1) && monster(archive - FORGE_MOVES_ARCHIVE) ? MONSTER_MOVES_SCALE : FORGE_MOVES_SCALE;
 }
 
 /** Each list of pictures asked of, its records by archive: the studio's holds tens of thousands, and every forged foe

@@ -28,6 +28,7 @@ import materials  # noqa: E402
 import stage  # noqa: E402
 
 GLOBAL_SCALE = 0.025   # metres a texel of a record at header scale 0 (DFU MeshReader.GlobalScale)
+OWN_ARCHIVE = 39000    # a creature's own moves' archive is this plus its own (src/systems/studioArt/forgeMoves.js)
 SCALE_DIVISOR = 256    # DFU DaggerfallUnity.GetScaledSize's divisor of a record's header scale
 FIT = {}               # a frame's fitted adjustment (beastfit.py), keyed '<anim>:<view>:<frame>'
 GRADE = forge.GRADE    # material -> its brightness curve onto the reference's (beastcolour.py)
@@ -215,6 +216,7 @@ def main():
     ap.add_argument('--work', action='store_true', help='write uncropped work renders')
     ap.add_argument('--register', default='', help='reference outlines from reference.mjs')
     ap.add_argument('--samples', type=int, default=64)
+    ap.add_argument('--own', action='store_true', help="the forge's own moves alone (the spec's `own`)")
     args = ap.parse_args()
     spec, tables = read_spec(args.spec, fitting=bool(args.register))
     load_tables(tables)
@@ -223,14 +225,20 @@ def main():
     if GRADE:   # the exact material map the grade reads: the fitter's raster
         import beastfit
         ids = beastfit.Cloud(beast, classify=beastfit.material_ids(beast))
-    os.makedirs(args.out, exist_ok=True)
     tmp = os.path.join(tempfile.mkdtemp(), 'f.png')
     only = {int(r) for r in args.records.split(',') if r != ''}
     ref = json.load(open(args.register)) if args.register else None
     report, settled = [], []
-    for r, rec in enumerate(spec['records']):
-        if only and r not in only:
-            continue
+    # each record drawn: its archive's records, then (never placed on Daggerfall's) the forge's own moves, written to
+    # their own archive's folder beside the archive's
+    jobs = [(r, rec, spec['archive'], r, args.out) for r, rec in enumerate(spec['records']) if not only or r in only]
+    if not ref and (args.own or not only):
+        own = OWN_ARCHIVE + spec['archive']
+        folder = os.path.join(os.path.dirname(os.path.normpath(args.out)), str(own))
+        jobs = ([] if args.own else jobs) + [(f'own {rec["record"]}', rec, own, rec['record'], folder)
+                                             for rec in spec.get('own', [])]
+    for r, rec, archive, record, folder in jobs:
+        os.makedirs(folder, exist_ok=True)
         aim(density(rec) * beastshape.SHAPE['scale'])
         if ids is not None:   # the stage's pixels a metre already hold the fitted size
             ids.scale = 1.0
@@ -247,12 +255,12 @@ def main():
             rec['place'][1] += gap
             settled.append((r, gap))
         for f, work in enumerate(works):
-            name = f"{spec['archive']}_{r}-{f}.png"
+            name = f"{archive}_{record}-{f}.png"
             if args.work:
-                stage.write_png(os.path.join(args.out, name), work)
+                stage.write_png(os.path.join(folder, name), work)
                 continue
             pic, clipped = forge.crop(work, rec['canvas'], rec['place'])
-            stage.write_png(os.path.join(args.out, name), pic)
+            stage.write_png(os.path.join(folder, name), pic)
             report.append((name, clipped))
     if ref:
         forge.write_spec(args.spec, spec)

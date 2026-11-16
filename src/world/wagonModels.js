@@ -233,11 +233,11 @@ export const FORGE_REINS = Object.freeze({ ahead: 0.42, side: 0.13, up: 0.82, ri
 /** The forge driver's fists `[left, right]` for seated feet `feet` facing `yaw` (the camera's radians), at a race's
  *  `height`. @param {number[]} feet @param {number} yaw @param {number} [height] */
 export function forgeReinHands(feet, yaw, height = 1) {
-  const f = [Math.sin(yaw), Math.cos(yaw)], r = [Math.cos(yaw), 0 - Math.sin(yaw)];
+  const ahead = [Math.sin(yaw), Math.cos(yaw)], across = [Math.cos(yaw), 0 - Math.sin(yaw)];
   const fist = (/** @type {number} */ side, /** @type {number} */ lift) => [
-    feet[0] + f[0] * FORGE_REINS.ahead * height + r[0] * side * FORGE_REINS.side * height,
+    feet[0] + ahead[0] * FORGE_REINS.ahead * height + across[0] * side * FORGE_REINS.side * height,
     feet[1] + FORGE_REINS.up * height + lift,
-    feet[2] + f[1] * FORGE_REINS.ahead * height + r[1] * side * FORGE_REINS.side * height,
+    feet[2] + ahead[1] * FORGE_REINS.ahead * height + across[1] * side * FORGE_REINS.side * height,
   ];
   return [fist(-1, 0), fist(1, FORGE_REINS.rightLift)];
 }

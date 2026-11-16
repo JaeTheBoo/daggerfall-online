@@ -39,7 +39,7 @@ import { forgeLookEntries, forgeStripsOf, forgeLayersListed } from './forgeLayer
 import { servedStudioPath } from './forgeWebp.js';
 import { DOLL_SETS, dollDyeEntries, holdDollSets, isClothingArchive, isForgeDollPath } from './forgeDollAsk.js';
 import { FIRST_FEMALE_ARCHIVE, FIRST_MALE_ARCHIVE } from '../armorMaterials.js';
-import { forgeMonstersWorn, isMonsterArchive } from './forgeMonsters.js';
+import { forgeMonstersWorn, isMadeMonsterArchive, isMonsterArchive } from './forgeMonsters.js';
 import { SHORT_SWORD_METALS, SHORT_MAKE } from './forgeShortSwords.js';
 import { getPref } from '../uiPrefs.js';
 import { STUDIO_DIR } from './forgeRender.js';
@@ -300,9 +300,11 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
     rules = await standing();
   } catch { return null; }
   _standing = rules;
-  // a monster keeps Daggerfall's own sprite unless the forge's monster pictures are switched on (forgeMonsters.js)
+  // a monster keeps Daggerfall's own sprite unless the forge's monster pictures are switched on, or a made model's
+  // they are (forgeMonsters.js)
   const monsters = forgeMonstersWorn();
-  _worn = studioEntries(files).filter((e) => monsters || !isForgeRender(e.path) || !isMonsterArchive(e.archive));
+  _worn = studioEntries(files).filter((e) => monsters || !isForgeRender(e.path) || !isMonsterArchive(e.archive)
+    || isMadeMonsterArchive(e.archive));
   _paints = null;
   _decode = decode;
   const bytes = async (path) => { const r = await fetch(studioUrl(path, root)); return r?.ok ? new Uint8Array(await r.arrayBuffer()) : null; };
@@ -350,7 +352,7 @@ async function register({ fetch = (u) => globalThis.fetch(u), root = undefined, 
     placed: isForgeDollPath(e.path),   // a forge doll picture is the whole piece, at the place its PNG names
     // the forge's own archives have no TEXTURE file - their pictures are the archive - and stand as big
     // as the class records do
-    standIn: isForgeMovesArchive(e.archive), scale: forgeMovesScale(e.archive),
+    standIn: isForgeMovesArchive(e.archive), scale: forgeMovesScale(e.archive, isMonsterArchive),
   }))]);
   if (n) _generation++;
   // the forge's own archives are decoded with their class archive (scenes/dataPipeline.js), never all at the boot

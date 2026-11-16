@@ -1,0 +1,14 @@
+{
+ "archive": "WEAPON11.CIF",
+ "name": "A werecreature's claws, first person",
+ "weapon": "claws",
+ "records": [
+  {"state": "Idle", "frames": 1, "canvas": [320, 57], "screen": [0, 143], "part": "claw", "pair": true},
+  {"state": "StrikeDown", "frames": 5, "canvas": [78, 67], "screen": [178, 133], "part": "claw"},
+  {"state": "StrikeDownLeft", "frames": 5, "canvas": [89, 106], "screen": [231, 94], "part": "claw"},
+  {"state": "StrikeLeft", "frames": 5, "canvas": [132, 69], "screen": [188, 131], "part": "claw"},
+  {"state": "StrikeRight", "frames": 5, "canvas": [129, 66], "screen": [191, 134], "part": "claw"},
+  {"state": "StrikeDownRight", "frames": 5, "canvas": [128, 84], "screen": [0, 116], "part": "clawl"},
+  {"state": "StrikeUp", "frames": 5, "canvas": [83, 90], "screen": [64, 110], "part": "clawl"}
+ ]
+}
