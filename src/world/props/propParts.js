@@ -18,6 +18,9 @@ const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const crossOf = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 /** A face's normal by its corners' order. */
 const faceNormal = (corners) => unit(crossOf(minus(corners[1], corners[0]), minus(corners[2], corners[0])));
+/** The way a picture's u runs over a face looking along `n`, as Daggerfall's own models lay it: the normal crossed
+ *  with up, left to right as one faces it in the game's frame; on a level face `level` (else -x). */
+export const pictureAcross = (n, level = [-1, 0, 0]) => (Math.abs(n[1]) < 0.99 ? unit(crossOf(n, [0, 1, 0])) : level);
 
 /** A relief's height (m over its box's floor) at x, z: its nodes, spread evenly over [x0, x1] by [z0, z1], read
  *  between the four round the point. */
@@ -45,14 +48,14 @@ export function propParts() {
     const [, , wide, tall] = pic;
     // The plane its stored normal names (to a float's precision), so a face at a half turn is laid one way only.
     const [alongX, alongY, alongZ] = normal.map((value) => Math.abs(Math.fround(value)));
-    // Up an upright face v rises, as MeshReader lays Daggerfall's own (v = -(texel row / height)): every picture
-    // reaches the GL bottom-up, so a v falling up the wall stands it on its head.
+    // Laid as Daggerfall's own: u along the normal crossed with up (-x on a level face), v up it, so a picture reads
+    // the right way round from the face's side.
     const [across, upward] =
       alongX >= alongY && alongX >= alongZ
-        ? [corner[2], corner[1]]
+        ? [Math.sign(normal[0]) * corner[2], corner[1]]
         : alongY >= alongZ
-          ? [corner[0], -corner[2]]
-          : [corner[0], corner[1]];
+          ? [-corner[0], -Math.sign(normal[1]) * corner[2]]
+          : [-Math.sign(normal[2]) * corner[0], corner[1]];
     return [(across * PROP_TEXELS_M) / wide, (upward * PROP_TEXELS_M) / tall];
   };
   /** A quad, its normal `normal` or its corners' own. */
@@ -74,13 +77,20 @@ export function propParts() {
   const model = () => mesh.model();
   /** A quad with its own UVs: a picture laid once over a face (a door's). */
   const quadUv = (pic, corners, normal, uv) => mesh.quad([pic[0], pic[1]], corners, normal, uv);
-  /** The builder seen through `turn` (a point's map) and `turnNormal` (a normal's), itself able to turn again. */
-  const seen = (turn, turnNormal) => {
+  /** The builder seen through `turn` (a point's map) and `turnNormal` (a normal's), itself able to turn again;
+   *  `mirrored` where the turn is a reflection. */
+  const seen = (turn, turnNormal, mirrored = false) => {
     const turnedQuad = (pic, corners, normal = faceNormal(corners)) => quad(pic, corners.map(turn), turnNormal(normal));
     const turnedTri = (pic, corners, normal = faceNormal(corners)) => tri(pic, corners.map(turn), turnNormal(normal));
-    /** A triangle with its own UVs, a picture laid once over the face it is part of (a sign's, a front's). */
+    /** A triangle with its own UVs, a picture laid once over the face it is part of (a sign's, a front's): through a
+     *  reflection its u runs back, so the picture still reads the right way round. */
     const turnedTriUv = (pic, corners, uv, normal = faceNormal(corners)) =>
-      mesh.tri([pic[0], pic[1]], corners.map(turn), turnNormal(normal), uv);
+      mesh.tri(
+        [pic[0], pic[1]],
+        corners.map(turn),
+        turnNormal(normal),
+        mirrored ? uv.map(([across, up]) => [1 - across, up]) : uv,
+      );
     return {
       ...solids(turnedQuad, turnedTri),
       quad: turnedQuad,
@@ -92,11 +102,13 @@ export function propParts() {
         seen(
           (point) => turn(swap(point)),
           (n) => turnNormal(swap(n)),
+          !mirrored,
         ),
       mirror: (zSum) =>
         seen(
           (point) => turn([point[0], point[1], zSum - point[2]]),
           (n) => turnNormal([n[0], n[1], -n[2]]),
+          !mirrored,
         ),
     };
   };
@@ -159,11 +171,12 @@ export function towardDoor(add, fit, doors) {
 
 /** A door's frame of reference: the square its three measured corners span in its own plane (a door is measured as one
  *  triangle of its face, or two), that square's corners round its edge, its centre, its normal, the way across it as
- *  one faces it (`across`, left to right) and up it (`up`), its width and its height. */
+ *  one faces it (`across`, left to right, as Daggerfall lays a picture's u) and up it (`up`), its width and its
+ *  height. */
 export function doorAxes(door) {
   const n = unit(door.n);
-  const across = Math.abs(n[1]) < 0.99 ? unit(crossOf([0, 1, 0], n)) : unit(minus(door.b, door.a));
-  const up = crossOf(n, across);
+  const across = pictureAcross(n, unit(minus(door.b, door.a)));
+  const up = crossOf(across, n);
   const dot = (point, axis) => point[0] * axis[0] + point[1] * axis[1] + point[2] * axis[2];
   const points = [door.a, door.b, door.c];
   const wide = points.map((point) => dot(point, across)),
@@ -653,24 +666,34 @@ export const clampTo = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
 /** Twice a triangle's area. */
 const doubleArea = (corners) => Math.hypot(...crossOf(minus(corners[1], corners[0]), minus(corners[2], corners[0])));
 
+/** Each corner's place in a picture laid once over a face looking along `out`: u from `from` to `to` left to right
+ *  as one faces it (pictureAcross), v from `low` to `high` up it.
+ *  @param {number[][]} corners @param {number[]} out @param {number[]} share @param {number[]} rise */
+function onceUv(corners, out, [from, to], [low, high]) {
+  const across = pictureAcross(out),
+    up = crossOf(across, out);
+  const place = (axis, [start, end]) => {
+    const at = corners.map((corner) => dotOf(corner, axis));
+    const [least, most] = [Math.min(...at), Math.max(...at)];
+    return at.map((value) => start + ((value - least) / (most - least || 1)) * (end - start));
+  };
+  const [lefts, rises] = [place(across, [from, to]), place(up, [low, high])];
+  return corners.map((_, k) => [lefts[k], rises[k]]);
+}
+
 /**
- * A picture laid once over a flat face (a sign's board, a cupboard's front, an inscription): `corners` round its edge
- * from its bottom left as one faces it, the picture upright on it, facing away from `inside`; `rise` the share of the
- * picture up it, where a face shows a part of its picture (a firebox its fire).
+ * A picture laid once over a flat face (a sign's board, a cupboard's front, an inscription): `corners` round its edge,
+ * the picture upright on it as one faces it, facing away from `inside`; `share` the share of the picture across it
+ * from its left, where one picture spans several faces (a pair of doors), and `rise` the share up it, where a face
+ * shows a part of its picture (a firebox its fire).
  * @param {any} add @param {any} pic @param {number[][]} corners @param {number[]} inside @param {number[]} [share]
  * @param {number[]} [rise]
  */
-export function face(add, pic, corners, inside, [from, to] = [0, 1], [low, high] = [0, 1]) {
+export function face(add, pic, corners, inside, share = [0, 1], rise = [0, 1]) {
   const n = faceNormal(corners);
   const middle = [0, 1, 2].map((axis) => corners.reduce((sum, corner) => sum + corner[axis], 0) / corners.length);
   const out = dotOf(minus(middle, inside), n) >= 0 ? n : n.map((value) => -value);
-  // `from` and `to`: the share of the picture across it, where one picture spans several faces (a pair of doors).
-  const uv = [
-    [from, low],
-    [to, low],
-    [to, high],
-    [from, high],
-  ];
+  const uv = onceUv(corners, out, share, rise);
   add.triUv(pic, [corners[0], corners[1], corners[2]], [uv[0], uv[1], uv[2]], out);
   add.triUv(pic, [corners[0], corners[2], corners[3]], [uv[0], uv[2], uv[3]], out);
 }
@@ -791,9 +814,13 @@ export function loft(add, looks, { rings, wear, inner }, square = false, round =
             ? pic(wear[k][3] ?? wear[k][0])
             : side;
       if (span && wide.includes(i) && !round) {
-        // Left to right as one faces it, its foot the picture's foot.
-        const down = (point) => (span.high - point[1]) / (span.high - span.low);
-        const uv = quad.map((point, place) => [place === 1 || place === 2 ? 1 : 0, down(point)]);
+        // Once across the face, its foot the picture's foot over the whole stretch of runs.
+        const n = faceNormal(quad);
+        const out = dotOf(minus(a[i], inside), n) >= 0 ? n : n.map((value) => -value);
+        const uv = onceUv(quad, out, [0, 1], [0, 1]).map(([left], k) => [
+          left,
+          (quad[k][1] - span.low) / (span.high - span.low),
+        ]);
         emit(look, [quad[0], quad[1], quad[2]], inside, [uv[0], uv[1], uv[2]]);
         emit(look, [quad[0], quad[2], quad[3]], inside, [uv[0], uv[2], uv[3]]);
         continue;

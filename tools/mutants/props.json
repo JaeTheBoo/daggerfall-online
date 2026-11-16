@@ -118,5 +118,25 @@
       "test/world/props/props.test.js"
     ],
     "why": "a round piece short of its box"
+  },
+  {
+    "name": "PROPS-u-mirrored",
+    "file": "src/world/props/propParts.js",
+    "old": "        ? [Math.sign(normal[0]) * corner[2], corner[1]]",
+    "new": "        ? [corner[2], corner[1]]",
+    "tests": [
+      "test/world/props/pictureway.test.js"
+    ],
+    "why": "a picture on a face looking -x laid back to front"
+  },
+  {
+    "name": "PROPS-once-mirrored",
+    "file": "src/world/props/propParts.js",
+    "old": "        mirrored ? uv.map(([across, up]) => [1 - across, up]) : uv,",
+    "new": "        uv,",
+    "tests": [
+      "test/world/props/pictureway.test.js"
+    ],
+    "why": "a sign's board laid back to front on a piece turned to its door through a mirror"
   }
 ]

@@ -34,13 +34,14 @@ export function buildSheets(add, measure) {
     });
     const centre = sheet.belly ?? middle;
     const way = unit(cross(minus(drawn[1], drawn[0]), minus(drawn[2], drawn[0])));
-    const across = unit(cross([0, 1, 0], way)),
-      up = cross(way, across);
-    const uv = (/** @type {number[]} */ point) => [
-      (dot(point, across) * SHEET_TEXELS_M) / look[2],
-      (dot(point, up) * SHEET_TEXELS_M) / look[3],
-    ];
+    const across = unit(cross(way, [0, 1, 0])),
+      up = cross(across, way);
     for (const side of [1, -1]) {
+      // Each side's u runs as Daggerfall lays it, its normal crossed with up: back to front on the far side.
+      const uv = (/** @type {number[]} */ point) => [
+        (dot(point, across) * side * SHEET_TEXELS_M) / look[2],
+        (dot(point, up) * SHEET_TEXELS_M) / look[3],
+      ];
       const off = (/** @type {number[]} */ point) =>
         point.map((value, axis) => value + way[axis] * side * SHEET_HALF_M);
       drawn.forEach((point, k) => {

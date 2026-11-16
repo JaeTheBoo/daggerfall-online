@@ -60,6 +60,8 @@ export const HOME_FAMILIES = {
     const each = Math.max(1, Math.round(doors / across));
     for (let k = 0; k < doors; k++) {
       const x = fit.x0 + lip + gap + k * (span + gap);
+      // As one faces the front (+z) its left is +x: the doors take their shares of the picture from there.
+      const shown = (doors - 1 - k) % each;
       const [y0, y1, z] = [fit.y0 + plinth + gap, fit.y1 - cornice - gap, fit.z1 - lip * 0.4];
       add.box(side, [x, x + span], [y0, y1], [fit.z1 - lip, z], ['-z', 'bottom', '+z']);
       face(
@@ -72,7 +74,7 @@ export const HOME_FAMILIES = {
           [x, y1, z],
         ],
         [x, y0, fit.z0],
-        [(k % each) / each, ((k % each) + 1) / each],
+        [shown / each, (shown + 1) / each],
       );
     }
   },
@@ -123,7 +125,8 @@ export const HOME_FAMILIES = {
           [x + 0.008, fit.y1 - lid, z],
         ],
         [fit.cx, fit.y0, fit.z0],
-        [k / 2, (k + 1) / 2],
+        // the left door (+x, as one faces the front) the picture's left half
+        [(1 - k) / 2, (2 - k) / 2],
       );
     }
   },

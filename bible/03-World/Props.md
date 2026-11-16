@@ -73,8 +73,10 @@ is not the door's place in the list.
   up or down with the seat, so sitting reads it as before.
 - Nothing of a piece stands before its door: a ray from the door's face meets none of it.
 - A piece wears the pictures its classic piece wore, by archive and record, or Daggerfall's plain plank where it wore
-  no wood. Each picture is laid at 40 texels a metre by its face's plane, or once over its face, upright: v rises up
-  a face, as Daggerfall's own models lay it, since the GL takes every picture bottom-up. The procedural textures
+  no wood. Each picture is laid at 40 texels a metre by its face's plane, or once over its face, the right way round
+  as Daggerfall's own models lay it: u runs along the face's normal crossed with up (-x on a level face), left to
+  right as one faces it in the game, and v rises up the face, since the GL takes every picture bottom-up. A family
+  turned to its door through a mirror runs a picture laid once back again. The procedural textures
   (`src/world/procTex/`, `07-Rendering/Procedural-Textures.md`) paint each of them in code, in the use the table names
   it for (a prop, a door, a cloth).
 - A piece stands in under 400 triangles: a piece of many parts has them measured coarser and squarer.
@@ -84,6 +86,8 @@ is not the door's place in the list.
 ## Code and tests
 
 - `src/world/props/propForge.js` - the assembly and the door; `test/world/props/props.test.js`
+- `test/world/props/pictureway.test.js` - every forged piece's pictures the right way round;
+  `test/world/props/pictureway_arena2.test.js` - a sign's, a door's and a window's the way the classic's run
 - `src/world/props/propParts.js`, `propBends.js`, `propRadial.js`, `propDoors.js` and the four family files - the
   solids, the lofts, the bends, the radii, the doors and the families
 - `src/world/props/propTable.js`, `tools/propBoxes.mjs` - the measures; `test/world/props/props_arena2.test.js`

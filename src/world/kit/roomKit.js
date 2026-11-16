@@ -48,10 +48,10 @@ function mappingOf(side, corners, picture, once) {
   const [, , wide, tall] = picture;
   const normal = NORMALS[side];
   const level = side >> 1 === 1;
-  // As one faces a wall, its right is up crossed with its normal: (normal z, 0, -normal x).
-  const across = level ? [1, 0, 0] : [normal[2], 0, -normal[0]];
-  // Up a wall v rises to 0 at its top, as MeshReader lays Daggerfall's own: the GL takes every picture bottom-up.
-  const rise = level ? [0, 0, 1] : [0, 1, 0];
+  // As Daggerfall lays its own: u along the normal crossed with up (-x on a floor or a ceiling), v up a wall to 0 at
+  // its top, and on a floor or a ceiling the way that keeps the picture the right way round from its side.
+  const across = level ? [-1, 0, 0] : [-normal[2], 0, normal[0]];
+  const rise = level ? [0, 0, -normal[1]] : [0, 1, 0];
   const dot = (point, axis) => point[0] * axis[0] + point[1] * axis[1] + point[2] * axis[2];
   const acrossAt = corners.map((point) => dot(point, across)),
     riseAt = corners.map((point) => dot(point, rise));

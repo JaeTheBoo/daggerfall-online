@@ -58,5 +58,15 @@
       "test/world/kit/kit.test.js"
     ],
     "why": "a room's way out found by no door lookup"
+  },
+  {
+    "name": "KIT-u-mirrored",
+    "file": "src/world/kit/roomKit.js",
+    "old": "  const across = level ? [-1, 0, 0] : [-normal[2], 0, normal[0]];",
+    "new": "  const across = level ? [1, 0, 0] : [normal[2], 0, -normal[0]];",
+    "tests": [
+      "test/world/props/pictureway.test.js"
+    ],
+    "why": "a room's walls and floors wear their pictures back to front"
   }
 ]

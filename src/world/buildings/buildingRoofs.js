@@ -172,12 +172,14 @@ function polygon(add, look, points, normal, uvOf) {
 }
 
 /** A slope's picture along the ridge across it and up its fall line, v rising toward the ridge as up a wall, at
- *  PROP_TEXELS_M a metre; a level top's along x and z. */
-function slopeUv(/** @type {Plane} */ plane, look) {
+ *  PROP_TEXELS_M a metre; a level top's along x and z. Seen from above u runs as Daggerfall lays it (the normal
+ *  crossed with up); a soffit, seen from below, has it run back. */
+function slopeUv(/** @type {Plane} */ plane, look, below = false) {
   const fall = Math.hypot(plane.a, plane.b);
   const stretch = Math.sqrt(1 + fall * fall);
   const [downX, downZ] = fall > 1e-6 ? [plane.a / fall, plane.b / fall] : [0, 1];
-  const [acrossX, acrossZ] = [-downZ, downX];
+  const turn = below ? -1 : 1;
+  const [acrossX, acrossZ] = [-downZ * turn, downX * turn];
   return (/** @type {number[]} */ point) => [
     ((point[0] * acrossX + point[2] * acrossZ) * PROP_TEXELS_M) / look[2],
     (-(point[0] * downX + point[2] * downZ) * stretch * PROP_TEXELS_M) / look[3],
@@ -214,7 +216,7 @@ export function buildRoofPiece(add, /** @type {RoofPiece} */ piece, under, /** @
       under,
       low,
       up.map((value) => -value),
-      slopeUv(plane, under),
+      slopeUv(plane, under, true),
     );
     share.forEach(([x, z], k) => {
       const [nextX, nextZ] = share[(k + 1) % share.length];
