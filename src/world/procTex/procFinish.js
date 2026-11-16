@@ -1,10 +1,11 @@
 // @ts-check
 // The last steps every procedural picture takes: light (with cast shadows), hollows darkened, a flat's outline, and
-// the render into the player's palette. The palette is the one DF-LOOK holds (the data pipeline hands it over); with
-// none, the picture is drawn in the materials' own ramps.
+// the render into the palette: the one DF-LOOK holds when the game has handed one over, else the textures' own
+// (procPalette.js), so a picture needs none of the game's files.
 import { light, occlude, outline, soften, render } from './procSurface.js';
 import { paletteShades } from './procRamps.js';
 import { dfLookPaletteRgb, lookSeed } from '../dfLook.js';
+import { PALETTE_RGB } from './procPalette.js';
 
 /** The render's spread from a share or a map by material name (`default` for the rest; a null keeps a material's
  *  painted tones): fire and glow keep theirs unless named. */
@@ -38,11 +39,11 @@ export function finish(surf, mats, opts = {}) {
     surf.shade[i] = 0;
   }
   if (opts.tsoft) soften(surf, 'tone', opts.tsoft);
-  const rgb = dfLookPaletteRgb();
+  const rgb = dfLookPaletteRgb() ?? PALETTE_RGB;
   return render(surf, mats.ramps, {
     contrast,
     spread: spreadOf(mats, opts.spread === undefined ? 0.7 : opts.spread),
-    palette: rgb ? paletteShades(mats, rgb) : null,
+    palette: paletteShades(mats, rgb),
     seed: lookSeed(opts.archive ?? 0, opts.record ?? 0),
   });
 }

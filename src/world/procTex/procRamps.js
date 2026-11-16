@@ -127,6 +127,49 @@ export const RAMPS = {
  */
 export const RUN = { yel: 0, tgr: 1, pch: 2, mau: 3, snd: 4, lav: 5, blu: 6, gry: 7, tea: 8, ylw: 9, sag: 10, rbr: 11, grs: 12, org: 13, fir: 14, red: 15 };
 const { yel, tgr, pch, mau, snd, lav, blu, gry, tea, ylw, sag, rbr, grs, org, fir, red } = RUN;
+/**
+ * A material's shades written as a rule: comma-separated runs, each `name peak light/dark *weight` - the run, the
+ * shade most of its texels take, how many shades they spread to the light side and to the dark, and the run's
+ * weight among the material's runs (1 if left out). A `~` before the name makes the run an accent at that weight.
+ * Answers `{ runs, counts }` for `materials`: the runs, and how many texels each palette index takes.
+ * @param {string} text
+ */
+export function shadeSpec(text) {
+  /** @type {number[][]} */
+  const runs = [];
+  /** @type {Record<number, number>} */
+  const counts = {};
+  for (const part of text.split(',')) {
+    const [head, peakText, spreadText, weightText] = part.trim().split(/\s+/);
+    const accent = head.startsWith('~');
+    const run = RUN[head.replace('~', '')];
+    if (run === undefined) throw new Error(`procTex: no run '${head}' in shades '${text}'`);
+    const peak = Number(peakText);
+    const [light, dark] = spreadText.split('/').map(Number);
+    const weight = weightText ? Number(weightText.replace('*', '')) : 1;
+    // row 13 is two runs: a peak in its dark half keeps to the dark half, one in its light half to the light
+    const floor = run === RUN.org && peak >= 8 ? 8 : 0,
+      ceil = run === RUN.org && peak < 8 ? 7 : 15;
+    const lo = Math.max(floor, Math.round(peak - 2.5 * light)),
+      hi = Math.min(ceil, Math.round(peak + 2.5 * dark));
+    if (accent) {
+      runs.push([run, lo, hi, weight]);
+      continue;
+    }
+    runs.push([run, lo, hi]);
+    let sum = 0;
+    const bell = [];
+    for (let shade = lo; shade <= hi; shade++) {
+      const spread = shade < peak ? light : dark;
+      const value = Math.exp(-0.5 * ((shade - peak) / Math.max(0.05, spread)) ** 2);
+      bell.push(value);
+      sum += value;
+    }
+    bell.forEach((value, k) => (counts[run * 16 + lo + k] = (1000 * weight * value) / sum));
+  }
+  return { runs, counts };
+}
+
 /** Row 13 holds two runs: an orange-brown one (shades 0-7) and the darkest greys (8-15). */
 const DARK = [org, 8, 15];
 /** @type {Record<string, number[][]>} */

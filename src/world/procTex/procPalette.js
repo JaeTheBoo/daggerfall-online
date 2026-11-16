@@ -1,0 +1,42 @@
+// @ts-check
+// The palette every procedural texture is drawn in: Daggerfall's 256 colours, sixteen runs of sixteen shades, each
+// run lightest first (index 0 is a record's clear texel). Six hex digits a colour, one run a line, so a picture
+// renders the same with or without the game's files.
+
+const RUNS = [
+  // yel
+  '000000ffe581ffce6bffce63f7ce73ffce5af7ce6befce73e7ce7bffc663ffc556e7c67adec680f7bd4fd0b986e4b250',
+  // tgr
+  'baae93b0a494ce9f49b3a079a59c9cb9944ca1937da48d5ea482438c817789795e84776b84725289704276695d705e48',
+  // pch
+  'f4caa7e3b490cf9876c18564b47150a56446985d3f8c5637814f307a4b2b7046286740275b43264f3f2b423629363228',
+  // mau
+  'e8bcc8dca6bccc92aabc7f9eaf6f909b62828f54777f4d6a6d4566654160563a4d4b344743333f3f2f38382d342e2c2e',
+  // snd
+  'f5d4ace5c196d5ae80c49a69b78c58ad7f4ea0764a976e458667417b5c3c6d5536604c3353472c453f2a3d3626322d22',
+  // lav
+  'cdcde0bcbcc7a5a5ae91919f8787957a7a8972727f6767745e5e6d5555604b4b554444503d3d4335353b3030322c2c2d',
+  // blu
+  'b0cdff93b9f47ba4e66898d95789cd447cc04470b33e69a737619a315a8e2d527a334d66344557323e492f3b3c2c3031',
+  // gry
+  'dcdcdcc5c5c5b9b9b9aeaeaea2a2a29393938484847777776e6e6e6363635757574e4e4e4343433a3a3a3333332c2c2c',
+  // tea
+  'b6dae39ecaca86bbbb6daaaa579a9a4d8e8e4687873e7c7c3670702e6767275b5b2853532d48482f3f3f3237372d3030',
+  // ylw
+  'fff667f1ee2de2dc00d4cb00c5b900b7a800a896009a85008b73007f6a0474610768570b5d4e0e514512453c153a3319',
+  // sag
+  'caddc4afc8a894b08d7b9c766b906d5d825e5274564d6e4e4463433d5935344d2d2e4425273c271e371e223322282f28',
+  // rbr
+  'b36b53af5f4baf5743a34f3b9b4b3393472f9b5b2f8b532b7f4b27734323633f1f57371b4b2f173b27132f1f0f23170b',
+  // grs
+  'd8e3a2b9cd7f9fb76582a24d6d924265893c5c7f365476304c6c2a416225355722334b232d40252b38272633282b2e2d',
+  // org
+  'b3734faf6f4bab6b47a767439f633f9b5f3b975b378f57332828282626262323231f1f1f1b1b1b1717171313130f0f0f',
+  // fir
+  'feffc7fef5b9feebaafee19cffd78dffcd7fffc370ffb962ffaf53f1a736ea9b32e28f2edb832bd47727cd6b23c65f1f',
+  // red
+  'be541bb74817b03c13a9300fa2240c9a1808930c048216006f22006621015c210353200a4a271b412921392b27000000',
+];
+
+/** The 256 colours, flat: red, green and blue of index 0, then of index 1, and so on. */
+export const PALETTE_RGB = Uint8Array.from(RUNS.join('').match(/../g) ?? [], (pair) => parseInt(pair, 16));

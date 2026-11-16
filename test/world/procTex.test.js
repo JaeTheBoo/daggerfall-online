@@ -5,12 +5,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fbm, hash01, valueNoise } from '../../src/world/procTex/procNoise.js';
 import { Surface, paintScale, render } from '../../src/world/procTex/procSurface.js';
-import { materials, paletteShades, PALETTE_RUNS, RAMPS } from '../../src/world/procTex/procRamps.js';
+import { materials, paletteShades, shadeSpec, PALETTE_RUNS, RAMPS } from '../../src/world/procTex/procRamps.js';
 import { mottle, blocks } from '../../src/world/procTex/procMaterials.js';
-import { paintTerrain, TERRAIN_ARCHIVES, CORNERS, ISLES, TOWN } from '../../src/world/procTex/recipes/procGround.js';
+import { paintTerrain, TERRAIN_ARCHIVES, CLIMATES, CORNERS, ISLES, TOWN } from '../../src/world/procTex/recipes/procGround.js';
 import { CATALOG, catalogRecords } from '../../src/world/procTex/procCatalog.js';
-import { blendOf, MEET_BINS, ISLE_BINS } from '../../src/world/procTex/recipes/procGroundBlend.js';
-import { SHADES, shadesOf } from '../../src/world/procTex/procShades.js';
+import { PALETTE_RGB } from '../../src/world/procTex/procPalette.js';
 import { setDfLookPalette } from '../../src/world/dfLook.js';
 
 /** A palette of 256 distinct colours, laid out in sixteen runs of sixteen shades, light to dark, as the game's is. */
@@ -106,33 +105,30 @@ test('procTex render: a material given counts by palette index is drawn in those
   }
 });
 
-test('procTex ground blend: every set holds its classes\' shades and, per pair and island, shares by bin', () => {
-  for (const a of TERRAIN_ARCHIVES) {
-    const set = blendOf(a);
-    assert.ok(set, `${a} is measured`);
-    for (const letter of 'WDGSPF') assert.ok(set.plain[letter].runs.length > 0, `${a} ${letter} has runs`);
-    for (const [rows, bins] of [
-      [set.meet, MEET_BINS],
-      [set.isle, ISLE_BINS],
-    ])
-      for (const row of Object.values(rows))
-        for (const [key, values] of Object.entries(row)) {
-          if (key.length > 1) continue;
-          assert.equal(values.length, bins);
-          if (key !== 't') for (const share of values) assert.ok(share >= 0 && share <= 1);
-        }
-  }
-  assert.equal(blendOf(99999), null);
+test('procTex shades: a rule gives each run its shades, most at its peak, an accent kept apart at its share', () => {
+  const spec = shadeSpec('snd 8 2/1, gry 11 .5/.5 *.5, ~pch 3 1/1 *.02');
+  assert.deepEqual(spec.runs[0], [4, 3, 11]);
+  assert.deepEqual(spec.runs[2], [2, 1, 6, 0.02]);
+  const snd = Array.from({ length: 16 }, (_, k) => spec.counts[64 + k] ?? 0);
+  assert.equal(snd.indexOf(Math.max(...snd)), 8, 'the peak shade takes the most');
+  assert.ok(snd[5] > snd[10], 'a wider spread to the light keeps more there');
+  const total = (run) => Object.entries(spec.counts).reduce((sum, [idx, n]) => sum + (Number(idx) >> 4 === run ? n : 0), 0);
+  assert.ok(Math.abs(total(7) / total(4) - 0.5) < 1e-6, 'a run\'s weight is its share against the others');
+  assert.equal(Object.keys(spec.counts).filter((idx) => Number(idx) >> 4 === 2).length, 0, 'an accent has no counts');
+  assert.throws(() => shadeSpec('mud 3 1/1'));
 });
 
-test('procTex shades: an archive\'s measured shades, kept to the runs a material asks for', () => {
-  assert.ok(Object.keys(SHADES).length > 200, 'every solid archive is measured');
-  const all = shadesOf(322);
-  assert.ok(all && Object.keys(all).length > 10);
-  const grey = shadesOf(322, [[7, 6, 15]]);
-  for (const idx of Object.keys(grey ?? {}).map(Number)) assert.ok(idx >> 4 === 7 && (idx & 15) >= 6);
-  assert.equal(shadesOf(322, [[0, 0, 0]]), null, 'a run the archive never draws gives no counts');
-  assert.equal(shadesOf(99999), null);
+test('procTex terrain: every climate names its classes\' shades and its mix rules in recipe text alone', () => {
+  for (const clim of Object.values(CLIMATES)) {
+    if (!clim) continue;
+    for (const cell of clim.classes) assert.ok(shadeSpec(cell.shades).runs.length > 0);
+    for (const key of ['shore', 'weed', 'paving', 'field']) if (clim[key]) assert.ok(shadeSpec(clim[key]).runs.length > 0);
+    for (const [pair, rule] of Object.entries(clim.meet)) {
+      assert.match(pair, /^[WDGS]{2}$/);
+      for (const part of rule.split(', ')) assert.match(part, /^([WDGSKVX] [\d.]+ -?[\d.]+\/[\d.]+( -?[\d.]+)?|t -?[\d.]+\/[\d.]+)$/, `${pair}: '${part}'`);
+    }
+  }
+  assert.equal(PALETTE_RGB.length, 768, 'the textures carry their own palette');
 });
 
 test('procTex render: two materials sharing one set of counts are ranked as one - the darker painted takes the dark', () => {
