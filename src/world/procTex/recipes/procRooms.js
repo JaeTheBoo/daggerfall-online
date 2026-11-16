@@ -22,19 +22,19 @@ export const ROOM_FAMILIES = Object.freeze({
     floor: ['diamond', 'brickTan', 'pch 3.3 .7/1.3 *.65, snd 3.5 .7/4.1 *.35'], ceiling: ['panel', 'woodPale', 'snd 3.2 .2/2 *.77, pch 2.9 .5/4.2 *.23'],
   },
   116: {
-    upper: ['plaster', 'plasterWhite', 'gry .4 .2/2.1, ~lav 2.4 1/3.8 *.067'], lower: ['blocks', 'stoneBlue', 'gry 9.7 1/1 *.5, snd 10 .7/5 *.36, pch 14.3 .9/.2 *.14'], split: 92, grid: 'woodDark', window: 'lattice',
+    upper: ['plaster', 'plasterWhite', 'gry .4 .2/2.1, lav 2.4 1/3.8 *.067'], lower: ['blocks', 'stoneBlue', 'gry 9.7 1/1 *.5, snd 10 .7/5 *.36, pch 14.3 .9/.2 *.14'], split: 92, grid: 'woodDark', window: 'lattice',
     tones: { woodDark: 'snd 14.9 .6/5 *.7, pch 13.6 .6/.2 *.3' },
     floor: ['planks', 'woodDark', 'snd 14.3 .2/2.8 *.44, pch 14.4 .9/.2 *.3, org 11.5 1.5/.2 *.26'], ceiling: ['panel', 'woodDark', 'rbr 10.5 .3/1 *.38, pch 14.6 2.9/.2 *.33, red 13.3 .3/.5 *.16, snd 14.5 .2/.4 *.13'],
   },
   316: {
     upper: ['plaster', 'plasterGrey', 'gry 6.2 .2/1 *.7, lav 4.4 .2/1.2 *.3'], lower: ['vplanks', 'wood', 'pch 8.4 .7/1.2 *.76, snd 14.2 3.2/1.1 *.24'], split: 80, posts: 'wood', top: 'woodDark', window: 'grid',
-    floor: ['planks', 'woodOlive', 'snd 12.9 .8/.9 *.74, pch 12.6 .2/1.5 *.26'], ceiling: ['panel', 'woodRed', 'pch 11.7 2.3/.4, ~rbr 8.1 .4/.8 *.027'],
+    floor: ['planks', 'woodOlive', 'snd 12.9 .8/.9 *.74, pch 12.6 .2/1.5 *.26'], ceiling: ['panel', 'woodRed', 'pch 11.7 2.3/.4, rbr 8.1 .4/.8 *.027'],
   },
   416: {
-    upper: ['vplanks', 'wood', 'pch 8.3 .7/1.3, ~rbr 7.2 .1/1.9 *.064'], lower: ['cobbles', 'stone', 'gry 8.1 .6/3.9 *.67, lav 12.6 3.3/.2 *.33'], split: 92, window: 'grid',
+    upper: ['vplanks', 'wood', 'pch 8.3 .7/1.3, rbr 7.2 .1/1.9 *.064'], lower: ['cobbles', 'stone', 'gry 8.1 .6/3.9 *.67, lav 12.6 3.3/.2 *.33'], split: 92, window: 'grid',
     floor: ['blocks', 'stoneDark', 'tea 14.4 .2/.2 *.48, org 11.5 3.8/.3 *.25, gry 12.8 .2/1.8 *.15, lav 14 .4/.9 *.11'], ceiling: ['planks', 'woodPale', 'snd 10.9 1.8/.2'],
   },
-  28: { upper: ['adobe', 'adobe', 'snd 9.7 1.2/.6'], window: 'hole', floor: ['diagonal', 'wood', 'snd 7.3 .6/3.4, ~pch 12.6 3.9/.5 *.059'], ceiling: ['panel', 'woodPale', 'snd 8.8 1.6/1 *.53, pch 8.5 .4/3.5 *.47'] },
+  28: { upper: ['adobe', 'adobe', 'snd 9.7 1.2/.6'], window: 'hole', floor: ['diagonal', 'wood', 'snd 7.3 .6/3.4, pch 12.6 3.9/.5 *.059'], ceiling: ['panel', 'woodPale', 'snd 8.8 1.6/1 *.53, pch 8.5 .4/3.5 *.47'] },
   128: {
     upper: ['plaster', 'clothBlue', 'blu 11.3 1/1.3 *.55, lav 8.1 2/3.5 *.45'], lower: ['blocks', 'stone', 'lav 8.2 1.8/2.4 *.7, snd 8.9 .5/2.8 *.3'], split: 92, grid: 'wood', window: 'lattice',
     tones: { wood: 'snd 10.6 1.4/2.3 *.6, pch 14.8 5/.2 *.4' },
@@ -49,12 +49,12 @@ export const ROOM_FAMILIES = Object.freeze({
     floor: ['planks', 'woodDark', 'rbr 12.4 1.4/.5 *.65, red 14 .2/.2 *.2, org 9 .2/.2 *.15'], ceiling: ['shutters', 'woodDark', 'snd 15 .8/.2 *.41, pch 14.5 1.2/.2 *.37, org 10.4 1/.8 *.22'],
   },
   37: {
-    upper: ['granite', 'stoneBlue', 'lav 11.6 1.3/.3 *.62, gry 12.7 1.4/.2 *.38, ~blu 11.7 3.5/1.3 *.052, ~tea 12.1 3.6/1.2 *.042'], runes: 'stone', first: 'none', second: 'lion', window: 'lattice',
-    floor: ['tiles', 'stoneDark', 'org 10 5/.6 *.53, grs 14.5 .2/.6 *.3, gry 15 .9/.2 *.17, ~tea 14.5 .6/.2 *.096'], ceiling: ['tiles', 'stoneDark', 'org 10 5/.6 *.53, grs 14.5 .2/.6 *.3, gry 15 .9/.2 *.17, ~tea 14.5 .6/.2 *.096'],
+    upper: ['granite', 'stoneBlue', 'lav 11.6 1.3/.3 *.62, gry 12.7 1.4/.2 *.38, blu 11.7 3.5/1.3 *.052, tea 12.1 3.6/1.2 *.042'], runes: 'stone', first: 'none', second: 'lion', window: 'lattice',
+    floor: ['tiles', 'stoneDark', 'org 10 5/.6 *.53, grs 14.5 .2/.6 *.3, gry 15 .9/.2 *.17, tea 14.5 .6/.2 *.096'], ceiling: ['tiles', 'stoneDark', 'org 10 5/.6 *.53, grs 14.5 .2/.6 *.3, gry 15 .9/.2 *.17, tea 14.5 .6/.2 *.096'],
   },
   137: {
     upper: ['granite', 'stoneDark', 'gry 13.6 3.7/.2 *.43, tea 13.8 .2/.5 *.33, lav 14.5 2.4/.2 *.24'], runes: 'stone', second: 'man', window: 'lattice',
-    floor: ['checker', 'marbleGold', 'pch 11.6 3.7/.2, ~org 3 1.2/1.2 *.07', 'marbleBlack', 'gry 15 3/.2 *.7, lav 14.3 1.7/.3 *.3'], ceiling: ['marble', 'marbleGreen', 'sag 9.8 1.3/.9 *.61, grs 12.4 .3/.4 *.39'],
+    floor: ['checker', 'marbleGold', 'pch 11.6 3.7/.2, org 3 1.2/1.2 *.07', 'marbleBlack', 'gry 15 3/.2 *.7, lav 14.3 1.7/.3 *.3'], ceiling: ['marble', 'marbleGreen', 'sag 9.8 1.3/.9 *.61, grs 12.4 .3/.4 *.39'],
   },
   337: {
     upper: ['granite', 'stoneDark', 'gry 11.8 1.4/.3 *.42, lav 12.6 5/.2 *.28, pch 11.5 .6/2.9 *.17, org 8.4 5/3.3 *.13'], runes: 'stone', frame: 'stone', first: 'shelves', second: 'lion', window: 'lattice',
@@ -74,32 +74,32 @@ export const ROOM_FAMILIES = Object.freeze({
     floor: ['blocks', 'stoneDark', 'blu 14.1 .6/.6 *.54, org 11 5/.6 *.31, tea 13.6 .4/1 *.16'], ceiling: ['panel', 'wood', 'rbr 10.5 .3/1 *.38, pch 14.6 3/.2 *.33, red 13.5 .4/.3 *.16, snd 14.5 .2/.4 *.13'],
   },
   340: {
-    upper: ['bricks', 'brickDark', 'red 12.9 3.2/.4'], lower: ['vplanks', 'wood', 'pch 8.4 .7/1.2, ~rbr 7.3 .1/1.9 *.081, ~org 6.4 .6/.2 *.05'], split: 80, window: 'lattice',
+    upper: ['bricks', 'brickDark', 'red 12.9 3.2/.4'], lower: ['vplanks', 'wood', 'pch 8.4 .7/1.2, rbr 7.3 .1/1.9 *.081, org 6.4 .6/.2 *.05'], split: 80, window: 'lattice',
     floor: ['blocks', 'brickDark', 'red 13.6 .8/.4 *.71, org 11.5 5/.3 *.29'], ceiling: ['panel', 'wood', 'pch 13.7 2.7/.2 *.83, snd 14 .5/.5 *.17'],
   },
   440: {
     upper: ['plaster', 'marbleTeal', 'tea 8.3 .7/.7 *.89, blu 12.6 2.8/.2 *.11'], top: 'clothBlue', window: 'lattice',
-    floor: ['insets', 'stoneDark', 'org 11 5/.4 *.75, gry 14.6 1.3/.2 *.25, ~grs 13.5 .2/.2 *.088', 'glassBlue', 'blu 1.9 .6/.5 *.55, tea 1.6 .3/.8 *.45'], ceiling: ['plaster', 'clothBlue', 'blu 8.3 .5/1.4'],
+    floor: ['insets', 'stoneDark', 'org 11 5/.4 *.75, gry 14.6 1.3/.2 *.25, grs 13.5 .2/.2 *.088', 'glassBlue', 'blu 1.9 .6/.5 *.55, tea 1.6 .3/.8 *.45'], ceiling: ['plaster', 'clothBlue', 'blu 8.3 .5/1.4'],
   },
   44: {
     upper: ['plaster', 'sandstone', 'snd 2.3 .2/.8 *.68, pch 2.5 .5/.3 *.32'], top: 'stoneGreen', window: 'arch',
-    floor: ['tiles', 'marbleTeal', 'tea 9.4 1.4/1.7, ~blu 13.9 2.8/.4 *.044'], ceiling: ['plaster', 'sandstone', 'snd 4.3 .8/.5 *.62, pch 3.3 .6/.6 *.2, org 10 1/2 *.12, red 13 .5/.5 *.06'],
+    floor: ['tiles', 'marbleTeal', 'tea 9.4 1.4/1.7, blu 13.9 2.8/.4 *.044'], ceiling: ['plaster', 'sandstone', 'snd 4.3 .8/.5 *.62, pch 3.3 .6/.6 *.2, org 10 1/2 *.12, red 13 .5/.5 *.06'],
   },
-  144: { upper: ['plaster', 'adobe', 'snd 5.5 .9/2'], top: 'gold', foot: 'gold', window: 'grid', floor: ['octagons', 'stone', 'gry 6.5 1.2/.7 *.84, sag 2.4 .2/.9 *.16, ~mau 4.7 1.1/2.9 *.042'], ceiling: ['plaster', 'adobe', 'snd 8.1 .7/1.7'] },
+  144: { upper: ['plaster', 'adobe', 'snd 5.5 .9/2'], top: 'gold', foot: 'gold', window: 'grid', floor: ['octagons', 'stone', 'gry 6.5 1.2/.7 *.84, sag 2.4 .2/.9 *.16, mau 4.7 1.1/2.9 *.042'], ceiling: ['plaster', 'adobe', 'snd 8.1 .7/1.7'] },
   344: {
     upper: ['plaster', 'plasterWhite', 'gry 3.1 1.1/.8 *.8, lav 2.5 .2/1.2 *.2'], lower: ['vplanks', 'wood', 'snd 9.7 .9/1.1 *.83, pch 6.6 .3/.8 *.17'], split: 80, cracked: true, window: 'lattice',
     floor: ['planks', 'wood', 'snd 9.5 .9/1'], ceiling: ['shutters', 'woodDark', 'snd 13.3 2.1/1.2 *.81, pch 13.8 1.8/.2 *.19'],
   },
   444: {
     upper: ['panelled', 'wood', 'snd 6.3 .2/1.7'], lower: ['vplanks', 'woodDark', 'snd 11.9 1.5/.3'], split: 92, window: 'lattice',
-    floor: ['ring', 'stone', 'gry 12.5 3.2/.3 *.85, snd 12.8 .4/.8 *.15, ~mau 10.2 4.1/1.9 *.097, ~lav 3.5 1.4/3 *.058'], ceiling: ['planks', 'wood', 'snd 10.7 2.6/.4'],
+    floor: ['ring', 'stone', 'gry 12.5 3.2/.3 *.85, snd 12.8 .4/.8 *.15, mau 10.2 4.1/1.9 *.097, lav 3.5 1.4/3 *.058'], ceiling: ['planks', 'wood', 'snd 10.7 2.6/.4'],
   },
   60: {
     upper: ['plaster', 'adobe', 'org 5.5 1/.6 *.72, pch 7.6 1.9/5 *.28'], lower: ['vplanks', 'woodDark', 'snd 15 1.5/.2 *.46, pch 14.5 1.4/.2 *.4, rbr 9.6 .3/.8 *.14'], split: 100, posts: 'wood', window: 'lattice', pane: [6, 6, 58, 88],
     floor: ['blocks', 'stoneDark', 'org 9.5 1/1.2 *.87, lav 14.1 .4/.2 *.13'], ceiling: ['panel', 'wood', 'snd 10.4 2.4/1.3 *.8, pch 10.4 .2/2.6 *.2'],
   },
   160: {
-    upper: ['plaster', 'adobe', 'pch 11.9 1.1/.5, ~rbr 11.5 .6/1.4 *.071'], pillars: 'stone', window: 'grid', pane: [14, 10, 50, 78], tones: { stone: 'gry 10.1 3.2/2.6' },
+    upper: ['plaster', 'adobe', 'pch 11.9 1.1/.5, rbr 11.5 .6/1.4 *.071'], pillars: 'stone', window: 'grid', pane: [14, 10, 50, 78], tones: { stone: 'gry 10.1 3.2/2.6' },
     floor: ['blocks', 'stoneDark', 'org 10.8 2/.2 *.74, gry 14.3 .9/.7 *.26'], ceiling: ['panel', 'wood', 'snd 11.8 4.1/5 *.67, pch 14.5 1.2/.3 *.33'],
   },
   360: {
@@ -112,7 +112,7 @@ export const ROOM_FAMILIES = Object.freeze({
   },
   63: {
     upper: ['marble', 'marbleTeal', 'tea 11.6 1.9/1.4 *.81, gry 7.5 5/5 *.19'], window: 'gothic',
-    floor: ['diamond', 'gold', 'ylw 13.7 1.4/.2 *.82, snd 10.1 1.5/1.4 *.13, ylw 3 .6/.6 *.05'], ceiling: ['blocks', 'stoneDark', 'lav 12 1.1/.6 *.8, blu 14.3 .4/.3 *.2'],
+    floor: ['diamond', 'gold', 'ylw 13.7 1.4/.2 *.82, snd 10.1 1.5/1.4 *.13, ylw 3 .6/.6 *.05'], ceiling: ['granite', 'stoneDark', 'lav 12 1.1/.6 *.8, blu 14.3 .4/.3 *.2, gry 11.9 4/1.2 *.095'],
   },
   163: {
     upper: ['granite', 'stoneDark', 'gry 10.9 1.1/.9 *.58, lav 8.3 .2/2.8 *.42'], frame: 'stone', first: 'statue', window: 'tall',
@@ -120,7 +120,7 @@ export const ROOM_FAMILIES = Object.freeze({
   },
   363: {
     upper: ['marble', 'marbleTeal', 'tea 11.6 1.9/1.4 *.81, gry 7.5 5/5 *.19'], window: 'gothic',
-    floor: ['diamond', 'gold', 'ylw 13.7 1.4/.2 *.82, snd 10.1 1.5/1.4 *.13, ylw 3 .6/.6 *.05'], ceiling: ['blocks', 'stoneDark', 'lav 12 1.1/.6 *.8, blu 14.3 .4/.3 *.2'],
+    floor: ['diamond', 'gold', 'ylw 13.7 1.4/.2 *.82, snd 10.1 1.5/1.4 *.13, ylw 3 .6/.6 *.05'], ceiling: ['granite', 'stoneDark', 'lav 12 1.1/.6 *.8, blu 14.3 .4/.3 *.2, gry 11.9 4/1.2 *.095'],
   },
   463: {
     upper: ['marble', 'marblePink', 'mau 2.2 .9/1.1 *.62, gry 2.9 1.1/2 *.38'], lower: ['vplanks', 'wood', 'snd 10.3 1.2/.9 *.82, pch 13.5 .7/.8 *.18'], split: 104, posts: 'wood', second: 'emblem', window: 'gothic', pane: [18, 16, 46, 60],
@@ -135,7 +135,7 @@ export const ROOM_FAMILIES = Object.freeze({
     floor: ['planks', 'woodDark', 'pch 14.5 2.9/.2 *.41, rbr 10.9 .5/.2 *.3, snd 14.7 .3/1.1 *.16, red 13 .2/.2 *.12'], ceiling: ['shutters', 'woodDark', 'snd 15 .8/.2 *.41, pch 14.5 1.2/.2 *.37, org 10.4 1/.8 *.22'],
   },
   366: {
-    upper: ['planks', 'wood', 'pch 8.2 .6/1.4, ~rbr 7.5 .2/2.6 *.083, ~org 6.5 .2/.2 *.051'], lower: ['planks', 'woodPale', 'snd 8.2 1.6/1 *.88, pch 9 1.1/.8 *.12'], split: 80, window: 'lattice',
+    upper: ['planks', 'wood', 'pch 8.2 .6/1.4, rbr 7.5 .2/2.6 *.083, org 6.5 .2/.2 *.051'], lower: ['planks', 'woodPale', 'snd 8.2 1.6/1 *.88, pch 9 1.1/.8 *.12'], split: 80, window: 'lattice',
     floor: ['blocks', 'stoneDark', 'pch 13.5 .2/.3 *.65, snd 12.8 .2/.3 *.19, org 10.6 1.1/.2 *.16'], ceiling: ['planks', 'woodPale', 'snd 8.2 1.6/1 *.84, pch 11.4 1.9/.2 *.16'],
   },
   466: {
@@ -148,22 +148,22 @@ export const ROOM_FAMILIES = Object.freeze({
  *  'level' or slanting), a veined marble - and its shade rule. */
 const MARBLE_FLOORS = {
   41: [
-    ['granite', 'gry 15 .9/.2 *.69, tea 14.9 .4/.2 *.17, org 8.4 .3/.2 *.13, ~pch 15 .8/0 *.077, ~mau 12.9 1.6/0 *.034'],
-    ['granite', 'lav 11.6 1.2/.3 *.65, gry 12.5 1.1/.3 *.35, ~blu 11.7 3.5/.5 *.095, ~tea 7.6 1.4/2.6 *.024'],
-    ['level', 'gry 1.3 .6/1.3 *.86, sag 0 .2/.4 *.14, ~mau .3 .1/.7 *.057'],
-    ['streaked', 'mau 6.1 1.1/.9 *.6, snd 8.6 1.2/1.5 *.4, ~pch 8.1 2.1/2.3 *.098'],
+    ['granite', 'gry 15 .9/.2 *.69, tea 14.9 .4/.2 *.17, org 8.4 .3/.2 *.13, pch 15 .8/0 *.077, mau 12.9 1.6/0 *.034'],
+    ['granite', 'lav 11.6 1.2/.3 *.65, gry 12.5 1.1/.3 *.35, blu 11.7 3.5/.5 *.095, tea 7.6 1.4/2.6 *.024'],
+    ['level', 'gry 1.3 .6/1.3 *.86, sag 0 .2/.4 *.14, mau .3 .1/.7 *.057'],
+    ['streaked', 'mau 6.1 1.1/.9 *.6, snd 8.6 1.2/1.5 *.4, pch 8.1 2.1/2.3 *.098'],
   ],
   141: [
-    ['streaked', 'gry 8.5 .8/2.1 *.64, snd 9.2 1.1/3.3 *.21, mau 7.7 1.6/3.6 *.15, ~pch 14 1.6/.4 *.067'],
-    ['granite', 'gry 1.1 .5/1.3 *.89, lav .6 .5/.5 *.11, ~sag 0 .2/.2 *.095'],
+    ['streaked', 'gry 8.5 .8/2.1 *.64, snd 9.2 1.1/3.3 *.21, mau 7.7 1.6/3.6 *.15, pch 14 1.6/.4 *.067'],
+    ['granite', 'gry 1.1 .5/1.3 *.89, lav .6 .5/.5 *.11, sag 0 .2/.2 *.095'],
     ['granite', 'gry 10.5 2.9/.7 *.55, snd 9.1 .7/2 *.26, mau 8.6 2.8/.6 *.19'],
-    ['granite', 'mau 5.6 1.8/2.6 *.53, gry 6.3 1.8/2.4 *.3, snd 11 2.2/.9 *.17, ~pch 12.1 4.4/1.2 *.043'],
+    ['granite', 'mau 5.6 1.8/2.6 *.53, gry 6.3 1.8/2.4 *.3, snd 11 2.2/.9 *.17, pch 12.1 4.4/1.2 *.043'],
   ],
   341: [
-    ['streaked', 'gry 7.6 1/1.3, ~sag 4.8 1.1/1.3 *.067'],
-    ['veined', 'gry 3.2 1.2/.8, ~lav 2.9 .8/2 *.061'],
-    ['streaked', 'gry 9 1.9/1.3 *.88, mau 6.9 1.7/1.8 *.12, ~snd 10.1 2.4/2 *.065'],
-    ['granite', 'grs 14.7 .3/.3 *.47, org 8.3 2.1/.4 *.35, gry 15 .6/.2 *.18, ~tea 14.5 .6/.2 *.086, ~pch 15 .2/0 *.085, ~sag 10.2 2.5/1.5 *.039'],
+    ['streaked', 'gry 7.6 1/1.3, sag 4.8 1.1/1.3 *.067'],
+    ['veined', 'gry 3.2 1.2/.8, lav 2.9 .8/2 *.061'],
+    ['streaked', 'gry 9 1.9/1.3 *.88, mau 6.9 1.7/1.8 *.12, snd 10.1 2.4/2 *.065'],
+    ['granite', 'grs 14.7 .3/.3 *.47, org 8.3 2.1/.4 *.35, gry 15 .6/.2 *.18, tea 14.5 .6/.2 *.086, pch 15 .2/0 *.085, sag 10.2 2.5/1.5 *.039'],
   ],
 };
 MARBLE_FLOORS[441] = MARBLE_FLOORS[341];
@@ -282,7 +282,7 @@ export function paintSurfaceKind(surf, mats, kind, matName, seed, box, otherName
       plaster(surf, { mat, seed, base: 0.55, amp: 0.16, rough: 0.6, patches: 0.1, pits: 0.15, bump: 0.6, fine: 0.05 }, box);
       break;
     case 'granite':
-      mottle(surf, { mat, base: 0.5, amp: 0.1, bump: 0.3, cells: 8, fine: 0.08, texel: 0.1, seed }, box);
+      mottle(surf, { mat, base: 0.5, amp: 0.14, bump: 0.3, cells: 8, fine: 0.08, texel: 0.22, seed }, box);
       break;
     case 'marble':
       marble(surf, { mat, veins: 0.18, seed, base: 0.55, amp: 0.12, sharp: 20 }, box);
