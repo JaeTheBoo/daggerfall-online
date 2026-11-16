@@ -11,6 +11,7 @@ import { foeFrameDt } from '../../src/characters/enemy/enemyMotor.js';
 import { sendUses, seatLeft, USES_SEND_MS } from './seatEvents.js';
 import { mentorSeats } from './seatKin.js';
 import { relocked } from './seatPicks.js';
+import { tellError } from './measure.js';
 
 export const EMPTY_KEEP_MS = 60_000;
 /** The close code an older seat gets when its account joins the room again. */
@@ -161,7 +162,7 @@ export class RoomTable {
    * keep is handed to (a worker's main thread), how long an empty room stands, the keeps this table holds, and the
    * relay's asker of the seats' parties (seatKin.js).
    */
-  constructor({ placeOf = () => null, log = console.log, onGrant = null, onEvent = null, onKeep = null, emptyKeepMs = EMPTY_KEEP_MS, kept = new KeptRooms(), kin = null, memory = /** @type {import('./roomMemory.js').RoomMemory | null} */ (null) } = {}) {
+  constructor({ placeOf = () => null, log = console.log, onGrant = null, onEvent = null, onKeep = null, emptyKeepMs = EMPTY_KEEP_MS, kept = new KeptRooms(), kin = null, memory = /** @type {import('./roomMemory.js').RoomMemory | null} */ (null), meter = /** @type {{ timed: (room: Room, nowMs: number) => void } | null} */ (null) } = {}) {
     /** @type {Map<string, Room>} */
     this.rooms = new Map();
     this.placeOf = placeOf;
@@ -181,6 +182,8 @@ export class RoomTable {
     this.carries = new Map();
     /** What the table's rooms keep on disk (roomMemory.js), or null where nothing is kept past the process. */
     this.memory = memory;
+    /** What times each room's step for the staff's measure (roomMeter.js), or null: then no step reads a clock. */
+    this.meter = meter;
   }
 
   /** A keep from elsewhere (the main thread's, for a room this worker builds): held unless the room stands. */
@@ -232,6 +235,7 @@ export class RoomTable {
       // A drop reads the room's foes to keep them, so a throw there is the room's own, as one in its step is.
       try {
         if (room.emptySince !== null && nowMs - room.emptySince >= this.emptyKeepMs) this.drop(key, room);
+        else if (this.meter) this.meter.timed(room, nowMs);
         else room.step(nowMs);
         // a step that went through ends a run of throws
         const fault = this.faults.get(key);
@@ -251,6 +255,7 @@ export class RoomTable {
     if (this.rooms.has(key)) this.faults.set(key, fault);
     fault.n++;
     fault.run = (fault.run ?? 0) + 1;
+    tellError('room-step', e, key);
     const room = this.rooms.get(key);
     if (room && fault.run >= ROOM_THROWS_MAX) return this._fail(key, room, e, nowMs);
     if (nowMs - fault.at < ROOM_FAULT_LOG_MS) return;

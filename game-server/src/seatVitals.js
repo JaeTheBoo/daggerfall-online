@@ -39,6 +39,7 @@ import { ARTIFACTS, hasArtifactSubtype, isWearingArtifact } from '../../src/syst
 import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantments.js';
 import { placeGift } from './placeUses.js';
 import { notePast, takeGifts } from './judgedGifts.js';
+import { tell, measureOn } from './measure.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -96,6 +97,18 @@ export function fellWord(L, count, nowMs, why) {
   const took = blows.reduce((/** @type {number} */ n, /** @type {any} */ b) => n + b.d, 0);
   const last = blows.at(-1);
   return `${head}; ${blows.length} ${blows.length === 1 ? 'blow' : 'blows'} in ${VIT_FELL_LOOK_MS / 1000} s took ${Math.round(took)}; the last a ${last.kind} for ${Math.round(last.d)}`;
+}
+/**
+ * A death told to the staff's measure: what the count held, and the last blow on it. One the server's count called
+ * is told as a `vitals` event too.
+ * @param {any} L @param {number} count @param {number} nowMs @param {string} why @param {boolean} told
+ */
+function fellTold(L, count, nowMs, why, told) {
+  if (!measureOn()) return;
+  const last = L.blows.filter((/** @type {any} */ b) => nowMs - b.at <= VIT_FELL_LOOK_MS).at(-1);
+  const d = { hp: count, max: L.max, why, ...(last ? { foe: last.kind, dmg: last.d } : {}) };
+  tell('death', told ? 'page' : 'server', L.seat, d);
+  if (!told) tell('vitals', 'death', L.seat, d);
 }
 /** How long the fatigue a replayed step owes waits for the page's own fall to pay it, and a fall waits for a due. */
 export const VIT_DUE_MS = 10_000;
@@ -465,6 +478,8 @@ export class RoomVitals {
     }
     // Each death is said, the page's own word of one too: what the count held, and the blows that came before.
     this.room.log(`vitals: ${name} in ${this.room.key} ${fellWord(L, told ? (L.was ?? L.hp) : L.hp, nowMs, why)}`);
+    // the staff's measure: every death, and apart the ones the server's count called (measure.js)
+    fellTold(L, told ? (L.was ?? L.hp) : L.hp, nowMs, why, told);
     L.dead = true;
     L.hp = 0;
     L.deaths++;
@@ -532,6 +547,7 @@ export class RoomVitals {
     if (L.unrisenAt == null) {
       L.unrisenAt = nowMs;
       L.unheard++;
+      if (this.refuseRise) tell('vitals', 'rise-refused', seat, { hp: L.hp, max: L.max });
       const at = L.fellAt ? L.fellAt.map((v) => Math.round(v)).join(',') : 'a place unknown';
       if (this.refuseRise && L.unheard === 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} said it rose where it fell, at ${at}, with no Resurrect heard: refused`);
     }
@@ -556,6 +572,7 @@ export class RoomVitals {
 
   /** A rise refused is a fresh death: counted, and its home takes the death's toll again. */
   _diedAgain(L, seat) {
+    tell('death', 'rise-refused', seat, { max: L.max });
     L.deaths++;
     tellDeath(seat);
   }
@@ -730,6 +747,7 @@ export class RoomVitals {
     L.owed = 0;
     L.cut += c;
     L.cuts++;
+    tell('vitals', 'cut', seat, { cut: c, hp: L.hp, max: L.max });
     const w = this._word(L, -c);
     seat.send?.({ t: 'vit', w, c });
   }
@@ -821,6 +839,7 @@ export class RoomVitals {
     if (this.lacking && L.potionSheet && L.potionSheet !== seat.sheet) L.potions += Math.max(0, potionsOf(seat.sheet) - potionsOf(L.potionSheet));
     L.potionSheet = seat.sheet;
     if (++L.drunk > L.potions) {
+      tell('cheat', 'use-potion', seat, { held: L.potions, drunk: L.drunk });
       if (!L.potionPast) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} drank past the ${L.potions} potions its record holds`);
       L.potionPast = true;
       // a drink of none it holds spends none of those it gains
@@ -892,6 +911,7 @@ export class RoomVitals {
     const gift = seat.sheetFrom === 'record' ? placeGift(this.room.level, seat.sheet, code) : null;
     if (!gift) {
       L.placePast = (L.placePast ?? 0) + 1;
+      tell('cheat', 'use-service', seat, { code });
       if (L.placePast === 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} used a service its room or its record does not give`);
       return;
     }
@@ -906,6 +926,7 @@ export class RoomVitals {
   /** A use of an item the record does not hold: logged once. */
   _usedUnheld(L, seat, ti) {
     L.usedPast = (L.usedPast ?? 0) + 1;
+    tell('cheat', 'use-item', seat, { ti });
     if (L.usedPast === 1) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} used an item of template ${ti} its record does not hold`);
   }
 
@@ -1280,6 +1301,7 @@ export class RoomVitals {
     P.owed = 0;
     P.cut = (P.cut ?? 0) + c;
     P.cuts = (P.cuts ?? 0) + 1;
+    tell('vitals', which === 'm' ? 'magicka-cut' : 'fatigue-cut', seat, { cut: c, left: P.v, max: P.max });
     const w = this._word(L, 0);
     P.log ??= [];
     P.log.push(w, c);

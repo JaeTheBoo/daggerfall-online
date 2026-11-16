@@ -10,6 +10,7 @@ import { resetMeleeTimer } from '../../src/characters/enemy/enemyAttack.js';
 import { revenantDown } from './ledRevenant.js';
 import { unveil } from './seatConceal.js';
 import { noteLedHeight, toldUnderRefuse } from './ledTold.js';
+import { tell } from './measure.js';
 
 /** How far from its asker's body a led foe may be stood, in metres: a camp at the edge of sight. */
 export const LED_STAND_M = 250;
@@ -95,6 +96,7 @@ export function ledDeclared(room, f, seat, s, hit, nowMs) {
   const own = hit.wy == null;
   const refused = own && declared === 'refuse';
   room.log?.(`declared: ${seat.name ?? '?'} in ${room.key} told ${hit.dmg} on led foe ${f.i} as ${own ? `its own ${hit.kind}` : `${hit.kind} (${hit.wy})`}: ${refused ? 'refused' : 'stands'}`);
+  if (refused) tell('cheat', 'blow-number', seat, { told: hit.dmg });
   if (refused) return room._refuse(s);
   s.declared = (s.declared ?? 0) + hit.dmg;
   s.landed++;

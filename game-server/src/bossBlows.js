@@ -54,6 +54,7 @@ import { poolBookOf } from './poolCount.js';
 import { potionKindsOf } from '../../src/combat/pvpPotions.js';
 import { PVP_VITALS, VITAL_WHOLE } from '../../src/net/wild/pvpVitals.js';
 import { bodyFollowUps } from './seatPowers.js';
+import { tell } from './measure.js';
 
 /** Swings a character may bank against its weapon's floor, one in each hand, as a seat's (foes.js SWING_BANK). */
 const SWING_BANK = 2;
@@ -613,6 +614,7 @@ export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.ra
           c.at = Date.now();
           vitals?.write(b.s, b.ci, c);
         }
+        if (r.why && !r.stale) tell('cheat', 'boss-blow', { account: b.s, ci: b.ci }, { why: r.why });
         if (r.why && !held.told.has(r.why)) {
           held.told.add(r.why);
           log(`boss: ${b.ci} in ${ask.f}: ${r.why}, rolled as nothing`);

@@ -340,6 +340,48 @@ with no workers says `rooms feel:`. Each value is p50 and p99 over the 10 s:
 A value is the top of its bucket (`FEEL_EDGES`), and never more than the largest sample. A worker with no seat
 says no line. The page's side is `?perf=combat` (`Server-Combat.md`, Measuring the feel).
 
+**The staff's measure.** `STAFF_METRICS` is `off` unless it is `on` (`src/net/metricsLaw.js`). Under `on` the game
+server counts what it does in memory and posts a signed batch a minute to the account service, for the staff's page.
+It signs with `GS_GRANT_KEY` for the grant feed's audience (`src/net/gsMetricsLaw.js`); with no key it counts and
+sends nothing, and says so. The batch goes to `GS_METRICS_URL`, or with none to `/v1/gs/metrics` on
+`GS_ACCOUNT_URL`. The start line says `staff measure on` or `off`. Off, no room's step reads a clock, nothing is
+tallied and nothing is sent.
+
+Each thread keeps a tally (`game-server/src/measure.js`). A place that refuses, cuts or calls something adds to a
+counter and tells one event: its kind, a short why, the character, the account, the room and a few numbers. Events
+alike in kind, why, character and room join into one with a count. One account tells at most 12 between two takes,
+so one seat's flood fills no minute. The rooms' table reads the clock before and after each room's step
+(`roomMeter.js`). A worker hands its tally and its rooms' times to the main thread with its 10 s report, in the same
+message. A server with no workers hands them on the same way.
+
+At each minute's turn the main thread reads its own load and builds the batches (`measureKeep.js`): the counters, up
+to 32 rooms, and the events, 64 a batch. Half the rooms are those whose steps took the most time, the rest those
+with the most seats. A room's row is its key, its pixel on the world's map (`roomPixel.js`), its seats, its living
+foes, the time its steps took in the minute, the longest step and the ticks. A room with a step past 50 ms is told
+as a `slow` event, with the ticks past it as its count.
+
+The batches go one after another, off the tick (`metricsFeed.js`). One the service refuses with a 4xx is dropped and
+counted. One the service is not reached for is tried once more after 5 s, then dropped. At most 24 wait; past that
+the oldest goes. A stop sends the open minute and waits 2 s.
+
+The counters, a number a key a minute:
+
+- Gauges: `seats`, `rooms`, `main.busy` (the main thread's busy share, in hundredths), `main.loop99` (ms),
+  `tick.p50`, `tick.p99` and `tick.late99` (ms, the worst worker's report of the minute), `mem.rss` (MB).
+- `loot.takes`, `loot.pieces`, `loot.gold`: what the rooms' loot granted.
+- `vitals.cut`, `vitals.magicka-cut`, `vitals.fatigue-cut`, `vitals.rise-refused`, `vitals.death` (a death the
+  server's count called), and `deaths`, every death.
+- `move.<why>`: a flag of the movement judge by its own name (`act`, `unfixed`, `wall`, `ahead`, `up`, `free`,
+  `jump`, `placed`, `turn`, `outside`), a cell's body held to its pace (`speed`), and a fix sent (`put-back`).
+- `cheat.loot-<why>` (a claim refused, by loot.js `LOOT_REFUSALS`), `cheat.blow-number`, `cheat.use-potion`,
+  `cheat.use-service`, `cheat.use-item`, `cheat.page-build`, `cheat.pass`, `cheat.boss-blow`.
+- `acts.ok`, `acts.refused`, `acts.failed`: the judge's verdicts.
+- `events.slow`, `events.error`, `events.dropped`.
+
+The events are of kind `vitals`, `move`, `cheat`, `death`, `slow` and `error`. A loot claim refused for `rate`,
+`stale`, `skew` or `unread` is counted and tells no event, since an honest page meets those. An `error` is a fault a
+thread caught at its top, by the fault's kind, with its message cut to 200 characters.
+
 On the dedicated box a seat costs a worker about 0.1 ms a tick. One worker holds about 250 seats with room to spare
 and falls behind past 400. With 2,000 bots, 16 workers tick within 27 ms at p99 and 32 within 14 ms. The main
 thread takes about 11 µs a frame, so it holds about 4,500 seats. The VPS's cores are about three times slower:

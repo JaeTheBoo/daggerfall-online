@@ -4,6 +4,7 @@
 // swing (`ally`), so a number for any of those is refused, as is a round, another foe's or the seat's other blow.
 // Two stand: a fall, as the fall the server saw, and a quest's kill of its own quest's foe.
 import { FALL_DAMAGE_THRESHOLD, FALL_HP_PER_METRE } from '../../src/player/motor.js';
+import { tell } from './measure.js';
 
 /** How long a held foe's reported feet are kept for its falls, in milliseconds: the longest fall, and the reports' lag. */
 export const FALL_SEEN_MS = 4000;
@@ -57,6 +58,7 @@ export function toldUnderRefuse(room, f, seat, s, hit, nowMs) {
   const backed = toldBacked(f, seat, hit, nowMs);
   const said = hit.wy == null ? `its own ${hit.kind}` : `${hit.kind} (${hit.wy})`;
   room.log?.(`declared: ${seat.name ?? '?'} in ${room.key} told ${hit.dmg} on led foe ${f.i} as ${said}: ${backed ? `stands as ${backed.as}` : 'refused'}`);
+  if (!backed) tell('cheat', 'blow-number', seat, { told: hit.dmg });
   if (!backed) return room._refuse(s);
   s.declared = (s.declared ?? 0) + backed.dmg;
   s.landed++;

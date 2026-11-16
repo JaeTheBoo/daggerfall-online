@@ -15,6 +15,7 @@ import { readCarries, writeCarries } from './carryMemory.js';
 import { journeyed } from './journeyCarry.js';
 import { giftWaits, giftKnown } from './giftCarry.js';
 import { bossCarried } from './bossCarry.js';
+import { tellError } from './measure.js';
 
 /**
  * The kinds of a main-to-worker entry: a seat's join, one of its frames, its leave, its measured round trip, its
@@ -79,11 +80,12 @@ export const defaultWorkers = (threads = availableParallelism()) => Math.max(1, 
  * line every `reportMs`. A dungeon a worker drops is kept here (roomKeep.js), since a worker that dies forgets it, and
  * handed to the worker that next builds the room, with its first join. With `onGrant` each worker sends its rooms'
  * grants back with its frames, and this thread hands each to it; with `onEvent`, its seats' events (seatEvents.js).
+ * With `onMeasure` it is handed what each worker measured, with the worker's index (roomMeter.js threadReport).
  * With `onEvent` this thread also keeps each realm character's carries, so a seat on any worker goes on where its last
  * seat left off: a join waits until the worker of its character's last seat hands them back, at most `carryWaitMs`.
  * `start` makes a worker of its data.
  */
-export function createRoomPool({ count, setup = {}, log = console.log, reportMs = REPORT_MS, onGrant = null, onEvent = null, carryWaitMs = CARRY_WAIT_MS, drainMs = DRAIN_WAIT_MS, start = (/** @type {any} */ workerData) => new Worker(WORKER, { workerData }) }) {
+export function createRoomPool({ count, setup = {}, log = console.log, reportMs = REPORT_MS, onGrant = null, onEvent = null, onMeasure = null, carryWaitMs = CARRY_WAIT_MS, drainMs = DRAIN_WAIT_MS, start = (/** @type {any} */ workerData) => new Worker(WORKER, { workerData }) }) {
   // the rooms' memory (roomMemory.js): the last run's files read once, each room handed to the worker its key hashes to
   const memory = setup.memory ? { dir: setup.memory, gen: prepareRoomMemory(setup.memory, { count, slotOf: (key) => workerOf(key, count), log }) } : null;
   const slots = Array.from({ length: count }, (_, index) => ({ index, worker: null, queue: [], seats: new Set(), bornAt: 0, wait: 0, timer: null, handed: new Set(), carried: new Map() }));
@@ -191,7 +193,7 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     if (!c.out.size) handOn(key, c);
   };
 
-  const answer = ({ q, logs, keeps, grants, evs, carries: given, drained }, slot) => {
+  const answer = ({ q, logs, keeps, grants, evs, carries: given, drained, met }, slot) => {
     for (const [key, room] of keeps ?? []) {
       kept.put(key, room);
       slot.handed.delete(key);
@@ -209,6 +211,8 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
     for (const line of logs) log(line);
     if (grants && onGrant) for (const grant of grants) onGrant(grant);
     if (evs && onEvent) for (const ev of evs) onEvent(ev);
+    // what the worker measured since its last report, for the staff's measure (measureKeep.js)
+    if (met && onMeasure) onMeasure(met, slot.index);
     if (drained) slot.onDrained?.();
   };
 
@@ -254,12 +258,16 @@ export function createRoomPool({ count, setup = {}, log = console.log, reportMs 
       slot.heard = true;
       answer(m, slot);
     });
-    worker.on('error', (e) => log(`worker ${slot.index}: ${e?.stack ?? e}`));
+    worker.on('error', (e) => {
+      tellError('worker', e);
+      log(`worker ${slot.index}: ${e?.stack ?? e}`);
+    });
     worker.on('exit', (code) => {
       if (slot.worker !== worker) return;
       slot.worker = null;
       lost(slot);
       if (closing) return;
+      tellError('worker-exit', `worker ${slot.index} exited with ${code}`);
       const steady = performance.now() - slot.bornAt >= RESPAWN_STEADY_MS;
       slot.wait = steady ? 0 : Math.min(RESPAWN_MAX_MS, slot.wait ? slot.wait * 2 : RESPAWN_MS);
       log(`worker ${slot.index}: exited with ${code}, its seats closed; starting again in ${slot.wait} ms`);

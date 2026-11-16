@@ -47,6 +47,7 @@ import { isRealRound } from './shots.js';
 import { castsOnUse } from './itemSpells.js';
 import { CHEST_M, bodySees, marksAcross } from './sight.js';
 import { LED_NUMBERS } from '../../src/systems/ledDoor.js';
+import { count, tell as tellStaff, tellError, tookLoot } from './measure.js';
 
 /** How far past the activation distance a claim may stand: the shadow trails the client by an input batch or two. */
 export const LOOT_REACH_SLACK_M = 1.5;
@@ -76,6 +77,8 @@ export const LOOT_LEDGER_KEPT = ROOM_ANSWERS_KEPT * 4;
 export const LOOT_LEDGER_SEATS = 32;
 /** Why a claim was refused, as the leave line counts them. */
 export const LOOT_REFUSALS = Object.freeze(['unborn', 'rate', 'stale', 'skew', 'dead', 'placed', 'far', 'wall', 'put', 'bonus', 'unread']);
+/** The refusals an honest page meets in the ordinary way: the staff's measure counts them and tells no event of one. */
+const LOOT_ROUTINE = Object.freeze(['rate', 'stale', 'skew', 'unread']);
 /** The refusals that turn on where the claimer stands: the log says where the server holds it and the container. */
 const LOOT_PLACE_REFUSALS = Object.freeze(['placed', 'far', 'wall']);
 /** A word, a flush or a sweep's roll that throws is logged at most once this often, with the count since the last line. */
@@ -558,8 +561,9 @@ export class RoomLoot {
     if (isRealRound(piece)) this.foes.shots?.gained(seat, granted);
     if (castsOnUse(piece)) this.foes.shots?.tookPiece(seat, globalThis.structuredClone({ ...piece, uid }));
     if (isPotion(piece)) this.foes.vitals?.granted(seat, granted);
-    if (!this.onGrant) return;
     const gold = isGoldPieces(piece) ? granted : 0;
+    tookLoot(gold);
+    if (!this.onGrant) return;
     const item = gold ? null : globalThis.structuredClone({ ...piece, ...(Number.isInteger(piece.stackCount) ? { stackCount: granted } : {}), uid });
     const worth = gold || pieceWealth(item);
     this.onGrant({ uid, account: seat.account, ci, room, canon: box.canon, g: box.terms.g, p: place, bonus, item, gold, worth, at: box.takenAt });
@@ -569,6 +573,8 @@ export class RoomLoot {
    *  the container when the refusal turns on where they stand. */
   _refuse(why, seat, canon, id) {
     this.refused[why]++;
+    if (LOOT_ROUTINE.includes(why)) count(`cheat.loot-${why}`);
+    else tellStaff('cheat', `loot-${why}`, seat);
     if (id) tell(this.whys, seat, [id, why]);
     let mine = this.seatRefused.get(seat);
     if (!mine) this.seatRefused.set(seat, (mine = new Map()));
@@ -614,6 +620,7 @@ export class RoomLoot {
   /** A throw in a word, a flush or a sweep's roll, told the log once a while. */
   _fault(where, e) {
     this.faults++;
+    tellError('loot', e, this.foes.key);
     const now = this.clock();
     if (now - this.faultAt < LOOT_FAULT_LOG_MS) return;
     this.log(`loot: ${this.foes.key} threw in ${where} (${this.faults} since it last said): ${String(e?.stack ?? e).split('\n').slice(0, 3).join(' | ')}`);
