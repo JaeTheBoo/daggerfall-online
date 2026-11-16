@@ -516,31 +516,48 @@ const TERMS = [
 ];
 
 // ---------------------------------------------------------------- a record older than the blow
+/**
+ * A fighter's dagger swung at the Warden, then gone from its home's record (`lost`: the home's tell never reaches the
+ * court), and swung 16 more times 2.5 s apart: each swing's landing and its time after the sale.
+ */
+async function soldDagger(/** @type {string} */ arena2, /** @type {string} */ mode, /** @type {boolean} */ lost) {
+  const dagger = createWeapon(WEAPONS.Dagger, 3, () => 0.5);
+  const hw = [dagger.templateIndex, dagger.material];
+  const c = await gate(arena2, mode, { kind: null, kit: { pack: [dagger] }, lost });
+  const first = await c.strike(1, HIT_KINDS.Melee, 0, 2500, () => ({ hw }));
+  const reads = c.held.reads;
+  c.held.change(await characterSave(arena2, { name: 'Brakka' }));
+  // the court's clock is the rig's, so the 2.5 s to the next swing pass in no real time: a moment of it lets the
+  // home's unawaited tell travel as it would in those seconds
+  await new Promise((r) => setTimeout(r, 30));
+  const soldAt = c.now();
+  const after = [];
+  for (let i = 0; i < 16; i++) after.push({ at: c.now() + 2500 - soldAt, d: await c.strike(1, HIT_KINDS.Melee, 0, 2500, () => ({ hw })) });
+  const landed = after.filter((x) => x.d > 0);
+  const last = landed.at(-1)?.at ?? 0;
+  return { landed, line: `${landed.length} of 16 swings with the gone dagger landed (${Math.round(sum(landed.map((x) => x.d)))} in all), the last ${(last / 1000).toFixed(1)} s after it left the record; the first, held, landed ${Math.round(first)}; ${c.held.tells} tell(s), ${c.held.reads - reads} read(s) of the save after` };
+}
 const STALE = [
   twoWays({ id: 'gate-stale-flood', slice: 'raid', what: "a page swings a Daedric Claymore its record does not hold at the Warden, 20 swings 2.5 s apart and 20 more 30 ms apart: how often its home is read (the record's own pace is once in 30 s)" }, async (arena2, mode) => {
     const c = await gate(arena2, mode, {});
     await c.strike(1, HIT_KINDS.Melee, 0, 2500);
-    const r0 = c.held.reads, t0 = c.now();
+    const r0 = c.held.reads, k0 = c.held.recs, t0 = c.now();
     await c.strike(20, HIT_KINDS.Melee, 0, 2500, () => ({ hw: CLAYMORE }));
     const slow = c.held.reads - r0;
     await c.strike(20, HIT_KINDS.Melee, 0, 30, () => ({ hw: CLAYMORE }));
     const reads = c.held.reads - r0;
     const span = c.now() - t0;
     const pace = Math.ceil(span / BOSS_REC_FRESH_MS) + 1;
-    return { got: reads, ok: reads <= pace, line: `40 stale swings over ${(span / 1000).toFixed(1)} s read its home ${reads} times (${slow} by the slow 20, ${reads - slow} by the quick 20); its record's own pace reads it ${pace}` };
+    return { got: reads, ok: reads <= pace, line: `40 stale swings over ${(span / 1000).toFixed(1)} s read its home's save ${reads} times (${slow} by the slow 20, ${reads - slow} by the quick 20; ${c.held.recs - k0} asks in all); its record's own pace reads it ${pace}` };
   }),
-  twoWays({ id: 'gate-piece-sold', slice: 'raid', what: "a fighter draws a dagger from its pack and swings it at the Warden; the dagger then leaves the home's record (sold or handed on) and the page swings it 16 more times, 2.5 s apart" }, async (arena2, mode) => {
-    const dagger = createWeapon(WEAPONS.Dagger, 3, () => 0.5);
-    const hw = [dagger.templateIndex, dagger.material];
-    const c = await gate(arena2, mode, { kind: null, kit: { pack: [dagger] } });
-    const first = await c.strike(1, HIT_KINDS.Melee, 0, 2500, () => ({ hw }));
-    Object.assign(c.held, { rev: REV(2), save: await characterSave(arena2, { name: 'Brakka' }) });
-    const soldAt = c.now();
-    const after = [];
-    for (let i = 0; i < 16; i++) after.push({ at: c.now() + 2500 - soldAt, d: await c.strike(1, HIT_KINDS.Melee, 0, 2500, () => ({ hw })) });
-    const landed = after.filter((x) => x.d > 0);
-    const last = landed.at(-1)?.at ?? 0;
-    return { got: landed.length, ok: landed.length === 0, line: `${landed.length} of 16 swings with the gone dagger landed (${Math.round(sum(landed.map((x) => x.d)))} in all), the last ${(last / 1000).toFixed(1)} s after it left the record; the first, held, landed ${Math.round(first)}` };
+  twoWays({ id: 'gate-piece-sold', slice: 'raid', what: "a fighter draws a dagger from its pack and swings it at the Warden; the dagger then leaves the home's record (sold or handed on), the home tells the court its new revision, and the page swings it 16 more times, 2.5 s apart" }, async (arena2, mode) => {
+    const s = await soldDagger(arena2, mode, false);
+    return { got: s.landed.length, ok: s.landed.length === 0, line: s.line };
+  }),
+  twoWays({ id: 'gate-piece-sold-untold', slice: 'raid', what: "the net for a lost tell: as gate-piece-sold, but the home's tell of the new revision never reaches the court; the gone dagger may land until the record's 30 s freshness runs out, never after" }, async (arena2, mode) => {
+    const s = await soldDagger(arena2, mode, true);
+    const late = s.landed.filter((x) => x.at > BOSS_REC_FRESH_MS);
+    return { got: late.length, ok: late.length === 0, line: `${late.length} landed past ${BOSS_REC_FRESH_MS / 1000} s; ${s.line}` };
   }),
 ];
 
