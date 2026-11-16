@@ -1,11 +1,13 @@
 // @ts-check
 // THE PACK: every picture Daggerfall Online paints for itself - each record of each archive the forged world wears (the
-// Prop Forge, the Building Forge and the Room Kit name it, or a climate or season swaps one of theirs for it) and the
-// ground's twelve sets - painted by the recipes, never read from the game. `paintPackPicture` paints one; `installPack`
-// puts them all on the texture door, painted when an archive is first asked for (procPackWorker.js, off the main thread).
+// Prop Forge, the Building Forge, the Room Kit and the Forge's dungeons name it, or a climate or season swaps one of
+// theirs for it) and the ground's twelve sets - painted by the recipes, never read from the game. `paintPackPicture`
+// paints one; `installPack` puts them all on the texture door, painted when an archive is first asked for
+// (procPackWorker.js, off the main thread).
 import { PROP_TABLE } from '../props/propTable.js';
 import { BUILDING_TABLE } from '../buildings/buildingTable.js';
 import { KIT_TABLE } from '../kit/kitTable.js';
+import { FORGE_STYLE_SETS, FORGE_ROLE, FORGE_EXIT_TEXTURE } from '../forge/forgePictures.js';
 import { applyClimate, SEASON, getClimateTextureInfo, CLIMATE_SET_NAMES } from '../climateSwaps.js';
 import { catalogRecords } from './procCatalog.js';
 import { paintScale, currentPaintScale } from './procSurface.js';
@@ -47,6 +49,10 @@ function forgedUses() {
     for (const tri of piece.sloped ?? []) note(piece.pictures[tri[0]], 'slope');
   }
   note([67, 0], 'prop');
+  // the Forge's dungeons: every set a style wears, each record by the role its faces take, and the way out's door
+  for (const set of new Set(Object.values(FORGE_STYLE_SETS).flat()))
+    for (const [role, record] of Object.entries(FORGE_ROLE)) note([set, record], role === 'floor' || role === 'ceiling' ? role : 'wall');
+  note(FORGE_EXIT_TEXTURE, 'door');
   // each named picture's every climate and season, its uses carried to them
   const wanted = new Map();
   for (const [key, use] of uses) {

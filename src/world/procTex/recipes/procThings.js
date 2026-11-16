@@ -9,7 +9,7 @@ import { hash01, fbm, wrap, speckle } from '../procNoise.js';
 import { straw, mottle, blocks, rubble, drips, fleck, crag, plates, ivy } from '../procMaterials.js';
 import { windowAt, frame, arch } from '../procFeatures.js';
 import { PALETTE_RGB } from '../procPalette.js';
-import { tabs, tufts, courses, diamonds, doorLeaf, cladDoor, ironDoor, figure, joinery, bedding, roundShield, ironBars, timberWork, endGrain, wheel, slats, hearth, foliage, barrelSide, gravestone, gore, tracery } from './procThingParts.js';
+import { tabs, tufts, courses, diamonds, doorLeaf, cladDoor, ironDoor, figure, joinery, bedding, roundShield, ironBars, timberWork, endGrain, wheel, slats, hearth, foliage, barrelSide, gravestone, gore, tracery, exitWay } from './procThingParts.js';
 import { wares, notice, banner, MOTIFS } from './procEmblems.js';
 
 /** The shades a sod roof's earth and leaves take, and a wooden shingle roof's, in every climate that has one. */
@@ -172,6 +172,43 @@ Object.assign(RECORDS, {
     ['dungeon', { grey: 'gry 9.3 .2/2.8 *.76, lav 11.5 .2/2.1 *.15, tea 14.1 .2/4.5 *.09', warm: 'snd 9.9 1.4/3.2 *.75, pch 12.6 .2/5 *.25', dark: 'org 10.3 5/1.4' }, { lay: 'cobbles', stones: ['grey', 'warm', 'warm'], cx: 4, cy: 2, gap: 2.4 }],
   ],
 });
+// the crypts' set in each climate, which the Forge's caves and mines wear: blocks stained grey, slabs, earth and
+// flagstones; cobbles, rough rock and blocks framed in wood; mossy cobbles, slate tiles and cracked clay. A record
+// whose original is another set's record, texel for texel, is painted by that record's recipe.
+Object.assign(RECORDS, {
+  20: [
+    ['dungeon', { warm: 'snd 9 1.2/2.4 *.98, pch 12.6 .2/1.3 *.02', grey: 'gry 13.6 3.7/.8 *.61, lav 10.4 .2/2.2 *.26, blu 14.8 .4/.3 *.08, tea 14.1 .2/1.3 *.05', dark: '=grey' }, { lay: 'blocks', stones: ['warm'], rows: 2, widths: [14, 26], patches: [['grey', 0.3, 3]] }],
+    ['dungeon', { warm: 'snd 10.2 2/1.9', grey: 'gry 12 1.7/.7 *.48, lav 10.3 .2/1.3 *.35, tea 14 .2/.2 *.09, blu 14.5 .2/1.2 *.05, org 8.6 .7/.7 *.02', dark: '=grey' }, { lay: 'blocks', stones: ['warm'], rows: 2, widths: [14, 26], patches: [['grey', 0.42, 3]] }],
+    ['dungeon', { grey: 'lav 12.7 2.1/.2 *.71, gry 12 1.9/1.2 *.18, blu 14.4 .2/.2 *.1, tea 13.8 .2/.5 *.01', dark: 'org 9.9 5/.8' }, { lay: 'flags', cx: 2, cy: 2, jitter: 0, warp: 0, gap: 1.6, lip: 1.5 }],
+    ['dungeon', { earth: 'pch 9.1 .9/.9', dark: 'rbr 9.9 .2/.5' }, { lay: 'flags', stones: ['earth'], cx: 1, cy: 1, jitter: 0, warp: 0, gap: 1 }],
+    ['dungeon', { warm: 'snd 9.9 1.6/.3 *.91, pch 12.6 .2/5 *.09', dark: '=warm' }, { lay: 'blocks', stones: ['warm'], rows: 2, widths: [16, 34] }],
+  ],
+  120: [
+    RECORDS[424][4],
+    ['dungeon', { grey: 'gry 9.3 .2/2.3 *.78, lav 11.5 .2/2.2 *.14, tea 13.8 .2/2.9 *.09', warm: 'snd 9.8 1.4/4.4 *.72, pch 12.6 .2/5 *.28', dark: 'org 10.5 5/1.3' }, { lay: 'cobbles', stones: ['grey', 'warm', 'warm'], cx: 4, cy: 2, gap: 2.4 }],
+    RECORDS[423][2],
+    ['dungeon', { warm: 'snd 8.4 .3/1.4 *.86, pch 12.5 .3/1.2 *.14', dark: '=warm', wood: 'pch 13.4 1/.2 *.92, snd 9.2 .2/2.6 *.07, rbr 10.5 .3/.3 *.01' }, { lay: 'blocks', stones: ['warm'], rows: 4, widths: [16, 40], bond: 'random', frame: 5 }],
+    ['dungeon', { grey: 'lav 12.5 1.6/.3 *.66, gry 12.7 1.3/.2 *.18, blu 13.9 .2/.9 *.16', wood: 'pch 13.5 1.2/.3 *.54, snd 9.7 .4/.8 *.46', dark: 'org 8.1 5/1.8' }, { lay: 'slab', bands: 4, rim: 1.5 }],
+  ],
+  320: [
+    ['dungeon', { grey: 'gry 11.8 2.7/1.5 *.66, lav 11.7 .4/3.8 *.28, tea 14.4 .2/1.6 *.04, blu 13.1 .2/1.7 *.01', warm: 'snd 12.4 2.5/1.1 *.97, pch 15 .6/.2 *.03', dark: 'org 8.5 .4/.2', moss: 'grs 8.4 1.1/3.7 *.65, sag 10.6 1.4/1.2 *.35' }, { lay: 'cobbles', cx: 6, cy: 3, gap: 1.4, patches: [['warm', 0.11, 1.5]], moss: 0.1, mossSize: 2 }],
+    ['dungeon', { grey: 'gry 11.8 2.7/1.4 *.67, lav 11.7 .4/3.8 *.28, tea 14.7 .3/.5 *.04, blu 12.9 .2/2.2 *.01', warm: 'snd 12.2 2.7/1.2', dark: 'org 8.1 .2/.4' }, { lay: 'cobbles', cx: 6, cy: 3, gap: 1.4, patches: [['warm', 0.12, 1.5]] }],
+    ['dungeon', { grey: 'lav 12.3 .5/.8 *.67, gry 13 .2/.2 *.33', dark: '=grey' }, { lay: 'flags', cx: 2, cy: 2, jitter: 0, warp: 0, gap: 1.4 }],
+    RECORDS[324][3],
+    ['dungeon', { warm: 'snd 12.5 1.4/.4', grey: 'lav 11.5 .2/.6 *.67, tea 14.2 .2/1.9 *.25, gry 9.8 .3/.7 *.09', dark: 'org 8.1 5/2.3' }, { lay: 'flags', stones: ['warm'], cx: 4, cy: 2, gap: 1.1, warp: 6, patches: [['grey', 0.42, 2]] }],
+  ],
+  420: [
+    ['dungeon', { grey: 'gry 12.4 2.6/1.1 *.75, tea 14 .6/.6 *.11, lav 11.4 .2/1.5 *.11, blu 12.7 .2/1.8 *.03', warm: 'snd 12 2.2/.9', moss: 'grs 12.7 .4/.4 *.46, sag 14.7 .3/.3 *.33, org 8.1 5/1.6 *.21' }, { lay: 'cobbles', cx: 5, cy: 3, gap: 1.6, patches: [['warm', 0.16, 1.5]], joint: 'moss' }],
+    ['dungeon', { grey: 'gry 12 2.5/1.5 *.74, lav 11.4 .2/2.2 *.17, tea 14.3 .3/.6 *.08, blu 13.1 .3/1.6 *.01', warm: 'snd 12.2 2.6/1.1', moss: 'grs 12.6 .2/.3 *.44, sag 15 .2/.2 *.28, org 8.4 .4/.2 *.28' }, { lay: 'cobbles', cx: 5, cy: 3, gap: 1.4, patches: [['warm', 0.12, 1.5]], joint: 'moss' }],
+    ['dungeon', { warm: 'pch 12.6 .2/.8 *.55, snd 12.3 .6/.4 *.45', dark: 'mau 15 .2/.2 *.43, org 8.5 .3/.2 *.37, gry 14 .2/.2 *.2' }, { lay: 'blocks', stones: ['warm'], rows: 4, widths: [14, 40], bond: 'random', gap: 1.4 }],
+    ['dungeon', { grey: 'gry 10.1 2/2.8 *.65, lav 11.4 .2/2.5 *.24, blu 12.6 .2/2.8 *.05, tea 13.9 .4/2.1 *.05', warm: 'snd 11.8 3/2.5', dark: 'org 8.1 5/2', wood: 'snd 9.4 1.2/2.2 *.76, pch 10.5 .2/4.3 *.21, org 8.1 5/.7 *.03' }, { lay: 'cobbles', cx: 6, cy: 7, gap: 1.6, posts: [0, 30], patches: [['warm', 0.1, 1.5]] }],
+  ],
+});
+RECORDS[420][4] = RECORDS[20][4];
+// the dungeons' way out: a stone arch, the dark way through it, slime from its crown and a skull at its foot
+RECORDS[95] = [
+  ['exit', { stone: 'lav 12.7 3.7/.2 *.56, gry 11.2 3.7/2.5 *.33, blu 14.3 .5/.4 *.06, mau 14.8 .3/.4 *.02, tea 13.3 .2/.8 *.02', dark: 'org 15 .8/.2', floor: 'gry 12.8 2.4/.2 *.78, lav 14.6 1.6/.2 *.19, mau 15 .2/.2 *.03', bone: 'gry 10.6 3.2/1.5 *.6, lav 14.8 5/.2 *.4', stain: 'ylw 11.8 2.2/.3 *.53, mau 6.6 2.1/.2 *.4, pch 8 .2/.2 *.07', moss: 'sag 14.5 .8/.3 *.53, grs 12.6 .3/.7 *.47' }],
+];
 
 // the lone archives' woodwork: plain faces of wood, joinery, a bed, a shield, hay and iron bars
 /** @type {[string, object][]} */
@@ -519,6 +556,9 @@ const KINDS = {
   iron(surf, mats, ctx, opts) {
     ironDoor(surf, mats, { seed: ctx.seed, ...opts });
   },
+  exit(surf, mats, ctx) {
+    exitWay(surf, mats, { seed: ctx.seed });
+  },
   archway(surf, mats, ctx) {
     blocks(surf, { mat: mats.stone, mortar: mats.dark, rows: Math.round(ctx.height / 10), widths: [10, 18], gap: 1, bevel: 1, seed: ctx.seed, base: 0.5, toneVar: 0.2, relief: 0.8 });
     arch(surf, ctx.width * 0.22, ctx.width * 0.78, ctx.height * 0.3, ctx.height, { inner: mats.dark, ring: mats.stone, ringW: 4, depth: 3, innerTone: 0.2, fade: 0.3, seed: ctx.seed });
@@ -532,7 +572,7 @@ const KINDS = {
     const inner = { x0: edge, y0: edge || (opts.bands ?? 0), x1: ctx.width - edge, y1: ctx.height - (edge || (opts.bands ?? 0)) };
     const lay = { mats: stones, mat: stones[0], mortar: joint, seed, base: 0.5 };
     if (opts.lay === 'cobbles') rubble(surf, { ...lay, cx: opts.cx ?? 5, cy: opts.cy ?? 3, dome: opts.dome ?? 0.8, gap: opts.gap ?? 1.4, toneVar: 0.15, mortarTone: opts.mortarTone ?? 0.3, relief: 0.8, bevel: 2 }, inner);
-    else if (opts.lay === 'flags') rubble(surf, { ...lay, cx: opts.cx ?? 5, cy: opts.cy ?? 5, flat: true, gap: opts.gap ?? 1, bevel: 0.8, relief: 0.4, toneVar: 0.1 }, inner);
+    else if (opts.lay === 'flags') rubble(surf, { ...lay, cx: opts.cx ?? 5, cy: opts.cy ?? 5, flat: true, gap: opts.gap ?? 1, bevel: 0.8, relief: 0.4, toneVar: 0.1, jitter: opts.jitter, warp: opts.warp }, inner);
     else if (opts.lay === 'blocks') blocks(surf, { ...lay, rows: opts.rows ?? 2, widths: opts.widths ?? [16, 28], gap: opts.gap ?? 1, bevel: 1.2, toneVar: opts.toneVar ?? 0.15, relief: 0.8, bond: opts.bond, mortarTone: 0.2 }, inner);
     else if (opts.lay === 'slab') crag(surf, { mat: stones[0], seed, cells: 3, rows: 4, sharp: 6, amp: 0.3, cloud: 0.5, relief: 0.4, bump: 0.3, base: 0.5 }, inner);
     else mottle(surf, { mat: stones[0], base: 0.5, amp: 0.3, cells: opts.streaks ? 8 : 5, fine: 0.15, texel: 0.12, bump: 0.8, seed }, inner);
@@ -541,6 +581,33 @@ const KINDS = {
     if (opts.moss) for (const stone of stones) fleck(surf, { from: stone, to: mats.moss, share: opts.moss, size: opts.mossSize ?? 2, seed: seed + 5 });
     if (opts.drips) drips(surf, { mat: mats.moss, count: opts.drips, len: 4, seed: seed + 6 });
     if (opts.spots) fleck(surf, { from: stones[0], to: joint, share: opts.spots, size: 1.5, seed: seed + 7 });
+    // a slab's lip along every joint, lit all round as a carved border is, not only on the light's side
+    if (opts.lip) {
+      const reach = Math.round(opts.lip * surf.ss);
+      const near = new Uint8Array(surf.mat.length);
+      for (let gridY = 0; gridY < surf.gh; gridY++)
+        for (let gridX = 0; gridX < surf.gw; gridX++) {
+          if (surf.mat[gridY * surf.gw + gridX] !== joint) continue;
+          for (let step = -reach; step <= reach; step++) near[surf.grid(gridX + step, gridY)] = near[surf.grid(gridX, gridY + step)] = 1;
+        }
+      surf.each((x, y, i) => {
+        if (near[i] && surf.mat[i] !== joint) surf.tone[i] += 0.35;
+      });
+    }
+    // a slab sunk in its bands: a dark line round it, where the bands' shadow falls
+    if (opts.rim)
+      surf.each(
+        (x, y, i) => {
+          if (Math.min(x + 0.5 - inner.x0, inner.x1 - x - 0.5, y + 0.5 - inner.y0, inner.y1 - y - 0.5) >= opts.rim) return;
+          surf.mat[i] = joint;
+          surf.tone[i] = 0.2 + speckle(seed, x, y) * 0.05;
+          surf.height[i] = -0.5;
+        },
+        inner.x0,
+        inner.y0,
+        inner.x1,
+        inner.y1,
+      );
     const wood = mats.wood;
     const timber = (x0, y0, x1, y1) => box(x0, y0, x1, y1, (x, y, relU, relV) => surf.put(x, y, { mat: wood, tone: 0.5 + (fbm(seed + 8, x, y, ctx.width, ctx.height, { cells: 6, octaves: 3 }) - 0.5) * 0.5 + (x1 - x0 < y1 - y0 ? 0.3 - relU * 0.6 : 0.3 - relV * 0.6) * 0.5, height: 3 }));
     if (edge) frame(surf, edge, { mat: wood, base: 0.5, seed });

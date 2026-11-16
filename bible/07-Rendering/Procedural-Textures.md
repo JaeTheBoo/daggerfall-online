@@ -1,9 +1,9 @@
 # Procedural Textures
 
 The procedural textures (`src/world/procTex/`) paint Daggerfall Online's own pictures in code: every picture the forged world
-wears (the Prop Forge, the Building Forge and the Room Kit name it, or a climate or season swaps one of theirs for it),
-1,171 in 194 archives, and the ground's twelve terrain sets. No TEXTURE file, measured table or game file is read to
-paint them. Their palette is the textures' own (`procPalette.js`).
+wears (the Prop Forge, the Building Forge, the Room Kit and the Forge's dungeons name it, or a climate or season swaps
+one of theirs for it), 1,192 in 199 archives, and the ground's twelve terrain sets. No TEXTURE file, measured table or
+game file is read to paint them. Their palette is the textures' own (`procPalette.js`).
 
 ## The engine
 
@@ -39,18 +39,21 @@ paint them. Their palette is the textures' own (`procPalette.js`).
 - A painting shows its record's subject as Daggerfall does - a portrait, a profile, a figure, fruit, blooms, a field,
   a misty shore, trees at dusk - in its own shade rule, the rule's shades laid by where the subject's light falls,
   broken into a painter's dabs, in the record's moulded frame (brown, near black, red-brown, slate or dark gilt).
-- `recipes/procThings.js` paints the rest, record by record: solid colours, roofs, doors, the dungeons' three sets in
-  each climate, and the archives that stand alone. Each record names a kind, its parts' shade rules (the words the
-  ground's classes use, so each part is drawn in its original's proportions) and the kind's options: a door's rails,
-  braces, straps and grille; a dungeon floor's lay, frame and moss. `recipes/procThingParts.js` holds the parts the
-  kinds paint with, and `recipes/procEmblems.js` the small pictures drawn from shapes: goods on shelves, a notice,
-  a shop sign's ware, a banner's beast, an organ's keys and pipes. A roof stands wholly above its eaves, so its winter
-  turn is white all over.
+- `recipes/procThings.js` paints the rest, record by record: solid colours, roofs, doors, the dungeons' four sets in
+  each climate, the dungeons' way out (a stone arch, the dark way through, slime and a skull), and the archives that
+  stand alone. Each record names a kind, its parts' shade rules (the words the ground's classes use, so each part is
+  drawn in its original's proportions) and the kind's options: a door's rails, braces, straps and grille; a dungeon
+  floor's lay, frame, lip and moss. A record whose original is another record's, texel for texel, takes that record's
+  recipe. `recipes/procThingParts.js` holds the parts the kinds paint with, and `recipes/procEmblems.js` the small
+  pictures drawn from shapes: goods on shelves, a notice, a shop sign's ware, a banner's beast, an organ's keys and
+  pipes. A roof stands wholly above its eaves, so its winter turn is white all over.
 
 ## In the game
 
 `procPack.js` lists the pictures and paints one (`paintPackPicture`): the forges' tables give each record its uses,
-`applyClimate` its climate and season turns. `procPackInstall.js` registers them all on the texture door when the data
+`applyClimate` its climate and season turns. The Forge's dungeons give theirs from `forge/forgePictures.js`: every set a
+dungeon style wears, each record by the role its faces take, and the way out's door. The pack reads that small module,
+so its paint workers never load the Forge. `procPackInstall.js` registers them all on the texture door when the data
 pipeline is made. They are the game's own art: they draw over every texture mod, Vanilla Enhanced too, and only a
 player's own loose pack answers first. Every archive the pack paints stands in whole, the ground's sets too, so no
 TEXTURE file is read for any of them. A ground set the pack covers whole is built from its pictures alone.
