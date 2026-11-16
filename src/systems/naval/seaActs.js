@@ -22,10 +22,11 @@ import { actPlaceOf } from '../actPlace.js';
 import { portOfPlace, yardPaid } from '../yardActs.js';
 import { sharedClassicMinutes } from '../../net/wire.js';
 import { YARD_JOBS_MOST } from '../../net/realm/saveOwners.js';
-import { boardStream, payOf, BOARD_OFFERS, CONTRACTS_MAX, DELIVERY_PX_MIN, DELIVERY_DAYS_BASE, DELIVERY_PX_DAY, HARBOUR_CONTRACT_KINDS } from './harbourBoard.js';
+import { boardStream, payOf, BOARD_OFFERS, CONTRACTS_MAX, DELIVERY_PX_MIN, HARBOUR_CONTRACT_KINDS } from './harbourBoard.js';
 import { RANK_PERKS } from './captainLedger.js';
 import { SEA_FIGHT_RULES } from './seaFight.js';
-import { SEA_TASK_RULES, termOut } from './seaTasks.js';
+import { SEA_TASK_RULES, termOut, seaTasksOf } from './seaTasks.js';
+import { jobDueDay, contractsOpen, contractsFull } from './seaContracts.js';
 
 /** A chart's cache holds this many of a strongbox's lots. */
 export const CACHE_LOTS = 2;
@@ -166,9 +167,9 @@ function seatedBy(a, k) {
 const levelOf = (entity) => Math.max(1, Math.floor(Number(entity.level) || 1));
 
 /**
- * A delivery taken: offer `o` to port `t` for `p`, at the port that posted it. A paid row whose board is past goes,
- * and past the most contracts a captain holds the oldest open one, given up on a page that no longer holds it. A paid
- * row stays while its board can still be taken from, so no offer is paid twice: a record full of them takes no more.
+ * A delivery taken: offer `o` to port `t` for `p`, at the port that posted it. A paid row whose board is past goes, and
+ * an open one past its term. Past the most contracts of any kind a captain holds, it is refused. A paid row stays while
+ * its board can still be taken from, so no offer is paid twice: a record full of them takes no more.
  * @param {any} entity @param {any} a
  */
 function jobTake(entity, a) {
@@ -177,26 +178,16 @@ function jobTake(entity, a) {
   if (!deliveryOffer(a.o, a.t, a.p, levelOf(entity))) return noJob();
   let rows = yardJobsOf(entity);
   if (rows.some((c) => c[0] === a.o)) return noJob();
-  rows = rows.filter((c) => c[3] !== 2 || jobParts(c[0]).day >= today() - DAY_SLACK);
-  while (rows.filter((c) => c[3] !== 2).length >= CONTRACTS_MAX) rows.splice(rows.findIndex((c) => c[3] !== 2), 1);
+  rows = rows.filter((c) => (c[3] !== 2 || jobParts(c[0]).day >= today() - DAY_SLACK) && !(c[3] === 0 && today() >= jobDueDay(c)));
+  if (contractsOpen(rows, seaTasksOf(entity)) >= CONTRACTS_MAX) return contractsFull();
   if (rows.length >= YARD_JOBS_MOST) return noJob();
   rows.push([a.o, a.t, a.p, 0]);
   entity.yardJobs = rows;
   return DONE;
 }
 
-/**
- * The realm's day a delivery's term has run out on: the board's term for the way from its port to the one it is for,
- * from the last day its offer could be taken on. @param {JobRow} row
- */
-export function jobDueDay(row) {
-  const { port, day } = jobParts(row[0]);
-  const from = pixelOf(port);
-  const to = pixelOf(row[1]);
-  if (!from || !to) return -Infinity;
-  const px = Math.max(Math.abs(from.px - to.px), Math.abs(from.py - to.py));
-  return day + DAY_SLACK + 1 + DELIVERY_DAYS_BASE + Math.ceil(px / DELIVERY_PX_DAY);
-}
+/** A delivery's term's last day (seaContracts.js). */
+export { jobDueDay };
 
 /**
  * A delivery handed over: an open one of the record, paid once where the seat stands by its port. Asked from anywhere

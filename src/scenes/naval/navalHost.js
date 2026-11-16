@@ -1270,7 +1270,7 @@ export function createNavalHost(deps) {
       const held = glassUp && glassOn === e.id ? glassHeld : 0;
       const struck = s.damage.state !== SHIP_STATES.afloat || !!s.boarded || !!e.prize;
       e.known = knowledgeOf(was, { dist, reach, held, revealed, struck });
-      if (was < KNOW.studied && e.known >= KNOW.studied && held > 0 && !struck) deps.captain?.event?.({ type: 'study', crown: watersCrown(), seed: e.ship.seed });   // CAPT-BOARD: the Admiralty's survey - AUDIT CAPTAIN'S SEA L6: each ship once, by her seed
+      if (was < KNOW.studied && e.known >= KNOW.studied && held > 0 && !struck) deps.captain?.event?.({ type: 'study', crown: watersCrown(), seed: e.ship.seed, ship: e });   // CAPT-BOARD: the Admiralty's survey - AUDIT CAPTAIN'S SEA L6: each ship once, by her seed
       const ff = engaged && !e.blackFlag ? falseFlagFor(e) : null;
       if (ff) {
         // her false colours struck and the black flag run up as she goes for her prey - said where her flag is seen: by

@@ -40964,6 +40964,11 @@
   "tr": "fea897eb050a",
   "by": "claude-in-session"
  },
+ "sea.contracts.full": {
+  "en": "6cc48e97d57c",
+  "tr": "176776acc74a",
+  "by": "claude-in-session"
+ },
  "sea.crew.aboard": {
   "en": "517c97ee20ce",
   "tr": "7ecc36f2c441",
@@ -41407,6 +41412,11 @@
  "sea.task.taken": {
   "en": "e271838586fe",
   "tr": "e696eb391c03",
+  "by": "claude-in-session"
+ },
+ "sea.task.unseen": {
+  "en": "6c938bc3e923",
+  "tr": "3ef145810110",
   "by": "claude-in-session"
  },
  "sea.tidemail.fleet": {

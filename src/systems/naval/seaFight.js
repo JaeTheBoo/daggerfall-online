@@ -25,7 +25,9 @@ import { SHOT_ORDER, shotGun, shotFireChance, shotRigFire } from './shotKinds.js
 import { CAPTAIN_STARS, CAPTAIN_LEVEL_MAX, RELOAD_LEAST, captainShot, starPoints, statScale } from './captainTree.js';
 import { holdKeys, flotsamKeys, holdTier, strongboxesOf, prizeDeedValue } from './navalPlunder.js';
 import { LEGENDS, HAUNT_PX, legendOfClass, hauntOf, legendSails } from './etherShips.js';
-import { seaTaskEnded } from './seaTasks.js';
+import { seaTaskEnded, seaTasksOf, TASK_KINDS, TASK_STATE } from './seaTasks.js';
+import { seaWatersAt } from './seaWaters.js';
+import { LANE_LEVEL } from './seaLanes.js';
 import { holdLots } from './holdLots.js';
 import { DEEP_LEVEL, DEEP_TIER } from './navalDirector.js';
 import { inEther, etherBandAt, BANDS } from '../../world/ethericSea.js';
@@ -104,14 +106,22 @@ function seatedNear(a, x, y) {
   if (place === null) return true;
   return !!place && (place.kind === 'world' || place.kind === 'town') && seatNear(place, { x, y });
 }
-/** The waters a ship of class `cls` may be met in at pixel `x`, `y`: `w` as the act says it, if the sea sends her there. @param {any} cls @param {number} level @param {number} x @param {number} y @param {number} w */
-function watersAllow(cls, level, x, y, w) {
+/**
+ * Whether the sea sends a ship of class `cls` at pixel `x`, `y` in waters `w`, as the director draws her: a pirate at
+ * the level, the deep's DEEP_LEVEL above it and a band's own; a lawful ship as a lane's packet or a quay's ship, at
+ * LANE_LEVEL for every captain; a bounty's quarry to the captain holding it; a legend in her haunt.
+ * @param {any} entity @param {any} cls @param {number} level @param {number} x @param {number} y @param {number} w
+ */
+function watersAllow(entity, cls, level, x, y, w) {
   const ether = inEther(x, y);
   const band = ether ? etherBandAt(x) : null;
   if (ether ? w !== 2 + BANDS.indexOf(/** @type {any} */ (band)) : w > 1) return false;
   if (cls.fisher || (cls.legend && !ether)) return false;
   if (cls.legend) return hauntHolds(cls, x, y);
-  return cls.minLevel <= level + DEEP_LEVEL + (band?.level ?? 0);
+  if (cls.minLevel <= level + (w === 1 ? DEEP_LEVEL : 0) + (band?.level ?? 0)) return true;
+  if (cls.faction !== 'pirate') return cls.minLevel <= LANE_LEVEL;
+  const c = SHIP_CLASSES.indexOf(cls);
+  return seaTasksOf(entity).some((r) => r[5] === TASK_STATE.open && TASK_KINDS[r[1]] === 'bounty' && r[11] === c);
 }
 /** Whether map pixel `x`, `y` lies in the haunt of the legend of class `cls` (etherShips.js legendAt). @param {any} cls @param {number} x @param {number} y */
 function hauntHolds(cls, x, y) {
@@ -133,8 +143,9 @@ function fightsWith(rows, row) {
 }
 
 /**
- * A ship of the sea met: seed `s` of class `c` at map pixel `x`, `y` in waters `w`. Her numbers are her class's whole.
- * Met again, she is as the record holds her.
+ * A ship of the sea met: seed `s` of class `c` at map pixel `x`, `y`. Her numbers are her class's whole. Her waters are
+ * the map's where the judge reads it, the sea's and its depth there, `w` the page's only on its own run. Met again,
+ * she is as the record holds her.
  * @param {any} entity @param {any} a
  */
 function seaMeet(entity, a) {
@@ -142,12 +153,15 @@ function seaMeet(entity, a) {
   if (!cls) return noFight();
   if (!seatedNear(a, a.x, a.y)) return tooFar();
   const level = Math.max(1, Math.floor(Number(entity.level) || 1));
-  if (!watersAllow(cls, level, a.x, a.y, a.w)) return noFight();
+  const waters = seaWatersAt(a.x, a.y);
+  if (waters && !waters.sea) return noFight();
+  const w = waters ? waters.w : a.w;
+  if (!watersAllow(entity, cls, level, a.x, a.y, w)) return noFight();
   const { f, g, l } = seaFightsOf(entity);
   if (f.some((r) => r[0] === a.s >>> 0)) return DONE;
   if (cls.legend && !legendRisen(cls, l)) return noFight();
   const n = (Math.max(0, Math.floor(Number(entity.seaFights?.n) || 0)) + 1) >>> 0;
-  kept(entity, { f: fightsWith(f, [a.s >>> 0, a.c, cls.hullHp, cls.sailHp, cls.crew, FIGHT_STATE.afloat, a.x, a.y, 0, a.w, 0, n]), g, l });
+  kept(entity, { f: fightsWith(f, [a.s >>> 0, a.c, cls.hullHp, cls.sailHp, cls.crew, FIGHT_STATE.afloat, a.x, a.y, 0, w, 0, n]), g, l });
   entity.seaFights.n = n;
   return DONE;
 }

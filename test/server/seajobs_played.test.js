@@ -22,7 +22,10 @@ import { createCaptainLedger } from '../../src/systems/naval/captainLedger.js';
 import { boardStream, payOf, HARBOUR_CONTRACT_KINDS, DELIVERY_DAYS_BASE, DELIVERY_PX_DAY } from '../../src/systems/naval/harbourBoard.js';
 import { SEA_RULES, yardJobsOf, deliveryOffer } from '../../src/systems/naval/seaActs.js';
 import { sharedClassicMinutes, ONLINE_MINUTES_PER_MS } from '../../src/net/wire.js';
+import { holdSeaDay } from './seaDay.mjs';
 
+// an hour into the realm's day the suite runs on, so no test's board day turns under it
+holdSeaDay();
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
 const judgeCtx = skip ? null : await judgeSetup({ arena2: ARENA2 });
@@ -42,14 +45,15 @@ const free = () => {
   setActHome(null);
 };
 
-/** A port in world cell 6,6 whose board today posts a delivery among its first three offers, and the place of it. */
+/** A port in world cell 6,6 whose board today posts a delivery among its first three offers, and the place of it: of
+ *  256 keys, whatever the date. */
 const FROM = (() => {
   for (let x = 96; x < 112; x++)
     for (let y = 96; y < 112; y++) {
       const n = boardStream({ key: `${x},${y}` }, today()).kinds.indexOf('delivery');
       if (n >= 0 && n < 3) return { key: `${x},${y}`, name: 'Fromport', px: x, py: y, region: 17, crown: 'Daggerfall', n };
     }
-  throw new Error('no port posts a delivery today');
+  throw new Error(`no port of cell 6,6 posts a delivery among its first three offers on realm day ${today()}`);
 })();
 const FROM_SEAT = 'world:6,6';
 /** The port the cargo goes to, two cells on, and the cell it lies in. */
@@ -144,6 +148,19 @@ test("a delivery's term kept by the server: asked within the board's term it is 
   assert.equal(SEA_RULES.jobDrop(f, { o: id }).ok, true, 'and given up');
   assert.equal(SEA_RULES.jobDone(g, { o: id }).ok, true, 'kept within its term');
   assert.equal(g.goldPieces, gold + pay);
+});
+
+test("three contracts of any kind at once: with two of the board's other contracts open a delivery is the third and taken, with three it is the fourth and refused; one of them past its term is none (mutants: the other contracts uncounted)", { skip }, () => {
+  const minute = Math.floor(sharedClassicMinutes(Date.now()));
+  const task = (/** @type {number} */ n, taken = minute) => [`${FROM.key}:${today()}:${20 + n}`, 1, 100, 3, 0, 0, 0, taken, 0, 0, 0, -1, []];
+  const e = sheetOf();
+  const pay = payAt(e.level ?? 1);
+  e.seaFights = { f: [], g: [], c: [task(0), task(1), task(2)] };
+  const four = SEA_RULES.jobTake(e, { o: offerId(), t: TO.key, p: pay });
+  assert.equal(four.ok, false, 'the fourth');
+  assert.match(four.text, /3 contracts/);
+  e.seaFights = { f: [], g: [], c: [task(0), task(1), task(2, minute - 10 * 1440)] };
+  assert.equal(SEA_RULES.jobTake(e, { o: offerId(), t: TO.key, p: pay }).ok, true, 'the third, one of them run out');
 });
 
 test('a record full of paid deliveries: while their boards can still be taken from, none leaves and no more is taken, so none is paid twice; once their day is past they go', () => {

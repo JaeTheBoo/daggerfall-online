@@ -356,8 +356,8 @@
   {
     "name": "FIGHT-level-unread",
     "file": "src/systems/naval/seaFight.js",
-    "old": "  return cls.minLevel <= level + DEEP_LEVEL + (band?.level ?? 0);",
-    "new": "  return true;",
+    "old": "  if (cls.minLevel <= level + (w === 1 ? DEEP_LEVEL : 0) + (band?.level ?? 0)) return true;",
+    "new": "  if (cls.minLevel >= 0) return true;",
     "tests": [
       "test/server/seafight_played.test.js"
     ]
@@ -369,7 +369,9 @@
     "new": "  if (cls.fisher) return false;",
     "tests": [
       "test/server/seafight_played.test.js"
-    ]
+    ],
+    "equivalent": true,
+    "why": "every legend's haunt lies deep past the Veil: no pixel within HAUNT_PX of one is outside the ether, so hauntHolds refuses her there too"
   },
   {
     "name": "FIGHT-band-unread",
@@ -823,9 +825,9 @@
   },
   {
     "name": "TASK-term-unread",
-    "file": "src/systems/naval/seaTasks.js",
-    "old": "const inTerm = (r, now) => now <= r[7] +",
-    "new": "const inTerm = (r, now) => now <= Infinity + r[7] +",
+    "file": "src/systems/naval/seaContracts.js",
+    "old": "export const taskInTerm = (r, now) => now <= r[7] +",
+    "new": "export const taskInTerm = (r, now) => now <= Infinity + r[7] +",
     "tests": [
       "test/server/seatasks_played.test.js"
     ]
@@ -833,8 +835,8 @@
   {
     "name": "TASK-waters-unread",
     "file": "src/systems/naval/seaTasks.js",
-    "old": "if (!seatInWaters(a, r[10])) return notThere();",
-    "new": "if (!seatInWaters(a, r[10]) && a.k === 'never') return notThere();",
+    "old": "if (!met || CROWNS[r[10]]?.name !== yardCrownAt(met[6], met[7])) return unseen();",
+    "new": "if (!met) return unseen();",
     "tests": [
       "test/server/seatasks_played.test.js"
     ]
@@ -913,9 +915,9 @@
   },
   {
     "name": "JOB-term-from-take-day",
-    "file": "src/systems/naval/seaActs.js",
-    "old": "return day + DAY_SLACK + 1 + DELIVERY_DAYS_BASE + Math.ceil(px / DELIVERY_PX_DAY);",
-    "new": "return day + DELIVERY_DAYS_BASE + Math.ceil(px / DELIVERY_PX_DAY) - 1;",
+    "file": "src/systems/naval/seaContracts.js",
+    "old": "return Number(row[0].slice(j + 1, i)) + OFFER_DAY_SLACK + 1 + DELIVERY_DAYS_BASE + Math.ceil(px / DELIVERY_PX_DAY);",
+    "new": "return Number(row[0].slice(j + 1, i)) + DELIVERY_DAYS_BASE + Math.ceil(px / DELIVERY_PX_DAY) - 1;",
     "tests": [
       "test/server/seajobs_played.test.js"
     ]
@@ -927,6 +929,159 @@
     "new": "return { ok: false, text: '' };",
     "tests": [
       "test/server/seacharts_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-deep-level-everywhere",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "(w === 1 ? DEEP_LEVEL : 0)",
+    "new": "DEEP_LEVEL",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-lawful-refused",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "if (cls.faction !== 'pirate') return cls.minLevel <= LANE_LEVEL;",
+    "new": "if (cls.faction !== 'pirate') return false;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-pirate-as-lawful",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "if (cls.faction !== 'pirate') return cls.minLevel",
+    "new": "if (cls.faction !== 'none') return cls.minLevel",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-quarry-refused",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "return seaTasksOf(entity).some((r) => r[5] === TASK_STATE.open && TASK_KINDS[r[1]] === 'bounty' && r[11] === c);",
+    "new": "return false;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-waters-the-acts",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "const w = waters ? waters.w : a.w;",
+    "new": "const w = a.w;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-land-met",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "if (waters && !waters.sea) return noFight();",
+    "new": "if (waters && !waters.sea && a.k === 'never') return noFight();",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "SEAWATERS-ports-unread",
+    "file": "src/systems/naval/seaWaters.js",
+    "old": "return { sea, w: sea && portsFar(d, x, y) ? 1 : 0 };",
+    "new": "return { sea, w: sea ? 1 : 0 };",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "SEAWATERS-beside-unread",
+    "file": "src/systems/naval/seaWaters.js",
+    "old": "for (let dy = -1; dy <= 1 && !sea; dy++) for (let dx = -1; dx <= 1 && !sea; dx++) sea = d.water(x + dx, y + dy);",
+    "new": "sea = d.water(x, y);",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "SEAWATERS-beyond-deep-unread",
+    "file": "src/systems/naval/seaWaters.js",
+    "old": "depth <= -DEEP_PX * pixel",
+    "new": "depth < 0",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "CONTRACTS-jobs-uncounted",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "if (contractsOpen(Array.isArray(entity.yardJobs) ? entity.yardJobs : [], rows)",
+    "new": "if (contractsOpen([], rows)",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "CONTRACTS-tasks-uncounted",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "if (contractsOpen(rows, seaTasksOf(entity))",
+    "new": "if (contractsOpen(rows, [])",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "CONTRACTS-job-term-uncounted",
+    "file": "src/systems/naval/seaContracts.js",
+    "old": "c[3] !== 2 && day < jobDueDay(c)",
+    "new": "c[3] !== 2",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "CONTRACTS-task-term-uncounted",
+    "file": "src/systems/naval/seaContracts.js",
+    "old": "r[5] === 0 && taskInTerm(r, now)",
+    "new": "r[5] === 0",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-study-unmet",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "f[0] === a.s >>> 0);",
+    "new": "f[0] === a.s >>> 0) ?? entity.seaFights?.f?.[0];",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-study-seat-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "if (!seatedNear(a, met[6], met[7])) return notThere();",
+    "new": "if (!seatedNear(a, met[6], met[7]) && a.k === 'never') return notThere();",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-sight-unmet",
+    "file": "src/scenes/naval/heldTasks.js",
+    "old": "void seaMeetOf(ev.ship)",
+    "new": "void Promise.resolve({ ok: true })",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-sight-place-unwired",
+    "file": "src/scenes/naval/seaFightHeld.js",
+    "old": "sailAt = deps.at;",
+    "new": "sailAt = () => null;",
+    "tests": [
+      "test/server/seatasks_played.test.js"
     ]
   }
 ]

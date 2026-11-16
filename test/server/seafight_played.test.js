@@ -3,8 +3,8 @@
 // and rolled by the judge, her hold taken once she is struck by that count and her casks hauled once she is sunk by
 // it. The honest captain fights a Pirate Sloop through the naval host's half (scenes/naval/seaFightHeld.js) and is paid
 // by the home; the cheats take a prize never won, take it twice, meet a ship too great for their level, shoot from a
-// ship the record does not hold, faster than the guns load, with more balls than the guns, from far away, and haul a
-// cask twice or one she never had. Played through the real home, vault, account service and judge.
+// ship the record does not hold, faster than the guns load, with more balls than the guns, from far away, on land or
+// in waters the act names, and haul a cask twice or one she never had. Through the real home and judge.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -30,6 +30,14 @@ import { LEGENDS, hauntOf, legendOfClass, LEGEND_RISE_DAYS } from '../../src/sys
 import { BANDS, etherBandAt } from '../../src/world/ethericSea.js';
 import { ONLINE_MINUTES_PER_MS, WORLD_CELL } from '../../src/net/wire.js';
 import { createEtherHost } from '../../src/scenes/etherHost.js';
+import { judgePlaceFiles } from '../../game-server/src/judgePlaces.js';
+import { seaWatersOf } from '../../game-server/src/seaWatersSetup.js';
+import { setSeaWaters, seaWatersAt } from '../../src/systems/naval/seaWaters.js';
+import { tamrielTrace, coastDepthAt } from '../../src/world/tamriel/tamrielLand.js';
+import { inBay, bayToPicture, tamrielFit } from '../../src/world/tamriel/tamrielFrame.js';
+import { inEther } from '../../src/world/ethericSea.js';
+import { sharedClassicMinutes } from '../../src/net/wire.js';
+import { seaDayStart } from './seaDay.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -50,10 +58,17 @@ const sheetOf = (ships = [SHIP]) =>
 const SLOOP = SHIP_CLASSES.findIndex((c) => c.id === 'pirateSloop');
 const FLAGSHIP = SHIP_CLASSES.findIndex((c) => c.id === 'pirateFlagship');
 const LEGEND = SHIP_CLASSES.findIndex((c) => c.legend);
-/** The seat at sea, world cell 6,6, and a pixel of it; and a cell far off. */
-const SEAT = 'world:6,6';
+/** The seat at sea, world cell 6,12 off Whitecroft, and a coast's water pixel of it; and a cell far off. */
+const SEAT = 'world:6,12';
 const FAR = 'world:20,6';
-const AT = { x: 100, y: 100 };
+const AT = { x: 100, y: 204 };
+/** Whitecroft's own pixel, a town by the water; land with no water beside it; and the deep, twelve pixels and more off
+ *  every port, in cell 5,12. */
+const PORT_PX = { x: 102, y: 199 };
+const LAND = { x: 110, y: 195 };
+const DEEP = { x: 84, y: 200 };
+const BRIG = SHIP_CLASSES.findIndex((c) => c.id === 'pirateBrig');
+const NAVY_GALLEY = SHIP_CLASSES.findIndex((c) => c.id === 'navyGalley');
 const SEED = 0x51007;
 const free = () => {
   holdGroups([]);
@@ -62,7 +77,7 @@ const free = () => {
 };
 /** The judge's clock, moved on by hand: a battery's reload is the server's own time. */
 const realNow = Date.now;
-let clock = realNow();
+let clock = seaDayStart(realNow());
 const tick = (/** @type {number} */ ms) => {
   clock += ms;
 };
@@ -116,9 +131,8 @@ test("a sea fight's rules: a ship met where the seat sails at a class the sea se
   const e = sheetOf();
   assert.equal(SEA_RULES.seaMeet(e, { s: SEED, c: FLAGSHIP, ...AT, w: 0 }).ok, false, 'a flagship is beyond a first-level captain');
   assert.equal(SEA_RULES.seaMeet(e, { s: SEED, c: LEGEND, ...AT, w: 0 }).ok, false, 'a legend sails only past the Veil');
-  assert.equal(SEA_RULES.seaMeet(e, { s: SEED, c: SLOOP, ...AT, w: 2 }).ok, false, 'the Bay is no band of the Eltheric Ocean');
   assert.equal(SEA_RULES.seaShot(e, { r: R(1), ...broadside(1) }).ok, false, 'a ship never met');
-  assert.equal(SEA_RULES.seaMeet(e, { s: SEED, c: SLOOP, ...AT, w: 0 }).ok, true);
+  assert.equal(SEA_RULES.seaMeet(e, { s: SEED, c: SLOOP, ...AT, w: 2 }).ok, true, 'the waters the act names are not read');
   const cls = SHIP_CLASSES[SLOOP];
   assert.deepEqual(fightRowOf(e, SEED), [SEED, SLOOP, cls.hullHp, cls.sailHp, cls.crew, 0, AT.x, AT.y, 0, 0, 0, 1]);
   assert.equal(SEA_RULES.seaTake(e, { r: R(1), s: SEED }).ok, false, 'a prize never struck');
@@ -270,7 +284,8 @@ test('the cheats through the real home: a prize never won, taken twice, a ship t
   const gold = X.saved().goldPieces;
   assert.equal((await X.ask('seaTake', { s: SEED }))?.ok, false, 'a prize never met');
   assert.equal((await X.ask('seaMeet', { s: SEED, c: FLAGSHIP, ...AT, w: 1 }))?.ok, false, 'a flagship in the deep at the first level');
-  assert.equal((await X.ask('seaMeet', { s: SEED, c: SLOOP, x: 400, y: 100, w: 0 }))?.ok, false, 'met far from the seat');
+  assert.equal((await X.ask('seaMeet', { s: SEED, c: SLOOP, ...DEEP, w: 1 }))?.ok, false, 'met far from the seat');
+  assert.equal((await X.ask('seaMeet', { s: SEED, c: SLOOP, ...LAND, w: 0 }))?.ok, false, 'met on land');
   assert.equal((await X.ask('seaMeet', { s: SEED, c: SLOOP, ...AT, w: 0 }))?.ok, true);
   assert.equal((await X.ask('seaTake', { s: SEED }))?.ok, false, 'a prize never won');
   assert.equal((await X.ask('seaShot', broadside(1, { u: 77 })))?.ok, false, 'a ship the record does not hold');
@@ -456,4 +471,66 @@ test('the prize cheats through the real home: a claim of a ship never taken, twi
   assert.equal(X.saved().goldPieces - gold >= S.legend.purse, true, 'her purse paid by the home');
   assert.equal(X.saved().items.length > items, true, 'her piece in the pack');
   assert.equal((await X.ask('seaMeet', { s: 80, c: S.c, x: S.x, y: S.y, w: S.w }))?.ok, false, 'ended, she is met no more this month');
+});
+
+test("the waters are the map's: a level-1 captain meets what the coast sends on the coast and what the deep sends in the deep, never a ship on land, and the act's word of the waters is not read; a deep hold only in the deep; a lawful ship as a lane sends her; a bounty's quarry to her hunter; past the Bay the land's picture (mutants: the act's waters read; land met; the water beside unread; the deep's level everywhere; the ports unread; lawful ships refused; a pirate as a lawful ship; the quarry refused; the band unread on the page's run; the deep's distance unread past the Bay)", { skip }, (t) => {
+  t.after(clockOff);
+  clockOn();
+  const door = seaWatersOf(judgePlaceFiles(/** @type {string} */ (ARENA2)));
+  assert.equal(door.water(AT.x, AT.y), true);
+  assert.equal(door.water(PORT_PX.x, PORT_PX.y), false, "the town's own pixel is land");
+  assert.equal(door.water(LAND.x, LAND.y), false);
+  const e = sheetOf();
+  // the coast: the act's word of the deep is not read
+  assert.equal(SEA_RULES.seaMeet(e, { s: 1, c: BRIG, ...AT, w: 1 }).ok, false, 'a brig on the coast at level 1');
+  assert.equal(SEA_RULES.seaMeet(e, { s: 2, c: SLOOP, ...AT, w: 1 }).ok, true);
+  assert.equal(fightRowOf(e, 2)[9], 0, "the coast's waters, so a coast's hold");
+  assert.equal(SEA_RULES.seaMeet(e, { s: 3, c: SLOOP, ...PORT_PX, w: 0 }).ok, true, "by a port's own pixel");
+  assert.equal(SEA_RULES.seaMeet(e, { s: 4, c: SLOOP, ...LAND, w: 1 }).ok, false, 'on land');
+  // the deep: what it sends at level 1, and its hold
+  assert.equal(SEA_RULES.seaMeet(e, { s: 5, c: BRIG, ...DEEP, w: 0 }).ok, true, 'a brig in the deep at level 1');
+  assert.equal(fightRowOf(e, 5)[9], 1, "the deep's waters, so a deep hold");
+  assert.equal(SEA_RULES.seaMeet(e, { s: 6, c: FLAGSHIP, ...DEEP, w: 1 }).ok, false, 'a flagship past even the deep');
+  // a lane's packet or a quay's ship, at one level for every captain
+  assert.equal(SEA_RULES.seaMeet(e, { s: 7, c: NAVY_GALLEY, ...AT, w: 0 }).ok, true, 'a navy galley on the coast');
+  // a bounty's quarry, to the captain who holds it
+  const minute = Math.floor(sharedClassicMinutes(Date.now()));
+  e.seaFights.c = [[`99,99:${Math.floor(minute / 1440)}:0`, 0, 100, 1, 0, 0, 0, minute, AT.x, AT.y, 0, BRIG, []]];
+  assert.equal(SEA_RULES.seaMeet(e, { s: 8, c: BRIG, ...AT, w: 0 }).ok, true, "a bounty's quarry");
+  // with no maps set, the page's own run: the act's waters, held to the bands
+  setSeaWaters(null);
+  try {
+    assert.equal(seaWatersAt(AT.x, AT.y), null);
+    assert.equal(SEA_RULES.seaMeet(e, { s: 9, c: SLOOP, ...AT, w: 2 }).ok, false, 'the Bay is no band of the Eltheric Ocean');
+    assert.equal(SEA_RULES.seaMeet(e, { s: 10, c: SLOOP, ...AT, w: 1 }).ok, true);
+    assert.equal(fightRowOf(e, 10)[9], 1);
+  } finally {
+    setSeaWaters(door);
+  }
+  // past the Bay: the sea and its deep off the land's picture, where it stands
+  if (!tamrielTrace()) return t.diagnostic('no picture of the land past the Bay in this folder');
+  // the deep, sea a few pixels off the coast, and land, by the land's picture's own depth
+  const depthAt = (/** @type {number} */ x, /** @type {number} */ y) => coastDepthAt(...bayToPicture(x + 0.5, y + 0.5)) * tamrielFit().ppu;
+  const beyond = (/** @type {number} */ x, /** @type {number} */ y) => !inBay(x, y) && !inEther(x, y);
+  let deep = null;
+  let coast = null;
+  let land = null;
+  for (let x = -1500; x < 2500 && !(deep && land); x += 37)
+    for (const y of [-400, -100, 250, 700, 1000]) {
+      if (!beyond(x, y)) continue;
+      if (depthAt(x, y) < -14) deep ??= { x, y };
+      else if (depthAt(x, y) > 5) land ??= { x, y };
+    }
+  // the coast: from that land along its row, the first sea pixel some pixels off the shore
+  for (let dx = 1; land && !coast && dx < 2000; dx++)
+    for (const x of [land.x + dx, land.x - dx]) if (!coast && beyond(x, land.y) && depthAt(x, land.y) < -3 && depthAt(x, land.y) > -8) coast = { x, y: land.y };
+  assert.ok(deep && coast && land, 'the deep, the coast and land past the Bay');
+  // a captain with no bounty open, so no brig is her quarry
+  const b = sheetOf();
+  assert.equal(SEA_RULES.seaMeet(b, { s: 11, c: BRIG, ...deep, w: 0 }).ok, true, 'a brig in the deep past the Bay');
+  assert.equal(fightRowOf(b, 11)[9], 1);
+  assert.equal(SEA_RULES.seaMeet(b, { s: 12, c: SLOOP, ...land, w: 0 }).ok, false, 'on land past the Bay');
+  assert.equal(SEA_RULES.seaMeet(b, { s: 13, c: BRIG, ...coast, w: 1 }).ok, false, 'a brig by the coast past the Bay');
+  assert.equal(SEA_RULES.seaMeet(b, { s: 14, c: SLOOP, ...coast, w: 1 }).ok, true);
+  assert.equal(fightRowOf(b, 14)[9], 0, "the coast's hold past the Bay");
 });
