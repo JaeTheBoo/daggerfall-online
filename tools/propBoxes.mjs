@@ -14,6 +14,7 @@ import { TextureFile, texName } from '../src/formats/textureFile.js';
 import { dfMeshToModel } from '../src/world/meshReader.js';
 import { PROP_ROLES } from '../src/world/props/propRoles.js';
 import { measureDoors } from './lib/forgeDoors.mjs';
+import { measureBend } from './lib/forgeBends.mjs';
 import { CHAIR_SEAT_DEFAULT, CHAIR_SEAT_MIN, CHAIR_SEAT_MAX } from '../src/world/chairSeat.js';
 
 const MODULE = 'src/world/props/propTable.js';
@@ -696,9 +697,12 @@ export function measureProp(arch, sizeOf, id) {
     .map(([key]) => key);
   const outline = OUTLINED.has(PROP_ROLES[id]) ? outlineOf(tris, min, max, worn) : null;
   const wears = BOXED.has(PROP_ROLES[id]) ? wearsOf(tris, worn, (key) => look(key)[2]) : null;
-  const parts = PARTED.has(PROP_ROLES[id])
-    ? partsOf(tris, min, max, worn, WALLED[PROP_ROLES[id]] ?? 0, model.doors?.length ?? 0)
-    : null;
+  // A ruin's wall that bends as it runs stands as its bend, not as parts.
+  const bend = PROP_ROLES[id] === 'ruin' ? measureBend(tris, min, worn) : null;
+  const parts =
+    !bend && PARTED.has(PROP_ROLES[id])
+      ? partsOf(tris, min, max, worn, WALLED[PROP_ROLES[id]] ?? 0, model.doors?.length ?? 0)
+      : null;
   const looks = worn.map(look);
   // A bed's bedding: the most-worn of the bedclothes the town's coloured beds recolour (TEXTURE.090's sheets).
   const bedding = [...area].filter(([key]) => /^90\.[567]$/.test(key)).sort((a, b) => b[1] - a[1])[0];
@@ -730,6 +734,7 @@ export function measureProp(arch, sizeOf, id) {
     ...(outline ? { outline } : {}),
     ...(wears ? { wears } : {}),
     ...(parts ? { parts } : {}),
+    ...(bend ? { bend } : {}),
     ...(PROP_ROLES[id] === 'chair' ? { seat: seatOf(tris, min, max) } : {}),
   };
 }

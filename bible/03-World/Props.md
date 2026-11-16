@@ -19,6 +19,11 @@ the same parts. Its geometry is its own, built in code from measures. It stands 
   outline. A part runs up the slabs between the heights the classic's corners stand at, as long as its section stays
   one piece. A thin wall that turns a corner or bends is a part for each way its faces look. A hollow part (a trough,
   a fountain's basin, a cart's bed) keeps its inside's span too.
+- A ruin's wall that bends gently as it runs (a curved wall, a broken round tower) has a bend instead of parts
+  (`tools/lib/forgeBends.mjs`): its stations, each the point on either side where its faces' feet meet and how high
+  the wall stands there. `propBends.js` rounds its corners twice in plan and keeps the broken top's peaks. Each side
+  stands from the floor to its top, the top lies across it and a cap closes each open end, each in the picture the
+  classic wore there.
 - `propParts.js` `loft` stacks a solid along an outline. Each level is a square or an octagon, its corners drawn or cut a
   little off the measure, so no corner of it is a corner of the classic's. A run's broad faces wear their picture once
   over the face where its narrow faces wear another: a sign's board, an inscription, a cupboard's front.
@@ -74,7 +79,7 @@ is not the door's place in the list.
 ## Code and tests
 
 - `src/world/props/propForge.js` - the assembly and the door; `test/world/props/props.test.js`
-- `src/world/props/propParts.js`, `propDoors.js` and the four family files - the solids, the lofts, the doors and the
-  families
+- `src/world/props/propParts.js`, `propBends.js`, `propDoors.js` and the four family files - the solids, the lofts,
+  the bends, the doors and the families
 - `src/world/props/propTable.js`, `tools/propBoxes.mjs` - the measures; `test/world/props/props_arena2.test.js`
 - `tools/mutants/props.json` - the mutants

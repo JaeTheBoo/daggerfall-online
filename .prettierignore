@@ -2577,6 +2577,7 @@
 !/src/world/propBodies.js
 !/src/world/props/
 /src/world/props/*
+!/src/world/props/propBends.js
 !/src/world/props/propDoors.js
 !/src/world/props/propFamiliesGrave.js
 !/src/world/props/propFamiliesHome.js

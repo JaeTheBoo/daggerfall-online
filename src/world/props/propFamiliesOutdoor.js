@@ -4,6 +4,7 @@
 // statues - most built of their measured parts or outline (propTable.js), the rest in their box, dressed in their
 // pictures. A rock's lumps are its id's own seed's, so every client stands the same stone.
 import { lengthwise, loft, assemble, spanAt } from './propParts.js';
+import { bendWall } from './propBends.js';
 
 /** Each family: (its builder, its box's frame, its pictures, its measure, its id) -> its parts, added to the builder. */
 export const OUTDOOR_FAMILIES = {
@@ -37,7 +38,8 @@ export const OUTDOOR_FAMILIES = {
     assemble(add, looks, measure.parts);
   },
   ruin(add, fit, looks, measure) {
-    assemble(add, looks, measure.parts);
+    if (measure.bend) bendWall(add, fit, looks, measure.bend);
+    else assemble(add, looks, measure.parts);
   },
   ruinArch(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);
