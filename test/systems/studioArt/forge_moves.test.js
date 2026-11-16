@@ -8,6 +8,7 @@
 //   - the size: the forge's own pictures stand by the class records' scale, through the texture door
 //   - the drive: MobileUnit stamps when it was last drawn alive
 //   - the keys: each animation's captured frames, every joint turned, from a clip free to pass on
+//   - the strikes: eight frames each, on the blow's own clock; a look's own weapon's, the thrust standing in for the rest
 //   - (ARENA2) every forged class archive's records carry that scale
 //
 // The pictures the tests make are their own (tools/pngIO.mjs): no game data.
@@ -20,10 +21,11 @@ import { fileURLToPath } from 'node:url';
 import { writePng, readPng } from '../../../tools/pngIO.mjs';
 import {
   FORGE_MOVES_ARCHIVE, FORGE_MOVES, FORGE_DEATH_FPS, FORGE_MOVES_SCALE, forgeMovesArchive, forgeMovesScale,
-  hasForgeMove, forgeMoveView, wornHas,
+  hasForgeMove, forgeMoveView, wornHas, FORGE_STRIKES, CLASS_STRIKE, strikeFrameAt, strikeRecords, strikeDrawn, strikeOf,
 } from '../../../src/systems/studioArt/forgeMoves.js';
 import { pseudoArchiveOwner } from '../../../src/world/eliteGates/pseudoArchives.js';
 import { corpseFlatOf, corpseTextureOf, mintCorpseMarker, FRESH_FALL_MS } from '../../../src/scenes/corpseMarker.js';
+import { WEAPON_HANDS } from '../../../src/characters/equipRules.js';
 import { setValue } from '../../../src/systems/settings/settings.js';
 import {
   clearVendorTextures, clearTextureReplacements, preloadTextureArchive, setBundleTextures, setTextureDeriveContext,
@@ -206,5 +208,80 @@ test('FM7 (ARENA2): every forged class archive\'s records carry the scale the fo
       if (!t.getSize(r).width) continue;   // the City Watch's empty records
       assert.deepEqual(t.getScale(r), { ...FORGE_MOVES_SCALE }, `${spec.archive} record ${r}`);
     }
+  }
+});
+
+/** attacks.py's tables, read from the forge: a dict literal of names to numbers or names. */
+const ATTACKS_PY = readFileSync(join(root, 'tools/sprite-forge/attacks.py'), 'utf8');
+const pyDict = (name) => Object.fromEntries([...ATTACKS_PY.match(new RegExp(`^${name} = \\{([^}]*)\\}`, 'm'))[1]
+  .matchAll(/'(\w+)': '?(\w+)'?/g)].map((m) => [m[1], /^\d+$/.test(m[2]) ? Number(m[2]) : m[2]]));
+
+test('FM9: the strikes are the forge\'s own, eight captured frames each, from a clip free to pass on, each landing on its frame; the run stays last', () => {
+  const STRIKES = pyDict('STRIKES'), AT = pyDict('STRIKE_AT'), KEYS = pyDict('STRIKE_KEYS');
+  assert.deepEqual(Object.keys(STRIKES), Object.keys(FORGE_STRIKES), 'attacks.py STRIKES, in the game\'s order');
+  for (const [move, frames] of Object.entries(STRIKES)) {
+    assert.deepEqual({ frames, at: AT[move] }, { ...FORGE_STRIKES[move] }, move);
+    assert.equal(FORGE_MOVES[move], FORGE_MOVES.swing2h + 5 * (1 + Object.keys(STRIKES).indexOf(move)), `${move}: after the attacks, five views each`);
+  }
+  assert.deepEqual(pyDict('CLASS_STRIKE'), { ...CLASS_STRIKE }, 'a class look\'s strike, alike in the forge and the game');
+  assert.deepEqual(Object.entries(FORGE_MOVES).at(-1), ['run', 60], 'the run last: a look\'s records before it keep their places');
+  const moves = JSON.parse(readFileSync(join(root, 'tools/sprite-forge/specs/moves.json'), 'utf8'));
+  for (const move of Object.keys(STRIKES)) {
+    const m = moves[KEYS[move] ?? move];
+    assert.ok(m, `${move} has keys`);
+    assert.equal(m.keys.length, STRIKES[move], `${move}: a key a frame`);
+    assert.match(m.source, /CC0/, `${move}: ${m.source}`);
+    assert.ok(m.picked.every((f, i) => i === 0 || f > m.picked[i - 1]), `${move}: the clip's frames in order (${m.picked})`);
+  }
+  assert.ok(moves.cut.picked.some((f) => !Number.isInteger(f)), 'the cut lands between two of its clip\'s keys');
+});
+
+test('FM10: a strike\'s frame on its blow\'s clock: up to the landing frame by the hit, the landing frame on it, the rest after, the last held', () => {
+  for (const [move, { frames, at }] of Object.entries(FORGE_STRIKES)) {
+    const seen = Array.from({ length: 41 }, (_, i) => strikeFrameAt(move, i * 0.025, 0.4, 0.3));
+    assert.equal(seen[0], 0, `${move}: from its guard`);
+    assert.equal(strikeFrameAt(move, 0.4, 0.4, 0.3), at, `${move}: the landing frame on the hit`);
+    assert.ok(seen.slice(0, 16).every((f) => f < at), `${move}: never the blow before the hit`);
+    assert.deepEqual([...new Set(seen)], Array.from({ length: frames }, (_, i) => i), `${move}: every frame, in order`);
+    assert.equal(strikeFrameAt(move, 5, 0.4, 0.3), frames - 1, `${move}: the guard held`);
+    assert.equal(strikeFrameAt(move, 0, 0, 0.3), at, `${move}: a blow at once lands at once`);
+  }
+  assert.equal(strikeFrameAt('cut', 0.4 + 0.3 * 0.74, 0.4), 6, 'its recovery three-quarters of the time to the hit by default');
+});
+
+test('FM11: a look\'s strike block holds its weapon\'s strike, each other one the thrust standing in, every other record in its place', () => {
+  const own = [...Object.entries(FORGE_MOVES)].flatMap(([anim, at]) => [0, 1, 2, 3, 4].map((view) => ({ anim, view, frames: 6, at })))
+    .sort((a, b) => a.at - b.at).map(({ anim, view, frames }) => ({ anim, view, frames }));
+  const laid = strikeRecords(own, 'stab');
+  assert.equal(laid.length, own.length);
+  assert.deepEqual(laid[FORGE_MOVES.stab + 3], { anim: 'stab', view: 3, frames: 8 });
+  assert.deepEqual(laid[FORGE_MOVES.cut + 1], { anim: 'thrust', view: 1, frames: 6, stands: 'cut' });
+  assert.ok(strikeDrawn({ own: laid }, 'stab') && !strikeDrawn({ own: laid }, 'cut') && !strikeDrawn({ own: laid }, 'run'));
+  assert.deepEqual(laid.slice(0, FORGE_MOVES.cut), own.slice(0, FORGE_MOVES.cut));
+  assert.deepEqual(laid.slice(FORGE_MOVES.run), own.slice(FORGE_MOVES.run), 'the run where it was');
+  assert.ok(strikeRecords(own, null).slice(FORGE_MOVES.cut, FORGE_MOVES.run).every((rec) => rec.stands), 'none: every strike stood in for');
+  assert.deepEqual(strikeRecords(own.slice(0, 40), 'cut'), own.slice(0, 40), 'a list without the block as it was');
+  assert.deepEqual([113, 116, 122, 124, 125, 127, 128, 115, 129].map((templateIndex) => strikeOf({ templateIndex })),
+    ['stab', 'cut', 'cleave2h', 'hack', 'cleave2h', 'hack', 'cleave2h', null, null],
+    'a dagger stabs, a sword cuts, a claymore, a flail and a war axe cleave, a mace and a battle axe hack; a staff and a bow none');
+  // the strike follows the hands the game holds a weapon in: each one-handed weapon's strike is a one-handed one
+  for (const [t, hands] of Object.entries(WEAPON_HANDS)) {
+    const strike = strikeOf({ templateIndex: Number(t) });
+    if (strike) assert.equal(strike === 'cleave2h', hands === 'Both', `template ${t} (${hands}) strikes ${strike}`);
+  }
+  assert.equal(strikeOf(null), null);
+});
+
+test('FM12: the class looks hold the strike block, the thrust standing in until the strike is drawn, the run last', () => {
+  const looks = JSON.parse(readFileSync(join(root, 'src/systems/studioArt/forgeLooks.json'), 'utf8')).looks;
+  for (const [archive, look] of Object.entries(looks)) {
+    for (const move of Object.keys(FORGE_STRIKES)) {
+      for (let view = 0; view < 5; view++) {
+        const rec = look.own[FORGE_MOVES[move] + view];
+        assert.equal(rec.view, view, `${archive} ${move}`);
+        assert.ok(rec.anim === move ? move === CLASS_STRIKE[look.weapon] : rec.stands === move, `${archive} ${move} ${view}: ${JSON.stringify(rec)}`);
+      }
+    }
+    if (look.own.length > FORGE_MOVES.run) assert.equal(look.own[FORGE_MOVES.run].anim, 'run', `${archive}: the run at its record`);
   }
 });

@@ -9,7 +9,7 @@ import { ownMoveFrame, playOwnMove, OWN_MOVES, foePursues } from '../../src/char
 import { MobileUnit } from '../../src/characters/mobile/mobileUnit.js';
 import { MOBILE_TYPES as M } from '../../src/characters/mobile/mobileTypes.js';
 import { ENEMY_BASICS } from '../../src/characters/enemy/enemyBasics.js';
-import { FORGE_MOVES, FORGE_MOVES_ARCHIVE } from '../../src/systems/studioArt/forgeMoves.js';
+import { BEAST_MOVES, FORGE_MOVES, FORGE_MOVES_ARCHIVE } from '../../src/systems/studioArt/forgeMoves.js';
 import { dressedArchive, foeRunLook, _resetDressed } from '../../src/systems/studioArt/forgeDressed.js';
 import { forgeLayerPaths } from '../../src/systems/studioArt/forgeLayers.js';
 import { BODY_MOVES } from '../../src/systems/studioArt/forgeBodyMoves.js';
@@ -186,21 +186,21 @@ test('OWN6: a foe pursuing its target runs where the studio draws the run, round
   assert.equal(ownMoveFrame(fresh, CLASS_OUT, WORN, 1000, runTex).record, FORGE_MOVES.warcry, 'its first move on its target the war cry, then the run');
   assert.equal(foePursues({ ai: { moving: false, giveUpTimer: 5 } }), false, 'standing');
   assert.equal(foePursues({}), false);
-  assert.deepEqual(Object.entries(FORGE_MOVES).at(-1), ['run', 40], 'the run last in the own archive');
+  assert.deepEqual(Object.entries(FORGE_MOVES).at(-1), ['run', 60], 'the run last in the own archive, past the strikes');
 });
 
 test('OWN6b: a were-creature pursuing gallops on all fours, round its own record\'s six frames', () => {
   const WOLF = 264, WOLF_OWN = FORGE_MOVES_ARCHIVE + WOLF;
-  const worn = Object.values(FORGE_MOVES).map((record) => ({ archive: WOLF_OWN, record }));
-  const tex = { ...TEX, recordCount: FORGE_MOVES.run + 5, getScale: () => ({ width: 0, height: 0 }),
-    getFrameCount: (r) => (r >= FORGE_MOVES.run ? 6 : 4) };
+  const worn = Object.values(BEAST_MOVES).map((record) => ({ archive: WOLF_OWN, record }));
+  const tex = { ...TEX, recordCount: BEAST_MOVES.run + 5, getScale: () => ({ width: 0, height: 0 }),
+    getFrameCount: (r) => (r >= BEAST_MOVES.run ? 6 : 4) };
   const f = { mobile: new MobileUnit(M.Werewolf, ENEMY_BASICS[M.Werewolf], () => 4, () => 0.99), batch: { archive: WOLF }, entity: {} };
   f.mobile.ownEngaged = true;
   f.mobile.state = 'move';
   f.ai = { moving: true, giveUpTimer: 5 };
   const step = 1000 / OWN_MOVES.run.fps;
   const seen = [0, 1, 2, 3, 4, 5, 6].map((i) => ownMoveFrame(f, CLASS_OUT, worn, 1000 + i * step + 1, (a) => (a === WOLF_OWN ? tex : null)));
-  assert.equal(seen[0].record, FORGE_MOVES.run);
+  assert.equal(seen[0].record, BEAST_MOVES.run, 'its run where the beast forge numbers it, before the strikes moved a class look\'s');
   assert.equal(f.batch.archive, WOLF_OWN, 'on its own archive');
   const first = seen[0].frame;   // the run keeps the world's clock: any frame may come first
   assert.deepEqual(seen.map((o) => o.frame), [0, 1, 2, 3, 4, 5, 6].map((i) => (first + i) % 6), 'all six frames, then round');
@@ -214,7 +214,7 @@ test('OWN7: a dressed foe pursuing runs where its look draws the run after its c
     layers: { body: all, shirt: all, sword: all } } }, looks: { 482: { body: 'male', gear: ['shirt'], weapon: 'sword', records: [{ anim: 'idle', view: 0, frames: 1 }], own: [] } } };
   const listed = new Set(forgeLayerPaths(looks));
   const look = { base: 482, body: 'male', gear: ['shirt'], dyes: {}, weapon: 'sword', records: looks.looks[482].records,
-    own: Array.from({ length: 40 }, () => ({ anim: 'idle', view: 0, frames: 1 })) };
+    own: Array.from({ length: FORGE_MOVES.run }, () => ({ anim: 'idle', view: 0, frames: 1 })) };
   const strips = { listed, strip: async () => null };
   const runs = dressedArchive(foeRunLook(look, listed, looks), { strips, register: () => {}, looks });
   const reload = dressedArchive({ ...look, own: [...look.own, ...[0, 1, 2, 3, 4].map((view) => ({ anim: 'jump', view, frames: 4 }))] }, { strips, register: () => {}, looks });
@@ -228,5 +228,54 @@ test('OWN7: a dressed foe pursuing runs where its look draws the run after its c
   };
   assert.equal(pursuing(runs).record, FORGE_MOVES.run, 'its run');
   assert.deepEqual(pursuing(reload), CLASS_OUT, 'another move at the run\'s record: the walk');
+  _resetDressed();
+});
+
+test('OWN8: a foe whose look draws its weapon\'s strike swings it every second blow on the swing\'s own clock, all eight frames, the landing one on the blow; else the older attack', async () => {
+  const { strikeSwingFrame, swingShare, foeStrikeOf } = await import('../../src/characters/enemy/foeOwnMoves.js');
+  const { strikeRecords } = await import('../../src/systems/studioArt/forgeMoves.js');
+  _resetDressed();
+  const anims = ['idle', 'breathe', 'thrust', 'cut'];
+  const cell = (frames) => ({ frames, cell: [2, 1], root: [0, 0] });
+  const looks = { bodies: { male: { anims: { idle: cell(1), breathe: cell(4), thrust: cell(6), cut: cell(8) },
+    layers: { body: anims, shirt: anims, sword: anims } } }, looks: { 482: { body: 'male', gear: ['shirt'], weapon: 'sword', records: [{ anim: 'idle', view: 0, frames: 1 }], own: [] } } };
+  const own = strikeRecords(Array.from({ length: FORGE_MOVES.run }, (_, i) => ({ anim: i < 25 ? 'breathe' : 'thrust', view: i % 5, frames: 4 })), 'cut');
+  const look = { base: 482, body: 'male', gear: ['shirt'], dyes: {}, weapon: 'sword', strike: 'cut', records: looks.looks[482].records, own };
+  const all = new Set(forgeLayerPaths(looks));
+  const strips = (listed) => ({ listed, strip: async () => null });
+  const drawn = dressedArchive(look, { strips: strips(all), register: () => {}, looks });
+  const unlisted = new Set([...all].filter((p) => !p.includes('_cut')));
+  const standing = dressedArchive({ ...look, gear: [] }, { strips: strips(unlisted), register: () => {}, looks });
+  assert.equal(foeStrikeOf(drawn), 'cut', 'its strike drawn');
+  assert.equal(foeStrikeOf(standing), null, 'its strike not listed: the thrust stands in for it');
+  const tex = { ...TEX, recordCount: FORGE_MOVES.run };
+  const seq = [0, 1, 2, -1, 3, 4, 5];
+  const swing = (archive) => {
+    const f = { mobile: new MobileUnit(M.Knight, ENEMY_BASICS[M.Knight], () => 8, () => 0.99), batch: { archive }, entity: {} };
+    const out = [];
+    for (let n = 0; n < 2; n++) {
+      f.mobile.state = 'idle';
+      ownMoveFrame(f, CLASS_OUT, [], 1000, () => tex);
+      f.mobile.state = 'attack';
+      f.mobile._attackFrames = seq;
+      f.mobile._stepEvery = 0.1;
+      for (let iter = 1; iter <= seq.length; iter += seq[iter] === -1 ? 2 : 1) {
+        for (const share of [0, 0.5]) {
+          Object.assign(f.mobile, { _iter: iter, _timer: share * 0.1 });
+          const o = ownMoveFrame(f, CLASS_OUT, [], 1000, () => tex);
+          if (n === 1) out.push(o);
+        }
+      }
+    }
+    return out;
+  };
+  const struck = swing(drawn);
+  assert.ok(struck.every((o) => o.record === FORGE_MOVES.cut), 'the second swing: the cut');
+  assert.deepEqual(struck.map((o) => o.frame), [0, 0, 1, 2, 2, 3, 4, 4, 5, 6, 6, 7], 'all eight in the swing\'s time, by its clock between steps');
+  assert.equal(struck[6].frame, 4, 'the landing frame as the blow lands');
+  assert.ok(swing(standing).every((o) => o.record === FORGE_MOVES.thrust), 'not drawn: the older attack');
+  assert.equal(strikeSwingFrame(seq, 3, swingShare({ _underHold: true, _hold: true }), 'cut'), 3, 'a held swing stands on the frame before the landing one');
+  assert.equal(swingShare({ _heldSwing: true, _struck: true, _hold: 'spent', _timer: 0.05, _stepEvery: 0.1 }), 0, 'its follow-through stands');
+  assert.equal(strikeSwingFrame([0, 1, -1, 2, -1, 3], 1, 0, 'cut'), null, 'two blows: the class swing');
   _resetDressed();
 });

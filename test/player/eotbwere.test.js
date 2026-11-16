@@ -9,7 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { wereSprite, wereArtScale, isWereSpriteKey, wereSpriteUrl, WERE_ART_SCALE, WERE_RUN_FPS } from '../../src/player/eyeOfTheBeholder/eotbWere.js';
-import { FORGE_MOVES, FORGE_MOVES_ARCHIVE } from '../../src/systems/studioArt/forgeMoves.js';
+import { BEAST_MOVES, FORGE_MOVES, FORGE_MOVES_ARCHIVE } from '../../src/systems/studioArt/forgeMoves.js';
 
 const all = () => true;
 const wolf = { lycanthropyType: 1 };
@@ -20,14 +20,16 @@ test('WERE1: the lope, the gallop, the swipe and the breath', () => {
   const melee = wereSprite('MoveMeleeLycan', 4, 1, true, wolf, 0, all);
   assert.deepEqual([melee.archive, melee.record, melee.mirror], [264, 4, true]);
   const frames = [0, 1, 2, 3, 4, 5, 6].map((k) => wereSprite('MoveLycan', 1, 0, false, { ...wolf, lycanRun: true }, (k * 1000) / WERE_RUN_FPS + 1, all));
-  assert.ok(frames.every((s) => s.archive === FORGE_MOVES_ARCHIVE + 264 && s.record === FORGE_MOVES.run + 1), 'its own archive, the run');
+  assert.ok(frames.every((s) => s.archive === FORGE_MOVES_ARCHIVE + 264 && s.record === 41), 'its own archive, the run at the record the beast forge draws it');
   assert.deepEqual(frames.map((s) => s.frame), [0, 1, 2, 3, 4, 5, 0], 'six frames by the clock');
   const swipe = wereSprite('AttackMeleeLycan', 3, 2, false, wolf, 0, all);
   assert.deepEqual([swipe.archive, swipe.record, swipe.frame], [264, 8, 2]);
   const idle = wereSprite('IdleLycan', 0, 0, false, wolf, 0, all);
-  assert.deepEqual([idle.archive, idle.record], [FORGE_MOVES_ARCHIVE + 264, FORGE_MOVES.breathe]);
+  assert.deepEqual([idle.archive, idle.record], [FORGE_MOVES_ARCHIVE + 264, 20]);
   const noRun = wereSprite('MoveLycan', 1, 2, false, { ...wolf, lycanRun: true }, 0, (a) => a === 264);
   assert.deepEqual([noRun.archive, noRun.record, noRun.frame], [264, 1, 2], 'no gallop drawn: the lope');
+  assert.deepEqual(BEAST_MOVES, { warcry: 15, breathe: 20, run: 40 }, 'the beast forge\'s own numbers (beasts/specs/264.json)');
+  assert.ok(FORGE_MOVES.run > BEAST_MOVES.run, 'a class look\'s run moved past the strikes; a beast\'s stays');
 });
 
 test('WERE2: the curse picks the beast', () => {

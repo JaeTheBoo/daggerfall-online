@@ -1,5 +1,5 @@
 // The sprite forge's own animations of a class archive (tools/sprite-forge/poses.py `OWN`), which
-// Daggerfall's records have none of: a death, the body fallen, a parry, a war cry and a breathing idle. They are an
+// Daggerfall's records have none of: a death, the body fallen, a parry, a war cry, a breathing idle and the attacks. They are an
 // archive of their own beside the class archive's (FORGE_MOVES_ARCHIVE plus its number, TEXTURE.39482 for 482), so
 // no classic record moves: five records an animation, one a view, front to back. The studio's listing says which
 // archives the forge has made them for (public/art/studio/forge/<archive>/). A leaf, not a DFU member.
@@ -7,10 +7,64 @@
 /** The base of the forge's own archives: class archive `a`'s own are this plus `a`. */
 export const FORGE_MOVES_ARCHIVE = 39000;
 /** Each animation's first record (its front view) in its archive, in poses.py's `OWN` order; five records each. The
- *  three attacks are the forge's own (tools/sprite-forge/attacks.py); the run, the body's own (agility.py), last, where
- *  every layer the look wears is drawn in it (layers.py class_looks). */
+ *  three attacks and the four strikes are the forge's own (tools/sprite-forge/attacks.py): a look's own weapon's
+ *  strike once drawn, every other strike's records the thrust's standing in (`stands`). The run, the body's own
+ *  (agility.py), is last, where every layer the look wears is drawn in it (layers.py class_looks). */
 export const FORGE_MOVES = Object.freeze({ death: 0, fallen: 5, parry: 10, warcry: 15, breathe: 20, thrust: 25, chop: 30,
-  swing2h: 35, run: 40 });
+  swing2h: 35, cut: 40, stab: 45, hack: 50, cleave2h: 55, run: 60 });
+/** A beast's own moves' first records, as the beast forge numbers them (tools/sprite-forge/beasts/specs, `own`): it
+ *  draws no attack of the forge's, so its run keeps the record the run had before the strikes. */
+export const BEAST_MOVES = Object.freeze({ warcry: 15, breathe: 20, run: 40 });
+/** The forge's own records of `archive`'s moves: a beast's (`monster` says whether an archive is one), else a class
+ *  look's. @param {number} archive @param {(base: number) => boolean} [monster] */
+export const ownMovesOf = (archive, monster = () => false) => (!isDressedArchive(archive) && monster(archive) ? BEAST_MOVES : FORGE_MOVES);
+/** The strikes (tools/sprite-forge/attacks.py STRIKES): each one's frames and the frame its weapon lands on. */
+export const FORGE_STRIKES = Object.freeze({ cut: Object.freeze({ frames: 8, at: 4 }), stab: Object.freeze({ frames: 8, at: 2 }),
+  hack: Object.freeze({ frames: 8, at: 4 }), cleave2h: Object.freeze({ frames: 8, at: 4 }) });
+/** The strike each melee weapon swings, by its template (DFU ItemTemplates): a sword cuts, a dagger stabs, a mace or a
+ *  battle axe hacks (one hand), a two-handed weapon cleaves (equipRules.js WEAPON_HANDS: the war axe among them). A bare fist stabs; a staff and a bow strike none. */
+export const STRIKE_OF_TEMPLATE = Object.freeze({ 113: 'stab', 114: 'stab', 116: 'cut', 117: 'cut', 118: 'cut', 119: 'cut',
+  120: 'cut', 121: 'cut', 122: 'cleave2h', 123: 'cleave2h', 124: 'hack', 125: 'cleave2h', 126: 'cleave2h', 127: 'hack',
+  128: 'cleave2h' });
+/** The strike a class look's records swing (attacks.py CLASS_STRIKE): the long sword's cut, the war axe's cleave. */
+export const CLASS_STRIKE = Object.freeze({ sword: 'cut', axe: 'cleave2h' });
+/** The strike `item` swings, or null. @param {any} item */
+export const strikeOf = (item) => STRIKE_OF_TEMPLATE[/** @type {keyof typeof STRIKE_OF_TEMPLATE} */ (item?.templateIndex)] ?? null;
+/** Whether `look`'s own records hold strike `move`'s own frames, not the thrust's standing in for them.
+ *  @param {any} look @param {string | null | undefined} move */
+export const strikeDrawn = (look, move) =>
+  !!move && Object.hasOwn(FORGE_STRIKES, move) && look?.own?.[FORGE_MOVES[/** @type {'cut'} */ (move)]]?.anim === move;
+/** A look's own records with its strike block laid for `strike` (or none): the strike's five views its own, every other
+ *  strike's the thrust's standing in. Records past the block keep their places; a list too short for it is as it was.
+ *  @param {ReadonlyArray<any>} own @param {string | null} strike */
+export function strikeRecords(own, strike) {
+  if (own.length < FORGE_MOVES.run) return [...own];
+  const out = [...own];
+  for (const move of Object.keys(FORGE_STRIKES)) {
+    for (let view = 0; view < 5; view++) {
+      const stood = own[FORGE_MOVES.thrust + view];
+      out[FORGE_MOVES[/** @type {'cut'} */ (move)] + view] = move === strike
+        ? { anim: move, view, frames: FORGE_STRIKES[/** @type {'cut'} */ (move)].frames }
+        : { anim: stood?.anim ?? 'thrust', view, frames: stood?.frames ?? 6, stands: move };
+    }
+  }
+  return out;
+}
+/** Seconds a strike's frames run on after its blow lands, as a share of the time up to it: the follow-through and the
+ *  return to the guard, quicker than the wind-up. */
+export const STRIKE_RECOVER = 0.75;
+/**
+ * The frame of strike `move` `t` into a blow that lands at `hit`: its frames before the landing one spread up to the
+ * blow, the landing frame as it lands, the rest over `recover` after it, the last held. Any unit of time.
+ * @param {string} move @param {number} t @param {number} hit @param {number} [recover]
+ */
+export function strikeFrameAt(move, t, hit, recover = hit * STRIKE_RECOVER) {
+  const { frames, at } = FORGE_STRIKES[/** @type {'cut'} */ (move)];
+  const now = Math.max(0, Number(t) || 0);
+  if (hit > 0 && now < hit) return Math.min(at - 1, Math.floor((now / hit) * at));
+  if (!(recover > 0)) return frames - 1;
+  return Math.min(frames - 1, at + Math.floor(((now - Math.max(0, hit)) / recover) * (frames - at)));
+}
 /** The death's speed, frames a second: six frames, from the blow to the body still on the ground. */
 export const FORGE_DEATH_FPS = 6;
 /** The record scale the forge's own pictures stand by (TextureFile.getScale's shape): every class archive's records
@@ -78,13 +132,14 @@ export function wornHas(worn, archive, record) {
 }
 
 /** Whether `worn` (the studio's pictures - studioArt.js studioPaints) holds the forge's `move` for class archive
- *  `archive`: its front view's first frame. A dressed look always does.
- *  @param {number} archive @param {string} move @param {ReadonlyArray<{archive: number, record: number}>} worn */
-export function hasForgeMove(archive, move, worn) {
+ *  `archive`: its front view's first frame, where `moves` (a beast's, BEAST_MOVES) numbers it. A dressed look always
+ *  does. @param {number} archive @param {string} move @param {ReadonlyArray<{archive: number, record: number}>} worn
+ *  @param {Readonly<Record<string, number>>} [moves] */
+export function hasForgeMove(archive, move, worn, moves = FORGE_MOVES) {
   const own = forgeMovesArchive(archive);
-  if (own == null || !Object.hasOwn(FORGE_MOVES, move)) return false;
+  if (own == null || !Object.hasOwn(moves, move)) return false;
   if (isDressedArchive(archive)) return true;   // a dressed look is made only whole, its own moves with it
-  return wornHas(worn, own, FORGE_MOVES[move]);
+  return wornHas(worn, own, moves[move]);
 }
 
 /** The view MobileUnit's `orientation` (0 the front, 4 the back) is drawn from: the nearest of the five, and whether it
@@ -94,8 +149,9 @@ export function forgeView(orientation = 0) {
   return { view: VIEW_OF[turn], flip: turn > 4 };
 }
 
-/** The record of `move` seen from MobileUnit's `orientation`, and whether it is drawn mirrored (forgeView). */
-export function forgeMoveView(move, orientation = 0) {
+/** The record of `move` seen from MobileUnit's `orientation`, and whether it is drawn mirrored (forgeView); `moves`
+ *  numbers it (a beast's, BEAST_MOVES). @param {string} move @param {Readonly<Record<string, number>>} [moves] */
+export function forgeMoveView(move, orientation = 0, moves = FORGE_MOVES) {
   const { view, flip } = forgeView(orientation);
-  return { record: FORGE_MOVES[move] + view, flip };
+  return { record: moves[/** @type {'death'} */ (move)] + view, flip };
 }

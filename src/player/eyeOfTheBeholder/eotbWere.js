@@ -3,7 +3,7 @@
 // studio wears it: Eye of the Beholder's beast tables answered from the archive Daggerfall draws the foe from and the
 // forge's own moves beside it. Standing is its breath; moving, its lope, or running its gallop on all fours; a claw
 // swing, its swipe. Its death stays the mod's. A leaf the sprite picker asks before the mod's own sheets.
-import { FORGE_MOVES, FORGE_MOVES_ARCHIVE } from '../../systems/studioArt/forgeMoves.js';
+import { BEAST_MOVES, FORGE_MOVES_ARCHIVE } from '../../systems/studioArt/forgeMoves.js';
 import { hasTextureReplacement } from '../../systems/textureReplacement.js';
 
 /** The archive each curse's beast is drawn from (DFU EnemyBasics: the werewolf's TEXTURE.264, the wereboar's 269). */
@@ -45,9 +45,9 @@ export function wereSprite(table, view, frame, mirror, look, now = globalThis.pe
   let archive = base;
   let record = 0, drawn = frame;
   if (table === 'AttackMeleeLycan') record = 5 + view;
-  else if (table === 'IdleLycan' || table === 'IdleMeleeLycan') [archive, record, drawn] = [own, FORGE_MOVES.breathe + view, 0];
-  else if (look.lycanRun && worn(own, FORGE_MOVES.run)) {
-    [archive, record, drawn] = [own, FORGE_MOVES.run + view, Math.floor((now / 1000) * WERE_RUN_FPS) % RUN_FRAMES];
+  else if (table === 'IdleLycan' || table === 'IdleMeleeLycan') [archive, record, drawn] = [own, BEAST_MOVES.breathe + view, 0];
+  else if (look.lycanRun && worn(own, BEAST_MOVES.run)) {
+    [archive, record, drawn] = [own, BEAST_MOVES.run + view, Math.floor((now / 1000) * WERE_RUN_FPS) % RUN_FRAMES];
   } else record = view;
   if (archive === own && !worn(own, record)) [archive, record, drawn] = [base, view, 0];
   const path = `forge/${archive}/${archive}_${record}-${drawn}.png`;

@@ -3,16 +3,16 @@
 // does that a foe does not. The weapon in use is the right fist's. A bare hand holds nothing and jabs. A one-handed
 // blade with a shield plays the shield's guard, march and slash, and blocks when struck; beside any other weapon the
 // shield is slung on the back. Two blades held as a pair play the twin moves. A torch lit in an empty left hand is held
-// up where a shield is, and carried ahead with the weapon put away. Every look adds the weapon worn: a sheathed idle,
-// walk and hurt on the class records' canvases, a sheathed cast, death and fall. A mounted look rides and a seated look
-// drives a bench wagon, the weapon worn. DFU draws no player in the world, so this is the game's own.
+// up where a shield is. Any other blow plays its weapon's strike where drawn, a bare fist's the stab. Every look adds
+// the weapon worn: a sheathed idle, walk and hurt on the class records' canvases, a sheathed cast, death and fall. A
+// mounted look rides and a seated look drives a bench wagon, the weapon worn. DFU draws no player in the world.
 import LOOKS from './forgeLooks.json' with { type: 'json' };
 import { EQUIP_SLOTS } from '../equip.js';
 import { WEAPON_HANDS } from '../../characters/equipRules.js';
 import { MATERIAL_NAMES } from '../item/itemInfo.js';
 import { isShieldTemplate, plateMetal } from '../armorMaterials.js';
 import { wornLook, metalDye, SHEATH_OF_TEMPLATE } from './forgeWardrobe.js';
-import { dressedLook, heldWeaponLayer } from './forgeDressed.js';
+import { dressedLook, heldWeaponLayer, withStrike } from './forgeDressed.js';
 import { lookCell, lookAs, AT_REST, TORCH_LAYER, CAST_MOVE, SPARK_LAYER } from './forgeLayers.js';
 import { gunGrow } from './forgeGuns.js';
 import { forgeBowLayerOf } from './forgeBows.js';
@@ -180,6 +180,10 @@ export function personDressLook(base, slots, { race = null, face = null, paired 
     const by = /** @type {Record<string, string>} */ (moves);
     out.records = out.records.map((/** @type {any} */ rec, /** @type {number} */ i) => (by[rec.anim] ? playedAs(out, rec, i, by[rec.anim], looks) : rec));
   }
+  // the strike a blow plays where drawn (eotbDressed.js): a bare fist's stab; none beside a shield, a torch or a pair,
+  // which keep their cuts
+  const own = moves && moves !== ONE_HAND_MOVES ? null : bare ? 'stab' : out.strike ?? null;
+  Object.assign(out, withStrike(out, own, looks));
   const worn = lookAs(out, { worn: 'sheath' });
   /** @type {any[]} */
   const extra = [];

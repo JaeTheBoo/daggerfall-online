@@ -727,6 +727,7 @@ export class MobileUnit {
     }
     this._timer += dt;
     const stepEvery = 1 / fps;
+    this._stepEvery = stepEvery; // a forged foe's strike runs on this clock between steps (foeOwnMoves.js swingShare)
     while (this._timer >= stepEvery) {
       this._timer -= stepEvery;
       const before = this.state;

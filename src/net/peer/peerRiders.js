@@ -56,6 +56,7 @@ import { warmSigOf, warmFramesOf, LAYERED_WARM_A_FRAME } from '../../player/eyeO
 import { loadBackPicture } from '../../player/eyeOfTheBeholder/eotbHolsterFlail.js';
 import { withoutShield, loadShieldPicture } from '../../player/eyeOfTheBeholder/layeredShield.js';   // A walker's marks without its shield
 import { isDressedSpriteKey, dressedSpriteLook, decodeDressedSprite } from '../../player/eyeOfTheBeholder/eotbDressed.js';   // a walker in the forge's dress
+import { shotSwingOf } from '../../player/eyeOfTheBeholder/eotbStrike.js';   // and its blow's strike, on the blow's clock
 import { createPeerDressings } from './peerDress.js';
 import { composeDressed } from '../../systems/studioArt/forgePeople.js';
 import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
@@ -657,7 +658,7 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
       const worn = lgBody ? { wornArmour: true, outfit: outfitOfLookItems(peer.look?.items), gender: lgBody, ...(r.shot?.hands ?? walkerHeld(peer.look, pose)) } : null;
       const asked = worn ? { onFoot: set ?? 0, ...worn, ...(flinch ? { armedTable: r.table } : {}) } : { onFoot: set };   // A flinch keeps the weapon
       const move = dress ? peerSpriteMove(r, pose, feet, clock()) : null;   // crouched, in the air or on the wall
-      const dressedAs = dress ? { ...asked, dressed: dress.archive, dressedBase: dress.base, dressSheathed: !pose.wd, dressReload: walkerReload(r, dress.archive, clock()), dressMove: move?.anim ?? null, dressMoveAt: move?.at ?? null, dressCast: pose.ce } : asked;
+      const dressedAs = dress ? { ...asked, dressed: dress.archive, dressedBase: dress.base, dressSheathed: !pose.wd, dressReload: walkerReload(r, dress.archive, clock()), dressMove: move?.anim ?? null, dressMoveAt: move?.at ?? null, dressCast: pose.ce, dressSwing: shotSwingOf(r.shot, r.clock) } : asked;
       const s = walkerSprite(r, flinch ? 'Death' : r.table, view, flinch ? 0 : r.frame, seated ? { ...dressedAs, ...benchDressFields(seated, { moving: !!pose.mv }, r.benchT) } : dressedAs);
       if (worn && !dress) warmWalker(r, { onFoot: set ?? 0, ...worn });
       if (!s) continue;

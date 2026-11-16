@@ -12,7 +12,8 @@ import { heldMade } from '../../systems/studioArt/forgeHeld.js';
 import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
 import { personMove, RIDE_MOVES, DRIVE_MOVES } from '../../systems/studioArt/forgePersonLook.js';
 import { GUN_MOVES } from '../../systems/studioArt/forgeGuns.js';
-import { FORGE_DEATH_FPS, dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
+import { FORGE_DEATH_FPS, FORGE_STRIKES, dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
+import { strikeShare } from './eotbStrike.js';
 import { isBodyMove, bodyMoveHeld } from '../../systems/studioArt/forgeBodyMoves.js';
 import { mirrorTwinOf } from '../../systems/studioArt/forgeMirror.js';
 import { castLightRamp, castLightRgb } from '../../combat/castLight.js';
@@ -46,9 +47,10 @@ export function dressedRecord(table, view, base) {
 }
 
 /** What the dress shows of the body, as personRecord and dressedSprite read it; `cast` the element of the cast its
- *  hands throw (fpsSpellCasting.js ELEMENT_TYPES); `benchAt` the share of the bench's rolling move.
+ *  hands throw (fpsSpellCasting.js ELEMENT_TYPES); `benchAt` the share of the bench's rolling move; `swing` how far a
+ *  blow's swing has run, in the weapon's frames (eotbStrike.js).
  *  @typedef {{ sheathed?: boolean, dead?: boolean, deadFor?: number | null, reload?: number | null, move?: string | null,
- *    moveAt?: number | null, cast?: number | null, benchAt?: number | null }} DressState */
+ *    moveAt?: number | null, cast?: number | null, benchAt?: number | null, swing?: number | null }} DressState */
 /** The tables a person's weapon worn plays: the idle and the walk while it is put away (a low ready stance plays them
  *  drawn too, so the state decides), a spell readied, and the cast. */
 const WORN_TABLES = Object.freeze({ Idle: 'idle', Move: 'walk' });
@@ -62,11 +64,11 @@ const IDLE_MOVE = new Set(['Idle', 'Move', 'IdleMelee', 'MoveMelee', 'IdleRanged
 /**
  * A person's own move a table plays (forgePersonLook.js) from `view`: `{ record, frames, at, anim }` in the look's own
  * archive, `at` a share of it (null: the table's frame, spread). `state`: the death (`dead`, `deadFor`; alive the Death
- * table is a flinch), a reload's share, the body's `move` at `moveAt` (eotbMoves.js), the bench's at `benchAt`. The
- * death first, the saddle and the bench, then the climb over any table (the hands are on the wall), then the run, the
- * crouch and the jump over the idle and the walk, held or worn as the weapon is. A move the look does not draw leaves
- * the table to the rest. Null where the class records play it. @param {any} look @param {string} table
- * @param {number} view @param {DressState} state */
+ * table is a flinch), a reload's share, the body's `move` at `moveAt` (eotbMoves.js), the bench's at `benchAt`, a
+ * blow's `swing`. The death first, the saddle and the bench, the climb over any table (the hands are on the wall), a
+ * blow's strike on its own clock, then the run, the crouch and the jump over the idle and the walk, held or worn as
+ * the weapon is. A move the look does not draw leaves the table to the rest; null where the class records play it.
+ * @param {any} look @param {string} table @param {number} view @param {DressState} state */
 export function personRecord(look, table, view, state = {}) {
   if (!look?.person) return null;
   const at = (/** @type {string} */ anim, worn = false, share = /** @type {number | null} */ (null)) => {
@@ -88,6 +90,9 @@ export function personRecord(look, table, view, state = {}) {
     if (look.shield && !state.sheathed) return at('block');   // struck with a shield up: it blocks
     return state.sheathed ? at('hurt', true) : null;   // drawn, the class hurt
   }
+  const strike = table === 'AttackMelee' && state.swing != null && Object.hasOwn(FORGE_STRIKES, look.strike) ? look.strike : null;
+  const struck = strike ? at(strike, false, strikeShare(strike, state.swing)) : null;   // its own frames, where drawn
+  if (struck) return struck;
   const reload = look.gun && GUN_MOVES[/** @type {'rifle'} */ (look.gun)]?.reload;
   if (reload && state.reload != null && RELOAD_TABLES.has(table)) return at(reload, false, state.reload);
   const free = HANDS_FREE[/** @type {keyof typeof HANDS_FREE} */ (table)];

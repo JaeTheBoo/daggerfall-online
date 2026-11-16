@@ -1349,9 +1349,24 @@ turned. The clips are Quaternius's Universal Animation Library (CC0).
   out on a lunge, rising across the body; the weapon raised high over the head and brought straight down; a haft held
   in both fists, wound back over the right shoulder and swept down round through the front, past the middle at the
   blow. Neither points straight at the front view's eye, where no weapon would show. Each edge leads its stroke.
+- **The strikes** (8 frames each, `attacks.py` `STRIKES`), each a weapon's blow from its guard and back to it. The
+  **cut** (`Sword_Attack`, the sword in the captured fist) is for the short and long swords. The **stab**
+  (`Punch_Cross`, the blade out along the forearm) is for a dagger, a tanto and a bare fist. The **hack**
+  (`OverhandThrow`) is for a mace and a battle axe. The **cleave** (`cleave2h`) is the hack in both hands, for each
+  two-handed weapon (`WEAPON_HANDS`): the right fist up the haft, the left on its foot (`TWO_HANDS`). The throw's hand
+  is open, so the haft is keyed a frame in body space (`HACK_HAFTS`): up and back, over and down, then ahead at the
+  knee as the body rises.
+  A held weapon is drawn in its own kind's strikes alone (`strikes_of`). The staff keeps the two-handed swing.
+
+Each strike is turned once so its weapon's far end points straight ahead at the frame it lands (`aim`, `STRIKE_AT`:
+the fifth frame, the stab's third). A clip that cuts off to one side so lands on the foe. A frame whose chest turns
+more than 60 degrees from the foe is turned back on its feet (`TWIST_MOST`): the cut's follow-through wraps round to
+the left and would show the foe its back. The cleave's two-handed blow is the throw's, not `Sword_Heavy_Combo`'s last
+stroke: that slam is one-handed, side-on through the blow and ends crouched at the ground, never back at a guard.
 
 `mocap.py --bake` turns the frames `--pick` names into each joint's turn and the body's travel over the ground, in
 `tools/sprite-forge/specs/moves.json`. Only the turns are kept, never the clip; `--mirror` swaps a clip's sides. A
+frame with a fraction (`9.3`) reads the clip between its keys, so the cut lands where its point crosses the middle. A
 clip that holds a sword lays the weapon in the captured fist (`in_hand`). A hand captured empty holds it on a line the
 animation sets, the arm solved again to the same fist (`held`), and a point aimed at the floor is raised to clear it.
 
@@ -1360,9 +1375,16 @@ lowest point: a knee, a hip, a shoulder blade. The weapon let go lies flat on th
 
 The animations are an archive of their own beside the class archive: TEXTURE.39000 plus its number (39482 for 482),
 registered in `src/world/eliteGates/pseudoArchives.js`. No classic record moves. Its records run death, fallen,
-parry, war cry, breathing and the three attacks, five views each (`src/systems/studioArt/forgeMoves.js` `FORGE_MOVES`),
-then the run once the look's body, all it wears and its weapon are drawn in it (`layers.py` `class_looks`). Each is composed
-from the look's layers on its animation's cell. The cell holds every layer's frames, with the body's spot on its
+parry, war cry, breathing, the three attacks and the four strikes, five views each (`src/systems/studioArt/forgeMoves.js`
+`FORGE_MOVES`), then the run once the look's body, all it wears and its weapon are drawn in it (`layers.py`
+`class_looks`).
+
+A look draws one strike, its weapon's, once its body, all it wears and its weapon are drawn in it. Until then, and for
+every other strike, the thrust's frames stand in for it (`attacks.py` `strike_records`, `stands`), so the run keeps
+its record. A dressed look lays its own weapon's strike (`forgeDressed.js` `withStrike`) and keeps it only where its
+strips are listed (`settledStrike`). A beast's own archive numbers its own moves (`BEAST_MOVES`: its run at 40).
+
+Each own record is composed from the look's layers on its animation's cell. The cell holds every layer's frames, with the body's spot on its
 middle column and its lowest pixel on its last row. The pictures stand by the class records' scale (-70), as the
 forge draws them at those records' pixels a metre.
 
@@ -1375,14 +1397,25 @@ the first body falls at once. Daggerfall has no death animation: its foes become
 This is the owner's departure.
 
 In play, a forged foe breathes while it stands, gives a war cry the first time it moves on its target, runs while it
-pursues (moving, its give-up timer running: `foePursues`), parries a blow of the player's that misses it, and swings every second blow with the forge's attack for its weapon: a blade
-thrusts, a haft chops, a long haft swings two-handed (`src/characters/enemy/foeOwnMoves.js`).
+pursues (moving, its give-up timer running: `foePursues`), parries a blow of the player's that misses it, and swings
+every second blow with the forge's strike for its weapon where its look draws it (`foeStrikeOf`). Else it swings the
+older attack: a blade thrusts, a haft chops, a long haft swings two-handed (`src/characters/enemy/foeOwnMoves.js`).
 
-The attack keeps the class swing's timing, its strike frame on the blow (`ownAttackFrame`). A swing of two blows
+The older attack keeps the class swing's timing, its strike frame on the blow (`ownAttackFrame`). A strike runs on the
+swing's own clock between its steps (`strikeSwingFrame`, `MobileUnit` `_stepEvery`): its frames before the landing
+one up to the blow, the landing frame as it lands, the rest over the swing's steps after it. All eight play in the
+class swing's 0.6 seconds. A held swing stands on the frame before the landing one. A swing of two blows
 stays the class's. The war cry holds it still while it
 plays, through the same one-shot gate as the Seducer's transforms (`MobileUnit` `ownHolding`). A move stands in for
 the class records' frames only where the studio draws the foe's own moves and their pictures are loaded, and an
 attack, a hurt or a cast cuts it. Daggerfall Unity's foes have none of these. This is the owner's departure.
+
+A person in the forge's dress strikes too (`src/player/eyeOfTheBeholder/eotbStrike.js`, `eotbDressed.js`). The blow's
+swing picks the strike's frame by how far it has run, not by the swing record's frames. The frames before the landing
+one run up to the hit (0.4 seconds at Speed 50), the landing frame shows on it, the rest run over three-quarters of
+that time after (`STRIKE_RECOVER`), and the guard holds to the swing's end. Another player's walker runs the same
+clock at Speed 50. A shield's, a torch's and a pair's blows keep their cuts. Where the studio has not drawn the
+strike, the swing's record plays one stroke, as before. DFU draws no player in the world; this is the game's own.
 
 ### Drawing the body's moves
 

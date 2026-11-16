@@ -86,6 +86,7 @@ import { isForgeArchive, forgeFramePoints } from '../../systems/studioArt/forgeP
 import { setForgeGpu, rendererForgeGpu } from '../../systems/studioArt/forgeRecycle.js';
 import { FORGE_PEOPLE_ARCHIVE } from '../../systems/studioArt/forgePeopleIds.js';
 import { dressedSpriteArchive } from './eotbDressed.js';
+import { swingOf } from './eotbStrike.js';   // a blow's strike picked by how far it has run
 import { bodyMoveLift } from './eotbMoves.js';   // where a body move's picture stands
 import { benchOf, benchForward, benchDressFields, benchFrames, stepBenchClock } from './eotbBench.js';   // the driver on a bench wagon's bench
 import { noteForgeDriver } from '../../systems/horse/benchDriver.js';   // and the world's reins at its fists
@@ -547,7 +548,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   const dressFields = () => {
     const dressNow = dressState.state(last);
     return { dressSheathed: !!last.sheathed, dressDead: died || !!last.died, dressDeadFor: dressNow.deadFor, dressReload: dressNow.reload,
-      dressMove: dressNow.move?.anim ?? null, dressMoveAt: dressNow.move?.at ?? null, dressCast: dressNow.cast };
+      dressMove: dressNow.move?.anim ?? null, dressMoveAt: dressNow.move?.at ?? null, dressCast: dressNow.cast, dressSwing: swingOf(isAnimating) };
   };
   /** The frame drawn: a moment's flinch when struck, where the sprite drawn has a hurt (the dress, a class skin with the art on). */
   const drawnShown = () => dressState.shown(shown, !died && !last.died && !last.riding && !last.transformed && flinches(inDress(), classSkinOf(cfg.onFoot) != null));

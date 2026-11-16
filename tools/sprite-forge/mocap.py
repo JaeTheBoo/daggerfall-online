@@ -9,7 +9,9 @@ clips plays the one `--clip` names. The captures are read from outside the repo 
 carried by the directions of the captured bones, never their lengths, so the forge's own proportions stay: each trunk
 and leg joint is turned until its bone points as the captured one does, and each arm is solved to the captured wrist
 by the forge's IK (`rig.solve_arm`). `--bake <name> --pick 3,10` writes those frames' joint turns and the body's
-travel as the forge's keys (specs/moves.json, poses.py `MOVES`), for a clip whose licence lets them go in (CC0)."""
+travel as the forge's keys (specs/moves.json, poses.py `MOVES`), for a clip whose licence lets them go in (CC0). A
+frame number with a fraction (`9.4`) reads an armature clip between its keys, as Blender interpolates them: a blow
+whose weapon crosses straight ahead between two keys is caught there."""
 import argparse
 import json
 import math
@@ -181,7 +183,8 @@ def armature_frames(path, frames, clip=''):
         frames = list(range(lo, hi + 1))
     out = []
     for f in frames:
-        bpy.context.scene.frame_set(f)
+        whole = math.floor(f)
+        bpy.context.scene.frame_set(int(whole), subframe=float(f - whole))
         pts = {}
         for k, name in rig.items():
             if name and name in names:
@@ -338,6 +341,22 @@ def stick(pts, w=120, h=150, side=False, k=None):
     return img
 
 
+def frame_list(spec):
+    """`--frames` read: each number, a run "first-last:step", a sub-frame with its fraction ("9.4"), or None for
+    "all". A whole number stays an int."""
+    if spec == 'all':
+        return None
+    frames = []
+    for part in spec.split(','):
+        if '.' in part:
+            frames.append(float(part))
+            continue
+        run, _, step = part.partition(':')
+        first, _, last = run.partition('-')
+        frames += list(range(int(first), int(last or first) + 1, int(step or 1)))
+    return frames
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--asf', default='')
@@ -346,7 +365,7 @@ def main():
     ap.add_argument('--clip', default='', help="the clip to play from a file of many (a glTF library's)")
     ap.add_argument('--frames', default='1',
                     help='frame numbers, comma-separated, a run "first-last:step" (AMC frames count from 1), '
-                         'or "all": every frame of a clip')
+                         'a sub-frame "9.4" of an armature clip, or "all": every frame of a clip')
     ap.add_argument('--views', default='0,1,2', help="the sprites' views to render (0 front .. 4 back)")
     ap.add_argument('--out', required=True, help='a contact sheet (PNG), a row a frame; or a .gif, the frames played')
     ap.add_argument('--ms', type=int, default=50, help="with a .gif, each frame's time")
@@ -357,12 +376,11 @@ def main():
     ap.add_argument('--pick', default='', help="with --bake: the frames to keep, counted from 0 over those read")
     ap.add_argument('--mirror', action='store_true', help="the clip left for right: its other arm does what it shows")
     args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:])
-    frames = [] if args.frames != 'all' else None
-    for part in (args.frames.split(',') if frames is not None else []):
-        run, _, step = part.partition(':')
-        first, _, last = run.partition('-')
-        frames += list(range(int(first), int(last or first) + 1, int(step or 1)))
+    frames = frame_list(args.frames)
     if args.amc:
+        if any(f != int(f) for f in frames or ()):
+            raise SystemExit('a sub-frame reads an armature clip (--fbx), never AMC')
+        frames = None if frames is None else [int(f) for f in frames]
         every = cmu_frames(args.asf, args.amc)
         caught = every[::2] if frames is None else [every[min(f, len(every)) - 1] for f in frames]
     else:
@@ -374,7 +392,9 @@ def main():
         turn, origin = heading(caught[0]), caught[0]['pelvis'] * np.array([1, 1, 0])
         keys = json.load(open(args.keys)) if os.path.exists(args.keys) else {}
         pick = [int(i) for i in args.pick.split(',')] if args.pick else list(range(len(caught)))
-        keys[args.bake] = {'clip': args.clip or os.path.basename(args.amc or args.fbx), 'picked': pick,
+        # the clip's own frame numbers where they were named, a sub-frame's fraction kept
+        picked = pick if frames is None else [frames[i] for i in pick]
+        keys[args.bake] = {'clip': args.clip or os.path.basename(args.amc or args.fbx), 'picked': picked,
                            'source': args.source, 'keys': bake([face_front(caught[i], turn, origin) for i in pick])}
         caught = pick
         with open(args.keys, 'w') as f:
