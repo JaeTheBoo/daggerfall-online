@@ -1306,3 +1306,4 @@ export const SIX_STAGE = [
   ...RAID_HONEST.map((s) => ({ ...s, side: 'honest' })),
   ...[...RAID_CHEATS, ...UNMOVED_CHEATS].map((s) => ({ ...s, side: 'cheat' })),
 ];
+export { onTheRoad, patiently, shipper, take as jobTakeOf, done as jobDoneOf, okOf, overPaid, today, FROM_SEAT, TO_SEAT };
