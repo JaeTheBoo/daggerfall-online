@@ -454,8 +454,7 @@ export function buildingModel(id, { doors = true } = {}) {
         [block.z0, block.z1],
         ['bottom', '-x', '+x', '-z', '+z'],
       );
-      if (!partly && !wing.steps && !wing.platform && block.top - fit.y0 > 2.5 && span >= 1.2)
-        parapet(parts, trim, block, at, fit);
+      if (wing.rim && !partly && block.top - fit.y0 > 2.5 && span >= 1.2) parapet(parts, trim, block, at, fit);
       continue;
     }
     // The eaves run out over open ground, a soffit under them, as far as the box allows.

@@ -37,6 +37,8 @@ const RECT_WALL = [4, 0.6];
 const STOREY_M = 2.5;
 /** An underside this much (m) or more under the top over it is a vault's ceiling, deeper than a roof's slab. */
 const VAULT_M = 0.5;
+/** A rim stands over a flat wing's top from this much to this much (m): a parapet's height, never a storey's. */
+const RIM_M = [0.15, 1.5];
 /** A covered way's rectangles each keep to a step this high (m) of its underside. */
 const LOW_STEP_M = 0.4;
 /** A vault's ceiling stepping no more than this (m) from square to square is one rectangle's. */
@@ -406,6 +408,41 @@ export function measureBuilding(arch, sizeOf, id) {
     if (key === wallWorn.get(at) || area < RECT_WALL[0] || area < total * RECT_WALL[1]) continue;
     (plan[at].rectWalls ??= []).push([k, wallAt(look(key))]);
   }
+  // A flat wing whose edges in the open the classic rims - an upright face rising a hand to a storey over its top
+  // within the edge's square, along half its edge or more - keeps a parapet there; the rest stand bare.
+  const upright = faces.filter(({ points }) => {
+    const [edgeB, edgeC] = [1, 2].map((k) => points[k].map((value, axis) => value - points[0][axis]));
+    const rise = edgeB[2] * edgeC[0] - edgeB[0] * edgeC[2];
+    const length = Math.hypot(
+      edgeB[1] * edgeC[2] - edgeB[2] * edgeC[1],
+      rise,
+      edgeB[0] * edgeC[1] - edgeB[1] * edgeC[0],
+    );
+    return length > 1e-9 && Math.abs(rise) < 0.3 * length;
+  });
+  const rimmed = (cell, top) => {
+    const [x0, z0] = [min[0] + cell.column * stepX, min[2] + cell.row * stepZ];
+    return upright.some(({ points }) => {
+      const ys = points.map((point) => point[1]);
+      if (Math.max(...ys) < top + RIM_M[0] || Math.max(...ys) > top + RIM_M[1] || Math.min(...ys) > top + 0.1)
+        return false;
+      const xs = points.map((point) => point[0]),
+        zs = points.map((point) => point[2]);
+      return (
+        Math.max(...xs) >= x0 && Math.min(...xs) <= x0 + stepX && Math.max(...zs) >= z0 && Math.min(...zs) <= z0 + stepZ
+      );
+    });
+  };
+  plan.forEach((wing, index) => {
+    if (wing.ridge - wing.eaves > PITCHED_M || wing.steps || wing.platform) return;
+    const edge = wings[index].filter((cell) =>
+      SIDES.some(([stepColumn, stepRow]) => {
+        const next = at(cell.column + stepColumn, cell.row + stepRow);
+        return !next || !next.kind || next.top < cell.top - 0.05;
+      }),
+    );
+    if (edge.length && edge.filter((cell) => rimmed(cell, wing.eaves)).length * 2 >= edge.length) wing.rim = true;
+  });
   // A rectangle of a pitched wing whose squares all stand level at its eaves is a flat top the wing's slopes do not
   // reach (a court between two roofs): named, so it is not roofed by guess.
   plan.forEach((wing, at) => {

@@ -246,25 +246,40 @@ export function buildRoofPiece(add, /** @type {RoofPiece} */ piece, under, /** @
   }
 }
 
-/** A piece's own walls under its outline, from `low` up to its soffit at each corner, each looking out of it. */
+/** A piece's own walls under its outline, from `low` up to its soffit along each edge, bending where its planes
+ *  cross over the edge (a merlon's pitched cap closed at its ends), each looking out of it. */
 export function pieceFoot(add, /** @type {RoofPiece} */ piece, look, low) {
   const points = piece.outline;
   points.forEach(([x, z], k) => {
     const [nextX, nextZ] = points[(k + 1) % points.length];
-    const [high, nextHigh] = [topOf(piece, x, z) - piece.thick, topOf(piece, nextX, nextZ) - piece.thick];
-    if (high <= low + 0.01 && nextHigh <= low + 0.01) return;
+    // the edge's ends and where two of the piece's planes meet over it, in order along it
+    const along = [0, 1];
+    piece.planes.forEach((first, i) =>
+      piece.planes.slice(i + 1).forEach((second) => {
+        const start = heightOf(first, x, z) - heightOf(second, x, z);
+        const rate = heightOf(first, nextX, nextZ) - heightOf(second, nextX, nextZ) - start;
+        if (Math.abs(rate) > 1e-9 && -start / rate > 1e-4 && -start / rate < 1 - 1e-4) along.push(-start / rate);
+      }),
+    );
+    along.sort((a, b) => a - b);
+    const at = (/** @type {number} */ share) => [x + (nextX - x) * share, z + (nextZ - z) * share];
     const out = [nextZ - z, 0, x - nextX];
     const reach = Math.hypot(out[0], out[2]) || 1;
-    add.quad(
-      look,
-      [
-        [x, low, z],
-        [x, Math.max(low, high), z],
-        [nextX, Math.max(low, nextHigh), nextZ],
-        [nextX, low, nextZ],
-      ],
-      out.map((value) => value / reach),
-    );
+    const normal = out.map((value) => value / reach);
+    for (let step = 0; step + 1 < along.length; step++) {
+      const [from, to] = [at(along[step]), at(along[step + 1])];
+      if (Math.hypot(to[0] - from[0], to[1] - from[1]) < 1e-3) continue;
+      const [high, nextHigh] = [from, to].map(([pointX, pointZ]) => topOf(piece, pointX, pointZ) - piece.thick);
+      const [rises, risesNext] = [high > low + 0.01, nextHigh > low + 0.01];
+      if (!rises && !risesNext) continue;
+      const [foot, footNext] = [
+        [from[0], low, from[1]],
+        [to[0], low, to[1]],
+      ];
+      if (rises && risesNext)
+        add.quad(look, [foot, [from[0], high, from[1]], [to[0], nextHigh, to[1]], footNext], normal);
+      else add.tri(look, [foot, rises ? [from[0], high, from[1]] : [to[0], nextHigh, to[1]], footNext], normal);
+    }
   });
 }
 
