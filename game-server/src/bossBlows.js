@@ -48,6 +48,7 @@ import { siegeStrike, siegeCast } from './siegeBlows.js';
 import { gunsOn } from './bossGuns.js';
 import { calculateCastCost } from '../../src/systems/spellcost.js';
 import { DURABILITY_LOSS_ON_USE } from '../../src/systems/enchantments.js';
+import { PIECE_UID_RE } from '../../src/net/realm/pieceBookShape.js';
 import { poolAccrued, poolTaken, VIT_PVE } from './seatVitals.js';
 import { poolBookOf } from './poolCount.js';
 import { potionKindsOf } from '../../src/combat/pvpPotions.js';
@@ -362,9 +363,31 @@ function roundsOf(/** @type {any} */ clocks, /** @type {any} */ sheet, /** @type
  * saw since it read that record, as a seat counts them (spells.js `_use`). A piece with none casts nothing.
  */
 function wearOf(/** @type {any} */ clocks, /** @type {any} */ sheet, /** @type {any} */ item) {
-  if (clocks.worn?.of !== sheet) clocks.worn = { of: sheet, left: new Map() };
+  if (clocks.worn?.of !== sheet) clocks.worn = { of: sheet, left: new Map(), moved: new Set() };
   const left = clocks.worn.left.get(item) ?? (Number.isFinite(item.currentCondition) ? item.currentCondition : 0);
-  return { left, use: () => clocks.worn.left.set(item, Math.max(0, left - DURABILITY_LOSS_ON_USE)) };
+  const use = () => {
+    clocks.worn.left.set(item, Math.max(0, left - DURABILITY_LOSS_ON_USE));
+    clocks.worn.moved.add(item);
+  };
+  return { left, use };
+}
+
+/**
+ * The wear the bridge saw spent since the last call, as the home's `spent` events (src/net/realm/ownedFields.js): each
+ * piece's id, its record's wear and the wear left. A piece with no id, or no fall, tells nothing.
+ * @param {string} ci @param {any} clocks
+ */
+function spentEvents(ci, clocks) {
+  const worn = clocks.worn;
+  if (!worn?.moved.size) return [];
+  const out = [];
+  for (const it of worn.moved) {
+    const c = it.currentCondition;
+    const w = worn.left.get(it);
+    if (typeof it.uid === 'string' && PIECE_UID_RE.test(it.uid) && Number.isSafeInteger(c) && Number.isSafeInteger(w) && w >= 0 && w < c) out.push({ ci, k: 'spent', u: it.uid, c, w });
+  }
+  worn.moved.clear();
+  return out;
 }
 
 /**
@@ -465,10 +488,10 @@ function rollOn(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} 
  * The bridge's state: each character's fold of its record, by revision, and its clocks; each character's count, read
  * from and written to the carries its next room goes on from (`vitals.read(account, ci)`, `vitals.write(account, ci,
  * count)`); the stand-ins. `answer(ask)` takes a room's ask as readBossAsk reads it and answers what bossBlowLaw.js
- * readBossAnswer reads.
- * @param {{ arena2?: string|null, log?: (line: string) => void, rolls?: () => number, vitals?: { read: (s: string, ci: string) => any, write: (s: string, ci: string, v: any) => void } | null }} [o]
+ * readBossAnswer reads. `onEvent` takes each event for a character's home: the wear its casts spent.
+ * @param {{ arena2?: string|null, log?: (line: string) => void, rolls?: () => number, vitals?: { read: (s: string, ci: string) => any, write: (s: string, ci: string, v: any) => void } | null, onEvent?: ((ev: any) => void) | null }} [o]
  */
-export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.random, vitals = null } = {}) {
+export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.random, vitals = null, onEvent = null } = {}) {
   /** @type {Map<string, { rev: string, sheet: any, clocks: any, told: Set<string> }>} */
   const sheets = new Map();
   /** @type {Map<string, { hp: number, max: number, dead: boolean, at: number, m: any }>} */
@@ -565,6 +588,8 @@ export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.ra
         const cast = b.r === BOSS_KINDS.Spell && b.rd !== 1 && !b.it && c && !c.dead;
         const pool = cast ? magickaOf(c, held.sheet, b.at) : null;
         const r = c?.dead ? { d: 0, why: 'a blow from one this server counts dead' } : rollBossBlow(held.sheet, bossBodyOf(bodies, b.t), b, held.clocks, rolls, book, pool);
+        // a piece's wear the cast spent reaches its home as it is spent, so a page that keeps it whole is set back
+        for (const ev of spentEvents(b.ci, held.clocks)) onEvent?.(ev);
         // what a cast spent is the character's, in the carries its next room goes on from
         if (pool && c) {
           c.at = Date.now();

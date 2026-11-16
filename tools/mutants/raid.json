@@ -1675,5 +1675,89 @@
     "old": "deps.serpent?.struck?.(seg, hurt.hull, fights.named(e));",
     "new": "deps.serpent?.struck?.(seg, hurt.hull);",
     "tests": ["test/systems/serpent1_client.test.js"]
+  },
+  {
+    "name": "RAID9-spent-kind-unknown",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "'wear', 'raised', 'beside', 'spent']);",
+    "new": "'wear', 'raised', 'beside']);",
+    "tests": ["test/server/bossblows_spent.test.js"]
+  },
+  {
+    "name": "RAID9-spent-rise-taken",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "whole(ev.c) && whole(ev.w) && ev.w < ev.c;",
+    "new": "whole(ev.c) && whole(ev.w);",
+    "tests": ["test/server/bossblows_spent.test.js"]
+  },
+  {
+    "name": "RAID9-spent-feed-unwired",
+    "file": "game-server/src/homeFeed.js",
+    "old": "    else if (ev.k === 'spent') Object.assign(rec, { u: ev.u, c: ev.c, w: ev.w });",
+    "new": "    else if (ev.k === 'spent') Object.assign(rec, { u: ev.u, c: ev.c });",
+    "tests": ["test/server/bossblows_spent.test.js"]
+  },
+  {
+    "name": "RAID9-spent-use-unmarked",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    clocks.worn.moved.add(item);",
+    "new": "    void item;",
+    "tests": ["test/server/bossblows_spent.test.js"]
+  },
+  {
+    "name": "RAID9-spent-untold",
+    "file": "game-server/src/bossBlows.js",
+    "old": "        for (const ev of spentEvents(b.ci, held.clocks)) onEvent?.(ev);",
+    "new": "        for (const ev of spentEvents(b.ci, held.clocks)) void ev;",
+    "tests": ["test/server/bossblows_spent.test.js"]
+  },
+  {
+    "name": "RAID9-spent-unnamed-told",
+    "file": "game-server/src/bossBlows.js",
+    "old": "if (typeof it.uid === 'string' && PIECE_UID_RE.test(it.uid) && Number.isSafeInteger(c)",
+    "new": "if (Number.isSafeInteger(c)",
+    "tests": ["test/server/bossblows_spent.test.js"]
+  },
+  {
+    "name": "RAID9-spent-told-again",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  worn.moved.clear();\n  return out;",
+    "new": "  return out;",
+    "tests": ["test/server/bossblows_spent.test.js"]
+  },
+  {
+    "name": "RAID9-spent-more-worn-raised",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  if (have == null || have > c || w >= have) return pieceBookOf(b);",
+    "new": "  if (have == null || have > c) return pieceBookOf(b);",
+    "tests": ["test/server/bossblows_spent.test.js"]
+  },
+  {
+    "name": "RAID9-spent-mend-undone",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  if (have == null || have > c || w >= have) return pieceBookOf(b);",
+    "new": "  if (have == null || w >= have) return pieceBookOf(b);",
+    "tests": ["test/server/bossblows_spent.test.js"]
+  },
+  {
+    "name": "RAID9-spent-unbooked",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "/** @type {[string, number, number]} */ ([u, w, 0])].slice(-WORN_MAX);",
+    "new": "/** @type {[string, number, number]} */ ([u, have, 0])].slice(-WORN_MAX);",
+    "tests": ["test/server/bossblows_spent.test.js"]
+  },
+  {
+    "name": "RAID9-spent-home-deaf",
+    "file": "server/src/characterHome.js",
+    "old": "          if (ev.k === 'spent') spends.push(ev);",
+    "new": "          if (ev.k === 'spent') void ev;",
+    "tests": ["test/server/bossblows_spent.test.js"]
+  },
+  {
+    "name": "RAID9-spent-home-unlaid",
+    "file": "server/src/characterHome.js",
+    "old": "    this._pieceBookSet(h, book);\n    await this._keepLight();\n  }",
+    "new": "    void book;\n    await this._keepLight();\n  }",
+    "tests": ["test/server/bossblows_spent.test.js"]
   }
 ]
