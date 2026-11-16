@@ -4,6 +4,11 @@
 // `{ t }` the trip's id, `n` a stack's count). No server holds the living world's trips, so the owner reads these logs
 // apart and holds a kind strict again by taking its name out of the list. An escort is paid once a trip.
 import { keyOf, flagsWith, watchedAs } from '../../src/net/realm/claimBook.js';
+import { escortMost, counterRefusal, counterStackMost, COUNTER_PURSE_MOST } from '../../src/net/realm/roadLaw.js';
+
+/** The flags a watched word past the road's own tables is counted by (roadLaw.js). */
+export const WATCH_ESCORT_OVER = 'watch-escort-over';
+export const WATCH_COUNTER_KIND = 'watch-counter-kind';
 
 const tripOf = (/** @type {unknown} */ pf) => {
   const t = typeof pf === 'string' ? pf : pf && typeof pf === 'object' ? /** @type {any} */ (pf).t : null;
@@ -19,8 +24,9 @@ function escortGold(at, claim) {
   const trip = tripOf(claim?.pf);
   if (!name) return { no: 'escort' };
   if (!trip) return { no: 'shape' };
-  said(at, name, `${claim.c} gold`, trip);
-  return { id: keyOf('escort', trip), c: claim.c };
+  const most = escortMost(at.level);
+  said(at, name, `${claim.c} gold${claim.c > most ? `, paid the most, ${most}` : ''}`, trip);
+  return { id: keyOf('escort', trip), c: Math.min(claim.c, most) };
 }
 
 /** A counter's coin, its purse taken where its caravan was robbed: paid whole. @param {import('./homeProofs.js').ProofAt} at @param {any} claim */
@@ -30,7 +36,7 @@ function counterGold(at, claim) {
   if (!name) return { no: 'counter' };
   if (!trip) return { no: 'shape' };
   said(at, name, `${claim.c} gold`, trip);
-  return { id: `${keyOf('counter', trip)}.${claim.i}`, c: claim.c };
+  return { id: `${keyOf('counter', trip)}.${claim.i}`, c: Math.min(claim.c, COUNTER_PURSE_MOST) };
 }
 
 /** A counter's piece, bought or taken: taken in as the page tells it, a stack by the count its proof says. @param {import('./homeProofs.js').ProofAt} at @param {any} a */
@@ -41,8 +47,10 @@ function counterPiece(at, a) {
   if (!trip) return { no: 'shape' };
   const n = a?.pf?.n;
   const stack = Number.isSafeInteger(a?.n);
-  const count = stack ? Math.min(a.n, Number.isSafeInteger(n) && n > 0 ? n : 1) : 1;
-  said(at, name, `${count} ${String(a.it?.name ?? 'piece').slice(0, 48)}`, trip);
+  const why = counterRefusal(a?.it, at.level);
+  const count = stack ? Math.min(a.n, Number.isSafeInteger(n) && n > 0 ? n : 1, counterStackMost(a?.it)) : 1;
+  said(at, name, `${count} ${String(a.it?.name ?? 'piece').slice(0, 48)}${why ? `, refused: ${why}` : ''}`, trip);
+  if (why) return { no: 'source' };
   return { id: `${keyOf('counter', trip)}.${a.i}`, ...(stack ? { n: count } : {}) };
 }
 
@@ -56,8 +64,10 @@ export const counterProver = Object.freeze({ gold: counterGold, piece: counterPi
 export function watchedFlags(flags, claims, rs) {
   let out = flags;
   for (const r of rs) {
-    const name = r.pv === 1 ? watchedAs(claims.find((c) => c.i === r.i)?.k) : null;
+    const claim = claims.find((c) => c.i === r.i);
+    const name = r.pv === 1 ? watchedAs(claim?.k) : null;
     if (name) out = flagsWith(out, name);
+    if (name && claim?.k === 'escort' && claim.c > r.c) out = flagsWith(out, WATCH_ESCORT_OVER);
   }
   return /** @type {any} */ (out);
 }
@@ -71,6 +81,7 @@ export function watchedArrived(flags, arrivals, proofs) {
   for (const a of arrivals) {
     const name = watchedAs(a?.k);
     if (name && !proofs.no.has(a.i)) out = flagsWith(out, name);
+    if (name && a.k === 'counter' && proofs.no.get(a.i) === 'source') out = flagsWith(out, WATCH_COUNTER_KIND);
   }
   return /** @type {any} */ (out);
 }

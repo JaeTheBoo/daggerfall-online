@@ -22,6 +22,10 @@ const { roadBought, markCounterBought } = await import('../../src/systems/tradeM
 const { chestList } = await import('../../src/systems/livingWorld/siteLoot.js');
 const { takeOf } = await import('../../src/systems/livingWorld/outlaws.js');
 const { CARAVAN_QUALITY } = await import('../../src/systems/livingWorld/caravanDoor.js');
+const { stockShopShelf } = await import('../../src/systems/shopStock.js');
+const { BUILDING_TYPES } = await import('../../src/world/buildingNames.js');
+const { lwRng } = await import('../../src/systems/livingWorld/seed.js');
+const { escortMost, COUNTER_PURSE_MOST } = await import('../../src/net/realm/roadLaw.js');
 const { createRandomWeapon } = await import('../../src/systems/loot/loot.js');
 const { setItemFields, mintCondition } = await import('../../src/systems/item/itemTemplates.js');
 const { siteRolledBody } = await import('../../game-server/src/siteRolls.js');
@@ -40,7 +44,9 @@ const settle = async (n = 60) => {
 };
 const blade = (/** @type {number} */ k) => mintCondition(setItemFields(createRandomWeapon(8, () => (k % 7) / 7)));
 const ROBBED = [{ kind: 'merchant', from: { blocks: 24 } }, { kind: 'pilgrim', from: { blocks: 4 } }];
-const RES = { id: 'lw-res-41', cls: M.Orc, sex: 'male', name: 'Grosh gro-Mak', town: 1234, home: 7, level: 9 };
+const RES = { id: 'lw-res-41', cls: M.Knight, sex: 'male', name: 'Grosh gro-Mak', town: 1234, home: 7, level: 9 };
+/** A piece a caravan's counter stocks for a character of level 12: a General Store's shelf at quality 20. @param {number} k */
+const ware = (k) => stockShopShelf({ buildingType: BUILDING_TYPES.GeneralStore, quality: 20 }, { level: 12 }, { rolls: lwRng(k, 0x77617265) }).find((it) => !stacks(it) && it.group === 'Weapons');
 
 /** A real home under `claims` with the real judge, and the page over it (`bare`: frames sent by hand alone). */
 async function stand(claims = 'on', bare = false) {
@@ -124,7 +130,7 @@ test('watched escort and counter: an honest escort is paid once a trip and logge
   assert.deepEqual((await pay(4, { k: 'contract', c: 500 })).rs.map((r) => r.c), [0], 'the keyless contract stays strict');
   assert.deepEqual((await pay(5, { k: 'counter', key: 'res-4:1', pf: { t: 'res-4:1' }, c: 75 })).rs.map((r) => r.c), [75], 'a robbed counter\'s purse, taken');
   assert.equal(P.purse(), had + 430 + 75);
-  const piece = blade(3);
+  const piece = ware(3);
   const r = (await P.session.pack({ as: [{ i: id(10), k: 'counter', pf: { t: 'res-4:1', n: 1 }, it: piece }] })).rs[0];
   assert.ok(r.uid && !r.no, JSON.stringify(r));
   const save = await P.H.checkpoint(P.H.kept());
@@ -132,6 +138,37 @@ test('watched escort and counter: an honest escort is paid once a trip and logge
   assert.equal((await P.session.pack({ as: [{ i: id(11), k: 'find', it: blade(4) }] })).rs[0].no, 'source', 'a found piece stays strict');
   assert.equal(P.flags()['watch-escort-pay'], 1);
   assert.equal(P.flags()['watch-caravan-counter'], 2);
+  assert.equal(P.flags()['watch-escort-over'], undefined, 'an honest escort is no escort past the most');
+  assert.equal(P.flags()['watch-counter-kind'], undefined);
+});
+
+test('watched words held to the road\'s own tables: an escort of a million is paid the most an escort pays, a counter\'s purse the most a purse holds, and a piece no counter stocks is refused, each flagged (mutants: the escort unbounded; the purse unbounded; the counter\'s law unread; the flags uncounted)', { skip }, async (t) => {
+  t.after(after);
+  const P = await stand('on', true);
+  const had = P.purse();
+  const most = escortMost(12);
+  assert.deepEqual([escortMost(1), escortMost(10), escortMost(30)], [1650, 3540, 7740], 'the most at levels 1, 10 and 30');
+  const pay = (/** @type {number} */ n, /** @type {any} */ c) => P.session.gain([{ i: id(n), ...c }]);
+  assert.deepEqual((await pay(1, { k: 'escort', key: 'res-9:3', pf: 'res-9:3', c: 1_000_000 })).rs.map((r) => r.c), [most], 'a million: the most');
+  assert.deepEqual((await pay(2, { k: 'counter', key: 'res-4:2', pf: { t: 'res-4:2' }, c: 1_000_000 })).rs.map((r) => r.c), [COUNTER_PURSE_MOST], 'a purse past the most: the most');
+  assert.equal(P.purse(), had + most + COUNTER_PURSE_MOST);
+  assert.equal(P.flags()['watch-escort-over'], 1);
+  const sent = async (/** @type {number} */ n, /** @type {any} */ it) => (await P.session.pack({ as: [{ i: id(n), k: 'counter', pf: { t: 'res-4:2', n: 1 }, it }] })).rs[0];
+  const plain = ware(4);
+  assert.equal((await sent(10, { ...blade(3), rarity: 'legendary' })).no, 'source', 'a legendary weapon');
+  assert.equal((await sent(11, { ...plain, maxDamage: (plain.maxDamage ?? 1) * 40 })).no, 'source', 'a blade sharper than its mint');
+  assert.equal((await sent(12, { ...plain, value: plain.value * 50 })).no, 'source', 'a piece dearer than its mint');
+  assert.equal((await sent(13, { ...plain, magic: true, enchantments: [{ type: 0, param: 99 }], value: 1 })).no, 'source', 'a power no regular magic item has');
+  assert.ok(!(await sent(14, plain)).no, 'the counter\'s own piece, taken');
+  assert.equal(P.flags()['watch-counter-kind'], 4);
+});
+
+test('a site\'s terms are what the living world can make: no more robbed parties than fill a take, a caravan\'s qualities, a resident\'s class (mutants: the terms unbounded)', { skip }, async (t) => {
+  t.after(after);
+  const P = await stand('on', true);
+  for (const tm of [{ rb: Array(9).fill([12, 1]) }, { rb: [[21, 1]] }, { rb: [[5, 0]] }]) assert.equal((await P.session.spoil({ p: 'hideout', r: 'den-x', tm })).why, 'shape', JSON.stringify(tm));
+  assert.equal((await P.session.spoil({ p: 'remains', r: 'res-x', tm: { c: M.Orc, x: 0, n: 'Grosh', w: 1, h: null, i: 'res-x' } })).why, 'shape', 'a monster\'s remains');
+  assert.equal((await P.session.spoil({ p: 'hideout', r: 'den-y', tm: { rb: Array(8).fill([20, 1]) } })).ok, true, 'the richest take there can be');
 });
 
 test('watched escort and counter on the page: the escort\'s pay claims its trip and a counter\'s pieces and purse are told as the counter\'s (mutants: the purse unmarked)', { skip }, async (t) => {
@@ -139,7 +176,7 @@ test('watched escort and counter on the page: the escort\'s pay claims its trip 
   const P = await stand('on');
   const had = P.purse();
   addGoldPieces(P.me, 250, escortGold('res-7:5'));
-  const goods = counterTold([blade(5), { group: 'Currency', templateIndex: 276, stackCount: 40, value: 1 }], 'res-7:5');
+  const goods = counterTold([ware(5), { group: 'Currency', templateIndex: 276, stackCount: 40, value: 1 }], 'res-7:5');
   taken(P, goods);
   await P.read();
   await settle(100);
@@ -154,7 +191,7 @@ test('a caravan counter on the road: what the page paid it is the page\'s own sp
   const P = await stand('on');
   await P.read();
   const had = P.purse();
-  const bought = [blade(6)];
+  const bought = [ware(6)];
   roadBought(bought);
   P.me.goldPieces -= 60;
   markCounterBought(bought, { online: true, price: 60 });
@@ -176,7 +213,7 @@ test('a caravan counter on the road: what the page paid it is the page\'s own sp
 
 for (const site of ['hideout', 'remains']) {
   const lay = site === 'hideout' ? (/** @type {string} */ key) => chestServed(key, { items: [blade(1)], robbed: ROBBED }) : (/** @type {string} */ key) => remainsServed(RES, key, () => [blade(1)]);
-  const terms = site === 'hideout' ? { rb: [[12, 1], [7, 0]] } : { c: M.Orc, x: 0, n: 'Grosh gro-Mak', w: 1234, h: 7, i: 'lw-res-41' };
+  const terms = site === 'hideout' ? { rb: [[12, 1], [7, 0]] } : { c: M.Knight, x: 0, n: 'Grosh gro-Mak', w: 1234, h: 7, i: 'lw-res-41' };
 
   test(`${site} played: an honest page lays the server's roll, takes it whole, and the home keeps it through a checkpoint (mutants: the page lays its own; the site's flag uncounted)`, { skip }, async (t) => {
     t.after(after);
@@ -219,7 +256,7 @@ for (const site of ['hideout', 'remains']) {
     const richer = (await P.session.pack({ as: [{ i: id(10), k: 'find', it: { ...piece, value: (piece.value ?? 1) * 50, maxCondition: (piece.maxCondition ?? 100) * 10 } }] })).rs[0];
     assert.equal(richer.no, 'source', `a richer piece: ${JSON.stringify(richer)} ${JSON.stringify(piece)}`);
     // asked again, with richer terms: the one roll, its gold gone
-    const again = await P.session.spoil({ p: site, r: 'den-7', tm: site === 'hideout' ? { rb: Array(64).fill([20, 1]) } : { ...terms, c: M.Orc } });
+    const again = await P.session.spoil({ p: site, r: 'den-7', tm: site === 'hideout' ? { rb: Array(8).fill([20, 1]) } : { ...terms, c: M.Warrior } });
     assert.equal(again.ok, true);
     assert.ok(!again.ls.some((p) => p.kind === 'gold' && p.key === g.key), JSON.stringify(again.ls));
     assert.ok(again.ls.length < first.ls.length, 'what was taken is gone');

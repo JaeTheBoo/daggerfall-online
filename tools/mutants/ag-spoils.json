@@ -941,8 +941,8 @@
   {
     "name": "WATCH-3-an-escort-paid-twice",
     "file": "server/src/homeWatched.js",
-    "old": "  return { id: keyOf('escort', trip), c: claim.c };",
-    "new": "  return { id: `${keyOf('escort', trip)}.${claim.i}`, c: claim.c };",
+    "old": "  return { id: keyOf('escort', trip), c: Math.min(claim.c, most) };",
+    "new": "  return { id: `${keyOf('escort', trip)}.${claim.i}`, c: Math.min(claim.c, most) };",
     "tests": [
       "test/server/living_watched.test.js"
     ],
@@ -1097,5 +1097,269 @@
       "test/server/living_watched.test.js"
     ],
     "note": "The server's chest pays a robbed party with no counter nothing."
+  },
+  {
+    "name": "ROAD-1-the-escort-unbounded",
+    "file": "server/src/homeWatched.js",
+    "old": "  return { id: keyOf('escort', trip), c: Math.min(claim.c, most) };",
+    "new": "  return { id: keyOf('escort', trip), c: claim.c };",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "An escort of a million paid a million."
+  },
+  {
+    "name": "ROAD-2-the-purse-unbounded",
+    "file": "server/src/homeWatched.js",
+    "old": "c: Math.min(claim.c, COUNTER_PURSE_MOST) };",
+    "new": "c: claim.c };",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A counter's purse past any purse paid whole."
+  },
+  {
+    "name": "ROAD-3-the-counter-law-unread",
+    "file": "server/src/homeWatched.js",
+    "old": "  if (why) return { no: 'source' };\n",
+    "new": "",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A piece no counter stocks taken on the page's word."
+  },
+  {
+    "name": "ROAD-4-the-over-uncounted",
+    "file": "server/src/homeWatched.js",
+    "old": "    if (name && claim?.k === 'escort' && claim.c > r.c) out = flagsWith(out, WATCH_ESCORT_OVER);\n",
+    "new": "",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "An escort past the most with no count of it."
+  },
+  {
+    "name": "ROAD-5-the-kind-uncounted",
+    "file": "server/src/homeWatched.js",
+    "old": "    if (name && a.k === 'counter' && proofs.no.get(a.i) === 'source') out = flagsWith(out, WATCH_COUNTER_KIND);\n",
+    "new": "",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A refused counter piece with no count of it."
+  },
+  {
+    "name": "ROAD-6-the-stack-unbounded",
+    "file": "server/src/homeWatched.js",
+    "old": ", counterStackMost(a?.it)) : 1;",
+    "new": ") : 1;",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A counter's stack taken at any count the page tells."
+  },
+  {
+    "name": "ROAD-7-the-group-unread",
+    "file": "src/net/realm/roadLaw.js",
+    "old": "  if (!COUNTER_GROUPS.includes(it.group) || ",
+    "new": "  if (",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A piece of a group no counter stocks."
+  },
+  {
+    "name": "ROAD-8-the-fields-unread",
+    "file": "src/net/realm/roadLaw.js",
+    "old": "  for (const k of Object.keys(it)) if (!SHELF_FIELDS.has(k) && !PIECE_FREE_FIELDS.has(k)) return 'field';\n",
+    "new": "",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A piece with a loot tier's fields."
+  },
+  {
+    "name": "ROAD-9-the-shelf-stack-unread",
+    "file": "src/net/realm/roadLaw.js",
+    "old": " || n > counterStackMost(it)) return 'stack';",
+    "new": ") return 'stack';",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A stack bigger than a counter stocks."
+  },
+  {
+    "name": "ROAD-10-the-blade-metal-unread",
+    "file": "src/net/realm/roadLaw.js",
+    "old": " && mat <= metal)) return 'metal';",
+    "new": ")) return 'metal';",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A weapon of a metal past the level's."
+  },
+  {
+    "name": "ROAD-11-the-plate-metal-unread",
+    "file": "src/net/realm/roadLaw.js",
+    "old": "(mat >= PLATE && mat - PLATE <= metal)",
+    "new": "mat >= PLATE",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "Plate of a metal past the level's."
+  },
+  {
+    "name": "ROAD-12-the-damage-unread",
+    "file": "src/net/realm/roadLaw.js",
+    "old": "  for (const f of ['minDamage', 'maxDamage']) if (it[f] != null && it[f] !== made[f]) return 'mint';\n",
+    "new": "",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A blade sharper than its mint."
+  },
+  {
+    "name": "ROAD-13-the-uses-unread",
+    "file": "src/net/realm/roadLaw.js",
+    "old": "  if (uses != null && it.maxCondition !== uses) return 'mint';\n",
+    "new": "",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A piece sturdier than its mint."
+  },
+  {
+    "name": "ROAD-14-the-wear-unread",
+    "file": "src/net/realm/roadLaw.js",
+    "old": "  if (it.currentCondition != null && !(it.currentCondition >= 0 && it.currentCondition <= (uses ?? 0))) return 'mint';\n",
+    "new": "",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A piece worn past its own most."
+  },
+  {
+    "name": "ROAD-15-the-worth-unread",
+    "file": "src/net/realm/roadLaw.js",
+    "old": "  return it.value <= worth ? null : 'worth';",
+    "new": "  return null;",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A piece dearer than its mint."
+  },
+  {
+    "name": "ROAD-16-the-magic-worth-unread",
+    "file": "src/net/realm/roadLaw.js",
+    "old": "it.value === worth ? null : 'magic'",
+    "new": "it.value >= 0 ? null : 'magic'",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A magic item at any worth."
+  },
+  {
+    "name": "ROAD-17-the-metal-walk-moved",
+    "file": "src/net/realm/roadLaw.js",
+    "old": "lm * (lm >= 0 ? 2 : 4) + 255));",
+    "new": "lm * (lm >= 0 ? 2 : 4) + 256));",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "The level's best metal one roll richer."
+  },
+  {
+    "name": "ROAD-18-the-cycle-unread",
+    "file": "src/net/realm/roadLaw.js",
+    "old": "E.cycleDays * Math.max(1, E.calendarMpm / Math.max(0.1, mpm))",
+    "new": "E.cycleDays",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "The escort's most below a whole cycle's walk."
+  },
+  {
+    "name": "ROAD-19-the-foes-unread",
+    "file": "src/net/realm/roadLaw.js",
+    "old": " + E.fight * E.foes;",
+    "new": ";",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "The escort's most without a fight."
+  },
+  {
+    "name": "ROAD-20-the-potion-worth",
+    "file": "src/net/realm/roadLaw.js",
+    "old": "it.group === 'UselessItems1' ? COUNTER_POTION_WORTH : made.value",
+    "new": "made.value",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A shelf's potion refused at its own worth."
+  },
+  {
+    "name": "ROAD-21-the-purse-moved",
+    "file": "src/net/realm/roadLaw.js",
+    "old": "export const COUNTER_PURSE_MOST = 300 * 20;",
+    "new": "export const COUNTER_PURSE_MOST = 300 * 40;",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "The purse's most past any caravan's."
+  },
+  {
+    "name": "ROAD-22-the-parties-unbounded",
+    "file": "src/net/realm/siteTerms.js",
+    "old": "export const SITE_ROBBED_MAX = 8;",
+    "new": "export const SITE_ROBBED_MAX = 256;",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A chest naming more robbed parties than fill a take."
+  },
+  {
+    "name": "ROAD-23-the-qualities-unbounded",
+    "file": "src/net/realm/siteTerms.js",
+    "old": "whole(r[0], SITE_QUALITY[0], SITE_QUALITY[1])",
+    "new": "whole(r[0], 1, 20)",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A robbed party below a caravan's quality."
+  },
+  {
+    "name": "ROAD-24-the-classes-unbounded",
+    "file": "src/net/realm/siteTerms.js",
+    "old": "whole(t.c, SITE_CLASSES[0], SITE_CLASSES[1])",
+    "new": "whole(t.c, 0, 0xffff)",
+    "tests": [
+      "test/server/living_watched.test.js",
+      "test/server/road_law.test.js"
+    ],
+    "note": "A monster's remains."
   }
 ]
