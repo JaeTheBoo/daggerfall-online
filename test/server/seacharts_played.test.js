@@ -49,11 +49,12 @@ const free = () => {
   setActHome(null);
 };
 
-/** A home with claims on and the fleet held, holding `items`, seated in Gothway, the real judge behind it. */
-async function homeIn(/** @type {any[]} */ items, gold = 1_000) {
-  const A = await standHome('on', snapshotPlayer(sheetOf(items, gold)));
-  A.env.OWN_MODE = 'fleet:server';
-  A.env.STOCK_LAW = 'all';
+/** A home with claims on and the fleet held, holding `items`, seated in Gothway, the real judge behind it; `o` another
+ *  claims mode, fleet or law. */
+async function homeIn(/** @type {any[]} */ items, gold = 1_000, o = { mode: 'on', own: 'fleet:server', law: 'all' }) {
+  const A = await standHome(o.mode, snapshotPlayer(sheetOf(items, gold)));
+  A.env.OWN_MODE = o.own;
+  A.env.STOCK_LAW = o.law;
   claimModeNow(A.env);
   A.env.GS_JUDGE_KEY = 'k'.repeat(40);
   A.env.JUDGE = { fetch: async (/** @type {Request} */ req) => Response.json(judgeBody(new Uint8Array(await req.arrayBuffer()), /** @type {any} */ (judgeCtx)).body) };
@@ -67,8 +68,8 @@ async function homeIn(/** @type {any[]} */ items, gold = 1_000) {
   };
   return { ...A, ask };
 }
-/** The page's acts through home `X` for `entity`, the fleet held. */
-function pageOn(/** @type {any} */ X, /** @type {any} */ entity) {
+/** The page's acts through home `X` for `entity`, the fleet held unless `fleet` is false. */
+function pageOn(/** @type {any} */ X, /** @type {any} */ entity, fleet = true) {
   let n = 500;
   setActHome({
     act: async (/** @type {string} */ k, /** @type {any} */ a, /** @type {any} */ settled) => {
@@ -78,7 +79,7 @@ function pageOn(/** @type {any} */ X, /** @type {any} */ entity) {
       return settled(X.ws.all('did').find((f) => f.n === n), false);
     },
   }, entity);
-  groupsHeard({ hg: ['fleet'] });
+  groupsHeard(fleet ? { hg: ['fleet'] } : {});
 }
 /** The harbour office over a real ledger, every pixel open sea, Gothway the one port; what it said and paid. */
 function officeOf(/** @type {any} */ entity) {
@@ -198,4 +199,39 @@ test('the cheating bots through the home: a cache with no chart, a forged seed, 
   await X.send({ t: 'gain', q: 1, cs: [{ i: U(60), k: 'cache', key: `${CHART_SITE}${SEED}`, c: cacheGold(SEED, 1) }] });
   await settle();
   assert.equal(gold(), paid, 'no gold off a claim');
+});
+
+test("a cache claimed for made-up charts, where the fleet is the page's and the law is not `prizes`: claims on refuses every one, claims log pays and counts them; an honest chart read and raised through the home is the act's and kept (mutants: the cache claim left to the claim book; the charts' acts only where the fleet is held)", { skip }, async (t) => {
+  t.after(free);
+  const law = { mode: 'on', own: '', law: 'takes,sales,buys,wagers,sea' };
+  const X = await homeIn([chartOf(U(1))], 1_000, law);
+  const gold = () => JSON.parse(X.home.held.save).goldPieces;
+  const seeds = [0x1111, 0x2222, 0x3333];
+  await X.send({ t: 'gain', q: 1, cs: seeds.map((s, n) => ({ i: U(70 + n), k: 'cache', key: `${CHART_SITE}${s}`, c: cacheGold(s, 1) })) });
+  await settle();
+  assert.equal(gold(), 1_000, 'no made-up cache paid');
+  const ans = X.ws.all('gained').at(-1);
+  assert.deepEqual((ans?.rs ?? []).map((/** @type {any} */ r) => [r.c, r.why]), seeds.map(() => [0, 'kind']), JSON.stringify(ans));
+  assert.equal(X.home.held.flags?.['cache-held'], 1, JSON.stringify(X.home.held.flags));
+  // the honest captain through the same home: the fleet is the page's, and the chart is still the act's
+  const entity = sheetOf([chartOf(U(1))]);
+  pageOn(X, entity, false);
+  const { L, office, said, credited } = officeOf(entity);
+  office.readChart(entity.items[0]);
+  await until(() => said.length > 0);
+  assert.deepEqual(entity.yardCharts, [[SEED, 0]], said.at(-1));
+  const id = `${CHART_SITE}${SEED}`;
+  const deps = { captain: { raiseCache: (/** @type {string} */ site) => office.raiseCache(site) }, hold: () => assert.fail('the page rolls a lot'), say: (/** @type {string} */ text) => said.push(text) };
+  cacheHauled(id, deps, () => assert.fail('the page gives a lot'), () => {}, false);
+  await until(() => said.length > 1);
+  assert.deepEqual(credited, [], 'no claim of the page');
+  assert.ok(gold() - 1_000 >= cacheGold(SEED, 1), "the chart's gold kept");
+  assert.deepEqual(L.charts(), []);
+  // where the home only watches, the claim is paid as before and counted
+  const W = await homeIn([], 1_000, { ...law, mode: 'log' });
+  await W.send({ t: 'gain', q: 1, cs: [{ i: U(80), k: 'cache', key: `${CHART_SITE}${seeds[0]}`, c: cacheGold(seeds[0], 1) }] });
+  await settle();
+  const paidLog = W.ws.all('gained').at(-1);
+  assert.deepEqual((paidLog?.rs ?? []).map((/** @type {any} */ r) => r.c), [cacheGold(seeds[0], 1)], JSON.stringify(paidLog));
+  assert.equal(W.home.held.flags?.['log-cache-held'], 1, JSON.stringify(W.home.held.flags));
 });

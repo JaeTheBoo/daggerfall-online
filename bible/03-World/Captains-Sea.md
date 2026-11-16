@@ -42,11 +42,12 @@ price the judge holds between the port's least and most for the day, its crown t
 sale (plunder, a prize's hold, an isle's goods) and the crew signed off are paid as the sea's gain. An Eltheric isle's
 dealings stay the page's.
 
-**Treasure charts where the server holds the fleet** (`src/systems/naval/seaActs.js`, `src/scenes/seaHeld.js`). A chart
+**Treasure charts where a home holds the character** (`src/systems/naval/seaActs.js`, `src/scenes/seaHeld.js`). A chart
 is read by the home's act: the home takes the chart's piece off the character's lists and keeps its seed in the
 record's `yardCharts`. A cache is raised by its act, once, and only off a seed the record holds unraised. The home pays
 the chart's gold and rolls the two strongbox lots on its own seed, and the lots go into the pack. The page marks and
-pays nothing of its own.
+pays nothing of its own. Under `claims on` a cache the page claims is refused (`server/src/homeCaches.js`); under
+`claims log` it is paid and counted.
 
 ## Rules
 

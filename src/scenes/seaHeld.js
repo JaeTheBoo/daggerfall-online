@@ -1,16 +1,19 @@
 // @ts-check
-// The harbour office's page half where the server holds the fleet (yardHeld.js). A treasure chart is read by its act:
-// the home takes the chart out of the pack and keeps its seed, and the page marks the cache when the act says yes. A
-// cache is raised by its act: the home pays the chart's gold and rolls its lots, which arrive in the act's answer. The
-// page rolls and pays none of it, and a chart the home does not hold marks nothing.
-import { doAct, actEntity } from '../systems/realmActs.js';
+// The harbour office's page half where a home holds the character. A treasure chart is read by its act: the home takes
+// the chart out of the pack and keeps its seed, and the page marks the cache when the act says yes. A cache is raised
+// by its act: the home pays the chart's gold and rolls its lots, which arrive in the act's answer. The page rolls and
+// pays none of it, and a chart the home does not hold marks nothing. A delivery goes by its acts where the server holds
+// the fleet (yardHeld.js).
+import { doAct, actEntity, actThroughHome } from '../systems/realmActs.js';
 import { craftLaid } from '../net/realm/craftBook.js';
 import { PIECE_UID_RE } from '../net/realm/pieceBook.js';
 import { t } from '../systems/textManager.js';
 import { yardHeld } from './yardHeld.js';
 
-/** Whether the charts and the contracts go by the home's acts now. */
+/** Whether the deliveries go by the home's acts now. */
 export const seaHeld = () => yardHeld();
+/** Whether the charts go by the home's acts now: wherever the page acts through a home, so no cache is the page's claim. */
+export const chartsHeld = () => actThroughHome() && !!actEntity();
 
 const unheldText = () => t('realm.service.unheld', 'The realm does not hold one of those pieces yet. Try again in a moment.');
 

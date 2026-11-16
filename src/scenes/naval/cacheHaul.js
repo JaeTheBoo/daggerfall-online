@@ -1,6 +1,6 @@
 // @ts-check
 // A treasure chart's cache hauled up (systems/naval/treasureCharts.js): two of a strongbox's lots and the chart's gold,
-// said. Where the server holds the fleet the captain's `raiseCache` answers a promise, the home's act that pays the gold
+// said. Where a home holds the character the captain's `raiseCache` answers a promise, the home's act that pays the gold
 // and lays the lots in the pack (scenes/seaHeld.js), and nothing is rolled here; else the lots are the page's own.
 import { CACHE_LOTS } from '../../systems/naval/seaActs.js';
 import { STRONGBOX_KEY, STRONGBOX_RARITY_TIER } from '../../systems/naval/navalPlunder.js';
