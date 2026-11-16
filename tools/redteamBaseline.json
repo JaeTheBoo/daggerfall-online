@@ -463,5 +463,14 @@
   "spire-echo-unheld": "refused",
   "spire-echo-twice": "refused",
   "spire-echo-uncast": "refused",
-  "spire-momentum-unearned": "refused"
+  "spire-momentum-unearned": "refused",
+  "gear-ending-played": "kept",
+  "gear-before-end": "refused",
+  "gear-better-piece": "refused",
+  "gear-second-of-three": "refused",
+  "gear-second-end": "refused",
+  "gear-greater-unplayed": "refused",
+  "gear-another-character": "refused",
+  "gear-errand-unplayed": "refused",
+  "gear-unseen-greater": "refused"
 }
