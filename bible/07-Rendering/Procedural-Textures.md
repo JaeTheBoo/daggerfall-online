@@ -35,8 +35,9 @@ paint them. Their palette is the textures' own (`procPalette.js`).
 
 `procPack.js` lists the pictures and paints one (`paintPackPicture`): the forges' tables give each record its uses,
 `applyClimate` its climate and season turns. `procPackInstall.js` registers them all on the texture door when the data
-pipeline is made. The forged world's archives stand in whole, so no TEXTURE file is read for them, and each picture
-yields to the player's own pick. The ground's sets register as the studio's records do, laid over the classic set.
+pipeline is made. They are the game's own art: they draw over every texture mod, Vanilla Enhanced too, and only a
+player's own loose pack answers first. The forged world's archives stand in whole, so no TEXTURE file is read for them.
+The ground's sets register as the studio's records do; a set the pack covers whole is built from its pictures alone.
 Nothing is painted until an archive is asked for, then in up to four workers (`procPackWorker.js`). A painted window
 keeps its panes for the window light (`packGlassMask`).
 

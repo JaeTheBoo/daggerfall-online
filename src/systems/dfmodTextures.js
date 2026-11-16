@@ -925,7 +925,10 @@ export function dfmodGroundLayers(archive, tex, { decode = decodePng } = {}) {
   for (const k of _groundCache.keys()) if (k.startsWith(`${Number(archive)}:`)) _groundCache.delete(k); // a set built off an older loose pick
   // AUDIT VE R12: a set that lost a picture to a failure (a dropped fetch, a decode that threw) is answered, not kept -
   // the next ask builds it again rather than the failure standing for the page
-  const answer = groundLayers(Number(archive), tex, decode)
+  // a set the studio paints whole draws nothing beneath it, so nothing beneath it is built (or sizes the set)
+  const beneath =
+    studio.length >= n ? Promise.resolve({ layers: null, whole: true }) : groundLayers(Number(archive), tex, decode);
+  const answer = beneath
     .then((set) => (studio.length ? studioGround(Number(archive), tex, set, studio, decode) : set))
     .then(({ layers, whole }) => {
       if (!whole && _groundCache.get(id) === answer) _groundCache.delete(id);

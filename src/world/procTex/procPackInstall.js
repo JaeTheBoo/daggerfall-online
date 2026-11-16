@@ -1,7 +1,7 @@
 // @ts-check
-// THE PACK ON THE TEXTURE DOOR: every picture the pack paints registered on the vendor tier - the forged world's
-// archives whole, as stand-ins (no TEXTURE file is read for them), each yielding to the player's own pick; the ground's
-// sets as the studio's records are, laid over the classic set. Nothing is painted until an archive is asked for, and
+// THE PACK ON THE TEXTURE DOOR: every picture the pack paints registered on the vendor tier, the game's own art - over
+// every texture mod, Vanilla Enhanced too; only a player's own loose pack answers first. The forged world's archives
+// stand in whole (no TEXTURE file is read for them); the ground's sets register as the studio's records do. Nothing is painted until an archive is asked for, and
 // then in workers (procPackWorker.js), a few at a time, or on this thread where no worker can be had.
 import { addVendorTextures } from '../../systems/textureReplacement.js';
 import { catalogRecords } from './procCatalog.js';
@@ -67,9 +67,9 @@ export function installPack() {
   for (const archive of packArchives())
     (catalogRecords(archive) ?? []).forEach((size, record) => {
       for (let frame = 0; frame < Math.max(1, size.frames); frame++)
-        entries.push({ archive, record, frame, standIn: true, yields: true, fileName: `pack:${archive}_${record}-${frame}`, build: buildOf(archive, record, frame) });
+        entries.push({ archive, record, frame, standIn: true, fileName: `pack:${archive}_${record}-${frame}`, build: buildOf(archive, record, frame) });
     });
   for (const archive of TERRAIN_ARCHIVES)
-    (catalogRecords(archive) ?? []).forEach((_, record) => entries.push({ archive, record, frame: 0, studio: true, yields: true, fileName: `pack:${archive}_${record}-0`, build: buildOf(archive, record, 0) }));
+    (catalogRecords(archive) ?? []).forEach((_, record) => entries.push({ archive, record, frame: 0, studio: true, fileName: `pack:${archive}_${record}-0`, build: buildOf(archive, record, 0) }));
   return addVendorTextures(entries);
 }

@@ -52,7 +52,7 @@ import { STUDIO_SETS, studioSlots, slotLabel } from '../../../src/systems/studio
 import { studioListing, pngSize, STUDIO_TREE, STUDIO_MAX_SIDE, STUDIO_MAX_BYTES } from '../../../scripts/studioArtIndex.mjs';
 import { checkStudio, studioCli } from '../../../tools/studioArt.mjs';
 import { createDataPipeline } from '../../../src/scenes/dataPipeline.js';
-import { dfmodGroundLayers } from '../../../src/systems/dfmodTextures.js';
+import { dfmodGroundLayers, setDfmodSources, clearDfmodSources } from '../../../src/systems/dfmodTextures.js';
 import { registerGalleonArt, galleonArt, _resetGalleonArt, GALLEON_ARCHIVE, GALLEON_NIGHT, TEX as GALLEON_TEX } from '../../../src/world/ships/galleonArt.js';
 import { createComeSailAwayPool } from '../../../src/scenes/comeSailAway/comeSailAwayPool.js';
 import { Boat } from '../../../src/systems/comeSailAway/comeSailAwayBoat.js';
@@ -294,6 +294,33 @@ test('AUDIT STUDIO1 S7: the ground - a ground archive\'s set lays the studio\'s 
     }
     assert.equal(await dfmodGroundLayers(303, tex, { decode }), null, 'an archive the studio has no record of: the classic set stands (the gate open, nothing dressing it)');
   } finally { reset(); }
+});
+
+test('AUDIT STUDIO1 S7b: a set the studio covers whole is built from its pictures alone - the mod\'s array beneath is never asked, nor sizes the set', async () => {
+  reset();
+  let asked = 0;
+  const big = { width: 16, height: 16, data: new Uint8Array(16 * 16 * 4).fill(200) };
+  const manifest = JSON.stringify({ ModTitle: 'G', GUID: 'g' });
+  const bundle = {
+    textAssets: [{ name: 'G.dfmod', bytes: new Uint8Array(0), get text() { return manifest; } }],
+    textures: [], arrays: [{ name: '302-TexArray', width: 16, height: 16, depth: 2 }],
+    rgba: async () => null, layers: async () => { asked++; return [big, big]; }, close() {},
+  };
+  const stored = new Map();
+  try {
+    await setDfmodSources(['dfmod/g.dfmod'], async (k) => stored.get(k) ?? (k === 'dfmod/g.dfmod' ? new Uint8Array(4) : null),
+      { open: async () => bundle, saveIndex: async (k, j) => stored.set(k, new TextEncoder().encode(j)), background: false });
+    const tex = { recordCount: 2, getDFBitmap: (r) => r, getColor32: () => ({ width: 4, height: 4, colors: new Uint8ClampedArray(64).fill(40) }) };
+    addVendorTextures([{ archive: 302, record: 0, studio: true, fileName: 'studio:a/302_0-0.png', load: async () => picture(4, 4, [220, 30, 30]) }]);
+    const part = await dfmodGroundLayers(302, tex, { decode });
+    assert.equal(asked, 1, 'a set covered in part: the mod\'s array is built beneath it');
+    assert.ok(part.every((l) => l.width === 16), 'and sizes the set');
+    addVendorTextures([{ archive: 302, record: 1, studio: true, fileName: 'studio:a/302_1-0.png', load: async () => picture(4, 4, [30, 30, 220]) }]);
+    const whole = await dfmodGroundLayers(302, tex, { decode });
+    assert.equal(asked, 1, 'covered whole: the array is never asked');
+    assert.ok(whole.every((l) => l.width === 4 && l.height === 4), 'the set at the studio\'s own size');
+    assert.deepEqual([red(whole[0]), red(whole[1])], [[220, 30, 30], [30, 30, 220]]);
+  } finally { clearDfmodSources(); reset(); }
 });
 
 test('AUDIT STUDIO1 S8: a ship\'s night twin is lit by its own emission picture where it has one (the studio\'s), else by her painted glass', async () => {
