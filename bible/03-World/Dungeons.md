@@ -52,7 +52,8 @@ Traps have a page of their own: `Dungeon-Traps.md`.
 Each interior block gets a name from the dungeon's type and the block's kind: "the Hall of Ash", "the Cistern of
 Bones". The start block is always the Entrance; a border block gets none. The words are nouns, so a translation never
 needs agreement. A name is drawn on the dungeon's landmark lane and is never given twice in one dungeon. The player hears
-it once a visit, on first walking in. A name says which part of the maze this is, never which way to go.
+it once a visit, on first walking in; a load with no record of this dungeon starts the visit over. A name says which
+part of the maze this is, never which way to go.
 
 ### Moods
 

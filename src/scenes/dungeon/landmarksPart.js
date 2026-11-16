@@ -12,8 +12,9 @@ export function landmarksPart(engine) {
   if (!names.some(Boolean)) return null;
   const on = () => isEnhanced() && getPref(LANDMARK_PREF) !== false;
   // the start block is where the player comes in: never announced
-  const told = new Set(blocks.flatMap((b, i) => (b.isStartingBlock ? [i] : [])));
-  let at = -1;
+  const untold = () => new Set(blocks.flatMap((b, i) => (b.isStartingBlock ? [i] : [])));
+  let told = untold(),
+    at = -1;
   return {
     name: 'landmarks',
     frame(dt, feet) {
@@ -29,9 +30,11 @@ export function landmarksPart(engine) {
     nameAt: (x, z) => names[blockIndexAt(blocks, x, z)] ?? null,
     names: () => names.slice(),
     snapshot: () => ({ told: [...told] }),
+    /** A save's record; one with none for this dungeon forgets the visit, so each name is said again. */
     restore(rec) {
-      if (!Array.isArray(rec?.told)) return;
-      for (const i of rec.told) if (Number.isInteger(i) && i >= 0 && i < names.length) told.add(i);
+      told = untold();
+      at = -1;
+      for (const i of Array.isArray(rec?.told) ? rec.told : []) if (Number.isInteger(i) && i >= 0 && i < names.length) told.add(i);
     },
   };
 }
