@@ -1,0 +1,648 @@
+{
+ "runs": [
+  {
+   "body": "male",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "anticlere_surcoat_drape",
+    "armbands",
+    "belt",
+    "breeches",
+    "casual_cloak_hooded_drape",
+    "casual_cloak_short_skirted",
+    "casual_dress_drape",
+    "evening_gown",
+    "formal_cloak_hooded_drape",
+    "kimono_drape",
+    "loincloth_long",
+    "loincloth_long_drape",
+    "mage_gloves",
+    "mage_robes_drape",
+    "priest_robes_drape",
+    "shirt_long_deep",
+    "shoes",
+    "short_skirt_drape",
+    "short_tunic",
+    "short_tunic_drape",
+    "wrap_drape"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 1301.25
+  },
+  {
+   "body": "male",
+   "set": "hair",
+   "material": null,
+   "layers": [
+    "hair_shoulder_cloaked"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 100.0
+  },
+  {
+   "body": "female",
+   "set": "wardrobe",
+   "material": null,
+   "layers": [
+    "anticlere_surcoat_drape",
+    "boots",
+    "casual_cloak_hooded_drape",
+    "casual_cloak_short_skirted",
+    "casual_dress",
+    "casual_dress_drape",
+    "formal_cloak_hooded_drape",
+    "kimono",
+    "kimono_drape",
+    "loincloth_long_drape",
+    "long_skirt",
+    "mage_robes_drape",
+    "mage_top",
+    "plain_robes_hooded",
+    "priest_robes_drape",
+    "reversible_tunic",
+    "shirt_long_long_hem",
+    "shirt_short_deep",
+    "short_skirt_drape",
+    "short_tunic_drape",
+    "straps_disc",
+    "wrap_drape"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 1312.5
+  },
+  {
+   "body": "female",
+   "set": "hair",
+   "material": null,
+   "layers": [
+    "hair_braid",
+    "hair_long_cloaked",
+    "hair_tails_cloaked"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 300.0
+  },
+  {
+   "body": "male",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "cuirass",
+    "helm",
+    "helm_dark",
+    "sheath_bow_long_mithril",
+    "sheath_bow_short_ebony",
+    "sheath_bow_short_steel",
+    "sheath_crossbow_dwarven_round",
+    "sheath_crossbow_elven_buckler",
+    "sheath_crossbow_iron",
+    "sheath_crossbow_iron_tower",
+    "sheath_crossbow_mithril_kite",
+    "sheath_pistolet_l",
+    "sheath_staff_daedric",
+    "slung_shield_buckler_ebony",
+    "slung_shield_buckler_steel",
+    "slung_shield_kite_daedric",
+    "slung_shield_kite_elven",
+    "slung_shield_round_orcish",
+    "slung_shield_round_silver",
+    "slung_shield_tower_dwarven"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 225.0
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "cuirass_leather",
+    "face_leather"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 22.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Chain",
+   "layers": [
+    "under_chain"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Iron",
+   "layers": [
+    "greaves_iron"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Steel",
+   "layers": [
+    "pauldrons_steel"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Silver",
+   "layers": [
+    "helm_silver",
+    "under_silver"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 22.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Elven",
+   "layers": [
+    "greaves_elven"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Dwarven",
+   "layers": [
+    "pauldrons_dwarven"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Mithril",
+   "layers": [
+    "helm_mithril",
+    "under_mithril"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 22.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Adamantium",
+   "layers": [
+    "greaves_adamantium"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "pauldrons_ebony"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "helm_orcish",
+    "under_orcish"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 22.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Daedric",
+   "layers": [
+    "greaves_daedric"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Thieves",
+   "layers": [
+    "pauldrons_thieves"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Brotherhood",
+   "layers": [
+    "helm_brotherhood",
+    "under_brotherhood"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 22.5
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Mages",
+   "layers": [
+    "greaves_mages"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Fighters",
+   "layers": [
+    "pauldrons_fighters"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "male",
+   "set": "armour",
+   "material": "Knights",
+   "layers": [
+    "helm_knights",
+    "under_knights"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 22.5
+  },
+  {
+   "body": "male",
+   "set": "beast",
+   "material": null,
+   "layers": [
+    "body_argonian"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "female",
+   "set": "classic",
+   "material": null,
+   "layers": [
+    "coif_neck",
+    "hood",
+    "pauldrons",
+    "sheath_bow_long_adamantium",
+    "sheath_bow_long_iron",
+    "sheath_bow_short_orcish",
+    "sheath_bow_short_silver",
+    "sheath_crossbow_dwarven_buckler",
+    "sheath_crossbow_iron_kite",
+    "sheath_crossbow_mithril_round",
+    "sheath_crossbow_steel",
+    "sheath_crossbow_steel_tower",
+    "sheath_dagger_daedric_l",
+    "sheath_dagger_elven_l",
+    "sheath_dagger_orcish",
+    "sheath_dagger_silver",
+    "sheath_pistolet_gilded_l",
+    "sheath_staff_dwarven",
+    "slung_shield_buckler_orcish",
+    "slung_shield_buckler_silver",
+    "slung_shield_kite_dwarven",
+    "slung_shield_round_daedric",
+    "slung_shield_round_elven",
+    "slung_shield_tower_mithril",
+    "slung_shield_tower_plain"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 281.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Leather",
+   "layers": [
+    "gauntlets_leather"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Chain",
+   "layers": [
+    "cuirass_chain"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Iron",
+   "layers": [
+    "helm_iron",
+    "under_iron"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 22.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Steel",
+   "layers": [
+    "greaves_steel"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Silver",
+   "layers": [
+    "pauldrons_silver"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Elven",
+   "layers": [
+    "helm_elven",
+    "under_elven"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 22.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Dwarven",
+   "layers": [
+    "greaves_dwarven"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Mithril",
+   "layers": [
+    "pauldrons_mithril"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Adamantium",
+   "layers": [
+    "helm_adamantium",
+    "under_adamantium"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 22.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Ebony",
+   "layers": [
+    "greaves_ebony"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Orcish",
+   "layers": [
+    "pauldrons_orcish"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Daedric",
+   "layers": [
+    "helm_daedric",
+    "under_daedric"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 22.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Thieves",
+   "layers": [
+    "greaves_thieves"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Brotherhood",
+   "layers": [
+    "pauldrons_brotherhood"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Mages",
+   "layers": [
+    "helm_mages",
+    "under_mages"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 22.5
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Fighters",
+   "layers": [
+    "greaves_fighters"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "female",
+   "set": "armour",
+   "material": "Knights",
+   "layers": [
+    "pauldrons_knights"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 11.25
+  },
+  {
+   "body": "female",
+   "set": "beast",
+   "material": null,
+   "layers": [
+    "body_khajiit",
+    "face_argonian"
+   ],
+   "anims": [
+    "benchdrive",
+    "benchidle"
+   ],
+   "cost": 22.5
+  }
+ ]
+}
