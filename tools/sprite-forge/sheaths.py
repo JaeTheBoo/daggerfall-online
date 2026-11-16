@@ -30,7 +30,7 @@ import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 import armour
-import attacks
+import blows
 import bows
 import clothes
 import daggers3p
@@ -338,13 +338,15 @@ STEP = 0.005    # how finely the push out is found, metres
 # weapon sheathed while the body is struck, casts, falls, lies, rides, crouches, jumps and climbs; its sheath empty in
 # every move the blade is in the hand, a foe's own moves too, the shield's, the twin blades', the crouch and the jump
 STRUCK = ('hurt', 'spell', 'cast', 'death', 'fallen', *riding.RIDE, *driving.DRIVE, *agility.MOVES, *gunplay.RUNS)
-OWN_MOVES = ('parry', 'warcry', 'breathe', 'thrust', 'chop', 'swing2h', *attacks.STRIKES)
+OWN_MOVES = ('parry', 'warcry', 'breathe', 'thrust', 'chop', 'swing2h', *blows.BLOWS)
 # a crossbow's moves as a player plays them: the shot and the crossbow at rest
 SHOT = ('bow', 'idle_bow', 'walk_bow', 'hurt_bow')
 # what the other hand's weapon is worn through, drawn out of the hand that holds no shield: a blade's or a bare fist's,
 # an axe's, a Pistolet's and a crossbow's moves
-BESIDE = ('attack_sword', 'attack_axe', 'thrust', *attacks.STRIKES, *gunplay.PISTOL, *SHOT)
+BESIDE = ('attack_sword', 'attack_axe', 'thrust', *blows.BLOWS, *gunplay.PISTOL, *SHOT)
 EMPTY = DRAWN + ('hurt', 'spell', 'death', 'fallen', *OWN_MOVES, *onehand.SHIELDED, *onehand.TWIN, *agility.HELD)
+# the blows a shield is slung through: a mace's or a battle axe's in one hand, and both hands' (a pair holds none)
+SLUNG_BLOWS = tuple(b for b in blows.BLOWS if b not in blows.PAIR)
 # the bow at rest's idle, walk and flinch: a torch is carried so, the right hand's blade put away (torch3p.py)
 CARRIED = ('idle_bow', 'walk_bow', 'hurt_bow')
 TORCH_SHEATHS = ('sheath_sword', 'sheath_greatsword', 'sheath_dagger_')   # the blades a torch is held beside
@@ -363,7 +365,7 @@ def anims_of(layer):
     if layer.startswith('sheath_crossbow_'):   # put away, or beside the other hand's weapon out; over a shield: away
         return list(dict.fromkeys(SHEATHED + STRUCK + (() if layer.rsplit('_', 1)[1] in shields3p.KINDS else BESIDE)))
     if layer.startswith('slung_shield_'):   # and while an axe, a Pistolet or a crossbow is out (not a blade: a guard)
-        return list(dict.fromkeys(SHEATHED + STRUCK + ('attack_axe', 'hack', 'cleave2h', *gunplay.PISTOL, *SHOT)))
+        return list(dict.fromkeys(SHEATHED + STRUCK + ('attack_axe', *SLUNG_BLOWS, *gunplay.PISTOL, *SHOT)))
     if layer.startswith(TORCH_SHEATHS):   # and beside a torch carried at rest
         return list(dict.fromkeys(SHEATHED + STRUCK + CARRIED))
     return list(dict.fromkeys(SHEATHED + STRUCK if layer.startswith(('sheath_', 'slung_')) else EMPTY))

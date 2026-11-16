@@ -41,11 +41,11 @@ const STUDIO = join(root, 'public/art/studio');
 const ownOf = (file, name) => [...readFileSync(join(root, 'tools/sprite-forge', file), 'utf8').match(new RegExp(`^${name} = \\{([^}]*)\\}`, 'm'))[1]
   .matchAll(/'(\w+)': (\d+)/g)].map((m) => [m[1], Number(m[2])]);
 const OWN = [...ownOf('poses.py', 'OWN'), ...ownOf('attacks.py', 'ATTACKS')];
-/** attacks.py's strikes, each eight frames, after the attacks: a look's own weapon's once drawn, else the thrust's
- *  frames standing in (`strike_records`). */
-const STRIKES = ownOf('attacks.py', 'STRIKES');
-const CLASS_STRIKE = Object.fromEntries([...readFileSync(join(root, 'tools/sprite-forge/attacks.py'), 'utf8').match(/^CLASS_STRIKE = \{([^}]*)\}/m)[1]
-  .matchAll(/'(\w+)': '(\w+)'/g)].map((m) => [m[1], m[2]]));
+/** blows.py's strokes, after the attacks, five views each: the look's class weapon's hold's blow once drawn (nine
+ *  frames), else the thrust's frames standing in (`blow_records`). */
+const BLOWS_PY = readFileSync(join(root, 'tools/sprite-forge/blows.py'), 'utf8');
+const STROKES = [...BLOWS_PY.match(/^STROKES = \(([^)]*)\)/m)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+const CLASS_HOLD = Object.fromEntries([...BLOWS_PY.match(/^CLASS_HOLD = \{([^}]*)\}/m)[1].matchAll(/'(\w+)': '(\w+)'/g)].map((m) => [m[1], m[2]]));
 
 /** An index of the test's own: one body with two layers in one animation of two keyed frames, cells 4 x 3. */
 const TINY = {
@@ -99,10 +99,10 @@ test('FL1: every look stacks layers its body draws in each animation it plays, a
     const runs = look.own.some((o) => o.anim === 'run');
     const drawnRun = ['body', ...look.gear.filter((g) => g !== 'spark'), ...(look.weapon ? [look.weapon] : [])].every((layer) => body.layers[layer]?.includes('run'));
     assert.equal(runs, drawnRun, `${num}: it runs exactly where all it wears is drawn in the run`);
-    const strikes = STRIKES.flatMap(([a, n]) => [0, 1, 2, 3, 4].map((v) => (look.own[OWN.length * 5 + STRIKES.findIndex(([m]) => m === a) * 5 + v]?.anim === a
-      ? (assert.equal(CLASS_STRIKE[look.weapon], a, `${num}: its own weapon's strike alone`), [a, v, n]) : ['thrust', v, 6, a])));
+    const strokes = STROKES.flatMap((stroke, i) => [0, 1, 2, 3, 4].map((v) => (look.own[OWN.length * 5 + i * 5 + v]?.stands
+      ? ['thrust', v, 6, `blow${stroke}`] : [`${stroke}${CLASS_HOLD[look.weapon]}`, v, 9])));
     assert.deepEqual(look.own.map((o) => [o.anim, o.view, o.frames, ...(o.stands ? [o.stands] : [])]), [...OWN.flatMap(([a, n]) => [0, 1, 2, 3, 4].map((v) => [a, v, n])),
-      ...strikes, ...(runs ? [0, 1, 2, 3, 4].map((v) => ['run', v, body.anims.run.frames]) : [])], `${num}: the forge's own`);
+      ...strokes, ...(runs ? [0, 1, 2, 3, 4].map((v) => ['run', v, body.anims.run.frames]) : [])], `${num}: the forge's own`);
     for (const anim of new Set([...look.records, ...look.own].map((r) => r.anim))) {
       assert.ok(body.anims[anim], `${num}: ${anim} drawn`);
       const layers = layersOf(look, anim);

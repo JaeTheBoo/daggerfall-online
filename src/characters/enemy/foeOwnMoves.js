@@ -1,12 +1,12 @@
 // @ts-check
 // A forged foe's own moves in play (systems/studioArt/forgeMoves.js): it breathes standing, gives a war cry the first
 // time it moves on its target (still while it cries), runs while it pursues, parries a blow of the player's that misses
-// it, and swings every second blow with its weapon's strike where its look draws it, else the older attack. Daggerfall
-// Unity's foes have none of these; this is the port's own. A move stands in for the class records' frames only where
-// the studio draws it and its pictures are loaded, never where the player's own art or a mod draws the class archive
-// (forgeYields.js). An attack keeps the swing's timing, its strike frame on the blow; a strike runs on the swing's
-// clock. A swing of two blows stays the class's. A hurt or a cast cuts a move. The fall is scenes/corpseMarker.js's.
-import { CLASS_STRIKE, FORGE_MOVES, FORGE_STRIKES, forgeMovesArchive, forgeMoveView, hasForgeMove, ownMovesOf, strikeDrawn, strikeFrameAt } from '../../systems/studioArt/forgeMoves.js';
+// it, and swings every second blow with the owner's blow for its hold, the strokes in turn, where its look draws it,
+// else the older attack. Daggerfall Unity's foes have none of these; this is the port's own. A move stands in for the
+// class records' frames only where the studio draws it and its pictures are loaded, never where the player's own art
+// or a mod draws the class archive (forgeYields.js). An attack keeps the swing's timing, its strike frame on the blow;
+// a blow runs on the swing's clock. A swing of two blows stays the class's. A hurt or a cast cuts a move.
+import { BLOW_STROKES, CLASS_HOLD, FORGE_MOVES, blowDrawn, blowFrameAt, blowSlot, forgeMovesArchive, forgeMoveView, hasForgeMove, ownMovesOf } from '../../systems/studioArt/forgeMoves.js';
 import { registerAttackResolutionListener } from '../../combat/formulas.js';
 import { vendorTextureStandIn } from '../../systems/textureReplacement.js';
 import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
@@ -50,19 +50,18 @@ export function ownAttackFrame(seq, iter, attack) {
 }
 
 /**
- * The strike's frame while a class swing plays `seq` (its frames, -1 the blow) up to `iter`, `share` of its next step
- * run: on the swing's own clock, its frames before the landing one up to the blow, the landing frame as the blow lands,
- * the rest over the swing's steps after it, so all its frames play in the swing's time. Null for a swing with no blow
- * or more than one. @param {ReadonlyArray<number> | null | undefined} seq @param {number} iter @param {number} share
- * @param {keyof typeof FORGE_STRIKES} strike
+ * A blow's frame while a class swing plays `seq` (its frames, -1 the blow) up to `iter`, `share` of its next step run:
+ * on the swing's own clock, its frames before the landing one up to the blow, the landing frame as the blow lands, the
+ * rest over the swing's steps after it, so all its frames play in the swing's time. Null for a swing with no blow or
+ * more than one. @param {ReadonlyArray<number> | null | undefined} seq @param {number} iter @param {number} share
  */
-export function strikeSwingFrame(seq, iter, share, strike) {
+export function blowSwingFrame(seq, iter, share) {
   const all = seq ?? [];
   if (all.reduce((n, step) => n + (step === -1 ? 1 : 0), 0) !== 1) return null;
   const shown = all.filter((step) => step !== -1).length;
   const blow = all.indexOf(-1);
   const seen = Math.max(0, all.slice(0, Math.max(1, iter)).filter((step) => step !== -1).length - 1);
-  return strikeFrameAt(strike, seen + Math.min(1, Math.max(0, share)), blow, Math.max(1, shown - blow));
+  return blowFrameAt(seen + Math.min(1, Math.max(0, share)), blow, Math.max(1, shown - blow));
 }
 
 /** How far the class swing's next step has run, 0 to 1 (MobileUnit's fps clock): a held swing's raised arm stands just
@@ -87,13 +86,16 @@ export function attackOfWeapon(weapon) {
 const weaponOf = (archive) => dressedLookOf(archive)?.weapon ?? /** @type {any} */ (LOOKS).looks?.[archive]?.weapon ?? null;
 /** The look drawn from `archive`: a dressed look, else its class look. @param {number} archive */
 const lookOf = (archive) => dressedLookOf(archive) ?? /** @type {any} */ (LOOKS).looks?.[archive] ?? null;
-/** The strike a look drawn from `archive` swings where its own records draw it: a dressed look's weapon's, a class
- *  look's class weapon's. Null where the thrust stands in for it. @param {number} archive */
-export function foeStrikeOf(archive) {
+/** The own records' move of stroke `stroke` a look drawn from `archive` swings where its own records draw the blow of
+ *  its hold: a dressed look's own, a class look's class weapon's. Null where the thrust stands in for it.
+ *  @param {number} archive @param {string} stroke */
+export function foeBlowOf(archive, stroke) {
   const look = lookOf(archive);
-  const strike = dressedLookOf(archive) ? look?.strike : CLASS_STRIKE[/** @type {'sword'} */ (look?.weapon)];
-  return strike && strikeDrawn(look, strike) ? strike : null;
+  const hold = dressedLookOf(archive) ? look?.hold : CLASS_HOLD[/** @type {'sword'} */ (look?.weapon)];
+  return hold && blowDrawn({ ...look, hold }, stroke) ? blowSlot(stroke) : null;
 }
+/** The strokes' own records' moves. */
+const BLOW_SLOTS = new Set(BLOW_STROKES.map(blowSlot));
 /** The own records `archive`'s pictures number: a beast's (no class look) its own. @param {number} archive */
 const movesOf = (archive) => ownMovesOf(archive, (base) => !(/** @type {any} */ (LOOKS).looks?.[base]));
 
@@ -156,15 +158,17 @@ export function ownMoveFrame(foe, out, worn, now = nowMs(), texOf = ownTexture) 
     mobile.ownMove = null;
     if (swingBegins) {
       mobile.ownSwings = (mobile.ownSwings ?? 0) + 1;
-      const strike = foeStrikeOf(base);   // the strike where its look draws it, else the older attack
-      const attack = strike && hasForgeMove(base, strike, worn, moves) && holds(tex, strike, base) ? strike : attackOfWeapon(weaponOf(base));
+      const forge = mobile.ownSwings % 2 === 0;   // every second swing the forge's own, its strokes in turn
+      const stroke = forge ? BLOW_STROKES[(mobile.ownSwings / 2 - 1) % BLOW_STROKES.length] : null;
+      const blow = stroke && foeBlowOf(base, stroke);   // the blow where its look draws it, else the older attack
+      const attack = blow && hasForgeMove(base, blow, worn, moves) && holds(tex, blow, base) ? blow : attackOfWeapon(weaponOf(base));
       const lands = attack != null && ownAttackFrame(mobile._attackFrames, 1, 'thrust') != null;
-      mobile.ownSwing = mobile.ownSwings % 2 === 0 && lands && hasForgeMove(base, attack, worn, moves) && holds(tex, attack, base) ? attack : null;
+      mobile.ownSwing = forge && lands && hasForgeMove(base, attack, worn, moves) && holds(tex, attack, base) ? attack : null;
     }
     const attack = mobile.ownSwing;
     if (!attack) return out;
-    const frame = Object.hasOwn(FORGE_STRIKES, attack)
-      ? strikeSwingFrame(mobile._attackFrames, mobile._iter ?? 1, swingShare(mobile), attack)
+    const frame = BLOW_SLOTS.has(attack)
+      ? blowSwingFrame(mobile._attackFrames, mobile._iter ?? 1, swingShare(mobile))
       : ownAttackFrame(mobile._attackFrames, mobile._iter ?? 1, attack);
     if (frame == null) return out;
     const { record, flip } = forgeMoveView(attack, mobile.orientation ?? 0, moves);

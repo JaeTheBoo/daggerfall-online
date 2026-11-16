@@ -1,11 +1,11 @@
 // @ts-check
-// A BLOW'S STRIKE ON ITS OWN CLOCK (eotbDressed.js): a person in the forge's dress swings their weapon's strike
-// (tools/sprite-forge/attacks.py), its frame chosen by how far the blow has run, not spread over the swing record's.
-// Its frames before the landing one run up to the blow's hit, the landing frame shows as the blow lands, and the
+// A BLOW ON ITS OWN CLOCK (eotbDressed.js): a person in the forge's dress swings the owner's blow for the stroke and
+// the hold (tools/sprite-forge/blows.py), its frame chosen by how far the swing has run, not spread over the swing
+// record's. Its frames before the landing one run up to the hit, the landing frame shows as the blow lands, and the
 // follow-through and the guard come quickly after, so the body strikes when the blow does. The player's own body and
-// another player's walker each pass their clip's progress in. A leaf the body and the peers wire.
+// another player's walker each pass their clip's progress and its stroke in. A leaf the body and the peers wire.
 import { HIT_FRAME_MELEE, MELEE_NUM_FRAMES } from '../../characters/weaponStates.js';
-import { FORGE_STRIKES, strikeFrameAt } from '../../systems/studioArt/forgeMoves.js';
+import { FORGE_BLOW, blowFrameAt } from '../../systems/studioArt/forgeMoves.js';
 
 /** A melee swing's length in the weapon's own frames: its blow lands on HIT_FRAME_MELEE of them. */
 export const SWING_FRAMES = MELEE_NUM_FRAMES.StrikeDown;
@@ -27,11 +27,7 @@ export function swingOf(clip) {
 export const shotSwingOf = (shot, clock) => (shot ? swingOf({ table: shot.table, frames: shot.frames, i: shot.i, timer: clock, interval: shot.tick }) : null);
 
 /**
- * The share of strike `move`'s frames a blow `swing` frames in shows (eotbDressed.js personRecord's `at`): the landing
- * frame as the blow lands (HIT_FRAME_MELEE), the frames after it over the strike's recovery.
- * @param {string} move @param {number} swing
+ * The share of a blow's frames a swing `swing` frames in shows (eotbDressed.js personRecord's `at`): the landing frame
+ * as the blow lands (HIT_FRAME_MELEE), the frames after it over the blow's recovery. @param {number} swing
  */
-export function strikeShare(move, swing) {
-  const strike = FORGE_STRIKES[/** @type {'cut'} */ (move)];
-  return (strikeFrameAt(move, swing, HIT_FRAME_MELEE) + 0.5) / strike.frames;
-}
+export const blowShare = (swing) => (blowFrameAt(swing, HIT_FRAME_MELEE) + 0.5) / FORGE_BLOW.frames;

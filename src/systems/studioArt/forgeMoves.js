@@ -7,59 +7,74 @@
 /** The base of the forge's own archives: class archive `a`'s own are this plus `a`. */
 export const FORGE_MOVES_ARCHIVE = 39000;
 /** Each animation's first record (its front view) in its archive, in poses.py's `OWN` order; five records each. The
- *  three attacks and the four strikes are the forge's own (tools/sprite-forge/attacks.py): a look's own weapon's
- *  strike once drawn, every other strike's records the thrust's standing in (`stands`). The run, the body's own
- *  (agility.py), is last, where every layer the look wears is drawn in it (layers.py class_looks). */
+ *  three attacks are the forge's own (tools/sprite-forge/attacks.py). The three strokes (`blowover`, `blowside`,
+ *  `blowthrust`) hold the owner's blows (blows.py): a look's own hold's once drawn, else the thrust's records standing
+ *  in (`stands`). The run, the body's own (agility.py), is last, where every layer the look wears is drawn in it
+ *  (layers.py class_looks). */
 export const FORGE_MOVES = Object.freeze({ death: 0, fallen: 5, parry: 10, warcry: 15, breathe: 20, thrust: 25, chop: 30,
-  swing2h: 35, cut: 40, stab: 45, hack: 50, cleave2h: 55, run: 60 });
+  swing2h: 35, blowover: 40, blowside: 45, blowthrust: 50, run: 55 });
 /** A beast's own moves' first records, as the beast forge numbers them (tools/sprite-forge/beasts/specs, `own`): it
- *  draws no attack of the forge's, so its run keeps the record the run had before the strikes. */
+ *  draws no attack or stroke of the forge's, so its run follows its war cry and breathing. */
 export const BEAST_MOVES = Object.freeze({ warcry: 15, breathe: 20, run: 40 });
 /** The forge's own records of `archive`'s moves: a beast's (`monster` says whether an archive is one), else a class
  *  look's. @param {number} archive @param {(base: number) => boolean} [monster] */
 export const ownMovesOf = (archive, monster = () => false) => (!isDressedArchive(archive) && monster(archive) ? BEAST_MOVES : FORGE_MOVES);
-/** The strikes (tools/sprite-forge/attacks.py STRIKES): each one's frames and the frame its weapon lands on. */
-export const FORGE_STRIKES = Object.freeze({ cut: Object.freeze({ frames: 8, at: 4 }), stab: Object.freeze({ frames: 8, at: 2 }),
-  hack: Object.freeze({ frames: 8, at: 4 }), cleave2h: Object.freeze({ frames: 8, at: 4 }) });
-/** The strike each melee weapon swings, by its template (DFU ItemTemplates): a sword cuts, a dagger stabs, a mace or a
- *  battle axe hacks (one hand), a two-handed weapon cleaves (equipRules.js WEAPON_HANDS: the war axe among them). A bare fist stabs; a staff and a bow strike none. */
-export const STRIKE_OF_TEMPLATE = Object.freeze({ 113: 'stab', 114: 'stab', 116: 'cut', 117: 'cut', 118: 'cut', 119: 'cut',
-  120: 'cut', 121: 'cut', 122: 'cleave2h', 123: 'cleave2h', 124: 'hack', 125: 'cleave2h', 126: 'cleave2h', 127: 'hack',
-  128: 'cleave2h' });
-/** The strike a class look's records swing (attacks.py CLASS_STRIKE): the long sword's cut, the war axe's cleave. */
-export const CLASS_STRIKE = Object.freeze({ sword: 'cut', axe: 'cleave2h' });
-/** The strike `item` swings, or null. @param {any} item */
-export const strikeOf = (item) => STRIKE_OF_TEMPLATE[/** @type {keyof typeof STRIKE_OF_TEMPLATE} */ (item?.templateIndex)] ?? null;
-/** Whether `look`'s own records hold strike `move`'s own frames, not the thrust's standing in for them.
- *  @param {any} look @param {string | null | undefined} move */
-export const strikeDrawn = (look, move) =>
-  !!move && Object.hasOwn(FORGE_STRIKES, move) && look?.own?.[FORGE_MOVES[/** @type {'cut'} */ (move)]]?.anim === move;
-/** A look's own records with its strike block laid for `strike` (or none): the strike's five views its own, every other
- *  strike's the thrust's standing in. Records past the block keep their places; a list too short for it is as it was.
- *  @param {ReadonlyArray<any>} own @param {string | null} strike */
-export function strikeRecords(own, strike) {
+/** The owner's blows (tools/sprite-forge/blows.py): a stroke for each way a weapon is held, nine frames each, the weapon
+ *  landing on the fifth. The stroke is the swing's: down the overhead, up the thrust, any other the side cut. */
+export const BLOW_STROKES = Object.freeze(['over', 'side', 'thrust']);
+/** The holds: one hand, both on a haft, both on a long sword's hilt as a claymore, and a pair. */
+export const BLOW_HOLDS = Object.freeze(['1h', 'haft', 'hilt', 'pair']);
+export const FORGE_BLOW = Object.freeze({ frames: 9, at: 4 });
+/** A blow's move, as the forge names it: its stroke and its hold (`side1h`). @param {string} stroke @param {string} hold */
+export const blowMove = (stroke, hold) => `${stroke}${hold}`;
+/** A stroke's own records' move (FORGE_MOVES): `blowover`, `blowside`, `blowthrust`. @param {string} stroke */
+export const blowSlot = (stroke) => `blow${stroke}`;
+/** The swing states (DFU WeaponStates) a melee blow is struck in. */
+const STRIKE_STATES = new Set(['StrikeDown', 'StrikeDownLeft', 'StrikeLeft', 'StrikeRight', 'StrikeDownRight', 'StrikeUp']);
+/** The stroke a swing in weapon state `state` plays: StrikeDown the overhead, StrikeUp the thrust, any other the side
+ *  cut. Null for no swing. @param {string | null | undefined} state */
+export const strokeOfState = (state) => (state === 'StrikeDown' ? 'over' : state === 'StrikeUp' ? 'thrust' : STRIKE_STATES.has(state ?? '') ? 'side' : null);
+/** The hold each melee weapon strikes in, by its template (DFU ItemTemplates, equipRules.js WEAPON_HANDS): a one-handed
+ *  weapon in one hand; a claymore or a dai-katana on its hilt; a flail, a warhammer or a war axe on its haft. A staff
+ *  and a bow none. */
+export const HOLD_OF_TEMPLATE = Object.freeze({ 113: '1h', 114: '1h', 116: '1h', 117: '1h', 118: '1h', 119: '1h', 120: '1h',
+  121: '1h', 122: 'hilt', 123: 'hilt', 124: '1h', 125: 'haft', 126: 'haft', 127: '1h', 128: 'haft' });
+/** The hold a class look's records strike in (blows.py CLASS_HOLD): the long sword in one hand, the war axe on its haft. */
+export const CLASS_HOLD = Object.freeze({ sword: '1h', axe: 'haft' });
+/** The hold `item` strikes in, or null. @param {any} item */
+export const holdOf = (item) => HOLD_OF_TEMPLATE[/** @type {keyof typeof HOLD_OF_TEMPLATE} */ (item?.templateIndex)] ?? null;
+/** Whether `look`'s own records hold stroke `stroke`'s blow in its hold, not the thrust standing in for it.
+ *  @param {any} look @param {string | null | undefined} stroke */
+export const blowDrawn = (look, stroke) =>
+  !!stroke && !!look?.hold && BLOW_STROKES.includes(stroke) && look.own?.[FORGE_MOVES[/** @type {'blowover'} */ (blowSlot(stroke))]]?.anim === blowMove(stroke, look.hold);
+/** A look's own records with its strokes laid for `hold` (or none): each stroke's five views its hold's blow where
+ *  `drawn(stroke)` says, else the thrust standing in. Records past the strokes keep their places; a list too short for
+ *  them is as it was. @param {ReadonlyArray<any>} own @param {string | null} hold
+ *  @param {(stroke: string) => boolean} [drawn] */
+export function blowRecords(own, hold, drawn = () => true) {
   if (own.length < FORGE_MOVES.run) return [...own];
   const out = [...own];
-  for (const move of Object.keys(FORGE_STRIKES)) {
+  for (const stroke of BLOW_STROKES) {
+    const slot = blowSlot(stroke), mine = !!hold && drawn(stroke);
     for (let view = 0; view < 5; view++) {
       const stood = own[FORGE_MOVES.thrust + view];
-      out[FORGE_MOVES[/** @type {'cut'} */ (move)] + view] = move === strike
-        ? { anim: move, view, frames: FORGE_STRIKES[/** @type {'cut'} */ (move)].frames }
-        : { anim: stood?.anim ?? 'thrust', view, frames: stood?.frames ?? 6, stands: move };
+      out[FORGE_MOVES[/** @type {'blowover'} */ (slot)] + view] = mine
+        ? { anim: blowMove(stroke, /** @type {string} */ (hold)), view, frames: FORGE_BLOW.frames }
+        : { anim: stood?.anim ?? 'thrust', view, frames: stood?.frames ?? 6, stands: slot };
     }
   }
   return out;
 }
-/** Seconds a strike's frames run on after its blow lands, as a share of the time up to it: the follow-through and the
- *  return to the guard, quicker than the wind-up. */
+/** Seconds a blow's frames run on after it lands, as a share of the time up to it: the follow-through and the return
+ *  to the guard, quicker than the wind-up. */
 export const STRIKE_RECOVER = 0.75;
 /**
- * The frame of strike `move` `t` into a blow that lands at `hit`: its frames before the landing one spread up to the
- * blow, the landing frame as it lands, the rest over `recover` after it, the last held. Any unit of time.
- * @param {string} move @param {number} t @param {number} hit @param {number} [recover]
+ * The frame of a blow `t` into a swing that lands at `hit`: its frames before the landing one spread up to the hit,
+ * the landing frame as it lands, the rest over `recover` after it, the last held. Any unit of time.
+ * @param {number} t @param {number} hit @param {number} [recover]
  */
-export function strikeFrameAt(move, t, hit, recover = hit * STRIKE_RECOVER) {
-  const { frames, at } = FORGE_STRIKES[/** @type {'cut'} */ (move)];
+export function blowFrameAt(t, hit, recover = hit * STRIKE_RECOVER) {
+  const { frames, at } = FORGE_BLOW;
   const now = Math.max(0, Number(t) || 0);
   if (hit > 0 && now < hit) return Math.min(at - 1, Math.floor((now / hit) * at));
   if (!(recover > 0)) return frames - 1;

@@ -34,7 +34,7 @@ import { decodePng } from '../../systems/textureReplacement.js';
 import { decodeServedPng } from '../../systems/vanillaEnhanced/vanillaEnhancedPack.js';   // the decode workers my own body's art takes
 import { isLayeredKey, decodeLayered, outfitOfItems, outfitPieces, layeredGenderOf, LAYERED_OWN } from '../../player/eyeOfTheBeholder/layeredArmor.js';   // WORN-ARMOUR: a walker in the armour it wears
 import { modSetting } from '../../systems/modSettings.js';   // LAYERED-PEERS: whether this player wears Layered Gearing
-import { POSE_RIDE } from '../wire.js';
+import { POSE_RIDE, POSE_STRIKES } from '../wire.js';
 import { peerMountLook } from '../../systems/horse/mountLook.js';   // STOREFRONT: a rider's horse in its mount look
 import {
   lanternSeen, createLanternArt, loadLanternArt, createSpriteLantern, stepSpriteLantern, spriteStride, hangSpriteLantern, forgeHipUp,
@@ -56,12 +56,12 @@ import { warmSigOf, warmFramesOf, LAYERED_WARM_A_FRAME } from '../../player/eyeO
 import { loadBackPicture } from '../../player/eyeOfTheBeholder/eotbHolsterFlail.js';
 import { withoutShield, loadShieldPicture } from '../../player/eyeOfTheBeholder/layeredShield.js';   // A walker's marks without its shield
 import { isDressedSpriteKey, dressedSpriteLook, decodeDressedSprite } from '../../player/eyeOfTheBeholder/eotbDressed.js';   // a walker in the forge's dress
-import { shotSwingOf } from '../../player/eyeOfTheBeholder/eotbStrike.js';   // and its blow's strike, on the blow's clock
+import { shotSwingOf } from '../../player/eyeOfTheBeholder/eotbStrike.js';   // and its blow, on the blow's clock
 import { createPeerDressings } from './peerDress.js';
 import { composeDressed } from '../../systems/studioArt/forgePeople.js';
 import { dressedLookOf } from '../../systems/studioArt/forgeDressed.js';
 import { PISTOLET_FEEL, thunderlockReloadSeconds } from '../../combat/gun/gunFeel.js';
-import { dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
+import { dressedLookArchive, strokeOfState } from '../../systems/studioArt/forgeMoves.js';
 import { isForgeArchive, forgeFramePoints } from '../../systems/studioArt/forgePoints.js';   // where the body stands in a forge picture
 import { peerSpriteMove } from './peerMoves.js';   // a dressed walker's crouch, jump and climb
 import { bodyMoveLift } from '../../player/eyeOfTheBeholder/eotbMoves.js';   // and where such a picture stands
@@ -604,7 +604,7 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
         for (const o of WALK_ONE_SHOTS) {
           if ((pose[o.field] | 0) !== r.last[o.field]) {
             const frames = o.frames(pose[o.field] | 0);
-            if (frames.length) { r.shot = { table: o.table, tick: o.tick(frames), frames, i: 0, hands: lgBody ? walkerHeld(peer.look, pose) : null }; r.table = o.table; r.frame = frames[0]; r.clock = 0; }   // AUDIT: its hands as it starts
+            if (frames.length) { r.shot = { table: o.table, tick: o.tick(frames), frames, i: 0, hands: lgBody ? walkerHeld(peer.look, pose) : null, stroke: o.field === 'an' ? strokeOfState(POSE_STRIKES[pose.as | 0]) : null }; r.table = o.table; r.frame = frames[0]; r.clock = 0; }   // AUDIT: its hands and its stroke as it starts
           }
         }
       }
@@ -658,7 +658,7 @@ export function createPeerWalkers({ renderer = null, urlFor = eotbSpriteUrl, dec
       const worn = lgBody ? { wornArmour: true, outfit: outfitOfLookItems(peer.look?.items), gender: lgBody, ...(r.shot?.hands ?? walkerHeld(peer.look, pose)) } : null;
       const asked = worn ? { onFoot: set ?? 0, ...worn, ...(flinch ? { armedTable: r.table } : {}) } : { onFoot: set };   // A flinch keeps the weapon
       const move = dress ? peerSpriteMove(r, pose, feet, clock()) : null;   // crouched, in the air or on the wall
-      const dressedAs = dress ? { ...asked, dressed: dress.archive, dressedBase: dress.base, dressSheathed: !pose.wd, dressReload: walkerReload(r, dress.archive, clock()), dressMove: move?.anim ?? null, dressMoveAt: move?.at ?? null, dressCast: pose.ce, dressSwing: shotSwingOf(r.shot, r.clock) } : asked;
+      const dressedAs = dress ? { ...asked, dressed: dress.archive, dressedBase: dress.base, dressSheathed: !pose.wd, dressReload: walkerReload(r, dress.archive, clock()), dressMove: move?.anim ?? null, dressMoveAt: move?.at ?? null, dressCast: pose.ce, dressSwing: shotSwingOf(r.shot, r.clock), dressStroke: r.shot?.stroke ?? null } : asked;
       const s = walkerSprite(r, flinch ? 'Death' : r.table, view, flinch ? 0 : r.frame, seated ? { ...dressedAs, ...benchDressFields(seated, { moving: !!pose.mv }, r.benchT) } : dressedAs);
       if (worn && !dress) warmWalker(r, { onFoot: set ?? 0, ...worn });
       if (!s) continue;

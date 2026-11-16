@@ -879,6 +879,7 @@ export function createWeaponRig({ renderer, canvas, fetchBytes, palette, audio, 
     motion: camera?.()?.move ?? null,
     attacking: playerWeapon.machine.state !== 'Idle',
     swingN: swing.n,   // AUDIT PRE-MERGE 0929 S1: the blow the machine is in (MAC7 #1's count) - one sprite swing a blow
+    swingState: playerWeapon.machine.state,   // and its stroke (StrikeDown, StrikeUp, the sides): the dress's blow
     castPlaying: !!fpsSpellCasting.isPlayingAnim,
     bowDrawback: getBool('Controls', 'BowDrawback'),
     swingHeld: _held,

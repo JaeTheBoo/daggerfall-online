@@ -256659,121 +256659,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -257107,121 +257077,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -257555,121 +257495,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -258005,121 +257915,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -258453,121 +258333,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -258901,121 +258751,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -259349,121 +259169,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -259797,121 +259587,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -260245,121 +260005,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -260692,121 +260422,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -261140,121 +260840,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -261590,121 +261260,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -262038,121 +261678,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -262486,121 +262096,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -262934,121 +262514,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -263382,121 +262932,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -263828,121 +263348,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -264279,121 +263769,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -264736,121 +264196,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -265399,121 +264829,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -265847,121 +265247,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -266295,121 +265665,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -266745,121 +266085,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -267191,121 +266501,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -267642,121 +266922,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -268092,121 +267342,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -268851,121 +268071,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -269539,121 +268729,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -270236,121 +269396,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -270928,121 +270058,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -271622,121 +270722,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -272315,121 +271385,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -273010,121 +272050,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -273703,121 +272713,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -274396,121 +273376,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -275086,121 +274036,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -275811,121 +274731,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -276506,121 +275396,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -277201,121 +276061,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -277893,121 +276723,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -278650,121 +277450,91 @@
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "cut",
+     "stands": "blowover",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "stab",
+     "stands": "blowside",
      "view": 4
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 0
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 1
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 2
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
+     "stands": "blowthrust",
      "view": 3
     },
     {
      "anim": "thrust",
      "frames": 6,
-     "stands": "hack",
-     "view": 4
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 0
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 1
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 2
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
-     "view": 3
-    },
-    {
-     "anim": "thrust",
-     "frames": 6,
-     "stands": "cleave2h",
+     "stands": "blowthrust",
      "view": 4
     },
     {
@@ -280081,38 +278851,6 @@
     1,
     null
    ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    "gesture"
-   ],
-   "6": [
-    1,
-    "gesture"
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    "hold"
-   ],
-   "9": [
-    1,
-    null
-   ],
    "10": [
     1,
     null
@@ -280150,6 +278888,10 @@
     null
    ],
    "19": [
+    1,
+    null
+   ],
+   "2": [
     1,
     null
    ],
@@ -280193,6 +278935,10 @@
     1,
     "beg"
    ],
+   "3": [
+    1,
+    null
+   ],
    "30": [
     1,
     "beg"
@@ -280232,6 +278978,10 @@
    "39": [
     1,
     "sweep"
+   ],
+   "4": [
+    1,
+    null
    ],
    "40": [
     1,
@@ -280273,6 +279023,10 @@
     4,
     "juggle"
    ],
+   "5": [
+    1,
+    "gesture"
+   ],
    "50": [
     4,
     "play_flute"
@@ -280312,6 +279066,22 @@
    "59": [
     5,
     "smith"
+   ],
+   "6": [
+    1,
+    "gesture"
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    "hold"
+   ],
+   "9": [
+    1,
+    null
    ]
   },
   "183": {
@@ -280320,38 +279090,6 @@
     null
    ],
    "1": [
-    1,
-    null
-   ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    null
-   ],
-   "6": [
-    1,
-    null
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    null
-   ],
-   "9": [
     1,
     null
    ],
@@ -280395,6 +279133,10 @@
     1,
     null
    ],
+   "2": [
+    1,
+    null
+   ],
    "20": [
     1,
     null
@@ -280402,24 +279144,10 @@
    "21": [
     1,
     null
-   ]
-  },
-  "184": {
-   "0": [
-    1,
-    null
-   ],
-   "1": [
-    1,
-    null
-   ],
-   "2": [
-    1,
-    null
    ],
    "3": [
     1,
-    "play_flute"
+    null
    ],
    "4": [
     1,
@@ -280442,6 +279170,16 @@
     null
    ],
    "9": [
+    1,
+    null
+   ]
+  },
+  "184": {
+   "0": [
+    1,
+    null
+   ],
+   "1": [
     1,
     null
    ],
@@ -280482,6 +279220,10 @@
     null
    ],
    "19": [
+    1,
+    null
+   ],
+   "2": [
     1,
     null
    ],
@@ -280525,6 +279267,10 @@
     1,
     null
    ],
+   "3": [
+    1,
+    "play_flute"
+   ],
    "30": [
     1,
     null
@@ -280544,24 +279290,6 @@
    "34": [
     4,
     "ride"
-   ]
-  },
-  "334": {
-   "0": [
-    1,
-    null
-   ],
-   "1": [
-    1,
-    null
-   ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
    ],
    "4": [
     1,
@@ -280584,6 +279312,16 @@
     null
    ],
    "9": [
+    1,
+    null
+   ]
+  },
+  "334": {
+   "0": [
+    1,
+    null
+   ],
+   "1": [
     1,
     null
    ],
@@ -280627,11 +279365,43 @@
     1,
     null
    ],
+   "2": [
+    1,
+    null
+   ],
    "20": [
     1,
     null
    ],
    "21": [
+    1,
+    null
+   ],
+   "3": [
+    1,
+    null
+   ],
+   "4": [
+    1,
+    null
+   ],
+   "5": [
+    1,
+    null
+   ],
+   "6": [
+    1,
+    null
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    null
+   ],
+   "9": [
     1,
     null
    ]
@@ -280645,38 +279415,6 @@
     1,
     null
    ],
-   "2": [
-    1,
-    null
-   ],
-   "3": [
-    1,
-    null
-   ],
-   "4": [
-    1,
-    null
-   ],
-   "5": [
-    1,
-    null
-   ],
-   "6": [
-    1,
-    null
-   ],
-   "7": [
-    1,
-    null
-   ],
-   "8": [
-    1,
-    null
-   ],
-   "9": [
-    1,
-    null
-   ],
    "10": [
     1,
     null
@@ -280714,6 +279452,10 @@
     null
    ],
    "19": [
+    1,
+    null
+   ],
+   "2": [
     1,
     null
    ],
@@ -280728,6 +279470,34 @@
    "22": [
     1,
     null
+   ],
+   "3": [
+    1,
+    null
+   ],
+   "4": [
+    1,
+    null
+   ],
+   "5": [
+    1,
+    null
+   ],
+   "6": [
+    1,
+    null
+   ],
+   "7": [
+    1,
+    null
+   ],
+   "8": [
+    1,
+    null
+   ],
+   "9": [
+    1,
+    null
    ]
   },
   "357": {
@@ -280736,6 +279506,30 @@
     null
    ],
    "1": [
+    1,
+    null
+   ],
+   "10": [
+    1,
+    null
+   ],
+   "11": [
+    1,
+    null
+   ],
+   "12": [
+    1,
+    null
+   ],
+   "13": [
+    1,
+    null
+   ],
+   "14": [
+    1,
+    null
+   ],
+   "15": [
     1,
     null
    ],
@@ -280769,30 +279563,6 @@
    ],
    "9": [
     4,
-    null
-   ],
-   "10": [
-    1,
-    null
-   ],
-   "11": [
-    1,
-    null
-   ],
-   "12": [
-    1,
-    null
-   ],
-   "13": [
-    1,
-    null
-   ],
-   "14": [
-    1,
-    null
-   ],
-   "15": [
-    1,
     null
    ]
   }

@@ -26,9 +26,9 @@ casts, one more cast runs from the head to the smoothed eye, so a wall on the di
 idle, move and death crossed with melee, ranged and spell, plus horse and werebeast sets; attack variants; its own
 footsteps; and a first-person mode that keeps the sprite's shadow. Repaints wait three frames as the mod's do, and each
 carries the view it is to paint, so a turn never paints the old view back. A melee blow plays one stroke: an even blow
-the first half of the six-frame swing, an odd blow the second. In the forge's dress a blow plays its weapon's strike
-where the studio draws it, eight frames on the blow's own clock, the landing frame as the blow lands
-(`eotbStrike.js`; `07-Rendering/Sprite-Forge.md`).
+the first half of the six-frame swing, an odd blow the second. In the forge's dress a blow plays the owner's blow for
+its swing's stroke and its weapon's hold where the studio draws it, nine frames on the swing's own clock, the landing
+frame as the blow lands (`eotbStrike.js`; `07-Rendering/Sprite-Forge.md`).
 
 **A clip on the move plays whole.** While a swing, a cast or a loose plays, no stance repaint lands on it, and a turn
 repaints the clip's own shown frame at the new view. A look changed later (a weapon or a piece) has its clips composed

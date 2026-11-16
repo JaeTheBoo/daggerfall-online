@@ -1,0 +1,92 @@
+[
+  {
+    "name": "BLOWS-the-strokes-swapped",
+    "file": "src/systems/studioArt/forgeMoves.js",
+    "old": "export const strokeOfState = (state) => (state === 'StrikeDown' ? 'over' : state === 'StrikeUp' ? 'thrust' :",
+    "new": "export const strokeOfState = (state) => (state === 'StrikeDown' ? 'thrust' : state === 'StrikeUp' ? 'over' :",
+    "tests": [
+      "test/systems/studioArt/forge_moves.test.js"
+    ]
+  },
+  {
+    "name": "BLOWS-any-hold-drawn",
+    "file": "src/systems/studioArt/forgeMoves.js",
+    "old": "look.own?.[FORGE_MOVES[/** @type {'blowover'} */ (blowSlot(stroke))]]?.anim === blowMove(stroke, look.hold);",
+    "new": "!look.own?.[FORGE_MOVES[/** @type {'blowover'} */ (blowSlot(stroke))]]?.stands;",
+    "tests": [
+      "test/systems/studioArt/forge_moves.test.js"
+    ]
+  },
+  {
+    "name": "BLOWS-every-stroke-laid",
+    "file": "src/systems/studioArt/forgeMoves.js",
+    "old": "    const slot = blowSlot(stroke), mine = !!hold && drawn(stroke);",
+    "new": "    const slot = blowSlot(stroke), mine = !!hold;",
+    "tests": [
+      "test/systems/studioArt/forge_moves.test.js"
+    ]
+  },
+  {
+    "name": "BLOWS-the-claymore-in-one-hand",
+    "file": "src/systems/studioArt/forgeMoves.js",
+    "old": "121: '1h', 122: 'hilt', 123: 'hilt',",
+    "new": "121: '1h', 122: '1h', 123: 'hilt',",
+    "tests": [
+      "test/systems/studioArt/forge_moves.test.js"
+    ]
+  },
+  {
+    "name": "BLOWS-a-pair-strikes-in-one-hand",
+    "file": "src/systems/studioArt/forgePersonLook.js",
+    "old": "  const hold = twin ? 'pair' : bare || (moves && moves !== ONE_HAND_MOVES) ? null : out.hold ?? null;",
+    "new": "  const hold = bare || (moves && moves !== ONE_HAND_MOVES) ? null : out.hold ?? null;",
+    "tests": [
+      "test/player/eyeOfTheBeholder/eotbstrike.test.js"
+    ]
+  },
+  {
+    "name": "BLOWS-a-shield-strikes-too",
+    "file": "src/systems/studioArt/forgePersonLook.js",
+    "old": "  const hold = twin ? 'pair' : bare || (moves && moves !== ONE_HAND_MOVES) ? null : out.hold ?? null;",
+    "new": "  const hold = twin ? 'pair' : bare ? null : out.hold ?? null;",
+    "tests": [
+      "test/player/eyeOfTheBeholder/eotbstrike.test.js"
+    ]
+  },
+  {
+    "name": "BLOWS-every-swing-the-overhead",
+    "file": "src/player/eyeOfTheBeholder/eotbDressed.js",
+    "old": "blowDrawn(look, state.stroke) ? blowMove(/** @type {string} */ (state.stroke), look.hold) : null;",
+    "new": "blowDrawn(look, 'over') ? blowMove('over', look.hold) : null;",
+    "tests": [
+      "test/player/eyeOfTheBeholder/eotbstrike.test.js"
+    ]
+  },
+  {
+    "name": "BLOWS-a-foe-always-the-overhead",
+    "file": "src/characters/enemy/foeOwnMoves.js",
+    "old": "      const stroke = forge ? BLOW_STROKES[(mobile.ownSwings / 2 - 1) % BLOW_STROKES.length] : null;",
+    "new": "      const stroke = forge ? BLOW_STROKES[0] : null;",
+    "tests": [
+      "test/characters/foeownmoves.test.js"
+    ]
+  },
+  {
+    "name": "BLOWS-a-stroke-kept-unlisted",
+    "file": "src/systems/studioArt/forgeDressed.js",
+    "old": "  const drawn = new Set(kept.filter(whole));",
+    "new": "  const drawn = new Set(kept);",
+    "tests": [
+      "test/characters/foeownmoves.test.js"
+    ]
+  },
+  {
+    "name": "BLOWS-the-walker-strikes-down",
+    "file": "src/net/peer/peerRiders.js",
+    "old": "stroke: o.field === 'an' ? strokeOfState(POSE_STRIKES[pose.as | 0]) : null",
+    "new": "stroke: o.field === 'an' ? strokeOfState('StrikeDown') : null",
+    "tests": [
+      "test/player/eyeOfTheBeholder/eotbstrike.test.js"
+    ]
+  }
+]

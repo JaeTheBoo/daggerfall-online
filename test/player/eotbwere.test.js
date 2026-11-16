@@ -29,7 +29,7 @@ test('WERE1: the lope, the gallop, the swipe and the breath', () => {
   const noRun = wereSprite('MoveLycan', 1, 2, false, { ...wolf, lycanRun: true }, 0, (a) => a === 264);
   assert.deepEqual([noRun.archive, noRun.record, noRun.frame], [264, 1, 2], 'no gallop drawn: the lope');
   assert.deepEqual(BEAST_MOVES, { warcry: 15, breathe: 20, run: 40 }, 'the beast forge\'s own numbers (beasts/specs/264.json)');
-  assert.ok(FORGE_MOVES.run > BEAST_MOVES.run, 'a class look\'s run moved past the strikes; a beast\'s stays');
+  assert.ok(FORGE_MOVES.run > BEAST_MOVES.run, 'a class look\'s run follows its attacks and strokes; a beast\'s stays');
 });
 
 test('WERE2: the curse picks the beast', () => {

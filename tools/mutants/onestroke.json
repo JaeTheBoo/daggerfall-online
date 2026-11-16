@@ -40,8 +40,8 @@
   {
     "name": "ONE-STROKE-the-body-stroke-ticks-as-the-whole-swing",
     "file": "src/player/eyeOfTheBeholder/eotbBody.js",
-    "old": "    return startClip('AttackMelee', frames, meleeAnimTickTime(animTime, frames.length));",
-    "new": "    return startClip('AttackMelee', frames, meleeAnimTickTime(animTime, n));",
+    "old": "    const clip = startClip('AttackMelee', frames, meleeAnimTickTime(animTime, frames.length));",
+    "new": "    const clip = startClip('AttackMelee', frames, meleeAnimTickTime(animTime, n));",
     "tests": [
       "test/player/eyeOfTheBeholder/eotb_audit2.test.js"
     ]

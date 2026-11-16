@@ -15,7 +15,7 @@ import { forgeStaffLayerOf, forgeStaffDye } from './forgeStaffs.js';
 import { forgeHairOf, hairCovered, hairHung, hairCloaked } from './forgeHair.js';
 import { shortSwordLayer } from './forgeShortSwords.js';
 import { composeFrame, composeRecord, composeGroup, layerPath, lookCell, heldLayerOf, forgeLookAnims, buildKeptHeld, laidOnGround, beastOf, lookAs, ownOnRecord, frameMaker, LAYER_DIR, AT_REST, HORSE_LAYER, TORCH_LAYER, SPARK_LAYER } from './forgeLayers.js';
-import { DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES, FORGE_MOVES_SCALE, isDressedArchive, strikeDrawn, strikeOf, strikeRecords } from './forgeMoves.js';
+import { BLOW_STROKES, DRESSED_ARCHIVE, DRESSED_KEPT, FORGE_MOVES, FORGE_MOVES_SCALE, blowDrawn, blowMove, blowRecords, holdOf, isDressedArchive } from './forgeMoves.js';
 import { forgeGunLayerOf, forgeGunHoldOf, gunLook, offAnims } from './forgeGuns.js';
 import { addForgeArchive } from './forgePoints.js';
 import { releaseVendorArchive } from '../textureReplacement.js';
@@ -69,8 +69,8 @@ export function dressedLook(base, slots, { race = null, face = null, looks = LOO
   const hold = forgeGunHoldOf(right, left);
   const worn = wornLook(slots, drawn, true, hold === 'brace');
   // a person gains the body's moves only where drawn whole (forgeBodyMoves.js), so none rides in from the class look;
-  // and strikes none but the weapon in hand's, below
-  const moves = strikeRecords(look.own.filter((/** @type {any} */ rec) => !isBodyMove(rec.anim)), null);
+  // and blows none but the weapon in hand's hold's, below
+  const moves = blowRecords(look.own.filter((/** @type {any} */ rec) => !isBodyMove(rec.anim)), null);
   /** @type {any} */
   const out = { base, body: look.body, gear: worn.gear, dyes: { ...worn.dyes }, weapon: look.weapon, records: look.records, own: moves };
   if (race) out.race = race;
@@ -110,20 +110,22 @@ export function dressedLook(base, slots, { race = null, face = null, looks = LOO
   // a weapon swings its own kind's swing in the class's attack records, whose canvases hold both (tools/forgeCanvas.mjs)
   const swing = swingOf(held);
   out.records = look.records.map((/** @type {any} */ rec) => (/^attack_(axe|sword)$/.test(rec.anim) && rec.anim !== swing ? { ...rec, anim: swing } : rec));
-  return withStrike(out, strikeOf(right), looks);
+  return withHold(out, holdOf(right), looks);
 }
 
-/** A look whose own records hold strike `strike` (forgeMoves.js strikeRecords) where the index draws it, or none.
- *  @param {any} look @param {string | null} strike */
-export const withStrike = (look, strike, looks = LOOKS) => settledStrike({ ...look, strike, own: strikeRecords(look.own, strike) }, null, looks);
+/** A look whose own records hold the blows of hold `hold` (forgeMoves.js blowRecords) where the index draws them, or
+ *  none. @param {any} look @param {string | null} hold */
+export const withHold = (look, hold, looks = LOOKS) => settledBlows({ ...look, hold, own: blowRecords(look.own, hold) }, null, looks);
 
-/** A look's strike kept only where every layer it stacks is drawn in it, both strips listed where a listing is given
- *  (`dressedWhole`); else the thrust stands in for it, as for every other strike, so a strike not yet drawn never
- *  keeps the look from being worn. @param {any} look @param {Set<string> | null} listed */
-export function settledStrike(look, listed, looks = LOOKS) {
-  if (!strikeDrawn(look, look.strike)) return look;
-  const alone = { ...look, records: [], own: look.own.filter((/** @type {any} */ rec) => rec.anim === look.strike) };
-  return dressedWhole(alone, listed, looks) ? look : { ...look, own: strikeRecords(look.own, null) };
+/** A look's blows each kept only where every layer it stacks is drawn in it, both strips listed where a listing is
+ *  given (`dressedWhole`); else the thrust stands in for that stroke, so a blow not yet drawn never keeps the look from
+ *  being worn. @param {any} look @param {Set<string> | null} listed */
+export function settledBlows(look, listed, looks = LOOKS) {
+  const kept = BLOW_STROKES.filter((stroke) => blowDrawn(look, stroke));
+  if (!kept.length) return look;
+  const whole = (/** @type {string} */ stroke) => dressedWhole({ ...look, records: [], own: look.own.filter((/** @type {any} */ rec) => rec.anim === blowMove(stroke, look.hold)) }, listed, looks);
+  const drawn = new Set(kept.filter(whole));
+  return drawn.size === kept.length ? look : { ...look, own: blowRecords(look.own, look.hold, (stroke) => drawn.has(stroke)) };
 }
 
 /** The views a foe's run is drawn from, front to back. */
@@ -199,7 +201,7 @@ export const dressedKey = (look) => JSON.stringify([look.base, look.race ?? '', 
  *   register: (entries: any[]) => number, looks?: any }} io
  */
 export function dressedArchive(asked, { strips, register, looks = LOOKS }) {
-  const key = dressedKey(asked);   // the look asked: the same archive each time, its strike settled as it is registered
+  const key = dressedKey(asked);   // the look asked: the same archive each time, its blows settled as it is registered
   const known = dressed.get(key);
   if (known != null) {   // asked: the last to be given away
     keyOf.delete(known);
@@ -207,7 +209,7 @@ export function dressedArchive(asked, { strips, register, looks = LOOKS }) {
   }
   if (known != null && !forgotten.has(known)) return known;
   if (!strips) return known ?? null;
-  const look = settledStrike(asked, strips.listed, looks);
+  const look = settledBlows(asked, strips.listed, looks);
   if (known == null && !dressedWhole(look, strips.listed, looks)) return null;
   const old = known == null && dressed.size >= DRESSED_KEPT ? recycledFor(look) : null;
   const archive = known ?? old?.archive ?? (dressed.size < DRESSED_KEPT ? DRESSED_ARCHIVE + 2 * dressed.size : null);

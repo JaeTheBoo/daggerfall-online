@@ -81,12 +81,12 @@ import { createDressing, composeDressed } from '../../systems/studioArt/forgePeo
 import { createDressState, playerDressPerson, lookShown, flinches } from './eotbDressState.js';   // and what it shows: the weapon worn, a death, a reload, a flinch
 import { classSkinOf } from '../classSkins.js';
 import { holdDressed } from '../../systems/studioArt/forgeDressed.js';
-import { dressedLookArchive } from '../../systems/studioArt/forgeMoves.js';
+import { dressedLookArchive, strokeOfState } from '../../systems/studioArt/forgeMoves.js';
 import { isForgeArchive, forgeFramePoints } from '../../systems/studioArt/forgePoints.js';   // where the body stands in a forge picture
 import { setForgeGpu, rendererForgeGpu } from '../../systems/studioArt/forgeRecycle.js';
 import { FORGE_PEOPLE_ARCHIVE } from '../../systems/studioArt/forgePeopleIds.js';
 import { dressedSpriteArchive } from './eotbDressed.js';
-import { swingOf } from './eotbStrike.js';   // a blow's strike picked by how far it has run
+import { swingOf } from './eotbStrike.js';   // a blow's frame picked by how far it has run
 import { bodyMoveLift } from './eotbMoves.js';   // where a body move's picture stands
 import { benchOf, benchForward, benchDressFields, benchFrames, stepBenchClock } from './eotbBench.js';   // the driver on a bench wagon's bench
 import { noteForgeDriver } from '../../systems/horse/benchDriver.js';   // and the world's reins at its fists
@@ -201,6 +201,7 @@ export function bodyState(s = {}) {
     toolInHand: false,
     attacking: !!s.attacking,
     swingN: Number.isInteger(s.swingN) ? s.swingN : null,   // AUDIT PRE-MERGE 0929 S1: the rig's blow count, or none named
+    swingState: typeof s.swingState === 'string' ? s.swingState : null,   // the weapon's state: the blow's stroke
     castPlaying: !!s.castPlaying,
     bowDrawback: !!s.bowDrawback,
     swingHeld: !!s.swingHeld,
@@ -548,7 +549,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   const dressFields = () => {
     const dressNow = dressState.state(last);
     return { dressSheathed: !!last.sheathed, dressDead: died || !!last.died, dressDeadFor: dressNow.deadFor, dressReload: dressNow.reload,
-      dressMove: dressNow.move?.anim ?? null, dressMoveAt: dressNow.move?.at ?? null, dressCast: dressNow.cast, dressSwing: swingOf(isAnimating) };
+      dressMove: dressNow.move?.anim ?? null, dressMoveAt: dressNow.move?.at ?? null, dressCast: dressNow.cast, dressSwing: swingOf(isAnimating), dressStroke: isAnimating?.stroke ?? null };
   };
   /** The frame drawn: a moment's flinch when struck, where the sprite drawn has a hurt (the dress, a class skin with the art on). */
   const drawnShown = () => dressState.shown(shown, !died && !last.died && !last.riding && !last.transformed && flinches(inDress(), classSkinOf(cfg.onFoot) != null));
@@ -790,7 +791,9 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     const n = frameCount('AttackMelee');
     const animTime = getMeleeWeaponAnimTime(last.liveSpeed, last.animCtx);
     const frames = meleeStrokeFrames(n, Number.isInteger(last.swingN) ? last.swingN : strokeCount++);
-    return startClip('AttackMelee', frames, meleeAnimTickTime(animTime, frames.length));
+    const clip = startClip('AttackMelee', frames, meleeAnimTickTime(animTime, frames.length));
+    if (clip) clip.stroke = strokeOfState(last.swingState);   // the blow's stroke as it starts, kept to its end
+    return clip;
   }
   function playRangedAttack() {
     if (last.riding || isAnimating) return null;
