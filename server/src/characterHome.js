@@ -33,6 +33,7 @@ import { practiceSpent, practiceClaim, practiceRaised, practiceLost, newPractice
 import { claimsWorked, gainFrameOk, flagsOf, flagsLess, flagsWith, flagsAdded, claimBookOf, purseMoved, roomGiven, goldOffered, saleRoomed, claimKept, spendValid, overKept, GAINS_PER_MINUTE } from '../../src/net/realm/claimBook.js';
 import { wearVerdict, wearFolded, wearSpent } from '../../src/net/realm/pieceBook.js';
 import { mendsPaid, soldUnproved } from '../../src/net/realm/pieceBook.js';
+import { bossRoomRead, bossRevTell } from './bossRev.js';
 import { arrivalVerdict, arrivalKeyOf, arrivalNamed, powerVerdict, packSettled, handedOut, piecesOf, packFrameOk, giveVerdict, offerVerdict, boughtNoted, soldRoomOf, printOf as powerPrint, stacks, stackKeyOf, countOf, stampedPieces, pieceBookOf, PIECE_UID_RE, ACCEPTED_MAX } from '../../src/net/realm/pieceBook.js';
 import { lawfulItem, itemWorth } from '../../src/systems/item/itemLaw.js';
 import { mintItemId } from '../../src/systems/item/itemIds.js';
@@ -581,6 +582,8 @@ export class Character {
     this.readers = new WeakMap();
     /** @type {{ text: string, rev: string } | null} the revision of the save the game server last read, hashed once a save */
     this.rev = null;
+    /** @type {Map<string, { wr: string, ly: number, rev: string }>} the boss rooms told the record's revision (bossRev.js) */
+    this.bossRooms = new Map();
     /** @type {{ o: any, text: string } | null} the save the owned copy's read was last moved to (_readNow) */
     this.readAt = null;
     /** @type {{ text: string | null, fields: Record<string, unknown> }} the server's fields of the save held, read once a save */
@@ -948,11 +951,25 @@ export class Character {
     this.keptText = save ?? null;
     const old = Array.from({ length: was.parts }, (_, i) => partKey(was.gen, i));
     for (let i = 0; i < old.length; i += STORE_KEYS_MAX) await st.delete(old.slice(i, i + STORE_KEYS_MAX));
+    void this._bossRevTold().catch(() => null);
   }
   /** The owned copy in storage. */
   async _keepOwn() {
     const o = this.held?.owned;
     if (o) await this.state.storage.put(OWN_KEY, o);
+    void this._bossRevTold().catch(() => null);
+  }
+  /**
+   * The record the game server reads, kept: its revision told to the boss rooms that read it, where it moved
+   * (bossRev.js). Nothing while no boss room reads it, an act is lent or the character goes, as _record answers.
+   */
+  async _bossRevTold() {
+    const h = this.held;
+    if (!this.bossRooms.size || !h || h.lent || h.going) return;
+    const text = this._spent(h, this._recordText(h));
+    if (typeof text !== 'string') return;
+    if (this.rev?.text !== text) this.rev = { text, rev: await digest16(text) };
+    bossRevTell(this.env, this.bossRooms, h.id, this.rev.rev);
   }
   /** The record and the owned copy in one write, the save left as it is stored: all a gain writes. A save that a
    *  fold moved and nothing stored yet goes whole first, so the copy never says coin is in a save that lacks it. */
@@ -967,6 +984,7 @@ export class Character {
     delete rest.save;
     delete rest.owned;
     await this.state.storage.put({ [META]: { ...rest, spent: [...this.spent] }, ...(h.owned ? { [OWN_KEY]: h.owned } : {}) });
+    void this._bossRevTold().catch(() => null);
   }
 
   /**
@@ -2079,7 +2097,9 @@ export class Character {
     if (m?.t === 'rec') {
       if (typeof m.player !== 'string') return json({ error: 'body' }, 400);
       const seat = seatNonceOk(m.seat) && Number.isSafeInteger(m.at) ? { n: m.seat, at: m.at } : null;
-      return json(await this._record(m.player, typeof m.rev === 'string' ? m.rev : null, seat));
+      const answer = await this._record(m.player, typeof m.rev === 'string' ? m.rev : null, seat);
+      bossRoomRead(this.bossRooms, m.rm, answer);
+      return json(answer);
     }
     if (m?.t === 'rel') {
       if (!Array.isArray(m.evs)) return json({ error: 'body' }, 400);

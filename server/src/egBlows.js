@@ -25,7 +25,7 @@ const LORD_ELSE = EG_BOSS_KEYS.indexOf('kynreeve');
 /** The breach room's door. @param {any} room @param {any} B */
 export function egDoorOf(room, B) {
   const name = `eg:${B.b}`;
-  if (room._egDoor?.f !== name) room._egDoor = createBossDoor({ env: room.env, f: name });
+  if (room._egDoor?.f !== name) room._egDoor = createBossDoor({ env: room.env, room, f: name });
   return room._egDoor;
 }
 

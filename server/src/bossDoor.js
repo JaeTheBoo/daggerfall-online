@@ -9,8 +9,12 @@ import { JUDGE_KEY_HEADER } from '../../src/net/realm/actKinds.js';
 import { relayCfgValue } from '../../src/net/relayCfg.js';
 import { judgeOn } from './homeActs.js';
 import { askHome } from './characterHome.js';
+import { bossRevsOf, bossSeatOf } from './bossRev.js';
 
-/** A character's record is asked of its home again after this, by its revision: a save changed mid-fight is folded. */
+/**
+ * A safety net for a home's tell that was lost (bossRev.js): a record read longer ago than this is read again, by its
+ * revision, though no newer revision was told. A tell that came is what reads it at once.
+ */
 export const BOSS_REC_FRESH_MS = 30_000;
 /** Under `log`, a character's page and server sums are said after this many blows. */
 export const BOSS_LOG_EVERY = 25;
@@ -39,12 +43,23 @@ export async function postBoss(env, body) {
 /**
  * The door: `blow(b)` asks one blow's roll and answers it (0 for none), `hurt(h)` tells one change to a count and
  * answers the character's count after it (`{ hp, max, dead }`, or null for no answer). `b` and `h` name the account
- * (`s`) and the character (`ci`), as bossBlowLaw.js reads them.
- * @param {{ env: any, f: string, post?: (env: any, body: string) => Promise<any>, home?: (env: any, ci: string, ask: any) => Promise<any>, now?: () => number, log?: (line: string) => void }} o
+ * (`s`) and the character (`ci`), as bossBlowLaw.js reads them. The door of `room` reads a record again when its home
+ * told the room a revision the door has not read against (bossRev.js).
+ * @param {{ env: any, f: string, room?: any, post?: (env: any, body: string) => Promise<any>, home?: (env: any, ci: string, ask: any) => Promise<any>, now?: () => number, log?: (line: string) => void }} o
  */
-export function createBossDoor({ env, f, post = postBoss, home = askHome, now = Date.now, log = (l) => console.log(l) }) {
-  /** @type {Map<string, { s: string, rev: string | null, recAt: number, owed: any, told: Set<string>, reread?: Promise<boolean> | null }>} */
+export function createBossDoor({ env, f, room = null, post = postBoss, home = askHome, now = Date.now, log = (l) => console.log(l) }) {
+  /** @type {Map<string, { s: string, rev: string | null, recAt: number, heard: string | null, owed: any, told: Set<string>, reread?: Promise<boolean> | null }>} */
   const chars = new Map();
+  const revs = room ? bossRevsOf(room) : null;
+  /** Whether the record must be read again: a revision told since the last read, or the safety net's time passed. */
+  const moved = (/** @type {any} */ c, /** @type {string} */ ci) => (revs?.get(ci) ?? null) !== c.heard || now() - c.recAt >= BOSS_REC_FRESH_MS;
+  /** One read of the record, naming the room its home tells from now. @param {any} c @param {string} ci */
+  const read = (c, ci) => {
+    c.heard = revs?.get(ci) ?? null;
+    c.recAt = now();
+    const rm = room ? bossSeatOf(room, ci) : null;
+    return home(env, ci, { t: 'rec', player: c.s, ...(c.rev ? { rev: c.rev } : {}), ...(rm ? { rm } : {}) });
+  };
   /** @type {{ blows: any[], hurts: any[], wait: Promise<any> | null, go: ((a: any) => void) | null } | null} */
   let next = null;
   let flying = false;
@@ -57,20 +72,19 @@ export function createBossDoor({ env, f, post = postBoss, home = askHome, now = 
   };
   const charOf = (/** @type {string} */ s, /** @type {string} */ ci) => {
     let c = chars.get(ci);
-    if (!c || c.s !== s) chars.set(ci, (c = { s, rev: null, recAt: -Infinity, owed: null, told: new Set() }));
+    if (!c || c.s !== s) chars.set(ci, (c = { s, rev: null, recAt: -Infinity, heard: null, owed: null, told: new Set() }));
     return c;
   };
 
-  /** The saves this ask must carry: each character the server lacks, or whose record is due to be asked again. */
+  /** The saves this ask must carry: each character the server lacks, or whose home told a revision not yet read. */
   async function savesFor(/** @type {Set<string>} */ cis) {
     const saves = [];
     for (const ci of cis) {
       const c = chars.get(ci);
-      if (!c || (c.rev && now() - c.recAt < BOSS_REC_FRESH_MS && !c.owed)) continue;
+      if (!c || (c.rev && !c.owed && !moved(c, ci))) continue;
       if (saves.length >= BOSS_SAVES_MAX) break;
       if (!c.owed) {
-        const r = await home(env, ci, { t: 'rec', player: c.s, ...(c.rev ? { rev: c.rev } : {}) });
-        c.recAt = now();
+        const r = await read(c, ci);
         if (!r?.held || typeof r.rev !== 'string') {
           once(c, 'its home lends no record now', ci);
           continue;
@@ -85,14 +99,14 @@ export function createBossDoor({ env, f, post = postBoss, home = askHome, now = 
 
   /**
    * The record asked of its home again for a blow the server found it too old for (a spell learnt, a piece drawn, a
-   * bottle drunk since the save): true when a newer save came, handed with the next ask. One read a character at a
-   * time; a blows' worth waiting on it share it.
+   * bottle drunk since the save): true when a newer save came, handed with the next ask. Read only when the home told
+   * a revision since the last read: a record that has not moved holds no newer save. One read a character at a time.
    */
   function fresher(/** @type {any} */ c, /** @type {string} */ ci) {
-    c.reread ??= home(env, ci, { t: 'rec', player: c.s, ...(c.rev ? { rev: c.rev } : {}) })
+    if (!c.reread && !moved(c, ci)) return Promise.resolve(false);
+    c.reread ??= read(c, ci)
       .then(
         (/** @type {any} */ r) => {
-          c.recAt = now();
           if (!r?.held || typeof r.rev !== 'string' || typeof r.save !== 'string' || r.rev === c.rev) return false;
           c.owed = { ci, rev: r.rev, save: r.save, firm: typeof r.firm === 'string' ? r.firm : null };
           c.rev = r.rev;

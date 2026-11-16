@@ -1843,5 +1843,103 @@
     "old": "          echo = { q, on: v > 0 && (bossServed() || rand() < v) };",
     "new": "          echo = { q, on: v > 0 && rand() < v };",
     "tests": ["test/net/eliteGates/egz_vestiges.test.js"]
+  },
+  {
+    "name": "RAID10-rev-home-tells-none",
+    "file": "server/src/characterHome.js",
+    "old": "    bossRevTell(this.env, this.bossRooms, h.id, this.rev.rev);",
+    "new": "    void bossRevTell;",
+    "tests": ["test/server/bossrev.test.js"]
+  },
+  {
+    "name": "RAID10-rev-room-unread",
+    "file": "server/src/characterHome.js",
+    "old": "      bossRoomRead(this.bossRooms, m.rm, answer);",
+    "new": "      void bossRoomRead;",
+    "tests": ["test/server/bossrev.test.js"]
+  },
+  {
+    "name": "RAID10-rev-room-keeps-none",
+    "file": "server/src/bossRev.js",
+    "old": "  revs.set(ci, rev);",
+    "new": "  void rev;",
+    "tests": ["test/server/bossrev.test.js"]
+  },
+  {
+    "name": "RAID10-rev-bad-tell",
+    "file": "server/src/bossRev.js",
+    "old": "typeof rev !== 'string' || !REV_RE.test(rev)) return json",
+    "new": "typeof rev !== 'string') return json",
+    "tests": ["test/server/bossrev.test.js"]
+  },
+  {
+    "name": "RAID10-rev-revs-unbounded",
+    "file": "server/src/bossRev.js",
+    "old": "  if (revs.size > BOSS_REVS_MOST) revs.delete(",
+    "new": "  if (false) revs.delete(",
+    "tests": ["test/server/bossrev.test.js"]
+  },
+  {
+    "name": "RAID10-rev-rooms-unbounded",
+    "file": "server/src/bossRev.js",
+    "old": "  if (rooms.size > BOSS_ROOMS_MOST) rooms.delete(",
+    "new": "  if (false) rooms.delete(",
+    "tests": ["test/server/bossrev.test.js"]
+  },
+  {
+    "name": "RAID10-rev-layer-lost",
+    "file": "server/src/bossRev.js",
+    "old": "  const name = layerName(rm[0], ly);",
+    "new": "  const name = rm[0];",
+    "tests": ["test/server/bossrev.test.js"]
+  },
+  {
+    "name": "RAID10-rev-told-twice",
+    "file": "server/src/bossRev.js",
+    "old": "    if (r.rev === rev) continue;\n",
+    "new": "",
+    "tests": ["test/server/bossrev.test.js"]
+  },
+  {
+    "name": "RAID10-rev-door-no-tell",
+    "file": "server/src/bossDoor.js",
+    "old": "(revs?.get(ci) ?? null) !== c.heard || now()",
+    "new": "false || now()",
+    "tests": ["test/server/bossrev.test.js", "test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID10-rev-net-never",
+    "file": "server/src/bossDoor.js",
+    "old": "|| now() - c.recAt >= BOSS_REC_FRESH_MS;",
+    "new": "|| false;",
+    "tests": ["test/server/bossrev.test.js"]
+  },
+  {
+    "name": "RAID10-rev-stale-reads-each",
+    "file": "server/src/bossDoor.js",
+    "old": "    if (!c.reread && !moved(c, ci)) return Promise.resolve(false);",
+    "new": "    if (false) return Promise.resolve(false);",
+    "tests": ["test/server/bossrev.test.js", "test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID10-rev-heard-unset",
+    "file": "server/src/bossDoor.js",
+    "old": "    c.heard = revs?.get(ci) ?? null;",
+    "new": "    c.heard = null;",
+    "tests": ["test/server/bossrev.test.js"]
+  },
+  {
+    "name": "RAID10-rev-door-names-no-room",
+    "file": "server/src/bossDoor.js",
+    "old": "...(rm ? { rm } : {}) });",
+    "new": "});",
+    "tests": ["test/server/bossrev.test.js"]
+  },
+  {
+    "name": "RAID10-rev-saves-on-no-move",
+    "file": "server/src/bossDoor.js",
+    "old": "      if (!c || (c.rev && !c.owed && !moved(c, ci))) continue;",
+    "new": "      if (!c || (c.rev && !c.owed)) continue;",
+    "tests": ["test/server/bossrev.test.js"]
   }
 ]

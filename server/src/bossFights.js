@@ -8,8 +8,9 @@ import { ktBlowAsked, ktBodiesTold } from './ketchBlows.js';
 import { siegeNpcStruck } from './siegeBlows.js';
 import { serpentHitHeard } from './serpentBlows.js';
 import { egBlowHeard } from './egBlows.js';
+import { BOSS_REV_PATH, bossRevInternal } from './bossRev.js';
 
-export { gateBlowAsked, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised, siegeNpcStruck, serpentHitHeard, egBlowHeard };
+export { gateBlowAsked, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised, siegeNpcStruck, serpentHitHeard, egBlowHeard, BOSS_REV_PATH, bossRevInternal };
 
 /** What a fighter's welcome says of the mode (gateBlowsSaid), for any fight. */
 export const bossBlowsSaid = gateBlowsSaid;

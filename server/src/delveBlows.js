@@ -13,7 +13,7 @@ import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
 /** The room's door, one a dungeon room (`key`, its name). @param {any} room @param {string} key */
 export function delveDoorOf(room, key) {
   const name = `dv:${key}`;
-  if (room._dvDoor?.f !== name) room._dvDoor = createBossDoor({ env: room.env, f: name });
+  if (room._dvDoor?.f !== name) room._dvDoor = createBossDoor({ env: room.env, room, f: name });
   return room._dvDoor;
 }
 
