@@ -29,6 +29,7 @@ import { tideAt, TIDE_EFFECTS } from '../../src/net/tideLaw.js';
 import { seatWeekOf, seasonOf, seasonZeroOf } from '../../src/net/townSeatLaw.js';
 import { setStockFiles } from './stockPlaces.js';
 import { yardCapitalsSetup } from './yardCapitals.js';
+import { seaWatersSetup } from './seaWatersSetup.js';
 import { setGuildFactions } from '../../src/systems/guildActs.js';
 import { earnedGround } from './earnedRolls.js';
 import { madePlacePixel } from './madeBuildings.js';
@@ -204,6 +205,8 @@ export function judgePlacesSetup({ arena2 = null, env = process.env } = {}) {
   setJourneyGround(places.ground);
   // the exchange's ports take their crown from the capitals on these maps (yardCapitals.js)
   yardCapitalsSetup(files.maps);
+  // a sea fight's waters are the map's, never the act's (seaWatersSetup.js)
+  seaWatersSetup(files);
   // a guild's join reads the reputation on the game's own faction book (guildActs.js)
   setGuildFactions(files.factions?.factionDict ?? null);
   const realm = { zero: seasonZeroOf(env?.SEASON_ZERO_WEEK), open: String(env?.SEATS_OPEN ?? '').trim() === 'on' };

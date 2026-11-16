@@ -1851,8 +1851,8 @@
   {
     "name": "ACS-L6-seed-said",
     "file": "src/scenes/naval/navalHost.js",
-    "old": "deps.captain?.event?.({ type: 'study', crown: watersCrown(), seed: e.ship.seed });",
-    "new": "deps.captain?.event?.({ type: 'study', crown: watersCrown() });",
+    "old": "deps.captain?.event?.({ type: 'study', crown: watersCrown(), seed: e.ship.seed, ship: e });",
+    "new": "deps.captain?.event?.({ type: 'study', crown: watersCrown(), ship: e });",
     "tests": [
       "test/systems/naval/auditcaptsea.test.js",
       "test/systems/naval/captboard.test.js"

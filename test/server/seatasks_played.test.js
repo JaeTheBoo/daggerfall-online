@@ -1,10 +1,10 @@
 // A harbour's bounty, hunt, salvage and survey where the server holds the fleet (systems/naval/seaTasks.js): taken off
 // the board by its act at the port that posted it, moved by the fights the server counts (a bounty, a hunt) or by its
-// act where the seat stands (a ship studied in the crown's waters, a wreck's cask), and paid once by the home within
-// its term. The honest captain works a survey and a hunt through the harbour office and is paid with no coin of the
-// page's; the cheats take an offer of another kind or at a forged pay, count a ship ended before the take, a merchant
-// or one ended twice, claim a hunt's kill with no fight, study from the wrong waters, haul from far off the wreck and
-// work a contract past its term. Played through the real home, vault, account service and judge.
+// act where the seat stands (a ship the record met in the crown's waters, a wreck's cask), paid once by the home within
+// its term, three contracts of any kind at once. The honest captain works a survey and a hunt through the harbour
+// office; the cheats take an offer of another kind or at a forged pay, count a ship ended before the take, a merchant or
+// one ended twice, claim a kill with no fight, study a ship never met or met in other waters, haul from off the wreck,
+// work a contract past its term and take a fourth. On the coast of cell 6,12, through the real home and judge.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,6 +19,7 @@ import { holdAllSkills, FIELD_LAWS } from '../../src/net/realm/saveOwners.js';
 import { setActHome, doAct } from '../../src/systems/realmActs.js';
 import { seaCraft } from '../../src/scenes/seaHeld.js';
 import { createHarbourOffice } from '../../src/scenes/harbourOffice.js';
+import { createSeaFightsOf } from '../../src/scenes/naval/seaFightHeld.js';
 import { createCaptainLedger } from '../../src/systems/naval/captainLedger.js';
 import { boardStream, payOf, TERM_DAYS } from '../../src/systems/naval/harbourBoard.js';
 import { SEA_RULES } from '../../src/systems/naval/seaActs.js';
@@ -27,6 +28,7 @@ import { fightRowOf, FIGHT_STATE } from '../../src/systems/naval/seaFight.js';
 import { SHIP_CLASSES } from '../../src/systems/naval/navalShips.js';
 import { yardCrownAt } from '../../src/systems/yardActs.js';
 import { sharedClassicMinutes, ONLINE_MINUTES_PER_MS, WORLD_CELL } from '../../src/net/wire.js';
+import { seaDayStart } from './seaDay.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -39,13 +41,15 @@ const settle = async () => {
 const until = async (/** @type {() => boolean} */ done) => {
   for (let n = 0; n < 5000 && !done(); n++) await new Promise((r) => setImmediate(r));
 };
-/** The judge's clock, moved on by hand. */
+/** The judge's clock, moved on by hand: each test starts an hour into the realm's day the suite runs on. */
 const realNow = Date.now;
-let clock = realNow();
+const START = seaDayStart(realNow());
+let clock = START;
 const tick = (/** @type {number} */ ms) => {
   clock += ms;
 };
 const clockOn = () => {
+  clock = START;
   Date.now = () => clock;
 };
 const clockOff = () => {
@@ -63,22 +67,24 @@ const free = () => {
 };
 const SLOOP = SHIP_CLASSES.findIndex((c) => c.id === 'pirateSloop');
 const COASTER = SHIP_CLASSES.findIndex((c) => c.id === 'merchantCoaster');
-/** A port in world cell 6,6 whose board today posts a hunt and a survey among its first three kinds, its seat, and
- *  its board's place of each kind today. */
+/** A bounty's and a wreck's site and a ship's waters: the coast's water in cell 6,12, off Whitecroft. */
+const SITE = { x: 100, y: 204 };
+/** A port of cell 6,12 within the board's ring of the site whose board on the tests' day posts a hunt and a survey
+ *  among its first three kinds, so the office's board of three posts both whatever the date (of some 130 keys). */
 const PORT = (() => {
-  for (let x = 98; x < 104; x++)
-    for (let y = 98; y < 104; y++) {
-      const first = boardStream({ key: `${x},${y}` }, today()).kinds.slice(0, 3);
-      if (first.includes('hunt') && first.includes('survey')) return { key: `${x},${y}`, name: 'Testport', px: x, py: y, region: 17 };
+  const day = Math.floor(sharedClassicMinutes(START) / 1440);
+  for (let x = 96; x <= SITE.x + 8; x++)
+    for (let y = SITE.y - 8; y < 208; y++) {
+      const first = boardStream({ key: `${x},${y}` }, day).kinds.slice(0, 3);
+      const px = Math.max(Math.abs(SITE.x - x), Math.abs(SITE.y - y));
+      if (px >= 3 && first.includes('hunt') && first.includes('survey')) return { key: `${x},${y}`, name: 'Testport', px: x, py: y, region: 17 };
     }
-  throw new Error('no port posts a hunt and a survey today');
+  throw new Error(`no port within 8 pixels of ${SITE.x},${SITE.y} posts a hunt and a survey on realm day ${day}`);
 })();
-const SEAT = 'world:6,6';
+const SEAT = 'world:6,12';
 const FAR = 'world:20,6';
 const placeOf = (/** @type {string} */ kind, day = today()) => boardStream({ key: PORT.key }, day).kinds.indexOf(kind);
 const idOf = (/** @type {string} */ kind, day = today()) => `${PORT.key}:${day}:${placeOf(kind, day)}`;
-/** A bounty's and a wreck's site, five pixels east of the port. */
-const SITE = { x: PORT.px + 5, y: PORT.py };
 /** A meeting at map pixel `at`, a pirate sloop unless `c`. */
 const meetAt = (/** @type {number} */ s, at = SITE, c = SLOOP) => ({ s, c, x: at.x, y: at.y, w: 0 });
 const broadside = (/** @type {number} */ s, /** @type {number} */ v) => ({ s, u: SHIP.u, d: 0, l: 0, v, z: [0, 0, 0, 0, 0], p: [1, 0, 0, 0] });
@@ -100,7 +106,7 @@ function takeOf(kind, level, o = {}) {
   return { o: idOf(kind), k: TASK_KINDS.indexOf(kind), p: pay, d: need, x: SITE.x, y: SITE.y, c: kind === 'bounty' ? SLOOP : -1, ...o };
 }
 
-test("a harbour contract's rules: taken once off a board that posts its kind at the board's pay; a bounty and a hunt done by ships the fights ended after the take, each ship one contract's deed; a survey by ships studied once each, a salvage by its casks; paid once, and nothing past its term (mutants: the kind unread; the pay unread; a ship met before the take counted; a merchant counted; one ship two contracts' deed; the term unread; paid twice)", { skip }, (t) => {
+test("a harbour contract's rules: taken once off a board that posts its kind at the board's pay; a bounty and a hunt done by ships the fights ended after the take, each ship one contract's deed; a survey by ships the record met in its crown's waters, studied once each, a salvage by its casks; paid once, and nothing past its term (mutants: the kind unread; the pay unread; a ship met before the take counted; a merchant counted; one ship two contracts' deed; the term unread; the survey's waters unread; paid twice)", { skip }, (t) => {
   t.after(clockOff);
   clockOn();
   const e = sheetOf();
@@ -111,7 +117,7 @@ test("a harbour contract's rules: taken once off a board that posts its kind at 
   const size = SHIP_CLASSES[SLOOP].cargo;
   assert.equal(SEA_RULES.taskTake(e, takeOf('bounty', lv, { x: PORT.px + 20, p: payOf('bounty', { level: lv, size, px: 20 }) })).ok, false, "a site past the board's ring");
   const flagship = SHIP_CLASSES.findIndex((c) => c.id === 'pirateFlagship');
-  assert.equal(SEA_RULES.taskTake(e, takeOf('bounty', lv, { c: flagship, p: payOf('bounty', { level: lv, size: SHIP_CLASSES[flagship].cargo, px: SITE.x - PORT.px }) })).ok, false, 'a quarry the board never posts at this level');
+  assert.equal(SEA_RULES.taskTake(e, takeOf('bounty', lv, { c: flagship, p: payOf('bounty', { level: lv, size: SHIP_CLASSES[flagship].cargo, px: Math.max(Math.abs(SITE.x - PORT.px), Math.abs(SITE.y - PORT.py)) }) })).ok, false, 'a quarry the board never posts at this level');
   // a pirate ended before the hunt was taken counts nothing for it, nor one met before it and ended after
   assert.equal(SEA_RULES.seaMeet(e, meetAt(1)).ok, true);
   assert.ok(sinkRules(e, 1, 1) < 50);
@@ -148,8 +154,14 @@ test("a harbour contract's rules: taken once off a board that posts its kind at 
   assert.equal(hunt[5], TASK_STATE.paid, 'the hunt paid at its need');
   assert.deepEqual(hunt[12], [4, 5, 6]);
   assert.equal(FIELD_LAWS.seaFights(e.seaFights), true);
-  // a survey: each ship once; a salvage: its casks
+  // a survey: each ship the record met in its crown's waters, once; a salvage: its casks
   assert.equal(SEA_RULES.taskTake(e, takeOf('survey', lv)).ok, true);
+  assert.equal(SEA_RULES.taskStudy(e, { o: idOf('survey'), s: 11 }).ok, false, 'a ship never met');
+  const other = OTHER_SEA();
+  assert.equal(SEA_RULES.seaMeet(e, meetAt(15, other)).ok, true);
+  assert.equal(SEA_RULES.taskStudy(e, { o: idOf('survey'), s: 15 }).ok, false, "a ship met in another crown's waters");
+  assert.equal(seaTaskOf(e, idOf('survey'))[4], 0);
+  for (const s of [11, 12, 13, 14]) assert.equal(SEA_RULES.seaMeet(e, meetAt(s)).ok, true);
   assert.equal(SEA_RULES.taskStudy(e, { o: idOf('survey'), s: 11 }).ok, true);
   assert.equal(SEA_RULES.taskStudy(e, { o: idOf('survey'), s: 11 }).ok, true);
   assert.equal(seaTaskOf(e, idOf('survey'))[4], 1, 'a ship studied twice counts once');
@@ -176,6 +188,13 @@ test("a harbour contract's rules: taken once off a board that posts its kind at 
   assert.equal(SEA_RULES.taskDrop(f, { o: seaTasksOf(f)[0][0] }).ok, true);
   assert.equal(seaTasksOf(f).length, 0);
 });
+
+/** A deep water pixel of another crown's waters than the coast of cell 6,12 (off Madla). */
+const OTHER_SEA = () => {
+  const at = { x: 576, y: 256 };
+  assert.notEqual(yardCrownAt(at.x, at.y), yardCrownAt(SITE.x, SITE.y));
+  return at;
+};
 
 /** A home with claims on, the stock's whole law and the fleet held, seated at `room`, the real judge behind it. */
 async function homeIn(room = SEAT) {
@@ -211,7 +230,7 @@ function otherWaters(name) {
   throw new Error('no other waters');
 }
 
-test("the cheats through the real home: a contract taken far from its port, a hunt's kill claimed with no fight, a survey from the wrong waters, a salvage hauled far off the wreck are refused, and nothing is paid (mutants: the port's seat unread; the survey's waters unread; the wreck's seat unread)", { skip }, async (t) => {
+test("the cheats through the real home: a contract taken far from its port, a hunt's kill claimed with no fight, a survey from the wrong waters or of a ship never met, a salvage hauled far off the wreck are refused, and nothing is paid (mutants: the port's seat unread; the study's seat unread; a ship never met studied; the wreck's seat unread)", { skip }, async (t) => {
   t.after(clockOff);
   clockOn();
   const X = await homeIn(FAR);
@@ -226,17 +245,22 @@ test("the cheats through the real home: a contract taken far from its port, a hu
   assert.equal(seaTaskOf(X.saved(), idOf('hunt'))[4], 0);
   const crown = seaTaskOf(X.saved(), idOf('survey'))[10];
   const away = otherWaters(/** @type {any} */ (['Daggerfall', 'Sentinel', 'Wayrest'])[crown] ?? 'Daggerfall');
+  assert.equal((await X.ask('seaMeet', meetAt(1)))?.ok, true);
   await X.move(SEAT, away);
   assert.equal((await X.ask('taskStudy', { o: idOf('survey'), s: 1 }))?.ok, false, 'a survey from the wrong waters');
   assert.equal((await X.ask('taskHaul', { o: idOf('salvage') }))?.ok, false, 'a cask hauled far off the wreck');
   await X.move(away, SEAT);
-  for (const s of [1, 2, 3]) assert.equal((await X.ask('taskStudy', { o: idOf('survey'), s }))?.ok, true);
+  assert.equal((await X.ask('taskStudy', { o: idOf('survey'), s: 9 }))?.ok, false, 'a ship the record never met');
+  for (const s of [1, 2, 3]) {
+    if (s > 1) assert.equal((await X.ask('seaMeet', meetAt(s)))?.ok, true);
+    assert.equal((await X.ask('taskStudy', { o: idOf('survey'), s }))?.ok, true);
+  }
   for (let n = 0; n < 3; n++) assert.equal((await X.ask('taskHaul', { o: idOf('salvage') }))?.ok, true);
   assert.equal(X.saved().goldPieces, gold + takeOf('survey', lv).p + takeOf('salvage', lv).p, 'the honest work paid, the cheats nothing');
   assert.equal((await X.ask('taskHaul', { o: idOf('salvage') }))?.ok, false, 'paid twice');
 });
 
-test('the honest captain through the harbour office: a survey and a hunt taken by their acts, studied by the glass and hunted by the fights the server counts, ended on the ledger when the record pays, with no coin of the page\'s (mutants: the contract the page\'s own; the record\'s pay unread)', { skip }, async (t) => {
+test('the honest captain through the harbour office: a survey and a hunt taken by their acts, studied by the glass and hunted by the fights the server counts, ended on the ledger when the record pays, with no coin of the page\'s, each sighted ship met by her act before she is studied (mutants: the contract the page\'s own; the record\'s pay unread; a sighting unmet)', { skip }, async (t) => {
   t.after(() => {
     free();
     clockOff();
@@ -281,7 +305,11 @@ test('the honest captain through the harbour office: a survey and a hunt taken b
   }
   assert.equal(seaTasksOf(X.saved()).length, 2);
   const gold = X.saved().goldPieces;
-  for (let s = 1; s <= survey.need; s++) office.event({ type: 'study', crown: 'Daggerfall', seed: 900 + s });
+  // the glass's sightings: each ship met by her act where my ship sails (the fights' own door, as the host wires it),
+  // then studied
+  createSeaFightsOf({ say: () => {}, land: () => {}, at: () => SITE, stats: () => null, uidOf: () => 0 });
+  const sighted = (/** @type {number} */ seed) => ({ id: `s${seed}`, ship: { seed, cls: SHIP_CLASSES[SLOOP], damage: {} }, deep: false });
+  for (let s = 1; s <= survey.need; s++) office.event({ type: 'study', crown: 'Daggerfall', seed: 900 + s, ship: sighted(900 + s) });
   await until(() => seaTaskOf(X.saved(), survey.id)?.[5] === TASK_STATE.paid);
   assert.equal(seaTaskOf(X.saved(), survey.id)[5], TASK_STATE.paid);
   // pirates the fights sink are the hunt's; the page's own word of their end moves nothing of it
@@ -301,4 +329,34 @@ test('the honest captain through the harbour office: a survey and a hunt taken b
   assert.deepEqual(L.contracts(), [], 'off the ledger');
   assert.equal(X.saved().goldPieces, gold + survey.pay + hunt.pay, "the home paid the board's purses");
   assert.deepEqual(credited, [], 'the page paid nothing of its own');
+});
+
+test("three contracts of any kind at once, as the old game holds them: deliveries and the board's other contracts counted together, the third of either kind taken and the fourth refused whichever kind it is; a row past its term is none (mutants: the deliveries uncounted; a delivery's term unread in the count; a contract's term unread in the count)", { skip }, (t) => {
+  t.after(clockOff);
+  clockOn();
+  const lv = sheetOf().level ?? 1;
+  const job = (/** @type {number} */ n, day = today()) => [`${PORT.key}:${day}:${10 + n}`, '140,100', 10, 0];
+  // two deliveries open: the third, a hunt, is taken; the fourth, a survey, is refused
+  const e = sheetOf();
+  e.yardJobs = [job(0), job(1)];
+  assert.equal(SEA_RULES.taskTake(e, takeOf('hunt', lv)).ok, true, 'the third');
+  const four = SEA_RULES.taskTake(e, takeOf('survey', lv));
+  assert.equal(four.ok, false, 'the fourth');
+  assert.match(four.text, /3 contracts/);
+  // three deliveries open refuse the first of the others; one past its term is none
+  const f = sheetOf();
+  f.yardJobs = [job(0), job(1), job(2)];
+  assert.equal(SEA_RULES.taskTake(f, takeOf('hunt', lv)).ok, false, 'three deliveries open');
+  f.yardJobs = [job(0), job(1), job(2, today() - 40)];
+  assert.equal(SEA_RULES.taskTake(f, takeOf('hunt', lv)).ok, true, 'one of them past its term');
+  // a contract past its term is none either: two deliveries and a hunt run out leave room for a survey
+  const g = sheetOf();
+  const minute = Math.floor(sharedClassicMinutes(Date.now()));
+  const hunt = (/** @type {number} */ taken) => [`${PORT.key}:${today()}:20`, TASK_KINDS.indexOf('hunt'), 100, 3, 0, TASK_STATE.open, 0, taken, 0, 0, 0, -1, []];
+  g.yardJobs = [job(0), job(1)];
+  g.seaFights = { f: [], g: [], c: [hunt(minute)] };
+  assert.equal(SEA_RULES.taskTake(g, takeOf('survey', lv)).ok, false, 'two deliveries and a hunt open');
+  g.seaFights = { f: [], g: [], c: [hunt(minute - (TERM_DAYS.hunt + 1) * 1440)] };
+  assert.equal(SEA_RULES.taskTake(g, takeOf('survey', lv)).ok, true, 'the hunt run out');
+  assert.deepEqual(seaTasksOf(g).map((r) => r[0]), [idOf('survey')], 'and let go');
 });

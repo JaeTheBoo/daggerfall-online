@@ -2,24 +2,22 @@
 // The harbour board's other contracts where the server holds the fleet: a bounty, a hunt, a salvage and a survey,
 // each taken by its act at the port that posted it into the record (`seaFights` `c`). A bounty and a hunt are done by
 // the fights the record counts: a ship met after the take and ended by that count, sunk or taken, is the deed of one
-// contract (the bounty she is the quarry of, else the hunt due soonest), as the ledger counts it. A survey's ship is
-// studied by its act where the seat sails in the contract's crown's waters, each ship once; a salvage's cask is hauled
-// by its act where the seat stands at the wreck. Done within its term, the home pays the board's purse once. Pure.
+// contract (the bounty she is the quarry of, else the hunt due soonest). A survey's ship is studied by its act, a ship
+// the record met in the contract's crown's waters with the seat by her, each once; a salvage's cask is hauled by its
+// act where the seat stands at the wreck. Done within its term, the home pays the board's purse once. Pure.
 import { t } from '../textManager.js';
 import { actPlaceOf } from '../actPlace.js';
 import { portOfPlace, yardPaid, seatNear, yardCrownAt } from '../yardActs.js';
-import { sharedClassicMinutes, cellOfRoom, WORLD_CELL } from '../../net/wire.js';
+import { TASK_KINDS, TERM_SLACK_MIN, taskInTerm, contractsOpen, contractsFull } from './seaContracts.js';
+import { sharedClassicMinutes } from '../../net/wire.js';
 import { SEA_TASKS_MOST } from '../../net/realm/saveOwners.js';
 import { boardStream, payOf, bountyPool, BOARD_OFFERS, CONTRACTS_MAX, CONTRACT_NEED, SITE_PX, TERM_DAYS, HARBOUR_CONTRACT_KINDS } from './harbourBoard.js';
 import { RANK_PERKS } from './captainLedger.js';
 import { SHIP_CLASSES, CROWNS } from './navalShips.js';
 
-/** A task's kind as the record keeps it. */
-export const TASK_KINDS = Object.freeze(['bounty', 'hunt', 'salvage', 'survey']);
+export { TASK_KINDS, TERM_SLACK_MIN };
 /** A task's state: open, or paid. */
 export const TASK_STATE = Object.freeze({ open: 0, paid: 2 });
-/** How long past its term a deed still counts, in the realm's minutes: a page's clock turns at its own moment. */
-export const TERM_SLACK_MIN = 60;
 
 /** A task's row: the offer's id, its kind, its pay, what it needs, what is done, its state, the record's meetings
  *  when it was taken, the realm's minute it was taken, its site's map pixel, its crown's place in CROWNS, a bounty's
@@ -30,6 +28,7 @@ const DONE = Object.freeze({ ok: true, text: '' });
 const noTask = () => ({ ok: false, text: t('sea.task.none', 'The harbormaster has no such contract for you.') });
 const notPort = () => ({ ok: false, text: t('yard.exchange.notPort', 'Trade at the exchange in port.') });
 const notThere = () => ({ ok: false, text: t('sea.task.far', 'The realm does not see you where this contract is worked.') });
+const unseen = () => ({ ok: false, text: t('sea.task.unseen', 'The realm saw no such ship in those waters.') });
 export const termOut = () => ({ ok: false, text: t('sea.task.over', "This contract's term has run out.") });
 
 /** The days about the judge's own a board's offer is taken on, the most offers a board posts and each rank's pay. */
@@ -85,13 +84,13 @@ export function taskOffer(kind, a, level) {
   return site && a.d === 1 && bountyPool(level).includes(cls) && RANK_PAYS.some((pay) => payOf('bounty', { level, size: cls.cargo, px, pay }) === a.p);
 }
 
-/** Whether a task is within its term at the realm's minute `now`. @param {TaskRow} r @param {number} now */
-const inTerm = (r, now) => now <= r[7] + /** @type {any} */ (TERM_DAYS)[TASK_KINDS[r[1]]] * 1440 + TERM_SLACK_MIN;
+/** Whether a task is within its term at the realm's minute `now` (seaContracts.js). */
+const inTerm = taskInTerm;
 
 /**
  * A contract taken: offer `o` of kind `k` for `p`, needing `d`, its site `x`, `y` and a bounty's quarry's class `c`, at
- * the port that posted it. A paid row whose board is past goes, and past the most contracts a captain holds the
- * oldest open one, given up on a page that no longer holds it.
+ * the port that posted it. A paid row whose board is past goes, and an open one past its term. Past the most contracts
+ * of any kind a captain holds, deliveries counted, it is refused.
  * @param {any} entity @param {any} a
  */
 function taskTake(entity, a) {
@@ -103,8 +102,9 @@ function taskTake(entity, a) {
   if (!kind || !taskOffer(kind, a, levelOf(entity))) return noTask();
   let rows = seaTasksOf(entity);
   if (rows.some((r) => r[0] === a.o)) return noTask();
-  rows = rows.filter((r) => r[5] !== TASK_STATE.paid || offerParts(r[0]).day >= today() - DAY_SLACK);
-  while (rows.filter((r) => r[5] === TASK_STATE.open).length >= CONTRACTS_MAX) rows.splice(rows.findIndex((r) => r[5] === TASK_STATE.open), 1);
+  const now = minuteNow();
+  rows = rows.filter((r) => (r[5] !== TASK_STATE.paid || offerParts(r[0]).day >= today() - DAY_SLACK) && (r[5] !== TASK_STATE.open || inTerm(r, now)));
+  if (contractsOpen(Array.isArray(entity.yardJobs) ? entity.yardJobs : [], rows) >= CONTRACTS_MAX) return contractsFull();
   if (rows.length >= SEA_TASKS_MOST) return noTask();
   const crown = CROWNS.findIndex((c) => c.name === (at?.crown ?? yardCrownAt(px, py)));
   const site = kind === 'bounty' || kind === 'salvage';
@@ -145,24 +145,26 @@ export function seaTaskEnded(entity, row) {
   return true;
 }
 
-/** Whether the act's seat sails in the waters of crown `crown`: a world cell any of whose corners or centre is its. @param {any} a @param {number} crown */
-function seatInWaters(a, crown) {
+/** Whether the act's seat sails by map pixel `x`, `y`: a world cell or a town about it, or no seat (the page's own
+ *  run), as a fight's act reads it. @param {any} a @param {number} x @param {number} y */
+function seatedNear(a, x, y) {
   const place = actPlaceOf(a);
   if (place === null) return true;
-  const cell = place && place.kind === 'world' ? cellOfRoom(place.room) : null;
-  if (!cell) return false;
-  const [x0, y0] = [cell[0] * WORLD_CELL, cell[1] * WORLD_CELL];
-  const name = CROWNS[crown]?.name;
-  return [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]].some(([u, v]) => yardCrownAt(x0 + u * WORLD_CELL, y0 + v * WORLD_CELL) === name);
+  return !!place && (place.kind === 'world' || place.kind === 'town') && seatNear(place, { x, y });
 }
 
-/** A ship of seed `s` studied for survey `o`: where the seat sails in its crown's waters, each ship once. @param {any} entity @param {any} a */
+/**
+ * A ship of seed `s` studied for survey `o`: one the record met (her fight's row, seaFight.js) at a pixel of the
+ * contract's crown's waters, the seat by her, each ship once. @param {any} entity @param {any} a
+ */
 function taskStudy(entity, a) {
   const rows = seaTasksOf(entity);
   const r = rows.find((x) => x[0] === a.o && x[5] === TASK_STATE.open && TASK_KINDS[x[1]] === 'survey');
   if (!r) return noTask();
   if (!inTerm(r, minuteNow())) return termOut();
-  if (!seatInWaters(a, r[10])) return notThere();
+  const met = (Array.isArray(entity.seaFights?.f) ? entity.seaFights.f : []).find((/** @type {any[]} */ f) => f[0] === a.s >>> 0);
+  if (!met || CROWNS[r[10]]?.name !== yardCrownAt(met[6], met[7])) return unseen();
+  if (!seatedNear(a, met[6], met[7])) return notThere();
   if (r[12].includes(a.s >>> 0)) return DONE;
   counted(entity, r, a.s);
   kept(entity, rows);

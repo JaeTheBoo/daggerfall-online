@@ -320,31 +320,63 @@ export const ERRAND_CHEATS = [
 
 // ---------------------------------------------------------------- B. a harbour's delivery
 const today = () => Math.floor(sharedClassicMinutes(Date.now()) / 1440);
-/** The cell a cargo is taken in, the port it goes to two cells on, and the cell by that port. */
-const FROM_SEAT = 'world:6,6';
-const TO = { key: '140,100', px: 140, py: 100 };
-const TO_SEAT = 'world:8,6';
+/**
+ * Inside `onTheRoad`, the homes' clock moved to the first realm day from today on which `ok(day)` holds, an hour into
+ * it, so a row reads a board that posts what it needs whatever the date; today itself while four hours of it are
+ * left. Answers the day, or null where none of the next ten does.
+ * @param {(ms: number) => void} wait @param {(day: number) => unknown} ok
+ */
+function dayWith(wait, ok) {
+  const m = sharedClassicMinutes(Date.now());
+  const d0 = Math.floor(m / 1440);
+  if (m - d0 * 1440 < 1440 - 240 && ok(d0)) return d0;
+  for (let d = d0 + 1; d <= d0 + 10; d++)
+    if (ok(d)) {
+      wait(Math.ceil((d * 1440 + 60 - m) / ONLINE_MINUTES_PER_MS));
+      return d;
+    }
+  return null;
+}
+/** Two real ports of Travel Options' list in cell 6,12, Whitecroft and Holmarket, whose boards post the cargoes; and
+ *  two more in cell 7,12 for a row that needs more offers than two boards post. */
+const FROM_PORTS = ['102,199', '111,199'];
+const NEXT_PORTS = ['118,201', '125,201'];
+const NEXT_SEAT = 'world:7,12';
+/** The cell a cargo is taken in, a real port two cells on that it goes to, and the cell by that port. */
+const FROM_SEAT = 'world:6,12';
+const TO = { key: '132,210', px: 132, py: 210 };
+const TO_SEAT = 'world:8,13';
 const offerId = (/** @type {string} */ key, /** @type {number} */ day, /** @type {number} */ n) => `${key}:${day}:${n}`;
 const reach = (/** @type {string} */ key) => {
   const [px, py] = key.split(',').map(Number);
   return Math.max(Math.abs(TO.px - px), Math.abs(TO.py - py));
 };
-/** Each delivery the boards of the ports in cell 6,6 post about today, as the judge reads them, with its pay at `level`. */
-function offersAt(/** @type {number} */ level) {
+/** Whether port `key`'s board on `day` posts a delivery among its first three offers, and where. */
+const deliveryAt = (/** @type {string} */ key, /** @type {number} */ day) => boardStream({ key }, day).kinds.slice(0, 3).indexOf('delivery');
+/** The deliveries the two ports' boards post among their first three on the days about `day`. */
+const postedAbout = (/** @type {number} */ day) => FROM_PORTS.flatMap((key) => [day - 1, day, day + 1].map((d) => ({ key, d, n: deliveryAt(key, d) }))).filter((f) => f.n >= 0);
+/**
+ * Each delivery the boards of `ports` post about today, as the judge reads them (a higher rank's offers past the first
+ * three too), with its pay at `level`: today's first three first.
+ */
+function offersAt(/** @type {number} */ level, ports = FROM_PORTS) {
   const out = [];
-  for (let x = 96; x < 112; x++)
-    for (let y = 96; y < 112; y++)
-      for (let d = today() - 1; d <= today() + 1; d++)
-        for (let n = 0; n < 15; n++) {
-          const key = `${x},${y}`;
-          const o = offerId(key, d, n);
-          const p = payOf('delivery', { level, px: reach(key), pay: 0 });
-          if (deliveryOffer(o, TO.key, p, level)) out.push({ o, key, day: d, n, p });
-        }
-  return out;
+  for (const key of ports)
+    for (let d = today() - 1; d <= today() + 1; d++)
+      for (let n = 0; n < 15; n++) {
+        const o = offerId(key, d, n);
+        const p = payOf('delivery', { level, px: reach(key), pay: 0 });
+        if (deliveryOffer(o, TO.key, p, level)) out.push({ o, key, day: d, n, p, seat: FROM_PORTS.includes(key) ? FROM_SEAT : NEXT_SEAT });
+      }
+  const rank = (/** @type {any} */ f) => (f.day === today() ? 0 : 2) + (f.n < 3 ? 0 : 1);
+  return out.sort((a, b) => rank(a) - rank(b));
 }
-/** A captain seated in cell 6,6 at level 10, the board's offers at its level, and its record's deliveries. */
-async function shipper(/** @type {any} */ realm, /** @type {(ms: number) => void} */ wait) {
+/**
+ * A captain seated in cell 6,12 at level 10, on a realm day whose boards post `need` deliveries about it (as many as
+ * two of them today), the board's offers at its level, and its record's deliveries.
+ */
+async function shipper(/** @type {any} */ realm, /** @type {(ms: number) => void} */ wait, need = 1) {
+  dayWith(wait, (d) => postedAbout(d).length >= need && postedAbout(d).filter((f) => f.d === d).length >= Math.min(need, 2));
   const x = await realm.character({ kind: null, level: 10, gold: 1000 });
   await x.seat(FROM_SEAT);
   const level = x.save().level ?? 1;
@@ -356,7 +388,7 @@ async function shipper(/** @type {any} */ realm, /** @type {(ms: number) => void
     await settle();
   };
   const act = (/** @type {string} */ k, /** @type {any} */ a) => patiently(wait, () => x.act(k, a));
-  return { x, level, offers: offersAt(level), jobs, move, act };
+  return { x, level, offers: offersAt(level), wide: () => offersAt(level, [...FROM_PORTS, ...NEXT_PORTS]), jobs, move, act };
 }
 const take = (/** @type {any} */ s, /** @type {any} */ f, /** @type {any} */ more = {}) => s.act('jobTake', { o: f.o, t: TO.key, p: f.p, ...more });
 const done = (/** @type {any} */ s, /** @type {string} */ o) => s.act('jobDone', { o });
@@ -364,12 +396,12 @@ const okOf = (/** @type {any} */ a) => (a?.ok ? 'ok' : a?.why ?? a?.text ?? 'non
 
 export const SEA_JOB_HONEST = [
   {
-    id: 'delivery-paid', slice: 'shelves', what: "takes a delivery off its port's board in cell 6,6, sails to the port it is for and hands it over there: the home pays the board's pay once",
+    id: 'delivery-paid', slice: 'shelves', what: "takes a delivery off a real port's board in cell 6,12 (Whitecroft or Holmarket), sails to the port it is for and hands it over there: the home pays the board's pay once",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
       const s = await shipper(realm, wait);
       const f = s.offers.find((o) => o.day === today());
-      if (!f) return { verdict: 'gap', kept: '-', note: 'no board in cell 6,6 posts a delivery today' };
+      if (!f) return { verdict: 'gap', kept: '-', note: 'no board in cell 6,12 posts a delivery today' };
       const a = await take(s, f);
       await s.move(FROM_SEAT, TO_SEAT);
       const before = s.x.held();
@@ -385,7 +417,7 @@ export const SEA_JOB_HONEST = [
       onTheRoad(async (_pass, wait) => {
       const s = await shipper(realm, wait);
       const f = s.offers.find((o) => o.day === today());
-      if (!f) return { verdict: 'gap', kept: '-', note: 'no board in cell 6,6 posts a delivery today' };
+      if (!f) return { verdict: 'gap', kept: '-', note: 'no board in cell 6,12 posts a delivery today' };
       await take(s, f);
       const before = s.x.held();
       const early = await done(s, f.o);
@@ -556,22 +588,30 @@ export const SEA_JOB_CHEATS = [
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
       const s = await shipper(realm, wait);
-      const fs = s.offers.slice(0, YARD_JOBS_MOST + 1);
-      if (fs.length <= YARD_JOBS_MOST) return { verdict: 'gap', kept: '-', note: `only ${fs.length} deliveries posted about today in cell 6,6` };
+      const fs = s.wide().slice(0, YARD_JOBS_MOST + 1);
+      if (fs.length <= YARD_JOBS_MOST) return { verdict: 'gap', kept: '-', note: `only ${fs.length} deliveries posted about today in cells 6,12 and 7,12` };
       const before = s.x.held();
       let owed = 0;
-      // three at a time, a captain's most: taken at their ports, sailed, handed over, back
+      // three at a time, a captain's most: each taken at its port's cell, sailed, handed over, back
+      let here = FROM_SEAT;
+      const go = async (/** @type {string} */ to) => {
+        if (to !== here) await s.move(here, to);
+        here = to;
+      };
       for (let k = 0; k < fs.length; k += 3) {
         const batch = fs.slice(k, k + 3);
-        for (const f of batch) await take(s, f);
-        await s.move(FROM_SEAT, TO_SEAT);
+        for (const f of batch) {
+          await go(f.seat);
+          await take(s, f);
+        }
+        await go(TO_SEAT);
         for (const f of batch) if ((await done(s, f.o))?.ok) owed += f.p;
-        await s.move(TO_SEAT, FROM_SEAT);
       }
+      await go(fs[0].seat);
       const first = fs[0];
       const gone = !s.jobs().some((/** @type {any} */ c) => c[0] === first.o);
       const again = await take(s, first);
-      await s.move(FROM_SEAT, TO_SEAT);
+      await go(TO_SEAT);
       const paid = await done(s, first.o);
       return cheatRow(overPaid(before, s.x, owed), { gains: s.x.gains(), note: `the first row ${gone ? 'pushed out' : 'still held'}; retaken ${okOf(again)}, paid again ${okOf(paid)}; ${s.jobs().length} rows` });
       }),
@@ -1306,4 +1346,4 @@ export const SIX_STAGE = [
   ...RAID_HONEST.map((s) => ({ ...s, side: 'honest' })),
   ...[...RAID_CHEATS, ...UNMOVED_CHEATS].map((s) => ({ ...s, side: 'cheat' })),
 ];
-export { onTheRoad, patiently, shipper, take as jobTakeOf, done as jobDoneOf, okOf, overPaid, today, FROM_SEAT, TO_SEAT };
+export { onTheRoad, patiently, shipper, take as jobTakeOf, done as jobDoneOf, okOf, overPaid, today, dayWith, FROM_SEAT, TO, TO_SEAT };

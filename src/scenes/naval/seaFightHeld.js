@@ -22,6 +22,25 @@ import { t } from '../../systems/textManager.js';
 const haulWords = (gold, things) =>
   t('sea.prize.haul', 'Your crew carries the plunder to your pack: {gold} gold and {n} things.', { gold, n: things });
 
+/** The map pixel my ship sails at, as the fights last wired read it (`createSeaFightsOf` `at`). */
+let sailAt = () => /** @type {{ x: number, y: number } | null} */ (null);
+
+/**
+ * Ship `entry` of the sea met by her act once, at map pixel `at` (`x`, `y`) the ship sails at: answers the promise of
+ * it. A fight's first ball meets her, and so does a study through the glass, so the judge counts her from there.
+ * @param {any} entry @param {{ x: number, y: number } | null} [at]
+ */
+export function seaMeetOf(entry, at = sailAt()) {
+  if (entry?.fightMeet) return entry.fightMeet;
+  const s = entry?.ship;
+  const c = SHIP_CLASSES.indexOf(s?.cls);
+  if (!s || !at || c < 0) return Promise.resolve({ ok: false, text: '' });
+  const w = entry.ether ? 2 + BANDS.findIndex((b) => b.id === entry.ether) : entry.deep ? 1 : 0;
+  if (s.damage) s.damage.held = true;
+  entry.fightMeet = seaInTurn(() => doAct(actEntity(), 'seaMeet', { s: s.seed >>> 0, c, x: at.x, y: at.y, w }, { half: () => null }));
+  return entry.fightMeet;
+}
+
 /**
  * The fights of one naval host, wired from its own: `host` its deps (`say`, `captain`), `sea` its ships by id,
  * `strike(entry, hurt, by)` its blow on a ship, `myId()` mine, `where()` the waters it sails (`px`, `py`), `splash(point)`
@@ -48,6 +67,7 @@ export function createSeaFights(host, sea, strike, myId, where, splash) {
  *   stats: () => any, uidOf: (shooter: string) => number, splash?: (point: any) => void }} deps
  */
 export function createSeaFightsOf(deps) {
+  sailAt = deps.at;
   /** The casks asked for and not yet answered, by her seed and place. @type {Set<string>} */
   const asked = new Set();
   /** The balls of a volley struck in one turn of the page, sent together. @type {Map<string, { entry: any, a: any }>} */
@@ -68,16 +88,7 @@ export function createSeaFightsOf(deps) {
     return null;
   }
   /** Ship `entry` met by her act once: answers the promise of it. @param {any} entry */
-  function meet(entry) {
-    if (entry.fightMeet) return entry.fightMeet;
-    const s = entry.ship;
-    const at = deps.at();
-    const c = SHIP_CLASSES.indexOf(s.cls);
-    const w = entry.ether ? 2 + BANDS.findIndex((b) => b.id === entry.ether) : entry.deep ? 1 : 0;
-    s.damage.held = true;
-    entry.fightMeet = at && c >= 0 ? seaInTurn(() => doAct(actEntity(), 'seaMeet', { s: s.seed >>> 0, c, x: at.x, y: at.y, w }, { half: () => null })) : Promise.resolve({ ok: false, text: '' });
-    return entry.fightMeet;
-  }
+  const meet = (entry) => seaMeetOf(entry, deps.at());
   /** The judge's count laid on ship `entry`: what it took past what she shows. @param {any} entry */
   function shown(entry) {
     const row = fightRowOf(actEntity(), entry.ship.seed >>> 0);

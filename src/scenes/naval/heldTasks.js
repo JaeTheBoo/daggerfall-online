@@ -2,11 +2,12 @@
 // The harbour office's bounties, hunts, salvage and surveys where the server holds the fleet (systems/naval/seaTasks.js).
 // A contract is taken by its act at the port that posted it before the ledger holds it, marked as the record's
 // (`task`), so no deed of the page's moves it alone. The fights the server counts move a bounty and a hunt; a ship
-// studied through the glass and a wreck's cask hauled are asked by their acts. The record's count is shown on the
-// ledger's contract, and the record's paid row ends it there with no coin of the page's.
+// studied through the glass is met by her act first, and she and a wreck's cask hauled are asked by their acts. The
+// record's count is shown on the ledger's contract, and its paid row ends it there with no coin of the page's.
 import { doAct, actEntity } from '../../systems/realmActs.js';
 import { yardHeld } from '../yardHeld.js';
 import { seaInTurn } from '../seaHeld.js';
+import { seaMeetOf } from './seaFightHeld.js';
 import { takeContract } from '../../systems/naval/harbourBoard.js';
 import { SHIP_CLASSES } from '../../systems/naval/navalShips.js';
 import { seaTaskOf, TASK_KINDS, TASK_STATE } from '../../systems/naval/seaTasks.js';
@@ -55,8 +56,9 @@ export function createHeldTasks(deps) {
   }
 
   /**
-   * What happened at sea, to the contracts the record holds: a ship studied in a survey's crown's waters is asked for
-   * the survey due soonest, a cask of a wreck for its salvage. A ship ended is the fights' own count.
+   * What happened at sea, to the contracts the record holds: a ship studied in a survey's crown's waters is met by her
+   * act where my ship sails (`ship` her entry), then asked for the survey due soonest; a cask of a wreck for its
+   * salvage. A ship ended is the fights' own count.
    * @param {any} ev
    */
   function event(ev) {
@@ -65,7 +67,9 @@ export function createHeldTasks(deps) {
       const c = mine.find((/** @type {any} */ x) => x.kind === 'survey' && x.crown === ev.crown && !(x.seen ?? []).includes(ev.seed >>> 0));
       if (!c) return;
       (c.seen ??= []).push(ev.seed >>> 0);
-      void ask('taskStudy', { o: c.id, s: ev.seed >>> 0 }).then((r) => said(c, r));
+      void seaMeetOf(ev.ship)
+        .then((m) => (m?.ok ? ask('taskStudy', { o: c.id, s: ev.seed >>> 0 }) : { ok: false, text: m?.text ?? '' }))
+        .then((r) => said(c, r));
     }
     if (ev?.type === 'haul') {
       const c = mine.find((/** @type {any} */ x) => x.kind === 'salvage' && x.id === ev.site);

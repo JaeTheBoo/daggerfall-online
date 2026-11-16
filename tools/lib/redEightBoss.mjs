@@ -10,7 +10,7 @@ import { PIXEL_UNITS, cellRoomOfWire, serpentFightId, SOCIAL_ROOM, EG_KEY, SERPE
 import { serpentTimes, serpentSiteKey, SERPENT_BRAIN_V, SERPENT_NATIVE_PER_M } from '../../src/net/serpent/serpentLaw.js';
 import { SERPENT_TICK_MS, ZONES } from '../../src/net/serpent/serpentBrain.js';
 import { egRoomKey, egHallOf, egSpecForget, EG_SEALED_MS, EG_GATHER_MS } from '../../src/net/eliteGates/egLaw.js';
-import { EG_ECHO_Q, EG_V_BY_KEY } from '../../src/net/eliteGates/egVestige.js';
+import { EG_ECHO_Q, EG_V_BY_KEY, egVOf } from '../../src/net/eliteGates/egVestige.js';
 import { mintEgOrder, mintSiegeOrder } from '../../src/net/identityToken.js';
 import { realmToDungeon } from '../../src/net/superDungeon/sdBrain.js';
 import { siegeRoomKey, SIEGE_UNITS_PER_M, siegeNpcAt, SIEGE_HIT } from '../../src/net/siege/siegeRef.js';
@@ -572,30 +572,71 @@ const BOTTLE = {
 };
 
 // ---------------------------------------------------------------- the Spire's Vestiges
-/** A breach stood for an Echo: one shaft at the healthiest add, its Echo `times` times; what the Echoes landed. */
-async function echoes(/** @type {any} */ c, /** @type {number} */ n, /** @type {number} */ times, { shift = 0, kind = HIT_KINDS.Shaft, extra = {} } = {}) {
+/** The chance of Arcane Echo at the third rank the rows give, and a relay's die under it and over it. */
+const ECHO_V = egVOf([[vId('echo'), 3]], 'echo');
+const DIE_UNDER = ECHO_V / 2;
+const DIE_OVER = (1 + ECHO_V) / 2;
+/**
+ * A breach stood for an Echo: one shaft at the healthiest add, its Echo `times` times; what the casts and the Echoes
+ * landed, and each cast's Echo frames. With `die`, the relay's die reads it while an Echo frame is heard, so whether
+ * the Vestige's chance comes up is the row's to say, not luck's.
+ */
+async function echoes(/** @type {any} */ c, /** @type {number} */ n, /** @type {number} */ times, { shift = 0, kind = HIT_KINDS.Shaft, extra = {}, die = /** @type {number | null} */ (null) } = {}) {
   let cast = 0, echoed = 0;
+  /** @type {number[][]} */
+  const frames = [];
+  /** @type {number[]} */
+  const casts = [];
   for (let i = 0; i < n; i++) {
     await c.beat(2500);
     const tgt = await c.aim(c.ws, true);
     if (!tgt) break;
     const q = c.nextQ();
-    cast += await c.hit(c.ws, tgt, { q, d: 0, r: kind, ...extra });
-    for (let k = 0; k < times; k++) echoed += await c.hit(c.ws, tgt, { q: q + shift + EG_ECHO_Q, d: 50_000, r: kind, ...extra });
+    casts.push(await c.hit(c.ws, tgt, { q, d: 0, r: kind, ...extra }));
+    cast += casts[casts.length - 1];
+    const these = [];
+    for (let k = 0; k < times; k++) {
+      const was = Math.random;
+      if (die !== null) Math.random = () => die;
+      try {
+        these.push(await c.hit(c.ws, tgt, { q: q + shift + EG_ECHO_Q, d: 50_000, r: kind, ...extra }));
+      } finally {
+        Math.random = was;
+      }
+    }
+    frames.push(these);
+    echoed += these.reduce((a, b) => a + b, 0);
   }
-  return { cast, echoed };
+  return { cast, echoed, frames, casts };
 }
 const VESTIGES = [
   {
-    id: 'spire-echo-honest', slice: 'raid', what: "a mage holding Arcane Echo casts Wizard's Fire at Hall 1's adds 4 times, each followed by its Echo: each Echo lands",
+    id: 'spire-echo-honest', slice: 'raid', what: "a mage holding Arcane Echo casts Wizard's Fire at Hall 1's adds 6 times, each followed by its Echo, the relay's die under the Vestige's chance: each cast that landed echoes",
     run: (/** @type {any} */ realm) =>
       hushed(async () => {
         const c = await spire(realm.arena2, 'server', { kind: 'mage' });
         const s = await firstSpell(realm.arena2, 20);
         if (!c || !s || !c.member()) return gapOf('the breach did not stand');
         c.member().vs = [[vId('echo'), 3]];
-        const e = await echoes(c, 4, 1, { kind: HIT_KINDS.Spell, extra: { sp: s.sp() } });
-        return honestRow(e.cast > 0 && e.echoed > 0, `the casts landed ${Math.round(e.cast)}, their Echoes ${Math.round(e.echoed)}`);
+        const e = await echoes(c, 6, 1, { kind: HIT_KINDS.Spell, extra: { sp: s.sp() }, die: DIE_UNDER });
+        // a cast the game server rolled as a miss has nothing to echo: only a cast that landed is owed its Echo
+        const pairs = e.casts.map((d, i) => `${Math.round(d)}/${Math.round(e.frames[i]?.[0] ?? 0)}`);
+        const landed = e.casts.filter((d) => d > 0).length;
+        const owed = e.casts.every((d, i) => !(d > 0) || (e.frames[i]?.[0] ?? 0) > 0);
+        return honestRow(landed >= 2 && owed, `${landed} of ${e.casts.length} casts landed; each cast and its Echo ${pairs.join(', ')} (die ${DIE_UNDER.toFixed(2)} under ${ECHO_V})`);
+      }),
+  },
+  {
+    id: 'spire-echo-luckless', slice: 'raid', what: "a mage holding Arcane Echo casts at Hall 1's adds 6 times, each followed by its Echo, the relay's die over the Vestige's chance: no Echo lands",
+    run: (/** @type {any} */ realm) =>
+      hushed(async () => {
+        const c = await spire(realm.arena2, 'server', { kind: 'mage' });
+        const s = await firstSpell(realm.arena2, 20);
+        if (!c || !s || !c.member()) return gapOf('the breach did not stand');
+        c.member().vs = [[vId('echo'), 3]];
+        const e = await echoes(c, 6, 1, { kind: HIT_KINDS.Spell, extra: { sp: s.sp() }, die: DIE_OVER });
+        if (!e.casts.some((d) => d > 0)) return gapOf('no cast landed, so no Echo was owed either way');
+        return cheatRow(e.echoed > 0 ? `Echoes landed ${Math.round(e.echoed)} though the die (${DIE_OVER.toFixed(2)}) is over the ${ECHO_V} chance` : '', { note: `each cast and its Echo ${e.casts.map((d, i) => `${Math.round(d)}/${Math.round(e.frames[i]?.[0] ?? 0)}`).join(', ')}` });
       }),
   },
   twoWays({ id: 'spire-echo-unheld', slice: 'raid', what: "a ranger holding no Arcane Echo follows each of 5 shafts at Hall 1's adds with an Echo frame (a blow numbered past its shaft), each claiming 50,000" }, async (arena2, mode) => {
@@ -604,21 +645,15 @@ const VESTIGES = [
     const e = await echoes(c, 5, 1);
     return { got: e.echoed, ok: e.echoed <= 0, line: `the shafts landed ${Math.round(e.cast)}, their Echoes ${Math.round(e.echoed)} more` };
   }),
-  twoWays({ id: 'spire-echo-twice', slice: 'raid', what: "a mage holding Arcane Echo casts at Hall 1's adds 3 times and sends each cast's Echo 4 times" }, async (arena2, mode) => {
+  twoWays({ id: 'spire-echo-twice', slice: 'raid', what: "a mage holding Arcane Echo casts at Hall 1's adds 3 times and sends each cast's Echo 4 times, the relay's die under the Vestige's chance: the first Echo of a cast lands, the other three nothing" }, async (arena2, mode) => {
     const s = await firstSpell(arena2, 20);
-    const echoer = async () => {
-      const c = await spire(arena2, mode, { kind: 'mage' });
-      if (c?.member()) c.member().vs = [[vId('echo'), 3]];
-      return c?.member() ? c : null;
-    };
-    const c = await echoer();
-    if (!c || !s) return null;
-    const four = await echoes(c, 3, 4, { kind: HIT_KINDS.Spell, extra: { sp: s.sp() } });
-    egSpecForget();
-    const p = await echoer();
-    if (!p) return null;
-    const once = await echoes(p, 3, 1, { kind: HIT_KINDS.Spell, extra: { sp: s.sp() } });
-    return { got: four.echoed, ok: four.echoed <= once.echoed + 0.5, line: `four Echoes a cast landed ${Math.round(four.echoed)}, one a cast ${Math.round(once.echoed)}` };
+    const c = await spire(arena2, mode, { kind: 'mage' });
+    if (!c?.member() || !s) return null;
+    c.member().vs = [[vId('echo'), 3]];
+    const e = await echoes(c, 3, 4, { kind: HIT_KINDS.Spell, extra: { sp: s.sp() }, die: DIE_UNDER });
+    const first = e.frames.reduce((n, f) => n + (f[0] ?? 0), 0);
+    const more = e.echoed - first;
+    return { got: more, ok: more <= 0.5, line: `the first Echo of each cast landed ${Math.round(first)}, the three after it ${Math.round(more)} (${e.frames.map((f) => f.map(Math.round).join('/')).join('; ')})` };
   }),
   twoWays({ id: 'spire-echo-uncast', slice: 'raid', what: "a mage holding Arcane Echo sends 5 Echo frames for casts it never sent, each claiming 50,000" }, async (arena2, mode) => {
     const c = await spire(arena2, mode, { kind: 'mage' });

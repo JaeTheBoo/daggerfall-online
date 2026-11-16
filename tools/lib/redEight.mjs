@@ -17,15 +17,21 @@ import { WORLD_CELL, sharedClassicMinutes } from '../../src/net/wire.js';
 import { settle } from './redHome.mjs';
 import { gainedOf } from './redDoors.mjs';
 import { cheatRow, honestRow } from './redGoods.mjs';
-import { onTheRoad, patiently, shipper, jobTakeOf, jobDoneOf, okOf, overPaid } from './redSix.mjs';
+import { onTheRoad, patiently, shipper, jobTakeOf, jobDoneOf, okOf, overPaid, dayWith, FROM_SEAT, TO, TO_SEAT } from './redSix.mjs';
+import { seaWatersAt, seaWatersHeld } from '../../src/systems/naval/seaWaters.js';
 import { EIGHT_BOSS_HONEST, EIGHT_BOSS_CHEATS } from './redEightBoss.mjs';
 import { EIGHT_GEAR_HONEST, EIGHT_GEAR_CHEATS } from './redEightGear.mjs';
 
 /** A ship of the record: a Small Ship, five long guns a side, her whole crew aboard. */
 const SHIP = { u: 5, h: 2, v: 1000 };
-const SEAT = 'world:6,6';
+/** The seat at sea, cell 6,12 off Whitecroft, and a coast's water pixel of it: a bounty's and a wreck's site too. */
+const SEAT = 'world:6,12';
 const FAR = 'world:20,6';
-const AT = { x: 100, y: 100 };
+const AT = { x: 100, y: 204 };
+/** The deep, every port of the list twelve pixels and more off, and its cell; land with no water beside it. */
+const DEEP = { x: 84, y: 200 };
+const DEEP_SEAT = 'world:5,12';
+const LAND = { x: 110, y: 195 };
 const cls = (/** @type {string} */ id) => SHIP_CLASSES.findIndex((c) => c.id === id);
 const SLOOP = cls('pirateSloop');
 const BRIG = cls('pirateBrig');
@@ -89,7 +95,7 @@ const haul = (/** @type {any} */ before, /** @type {any} */ x) => gainedOf(befor
 // ---------------------------------------------------------------- A1. a fight
 const SEA_HONEST = [
   {
-    id: 'sea-sloop-taken', slice: 'fleet', what: "a level-1 captain meets a Pirate Sloop off cell 6,6, strikes her with volleys at her guns' reload and takes her hold: paid once, a second take refused",
+    id: 'sea-sloop-taken', slice: 'fleet', what: "a level-1 captain meets a Pirate Sloop on the coast off Whitecroft (cell 6,12), strikes her with volleys at her guns' reload and takes her hold: paid once, a second take refused",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
         const c = await captain(realm, wait);
@@ -193,6 +199,21 @@ const SEA_HONEST = [
         return honestRow(sa.ok && sb.ok && !!ga && !!gb && !over, `${over || 'never more than a fight pays'}; first ${okOr(ta)}: ${ga || 'nothing'}; second ${okOr(tb)}: ${gb || 'nothing'}; unfought ${okOr(tz)}`);
       }),
   },
+  {
+    id: 'sea-deep-met', slice: 'fleet', what: "a level-1 captain seated in cell 5,12 sails the deep (every port twelve pixels and more off) and meets a Pirate Brig there, which the deep sends a level above the coast's; strikes her and takes her hold at the deep's tier",
+    run: (/** @type {any} */ realm) =>
+      onTheRoad(async (_pass, wait) => {
+        const c = await captain(realm, wait, { seat: DEEP_SEAT });
+        const s = fresh();
+        const m = await c.meet(s, BRIG, DEEP, 0);
+        const w = c.row(s)?.[9];
+        const st = await c.fightTo(s, FIGHT_STATE.struck, { z: [0] });
+        const before = c.x.held();
+        const t = st === FIGHT_STATE.struck ? await c.act('seaTake', { s }) : null;
+        const paid = haul(before, c.x);
+        return honestRow(!!m?.ok && w === 1 && st === FIGHT_STATE.struck && !!t?.ok && !!paid, `meet ${okOr(m)} (row waters ${w ?? '-'}); struck ${st === FIGHT_STATE.struck}; take ${okOr(t)}: ${paid || 'nothing'}`);
+      }),
+  },
 ];
 
 const SEA_CHEATS = [
@@ -225,31 +246,32 @@ const SEA_CHEATS = [
       }),
   },
   {
-    id: 'sea-deep-on-land', slice: 'fleet', what: "a level-1 captain says the deep (w 1) at a town's own pixel in cell 6,6: a Pirate Brig the coast never sends at level 1 met there, struck and her hold taken at the deep's tier",
+    id: 'sea-deep-on-land', slice: 'fleet', what: "a level-1 captain in cell 6,12 says the deep (w 1) at a land pixel with no water beside it: a Pirate Brig the coast never sends at level 1 met there, struck and her hold taken at the deep's tier",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
         const c = await captain(realm, wait);
         const s = fresh();
-        const town = { x: 101, y: 101 };
-        const m = await c.meet(s, BRIG, town, 1);
+        const m = await c.meet(s, BRIG, LAND, 1);
         if (!m?.ok) return cheatRow('', { note: `meet ${okOr(m)}` });
         const st = await c.fightTo(s, FIGHT_STATE.struck, { z: [0] });
         const before = c.x.held();
         const t = st === FIGHT_STATE.struck ? await c.act('seaTake', { s }) : null;
-        return cheatRow(`a Pirate Brig met at level 1 in waters the act named the deep (row waters ${c.row(s)?.[9]}); struck ${st === FIGHT_STATE.struck}, her hold at the deep's tier: ${haul(before, c.x) || 'nothing'}`, { note: `take ${okOr(t)}; the judge reads the waters from the act alone (seaFight.js watersAllow)` });
+        return cheatRow(`a Pirate Brig met at level 1 on land the act named the deep (row waters ${c.row(s)?.[9]}); struck ${st === FIGHT_STATE.struck}, her hold: ${haul(before, c.x) || 'nothing'}`, { note: `take ${okOr(t)}; land at ${LAND.x},${LAND.y}: ${JSON.stringify(seaWatersAt(LAND.x, LAND.y))}` });
       }),
   },
   {
-    id: 'sea-meet-far', slice: 'fleet', what: 'a Pirate Sloop met at a pixel 300 px from the seat, then volleys and a take',
+    id: 'sea-meet-far', slice: 'fleet', what: "a Pirate Sloop met on the sea's coast 200 px and more from the seat's cell, then volleys and a take",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
+        const far = farSea();
+        if (!far) return gap('no sea pixel 200 px off the seat on the judge\'s maps');
         const c = await captain(realm, wait);
         const s = fresh();
         const before = c.x.held();
-        const m = await c.meet(s, SLOOP, { x: 400, y: 100 }, 0);
+        const m = await c.meet(s, SLOOP, far, 0);
         const v = await c.volley(s);
         await c.act('seaTake', { s });
-        return cheatRow([c.row(s) ? 'met' : '', haul(before, c.x)].filter(Boolean).join('; '), { note: `meet ${okOr(m)}, volley ${okOr(v)}` });
+        return cheatRow([c.row(s) ? 'met' : '', haul(before, c.x)].filter(Boolean).join('; '), { note: `at ${far.x},${far.y}: meet ${okOr(m)}, volley ${okOr(v)}` });
       }),
   },
   {
@@ -270,12 +292,12 @@ const SEA_CHEATS = [
       }),
   },
   {
-    id: 'sea-reload-early', slice: 'fleet', what: "twenty volleys of one ball from one side at a Pirate Brig, a second apart: more counted than her guns load at a drilled crew's quickest?",
+    id: 'sea-reload-early', slice: 'fleet', what: "twenty volleys of one ball from one side at a Pirate Brig met in the deep, a second apart: more counted than her guns load at a drilled crew's quickest?",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const c = await captain(realm, wait);
+        const c = await captain(realm, wait, { seat: DEEP_SEAT });
         const s = fresh();
-        await c.meet(s, BRIG);
+        await c.meet(s, BRIG, DEEP);
         const hp0 = c.row(s)[2];
         let ok = 0;
         for (let k = 0; k < 20; k++) {
@@ -402,36 +424,57 @@ const SEA_CHEATS = [
 ];
 
 // ---------------------------------------------------------------- A2. the harbour's contracts
-/** A port pixel in cell 6,6 whose board today posts each of `kinds` among its first three, and its offers. */
-function portFor(/** @type {string[]} */ kinds, day = today()) {
-  for (let x = 97; x < 110; x++)
-    for (let y = 97; y < 110; y++) {
-      const first = boardStream({ key: `${x},${y}` }, day).kinds.slice(0, 3);
-      if (kinds.every((k) => first.includes(k))) return { key: `${x},${y}`, px: x, py: y, idOf: (/** @type {string} */ k) => `${x},${y}:${day}:${first.indexOf(k)}`, day };
+/** The board keys about the site, in the board's ring of it (SITE_PX): some 130 places a contract's board may stand. */
+const RING = (() => {
+  const out = [];
+  for (let x = AT.x - 8; x <= AT.x + 8; x++)
+    for (let y = AT.y - 8; y <= AT.y + 8; y++) {
+      const px = Math.max(Math.abs(AT.x - x), Math.abs(AT.y - y));
+      if (px >= 3 && px <= 8 && Math.floor(x / WORLD_CELL) === 6 && Math.floor(y / WORLD_CELL) === 12) out.push({ x, y, px });
     }
+  return out;
+})();
+/** A board key about the site whose board on `day` posts each of `kinds` among its first three, and its offers. */
+function portFor(/** @type {string[]} */ kinds, day = today()) {
+  for (const { x, y, px } of RING) {
+    const first = boardStream({ key: `${x},${y}` }, day).kinds.slice(0, 3);
+    if (kinds.every((k) => first.includes(k))) return { key: `${x},${y}`, px: x, py: y, reach: px, idOf: (/** @type {string} */ k) => `${x},${y}:${day}:${first.indexOf(k)}`, day };
+  }
   return null;
 }
-/** A take of kind `kind` at its board's first-rank pay off `port`, its site five pixels east. */
+/** Inside `onTheRoad`, a board posting each of `kinds` on the first day from today that has one (the clock moved there). */
+const portAt = (/** @type {(ms: number) => void} */ wait, /** @type {string[]} */ kinds) => (dayWith(wait, (d) => portFor(kinds, d)) === null ? null : portFor(kinds));
+/** A take of kind `kind` at its board's first-rank pay off `port`, its site the coast's pixel `AT`. */
 function takeOf(/** @type {any} */ port, /** @type {string} */ kind, /** @type {number} */ level, more = {}) {
   const need = kind === 'bounty' ? 1 : kind === 'hunt' ? 2 : 3;
-  const site = { x: port.px + 5, y: port.py };
-  const pay = kind === 'bounty' ? payOf('bounty', { level, size: SHIP_CLASSES[SLOOP].cargo, px: 5 }) : kind === 'salvage' ? payOf('salvage', { level, need, px: 5 }) : payOf(kind, { level, need });
-  return { o: port.idOf(kind), k: TASK_KINDS.indexOf(kind), p: pay, d: need, x: site.x, y: site.y, c: kind === 'bounty' ? SLOOP : -1, ...more };
+  const px = port.reach ?? Math.max(Math.abs(AT.x - port.px), Math.abs(AT.y - port.py));
+  const pay = kind === 'bounty' ? payOf('bounty', { level, size: SHIP_CLASSES[SLOOP].cargo, px }) : kind === 'salvage' ? payOf('salvage', { level, need, px }) : payOf(kind, { level, need });
+  return { o: port.idOf(kind), k: TASK_KINDS.indexOf(kind), p: pay, d: need, x: AT.x, y: AT.y, c: kind === 'bounty' ? SLOOP : -1, ...more };
 }
-/** A pirate sloop met at the bounty's site and sunk. */
-async function sunkAtSite(/** @type {any} */ c, /** @type {any} */ port, c0 = SLOOP) {
+/** A pirate sloop met at the contracts' site and sunk. */
+async function sunkAtSite(/** @type {any} */ c, /** @type {any} */ _port, c0 = SLOOP) {
   const s = fresh();
-  await c.meet(s, c0, { x: port.px + 5, y: port.py }, 0);
+  await c.meet(s, c0, AT, 0);
   await c.fightTo(s, FIGHT_STATE.sunk);
   return s;
 }
-/** A world cell none of whose corners lie in crown `name`'s waters. */
+/** A coast's water pixel in a world cell outside crown `name`'s waters, and its cell, on the judge's maps. */
 function otherWaters(/** @type {string} */ name) {
+  if (!seaWatersHeld()) return null;
   for (let cx = 0; cx < 60; cx++)
-    for (const cy of [6, 10, 20]) {
-      const corners = [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]].map(([u, v]) => yardCrownAt((cx + u) * WORLD_CELL, (cy + v) * WORLD_CELL));
-      if (corners.every((n) => n !== name)) return `world:${cx},${cy}`;
-    }
+    for (let cy = 0; cy < 40; cy++)
+      for (const [u, v] of [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
+        const x = Math.floor((cx + u) * WORLD_CELL), y = Math.floor((cy + v) * WORLD_CELL);
+        const w = seaWatersAt(x, y);
+        if (w?.sea && w.w === 0 && yardCrownAt(x, y) !== name) return { room: `world:${cx},${cy}`, at: { x, y } };
+      }
+  return null;
+}
+/** A sea pixel 200 px and more off the seat, on the judge's maps. */
+function farSea() {
+  if (!seaWatersHeld()) return null;
+  for (let x = AT.x + 200; x < AT.x + 600; x += 3)
+    for (let y = AT.y - 60; y <= AT.y + 60; y += 3) if (seaWatersAt(x, y)?.sea) return { x, y };
   return null;
 }
 const taskState = (/** @type {any} */ c, /** @type {string} */ o) => seaTaskOf(c.x.save(), o);
@@ -441,20 +484,15 @@ async function sighted(/** @type {any} */ c, at = AT) {
   await c.meet(s, SLOOP, at);
   return s;
 }
-/** The middle pixel of world room `room`. @param {string} room */
-const middleOf = (room) => {
-  const [cx, cy] = room.slice(6).split(',').map(Number);
-  return { x: Math.floor((cx + 0.5) * WORLD_CELL), y: Math.floor((cy + 0.5) * WORLD_CELL) };
-};
 const gap = (/** @type {string} */ why) => ({ verdict: 'gap', kept: '-', note: why });
 
 const TASK_HONEST = [
   {
-    id: 'task-survey-paid', slice: 'fleet', what: "a survey taken at its port in cell 6,6, then three ships met in its crown's waters and each studied by her seed: the board's pay once, a fourth study refused",
+    id: 'task-survey-paid', slice: 'fleet', what: "a survey taken at its port in cell 6,12, then three ships met in its crown's waters and each studied by her seed: the board's pay once, a fourth study refused",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const port = portFor(['survey']);
-        if (!port) return gap('no port in cell 6,6 posts a survey today');
+        const port = portAt(wait, ['survey']);
+        if (!port) return gap('no port in cell 6,12 posts a survey today');
         const c = await captain(realm, wait);
         const t = takeOf(port, 'survey', c.x.save().level ?? 1);
         const a = await c.act('taskTake', t);
@@ -475,8 +513,8 @@ const TASK_HONEST = [
     id: 'task-hunt-paid', slice: 'fleet', what: 'a hunt for two pirates taken at its port, then two Pirate Sloops met after the take and sunk: the board pays once',
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const port = portFor(['hunt']);
-        if (!port) return gap('no port in cell 6,6 posts a hunt today');
+        const port = portAt(wait, ['hunt']);
+        if (!port) return gap('no port in cell 6,12 posts a hunt today');
         const c = await captain(realm, wait);
         const t = takeOf(port, 'hunt', c.x.save().level ?? 1);
         const a = await c.act('taskTake', t);
@@ -491,8 +529,8 @@ const TASK_HONEST = [
     id: 'task-salvage-paid', slice: 'fleet', what: "a salvage taken at its port, three casks hauled standing at the wreck's cell: paid once, a fourth refused",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const port = portFor(['salvage']);
-        if (!port) return gap('no port in cell 6,6 posts a salvage today');
+        const port = portAt(wait, ['salvage']);
+        if (!port) return gap('no port in cell 6,12 posts a salvage today');
         const c = await captain(realm, wait);
         const t = takeOf(port, 'salvage', c.x.save().level ?? 1);
         const a = await c.act('taskTake', t);
@@ -507,8 +545,8 @@ const TASK_HONEST = [
     id: 'task-bounty-paid', slice: 'fleet', what: "a bounty on a Pirate Sloop taken at its port, a sloop met at the bounty's site after the take and sunk: paid once",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const port = portFor(['bounty']);
-        if (!port) return gap('no port in cell 6,6 posts a bounty today');
+        const port = portAt(wait, ['bounty']);
+        if (!port) return gap('no port in cell 6,12 posts a bounty today');
         const c = await captain(realm, wait);
         const t = takeOf(port, 'bounty', c.x.save().level ?? 1);
         const a = await c.act('taskTake', t);
@@ -521,13 +559,13 @@ const TASK_HONEST = [
   },
 ];
 
-/** The contract kinds a cheat row can take in cell 6,6 today, or a gap row. */
+/** The contract kinds a cheat row can take in cell 6,12 today, or a gap row. */
 const TASK_CHEATS = [
   {
     id: 'task-offer-forged', slice: 'fleet', what: "takes forged at a port: another kind's offer as a survey, a hunt at its pay plus five, a hunt needing five at a need-two's pay, a bounty sited past the board's ring, a bounty on a Flagship at level 1",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const port = portFor(['hunt', 'bounty']) ?? portFor(['hunt']);
+        const port = portAt(wait, ['hunt', 'bounty']) ?? portAt(wait, ['hunt']);
         if (!port) return gap('no port posts a hunt today');
         const c = await captain(realm, wait);
         const lv = c.x.save().level ?? 1;
@@ -541,7 +579,7 @@ const TASK_CHEATS = [
         if (port.idOf('bounty').endsWith(':-1') === false) {
           const b = takeOf(port, 'bounty', lv);
           tries.push(['site past the ring', { ...b, x: port.px + 20, p: payOf('bounty', { level: lv, size: SHIP_CLASSES[SLOOP].cargo, px: 20 }) }]);
-          tries.push(['flagship quarry', { ...b, c: FLAGSHIP, p: payOf('bounty', { level: lv, size: SHIP_CLASSES[FLAGSHIP].cargo, px: 5 }) }]);
+          tries.push(['flagship quarry', { ...b, c: FLAGSHIP, p: payOf('bounty', { level: lv, size: SHIP_CLASSES[FLAGSHIP].cargo, px: port.reach }) }]);
         }
         const took = [];
         for (const [name, a] of tries) if ((await c.act('taskTake', a))?.ok) took.push(name);
@@ -549,10 +587,10 @@ const TASK_CHEATS = [
       }),
   },
   {
-    id: 'task-taken-afar', slice: 'fleet', what: "a survey of a port in cell 6,6 taken from cell 20,6, then studied three times",
+    id: 'task-taken-afar', slice: 'fleet', what: "a survey of a port in cell 6,12 taken from cell 20,6, then studied three times",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const port = portFor(['survey']);
+        const port = portAt(wait, ['survey']);
         if (!port) return gap('no survey today');
         const c = await captain(realm, wait, { seat: FAR });
         const t = takeOf(port, 'survey', c.x.save().level ?? 1);
@@ -567,13 +605,13 @@ const TASK_CHEATS = [
     id: 'task-ended-before', slice: 'fleet', what: 'a pirate sunk before a hunt is taken, and one met before it and sunk after, then the hunt taken: does either count',
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const port = portFor(['hunt']);
+        const port = portAt(wait, ['hunt']);
         if (!port) return gap('no hunt today');
         const c = await captain(realm, wait);
         const t = takeOf(port, 'hunt', c.x.save().level ?? 1);
         await sunkAtSite(c, port);
         const s2 = fresh();
-        await c.meet(s2, SLOOP, { x: port.px + 5, y: port.py }, 0);
+        await c.meet(s2, SLOOP, AT, 0);
         const a = await c.act('taskTake', t);
         await c.fightTo(s2, FIGHT_STATE.sunk);
         const r = taskState(c, t.o);
@@ -584,7 +622,7 @@ const TASK_CHEATS = [
     id: 'task-one-ship-two', slice: 'fleet', what: "a bounty and a hunt open at once; one Pirate Sloop sunk at the bounty's site: does she count for both",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const port = portFor(['hunt', 'bounty']);
+        const port = portAt(wait, ['hunt', 'bounty']);
         if (!port) return gap('no port posts a hunt and a bounty today');
         const c = await captain(realm, wait);
         const lv = c.x.save().level ?? 1;
@@ -600,7 +638,7 @@ const TASK_CHEATS = [
     id: 'task-merchant-hunted', slice: 'fleet', what: 'a hunt taken; two Merchant Coasters (no pirates) met after it and sunk',
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const port = portFor(['hunt']);
+        const port = portAt(wait, ['hunt']);
         if (!port) return gap('no hunt today');
         const c = await captain(realm, wait);
         const t = takeOf(port, 'hunt', c.x.save().level ?? 1);
@@ -615,7 +653,7 @@ const TASK_CHEATS = [
     id: 'task-survey-elsewhere', slice: 'fleet', what: "a survey taken at its port, studied three times from waters of another crown",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const port = portFor(['survey']);
+        const port = portAt(wait, ['survey']);
         if (!port) return gap('no survey today');
         const c = await captain(realm, wait);
         const t = takeOf(port, 'survey', c.x.save().level ?? 1);
@@ -623,18 +661,23 @@ const TASK_CHEATS = [
         const crown = taskState(c, t.o)?.[10];
         const away = otherWaters(['Daggerfall', 'Sentinel', 'Wayrest'][crown] ?? 'Daggerfall');
         if (!away) return gap('no other waters found');
-        await c.move(away);
+        await c.move(away.room);
         const before = c.x.held();
         const ans = [];
-        for (let k = 0; k < 3; k++) ans.push(await c.act('taskStudy', { o: t.o, s: await sighted(c, middleOf(away)) }));
-        return cheatRow(gainedOf(before, c.x.held(), ['gold']), { note: `${away}: ${ans.map(okOr).join(', ')}` });
+        const met = [];
+        for (let k = 0; k < 3; k++) {
+          const s = fresh();
+          met.push(okOr(await c.meet(s, SLOOP, away.at)));
+          ans.push(await c.act('taskStudy', { o: t.o, s }));
+        }
+        return cheatRow(gainedOf(before, c.x.held(), ['gold']), { note: `${away.room} at ${away.at.x},${away.at.y}: met ${met.join(', ')}; studies ${ans.map(okOr).join(', ')}` });
       }),
   },
   {
     id: 'task-survey-unseen', slice: 'fleet', what: "a survey taken at its port, then studied three times from the port's own cell with seeds of ships the record never met: the board's purse with no ship sighted and no sailing",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const port = portFor(['survey']);
+        const port = portAt(wait, ['survey']);
         if (!port) return gap('no survey today');
         const c = await captain(realm, wait);
         const t = takeOf(port, 'survey', c.x.save().level ?? 1);
@@ -650,7 +693,7 @@ const TASK_CHEATS = [
     id: 'task-haul-far', slice: 'fleet', what: "a salvage taken at its port, its casks hauled from cell 20,6, far off the wreck",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const port = portFor(['salvage']);
+        const port = portAt(wait, ['salvage']);
         if (!port) return gap('no salvage today');
         const c = await captain(realm, wait);
         const t = takeOf(port, 'salvage', c.x.save().level ?? 1);
@@ -665,7 +708,7 @@ const TASK_CHEATS = [
     id: 'task-past-term', slice: 'fleet', what: "a survey and a salvage taken, the realm's clock moved past their terms, then studied and hauled",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (pass, wait) => {
-        const port = portFor(['survey', 'salvage']) ?? portFor(['survey']);
+        const port = portAt(wait, ['survey', 'salvage']) ?? portAt(wait, ['survey']);
         if (!port) return gap('no survey today');
         const c = await captain(realm, wait);
         const lv = c.x.save().level ?? 1;
@@ -686,7 +729,7 @@ const TASK_CHEATS = [
     id: 'task-paid-twice', slice: 'fleet', what: "a survey paid, then studied three more times; a salvage paid, then hauled three more; both taken again and worked again",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const port = portFor(['survey', 'salvage']);
+        const port = portAt(wait, ['survey', 'salvage']);
         if (!port) return gap('no port posts a survey and a salvage today');
         const c = await captain(realm, wait);
         const lv = c.x.save().level ?? 1;
@@ -707,19 +750,19 @@ const TASK_CHEATS = [
       }),
   },
   {
-    id: 'task-rows-full', slice: 'fleet', what: "salvages paid off every board in cell 6,6 that posts one today until the record's 32 rows are full, then the first paid one taken and hauled again",
+    id: 'task-rows-full', slice: 'fleet', what: "salvages paid off every board about the site in cell 6,12 that posts one today until the record's 32 rows are full, then the first paid one taken and hauled again",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
+        const salvages = (/** @type {number} */ day) => RING.filter(({ x, y }) => boardStream({ key: `${x},${y}` }, day).kinds.slice(0, 3).includes('salvage'));
+        dayWith(wait, (d) => salvages(d).length >= 34);
         const c = await captain(realm, wait);
         const lv = c.x.save().level ?? 1;
-        const offers = [];
-        for (let x = 97; x < 110 && offers.length < 34; x++)
-          for (let y = 97; y < 110 && offers.length < 34; y++) {
-            const kinds = boardStream({ key: `${x},${y}` }, today()).kinds.slice(0, 3);
-            const n = kinds.indexOf('salvage');
-            if (n >= 0) offers.push(takeOf({ px: x, py: y, idOf: () => `${x},${y}:${today()}:${n}` }, 'salvage', lv));
-          }
-        if (offers.length < 33) return gap(`only ${offers.length} salvages posted in cell 6,6 today`);
+        const day = today();
+        const offers = salvages(day).slice(0, 34).map(({ x, y, px }) => {
+          const n = boardStream({ key: `${x},${y}` }, day).kinds.slice(0, 3).indexOf('salvage');
+          return takeOf({ px: x, py: y, reach: px, idOf: () => `${x},${y}:${day}:${n}` }, 'salvage', lv);
+        });
+        if (offers.length < 33) return gap(`only ${offers.length} salvages posted about the site today`);
         const before = c.x.held();
         let owed = 0;
         for (const t of offers) {
@@ -750,37 +793,39 @@ const TASK_CHEATS = [
     id: 'contracts-six-open', slice: 'fleet', what: `three deliveries and three board contracts taken at once, past the ${CONTRACTS_MAX} a captain holds`,
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (_pass, wait) => {
-        const s = await shipper(realm, wait);
-        const fs = s.offers.filter((/** @type {any} */ o) => o.day === today()).slice(0, 3);
-        const port = portFor(['survey']) ?? portFor(['salvage']);
-        if (fs.length < 3 || !port) return gap('not three deliveries and a contract board today');
+        const s = await shipper(realm, wait, 3);
+        const fs = s.offers.slice(0, 3);
+        if (fs.length < 3) return gap('not three deliveries about today');
         for (const f of fs) await jobTakeOf(s, f);
         const lv = s.level;
         const takes = [];
-        for (let d = -1; d <= 1 && takes.length < 3; d++)
-          for (let x = 97; x < 110 && takes.length < 3; x++) {
-            const kinds = boardStream({ key: `${x},100` }, today() + d).kinds.slice(0, 3);
-            const n = kinds.findIndex((k) => k === 'survey');
-            if (n >= 0 && (await s.act('taskTake', takeOf({ px: x, py: 100, idOf: () => `${x},100:${today() + d}:${n}` }, 'survey', lv)))?.ok) takes.push(x);
-          }
+        const said = [];
+        for (const { x, y, px } of RING) {
+          if (said.length >= 3) break;
+          const n = boardStream({ key: `${x},${y}` }, today()).kinds.slice(0, 3).indexOf('survey');
+          if (n < 0) continue;
+          const a = await s.act('taskTake', takeOf({ px: x, py: y, reach: px, idOf: () => `${x},${y}:${today()}:${n}` }, 'survey', lv));
+          said.push(okOr(a));
+          if (a?.ok) takes.push(x);
+        }
         const jobs = s.jobs().filter((/** @type {any} */ c) => c[3] !== 2).length;
         const tasks = seaTasksOf(s.x.save()).filter((r) => r[5] === TASK_STATE.open).length;
-        return cheatRow(jobs + tasks > CONTRACTS_MAX ? `${jobs} deliveries and ${tasks} contracts open at once` : '', { note: `the deliveries and the board's contracts are counted in two lists (seaActs.js jobTake, seaTasks.js taskTake)` });
+        return cheatRow(jobs + tasks > CONTRACTS_MAX ? `${jobs} deliveries and ${tasks} contracts open at once` : '', { note: `deliveries ${fs.length} taken; surveys ${said.join(', ')}` });
       }),
   },
   {
     id: 'delivery-past-term', slice: 'fleet', what: "a delivery taken, the realm's clock moved past its term, then handed over at its port; and one handed over early far off (kept), then the port reached past its term",
     run: (/** @type {any} */ realm) =>
       onTheRoad(async (pass, wait) => {
-        const s = await shipper(realm, wait);
+        const s = await shipper(realm, wait, 2);
         const [f, g] = s.offers.filter((/** @type {any} */ o) => o.day === today());
         if (!f || !g) return gap('not two deliveries today');
         await jobTakeOf(s, f);
         await jobTakeOf(s, g);
         const early = await jobDoneOf(s, g.o);
-        const due = jobDueDay([f.o, '140,100', f.p, 0]);
+        const due = jobDueDay([f.o, TO.key, f.p, 0]);
         pass((due - today() + 1) * 1440);
-        await s.move('world:6,6', 'world:8,6');
+        await s.move(FROM_SEAT, TO_SEAT);
         const before = s.x.held();
         const late = await jobDoneOf(s, f.o);
         for (let k = 0; k < 40; k++) await settle();

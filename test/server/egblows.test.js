@@ -7,14 +7,16 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { readBossAsk, readBossBody } from '../../src/net/bossBlowLaw.js';
 import { createBossBlows, bossBodyOf, EG_OBJECT_MOBILE } from '../../game-server/src/bossBlows.js';
-import { egBlowBody } from '../../server/src/egBlows.js';
+import { egBlowBody, egEchoed } from '../../server/src/egBlows.js';
+import { spellKey } from '../../src/net/gsWire.js';
+import { SPELL } from '../../tools/lib/playKinds.mjs';
 import { bossTraitsOf } from '../../src/systems/bossTraits.js';
 import { egBossLook, egBossName, EG_BOSS_KEYS } from '../../src/net/eliteGates/egLords.js';
 import { egKindLook } from '../../src/net/eliteGates/egLegion.js';
 import { EG_ROLE } from '../../src/net/eliteGates/egBodies.js';
 import { SOCIAL_ROOM, EG_KEY, validEgIn, validEgOut } from '../../src/net/wire.js';
 import { egRoomKey, egHallOf, egSpecForget, EG_SEALED_MS, EG_GATHER_MS } from '../../src/net/eliteGates/egLaw.js';
-import { EG_ECHO_Q } from '../../src/net/eliteGates/egVestige.js';
+import { EG_ECHO_Q, EG_V_BY_KEY } from '../../src/net/eliteGates/egVestige.js';
 import { mintEgOrder } from '../../src/net/identityToken.js';
 import { realmToDungeon } from '../../src/net/superDungeon/sdBrain.js';
 import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
@@ -62,7 +64,7 @@ test('a breach\'s bodies as the game server names them, on the stand-ins their p
 });
 
 /** A breach opened by its one member and walked into Hall 1's trial. */
-async function breach(mode, { ci = CI(2), judge = true } = {}) {
+async function breach(mode, { ci = CI(2), judge = true, kind = 'ranger' } = {}) {
   let clock = T0;
   Date.now = () => clock;
   const W = fakeRooms({ now: () => clock, vars: mode ? { BOSS_BLOWS: mode } : {} });
@@ -72,7 +74,7 @@ async function breach(mode, { ci = CI(2), judge = true } = {}) {
   const order = await mintEgOrder({ o: 'egopen', s: 'acct-mac', eb: EB, ez: 'z'.repeat(20) }, (await hub.signer()).privateKey, { subtle, nowS: Math.floor(clock / 1000) });
   await hub.raw(mac, JSON.stringify({ t: 'eg', k: 'open', z: order, site: SITE }));
   const eg = /** @type {any} */ (W.room(egRoomKey(EB)));
-  const save = await characterSave(ARENA2, { name: 'ranger', kind: 'ranger', level: 20 });
+  const save = await characterSave(ARENA2, { name: kind, kind, level: 20, spells: [SPELL.wizardsFire] });
   const boss = createBossBlows({ arena2: ARENA2, rolls: seeded(7) });
   const asked = [], rolls = [];
   Object.assign(eg.env, {
@@ -99,8 +101,9 @@ async function breach(mode, { ci = CI(2), judge = true } = {}) {
   assert.equal(held()?.sg, 'trial', 'the hall woke');
   const welcome = ws.sent.find((w) => w.t === 'eg' && w.k === 'st');
   let q = 1, echoed = 0;
-  /** `n` blows `o` on the adds, each from `off` metres before one: what landed on them (an Echo's own in `echoed`). */
-  const strike = async (n, o, { off = 1.5, echo = false } = {}) => {
+  /** `n` blows `o` on the adds, each from `off` metres before one, each followed by `echo` Echoes (true for one): what
+   *  landed on them (the Echoes' own in `echoed`). */
+  const strike = async (n, o, { off = 1.5, echo = 0 } = {}) => {
     let landed = 0;
     for (let i = 0; i < n; i++) {
       await beat(1500);
@@ -114,16 +117,19 @@ async function breach(mode, { ci = CI(2), judge = true } = {}) {
       const at = q++;
       await eg.raw(ws, JSON.stringify({ t: 'eg', k: 'hit', i: tgt.i, q: at, r: HIT_KINDS.Shaft, ...o }));
       const mid = tgt.hp;
-      if (echo) await eg.raw(ws, JSON.stringify({ t: 'eg', k: 'hit', i: tgt.i, q: at + EG_ECHO_Q, r: HIT_KINDS.Shaft, ...o }));
+      for (let k = 0; k < Number(echo); k++) await eg.raw(ws, JSON.stringify({ t: 'eg', k: 'hit', i: tgt.i, q: at + EG_ECHO_Q, r: HIT_KINDS.Shaft, ...o }));
       echoed += mid - Math.max(0, tgt.hp);
       landed += was - Math.max(0, tgt.hp);
     }
     return landed;
   };
-  return { eg, ws, asked, rolls, strike, welcome, echoed: () => echoed };
+  /** The member's own record in the breach, and its book as the game server folded it. */
+  const member = () => held()?.mem?.[ws.att.sub];
+  const book = () => boss.sheets.get(ci)?.sheet?.spells ?? [];
+  return { eg, ws, asked, rolls, strike, welcome, echoed: () => echoed, member, book };
 }
 
-test('a member\'s shafts on Hall 1\'s adds under BOSS_BLOWS=server land what her record rolls, where under `page` the claim filled the purse; a miss is rolled; a shaft from beyond the hall\'s reach is never asked; an Echo is its blow\'s roll again, asked once; a socket with no character, an unnamed spell, or no game server lands nothing; under `log` the page\'s number lands and the roll is asked beside it (mutants: the roll asked; judged first; the answer landed; the echo asked twice; the word unwired)', { skip: NO_DATA }, async (t) => {
+test('a member\'s shafts on Hall 1\'s adds under BOSS_BLOWS=server land what her record rolls, where under `page` the claim filled the purse; a miss is rolled; a shaft from beyond the hall\'s reach is never asked; an Echo is never asked; a socket with no character, an unnamed spell, or no game server lands nothing; under `log` the page\'s number lands and the roll is asked beside it (mutants: the roll asked; judged first; the answer landed; the echo asked twice; the word unwired)', { skip: NO_DATA }, async (t) => {
   const realNow = Date.now;
   const keep = { info: console.info, warn: console.warn, log: console.log };
   console.info = console.warn = console.log = () => {};
@@ -143,8 +149,8 @@ test('a member\'s shafts on Hall 1\'s adds under BOSS_BLOWS=server land what her
     await server.strike(1, { d: 0 });
     assert.equal(server.asked.length, n0 + 1, 'an honest miss is the game server\'s to roll');
     await server.strike(1, { d: 50_000 }, { echo: true });
-    assert.equal(server.asked.length, n0 + 2, 'an Echo is never asked again');
-    assert.ok(server.echoed() > 0, `an Echo lands its cast's kept roll (${server.rolls.at(-1)}, ${server.echoed()})`);
+    assert.equal(server.asked.length, n0 + 2, 'an Echo is never asked');
+    assert.equal(server.echoed(), 0, 'a shaft\'s Echo, from one who holds no Arcane Echo: nothing');
     await server.strike(1, { d: 500, r: HIT_KINDS.Spell });
     assert.equal(server.asked.length, n0 + 2, 'an unnamed spell: never asked');
     assert.deepEqual([await server.strike(1, { d: 50_000 }, { off: 60 }), server.asked.length], [0, n0 + 2], 'from beyond reach: never asked');
@@ -166,4 +172,53 @@ test('a member\'s shafts on Hall 1\'s adds under BOSS_BLOWS=server land what her
     Date.now = realNow;
     Object.assign(console, keep);
   }
+});
+
+test('an Arcane Echo under BOSS_BLOWS=server: its holder\'s damage spell echoes once a cast when this server\'s die falls under its chance, whatever the page sends; one who holds none, a shaft, or a die over the chance lands nothing (mutants: held; a spell; the die; once a cast; kept)', { skip: NO_DATA }, async () => {
+  const realNow = Date.now, realDie = Math.random;
+  const keep = { info: console.info, warn: console.warn, log: console.log };
+  console.info = console.warn = console.log = () => {};
+  const ECHO = EG_V_BY_KEY.echo;
+  try {
+    /** A `kind` who holds Arcane Echo at `rank` (none at 0) strikes the adds `n` times, each blow's Echo sent `times`. */
+    const casts = async (rank, die, n, times, r = HIT_KINDS.Spell, kind = 'mage') => {
+      egSpecForget();
+      const c = await breach('server', { kind });
+      c.member().vs = rank ? [[ECHO.id, rank]] : [];
+      await c.strike(1, { d: 0 });
+      const sp = r === HIT_KINDS.Spell ? { sp: [0, spellKey(c.book()[0])] } : {};
+      Math.random = () => die;
+      const landed = await c.strike(n, { d: 50_000, r, ...sp }, { echo: times });
+      Math.random = realDie;
+      return { landed, echoed: c.echoed(), asked: c.asked.length };
+    };
+    const honest = await casts(3, ECHO.v[2] - 0.01, 2, 1);
+    assert.ok(honest.landed > 0 && honest.echoed > 0, `under its chance, each cast's Echo lands (${honest.echoed})`);
+    assert.equal(honest.asked, 3, 'an Echo is never asked');
+    const four = await casts(3, ECHO.v[2] - 0.01, 2, 4);
+    assert.ok(Math.abs(four.echoed - honest.echoed) <= 1, `sent four times, it lands once (${four.echoed} against ${honest.echoed})`);
+    assert.equal((await casts(3, ECHO.v[2], 2, 1)).echoed, 0, 'at its chance or over it: none');
+    assert.equal((await casts(0, 0, 2, 1)).echoed, 0, 'one who holds no Arcane Echo: none');
+    const shafts = await casts(3, 0, 2, 1, HIT_KINDS.Shaft, 'ranger');
+    assert.ok(shafts.landed > 0 && shafts.echoed === 0, `a ranger's shafts land (${shafts.landed}), and a shaft is no spell: no Echo`);
+  } finally {
+    Math.random = realDie;
+    egSpecForget();
+    Date.now = realNow;
+    Object.assign(console, keep);
+  }
+});
+
+test('the Echo\'s die: a holder\'s cast echoes at its Arcane Echo\'s chance, rolled once a cast for every body it met; one who holds none never (mutants: the chance; once a cast)', () => {
+  const ECHO = EG_V_BY_KEY.echo;
+  const B = { mem: { a: { vs: [[ECHO.id, 2]] }, b: { vs: [] } } };
+  const room = {};
+  let echoes = 0, n = 0;
+  for (let q = 0; q < 1000; q++) echoes += egEchoed(room, B, 'a', q, () => q / 1000) ? 1 : 0;
+  assert.equal(echoes, Math.round(ECHO.v[1] * 1000), 'its chance, on the die');
+  const fresh = {};
+  assert.equal(egEchoed(fresh, B, 'a', 5, () => 0.01), true);
+  assert.equal(egEchoed(fresh, B, 'a', 5, () => { n++; return 0.99; }), true, 'a cast rolled once: the same answer for its next body');
+  assert.equal(n, 0, 'and not rolled again');
+  assert.equal(egEchoed(room, B, 'b', 1, () => 0), false, 'holds none');
 });
