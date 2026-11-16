@@ -660,8 +660,8 @@
   {
     "name": "PARTY-9-beside-is-no-event",
     "file": "src/net/realm/ownedFields.js",
-    "old": "...SEAT_EVENT_KINDS, 'wear', 'raised', 'beside']);",
-    "new": "...SEAT_EVENT_KINDS, 'wear', 'raised']);",
+    "old": "...SEAT_EVENT_KINDS, 'wear', 'raised', 'beside', 'spent']);",
+    "new": "...SEAT_EVENT_KINDS, 'wear', 'raised', 'spent']);",
     "tests": [
       "test/server/gameserver_killrenown.test.js",
       "test/tooling/playtour_spoils.test.js"

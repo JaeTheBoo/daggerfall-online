@@ -396,8 +396,8 @@
   {
     "name": "DEATHTOLL-raise-no-event",
     "file": "src/net/realm/ownedFields.js",
-    "old": "...SEAT_EVENT_KINDS, 'wear', 'raised', 'beside']);",
-    "new": "...SEAT_EVENT_KINDS, 'wear', 'beside']);",
+    "old": "...SEAT_EVENT_KINDS, 'wear', 'raised', 'beside', 'spent']);",
+    "new": "...SEAT_EVENT_KINDS, 'wear', 'beside', 'spent']);",
     "tests": [
       "test/server/deathtoll.test.js"
     ]

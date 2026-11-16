@@ -236,7 +236,7 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
   await new Promise((resolve) => http.listen(port, host, resolve));
   // the bridge to the big bosses' rooms (bossBlows.js): their blows rolled on the records, their hurts on the carries
   const bossVit = (/** @type {string} */ s, /** @type {string} */ ci, /** @type {any} */ count = null) => (characters.held.has(ci) ? null : (holder.bossVit?.(s, ci, count) ?? null));
-  const boss = createBossBlows({ arena2: setup.arena2 ?? null, log, vitals: { read: (s, ci) => bossVit(s, ci), write: (s, ci, c) => bossVit(s, ci, c) } });
+  const boss = createBossBlows({ arena2: setup.arena2 ?? null, log, onEvent, vitals: { read: (s, ci) => bossVit(s, ci), write: (s, ci, c) => bossVit(s, ci, c) } });
   return {
     port: /** @type {import('node:net').AddressInfo} */ (http.address()).port,
     /** The rooms, when they live on this thread; null when room workers hold them. */

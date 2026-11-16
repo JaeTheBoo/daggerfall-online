@@ -2594,8 +2594,10 @@ nothing.
 
 A cast from a piece spends its wear: the record's condition, less 10 a use, as a seat's `_use` counts it. A
 shaft spends one of the rounds the record holds for its bow, real or conjured. A new record folded starts both counts
-again from what it holds. The game server tells no home of a round or wear spent: they reach the home through the
-page's save.
+again from what it holds. Each fall of a piece's wear goes to the character's home as it is spent, through the home
+feed (`spent`: the piece's id, the record's wear and the wear left), and the home holds the page's next save to it
+(Server-Character.md, Wear a big boss spent). A piece with no id tells nothing. A round spent is not told: it reaches
+the home through the page's save and the shaft the page tells as loosed.
 
 A magicka potion drunk where the game server rolls the blows asks the page's save soon
 (`src/scenes/gate/bossBlowTerms.js` bossSaves). A newer record that holds fewer magicka bottles than the last fold

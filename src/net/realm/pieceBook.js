@@ -466,6 +466,25 @@ export function wearVerdict(book, was, [uid, c], n, { log = false } = {}) {
 }
 
 /**
+ * A piece's wear a big boss's cast spent (`spent`, ownedFields.js): `was` the piece as the home holds it, `c` the wear
+ * the server counted from, `w` the wear left. It is told wear laid on the home's copy alone (wearLaid), so an honest
+ * page saves the same wear and one that kept the piece whole is set back; told twice, it is the same word. A piece held
+ * more worn already, or mended past `c` since the server read it, keeps the home's wear. Answers the book after.
+ * @param {PieceBook | null} book @param {any} was @param {{ u: string, c: number, w: number }} ev
+ */
+export function wearSpent(book, was, { u, c, w }) {
+  const b = pieceBookOf(book) ?? {};
+  if (!record(was)) return pieceBookOf(b);
+  const told = (b.wr ?? []).find(([id]) => id === u);
+  const have = told ? told[1] : wearOk(was.currentCondition) ? was.currentCondition : null;
+  if (have == null || have > c || w >= have) return pieceBookOf(b);
+  // as told before the page's first save: the server cannot know which save the cast came after, so it is never laid
+  // over a page's save, only held against one
+  b.wr = [...(b.wr ?? []).filter(([id]) => id !== u), /** @type {[string, number, number]} */ ([u, w, 0])].slice(-WORN_MAX);
+  return pieceBookOf(b);
+}
+
+/**
  * The wear a book holds told laid on the pieces of `save`, in place: every word, or with `since` only those told
  * after the page took its save numbered `since`. Answers how many pieces moved.
  * @param {any} save @param {PieceBook | null} book @param {number} [since]

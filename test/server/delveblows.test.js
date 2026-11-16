@@ -11,7 +11,7 @@ import { validDelveIn, validDelveOut, DELVE_HIT_MAX, DELVE_PIECES_MAX } from '..
 import { createBossBlows, bossBodyOf, DELVE_STAND_IN } from '../../game-server/src/bossBlows.js';
 import { STAND_LOOK } from '../../src/scenes/delve/delveBodies.js';
 import { delvePieceBody } from '../../server/src/delveBlows.js';
-import { DELVE_KIND_NAMES, DP, HOLD_GATHER_MS, springSpots, delvePlanHash } from '../../src/net/delve/delveLaw.js';
+import { DELVE_KIND_NAMES, DP, HOLD_GATHER_MS, springSpots, delvePlanHash, springCount, SPRING_MAX } from '../../src/net/delve/delveLaw.js';
 import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
 import { Room } from '../../server/src/index.js';
 import { fakeRooms } from '../fakeRoom.mjs';
@@ -25,6 +25,12 @@ const CI = (n) => `r${n.toString(16).padStart(20, '0')}`;
 const seeded = (seed) => () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296);
 const DV_KEY = 'dungeon:m7';
 const WS = { i: 3, kind: 'wellsprings', x: 10, y: 0, z: 150, r: 4, vault: [13.4, 0, 150] };
+/** A ledger seed whose Wellsprings stand SPRING_MAX sources. */
+const FULL_SEED = (() => {
+  let s = 1;
+  while (springCount(s, WS.i) !== SPRING_MAX) s++;
+  return s;
+})();
 const PLAN = { t: 'dv', k: 'pl', h: delvePlanHash([{ ...WS, tier: 'regular' }]), e: 0, s: [[WS.i, DELVE_KIND_NAMES.indexOf(WS.kind) + 1, WS.x, WS.y, WS.z, WS.r, ...WS.vault]] };
 
 test('a Delve\'s piece as the game server names it and rolls on: the page\'s crystal stand-in, a source and a seal by their kind, each piece its own number; the `x` frame carries a miss and the terms; the site\'s word says `bb` (mutants: the stand-in; the body; the wire)', () => {
@@ -68,11 +74,20 @@ async function wellsprings(mode, { ci = CI(1), judge = true, level = 10 } = {}) 
   const A = r.connect();
   await r.hello(A, 'id-A', null, { name: 'A', kind: 'linked', tokenSub: 'acct-A', charLevel: level, ...(ci ? { ci, rc: 1 } : {}) });
   await stand([WS.x, 0, WS.z]);
-  await say(PLAN);
-  await say(word({ o: 1 }));
-  clock += HOLD_GATHER_MS;
-  await say(word({ o: 1 }));
+  // the relay draws a ledger's seed at random, and the sources' count (two to four) off it: woken on a seed that
+  // stands them all, so every run strikes the same sources
+  const draw = crypto.getRandomValues;
+  crypto.getRandomValues = (/** @type {any} */ a) => a.fill(FULL_SEED);
+  try {
+    await say(PLAN);
+    await say(word({ o: 1 }));
+    clock += HOLD_GATHER_MS;
+    await say(word({ o: 1 }));
+  } finally {
+    crypto.getRandomValues = draw;
+  }
   assert.equal(seen()?.p, DP.spring, 'the Wellsprings woke');
+  assert.equal(seen().h.length, SPRING_MAX, 'all its sources');
   const spots = springSpots({ ...WS, tier: 'regular' }, seen().h.length);
   /** One blow on source `j` from beside it (or `at`), claiming `d`: what it took. */
   const strike = async (j, d, { at = null, r: kind = HIT_KINDS.Melee, gap = 3000, extra = {} } = {}) => {
