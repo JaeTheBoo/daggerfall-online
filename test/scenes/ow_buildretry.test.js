@@ -39,11 +39,11 @@ test('BUILD-RETRY, the texture: A READ THAT FAILED IS NO ANSWER - an archive who
     if (fails-- > 0) throw new Error(`${name}: the read failed (a dropped fetch)`);
     return tex;
   } });
-  await assert.rejects(pipe.getTexture(302), /the read failed/, 'the failed read is said to its asker');
-  const t = await pipe.getTexture(302);
+  await assert.rejects(pipe.getTexture(504), /the read failed/, 'the failed read is said to its asker');
+  const t = await pipe.getTexture(504);
   assert.equal(t.recordCount, 4, 'the next ask reads again, and stands');
   assert.equal(reads, 2);
-  assert.equal(await pipe.getTexture(302), t, 'one file from then on');
+  assert.equal(await pipe.getTexture(504), t, 'one file from then on');
   assert.equal(reads, 2, 'and never read again');
 });
 

@@ -17,7 +17,7 @@ import { isEmissive, FIRE_WALLS_ARCHIVE, FIRE_WALL_COLOR, FIRE_WALL_SCALE } from
 import { dfMeshToModel } from '../world/meshReader.js'; import { patchSeams } from '../world/arch3dSeams.js';   // DUNGEON-SEAMS (one line: the cites below stand)
 import { fetchBytes, texName } from './shared.js';
 import { decodedTexture, hasPlayerReplacement, hasTextureReplacement, preloadTextureArchive, isVendorArchive, vendorTextureStandIn, setTextureDeriveContext, textureTierEpoch, textureTiersSettled, vendorCutout } from '../systems/textureReplacement.js';   // M-TEX: user-supplied textures override the classic ones; AUDIT VE R1: the tiers' epoch
-import { classicRecordRgba } from '../formats/derivedTexture.js';   // WD2: a mod sprite rebuilt from the player's own record
+import { classicRecordRgba, hasClassicRecords } from '../formats/derivedTexture.js';   // WD2: a mod sprite rebuilt from the player's own record
 import { setDfLookPalette } from '../world/dfLook.js';   // DF-LOOK: the port's own painted pictures in this palette's colours
 import { customModelBuilt, customAliasFor, aliasSubMeshes, customModelNeeds } from '../world/customModels.js';   // DS1: models no ARCH3D carries; WD3: a classic model with its pictures swapped
 import { registerChestModels } from '../world/chestModel.js';   // CHEST3D: the owner's chest over ARCH3D's three, on the model door
@@ -163,7 +163,7 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
   setTextureDeriveContext({
     classicRgba: async (archive, record, frame = 0) => {
       const t = await getTexture(archive);
-      if (!t || t.vendor) return null;
+      if (!hasClassicRecords(t, archive)) return null;   // a classic archive the game paints is read as the player's own was
       const bm = t.getDFBitmap(record, frame);
       return bm?.width ? classicRecordRgba(bm, palette) : null;
     },

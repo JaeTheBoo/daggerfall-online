@@ -77,6 +77,9 @@ export const WALL_FAMILIES = Object.freeze({
 
 /** The four climates' city specials: a painted timber frame round plaster panels, its colour the record's own. */
 const SPECIAL_FRAMES = ['woodRed', 'woodPainted', 'clothBlue'];
+/** The city specials' sets, and those of them a winter set snows over (80 is 79's winter, 83 is 82's). */
+const SPECIAL_SETS = [79, 80, 82, 83];
+export const SPECIAL_SUMMER = Object.freeze([79, 82]);
 
 /** The window's opening on a 64 x 128 wall, by kind: [x0, y0, x1, y1]. */
 const OPENING = {
@@ -153,7 +156,7 @@ function paintWindow(surf, mats, win, width, height, seed) {
   const frameMat = mats[win.frame] ?? mats.iron,
     lead = mats[win.lead] ?? mats.iron;
   if (win.kind === 'hole') {
-    windowAt(surf, x0, y0, x1, y1, { kind: 'arch', frame: frameMat, frameTone: 0.5, glass: mats.black, glassTone: 0.02, frameW: 3, seed });
+    windowAt(surf, x0, y0, x1, y1, { kind: 'arch', frame: frameMat, frameTone: 0.5, glass: mats.glassDark, glassTone: 0.02, frameW: 3, seed });
     return;
   }
   if (win.kind === 'slit') {
@@ -235,7 +238,7 @@ export function winterOver(surf, mats, seed) {
  * `{ surf, mats, finish }` for the pack to finish, or null for an archive with no family.
  */
 export function paintWall(ctx) {
-  const family = WALL_FAMILIES[ctx.archive] ?? (ctx.archive >= 79 && ctx.archive <= 83 ? { special: true } : null);
+  const family = WALL_FAMILIES[ctx.archive] ?? (SPECIAL_SETS.includes(ctx.archive) ? { special: true } : null);
   if (!family) return null;
   const { width, height, record, seed } = ctx;
   if (family.special) return paintSpecial(ctx);
@@ -277,25 +280,28 @@ export function paintWall(ctx) {
     for (const x of [10, 26, 42, 58])
       ellipse(x, 5, 3, 3, (px, py, relU, relV) => surf.put(px, py, { mat: mats[family.pegs], tone: 0.55 - (relU + relV) * 0.15, bump: 1.5 }));
   if ((record === 2 || record === 0) && family.cracked) cracks(surf, { count: 3, seed });
-  if (record === 3 && family.window && tall) paintWindow(surf, mats, family.window, width, height, seed);
+  const glazed = record === 3 && !!family.window && tall;
+  if (glazed) paintWindow(surf, mats, family.window, width, height, seed);
   if (family.moss) moss(surf, { mat: mats.moss, below: 0, joints: 0.35, amount: family.moss, seed });
   if (family.vines) overgrow(surf, mats, family.vines, seed);
   grime(surf, { k: 0.05, blot: 0.3, seed });
-  return { surf, mats, finish: { strength: 0.75 } };
+  return { surf, mats, finish: { strength: 0.75 }, window: glazed };
 }
 
 /** A city's special walls: a painted timber frame (red, green or blue) round plaster panels, a window in some. */
 function paintSpecial(ctx) {
   const { width, height, record, seed } = ctx;
-  const mats = materials(['plaster', 'sandstone', 'glassDark', 'iron', 'black', 'brickTan', ...SPECIAL_FRAMES]);
+  const mats = materials(['plaster', 'sandstone', 'glassDark', 'iron', 'black', 'brickTan', 'snow', 'ice', ...SPECIAL_FRAMES]);
   const surf = new Surface(width, height);
   trowel(surf, { mat: mats.sandstone, seed, cells: 9, cloud: 1.05, texel: 0.12, count: 6, wid: 2.2 });
   const paint = mats[SPECIAL_FRAMES[record % SPECIAL_FRAMES.length]];
   const rails = height >= 96 ? [2, 45, 89, 126] : [2, height / 2, height - 2];
   timberFrame(surf, { mat: paint, base: 0.5, posts: [0, width / 2], rails, braces: record % 2 ? [[4, 50, width - 6, height - 2, -0.4]] : [], w: 7 });
-  if (record % 2 === 0 && height >= 96) paintWindow(surf, mats, { kind: 'lattice', frame: 'iron', lead: 'iron' }, width, height, seed);
-  return { surf, mats, finish: { strength: 0.75 } };
+  const glazed = record % 2 === 0 && height >= 96;
+  if (glazed) paintWindow(surf, mats, { kind: 'lattice', frame: 'iron', lead: 'iron' }, width, height, seed);
+  return { surf, mats, finish: { strength: 0.75 }, window: glazed };
 }
 
-/** A record's seed: its archive and record, so every client paints the same wall. */
-export const wallSeed = (archive, record, frame = 0) => archive * 131 + record * 17 + frame * 7 + 1;
+/** A record's seed: its archive and record, so every client paints the same wall. An animated record's frames share
+ *  it, so only the part that moves reads its frame. */
+export const wallSeed = (archive, record) => archive * 131 + record * 17 + 1;

@@ -17,6 +17,7 @@
 //     at: [x, y],                         where the record's top-left lands (default 0, 0)
 //     edits: [[x, y, 'rrggbbaa'], ...] }  the author's pixels, top-down, laid over it
 // A pixel the record does not cover and no edit names is clear.
+import { LAST_CLASSIC_TEXTURE_ARCHIVE } from './textureFile.js';
 
 const hex = (s, i) => Number.parseInt(s.slice(i, i + 2), 16);
 
@@ -67,6 +68,9 @@ export function composeDerivedPicture(spec, src) {
 /** A classic record as a top-down RGBA picture: its palette's colours, index 0 clear (the billboard cutout, TextureReader's alphaIndex 0). */
 export function classicRecordRgba(bitmap, palette) {
   const { width, height } = bitmap;
+  // a stand-in's record (textureReplacement.js vendorTextureStandIn) has no indices: its picture is the RGBA beside them,
+  // or none while it is not painted yet
+  if (!bitmap.data) return bitmap.rgba ? { width, height, data: bitmap.rgba } : null;
   const data = new Uint8Array(width * height * 4);
   for (let i = 0; i < width * height; i++) {
     const idx = bitmap.data[i];
@@ -77,13 +81,16 @@ export function classicRecordRgba(bitmap, palette) {
   }
   return { width, height, data };
 }
+/** Whether a texture source (`getTexture(archive)`'s) holds classic records: the player's own file, or a classic
+ *  archive the game paints itself and stands in under Daggerfall's number - never a mod's own archive past it. */
+export const hasClassicRecords = (file, archive) => !!file && !(file.vendor && archive > LAST_CLASSIC_TEXTURE_ARCHIVE);
 /** A classic record of the player's own as such a picture, read through a texture source (`getTexture(archive)`, a
  *  pipeline's or an interior builder's) and its palette - null where the player's data has none: no archive, a mod's own
  *  (`vendor`), no such record, an empty one. The one read for every painter of a classic record (SHIP-LIVERY's paint
  *  shop, CABIN-LOOK's stain - AUDIT 2026-10-17: two copies, the paint shop's without the record's guard). */
 export async function classicPictureOf(getTexture, palette, archive, record) {
   const t = await getTexture(archive);
-  if (!t || t.vendor || !(record < t.recordCount)) return null;
+  if (!hasClassicRecords(t, archive) || !(record < t.recordCount)) return null;
   const bm = t.getDFBitmap(record, 0);
   return bm?.width ? classicRecordRgba(bm, palette) : null;
 }

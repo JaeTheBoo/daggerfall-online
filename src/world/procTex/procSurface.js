@@ -132,6 +132,7 @@ export function light(surf, { strength = 1, dir = [-0.5, -0.62, 0.6], cast = 0, 
 
 /** A box blur of a grid layer over `r` sub-texels each way (separable, wrapping on a tiling surface). */
 function boxBlur(surf, src, span2) {
+  if (wholeTile(surf)) return boxBlurTile(surf, src, span2);
   const pass = (from, horizontal) => {
     const out = new Float32Array(from.length);
     for (let gridY = 0; gridY < surf.gh; gridY++)
@@ -149,6 +150,36 @@ function boxBlur(surf, src, span2) {
     return out;
   };
   return pass(pass(src, true), false);
+}
+
+/** Whether a surface wraps and every place on it is opaque: then a blur reads every neighbour, and can run fast. */
+const wholeTile = (surf) => surf.tile && surf.alpha.every((value) => value !== 0);
+
+/** boxBlur over a whole tile: a running sum along each row, then each column, the window wrapping as the tile does. */
+function boxBlurTile(surf, src, span2) {
+  const wide = surf.gw,
+    tall = surf.gh;
+  const n = 2 * span2 + 1;
+  const rows = new Float32Array(src.length),
+    out = new Float32Array(src.length);
+  for (let gridY = 0; gridY < tall; gridY++) {
+    const row = gridY * wide;
+    let sum = 0;
+    for (let k = -span2; k <= span2; k++) sum += src[row + wrap(k, wide)];
+    for (let gridX = 0; gridX < wide; gridX++) {
+      rows[row + gridX] = sum / n;
+      sum += src[row + wrap(gridX + span2 + 1, wide)] - src[row + wrap(gridX - span2, wide)];
+    }
+  }
+  for (let gridX = 0; gridX < wide; gridX++) {
+    let sum = 0;
+    for (let k = -span2; k <= span2; k++) sum += rows[wrap(k, tall) * wide + gridX];
+    for (let gridY = 0; gridY < tall; gridY++) {
+      out[gridY * wide + gridX] = sum / n;
+      sum += rows[wrap(gridY + span2 + 1, tall) * wide + gridX] - rows[wrap(gridY - span2, tall) * wide + gridX];
+    }
+  }
+  return out;
 }
 
 /** Darken places in hollows: a place lower than the mean height within `r` texels, by `amount` per texel of depth. */
@@ -194,6 +225,10 @@ export function soften(surf, layer, radius = 0.8) {
   const span2 = Math.ceil(rad * 2.5);
   const k = [];
   for (let i = -span2; i <= span2; i++) k.push(Math.exp(-(i * i) / (2 * rad * rad)));
+  if (wholeTile(surf)) {
+    src.set(softenTile(surf, src, k, span2));
+    return;
+  }
   const pass = (from, horizontal) => {
     const out = new Float32Array(from.length);
     for (let gridY = 0; gridY < surf.gh; gridY++)
@@ -216,6 +251,32 @@ export function soften(surf, layer, radius = 0.8) {
     return out;
   };
   src.set(pass(pass(src, true), false));
+}
+
+/** soften over a whole tile: every neighbour is read, so each pass takes the kernel `k` over wrapped indices. */
+function softenTile(surf, src, k, span2) {
+  const wide = surf.gw,
+    tall = surf.gh;
+  const total = k.reduce((a, b) => a + b, 0);
+  const across = Int32Array.from({ length: wide + 2 * span2 }, (_, i) => wrap(i - span2, wide));
+  const down = Int32Array.from({ length: tall + 2 * span2 }, (_, i) => wrap(i - span2, tall));
+  const rows = new Float32Array(src.length),
+    out = new Float32Array(src.length);
+  for (let gridY = 0; gridY < tall; gridY++) {
+    const row = gridY * wide;
+    for (let gridX = 0; gridX < wide; gridX++) {
+      let sum = 0;
+      for (let tap = 0; tap < k.length; tap++) sum += src[row + across[gridX + tap]] * k[tap];
+      rows[row + gridX] = sum / total;
+    }
+  }
+  for (let gridX = 0; gridX < wide; gridX++)
+    for (let gridY = 0; gridY < tall; gridY++) {
+      let sum = 0;
+      for (let tap = 0; tap < k.length; tap++) sum += rows[down[gridY + tap] * wide + gridX] * k[tap];
+      out[gridY * wide + gridX] = sum / total;
+    }
+  return out;
 }
 
 /** The normal distribution's quantile (Acklam's rational approximation). */
@@ -383,8 +444,11 @@ export function render(surf, ramps, { contrast = 0.55, palette = null, seed = 1,
       // an accent run takes the texel at its share, its shade nearest in light
       const acc = palette.accents?.[major];
       if (acc?.length) {
-        // accents come in small patches, as a classic painter's second run does, not texel by texel
-        const patch = valueNoise(seed + 5, x / 3, y / 3, Math.max(1, Math.round(surf.w / 3)), Math.max(1, Math.round(surf.h / 3)));
+        // accents come in small patches, as a classic painter's second run does, not texel by texel; about three texels
+        // a patch, a whole number of them across each side so the picture still tiles
+        const across = Math.max(1, Math.round(surf.w / 3)),
+          down = Math.max(1, Math.round(surf.h / 3));
+        const patch = valueNoise(seed + 5, (x * across) / surf.w, (y * down) / surf.h, across, down);
         let roll = clamp01((patch - 0.5) * 1.6 + 0.5) * 0.75 + hash01(seed + 3, x, y) * 0.25;
         for (const a of acc) {
           if (roll < a.share) {

@@ -217,13 +217,13 @@ export function paintRoom(ctx) {
   if (sight === 'emblem') reliefFace(surf, 18, 24, 46, 60, { mat: mats.gold, kind: 'demon', base: 0.5 });
   if (record === 2) paintRoomWindow(surf, mats, family.window, width, seed);
   grime(surf, { k: 0.04, blot: 0.2, seed });
-  return { surf, mats, finish: { strength: 0.7 } };
+  return { surf, mats, finish: { strength: 0.7 }, window: record === 2 };
 }
 
 /** A room's window, its glass the night's blue. */
 function paintRoomWindow(surf, mats, kind, width, seed) {
   if (kind === 'hole') {
-    windowAt(surf, 22, 44, 42, 66, { kind: 'arch', frame: mats.black, frameTone: 0.3, glass: mats.black, glassTone: 0.02, frameW: 2, seed });
+    windowAt(surf, 22, 44, 42, 66, { kind: 'arch', frame: mats.black, frameTone: 0.3, glass: mats.glassDark, glassTone: 0.02, frameW: 2, seed });
     return;
   }
   const box = kind === 'tall' ? [20, 16, 44, 104] : kind === 'gothic' ? [18, 18, 46, 76] : kind === 'arch' ? [8, 30, 56, 66] : [12, 28, 52, 66];

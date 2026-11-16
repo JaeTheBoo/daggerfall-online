@@ -2,7 +2,7 @@
 // THE PACK: every picture Daggerfall Online paints for itself - each record of each archive the forged world wears (the
 // Prop Forge, the Building Forge and the Room Kit name it, or a climate or season swaps one of theirs for it) and the
 // ground's twelve sets - painted by the recipes, never read from the game. `paintPackPicture` paints one; `installPack`
-// puts them all on the texture door, painted when an archive is first asked for (packWorker.js, off the main thread).
+// puts them all on the texture door, painted when an archive is first asked for (procPackWorker.js, off the main thread).
 import { PROP_TABLE } from '../props/propTable.js';
 import { BUILDING_TABLE } from '../buildings/buildingTable.js';
 import { KIT_TABLE } from '../kit/kitTable.js';
@@ -11,8 +11,8 @@ import { catalogRecords } from './procCatalog.js';
 import { paintScale, currentPaintScale } from './procSurface.js';
 import { finish } from './procFinish.js';
 import { paintTerrain, TERRAIN_ARCHIVES } from './recipes/procGround.js';
-import { paintWall, winterOver, wallSeed, WALL_FAMILIES } from './recipes/procWalls.js';
-import { paintRoom, paintPainting, ROOM_FAMILIES } from './recipes/procRooms.js';
+import { paintWall, winterOver, wallSeed, WALL_FAMILIES, SPECIAL_SUMMER } from './recipes/procWalls.js';
+import { paintRoom, paintPainting } from './recipes/procRooms.js';
 import { paintThing } from './recipes/procThings.js';
 
 /** The paint scale the pack paints at: sub-texels a texel side, averaged down as a reduced painting is. */
@@ -80,7 +80,8 @@ export function packArchives() {
 export function summerOf(archive) {
   if (archive >= 500 || archive % 100 === 2 || archive % 100 === 3 || archive % 100 === 4) return null;
   const below = getClimateTextureInfo(archive - 1);
-  return below.supportsWinter && (WALL_FAMILIES[archive - 1] || isRoofSet(archive - 1)) ? archive - 1 : null;
+  const summer = archive - 1;
+  return below.supportsWinter && (WALL_FAMILIES[summer] || SPECIAL_SUMMER.includes(summer) || isRoofSet(summer)) ? summer : null;
 }
 const isRoofSet = (archive) => archive < 500 && archive % 100 === 69;
 
@@ -93,7 +94,8 @@ function recipeFor(ctx) {
 
 /**
  * THE PICTURE for `archive`'s `record` (frame `frame`): `{ width, height, data, glass }` - RGBA top row first, and
- * the glass's texels (1 a pane) or null - or null where the pack paints nothing. The same every time it is asked.
+ * a window's glass texels (1 a pane), null for a picture with no window - or null where the pack paints nothing. The
+ * same every time it is asked.
  * @param {number} archive @param {number} record @param {number} [frame]
  */
 export function paintPackPicture(archive, record, frame = 0) {
@@ -112,7 +114,7 @@ export function paintPackPicture(archive, record, frame = 0) {
       frames: size.frames,
       width: size.width,
       height: size.height,
-      seed: wallSeed(own, record, frame),
+      seed: wallSeed(own, record),
       uses: packUses().get(`${archive}.${record}`) ?? packUses().get(`${own}.${record}`) ?? new Set(),
     };
     const job = recipeFor(ctx);
@@ -122,8 +124,9 @@ export function paintPackPicture(archive, record, frame = 0) {
       if (isRoofSet(own)) blanket(job, ctx.seed);
       else winterOver(job.surf, job.mats, ctx.seed);
     }
-    const picture = finish(job.surf, job.mats, { archive, record, ...job.finish });
-    return { ...picture, glass: glassOf(job.surf, job.mats) };
+    // a winter picture is finished as its summer one, so the two differ only where the snow lies
+    const picture = finish(job.surf, job.mats, { archive: own, record, ...job.finish });
+    return { ...picture, glass: job.window ? glassOf(job.surf, job.mats) : null };
   } finally {
     paintScale(was);
   }
@@ -176,6 +179,3 @@ export function packGlassMask(archive, record) {
 export function keepGlass(archive, record, picture) {
   if (picture?.glass) _glass.set(`${archive}_${record}`, { width: picture.width, height: picture.height, glass: picture.glass });
 }
-
-/** The families the recipes know by name, for the tests: walls and rooms. */
-export const FAMILY_ARCHIVES = Object.freeze([...Object.keys(WALL_FAMILIES), ...Object.keys(ROOM_FAMILIES)].map(Number));

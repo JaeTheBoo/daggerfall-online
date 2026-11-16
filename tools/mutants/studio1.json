@@ -707,8 +707,8 @@
   {
     "name": "STUDIO1-ground-at-its-own-size",
     "file": "src/systems/dfmodTextures.js",
-    "old": "  for (const p of pics) if (p && p.width * p.height > width * height) ({ width, height } = p);\n  const out = base.map((l) => classicAt(l, width, height));",
-    "new": "  const out = base.map((l) => classicAt(l, width, height));",
+    "old": "  for (const p of pics) if (p && p.width * p.height > width * height) ({ width, height } = p);\n  const out = alone ? new Array(tex.recordCount) : base.map((l) => classicAt(l, width, height));",
+    "new": "  const out = alone ? new Array(tex.recordCount) : base.map((l) => classicAt(l, width, height));",
     "tests": [
       "test/systems/studioArt/auditstudio1.test.js"
     ]

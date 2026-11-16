@@ -296,7 +296,7 @@ test('AUDIT STUDIO1 S7: the ground - a ground archive\'s set lays the studio\'s 
   } finally { reset(); }
 });
 
-test('AUDIT STUDIO1 S7b: a set the studio covers whole is built from its pictures alone - the mod\'s array beneath is never asked, nor sizes the set', async () => {
+test('AUDIT STUDIO1 S7b: a set the studio covers whole is built from its pictures alone - neither the mod\'s array nor the classic records beneath are read, nor size the set', async () => {
   reset();
   let asked = 0;
   const big = { width: 16, height: 16, data: new Uint8Array(16 * 16 * 4).fill(200) };
@@ -310,15 +310,18 @@ test('AUDIT STUDIO1 S7b: a set the studio covers whole is built from its picture
   try {
     await setDfmodSources(['dfmod/g.dfmod'], async (k) => stored.get(k) ?? (k === 'dfmod/g.dfmod' ? new Uint8Array(4) : null),
       { open: async () => bundle, saveIndex: async (k, j) => stored.set(k, new TextEncoder().encode(j)), background: false });
-    const tex = { recordCount: 2, getDFBitmap: (r) => r, getColor32: () => ({ width: 4, height: 4, colors: new Uint8ClampedArray(64).fill(40) }) };
+    let classicReads = 0;
+    const tex = { recordCount: 2, getDFBitmap: (r) => r, getColor32: () => (classicReads++, { width: 8, height: 8, colors: new Uint8ClampedArray(256).fill(40) }) };
     addVendorTextures([{ archive: 302, record: 0, studio: true, fileName: 'studio:a/302_0-0.png', load: async () => picture(4, 4, [220, 30, 30]) }]);
     const part = await dfmodGroundLayers(302, tex, { decode });
     assert.equal(asked, 1, 'a set covered in part: the mod\'s array is built beneath it');
     assert.ok(part.every((l) => l.width === 16), 'and sizes the set');
+    const readsInPart = classicReads;
     addVendorTextures([{ archive: 302, record: 1, studio: true, fileName: 'studio:a/302_1-0.png', load: async () => picture(4, 4, [30, 30, 220]) }]);
     const whole = await dfmodGroundLayers(302, tex, { decode });
     assert.equal(asked, 1, 'covered whole: the array is never asked');
-    assert.ok(whole.every((l) => l.width === 4 && l.height === 4), 'the set at the studio\'s own size');
+    assert.equal(classicReads, readsInPart, 'nor a classic record');
+    assert.ok(whole.every((l) => l.width === 4 && l.height === 4), 'the set at the studio\'s own size, under the classic 8 x 8');
     assert.deepEqual([red(whole[0]), red(whole[1])], [[220, 30, 30], [30, 30, 220]]);
   } finally { clearDfmodSources(); reset(); }
 });

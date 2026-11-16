@@ -122,8 +122,8 @@
   {
     "name": "AR-classic-past-its-records",
     "file": "src/formats/derivedTexture.js",
-    "old": "  if (!t || t.vendor || !(record < t.recordCount)) return null;",
-    "new": "  if (!t || t.vendor) return null;",
+    "old": "  if (!hasClassicRecords(t, archive) || !(record < t.recordCount)) return null;",
+    "new": "  if (!hasClassicRecords(t, archive)) return null;",
     "tests": [
       "test/systems/naval/auditrefit.test.js"
     ]
@@ -131,7 +131,7 @@
   {
     "name": "AR-classic-a-mods-own",
     "file": "src/formats/derivedTexture.js",
-    "old": "  if (!t || t.vendor || !(record < t.recordCount)) return null;",
+    "old": "  if (!hasClassicRecords(t, archive) || !(record < t.recordCount)) return null;",
     "new": "  if (!t || !(record < t.recordCount)) return null;",
     "tests": [
       "test/systems/naval/auditrefit.test.js"

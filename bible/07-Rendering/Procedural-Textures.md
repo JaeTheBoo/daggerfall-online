@@ -36,17 +36,25 @@ paint them. Their palette is the textures' own (`procPalette.js`).
 `procPack.js` lists the pictures and paints one (`paintPackPicture`): the forges' tables give each record its uses,
 `applyClimate` its climate and season turns. `procPackInstall.js` registers them all on the texture door when the data
 pipeline is made. They are the game's own art: they draw over every texture mod, Vanilla Enhanced too, and only a
-player's own loose pack answers first. The forged world's archives stand in whole, so no TEXTURE file is read for them.
-The ground's sets register as the studio's records do; a set the pack covers whole is built from its pictures alone.
-Nothing is painted until an archive is asked for, then in up to four workers (`procPackWorker.js`). A painted window
-keeps its panes for the window light (`packGlassMask`).
+player's own loose pack answers first. Every archive the pack paints stands in whole, the ground's sets too, so no
+TEXTURE file is read for any of them. A ground set the pack covers whole is built from its pictures alone.
+
+Nothing is painted until an archive is asked for, then in up to four workers (`procPackWorker.js`). If a worker fails,
+every waiting picture is painted on the page instead. A painted picture is kept on the device as palette indices
+(`procPackCache.js`), so a later visit draws it without painting it again. A painted window keeps its panes for the
+window light (`packGlassMask`); no other picture keeps glass.
 
 ## Rules
 
 - A picture keeps its record's size and frames (`procCatalog.js`), so every model's mapping holds.
-- A picture is the same on every client: its seed is its archive, record and frame.
+- A picture is the same on every client: its seed is its archive and record. An animated record's frames share it,
+  so only the part that moves, a hearth's fire, changes from frame to frame.
+- A winter set is its summer set with snow, finished alike, so the two differ only where the snow lies.
+- The cache keeps pictures under `PACK_VERSION`. Any change to what a picture looks like bumps it, or devices keep
+  the old pictures; `test/world/procTexVersion.test.js` holds the version to the code and the forges' uses.
 - Recipes are words and rules in code. Nothing is measured from the game's files.
 
 ## Code and tests
 
-- `src/world/procTex/` - the engine, the recipes and the pack; `test/world/procTex.test.js`
+- `src/world/procTex/` - the engine, the recipes, the pack and its cache; `test/world/procTex.test.js`,
+  `test/world/procTexVersion.test.js`

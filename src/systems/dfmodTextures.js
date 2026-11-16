@@ -1013,10 +1013,12 @@ async function groundLayers(archive, tex, decode) {
 async function studioGround(archive, tex, { layers, whole }, records, decode) {
   const pics = await Promise.all(records.map((r) => preloadTextureRecord(archive, r, 0, 'Albedo', null, { decode })));
   if (!pics.some(Boolean)) return { layers, whole: false };
-  const base = layers ?? Array.from({ length: tex.recordCount }, (_, r) => classicLayer(tex, r));
-  let { width, height } = base[0];
+  // a set the studio paints whole, every picture come, is its pictures alone, at their size: nothing beneath is read
+  const alone = new Set(records).size >= tex.recordCount && pics.every(Boolean);
+  const base = alone ? null : (layers ?? Array.from({ length: tex.recordCount }, (_, r) => classicLayer(tex, r)));
+  let { width, height } = alone ? pics[0] : base[0];
   for (const p of pics) if (p && p.width * p.height > width * height) ({ width, height } = p);
-  const out = base.map((l) => classicAt(l, width, height));
+  const out = alone ? new Array(tex.recordCount) : base.map((l) => classicAt(l, width, height));
   records.forEach((r, k) => {
     if (pics[k]) out[r] = classicAt(pics[k], width, height);
   });

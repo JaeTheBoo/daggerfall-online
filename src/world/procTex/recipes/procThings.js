@@ -102,15 +102,26 @@ function paintRoof(surf, mats, kind, mat, seed) {
   }
 }
 
-/** A wall of a special place or a lone archive's: stone or boards, a door or a window where its use says. */
+/** A wall of a special place or a lone archive's: stone or boards, a door or a window where its use says. Answers
+ *  whether it painted a window. */
 function paintBuilding(surf, mats, mat, ctx) {
   const { width, height, seed, uses } = ctx;
   const wooden = mat.startsWith('wood');
   if (wooden) planks(surf, { mat: mats[mat], dir: 'h', count: Math.max(3, Math.round(height / 11)), seed, gapMat: mats[`${mat}:dim`], gapTone: 0.3, base: 0.55, knots: 1, grain: 0.06, amp: 0.2, joints: 'few', crown: 0.4 });
   else blocks(surf, { mat: mats[mat], mortar: mats.mortar, rows: Math.max(2, Math.round(height / 16)), widths: [20, 32], gap: 1, bevel: 1.5, seed, base: 0.48, toneVar: 0.2, amp: 0.4, relief: 0.9, mortarTone: 0.3 });
-  if (uses.has('door') && height >= 96 && !uses.has('wall')) door(surf, 6, 8, width - 6, height, { kind: 'strapped', mat: mats.woodDark, metal: mats.iron, boards: 4, seed });
-  else if (uses.has('window') && height >= 96) windowAt(surf, 14, 36, width - 14, 80, { kind: 'lattice', pitch: 11, frame: mats.iron, glass: mats.glassDark, glassTone: 0.03, lead: mats.iron, leadTone: 0.6, frameW: 2, seed });
+  const doorway = uses.has('door') && height >= 96 && !uses.has('wall');
+  if (doorway) door(surf, 6, 8, width - 6, height, { kind: 'strapped', mat: mats.woodDark, metal: mats.iron, boards: 4, seed });
+  const glazed = !doorway && glazeWhereNamed(surf, mats, ctx);
   grime(surf, { k: 0.05, blot: 0.3, seed });
+  return glazed;
+}
+
+/** A leaded window in a wall the forges name a window, tall enough to hold one. Answers whether it painted one. */
+function glazeWhereNamed(surf, mats, ctx) {
+  const { width, height, seed, uses } = ctx;
+  if (!uses.has('window') || height < 96) return false;
+  windowAt(surf, 14, 36, width - 14, 80, { kind: 'lattice', pitch: 11, frame: mats.iron, glass: mats.glassDark, glassTone: 0.03, lead: mats.iron, leadTone: 0.6, frameW: 2, seed });
+  return true;
 }
 
 /** Cloth: a woven ground with a border and a motif, a tapestry's or a bed's. */
@@ -201,6 +212,7 @@ export function paintThing(ctx) {
   const [kind, mat] = lone;
   const mats = kitMats(mat, 'woodGrey', 'stoneBlue', 'stoneGreen', 'sandstone');
   const surf = new Surface(width, height);
+  let glazed = false;
   // a record named for a floor, a ceiling or a roof is painted as one, whatever its archive
   if (uses.has('floor') && !uses.has('wall')) paintSurfaceKind(surf, mats, mat.startsWith('wood') ? 'planks' : 'blocks', mat, seed);
   else if (uses.has('ceiling') && !uses.has('wall')) paintSurfaceKind(surf, mats, 'panel', mat.startsWith('wood') ? mat : 'woodDark', seed);
@@ -209,9 +221,10 @@ export function paintThing(ctx) {
   else if (kind === 'leaves') {
     mottle(surf, { mat: mats[mat], base: 0.45, amp: 0.3, cells: 8, fine: 0.2, texel: 0.25, bump: 1.5, seed });
     crag(surf, { mat: mats[mat], seed, cells: 6, rows: 6, sharp: 4, amp: 0.4, cloud: 0.2, relief: 1.5, mask: (x, y) => hash01(seed, x, y) < 0.5 });
-  } else if (kind === 'boards' || kind === 'ship' || kind === 'furniture')
+  } else if (kind === 'boards' || kind === 'ship' || kind === 'furniture') {
     planks(surf, { mat: mats[mat], dir: width >= height ? 'h' : 'v', count: Math.max(2, Math.round(Math.max(width, height) / 12)), seed, gapMat: mats[`${mat}:dim`], gapTone: 0.25, base: 0.55, knots: 1, grain: 0.1, amp: 0.25, joints: 'few', crown: 0.3, edge: 0.5 });
-  else if (kind === 'shelves' || kind === 'books') {
+    glazed = glazeWhereNamed(surf, mats, ctx);
+  } else if (kind === 'shelves' || kind === 'books') {
     planks(surf, { mat: mats[mat], dir: 'v', count: 3, seed, gapMat: mats.black, base: 0.45, grain: 0.1, amp: 0.2, joints: false });
     shelves(surf, 4, 4, width - 4, height - 4, { rows: Math.max(1, Math.round(height / 24)), back: mats.black, wood: mats[mat], goods: kind === 'books' ? ['books', 'books', 'books'] : ['jar', 'books', 'bottle', 'sack'], spines: [mats.clothRed, mats.clothBlue, mats.clothGreen, mats.parchment], vessels: [mats.clothRed, mats.glassBlue, mats.gold] });
   } else if (kind === 'grave') {
@@ -235,12 +248,7 @@ export function paintThing(ctx) {
   } else if (kind === 'iron') {
     mottle(surf, { mat: mats.iron, base: 0.45, amp: 0.2, cells: 5, fine: 0.1, seed });
     for (const y of [Math.round(height * 0.25), Math.round(height * 0.75)]) strap(surf, 0, width, y, { mat: mats.iron, h: 3 });
-  } else if (kind === 'arch' || kind === 'building') paintBuilding(surf, mats, mat, ctx);
+  } else if (kind === 'arch' || kind === 'building') glazed = paintBuilding(surf, mats, mat, ctx);
   else blocks(surf, { mat: mats[mat], mortar: mats.mortar, rows: Math.max(2, Math.round(height / 16)), widths: [18, 28], gap: 1, bevel: 1.2, seed, base: 0.5, toneVar: 0.18, relief: 0.8 });
-  return { surf, mats, finish: { strength: 0.75 } };
+  return { surf, mats, finish: { strength: 0.75 }, window: glazed };
 }
-
-/** The archives this module paints whole. */
-export const THING_ARCHIVES = Object.freeze([0, 1, ...Object.keys(ROOFS).map(Number), ...Object.keys(DOORS).map(Number), ...Object.keys(LONE).map(Number)]);
-/** A dungeon set's archives, every climate. */
-export const isDungeonArchive = (archive) => archive < 500 && [22, 23, 24].includes(archive % 100);

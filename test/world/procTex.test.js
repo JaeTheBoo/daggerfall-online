@@ -11,8 +11,12 @@ import { paintTerrain, TERRAIN_ARCHIVES, CLIMATES, CORNERS, ISLES, TOWN } from '
 import { CATALOG, catalogRecords } from '../../src/world/procTex/procCatalog.js';
 import { PALETTE_RGB } from '../../src/world/procTex/procPalette.js';
 import { packArchives, packUses, paintPackPicture, packGlassMask, keepGlass, summerOf } from '../../src/world/procTex/procPack.js';
-import { installPack } from '../../src/world/procTex/procPackInstall.js';
-import { vendorTextureCount, isVendorArchive, studioRecordsOf, clearVendorTextures } from '../../src/systems/textureReplacement.js';
+import { installPack, paintPicture, _resetPackInstallForTests } from '../../src/world/procTex/procPackInstall.js';
+import { packedPicture, unpackedPicture, cachedPicture, keepPicture, PACK_VERSION, _resetPackCacheForTests } from '../../src/world/procTex/procPackCache.js';
+import { paintWall } from '../../src/world/procTex/recipes/procWalls.js';
+import { vendorTextureCount, isVendorArchive, studioRecordsOf, clearVendorTextures, preloadTextureArchive, vendorTextureStandIn, setTextureDeriveContext } from '../../src/systems/textureReplacement.js';
+import { dfmodGroundLayers } from '../../src/systems/dfmodTextures.js';
+import { classicRecordRgba } from '../../src/formats/derivedTexture.js';
 
 /** A palette of 256 distinct colours, laid out in sixteen runs of sixteen shades, light to dark, as the game's is. */
 const PALETTE = (() => {
@@ -185,7 +189,7 @@ test('procTex terrain: a plain set tiles - its left and right edges, and its top
   }
 });
 
-test('procTex pack: every archive the forged world wears paints its first record at its size, opaque', () => {
+test('procTex pack: every archive the forged world wears paints its first record at its size, opaque, in the palette', () => {
   const archives = packArchives();
   assert.ok(archives.length >= 190, `the pack covers the forged world's archives (${archives.length})`);
   assert.ok(packUses().get('312.3')?.has('window'), 'a record keeps the use the forges name it for');
@@ -195,36 +199,237 @@ test('procTex pack: every archive the forged world wears paints its first record
     assert.ok(pic, `${a}.0 is painted`);
     assert.equal(pic.width, size.width);
     assert.equal(pic.height, size.height);
-    for (let o = 3; o < pic.data.length; o += 4 * 97) assert.equal(pic.data[o], 255, `${a}.0 is opaque`);
+    for (let o = 0; o < pic.data.length; o += 4 * 7) {
+      assert.equal(pic.data[o + 3], 255, `${a}.0 is opaque`);
+      assert.ok(ownKeys.has(colourKey(pic.data, o)), `${a}.0 keeps to the palette`);
+    }
   }
 });
 
-test('procTex pack: a solid colour is its palette index, a window keeps its panes, a winter wall is its summer one snowed', () => {
+/** The texels two pictures differ at, and how much lighter the second is there on average. */
+function changed(from, to) {
+  let n = 0,
+    lift = 0;
+  for (let o = 0; o < from.data.length; o += 4)
+    if (colourKey(from.data, o) !== colourKey(to.data, o)) {
+      n++;
+      lift += (to.data[o] + to.data[o + 1] + to.data[o + 2] - from.data[o] - from.data[o + 1] - from.data[o + 2]) / 3;
+    }
+  return { share: n / (from.data.length / 4), lift: n ? lift / n : 0 };
+}
+
+test('procTex pack: a solid colour is its palette index; a winter set is its summer one with snow and nothing else', () => {
   const solid = paintPackPicture(1, 5);
   assert.deepEqual([...solid.data.slice(0, 3)], [...PALETTE_RGB.slice(133 * 3, 133 * 3 + 3)], 'archive 1 record 5 is index 133');
-  const win = paintPackPicture(312, 3);
-  assert.ok(win.glass && win.glass.some(Boolean), 'the window wall has glass');
-  keepGlass(312, 3, win);
-  const mask = packGlassMask(312, 3);
-  assert.equal(mask.width, win.width);
   assert.equal(summerOf(313), 312);
   assert.equal(summerOf(312), null);
-  assert.notDeepEqual(paintPackPicture(313, 1).data, paintPackPicture(312, 1).data, 'winter adds its snow');
+  for (const [winter, summer, record] of [[313, 312, 1], [80, 79, 0], [83, 82, 1]]) {
+    assert.equal(summerOf(winter), summer, `${winter} is ${summer} snowed`);
+    const { share, lift } = changed(paintPackPicture(summer, record), paintPackPicture(winter, record));
+    assert.ok(share > 0.02 && share < 0.6, `${winter}.${record}: snow on part of it (${share.toFixed(3)})`);
+    assert.ok(lift > 20, `${winter}.${record}: where it changed, it is lighter - snow (${lift.toFixed(1)})`);
+  }
+  assert.equal(summerOf(81), null, 'the books are no winter set');
   assert.deepEqual(paintPackPicture(342, 0).data, paintPackPicture(342, 0).data, 'the same picture every time');
 });
 
-test('procTex pack: the install stands the forged archives in whole and lays the ground over its set', () => {
+test('procTex pack: the books are books, not a city wall; an animated record moves only where it moves', () => {
+  assert.equal(paintWall({ archive: 81, record: 0, frame: 0, frames: 1, width: 64, height: 64, seed: 1, uses: new Set() }), null);
+  assert.equal(paintPackPicture(81, 0).glass, null, 'a shelf of books has no window');
+  const hearth = [0, 1, 2, 3].map((frame) => paintPackPicture(87, 0, frame));
+  const { width, height } = hearth[0];
+  for (const frame of [1, 2, 3]) {
+    let moved = 0,
+      still = 0;
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const o = (y * width + x) * 4;
+        const differs = colourKey(hearth[0].data, o) !== colourKey(hearth[frame].data, o);
+        const fire = y > height * 0.35 && Math.abs(x - width / 2) < width * 0.3;
+        if (differs && fire) moved++;
+        if (differs && !fire) still++;
+      }
+    assert.ok(moved > 0, `the fire moves in frame ${frame}`);
+    assert.ok(still < width * height * 0.03, `frame ${frame}: the stone round the fire stays (${still} texels moved)`);
+  }
+});
+
+test('procTex pack: a window keeps its panes - every kind, the dark hole too - and nothing else keeps glass', () => {
+  for (const [archive, record] of [[312, 3], [26, 3], [64, 3], [172, 3], [316, 2]]) {
+    const pic = paintPackPicture(archive, record);
+    assert.ok(pic.glass?.some(Boolean), `${archive}.${record} has glass`);
+    keepGlass(archive, record, pic);
+    const mask = packGlassMask(archive, record);
+    assert.deepEqual([mask.width, mask.height], [pic.width, pic.height]);
+    // the window light's rows run bottom-up: its row 0 is the picture's last
+    for (let y = 0; y < pic.height; y++)
+      for (let x = 0; x < pic.width; x++)
+        assert.equal(mask.colors[((pic.height - 1 - y) * pic.width + x) * 4] === 255, pic.glass[y * pic.width + x] === 1, `${archive}.${record} pane at ${x},${y}`);
+  }
+  for (const [archive, record] of [[48, 0], [71, 0], [74, 2], [81, 0], [312, 1]]) assert.equal(paintPackPicture(archive, record).glass, null, `${archive}.${record} keeps no glass`);
+});
+
+test('procTex pack: the install stands every pack archive in whole, the ground too, once', () => {
   clearVendorTextures();
+  _resetPackInstallForTests();
   try {
     const n = installPack();
     assert.ok(n > 1800, `every picture and every ground record registered (${n})`);
     assert.equal(vendorTextureCount(), n);
     assert.ok(isVendorArchive(312), 'a wall set stands in whole');
-    assert.ok(!isVendorArchive(302), 'the ground keeps its classic set beneath');
-    assert.equal(studioRecordsOf(302).length, 56);
+    assert.ok(isVendorArchive(302), 'and the ground: no TEXTURE file is read for it');
+    assert.equal(studioRecordsOf(302).length, 56, 'its records laid in the ground set as the studio\'s are');
     assert.equal(installPack(), 0, 'once');
+    clearVendorTextures();
+    assert.equal(installPack(), n, 'again when the registry was cleared under it');
   } finally {
     clearVendorTextures();
+    _resetPackInstallForTests();
+  }
+});
+
+test('procTex pack: the ground set is built from the pack alone - its stand-in shell, its pictures, their size', async () => {
+  clearVendorTextures();
+  _resetPackInstallForTests();
+  try {
+    installPack();
+    setTextureDeriveContext({ classicRgba: async () => null }); // the data pipeline's, which the pack's builds never read
+    await preloadTextureArchive(302);
+    const shell = vendorTextureStandIn(302);
+    assert.equal(shell.recordCount, 56);
+    const layers = await dfmodGroundLayers(302, shell);
+    assert.equal(layers.length, 56);
+    assert.ok(layers.every((l) => l.width === 64 && l.height === 64));
+    const four = paintPackPicture(302, 4);
+    // the layer is bottom-up (getColor32's order), the picture top-down
+    const row = (l, y) => [...l.colors.slice((63 - y) * 64 * 4, (63 - y) * 64 * 4 + 12)];
+    assert.deepEqual(row(layers[4], 10), [...four.data.slice(10 * 64 * 4, 10 * 64 * 4 + 12)], 'record 4 is the pack\'s');
+    assert.equal(classicRecordRgba(shell.getDFBitmap(4, 0), null).width, 64, 'a stand-in record reads as RGBA without a palette');
+  } finally {
+    clearVendorTextures();
+    _resetPackInstallForTests();
+  }
+});
+
+/** A Worker stand-in: answers each ask by painting as the real one does, or fails as one that would not start. */
+function fakeWorkers({ fail = false, error = false } = {}) {
+  const made = [];
+  class FakeWorker {
+    constructor() {
+      made.push(this);
+      if (fail) setImmediate(() => this.onerror?.({ preventDefault() {} }));
+    }
+    postMessage({ id, archive, record, frame }) {
+      if (fail) return;
+      setImmediate(() => {
+        if (error) return this.onmessage({ data: { id, error: 'no such recipe' } });
+        const pic = paintPackPicture(archive, record, frame);
+        this.onmessage({ data: pic ? { id, ...pic } : { id, none: true } });
+      });
+    }
+    terminate() {
+      this.ended = true;
+    }
+  }
+  return { FakeWorker, made };
+}
+
+test('procTex pack: workers answer each ask; a worker that fails hands every waiting ask to the page; an error is an error', async () => {
+  const had = globalThis.Worker;
+  const warn = console.warn;
+  try {
+    console.warn = () => {};
+    for (const [opts, expect] of [[{}, 'answered'], [{ fail: true }, 'painted here'], [{ error: true }, 'rejected']]) {
+      const { FakeWorker, made } = fakeWorkers(opts);
+      globalThis.Worker = FakeWorker;
+      _resetPackInstallForTests();
+      const asks = [paintPicture(312, 0), paintPicture(312, 1), paintPicture(312, 3)];
+      if (expect === 'rejected') {
+        await assert.rejects(asks[0], /no such recipe/);
+        await Promise.allSettled(asks);
+        continue;
+      }
+      const pics = await Promise.all(asks);
+      assert.ok(made.length >= 1, 'workers were made');
+      pics.forEach((pic, k) => assert.deepEqual(pic.data, paintPackPicture(312, [0, 1, 3][k]).data, `${expect}: the same picture`));
+      if (expect === 'painted here') {
+        assert.ok(made.every((w) => w.ended), 'the failed pool is ended');
+        assert.deepEqual((await paintPicture(312, 2)).data, paintPackPicture(312, 2).data, 'and later asks paint here');
+      }
+    }
+  } finally {
+    globalThis.Worker = had;
+    console.warn = warn;
+    _resetPackInstallForTests();
+  }
+});
+
+/** A small IndexedDB in memory: one database of stores, each a Map; a request answers on the next turn. */
+function memoryIndexedDb() {
+  const dbs = new Map();
+  const request = (run) => {
+    const req = {};
+    setImmediate(() => {
+      req.result = run();
+      req.onsuccess?.();
+    });
+    return req;
+  };
+  return {
+    dbs,
+    open(name) {
+      const req = {};
+      setImmediate(() => {
+        const fresh = !dbs.has(name);
+        if (fresh) dbs.set(name, new Map());
+        const stores = dbs.get(name);
+        req.result = {
+          objectStoreNames: { contains: (store) => stores.has(store) },
+          createObjectStore: (store) => stores.set(store, new Map()),
+          transaction: (store) => ({
+            objectStore: () => ({
+              get: (key) => request(() => stores.get(store).get(key)),
+              put: (value, key) => request(() => stores.get(store).set(key, structuredClone(value))),
+              clear: () => request(() => stores.get(store).clear()),
+            }),
+          }),
+        };
+        if (fresh) req.onupgradeneeded?.();
+        req.onsuccess?.();
+      });
+      return req;
+    },
+  };
+}
+
+test('procTex pack: a painted picture is kept on the device as palette indices, under the pack version, and drawn again as painted', async () => {
+  const pic = paintPackPicture(312, 3);
+  const packed = packedPicture(pic);
+  assert.equal(packed.indices.length, pic.width * pic.height, 'one byte a texel');
+  assert.deepEqual(unpackedPicture(packed).data, new Uint8ClampedArray(pic.data), 'drawn back as painted');
+  pic.glass[0] ^= 1;
+  assert.notEqual(packed.glass[0], pic.glass[0], 'the glass kept is its own copy');
+  pic.glass[0] ^= 1;
+  assert.equal(packedPicture({ width: 1, height: 1, data: [1, 2, 3, 255] }), null, 'a colour off the palette is not kept');
+  const had = globalThis.indexedDB;
+  try {
+    globalThis.indexedDB = memoryIndexedDb();
+    _resetPackCacheForTests();
+    assert.equal(await cachedPicture(312, 3), null, 'nothing kept yet');
+    await keepPicture(312, 3, 0, pic);
+    assert.deepEqual((await cachedPicture(312, 3)).data, new Uint8ClampedArray(pic.data), 'kept, and drawn as painted');
+    const store = globalThis.indexedDB.dbs.get('procedural-textures').get('pictures');
+    assert.equal(store.get('version'), PACK_VERSION);
+    store.set('version', 'an older pack');
+    _resetPackCacheForTests();
+    assert.equal(await cachedPicture(312, 3), null, 'another version\'s pictures are forgotten');
+    delete globalThis.indexedDB;
+    _resetPackCacheForTests();
+    assert.equal(await cachedPicture(312, 3), null, 'no IndexedDB: nothing kept, nothing broken');
+    await keepPicture(312, 3, 0, pic);
+  } finally {
+    globalThis.indexedDB = had;
+    _resetPackCacheForTests();
   }
 });
 

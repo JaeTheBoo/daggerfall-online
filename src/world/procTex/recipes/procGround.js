@@ -394,9 +394,9 @@ function paving(surf, mat, mask, seed) {
 }
 
 /**
- * Paint terrain record `record` of archive `archive` (64 x 64, tiling): each texel's class drawn from the set's
- * measured mix for its place (procGroundBlend.js), in clumps; each class painted by its climate; stones and weed where
- * land meets water. Answers the picture.
+ * Paint terrain record `record` of archive `archive` (64 x 64, tiling): each texel's class drawn from its climate's
+ * `meet` rules for its place, in clumps; each class painted by its climate; stones and weed where land meets water.
+ * Answers the picture.
  */
 export function paintTerrain(archive, record) {
   const fullW = 64;
@@ -490,7 +490,7 @@ const SHORE_SHADES = 'lav 10 1.2/1.5, ~gry 10.5 1/1 *.3';
 const PAVING_SHADES = 'gry 8.9 3/1.2';
 
 /**
- * Lay a record's classes texel by texel. Each texel reads its mix from the set's measured shares - by how far the
+ * Lay a record's classes texel by texel. Each texel reads its mix from its climate's `meet` rules - by how far the
  * weightier class leads (a corner record) or by its ring (an island) - and draws its class against clump fields, one
  * per class, each spread evenly over 0..1 so a share is met. Answers the classes, the shore roles, and the shade
  * each texel's own class shifts by.
@@ -618,7 +618,7 @@ function isleMix(clim, isle, x, y, seed) {
 }
 
 /**
- * Give the laid classes their relief: a class's own texels take their measured shade shift (wet ground darkens by the
+ * Give the laid classes their relief: a class's own texels take their rule's shade shift (wet ground darkens by the
  * water); stones by the water become lit pebbles of the shore's own runs, weed there tufts of the weed's; a stone
  * reaching into land is domed as a pebble too.
  */

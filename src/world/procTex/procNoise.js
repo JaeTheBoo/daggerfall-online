@@ -55,6 +55,36 @@ export function stream(seed) {
 const mod = (a, n) => ((a % n) + n) % n;
 const fade = (frac) => frac * frac * frac * (frac * (frac * 6 - 15) + 10);
 
+/**
+ * A few recent lattices' hashed values, so a field read texel by texel hashes each lattice point once. Each holds
+ * exactly the values the hash gives, so a picture is the same whether its lattice was kept or not.
+ */
+const KEPT = 12;
+const MOST_POINTS = 4096;
+const VALUE = 0,
+  CELLS = 1;
+const kept = [];
+function keptLattice(kind, seed, px, py) {
+  for (let k = 0; k < kept.length; k++) {
+    const one = kept[k];
+    if (one.seed === seed && one.px === px && one.py === py && one.kind === kind) return one.values;
+  }
+  if (px * py > MOST_POINTS) return null;
+  const values = new Float64Array(px * py * (kind === CELLS ? 2 : 1));
+  for (let i = 0; i < px * py; i++) {
+    const latX = i % px,
+      latY = Math.floor(i / px);
+    if (kind === VALUE) values[i] = hash01(seed, latX, latY);
+    else {
+      values[i * 2] = hash01(seed, latX, latY, 1);
+      values[i * 2 + 1] = hash01(seed, latX, latY, 2);
+    }
+  }
+  kept.unshift({ kind, seed, px, py, values });
+  if (kept.length > KEPT) kept.pop();
+  return values;
+}
+
 /** Value noise in [0, 1) at (x, y), on a lattice that wraps every `px` by `py` cells. */
 export function valueNoise(seed, x, y, px, py) {
   const x0 = Math.floor(x),
@@ -65,10 +95,11 @@ export function valueNoise(seed, x, y, px, py) {
     latB = mod(x0 + 1, px),
     latAY = mod(y0, py),
     by = mod(y0 + 1, py);
-  const v00 = hash01(seed, latA, latAY),
-    v10 = hash01(seed, latB, latAY),
-    v01 = hash01(seed, latA, by),
-    v11 = hash01(seed, latB, by);
+  const lattice = keptLattice(VALUE, seed, px, py);
+  const v00 = lattice ? lattice[latAY * px + latA] : hash01(seed, latA, latAY),
+    v10 = lattice ? lattice[latAY * px + latB] : hash01(seed, latB, latAY),
+    v01 = lattice ? lattice[by * px + latA] : hash01(seed, latA, by),
+    v11 = lattice ? lattice[by * px + latB] : hash01(seed, latB, by);
   const top = v00 + (v10 - v00) * fracX,
     bottom = v01 + (v11 - v01) * fracX;
   return top + (bottom - top) * fracY;
@@ -107,6 +138,7 @@ export function ridged(seed, x, y, w, hgt, opts = {}) {
 export function worley(seed, x, y, w, hgt, midX, midY, jitter = 0.85) {
   const cellW = w / midX,
     cellH = hgt / midY;
+  const points = keptLattice(CELLS, seed, midX, midY);
   const gridX = Math.floor(x / cellW),
     gridY = Math.floor(y / cellH);
   let nearest = Infinity,
@@ -120,11 +152,13 @@ export function worley(seed, x, y, w, hgt, midX, midY, jitter = 0.85) {
         cyj = gridY + j;
       const warpX = mod(cxi, midX),
         warpY = mod(cyj, midY);
-      const offX = (0.5 + (hash01(seed, warpX, warpY, 1) - 0.5) * jitter) * cellW;
-      const offY = (0.5 + (hash01(seed, warpX, warpY, 2) - 0.5) * jitter) * cellH;
+      const at = warpY * midX + warpX;
+      const offX = (0.5 + ((points ? points[at * 2] : hash01(seed, warpX, warpY, 1)) - 0.5) * jitter) * cellW;
+      const offY = (0.5 + ((points ? points[at * 2 + 1] : hash01(seed, warpX, warpY, 2)) - 0.5) * jitter) * cellH;
       const wrapX = cxi * cellW + offX,
         wrapY = cyj * cellH + offY;
-      const dist = Math.hypot(x - wrapX, y - wrapY);
+      // squared: the order is the same, and one square root at the end is exact in every engine
+      const dist = (x - wrapX) * (x - wrapX) + (y - wrapY) * (y - wrapY);
       if (dist < nearest) {
         second = nearest;
         nearest = dist;
@@ -133,7 +167,7 @@ export function worley(seed, x, y, w, hgt, midX, midY, jitter = 0.85) {
         py = wrapY;
       } else if (dist < second) second = dist;
     }
-  return { d1: nearest, d2: second, id, px, py };
+  return { d1: Math.sqrt(nearest), d2: Math.sqrt(second), id, px, py };
 }
 
 /**

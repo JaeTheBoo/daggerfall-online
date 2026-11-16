@@ -85,11 +85,14 @@ test('AUDIT NAVAL-REFIT a classic record read for its picture, the one door the 
   const bitmap = { width: 2, height: 1, data: new Uint8Array([0, 5]) };
   const file = { recordCount: 2, getDFBitmap: (r) => (r === 1 ? { width: 0 } : bitmap) };
   const palette = { getRed: (i) => i * 10, getGreen: (i) => i * 8, getBlue: (i) => i * 6 };
-  const of = (t, record) => classicPictureOf(async () => t, palette, 50, record);
+  const of = (t, record, archive = 50) => classicPictureOf(async () => t, palette, archive, record);
   const pic = await of(file, 0);
   assert.deepEqual([pic.width, pic.height, [...pic.data]], [2, 1, [0, 0, 0, 0, 50, 40, 30, 255]]);
   assert.equal(await of(null, 0), null, 'no archive');
-  assert.equal(await of({ ...file, vendor: true }, 0), null, 'a mod\'s own');
+  assert.equal(await of({ ...file, vendor: true }, 0, 532), null, 'a mod\'s own, past Daggerfall\'s last archive');
+  // a classic archive the game paints itself stands in under Daggerfall's number: its record is the painted picture
+  const painted = { recordCount: 1, vendor: true, getDFBitmap: () => ({ width: 1, height: 1, data: null, rgba: new Uint8ClampedArray([9, 8, 7, 255]) }) };
+  assert.deepEqual([...(await of(painted, 0)).data], [9, 8, 7, 255], 'the game\'s own painting of archive 50');
   assert.equal(await of(file, 2), null, 'past the file\'s records');
   assert.equal(await of(file, 1), null, 'an empty record');
 });
