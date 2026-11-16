@@ -145,10 +145,9 @@ test('audit18 sweep: both dungeon spawn branches mint rangedAttack from the flag
 // ---------------------------------------------------------------
 
 test('audit18: the five equipment-using monsters are equipped', { skip: skipReal }, async () => {
-  const fb = async (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
   for (const mt of [7, 8, 12, 21, 24]) {   // Orc, Centaur, OrcSergeant, OrcShaman, OrcWarlord
     const basics = ENEMY_BASICS[mt];
-    const career = await loadMonsterCareer(mt, fb);
+    const career = await loadMonsterCareer(mt);
     const e = makeEnemyEntity(mt, basics, career, 3);
     e.items = [];
     const eq = equipEnemy(e, mt, 3, () => 0);   // MOD: deterministic rolls - this test is about the equip chain reaching the corpse structurally, not the 75% humanoid loot cut itself
@@ -158,7 +157,7 @@ test('audit18: the five equipment-using monsters are equipped', { skip: skipReal
     assert.ok(e.items.length > 0, `monster ${mt}'s equipment reaches its corpse loot`);
   }
   // ... and a monster OUTSIDE the table still gets nothing.
-  const rat = makeEnemyEntity(3, ENEMY_BASICS[3], await loadMonsterCareer(3, fb), 3);
+  const rat = makeEnemyEntity(3, ENEMY_BASICS[3], await loadMonsterCareer(3), 3);
   rat.items = [];
   assert.equal(equipEnemy(rat, 3, 3), null, 'a Rat is not on the equipment table');
   assert.equal(rat.weapon ?? null, null);
@@ -506,7 +505,7 @@ test('audit18: the dungeon spell map keeps the FIRST duplicate, as DFU does', { 
   // AUDIT 68 S12-spellsstd-dup: through spellsStd.js's one fold, not a copy of it
   // PIN MOVED (DEX4a): through the one RebuildClassicSpellsDict (systems/spell/standardSpells.js), which folds through it
   assert.ok(/const byIndex = standardSpellsByIndex\(\);/.test(hostSrc('shared.js')));
-  assert.ok(readFileSync(new URL('../../src/systems/spell/standardSpells.js', import.meta.url), 'utf8').includes('spellsByIndexMap(mergeSpellRecords(bytes ? readSpellsStd(bytes) : classicSpellRecords()))'));
+  assert.ok(readFileSync(new URL('../../src/systems/spell/standardSpells.js', import.meta.url), 'utf8').includes('spellsByIndexMap(mergeSpellRecords(classicSpellRecords()))'));
   assert.equal(/new Map\(readSpellsStd\(/.test(hostSrc('shared.js')), false, 'the last-wins fold is gone');
 });
 

@@ -5,8 +5,8 @@
 // before it reads DAGGER.SND, so a mod that drops `AmbientCrickets.wav` there
 // replaces that clip everywhere the game plays it. This is that, for the clips
 // listed below: the engine's buffer door (audio.js _buffer) answers the
-// replacement for the classic index once it has decoded, and the classic
-// DAGGER.SND record until then (or for good, with no pack attached).
+// replacement for the classic index once it has decoded, and the Synth's
+// clip until then (or for good, with no pack attached).
 //
 // NOTHING IS BUNDLED. Sound mods carry their authors' own terms (the one this
 // was written for, "Crickets and Howl Replacer", forbids re-uploading its files

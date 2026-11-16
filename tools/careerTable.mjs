@@ -1,6 +1,7 @@
 // THE CAREER TABLE: every creature's and class's career the freeware holds - MONSTER.BSA's ENEMY{nnn}.CFG and the
 // CLASS{nn}.CFG files - read through the game's own ClassFile reader into a code table. Careers are rules: a name and
-// the numbers the game's logic runs on (attributes, skills, hit points, flags), as DFU's own tables are; no prose.
+// the numbers the game's logic runs on (attributes, skills, hit points, flags), no prose: Daggerfall's own values,
+// kept in code so the game needs no career file.
 //
 //   ARENA2_PATH=... node tools/careerTable.mjs            prints the module
 //   ARENA2_PATH=... node tools/careerTable.mjs --write    writes src/characters/enemy/careerTable.js

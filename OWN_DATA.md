@@ -25,12 +25,17 @@ stands where ARCH3D's chest stood, fitted to the box the classic chest filled, a
 
 What a replacement may know of Daggerfall: ids, counts, boxes, plans, factions, positions and rules - the numbers a
 layout, a quest or a save addresses things by. A building's plan is where it stands on a 0.4 m grid and how high each
-wing rises. Those are facts the game's logic runs on, as DFU's own tables are. What it may not carry: geometry,
-pictures, sound or prose taken from ARENA2.
+wing rises. What it may not carry: geometry, pictures, sound or prose taken from ARENA2.
+
+**Rules in code (the owner).** Four tables in code hold Daggerfall's own values, byte for byte, and the game needs no
+ARENA2 file for them: the career table (MONSTER.BSA's `ENEMY*.CFG` and the `CLASS*.CFG` files), the rules table
+(SPELLS.STD, MAGIC.DEF, CLASSES.DAT), and the texture pack's palette (Daggerfall's 256 colours) and record-size catalog.
+They are numbers and names only. The Port Doctrine (`bible/01-Overview/Port-Doctrine.md`) carries the same rule.
 
 # 2. What ARENA2 supplies
 
-Measured with the game's readers on the freeware set: 1,591 files, 517 MB.
+Measured with the game's readers on the freeware set: 1,591 files, 517 MB. "Read by" names the reader the game
+runs; "tools only" marks a file the game no longer reads, whose reader only the tools and their tests use.
 
 | Part | Files | Measure | Read by |
 |---|---|---|---|
@@ -43,11 +48,12 @@ Measured with the game's readers on the freeware set: 1,591 files, 517 MB.
 | Interface art | `.IMG`, `.CIF`, `.RCI`, `.CFA`, `.BSS`, `.GFX`, `.FNT` | 353 files, 14.7 MB: menus, faces, weapons, fonts | `imgFile.js`, `cifRciFile.js`, `fntFile.js` |
 | Skies | `SKY00`-`SKY31.DAT` | 32 files, 248 MB | `skyFile.js` |
 | Video | `ANIM*.VID`, `*.FLC` | 33 files, 97 MB: the splash, death, dreams, the Daedra | `vidFile.js`, `flcFile.js` |
-| Sound | `DAGGER.SND` | 459 sounds | `sndFile.js` |
+| Sound | `DAGGER.SND` | 459 sounds | tools only (`sndFile.js`, the Synth's measure) |
 | Music | `MIDI.BSA` | 131 songs | `hmiFile.js` |
-| Creatures | `MONSTER.BSA` | 103 records | `bsaFile.js` |
+| Creatures | `MONSTER.BSA` | 103 records | tools only (`bsaFile.js`, `classFile.js`) |
 | Text | `TEXT.RSC`, `FACTION.TXT`, `BIOG*.TXT`, `RUMOR.DAT`, `NAMEGEN.DAT`, `PAINT.DAT` | 1,408 RSC records and the tables | `textRsc.js`, `factionFile.js`, `biogFile.js` |
-| Rules tables | `SPELLS.STD`, `MAGIC.DEF`, `CLASS*.CFG`, `FLATS.CFG` | spells, effects, classes, flat roles | `spellsStd.js`, `magicDef.js`, `classFile.js`, `flatsFile.js` |
+| Rules tables | `SPELLS.STD`, `MAGIC.DEF`, `CLASS*.CFG`, `CLASSES.DAT` | spells, effects, classes, class-question weights | tools only (`spellsStd.js`, `magicDef.js`, `classFile.js`) |
+| Flat roles | `FLATS.CFG` | the flats' captions and roles | `flatsFile.js` |
 | Quests | `*.QRC`, `*.QBN` | 609 files (the game reads DFU's quest sources in `vendor/`) | `systems/quest/` |
 
 Placements are steep. The 200 most-placed interior models hold 87.1% of interior placements, and 400 hold 96.6%. The
@@ -70,8 +76,8 @@ comes in as files the bake tools turn into the game's models.
 
 # 4. Phases
 
-A phase is done when the game boots and plays with its files gone from the folder, a test holds that, and the
-census of its part (section 5) is zero.
+A phase is done when the game boots and plays with its files gone from the folder, the browser no longer stores them
+(section 5), and a test holds both.
 
 1. **Dungeons.** Done in the world: the Forge lays every dungeon Daggerfall's blocks laid, its cast carried (the
    palaces' courts and guards, the capitals' castles, the undercroft) and its riddles asked again at a vault. Left:
@@ -94,20 +100,21 @@ census of its part (section 5) is zero.
    approves. People and creatures move to the 3D characters the Port Doctrine already plans. The interface keeps its
    enhanced skin and drops the classic one's art.
 5. **Sound and music.** Sound stands: the Synth (`bible/08-Audio/Synth.md`) makes all 458 of DAGGER.SND's clips in
-   code from each clip's measure, and the engine reads no sound file. Next: the music, from the owner or a licensed
-   set, and a listen to the clips with the owner's word on them.
+   code from each clip's measure; the engine reads no sound file and the browser stores none. Next: the music, from
+   the owner or a licensed set, and a listen to the clips with the owner's word on them.
 6. **The map.** World 2.0's (`WORLD_2.0.md`): the Bay's places, regions, climates and heights as Daggerfall Online's own
    world data, the way the provinces past the Bay are already made.
 7. **Text.** Our own books, rumours and letters; the rules tables in code; quest prose in the text core. Under way:
-   every creature's and class's career is a code table (`bible/04-Characters/Career-Table.md`), and MONSTER.BSA has
-   left the required files; the spells, magic items and class questions are another (`bible/06-Systems/Rules-Table.md`).
+   every creature's and class's career is a code table (`bible/04-Characters/Career-Table.md`); the spells', magic
+   items' and class questions' numbers are another (`bible/06-Systems/Rules-Table.md`). The browser stores none of
+   their files. The class questions' text (TEXT.RSC) still waits for this phase.
 8. **No folder.** `REQUIRED_ARENA2` empty, the picker removed, `fetch-data.sh` kept for the readers' corpus gates.
 
 # 5. How progress is measured
 
-- **A census a part.** A tool counts, for one boot and one walk of every place, what each part still reads from
-  ARENA2: the RDB and RMB blocks, the ARCH3D records, the TEXTURE records, the sounds. It writes a baseline that only
-  goes down, as `tools/tamrielWideBaseline.json` does.
+- **What the browser stores.** The ingest diet (`KEEP` in `src/scenes/dataSource.js`) stores only the files live code
+  reads. `test/scenes/audit18.test.js` holds it to the source, and names the files made in code, which it refuses and
+  no live code may fetch. `REQUIRED_ARENA2` lists the files a boot cannot do without.
 - **A boot without the files.** For each finished phase a test boots the game's builders with that phase's files
   removed and requires no read of them.
 - **Never a copy.** Each new family is checked against its classic model: it fits the box, and its triangles are its

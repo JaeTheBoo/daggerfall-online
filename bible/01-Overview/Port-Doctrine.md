@@ -59,6 +59,12 @@ byte-exact. Structure may be simpler; behaviour may not change unless the change
 
 - Original game data (ARENA2) is freeware but not redistributable. It never enters the repo; `.gitignore` blocks it.
   Readers load the player's data at runtime or from a local uncommitted directory (`sh tools/fetch-data.sh`).
+- **Rules in code (the owner).** Four code tables hold Daggerfall's own values, byte for byte, so the game needs no
+  ARENA2 file for them. The career table (`src/characters/enemy/careerTable.js`) holds MONSTER.BSA's `ENEMY*.CFG`
+  careers and the `CLASS*.CFG` files. The rules table (`src/systems/rules/rulesTable.js`) holds SPELLS.STD, MAGIC.DEF
+  and CLASSES.DAT. The texture pack's palette (`src/world/procTex/procPalette.js`) holds Daggerfall's 256 colours,
+  and its catalog (`src/world/procTex/procCatalog.js`) each TEXTURE record's size and frames. These tables hold
+  numbers and names only; no picture, sound, geometry or prose of Daggerfall's enters the repo with them.
 - **A render of game data is game data.** A screenshot, gallery frame, derived raster or re-shaded sprite that keeps
   the original's silhouette falls under the rule above. `test/tooling/doctrine.test.js` enforces it, since
   `.gitignore` cannot recognise a PNG of the same art. Probe galleries are generated locally and gitignored.

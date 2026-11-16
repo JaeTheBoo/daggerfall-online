@@ -137,8 +137,8 @@ function careerLoader(spec) {
       const base = !spec.base
         ? Promise.resolve(null)
         : spec.base.kind === 'monster'
-          ? loadMonsterCareer(spec.base.index, fetchBytes)
-          : loadClassCareer(spec.base.index, fetchBytes);
+          ? loadMonsterCareer(spec.base.index)
+          : loadClassCareer(spec.base.index);
       _careers.set(
         spec,
         base.then((b) => careerFromSpec(spec, b)),

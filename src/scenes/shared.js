@@ -1488,7 +1488,7 @@ export function applyFallLanding(entity, distance, { hurt = null, sound = null, 
  *  four hosts carries both. MusicService.ensure keeps its own flag, is
  *  idempotent, and disables itself quietly if MIDI.BSA will not load. */
 export function ensureAudio(fetch = fetchBytes) {
-  const sound = audio.ensure(fetch);
+  const sound = audio.ensure();
   const songs = music.ensure(fetch);
   // M-EXT: the player's own music pack registers on the SAME seam, for
   // the third time and the same reason - a separate bootstrap is a

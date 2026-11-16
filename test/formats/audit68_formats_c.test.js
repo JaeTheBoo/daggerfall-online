@@ -75,6 +75,6 @@ test('AUDIT 68 S12-spellsstd-dup: one SetSpellTypes gate, and the world loader r
   const shared = rd('src/scenes/shared.js');
   // PIN MOVED (DEX4a): loadMagicRegistries builds RebuildClassicSpellsDict whole (systems/spell/standardSpells.js)
   assert.ok(shared.includes('const byIndex = standardSpellsByIndex();'), 'loadMagicRegistries rides the one rebuild');
-  assert.ok(rd('src/systems/spell/standardSpells.js').includes('spellsByIndexMap(mergeSpellRecords(bytes ? readSpellsStd(bytes) : classicSpellRecords()))'), 'which folds through spellsByIndexMap');
+  assert.ok(rd('src/systems/spell/standardSpells.js').includes('spellsByIndexMap(mergeSpellRecords(classicSpellRecords()))'), 'which folds through spellsByIndexMap');
   assert.equal(/byIndex\.has\(sp\.index\)/.test(shared), false, 'no hand-rolled copy of the fold');
 });

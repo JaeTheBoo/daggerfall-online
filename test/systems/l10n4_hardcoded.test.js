@@ -37,6 +37,7 @@ const HARDCODED = {
   'src/ui/toybox/toyboxWindow.js': 1,
   'src/characters/dwarvenDragon.js': 2,   // DWARVEN-DRAGON: its career's English (the save's and the staff list's - a player reads t()'s) and its census miss, never shown
   'src/characters/enemy/enemyBasics.js': 19,
+  'src/characters/enemy/careerTable.js': 16,   // the careers' names, Daggerfall's own: the English getLocalizedEnemyName falls back to, the locale's enemyNames translating them by id
   'src/characters/foeBodies.js': 1,
   'src/characters/humanClasses.js': 11,
   'src/characters/meanerMonsters.js': 2,
@@ -521,6 +522,7 @@ const HARDCODED = {
   'src/systems/realmCustoms.js': 29,
   'src/systems/realmSaves.js': 15,
   'src/systems/region/regionHubs.js': 4,
+  'src/systems/rules/rulesTable.js': 89,   // SPELLS.STD's and MAGIC.DEF's names, Daggerfall's own: the English getLocalizedSpellName and getLocalizedMagicItemName fall back to, by index
   'src/systems/repairService.js': 2,
   'src/systems/rest/rest.js': 1,
   'src/systems/rest/restAct.js': 17,

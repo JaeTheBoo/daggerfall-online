@@ -1604,7 +1604,7 @@ test('SAV3: the wiring source pins - menu arm, boot arm order, chargen gate, mai
   // The chargen gate skips the wizard only for a REAL pending import.
   assert.match(world, /!\(params\.has\('classicload'\) && peekPendingClassicSave\(\)\)/);
   // The boot arm awaits the deps a fast boot would otherwise miss.
-  assert.match(world, /if \(!spellsByIndex\) spellsByIndex = await loadSpellIndex\(fetchBytes\);/);
+  assert.match(world, /if \(!spellsByIndex\) spellsByIndex = await loadSpellIndex\(\);/);
   assert.match(world, /await townTalk\.ensureFactions\?\.\(\);/);
   // The position lands through the streaming world's own converters.
   assert.match(world, /worldCoordToMapPixel\(bundle\.position\.worldX, bundle\.position\.worldZ\)/);

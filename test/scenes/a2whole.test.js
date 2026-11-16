@@ -10,7 +10,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { REQUIRED_ARENA2, missingArena2, incompleteArena2Text, KEEP } from '../../src/scenes/dataSource.js';
+import { REQUIRED_ARENA2, missingArena2, incompleteArena2Text, KEEP, narrowStoredSet } from '../../src/scenes/dataSource.js';
 
 const src = readFileSync(new URL('../../src/scenes/dataSource.js', import.meta.url), 'utf8');
 
@@ -40,3 +40,48 @@ test('A2-WHOLE: the refusal is at the ONE door both pickers store through, BEFOR
   assert.match(gate, /for \(const n of REQUIRED_ARENA2\) if \(!\(await idbHas\(d, n\)\)\)/, 'a stored manifest is checked against the set under it');
   assert.match(gate, /if \(whole\) return;[\s\S]*await clearStoredData\(\);/, 'and an incomplete stored set is wiped, so the picker comes back');
 });
+
+/** One IndexedDB object store in memory, as narrowStoredSet reads and writes it: keys, deletes, puts, one transaction
+ *  completing on the next turn. */
+function memoryStore(entries) {
+  const rows = new Map(entries);
+  const store = {
+    getAllKeys: () => {
+      const req = {};
+      setImmediate(() => {
+        req.result = [...rows.keys()];
+        req.onsuccess?.();
+      });
+      return req;
+    },
+    delete: (key) => rows.delete(key),
+    put: (value, key) => rows.set(key, value),
+  };
+  return {
+    rows,
+    transaction: () => {
+      const done = {};
+      setImmediate(() => done.oncomplete?.());
+      return Object.assign(done, { objectStore: () => store });
+    },
+  };
+}
+
+test('A2-WHOLE: a set stored under the last diet, which kept more, is narrowed in place - the dropped files go, the rest stay, and no one picks the folder again', async () => {
+  const manifest = (v) => new TextEncoder().encode(JSON.stringify({ v, diet: 'full', count: 6 }));
+  const db = memoryStore([
+    ['__MANIFEST__', manifest(10)],
+    ['TEXTURE.302', 1],
+    ['ARCH3D.BSA', 2],
+    ['DAGGER.SND', 3],
+    ['MONSTER.BSA', 4],
+    ['CLASS01.CFG', 5],
+    ['FLATS.CFG', 6],
+  ]);
+  const next = await narrowStoredSet(db, { v: 10, diet: 'full', count: 6 });
+  assert.deepEqual([...db.rows.keys()].sort(), ['ARCH3D.BSA', 'FLATS.CFG', 'TEXTURE.302', '__MANIFEST__'], 'the made-in-code files go, every other stays');
+  assert.equal(next.v, JSON.parse(new TextDecoder().decode(db.rows.get('__MANIFEST__'))).v, 'the manifest moved on, written last');
+  assert.ok(next.v > 10 && next.count === 3, 'to this diet, its count the files kept');
+  assert.match(src, /if \(m\?\.v === NARROWS_FROM\) m = await narrowStoredSet\(d, m\);/, 'the boot narrows a last-diet set before it checks the version');
+});
+

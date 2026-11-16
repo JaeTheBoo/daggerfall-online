@@ -52,7 +52,7 @@ test('AUDIT 21 F1: an enemy CARRIES its career, so tolerances are not all Normal
     // rest - so `target.career ?? {}` was an empty object and every enemy in
     // the game read Normal to Fire, Frost, Shock, Magic, Poison, Disease and
     // Paralysis.
-    const career = await loadMonsterCareer(26, fetchBytes);      // Fire Daedra
+    const career = await loadMonsterCareer(26);      // Fire Daedra
     assert.ok(career, 'the Fire Daedra career must load from the real archive');
     assert.equal(career.immunityFlags, 0x08, 'ENEMY026.CFG carries Fire immunity');
     assert.equal(careerTolerance(career, EFFECT_FLAGS.Fire), 'Immune');

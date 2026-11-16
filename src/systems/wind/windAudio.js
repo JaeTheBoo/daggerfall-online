@@ -58,9 +58,9 @@ export const WIND_GAIN_FLOOR = 0.004;
 /** FIELD-WIND1: the bed's key on the engine (audio.registerSamples), its
  *  rate, its length and its level. 22050 Hz holds everything a whoosh has
  *  (the low-pass stands at 1.8 kHz); eight seconds of noise repeat
- *  nowhere an ear can find; the RMS is AmbientWindMoan's own (DAGGER.SND
- *  record 65, 0.0349) - the level the loop played under every breeze, so
- *  the gain law means what it meant. */
+ *  nowhere an ear can find; the RMS is AmbientWindMoan's (record 65,
+ *  0.0349, the Synth's moan as the classic one) - the level the loop
+ *  played under every breeze, so the gain law means what it meant. */
 export const WIND_BED_KEY = 'wind:bed';
 export const WIND_BED_RATE = 22050;
 export const WIND_BED_SECONDS = 8;

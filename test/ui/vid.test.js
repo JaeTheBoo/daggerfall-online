@@ -834,7 +834,7 @@ test('U22/AUDIT 19: AudioEngine.ensure leaves a context to resolve', async () =>
       addEventListener: () => {},
     };
     const eng = new AudioEngine();
-    await eng.ensure(async () => { throw new Error('no file in this test'); });
+    await eng.ensure();
     // Music and the video player need only a clock, so ensure() must
     // leave one. Nothing is called by hand here: if ensure() did not
     // build it, this fails. The sound effects are the Synth's, on with
@@ -875,7 +875,7 @@ test('U22/AUDIT 19: the boot starts audio BEFORE it plays the splash', () => {
   // _boot is entered synchronously from the ??=, so the prefix law is
   // unchanged: _ensureCtx() before any await.
   const audioSrc = readFileSync('src/systems/audio.js', 'utf8');
-  assert.match(audioSrc, /return \(this\._booted \?\?= this\._boot\(fetchBytes\)\);/,
+  assert.match(audioSrc, /return \(this\._booted \?\?= this\._boot\(\)\);/,
     'the flag IS the promise - a boolean guard here is the F215 race');
   const bootBody = audioSrc.slice(audioSrc.indexOf('async _boot('));
   const ctxAt = bootBody.indexOf('this._ensureCtx()');

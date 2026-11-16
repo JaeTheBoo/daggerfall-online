@@ -74,19 +74,19 @@ const mem = new Map(); // NAME -> Uint8Array
  *  turned the classic sky to the gradient at its next ask. */
 const readAgain = new Set();
 
-// Ingest DIET (2026-08-14, the mobile storage fix): ARENA2 is 517MB
-// but the engine reads ~155MB - TEXTURE archives, the BSAs, palettes,
-// PAKs, CFGs, fonts, WOODS.WLD, MAGIC.DEF, SPELLS.STD, IMG/CIF art,
-// RSC text, RCI, SND, the .TXT set (BIOG*.TXT biographies + FACTION.TXT)
-// and CLASSES.DAT. The other 362MB (VIDs 83, SKY/PACKED DATs 247,
-// FLCs, quest QBN/QRC) is unread by the port - ingesting it tripled
-// storage + memory pressure and quota-killed phones. When a future
-// slice needs a dropped kind: bump MANIFEST_V - stale stored sets
+// Ingest DIET (2026-08-14, the mobile storage fix): ARENA2 is 517MB and
+// the engine reads a part - TEXTURE archives, the BSAs but MONSTER.BSA,
+// palettes, PAKs, FLATS.CFG, fonts, WOODS.WLD, IMG/CIF art, RSC text, RCI,
+// the .TXT set (BIOG*.TXT, FACTION.TXT) and the VIDs and DATs named below.
+// The sound, the careers and the rules are made in code, so DAGGER.SND,
+// MONSTER.BSA, CLASS*.CFG, CLASSES.DAT, SPELLS.STD and MAGIC.DEF stay out,
+// as do the FLCs and quest QBN/QRC: storing what nothing reads quota-killed
+// phones. When the diet changes: bump MANIFEST_V - stale stored sets
 // auto-wipe to the picker.
 //
 // AUDIT 18 F2: the diet outlived three slices that shipped readers for
 // kinds it drops, and each degraded SILENTLY through a warn-and-skip.
-// CLASSES.DAT (the U18 class-questions results walk, chargenSession.js),
+// The class questions' results walk (now the rules table's),
 // FACTION.TXT (the T3a reaction layer, townTalk.js) and every BIOG*.TXT
 // (the S3e biography, biogFile.js) are fetched by LIVE code and were all
 // filtered out - so on the deployed and phone paths the whole biography
@@ -95,7 +95,7 @@ const readAgain = new Set();
 // fallback, which production 404s.
 // The whole .TXT set is 19 files / 148KB, so it rides WHOLESALE rather
 // than by name - a future .TXT reader is then covered without anyone
-// remembering. CLASSES.DAT is named EXACTLY, because a bare \.DAT$ would
+// remembering. A .DAT is named EXACTLY, because a bare \.DAT$ would
 // drag in the 247MB SKY/PACKED sets the diet exists to refuse.
 //
 // AUDIT 19 F8: .GFX joined the wholesale list. There are exactly TWO
@@ -138,8 +138,8 @@ const readAgain = new Set();
 // either.
 const LEAN = typeof window !== 'undefined' && !window.daggerShell && isTouchDevice();
 export const KEEP = (name, lean = LEAN) => /^TEXTURE\.\d+$/.test(name) ||
-  /\.(BSA|COL|PAL|PAK|CFG|FNT|WLD|DEF|STD|IMG|CIF|RSC|RCI|SND|TXT|GFX|BSS|CFA)$/.test(name) ||   // U45 added BSS: the three compass needles, 116KB for all three; HC1 added CFA: TR2's riding sprites (MRED00I0/MRED01I0), which the deployed site had NEVER held - the horse and cart drew nothing there
-  name === 'CLASSES.DAT' ||
+  (/\.(BSA|COL|PAL|PAK|FNT|WLD|IMG|CIF|RSC|RCI|TXT|GFX|BSS|CFA)$/.test(name) && name !== 'MONSTER.BSA') ||   // BSS: the three compass needles; CFA: the riding sprites (MRED00I0/MRED01I0); MONSTER.BSA's careers are the career table's
+  name === 'FLATS.CFG' ||                   // the flats' captions and roles (dataPipeline.js); the CLASS*.CFG careers are the career table's
   name === 'PAINT.DAT' ||                   // AUDIT 39 F156: the painting descriptions (40-byte records, 24KB)
   name === 'ANIM0001.VID' ||                // the U22 splash - see the VID note above
   name === 'ANIM0012.VID' ||                // D1 the death video (DaggerfallUI.cs:50), reused as V1's fake death
@@ -148,7 +148,10 @@ export const KEEP = (name, lean = LEAN) => /^TEXTURE\.\d+$/.test(name) ||
   name === 'ROGUE.CEL' || name === 'MAGE.CEL' || name === 'WARRIOR.CEL' ||   // F2 the chargen constellations
   (!lean && /^SKY\d+\.DAT$/.test(name));   // skies: 247MB - full sets on desktop, gradient fallback on the lean diet
 const MANIFEST_KEY = '__MANIFEST__';
-const MANIFEST_V = 10;   // v10 = the sets missing the .CFA riding sprites (HC1, 2026-09-14: the mount never drew on the deployed site); v1 = the broken-era sets (pre-diet), v2 = the sets missing BIOG*/FACTION/CLASSES, v3 = the sets missing the U22 splash VID, v4 = the sets missing the .GFX scroll (AUDIT 19 F8), v5 = the sets missing the D1 death video + the F2 constellation CELs, v6 = the sets missing V1's two dream VIDs, v7 = the sets missing U45's .BSS compass needles, v8 = the sets missing PAINT.DAT (AUDIT 39 F156) - all auto-wiped
+const MANIFEST_V = 11;   // the diet's version: a stored set of any other is wiped to the picker, so a diet change reaches every store
+/** The diet before the sound, the careers and the rules were made in code. It kept every file this one keeps, so a set
+ *  of it is narrowed in place (narrowStoredSet), never wiped: a diet that only shrank asks no one to pick again. */
+const NARROWS_FROM = 10;
 
 /** Uppercase basename: the canonical ARENA2 key. Exported for tests. */
 export function normalizeName(name) {
@@ -282,6 +285,27 @@ async function idbGetManifest(db) {
     const m = await idbGet(db, MANIFEST_KEY);
     return m ? JSON.parse(new TextDecoder().decode(m)) : null;
   } catch { return null; }
+}
+
+/** A stored set of the NARROWS_FROM diet brought to this one: the files this diet does not keep deleted, then the
+ *  manifest moved on (last, as an ingest writes it). Answers the new manifest. */
+export async function narrowStoredSet(db, manifest) {
+  const lean = manifest.diet === 'lean';
+  const names = await new Promise((res, rej) => {
+    const req = db.transaction(STORE).objectStore(STORE).getAllKeys();
+    req.onsuccess = () => res(req.result ?? []);
+    req.onerror = () => rej(req.error);
+  });
+  const gone = names.filter((name) => name !== MANIFEST_KEY && !KEEP(String(name), lean));
+  await new Promise((res, rej) => {
+    const deletes = db.transaction(STORE, 'readwrite');
+    for (const name of gone) deletes.objectStore(STORE).delete(name);
+    deletes.oncomplete = () => res();
+    deletes.onerror = () => rej(deletes.error);
+  });
+  const next = { ...manifest, v: MANIFEST_V, count: Math.max(0, (manifest.count ?? names.length - 1) - gone.length) };
+  await idbPut(db, MANIFEST_KEY, new TextEncoder().encode(JSON.stringify(next)));
+  return next;
 }
 
 /** Finish an ingest: batched store, MANIFEST LAST (its presence IS
@@ -1612,7 +1636,8 @@ export async function walkDroppedEntries(roots, onFile) {
 export async function ensureArena2() {
   try {
     const d = await getDb();
-    const m = await idbGetManifest(d);
+    let m = await idbGetManifest(d);
+    if (m?.v === NARROWS_FROM) m = await narrowStoredSet(d, m);   // the last diet's set, kept and narrowed
     // A2-WHOLE: a manifest is only as good as the set under it. A set
     // stored before the completeness check could be missing the files
     // every boot needs - it is wiped here, so the picker comes back

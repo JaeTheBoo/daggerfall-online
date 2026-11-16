@@ -42,11 +42,51 @@
   {
     "name": "SYNTH-engine-no-clips",
     "file": "src/systems/audio.js",
-    "old": "  samplesOf(index) {\n    return synthClip(index);",
-    "new": "  samplesOf(index) {\n    return index < 0 ? synthClip(index) : null;",
+    "old": "    const samples = b ? b.getChannelData(0) : synthClip(index);",
+    "new": "    const samples = b ? b.getChannelData(0) : null;",
     "tests": [
       "test/systems/synth/soundSynth.test.js"
     ],
     "why": "a made sound built of nothing"
+  },
+  {
+    "name": "SYNTH-clip-made-every-call",
+    "file": "src/systems/synth/soundSynth.js",
+    "old": "  if (keep) made.set(index, clip);",
+    "new": "  if (keep) made.delete(index);",
+    "tests": [
+      "test/systems/synth/soundSynth.test.js"
+    ],
+    "why": "the crowd, the tavern and the arena each make the ten people again"
+  },
+  {
+    "name": "SYNTH-samples-shared",
+    "file": "src/systems/audio.js",
+    "old": "    return samples ? samples.slice() : null;",
+    "new": "    return samples ?? null;",
+    "tests": [
+      "test/systems/synth/soundSynth.test.js"
+    ],
+    "why": "a town bed hands the shared clip to the worker, and every later caller reads a detached buffer"
+  },
+  {
+    "name": "SYNTH-warm-nothing",
+    "file": "src/systems/audio.js",
+    "old": "        if (!this.buffers.has(index)) this._made(index);",
+    "new": "",
+    "tests": [
+      "test/systems/synth/soundSynth.test.js"
+    ],
+    "why": "every clip is still made at its first play"
+  },
+  {
+    "name": "SYNTH-warm-past-slack",
+    "file": "src/systems/audio.js",
+    "old": "deadline.timeRemaining() > WARM_SLACK_MS",
+    "new": "deadline.timeRemaining() > -Infinity",
+    "tests": [
+      "test/systems/synth/soundSynth.test.js"
+    ],
+    "why": "one idle slice makes all 458 clips, a stall of most of a second"
   }
 ]

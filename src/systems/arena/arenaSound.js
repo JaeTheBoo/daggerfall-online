@@ -4,9 +4,9 @@
 //
 // DAGGER.SND has no cheer, no boo and no applause - its "Arena" clips are TES I's monsters - but it has ten recordings
 // of people (AmbientPeople1-10, records 441-450, unused anywhere until now): several voices at once, partly voiced,
-// 0.2 to 8.5 seconds. So the crowd is BUILT AT RUNTIME out of the player's own archive (`audio.samplesOf`) and filtered
-// noise, and registered on the engine (`audio.registerSamples`, the wind's door - systems/wind/windAudio.js): nothing new
-// ships, and nothing of Daggerfall's is ever written into the tree.
+// 0.2 to 8.5 seconds. So the crowd is BUILT AT RUNTIME out of the Synth's ten people clips (`audio.samplesOf`) and
+// filtered noise, and registered on the engine (`audio.registerSamples`, the wind's door - systems/wind/windAudio.js):
+// nothing new ships, and nothing of Daggerfall's is ever written into the tree.
 //
 //   THE BED (`arena:bed`) - the ten voices layered at their own offsets and pitches over a soft murmur of noise, made
 //     PERIODIC (each layer wrapped round the loop) so the engine's native loop has no seam: the tiers talking.

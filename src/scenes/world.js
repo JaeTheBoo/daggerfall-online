@@ -44,7 +44,7 @@ import { customModelFor, hasCustomModel, customModelNeeds, classicModelIdOf } fr
 import { isUndercroftDoor, undercroftLocation, isArenaUndercroft, standsArena, inArenaCell, ARENA_REGION, ARENA_LOCATION, ARENA_BLOCK, ARENA_GATE_PEOPLE } from '../world/arena/arenaCity.js';   // ARENA1: the undercroft's stair and its record, the city's cell; ARENA2: the colosseum's block in a built pixel, the Herald's place; ARENA-MAP: its name on the town map
 import { isFurnishing } from '../systems/decor/decorFurnish.js';   // ARENA2: a moved house's furniture back among the furnishings
 import { createArenaBouts } from './arena/arenaBouts.js';   // ARENA2: the bout on this screen - its law over real bodies, its crowd, its HUD
-import { createArenaSound } from '../systems/arena/arenaSound.js';   // ARENA2: the crowd, heard - built from DAGGER.SND's own voices
+import { createArenaSound } from '../systems/arena/arenaSound.js';   // ARENA2: the crowd, heard - built from the Synth's people clips
 import { arenaScoreSongs, ARENA_SCORE_SILENCE } from '../systems/arena/arenaScore.js';   // ARENA2: the march and the fanfare
 import { drawArenaHud } from '../ui/arena/arenaHud.js';   // ARENA2: the versus bar, the crowd's meter, the clock
 import { setPlayerBout, inBout } from '../characters/enemy/enemyTargets.js';   // ARENA2: the bout team's player arm; AUDIT ARENA-LADDER A2: a fighter on the sand is its bout's
@@ -1503,7 +1503,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     warn: (m) => console.warn(m),
   }) : null;
 
-  audio.ensure(fetchBytes);   // AUDIT 18 F6: sound was booted ONLY by buildDungeonContext, so this host was silent until a dungeon was entered
+  audio.ensure();   // AUDIT 18 F6: sound was booted ONLY by buildDungeonContext, so this host was silent until a dungeon was entered
   // MW-EARLY (Mac: "The player shouldnt load into the game and have to
   // wait for the morrowind models to load"): THE LOAD DOOR IS KNOWN HERE.
   // The door at the end of this boot restores the save `bootLoadPick`
@@ -14899,7 +14899,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // The deps the converter wants are async loads this host already
     // owns - await them so a fast boot cannot import a spell-less,
     // guild-less character.
-    if (!spellsByIndex) spellsByIndex = await loadSpellIndex(fetchBytes);
+    if (!spellsByIndex) spellsByIndex = await loadSpellIndex();
     await townTalk.ensureFactions?.();
     let bundle;
     try {

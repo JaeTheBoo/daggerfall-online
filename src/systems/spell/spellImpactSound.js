@@ -1,7 +1,7 @@
 // @ts-check
 // IMPACTFX (2026-10-05, the player: "give the impacts a fitting sound ... make sure the spell impact sound suit the
 // game"): A LANDING SPELL, HEARD. DFU gives a missile no impact clip (its sound is its cast's), so each look gets one
-// made at runtime the way the arena's crowd is (systems/arena/arenaSound.js): out of the player's OWN archive
+// made at runtime the way the arena's crowd is (systems/arena/arenaSound.js): out of the Synth's clips
 // (`audio.samplesOf`) layered with a little synthesis, at DAGGER.SND's own 11025 Hz and folded to 8 bits, so it sits
 // beside the classic clips rather than over them. Registered once (`audio.registerSamples`) and played positionally.
 //

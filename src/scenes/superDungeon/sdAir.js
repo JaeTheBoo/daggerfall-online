@@ -9,7 +9,7 @@
 //   THE VOID'S WIND - the deep moan pitched down further and laid over itself round a long loop at a spread of pitches
 //     (AUDIT SD III, A3: the one moan looped repeated every 5.8 s), its gain breathing on the Hour's clock;
 //   THE HOUR'S WORKS - a clock's escapement heard everywhere and nowhere: a tick and a tock a second, the gears' grind
-//     faint under them - MADE at runtime out of the player's own DAGGER.SND (the Orrery's clunk, the gears' grind), as
+//     faint under them - MADE at runtime out of the Synth's clips (the Orrery's clunk, the gears' grind), as
 //     the Rift's bell is (systems/superDungeon/sdRiftSound.js), nothing shipped and nothing of Daggerfall's written into the tree;
 //   THE ORRERY'S HUM - a drone where the stones turn, the ship's bell slowed to a hum and its fifth and its octave over
 //     it, made the same way, heard in the hall;

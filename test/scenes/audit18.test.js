@@ -19,8 +19,10 @@ const charged = (loss, mult = 1) => Math.trunc(loss * mult * FATIGUE_DRAIN_SCALE
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
   d.isDirectory() ? walk(join(dir, d.name)) : (d.name.endsWith('.js') ? [join(dir, d.name)] : []));
+/** The nineteen classes' career files, CLASS00.CFG to CLASS18.CFG. */
+const CLASS_CFGS = Array.from({ length: 19 }, (_, i) => `CLASS${String(i).padStart(2, '0')}.CFG`);
 
-const seq = (...v) => { let i = 0; return () => v[Math.min(i++, v.length - 1)]; };
+const seq =(...v) => { let i = 0; return () => v[Math.min(i++, v.length - 1)]; };
 
 // ---------------------------------------------------------------------------
 // F1: GetBaseDamageMin/Max resolve the TEMPLATE, never a baked field.
@@ -157,12 +159,19 @@ test('AUDIT 18 F2: every ARENA2 name live code fetches survives the ingest diet'
   // MAPSAVE.SAV and SAVENAME.TXT carry extensions the regex above never
   // matches, so only the four .DAT/.TXT-shaped names need the carve-out.
   const SAVE_DIR_FILES = new Set(['SAVETREE.DAT', 'SAVEVARS.DAT', 'RUMOR.DAT', 'BIO.DAT', 'SAVENAME.TXT']);
-  const starved = [...named].filter((n) => !SAVE_DIR_FILES.has(n) && (!KEEP(n, false) || !KEEP(n, true)));
+  // Made in code (the Synth, the career table, the rules table), so the diet refuses them: their readers still name
+  // them for the tools and the tests, and no live code fetches one.
+  const MADE_IN_CODE = new Set(['DAGGER.SND', 'MONSTER.BSA', 'SPELLS.STD', 'MAGIC.DEF', 'CLASSES.DAT', ...CLASS_CFGS]);
+  for (const n of MADE_IN_CODE) {
+    assert.ok(!KEEP(n, false) && !KEEP(n, true), `${n} is made in code: the diet refuses it`);
+    assert.ok(!names.has(n), `live code fetches ${n}, which the diet refuses`);
+  }
+  const starved = [...named].filter((n) => !SAVE_DIR_FILES.has(n) && !MADE_IN_CODE.has(n) && (!KEEP(n, false) || !KEEP(n, true)));
   assert.deepEqual(starved, [],
     `src/ names these ARENA2 files but the ingest diet drops them:\n${starved.join('\n')}`);
 
-  // The three the diet actually starved, named so a regression is legible.
-  for (const n of ['CLASSES.DAT', 'FACTION.TXT']) assert.ok(KEEP(n, true), n);
+  // The ones the diet actually starved, named so a regression is legible.
+  assert.ok(KEEP('FACTION.TXT', true), 'FACTION.TXT');
   for (let i = 0; i < 18; i++) {
     const biog = `BIOG${String(i).padStart(2, '0')}T0.TXT`;
     assert.ok(KEEP(biog, true), `lean diet drops ${biog}`);
@@ -174,11 +183,13 @@ test('AUDIT 18 F2: every ARENA2 name live code fetches survives the ingest diet'
   }
 });
 
-test('AUDIT 18 F2: the template-built CLASS**.CFG fetches all survive the diet', () => {
-  // dungeonBlocksHost.js:"const aabb = worldAabb" builds these by index; a player's own folder keeps them for its readers.
-  for (let i = 0; i < 19; i++) {
-    assert.ok(KEEP(`CLASS${String(i).padStart(2, '0')}.CFG`, true));
-  }
+test('AUDIT 18 F2: no CLASS**.CFG is stored, and no live code builds one\'s name to fetch it', () => {
+  // The classes' careers are the career table's; FLATS.CFG is the one .CFG a boot reads.
+  for (const n of CLASS_CFGS) assert.equal(KEEP(n, true) || KEEP(n, false), false, n);
+  assert.ok(KEEP('FLATS.CFG', true) && KEEP('FLATS.CFG', false));
+  const stripComments = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  const built = walk(SRC).filter((f) => /CLASS\$\{[^}]*\}\.CFG/.test(stripComments(readFileSync(f, 'utf8'))));
+  assert.deepEqual(built.map((f) => f.slice(SRC.length + 1)), [], 'a CLASS**.CFG name built in live code');
 });
 
 // ---------------------------------------------------------------------------
@@ -329,12 +340,11 @@ test('AUDIT 18 F6: audio.ensure boots once and is safe to call from every host',
   const eng = new AudioEngine();
   let calls = 0;
   const init = eng.init.bind(eng);
-  eng.init = (f) => { calls++; return init(f); };
-  const fetchBytes = async () => { throw new Error('no data in this test'); };
+  eng.init = () => { calls++; return init(); };
   eng.attachGestureResume = () => {};                     // no window in Node
-  await eng.ensure(fetchBytes);
-  await eng.ensure(fetchBytes);
-  await eng.ensure(fetchBytes);
+  await eng.ensure();
+  await eng.ensure();
+  await eng.ensure();
   assert.equal(calls, 1, 'ensure must boot exactly once across all hosts');
   assert.equal(eng.enabled, true, 'on with no file: every clip is the Synth\'s');
 });

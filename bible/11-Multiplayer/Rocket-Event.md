@@ -32,7 +32,7 @@ are a function of the shared clock in the shader (`src/render/rocketPass.js`): o
 Horses fly the sky `ROCKET_SKY_R` from the eye on seeded bearings; each is a side-on galloping shape drawn in the shader
 in one of six coats, fat (`ROCKET_HORSE_GIRTH`, `ROCKET_HORSE_LEGS`). Each fart hangs as a cloud for `ROCKET_PUFF_S`.
 
-**The sound.** The neigh is Daggerfall's own (DAGGER.SND `AnimalHorse`), pitched by the horse's size and panned along
+**The sound.** The neigh is the Synth's `AnimalHorse` (`08-Audio/Synth.md`), pitched by the horse's size and panned along
 its way. The farts are made at runtime (`rocketFartSamples`, three variants), at most 8 a second. Mounds splash with
 `SplashLarge` pitched down, and the ground rumbles at the rise and the frenzy.
 

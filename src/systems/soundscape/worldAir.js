@@ -16,8 +16,8 @@
 //     insects and its frogs - a chorus at night and in the rain - in the swamps and the rainforest, a far howl over the
 //     desert at night (`wildVoicesFor`). Rain quiets the birds and wakes the frogs; a storm leaves only the frogs; the
 //     winter has none; inside a town's walls the wild is far and seldom.
-//   THE TOWN, inside a location's rect: by day its MURMUR, people about their business (a bed built from Daggerfall's
-//     own people - DAGGER.SND AmbientPeople1-10, systems/arena/arenaSound.js synthBed - never shipped), as loud as the
+//   THE TOWN, inside a location's rect: by day its MURMUR, people about their business (a bed built from the Synth's
+//     people - AmbientPeople1-10, systems/arena/arenaSound.js synthBed - made at run time), as loud as the
 //     town is big and the hour is busy, quiet in the rain; its SMITHIES at their anvils by day (a bout of blows at the
 //     door, then a rest); its TAVERNS' noise through the door in the evening.
 //
@@ -244,14 +244,15 @@ export function tavernGain(hour) {
   return inHours(h, TAVERN.late, TAVERN.opens) ? TAVERN.small : TAVERN.day;
 }
 
-/** The people's samples off the player's own archive (DAGGER.SND AmbientPeople1-10), or null without one. @param {any} engine */
+/** The people's samples (the Synth's AmbientPeople1-10, each a copy, since the job hands them to the worker), or null
+ *  from an engine with none. @param {any} engine */
 const peopleOf = (engine) => {
   const v = PEOPLE_RECORDS.map((i) => engine?.samplesOf?.(i)).filter(Boolean);
   return v.length ? v : null;
 };
 /**
  * The town's two beds (townBeds.js: the murmur, the tavern) made off the main thread and registered (soundJobs.js
- * ensureMade). True once both stand on the engine; false with no archive or no context yet (asked again next frame).
+ * ensureMade). True once both stand on the engine; false with no people or no context yet (asked again next frame).
  * @param {any} engine @param {any} [opts]
  */
 export function ensureTownBeds(engine, opts) {

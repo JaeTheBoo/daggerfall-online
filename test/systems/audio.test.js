@@ -1,21 +1,13 @@
-// A1: the audio layer's pure parts - PCM conversion, clip constants
+// A1: the audio layer's pure parts - clip constants
 // vs DFU SoundClips.cs, swing/hit selection verbatim.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pcm8ToFloat32, QuestAudioSource, AudioEngine } from '../../src/systems/audio.js';
+import { QuestAudioSource, AudioEngine } from '../../src/systems/audio.js';
 import { readFileSync } from 'node:fs';
 import { SOUND, swingSoundFor, hitSoundFor } from '../../src/systems/soundClips.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
 
 const seq = (...v) => { let i = 0; return () => v[Math.min(i++, v.length - 1)]; };
-
-test('audio: pcm8 -> float32 verbatim (b - 128) / 128', () => {
-  const f = pcm8ToFloat32(new Uint8Array([0, 128, 255, 64]));
-  assert.equal(f[0], -1);
-  assert.equal(f[1], 0);
-  assert.ok(Math.abs(f[2] - 127 / 128) < 1e-9);
-  assert.equal(f[3], -0.5);
-});
 
 test('audio: SoundClips indices verbatim from SoundClips.cs', () => {
   assert.equal(SOUND.DungeonDoorOpen, 25);

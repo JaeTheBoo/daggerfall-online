@@ -29,8 +29,8 @@ import { isEnhanced } from './uiSkin.js';   // THE SKIN: which wizard
 import { assignStartingEquipment } from './startingGear.js';   // S3d; RRI2: AssignStartingEquipment, the delegate
 import { giveBinderAtChargen } from './iliac/iliacItems.js';   // CARDS8: the Card Binder and the starter deck, the kit's own tail
 import { NUMBER_BODY_PARTS } from './armorMaterials.js';   // wave 28: CharacterDocument's 7-part table
-import { standardSpellsByIndex } from './spell/standardSpells.js';
-import { classicClassWeights } from './rules/rules.js';   // CLASSES.DAT's weights, off the rules table   // DEX4a: the one RebuildClassicSpellsDict
+import { standardSpellsByIndex } from './spell/standardSpells.js';   // the one RebuildClassicSpellsDict
+import { classicClassWeights } from './rules/rules.js';   // CLASSES.DAT's weights, off the rules table
 import { parseBiog, biogFileName } from '../formats/biogFile.js';   // S3e
 import { applyBiographyEffects } from './biography.js';   // S3e
 import { customSpellSetIndex } from './customClass.js';   // U20a
@@ -56,13 +56,13 @@ import { isLegacyChoice } from './legacy/family.js';   // LEGACY-CHOICE: the ans
  *  spell table at all, so a Mage or Spellsword created in a TOWN
  *  started with an EMPTY spellbook - the same character created in
  *  the dungeon host got their three starting spells. One loader, so
- *  a host cannot forget it. Returns null (loud) when the file is
- *  unavailable, which is the pre-existing no-magic fallback. */
-export async function loadSpellIndex(fetchBytes) {
+ *  a host cannot forget it. Returns null (loud) when the fold throws
+ *  (a mod's bad record), which is the no-magic fallback. */
+export async function loadSpellIndex() {
   try {
     return standardSpellsByIndex();   // AUDIT 23 (FTD-2): FIRST record wins a duplicate index (RebuildClassicSpellsDict); DEX4a: the mods' records merged first; off the rules table
   } catch (e) {
-    console.warn('[chargen] SPELLS.STD unavailable; the starting spellbook stays empty', e);
+    console.warn('[chargen] the spell table could not be folded; the starting spellbook stays empty', e);
     return null;
   }
 }
@@ -102,12 +102,12 @@ export async function loadClassQuestionData(fetchBytes) {
   } catch (e) { console.warn('[chargen] TEXT.RSC unavailable; the class questions are skipped', e); }
   try {
     classesData = classicClassWeights();   // CLASSES.DAT's weights, off the rules table
-  } catch (e) { console.warn('[chargen] CLASSES.DAT unavailable; the class questions are skipped', e); }
+  } catch (e) { console.warn('[chargen] the class weights could not be read; the class questions are skipped', e); }
   return { questionLibrary, classesData };
 }
 
 /** The 18 classic careers (CLASS00..17.CFG), each through CLASS-USE's revision (stockClasses.js). */
-export async function loadCareers(_fetchBytes) {
+export async function loadCareers() {
   const careers = [];
   for (let i = 0; i < CLASS_CAREERS.length; i++) {
     const career = tableCareer('classes', i);   // CLASS{nn}.CFG's rules, off the career table
@@ -335,7 +335,7 @@ async function loadFactions(fetchBytes) {
  *  run, plus the tables a host needs for finishChargen. */
 export async function createChargenFlow(fetchBytes, { rolls = Math.random } = {}) {
   const [careers, spellsByIndex, biogs, questionData, factionDict] = await Promise.all([
-    loadCareers(fetchBytes), loadSpellIndex(fetchBytes), loadBiogs(fetchBytes),
+    loadCareers(), loadSpellIndex(), loadBiogs(fetchBytes),
     loadClassQuestionData(fetchBytes),   // U18
     loadFactions(fetchBytes),            // S25
   ]);

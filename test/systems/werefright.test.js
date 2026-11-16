@@ -274,13 +274,13 @@ test('WERE-FRIGHT: a frightened foe runs - away from the beast, turning its back
 });
 
 const stubTex = { getFrameCount: () => 1, getSize: () => ({ width: 1, height: 1 }), getScale: () => ({ width: 0, height: 0 }) };
-/** The real watch pool on `c`, its doors counted: blows on the player, batches freed, watchmen sent for (a fetch is
- *  counted and never answered, so none is minted). */
+/** The real watch pool on `c`, its doors counted: blows on the player, batches freed, watchmen sent for (a texture
+ *  load is counted and never answered, so none is minted). */
 function watchPool(c, player) {
   const seen = { hurt: 0, freed: 0, asked: 0 };
   const pool = createCityGuards({
     renderer: { createBillboardBatch: () => ({}), destroyBillboardBatch: () => { seen.freed++; }, textures: new Map() },
-    collider: c, fetchBytes: () => { seen.asked++; return new Promise(() => {}); }, getTexture: async () => stubTex,
+    collider: c, fetchBytes: async () => { throw new Error('no file is read'); }, getTexture: () => { seen.asked++; return new Promise(() => {}); },
     uploadRecordFrame: () => {}, currentMinute: () => 0,
     playerEntity: player, audio: null, onPlayerHurt: () => { seen.hurt++; }, rand: () => 0.9,
   });
@@ -289,6 +289,8 @@ function watchPool(c, player) {
 /** A townsperson twenty units north, facing the beast: sees the crime, is no guard - the watch is sent for, and
  *  comes in Random.Range(5, 11) seconds (10 at the pool's 0.9). */
 const witness = () => ({ pos: [0, 0, 20], fwdYaw: Math.PI, guard: false, disable() {} });
+/** Every stand under way reaches its texture load: the career is the table's, so a stand's first seam is a turn away. */
+const settle = () => new Promise((r) => setTimeout(r, 0));
 
 test('WERE-FRIGHT: the watch frightened off runs, swings at nothing, and is gone when the run ends - no body, no save, no halt left standing, none sent for', async () => {
   const c = field();
@@ -299,6 +301,7 @@ test('WERE-FRIGHT: the watch frightened off runs, swings at nothing, and is gone
   const ctl = watchPool(c, player);
   await ctl.pool.spawnCityGuards(false, { playerFeet: beastAt, playerFwd: [0, 0, 1], pool: [witness()] });
   for (let i = 0; i < eleven; i++) ctl.pool.update(1 / 30, beastAt, [0, 1.7, 0], SENSES);
+  await settle();
   assert.ok(ctl.seen.asked > 0, 'the witness\'s watch comes when nobody frightens it off');
   const { pool, seen } = watchPool(c, player);
   const watchman = (id, feet, { defender = false } = {}) => ({
@@ -330,6 +333,7 @@ test('WERE-FRIGHT: the watch frightened off runs, swings at nothing, and is gone
   for (let i = 0; i < eleven; i++) pool.update(1 / 30, beastAt, [0, 1.7, 0], SENSES);
   assert.deepEqual(pool.guards.map((g) => g.id), [3], 'the two are gone - walked away, no corpse left - and the defender stands');
   assert.equal(seen.freed, 2);
+  await settle();
   assert.equal(seen.asked, 0, 'the watch the witness sent for is called off with the rest');
   assert.equal(pool.frighten(beastAt), 0, 'no crime\'s watch left to frighten');
 });

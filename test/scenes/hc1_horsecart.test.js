@@ -41,8 +41,8 @@ test('HC1: both riding sprites survive BOTH diets - the horse and cart can be se
     assert.ok(KEEP(name, true), `lean diet keeps ${name}`);
   }
   assert.ok(KEEP('X.CFA', true), 'the kind rides wholesale, as GFX and BSS do - a future CFA reader is covered');
-  // the manifest version moved, so a stored set from before the fix re-ingests
-  assert.match(read('src/scenes/dataSource.js'), /const MANIFEST_V = 10;\s*\/\/ v10 = the sets missing the \.CFA riding sprites \(HC1/);
+  // the manifest version moved past the diet that had no CFA (10), so a stored set from before the fix re-ingests
+  assert.ok(Number(read('src/scenes/dataSource.js').match(/const MANIFEST_V = (\d+);/)[1]) >= 10);
   // and the F2 pin can SEE the kind now, so the next dropped kind fails there rather than here
   assert.match(read('test/scenes/audit18.test.js'), /\|GFX\|VID\|DAT\|CEL\|CFA\|BSS\)\)'\/g;/, 'the name regex lists CFA (and BSS, which U45 kept but the regex never scanned)');
 });

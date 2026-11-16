@@ -218,7 +218,8 @@ try {
 }
 
 // ---- DA8/DA9: the launcher, driven ------------------------------------
-const WHOLE = ['ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'MONSTER.BSA', 'WOODS.WLD', 'TEXT.RSC', 'ART_PAL.COL'];
+// a whole set: the files the launcher and the game require (one list, the detector's)
+const WHOLE = [...require(path.join(root, 'app', 'lib', 'arena2Detect.cjs')).REQUIRED_ARENA2];
 /** A shell over its own temp userData and HOME - the player's machine is never read. */
 async function scenario(name, { setup = () => {}, env = {}, args = [], first = 'dagger://launcher/**' } = {}, body) {
   const dirs = {

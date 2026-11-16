@@ -7,11 +7,12 @@
 import '../../modsOff.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { registerSpellRecordsAsset, _resetSpellRecordsAssets, spellRecordFromJson, mergeSpellRecords, standardSpellsByIndex } from '../../../src/systems/spell/standardSpells.js';
-import { readSpellsStd, spellsByIndexMap } from '../../../src/formats/spellsStd.js';
+import { spellsByIndexMap } from '../../../src/formats/spellsStd.js';
+import { classicSpellRecords } from '../../../src/systems/rules/rules.js';
 import { DEX_SPELLBOOK_TABLES, spellbookOf, createDexSpellbooks } from '../../../src/systems/enemyExpansion/dexSpells.js';
 import { DEX_TABLE_TEXT } from '../../../src/systems/enemyExpansion/dexTableText.js';
 import { installEnemyExpansion, _resetEnemyExpansion, dexRead, dexProperties, DEX_VENDOR } from '../../../src/systems/enemyExpansion/dexInstall.js';
@@ -26,9 +27,6 @@ import { _resetEncounterTableSelectors } from '../../../src/characters/encounter
 import { _resetPlayerGps } from '../../../src/world/playerGps.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const ARENA2 = process.env.ARENA2_PATH;
-const skipReal = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set or missing - real-data validation skipped' : false;
-const spellsStd = () => new Uint8Array(readFileSync([join(ARENA2, 'SPELLS.STD'), join(ARENA2, 'spells.std')].find((p) => existsSync(p))));
 const CS = readFileSync(join(ROOT, 'vendor/daggerfall-enemy-expansion/Scripts/BestiaryMod.cs'), 'utf8');
 const DEX_JSON = JSON.parse(DEX_TABLE_TEXT['SpellRecords.json']);
 const silent = () => {};
@@ -61,13 +59,13 @@ test('DEX4a TextAssetReader.Merge, by index: the first record of an index takes 
   assert.throws(() => registerSpellRecordsAsset('C', {}), /no list/);
 });
 
-test('DEX4a with ARENA2: the standard list is SPELLS.STD\'s whole with no mod, and the mod\'s four join it - new indices, its own names (the hidden `!` kept), its fields', { skip: skipReal }, (t) => {
+test('DEX4a: the standard list is SPELLS.STD\'s whole (the rules table) with no mod, and the mod\'s four join it - new indices, its own names (the hidden `!` kept), its fields', (t) => {
   t.after(reset);
-  const plain = standardSpellsByIndex(spellsStd());
-  assert.deepEqual([...plain], [...spellsByIndexMap(readSpellsStd(spellsStd()))], 'no asset: the list as it was');
+  const plain = standardSpellsByIndex();
+  assert.deepEqual([...plain], [...spellsByIndexMap(classicSpellRecords())], 'no asset: the list as it was');
   for (const item of DEX_JSON) assert.equal(plain.has(item.index), false, `${item.index} is the mod's own`);
   registerSpellRecordsAsset(DEX_VENDOR, DEX_JSON);
-  const merged = standardSpellsByIndex(spellsStd());
+  const merged = standardSpellsByIndex();
   assert.equal(merged.size, plain.size + 4);
   assert.deepEqual([500, 501, 502, 503].map((i) => merged.get(i).name), ['!Blood Leech', '!Daemon Touch', '!Wrack', '!Bolt of Vengeance']);
   const wrack = merged.get(502);
