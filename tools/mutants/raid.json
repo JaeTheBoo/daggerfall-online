@@ -1486,5 +1486,33 @@
     "old": "    toldBoss?.(potionKindsOf(item, true));",
     "new": "    void toldBoss;",
     "tests": ["test/server/bossblows_stale.test.js"]
+  },
+  {
+    "name": "RAID8-eg-held-miss",
+    "file": "server/src/egBlows.js",
+    "old": "  if (!mm || !(d > 0)) return 0;",
+    "new": "  if (!mm) return 0;",
+    "tests": ["test/server/egblows_vestiges.test.js"]
+  },
+  {
+    "name": "RAID8-eg-held-stacks",
+    "file": "server/src/egBlows.js",
+    "old": "  const stacks = !rd && mo.i === m.i ? mo.n : 0;",
+    "new": "  const stacks = 0;",
+    "tests": ["test/server/egblows_vestiges.test.js"]
+  },
+  {
+    "name": "RAID8-eg-held-round-builds",
+    "file": "server/src/egBlows.js",
+    "old": "  if (!rd && m.q !== mo.q) by.set(sub, { i: m.i, n: mo.i === m.i ? mo.n + 1 : 1, q: m.q });",
+    "new": "  if (m.q !== mo.q) by.set(sub, { i: m.i, n: mo.i === m.i ? mo.n + 1 : 1, q: m.q });",
+    "tests": ["test/server/egblows_vestiges.test.js"]
+  },
+  {
+    "name": "RAID8-eg-held-low",
+    "file": "server/src/egBlows.js",
+    "old": "  return egHolderBlow(mm.vs, d, m.r, { stacks, low: !!mm.bd && mm.bd.v < EG_BLOODIED_UNDER });",
+    "new": "  return egHolderBlow(mm.vs, d, m.r, { stacks, low: false });",
+    "tests": ["test/server/egblows_vestiges.test.js"]
   }
 ]

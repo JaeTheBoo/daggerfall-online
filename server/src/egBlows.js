@@ -2,15 +2,15 @@
 // A member's blow on an Elite Breach's bodies (a lord, an add of the legion, a struck object) through the game server
 // (bossDoor.js, src/net/bossBlowLaw.js), as a big boss's are. Under BOSS_BLOWS `server` a blow is rolled there on the
 // striker's own record against the stand-in its page makes, then judged by the breach's law as the page's number was
-// (egBlow: the hand, the purse, the lord's weight, the relay's Vestiges). The page's own Vestiges on its number (the
-// holder's fire, Momentum, Bloodied Fury, Overcharge) are not on the roll. An Arcane Echo is its cast's roll again,
-// asked once. Under `log` the page's number lands, the roll asked beside it.
+// (egBlow: the hand, the purse, the lord's weight, the relay's Vestiges). The holder's own Vestiges (Searing Edge,
+// Momentum, Bloodied Fury, Overcharge) are laid on the roll here, as its page lays them on its number. An Arcane Echo
+// is its cast's number again, asked once. Under `log` the page's number lands, the roll asked beside it.
 import { egBlow, egBlowReaches, egGeo } from '../../src/net/eliteGates/egBrain.js';
 import { egBodyById, EG_ROLE } from '../../src/net/eliteGates/egBodies.js';
 import { egKindLook } from '../../src/net/eliteGates/egLegion.js';
 import { egHallOf } from '../../src/net/eliteGates/egLaw.js';
 import { EG_BOSS_KEYS } from '../../src/net/eliteGates/egLords.js';
-import { EG_ECHO_Q } from '../../src/net/eliteGates/egVestige.js';
+import { EG_ECHO_Q, EG_BLOODIED_UNDER, egHolderBlow } from '../../src/net/eliteGates/egVestige.js';
 import { HIT_KINDS } from '../../src/net/gate/gateBrain.js';
 import { createBossDoor, bossModeOf } from './bossDoor.js';
 import { bodyShareOf } from '../../src/net/bossBlowLaw.js';
@@ -40,6 +40,26 @@ export function egBlowBody(b, band) {
   return b.role === EG_ROLE.obj ? { k: 'o', b: 'eg', ...i } : null;
 }
 
+/** Each breach's Momentum by member, as the game server's answers built it: the body, its stacks, the blow that built. */
+const MOMENTUM = new WeakMap();
+
+/**
+ * The holder's Vestiges on the game server's roll `d` of member `sub`'s blow `m` (egHolderBlow): Momentum's stacks on
+ * that body counted from the blows the server landed, Bloodied Fury while the room's count of the member is under half.
+ * A miss stays nothing and builds no stack; a round of a lasting harm (`rd`) takes and builds none, as on its page.
+ * @param {any} B @param {string} sub @param {any} m @param {number} d @param {boolean} rd
+ */
+export function egHeldOn(B, sub, m, d, rd) {
+  const mm = B.mem?.[sub];
+  if (!mm || !(d > 0)) return 0;
+  let by = MOMENTUM.get(B);
+  if (!by) MOMENTUM.set(B, (by = new Map()));
+  const mo = by.get(sub) ?? { i: null, n: 0, q: null };
+  const stacks = !rd && mo.i === m.i ? mo.n : 0;
+  if (!rd && m.q !== mo.q) by.set(sub, { i: m.i, n: mo.i === m.i ? mo.n + 1 : 1, q: m.q });
+  return egHolderBlow(mm.vs, d, m.r, { stacks, low: !!mm.bd && mm.bd.v < EG_BLOODIED_UNDER });
+}
+
 /** A blow refused before it was rolled: nothing landed, told to its striker as the room tells one. */
 const refused = (/** @type {any} */ m, /** @type {string} */ sub) => [{ k: 'eland', i: m.i, d: 0, to: sub }];
 
@@ -65,7 +85,7 @@ export async function egBlowHeard(room, B, a, m, pose, now) {
   const key = (/** @type {number} */ q) => `${a.sub}|${m.i}|${q}`;
   const ask = () => door.blow({ s: a.sub, ci: a.ci, r: m.r, t, at: now, ...bodyShareOf(b.hp, b.max), ...terms });
   if (!server) {
-    if (!echo) void ask().then((d) => logged(door, a.ci, m.d, d));
+    if (!echo) void ask().then((d) => logged(door, a.ci, m.d, egHeldOn(B, a.sub, m, d, !!terms.rd)));
     return egBlow(B, a.sub, m, pose, now);
   }
   // judged first: a blow the breach's law refuses from where it stood is never rolled, so it spends no arrow
@@ -73,7 +93,7 @@ export async function egBlowHeard(room, B, a, m, pose, now) {
   let rolled = echo ? rolls.get(key(m.q - EG_ECHO_Q)) : null;
   if (!rolled) {
     if (echo) return refused(m, a.sub);
-    rolled = ask();
+    rolled = ask().then((d) => egHeldOn(B, a.sub, m, d, !!terms.rd));
     rolls.set(key(m.q), rolled);
     if (rolls.size > ECHO_ROLLS_MOST) rolls.delete(rolls.keys().next().value);
   }

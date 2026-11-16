@@ -2565,8 +2565,13 @@ one door a breach (`eg:<breach>`). A lord is body `l`, by its number and its twi
 stand-in with the two traits its page gives it. An add is body `g`, by the mobile its kind wears in the hall's band.
 An object is body `o`, an unarmoured crystal. The breach's law judges the pose before the ask (`egBlowReaches`,
 `egBodyReaches`) and lands the answer through `egBlow`: the hand, the purse, the lord's weight and the relay's
-Vestiges. The welcome says `bb`, and the page sends a miss, a swing's terms and a named spell. The Vestiges the page
-added to its own number are not on the roll. An Arcane Echo lands its cast's answer again and is never asked.
+Vestiges. The welcome says `bb`, and the page sends a miss, a swing's terms and a named spell.
+
+The relay lays the
+holder's own Vestiges on the roll as the page lays them on its number (`egHeldOn`, `egVestige.js` egHolderBlow):
+Searing Edge's fire on a swing, Momentum's stacks on one body, Bloodied Fury while the room's count of the member is
+under half, Overcharge on a spell. Only a blow the server landed builds a stack, and a miss stays nothing. A round of
+a lasting harm takes and builds none. An Arcane Echo lands its cast's number again and is never asked.
 
 ### What a boss's blow spends
 
