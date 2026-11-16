@@ -498,6 +498,7 @@ export function buildingModel(id, { doors = true } = {}) {
           normal,
         );
   }
+  vaults(parts, measure, pieces, { at, xAt, zAt, wall, fit });
   for (const piece of pieces) {
     buildRoofPiece(parts, piece, under, pieces);
     // A piece no wall rises to (a merlon's cap over a parapet's walk) stands on its own walls down to the mass under it.
@@ -528,6 +529,59 @@ export function buildingModel(id, { doors = true } = {}) {
  *  into no interior - or null for a model it did not build. @param {any} model */
 export function withoutDoors(model) {
   return BUILT.has(model) ? buildingModel(BUILT.get(model), { doors: false }) : null;
+}
+
+/** The measure's vaults: each rectangle a mass from its ceiling up to the roof over it, its ceiling and the steps
+ *  down to a lower ceiling beside it in the picture the classic's underside wore, walled to the roof in the
+ *  building's wall where it meets open air, so a vault over a floor (a gatehouse's arch over its wall walk) opens as
+ *  the classic's does. */
+function vaults(add, measure, pieces, { at, xAt, zAt, wall, fit }) {
+  const list = measure.vaults ?? [];
+  if (!list.length) return;
+  const ceilingAt = new Map();
+  for (const [column0, row0, column1, row1, low] of list)
+    for (let row = row0; row < row1; row++)
+      for (let column = column0; column < column1; column++) ceilingAt.set(`${column},${row}`, low);
+  const look = measure.walls[measure.vaultLook] ?? wall;
+  for (const [column0, row0, column1, row1, low] of list) {
+    const [x0, x1, z0, z1] = [xAt(column0), xAt(column1), zAt(row0), zAt(row1)];
+    add.quad(
+      look,
+      [
+        [x0, low, z0],
+        [x1, low, z0],
+        [x1, low, z1],
+        [x0, low, z1],
+      ],
+      [0, -1, 0],
+    );
+    const lid = {
+      pieces,
+      height: (/** @type {number} */ x, /** @type {number} */ z) =>
+        Math.min(fit.y1, roofOver(pieces, x, z, low) ?? low),
+    };
+    // Each side square by square: a lower ceiling beside it shows this one's riser; open air, its wall to the roof.
+    for (const [normal, fixed, from, to, beside] of /** @type {[number[], number, number, number, any][]} */ ([
+      [[-1, 0, 0], x0, row0, row1, (k) => [column0 - 1, k]],
+      [[1, 0, 0], x1, row0, row1, (k) => [column1, k]],
+      [[0, 0, -1], z0, column0, column1, (k) => [k, row0 - 1]],
+      [[0, 0, 1], z1, column0, column1, (k) => [k, row1]],
+    ]))
+      for (let k = from; k < to; k++) {
+        const [column, row] = beside(k);
+        const other = ceilingAt.get(`${column},${row}`);
+        const run = { normal, fixed };
+        const along = normal[0] ? zAt : xAt;
+        const corner = (/** @type {number} */ way, /** @type {number} */ y) =>
+          normal[0] ? [fixed, y, way] : [way, y, fixed];
+        if (other !== undefined) {
+          if (other > low + 0.01) upright(add, look, corner, normal, [along(k), along(k + 1)], low, [other, other]);
+          continue;
+        }
+        const mass = at(column, row);
+        underLid(add, wall, run, along(k), along(k + 1), Math.max(low, mass && mass.base <= low ? mass.top : low), lid);
+      }
+  }
 }
 
 /** Whether a door opens onto this mass's top at its eaves: a door whose sill stands at the top, the mass within two

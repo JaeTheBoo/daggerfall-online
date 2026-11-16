@@ -32,8 +32,13 @@ unless it runs beside a wider covered way (a parapet over a gate's mouth).
 
 The plan reads from the ground only: a way through a tower at its wall walk stands solid. A solid square under a slab
 no thicker than an eave (a roof's overhang), or under a deeper roof with a walker's height of air beneath it, stands
-to its own top, so a terrace or a ledge under a roof is a terrace; under a thicker mass (a tower's crown) it stands
-to the mass's top.
+to its own top, so a terrace or a ledge under a roof is a terrace. Under a thicker mass (a tower's crown), or a level
+mass deeper than a storey (a tower over a passage in it), it stands to the mass's top.
+
+Under a measured roof, an underside more than half a metre under the top over it is a vault's ceiling: the square
+stands to its floor and keeps the ceiling. A square beside a vault on the same floor, under a sloped underside (the
+vault's haunch), is the vault's too. The vaults are their squares gathered into rectangles of one ceiling, within a
+step, each at its lowest: a gatehouse's arches over its wall walk, the space under a house's roof over its ceiling.
 
 The roof plan (`tools/lib/forgeRoofs.mjs`) reads the classic's roofs as convex pieces: each its outline in plan and
 the planes of its slopes, its top the lowest of them. Faces that look up join a piece where they meet on a ridge or a
@@ -54,6 +59,9 @@ never a face of it. Everything built on them is Daggerfall Online's own.
 - Each rectangle is a mass from the ground, or from a covered way's low, to its eaves. Only the sides that stand in the
   open are walled, so a taller wing's wall rises over a lower wing's roof. A side under a covered mass beside it that
   starts above its top (a tower's crown) rises to meet that mass's underside.
+- Each vault is a mass from its ceiling up to the roof over it: its ceiling and each step down to a lower ceiling
+  beside it in the picture the classic's underside wore, and walled to the roof in the building's wall where it
+  meets open air. So a vault opens over its floor as the classic's arch does.
 - Each roof piece is built from the roof plan (`src/world/buildings/buildingRoofs.js`): each slope its plane's share
   of the outline, its picture running down the fall line, a soffit a slab's thickness under it and a fascia round its
   edge. A piece whose lowest edge is under 2 m is a ramp, built with no soffit.

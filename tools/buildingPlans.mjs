@@ -33,6 +33,12 @@ const TREADS = 0.8;
 const PITCHED_M = 0.5;
 /** A rectangle keeps its own wall picture where it wears it over this much (m²) and this share of its walls. */
 const RECT_WALL = [4, 0.6];
+/** A level mass deeper than this over a walker's height of air (m) is a block's, not a roof. */
+const STOREY_M = 2.5;
+/** An underside this much (m) or more under the top over it is a vault's ceiling, deeper than a roof's slab. */
+const VAULT_M = 0.5;
+/** A vault's ceiling stepping no more than this (m) from square to square is one rectangle's. */
+const VAULT_STEP_M = 0.2;
 const toMm = (value) => Math.round(value * 1000) / 1000 || 0;
 const toCm = (value) => Math.round(value * 100) / 100 || 0;
 /** A square's four neighbours, as steps of column and row. */
@@ -159,6 +165,16 @@ export function measureBuilding(arch, sizeOf, id) {
   const level = tris.filter(
     (tri) => Math.min(...tri.map((point) => point[1])) <= probe && Math.max(...tri.map((point) => point[1])) >= probe,
   );
+  // The roof pieces wear their own pictures, and their undersides the soffit's.
+  const pieces = measureRoofs(faces);
+  const inRoof = (x, z) =>
+    pieces.some(({ outline }) => {
+      for (let k = 0; k < outline.length; k += 2) {
+        const [x0, z0, x1, z1] = [outline[k], outline[k + 1], ...outline.slice((k + 2) % outline.length).slice(0, 2)];
+        if ((x1 - x0) * (z - z0) - (z1 - z0) * (x - x0) < -1e-3 * Math.hypot(x1 - x0, z1 - z0)) return false;
+      }
+      return true;
+    });
   const cells = [];
   for (let row = 0; row < rows; row++) {
     const z = min[2] + (row + 0.5) * stepZ;
@@ -190,10 +206,18 @@ export function measureBuilding(arch, sizeOf, id) {
       const below =
         lastUnder < 0 ? null : order.slice(lastUnder + 1).find(([reach]) => reach > order[lastUnder][0] + 0.3);
       const thin = lastUnder >= 0 && order[lastUnder][0] - order[0][0] <= 0.6;
-      // A deeper roof with a walker's height of air under it covers a ledge too: its roof is the roof plan's.
-      const aired = below && below[0] - order[lastUnder][0] >= 1.8;
+      // A deeper roof with a walker's height of air under it covers a ledge too: its roof is the roof plan's. A level
+      // mass deeper than a storey over the air is a block's own (a tower over a passage in it): it stands to its top.
+      const aired =
+        below &&
+        below[0] - order[lastUnder][0] >= 1.8 &&
+        !(levelFace(order[0][2]) && order[lastUnder][0] - order[0][0] > STOREY_M);
       const beneath = (thin || aired) && below && max[1] + 1 - below[0] - min[1] > 0.1;
       const stand = beneath ? max[1] + 1 - below[0] : top;
+      // The underside over its floor, where the mass over it is deeper than a roof's slab (a vault's ceiling), or a
+      // sloped underside a little over a floor (a vault's haunch springing from it), read again beside a vault.
+      const ceiling = lastUnder >= 0 && below && !thin ? max[1] + 1 - order[lastUnder][0] : null;
+      const vaulted = ceiling !== null && top - ceiling > VAULT_M && (aired || !levelFace(order[lastUnder][2]));
       const low = up.length ? min[1] + 0.05 + Math.min(...up) : null;
       // The faces met first going up all face down: an underside over open ground, not a mass's top seen from within.
       const under = up.length > 0 && up.every((reach, k) => reach > Math.min(...up) + 0.01 || downward.has(over[k]));
@@ -206,11 +230,36 @@ export function measureBuilding(arch, sizeOf, id) {
       // The picture its top wears: the face it stands to.
       const topFace = kind !== 2 && beneath ? below[2] : order[0]?.[2];
       const topKey = keyOf.get(topFace);
-      cells.push({ kind, low, top: kind === 2 ? top : stand, worn: topKey, level: levelFace(topFace), column, row });
+      cells.push({
+        kind,
+        low,
+        top: kind === 2 ? top : stand,
+        worn: topKey,
+        level: levelFace(topFace),
+        column,
+        row,
+        ...(kind === 1 && vaulted && inRoof(x, z)
+          ? { ceiling, floor: max[1] + 1 - below[0], vault: aired, under: keyOf.get(order[lastUnder][2]) }
+          : {}),
+      });
     }
   }
   const at = (column, row) =>
     column < 0 || row < 0 || column >= columns || row >= rows ? null : cells[row * columns + column];
+  // A vault: squares under a measured roof standing to a floor a walker's height under a deep underside. A haunch
+  // beside one on its floor is the vault's too; each stands to its floor, and its ceiling is kept for the vault.
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const cell of cells) {
+      if (cell.ceiling === undefined || cell.vault) continue;
+      const beside = SIDES.map(([stepColumn, stepRow]) => at(cell.column + stepColumn, cell.row + stepRow)).some(
+        (next) => next?.vault && Math.abs(next.floor - cell.floor) < 0.05,
+      );
+      if (!beside) continue;
+      Object.assign(cell, { top: cell.floor, vault: true });
+      changed = true;
+    }
+  }
   // Wings: squares of one kind, joined where their tops (and a covered way's lows) run on smoothly.
   const wingOf = new Array(cells.length).fill(-1);
   const wings = [];
@@ -348,11 +397,42 @@ export function measureBuilding(arch, sizeOf, id) {
       if (high - wing.eaves <= PITCHED_M) (plan[at].level ??= []).push(k);
     });
   });
+  // The vaults' ceilings: their squares gathered into rectangles of one ceiling, within a step, each at its lowest.
+  const vaults = [],
+    vaulted = new Set(),
+    underWorn = new Map();
+  const ofVault = (column, row, ceiling) => {
+    const cell = at(column, row);
+    return (
+      cell?.vault &&
+      cell.ceiling !== undefined &&
+      !vaulted.has(row * columns + column) &&
+      Math.abs(cell.ceiling - ceiling) <= VAULT_STEP_M
+    );
+  };
+  for (const cell of cells) {
+    if (!ofVault(cell.column, cell.row, cell.ceiling ?? 0) || cell.ceiling === undefined) continue;
+    let right = cell.column;
+    while (ofVault(right + 1, cell.row, cell.ceiling)) right++;
+    let bottom = cell.row;
+    const rowFree = (row) => {
+      for (let column = cell.column; column <= right; column++) if (!ofVault(column, row, cell.ceiling)) return false;
+      return true;
+    };
+    while (rowFree(bottom + 1)) bottom++;
+    let lowest = Infinity;
+    for (let row = cell.row; row <= bottom; row++)
+      for (let column = cell.column; column <= right; column++) {
+        const own = cells[row * columns + column];
+        vaulted.add(row * columns + column);
+        lowest = Math.min(lowest, own.ceiling);
+        underWorn.set(own.under, (underWorn.get(own.under) ?? 0) + 1);
+      }
+    vaults.push([cell.column, cell.row, right + 1, bottom + 1, toCm(lowest)]);
+  }
   const { doors, doorLook } = measureDoors(mesh, model, look);
   const glass = [...worn].filter(([key]) => isGlass(key)).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
   const panes = glass ? measurePanes(faces, (key) => key === glass[0]) : [];
-  // The roof pieces wear their own pictures, and their undersides the soffit's.
-  const pieces = measureRoofs(faces);
   const soffit = pieces.length ? most(under, 1)[0] : undefined;
   const roofPlan = pieces.map(({ outline, planes, key }) => ({ outline, planes, look: roofAt(look(key)) }));
   const sheetPlan = sheets.map(({ rim, belly, key }) => ({
@@ -373,6 +453,7 @@ export function measureBuilding(arch, sizeOf, id) {
     ...(doors.length ? { doors, doorLook } : {}),
     plan,
     ...(roofPlan.length ? { roofPlan } : {}),
+    ...(vaults.length ? { vaults, vaultLook: wallAt(most(underWorn, 1)[0]) } : {}),
     ...(sheetPlan.length ? { sheets: sheetPlan } : {}),
   };
 }

@@ -137,6 +137,17 @@ test('a town gate (446) is open: rays through its passage, a post\'s width in fr
   assert.ok(over !== null && over > 4.5, `the passage roofed over its way: ${over?.toFixed(2)}`);
 });
 
+test('a gatehouse\'s vault (446) opens over its wall walk as the classic\'s arches do: rays along the walk through each arch meet nothing, and its ceiling stands over them', () => {
+  const m = models.get(WALL_MODELS.gate), b = BUILDING_TABLE[WALL_MODELS.gate];
+  assert.ok(b.vaults?.length, 'the gatehouse keeps its vault');
+  for (const z of [-2.2, 2.2]) {
+    for (const y of [7.2, 8.4])
+      assert.equal(hit(m, [b.max[0] + 1, y, z], [-1, 0, 0], 7.2), null, `the vault shut at z ${z}, y ${y}`);
+    const over = hit(m, [9.6 + 1.6 * Math.sign(z), 7, z], [0, 1, 0], 5);
+    assert.ok(over !== null && 7 + over < 10.6, `the arch's ceiling over the walk at z ${z}: ${over === null ? 'nothing' : (7 + over).toFixed(2)}`);
+  }
+});
+
 test('a building\'s way in is clear: nothing of it stands within two metres before a door, seen from nine points across it; each door pictured', () => {
   const withDoors = ids.filter((id) => BUILDING_TABLE[id].doors);
   assert.ok(withDoors.length >= 350, `${withDoors.length} buildings with doors`);
