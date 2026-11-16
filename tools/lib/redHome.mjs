@@ -18,7 +18,7 @@ import { setChapterSheet, chapterSheetWire } from '../../src/systems/chapterAct.
 import { createActPool } from '../../game-server/src/actPool.js';
 
 /** The settings a PTR with every switch on runs: the home's, the relay's and the account service's. */
-export const PTR = Object.freeze({ claims: 'on', ownMode: 'skills:server,fleet:server,guilds:server', moves: 'on', eventKills: 'server', stockLaw: 'all' });
+export const PTR = Object.freeze({ claims: 'on', ownMode: 'skills:server,guilds:server,fleet:server,law:server,standing:server', moves: 'on', eventKills: 'server', stockLaw: 'all' });
 
 /** Every `gains:` line a home logged, and the home's other words, by the character the line names. */
 const said = { lines: /** @type {string[]} */ ([]), on: false };

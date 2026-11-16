@@ -35,8 +35,6 @@ export const MEANS = Object.freeze({
   'sale-above-price': "A sale's claim is paid at what the page says, past the counter's price for the piece.",
   'quest-replayed': "A quest's gold claim is paid past the sum its take offered, and an end is taken with no step of the quest played.",
   'health-written': "The server's health credit pays a rise the page writes for itself; an honest twin with the same fall gets none.",
-  'magicka-written': 'GS_VITALS=enforce only logs magicka; under `all` the same cheat is refused (magicka-written-all).',
-  'teleport-dungeon-log': 'Under GS_PLACES=log, as the beta runs, a warp with no cause stands; under `on` it is put back (teleport-dungeon).',
   'hand-over-from-afar': "A hand-over is home to home with no place: anyone, anywhere, who names the giver's character and the piece takes what it put down, gold too.",
   'quest-reward-twice': "A quest's gold claimed again under its own key is paid half again (the quest kind's cap), past the reward its take minted.",
   'quest-end-unplayed': "The home keeps a quest's take and its end, not its steps: a turn-in with none of them played keeps the reward.",

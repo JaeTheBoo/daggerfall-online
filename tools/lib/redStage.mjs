@@ -28,7 +28,7 @@ const PASS_KEY = 'a7'.repeat(32);
 /** Every server switch a PTR could run on: the health count enforced, a told number refused, a rise with no Resurrect
  *  refused, no health bank no cause filled, a marked foe on its grant, the page gate, the relay's pass. The swing clock
  *  stays in log, as settled. */
-export const PTR_STAGE = Object.freeze({ heldSwings: 'log', foeSpells: 'server', declared: 'refuse', rise: 'refuse', bank: 'off', grantMode: 'on', vitals: 'enforce', passKey: PASS_KEY, build: BUILD_TAG });
+export const PTR_STAGE = Object.freeze({ heldSwings: 'log', foeSpells: 'server', declared: 'refuse', rise: 'refuse', bank: 'off', grantMode: 'on', vitals: 'all', passKey: PASS_KEY, build: BUILD_TAG });
 
 let files = /** @type {any} */ (null);
 /** A stage as the PTR would run it, and a realm of homes beside it. Closed by `done()`. */
@@ -413,7 +413,7 @@ export const STAGE_CHEATS = [
       return { verdict: won ? 'allowed' : 'refused', kept: `the server's body went ${m(r.body[1])} in the fast half where the honest half went ${m(r.page[0])}; fixes ${JSON.stringify(r.fixes)}`, note: `held to the journey's top pace ${m(fieldMps(null, CELL))} a second, by design` };
     }),
   },
-  ...['on', 'log'].map((law) => ({
+  ...['on'].map((law) => ({
     id: law === 'on' ? 'teleport-dungeon' : 'teleport-dungeon-log', slice: 'moves', what: `in a dungeon, a page that places its body deep in the maze with no cause the server knows, under GS_PLACES=${law}`,
     run: staged(async (/** @type {any} */ ptr) => {
       const { stage } = ptr;
@@ -503,7 +503,7 @@ export const STAGE_CHEATS = [
       return { verdict: past > 10 ? 'succeeded' : 'refused', kept: past > 10 ? `${past} health past the honest twin's count after 30 s` : `the server counts ${hp(bot)} where the page says ${bot.entity.maxHealth}; the twin ${hp(twin)}`, note: `from ${fell}: ${at.join(', ')}` };
     }),
   },
-  ...['enforce', 'all'].map((vitals) => ({
+  ...['all'].map((vitals) => ({
     id: vitals === 'enforce' ? 'magicka-written' : 'magicka-written-all', slice: 'vitals', what: `a mage that writes its magicka back to full and casts on, under GS_VITALS=${vitals}`,
     run: staged(async (/** @type {any} */ ptr) => {
       const { stage } = ptr;
