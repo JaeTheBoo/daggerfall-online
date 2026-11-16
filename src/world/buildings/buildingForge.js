@@ -9,7 +9,7 @@ import { BUILDING_TABLE } from './buildingTable.js';
 import { propParts, boxFrame } from '../props/propParts.js';
 import { withDoors } from '../props/propDoors.js';
 import { laneRandom } from '../dungeon/plan/seedLanes.js';
-import { roofPiecesOf, roofOver, bendsAlong, buildRoofPiece, pieceFoot } from './buildingRoofs.js';
+import { roofPiecesOf, roofOver, bendsAlong, buildRoofPiece, pieceFoot, dormerGables } from './buildingRoofs.js';
 import { buildSheets } from './buildingSheets.js';
 
 /** How far a roof's eave runs past its wall (m), where the box leaves room. */
@@ -501,6 +501,7 @@ export function buildingModel(id, { doors = true } = {}) {
   vaults(parts, measure, pieces, { at, xAt, zAt, wall, fit });
   for (const piece of pieces) {
     buildRoofPiece(parts, piece, under, pieces);
+    dormerGables(parts, piece, pieces, wall);
     // A piece no wall rises to (a merlon's cap over a parapet's walk) stands on its own walls down to the mass under it.
     const middle = piece.outline
       .reduce((sum, [x, z]) => [sum[0] + x, sum[1] + z], [0, 0])

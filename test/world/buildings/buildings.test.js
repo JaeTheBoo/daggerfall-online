@@ -148,6 +148,14 @@ test('a gatehouse\'s vault (446) opens over its wall walk as the classic\'s arch
   }
 });
 
+test('a dormer stands closed: its gable is walled from the roof it stands on up to its own roof (900)', () => {
+  const m = models.get(900);
+  for (const x of [-4.8, 4.8]) {
+    const ahead = hit(m, [x, 17, -3], [0, 0, 1], 4);
+    assert.ok(ahead !== null && ahead < 2.2, `the dormer at x ${x}: its gable ${ahead === null ? 'open' : (ahead - 2).toFixed(2)} m from its edge`);
+  }
+});
+
 test('a building\'s way in is clear: nothing of it stands within two metres before a door, seen from nine points across it; each door pictured', () => {
   const withDoors = ids.filter((id) => BUILDING_TABLE[id].doors);
   assert.ok(withDoors.length >= 350, `${withDoors.length} buildings with doors`);

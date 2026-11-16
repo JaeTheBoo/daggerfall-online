@@ -267,3 +267,45 @@ export function pieceFoot(add, /** @type {RoofPiece} */ piece, look, low) {
     );
   });
 }
+
+/** A dormer's gable: under each edge of a piece that peaks along it (a gable's foot, not an eave) and stands wholly
+ *  over another piece's slope, a wall from that slope up to the piece's soffit, looking out of it, in `look`. */
+export function dormerGables(add, /** @type {RoofPiece} */ piece, /** @type {RoofPiece[]} */ pieces, look) {
+  const points = piece.outline;
+  points.forEach(([x, z], k) => {
+    const [nextX, nextZ] = points[(k + 1) % points.length];
+    const length = Math.hypot(nextX - x, nextZ - z);
+    if (length < 0.2) return;
+    const steps = Math.max(2, Math.ceil(length / GABLE_STEP_M));
+    const at = (/** @type {number} */ share) => [x + (nextX - x) * share, z + (nextZ - z) * share];
+    // the slope under a point a hand out of the edge, the highest of the other pieces' there
+    const out = [(nextZ - z) / length, (x - nextX) / length];
+    const below = (/** @type {number[]} */ [pointX, pointZ]) => {
+      const [pastX, pastZ] = [pointX + out[0] * 0.05, pointZ + out[1] * 0.05];
+      const under = pieces
+        .filter((other) => other !== piece && within(other, pastX, pastZ))
+        .map((other) => topOf(other, pointX, pointZ));
+      return under.length ? Math.max(...under) : null;
+    };
+    const samples = Array.from({ length: steps + 1 }, (_, step) => {
+      const point = at(step / steps);
+      return { point, high: topOf(piece, point[0], point[1]) - piece.thick, low: below(point) };
+    });
+    if (samples.some((sample) => sample.low === null)) return;
+    const [first, last] = [samples[0].high, samples[steps].high];
+    if (Math.max(...samples.map((sample) => sample.high)) < Math.max(first, last) + GABLE_PEAK_M) return;
+    const normal = [out[0], 0, out[1]];
+    for (let step = 0; step < steps; step++) {
+      const [a, b] = [samples[step], samples[step + 1]];
+      if (a.high <= a.low + 0.01 && b.high <= b.low + 0.01) continue;
+      const corner = (/** @type {any} */ sample, /** @type {number} */ y) => [sample.point[0], y, sample.point[1]];
+      const [rises, risesNext] = [a.high > a.low + 0.01, b.high > b.low + 0.01];
+      if (rises && risesNext)
+        add.quad(look, [corner(a, a.low), corner(b, b.low), corner(b, b.high), corner(a, a.high)], normal);
+      else add.tri(look, [corner(a, a.low), corner(b, b.low), rises ? corner(a, a.high) : corner(b, b.high)], normal);
+    }
+  });
+}
+/** A gable is built in stretches no longer than this (m), and peaks this much (m) over its edge's ends. */
+const GABLE_STEP_M = 0.4;
+const GABLE_PEAK_M = 0.3;

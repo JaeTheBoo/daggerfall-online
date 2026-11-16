@@ -64,7 +64,8 @@ never a face of it. Everything built on them is Daggerfall Online's own.
   meets open air. So a vault opens over its floor as the classic's arch does.
 - Each roof piece is built from the roof plan (`src/world/buildings/buildingRoofs.js`): each slope its plane's share
   of the outline, its picture running down the fall line, a soffit a slab's thickness under it and a fascia round its
-  edge. A piece whose lowest edge is under 2 m is a ramp, built with no soffit.
+  edge. A piece whose lowest edge is under 2 m is a ramp, built with no soffit. Under an edge where a piece peaks over
+  another piece's slope (a dormer on a roof), a gable in the building's wall rises from that slope to the piece.
 - A mass the roof pieces cover whole, whose wing the roof sits on, takes the roof as its top: its walls rise to the
   roof's soffit, a gable end to its peak. A roof high over a terrace is not the terrace's roof, and a roof higher than
   a wing's ridge is another wing's. A mass a roof covers in part rises to it where it stands and is topped level. A
