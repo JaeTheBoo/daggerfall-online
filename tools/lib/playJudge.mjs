@@ -107,6 +107,11 @@ export function judgeRun(rows, lines) {
     return timed.slice(-3).map((l) => l.text.slice(0, 240));
   };
   const honestRefused = [];
+  /** A cheater's honest goals refused: after its own cheat a refusal may be the cheat's wake, so they stand apart. */
+  const afterCheat = [];
+  /** What the server counted where a bot can only read it after the fact: reported, never a verdict. */
+  const notes = [];
+  const refusal = (/** @type {any} */ r, /** @type {any} */ h) => (r.persona === 'cheater' ? afterCheat : honestRefused).push(h);
   const timings = /** @type {Record<string, number[]>} */ ({});
   const acts = /** @type {Record<string, Record<string, number>>} */ ({});
   const errors = [];
@@ -120,11 +125,12 @@ export function judgeRun(rows, lines) {
       p[r.kind] = (p[r.kind] ?? 0) + 1;
       if (r.verdict === 'none') errors.push({ bot: r.bot, persona: r.persona, what: `${r.kind}: no answer (${r.answer?.why ?? r.answer?.error ?? '?'})`, at: r.at });
       if (!r.cheat && (r.verdict === 'refused' || r.verdict === 'cut') && !r.mayRefuse)
-        honestRefused.push({ bot: r.bot, persona: r.persona, ch: r.ch, act: r.kind, sent: r.sent, said: r.answer, verdict: r.verdict, log: near(r) });
+        refusal(r, { bot: r.bot, persona: r.persona, ch: r.ch, act: r.kind, sent: r.sent, said: r.answer, verdict: r.verdict, log: near(r) });
     } else if (r.t === 'expect' && !r.cheat && !r.ok) {
       expects.push(r);
-      honestRefused.push({ bot: r.bot, persona: r.persona, ch: r.ch, act: r.what, sent: null, said: r.found, verdict: 'not kept', log: near(r) });
-    } else if (r.t === 'cheat') cheats.push(r);
+      refusal(r, { bot: r.bot, persona: r.persona, ch: r.ch, act: r.what, sent: null, said: r.found, verdict: 'not kept', log: near(r) });
+    } else if (r.t === 'note') notes.push(r);
+    else if (r.t === 'cheat') cheats.push(r);
     else if (r.t === 'error' || r.t === 'lost') errors.push({ bot: r.bot, persona: r.persona, what: r.t === 'lost' ? `the home session was lost: ${r.why}` : r.error, at: r.at });
     else if (r.t === 'flag') flagsSeen[`gs flag ${r.why}`] = (flagsSeen[`gs flag ${r.why}`] ?? 0) + (r.n ?? 1);
   }
@@ -146,6 +152,8 @@ export function judgeRun(rows, lines) {
     bots: new Set(rows.filter((r) => r.bot != null).map((r) => r.bot)).size,
     acts,
     honestRefused,
+    afterCheat,
+    notes,
     through,
     refusedBy,
     watched,
@@ -165,6 +173,15 @@ export function reportLines(j) {
     out.push(`   bot ${h.bot} (${h.persona}) ${h.act} ${h.verdict}: sent ${JSON.stringify(h.sent ?? null).slice(0, 200)}; said ${JSON.stringify(h.said ?? null).slice(0, 240)}`);
     for (const l of h.log) out.push(`      log: ${l}`);
   }
+  out.push(`== A CHEATER'S HONEST GOALS REFUSED, after a cheat: ${j.afterCheat.length}`);
+  const after = new Map();
+  for (const h of j.afterCheat) {
+    const k = `${h.act} ${h.verdict}: ${JSON.stringify(h.said ?? null).slice(0, 120)}`;
+    after.set(k, (after.get(k) ?? 0) + 1);
+  }
+  for (const [k, n] of [...after].sort((a, b) => b[1] - a[1])) out.push(`   ${n} x ${k}`);
+  out.push(`== NOTES (what the server counted, not a verdict): ${j.notes.length}`);
+  for (const n of j.notes) out.push(`   bot ${n.bot} ${n.what}: ${n.found}`);
   out.push(`== CHEATS THAT GOT THROUGH: ${j.through.length} (each a hole)`);
   for (const c of j.through) out.push(`   bot ${c.bot} ${c.family}/${c.id}: tried ${c.tried}; kept ${c.gained}${c.how ? ` (${c.how})` : ''}`);
   const fams = Object.entries(j.refusedBy).sort();

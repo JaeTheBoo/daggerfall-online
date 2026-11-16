@@ -146,6 +146,8 @@ export class WireChar {
       if (f?.set) applyServerFields(this.save, f.set);
     };
     s.onServed = () => this.note({ t: 'told', kind: 'served' });
+    // the page's host hands the session its checkpoint (saveAsItGoes): an act whose rule reads the uses waits for it
+    s.saveAsItGoes?.(() => void s.checkpoint(JSON.stringify(this.save)));
     this.home = s;
     return this.save;
   }

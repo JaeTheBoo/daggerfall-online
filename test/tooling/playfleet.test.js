@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PERSONAS, CHEATS, planPeople, nextGoal, cheatOrder, seededRand, botSeed } from '../../tools/lib/playPersonas.mjs';
 import { journalSafe, answerVerdict, judgeRun, reportLines, readLogLine, spreadOfMs } from '../../tools/lib/playJudge.mjs';
-import { parsePlayArgs, BOTS_MOST, closedGoals } from '../../tools/playFleet.mjs';
+import { parsePlayArgs, BOTS_MOST, closedGoals, shareOf } from '../../tools/playFleet.mjs';
 import { BETA_SETTINGS, stackPorts, localToml } from '../../tools/lib/playStack.mjs';
 import { pixelOfRoom, TOWNS, openCourt } from '../../tools/lib/playRoads.mjs';
 import { PLACES } from '../../tools/lib/playGoals.mjs';
@@ -102,6 +102,31 @@ test('the judge: honest refusals with their log lines, cheats through and refuse
   assert.match(text, /HONEST REFUSED: 2/);
   assert.match(text, /CHEATS THAT GOT THROUGH: 1/);
   assert.match(text, /move\/teleport/);
+});
+
+test("the judge: a cheater's own refusals apart from the honest ones, and notes that are no verdict", () => {
+  const rows = [
+    { t: 'act', at: 1, bot: 4, persona: 'cheater', kind: 'act:deposit', answer: { ok: false, why: 'seat' }, verdict: 'refused', ms: 3 },
+    { t: 'act', at: 2, bot: 5, persona: 'trader', kind: 'act:deposit', answer: { ok: false, why: 'seat' }, verdict: 'refused', ms: 3 },
+    { t: 'note', at: 3, bot: 4, persona: 'cheater', what: 'the next dungeon after a reload', found: 'saved 40 of 90' },
+  ];
+  const j = judgeRun(rows, []);
+  assert.equal(j.honestRefused.length, 1);
+  assert.equal(j.afterCheat.length, 1);
+  assert.equal(j.notes.length, 1);
+  const text = reportLines(j).join('\n');
+  assert.match(text, /after a cheat: 1/);
+  assert.match(text, /NOTES .*: 1/);
+});
+
+test('--procs shares the people over processes: every bot once, a pair in one share', () => {
+  const people = planPeople(40, { cheats: 0.2, seed: 3 });
+  const shares = [0, 1, 2].map((k) => shareOf(people, k, 3));
+  assert.deepEqual(shares.flat().map((p) => p.n).sort((a, b) => a - b), people.map((p) => p.n).sort((a, b) => a - b));
+  for (const share of shares) for (const p of share) if (p.mate != null) assert.ok(share.some((q) => q.n === p.mate), `bot ${p.n}'s mate`);
+  assert.equal(parsePlayArgs(['--local', '--procs', '4']).procs, 4);
+  assert.throws(() => parsePlayArgs(['--local', '--procs', '0']), /--procs/);
+  assert.throws(() => parsePlayArgs(['--slice', '0/2']), /--procs/);
 });
 
 test("the servers' log lines: a local run's timed line and a box's plain one", () => {
