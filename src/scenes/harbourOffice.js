@@ -188,6 +188,8 @@ export function createHarbourOffice(deps) {
       return { ok: false, text: 'A cargo needs a ship of your own to carry it.' };
     // where the server holds the fleet a cargo is booked by its act, and paid by the home at its port
     if (o.kind === 'delivery' && heldJobs.held()) return heldJobs.take(o, boat);
+    // and so is every other contract, paid by the home once its record counts it done
+    if (heldJobs.held()) return heldJobs.take(o, boat);
     const c = takeContract(o, { now: now(), boat: o.kind === 'delivery' ? boat.uid : null });
     if (!L.holdContract(c)) return { ok: false, text: 'The harbormaster will not give it to you.' };
     return {
@@ -514,7 +516,7 @@ export function createHarbourOffice(deps) {
     // where a home holds the character it takes the chart off the pack, and the cache is marked on its yes
     if (chartsHeld()) {
       void readHeld(item, site);
-      return { ok: false, text: '' };
+      return { ok: false, text: t('sea.chart.reading', 'You study the chart.') };
     }
     return chartMarked(site);
   }

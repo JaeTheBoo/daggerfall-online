@@ -290,8 +290,8 @@
   {
     "name": "NAV1G-no-canvas-burns",
     "file": "src/systems/naval/navalDamage.js",
-    "old": "          s.sail = Math.max(0, s.sail - FIRE_SAIL * burn);\n          s.crewBurn += burn;",
-    "new": "          s.crewBurn += burn;",
+    "old": "          s.sail = Math.max(0, s.sail - FIRE_SAIL * burn * k);\n          s.crewBurn += burn * k;",
+    "new": "          s.crewBurn += burn * k;",
     "tests": [
       "test/systems/naval/navaudit_guns.test.js",
       "test/systems/naval/nav_a_guns.test.js"

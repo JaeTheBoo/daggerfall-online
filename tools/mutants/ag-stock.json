@@ -352,5 +352,581 @@
     "tests": [
       "test/server/seajobs_played.test.js"
     ]
+  },
+  {
+    "name": "FIGHT-level-unread",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  return cls.minLevel <= level + DEEP_LEVEL + (band?.level ?? 0);",
+    "new": "  return true;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-anywhere",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (cls.fisher || (cls.legend && !ether)) return false;",
+    "new": "  if (cls.fisher) return false;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-band-unread",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (ether ? w !== 2 + BANDS.indexOf(/** @type {any} */ (band)) : w > 1) return false;",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-meet-seat-unread",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (!seatedNear(a, a.x, a.y)) return tooFar();",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-shot-seat-unread",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (!seatedNear(a, row[6], row[7])) return tooFar();\n  const ship = yardShipOf(entity, a.u);",
+    "new": "  const ship = yardShipOf(entity, a.u);",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-record-ship-unread",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  const ship = yardShipOf(entity, a.u);",
+    "new": "  const ship = yardShipOf(entity, a.u) ?? { u: a.u, h: 2, v: 0 };",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-guns-count-unread",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (!bat || a.z.length > bat.muzzles.length) return noFight();",
+    "new": "  if (!bat) return noFight();",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-volley-balls-unread",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "    if (clock[3] + a.z.length > bat.muzzles.length) return unloaded();",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-reload-unread",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "    if (clock && now < clock[1] - RELOAD_SLACK_MS) return unloaded();",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-reload-not-kept",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "    clock[1] = ready;",
+    "new": "    clock[1] = 0;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-reload-whole-crew-time",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "* (barrel ? 1 : RELOAD_LEAST);",
+    "new": "* (barrel ? 1 : 0.1);",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-struck-never",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  else if (row[5] === FIGHT_STATE.afloat && (row[2] <= cls.hullHp * STRUCK_AT || (cls.crew > 0 && row[4] <= 0))) row[5] = FIGHT_STATE.struck;",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-take-unstruck",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (!row || row[5] !== FIGHT_STATE.struck) return noPrize();\n  if (!seatedNear(a, row[6], row[7])) return tooFar();\n  row[5] = FIGHT_STATE.taken;",
+    "new": "  if (!row) return noPrize();\n  if (!seatedNear(a, row[6], row[7])) return tooFar();\n  row[5] = FIGHT_STATE.taken;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-take-seat-unread",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (!seatedNear(a, row[6], row[7])) return tooFar();\n  row[5] = FIGHT_STATE.taken;",
+    "new": "  row[5] = FIGHT_STATE.taken;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-take-not-marked",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  row[5] = FIGHT_STATE.taken;",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-cask-twice",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (a.n >= keys.length || row[8] & (1 << a.n)) return noPrize();",
+    "new": "  if (a.n >= keys.length) return noPrize();",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-cask-not-hers",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (a.n >= keys.length || row[8] & (1 << a.n)) return noPrize();",
+    "new": "  if (row[8] & (1 << a.n)) return noPrize();",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-full-drops-newest",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "    out.splice(i >= 0 ? i : 0, 1);\n  }\n  return out;\n}\n\n/**\n * A ship of the sea met",
+    "new": "    out.splice(out.length - 1, 1);\n  }\n  return out;\n}\n\n/**\n * A ship of the sea met",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-page-lays-own-harm",
+    "file": "src/scenes/naval/seaFightHeld.js",
+    "old": "      if (!yardHeld() || entry?.owner) return false;",
+    "new": "      if (true) return false;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-others-blows-land",
+    "file": "src/scenes/naval/seaFightHeld.js",
+    "old": "      if (!mine) return !!entry.fightMeet;",
+    "new": "      if (!mine) return false;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-hold-the-pages",
+    "file": "src/scenes/naval/seaFightHeld.js",
+    "old": "      if (!yardHeld()) return local;",
+    "new": "      return local;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-cask-the-pages",
+    "file": "src/scenes/naval/seaFightHeld.js",
+    "old": "      const c = sunkCask(e?.from, e?.lot);",
+    "new": "      const c = null;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-count-unlaid",
+    "file": "src/scenes/naval/seaFightHeld.js",
+    "old": "    if (hurt.hull || hurt.sail || hurt.crew || hurt.fire) deps.land(entry, hurt);",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-law-unbounded",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "&& whole(v[11], 0, 0xffffffff) && whole(v[0], 0, 0xffffffff) && whole(v[1], 0, 63)",
+    "new": "&& whole(v[11], 0, 0xffffffff) && whole(v[0], 0, 0xffffffff) && whole(v[1], 0, 99)",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-fires-burn-held",
+    "file": "src/systems/naval/navalDamage.js",
+    "old": "        const k = held ? 0 : 1;",
+    "new": "        const k = 1;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-claim-untaken",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (!row || row[5] !== FIGHT_STATE.taken || row[8] & FIGHT_CLAIMED) return noPrize();",
+    "new": "  if (!row || row[8] & FIGHT_CLAIMED) return noPrize();",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-claim-twice",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (!row || row[5] !== FIGHT_STATE.taken || row[8] & FIGHT_CLAIMED) return noPrize();",
+    "new": "  if (!row || row[5] !== FIGHT_STATE.taken) return noPrize();",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-claim-seat-unread",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (!seatedNear(a, row[6], row[7])) return tooFar();\n  const h = SHIP_CLASSES[row[1]].hull;",
+    "new": "  const h = SHIP_CLASSES[row[1]].hull;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-claim-number-reused",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "book.some((s) => s.u === a.u) || ",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-claim-deed-value",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "{ u: a.u, h, v: prizeDeedValue(h), c: 0 }",
+    "new": "{ u: a.u, h, v: 1_000_000, c: 0 }",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-haunt-unread",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (cls.legend) return hauntHolds(cls, x, y);",
+    "new": "  if (cls.legend) return true;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-paid-every-time",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (!legend || !legendRisen(cls, l)) return;",
+    "new": "  if (!legend) return;",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-met-ended",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (cls.legend && !legendRisen(cls, l)) return noFight();\n",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-unpaid",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  addGold(entity, legend.purse);\n",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-no-piece",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (piece) addItem(entity.items, piece);\n",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-end-unkept",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  else l.push([at, today()]);\n",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-sunk-legend-unended",
+    "file": "src/systems/naval/seaFight.js",
+    "old": "  if (row[5] === FIGHT_STATE.sunk) legendEnded(entity, cls, l, roll);\n",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-claim-page-unsent",
+    "file": "src/scenes/naval/seaFightHeld.js",
+    "old": "      if (yardHeld() && Number.isSafeInteger(deed?.UID))",
+    "new": "      if (false)",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-ether-page-purse",
+    "file": "src/scenes/etherHost.js",
+    "old": "    if (yardHeld()) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-law-unbounded",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "whole(v[0], 0, 15) && whole(v[1], 0, 100_000_000)",
+    "new": "whole(v[0], 0, 99) && whole(v[1], 0, 100_000_000)",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-legend-law-twice",
+    "file": "src/net/realm/saveOwners.js",
+    "old": " && new Set(v.l.map((/** @type {any[]} */ r) => r[0])).size === v.l.length",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FIGHT-copy-drops-legends",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  ...(Array.isArray(v?.l) ? { l: v.l.filter((/** @type {unknown} */ r) => Array.isArray(r)).map((/** @type {any[]} */ r) => [...r]) } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-kind-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "if (boardStream({ key: o.port }, o.day).kinds[o.n % HARBOUR_CONTRACT_KINDS.length] !== kind) return false;",
+    "new": "if (boardStream({ key: o.port }, o.day).kinds.length < 0) return false;",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-pay-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "return needOk(kind, a.d) && RANK_PAYS.some((pay) => payOf(kind, { level, need: a.d, pay }) === a.p);",
+    "new": "return needOk(kind, a.d);",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-need-unbounded",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "return !!r && need >= r[0] && need <= r[1];",
+    "new": "return !!r && need >= r[0];",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-ring-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "return site && a.d === 1 && bountyPool(level)",
+    "new": "return a.d === 1 && bountyPool(level)",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-quarry-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "bountyPool(level).includes(cls) && RANK_PAYS",
+    "new": "!!cls && RANK_PAYS",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-port-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "if (place !== null && (!place || place.kind === 'dungeon' || !at)) return notPort();",
+    "new": "if (place !== null && (!place || place.kind === 'dungeon')) return notPort();",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-taken-twice",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "if (rows.some((r) => r[0] === a.o)) return noTask();",
+    "new": "if (rows.length < 0) return noTask();",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-met-before",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "r[5] === TASK_STATE.open && row[11] > r[6] && inTerm",
+    "new": "r[5] === TASK_STATE.open && row[11] >= 0 && inTerm",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-merchant-counted",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "if (cls?.faction !== 'pirate' || row[9] >= 2) return false;",
+    "new": "if (!cls || row[9] >= 2) return false;",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-one-deed-twice",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "counted(entity, one, row[0]);",
+    "new": "for (const x of rows.filter(fits)) counted(entity, x, row[0]);",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-term-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "const inTerm = (r, now) => now <= r[7] +",
+    "new": "const inTerm = (r, now) => now <= Infinity + r[7] +",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-waters-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "if (!seatInWaters(a, r[10])) return notThere();",
+    "new": "if (!seatInWaters(a, r[10]) && a.k === 'never') return notThere();",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-study-each-once",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "if (r[12].includes(a.s >>> 0)) return DONE;",
+    "new": "if (r[12].length < 0) return DONE;",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-survey-paid-twice",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "x[0] === a.o && x[5] === TASK_STATE.open && TASK_KINDS[x[1]] === 'survey'",
+    "new": "x[0] === a.o && TASK_KINDS[x[1]] === 'survey'",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-wreck-unread",
+    "file": "src/systems/naval/seaTasks.js",
+    "old": "seatNear(place, { x: r[8], y: r[9] })))",
+    "new": "(seatNear(place, { x: r[8], y: r[9] }) || true)))",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-page-own",
+    "file": "src/scenes/naval/heldTasks.js",
+    "old": "held.task = true;",
+    "new": "held.task = false;",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "TASK-record-pay-unread",
+    "file": "src/scenes/naval/heldTasks.js",
+    "old": "if (row[5] === TASK_STATE.paid) deps.ended",
+    "new": "if (row[5] === -1) deps.ended",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "SEAQUEUE-unqueued",
+    "file": "src/scenes/seaHeld.js",
+    "old": "const p = line.then(ask, ask);",
+    "new": "const p = ask();",
+    "tests": [
+      "test/server/seatasks_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-term-unread",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "if (row[3] === 0 && today() >= jobDueDay(row)) return termOut();",
+    "new": "if (row[3] === 0 && today() < -1) return termOut();",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-term-kept-row-held",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "if (row[3] === 0 && today() >= jobDueDay(row)) return termOut();",
+    "new": "if (today() >= jobDueDay(row)) return termOut();",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "JOB-term-from-take-day",
+    "file": "src/systems/naval/seaActs.js",
+    "old": "return day + DAY_SLACK + 1 + DELIVERY_DAYS_BASE + Math.ceil(px / DELIVERY_PX_DAY);",
+    "new": "return day + DELIVERY_DAYS_BASE + Math.ceil(px / DELIVERY_PX_DAY) - 1;",
+    "tests": [
+      "test/server/seajobs_played.test.js"
+    ]
+  },
+  {
+    "name": "CHART-read-silent",
+    "file": "src/scenes/harbourOffice.js",
+    "old": "return { ok: false, text: t('sea.chart.reading', 'You study the chart.') };",
+    "new": "return { ok: false, text: '' };",
+    "tests": [
+      "test/server/seacharts_played.test.js"
+    ]
   }
 ]

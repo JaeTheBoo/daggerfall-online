@@ -40879,6 +40879,11 @@
   "tr": "864732dfeb96",
   "by": "claude-in-session"
  },
+ "sea.chart.reading": {
+  "en": "e06e0f209165",
+  "tr": "30875822ceed",
+  "by": "claude-in-session"
+ },
  "sea.chart.rise": {
   "en": "a4ec98448836",
   "tr": "7d9e2d98b5cf",
@@ -41094,6 +41099,26 @@
   "tr": "c9fab2b48775",
   "by": "claude-in-session"
  },
+ "sea.fight.far": {
+  "en": "653c6367967c",
+  "tr": "17e12a4e6c68",
+  "by": "claude-in-session"
+ },
+ "sea.fight.none": {
+  "en": "6cd545ecd97c",
+  "tr": "0d61708eee0f",
+  "by": "claude-in-session"
+ },
+ "sea.fight.reload": {
+  "en": "940155728bd3",
+  "tr": "bd9edfd36d33",
+  "by": "claude-in-session"
+ },
+ "sea.fight.unrecorded": {
+  "en": "81181eef3d14",
+  "tr": "de9bbe04f895",
+  "by": "claude-in-session"
+ },
  "sea.fleet.sails": {
   "en": "ce733d91c54d",
   "tr": "1ba18fefd90f",
@@ -41122,6 +41147,26 @@
  "sea.job.none": {
   "en": "5fbcf2a60974",
   "tr": "2aaa564fd879",
+  "by": "claude-in-session"
+ },
+ "sea.legend.sunk": {
+  "en": "52156fe9dc43",
+  "tr": "d63612c3f58f",
+  "by": "claude-in-session"
+ },
+ "sea.legend.taken": {
+  "en": "74d71051a908",
+  "tr": "32205d2d4942",
+  "by": "claude-in-session"
+ },
+ "sea.prize.haul": {
+  "en": "fcc994595f17",
+  "tr": "6b6870297a70",
+  "by": "claude-in-session"
+ },
+ "sea.prize.none": {
+  "en": "791e03eb4356",
+  "tr": "732731e9cae1",
   "by": "claude-in-session"
  },
  "sea.pvp.back": {
@@ -41337,6 +41382,31 @@
  "sea.storm.wrackTidemail": {
   "en": "2bc3b76d7ecc",
   "tr": "dcbfb8a00fd2",
+  "by": "claude-in-session"
+ },
+ "sea.task.far": {
+  "en": "b3e78e5f631d",
+  "tr": "972afd060ebd",
+  "by": "claude-in-session"
+ },
+ "sea.task.none": {
+  "en": "dffe79ee1bbb",
+  "tr": "79c7a154f968",
+  "by": "claude-in-session"
+ },
+ "sea.task.over": {
+  "en": "5060da05e120",
+  "tr": "a75035887d52",
+  "by": "claude-in-session"
+ },
+ "sea.task.refused": {
+  "en": "03fb90b61186",
+  "tr": "1fdb68229a8c",
+  "by": "claude-in-session"
+ },
+ "sea.task.taken": {
+  "en": "e271838586fe",
+  "tr": "a4f538980909",
   "by": "claude-in-session"
  },
  "sea.tidemail.fleet": {

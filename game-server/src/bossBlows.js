@@ -368,13 +368,11 @@ function wearOf(/** @type {any} */ clocks, /** @type {any} */ sheet, /** @type {
 
 /**
  * The roll of one blow on `sheet` against stand-in `e`, after the record's own pace (`clocks`, the character's): a
- * melee blow with the record's lead weapon on its swing's terms, a shaft with its bow and an arrow its record holds, a
- * spell from its book paid from its magicka (`pool`, the count's) or from a piece with wear left that casts it when
- * used, a round of a lasting harm laid before. A weapon's or a bow's Cast When Strikes spell rides its blow (`book`,
- * SPELLS.STD by index). The stand-in wears the room's word of its body's health (`hs`) for the roll, as the page's
- * stand-in reads the room's, so a power that reads a wound sees it. Answers the damage, 0 for a miss or a blow the
- * record cannot strike; `why` names a refusal or a term rolled plain; `stale` a blow refused for what a newer record
- * may hold (a spell, a piece, a bow, rounds, a drunk bottle's magicka), rolled nothing so it may be asked again.
+ * melee blow with the record's lead weapon on its swing's terms, a shaft with its bow and an arrow, a spell from its
+ * book paid from its magicka (`pool`, the count's) or from a piece with wear left, a round of a lasting harm laid
+ * before. A weapon's or a bow's Cast When Strikes spell rides its blow (`book`, SPELLS.STD by index). The stand-in
+ * wears the room's word of its body's health (`hs`), so a power that reads a wound sees it. Answers the damage, 0 for
+ * a miss; `why` names a refusal; `stale` a blow refused for what a newer record may hold, rolled nothing.
  */
 export function rollBossBlow(/** @type {any} */ sheet, /** @type {any} */ e, /** @type {any} */ blow, /** @type {any} */ clocks, /** @type {() => number} */ rolls, /** @type {any} */ book = null, /** @type {any} */ pool = null) {
   if (!e) return rollOn(sheet, e, blow, clocks, rolls, book, pool);

@@ -45,20 +45,58 @@ dealings stay the page's.
 **Treasure charts where a home holds the character** (`src/systems/naval/seaActs.js`, `src/scenes/seaHeld.js`). A chart
 is read by the home's act: the home takes the chart's piece off the character's lists and keeps its seed in the
 record's `yardCharts`. A cache is raised by its act, once, and only off a seed the record holds unraised. The home pays
-the chart's gold and rolls the two strongbox lots on its own seed, and the lots go into the pack. The page marks and
-pays nothing of its own. Under `claims on` a cache the page claims is refused (`server/src/homeCaches.js`); under
-`claims log` it is paid and counted.
+the chart's gold and rolls the two strongbox lots on its own seed, and the lots go into the pack: the record keeps a
+boat's goods, not pieces. The page marks and pays nothing of its own; the pack's line says the chart is studied, and
+the home's answer marks it. Under `claims on` a cache the page claims is refused (`server/src/homeCaches.js`); under
+`claims log` it is paid and counted. A chart marked before these acts has no seed in the record, and nothing the
+server holds proves it, so its cache is refused.
 
 **Deliveries where the server holds the fleet** (`src/scenes/naval/heldDeliveries.js`). A cargo is taken by the home's
 act at the port whose board posted it, into the record's `yardJobs`. The judge checks that the board posts a delivery
 in that place on a day about today, that the port it names lies as far as a cargo goes, and that the pay is the
 board's at some rank. A berth at its port in the boat that took it hands it over by its act: paid once where the seat
 stands by that port, kept where it does not, and paid by the home the moment the character sits down there
-(`server/src/homeSeaJobs.js`). A wreck, a term run out or a contract given up drops it. Hunts, bounties, salvage and
-surveys stay the page's.
+(`server/src/homeSeaJobs.js`).
+
+The judge keeps a delivery's term: the board's days for the way, from the last day the offer could be taken on. One
+first handed over past it is refused; one kept within it is paid at the port. A wreck, a term run out or a contract
+given up drops it.
+
+**The board's other contracts where the server holds the fleet** (`src/systems/naval/seaTasks.js`,
+`src/scenes/naval/heldTasks.js`). A bounty, a hunt, a salvage or a survey is taken by its act at the port that posted
+it, into the record's `seaFights` `c`. The judge checks the board's kind in that place on a day about today, the need
+in its kind's range, the site within the board's ring and the pay at some rank; a bounty's quarry is a class the board
+posts at the level.
+
+The fights the server counts move a bounty and a hunt: a pirate met after the take and sunk or
+taken by that count is one contract's deed, the bounty she is the quarry of (her class, near its site), else the hunt
+due soonest whose crown's waters she was met in. A survey's ship is studied by its act where the seat sails in that
+crown's waters, each ship once. A salvage's cask is hauled by its act at the wreck. Within its term the home pays the
+board's purse once, and the page ends the contract when the record says so. The page's own word of a deed moves none.
 
 A paid row stays in `yardJobs` while its board can still be taken from, so no offer is paid twice. Once its board's
 day is past, the next take lets it go. A record that holds 32 rows takes no more until then.
+
+**Sea fights where the server holds the fleet** (`src/systems/naval/seaFight.js`, `src/scenes/naval/seaFightHeld.js`).
+The first ball of mine that strikes a ship of the sea meets her by the home's act: a class the sea sends at the
+server's level in the seat's waters, met by a pixel of the seat's cell, her hull, canvas and men her class's whole in
+the record's `seaFights`. Each volley's balls are one act. The judge takes them from a ship of the record (`yardShips`)
+from a battery she carries, no more balls than her guns there, and the battery's first ball no sooner than its reload
+at the men the record holds aboard, at the quickest a drilled crew makes it. It rolls each ball's harm and fire on the
+home's seed, with her refit and the page's stars held to the most a sky and the Captain's Due allow.
+
+The page lays the judge's count on her through the host's own strike, so her state, the crew's cries and the law go
+as before. A fire's harm is laid when it is set; her flames burn on for the eye. Another ship's blow lays nothing on a
+ship the judge counts. Struck by that count she is taken once by the home's act, and her hold is rolled on the home's
+seed into the pack, a lawful ship's goods marked as her owner's. Sunk by it, each of her casks is hauled once the same
+way. A ship of the sea fought from a ship the record does not hold counts nothing, and says so.
+
+A ship taken by that count and claimed joins the record's ships by the home's act, once, on her prize deed's value
+with no men aboard, so the yard buys her by the record. A legend is met only in her haunt in her band. Ended by the
+count, sunk or taken, she pays her purse and rolls her piece of the Tidemail on the home's seed into the pack, once
+until the aether raises her (`LEGEND_RISE_DAYS` on the judge's day). The page's own purse pays nothing of hers. A
+prize's coin the page claims is still refused under the stock's law `prizes`: what a fight proved is paid by these
+acts, not by a claim. Piracy at sea is not yet the law book's: the book keeps crimes in a town or a building.
 
 ## Rules
 

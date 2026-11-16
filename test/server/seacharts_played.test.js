@@ -143,7 +143,7 @@ test("a chart read and its cache raised through the harbour office where the fle
   const { L, office, said, credited } = officeOf(entity);
   // the honest bot reads its chart: nothing is spent on the page until the home says yes
   const read = office.readChart(entity.items[0]);
-  assert.deepEqual(read, { ok: false, text: '' });
+  assert.deepEqual(read, { ok: false, text: 'You study the chart.' }, "the use line says the chart is read; the home's answer marks it");
   await until(() => said.length > 0);
   assert.equal(entity.items.length, 0, 'the chart is gone off the page, as the home took it');
   assert.equal(JSON.parse(X.home.held.save).items.length, 0, 'and off the home');

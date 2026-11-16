@@ -376,6 +376,18 @@ export const ACT_KINDS = Object.freeze({
   jobTake: money(['yardJobs'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o) && typeof a.t === 'string' && /^-?\d{1,5},-?\d{1,5}$/.test(a.t) && whole(a.p, 5, 1_000_000)),
   jobDone: money(['yardJobs'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o)),
   jobDrop: money(['yardJobs'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o)),
+  // a sea fight the server counts (systems/naval/seaFight.js): ship seed `s` of class `c` met at map pixel `x`, `y` in
+  // waters `w`; balls of volley `v` from ship `u`'s side `d` loaded `l`, their zones `z` and the stars `p`; her hold
+  // taken, and her cask `n` hauled: the last three on the home's seed `r`
+  seaMeet: money(['seaFights'], (a) => whole(a?.s, 0, 0xffffffff) && whole(a.c, 0, 63) && worldPixelOk(a.x) && worldPixelOk(a.y) && whole(a.w, 0, 15)),
+  seaShot: money(['seaFights'], (a) => seedOk(a?.r) && whole(a.s, 0, 0xffffffff) && shipNumber(a.u) && whole(a.d, 0, 3) && whole(a.l, 0, 3) && whole(a.v, 0, 0xffffffff) && Array.isArray(a.z) && a.z.length >= 1 && a.z.length <= 8 && a.z.every((/** @type {unknown} */ z) => whole(z, 0, 2)) && Array.isArray(a.p) && a.p.length === 4 && a.p.every((/** @type {unknown} */ n) => typeof n === 'number' && Number.isFinite(n)), ACT_FRAME_MAX),
+  seaTake: money(['seaFights'], (a) => seedOk(a?.r) && whole(a.s, 0, 0xffffffff), ACT_FRAME_MAX),
+  seaCask: money(['seaFights'], (a) => seedOk(a?.r) && whole(a.s, 0, 0xffffffff) && whole(a.n, 0, 3), ACT_FRAME_MAX),
+  seaClaim: money(['seaFights', 'yardShips'], (a) => whole(a?.s, 0, 0xffffffff) && shipNumber(a.u)),
+  taskTake: money(['seaFights'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o) && whole(a.k, 0, 3) && whole(a.p, 0, 1_000_000) && whole(a.d, 1, 5) && whole(a.x, -100_000, 100_000) && whole(a.y, -100_000, 100_000) && whole(a.c, -1, 63)),
+  taskStudy: money(['seaFights'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o) && whole(a.s, 0, 0xffffffff)),
+  taskHaul: money(['seaFights'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o)),
+  taskDrop: money(['seaFights'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o)),
   // a guild's walk-in join where the server holds the guilds (systems/guildActs.js): `f` the guild's faction
   guildJoin: Object.freeze({ keys: Object.freeze(['guildMemberships', 'factionRep']), ok: (/** @type {any} */ a) => whole(a?.f, 0, 100_000) }),
   // its rank review at the hall: `c` the page's ceiling, `w` a promotion unwaited, `o` what the Roll owes the guild
@@ -415,7 +427,7 @@ export const ACT_KINDS = Object.freeze({
   pardon: money(['legalRep'], (a) => lawSaid(a), ACT_FRAME_MAX),
 });
 /** The crafts: their pieces move in the judge's answer (`pc`), which the home lays on its save at once. */
-export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant', 'chartRead', 'cacheRaise', 'potionMix', 'cook', 'imprint', 'cardPackBuy', 'cardPackOpen']);
+export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant', 'chartRead', 'cacheRaise', 'seaShot', 'seaTake', 'seaCask', 'potionMix', 'cook', 'imprint', 'cardPackBuy', 'cardPackOpen']);
 /** Whether act `k` is a craft. @param {string} k */
 export const craftKind = (k) => CRAFT_KINDS.includes(k);
 /** Whether act `k`'s answer carries the pieces it moved: a craft's, and a counter's identification, whose pieces are
@@ -455,6 +467,15 @@ export const SEAT_OF = Object.freeze({
   crewSell: 'any',
   jobTake: 'any',
   jobDone: 'any',
+  seaMeet: 'any',
+  seaShot: 'any',
+  seaTake: 'any',
+  seaCask: 'any',
+  seaClaim: 'any',
+  taskTake: 'any',
+  taskStudy: 'any',
+  taskHaul: 'any',
+  taskDrop: 'any',
   guildJoin: 'building',
   guildReview: 'building',
   arrest: 'town',

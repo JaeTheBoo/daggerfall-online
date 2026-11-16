@@ -77,6 +77,9 @@ function paid(entity, n) {
 
 /** The sea's acts pay as the counter pays (naval/seaActs.js). */
 export { paid as yardPaid };
+export { portNear as seatNear };
+/** The crown whose waters map pixel `x`, `y` are, as the page's sea names it (navalShips.js crownOf). @param {number} x @param {number} y */
+export const yardCrownAt = (x, y) => crownOf(x, y, capitals, -1).name;
 
 /** Where a yard's or an exchange's act is asked: a town, a building or the road's cell, never a dungeon, on the
  *  server's run. A quay can lie past a town's own ground. @param {any} a */

@@ -17,11 +17,29 @@ export const chartsHeld = () => actThroughHome() && !!actEntity();
 
 const unheldText = () => t('realm.service.unheld', 'The realm does not hold one of those pieces yet. Try again in a moment.');
 
+/** The last of the sea's acts asked. The page asks the home one act at a time, so a broadside on two ships or a
+ *  study in a fight goes in turn, never refused as a second act at once. */
+let line = Promise.resolve();
+/**
+ * `ask()` run once the sea's acts asked before it are answered. Never asked from inside another. Answers its promise.
+ * @template T @param {() => Promise<T>} ask @returns {Promise<T>}
+ */
+export function seaInTurn(ask) {
+  const p = line.then(ask, ask);
+  line = p.then(
+    () => undefined,
+    () => undefined,
+  );
+  return p;
+}
+
 /**
  * Craft `k` asked of the home: its pieces laid on the character's lists on the yes. Answers `{ ok, text, gold, things }`,
  * `gold` the coin the home's change paid and `things` the pieces it laid. @param {string} k @param {any} a
  */
-async function seaCraft(k, a) {
+export const seaCraft = (k, a) => seaInTurn(() => craftNow(k, a));
+/** @param {string} k @param {any} a */
+async function craftNow(k, a) {
   const entity = actEntity();
   let gold = 0;
   let things = 0;
@@ -46,7 +64,9 @@ export function chartReadHeld(item) {
 export const cacheRaiseHeld = (seed) => seaCraft('cacheRaise', { s: seed >>> 0 });
 
 /** Money act `k` asked of the home: answers `{ ok, text, gold }`, `gold` the coin its change paid. @param {string} k @param {any} a */
-async function seaMoney(k, a) {
+const seaMoney = (k, a) => seaInTurn(() => moneyNow(k, a));
+/** @param {string} k @param {any} a */
+async function moneyNow(k, a) {
   let gold = 0;
   const r = await doAct(actEntity(), k, a, {
     half: (/** @type {any} */ g) => {

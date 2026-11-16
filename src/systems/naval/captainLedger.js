@@ -405,6 +405,8 @@ export function createCaptainLedger() {
       const own = (c) => (c.kind === 'bounty' && c.id === ev.bounty ? 1 : 0);
       const order = one ? [...contracts].sort((a, b) => own(b) - own(a) || a.until - b.until) : [...contracts];
       for (const c of order) {
+        // a contract the server holds moves by its record alone, and ends when its record pays it or its quarry is gone
+        if (c.task === true && ev?.type !== 'settled' && ev?.type !== 'lost') continue;
         const was = c.done | 0;
         const r = advance(c, ev);
         if (r === 'done') {

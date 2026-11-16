@@ -2543,7 +2543,9 @@ A blow on a siege's town guard, rebel or Rebel Captain is the sixth on the setti
 door a siege room (`sg:<room>`). It is asked as body `n`, by its kind's code and its own number. The game server rolls
 it as the page does, as a blow between players on the neutral stand-in (`game-server/src/siegeBlows.js`,
 `src/combat/duelCombat.js`), with the record's lead weapon or bow. The referee judges where it came from before the
-ask (`siegeBlowReaches`) and clips the answer as it clipped the page's number. A swing names its way (`sw`) and the
+ask (`siegeBlowReaches`) and clips the answer as it clipped the page's number.
+
+A swing names its way (`sw`) and the
 off hand of a pair (`oh`), and the relay names its piece from the frame's template and material, so the server rolls
 it as the page's own blow between players. A cast on one names its spell's place and key in the book (`sp`), and only
 such a cast is asked. The relay judges its reach first (`siegeCastReaches`). The server pays its cost from the
@@ -2567,7 +2569,9 @@ one door a breach (`eg:<breach>`). A lord is body `l`, by its number and its twi
 stand-in with the two traits its page gives it. An add is body `g`, by the mobile its kind wears in the hall's band.
 An object is body `o`, an unarmoured crystal. The breach's law judges the pose before the ask (`egBlowReaches`,
 `egBodyReaches`) and lands the answer through `egBlow`: the hand, the purse, the lord's weight and the relay's
-Vestiges. The welcome says `bb`, and the page sends a miss, a swing's terms and a named spell. The relay lays the
+Vestiges. The welcome says `bb`, and the page sends a miss, a swing's terms and a named spell.
+
+The relay lays the
 holder's own Vestiges on the roll as the page lays them on its number (`egHeldOn`, `egVestige.js` egHolderBlow):
 Searing Edge's fire on a swing, Momentum's stacks on one body, Bloodied Fury while the room's count of the member is
 under half, Overcharge on a spell. Only a blow the server landed builds a stack, and a miss stays nothing. A round of

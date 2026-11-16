@@ -29,6 +29,7 @@ import { keptListsOf } from './skillSwapKept.js';
 import { padRegionTable, blankAccount, blankHouse, copyHouseSlot } from './banking.js';
 import { storedRewardBook } from '../net/realm/rewardBook.js';
 import { heldPageField } from '../net/realm/saveOwners.js';
+import { seaFightsCopy } from '../net/realm/saveOwners.js';
 import { HELD_SETTERS } from './heldFieldSetters.js';
 
 /** @typedef {(entity: any, v: any, key: string) => void} FieldSetter */
@@ -204,6 +205,9 @@ export const FIELD_SETTERS = /** @type {Readonly<Record<string, FieldSetter>>} *
     },
     yardJobs: (entity, v) => {
       entity.yardJobs = Array.isArray(v) ? v.filter((c) => Array.isArray(c)).map((c) => [c[0], c[1], c[2], c[3]]) : [];
+    },
+    seaFights: (entity, v) => {
+      entity.seaFights = seaFightsCopy(v);
     },
   })
 );

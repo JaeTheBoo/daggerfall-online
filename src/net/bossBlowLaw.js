@@ -97,11 +97,9 @@ function readBossItem(it) {
 /**
  * What a blow of kind `r` says of itself beside its number, as the gate's wire and the game server read it alike. A
  * swing: its way `sw`, the off hand of a pair `oh` 1, a technique `tc` with its press `tu`, the piece it struck with
- * (readBossHand). A spell: its name in the
- * book `sp`, an item's cast `it`, or `rd` 1, a round of the lasting harm its earlier casts laid on that body; one at
- * most, as a page under its own numbers names none. A shaft names its bow's technique `tc` and press `tu` alone.
- * Answers the terms read, `{}` for none, or
- * null for a malformed one.
+ * (readBossHand). A spell: its name in the book `sp`, an item's cast `it`, or `rd` 1, a round of the lasting harm
+ * its earlier casts laid on that body; one at most. A shaft names its bow's technique `tc` and press `tu` alone.
+ * Answers the terms read, `{}` for none, or null for a malformed one.
  * @param {any} m @param {number} r
  */
 export function readBossTerms(m, r) {
