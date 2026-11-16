@@ -1,18 +1,18 @@
 // A questline's ending gear is paid only on a step of the play the server sees itself: a kill, a dungeon, a building
 // other than the questor's, or one of another town. A binding the server cannot see falls to the steps it sees on the
-// way there, an ending with none mints nothing, and an ending the server cannot tell from a lesser sibling is minted
-// as that sibling. Over the real vault and the real judge, claims on.
+// way there; an ending with none stands on the quest's own reward steps, and mints nothing where they show none. An
+// ending the server cannot tell from a better sibling is minted as that sibling. Over the real vault and judge, claims on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
-import { questGearOf, leastOf } from '../../game-server/src/questGear.js';
+import { questGearOf, bestOf } from '../../game-server/src/questGear.js';
 import { questLines, questRead } from '../../game-server/src/questRolls.js';
 import { restoredSheet } from '../../game-server/src/character.js';
 import { askQuestGear } from '../../server/src/homeQuestGear.js';
 import { questBookHeld } from '../../server/src/homeQuests.js';
 import { questSeated, questBookOf } from '../../src/net/realm/questBook.js';
-import { questEndingSteps } from '../../src/systems/quest/questSteps.js';
+import { questEndingSteps, questRewardWays } from '../../src/systems/quest/questSteps.js';
 import { sheetFor, SHEETS } from '../../src/systems/questlines/qlSheets.js';
 import { payProfileOf } from '../../src/systems/questlines/qlRewards.js';
 import { printOf } from '../../src/net/realm/pieceBook.js';
@@ -81,7 +81,7 @@ function stepsOf(s) {
   const sheet = /** @type {any} */ (sheetFor(s));
   const lines = /** @type {string[]} */ (questLines(s));
   const read = /** @type {any} */ (questRead({ s, sd: '0123456789abcdef', n: 1, lv: 5, f: 0, rp: 0 }));
-  return { sheet, of: (/** @type {any} */ x) => questEndingSteps(lines, read.facts, x, x.id === (sheet.success ?? 'done')) };
+  return { sheet, read, of: (/** @type {any} */ x) => questEndingSteps(lines, read.facts, x, x.id === (sheet.success ?? 'done')) };
 }
 
 test("gear seen, an honest courier: the errand carried to another town's building, the piece laid (mutants: a far seat not marked; the far atom unread)", async () => {
@@ -141,7 +141,7 @@ test('gear seen, the errand ended at once: the piece kept and never laid, nor on
   assert.equal(d.inSave(rd.gear[0].item), false, 'not laid on its own town');
 });
 
-test('gear seen, the greater ending the server cannot tell from the plain: minted as the plain, its tier and its pieces (mutants: the claimed ending\'s seed; its tier)', () => {
+test('gear seen, the plain ending the server cannot tell from the greater: minted as the greater, its tier and its pieces (mutants: the claimed ending\'s seed; its tier)', () => {
   const sheet = restoredSheet({ ...freshSave({ name: 'Aldric', characterId: 'c-least' }), v: SAVE_VERSION }, judgeCtx.spellsByIndex);
   const ask = (/** @type {string} */ o) => asOnlinePage(() => questGearOf(sheet, { s: ERRAND, sd: '0123456789abcdef', n: 3, o, lv: 10 }));
   const defied = ask('defied');
@@ -149,14 +149,18 @@ test('gear seen, the greater ending the server cannot tell from the plain: minte
   assert.ok(defied?.pieces.length && delivered?.pieces.length);
   assert.deepEqual(defied.pieces.map((p) => printOf(p.item)), delivered.pieces.map((p) => printOf(p.item)));
   assert.deepEqual(defied.pieces.map((p) => p.tier), delivered.pieces.map((p) => p.tier));
-  // the giant's greater ending asks a building where its plain `left` asks one of another town: never told apart
+  assert.deepEqual(delivered.steps, [['r']], 'on the claimed ending\'s own steps');
+  // the giant's plain `left` asks one of another town where its greater ending asks a building: never told apart
   const { sheet: gs, of } = stepsOf(GIANT_Q);
+  const left = gs.outcomes.find((/** @type {any} */ x) => x.id === 'left');
   const rescued = gs.outcomes.find((/** @type {any} */ x) => x.id === 'rescued');
-  assert.equal(leastOf(gs, rescued, of(rescued), of).id, 'left');
-  // a sibling asking more than the claimed ending is no sibling
+  assert.equal(bestOf(gs, left, of(left), of).id, 'rescued');
+  assert.equal(payProfileOf(bestOf(gs, left, of(left), of)).step, 1);
+  // the greater keeps its own: a sibling paying less is never minted for it
+  assert.equal(bestOf(gs, rescued, of(rescued), of), rescued);
+  // a sibling asking more than the claimed ending's play shows is no sibling
   const done = gs.outcomes.find((/** @type {any} */ x) => x.id === 'done');
-  assert.equal(leastOf(gs, done, of(done), of), done);
-  assert.equal(payProfileOf(leastOf(gs, rescued, of(rescued), of)).step, 0);
+  assert.equal(bestOf(gs, done, of(done), of), done);
 });
 
 test('gear seen, the reading: no ending\'s steps are empty, an unseen binding falls to the seen steps on its way (mutants: the strip kept; the bare task names unread; a piece given to a foe not its kill)', () => {
@@ -176,40 +180,74 @@ test('gear seen, the reading: no ending\'s steps are empty, an unseen binding fa
   assert.deepEqual(fo(fw.outcomes.find((/** @type {any} */ x) => x.id === 'done')), []);
 });
 
-/** The gear endings no step of whose play the server sees: they mint nothing. A change here is a change of what pays. */
-const UNSEEN_ENDINGS = [
-  'M0B60Y10 quiet', 'M0B60Y10 reported', 'N0B00Y09 double', 'N0B00Y09 loyal', 'N0B40Y07 returned', 'N0B40Y07 burned',
-  'L0A01L00 coin', 'L0A01L00 offering', 'C0B00Y04 done', 'K0C00Y09 alive', 'A0C00Y00 done', 'A0C00Y16 done',
-  'A0C00Y17 defended', 'A0C00Y17 delivered', 'A0C41Y18 destroyed', 'S0000011 barenziah', 'RRMSTARM1 done',
-  'FetchWood01 done', 'FetchWood02 done', 'FetchWood03 done', 'FetchWood04 done', 'QLIA01 won', 'QLIA02 named',
-  'QLIS02 delivered', 'QLIW02 done', 'QLOC02 sailed', 'QLTF01 met', 'QLTF02 unwound', 'QLTF02 wound', 'QLTF03 heart',
-  'QLTF03 held',
+test('gear seen, an ending of no seen way of its own stands on the quest\'s reward steps, at its own step; one whose reward shows none mints nothing (mutants: the reward unread; a way of no play kept)', () => {
+  const sheet = restoredSheet({ ...freshSave({ name: 'Aldric', characterId: 'c-reward' }), v: SAVE_VERSION }, judgeCtx.spellsByIndex);
+  const ask = (/** @type {string} */ s, /** @type {string} */ o) => asOnlinePage(() => questGearOf(sheet, { s, sd: '0123456789abcdef', n: 3, o, lv: 10 }));
+  const double = ask('N0B00Y09', 'double');
+  const loyal = ask('N0B00Y09', 'loyal');
+  assert.deepEqual([double?.steps, double?.pieces.length], [[['b']], 3]);
+  assert.deepEqual(ask('L0A01L00', 'coin')?.steps, [['b'], ['k139']]);
+  // each at its own step: two endings on one reward are not one mint
+  assert.notDeepEqual(double?.pieces.map((p) => printOf(p.item)), loyal?.pieces.map((p) => printOf(p.item)));
+  assert.equal(ask('FetchWood01', 'done'), null);
+  assert.equal(ask('QLTF03', 'heart'), null);
+});
+
+test('gear seen, an ending on its reward steps through the home: ended at once the piece is kept and never laid; laid once the reward\'s building is sat in', async () => {
+  const c = await stood('A0C00Y00');
+  const r = await c.end('done');
+  assert.equal(r.gear?.length, 3, JSON.stringify(r).slice(0, 200));
+  assert.ok((await c.pack(r.gear[0].item)).uid);
+  await c.checkpoint();
+  assert.equal(c.inSave(r.gear[0].item), false, 'nothing played: kept, not laid');
+  await c.walk(GUILD, STORE);
+  await c.checkpoint();
+  assert.ok(c.inSave(r.gear[0].item), 'laid on the reward\'s step');
+});
+
+/** The gear endings that show the server no way of their own and stand on the quest's reward steps. */
+const REWARD_ENDINGS = [
+  'N0B00Y09 double', 'N0B00Y09 loyal', 'L0A01L00 coin', 'L0A01L00 offering', 'K0C00Y09 alive', 'A0C00Y00 done',
+  'S0000011 barenziah', 'QLTF02 unwound', 'QLTF02 wound',
+];
+/** The gear endings no step of whose play the server sees, nor of the quest's reward: they mint nothing. A change
+ *  here is a change of what pays. */
+const NOTHING_ENDINGS = [
+  'M0B60Y10 quiet', 'M0B60Y10 reported', 'N0B40Y07 returned', 'N0B40Y07 burned', 'C0B00Y04 done', 'A0C00Y16 done',
+  'A0C00Y17 defended', 'A0C00Y17 delivered', 'A0C41Y18 destroyed', 'RRMSTARM1 done', 'FetchWood01 done',
+  'FetchWood02 done', 'FetchWood03 done', 'FetchWood04 done', 'QLIA01 won', 'QLIA02 named', 'QLIS02 delivered',
+  'QLIW02 done', 'QLOC02 sailed', 'QLTF01 met', 'QLTF03 heart', 'QLTF03 held',
 ];
 
-test('gear seen, every sheet: which gear endings the server sees and which it mints as a lesser sibling (mutants: a clock read as nothing asked; a `not` in an `or` read so; a piece dropped in a place not read)', () => {
-  const unseen = [];
+test('gear seen, every sheet: which gear endings the server sees, which it mints as a better sibling, which stand on the reward (mutants: a clock read as nothing asked; a `not` in an `or` read so; a piece dropped in a place not read)', () => {
+  const reward = [];
+  const nothing = [];
   let seen = 0;
-  let lowered = 0;
+  let raised = 0;
   const all = createHash('sha256');
   for (const sheet of /** @type {Map<string, any>} */ (SHEETS).values()) {
     const lines = questLines(sheet.quest);
     if (!lines) continue;
-    const { of } = stepsOf(sheet.quest);
+    const { of, read } = stepsOf(sheet.quest);
     for (const o of sheet.outcomes ?? []) {
       if (o.failure || payProfileOf(o).gear !== true) continue;
       const w = of(o);
-      all.update(`${sheet.quest} ${o.id} ${JSON.stringify(w)}\n`);
+      all.update(`${sheet.quest} ${o.id} ${JSON.stringify(w)}
+`);
       if (!w?.length) {
-        unseen.push(`${sheet.quest} ${o.id}`);
+        (questRewardWays(read.steps).length ? reward : nothing).push(`${sheet.quest} ${o.id}`);
         continue;
       }
       seen++;
-      if (leastOf(sheet, o, w, of) !== o) lowered++;
+      const best = bestOf(sheet, o, w, of);
+      if (best !== o) raised++;
+      assert.ok(payProfileOf(best).step >= payProfileOf(o).step, `${sheet.quest} ${o.id}: never less than its own`);
     }
   }
-  assert.deepEqual(unseen.sort(), [...UNSEEN_ENDINGS].sort());
+  assert.deepEqual(reward.sort(), [...REWARD_ENDINGS].sort());
+  assert.deepEqual(nothing.sort(), [...NOTHING_ENDINGS].sort());
   assert.equal(seen, 321);
-  assert.equal(lowered, 27);
+  assert.equal(raised, 34);
   // every gear ending's steps as read: a change to the reading or the scripts changes what each piece waits on
   assert.equal(all.digest('hex').slice(0, 16), '90b38fdedf8baeb8');
 });

@@ -1116,10 +1116,10 @@
     ]
   },
   {
-    "name": "AGC-121-no-ending-minted-as-its-least-sibling",
+    "name": "AGC-121-no-ending-minted-as-its-best-sibling",
     "file": "game-server/src/questGear.js",
-    "old": "if (s?.length && holds(s, steps)) least = x;",
-    "new": "if (false) least = x;",
+    "old": "if (s?.length && holds(steps, s)) best = x;",
+    "new": "if (false) best = x;",
     "tests": [
       "test/server/claims_gearseen.test.js"
     ]
@@ -1293,6 +1293,42 @@
     "new": "for (const r of [it]) {",
     "tests": [
       "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-144-the-sibling-held-the-wrong-way",
+    "file": "game-server/src/questGear.js",
+    "old": "if (s?.length && holds(steps, s)) best = x;",
+    "new": "if (s?.length && holds(s, steps)) best = x;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-145-no-ending-stands-on-its-reward",
+    "file": "game-server/src/questGear.js",
+    "old": "const steps = own.length ? own : questRewardWays(read.steps);",
+    "new": "const steps = own;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-147-a-reward-way-of-no-play-kept",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "filter((t) => Array.isArray(t) && t.some(playAtom))",
+    "new": "filter((t) => Array.isArray(t))",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-148-a-sibling-of-the-same-step-taken",
+    "file": "game-server/src/questGear.js",
+    "old": "payProfileOf(x).step <= payProfileOf(best).step",
+    "new": "payProfileOf(x).step < payProfileOf(best).step",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
     ]
   }
 ]

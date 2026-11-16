@@ -157,6 +157,16 @@ export function questEndingSteps(lines, o, outcome, fallback) {
 }
 
 /**
+ * The ways a quest's own rewards are paid on (questSteps, by symbol), each holding a step of the play: what an ending
+ * that shows the server no way of its own stands on. `[]` where no way holds one. @param {Record<string, Steps> | null | undefined} st
+ * @returns {Steps}
+ */
+export function questRewardWays(st) {
+  if (!st || typeof st !== 'object') return FALSE;
+  return tidy(Object.values(st).flat(1).filter((t) => Array.isArray(t) && t.some(playAtom)), true);
+}
+
+/**
  * A script's tasks and what sets each, in facts the server holds, and the readers of a foe, a person and a place; null
  * for a script with no `qbn:`. `ql`: the questlines' own lines read too, a step of no play atom dropping no other
  * way (tidy `strict`), a piece held on the way it is given, a person another town holds as `r`. @param {string[]} lines

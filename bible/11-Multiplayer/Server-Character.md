@@ -1744,13 +1744,18 @@ never fewer than the page keeps offers waiting. Past that, the oldest that names
 reader knows sets add no step, so an ending falls to the steps the server sees on the way to it. Each way must keep a
 kill, a dungeon, a building other than the questor's (`b`) or a building of another town (`r`). A `remote` person is
 met in a building of another town: the take marks `so` when its seat's town differs from the questor's. A quest piece
-is held on the task that hands it over, since pieces are minted at the take. An ending with no such way mints nothing,
-and the home refuses a judge answer with an empty way. Of the 352 endings that pay gear, 31 mint nothing so.
+is held on the task that hands it over, since pieces are minted at the take.
+
+**An ending with no seen way of its own** stands on the quest's own reward steps: the ways its gold and pieces are
+paid on that keep such a step (`questRewardWays`), and mints at its own step. Where those show none either, it mints
+nothing, and the home refuses a judge answer with an empty way. Of the 352 endings that pay gear, 321 are seen, 9
+stand on the reward and 22 mint nothing.
 
 **Endings the server cannot tell apart.** Which ending the quest settled on is the page's word, held to that
-ending's steps. Where another gear ending's every way holds a way of the claimed one's (`b` met by `r`), and it pays
-a lower step, the gear is minted as that ending: its tier, its dice and its named piece (`leastOf`). So the page's
-pick never raises the mint. This lowers 27 endings by one step.
+ending's steps. Where every way of the claimed ending holds a way of another gear ending's (`b` met by `r`), and that
+one pays a higher step, the gear is minted as that ending: its tier, its dice and its named piece (`bestOf`). Both
+ask the same play, so the page's pick gives a cheat nothing an honest player does not get. This raises 34 endings by
+one step, and lowers none.
 
 **What is not the home's yet.** A step no fact shows is the page's word; so are the questor's faction, the faction's
 power and the region's prices, within the game's bounds. A questline's legal reputation is the page's, and so is its
