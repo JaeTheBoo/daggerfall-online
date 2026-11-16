@@ -233,5 +233,8 @@ export function readBossAnswer(a) {
   if (!Array.isArray(need) || need.length > BOSS_BLOWS_MAX || !need.every((ci) => typeof ci === 'string' && REALM_CHARACTER_RE.test(ci))) return null;
   const vitOk = (/** @type {any} */ x) => Array.isArray(x) && x.length === 4 && typeof x[0] === 'string' && REALM_CHARACTER_RE.test(x[0]) && [x[1], x[2]].every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0) && (x[3] === 0 || x[3] === 1);
   if (!Array.isArray(v) || v.length > BOSS_HURTS_MAX || !v.every(vitOk)) return null;
-  return { d: new Map(d.map(([q, n]) => [q, n])), need: new Set(need), v: v.map(([ci, hp, max, dead]) => ({ ci, hp, max, dead: dead === 1 })) };
+  // the blows the record may be too old for (`st`, by their numbers): the room asks the home again
+  const st = a.st ?? [];
+  if (!Array.isArray(st) || st.length > BOSS_BLOWS_MAX || !st.every((q) => intIn(q, 0, 0x7fffffff))) return null;
+  return { d: new Map(d.map(([q, n]) => [q, n])), need: new Set(need), v: v.map(([ci, hp, max, dead]) => ({ ci, hp, max, dead: dead === 1 })), st: new Set(st) };
 }

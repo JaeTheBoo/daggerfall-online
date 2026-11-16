@@ -59,6 +59,7 @@ import { setPeerSoundScope, peerSoundScope } from '../../net/peer/peerFx.js';   
 import { createPopulationLane } from '../../characters/npcBodies.js'; import { creatureLook } from '../../characters/creatureBodies.js'; import { rosterActor } from '../../characters/rosterBodies.js';   // MWNPC10: the court's creatures in their Morrowind bodies
 import { ENEMY_BASICS } from '../../characters/enemy/enemyBasics.js';
 import { blowTerms, setBossServed } from './bossBlowTerms.js';
+export { bossSaves } from './bossBlowTerms.js';
 import { mobileBillboardSize, billboardSize } from '../../world/rmbFlats.js';
 
 /** The words a strike says that the hurt itself does not; and the fall's, to a player the receipt never came for.

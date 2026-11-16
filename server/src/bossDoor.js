@@ -43,7 +43,7 @@ export async function postBoss(env, body) {
  * @param {{ env: any, f: string, post?: (env: any, body: string) => Promise<any>, home?: (env: any, ci: string, ask: any) => Promise<any>, now?: () => number, log?: (line: string) => void }} o
  */
 export function createBossDoor({ env, f, post = postBoss, home = askHome, now = Date.now, log = (l) => console.log(l) }) {
-  /** @type {Map<string, { s: string, rev: string | null, recAt: number, owed: any, told: Set<string> }>} */
+  /** @type {Map<string, { s: string, rev: string | null, recAt: number, owed: any, told: Set<string>, reread?: Promise<boolean> | null }>} */
   const chars = new Map();
   /** @type {{ blows: any[], hurts: any[], wait: Promise<any> | null, go: ((a: any) => void) | null } | null} */
   let next = null;
@@ -81,6 +81,27 @@ export function createBossDoor({ env, f, post = postBoss, home = askHome, now = 
       if (c.owed) saves.push(c.owed);
     }
     return saves;
+  }
+
+  /**
+   * The record asked of its home again for a blow the server found it too old for (a spell learnt, a piece drawn, a
+   * bottle drunk since the save): true when a newer save came, handed with the next ask. One read a character at a
+   * time; a blows' worth waiting on it share it.
+   */
+  function fresher(/** @type {any} */ c, /** @type {string} */ ci) {
+    c.reread ??= home(env, ci, { t: 'rec', player: c.s, ...(c.rev ? { rev: c.rev } : {}) })
+      .then(
+        (/** @type {any} */ r) => {
+          c.recAt = now();
+          if (!r?.held || typeof r.rev !== 'string' || typeof r.save !== 'string' || r.rev === c.rev) return false;
+          c.owed = { ci, rev: r.rev, save: r.save, firm: typeof r.firm === 'string' ? r.firm : null };
+          c.rev = r.rev;
+          return true;
+        },
+        () => false,
+      )
+      .finally(() => (c.reread = null));
+    return c.reread;
   }
 
   async function fly(/** @type {{ blows: any[], hurts: any[] }} */ batch) {
@@ -148,14 +169,18 @@ export function createBossDoor({ env, f, post = postBoss, home = askHome, now = 
     /** One blow: `{ s, ci, r, t, at, bk?, sp? }`. Answers its roll, 0 when the server gave none. */
     async blow(/** @type {any} */ b) {
       const c = charOf(b.s, b.ci);
-      const mine = { ...b, q: (q = (q + 1) % 0x7fffffff) };
-      const a = await ask([mine], []);
-      if (!a) {
-        once(c, 'no answer from the game server: its blows land nothing', b.ci);
-        return 0;
+      for (let tries = 0; ; tries++) {
+        const mine = { ...b, q: (q = (q + 1) % 0x7fffffff) };
+        const a = await ask([mine], []);
+        if (!a) {
+          once(c, 'no answer from the game server: its blows land nothing', b.ci);
+          return 0;
+        }
+        if (a.need.has(b.ci)) once(c, 'the game server holds no fold of its record yet', b.ci);
+        // asked once more only on a newer save: a name no record holds is read once and lands nothing
+        if (tries === 0 && a.st.has(mine.q) && (await fresher(c, b.ci))) continue;
+        return a.d.get(mine.q) ?? 0;
       }
-      if (a.need.has(b.ci)) once(c, 'the game server holds no fold of its record yet', b.ci);
-      return a.d.get(mine.q) ?? 0;
     },
     /** Changes to counts, `{ s, ci, h, m? }` or `{ s, ci, l: 1 }`. Answers each character's count after them, or null. */
     async hurts(/** @type {any[]} */ hs) {
