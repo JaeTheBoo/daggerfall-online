@@ -11,6 +11,12 @@ import { fileURLToPath } from 'node:url';
 import { gatePublicKeyOf } from '../../tools/gatePublicKey.mjs';
 import { spawnGrantsFromEnv } from '../../game-server/src/spawnGrant.js';
 import { CELL_PACE_LAWS, cellPaceFromEnv } from '../../game-server/src/cellPace.js';
+import { EVENT_ASK_LAWS } from '../../game-server/src/eventAsks.js';
+import { BANK_MODES } from '../../game-server/src/seatVitals.js';
+import { ARENA_PVP_MODES } from '../../server/src/arenaPvp.js';
+import { STOCK_LAW_WORDS } from '../../src/net/realm/stockBook.js';
+import { handOverModeOf } from '../../src/net/realm/handOverLaw.js';
+import { lostByHome } from '../../server-account/src/lostSpoils.js';
 import { betaAccountToml, betaRelayToml, betaDevelopersOf, BETA_DEVELOPERS_MAX, servedRoomsWrong, tideEnv, BETA_GS, TIDE_VARS } from '../../infra/beta/betaConfigs.mjs';
 
 const NAME = '[A-Za-z_][A-Za-z0-9_]*';
@@ -112,6 +118,67 @@ test('beta stack: the cell pace law is the game server’s alone to read, unset 
   assert.deepEqual([...CELL_PACE_LAWS], ['journey', 'log', 'own']);
   assert.deepEqual([cellPaceFromEnv(undefined), cellPaceFromEnv(''), cellPaceFromEnv('own')], ['journey', 'journey', 'own']);
   assert.throws(() => cellPaceFromEnv('fast'), /GS_CELL_PACE must be one of journey, log, own/);
+});
+
+const lawRun = (text, from, sets, dir) => {
+  const END = 'done <<< "$LAWS"';
+  const block = from.map((at) => text.slice(text.indexOf(at), text.indexOf(END, text.indexOf(at)) + END.length)).join('\n');
+  const head = `set -euo pipefail\nsudo() { shift 3; "$@"; }\nBETA="$1"\n${sets.map(([k, v]) => `${k}='${v}'`).join('\n')}\n`;
+  return spawnSync('bash', ['-c', `${head}${block}\n`, 'bash', dir], { encoding: 'utf8' });
+};
+
+test("beta stack: a stricter law the caller names is checked against its own words, written as dfo into the file of the side that reads it, and kept when a later run names none", () => {
+  const dir = mkdtempSync(join(tmpdir(), 'laws-')).replace(/\\/g, '/');
+  const held = (f) => readFileSync(join(dir, 'secrets', f), 'utf8');
+  try {
+    spawnSync('bash', ['-c', 'mkdir -p "$1/secrets"; printf "KEPT=1\\nARENA_PVP=closed\\n" > "$1/secrets/relay.env"; printf "KEPT=2\\n" > "$1/secrets/gs.env"', 'bash', dir]);
+    const run = (sets) => lawRun(script, ["STOCK_WORD='", '# Each law the caller names'], sets, dir);
+    assert.equal(run([]).status, 0, 'no law named: nothing refused');
+    assert.equal(held('relay.env'), 'KEPT=1\nARENA_PVP=closed\n', 'and each file keeps what it held');
+    const all = [['ARENA_PVP', 'queue'], ['BOSS_BLOWS', 'server'], ['STOCK_LAW', 'takes,sea,prizes'], ['HANDOVER', 'on'], ['GS_EVENT_ASKS', 'server'], ['GS_VIT_BANK', 'off']];
+    assert.equal(run(all).status, 0);
+    assert.equal(held('relay.env'), 'KEPT=1\nARENA_PVP=queue\nBOSS_BLOWS=server\nSTOCK_LAW=takes,sea,prizes\nHANDOVER=on\n', "the relay's four, the old line gone");
+    assert.equal(held('gs.env'), 'KEPT=2\nGS_EVENT_ASKS=server\nGS_VIT_BANK=off\n', "the game server's two");
+    assert.equal(run([['STOCK_LAW', 'all']]).status, 0);
+    assert.equal(held('relay.env'), 'KEPT=1\nARENA_PVP=queue\nBOSS_BLOWS=server\nHANDOVER=on\nSTOCK_LAW=all\n', 'a run that names one leaves the others');
+    for (const [k, v] of [['ARENA_PVP', 'on'], ['BOSS_BLOWS', 'all'], ['STOCK_LAW', 'takes,gold'], ['STOCK_LAW', 'takes,'], ['HANDOVER', 'refuse'], ['GS_EVENT_ASKS', 'on'], ['GS_VIT_BANK', 'log']]) {
+      const r = run([[k, v]]);
+      assert.equal(r.status, 1, `${k}=${v} stops the run`);
+      assert.match(r.stdout, new RegExp(`^${k} is .*, not ${v}$`, 'm'));
+    }
+    assert.equal(held('relay.env'), 'KEPT=1\nARENA_PVP=queue\nBOSS_BLOWS=server\nHANDOVER=on\nSTOCK_LAW=all\n', 'a refused word writes nothing');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  // the words are the code's own: each side reads what the script lets through
+  assert.deepEqual([...ARENA_PVP_MODES], ['queue', 'closed']);
+  assert.deepEqual([...STOCK_LAW_WORDS], ['takes', 'sales', 'buys', 'wagers', 'sea', 'prizes']);
+  assert.deepEqual([...EVENT_ASK_LAWS], ['page', 'log', 'server']);
+  assert.deepEqual([...BANK_MODES], ['on', 'off']);
+  assert.deepEqual(['off', 'log', 'on', 'refuse'].map((m) => handOverModeOf({ HANDOVER: m })), ['off', 'log', 'on', 'off']);
+  // the check comes before the first key is written, and the write before the relay's judge is asked
+  assert.ok(script.indexOf("STOCK_WORD='") < script.indexOf('echo "== keys and configs"'));
+  assert.ok(script.indexOf('sudo -u dfo -H env N="$name"') < script.indexOf('echo "== the relay\'s judge"'));
+});
+
+test("the VPS stack: the hand-over law and the lost spoils' sender reach the service's own file when the deploy names them, before the files are given back to dfo", () => {
+  const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const dir = mkdtempSync(join(tmpdir(), 'vlaws-')).replace(/\\/g, '/');
+  const held = () => readFileSync(join(dir, 'secrets', 'account.env'), 'utf8');
+  try {
+    spawnSync('bash', ['-c', 'mkdir -p "$1/secrets"; printf "KEPT=1\\nHANDOVER=log\\n" > "$1/secrets/account.env"', 'bash', dir]);
+    const run = (sets) => lawRun(vs, ['LAWS="HANDOVER'], sets, dir);
+    assert.equal(run([]).status, 0);
+    assert.equal(held(), 'KEPT=1\nHANDOVER=log\n', 'none named: kept');
+    assert.equal(run([['HANDOVER', 'on'], ['LOST_SPOILS', 'home']]).status, 0);
+    assert.equal(held(), 'KEPT=1\nHANDOVER=on\nLOST_SPOILS=home\n');
+    for (const [k, v] of [['HANDOVER', 'all'], ['LOST_SPOILS', 'on']]) assert.equal(run([[k, v]]).status, 1, `${k}=${v} stops the run`);
+    assert.equal(held(), 'KEPT=1\nHANDOVER=on\nLOST_SPOILS=home\n');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  assert.deepEqual([lostByHome({ LOST_SPOILS: 'home' }), lostByHome({ LOST_SPOILS: 'page' }), lostByHome({})], [true, false, false]);
+  assert.ok(vs.indexOf('LAWS="HANDOVER') < vs.indexOf('chown -R dfo:dfo "$APP" "$BETA"'), 'written before the files are owned and shut again');
 });
 
 test("beta stack: the judge's key is minted into the relay's file where it has none, copied to the game server's on every run and never printed; the relay asks the judge at the port the game server listens on", () => {

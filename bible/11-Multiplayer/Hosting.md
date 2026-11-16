@@ -280,6 +280,16 @@ pace only along the line its page named, at the pace the server decides (`Server
 script writes it
 the same way: as `dfo`, only when named. With none there, `journey`.
 
+**The stricter laws.** A deploy may name six more words, and the script checks each against its own values before
+it writes a key. The relay reads four: `ARENA_PVP` (`open`, `queue` or `closed`), `BOSS_BLOWS` (`page`, `log` or
+`server`), `STOCK_LAW` (`none`, `all`, or its words with commas between) and `HANDOVER` (`off`, `log` or `on`). The
+game server reads two: `GS_EVENT_ASKS` (`page`, `log` or `server`) and `GS_VIT_BANK` (`on` or `off`). A named word is
+written as `dfo` into the file of the side that reads it and stays there; a run that names none keeps each file.
+
+The account service reads `HANDOVER` too, and `LOST_SPOILS` (`page` or `home`). `vault-stack.sh` writes a named one
+into the service's own file, whose names stand over its config's. The deploy hands both scripts the same names, so
+one word sets the relay's homes and the service together.
+
 `GS_RISE` says what a dead player's rise in place meets when the game server knows no reason for it: `log` or
 `refuse` (`Server-Combat.md`, A rise with no reason). The script writes it the same way. With none there, `log`.
 `GS_DECLARED` says what a number a page tells on a held foe meets: `log` or `refuse` (`Server-Combat.md`, What a

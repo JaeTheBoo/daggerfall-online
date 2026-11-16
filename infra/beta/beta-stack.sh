@@ -85,6 +85,22 @@ case "$GS_PLACES" in '' | log | on) ;; *) echo "GS_PLACES is log or on, not $GS_
 # Left unset, the game server's file keeps what it holds; with none there, journey.
 GS_CELL_PACE=${GS_CELL_PACE:-}
 case "$GS_CELL_PACE" in '' | journey | log | own) ;; *) echo "GS_CELL_PACE is journey, log or own, not $GS_CELL_PACE"; exit 1 ;; esac
+# The stricter laws a deploy may name, each with the file of the side that reads it and the values it takes: the
+# arena's bouts between players (server/src/arenaPvp.js), who rolls a blow on a big boss (src/net/bossBlowLaw.js), what
+# the homes hold past the stock's proof (src/net/realm/stockBook.js), what a home took in unproved
+# (src/net/realm/handOverLaw.js), an event's asked foes (game-server/src/eventAsks.js) and the bank a count keeps
+# (game-server/src/seatVitals.js). Left unset, the file keeps what it holds; with none there, as it was.
+STOCK_WORD='(takes|sales|buys|wagers|sea|prizes)'
+LAWS="ARENA_PVP relay.env open|queue|closed
+BOSS_BLOWS relay.env page|log|server
+STOCK_LAW relay.env none|all|$STOCK_WORD(,$STOCK_WORD)*
+HANDOVER relay.env off|log|on
+GS_EVENT_ASKS gs.env page|log|server
+GS_VIT_BANK gs.env on|off"
+while read -r name file takes; do
+  said=${!name:-}
+  [[ -z "$said" || "$said" =~ ^($takes)$ ]] || { echo "$name is $takes, not $said"; exit 1; }
+done <<< "$LAWS"
 # Whether the game server seats a page of the build it runs alone (game-server/src/pageGate.js): on names this
 # checkout's commit in GS_BUILD, again on every run while it is on, and off takes the name out, so a page of any build
 # is seated. Left unset, the game server's file keeps what it holds; with none there, off.
@@ -217,6 +233,13 @@ fi
 if [ -n "$GS_CELL_PACE" ]; then
   sudo -u dfo -H env GS_CELL_PACE="$GS_CELL_PACE" bash -euo pipefail -c 'sed -i "/^GS_CELL_PACE=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_CELL_PACE=%s\n" "$GS_CELL_PACE" >> /srv/dfo/beta/secrets/gs.env'
 fi
+# Each law the caller names is written as dfo into the file of the side that reads it, and stays for later runs
+while read -r name file takes; do
+  said=${!name:-}
+  if [ -n "$said" ]; then
+    sudo -u dfo -H env N="$name" V="$said" F="$BETA/secrets/$file" bash -euo pipefail -c 'sed -i "/^$N=/d" "$F"; printf "%s=%s\n" "$N" "$V" >> "$F"' < /dev/null
+  fi
+done <<< "$LAWS"
 # GS_BUILD is the game server's alone to read: the commit it runs, said as dfo, which owns the checkout
 sudo -u dfo -H env PAGE_GATE="$PAGE_GATE" bash -euo pipefail -c 'f=/srv/dfo/beta/secrets/gs.env; on=$PAGE_GATE; if [ -z "$on" ]; then if grep -q "^GS_BUILD=" "$f"; then on=on; else on=off; fi; fi; sed -i "/^GS_BUILD=/d" "$f"; if [ "$on" = on ]; then printf "GS_BUILD=%s\n" "$(git -C /srv/dfo/app rev-parse HEAD)" >> "$f"; fi'
 

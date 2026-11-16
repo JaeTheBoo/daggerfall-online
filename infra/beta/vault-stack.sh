@@ -55,6 +55,19 @@ esac
 [ -f "$BETA/secrets/account.env" ] || { echo "no $BETA/secrets/account.env: move it from the dedicated box first"; exit 1; }
 grep -q '^VAULT_KEY=.' "$BETA/secrets/account.env" || { echo "account.env has no VAULT_KEY: the relay's homes could not reach the vault"; exit 1; }
 grep -q '^GS_GRANT_PUBLIC_KEY=.' "$BETA/secrets/account.env" || echo "account.env has no GS_GRANT_PUBLIC_KEY: no grant is recorded until grant-key.sh brings it"
+# The laws the service reads beside the relay's homes, named in the deploy for both: what a home took in unproved
+# (src/net/realm/handOverLaw.js) and who sends a boss's lost spoils (server-account/src/lostSpoils.js). A named one is
+# written into the service's own file, whose names stand over its config's, and stays for later runs.
+LAWS="HANDOVER off|log|on
+LOST_SPOILS page|home"
+while read -r name takes; do
+  said=${!name:-}
+  [[ -z "$said" || "$said" =~ ^($takes)$ ]] || { echo "$name is $takes, not $said"; exit 1; }
+  if [ -n "$said" ]; then
+    sed -i "/^$name=/d" "$BETA/secrets/account.env"
+    printf '%s=%s\n' "$name" "$said" >> "$BETA/secrets/account.env"
+  fi
+done <<< "$LAWS"
 
 echo "== the app and its config"
 chown -R dfo:dfo "$APP" "$BETA"
