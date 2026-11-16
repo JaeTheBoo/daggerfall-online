@@ -282,9 +282,9 @@
  },
  {
   "name": "STAR7-the-law-unread",
-  "file": "src/systems/item/itemLaw.js",
-  "old": "HEARTH_OFFERING_LAW_ROW, STARGLASS_LAW_ROW, LOCKPICK_LAW_ROW]).map",
-  "new": "HEARTH_OFFERING_LAW_ROW, LOCKPICK_LAW_ROW]).map",
+  "file": "src/systems/item/lawLeafRows.js",
+  "old": "    STARGLASS_LAW_ROW,\n    LOCKPICK_LAW_ROW,",
+  "new": "    LOCKPICK_LAW_ROW,",
   "tests": [
    "test/server/star7_law.test.js"
   ]
