@@ -89,7 +89,8 @@ test('DLV3 A WORD ON THE WIRE: each kind projected to its own fields; a plan\'s 
   assert.equal(validDelveIn({ ...PLAN, s: [[0, 8, 0, 0, 0, 4, 0, 0, 0]] }), null, 'a kind past the law\'s');
   assert.equal(validDelveIn({ ...PLAN, s: [[0, 1, 0, 0, 0, 9, 0, 0, 0]] }), null, 'a ward past the bound');
   assert.deepEqual(validDelveIn({ k: 'x', h: 1, i: 0, j: 2, d: 7.5, r: 1, q: 4 }), { k: 'x', h: 1, i: 0, j: 2, d: 7.5, r: 1, q: 4 });
-  assert.equal(validDelveIn({ k: 'x', h: 1, i: 0, j: 2, d: 0, r: 1, q: 4 }), null, 'a blow of nothing');
+  assert.deepEqual(validDelveIn({ k: 'x', h: 1, i: 0, j: 2, d: 0, r: 1, q: 4 }), { k: 'x', h: 1, i: 0, j: 2, d: 0, r: 1, q: 4 }, 'a miss, for the game server to roll');
+  assert.equal(validDelveIn({ k: 'x', h: 1, i: 0, j: 2, d: -1, r: 1, q: 4 }), null, 'a blow of less than nothing');
   assert.equal(validDelveIn({ k: 'a', h: 1, i: 0, a: 4, j: 0 }), null, 'no fifth act');
   assert.deepEqual(validDelveIn({ k: 'v', h: 1, i: 3 }), { k: 'v', h: 1, i: 3 });
   assert.deepEqual(parseClient(JSON.stringify(word(0)), { hasHello: false }), { error: 'dv before hello' });

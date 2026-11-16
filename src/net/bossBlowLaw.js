@@ -32,12 +32,16 @@ export const BOSS_DMG_MAX = 100_000;
 export const BOSS_KINDS = Object.freeze({ Melee: 0, Shaft: 1, Spell: 2 });
 
 /**
- * The bodies a blow can be rolled against, by the stand-in the page rolls it on (world/gate/gateBoss.js): the court's
- * Warden (`b`), a crystal of Oblivion (`x`), one of his host (`a`, by its mobile); in the Shattered Hour the Brass
- * Remnant (`r`), an Echo (`e`) and a Heart (`h`), each of those two by its number (`m`); the Dwarven Dragon (`d`); on
- * the Sky Ketch the Tonal Warden (`w`), one of her forks (`f`, by its number) and a construct (`k`, by its kind).
+ * The bodies a blow can be rolled against, by the stand-in the page rolls it on (world/gate/gateBoss.js). The court:
+ * its Warden (`b`), a crystal (`x`), one of his host (`a`, by its mobile). The Shattered Hour: the Brass Remnant
+ * (`r`), an Echo (`e`) and a Heart (`h`), each by its number (`m`). The Dwarven Dragon (`d`). The Sky Ketch: the Tonal
+ * Warden (`w`), a fork (`f`, by its number), a construct (`k`, by its kind). A Delve's piece (`p`: 0 a Wellsprings
+ * source, 1 a seal). A siege's own fighter (`n`: 1 a town guard, 2 a rebel, 3 the Rebel Captain). The sea serpent
+ * (`s`), by a hand's shaft or spell. An Elite Breach: a lord (`l`), an add (`g`, by its mobile), an object (`o`).
  */
-export const BOSS_BODIES = Object.freeze(['b', 'x', 'a', 'r', 'e', 'h', 'd', 'w', 'f', 'k']);
+export const BOSS_BODIES = Object.freeze(['b', 'x', 'a', 'r', 'e', 'h', 'd', 'w', 'f', 'k', 'p', 'n', 's', 'l', 'g', 'o']);
+/** The highest mobile an add of a breach's legion wears on the wire. */
+export const BOSS_MOBILE_MAX = 4095;
 const BOSS_ID_RE = /^[a-z][a-z0-9]{0,23}$/;
 const SUB_RE = /^[\x21-\x7e]{1,128}$/;
 
@@ -59,6 +63,9 @@ export function readBossBody(t) {
   const i = t.i === undefined ? {} : { i: t.i };
   if (t.k === 'a') return intIn(t.m, 0, 63) && typeof t.ap === 'string' && BOSS_ID_RE.test(t.ap) ? { k: 'a', b: t.b, m: t.m, ap: t.ap, ...i } : null;
   if (t.k === 'e' || t.k === 'h' || t.k === 'f' || t.k === 'k') return intIn(t.m, 0, 63) ? { k: t.k, b: t.b, m: t.m, ...i } : null;
+  if (t.k === 'p') return intIn(t.m, 0, 1) ? { k: 'p', b: t.b, m: t.m, ...i } : null;
+  if (t.k === 'n') return intIn(t.m, 1, 3) ? { k: 'n', b: t.b, m: t.m, ...i } : null;
+  if (t.k === 'l' || t.k === 'g') return intIn(t.m, 0, t.k === 'l' ? 63 : BOSS_MOBILE_MAX) ? { k: t.k, b: t.b, m: t.m, ...i } : null;
   if (t.k === 'x' && t.m !== undefined) return intIn(t.m, 0, 63) ? { k: 'x', b: t.b, m: t.m, ...i } : null;
   return { k: t.k, b: t.b, ...i };
 }

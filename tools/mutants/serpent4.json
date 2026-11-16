@@ -228,7 +228,7 @@
   },
   {
     "name": "SERPENT4-the-relay-deaf-to-r",
-    "file": "server/src/index.js",
+    "file": "server/src/serpentBlows.js",
     "old": "SERPENT_SEAM.hit(f, a.sub, m.d, m.r, pose, now, null, { z: m.z })",
     "new": "SERPENT_SEAM.hit(f, a.sub, m.d, undefined, pose, now, null, { z: m.z })",
     "tests": [

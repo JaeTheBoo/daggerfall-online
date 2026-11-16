@@ -39,8 +39,10 @@ import { SHOT_CLOCK_SLACK_MS } from './shots.js';
 import { usedItem } from './itemSpells.js';
 import { magicFiles } from './magicFiles.js';
 import { DWARVEN_DRAGON_ID, DWARVEN_DRAGON_ROW } from '../../src/characters/dwarvenDragon.js';
+import { EG_BOSS_KEYS, egBossLook, egBossName } from '../../src/net/eliteGates/egLords.js';
 import { ENEMY_BASICS, registerEnemyRows } from '../../src/characters/enemy/enemyBasics.js';
 import { realRoundsOf, conjuredRoundsOf } from './shots.js';
+import { siegeStrike } from './siegeBlows.js';
 import { calculateCastCost } from '../../src/systems/spellcost.js';
 import { DURABILITY_LOSS_ON_USE } from '../../src/systems/enchantments.js';
 import { poolAccrued, poolTaken, VIT_PVE } from './seatVitals.js';
@@ -54,7 +56,7 @@ export const BOSS_ROUND_MS = Math.round(1 / ONLINE_MINUTES_PER_MS);
 /** The lasting harm a relay body carries, as the page's stand-in keeps it (scenes/gate/standInSpell.js carriedOnStandIn). */
 export const carriedOnBody = (/** @type {any} */ a) => a?.kind === 'continuousDamage' && !a.ended && a.roundsRemaining > 0;
 /** The longest draw the bow machine holds before it lets the arrow down. */
-const DRAW_MS_MOST = MAX_BOW_HELD_DRAWN_SECONDS * 1000;
+export const DRAW_MS_MOST = MAX_BOW_HELD_DRAWN_SECONDS * 1000;
 /** The resting bow's swing terms, as a seat's shaft is rolled (shots.js). */
 const RESTING_SWING = Object.freeze({ damage: 0, toHit: 0 });
 /** The most characters' folds and counts kept; past it the one heard of least lately goes. */
@@ -73,7 +75,7 @@ function weaponOf(/** @type {any} */ sheet) {
  * The bow a sheet shoots: the one in its hands, else the best its pack holds, as a page draws one from the pack
  * between saves; null for none.
  */
-function bowOf(/** @type {any} */ sheet) {
+export function bowOf(/** @type {any} */ sheet) {
   const isBow = (/** @type {any} */ it) => it?.group === 'Weapons' && siegeIsBow(it.templateIndex);
   try {
     const t = equipTableOf(sheet);
@@ -103,6 +105,12 @@ export const bodyKeyOf = (/** @type {any} */ t) => {
 /** The Shattered Hour's stand-ins as its page makes them (scenes/superDungeon/sdRemnant.js): an Iron Atronach's look,
  *  and the names its blows say. */
 export const SD_STAND_INS = Object.freeze({ mobile: 36, remnant: 'The Brass Remnant', echoes: Object.freeze(['The Gold Echo', 'The Silver Echo']), heart: 'Heart of the Hour' });
+/** A Delve's piece's stand-in, as its page makes it (scenes/delve/delveBodies.js createStandIns): an unarmoured crystal
+ *  of this look, a source and a seal alike. */
+export const DELVE_STAND_IN = Object.freeze({ mobile: 31 });
+/** The sea serpent's stand-in, as its page makes it (scenes/world.js serpentStandIn): the Dreugh's look, a hide no
+ *  armour turns and nothing dodges, no traits. */
+export const SERPENT_STAND_IN = Object.freeze({ mobile: 41, name: 'the sea serpent', armor: 100 });
 /** The Dwarven Dragon's stand-in's name, as its page makes it (scenes/dragonHost.js): its own look, no traits. */
 export const DRAGON_STAND_IN_NAME = 'The Dwarven Dragon';
 /** The Sky Ketch's stand-ins as its page makes them (scenes/ketch/ketchFight.js): the Tonal Warden's look and name, her
@@ -124,21 +132,41 @@ function dragonRowed(name) {
   return name;
 }
 
+/** An Elite Breach's struck object's look, as its page makes it (scenes/eliteGates/egFight.js drawStruck). */
+export const EG_OBJECT_MOBILE = 31;
+/**
+ * An Elite Breach's body as its page makes it (scenes/eliteGates/egFight.js drawBody, drawStruck): a lord by its number
+ * and its twin's part, with the two traits its page gives it; an add by the mobile it wears; an object an unarmoured
+ * crystal. @param {any} t
+ */
+function breachBodyOf(t) {
+  if (t.k === 'o') return crystalStandIn({ mobile: EG_OBJECT_MOBILE }, t.i ?? null);
+  if (t.k === 'g') return hostStandIn({ mobile: t.m }, t.i ?? null);
+  const lord = EG_BOSS_KEYS[t.m >> 1] ?? 'kynreeve', pt = t.m & 1, look = egBossLook(lord, pt), name = egBossName(lord, pt);
+  const e = hostStandIn({ mobile: look.mobile, name }, t.i ?? null);
+  giveBossTraits(e, relayBossTraits(name, look.mobile), { own: false });
+  return e;
+}
+
 /**
  * The stand-in a blow on body `t` is rolled against (world/gate/gateBoss.js), made once a body and kept: the Warden or
  * the Brass Remnant with the two traits the page gives them (dungeonContext.js gateBossBody), a crystal or a Heart, one
  * of his host by its kind and the night's aspect, or an Echo.
  */
 export function bossBodyOf(/** @type {Map<string, any>} */ bodies, /** @type {any} */ t) {
+  // a siege's fighter is struck on a fresh neutral stand-in each blow (siegeBlows.js), none kept here
+  if (t.k === 'n') return null;
   const key = bodyKeyOf(t);
   const kept = bodies.get(key);
   if (kept) return kept;
-  const look = t.k === 'r' || t.k === 'e' || t.k === 'h' ? { mobile: SD_STAND_INS.mobile } : t.k === 'd' ? { mobile: DWARVEN_DRAGON_ID } : t.k === 'w' || t.k === 'f' ? { mobile: KT_STAND_INS.warden.mobile } : bossLookOf(t.b);
+  if (t.k === 'l' || t.k === 'g' || t.k === 'o') return touch(bodies, key, breachBodyOf(t), 64);
+  const look = t.k === 'r' || t.k === 'e' || t.k === 'h' ? { mobile: SD_STAND_INS.mobile } : t.k === 'd' ? { mobile: DWARVEN_DRAGON_ID } : t.k === 'w' || t.k === 'f' ? { mobile: KT_STAND_INS.warden.mobile } : t.k === 'p' ? { mobile: DELVE_STAND_IN.mobile } : t.k === 's' ? { mobile: SERPENT_STAND_IN.mobile } : bossLookOf(t.b);
   let e;
   if (t.k === 'd') e = bossStandIn(look, dragonRowed(DRAGON_STAND_IN_NAME));
+  else if (t.k === 's') e = Object.assign(bossStandIn(look, SERPENT_STAND_IN.name), { armor: SERPENT_STAND_IN.armor, armorValues: new Array(7).fill(SERPENT_STAND_IN.armor), skills: 0 });
   else if (t.k === 'k') e = hostStandIn(KT_STAND_INS.kinds[t.m] ?? KT_STAND_INS.kinds[0], t.m);
   else if (t.k === 'f') e = crystalStandIn(look);
-  else if (t.k === 'x') e = crystalStandIn(look);
+  else if (t.k === 'x' || t.k === 'p') e = crystalStandIn(look);
   else if (t.k === 'h') e = Object.assign(crystalStandIn(look, t.m), { name: SD_STAND_INS.heart });
   else if (t.k === 'a') e = hostStandIn(hostLookOf(t.m, t.ap));
   else if (t.k === 'e') e = hostStandIn({ ...look, name: SD_STAND_INS.echoes[t.m] ?? SD_STAND_INS.echoes[0] }, t.m);
@@ -308,6 +336,7 @@ export function rollBossBlow(/** @type {any} */ sheet, /** @type {any} */ e, /**
     if (!banks.has(key)) banks.set(key, { n: SWING_BANK, at });
     if (!take(banks.get(key), at, 1 / swingFloorOf(sheet), SWING_BANK)) return { d: 0, why: 'a swing quicker than its weapon' };
     const weapon = weaponOf(sheet);
+    if (blow.t.k === 'n') return { d: siegeStrike(sheet, 'melee', weapon, 0, rolls) };
     const swing = swingTermsOf(sheet, weapon, blow, clocks, key, e, rolls);
     const enchantCtx = strikesOn(book, e, key, sheet, clocks, at, rolls, struck);
     const d = rollAsSeat(sheet, e, () => calculateAttackDamage(sheet, e, { ...swing.opts, weapon, rolls, ...(enchantCtx ? { enchantCtx } : {}) }));
@@ -326,12 +355,15 @@ export function rollBossBlow(/** @type {any} */ sheet, /** @type {any} */ e, /**
     const kind = bowKindOf(bow);
     clocks.stacks = bowFastStacks(clocks.stacks ?? 0, (at - (clocks.drawnAt ?? -Infinity)) / 1000, kind);
     clocks.drawnAt = at;
+    if (blow.t.k === 'n') return { d: siegeStrike(sheet, 'arrow', bow, drawMs, rolls) };
     const shaft = { weapon: bow, fast: clocks.stacks, pull: kind.pull, summoned: false };
     const foe = { entity: e, ai: { detected: true } };
     const enchantCtx = strikesOn(book, e, key, sheet, clocks, at, rolls, struck);
     const rolled = rollAsSeat(sheet, e, () => playerArrowDamage(shaft, foe, { playerEntity: sheet, swing: RESTING_SWING, back: !!blow.bk, weaponAnimTime: drawMs, rolls, enchantCtx }));
     return { d: bossStrike(e, Math.max(0, bowFastDamage(shaft, rolled)), { kind: 'arrow' }).damage + struck.n };
   }
+  // a siege's cast frame names no spell, so the record cannot count one (siegeBlows.js)
+  if (blow.t.k === 'n') return { d: 0, why: 'a spell on a siege\'s fighter, which its frame does not name' };
   if (blow.rd === 1) return roundOn(e, key, clocks, at, rolls);
   const item = blow.it ? usedItem(sheet, blow.it) : null;
   const sp = blow.it ? (item ? (book?.get(blow.it.s) ?? null) : null) : bookSpell(sheet.spells, blow.sp[0], blow.sp[1]);

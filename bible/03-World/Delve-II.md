@@ -38,6 +38,11 @@ the Features row **Dungeon encounters** (`dungeon-encounters`, on by default, fo
   speaker's party owns the site; only that party may work its puzzle. Steps are judged at the pose the room last heard.
   The room names the foes' machine, which stands them under the `delve` grant kind. Won, the ledger names its earners:
   the owning party's members at the site in its last 15 s. A relay older than `DELVE_RELAY_MIN` stands no site online.
+- **A blow on a piece** (`server/src/delveBlows.js`). Under the relay setting `BOSS_BLOWS` at `server`, a blow on a
+  Wellsprings source or a seal is rolled by the game server on the striker's own record, against the crystal stand-in
+  the page rolls on (body `p`). The site's law then folds that number as it folded the page's. A blow the site would
+  refuse from where it stood is never asked. The site's word says `bb`, and the page then sends a miss and the blow's
+  terms. Under `log` the page's number lands and the roll is asked beside it.
 - **The game server's kills** (`server/src/delveKills.js`). Each foe the machine stands carries its plan, site, wave
   and layer (`delveKillTag`); the captain is named. The game server tells each kill, and the Worker calls that
   dungeon room's layer by name. Under the relay setting `eventKills` at `server`, a kill of the standing wave counts

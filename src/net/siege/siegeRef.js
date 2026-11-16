@@ -337,6 +337,19 @@ export function refereeBlow(
 }
 
 /**
+ * Whether refereeBlow would judge a blow from `by` on `to` whatever its number: neither down, `to` not protected, the
+ * weapon its look holds of the blow's kind, within that kind's reach. Asked before the game server rolls one, so a
+ * blow the referee refuses is never rolled. Pure: it spends no bucket.
+ * @param {any} by @param {any} to @param {{ from?: any, at?: any, held?: any, r?: number, wa?: any }} o @param {number} now
+ */
+export function siegeBlowReaches(by, to, { from = null, at = null, held = null, r = SIEGE_HIT.Melee, wa = null } = {}, now) {
+  if (!by || !to || by === to || by.down || to.down || now < to.safeTo || !held || !from || !at) return false;
+  const shaft = r === SIEGE_HIT.Shaft;
+  if (siegeIsBow(held.w) !== shaft || (shaft && armsOk(wa) && wa[1] !== 1)) return false;
+  return metres(from, at) <= (shaft ? SIEGE_REACH.shaft : SIEGE_REACH.melee) + SIEGE_REACH.slack;
+}
+
+/**
  * A CAST JUDGED (6.1) - PVP-CASTS: harmful (`heal` false) and healing casts together at most PVP_CASTS.max in its
  * window; a harm to PVP-HIT's share, a heal to the target's PVP-HEAL room, never past its whole. Reach a spell's. Answers
  * `{ ok, dealt, fell, why }`.

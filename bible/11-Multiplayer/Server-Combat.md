@@ -2498,6 +2498,44 @@ The answer then goes through the voyage's own law as the page's number did: the 
 the ward, the reach and the bridge. The ship's welcome says `bb`, and the page sends a miss, a swing's terms and a
 named spell or round to all three. The crew's body counts go to the game server's after each beat.
 
+### A Delve's pieces
+
+A blow on a Delve's Wellsprings source or seal is the fifth on the setting (`server/src/delveBlows.js`), one door a
+dungeon room (`dv:<room>`). It is asked as body `p`, by its kind and its own number, and rolled on the crystal
+stand-in the page makes (`DELVE_STAND_IN` in `bossBlows.js`). The site's law (`delvePieceReaches`, `foldDelveHit`)
+judges it before the ask and folds the answer: the party, the ward, the reach, the hand and the purse. A shaft that
+misses on the page goes out as nothing. A swing that misses there is not sent: the dungeon's crystal seam sends a
+shaft's miss alone, so the game server rolls only the swings that landed on the page.
+
+### A siege's own fighters
+
+A blow on a siege's town guard, rebel or Rebel Captain is the sixth on the setting (`server/src/siegeBlows.js`), one
+door a siege room (`sg:<room>`). It is asked as body `n`, by its kind's code and its own number. The game server rolls
+it as the page does, as a blow between players on the neutral stand-in (`game-server/src/siegeBlows.js`,
+`src/combat/duelCombat.js`), with the record's lead weapon or bow. The referee judges where it came from before the
+ask (`siegeBlowReaches`) and clips the answer as it clipped the page's number. The page sends no swing's way here, so
+a swing is rolled plain. A cast lands nothing.
+
+### The sea serpent
+
+A hand's own shaft or spell on the sea serpent is the seventh on the setting (`server/src/serpentBlows.js`), one door
+a fight in the cell (`serpent:<fight>`). It is asked as body `s` and rolled on the stand-in the page makes
+(`SERPENT_STAND_IN` in `bossBlows.js`): the Dreugh's look, a hide no armour turns, nothing dodging. The answer to a
+fighter's `in` says `bb`. The page then sends each blow alone, at once, with its kind (`h`), a shaft's miss too and a
+spell named, in place of its gathered word. The serpent's law (`serpentHandReaches`, `applySerpentHit`) judges the
+pose before the ask and lands the answer on the hand's purse. A ship's guns stay the page's: a gun is the ship's,
+never the character's record, and the game server holds no ship.
+
+### An Elite Breach's bodies
+
+A blow on a Spire lord, an add of the legion or a struck object is the eighth on the setting (`server/src/egBlows.js`),
+one door a breach (`eg:<breach>`). A lord is body `l`, by its number and its twin's part, rolled on its page's
+stand-in with the two traits its page gives it. An add is body `g`, by the mobile its kind wears in the hall's band.
+An object is body `o`, an unarmoured crystal. The breach's law judges the pose before the ask (`egBlowReaches`,
+`egBodyReaches`) and lands the answer through `egBlow`: the hand, the purse, the lord's weight and the relay's
+Vestiges. The welcome says `bb`, and the page sends a miss, a swing's terms and a named spell. The Vestiges the page
+added to its own number are not on the roll. An Arcane Echo lands its cast's answer again and is never asked.
+
 ### What a boss's blow spends
 
 The game server spends what the record would spend for the blow. A cast is paid from the count's magicka, by the

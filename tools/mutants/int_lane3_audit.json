@@ -198,8 +198,8 @@
   {
     "name": "AINT11-SERPENT-IN-NOT-SEEDED",
     "file": "server/src/index.js",
-    "old": "SERPENT_SEAM.stateOf(f) }));\n    this._trailSeed(ws, a, now);   // AUDIT INT11\n",
-    "new": "SERPENT_SEAM.stateOf(f) }));\n",
+    "old": "who rolls my hand's blows (serpentBlows.js)\n    this._trailSeed(ws, a, now);   // AUDIT INT11\n",
+    "new": "who rolls my hand's blows (serpentBlows.js)\n",
     "tests": [
       "test/net/int_lane3_audit.test.js"
     ]

@@ -129,6 +129,11 @@ what the room says landed. The lords' blows are judged on members' poses (`src/n
 proven by its route (`src/net/eliteGates/egRouteProof.js`); the relay believes no member faster than the fastest
 build runs. The room is durable across restarts (`src/net/eliteGates/egDurable.js`).
 
+**A blow under the game server.** Under the relay setting `BOSS_BLOWS` at `server`, a blow on a lord, an add or a struck
+object is rolled by the game server on the member's own record (`server/src/egBlows.js`). The hand, the purse and the
+relay's Vestiges then take that number. The four Vestiges the member's own page adds to a blow (Searing Edge, Momentum,
+Bloodied Fury, Overcharge) are not on that roll. An Arcane Echo lands its cast's roll again.
+
 **The made level's rules** (`src/systems/madeLevel.js`, row `spire`). No save, rest, automap, Mark, Recall, Portal Stone or
 companions; regeneration held; potions timed (`potions: 'timed'`); no Levitate or Slowfall, and their bottles are
 refused too.

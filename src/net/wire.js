@@ -6249,8 +6249,10 @@ export function validDelveIn(m) {
   }
   if (m.k === 'a') return intIn(m.a, 0, DELVE_ACTS.length - 1) && intIn(m.j, -1, DELVE_PIECES_MAX - 1) ? { k: 'a', h: m.h, i: m.i, a: m.a, j: m.j } : null;
   if (m.k === 'x') {
-    if (!intIn(m.j, 0, DELVE_PIECES_MAX - 1) || !(typeof m.d === 'number' && m.d > 0 && m.d <= DELVE_HIT_MAX) || !intIn(m.r, 0, 2) || !intIn(m.q, 0, 0x7fffffff)) return null;
-    return { k: 'x', h: m.h, i: m.i, j: m.j, d: m.d, r: m.r, q: m.q };
+    // a miss (`d` 0) and the blow's terms go out where the game server rolls it (bossBlowLaw.js readBossTerms)
+    if (!intIn(m.j, 0, DELVE_PIECES_MAX - 1) || !(typeof m.d === 'number' && m.d >= 0 && m.d <= DELVE_HIT_MAX) || !intIn(m.r, 0, 2) || !intIn(m.q, 0, 0x7fffffff)) return null;
+    const named = readBossTerms(m, m.r);
+    return named ? { k: 'x', h: m.h, i: m.i, j: m.j, d: m.d, r: m.r, q: m.q, ...named } : null;
   }
   if (m.k === 'v') return { k: 'v', h: m.h, i: m.i };
   return null;
@@ -6293,7 +6295,8 @@ export function validDelveOut(m) {
   if (m.wt !== undefined && !(Array.isArray(m.wt) && m.wt.length <= 3 && m.wt.every(weightWire))) return null;
   if (m.hd !== undefined && !(Number.isSafeInteger(m.hd) && m.hd >= -1)) return null;
   if (m.or !== undefined && !(Array.isArray(m.or) && m.or.length <= DELVE_PIECES_MAX && m.or.every((x) => intIn(x, 0, DELVE_PIECES_MAX - 1)))) return null;
-  for (const f of ['n', 'h', 'hx', 'lt', 'lb', 'fl', 'fx', 'wt', 'hd', 'or']) if (m[f] !== undefined) out[f] = Array.isArray(m[f]) ? m[f].map((x) => (Array.isArray(x) ? [...x] : x)) : m[f];
+  if (m.bb !== undefined && m.bb !== 1) return null;   // the game server rolls my blows on its pieces (server/src/delveBlows.js)
+  for (const f of ['n', 'h', 'hx', 'lt', 'lb', 'fl', 'fx', 'wt', 'hd', 'or', 'bb']) if (m[f] !== undefined) out[f] = Array.isArray(m[f]) ? m[f].map((x) => (Array.isArray(x) ? [...x] : x)) : m[f];
   return out;
 }
 /** An event the room says moved a site, projected to the fields the host reads (delveLaw.js's events), or null. */
@@ -6577,7 +6580,13 @@ export function validSerpentIn(m) {
     return { k: 'in', d: m.d, bv: m.bv, lv: m.lv, hl: m.hl, sx: m.sx, sz: m.sz };
   }
   // SERPENT4: `r` 1 - a hand's own weapons (a shaft, a spell), judged on a hand's purse (serpentBrain.js applySerpentHit)
-  if (m.k === 'hit') return finite(m.d) && m.d > 0 && m.d <= SERPENT_DMG_WIRE_MAX && intIn(m.z, 0, 2) && (m.r === undefined || m.r === 0 || m.r === 1) ? { k: 'hit', d: m.d, z: m.z, ...(m.r === 1 ? { r: 1 } : {}) } : null;
+  // `h` a hand's one blow, its kind (1 a shaft, 2 a spell) with its terms, for the game server to roll: a miss goes too
+  if (m.k === 'hit') {
+    if (!finite(m.d) || m.d > SERPENT_DMG_WIRE_MAX || !intIn(m.z, 0, 2) || !(m.r === undefined || m.r === 0 || m.r === 1)) return null;
+    if (m.h === undefined) return m.d > 0 ? { k: 'hit', d: m.d, z: m.z, ...(m.r === 1 ? { r: 1 } : {}) } : null;
+    const terms = m.r === 1 && (m.h === 1 || m.h === 2) && m.d >= 0 ? readBossTerms(m, m.h) : null;
+    return terms ? { k: 'hit', d: m.d, z: m.z, r: 1, h: m.h, ...terms } : null;
+  }
   if (m.k === 'wr') return m.w === 0 || m.w === 1 ? { k: 'wr', w: m.w } : null;
   if (m.k === 'vt') return intIn(m.v, 0, BODY_WORD_MAX) ? { k: 'vt', v: m.v } : null;   // INT13: my hull's share, thousandths
   if (m.k === 'site') {   // SERPENT2: the day, the site's native point to the whole unit, the port it lies off (gatePlaceWire's law)
@@ -6665,7 +6674,7 @@ function serpentOutOf(m) {
       const fell = m.fell == null ? null : spFell(m.fell);
       if (m.fell != null && !fell) return null;
       if (!(m.gone == null || spMs(m.gone))) return null;
-      return { k: 'st', d: m.d, b: m.b, sx: m.sx, sz: m.sz, ph: m.ph, h: m.h, m: m.m, legs, modes, coil, mael, atk, sh: m.sh, su: m.su, sa: m.sa, n: m.n, op: m.op, fell, gone: m.gone ?? null };
+      return { k: 'st', d: m.d, b: m.b, sx: m.sx, sz: m.sz, ph: m.ph, h: m.h, m: m.m, legs, modes, coil, mael, atk, sh: m.sh, su: m.su, sa: m.sa, n: m.n, op: m.op, fell, ...(m.bb === 1 ? { bb: 1 } : {}), gone: m.gone ?? null };   // `bb`: who rolls my hand's blows
     }
     case 'sw': { const l = spLeg(m.l); return l ? { k: 'sw', l } : null; }
     case 'dv': { const d = spMode(m); return d ? { k: 'dv', ...d } : null; }
@@ -7494,7 +7503,11 @@ export function validEgIn(m) {
     case 'rz': return egId(m.to) ? { k: 'rz', to: m.to } : null;   // AUDIT WORLD-EVENTS L1-4: the member raised, by account
     case 'tonic': return { k: 'tonic' };   // AUDIT EG III (lane1 #5): a Spire Tonic of my run drunk (section 17.1 - the room heals it)
     case 'pot': return { k: 'pot' };   // AUDIT POTION-MIGHT C2: a health potion of my own drunk (section 17.4 - the room believes its heal on its own clock)
-    case 'hit': return intIn(m.i, 1, 1e9) && intIn(m.q, 0, 0x7fffffff) && finite(m.d) && m.d >= 1 && m.d <= 1e6 && intIn(m.r, 0, 2) ? { k: 'hit', i: m.i, q: m.q, d: m.d, r: m.r } : null;
+    case 'hit': {
+      // a blow the game server rolls carries its terms, and a miss goes as nothing (server/src/egBlows.js)
+      const terms = intIn(m.r, 0, 2) ? readBossTerms(m, m.r) : null;
+      return intIn(m.i, 1, 1e9) && intIn(m.q, 0, 0x7fffffff) && finite(m.d) && m.d >= 0 && m.d <= 1e6 && terms ? { k: 'hit', i: m.i, q: m.q, d: m.d, r: m.r, ...terms } : null;
+    }
     case 'pick': return intIn(m.v, 0, 199) ? { k: 'pick', v: m.v } : null;
     case 'surplus': return m.use === 0 || m.use === 1 ? { k: 'surplus', use: m.use } : null;
     case 'vote': return typeof m.q === 'string' && /^[a-z:]{1,24}$/.test(m.q) && intIn(m.y, 0, 9) ? { k: 'vote', q: m.q, y: m.y } : null;
@@ -7559,6 +7572,7 @@ export function validEgOut(m) {
       const wg = Array.isArray(m.wg) && m.wg.length <= 3 && m.wg.every((x) => intIn(x, 0, 31)) ? [...m.wg] : [];
       return { k: 'st', b: m.b, seed: m.seed, egv: m.egv, op: m.op, wk: m.wk, ...st, co, rd: m.rd, rh: m.rh, dg: m.dg, end: m.end ?? null,
         dc, nx, pr: m.pr ?? '', wg, td: m.td ?? '', sr, geo: m.geo ?? 0, ms, ca2: m.ca2 ?? '', mm, rp: m.rp ?? 0, sp: m.sp ?? 0, as, ds,
+        ...(m.bb === 1 ? { bb: 1 } : {}),   // the welcome's: who rolls my blows here
         site: egSite(m.site) };   // EG-F (section 6.3): the arch's site, kept by the room - a cast-out member with no landing of its own lands there
     }
     case 'sg': { const st = egStage(m); return st ? { k: 'sg', ...st } : null; }

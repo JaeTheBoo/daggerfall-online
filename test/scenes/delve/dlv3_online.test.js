@@ -15,6 +15,7 @@ import { plateLooks, PLATE_LOOK } from '../../../src/scenes/delve/delveLitany.js
 import { midScreenText, setMidScreenText } from '../../../src/ui/midScreenText.js';
 import { breakTargets, createStandIns, delveCrystalC } from '../../../src/scenes/delve/delveBodies.js';
 import { HIT_KINDS } from '../../../src/net/gate/gateBrain.js';
+import { bossServed } from '../../../src/scenes/gate/bossBlowTerms.js';
 import { DELVE_ACTS, DELVE_NO, validDelveIn, validDelveOut } from '../../../src/net/wire.js';
 import { grantKindOf } from '../../../src/net/grantLaw.js';
 import { _resetForTests } from '../../../src/systems/uiPrefs.js';
@@ -187,6 +188,16 @@ test('DLV3 ACTS AND BLOWS GO TO THE ROOM: a blow said with its piece and kind, n
   const ec = D.host.ledger(0).ec;
   await run(D, 1_000, [s.x, s.y, s.z]);
   assert.ok(D.host.ledger(0).ec - ec >= 900, 'the view\'s clock runs on between the room\'s states');
+  // where the room says the game server rolls my blows, a miss goes too, and a spell it cannot name not at all
+  hear(dl(0, { p: DP.spring, kd: 3, n: 2, h: [40, 40], hx: 40, wl: SPRING_MAX_MS, bb: 1 }, { fm: 0, pa: 1 }));
+  assert.equal(bossServed(), true, 'the room\'s word');
+  assert.equal(D.host.hit(delveCrystalC(0, 1), 0, HIT_KINDS.Shaft), true, 'a miss went');
+  assert.deepEqual([W.said('x').at(-1).d, W.said('x').at(-1).r], [0, HIT_KINDS.Shaft]);
+  const sentX = W.said('x').length;
+  assert.equal(D.host.hit(delveCrystalC(0, 1), 9, HIT_KINDS.Spell), false, 'an unnamed spell: not sent');
+  assert.equal(W.said('x').length, sentX);
+  D.host.destroy();
+  assert.equal(bossServed(), false, 'its word goes with its host');
   const B = online('brazier');
   await run(B.D, 100, [B.s.x + 1, B.s.y, B.s.z]);
   B.hear(dl(0, { p: DP.work, kd: 5, n: 3, lb: 0, fl: FLAME.heart, fx: [] }, { pa: 1 }));

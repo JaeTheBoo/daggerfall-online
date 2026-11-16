@@ -5,8 +5,11 @@ import { gateBlowAsked, gateBodiesTold, gateBlowsSaid } from './gateBlows.js';
 import { sdBlowAsked, sdBodiesTold, sdRaised } from './sdBlows.js';
 import { dragonBodiesTold } from './dragonBlows.js';
 import { ktBlowAsked, ktBodiesTold } from './ketchBlows.js';
+import { siegeNpcStruck } from './siegeBlows.js';
+import { serpentHitHeard } from './serpentBlows.js';
+import { egBlowHeard } from './egBlows.js';
 
-export { gateBlowAsked, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised };
+export { gateBlowAsked, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised, siegeNpcStruck, serpentHitHeard, egBlowHeard };
 
 /** What a fighter's welcome says of the mode (gateBlowsSaid), for any fight. */
 export const bossBlowsSaid = gateBlowsSaid;

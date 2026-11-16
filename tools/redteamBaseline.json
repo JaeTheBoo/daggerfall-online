@@ -361,7 +361,7 @@
   "sd-echo-cap-claimed": "refused",
   "kt-construct-shared-harm": "refused",
   "serpent-page-number": "succeeded",
-  "spire-page-number": "succeeded",
-  "siege-captain-page-number": "succeeded",
-  "delve-piece-page-number": "succeeded"
+  "spire-page-number": "refused",
+  "siege-captain-page-number": "refused",
+  "delve-piece-page-number": "refused"
 }

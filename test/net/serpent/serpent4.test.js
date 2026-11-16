@@ -244,7 +244,7 @@ test('SERPENT4 a hand\'s own weapons ("also let players on the ship be able to h
   assert.deepEqual(validSerpentIn({ k: 'hit', d: 12, z: 0, r: 1 }), { k: 'hit', d: 12, z: 0, r: 1 });
   assert.deepEqual(validSerpentIn({ k: 'hit', d: 12, z: 0 }), { k: 'hit', d: 12, z: 0 });
   assert.equal(validSerpentIn({ k: 'hit', d: 12, z: 0, r: 2 }), null);
-  assert.ok(src('../server/src/index.js').includes('SERPENT_SEAM.hit(f, a.sub, m.d, m.r, pose, now, null, { z: m.z })'), 'the relay hears its `r`');   // PIN MOVED (EG-H3, EG3): through THE BOSS SEAM (net/bossSeam.js - the brain's own law, its frames byte for byte: test/net/eliteGates/egseam_law.test.js)
+  assert.ok(src('../server/src/serpentBlows.js').includes('SERPENT_SEAM.hit(f, a.sub, m.d, m.r, pose, now, null, { z: m.z })'), 'the relay hears its `r`');   // through the boss seam (net/bossSeam.js), in the serpent's blows' module (server/src/serpentBlows.js)
   assert.ok(src('../src/net/bossSeam.js').includes('applySerpentHit(f, sub, d, o.z, pose, now, r === 1)'), 'the seam hands the brain the word\'s `r` 1 as a hand\'s own weapons');
 });
 
@@ -275,6 +275,23 @@ test('SERPENT4 a hand\'s weapons on the client: its segments are a hand\'s marks
   assert.ok(/if \(m\.duel\) \{\n {8}const hitBox = boxMarksFor\(m\.spell\)\.find\(\(q\) => missileInBox\(m\.pos, q\.box\)\);/.test(magic));
   const world = src('scenes/world.js');
   for (const wired of ['boxMarks: () => dragonBoxesWith(dragonSky, serpentHost?.handBoxes?.() ?? null),', 'castAtBox: (sp, q, caster) => dragonSky?.cast(sp, q, caster) ?? serpentSpell.cast(sp, q, caster),', 'boxTargets: dragonBoxesWith(dragonSky, serpentHost?.handBoxes?.() ?? null),', 'onPlayerArrowHitBox: (m, t) => dragonSky?.arrow(m, t) || serpentArrowOn(m, t),']) assert.ok(world.includes(wired), wired);   // PIN MOVED (DRAGON3): the Dwarven Dragon's body beside its hide, each door the serpent's for any mark not the dragon's (scenes/dragonHost.js dragonBoxesWith); PIN MOVED (AUDIT SCHOOLS L2 F4): and the cast's wrapper, for the paths' riders; PIN MOVED (FIELD BUGS 2026-10-19f BOSS-DOT): the door in scenes/gate/standInSpell.js createSerpentSpell
+});
+
+test('a hand\'s weapons where the game server rolls them (the cell\'s answer says `bb`): each blow goes out alone at once with its kind, a shaft\'s miss too, a spell only named, never gathered; at my own ship\'s helm nothing is the server\'s (mutants: the answer unread; gathered still; a miss dropped; the kind unsaid)', () => {
+  const R = clientRig({ online: true });
+  R.host.frame();
+  R.hear({ ...stateOf(R.at()), bb: 1 });
+  R.step(8000);
+  R.board(null);
+  const box = R.host.handBoxes().find((b) => b.id !== 'serpent:0' && b.id !== 'serpent:1');
+  R.host.handShot(box, 12);
+  R.host.handShot(box, 0);
+  R.host.handStruck(box, 30);   // a spell no book names
+  const hits = R.said.filter((m) => m.k === 'hit');
+  assert.deepEqual(hits.map((m) => [m.d, m.r, m.h]), [[12, 1, 1], [0, 1, 1]], 'each shaft at once, the miss too; the unnamed spell never');
+  R.step(600);
+  assert.equal(R.said.filter((m) => m.k === 'hit').length, 2, 'nothing gathered behind them');
+  assert.ok(validSerpentIn(hits[1]), 'the wire takes the miss');
 });
 
 // ═══ the client rig ═══════════════════════════════════════════════════════════════════════════════
