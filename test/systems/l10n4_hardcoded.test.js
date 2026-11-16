@@ -873,6 +873,29 @@ const HARDCODED = {
   'src/world/road/cyrodiilRoads.js': 8,   // VOYAGER-CYRODIIL: the named roads (the Red Ring Road, the Gold Road...)
   'src/world/tamriel/tamrielWaters.js': 20,   // CYRODIIL-WATERS: the rivers', lakes' and named waters' names, and the reference's credit (WATERS_SOURCE)
   'src/world/urban/townLook.js': 15,   // URBANIZER U1: why each province's towns wear their building set - the table's own notes, read by no screen
+  // The DFO bot's settings and the website's panel that draws them: a Discord server's owners' and moderators' tool, in
+  // English as Discord's own server settings are, and never a screen of the game's.
+  'src/bot/antiraidShape.js': 18,
+  'src/bot/botAccessLaw.js': 4,   // why a role cannot be named in the settings, said on the panel
+  'src/bot/automodShape.js': 29,
+  'src/bot/botConfigLaw.js': 14,
+  'src/bot/botModules.js': 12,
+  'src/bot/communityShape.js': 81,
+  'src/bot/engagementShape.js': 68,
+  'src/bot/logsShape.js': 7,
+  'src/bot/messageJson.js': 2,    // what a pasted message left out
+  'src/bot/messageLaw.js': 10,    // an embed's part names, drawn on the panel from the shared shape
+  'src/bot/moderationShape.js': 23,
+  'src/panel/panelApi.js': 1,
+  'src/panel/panelForm.js': 1,
+  'src/panel/panelMain.js': 36,
+  'src/panel/panelComposerTools.js': 24, // the composer's tools and pickers
+  'src/panel/panelMessage.js': 16, // the composer's buttons
+  'src/panel/panelParts.js': 4,
+  'src/panel/panelPictures.js': 7, // the pictures page's words
+  'src/panel/panelPreview.js': 5,   // the preview's own words
+  'src/panel/panelTemplates.js': 19, // the starting designs' words
+  'src/net/rankLaw.js': 2,   // the Discord ranks' titles, proper names, worn in the journal's cards in Discord
 };
 
 test('L10N4 the ratchet: no file holds more hard-coded English than it did - route a new sentence through t(key, en, args); when a count falls, write the map down again', () => {

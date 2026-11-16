@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>DFO Bot</title>
+  <meta name="description" content="Manage the DFO Online bot for your Discord server." />
+  <!-- The site's skin (tokens, faces, night sky and the stone-and-brass kit) is added by scripts/landingHtml.mjs. -->
+  <!-- The panel's own sheet: everything it draws. This page gives the ground around it. -->
+  <link rel="stylesheet" href="/src/panel/panel.css" />
+  <style>
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; min-height: 100dvh; }
+    body {
+      position: relative; color: var(--bone); background: var(--ink);
+      font-family: 'Pixelify Five', 'Pixelify Sans', monospace; font-size: 16px; line-height: 1.5;
+      -webkit-font-smoothing: none; font-variant-ligatures: none;
+    }
+    .night { position: fixed; inset: 0; z-index: -1; }
+    main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="night" aria-hidden="true"></div>
+  <main id="app" class="bot-panel" tabindex="-1" aria-live="polite">
+    <section><h2>DFO Bot</h2><p>Loading...</p></section>
+  </main>
+  <noscript><p>The panel needs JavaScript.</p></noscript>
+  <script type="module" src="/src/panel/panelStart.js"></script>
+</body>
+</html>

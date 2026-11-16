@@ -161,7 +161,8 @@ test('L1-2: the launcher navigates nowhere, opens nothing and is granted nothing
   assert.match(main, /session\.defaultSession\.setPermissionRequestHandler\(\(wc, _permission, callback, details\) => callback\(!isLauncherPage\(wc, details\?\.requestingUrl\)\)\);/,
     'the clipboard, notifications, the camera: denied to the launcher; every other page keeps Electron\'s default');
   assert.match(main, /const LAUNCHER_ORIGIN = 'dagger:\/\/launcher\/';/);
-  assert.match(main, /ipcMain\.on\('launcher:ready', \(e\) => \{ if \(fromLauncher\(e\)\) renderLauncher\(\); \}\);/);
+  // heard only from its own page: the view, and the account read again for it (app/lib/launcherAccount.cjs)
+  assert.match(main, /ipcMain\.on\('launcher:ready', \(e\) => \{\s*if \(!fromLauncher\(e\)\) return;\s*renderLauncher\(\);\s*accountOf\(\)\.check\(\)\.catch\(\(\) => \{\}\);\s*\}\);/);
 });
 
 test('L1-3: "Leave the game?" is asked when the PLAYER leaves - a close, a quit, View > Reload - never for a navigation the page starts itself', () => {

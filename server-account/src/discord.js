@@ -39,11 +39,15 @@ import { isLogoPress, onLogoPress, setGuildLogo, guildByWord } from './guildLogo
 import { GUILD_LOGO_MAX_BYTES, GUILD_LOGO_SIDE_MIN, GUILD_LOGO_SIDE_MAX } from '../../src/net/guild/guildLogoLaw.js';
 import { poiImageMetaOf } from '../../src/poi/poiImage.js'; // a refused picture's side and kind, said back
 import { canModerate } from './titles.js';
-import { isFrozen } from './staffFreeze.js';
 import { importPublicKey, ID_RE } from '../../src/net/identityToken.js';
 import { findAccount, strikesLook, pushLaw, strikesOf, isBanned, bannedUntil } from './sanctions.js';
 import { CASE_CLAIM_S, modAct, CLICK_RE } from './safety.js';
 import { usageOf } from './discordCommands.js';
+import { pdaInteraction } from './pdaRouter.js';
+import { isFrozen } from './staffFreeze.js';
+import { DISCORD_API, DISCORD_POST_MS } from './pdaDiscordApi.js'; // the bot's calls share one door's constants
+import { DISCORD_USER_AGENT, MOD_CHANNEL_NEEDS } from './discordLaw.js';
+import { linkOf } from './pdaLink.js';
 import { GRANT_CASE_TAB } from './grants.js'; // FOE-BOUNDS: a spawn grants' case is its count's, not the chat reviewer's (read at a card's call, never at load)
 import {
   LADDER_BAN_AT,
@@ -55,16 +59,12 @@ import {
 
 /** The door Discord posts its interactions to (the application's Interactions Endpoint URL). */
 export const DISCORD_INTERACTIONS_PATH = '/v1/discord/interactions';
-/** Discord's API. */
-export const DISCORD_API = 'https://discord.com/api/v10';
 /** The most bytes an interaction's body may be. */
 export const DISCORD_BODY_MAX = 32 * 1024;
 /** How old an interaction's timestamp may be, seconds - an old one replayed is refused. */
 export const DISCORD_SKEW_S = 300;
-/** How long the service waits on Discord's API, ms. */
-export const DISCORD_POST_MS = 8000;
-/** The User-Agent Discord's API asks of every bot: a request without a valid one may be blocked. */
-export const DISCORD_USER_AGENT = 'DiscordBot (https://github.com/Lattymoy/daggerfall-js-source, 1)';
+// The User-Agent and the channel's needs live in a leaf module so the bot's deploy tool can read them alone.
+export { DISCORD_API, DISCORD_POST_MS, DISCORD_USER_AGENT, MOD_CHANNEL_NEEDS };
 /** An answer to a moderator, at most this long (Discord's 2,000, with room). */
 export const SAY_MAX = 1900;
 /** The most of a case's lines a card draws - the newest. */
@@ -298,15 +298,6 @@ export function caseCard({ c, name, target = null, lines, reasons, notes = [], s
   return { embeds: [embed], components, allowed_mentions: { parse: [] } };
 }
 
-/** DISCORD-CODE: what sendCard needs in the moderators' channel, as Discord's permission bits - to see it, post in it, and
- *  draw a card's embed (editing its own message needs nothing more). The deploy computes the bot's permissions there
- *  and turns red on any missing (tools/discordModCommands.mjs --setup). */
-export const MOD_CHANNEL_NEEDS = Object.freeze([
-  ['View Channel', 1n << 10n],
-  ['Send Messages', 1n << 11n],
-  ['Embed Links', 1n << 14n],
-]);
-
 /**
  * POST OR EDIT a card in the moderators' channel. Answers `{ id }` (the message's), or what kept it (DISCORD-2):
  * `{ gone }` the message to edit is no more (a moderator deleted it, the channel changed) - post it anew; `{ refused }`
@@ -389,11 +380,13 @@ const say = (text) => {
   return { type: 4, data: { content: out || text.slice(0, SAY_MAX), flags: 64, allowed_mentions: { parse: [] } } };
 };
 
-/** The moderator's account for a Discord user, or null - a moderator in the game now, and not banned. */
+/** The moderator's account for a Discord user, or null - a moderator in the game now, and not banned. A user listed in
+ *  DISCORD_MODERATORS is that handle's; any other is the account their PDA link names. */
 async function actorOf(db, env, discordId, nowS) {
   const handle = discordModerators(env).get(String(discordId ?? ''));
-  if (!handle) return null;
-  const row = await db.prepare('SELECT * FROM players WHERE handle_lc = ?1').bind(handle).first();
+  const row = handle
+    ? await db.prepare('SELECT * FROM players WHERE handle_lc = ?1').bind(handle).first()
+    : (await linkOf(db, discordId))?.player;
   return row && canModerate(row, env) && !isBanned(row, nowS) && !isFrozen(row, nowS) ? row : null; // a frozen moderator acts in nothing, as in the game
 }
 
@@ -686,10 +679,12 @@ export async function discordInteraction(ctx, env, body, { fetchFn = (u, i) => g
         p.catch(() => {});
       }),
   };
+  const pda = await pdaInteraction(ctx, env, body, io); // a player's PDA, answered before the moderators' queue
+  if (pda) return pda;
   const actor = await actorOf(ctx.db, env, body?.member?.user?.id ?? body?.user?.id, ctx.nowS);
   if (!actor)
     return say(
-      "Only the game's moderators can do that - ask a developer to add your Discord id to DISCORD_MODERATORS.",
+      "Only the game's moderators can do that. Link your account in the PDA, or ask a developer to add your Discord id to DISCORD_MODERATORS.",
     );
   if (body?.type === 3 && isLogoPress(body))
     return onLogoPress({ ...ctx, bucket: ctx.bucket ?? env?.SAVES }, body, actor); // GUILD-LOGO: a guild's logo approved or turned down

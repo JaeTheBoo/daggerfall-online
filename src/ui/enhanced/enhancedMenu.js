@@ -483,7 +483,6 @@ function shopGem(home, chain) {
   if (shopFocusBack && !shopOpen) { shopFocusBack = false; globalThis.requestAnimationFrame?.(() => gem.focus?.()); }
   return gem;
 }
-let accountOffered = false;
 // ═══ TILE2/ACC2: WHAT THE CLOUD HOLDS, ASKED ONCE PER VISIT ═══════
 //
 // A pane repaints on every press, every skin switch and every Escape.
@@ -1165,20 +1164,10 @@ function paneTest(body) {
 // design for your saves... The online details itself will live as a
 // popup on main menu startup and a new profile icon."
 //
-// ACC1e put the card at the head of the Online pane. That pane is
-// being reserved for the character tiles, so the card moves to the
-// door: a window over the pixel home, offered ONCE at startup when
-// nobody is signed in, and reachable any time from the profile mark.
-//
-// THE OFFER IS NOT A GATE. It is shown only to a device with no
-// session, it closes on a tap outside exactly as the pause window
-// does, and nothing behind it is blocked - ACC0's wall is at cloud
-// saves and every door on this screen works without an account.
-//
-// ONCE PER VISIT, not once per render. `renderHome` runs again on
-// every skin switch, every Escape and every repaint, and a window
-// that reopened each time would be a window a player cannot get past.
-// `accountOffered` latches on the first offer.
+// The card is a window over the pixel home, opened from the profile
+// mark. Nothing opens it unasked: the game signs no one in (the
+// launcher or the website's account page does - signInElsewhere.js),
+// and every door on this screen works without an account.
 //
 // AUDIT RECOVERY-SET B1: THE FLOW IS THE WINDOW'S, NOT THE RENDER'S. A
 // flow built anew on every render dropped whatever it held on the next
@@ -1252,11 +1241,6 @@ function shopBody() {
   const kind = bodies.kinds()[0];
   return kind ? bodies.of(kind) : null;
 }
-
-/** Is there a session on this device? A storage read, no network - so
- *  the door can decide whether to offer the window without waiting on
- *  anything, which is what makes opening the menu on a train work. */
-const signedIn = () => !!storedSession(appStorage());
 
 /** The profile mark, top-right of the door - the corner About does not
  *  use. It says who you are when it knows, and offers the way in when
@@ -4765,13 +4749,7 @@ function renderHome() {
   const offer = languageOffer();
   if (offer) home.append(offer);
 
-  // ...and the window, offered ONCE per visit to a device with nobody
-  // signed in. `accountOffered` latches here rather than in the
-  // opener, so the mark can reopen it as often as a player likes.
-  // L10N1b: the language is asked first - the window waits while the
-  // offer stands (found by tools/languageProbe.mjs: it covered the
-  // offer, so a French player was asked in English before French).
-  if (!offer && !accountOpen && !accountOffered && !signedIn()) { accountOffered = true; accountOpen = true; }
+  // ...and the account window, when the profile mark opened it.
   if (accountOpen) {
     const acct = el('div', 'px-stage px-acctstage');
     acct.append(accountWindow());

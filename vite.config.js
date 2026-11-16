@@ -233,6 +233,8 @@ export default defineConfig({
         // links to (src/net/legalLaw.js TERMS_URL and PRIVACY_URL).
         terms: 'terms/index.html',
         privacy: 'privacy/index.html',
+        panel: 'panel/index.html', // the bot's panel
+        account: 'account/index.html', // the account page: the game signs in here or in the launcher
         viewer: 'viewer.html',
         sky: 'sky.html',   // ES1: the enhanced sky lab
         water: 'water.html', // WATER1: the enhanced water lab (src/tools/waterLab.js)

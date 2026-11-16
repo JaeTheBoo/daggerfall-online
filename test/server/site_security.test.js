@@ -555,7 +555,7 @@ test('SWITCH every switch of the site ships off, and the configuration says what
     assert.doesNotMatch(toml, new RegExp(`^#? ?${secret} = `, 'm'), `${secret} is a secret, never a line of this file`);
   }
   assert.match(toml, /wrangler secret put/);
-  for (const law of [/NEVER UNSET IT/, /move the same value to PASSWORD_PEPPER_OLD/, /NEVER USE A NAME TWICE/, /NEVER DEPLOY A BUILD OLDER THAN acct252/, /KEEP PASSWORD_PEPPER_OLD UNTIL NO ROW IS SEALED UNDER ITS NAME/])
+  for (const law of [/NEVER UNSET IT/, /move the same value to PASSWORD_PEPPER_OLD/, /NEVER USE A NAME TWICE/, /NEVER DEPLOY A BUILD OLDER THAN acct253/, /KEEP PASSWORD_PEPPER_OLD UNTIL NO ROW IS SEALED UNDER ITS NAME/])
     assert.match(toml, law);
   // the count the file gives is the sealed form's own
   const count = /SELECT COUNT\(\*\) FROM players WHERE password LIKE '([^']+)';/.exec(toml);

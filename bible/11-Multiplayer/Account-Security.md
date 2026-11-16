@@ -26,7 +26,7 @@ once, and seals nothing.
 owner keeps four rules once `PASSWORD_PEPPER` is set. Never unset it: to stop sealing, move the value to
 `PASSWORD_PEPPER_OLD` and leave `PASSWORD_PEPPER` unset, and every sealed row still opens and none is written again.
 Never use a name twice: an old secret under the new one's name is refused with an error in the log, and is not read.
-Never deploy a build older than `acct252`, which cannot read a sealed row. Keep `PASSWORD_PEPPER_OLD` until no row is
+Never deploy a build older than `acct253`, which cannot read a sealed row. Keep `PASSWORD_PEPPER_OLD` until no row is
 sealed under its name; the count below is 0 then.
 
 ```sql

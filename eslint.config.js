@@ -43,12 +43,31 @@ export default [
     // ACC1b: and the ACCOUNT Worker beside it - a second Worker whose
     // globals are the same runtime's, so it shares this block rather
     // than growing a near-identical one below it.
-    files: ['server/src/**/*.js', 'server-account/src/**/*.js'],
+    files: ['server/src/**/*.js', 'server-account/src/**/*.js', 'server-bot/src/**/*.js'],
     languageOptions: {
       ecmaVersion: 'latest', sourceType: 'module',
-      globals: { console: 'readonly', Response: 'readonly', Request: 'readonly', URL: 'readonly', WebSocketPair: 'readonly', WebSocketRequestResponsePair: 'readonly', crypto: 'readonly', TextEncoder: 'readonly', TextDecoder: 'readonly', atob: 'readonly', btoa: 'readonly', fetch: 'readonly', AbortSignal: 'readonly', URLSearchParams: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly' },   // DISCORD-GATES: the hub posts to a Discord webhook; PATREON-LINK: the account service speaks Patreon's OAuth forms; SCALE5b: a room's batch of poses is flushed on a timer (a Durable Object's own, while it is awake)
+      globals: { console: 'readonly', Response: 'readonly', Request: 'readonly', URL: 'readonly', WebSocketPair: 'readonly', WebSocketRequestResponsePair: 'readonly', crypto: 'readonly', TextEncoder: 'readonly', TextDecoder: 'readonly', atob: 'readonly', btoa: 'readonly', fetch: 'readonly', AbortSignal: 'readonly', URLSearchParams: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly', FormData: 'readonly', Blob: 'readonly' },   // DISCORD-GATES: the hub posts to a Discord webhook; PATREON-LINK: the account service speaks Patreon's OAuth forms; SCALE5b: a room's batch of poses is flushed on a timer (a Durable Object's own, while it is awake)
     },
     rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }], 'no-dupe-keys': 'error', 'no-dupe-class-members': 'error' },
+  },
+  {
+    // the journal's Activity: a page inside Discord's frame, so a browser's globals and no others
+    files: ['server-account/journal/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      globals: {
+        console: 'readonly', window: 'readonly', document: 'readonly', location: 'readonly', history: 'readonly',
+        fetch: 'readonly', URL: 'readonly', URLSearchParams: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly',
+        setInterval: 'readonly', clearInterval: 'readonly', requestAnimationFrame: 'readonly', cancelAnimationFrame: 'readonly',
+        performance: 'readonly', globalThis: 'readonly', ResizeObserver: 'readonly', MessageEvent: 'readonly',
+        KeyboardEvent: 'readonly', PointerEvent: 'readonly', HTMLElement: 'readonly', HTMLButtonElement: 'readonly',
+        HTMLInputElement: 'readonly', HTMLTextAreaElement: 'readonly', HTMLImageElement: 'readonly', HTMLCanvasElement: 'readonly',
+        CanvasRenderingContext2D: 'readonly', Blob: 'readonly', Intl: 'readonly', AudioContext: 'readonly', Headers: 'readonly',
+        HTMLSelectElement: 'readonly', BiquadFilterType: 'readonly', SVGElement: 'readonly',
+      },
+    },
+    rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }], 'no-dupe-keys': 'error' },
   },
   {
     files: ['src/**/*.js'],
@@ -146,7 +165,7 @@ export default [
   {
     // LEGIBLE 4 (bible/01-Overview/Readability-Arc.md): no comma sequence in shipped code - `(a(), b)` hides a
     // statement inside an expression - parenthesized or not, but in the files held above.
-    files: ['src/**/*.js', 'server/src/**/*.js', 'server-account/src/**/*.js', 'tools/**/*.{js,mjs}', 'scripts/**/*.{js,mjs}'],
+    files: ['src/**/*.js', 'server/src/**/*.js', 'server-account/src/**/*.js', 'server-bot/src/**/*.js', 'tools/**/*.{js,mjs}', 'scripts/**/*.{js,mjs}'],
     rules: { 'no-sequences': ['error', { allowInParentheses: false }] },
   },
   {
@@ -160,5 +179,5 @@ export default [
     rules: { 'max-statements-per-line': ['error', { max: 1 }] },
   },
   // generated and gitignored trees the lint paths above reach into
-  { ignores: ['app/release/**', 'tools/parity/dfu/**', 'tools/parity/cs/api/**', 'tools/parity/out/**'] },
+  { ignores: ['app/release/**', 'tools/parity/dfu/**', 'tools/parity/cs/api/**', 'tools/parity/out/**', 'server-account/journal/kit/**'] },
 ];

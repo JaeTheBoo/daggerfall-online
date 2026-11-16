@@ -2,9 +2,10 @@
 //
 // The launcher window runs SANDBOXED (unlike the game window, whose
 // preload does synchronous file IO - DA4): all it can do is hear the view
-// the shell draws and tell the shell which button was pressed. The shell
-// checks the sender and the action against its own list, and every link
-// is named, never a URL from the page (app/main.cjs LAUNCHER_LINKS).
+// the shell draws and tell the shell which button was pressed, with what a
+// form carries (the sign-in's username and password, which the shell sends
+// on and never keeps). The shell checks the sender and the action against
+// its own list, and every link is named, never a URL from the page.
 'use strict';
 
 const { contextBridge, ipcRenderer } = require('electron');

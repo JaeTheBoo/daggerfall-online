@@ -148,13 +148,13 @@ test('SHOP-LOCAL THE WAYS TO PAY (tools/stripeMethods.mjs): iDEAL, Wero, Bancont
   assert.equal(bad.asked.length, 1);
 });
 
-test('SHOP-LOCAL the deploy runs it on every account deploy, after the Stripe secrets and before Discord\'s last step: the key an env var from the repository\'s secrets, never an argument; never red (cards are taken either way) - a failure a warning and the summary\'s line; skipped, said, with no key; and the deploy\'s path filter holds the tool\'s own import graph (mutants: the step red - as it first shipped; the tool unlisted)', () => {
+test('SHOP-LOCAL the deploy runs it on every account deploy, after the Stripe secrets and before the deploy\'s last checks: the key an env var from the repository\'s secrets, never an argument; never red (cards are taken either way) - a failure a warning and the summary\'s line; skipped, said, with no key; and the deploy\'s path filter holds the tool\'s own import graph (mutants: the step red - as it first shipped; the tool unlisted)', () => {
   const wf = rd('.github/workflows/account-deploy.yml');
   const steps = wf.split(/\n      - name: /).slice(1);
   const at = steps.findIndex((s) => s.startsWith('Turn on the shop\'s ways to pay, where the repository has the Stripe key\n'));
   const secrets = steps.findIndex((s) => s.startsWith('Put the Stripe secrets, where the repository has them\n'));
   assert.ok(at > secrets && secrets >= 0, 'after the secrets are put');
-  assert.ok(at < steps.length - 1 && steps.at(-1).startsWith('Point Discord at the service'), 'Discord\'s step stays last');
+  assert.ok(at < steps.length - 1, 'the deploy\'s own checks still follow it');
   const step = steps[at].split(/\n\n      # /)[0];
   assert.match(step, /STRIPE_SECRET_KEY: \$\{\{ secrets\.STRIPE_SECRET_KEY \}\}/);
   assert.match(step, /node tools\/stripeMethods\.mjs 2> "\$err"/);
