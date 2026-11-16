@@ -10,6 +10,8 @@ import { rollRewardChoice } from '../../src/systems/questlines/qlRewards.js';
 import { printOf } from '../../src/net/realm/pieceBook.js';
 import { SAVE_VERSION } from '../../src/systems/save/save.js';
 import { cheatRow, honestRow } from './redGoods.mjs';
+import { fakeSocket, skew } from '../../test/homeHarness.mjs';
+import { HOME_LINGER_MS, HOME_LAW_V } from '../../src/net/realm/charHome.js';
 
 /** The giant's quest: its greater ending `rescued` asks a building on the way, its plain `done` the giant alone. */
 const GIANT_Q = 'M0B00Y16';
@@ -67,6 +69,31 @@ const GEAR_HONEST = [
       await q.offered([]);
       const ok = !!got?.uid && q.inSave(r.gear[1].item);
       return honestRow(ok, `three minted (${tiers(r.gear)}); the one chosen ${ok ? 'laid and kept' : `not kept: ${noOf(got)}`}`, { gains: q.x.gains() });
+    },
+  },
+  {
+    id: 'quest-take-crash', slice: 'claims', what: "takes the giant's quest and walks to the store, then the page goes with no checkpoint and no bye (a crash); the home lets go after its wait, the page boots again, the giant is slain and the reward claimed",
+    async run(/** @type {any} */ realm) {
+      const q = await quester(realm);
+      const gold = q.took?.gold?._gold_ ?? 0;
+      await q.walk(GUILD, STORE);
+      const { H } = q.x;
+      H.ws.closed = { code: 1006 };
+      await H.home.webSocketClose(H.ws);
+      for (let i = 0; i < 4 && H.home.held; i++) {
+        skew.ms += HOME_LINGER_MS + 60_000;
+        await H.home.alarm();
+      }
+      const ws = fakeSocket(H.state, H.a.character);
+      await H.home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok: await H.mint() }));
+      if (!H.home.held) return honestRow(false, `no boot after the crash: ${JSON.stringify(ws.frames.at(-1))}`);
+      await q.x.seat(GUILD);
+      const t = q.take();
+      await q.x.told([{ k: 'kill', t: GIANT, l: 9 }]);
+      await H.send({ t: 'gain', q: 9001, cs: [{ i: q.x.nextId(), k: 'quest', key: questKeyOf(GIANT_Q, q.n, '_gold_'), c: gold }] }, ws);
+      const paid = ws.last('gained')?.rs?.[0];
+      const ok = !!t && t.sb === 1 && gold > 0 && paid?.c === gold;
+      return honestRow(ok, `the take ${t ? `stood, the store ${t.sb === 1 ? 'seen' : 'lost'}` : 'was lost'}; ${paid?.c ?? 0} of ${gold} gold paid${paid?.why ? ` (${paid.why})` : ''}`, { gains: q.x.gains() });
     },
   },
 ];

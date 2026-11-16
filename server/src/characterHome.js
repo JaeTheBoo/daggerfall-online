@@ -724,7 +724,10 @@ export class Character {
     const seqs = sequencesOf({ at: was?.at ?? {}, tn: was?.tn ?? 0, tl: was?.tl ?? [] });
     // what waits to leave the save, or to be laid on it: a thing put down for others, or wear its page told
     const handed = this._handed(h) || !!this._pieceBook(h)?.wr?.length;
-    if (!pend && !pc && !handed && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;
+    // a quest taken, its steps or its pay since the save's clock go with every commit, as a use does: a page that goes
+    // with no checkpoint finds them at its next checkout
+    const quested = !sameValue(/** @type {any} */ (was)?.qb ?? null, /** @type {any} */ (held).qb ?? null);
+    if (!pend && !pc && !handed && !quested && (whole ? sameValue(kept, held) : sameValue(seqs, sequencesOf(o)))) return null;
     const save = parsed(h.save);
     if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
     const pupil = this._pupil(o);

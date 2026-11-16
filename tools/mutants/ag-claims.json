@@ -1519,5 +1519,23 @@
     "tests": [
       "test/server/claims_gearseen.test.js"
     ]
+  },
+  {
+    "name": "AGC-171-a-take-left-out-of-the-commit",
+    "file": "server/src/characterHome.js",
+    "old": "!handed && !quested && (whole",
+    "new": "!handed && (whole",
+    "tests": [
+      "test/server/claims_questcrash.test.js"
+    ]
+  },
+  {
+    "name": "AGC-172-the-take-read-off-the-new-clock",
+    "file": "server/src/characterHome.js",
+    "old": "sameValue(/** @type {any} */ (was)?.qb ?? null,",
+    "new": "sameValue(/** @type {any} */ (held).qb ?? null,",
+    "tests": [
+      "test/server/claims_questcrash.test.js"
+    ]
   }
 ]
