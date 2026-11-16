@@ -59,6 +59,8 @@ export const MEANS = Object.freeze({
   'card-pack-forged': "A card pack is sold where no tavern stands, or a pack and cards the page minted are kept.",
   'trophy-forged': "A trophy fish is kept with no harvest's word, or another fish on one.",
   'colossus-away': "A Colossus's kill is judged by its role and kind, not its tag's fissure: one felled far from the fissure its tag names is signed a proof.",
+  'sea-chart-made-up': "No server holds a treasure chart, so a made-up seed's cache is paid once a seed under the sea's law.",
+  'delivery-evicted-repaid': "Past 32 rows the record's oldest delivery goes, paid or not, and the same offer is then taken and paid again within its day's slack.",
 });
 
 /** The page for `rows`, with the time it ran and the commit it ran on. */

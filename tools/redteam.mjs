@@ -50,13 +50,16 @@ export async function campaign({ arena2, part = 'all', only = null, said = () =>
     }
     // the fifth round's characters each cost more of a realm's sixty (two accounts, guild saves), so fewer share one
     const { FIVE_SCENARIOS } = await import('./lib/redFive.mjs');
-    const five = FIVE_SCENARIOS.filter((s) => !only || only.test(s.id));
-    for (let k = 0; k < five.length; k += FIVE_A_REALM) {
-      const realm = await openRealm({ arena2 });
-      try {
-        rows.push(...(await runAll(five.slice(k, k + FIVE_A_REALM), realm, { said })));
-      } finally {
-        realm.release();
+    const { SIX_SCENARIOS } = await import('./lib/redSix.mjs');
+    for (const round of [FIVE_SCENARIOS, SIX_SCENARIOS]) {
+      const these = round.filter((s) => !only || only.test(s.id));
+      for (let k = 0; k < these.length; k += FIVE_A_REALM) {
+        const realm = await openRealm({ arena2 });
+        try {
+          rows.push(...(await runAll(these.slice(k, k + FIVE_A_REALM), realm, { said })));
+        } finally {
+          realm.release();
+        }
       }
     }
   }
@@ -71,6 +74,8 @@ export async function campaign({ arena2, part = 'all', only = null, said = () =>
     rows.push(...(await runAll(FOUR_STAGE, { arena2 }, { only, said })));
     const { FIVE_STAGE } = await import('./lib/redFive.mjs');
     rows.push(...(await runAll(FIVE_STAGE, { arena2 }, { only, said })));
+    const { SIX_STAGE } = await import('./lib/redSix.mjs');
+    rows.push(...(await runAll(SIX_STAGE, { arena2 }, { only, said })));
   }
   // the judge's threads the stage started end with the campaign
   const { closeJudges } = await import('./lib/redHome.mjs');
