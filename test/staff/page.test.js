@@ -17,7 +17,7 @@ test('the page is one of the build\'s inputs, in a folder of its own', async () 
 test('the page loads one script and one style, both its own, and nothing from another site', () => {
   const html = read('staff/index.html');
   const scripts = [...html.matchAll(/<script\b[^>]*>/g)].map((m) => m[0]);
-  assert.deepEqual(scripts, ['<script type="module" src="/staff/app/main.js">']);
+  assert.deepEqual(scripts, ['<script type="module" src="/staff/app/staffMain.js">']);
   assert.deepEqual([...html.matchAll(/<link\b[^>]*>/g)].map((m) => m[0]), ['<link rel="stylesheet" href="/staff/app/staff.css" />']);
   assert.ok(!/(?:src|href)="(?:https?:)?\/\//.test(html), 'no address of another site');
   assert.match(html, /<meta name="robots" content="noindex, nofollow" \/>/);
@@ -34,16 +34,16 @@ test('the page\'s modules reach the game\'s code only for small, pure things', (
   for (const file of APP.filter((f) => f.endsWith('.js'))) {
     for (const [, from] of read(`staff/app/${file}`).matchAll(/from\s+'([^']+)'/g)) {
       if (from.startsWith('./')) continue;
-      if (from === '../../vendor/d3/d3.min.js') continue;
+      if (from === '../lib/d3/d3.min.js') continue;
       assert.ok(from.startsWith('../../src/') && allowed.has(from.slice('../../src/'.length)), `${file} imports ${from}`);
     }
   }
 });
 
 test('D3 is the official package\'s own built file, byte for byte, with its licence beside it', () => {
-  assert.equal(createHash('sha256').update(bytes('vendor/d3/d3.min.js')).digest('hex'), '912111098ea99503a6f4967361d2bbdc9dbf58cf9c678c8e27e5b02d1a07f0c1');
-  assert.match(read('vendor/d3/d3.min.js').slice(0, 80), /^\/\/ https:\/\/d3js\.org v7\.\d+\.\d+ Copyright/);
-  assert.match(read('vendor/d3/LICENSE'), /Permission to use, copy, modify, and\/or distribute this software/);
+  assert.equal(createHash('sha256').update(bytes('staff/lib/d3/d3.min.js')).digest('hex'), '912111098ea99503a6f4967361d2bbdc9dbf58cf9c678c8e27e5b02d1a07f0c1');
+  assert.match(read('staff/lib/d3/d3.min.js').slice(0, 80), /^\/\/ https:\/\/d3js\.org v7\.\d+\.\d+ Copyright/);
+  assert.match(read('staff/lib/d3/LICENSE'), /Permission to use, copy, modify, and\/or distribute this software/);
 });
 
 test('the words the page shows are short: at most 40 words a string and 25 a sentence', () => {

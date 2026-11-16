@@ -355,12 +355,14 @@ test("the staff's measure: the hour's sweep rolls the final hours up and takes e
     for (const hour of [old(METRIC_HOURS_KEEP_MS), young(METRIC_HOURS_KEEP_MS)]) put("INSERT INTO metric_hours (hour, k, v, m, most, srcs) VALUES (?, 'seats', 1, 1, 1, 1)", Math.floor(hour / HOUR) * HOUR);
     const minuteOld = metricMinuteOf(old(METRIC_MINUTES_KEEP_MS));
     for (const minute of [minuteOld, metricMinuteOf(young(METRIC_MINUTES_KEEP_MS)), MINUTE - 2 * HOUR, MINUTE]) put("INSERT INTO metric_minutes (minute, src, k, v, n, most) VALUES (?, 'gs', 'seats', 4, 1, 4)", minute);
-    const sweep = () => runCron(s.env, { cron: CRON_HOUR, nowS: Math.floor(NOW / 1000), jobs: HOUR_JOBS.filter(([name]) => name === 'staff-metrics') });
-    assert.equal(HOUR_JOBS.filter(([name]) => name === 'staff-metrics').length, 1);
+    const sweep = () => runCron(s.env, { cron: CRON_HOUR, nowS: Math.floor(NOW / 1000), jobs: HOUR_JOBS.filter(([name]) => name === 'staff-chat') });
+    // the sweep rides a job the hour already runs, so no job's share of a firing shrinks for it
+    assert.equal(HOUR_JOBS.filter(([name]) => name === 'staff-chat').length, 1);
+    assert.equal(HOUR_JOBS.some(([name]) => name === 'staff-metrics'), false);
 
-    // off: the job asks the database nothing
-    const off = await runCron({ ...s.env, STAFF_METRICS: 'off' }, { cron: CRON_HOUR, nowS: Math.floor(NOW / 1000), jobs: HOUR_JOBS.filter(([name]) => name === 'staff-metrics') });
-    assert.deepEqual(off.map((j) => [j.ok, j.changed, j.statements]), [[true, 0, 0]]);
+    // off: the measure's tables are left as they are
+    const off = await runCron({ ...s.env, STAFF_METRICS: 'off' }, { cron: CRON_HOUR, nowS: Math.floor(NOW / 1000), jobs: HOUR_JOBS.filter(([name]) => name === 'staff-chat') });
+    assert.deepEqual(off.map((j) => j.ok), [true]);
     assert.equal(s.count('metric_minutes'), 4);
 
     const ran = await sweep();

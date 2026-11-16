@@ -41,7 +41,7 @@ and the hour's sweep then writes its row (`rollMetricHours`), the oldest first. 
 their hour is rolled. A series by the hour reads the hours and, past where they end, the minutes; both give the
 same numbers. A year of one key by the hour is under nine thousand rows.
 
-**The sweep.** The hour's cron runs `staff-metrics` (`sweepMetrics`): the final hours rolled up, then each
+**The sweep.** The hour's cron runs `sweepMetrics` inside its `staff-chat` job, so no job's share of a firing shrinks: the final hours rolled up, then each
 table's rows past their keep, 5,000 rows a statement, within the job's share of the firing.
 
 **Who reads.** The reads take the account's own session, `Authorization: Bearer <secret>`, as `GET /v1/account`

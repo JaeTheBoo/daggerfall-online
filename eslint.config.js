@@ -172,6 +172,7 @@ export default [
   {
     // The staff page: a browser page of its own, held to the rules the shipped code is.
     files: ['staff/**/*.js'],
+    ignores: ['staff/lib/**'],
     languageOptions: {
       ecmaVersion: 'latest', sourceType: 'module',
       globals: { console: 'readonly', document: 'readonly', globalThis: 'readonly', URL: 'readonly', URLSearchParams: 'readonly', ResizeObserver: 'readonly', requestAnimationFrame: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly', setInterval: 'readonly', clearInterval: 'readonly' },

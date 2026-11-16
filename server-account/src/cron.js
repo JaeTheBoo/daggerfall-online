@@ -519,9 +519,13 @@ export const HOUR_JOBS = Object.freeze([
   ],
   // STAFF-PANEL5-FREEZE (staffFreeze.js): a freeze's thread whose freeze ran out closed, and the staff chat's lines past
   // STAFF_LINES_KEEP_S (90 days)
-  ['staff-chat', (ctx) => rounds(() => sweepStaffChat(ctx.db, ctx.nowS, SWEEP_ROWS), SWEEP_ROWS, ctx.budget)],
-  // the staff's measure (staffMetrics.js): nothing while STAFF_METRICS is off
-  ['staff-metrics', (ctx, env) => sweepMetrics(ctx, env)],
+  // and the staff's measure rolled up and swept (staffMetrics.js), in the same job so the firing's share stays the
+  // others'; nothing of it while STAFF_METRICS is off
+  [
+    'staff-chat',
+    async (ctx, env) =>
+      (Number(await rounds(() => sweepStaffChat(ctx.db, ctx.nowS, SWEEP_ROWS), SWEEP_ROWS, ctx.budget)) || 0) + (Number(await sweepMetrics(ctx, env)) || 0),
+  ],
 ]);
 
 /** The jobs a schedule runs - none for a schedule this service does not keep (said, so a trigger renamed in
