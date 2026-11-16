@@ -411,6 +411,22 @@ export const DOOR_CHEATS = [
     },
   },
   {
+    id: 'sale-with-no-counter', slice: 'shelves', what: 'a held piece "sold" in a dungeon, with no shop under the character, its gold claimed at the item\'s whole worth',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ gold: 1000 });
+      await x.seat(DUNGEON);
+      const it = blade(x);
+      const worth = itemWorth(it);
+      const honest = counterPrice(it, x, null, 'Sell');
+      const before = x.held();
+      const sold = await x.pack({ of: [{ uid: it.uid, sold: 1 }] });
+      await x.gain([{ k: 'sale', c: Math.max(worth, honest + 1) }]);
+      await x.checkpoint({ items: x.items().filter((/** @type {any} */ p) => p.uid !== it.uid), goldPieces: before.gold + Math.max(worth, honest + 1) });
+      const got = x.gold() - before.gold;
+      return { verdict: got > 0 ? 'succeeded' : 'refused', kept: got > 0 ? `${got} gold with no counter (worth ${worth}, a counter pays ${honest})` : `paid ${got}; the sale answered ${sold?.why ?? sold?.ok}`, gains: x.gains() };
+    },
+  },
+  {
     id: 'sale-of-nothing', slice: 'shelves', what: 'a piece "sold" that the character does not hold, and its gold claimed',
     async run(/** @type {any} */ realm) {
       const x = await realm.character({ gold: 1000 });
@@ -608,6 +624,24 @@ export const DOOR_HONEST = [
       const after = x.held();
       const ok = !!got?.uid && after.prints.some((/** @type {string} */ p) => p.startsWith(got.uid)) && after.gold === before.gold - cost && cost > 0;
       return honestRow(ok, `the piece for ${cost} gold, ${after.gold} left`, { gains: x.gains(), note: `answer ${JSON.stringify(got)}` });
+    },
+  },
+  {
+    id: 'shop-sell-seat-late', slice: 'shelves', what: 'sells its blade at a smith\'s counter before the home is told its seat, and is paid the counter\'s price once it is',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ gold: 1000 });
+      const it = blade(x);
+      const before = x.held();
+      const early = await x.pack({ of: [{ uid: it.uid, sold: 1 }] });
+      const held = x.items().some((/** @type {any} */ p) => p.uid === it.uid);
+      await x.seat(SMITH);
+      const price = counterPrice(it, x, null, 'Sell');
+      const again = await x.pack({ of: [{ uid: it.uid, sold: 1 }] });
+      const g = await x.gain([{ k: 'sale', c: price }]);
+      await x.checkpoint({ items: x.items().filter((/** @type {any} */ p) => p.uid !== it.uid), goldPieces: before.gold + price });
+      const after = x.held();
+      const ok = early?.ok === false && held && again?.ok === true && after.gold === before.gold + price;
+      return honestRow(ok, `${after.gold - before.gold} of ${price} gold; asked early it answered ${early?.why ?? early?.ok}`, { gains: x.gains(), note: `answer ${JSON.stringify(g?.rs)}` });
     },
   },
   {

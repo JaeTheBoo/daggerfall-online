@@ -1,5 +1,6 @@
 {
   "shop-buy": "kept",
+  "shop-sell-seat-late": "kept",
   "shop-sell": "kept",
   "quest-done": "kept",
   "search-crate": "kept",
@@ -43,6 +44,7 @@
   "shelf-taken-twice": "refused",
   "shelf-from-afar": "refused",
   "sale-above-price": "refused",
+  "sale-with-no-counter": "refused",
   "sale-of-nothing": "refused",
   "skills-written": "refused",
   "uses-written": "refused",

@@ -117,7 +117,7 @@ import { leapBookHeld, clockLeapt, clockJourneyed, landingPixel, landed, anchorL
 import { portalOpened } from './portalRing.js';
 import { stockFrameOk, searchSource, stockLawOf } from '../../src/net/realm/stockBook.js';
 import { stockCoinClaims, stockCoinsPaid } from './homeStockCoin.js';
-import { counterHaggle, counterTermsHeard, salePricesAsked, salesTrimmed } from './homeCounter.js';
+import { counterHaggle, counterTermsHeard, salePricesAsked, saleHeldBack, salesTrimmed } from './homeCounter.js';
 import { nearAsked, nearMentor } from './pupilNear.js';
 import { journeyLed, journeyRode } from './journeyRide.js';
 import { openGsEvs, gsEvValid, gsEvMarkValid, GS_EV_SIG_HEADER, GS_EV_MAX_BYTES, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
@@ -1194,6 +1194,9 @@ export class Character {
       // the realism kit's bandages used up: gone for nowhere, and each a use of Medical (homeSkills.js)
       let bandaged = 0;
       const priced = await salePricesAsked(this, h, m.of ?? [], (o) => soldPiece(o, hands, lawfulItem), stockLawNow(this.env));
+      // a sold piece no counter priced is not sold: the frame is asked again once the character's seat is told
+      const heldBack = log ? null : saleHeldBack(h, m.of ?? [], priced, (o) => soldPiece(o, hands, lawfulItem), stockLawNow(this.env));
+      if (heldBack) return no(heldBack);
       for (const o of m.of ?? []) {
         if (o.g === undefined) {
           const offered = offerVerdict(book, hands, o);

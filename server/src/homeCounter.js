@@ -43,7 +43,7 @@ export const counterTermsHeard = (answer, law) =>
  * What the counter of the building the character stands in pays for each piece sold in pack frame offers `of`,
  * under the law's `sales`: the stock's prices, by the offer each stands for. `pieceOf` names an offer's sold piece
  * as the home holds it. Empty where the law does not hold or the character stands in no building; an offer the
- * stock did not price is not in it, and its piece gives its worth.
+ * stock did not price is not in it. Where the rules are held such a sale is held back (saleHeldBack).
  * @param {any} home @param {any} h @param {any[]} of @param {(o: any) => any} pieceOf @param {Set<string>} law
  * @returns {Promise<Map<any, number>>}
  */
@@ -60,6 +60,20 @@ export async function salePricesAsked(home, h, of, pieceOf, law) {
     for (const [n, [o]] of part.entries()) if (sp && Number.isSafeInteger(sp[n]) && sp[n] >= 0) prices.set(o, sp[n]);
   }
   return prices;
+}
+
+/**
+ * Why the sold offers of pack frame offers `of` are no sale yet under the law's `sales`, or null: `seat` where the
+ * character stands in no building, so no counter prices them, `busy` where the stock priced one of them not. The
+ * page asks its frame again, so a sale is never paid at a piece's whole worth for want of a counter.
+ * @param {any} h @param {any[]} of @param {Map<any, number>} priced @param {(o: any) => any} pieceOf @param {Set<string>} law
+ */
+export function saleHeldBack(h, of, priced, pieceOf, law) {
+  if (!law.has('sales')) return null;
+  const sold = of.filter((o) => o?.g === undefined && o?.sold === 1 && pieceOf(o));
+  if (!sold.length) return null;
+  if (!seatFor(h.owned?.rooms ?? [], 'building')) return 'seat';
+  return sold.every((o) => priced.has(o)) ? null : 'busy';
 }
 
 /**
