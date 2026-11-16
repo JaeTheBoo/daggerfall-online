@@ -1,9 +1,10 @@
 // @ts-check
 // What a quest script asks before it gives each reward, read off its tasks as the machine runs them (task.js,
 // actions.js), in facts the server holds: a kill of a foe kind (`k16`), the character back at its questor's seat
-// (`q`), a building other than the questor's (`b`), a dungeon (`d`), a quest piece it packed (`i:_sym_`). Each
-// reward's steps are terms joined by `or`, each term atoms joined by `and`. A step no server fact shows (a clock,
-// a spell, a `not`) asks nothing, so a reward is never held back on what the server cannot see.
+// (`q`), a building other than the questor's (`b`), a dungeon (`d`), a quest piece it packed (`i:_sym_`), and for an
+// ending's gear, pieces held as it ends (`h:`). Each reward's steps are terms joined by `or`, each term atoms joined
+// by `and`. A step no server fact shows (a clock, a spell, a `not`) asks nothing, so a reward is never held back on
+// what the server cannot see.
 
 import { STEPS_TERMS_MAX, STEPS_ATOMS_MAX } from '../../net/realm/questBook.js';
 
@@ -212,6 +213,10 @@ function stepsRead(lines, { foes, places, questor, far = {} }, ql = false) {
     if (l[0] === 'clicked') return personOf(sym(w.find((x) => SYM.test(x))));
     if (l[0] === 'toting') return and(sym(w[1]) ? pieceOf(w[1]) : TRUE, personOf(sym(w[3])));
     if (l[0] === 'pc' && l[1] === 'at') return placeOf(sym(w[2]));
+    // pieces held (`h:9.1604.2`: their group, template and count), asked of the home's copy of the pack and the
+    // wagon as an ending is told (server/src/homeQuestGear.js heldWays); a take's own steps ask it as nothing
+    const held = /^player possesses (\d{1,5}) items class (\d{1,3}) subclass (\d{1,5})$/.exec(l.join(' '));
+    if (held) return [[`h:${held[2]}.${held[3]}.${held[1]}`]];
     if (l[0] === 'when') {
       let out = TRUE;
       let first = true;

@@ -35,7 +35,8 @@ const askOk = (a) =>
 
 /**
  * The gear ending `a.o` of script `a.s` pays the character `entity`: each piece under its symbol's key, its kind,
- * its rung and whether it bears the ending's name, and the steps; null for an ending that pays no gear.
+ * its rung and whether it bears the ending's name, and the steps, none and `watch` where the server sees no step of
+ * its play; null for an ending that pays no gear.
  * @param {any} entity @param {any} a
  */
 export function questGearOf(entity, a) {
@@ -48,9 +49,10 @@ export function questGearOf(entity, a) {
   const stepsOf = (/** @type {any} */ x) => questEndingSteps(lines, read.facts, x, x.id === (sheet.success ?? 'done'));
   const own = stepsOf(claimed);
   if (!own) return null;
-  // an ending that shows the server no way of its own stands on the quest's own reward; never on nothing
+  // an ending that shows the server no way of its own stands on the quest's own reward; one that shows none there
+  // either is watched: its own gear, once a character (server/src/homeQuestGear.js), never a sibling's
   const steps = own.length ? own : questRewardWays(read.steps);
-  if (!steps.length) return null;
+  const watch = !steps.length;
   const ending = bestOf(sheet, claimed, steps, stepsOf);
   // the tier its page stamped as the quest began: its list's row, the level it was taken at, the sheet's own
   const meta = questMetaOf(a.s);
@@ -66,14 +68,15 @@ export function questGearOf(entity, a) {
   return {
     pieces: pieces.map((p, i) => ({ ...p, item: { ...p.item, questKey: questKeyOf(a.s, a.n, questGearSym(i)) } })),
     steps,
+    ...(watch ? { watch: 1 } : {}),
   };
 }
 
 /** Whether ending `x` pays gear. @param {any} x */
 const gearOf = (x) => !!x && !x.failure && payProfileOf(x).gear === true;
 /** Whether every way of `a` holds a way of `b`: a play of `a` is one of `b` too (a building of another town is a
- *  building). @param {string[][]} a @param {string[][]} b */
-const holds = (a, b) => a.every((t) => b.some((u) => u.every((x) => t.includes(x) || (x === 'b' && t.includes('r')))));
+ *  building). No way at all shows no play, so it holds none. @param {string[][]} a @param {string[][]} b */
+const holds = (a, b) => a.length > 0 && a.every((t) => b.some((u) => u.every((x) => t.includes(x) || (x === 'b' && t.includes('r')))));
 /**
  * The ending the gear of `claimed` is minted as: of the endings that pay gear and whose seen steps every play of
  * `steps` shows too (each way of `steps` holds a way of the sibling's), the one paying the best step, `claimed` on a
