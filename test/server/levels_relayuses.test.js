@@ -153,6 +153,55 @@ test('a siege: a defender\'s cast on the Rebel Captain earns Destruction, his bl
   }
 });
 
+test("a siege: an attacker's cast on a defender earns Destruction at the defender's level, a heal on that foe nothing", async () => {
+  const realNow = Date.now;
+  let clock = T - 5 * 60_000;
+  Date.now = () => clock;
+  try {
+    const r = fakeRoom(siegeRoomKey(SK, SW), { now: () => clock });
+    const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+    r.env.GATE_SIGNING_KEY = Buffer.from(await subtle.exportKey('pkcs8', kp.privateKey)).toString('base64');
+    const { CHARACTERS, asked } = homes();
+    r.env.CHARACTERS = CHARACTERS;
+    const at = (x, z = 0) => ({ x: x * M, y: 0, z: z * M, yaw: 0, pitch: 0 });
+    const say = (ws, o) => r.raw(ws, JSON.stringify({ t: 'siege', ...o }));
+    const order = async (s, sd) => mintSiegeOrder({ s, sk: SK, sw: SW, sd, st: 'crown', sn: 'siege', sb: SB, se: SB + 7200, sf: SF }, (await r.signer()).privateKey, { subtle, nowS: Math.floor(clock / 1000) });
+    const CA = 'r00000000000000000b02';
+    clock += 100;
+    const d = r.connect();
+    await r.hello(d, 'peer-0002', at(0), { lv: 10, look: LOOK, sp: await order('acct-peer-0002', 'defend'), rc: 1, ci: CI });
+    await say(d, { k: 'in' });
+    const a = r.connect();
+    await r.hello(a, 'peer-0003', at(2), { lv: 4, look: LOOK, sp: await order('acct-peer-0003', 'attack'), rc: 1, ci: CA });
+    await say(a, { k: 'in' });
+    const until = async (ms) => {
+      while (r.alarm.at != null && r.alarm.at <= ms) {
+        clock = Math.max(clock, r.alarm.at);
+        r.alarm.at = null;
+        await r.fire();
+      }
+      clock = Math.max(clock, ms);
+    };
+    await until(T + 1000);
+    const F = r.room._siege.fighters;
+    assert.deepEqual([F[d.att.sub]?.side, F[a.att.sub]?.side], ['defend', 'attack'], 'two sides stand');
+    F[d.att.sub].pose = at(0);
+    F[a.att.sub].pose = at(2);
+    const was = F[d.att.sub].hp;
+    // a heal on a foe is kept by the sides' rule, and earns nothing
+    await say(a, { k: 'cast', to: d.att.id, d: 40, h: 1 });
+    assert.equal(r.room._refCredits?.xdue?.get(CA), undefined, 'no heal on a foe');
+    await say(a, { k: 'cast', to: d.att.id, d: 40 });
+    assert.ok(F[d.att.sub].hp < was, 'the cast landed on the defender');
+    clearTimeout(r.room._refCredits.timer);
+    await flushCredits(r.room);
+    const x = asked.filter(([ci]) => ci === CA).flatMap(([, ask]) => ask.evs.flatMap((ev) => ev.x ?? []));
+    assert.deepEqual(x, [[SKILLS.Destruction, 10]], "one cast, at the defender's level");
+  } finally {
+    Date.now = realNow;
+  }
+});
+
 test('skills:server, a gate: a blow on the Warden\'s back earns Backstabbing beside the blade, one at his face none; a spell Destruction; a mate\'s heal its healer Restoration; the home folds them into the save; a blow from out of his reach earns nothing (mutants: the Warden\'s blows uncredited; the back read)', async (t) => {
   t.after(() => holdAllSkills(false));
   const H = await stood('skills:server');
