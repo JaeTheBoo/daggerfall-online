@@ -37,26 +37,27 @@ export const ROOM_MOST = 1_000_000_000_000;
 /**
  * The kinds of gain. `cap(level, claim)` is the most coin one claim is paid. `life` says how its key is spent: null
  * takes no key, 0 keeps the key for good, and a number keeps it that many held seconds. A `soft` kind's gold may be
- * the player's own coming back (a pile picked up, a stake returned, a sale paid in paper): the home tells no change
- * for it and gives the purse room to rise instead, which the next checkpoint settles. A `lone` kind is its own key,
- * whatever the page names: it pays once a character. The caps are first measures.
- * @type {Readonly<Record<string, { cap: (level: number, claim: any) => number, life: number | null, soft?: boolean, room?: boolean, lone?: boolean }>>}
+ * the player's own coming back (a pile picked up, a stake returned, a paper sale): no change is told, the purse is
+ * given room to rise, which the next checkpoint settles. A `lone` kind is its own key: it pays once a character. A
+ * `held` kind is paid only out of a server's record where the home holds the rules: the hour's ceiling skips it.
+ * @type {Readonly<Record<string, { cap: (level: number, claim: any) => number, life: number | null, soft?: boolean, room?: boolean, lone?: boolean, held?: boolean }>>}
  */
 export const CLAIM_KINDS = Object.freeze({
   // a source nobody named: nothing but the page's word stands behind it, so where the home holds the rules it pays
   // nothing, and where it only watches it is paid whole and flagged
   misc: { cap: () => 0, life: null },
   // a quest's gold: what its take still holds (questBook.js), which claimsWorked reads off the home's own book
-  quest: { cap: (_lv, claim) => (Number.isSafeInteger(claim?.left) && claim.left > 0 ? claim.left : 0), life: null },
-  bounty: { cap: (lv) => 2_000 + 1_000 * lv, life: 86_400 },
-  contract: { cap: (lv) => 5_000 + 2_000 * lv, life: null },
-  spoil: { cap: (lv) => 5_000 + 2_000 * lv, life: null },
+  quest: { cap: (_lv, claim) => (Number.isSafeInteger(claim?.left) && claim.left > 0 ? claim.left : 0), life: null, held: true },
+  // a bounty's, a contract's and a spoil's gold: what a receipt's roll holds (homeSpoils.js spoilsClaimed)
+  bounty: { cap: () => CLAIM_COIN_MOST, life: 86_400, held: true },
+  contract: { cap: () => CLAIM_COIN_MOST, life: null, held: true },
+  spoil: { cap: () => CLAIM_COIN_MOST, life: null, held: true },
   pick: { cap: (lv) => 100 + 50 * lv, life: null },
   // a reward a deed earned, a tribute's or an errand's haul: paid where the home rolled it (homeSpoils.js)
-  deed: { cap: (lv) => 5_000 + 2_000 * lv, life: null },
+  deed: { cap: () => CLAIM_COIN_MOST, life: null, held: true },
   take: { cap: (lv) => 2_000 + 1_000 * lv, life: null, soft: true },
   // a sale to a counter: paid only out of the room its sold pieces gave (saleRoomed), and it waits for them
-  sale: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true, room: true },
+  sale: { cap: () => CLAIM_COIN_MOST, life: null, soft: true, room: true, held: true },
   // a ship's or a cargo's sale, whose goods no home holds yet
   trade: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },
   // the sea's sales no home prices yet where the server holds the fleet: a prize, a ship it never sold, crew, plunder
@@ -252,7 +253,9 @@ export function claimVerdict(book, claim, { level, seconds, log = false, waited 
   const ceiling = hourCeiling(level) * 1000;
   const [spent0, at0] = b.g ?? [0, seconds];
   const spent = Math.max(0, spent0 - Math.floor((Math.max(0, seconds - at0) * ceiling) / 3600));
-  most('hour', Math.max(0, Math.floor((ceiling - spent) / 1000)));
+  // the ceiling bounds only the kinds a server record does not pay
+  const hourly = !rule?.held;
+  if (hourly) most('hour', Math.max(0, Math.floor((ceiling - spent) / 1000)));
   // a sale with no room yet says `wait`; with `log`, one that waited before is paid whole and says `room`
   let ruled = c;
   if (rule?.room && c > 0) {
@@ -269,7 +272,8 @@ export function claimVerdict(book, claim, { level, seconds, log = false, waited 
     if (rule.life === 0) b.fv = [...b.fv, h];
     else b.pk = [...b.pk, /** @type {[string, number]} */ ([h, seconds + /** @type {number} */ (rule.life)])];
   }
-  b.g = spent + c > 0 ? [spent + c * 1000, seconds] : null;
+  const counted = hourly ? spent + c * 1000 : spent;
+  b.g = counted > 0 ? [counted, seconds] : null;
   const paid = log ? claim.c : c;
   // what only the watching paid is gold past the home's count
   if (paid > ruled) b.ov = (b.ov ?? 0) + paid - ruled;
