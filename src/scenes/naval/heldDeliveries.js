@@ -6,6 +6,7 @@
 // row ends it on the page with no coin of the page's. A wreck, a term run out or a contract given up drops it.
 import { seaHeld, jobTakeHeld, jobDoneHeld, jobDropHeld, jobState } from '../seaHeld.js';
 import { takeContract } from '../../systems/naval/harbourBoard.js';
+import { createHeldTasks } from './heldTasks.js';
 
 /** The longest a refused hand-over waits before the next berth asks it again (ms); the first wait is HAND_WAIT_MS. */
 const HAND_WAIT_MS = 2_000;
@@ -18,6 +19,8 @@ const HAND_WAIT_MOST_MS = 60_000;
  */
 export function createHeldDeliveries(deps) {
   const L = deps.ledger;
+  /** The board's other contracts the record holds: their own acts. */
+  const tasks = createHeldTasks(deps);
   /** Hand-overs on their way, and each refused one's next ask (ms) and wait. @type {Map<string, { at: number, wait: number }>} */
   const waits = new Map();
   const asking = new Set();
@@ -27,8 +30,9 @@ export function createHeldDeliveries(deps) {
   /** Contract `c` ended on the page as its berth at its port ends it: the record paid it. @param {any} c */
   const ended = (c) => deps.ended?.(L.contractEvent({ type: 'berth', port: c.to?.key, boat: c.boat }));
 
-  /** Offer `o` taken into `boat`'s hold by the act: `{ ok, text }`. @param {any} o @param {any} boat */
+  /** Offer `o` taken by the act, a delivery into `boat`'s hold: `{ ok, text }`. @param {any} o @param {any} boat */
   async function take(o, boat) {
+    if (o.kind !== 'delivery') return tasks.take(o);
     const r = await jobTakeHeld(o.id, o.to.key, o.pay);
     if (!r.ok) return { ok: false, text: r.text || 'The harbormaster will not give it to you.' };
     const c = takeContract(o, { now: Math.floor(Number(deps.now?.()) || 0), boat: `held:${o.id}` });
@@ -58,6 +62,7 @@ export function createHeldDeliveries(deps) {
    * wreck of its boat drops it. @param {any} ev
    */
   function event(ev) {
+    tasks.event(ev);
     for (const c of L.contracts()) {
       if (!heldOne(c) || c.held !== ev?.boat) continue;
       if (ev.type === 'wrecked') {
@@ -72,11 +77,13 @@ export function createHeldDeliveries(deps) {
 
   /** The clock's step: each delivery the record has paid since (a kept one, at the seat by its port) ended here. */
   function tick() {
+    tasks.tick();
     for (const c of L.contracts()) if (heldOne(c) && jobState(c.id) === 2 && !asking.has(c.id)) ended(c);
   }
 
   /** Contract `c` off the ledger unpaid (given up, out of its term): the record lets it go. @param {any} c */
   function dropped(c) {
+    tasks.dropped(c);
     if (heldOne(c)) void jobDropHeld(c.id);
   }
 

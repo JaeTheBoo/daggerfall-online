@@ -384,6 +384,10 @@ export const ACT_KINDS = Object.freeze({
   seaTake: money(['seaFights'], (a) => seedOk(a?.r) && whole(a.s, 0, 0xffffffff), ACT_FRAME_MAX),
   seaCask: money(['seaFights'], (a) => seedOk(a?.r) && whole(a.s, 0, 0xffffffff) && whole(a.n, 0, 3), ACT_FRAME_MAX),
   seaClaim: money(['seaFights', 'yardShips'], (a) => whole(a?.s, 0, 0xffffffff) && shipNumber(a.u)),
+  taskTake: money(['seaFights'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o) && whole(a.k, 0, 3) && whole(a.p, 0, 1_000_000) && whole(a.d, 1, 5) && whole(a.x, -100_000, 100_000) && whole(a.y, -100_000, 100_000) && whole(a.c, -1, 63)),
+  taskStudy: money(['seaFights'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o) && whole(a.s, 0, 0xffffffff)),
+  taskHaul: money(['seaFights'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o)),
+  taskDrop: money(['seaFights'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o)),
   // a guild's walk-in join where the server holds the guilds (systems/guildActs.js): `f` the guild's faction
   guildJoin: Object.freeze({ keys: Object.freeze(['guildMemberships', 'factionRep']), ok: (/** @type {any} */ a) => whole(a?.f, 0, 100_000) }),
   // its rank review at the hall: `c` the page's ceiling, `w` a promotion unwaited, `o` what the Roll owes the guild
@@ -468,6 +472,10 @@ export const SEAT_OF = Object.freeze({
   seaTake: 'any',
   seaCask: 'any',
   seaClaim: 'any',
+  taskTake: 'any',
+  taskStudy: 'any',
+  taskHaul: 'any',
+  taskDrop: 'any',
   guildJoin: 'building',
   guildReview: 'building',
   arrest: 'town',

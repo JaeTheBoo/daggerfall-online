@@ -176,13 +176,17 @@ export function siteFor(port, r, seaAt, band = SITE_PX) {
  */
 export const deliveryPort = (p, seaAt) => !!p && seaBears(p.px, p.py, seaAt);
 
-/** A bounty's quarry: the strongest pirate within two levels of the captain's (never the flagship before level 12). */
-export function bountyClass(level, r) {
+/** The classes a bounty's quarry is drawn from: the two strongest pirates within two levels of the captain's (never
+ *  the flagship before level 12), else the sloop. */
+export function bountyPool(level) {
   const pool = SHIP_CLASSES.filter(
     (c) => c.faction === 'pirate' && c.minLevel <= Math.max(1, level | 0) + 2 && (!c.flagship || level >= 12),
   );
-  if (!pool.length) return classById('pirateSloop');
-  const top = pool.slice(-2);
+  return pool.length ? pool.slice(-2) : [classById('pirateSloop')];
+}
+/** A bounty's quarry, drawn from bountyPool. */
+export function bountyClass(level, r) {
+  const top = bountyPool(level);
   return top[Math.floor(r() * top.length) % top.length];
 }
 
@@ -375,6 +379,8 @@ export function takeContract(offer, { now, boat = null }) {
  */
 export function advance(c, ev) {
   if (!c || !ev) return null;
+  // a contract the server holds is done when its record pays it (scenes/naval/heldTasks.js)
+  if (ev.type === 'settled') return ev.id === c.id ? 'done' : null;
   const count = () => {
     c.done = (c.done | 0) + 1;
     return c.done >= (c.need | 0) ? 'done' : null;

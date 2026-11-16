@@ -25,6 +25,7 @@ import { SHOT_ORDER, shotGun, shotFireChance, shotRigFire } from './shotKinds.js
 import { CAPTAIN_STARS, CAPTAIN_LEVEL_MAX, RELOAD_LEAST, captainShot, starPoints, statScale } from './captainTree.js';
 import { holdKeys, flotsamKeys, holdTier, strongboxesOf, prizeDeedValue } from './navalPlunder.js';
 import { LEGENDS, HAUNT_PX, legendOfClass, hauntOf, legendSails } from './etherShips.js';
+import { seaTaskEnded } from './seaTasks.js';
 import { holdLots } from './holdLots.js';
 import { DEEP_LEVEL, DEEP_TIER } from './navalDirector.js';
 import { inEther, etherBandAt, BANDS } from '../../world/ethericSea.js';
@@ -65,7 +66,7 @@ export const HARM_LEAST = statScale({ harm: STAR_BOUNDS.harm?.[0] ?? 0 }, 'harm'
 
 /** A fight's row: her seed, her class's place in SHIP_CLASSES, her hull, canvas and men, her state, the map pixel she
  *  was met at, her casks hauled (a bit each), her waters (0 the coast's, 1 the deep's, 2 on a band of the Eltheric
- *  Ocean) and the fires set in her. @typedef {[number, number, number, number, number, number, number, number, number, number, number]} FightRow */
+ *  Ocean), the fires set in her and her meeting's number. @typedef {[number, number, number, number, number, number, number, number, number, number, number, number]} FightRow */
 /** A battery's clock: its side, when it is loaded (ms), its volley and the balls of it struck. @typedef {[number, number, number, number]} GunRow */
 /** A legend's end: her place in LEGENDS and the judge's day it came. @typedef {[number, number]} LegendRow */
 
@@ -87,7 +88,8 @@ export function seaFightsOf(entity) {
 }
 /** The record's fights written back, its legends' ends kept where any are. @param {any} entity @param {{ f: FightRow[], g: GunRow[], l: LegendRow[] }} v */
 const kept = (entity, { f, g, l }) => {
-  entity.seaFights = l.length ? { f, g, l } : { f, g };
+  const { l: _was, ...rest } = entity.seaFights ?? {};
+  entity.seaFights = { ...rest, f, g, ...(l.length ? { l } : {}) };
 };
 /** The judge's day, as the world's turns. */
 const today = () => Math.floor(sharedClassicMinutes(Date.now()) / 1440);
@@ -144,7 +146,9 @@ function seaMeet(entity, a) {
   const { f, g, l } = seaFightsOf(entity);
   if (f.some((r) => r[0] === a.s >>> 0)) return DONE;
   if (cls.legend && !legendRisen(cls, l)) return noFight();
-  kept(entity, { f: fightsWith(f, [a.s >>> 0, a.c, cls.hullHp, cls.sailHp, cls.crew, FIGHT_STATE.afloat, a.x, a.y, 0, a.w, 0]), g, l });
+  const n = (Math.max(0, Math.floor(Number(entity.seaFights?.n) || 0)) + 1) >>> 0;
+  kept(entity, { f: fightsWith(f, [a.s >>> 0, a.c, cls.hullHp, cls.sailHp, cls.crew, FIGHT_STATE.afloat, a.x, a.y, 0, a.w, 0, n]), g, l });
+  entity.seaFights.n = n;
   return DONE;
 }
 
@@ -218,6 +222,7 @@ function seaShot(entity, a) {
   else if (row[5] === FIGHT_STATE.afloat && (row[2] <= cls.hullHp * STRUCK_AT || (cls.crew > 0 && row[4] <= 0))) row[5] = FIGHT_STATE.struck;
   if (row[5] === FIGHT_STATE.sunk) legendEnded(entity, cls, l, roll);
   kept(entity, { f, g, l });
+  if (row[5] === FIGHT_STATE.sunk) seaTaskEnded(entity, row);
   return DONE;
 }
 
@@ -264,6 +269,7 @@ function seaTake(entity, a) {
   const cls = SHIP_CLASSES[row[1]];
   legendEnded(entity, cls, l, seededRolls(`craft:seaTake:legend:${a.r}`));
   kept(entity, { f, g, l });
+  seaTaskEnded(entity, row);
   const keys = holdKeys(cls, row[0]);
   const boxes = strongboxesOf(cls);
   lotsPaid(entity, row, keys.map((key, i) => [key, holdTier(cls, i >= keys.length - boxes) + watersTier(row, false)]), `craft:seaTake:${a.r}`);

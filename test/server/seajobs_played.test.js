@@ -3,8 +3,8 @@
 // handed over before the seat is there is kept, and the home pays it the moment the character sits down by that port
 // (server/src/homeSeaJobs.js). The honest captain takes a cargo through the harbour office and is paid at its port with
 // no coin of the page's; the cheats take an offer that is no delivery, at a forged pay, to a port too near, off a
-// board long past, from far away or twice, and hand over a cargo never taken, twice, or from afar. Played through the
-// real home, vault, account service and judge.
+// board long past, from far away or twice, and hand over a cargo never taken, twice, past its term, or from afar.
+// Played through the real home, vault, account service and judge.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,9 +19,9 @@ import { holdAllSkills, YARD_JOBS_MOST } from '../../src/net/realm/saveOwners.js
 import { setActHome } from '../../src/systems/realmActs.js';
 import { createHarbourOffice } from '../../src/scenes/harbourOffice.js';
 import { createCaptainLedger } from '../../src/systems/naval/captainLedger.js';
-import { boardStream, payOf, HARBOUR_CONTRACT_KINDS } from '../../src/systems/naval/harbourBoard.js';
+import { boardStream, payOf, HARBOUR_CONTRACT_KINDS, DELIVERY_DAYS_BASE, DELIVERY_PX_DAY } from '../../src/systems/naval/harbourBoard.js';
 import { SEA_RULES, yardJobsOf, deliveryOffer } from '../../src/systems/naval/seaActs.js';
-import { sharedClassicMinutes } from '../../src/net/wire.js';
+import { sharedClassicMinutes, ONLINE_MINUTES_PER_MS } from '../../src/net/wire.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -113,6 +113,37 @@ test("a delivery's rules: an offer the board posts as a delivery is taken once a
   assert.equal(e.goldPieces, gold + pay);
   assert.equal(SEA_RULES.jobDone(e, { o: offerId() }).ok, false, 'paid twice');
   assert.equal(SEA_RULES.jobDrop(e, { o: offerId() }).ok, false, 'a paid one is no open one');
+});
+
+test("a delivery's term kept by the server: asked within the board's term it is paid; first asked after the last day it could be in term it is refused and pays nothing; one kept within it is paid when the seat is by its port (mutants: the term unread; the kept row held to the term)", { skip }, (t) => {
+  const realNow = Date.now;
+  t.after(() => {
+    Date.now = realNow;
+  });
+  const day0 = today();
+  /** The judge's clock set to the start of realm day `d`. @param {number} d */
+  const dayAt = (d) => {
+    const t0 = realNow();
+    const ms = (d * 1440 + 10 - sharedClassicMinutes(t0)) / ONLINE_MINUTES_PER_MS;
+    Date.now = () => t0 + ms;
+    assert.equal(today(), d);
+  };
+  const id = offerId();
+  const [e, f, g] = [sheetOf(), sheetOf(), sheetOf()];
+  const pay = payAt(e.level ?? 1);
+  for (const x of [e, f, g]) assert.equal(SEA_RULES.jobTake(x, { o: id, t: TO.key, p: pay }).ok, true);
+  g.yardJobs[0][3] = 1;
+  const term = DELIVERY_DAYS_BASE + Math.ceil(PX / DELIVERY_PX_DAY);
+  dayAt(day0 + term);
+  const gold = e.goldPieces;
+  assert.equal(SEA_RULES.jobDone(e, { o: id }).ok, true, 'on the last day of its term');
+  assert.equal(e.goldPieces, gold + pay);
+  dayAt(day0 + 2 + term);
+  assert.equal(SEA_RULES.jobDone(f, { o: id }).ok, false, 'past any term it could have');
+  assert.equal(f.goldPieces, gold);
+  assert.equal(SEA_RULES.jobDrop(f, { o: id }).ok, true, 'and given up');
+  assert.equal(SEA_RULES.jobDone(g, { o: id }).ok, true, 'kept within its term');
+  assert.equal(g.goldPieces, gold + pay);
 });
 
 test('a record full of paid deliveries: while their boards can still be taken from, none leaves and no more is taken, so none is paid twice; once their day is past they go', () => {

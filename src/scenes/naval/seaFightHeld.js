@@ -7,7 +7,7 @@
 // roll as it is hauled. A legend's purse and piece are the home's when its count ends her.
 import { doAct, actEntity } from '../../systems/realmActs.js';
 import { yardHeld, yardShown } from '../yardHeld.js';
-import { seaCraft } from '../seaHeld.js';
+import { seaCraft, seaInTurn } from '../seaHeld.js';
 import { captainsDue } from '../../systems/sigil/sigilSetPowers.js';
 import { statScale } from '../../systems/naval/captainTree.js';
 import { SHIP_CLASSES } from '../../systems/naval/navalShips.js';
@@ -75,7 +75,7 @@ export function createSeaFightsOf(deps) {
     const c = SHIP_CLASSES.indexOf(s.cls);
     const w = entry.ether ? 2 + BANDS.findIndex((b) => b.id === entry.ether) : entry.deep ? 1 : 0;
     s.damage.held = true;
-    entry.fightMeet = at && c >= 0 ? doAct(actEntity(), 'seaMeet', { s: s.seed >>> 0, c, x: at.x, y: at.y, w }, { half: () => null }) : Promise.resolve({ ok: false, text: '' });
+    entry.fightMeet = at && c >= 0 ? seaInTurn(() => doAct(actEntity(), 'seaMeet', { s: s.seed >>> 0, c, x: at.x, y: at.y, w }, { half: () => null })) : Promise.resolve({ ok: false, text: '' });
     return entry.fightMeet;
   }
   /** The judge's count laid on ship `entry`: what it took past what she shows. @param {any} entry */
@@ -163,7 +163,7 @@ export function createSeaFightsOf(deps) {
     claimed(entry, deed) {
       if (yardHeld() && Number.isSafeInteger(deed?.UID))
         void meet(entry)
-          .then(() => doAct(actEntity(), 'seaClaim', { s: entry.ship.seed >>> 0, u: deed.UID }, { half: () => null }))
+          .then(() => seaInTurn(() => doAct(actEntity(), 'seaClaim', { s: entry.ship.seed >>> 0, u: deed.UID }, { half: () => null })))
           .then((r) => (r.ok ? yardShown() : deps.say(r.text)));
       return 'claim';
     },
