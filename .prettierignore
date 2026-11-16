@@ -2405,6 +2405,9 @@
 !/src/world/blockHash.js
 !/src/world/buildingNames.js
 !/src/world/buildingSummaries.js
+!/src/world/buildings/
+/src/world/buildings/*
+!/src/world/buildings/buildingForge.js
 !/src/world/cageModel.js
 !/src/world/campShared.js
 !/src/world/capitalAlinor.js
@@ -2790,6 +2793,7 @@
 !/tools/bootFreezeProbe.mjs
 !/tools/bootProbe.mjs
 !/tools/brokerProbe.mjs
+!/tools/buildingPlans.mjs
 !/tools/capitalTreePreview.mjs
 !/tools/cardFitProbe.mjs
 !/tools/cardPanelsProbe.mjs

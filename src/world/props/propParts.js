@@ -133,26 +133,28 @@ export function towardDoor(add, fit, doors) {
   };
 }
 
-/** A door's frame of reference: its four corners round its edge, its centre, its normal, the way across it as one
- *  faces it (`across`, left to right) and up it (`up`), its width and its height. */
+/** A door's frame of reference: the square its three measured corners span in its own plane (a door is measured as one
+ *  triangle of its face, or two), that square's corners round its edge, its centre, its normal, the way across it as
+ *  one faces it (`across`, left to right) and up it (`up`), its width and its height. */
 export function doorAxes(door) {
-  const fourth = [0, 1, 2].map((axis) => door.a[axis] + door.c[axis] - door.b[axis]);
-  const corners = [door.a, door.b, door.c, fourth];
-  const centre = [0, 1, 2].map((axis) => (door.a[axis] + door.c[axis]) / 2);
   const n = unit(door.n);
   const across = Math.abs(n[1]) < 0.99 ? unit(crossOf([0, 1, 0], n)) : unit(minus(door.b, door.a));
   const up = crossOf(n, across);
-  const along = (axis) => corners.map((point) => point[0] * axis[0] + point[1] * axis[1] + point[2] * axis[2]);
-  const wide = along(across),
-    tall = along(up);
+  const dot = (point, axis) => point[0] * axis[0] + point[1] * axis[1] + point[2] * axis[2];
+  const points = [door.a, door.b, door.c];
+  const wide = points.map((point) => dot(point, across)),
+    tall = points.map((point) => dot(point, up));
+  const [left, right, low, high] = [Math.min(...wide), Math.max(...wide), Math.min(...tall), Math.max(...tall)];
+  const plane = points.reduce((sum, point) => sum + dot(point, n), 0) / 3;
+  const at = (side, rise) => [0, 1, 2].map((axis) => across[axis] * side + up[axis] * rise + n[axis] * plane);
   return {
-    corners,
-    centre,
+    corners: [at(left, high), at(right, high), at(right, low), at(left, low)],
+    centre: at((left + right) / 2, (low + high) / 2),
     n,
     across,
     up,
-    width: Math.max(...wide) - Math.min(...wide),
-    height: Math.max(...tall) - Math.min(...tall),
+    width: right - left,
+    height: high - low,
   };
 }
 

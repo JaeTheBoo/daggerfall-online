@@ -3,7 +3,7 @@
 ## Leaving ARENA2: the plan
 
 **Project:** DFO Online
-**Status:** Phase 1 (the dungeons) stands in the world; phase 2's props stand, its buildings and rooms' kit next.
+**Status:** Phase 1 (the dungeons) stands in the world; phase 2's props and town buildings stand, the rooms' kit next.
 **Measured on:** the freeware ARENA2 (`tools/fetch-data.sh`), with the game's own readers.
 **Label:** OWN1.
 
@@ -22,9 +22,10 @@ in another file. The Port Doctrine's non-negotiables keep it out of the repo ("a
 and it would ship Bethesda's art. The chest is the precedent (`bible/03-World/Chests.md`): the owner's own model
 stands where ARCH3D's chest stood, fitted to the box the classic chest filled, and keeps its record.
 
-What a replacement may know of Daggerfall: ids, counts, boxes, factions, positions and rules - the numbers a layout,
-a quest or a save addresses things by. Those are facts the game's logic runs on, as DFU's own tables are. What it may
-not carry: geometry, pictures, sound or prose taken from ARENA2.
+What a replacement may know of Daggerfall: ids, counts, boxes, plans, factions, positions and rules - the numbers a
+layout, a quest or a save addresses things by. A building's plan is where it stands on a 0.4 m grid and how high each
+wing rises. Those are facts the game's logic runs on, as DFU's own tables are. What it may not carry: geometry,
+pictures, sound or prose taken from ARENA2.
 
 # 2. What ARENA2 supplies
 
@@ -74,10 +75,11 @@ census of its part (section 5) is zero.
 1. **Dungeons.** Done in the world: the Forge lays every dungeon Daggerfall's blocks laid, its cast carried (the
    palaces' courts and guards, the capitals' castles, the undercroft) and its riddles asked again at a vault. Left:
    the RDB blocks the classic path (`forge: false`), the curated blocks and the readers' corpus gates still read.
-2. **Props by role.** Done for the props: the Prop Forge (`bible/03-World/Props.md`) stands 65 families over 434
-   pieces, the doors kept, 40.6% of interior placements and 53.0% of town placements. Where a family stands, the
-   classic model is no longer read. Left: the buildings' shells (the 0xxx models with their doors), the rooms' kit of
-   floors, walls, ceilings and posts, and the big interior pieces with rooms of their own (20020 to 20029).
+2. **Props and buildings by role.** The Prop Forge (`bible/03-World/Props.md`) stands 65 families over 434 pieces,
+   the doors kept: 40.6% of interior placements and 53.0% of town placements. The Building Forge
+   (`bible/03-World/Buildings.md`) stands all 387 town buildings on their measured plans, the doors kept: the other
+   47.0% of town placements. Where either stands, the classic model is no longer read. Left: the rooms' kit of floors,
+   walls, ceilings and posts, and the big interior pieces with rooms of their own (20020 to 20029).
 3. **Rooms and towns.** Building interiors and town blocks from the Forge: rooms on the block's footprint, the doors
    where the quests and the map put them, the buildings' shells and their walls. Then no RMB block is read.
 4. **Pictures.** Materials by role, made in code (stone, wood, plaster, earth, metal), and the licensed packs the owner

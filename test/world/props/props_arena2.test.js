@@ -12,6 +12,7 @@ test('the Prop Forge on ARENA2: the table measured again is the table; past its 
   const { measurePropTable } = await import('../../../tools/propBoxes.mjs');
   const { PROP_TABLE } = await import('../../../src/world/props/propTable.js');
   const { PROP_ROLES, propModel } = await import('../../../src/world/props/propForge.js');
+  const { doorAxes } = await import('../../../src/world/props/propParts.js');
   const { Arch3dFile } = await import('../../../src/formats/arch3dFile.js');
   const { dfMeshToModel } = await import('../../../src/world/meshReader.js');
   assert.deepEqual(measurePropTable(ARENA2), JSON.parse(JSON.stringify(PROP_TABLE)), 'tools/propBoxes.mjs: the table, measured again');
@@ -28,7 +29,7 @@ test('the Prop Forge on ARENA2: the table measured again is the table; past its 
     // The box's corners and the doors' are the measure itself, which a piece may know; past them nothing is shared.
     const known = new Set([
       ...[0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((k) => key([i ? max[0] : min[0], j ? max[1] : min[1], k ? max[2] : min[2]])))),
-      ...doors.flatMap((door) => [door.a, door.b, door.c, door.a.map((v, i) => v + door.c[i] - door.b[i])].map(key)),
+      ...doors.flatMap((door) => [door.a, door.b, door.c, ...doorAxes(door).corners].map(key)),
     ]);
     const classic = points(dfMeshToModel(arch.getMesh(arch.getRecordIndex(id)), () => ({ width: 1, height: 1 })));
     const own = [...points(propModel(id))].filter((p) => !known.has(p));

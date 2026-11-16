@@ -42,6 +42,7 @@ seas and the systems that run across it. Each page says how its system works now
 - `Raiding-Parties.md` - town raids.
 - `Chests.md` - the chest model.
 - `Props.md` - the Prop Forge: DFO Online's own props over Daggerfall's, doors kept.
+- `Buildings.md` - the Building Forge: DFO Online's own town buildings on Daggerfall's plans, doors kept.
 
 ## Dungeons
 

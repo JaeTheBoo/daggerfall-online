@@ -10,6 +10,8 @@ export const DOOR_FRAME_M = 0.12;
 /** How far past a door's edges its passage is cut (m), and how far before it the cut may run. */
 const DOOR_CLEAR_M = 0.06;
 const DOOR_REACH_M = 4;
+const DOOR_FLOOR_M = 0.5;
+const DOOR_ACROSS_M = 2;
 const DOOR_PROUD_M = 0.04,
   DOOR_DEPTH_M = 0.5;
 /** How far a door's picture stands off its face (m), clear of a wall in the same plane. */
@@ -47,7 +49,8 @@ export function passageOf(door) {
   planes.push({ n: across.map((value) => -value), d: -(Math.min(...span(across)) - DOOR_CLEAR_M) });
   planes.push({ n: up, d: Math.max(...span(up)) + DOOR_CLEAR_M });
   planes.push({ n: up.map((value) => -value), d: -(Math.min(...span(up)) + 0.005) });
-  return { planes, n, face };
+  const sill = Math.min(...corners.map((point) => point[1]));
+  return { planes, n, face, sill };
 }
 
 /** A vertex between two, `share` of the way: its point, normal and picture place. */
@@ -77,8 +80,14 @@ function split(poly, plane) {
 }
 
 /** A polygon less a passage: the pieces of it outside, and the part cut away (null if none). A polygon wholly outside
- *  one of the passage's planes is kept whole. */
+ *  one of the passage's planes is kept whole, and so is one DOOR_ACROSS_M or more out that looks back at the door - a
+ *  wall across the way, what the door opens onto (the far side of a passage with a door at each end) - or a floor up
+ *  to DOOR_FLOOR_M over its sill, the ground or the roof it opens onto. */
 export function carve(poly, passage) {
+  const ahead = Math.min(...poly.map((vertex) => dot(vertex.p, passage.n) - passage.face));
+  if (dot(poly[0].n, passage.n) < -0.5 && ahead >= DOOR_ACROSS_M) return { kept: [poly], cut: null };
+  if (poly[0].n[1] > 0.9 && Math.max(...poly.map((vertex) => vertex.p[1])) <= passage.sill + DOOR_FLOOR_M)
+    return { kept: [poly], cut: null };
   if (passage.planes.some((plane) => poly.every((vertex) => dot(plane.n, vertex.p) >= plane.d)))
     return { kept: [poly], cut: null };
   const kept = [];
@@ -170,10 +179,10 @@ function dressDoor(parts, door, fit, face, side, cut) {
 
 /**
  * The model with its doors: its faces cut clear of each door's passage, each door's picture and frame laid, and the
- * doors as measured. A model with no doors is itself.
- * @param {any} model @param {any} measure @param {any} fit
+ * doors as measured, the frames in `frameLook`. A model with no doors is itself.
+ * @param {any} model @param {any} measure @param {any} fit @param {number[]} [frameLook]
  */
-export function withDoors(model, measure, fit) {
+export function withDoors(model, measure, fit, frameLook = measure.looks[0]) {
   const doors = measure.doors ?? [];
   if (!doors.length) return model;
   const passages = doors.map(passageOf),
@@ -188,16 +197,17 @@ export function withDoors(model, measure, fit) {
     uvs = [],
     indices = [],
     subMeshes = [];
+  // A polygon laid as a fan, each sliver a cut left at an edge left out.
   const lay = (poly) => {
     const base = positions.length / 3;
-    const [first, second, third] = poly;
-    if (poly.length === 3 && Math.hypot(...crossOf(minus(second.p, first.p), minus(third.p, first.p))) < 1e-9) return;
     for (const vertex of poly) {
       positions.push(...vertex.p);
       normals.push(...vertex.n);
       uvs.push(...vertex.uv);
     }
-    for (let k = 1; k < poly.length - 1; k++) indices.push(base, base + k, base + k + 1);
+    for (let k = 1; k < poly.length - 1; k++)
+      if (Math.hypot(...crossOf(minus(poly[k].p, poly[0].p), minus(poly[k + 1].p, poly[0].p))) > 1e-6)
+        indices.push(base, base + k, base + k + 1);
   };
   for (const subMesh of model.subMeshes) {
     const start = indices.length;
@@ -216,9 +226,15 @@ export function withDoors(model, measure, fit) {
       subMeshes.push({ ...subMesh, startIndex: start, primitiveCount: (indices.length - start) / 3 });
   }
   const dressing = propParts();
-  doors.forEach((door, index) =>
-    dressDoor(dressing, door, fit, measure.doorLook ?? measure.looks[0], measure.looks[0], cuts[index]),
-  );
+  // A door measured as two triangles of one face is one door: dressed once.
+  const seen = new Set();
+  doors.forEach((door, index) => {
+    const { centre, width, height } = doorAxes(door);
+    const key = [...centre, width, height].map((value) => Math.round(value * 100)).join();
+    if (seen.has(key)) return;
+    seen.add(key);
+    dressDoor(dressing, door, fit, measure.doorLook ?? measure.looks[0], frameLook, cuts[index]);
+  });
   const extra = dressing.model(),
     base = positions.length / 3;
   return {

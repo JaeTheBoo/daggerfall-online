@@ -92,10 +92,10 @@ test('a piece with a door keeps its way in clear: nothing of it stands before th
   for (const id of doorIds) {
     const m = propModel(id);
     for (const door of PROP_TABLE[id].doors) {
-      const d = door.a.map((v, i) => v + door.c[i] - door.b[i]);
+      const [corner, right, , down] = doorAxes(door).corners;
       for (const s of [0.25, 0.5, 0.75])
         for (const t of [0.25, 0.5, 0.75]) {
-          const at = door.a.map((v, i) => v + (door.b[i] - v) * s + (d[i] - v) * t + door.n[i] * 0.01);
+          const at = corner.map((v, i) => v + (right[i] - v) * s + (down[i] - v) * t + door.n[i] * 0.01);
           const blocked = hit(m, at, door.n, 2);
           assert.equal(blocked, null, `${id}: before its door at ${s},${t}, a face ${blocked?.toFixed(2)} m out`);
         }
