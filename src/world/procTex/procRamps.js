@@ -1,8 +1,8 @@
 // @ts-check
 // The colour ramps the procedural textures are painted in, darkest stop first. Each is one material's run of light, as
 // a Daggerfall palette row runs one hue from shadow to highlight, so light and grain move a texel along its ramp and the
-// palette snap (dfLook.js) lands it on the palette's own row of that hue. These are the port's own colours, chosen by
-// eye for each material; none is read from the game's files.
+// render lands it on the palette's own row of that hue. These are the port's own colours, chosen by eye for each
+// material; none is read from the game's files.
 
 /** @typedef {number[][]} Ramp */
 
@@ -120,10 +120,9 @@ export const RAMPS = {
 };
 
 /**
- * The palette's own runs each material is painted from, when the player's palette is loaded: a list of
- * [run, lightest, darkest], a run being one of the palette's sixteen 16-shade rows (0 its lightest shade, 15 its
- * darkest) and the window the shades a material keeps to. These are index ranges, the palette's layout and not its
- * colours: the colours are read from the player's ART_PAL.COL. A material with no entry is snapped stop by stop.
+ * The palette's own runs each material is painted from: a list of [run, lightest, darkest], a run being one of the
+ * palette's sixteen 16-shade rows (0 its lightest shade, 15 its darkest) and the window the shades a material keeps
+ * to; the colours are procPalette.js's. A material with no entry is snapped stop by stop.
  */
 export const RUN = { yel: 0, tgr: 1, pch: 2, mau: 3, snd: 4, lav: 5, blu: 6, gry: 7, tea: 8, ylw: 9, sag: 10, rbr: 11, grs: 12, org: 13, fir: 14, red: 15 };
 const { yel, tgr, pch, mau, snd, lav, blu, gry, tea, ylw, sag, rbr, grs, org, fir, red } = RUN;
@@ -329,7 +328,7 @@ function runsOf(name) {
 }
 
 /**
- * Each material's shades in the player's palette, darkest first: the indices its runs cover (never index 0, a
+ * Each material's shades in the palette, darkest first: the indices its runs cover (never index 0, a
  * record's clear texel), ordered by light. A run given a fourth number is an accent: kept apart, and a texel takes
  * its shade nearest in light at that share (a few teal glints in water, grey stones among lavender ones). `rgb` is
  * the palette's 256 colours, flat. A material with no runs takes the nearest shade to each stop of its ramp; one

@@ -1,6 +1,6 @@
-// The procedural textures' engine and their terrain: deterministic, seamless where they tile, drawn only in the
-// palette's own colours when a palette is loaded, and every record of the catalog accounted for. A synthetic palette
-// stands in for the player's, so none of this needs the game's files.
+// The procedural textures' engine and their terrain: deterministic, seamless where they tile, drawn only in their
+// palette's colours, and every record of the catalog accounted for. Nothing here reads the game: a synthetic palette
+// checks the render's rules, and the terrain is checked against the textures' own palette.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fbm, hash01, valueNoise } from '../../src/world/procTex/procNoise.js';
@@ -10,7 +10,6 @@ import { mottle, blocks } from '../../src/world/procTex/procMaterials.js';
 import { paintTerrain, TERRAIN_ARCHIVES, CLIMATES, CORNERS, ISLES, TOWN } from '../../src/world/procTex/recipes/procGround.js';
 import { CATALOG, catalogRecords } from '../../src/world/procTex/procCatalog.js';
 import { PALETTE_RGB } from '../../src/world/procTex/procPalette.js';
-import { setDfLookPalette } from '../../src/world/dfLook.js';
 
 /** A palette of 256 distinct colours, laid out in sixteen runs of sixteen shades, light to dark, as the game's is. */
 const PALETTE = (() => {
@@ -29,6 +28,8 @@ const PALETTE = (() => {
 })();
 const colourKey = (d, o) => (d[o] << 16) | (d[o + 1] << 8) | d[o + 2];
 const paletteKeys = new Set(PALETTE.rgb.slice(1).map(([r, g, b]) => (r << 16) | (g << 8) | b));
+/** The textures' own palette's colours, index 0 (clear) aside. */
+const ownKeys = new Set(Array.from({ length: 255 }, (_, k) => (PALETTE_RGB[(k + 1) * 3] << 16) | (PALETTE_RGB[(k + 1) * 3 + 1] << 8) | PALETTE_RGB[(k + 1) * 3 + 2]));
 
 test('procTex noise: a hash of a place is the hash of the texel it lies in, and fractal noise wraps at the picture edge', () => {
   assert.equal(hash01(7, 3.2, 5.4), hash01(7, 3, 5));
@@ -71,7 +72,6 @@ test('procTex palette: a material keeps to its palette runs, one run in its pain
 });
 
 test('procTex render: with a palette loaded every texel is one of the palette\'s colours, never index 0', () => {
-  setDfLookPalette(PALETTE);
   paintScale(2);
   try {
     const rgb = new Uint8Array(PALETTE.rgb.flat());
@@ -82,27 +82,21 @@ test('procTex render: with a palette loaded every texel is one of the palette\'s
     for (let o = 0; o < pic.data.length; o += 4) assert.ok(paletteKeys.has(colourKey(pic.data, o)));
   } finally {
     paintScale(1);
-    setDfLookPalette(null);
   }
 });
 
 test('procTex render: a material given counts by palette index is drawn in those proportions', () => {
-  setDfLookPalette(PALETTE);
   paintScale(1);
-  try {
-    const rgb = new Uint8Array(PALETTE.rgb.flat());
-    const s = new Surface(32, 32);
-    const m = materials([['dirt', RAMPS.dirt, [[4, 2, 5]], { 66: 3, 67: 0, 68: 0, 69: 1 }]]);
-    mottle(s, { mat: m.dirt, amp: 0.3 });
-    const pic = render(s, m.ramps, { palette: paletteShades(m, rgb), spread: 0.7 });
-    const seen = new Map();
-    for (let o = 0; o < pic.data.length; o += 4) seen.set(colourKey(pic.data, o), (seen.get(colourKey(pic.data, o)) ?? 0) + 1);
-    const at = (idx) => seen.get((PALETTE.rgb[idx][0] << 16) | (PALETTE.rgb[idx][1] << 8) | PALETTE.rgb[idx][2]) ?? 0;
-    assert.equal(at(66) + at(69), 1024, 'only the counted shades are drawn');
-    assert.ok(Math.abs(at(66) / 1024 - 0.75) < 0.03, `three in four texels take the commoner shade (${at(66)})`);
-  } finally {
-    setDfLookPalette(null);
-  }
+  const rgb = new Uint8Array(PALETTE.rgb.flat());
+  const s = new Surface(32, 32);
+  const m = materials([['dirt', RAMPS.dirt, [[4, 2, 5]], { 66: 3, 67: 0, 68: 0, 69: 1 }]]);
+  mottle(s, { mat: m.dirt, amp: 0.3 });
+  const pic = render(s, m.ramps, { palette: paletteShades(m, rgb), spread: 0.7 });
+  const seen = new Map();
+  for (let o = 0; o < pic.data.length; o += 4) seen.set(colourKey(pic.data, o), (seen.get(colourKey(pic.data, o)) ?? 0) + 1);
+  const at = (idx) => seen.get((PALETTE.rgb[idx][0] << 16) | (PALETTE.rgb[idx][1] << 8) | PALETTE.rgb[idx][2]) ?? 0;
+  assert.equal(at(66) + at(69), 1024, 'only the counted shades are drawn');
+  assert.ok(Math.abs(at(66) / 1024 - 0.75) < 0.03, `three in four texels take the commoner shade (${at(66)})`);
 });
 
 test('procTex shades: a rule gives each run its shades, most at its peak, an accent kept apart at its share', () => {
@@ -132,52 +126,42 @@ test('procTex terrain: every climate names its classes\' shades and its mix rule
 });
 
 test('procTex render: two materials sharing one set of counts are ranked as one - the darker painted takes the dark', () => {
-  setDfLookPalette(PALETTE);
   paintScale(1);
-  try {
-    const rgb = new Uint8Array(PALETTE.rgb.flat());
-    const counts = { 66: 1, 67: 1, 68: 1, 69: 1 };
-    const m = materials([
-      ['stone', RAMPS.dirt, [[4, 2, 5]], counts],
-      ['mortar', RAMPS.dirt, [[4, 2, 5]], counts],
-    ]);
-    const s = new Surface(16, 16);
-    s.each((x, y, i) => {
-      s.mat[i] = x < 4 ? m.mortar : m.stone;
-      s.tone[i] = x < 4 ? 0.1 : 0.6 + (x + y) * 0.001;
-    });
-    const pic = render(s, m.ramps, { palette: paletteShades(m, rgb), spread: 0.7 });
-    const darkest = PALETTE.rgb[69];
-    for (let y = 0; y < 16; y++)
-      for (let x = 0; x < 4; x++) {
-        const o = (y * 16 + x) * 4;
-        assert.deepEqual([pic.data[o], pic.data[o + 1], pic.data[o + 2]], darkest, 'the mortar takes the darkest quarter');
-      }
-  } finally {
-    setDfLookPalette(null);
-  }
+  const rgb = new Uint8Array(PALETTE.rgb.flat());
+  const counts = { 66: 1, 67: 1, 68: 1, 69: 1 };
+  const m = materials([
+    ['stone', RAMPS.dirt, [[4, 2, 5]], counts],
+    ['mortar', RAMPS.dirt, [[4, 2, 5]], counts],
+  ]);
+  const s = new Surface(16, 16);
+  s.each((x, y, i) => {
+    s.mat[i] = x < 4 ? m.mortar : m.stone;
+    s.tone[i] = x < 4 ? 0.1 : 0.6 + (x + y) * 0.001;
+  });
+  const pic = render(s, m.ramps, { palette: paletteShades(m, rgb), spread: 0.7 });
+  const darkest = PALETTE.rgb[69];
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 4; x++) {
+      const o = (y * 16 + x) * 4;
+      assert.deepEqual([pic.data[o], pic.data[o + 1], pic.data[o + 2]], darkest, 'the mortar takes the darkest quarter');
+    }
 });
 
 test('procTex terrain: every record of every set paints 64 x 64, opaque, the same each time, in the palette', () => {
-  setDfLookPalette(PALETTE);
   paintScale(1);
-  try {
-    const records = new Set([...Object.keys(CORNERS), ...Object.keys(ISLES), ...Object.keys(TOWN)].map(Number));
-    assert.equal(records.size, 56, 'the corner rule, the islands and the town plans name all 56 records');
-    for (const a of TERRAIN_ARCHIVES)
-      for (const r of [0, 1, 2, 3, 5, 13, 46, 54]) {
-        const pic = paintTerrain(a, r);
-        assert.equal(pic.width, 64);
-        assert.equal(pic.height, 64);
-        for (let o = 0; o < pic.data.length; o += 4) {
-          assert.equal(pic.data[o + 3], 255);
-          assert.ok(paletteKeys.has(colourKey(pic.data, o)), `${a}-${r} drew a colour not in the palette`);
-        }
+  const records = new Set([...Object.keys(CORNERS), ...Object.keys(ISLES), ...Object.keys(TOWN)].map(Number));
+  assert.equal(records.size, 56, 'the corner rule, the islands and the town plans name all 56 records');
+  for (const a of TERRAIN_ARCHIVES)
+    for (const r of [0, 1, 2, 3, 5, 13, 46, 54]) {
+      const pic = paintTerrain(a, r);
+      assert.equal(pic.width, 64);
+      assert.equal(pic.height, 64);
+      for (let o = 0; o < pic.data.length; o += 4) {
+        assert.equal(pic.data[o + 3], 255);
+        assert.ok(ownKeys.has(colourKey(pic.data, o)), `${a}-${r} drew a colour not in the palette`);
       }
-    assert.deepEqual(paintTerrain(302, 7).data, paintTerrain(302, 7).data);
-  } finally {
-    setDfLookPalette(null);
-  }
+    }
+  assert.deepEqual(paintTerrain(302, 7).data, paintTerrain(302, 7).data);
 });
 
 test('procTex terrain: a plain set tiles - its left and right edges, and its top and bottom, meet as neighbours do', () => {

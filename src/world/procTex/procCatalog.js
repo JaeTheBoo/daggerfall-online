@@ -1,6 +1,6 @@
 // @ts-check
-// Every TEXTURE archive's record sizes and frame counts, written by tools/procTexCatalog.mjs from the player's files:
-// `WxH` a record (`fN` its frames when more than one), `*N` for N alike in a row. Numbers only, never a texel.
+// The textures this pack paints: every TEXTURE archive's records, each its size and frame count - `WxH` a record
+// (`fN` its frames when more than one), `*N` for N alike in a row - so each recipe paints at its record's size.
 
 /** @type {Record<number, string>} */
 export const CATALOG = {

@@ -1,7 +1,7 @@
 // @ts-check
 // The palette every procedural texture is drawn in: Daggerfall's 256 colours, sixteen runs of sixteen shades, each
 // run lightest first (index 0 is a record's clear texel). Six hex digits a colour, one run a line, so a picture
-// renders the same with or without the game's files.
+// needs nothing from the game.
 
 const RUNS = [
   // yel
