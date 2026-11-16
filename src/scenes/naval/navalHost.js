@@ -82,6 +82,7 @@ import { lawOf, createNotoriety, crownRegion, notorietyLevel, WITNESS_RANGE, KNI
 import { standingFor } from '../../systems/naval/captainLedger.js';   // CAPT-MARQUE: a rival's regard lost to a letter's prize
 import { SITE_REACH_PX } from '../../systems/naval/harbourBoard.js';   // CAPT-BOARD: a held contract's waters within this of me
 import { CHART_SITE } from '../../systems/naval/treasureCharts.js';   // CAPT-CHARTS: a chart's cache's site
+import { createSeaFights } from './seaFightHeld.js';   // a sea fight the server counts, where it holds the fleet
 import { cacheHauled } from './cacheHaul.js';   // CAPT-CHARTS: a chart's cache hauled, the home's act where it holds the fleet
 import { etherShipNames, etherFlagOf, ISLES_FLAG, legendOfClass, LEGEND_MEND_PER_S, LEGEND_MEND_QUIET_S, LEGEND_VEIL_K } from '../../systems/naval/etherShips.js';   // ETHER-SEA: the Eltheric Ocean's ships and its legends
 import { BANDS } from '../../world/ethericSea.js';   // ETHER-SEA: the waters' bands
@@ -1076,6 +1077,7 @@ export function createNavalHost(deps) {
       if (byMe) tallies.men(e, shotMen(gun, zone) / SHIP_TOUGHNESS);   // CARD-CREW: as her stander will reckon them (AUDIT 2: her toughness's share - the tally counted the gun's men)
       return;
     }
+    if (fights.ball(target, e, zone, byMe)) return;   // the judge counts her fight where the server holds the fleet
     const men = target.ship.damage.crew;
     strike(target, hurt, byMe ? myId() : e.shooter, undefined, stray);
     if (byMe) tallies.men(e, men - target.ship.damage.crew);   // CARD-CREW (COMBAT-FEEL): the men my volley took
@@ -1528,6 +1530,7 @@ export function createNavalHost(deps) {
 
   // ── AUDIT NAV1 (the guns): my volley's tally (scenes/naval/navalTally.js) ───────────────────────────────────────
   const tallies = createVolleyTally({ clock: () => clock, onSea: (id) => sea.has(id) });
+  const fights = createSeaFights(deps, sea, strike, myId, where, (p) => sound(NAVAL_CLASSIC.splashSmall, p, 0.6));   // a sea fight the server counts
 
   // ── AUDIT NAV1 (the guns): the run-out - the tell before a broadside ────────────────────────────────────────────
   /** A battery of hers begins to run out: the trucks' rumble from her side (the glint is drawn while it is out). */
@@ -1701,6 +1704,7 @@ export function createNavalHost(deps) {
       sound(NAVAL_CLASSIC.splashSmall, e.point, 0.6);
       return;
     }
+    if (fights.cask(e)) return;   // a cask of a ship the judge sank: the home's roll
     const items = deps.hold?.(e.lot, holdTier(classById(e.from)) + (e.deep ? DEEP_TIER : 0)) ?? [];   // CAPT-WATERS: a deep ship's cask the richer
     if (e.id != null && stolenCasks.delete(e.id)) markStolen(items);   // STOLEN-GOODS AUDIT: a lawful ship's lot I sank her for
     if (items.length) { deps.board?.giveItems?.(items, boat ?? null); crewEvent(boat, 'plunder'); notePlunder(items); }   // SHIP-CREW: a hold filled; CAPT-LOG: the plunder hauled
@@ -3589,7 +3593,7 @@ export function createNavalHost(deps) {
     deps.mid?.(`${entry.ship.names?.name ?? 'It'} is yours!`, 3);
     if (yielded) deps.say?.('The rest of the enemy crew surrenders.', 3);
     // the prize: her hold drawn once (whoever opens it again finds what is left), the boat that took her
-    entry.prize = { hold: holdOf(entry.ship.cls, entry.ship.seed, (key, tier) => deps.hold?.(key, tier + (entry.deep ? DEEP_TIER : 0) + etherTier(entry)) ?? []), boat: b.boat ?? nearestBoat(entry.ship.pos), peerOrigin: b.peerOrigin ?? null, chosen: null, fate: null };   // CAPT-WATERS: a deep ship's hold the richer
+    entry.prize = { hold: holdOf(entry.ship.cls, entry.ship.seed, fights.lots(entry, (key, tier) => deps.hold?.(key, tier + (entry.deep ? DEEP_TIER : 0) + etherTier(entry)) ?? [])), boat: b.boat ?? nearestBoat(entry.ship.pos), peerOrigin: b.peerOrigin ?? null, chosen: null, fate: null };   // CAPT-WATERS: a deep ship's hold the richer
     entry.prize.drawn = drawnPlunder(entry.prize.hold);   // AUDIT CAPTAIN'S SEA L12: her own, counted once each as they leave her
     // STOLEN-GOODS AUDIT (2026-10-16, S4): A LAWFUL SHIP'S HOLD IS HER OWNER'S GOODS. Her boarding is Piracy (chargePlayer
     // above: navalLaw.js lawOf's 'board'), so what she carried is taken from someone else's keeping - marked as her hold

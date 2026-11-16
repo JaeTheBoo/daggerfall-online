@@ -41094,6 +41094,26 @@
   "tr": "12a5e3370bad",
   "by": "claude-in-session"
  },
+ "sea.fight.far": {
+  "en": "653c6367967c",
+  "tr": "fe7e58259f5e",
+  "by": "claude-in-session"
+ },
+ "sea.fight.none": {
+  "en": "6cd545ecd97c",
+  "tr": "2106b7be166d",
+  "by": "claude-in-session"
+ },
+ "sea.fight.reload": {
+  "en": "940155728bd3",
+  "tr": "f9030c5599c1",
+  "by": "claude-in-session"
+ },
+ "sea.fight.unrecorded": {
+  "en": "81181eef3d14",
+  "tr": "1b5270ba42f7",
+  "by": "claude-in-session"
+ },
  "sea.fleet.sails": {
   "en": "ce733d91c54d",
   "tr": "56fed04073a0",
@@ -41122,6 +41142,16 @@
  "sea.job.none": {
   "en": "5fbcf2a60974",
   "tr": "bb9df60dda74",
+  "by": "claude-in-session"
+ },
+ "sea.prize.haul": {
+  "en": "fcc994595f17",
+  "tr": "ff4415a1eda5",
+  "by": "claude-in-session"
+ },
+ "sea.prize.none": {
+  "en": "791e03eb4356",
+  "tr": "84d6062e262d",
   "by": "claude-in-session"
  },
  "sea.pvp.back": {

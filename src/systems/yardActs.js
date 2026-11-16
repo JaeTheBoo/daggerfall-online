@@ -77,6 +77,7 @@ function paid(entity, n) {
 
 /** The sea's acts pay as the counter pays (naval/seaActs.js). */
 export { paid as yardPaid };
+export { portNear as seatNear };
 
 /** Where a yard's or an exchange's act is asked: a town, a building or the road's cell, never a dungeon, on the
  *  server's run. A quay can lie past a town's own ground. @param {any} a */

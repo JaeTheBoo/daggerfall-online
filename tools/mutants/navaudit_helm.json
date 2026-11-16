@@ -675,8 +675,8 @@
   {
     "name": "NAV1H-mending-while-she-burns",
     "file": "src/systems/naval/navalDamage.js",
-    "old": "        s.lastHitAt = now;\n        for (const f of s.fires) {",
-    "new": "        for (const f of s.fires) {",
+    "old": "        s.lastHitAt = now;\n        // a ship whose fight the server counts burns for the eye alone: the judge laid each fire's harm as it was set\n        const k = held ? 0 : 1;\n        for (const f of s.fires) {",
+    "new": "        // a ship whose fight the server counts burns for the eye alone: the judge laid each fire's harm as it was set\n        const k = held ? 0 : 1;\n        for (const f of s.fires) {",
     "tests": [
       "test/systems/naval/navaudit_helm.test.js"
     ]
