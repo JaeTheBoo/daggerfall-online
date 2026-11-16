@@ -78,9 +78,9 @@ never a face of it. Everything built on them is Daggerfall Online's own.
   its soffit where its planes peak over an edge.
 - A pitched wing no roof piece covers gets a roof per rectangle, hipped or gabled by the building's own seed, with up
   to two chimneys, except a level rectangle and one walled in (masses a metre or more higher round three quarters of
-  its edge past its own wing: a tower's floor), each built flat. A flat wing gets a parapet where the classic rims
-  it (an upright face a hand to a storey over its top along half its open edge or more); the rest stand bare, as
-  the classic's do. A wing a door opens onto at its eaves is a terrace, built flat. A flight of steps stands to its
+  its edge past its own wing: a tower's floor), each built flat. A flat wing gets a parapet on each side the classic
+  rims (an upright face a hand to a storey over its top along half that side's open edge or more); the rest stand
+  bare, as the classic's do. A wing a door opens onto at its eaves is a terrace, built flat. A flight of steps stands to its
   own treads, never to a roof beside it.
 - Each sheet is its rim drawn a little in and fanned to its belly, its two sides back to back
   (`src/world/buildings/buildingSheets.js`). Its picture is laid large across it, about one every three metres, as

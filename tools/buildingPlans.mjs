@@ -408,8 +408,8 @@ export function measureBuilding(arch, sizeOf, id) {
     if (key === wallWorn.get(at) || area < RECT_WALL[0] || area < total * RECT_WALL[1]) continue;
     (plan[at].rectWalls ??= []).push([k, wallAt(look(key))]);
   }
-  // A flat wing whose edges in the open the classic rims - an upright face rising a hand to a storey over its top
-  // within the edge's square, along half its edge or more - keeps a parapet there; the rest stand bare.
+  // A flat wing's side in the open that the classic rims - an upright face rising a hand to a storey over its top
+  // within the edge's square, along half that side or more - keeps a parapet there; the rest stand bare.
   const upright = faces.filter(({ points }) => {
     const [edgeB, edgeC] = [1, 2].map((k) => points[k].map((value, axis) => value - points[0][axis]));
     const rise = edgeB[2] * edgeC[0] - edgeB[0] * edgeC[2];
@@ -435,13 +435,21 @@ export function measureBuilding(arch, sizeOf, id) {
   };
   plan.forEach((wing, index) => {
     if (wing.ridge - wing.eaves > PITCHED_M || wing.steps || wing.platform) return;
-    const edge = wings[index].filter((cell) =>
-      SIDES.some(([stepColumn, stepRow]) => {
+    // Each side by itself, -z, +z, -x, +x: rimmed where half its squares in the open or more are.
+    let mask = 0;
+    [
+      [0, -1],
+      [0, 1],
+      [-1, 0],
+      [1, 0],
+    ].forEach(([stepColumn, stepRow], side) => {
+      const edge = wings[index].filter((cell) => {
         const next = at(cell.column + stepColumn, cell.row + stepRow);
         return !next || !next.kind || next.top < cell.top - 0.05;
-      }),
-    );
-    if (edge.length && edge.filter((cell) => rimmed(cell, wing.eaves)).length * 2 >= edge.length) wing.rim = true;
+      });
+      if (edge.length && edge.filter((cell) => rimmed(cell, wing.eaves)).length * 2 >= edge.length) mask |= 1 << side;
+    });
+    if (mask) wing.rim = mask;
   });
   // A rectangle of a pitched wing whose squares all stand level at its eaves is a flat top the wing's slopes do not
   // reach (a court between two roofs): named, so it is not roofed by guess.

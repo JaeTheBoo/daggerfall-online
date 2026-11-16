@@ -454,7 +454,8 @@ export function buildingModel(id, { doors = true } = {}) {
         [block.z0, block.z1],
         ['bottom', '-x', '+x', '-z', '+z'],
       );
-      if (wing.rim && !partly && block.top - fit.y0 > 2.5 && span >= 1.2) parapet(parts, trim, block, at, fit);
+      if (wing.rim && !partly && block.top - fit.y0 > 2.5 && span >= 1.2)
+        parapet(parts, trim, block, at, fit, wing.rim);
       continue;
     }
     // The eaves run out over open ground, a soffit under them, as far as the box allows.
@@ -672,21 +673,22 @@ function terrace(block, doors) {
   });
 }
 
-/** A flat roof's parapet: a low wall inside each edge that stands over open ground or a lower roof. */
-function parapet(add, look, block, at, fit) {
+/** A flat roof's parapet: a low wall inside each edge that stands over open ground or a lower roof, on the sides
+ *  `rims` names (bits -z, +z, -x, +x) where the classic rims them. */
+function parapet(add, look, block, at, fit, rims) {
   const [high, thick] = PARAPET_M;
   const top = Math.min(block.top + high, fit.y1);
   if (top - block.top < 0.05) return;
   const edge = (cells) => cells.every((cell) => !cell || cell.top < block.top - 0.05);
   const columns = Array.from({ length: block.column1 - block.column0 }, (_, k) => block.column0 + k),
     rows = Array.from({ length: block.row1 - block.row0 }, (_, k) => block.row0 + k);
-  if (edge(columns.map((column) => at(column, block.row0 - 1))))
+  if (rims & 1 && edge(columns.map((column) => at(column, block.row0 - 1))))
     add.box(look, [block.x0, block.x1], [block.top, top], [block.z0, block.z0 + thick]);
-  if (edge(columns.map((column) => at(column, block.row1))))
+  if (rims & 2 && edge(columns.map((column) => at(column, block.row1))))
     add.box(look, [block.x0, block.x1], [block.top, top], [block.z1 - thick, block.z1]);
-  if (edge(rows.map((row) => at(block.column0 - 1, row))))
+  if (rims & 4 && edge(rows.map((row) => at(block.column0 - 1, row))))
     add.box(look, [block.x0, block.x0 + thick], [block.top, top], [block.z0, block.z1]);
-  if (edge(rows.map((row) => at(block.column1, row))))
+  if (rims & 8 && edge(rows.map((row) => at(block.column1, row))))
     add.box(look, [block.x1 - thick, block.x1], [block.top, top], [block.z0, block.z1]);
 }
 
