@@ -101,10 +101,16 @@ wereboar) are forged.
 - **The spriggan.** `spriggan.py` stands stooped on the two-legged plan, pale wood two metres high, its elbows held
   wide, with claws of twigs, a skirt of splinters, bark on its shoulders and sprigs of leaves at its crown, one
   forearm and its knees.
-- **The were-creatures.** `were.py` holds the werewolf's and the wereboar's shared body on the two-legged plan: a
-  hunched, broad beast-man running on its toes, with long clawed arms, a shaggy mane from crown to back and a thin
-  tail, and its lope, claw swipe and hurt. `werewolf.py` gives it a wolf's long fanged muzzle and pointed ears in
-  dark brown; `wereboar.py` a boar's flat snout, ivory tusks and drooping ears in tan.
+- **The were-creatures.** Both stand in silvercrow101's werewolf model (CC BY 4.0, `models/README.md`), skinned on the
+  forge's two-legged were skeleton (`weremodel.py`). `wereprep.py` makes the asset once: the model's outer skin in its
+  bind pose, the arms let down, its weights laid on the forge's joints. The forge adds the shaggy mane Daggerfall's
+  were-creatures wear from crown to back, red eyes and the wound's blood, and picks the claws from the skin by place.
+  `werewolf.py` keeps the model's wolf head in dark brown. `wereboar.py` cuts that head away for a boar's flat snout,
+  ivory tusks and drooping ears, in tan.
+- **Their moves.** The lope and the swipe are imitate's werewolf clips (CC BY 4.0), baked by `wereclips.py` into
+  `specs/were-clips.json`: the Run at even quarters, and the Attack's first blow raised, high and raked down with the
+  left arm, as Daggerfall's is. The trunk keeps its turns from the source's rest, and an arm takes the source's way.
+  The lope sways half as far as the run. The hurt is the forge's own: the arms flung out and up by the head.
 - **The tiger.** `tiger.py` stands on the four-legged plan with its cheeks' ruffs, brow and muzzle fused into its
   head, two ivory sabers and a coat banded across with black. The face takes its own thinner bands, running across it:
   bands along the body would ring the face seen head on. Its pounce lifts it clear of the ground in the middle frames.
