@@ -69,6 +69,7 @@ the hammer's stub.
 - `src/ui/skinCard.js` - the toggle and body choice
 - `tools/layered-armor/` - rebuild scripts for strips, hood fixes and the weapon rig
 - `test/player/eyeOfTheBeholder/worn_armour.test.js`, `layered_weapons.test.js` - outfit, strips, cloak, weapons
+- `test/player/eyeOfTheBeholder/weaponsampler.test.js` - the held picture's sampler: the plain rule's colour, and a px over air passed in four asks
 - `test/player/eyeOfTheBeholder/layered_shield.test.js`, `backshield.test.js` - the shield
 - `test/ui/skinmode_toggle.test.js`, `test/net/layered_peers.test.js`, `test/net/peer/fb1022d_peerart.test.js` - the
   toggle, other players, memory

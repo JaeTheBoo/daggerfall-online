@@ -720,21 +720,75 @@ export function dropSpecks(out, was) {
   return out;
 }
 
+/** A sample's point in the picture, and a px's colour, handed back in place and read at once: a frame asks for tens of
+ *  thousands, and a new pair each was most of a sprite's cost. */
+const AT = [0, 0], RGB = [0, 0, 0];
+const NO_SPREAD = [0];
+let spreadKept = NaN, spreadOffs = NO_SPREAD;
+/** The offsets across the screen a sample is tried at: itself, then `spread` and half of it either side. */
+function offsOf(spread) {
+  if (!(spread > 0)) return NO_SPREAD;
+  if (spread !== spreadKept) { spreadKept = spread; spreadOffs = [0, -spread, spread, -spread / 2, spread / 2]; }
+  return spreadOffs;
+}
+
+/** How many opaque px a picture holds above and left of each corner: a box's count is four reads. A picture is not
+ *  changed once it is held, so its table is made once. */
+const opaqueSums = new WeakMap();
+function opaqueSumsOf(img) {
+  let S = opaqueSums.get(img);
+  if (S) return S;
+  const w = img.width, h = img.height, W = w + 1;
+  S = new Int32Array(W * (h + 1));
+  for (let y = 0; y < h; y++) {
+    let row = 0;
+    for (let x = 0; x < w; x++) {
+      if (img.colors[(y * w + x) * 4 + 3] > 127) row++;
+      S[(y + 1) * W + x + 1] = S[y * W + x + 1] + row;
+    }
+  }
+  opaqueSums.set(img, S);
+  return S;
+}
+/** Whether no sample of a px can land on an opaque picture px. Every sample lies in the box from (x - spread, y) to
+ *  (x + 1 + spread, y + 1); a map that keeps lines straight (`at.flat`) sends that box inside its corners' box, and a
+ *  picture px either side is kept for the rounding. Most of a weapon's box on the screen is such air. */
+function emptyUnder(img, x, y, at, spread) {
+  let p = at(x - spread, y), x0 = p[0], x1 = p[0], y0 = p[1], y1 = p[1];
+  p = at(x + 1 + spread, y);
+  if (p[0] < x0) x0 = p[0]; else if (p[0] > x1) x1 = p[0];
+  if (p[1] < y0) y0 = p[1]; else if (p[1] > y1) y1 = p[1];
+  p = at(x - spread, y + 1);
+  if (p[0] < x0) x0 = p[0]; else if (p[0] > x1) x1 = p[0];
+  if (p[1] < y0) y0 = p[1]; else if (p[1] > y1) y1 = p[1];
+  p = at(x + 1 + spread, y + 1);
+  if (p[0] < x0) x0 = p[0]; else if (p[0] > x1) x1 = p[0];
+  if (p[1] < y0) y0 = p[1]; else if (p[1] > y1) y1 = p[1];
+  const X0 = Math.max(0, Math.floor(x0) - 1), X1 = Math.min(img.width - 1, Math.ceil(x1) + 1);
+  const Y0 = Math.max(0, Math.floor(y0) - 1), Y1 = Math.min(img.height - 1, Math.ceil(y1) + 1);
+  if (X0 > X1 || Y0 > Y1) return true;
+  const S = opaqueSumsOf(img), W = img.width + 1;
+  return S[(Y1 + 1) * W + X1 + 1] - S[Y0 * W + X1 + 1] - S[(Y1 + 1) * W + X0] + S[Y0 * W + X0] === 0;
+}
+
 /** Sample a held picture over one px: the mean colour of its opaque samples where a third of them are, else null.
  *  `at(x, y)` answers the picture's point for a sample of the composed picture; a sample `spread` px either side across
- *  the screen counts as its own (a thing thinner than the picture draws it). */
-function samplePicture(img, x, y, n, at, spread = 0) {
+ *  the screen counts as its own (a thing thinner than the picture draws it). The colour is the caller's to read at once. */
+export function samplePicture(img, x, y, n, at, spread = 0) {
+  if (at.flat === true && emptyUnder(img, x, y, at, spread)) return null;
+  const iw = img.width, ih = img.height, colors = img.colors, offs = offsOf(spread), on = offs.length;
   let k = 0, R = 0, G = 0, B = 0;
-  const offs = spread > 0 ? [0, -spread, spread, -spread / 2, spread / 2] : [0];
-  for (let sy = 0; sy < n; sy++) for (let sx = 0; sx < n; sx++) for (const o of offs) {
-    const [px, py] = at(x + (sx + 0.5) / n + o, y + (sy + 0.5) / n), X = Math.round(px), Y = Math.round(py);
-    if (X < 0 || Y < 0 || X >= img.width || Y >= img.height) continue;
-    const q = (Y * img.width + X) * 4;
-    if (img.colors[q + 3] <= 127) continue;
-    k++; R += img.colors[q]; G += img.colors[q + 1]; B += img.colors[q + 2];
+  for (let sy = 0; sy < n; sy++) for (let sx = 0; sx < n; sx++) for (let j = 0; j < on; j++) {
+    const p = at(x + (sx + 0.5) / n + offs[j], y + (sy + 0.5) / n), X = Math.round(p[0]), Y = Math.round(p[1]);
+    if (X < 0 || Y < 0 || X >= iw || Y >= ih) continue;
+    const q = (Y * iw + X) * 4;
+    if (colors[q + 3] <= 127) continue;
+    k++; R += colors[q]; G += colors[q + 1]; B += colors[q + 2];
     break;
   }
-  return k * 3 >= n * n ? [R / k, G / k, B / k] : null;
+  if (!(k * 3 >= n * n)) return null;
+  RGB[0] = R / k; RGB[1] = G / k; RGB[2] = B / k;
+  return RGB;
 }
 
 /**
@@ -753,8 +807,10 @@ function drawPicture(out, P, L, shown, img = P.img) {
   const n = Math.max(3, Math.min(12, Math.ceil(2 / Math.min(L.along, L.across))));   // half a picture px apart, or closer
   const at = (x, y) => {
     const ex = x - L.qx, ey = y - L.qy, s = (ex * L.ux + ey * L.uy) / L.along, v = ((ex * L.nx + ey * L.ny) / L.across) * sg;
-    return [P.gx + P.ux * s + P.rx * v, P.gy + P.uy * s + P.ry * v];
+    AT[0] = P.gx + P.ux * s + P.rx * v; AT[1] = P.gy + P.uy * s + P.ry * v;
+    return AT;
   };
+  at.flat = true;
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const i = (y * w + x) * 4;
     if (!shown(d[i + 3], (x + 0.5 - L.qx) * L.ux + (y + 0.5 - L.qy) * L.uy)) continue;   // the body is in front here
@@ -809,8 +865,10 @@ function drawChain(out, P, L, shown, g = [0, 1]) {
   const n = Math.max(3, Math.min(12, Math.ceil(2 / Math.min(k, ka))));
   const at = (x, y) => {
     const c = ((x - hx) * gx + (y - hy) * gy) / ka + (C.lead ?? 0), v = ((x - hx) * gy - (y - hy) * gx) / k;
-    return [C.x + C.dx * c - C.dy * v, C.y + C.dy * c + C.dx * v];
+    AT[0] = C.x + C.dx * c - C.dy * v; AT[1] = C.y + C.dy * c + C.dx * v;
+    return AT;
   };
+  at.flat = true;
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const i = (y * w + x) * 4;
     if (!shown(d[i + 3], proj)) continue;
@@ -835,7 +893,8 @@ function drawBowPicture(out, bow, P, view, tips) {
   const spread = Math.max(0.3, cm * Math.sqrt(1 - bx * bx));   // the limb's own width out of the bow's plane: edge on, a line
   const at = (x, y) => {
     const s = (hy - y) / (cm * up), r = (x - hx - s * cm * lean) / (cm * bx), sl = Math.abs(s) * P.long;   // the longer limb, both ways
-    return [P.gx + P.ux * sl + P.rx * r, P.gy + P.uy * sl + P.ry * r];
+    AT[0] = P.gx + P.ux * sl + P.rx * r; AT[1] = P.gy + P.uy * sl + P.ry * r;
+    return AT;
   };
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const i = (y * w + x) * 4;

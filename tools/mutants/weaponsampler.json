@@ -1,0 +1,50 @@
+[
+  {
+    "name": "SAMPLER-air-sampled-whole",
+    "file": "src/player/eyeOfTheBeholder/layeredWeapon.js",
+    "old": "  if (at.flat === true && emptyUnder(img, x, y, at, spread)) return null;",
+    "new": "  if (at.flat === false && emptyUnder(img, x, y, at, spread)) return null;",
+    "tests": ["test/player/eyeOfTheBeholder/weaponsampler.test.js"],
+    "why": "a px over air asks every sample again: a sprite's weapon costs ten times as much"
+  },
+  {
+    "name": "SAMPLER-fold-passed-over",
+    "file": "src/player/eyeOfTheBeholder/layeredWeapon.js",
+    "old": "  if (at.flat === true && emptyUnder(img, x, y, at, spread)) return null;",
+    "new": "  if (emptyUnder(img, x, y, at, spread)) return null;",
+    "tests": ["test/player/eyeOfTheBeholder/weaponsampler.test.js"],
+    "why": "a map with a fold is judged by its corners, which do not bound it"
+  },
+  {
+    "name": "SAMPLER-table-off-the-opaque-line",
+    "file": "src/player/eyeOfTheBeholder/layeredWeapon.js",
+    "old": "      if (img.colors[(y * w + x) * 4 + 3] > 127) row++;",
+    "new": "      if (img.colors[(y * w + x) * 4 + 3] > 128) row++;",
+    "tests": ["test/player/eyeOfTheBeholder/weaponsampler.test.js"],
+    "why": "the table calls air a px the sampler draws"
+  },
+  {
+    "name": "SAMPLER-box-short-of-the-reach",
+    "file": "src/player/eyeOfTheBeholder/layeredWeapon.js",
+    "old": "X1 = Math.min(img.width - 1, Math.ceil(x1) + 1);",
+    "new": "X1 = Math.min(img.width - 1, Math.ceil(x1) - 1);",
+    "tests": ["test/player/eyeOfTheBeholder/weaponsampler.test.js"],
+    "why": "a px whose samples reach the picture at its far edge is passed over"
+  },
+  {
+    "name": "SAMPLER-spread-loses-its-halves",
+    "file": "src/player/eyeOfTheBeholder/layeredWeapon.js",
+    "old": "spreadOffs = [0, -spread, spread, -spread / 2, spread / 2]; }",
+    "new": "spreadOffs = [0, -spread, spread]; }",
+    "tests": ["test/player/eyeOfTheBeholder/weaponsampler.test.js"],
+    "why": "a thin thing's px tried at fewer places than the rule says"
+  },
+  {
+    "name": "SAMPLER-new-colour-a-px",
+    "file": "src/player/eyeOfTheBeholder/layeredWeapon.js",
+    "old": "  RGB[0] = R / k; RGB[1] = G / k; RGB[2] = B / k;\n  return RGB;",
+    "new": "  return [R / k, G / k, B / k];",
+    "tests": ["test/player/eyeOfTheBeholder/weaponsampler.test.js"],
+    "why": "a new colour made for every px drawn"
+  }
+]
