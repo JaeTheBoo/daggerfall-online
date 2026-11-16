@@ -9,6 +9,7 @@ import { isMain } from './lib/isMain.mjs';
 
 /** How many door scenarios share one realm. */
 const DOORS_A_REALM = 12;
+const FIVE_A_REALM = 6;
 
 /** The settings the game server reads off its process when its modules load: set before any is imported. */
 export function ptrProcess() {
@@ -47,6 +48,17 @@ export async function campaign({ arena2, part = 'all', only = null, said = () =>
         realm.release();
       }
     }
+    // the fifth round's characters each cost more of a realm's sixty (two accounts, guild saves), so fewer share one
+    const { FIVE_SCENARIOS } = await import('./lib/redFive.mjs');
+    const five = FIVE_SCENARIOS.filter((s) => !only || only.test(s.id));
+    for (let k = 0; k < five.length; k += FIVE_A_REALM) {
+      const realm = await openRealm({ arena2 });
+      try {
+        rows.push(...(await runAll(five.slice(k, k + FIVE_A_REALM), realm, { said })));
+      } finally {
+        realm.release();
+      }
+    }
   }
   if (part === 'all' || part === 'stage') {
     const { STAGE_SCENARIOS } = await import('./lib/redStage.mjs');
@@ -57,6 +69,8 @@ export async function campaign({ arena2, part = 'all', only = null, said = () =>
     rows.push(...(await runAll(BENCH_SCENARIOS, { arena2 }, { only, said })));
     const { FOUR_STAGE } = await import('./lib/redFour.mjs');
     rows.push(...(await runAll(FOUR_STAGE, { arena2 }, { only, said })));
+    const { FIVE_STAGE } = await import('./lib/redFive.mjs');
+    rows.push(...(await runAll(FIVE_STAGE, { arena2 }, { only, said })));
   }
   // the judge's threads the stage started end with the campaign
   const { closeJudges } = await import('./lib/redHome.mjs');
