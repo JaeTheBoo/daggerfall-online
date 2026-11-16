@@ -17,9 +17,10 @@ crons = ["* * * * *"]
 [vars]
 # The bot's own public address: welcome cards and uploaded pictures are served from it, for Discord to fetch.
 BOT_URL = "https://daggerfall-bot.mackcothran.workers.dev"
-# Where the panel lives. The sign-in sends people back here, and these origins alone may call the panel API.
+# Where the panel lives: /panel and the leaderboard link send people here. The panel also runs on the website; these
+# origins alone may call the panel API, and a sign-in started on one of them comes back to it.
 PANEL_URL = "https://daggerfalljs.dev/panel/"
-PANEL_ORIGINS = "https://daggerfalljs.dev,http://localhost:5173"
+PANEL_ORIGINS = "https://daggerfalljs.dev,https://daggerfallonline.com,https://www.daggerfallonline.com,http://localhost:5173"
 # The account service's public address. Forwarded interactions use it, because the service builds links from the
 # address it was called on; the ACCOUNTS binding carries them.
 ACCOUNTS_URL = "https://daggerfall-accounts.mackcothran.workers.dev"

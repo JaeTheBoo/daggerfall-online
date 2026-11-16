@@ -17,4 +17,6 @@ the database, deploys, puts the secrets and points Discord at the bot. Change th
   one unless a module's setting says so.
 - The panel's level for a person comes from their Discord permissions (`src/bot/botAccessLaw.js`); never grant more.
 - LOOT-GATE applies to every post: no levels, factors or chances from `src/systems/loot/lootLevelGate.js`.
+- The website (Lattymoy/website.df.source) runs the same panel. After a change to `src/panel/` or `src/bot/`, run
+  `node tools/siteParts.mjs <website checkout>` and merge the website's change too.
 - Tests: `test/server/bot*.test.js`, `test/bot/`, `test/panel/`; the rig is `test/botRig.mjs`.

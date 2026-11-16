@@ -185,6 +185,44 @@ test('sign-in: the way back is a path on the panel\'s own site, never another si
   }
 });
 
+test('sign-in: a page on another of the panel\'s sites gets its sign-in back there; a look-alike or a dressed-up address does not', async () => {
+  const SITE = 'https://daggerfallonline.com/panel/';
+  const origins = { PANEL_ORIGINS: 'https://daggerfalljs.dev,https://daggerfallonline.com' };
+  const bot = await standBot({ env: origins });
+  /** @param {string} to */
+  const start = (to) => bot.call(new Request(`https://bot.test/v1/auth/discord?to=${encodeURIComponent(to)}`));
+  /** @param {Response} r @param {string} [extra] */
+  const callback = (r, extra = 'code=goodcode00000') =>
+    bot.call(new Request(`https://bot.test/v1/auth/discord/callback?${extra}&state=${new URL(r.headers.get('location')).searchParams.get('state')}`));
+  try {
+    const done = await callback(await start(SITE));
+    const back = new URL(done.headers.get('location'));
+    assert.equal(`${back.origin}${back.pathname}`, SITE, 'the ticket goes to the site the sign-in started on');
+    assert.match(back.hash, /^#ticket=[A-Za-z0-9_-]{43}$/);
+    const refused = new URL((await callback(await start(SITE), 'error=access_denied')).headers.get('location'));
+    assert.equal(refused.toString(), `${SITE}#error=denied`, 'a refusal goes back there too');
+    for (const to of [
+      'https://daggerfallonline.com.evil.example/panel/',
+      'http://daggerfallonline.com/panel/',
+      'https://someone:pw@daggerfallonline.com/panel/',
+      'https://daggerfallonline.com/panel/?next=//evil.example',
+      'https://daggerfallonline.com/panel/#x',
+      'https://daggerfallonline.com/pa%20nel/',
+    ]) await start(to);
+    const kept = bot.db._raw.prepare('SELECT return_to FROM oauth_states').all().map((r) => r.return_to);
+    assert.deepEqual(kept, Array(6).fill('/panel/'), 'anything else comes back to the panel\'s own path');
+  } finally {
+    bot.restore();
+  }
+  const off = await standBot({ env: { ...origins, DISCORD_CLIENT_SECRET: '' } });
+  try {
+    const r = await off.call(new Request(`https://bot.test/v1/auth/discord?to=${encodeURIComponent(SITE)}`));
+    assert.equal(r.headers.get('location'), `${SITE}#error=login-off`, 'a sign-in that cannot start says so on the page it came from');
+  } finally {
+    off.restore();
+  }
+});
+
 test('sign-in: with no client secret the panel is told sign-in is off', async () => {
   const bot = await standBot({ env: { DISCORD_CLIENT_SECRET: '' } });
   try {

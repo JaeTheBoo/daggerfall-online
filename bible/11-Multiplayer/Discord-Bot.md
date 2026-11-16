@@ -1,8 +1,8 @@
 # Discord Bot
 
 The game's own Discord bot: one application for the community server and the game. It answers slash commands and
-buttons, keeps a live connection to Discord's Gateway, and is managed from a panel on the website
-(`https://daggerfalljs.dev/panel/`). The moderators' case cards and `/mod` (`Chat-Safety-Arc.md`) reach the game through
+buttons, keeps a live connection to Discord's Gateway, and is managed from a panel on the game's site
+(`https://daggerfalljs.dev/panel/`) and on the website (`https://daggerfallonline.com/panel/`). The moderators' case cards and `/mod` (`Chat-Safety-Arc.md`) reach the game through
 it. Features arrive as modules, each with its own settings in the panel.
 
 ## How it works
@@ -164,7 +164,8 @@ read, mentioning only the role it names.
 ## The panel
 
 **Sign-in** (`server-bot/src/botAuth.js`). Discord OAuth2 with PKCE and the `identify` scope alone. The bot reads who the
-person is, then revokes Discord's token. The finished sign-in comes back as a one-use ticket in the address's fragment,
+person is, then revokes Discord's token. The finished sign-in comes back to the page it started on, where that page is
+on the panel's own site or one `PANEL_ORIGINS` names (`safeReturn`), as a one-use ticket in the address's fragment,
 which never reaches a server or a Referer. The panel trades it for a session token sent as a bearer header, so the API
 needs no CSRF defence. Only hashes of states, tickets and tokens are stored. A session ends after a week idle or a
 month in all.
@@ -240,8 +241,21 @@ drawn from their inputs' shape and checked by the bot against it. An act needs b
 permission it names, so a panel grant never adds a permission. Every save, every act, and every Gateway restart or stop
 goes to the audit log, kept 180 days.
 
-The page is `panel/index.html` with `src/panel/panelMain.js`. It takes the site's skin from `scripts/landingHtml.mjs`
-`transformPanel`, as the landing page and the documents do. Every word from Discord is set as text, never as markup.
+**Where it runs.** `startPanel` (`src/panel/panelMain.js`) draws the panel into a page's root, `.bot-panel`, whose
+sheet is `src/panel/panel.css`. Each of its rules names that root, so a page's own rules do not reach in, and it leaves
+the colours of windows, cards and plaques to the kit. The game's page is `panel/index.html` with
+`src/panel/panelStart.js`; it takes the site's skin from `scripts/landingHtml.mjs` `transformPanel`. Every word from
+Discord is set as text, never as markup.
+
+The website (Lattymoy/website.df.source) runs the same panel in its own frame at `/panel/`. `node tools/siteParts.mjs
+<website checkout>` writes its parts: each module the panel reaches, cut to the exports the site uses, and the sheet
+with the kit laid on the panel's boxes. `--check` names a part that differs. Run it after a change to the panel, and
+merge the website's change with the bot's. The website's `HOSTING.md` names what its page reaches: the bot, its
+database and bucket, and Discord.
+
+`PANEL_ORIGINS` names every site the panel runs on: only these may call the bot, and a sign-in comes back only to them.
+`PANEL_URL` is where `/panel` and the leaderboard's link send people. It moves to the website's address when the
+website goes live.
 
 ## The game's side
 
@@ -314,7 +328,8 @@ Daggerfall Unity has no Discord bot and no online service; none of this is a DFU
   `server-bot/src/botInvites.js`, `server-bot/src/botStats.js`, `server-bot/src/botSocials.js`,
   `src/bot/engagementShape.js`, `server-bot/migrations/0005_engagement.sql` - the engagement modules;
   `test/server/botengagement.test.js`
-- `panel/index.html`, `src/panel/` - the panel; `test/panel/panel.test.js`
+- `panel/index.html`, `src/panel/` - the panel, its sheet and its entry; `test/panel/panel.test.js`
+- `tools/siteParts.mjs` - the website's copy of the panel; `test/tooling/siteparts.test.js`
 - `.github/workflows/bot-deploy.yml`, `tools/botSetup.mjs` - the deploy; `test/server/botdeploy.test.js`
 - `test/botRig.mjs` - the rig: a D1, a fake Discord, signed interactions, the Gateway and the account service
 

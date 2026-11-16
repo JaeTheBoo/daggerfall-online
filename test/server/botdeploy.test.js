@@ -43,6 +43,11 @@ test('bot deploy: the config names the Worker, the Gateway class, the database s
   const key = (t) => /^DISCORD_PUBLIC_KEY\s*=\s*"([^"]+)"/m.exec(t)?.[1];
   assert.equal(key(toml), key(rd('server-account/wrangler.toml')), 'one application, one key');
   assert.match(toml, /^crons = \["\* \* \* \* \*"\]$/m);
+  // the panel runs on the game's site and on the website: each may call the bot, and only over HTTPS but on this machine
+  const origins = /^PANEL_ORIGINS = "([^"]+)"$/m.exec(toml)[1].split(',');
+  for (const site of ['https://daggerfalljs.dev', 'https://daggerfallonline.com', 'https://www.daggerfallonline.com']) assert.ok(origins.includes(site), site);
+  for (const origin of origins) assert.match(origin, /^(https:\/\/[a-z0-9.-]+|http:\/\/localhost:\d+)$/, origin);
+  assert.ok(origins.includes(new URL(/^PANEL_URL = "([^"]+)"$/m.exec(toml)[1]).origin), 'the panel\'s own address is one of them');
 });
 
 test('bot deploy: Discord\'s step runs last, the token an env var never on a command line, skipped and said when unset, red when Discord refuses', () => {

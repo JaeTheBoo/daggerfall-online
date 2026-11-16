@@ -6,7 +6,7 @@
 // carries no ambient credential, so the panel API needs no CSRF defence.
 
 import { pkceChallenge, randomToken, sha256Hex } from './botCrypto.js';
-import { fail, json, readJson, redirect } from './botHttp.js';
+import { fail, json, panelOrigins, readJson, redirect } from './botHttp.js';
 import { DISCORD_API, USER_AGENT } from './botRest.js';
 import { confirmPage, linkRefused, linkStateOf } from './botLink.js';
 
@@ -55,10 +55,26 @@ export function panelUrl(env) {
   }
 }
 
-/** A path on the panel's site to come back to, or the panel's own path. @param {string | null} to @param {URL} panel */
-export function safeReturn(to, panel) {
-  if (typeof to === 'string' && /^\/(?!\/)[A-Za-z0-9/_.~-]{0,200}$/.test(to)) return to;
-  return panel.pathname;
+/** A path a sign-in may come back to. */
+const RETURN_PATH = /^\/(?!\/)[A-Za-z0-9/_.~-]{0,200}$/;
+
+/**
+ * Where a sign-in comes back to: a path on the panel's own site, or a page on a site the panel also runs on
+ * (PANEL_ORIGINS), as its origin and path alone. Anything else comes back to the panel's own path.
+ * @param {string | null} to @param {URL} panel @param {string[]} [origins]
+ */
+export function safeReturn(to, panel, origins = []) {
+  if (typeof to !== 'string') return panel.pathname;
+  if (RETURN_PATH.test(to)) return to;
+  let url;
+  try {
+    url = new URL(to);
+  } catch {
+    return panel.pathname;
+  }
+  const known = url.origin === panel.origin || origins.includes(url.origin);
+  const bare = !url.username && !url.password && !url.search && !url.hash;
+  return known && bare && RETURN_PATH.test(url.pathname) ? `${url.origin}${url.pathname}` : panel.pathname;
 }
 
 /** @param {any} env */
@@ -71,10 +87,11 @@ export const loginOn = (env) =>
 export async function startLogin(ctx, url, linkState = '') {
   const panel = panelUrl(ctx.env);
   if (!panel) return fail('panel-url', 500, {}, 'PANEL_URL is not set.');
+  const returnTo = safeReturn(url.searchParams.get('to'), panel, panelOrigins(ctx.env));
   /** @param {string} error */
   const refuse = (error) => {
     if (linkState) return linkRefused(error);
-    const back = new URL(panel);
+    const back = new URL(returnTo, panel);
     back.hash = `error=${error}`;
     return redirect(back.toString());
   };
@@ -86,7 +103,7 @@ export async function startLogin(ctx, url, linkState = '') {
     .prepare(
       'INSERT INTO oauth_states (state_hash, verifier, return_to, created_at, link_state) VALUES (?, ?, ?, ?, ?)',
     )
-    .bind(await sha256Hex(state), verifier, safeReturn(url.searchParams.get('to'), panel), ctx.nowS, linkState)
+    .bind(await sha256Hex(state), verifier, returnTo, ctx.nowS, linkState)
     .run();
   const go = new URL(OAUTH_AUTHORIZE);
   go.searchParams.set('response_type', 'code');

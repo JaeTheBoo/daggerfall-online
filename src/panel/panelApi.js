@@ -75,8 +75,11 @@ export function createPanelApi(deps = {}) {
     base,
     call,
     signedIn: () => token.length > 0,
-    /** Where the sign-in starts: the bot sends the person to Discord and back to `returnPath`. @param {string} returnPath */
-    signInUrl: (returnPath) => `${base}/v1/auth/discord?to=${encodeURIComponent(returnPath)}`,
+    /**
+     * Where the sign-in starts: the bot sends the person to Discord and back to `back`, this page's address or a path.
+     * @param {string} back
+     */
+    signInUrl: (back) => `${base}/v1/auth/discord?to=${encodeURIComponent(back)}`,
     /** Trade the ticket Discord's round trip left in the address for a session. @param {string} ticket */
     async exchange(ticket) {
       const answer = await call('POST', '/v1/auth/exchange', { ticket });

@@ -7,6 +7,8 @@ import { defaults, validate } from '../../src/bot/botConfigLaw.js';
 import { blankEmbed } from '../../src/bot/messageLaw.js';
 import { moduleOf } from '../../src/bot/botModules.js';
 import { PANEL_PATH, transformPanel } from '../../scripts/landingHtml.mjs';
+import { startPanel } from '../../src/panel/panelMain.js';
+import { readFileSync } from 'node:fs';
 import { ENHANCED_TOKENS } from '../../src/ui/enhanced/enhancedStyle.js';
 
 import { FakeEl, withDocument } from '../panelDom.mjs';
@@ -229,4 +231,48 @@ test('panel page: the site\'s skin is laid on it - the game\'s tokens, the night
   assert.deepEqual(ids, ['enhanced-tokens', 'pixel-ground', 'plus-kit']);
   assert.equal(tags[0].children, ENHANCED_TOKENS);
   assert.ok(tags.some((t) => t.tag === 'link' && String(t.attrs.href).startsWith('https://fonts.googleapis.com/css2?')));
+});
+
+test('panel page: the page links the panel\'s sheet and starts it from its own entry, in a root the sheet names', () => {
+  const page = readFileSync(new URL('../../panel/index.html', import.meta.url), 'utf8');
+  assert.match(page, /<link rel="stylesheet" href="\/src\/panel\/panel\.css" \/>/);
+  assert.match(page, /<main id="app" class="bot-panel" tabindex="-1" aria-live="polite">/);
+  assert.deepEqual(page.match(/<script\b[^>]*>/g), ['<script type="module" src="/src/panel/panelStart.js">']);
+  assert.match(readFileSync(new URL('../../src/panel/panelStart.js', import.meta.url), 'utf8'), /^if \(typeof document !== 'undefined'\) startPanel\(\);$/m);
+});
+
+test('panel sheet: every rule is under the panel\'s root, and a box the kit paints keeps its colours and ground to the kit', () => {
+  const sheet = readFileSync(new URL('../../src/panel/panel.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selectors, body]) => ({ selectors: selectors.replace(/@media[^{]*$/, '').trim(), body }));
+  assert.ok(rules.length > 100, `${rules.length} rules`);
+  for (const { selectors } of rules) {
+    for (const one of selectors.split(',')) assert.match(one.trim(), /^\.bot-panel\b/, one.trim());
+  }
+  // the game's kit and the website's paint these: a shorthand border or a ground here would win over them
+  for (const box of ['.bot-panel > section', '.bot-panel .grid > div', '.bot-panel .plaque']) {
+    for (const { selectors, body } of rules.filter((rule) => rule.selectors.split(',').map((one) => one.trim()).includes(box))) {
+      assert.doesNotMatch(body, /(^|;)\s*(border|border-color|background|background-color)\s*:/, `${selectors} paints what the kit paints`);
+    }
+  }
+});
+
+test('panel start: it draws into the root it is given; signed out, Discord is asked to bring the person back to this very page', () => {
+  const before = [globalThis.document, globalThis.window, globalThis.location];
+  const heard = [];
+  globalThis.document = { createElement: (tag) => new FakeEl(tag), getElementById: () => null };
+  globalThis.window = { addEventListener: (type) => heard.push(type), history: { replaceState() {} } };
+  globalThis.location = { origin: 'https://daggerfallonline.com', pathname: '/panel/', hostname: 'daggerfallonline.com', hash: '' };
+  try {
+    startPanel(null);
+    assert.deepEqual(heard, [], 'no root, nothing started');
+    const root = new FakeEl('main');
+    startPanel(root);
+    assert.deepEqual(heard.sort(), ['beforeunload', 'hashchange']);
+    const door = root.find((node) => node.tagName === 'A' && node.textContent === 'Sign in with Discord');
+    const go = new URL(door.attrs.href);
+    assert.equal(`${go.origin}${go.pathname}`, `${DEFAULT_BOT_SERVICE}/v1/auth/discord`);
+    assert.equal(go.searchParams.get('to'), 'https://daggerfallonline.com/panel/');
+  } finally {
+    [globalThis.document, globalThis.window, globalThis.location] = before;
+  }
 });

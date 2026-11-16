@@ -9,7 +9,18 @@ import { LOGS_SHAPE } from './logsShape.js';
 import { AUTOMOD_SHAPE } from './automodShape.js';
 import { ANTIRAID_SHAPE } from './antiraidShape.js';
 import { ANNOUNCE_SHAPE, LEVELS_SHAPE, ROLEMENUS_SHAPE, TAGS_SHAPE, WELCOME_SHAPE } from './communityShape.js';
-import * as ENGAGEMENT from './engagementShape.js';
+import {
+  BIRTHDAYS_SHAPE,
+  GIVEAWAYS_SHAPE,
+  INVITES_SHAPE,
+  POLLS_SHAPE,
+  SOCIALS_SHAPE,
+  STARBOARD_SHAPE,
+  STATS_SHAPE,
+  SUGGEST_SHAPE,
+  TEMPVOICE_SHAPE,
+  TICKETS_SHAPE,
+} from './engagementShape.js';
 
 /** @typedef {import('./botConfigLaw.js').Schema} Schema */
 /** @typedef {import('./botAccessLaw.js').Level} Level */
@@ -29,16 +40,16 @@ export const BOT_MODULES = Object.freeze([
   ROLEMENUS_SHAPE,
   TAGS_SHAPE,
   ANNOUNCE_SHAPE,
-  ENGAGEMENT.GIVEAWAYS_SHAPE,
-  ENGAGEMENT.POLLS_SHAPE,
-  ENGAGEMENT.STARBOARD_SHAPE,
-  ENGAGEMENT.TICKETS_SHAPE,
-  ENGAGEMENT.SUGGEST_SHAPE,
-  ENGAGEMENT.BIRTHDAYS_SHAPE,
-  ENGAGEMENT.TEMPVOICE_SHAPE,
-  ENGAGEMENT.INVITES_SHAPE,
-  ENGAGEMENT.STATS_SHAPE,
-  ENGAGEMENT.SOCIALS_SHAPE,
+  GIVEAWAYS_SHAPE,
+  POLLS_SHAPE,
+  STARBOARD_SHAPE,
+  TICKETS_SHAPE,
+  SUGGEST_SHAPE,
+  BIRTHDAYS_SHAPE,
+  TEMPVOICE_SHAPE,
+  INVITES_SHAPE,
+  STATS_SHAPE,
+  SOCIALS_SHAPE,
   {
     id: 'core',
     title: 'Bot settings',

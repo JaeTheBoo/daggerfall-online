@@ -8,6 +8,8 @@
   <title>DFO Bot</title>
   <meta name="description" content="Manage the DFO Online bot for your Discord server." />
   <!-- The site's skin (tokens, faces, night sky and the stone-and-brass kit) is added by scripts/landingHtml.mjs. -->
+  <!-- The panel's own sheet: everything it draws. This page gives the ground around it. -->
+  <link rel="stylesheet" href="/src/panel/panel.css" />
   <style>
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -18,146 +20,16 @@
       -webkit-font-smoothing: none; font-variant-ligatures: none;
     }
     .night { position: fixed; inset: 0; z-index: -1; }
-    main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 28px; outline: none; }
-    main > section { position: relative; border: 3px solid; padding: 0 20px 20px; }
-    main > section > h2 { margin: 0 -20px 16px; padding: 12px 20px; font-size: 22px; font-weight: 400; text-shadow: 3px 3px 0 rgba(0,0,0,0.7); }
-    h3 { margin: 0 0 6px; font-size: 18px; font-weight: 400; }
-    p { margin: 0 0 10px; }
-    a { color: var(--bone); }
-    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-    .bar .who { flex: 1; color: var(--dim); }
-    .wordmark { font-family: 'Jacquard 12', var(--brand); font-size: 40px; line-height: 1; text-decoration: none; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-    .grid > div { border: 2px solid; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
-    .grid > div .plaque { margin-top: auto; align-self: flex-start; }
-    .part { display: grid; gap: 8px; }
-    .part > .plaque, .part .acts { justify-self: start; }
-    .grid > .part .plaque { margin-top: 0; }
-    .doorplaques { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
-    .plaque {
-      display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 6px 16px;
-      border: 2px solid; color: var(--bone); font: inherit; text-decoration: none; cursor: pointer; background: var(--slate);
-    }
-    .plaque:disabled { opacity: 0.5; cursor: default; }
-    .plaque.small { min-height: 32px; padding: 2px 10px; font-size: 14px; }
-    .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-    .warn { color: #e8a598; }
-    .on { color: #8fd1a5; }
-    .off { color: var(--dim); }
-    .small, .field-help { color: var(--dim); font-size: 14px; }
-    .status { min-height: 1.5em; margin-top: 10px; }
-    .form { display: grid; gap: 16px; margin: 12px 0; }
-    .field { display: grid; gap: 4px; }
-    .field label, .field-label { color: var(--brass); margin: 0; }
-    .field-error { color: #e8a598; margin: 0; min-height: 0; font-size: 14px; }
-    .field-error:empty { display: none; }
-    input, select, textarea {
-      font: inherit; color: var(--bone); background: var(--ink); border: 2px solid var(--iron); padding: 6px 8px; max-width: 100%;
-    }
-    input[type='checkbox'] { width: 22px; height: 22px; justify-self: start; }
-    textarea { min-height: 96px; resize: vertical; }
-    input:focus-visible, select:focus-visible, textarea:focus-visible, .plaque:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
-    fieldset.group { border: 2px solid var(--iron); padding: 10px 12px; display: grid; gap: 10px; margin: 0; min-width: 0; }
-    .list-rows { display: grid; gap: 10px; }
-    .field.list > .plaque { justify-self: start; }
-    .list-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--iron); overflow-wrap: anywhere; }
-    th { color: var(--brass); font-weight: 400; }
-    /* A message setting: the composer beside its live preview, one above the other where the window is narrow. */
-    .field.message { gap: 8px; }
-    .composer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-    .composer-editor { display: grid; gap: 12px; min-width: 0; }
-    .composer-preview { position: sticky; top: 12px; min-width: 0; display: grid; gap: 6px; }
-    .composer-embed { border: 2px solid var(--iron); padding: 8px 12px; display: grid; gap: 10px; }
-    .composer-embed > summary { cursor: pointer; color: var(--brass); overflow-wrap: anywhere; }
-    .composer-fields { display: grid; gap: 10px; }
-    .composer-field { display: grid; gap: 6px; border-top: 1px solid var(--iron); padding-top: 8px; }
-    .composer-slots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .field.inline-check { display: flex; align-items: center; gap: 8px; }
-    .field .count { float: right; }
-    .field-help.over, .count.over { color: #e8a598; }
-    .composer-bar, .composer-tools, .composer-test, .composer-pickers, .composer-time { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .composer-insert { display: grid; gap: 6px; }
-    .composer-pickers select, .composer-tools select { max-width: 220px; }
-    .composer-json { border: 2px solid var(--iron); padding: 8px 12px; display: grid; gap: 8px; }
-    .composer-json > summary { cursor: pointer; color: var(--brass); }
-    .composer-json textarea { font-family: monospace; font-size: 13px; }
-    .composer-upload { display: inline-flex; margin-top: 6px; }
-    .pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-    .picture { margin: 0; border: 2px solid var(--iron); padding: 8px; display: grid; gap: 6px; }
-    .picture img { width: 100%; height: 120px; object-fit: contain; background: #1e1f22; }
-    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    input[type='color'] { width: 64px; height: 36px; padding: 2px; }
-    /* The preview, in Discord's own dark colours, so a card looks as it will in the channel. */
-    .preview { background: #313338; color: #dbdee1; border-radius: 4px; padding: 14px 16px; font: 15px/1.375 system-ui, 'Noto Sans', sans-serif; -webkit-font-smoothing: auto; overflow: hidden; }
-    .dmsg { display: flex; gap: 14px; }
-    .dmsg-avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--brass); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
-    .dmsg-body { flex: 1; min-width: 0; display: grid; gap: 2px; }
-    .dmsg-head { display: flex; align-items: baseline; gap: 6px; }
-    .dmsg-name { color: #f2f3f5; font-weight: 600; }
-    .dmsg-tag { background: #5865f2; color: #fff; font-size: 10px; font-weight: 600; padding: 1px 4px; border-radius: 3px; }
-    .dmsg-time { color: #949ba4; font-size: 12px; }
-    .dmsg-content { overflow-wrap: anywhere; }
-    .dmsg-empty { color: #949ba4; font-style: italic; margin: 0; }
-    .preview a { color: #00a8fc; text-decoration: none; }
-    .preview code { background: #1e1f22; padding: 0 3px; border-radius: 3px; font-family: monospace; font-size: 85%; }
-    .dmention { background: rgba(88, 101, 242, 0.3); color: #c9cdfb; border-radius: 3px; padding: 0 2px; }
-    .dembed { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; max-width: 520px; margin-top: 6px; background: #2b2d31; border-left: 4px solid var(--brass); border-radius: 4px; padding: 8px 16px 16px 12px; }
-    .dembed-main { display: grid; gap: 8px; min-width: 0; padding-top: 8px; }
-    .dembed-author { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #f2f3f5; }
-    .dembed-author a { color: #f2f3f5; }
-    .dembed-author-icon { width: 24px; height: 24px; border-radius: 50%; }
-    .dembed-title { font-weight: 600; color: #f2f3f5; overflow-wrap: anywhere; }
-    .dembed-description { font-size: 14px; overflow-wrap: anywhere; }
-    .dembed-fields { display: grid; gap: 8px; }
-    .dembed-row { display: flex; gap: 8px; }
-    .dembed-field { flex: 1; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
-    .dembed-field-name { font-weight: 600; color: #f2f3f5; margin-bottom: 2px; }
-    .dembed-image { max-width: 100%; border-radius: 4px; }
-    .dembed-thumbnail { width: 80px; height: 80px; object-fit: contain; border-radius: 4px; margin-top: 8px; }
-    .dembed-footer { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #949ba4; }
-    .dembed-footer-icon { width: 20px; height: 20px; border-radius: 50%; }
-    /* Discord's markdown, as its client draws it. */
-    .dmd-p { min-height: 1em; }
-    .dmd-h1 { font-size: 24px; font-weight: 700; color: #f2f3f5; margin: 8px 0 4px; line-height: 1.375; }
-    .dmd-h2 { font-size: 20px; font-weight: 700; color: #f2f3f5; margin: 8px 0 4px; line-height: 1.375; }
-    .dmd-h3 { font-size: 16px; font-weight: 700; color: #f2f3f5; margin: 8px 0 4px; line-height: 1.375; }
-    .dmd-sub { font-size: 12px; color: #949ba4; }
-    .dmd-quote { margin: 0; padding: 0 0 0 12px; border-left: 4px solid #4e5058; }
-    .dmd-list { margin: 2px 0; padding-left: 1.5em; }
-    .dmd-pre { margin: 4px 0; background: #2b2d31; border: 1px solid #1e1f22; border-radius: 4px; padding: 7px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .dmd-pre code { background: none; padding: 0; font-size: 13px; }
-    .dembed .dmd-pre { background: #1e1f22; }
-    .dspoiler { background: #1e1f22; color: transparent; border-radius: 3px; cursor: pointer; }
-    .dspoiler.shown { background: rgba(255, 255, 255, 0.1); color: inherit; cursor: auto; }
-    .dspoiler > * { visibility: hidden; }
-    .dspoiler.shown > * { visibility: visible; }
-    .dts { background: rgba(255, 255, 255, 0.06); border-radius: 3px; padding: 0 2px; }
-    .demoji { width: 1.375em; height: 1.375em; vertical-align: bottom; object-fit: contain; }
-    .dbuttons { display: grid; gap: 8px; margin-top: 8px; }
-    .dbutton-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .preview a.dbutton { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 16px; border-radius: 3px; background: #4e5058; color: #fff; font-size: 14px; font-weight: 500; }
-    .preview a.dbutton:hover { background: #6d6f78; }
-    .dbutton-out { font-size: 12px; opacity: 0.8; }
-    @media (max-width: 860px) { .composer { grid-template-columns: 1fr; } .composer-preview { position: static; order: -1; } }
-    @media (max-width: 560px) {
-      main > section { padding: 0 12px 14px; }
-      main > section > h2 { margin: 0 -12px 12px; padding: 10px 12px; }
-      .list-row { grid-template-columns: 1fr; }
-      .bar .who { order: 3; flex-basis: 100%; }
-      table { font-size: 13px; }
-      .dembed-thumbnail { width: 56px; height: 56px; }
-    }
+    main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>
   <div class="night" aria-hidden="true"></div>
-  <main id="app" tabindex="-1" aria-live="polite">
+  <main id="app" class="bot-panel" tabindex="-1" aria-live="polite">
     <section><h2>DFO Bot</h2><p>Loading...</p></section>
   </main>
   <noscript><p>The panel needs JavaScript.</p></noscript>
-  <script type="module" src="/src/panel/panelMain.js"></script>
+  <script type="module" src="/src/panel/panelStart.js"></script>
 </body>
 </html>

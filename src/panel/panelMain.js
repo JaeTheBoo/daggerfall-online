@@ -27,8 +27,8 @@ const STATE_WORDS = Object.freeze({
   waiting: 'Reconnecting',
   fatal: 'Stopped',
 });
-/** The panel's own path on the site, where Discord's round trip comes back to. */
-const PANEL_PATH = '/panel/';
+/** This page's address, where Discord's round trip comes back to: the panel runs on more than one site. */
+const pageAddress = () => `${location.origin}${location.pathname}`;
 
 /** @type {import('./panelApi.js').PanelApi} */
 let api;
@@ -68,7 +68,7 @@ function show(children) {
 /** The bar over every signed-in page: who is signed in, the way back to the servers, and sign-out. */
 function bar() {
   const name = me?.user?.globalName || me?.user?.username || '';
-  return element('div', { class: 'bar' }, [
+  return element('div', { class: 'topline' }, [
     element('a', { class: 'wordmark', href: '#' }, ['DFO Bot']),
     element('span', { class: 'who' }, [name ? `Signed in as ${name}` : '']),
     button('Sign out', async () => {
@@ -93,7 +93,7 @@ function signInPage(error = '') {
     windowOf('DFO Bot', [
       para('Manage the DFO Online bot for your Discord server.'),
       ...(words ? [element('p', { class: 'warn', role: 'alert' }, [words])] : []),
-      linkPlaque('Sign in with Discord', api.signInUrl(PANEL_PATH), true),
+      linkPlaque('Sign in with Discord', api.signInUrl(pageAddress()), true),
       element('p', { class: 'small' }, ['The bot asks Discord who you are, and nothing else.']),
     ]),
   ]);
@@ -453,10 +453,14 @@ async function route() {
   return overviewPage(guildId);
 }
 
-/** Run the panel in this page: the bot's address, the page's root, and the route the address names. */
-export function startPanel() {
+/**
+ * Run the panel in this page, drawn into `at`: the bot's address, and the route the address names.
+ * @param {HTMLElement | null} [at]
+ */
+export function startPanel(at = document.getElementById('app')) {
+  if (!at) return;
   api = createPanelApi({ local: ['localhost', '127.0.0.1'].includes(location.hostname) });
-  root = /** @type {HTMLElement} */ (document.getElementById('app'));
+  root = at;
   window.addEventListener('hashchange', (event) => {
     // leaving a page with changes not saved asks first; staying puts the address back without a reload
     if (mayLeave && !mayLeave()) {
@@ -474,6 +478,3 @@ export function startPanel() {
   });
   route();
 }
-
-// The tree's module checks import this file in Node; only a page starts it.
-if (typeof document !== 'undefined') startPanel();
