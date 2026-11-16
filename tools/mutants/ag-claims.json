@@ -425,7 +425,7 @@
   {
     "name": "AGC-47-a-quest-piece-early-is-never-kept",
     "file": "server/src/characterHome.js",
-    "old": "      const keptIn = log ? new Map() : questPiecesKeptIn(h, m.as ?? [], quested.waits);",
+    "old": "      const keptIn = log ? new Map() : questPiecesKeptIn(h, m.as ?? [], quested.waits, mostOf);",
     "new": "      const keptIn = new Map();",
     "tests": [
       "test/server/claims_questpieces.test.js"
@@ -488,7 +488,7 @@
   {
     "name": "AGC-54-a-laid-change-is-no-change",
     "file": "src/net/realm/homeChange.js",
-    "old": "    (ch.a === undefined || piecesPart(ch.a, (it) => record(it) && idOk(it.uid))) &&",
+    "old": "    (ch.a === undefined || piecesPart(ch.a, (it) => record(it) && (idOk(it.uid) || (it.uid === undefined && whole(it.stackCount) && it.stackCount > 0)))) &&",
     "new": "    ch.a === undefined &&",
     "tests": [
       "test/server/claims_questpieces.test.js"
@@ -501,6 +501,187 @@
     "new": "    else void it;",
     "tests": [
       "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-56-the-served-piece-keeps-the-page-known",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "  else if (out.isIdentified !== undefined) out.isIdentified = false;",
+    "new": "  else void 0;",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-57-the-served-piece-keeps-the-page-wear",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "  if (was !== null) out.currentCondition = now !== null && now < was ? now : was;",
+    "new": "  if (was !== null && now === null) out.currentCondition = was;",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-58-a-stack-laid-as-the-page-row",
+    "file": "server/src/homeArrivals.js",
+    "old": "      const recs = served(a, k, n);",
+    "new": "      const recs = /** @type {any[]} */ ([]);",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-59-a-grant-room-stays-power-blind",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      given.set(k, (given.get(k) ?? 0) + m);",
+    "new": "      given.set(k, given.get(k) ?? 0);",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-60-the-stock-answers-no-records",
+    "file": "game-server/src/stock.js",
+    "old": "            ps.push(taken);",
+    "new": "            ps.push(null);",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-61-a-receipt-roll-not-kept",
+    "file": "server/src/homeSpoils.js",
+    "old": "    spoilListKept(home.spoilLists, id, list);",
+    "new": "    void list;",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/claims_spoilroll.test.js"
+    ]
+  },
+  {
+    "name": "AGC-62-a-forged-arrival-not-flagged",
+    "file": "server/src/characterHome.js",
+    "old": "        if (told) flags = flagsWith(flags, log ? 'log-item-arrival' : 'item-arrival');",
+    "new": "        void told;",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-63-a-give-sends-no-records",
+    "file": "server/src/characterHome.js",
+    "old": "      return { ok: true, ...(given ?? {}) };",
+    "new": "      return { ok: true };",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-64-a-quest-copy-keeps-the-page-known",
+    "file": "server/src/homeQuests.js",
+    "old": "  else if (out.isIdentified !== undefined) out.isIdentified = false;",
+    "new": "  else void 0;",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-65-a-held-kind-still-hour-cut",
+    "file": "src/net/realm/claimBook.js",
+    "old": "  const hourly = !rule?.held;",
+    "new": "  const hourly = true;",
+    "tests": [
+      "test/server/claims_hourheld.test.js"
+    ]
+  },
+  {
+    "name": "AGC-66-a-held-kind-still-counted",
+    "file": "src/net/realm/claimBook.js",
+    "old": "  const counted = hourly ? spent + c * 1000 : spent;",
+    "new": "  const counted = spent + c * 1000;",
+    "tests": [
+      "test/server/claims_hourheld.test.js"
+    ]
+  },
+  {
+    "name": "AGC-67-a-quest-stack-left-waiting",
+    "file": "server/src/homeQuestPieces.js",
+    "old": "      const s = questStackKept(book, a.it, (a.n ?? countOf(a.it)) - most);",
+    "new": "      const s = { book, kept: false };",
+    "tests": [
+      "test/server/claims_queststacks.test.js"
+    ]
+  },
+  {
+    "name": "AGC-68-a-forged-quest-piece-waits",
+    "file": "server/src/characterHome.js",
+    "old": "        if (!log && quested.waits.has(a.i)) {",
+    "new": "        if (!log && quested.waits.has(a.i) && false) {",
+    "tests": [
+      "test/server/claims_queststacks.test.js"
+    ]
+  },
+  {
+    "name": "AGC-69-the-page-drops-a-laid-stack",
+    "file": "src/net/realm/questKeptPieces.js",
+    "old": "    else target.items.push({ ...it, stackCount: countOf(it) });",
+    "new": "    else void it;",
+    "tests": [
+      "test/server/claims_queststacks.test.js"
+    ]
+  },
+  {
+    "name": "AGC-70-a-stack-change-is-no-change",
+    "file": "src/net/realm/homeChange.js",
+    "old": "(idOk(it.uid) || (it.uid === undefined && whole(it.stackCount) && it.stackCount > 0))",
+    "new": "idOk(it.uid)",
+    "tests": [
+      "test/server/claims_queststacks.test.js"
+    ]
+  },
+  {
+    "name": "AGC-71-a-laid-stack-not-told",
+    "file": "server/src/homeQuestPieces.js",
+    "old": "      laid.push(row);",
+    "new": "      void row;",
+    "tests": [
+      "test/server/claims_queststacks.test.js"
+    ]
+  },
+  {
+    "name": "AGC-72-an-estate-claim-left-waiting",
+    "file": "server/src/homeEstate.js",
+    "old": "  if (e <= base && at.mode === 'on' && typeof claim?.i === 'string' && ID_RE.test(claim.i))",
+    "new": "  if (e <= base && at.mode === 'on' && false)",
+    "tests": [
+      "test/server/claims_estate.test.js"
+    ]
+  },
+  {
+    "name": "AGC-73-a-kept-estate-not-marked-paid",
+    "file": "server/src/homeEstate.js",
+    "old": "  for (const [n, i] of kept.entries()) cb = claimKept(cb, i, n === 0 ? c : 0);",
+    "new": "  void claimKept;",
+    "tests": [
+      "test/server/claims_estate.test.js"
+    ]
+  },
+  {
+    "name": "AGC-74-a-kept-estate-flagged",
+    "file": "server/src/homeProofs.js",
+    "old": "    if (v.no && v.no !== 'wait' && v.no !== 'kept') out",
+    "new": "    if (v.no && v.no !== 'wait') out",
+    "tests": [
+      "test/server/claims_estate.test.js"
+    ]
+  },
+  {
+    "name": "AGC-75-a-kept-estate-never-paid",
+    "file": "server/src/characterHome.js",
+    "old": "    await estateKeptDue(this, h, claimModeNow(this.env));",
+    "new": "    void estateKeptDue;",
+    "tests": [
+      "test/server/claims_estate.test.js"
     ]
   }
 ]
