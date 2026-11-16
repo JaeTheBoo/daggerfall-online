@@ -63,7 +63,7 @@ export const spoilSession = () => home?.session ?? null;
  * The roll a receipt's spoils show: the home's list, or the page's own `local` where no home holds the rules or the
  * page kept no receipt, or null where the home refused the receipt or never answered. Asked once a receipt, its
  * answer kept.
- * @param {string} pool @param {string} receipt @param {() => any[]} local @param {{ hd?: number, w?: Record<string, number> }} [page] what the page knows of the fight
+ * @param {string} pool @param {string} receipt @param {() => any[]} local @param {{ hd?: number, w?: Record<string, number>, t?: any }} [page] what the page knows of the fight
  * @returns {Promise<(() => any[]) | null>}
  */
 export function servedSpoils(pool, receipt, local, page = {}) {
@@ -86,7 +86,7 @@ export function servedSpoils(pool, receipt, local, page = {}) {
 
 /**
  * The roll as `servedSpoils` answers it, for a frame that cannot wait: undefined while the home is asked, then the
- * answer. @param {string} pool @param {string} receipt @param {() => any[]} local @param {{ hd?: number, w?: Record<string, number> }} [page]
+ * answer. @param {string} pool @param {string} receipt @param {() => any[]} local @param {{ hd?: number, w?: Record<string, number>, t?: any }} [page]
  * @returns {(() => any[]) | null | undefined}
  */
 export function spoilsNow(pool, receipt, local, page = {}) {
@@ -97,7 +97,7 @@ export function spoilsNow(pool, receipt, local, page = {}) {
   return undefined;
 }
 
-/** @param {{ session: any }} h @param {string} pool @param {string} receipt @param {() => any[]} local @param {{ hd?: number, w?: Record<string, number> }} page */
+/** @param {{ session: any }} h @param {string} pool @param {string} receipt @param {() => any[]} local @param {{ hd?: number, w?: Record<string, number>, t?: any }} page */
 async function ask(h, pool, receipt, local, page) {
   let wait = SPOIL_RETRY_MS;
   // asked again only where no answer came or the home could not judge yet: a home keeps a reward whose kill it has
@@ -106,7 +106,7 @@ async function ask(h, pool, receipt, local, page) {
     /** @type {any} */
     let r = null;
     try {
-      r = await h.session.spoil({ p: pool, r: receipt, ...(page.hd === 1 ? { hd: 1 } : {}), ...(page.w ? { w: page.w } : {}) });
+      r = await h.session.spoil({ p: pool, r: receipt, ...(page.hd === 1 ? { hd: 1 } : {}), ...(page.w ? { w: page.w } : {}), ...(page.t ? { tm: page.t } : {}) });
     } catch {
       r = null;
     }

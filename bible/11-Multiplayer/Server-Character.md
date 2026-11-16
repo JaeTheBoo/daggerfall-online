@@ -1841,6 +1841,16 @@ two abroad at most, the seed its own, due on the world's clock. The haul is aske
 id and rolled by the game server once it is due; asked before, under `on` it is kept and answered then, under `log`
 refused and counted `log-errand-early`. Each material comes as the piece the Materials Bag mints of it, a stack the home proves as it arrives. Refusals: `none` (no booking, or its sworn one gone from the save), `spent`.
 
+**The living world's watched words.** No server holds the living world's trips. So a few of the page's words are
+taken under `on` too, each counted and logged by its own name (`CLAIM_WATCHED` in `src/net/realm/claimBook.js`).
+A caravan escort's pay is claimed as `escort` with its trip's id and paid once a trip (`watch-escort-pay`). A
+caravan counter's pieces and purse are told as `counter` (`watch-caravan-counter`). Both are proved by
+`server/src/homeWatched.js`. A road counter's price is the page's own spend. A hideout's chest and a fallen
+resident's remains are pools `hideout` and `remains` (`server/src/homeSites.js`). The page names the site and its
+terms (`src/net/realm/siteTerms.js`), and that word is watched (`watch-hideout-site`, `watch-remains-site`). The home
+draws the seed, the game server rolls the contents at the home's level, and the slots pay and prove them, once a
+character. Delete a name from the list and that word is refused.
+
 **Refusals.** A forged, expired or unsigned receipt is `sign`. Another account's is `acct`, and one spent is
 `spent`. Under `on` the page then shows nothing, never its own roll. Under `log` the home counts the refusal as
 `log-spoil-` and its name, and answers `off`. A home with no receipt key or no judge answers `off`, and the page

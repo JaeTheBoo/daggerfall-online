@@ -761,8 +761,8 @@
   {
     "name": "TITHE-3-the-tithe-is-no-pool",
     "file": "src/net/realm/spoilBookShape.js",
-    "old": "'mark', 'eg', 'tithe', 'delve', 'errand']);",
-    "new": "'mark', 'eg', 'delve', 'errand']);",
+    "old": "'mark', 'eg', 'tithe', 'delve', 'errand', 'hideout', 'remains']);",
+    "new": "'mark', 'eg', 'delve', 'errand', 'hideout', 'remains']);",
     "tests": [
       "test/tooling/playtour_spoils_tithe.test.js"
     ],
@@ -917,5 +917,185 @@
       "test/server/errand_played.test.js"
     ],
     "note": "The home books a road shorter than the page walks."
+  },
+  {
+    "name": "WATCH-1-the-escort-held-strict",
+    "file": "src/net/realm/claimBook.js",
+    "old": "export const CLAIM_WATCHED = Object.freeze({ escort: 'watch-escort-pay', ",
+    "new": "export const CLAIM_WATCHED = Object.freeze({ ",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "An escort's pay dropped from the watched words: refused, and the list says so."
+  },
+  {
+    "name": "WATCH-2-the-escort-prover-unwired",
+    "file": "server/src/homeProofs.js",
+    "old": "  escort: escortProver,\n",
+    "new": "",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "No prover for an escort: its pay is refused as an unknown kind."
+  },
+  {
+    "name": "WATCH-3-an-escort-paid-twice",
+    "file": "server/src/homeWatched.js",
+    "old": "  return { id: keyOf('escort', trip), c: claim.c };",
+    "new": "  return { id: `${keyOf('escort', trip)}.${claim.i}`, c: claim.c };",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "The same trip's escort paid again."
+  },
+  {
+    "name": "WATCH-4-the-counter-piece-refused",
+    "file": "server/src/homeWatched.js",
+    "old": "  const stack = Number.isSafeInteger(a?.n);\n",
+    "new": "  const stack = Number.isSafeInteger(a?.n);\n  if (!stack) return { no: 'counter' };\n",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "A counter's piece refused where it is watched."
+  },
+  {
+    "name": "WATCH-5-the-watched-gold-uncounted",
+    "file": "server/src/characterHome.js",
+    "old": "      pf.flags = watchedFlags(pf.flags, m.cs, pf.rs);\n",
+    "new": "",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "A watched claim paid with no count of its name."
+  },
+  {
+    "name": "WATCH-6-the-watched-pieces-uncounted",
+    "file": "server/src/characterHome.js",
+    "old": "      flags = watchedArrived(flags, m.as ?? [], proofs);\n",
+    "new": "",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "A watched piece taken in with no count of its name."
+  },
+  {
+    "name": "WATCH-7-the-counter-purse-unmarked",
+    "file": "src/systems/livingWorld/watchedOrigin.js",
+    "old": "  return coinMarked(items, { kind: 'counter', key: t.slice(0, CLAIM_KEY_MAX), pf: { t } });",
+    "new": "  return items;",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "A robbed counter's purse claimed as a bare take: refused."
+  },
+  {
+    "name": "WATCH-8-the-escort-claimed-bare",
+    "file": "src/systems/livingWorld/watchedOrigin.js",
+    "old": "  return t ? { kind: 'escort', key: t.slice(0, CLAIM_KEY_MAX), pf: t } : 'contract';",
+    "new": "  return 'contract';",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "The page claims an escort as the keyless contract: refused."
+  },
+  {
+    "name": "WATCH-9-the-road-price-the-homes",
+    "file": "src/systems/tradeModes.js",
+    "old": "    if (paid && !ROAD_BOUGHT.has(it)) it[COUNTER_PAID_MARK]",
+    "new": "    if (paid) it[COUNTER_PAID_MARK]",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "A road counter's price marked for the home to take, which no shelf of its holds."
+  },
+  {
+    "name": "WATCH-10-the-road-buy-unmarked",
+    "file": "src/scenes/caravanHost.js",
+    "old": "        if (mode === 'Buy') roadBought(staged);",
+    "new": "",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "The road's Buy hands its pieces to the deal unmarked."
+  },
+  {
+    "name": "SITE-1-the-page-lays-its-own",
+    "file": "src/scenes/livingWorld/siteServed.js",
+    "old": "  if (!spoilsServed()) return local();",
+    "new": "  if (true) return local();",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "Under a home the chest and the remains hold the page's own roll."
+  },
+  {
+    "name": "SITE-2-the-seed-is-the-pages",
+    "file": "server/src/homeSites.js",
+    "old": "    const seed = crypto.getRandomValues(new Uint32Array(1))[0];",
+    "new": "    const seed = 7;",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "A site's roll on a seed the page can know."
+  },
+  {
+    "name": "SITE-3-a-second-ask-rolls-anew",
+    "file": "server/src/homeSites.js",
+    "old": "    if (open && row) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "A site asked again is rolled again."
+  },
+  {
+    "name": "SITE-4-the-terms-unread",
+    "file": "src/net/realm/siteTerms.js",
+    "old": "  if (pool === 'hideout') return keys.length === 1 &&",
+    "new": "  if (pool === 'hideout') return true ||",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "A chest's terms taken unread."
+  },
+  {
+    "name": "SITE-5-the-site-uncounted",
+    "file": "server/src/homeSites.js",
+    "old": "    h.flags = flagsWith(h.flags, name);\n",
+    "new": "",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "A site named with no count of its name."
+  },
+  {
+    "name": "SITE-6-the-coin-unmarked",
+    "file": "src/scenes/livingWorld/siteServed.js",
+    "old": "out.push(...coinMarked([goldStack(p.gold)], { kind: 'spoil', ...(typeof p.key === 'string' ? { key: p.key } : {}) }));",
+    "new": "out.push(goldStack(p.gold));",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "A site's gold claimed as a bare take: refused."
+  },
+  {
+    "name": "SITE-7-the-chest-goods-moved",
+    "file": "src/systems/livingWorld/siteLoot.js",
+    "old": "  const goods = Math.min(TAKE_GOODS_MAX, TAKE_GOODS * rb.length);",
+    "new": "  const goods = Math.min(TAKE_GOODS_MAX, 2 * TAKE_GOODS * rb.length);",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "The server's chest holds more goods than the page's take."
+  },
+  {
+    "name": "SITE-8-the-chest-gold-moved",
+    "file": "src/systems/livingWorld/siteLoot.js",
+    "old": "(kept ? Math.round(purseOf(q) * TAKE_PURSE_SHARE) : ROB_GOLD)",
+    "new": "(kept ? Math.round(purseOf(q) * TAKE_PURSE_SHARE) : 0)",
+    "tests": [
+      "test/server/living_watched.test.js"
+    ],
+    "note": "The server's chest pays a robbed party with no counter nothing."
   }
 ]

@@ -3611,7 +3611,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     deadAt: livingDeadAt,
     here: () => (playerSpawned && _mode() !== 'dungeon' ? state.worldCoords(walkMode ? player.pos : cam.pos) : null),   // AUDIT LW-II C5b: below, nowhere near a party; indoors at the building (an interior stands at its building's world matrix - a night at the inn the party lodges at is beside it)
     level: () => playerEntity.level ?? 1,
-    pay: (gold) => addGoldPieces(playerEntity, gold, 'contract'),
+    pay: (gold, from = 'contract') => addGoldPieces(playerEntity, gold, from),   // an escort's pay claimed by its trip (systems/livingWorld/watchedOrigin.js)
     goldItem: (n) => goldStack(n),
     online: () => params.has('online'),
     // offline the escort travels on with the caravan to its next stop: the one clock moved as a journey moves it, the

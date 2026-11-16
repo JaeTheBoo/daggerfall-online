@@ -562,7 +562,7 @@
   {
     "name": "TOWNECON-LAW3-paid-unwritten",
     "file": "src/systems/tradeModes.js",
-    "old": "    if (paid) it[COUNTER_PAID_MARK] = base + Math.floor((rest * asks[i]) / total / stackOf(it));",
+    "old": "    if (paid && !ROAD_BOUGHT.has(it)) it[COUNTER_PAID_MARK] = base + Math.floor((rest * asks[i]) / total / stackOf(it));",
     "new": "",
     "tests": [
       "test/systems/townecon.test.js"

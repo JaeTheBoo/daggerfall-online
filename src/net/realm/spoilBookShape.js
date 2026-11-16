@@ -1,11 +1,12 @@
 // @ts-check
 // The shape of a home's spoils book (spoilBook.js has its rules): what the held clock carries as `sb`. Kept apart so
 // the clock reads it with no item code behind it.
+import { SITE_POOLS, siteTermsOk } from './siteTerms.js';
 
 /** The kind the game server rolls spoils by, beside its acts (game-server/src/spoilRolls.js). */
 export const SPOIL_ROLL_KIND = 'spoilroll';
 /** The pools whose receipts a home rolls. */
-export const SPOIL_POOLS = Object.freeze(['gate', 'raid', 'staff', 'dragon', 'serpent', 'ketch', 'sd', 'star', 'bounty', 'mark', 'eg', 'tithe', 'delve', 'errand']);
+export const SPOIL_POOLS = Object.freeze(['gate', 'raid', 'staff', 'dragon', 'serpent', 'ketch', 'sd', 'star', 'bounty', 'mark', 'eg', 'tithe', 'delve', 'errand', 'hideout', 'remains']);
 /** The pools whose word is the game server's own kills, not a relay's receipt: a board's bounty, a hunter's mark. */
 export const SPOIL_EARNED = Object.freeze(['bounty', 'mark']);
 /** The longest receipt a frame carries (the Elite Breach's, the longest, is 640). */
@@ -33,7 +34,7 @@ const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Ar
  * A receipt open: `[id, until (epoch s), level, slots]`; spent: `[id, until]`. Kills: `[kind, flags, game day, count]`.
  * @typedef {[string, number] | 0} SpoilSlot
  * @typedef {[number, number, number, number]} SpoilKill
- * @typedef {{ o?: [string, number, number, SpoilSlot[]][], d?: [string, number][], k?: SpoilKill[], tp?: number, er?: ErrandRow[], rc?: [string, number][] }} SpoilBook
+ * @typedef {{ o?: [string, number, number, SpoilSlot[]][], d?: [string, number][], k?: SpoilKill[], tp?: number, er?: ErrandRow[], rc?: [string, number][], st?: SiteRow[] }} SpoilBook
  */
 
 /** The most errand rows the book keeps (two abroad at once, and the hauls not yet taken), and recalled seeds. */
@@ -52,6 +53,12 @@ const errandRowOk = (e) =>
   typeof e[2] === 'string' && WORD_RE.test(e[2]) && typeof e[3] === 'string' && WORD_RE.test(e[3]) && seedOk(e[4]) && count(e[5]) &&
   Array.isArray(e[6]) && e[6].length === 4 && e[6].every(unit) &&
   (e[7] === 0 || (Array.isArray(e[7]) && e[7].length === 2 && Number.isInteger(e[7][0]) && e[7][0] >= 1 && e[7][0] <= 5 && unit(e[7][1]) && e[7][1] >= 0));
+
+/**
+ * A site's roll (homeSites.js), kept while its receipt is open: `[id, seed, pool, terms]`, so an ask again rolls the same.
+ * @typedef {[string, number, string, any]} SiteRow
+ */
+const siteRowOk = (/** @type {any} */ e) => Array.isArray(e) && e.length === 4 && typeof e[0] === 'string' && ID_RE.test(e[0]) && seedOk(e[1]) && SITE_POOLS.includes(e[2]) && siteTermsOk(e[2], e[3]);
 
 /** Whether `v` is a slot. @param {unknown} v */
 const slotOk = (v) => v === 0 || (Array.isArray(v) && v.length === 2 && typeof v[0] === 'string' && SLOT_KEY_RE.test(v[0]) && count(v[1]) && v[1] > 0);
@@ -75,5 +82,7 @@ export function spoilBookOf(v) {
   if (er.length) out.er = er.map((e) => [e[0], e[1], e[2], e[3], e[4], e[5], [...e[6]], e[7] === 0 ? 0 : [e[7][0], e[7][1]]]);
   const rc = Array.isArray(o.rc) ? o.rc.filter((e) => Array.isArray(e) && e.length === 2 && typeof e[0] === 'string' && RID_RE.test(e[0]) && seedOk(e[1])).slice(-ERRAND_ROWS_MAX) : [];
   if (rc.length) out.rc = rc.map((e) => [e[0], e[1]]);
+  const st = Array.isArray(o.st) ? o.st.filter(siteRowOk).slice(-SPOIL_OPEN_MAX) : [];
+  if (st.length) out.st = st.map((e) => [e[0], e[1], e[2], JSON.parse(JSON.stringify(e[3]))]);
   return Object.keys(out).length ? out : null;
 }

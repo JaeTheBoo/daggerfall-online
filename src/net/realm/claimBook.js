@@ -72,6 +72,16 @@ export const CLAIM_KINDS = Object.freeze({
   start: { cap: () => 0, life: 0, lone: true, soft: true },
 });
 
+/**
+ * The page's words the homes take under `on` too, each counted and logged by its own name (server/src/homeWatched.js,
+ * server/src/homeSites.js): a caravan escort's pay, a caravan counter's pieces and coin, and where a hideout's chest and
+ * a fallen resident's remains lie (what they hold is the server's roll). No server holds the living world's trips, so
+ * nothing else stands behind them. Delete a name and its kind is refused where the home holds the rules.
+ */
+export const CLAIM_WATCHED = Object.freeze({ escort: 'watch-escort-pay', counter: 'watch-caravan-counter', hideout: 'watch-hideout-site', remains: 'watch-remains-site' });
+/** The name a watched kind is counted and logged by, or null where the kind is held strict. @param {unknown} kind */
+export const watchedAs = (kind) => (typeof kind === 'string' && Object.hasOwn(CLAIM_WATCHED, kind) ? /** @type {Record<string, string>} */ (CLAIM_WATCHED)[kind] : null);
+
 /** The most coin every gain together pays in an hour of held play at `level`. @param {number} level */
 export const hourCeiling = (level) => 100_000 + 50_000 * Math.max(1, Math.floor(Number(level) || 1));
 
