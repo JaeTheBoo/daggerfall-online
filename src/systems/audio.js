@@ -25,13 +25,6 @@ export function decodableCopy(bytes) {
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 }
 
-/** Unsigned 8-bit PCM -> Float32 samples, verbatim (b - 128) / 128. */
-export function pcm8ToFloat32(bytes) {
-  const out = new Float32Array(bytes.length);
-  for (let i = 0; i < bytes.length; i++) out[i] = (bytes[i] - 128) / 128;
-  return out;
-}
-
 /**
  * 3D-AUDIO (Discord, 2026-09-23: "it always sounds like the opposite or directly in front of you while the mob is
  * behind"): THE HANDEDNESS LAW, AT THE AUDIO DOOR. The scene is Daggerfall Unity's LEFT-handed frame - x east, y up,

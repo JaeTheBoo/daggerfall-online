@@ -33,10 +33,9 @@ export function tableCareer(kind, index) {
 }
 
 /** Monster careers (E4a): DaggerfallEntity.GetMonsterCareerTemplate's, ENEMY{nnn}.CFG's rules off the career table -
- *  no file is read. Cached by index: every caller of one index shares its career, as before. `_fetchBytes` is the data
- *  seam the hosts hand. */
+ *  no file is read. Cached by index: every caller of one index shares its career, as before. */
 const _monsterCareers = new Map();
-export async function loadMonsterCareer(careerIndex, _fetchBytes) {
+export async function loadMonsterCareer(careerIndex) {
   if (!_monsterCareers.has(careerIndex)) _monsterCareers.set(careerIndex, tableCareer('monsters', careerIndex));
   return _monsterCareers.get(careerIndex);
 }
@@ -44,7 +43,7 @@ export async function loadMonsterCareer(careerIndex, _fetchBytes) {
 /** DEX1: DaggerfallEntity.GetClassCareerTemplate (:907-915) - CLASS{nn}.CFG's rules off the career table, null for no
  *  such class. Cached by index as monster careers are (nothing writes a career it hands out). */
 const _classCareers = new Map();
-export async function loadClassCareer(careerIndex, _fetchBytes) {
+export async function loadClassCareer(careerIndex) {
   if (!_classCareers.has(careerIndex)) _classCareers.set(careerIndex, tableCareer('classes', careerIndex));
   return _classCareers.get(careerIndex);
 }
@@ -57,8 +56,8 @@ export async function loadEnemyCareer(mobileType, fetchBytes) {
   const custom = customCareerTemplate(mobileType);
   if (custom) return custom.load(fetchBytes);
   const kind = enemyEntityType(mobileType);
-  if (kind === 'monster') return loadMonsterCareer(mobileType, fetchBytes);
-  if (kind === 'class') return loadClassCareer(mobileType - 128, fetchBytes);
+  if (kind === 'monster') return loadMonsterCareer(mobileType);
+  if (kind === 'class') return loadClassCareer(mobileType - 128);
   return null;
 }
 

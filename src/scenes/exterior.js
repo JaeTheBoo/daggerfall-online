@@ -1666,7 +1666,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     // AUDIT 17f: ?class=N is the headless skip - parsed here for the
     // DUNGEON the host might build, but never honoured for the host's
     // own chargen, so a town boot had no way past the overlay.
-    loadSpellIndex(fetchBytes).then((sbi) => { spellsByIndex = sbi; return applyHeadlessChargen(playerEntity, Number(params.get('class')), { fetchBytes, spellsByIndex: sbi }); })
+    loadSpellIndex().then((sbi) => { spellsByIndex = sbi; return applyHeadlessChargen(playerEntity, Number(params.get('class')), { fetchBytes, spellsByIndex: sbi }); })
       .then(() => {
         preloadPaperDollArt({ renderer, fetchBytes, palette, getTexture },
           { race: playerEntity.race, gender: playerEntity.gender, faceIndex: playerEntity.faceIndex });

@@ -22,7 +22,7 @@ through the game's own reader (`src/formats/spellsStd.js`, `src/formats/magicDef
 - `src/systems/rules/rules.js` answers a fresh copy of each part: `classicSpellRecords`, `classicMagicItems` and
   `classicClassWeights`.
 - `standardSpellsByIndex()` (`src/systems/spell/standardSpells.js`) folds the spells with every mod's records, first
-  record winning a duplicate index as DFU does. With bytes handed in it folds those instead.
+  record winning a duplicate index as DFU does.
 - The hosts' one registry door (`loadMagicRegistries` in `src/scenes/shared.js`), character creation's spellbook and
   class questions (`src/systems/chargenSession.js`) and the artifacts' catalogue (`replacementCatalog.js`) read it.
 - FLATS.CFG's captions and PAINT.DAT's descriptions are text, and wait for the text phase (`OWN_DATA.md`).

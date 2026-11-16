@@ -8,8 +8,8 @@
 // defaults (a name of "", every number -1, three blank effects) with the item's fields on it - appended, so it folds
 // behind any record already holding that index. `effects`, where named, is the item's array whole (fullSerializer
 // replaces an array), each effect EffectRecordData's zeros under the item's fields.
-// A LEAF over the file reader.
-import { readSpellsStd, spellsByIndexMap } from '../../formats/spellsStd.js';
+// A LEAF over the rules table.
+import { spellsByIndexMap } from '../../formats/spellsStd.js';
 import { classicSpellRecords } from '../rules/rules.js';
 
 /** EffectRecordData's fields the port's records carry (SpellRecord.cs:77-94), a struct's zeros where unnamed. */
@@ -54,7 +54,6 @@ export function mergeSpellRecords(records) {
   return records;
 }
 
-/** RebuildClassicSpellsDict: SPELLS.STD's records to the index -> record dictionary every list reads - the rules
- *  table's (systems/rules/rules.js) with no argument, else the bytes handed in. */
-export const standardSpellsByIndex = (bytes = null) =>
-  spellsByIndexMap(mergeSpellRecords(bytes ? readSpellsStd(bytes) : classicSpellRecords()));
+/** RebuildClassicSpellsDict: SPELLS.STD's records (the rules table's, systems/rules/rules.js) to the index -> record
+ *  dictionary every list reads. */
+export const standardSpellsByIndex = () => spellsByIndexMap(mergeSpellRecords(classicSpellRecords()));

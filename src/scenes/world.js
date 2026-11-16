@@ -14899,7 +14899,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // The deps the converter wants are async loads this host already
     // owns - await them so a fast boot cannot import a spell-less,
     // guild-less character.
-    if (!spellsByIndex) spellsByIndex = await loadSpellIndex(fetchBytes);
+    if (!spellsByIndex) spellsByIndex = await loadSpellIndex();
     await townTalk.ensureFactions?.();
     let bundle;
     try {

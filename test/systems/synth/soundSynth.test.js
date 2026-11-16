@@ -4,19 +4,25 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SOUND_TABLE } from '../../../src/systems/synth/soundTable.js';
-import { synthClip, clipMeasure, roleOf, synthIndexForId, hasSynthClip, SYNTH_RATE } from '../../../src/systems/synth/soundSynth.js';
+import { synthClip, roleOf, synthIndexForId, SYNTH_RATE, SYNTH_INDEXES } from '../../../src/systems/synth/soundSynth.js';
 import { AudioEngine, WARM_SLACK_MS } from '../../../src/systems/audio.js';
 
 const INDEXES = Object.keys(SOUND_TABLE).map(Number);
+/** A row of the table, read by its layout: [id, name, length, then each window's loudness, noisiness, pitch and
+ *  brightness]. */
+const clipMeasure = (index) => {
+  const [id, name, length, ...rest] = SOUND_TABLE[index];
+  return { id, name, length, windows: Array.from({ length: rest.length / 4 }, (_, w) => ({ loud: rest[w * 4] })) };
+};
 
 test('the Synth makes every measured clip at its length, in range, the same samples every time', () => {
   assert.equal(SYNTH_RATE, 11025);
   assert.equal(INDEXES.length, 459, 'every record of the archive');
+  assert.deepEqual(SYNTH_INDEXES, INDEXES, 'the indexes the engine warms, in order');
   let made = 0;
   for (const index of INDEXES) {
     const measure = clipMeasure(index);
     const clip = synthClip(index);
-    assert.equal(hasSynthClip(index), !!clip);
     if (!measure.length) {
       assert.equal(clip, null, `${index}: an empty record makes no clip`);
       continue;

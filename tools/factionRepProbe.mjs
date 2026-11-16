@@ -8,8 +8,7 @@ import { lowerRepForCrime, REPUTATION_LOSS_PER_CRIME, CRIMES } from '../src/syst
 import { getReputation } from '../src/systems/faction/factionRep.js';
 import { getPeopleOfCurrentRegion } from '../src/systems/talk/talk.js';
 
-const A = process.env.ARENA2_PATH;
-const careers = await loadCareers(async (n) => readFileSync(A + '/' + n));
+const careers = await loadCareers();
 const ff = new FactionFile();
 ff.load(readFileSync(process.env.ARENA2_PATH + '/FACTION.TXT'));
 const dict = ff.factionDict;

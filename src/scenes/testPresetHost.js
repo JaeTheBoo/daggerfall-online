@@ -27,7 +27,7 @@ export function createTestPreset(boot) {
   if (testPreset) {
     (async () => {
       const preset = testPreset;
-      const sbi = await loadSpellIndex(fetchBytes);
+      const sbi = await loadSpellIndex();
       boot.spellsByIndex = sbi;
       const { added } = await applyTestCharacter(playerEntity, preset, { fetchBytes, spellsByIndex: sbi });
       preloadPaperDollArt({ renderer, fetchBytes, palette, getTexture },
@@ -78,7 +78,7 @@ export function createTestPreset(boot) {
     // AUDIT 17f: ?class=N is the headless skip - parsed here for the
     // DUNGEON the host might build, but never honoured for the host's
     // own chargen, so a town boot had no way past the overlay.
-    loadSpellIndex(fetchBytes).then((sbi) => { boot.spellsByIndex = sbi; return applyHeadlessChargen(playerEntity, Number(params.get('class')), { fetchBytes, spellsByIndex: sbi }); })
+    loadSpellIndex().then((sbi) => { boot.spellsByIndex = sbi; return applyHeadlessChargen(playerEntity, Number(params.get('class')), { fetchBytes, spellsByIndex: sbi }); })
       .then(() => {
         preloadPaperDollArt({ renderer, fetchBytes, palette, getTexture },
           { race: playerEntity.race, gender: playerEntity.gender, faceIndex: playerEntity.faceIndex });

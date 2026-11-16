@@ -141,7 +141,7 @@ test('stock classes: the description lists the revised primaries then majors, ke
 });
 
 test('stock classes: loadCareers hands the wizard every revised career, the file\'s restrictions kept and the Burglar\'s armour fixed', async () => {
-  const careers = await loadCareers(syntheticFetch);
+  const careers = await loadCareers();
   assert.equal(careers.length, STOCK_CLASS_REVISIONS.length);
   careers.forEach(({ career }, i) => {
     assert.deepEqual(listsOf(career), revisedLists(STOCK_CLASS_REVISIONS[i]), STOCK_CLASS_REVISIONS[i].name);
@@ -152,7 +152,7 @@ test('stock classes: loadCareers hands the wizard every revised career, the file
 });
 
 test('stock classes: rule 1 - every class can fight from the first level with a skill its career allows', async () => {
-  const careers = await loadCareers(syntheticFetch);
+  const careers = await loadCareers();
   careers.forEach(({ career }, i) => {
     const forbidden = career.weaponArmorShieldsBitfield & 0x3f;
     const fights = [...career.primarySkills, ...career.majorSkills].filter((id) =>
@@ -172,7 +172,7 @@ test('stock classes (real data): the files are the restrictions the pins hold, a
   const raw = new ClassFile();
   raw.load(await fetchBytes('CLASS15.CFG'));
   assert.deepEqual(raw.career.majorSkills, [S.Jumping, S.Running, S.Swimming], 'ClassFile must still read CLASS15.CFG exactly');
-  const careers = await loadCareers(fetchBytes);
+  const careers = await loadCareers();
   careers.forEach(({ career }, i) => assert.deepEqual(listsOf(career), revisedLists(STOCK_CLASS_REVISIONS[i]), STOCK_CLASS_REVISIONS[i].name));
   assert.equal((careers[7].career.weaponArmorShieldsBitfield >>> 6) & 7, 6, 'the real Burglar: chain and plate');
 });

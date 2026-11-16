@@ -58,7 +58,7 @@ import { isLegacyChoice } from './legacy/family.js';   // LEGACY-CHOICE: the ans
  *  the dungeon host got their three starting spells. One loader, so
  *  a host cannot forget it. Returns null (loud) when the fold throws
  *  (a mod's bad record), which is the no-magic fallback. */
-export async function loadSpellIndex(fetchBytes) {
+export async function loadSpellIndex() {
   try {
     return standardSpellsByIndex();   // AUDIT 23 (FTD-2): FIRST record wins a duplicate index (RebuildClassicSpellsDict); DEX4a: the mods' records merged first; off the rules table
   } catch (e) {
@@ -107,7 +107,7 @@ export async function loadClassQuestionData(fetchBytes) {
 }
 
 /** The 18 classic careers (CLASS00..17.CFG), each through CLASS-USE's revision (stockClasses.js). */
-export async function loadCareers(_fetchBytes) {
+export async function loadCareers() {
   const careers = [];
   for (let i = 0; i < CLASS_CAREERS.length; i++) {
     const career = tableCareer('classes', i);   // CLASS{nn}.CFG's rules, off the career table
@@ -335,7 +335,7 @@ async function loadFactions(fetchBytes) {
  *  run, plus the tables a host needs for finishChargen. */
 export async function createChargenFlow(fetchBytes, { rolls = Math.random } = {}) {
   const [careers, spellsByIndex, biogs, questionData, factionDict] = await Promise.all([
-    loadCareers(fetchBytes), loadSpellIndex(fetchBytes), loadBiogs(fetchBytes),
+    loadCareers(), loadSpellIndex(), loadBiogs(fetchBytes),
     loadClassQuestionData(fetchBytes),   // U18
     loadFactions(fetchBytes),            // S25
   ]);

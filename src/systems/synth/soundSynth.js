@@ -54,7 +54,7 @@ function seeded(seed) {
 }
 
 /** The clip's numbers, by name: its id, name, length and windows. @param {number} index */
-export function clipMeasure(index) {
+function clipMeasure(index) {
   const row = SOUND_TABLE[index];
   if (!row) return null;
   const [id, name, length, ...rest] = row;
@@ -170,6 +170,3 @@ export function synthIndexForId(id) {
   }
   return byId.get(id) ?? -1;
 }
-
-/** Whether the Synth makes a clip for this index. @param {number} index */
-export const hasSynthClip = (index) => !!SOUND_TABLE[index]?.[2];

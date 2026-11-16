@@ -103,7 +103,7 @@ export function installDwarvenDragon(opts = {}) {
   registerEnemyRows([[DWARVEN_DRAGON_ID, structuredClone(DWARVEN_DRAGON_ROW)]]);
   registerCustomCareerTemplate(DWARVEN_DRAGON_ID, {
     name: DWARVEN_DRAGON_NAME,
-    load: (fetchBytes) => loadMonsterCareer(IRON_ATRONACH, fetchBytes),
+    load: () => loadMonsterCareer(IRON_ATRONACH),
   });
   registerCustomEnemyName((id) => (id === DWARVEN_DRAGON_ID ? DWARVEN_DRAGON_NAME : null));
   registerCustomEnemyNameText((id) => (id === DWARVEN_DRAGON_ID ? dwarvenDragonName() : null));
