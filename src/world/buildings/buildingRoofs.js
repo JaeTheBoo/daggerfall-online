@@ -201,8 +201,9 @@ export function slopesOf(/** @type {RoofPiece} */ piece) {
 }
 
 /** A roof piece built: each plane's share of its outline, its slope up in its picture and, unless the piece is a ramp,
- *  its soffit under it in `under` and a fascia along each stretch of the outline it holds. */
-export function buildRoofPiece(add, /** @type {RoofPiece} */ piece, under) {
+ *  its soffit under it in `under` and a fascia along each stretch of the outline it holds where no other of `pieces`
+ *  carries the roof on past it (a dome's next facet). */
+export function buildRoofPiece(add, /** @type {RoofPiece} */ piece, under, /** @type {RoofPiece[]} */ pieces = []) {
   for (const { plane, share, top } of slopesOf(piece)) {
     const length = Math.hypot(plane.a, 1, plane.b);
     const up = [plane.a / length, 1 / length, plane.b / length];
@@ -228,6 +229,12 @@ export function buildRoofPiece(add, /** @type {RoofPiece} */ piece, under) {
       const out = [nextZ - z, 0, x - nextX];
       const reach = Math.hypot(out[0], out[2]) || 1;
       const [from, to] = [top[k], top[(k + 1) % top.length]];
+      const [pastX, pastZ] = [(x + nextX) / 2 + (out[0] / reach) * 0.05, (z + nextZ) / 2 + (out[2] / reach) * 0.05];
+      const edge = (from[1] + to[1]) / 2;
+      const carried = pieces.some(
+        (other) => other !== piece && within(other, pastX, pastZ) && Math.abs(topOf(other, pastX, pastZ) - edge) < 0.3,
+      );
+      if (carried) return;
       add.quad(
         under,
         [from, to, low[(k + 1) % low.length], low[k]],

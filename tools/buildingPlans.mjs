@@ -191,7 +191,7 @@ export function measureBuilding(arch, sizeOf, id) {
       for (const [stepColumn, stepRow] of SIDES) {
         const next = at(here.column + stepColumn, here.row + stepRow);
         if (!next || next.kind !== here.kind || wingOf[next.row * columns + next.column] !== -1) continue;
-        if (Math.abs(next.top - here.top) > 0.6 || (here.kind === 2 && Math.abs(next.low - here.low) > 0.3)) continue;
+        if (Math.abs(next.top - here.top) > 0.6 || (here.kind === 2 && Math.abs(next.low - here.low) > 0.45)) continue;
         wingOf[next.row * columns + next.column] = id2;
         members.push(next);
       }

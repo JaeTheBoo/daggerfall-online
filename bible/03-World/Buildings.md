@@ -20,10 +20,13 @@ plane.
 
 A square is a covered way where the first faces over it look down, a walker's height or more up, and the mass over it
 is thicker than an eave. It stays open under its ceiling even where the inside test calls it solid: a town gate's
-passage is open at both ends. A covered strip one square wide is a roof's lip and is left to the roof, unless it runs
-beside a wider covered way (a parapet over a gate's mouth). The plan reads from the ground only: a way through a tower
-at its wall walk stands solid. A solid square under a slab no thicker than an eave (a roof's overhang) stands to its
-own top, so a terrace under a roof is a terrace; under a thicker mass (a tower's crown) it stands to the mass's top.
+passage is open at both ends. Covered squares whose lows climb no more than 0.45 m a square are one way, standing from
+its lowest: a tower's crown over its corbel. A covered strip one square wide is a roof's lip and is left to the roof,
+unless it runs beside a wider covered way (a parapet over a gate's mouth).
+
+The plan reads from the ground only: a way through a tower at its wall walk stands solid. A solid square under a slab
+no thicker than an eave (a roof's overhang) stands to its own top, so a terrace under a roof is a terrace; under a
+thicker mass (a tower's crown) it stands to the mass's top.
 
 The roof plan (`tools/lib/forgeRoofs.mjs`) reads the classic's roofs as convex pieces: each its outline in plan and
 the planes of its slopes, its top the lowest of them. Faces that look up join a piece where they meet on a ridge or a

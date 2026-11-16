@@ -466,7 +466,7 @@ export function buildingModel(id, { doors = true } = {}) {
           normal,
         );
   }
-  for (const piece of pieces) buildRoofPiece(parts, piece, under);
+  for (const piece of pieces) buildRoofPiece(parts, piece, under, pieces);
   if (!doors) return { ...parts.model(), doors: [] };
   const model = withDoors(parts.model(), measure, fit, trim);
   BUILT.set(model, id);
