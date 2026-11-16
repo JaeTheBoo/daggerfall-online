@@ -56,6 +56,8 @@ export function spoilLeft(session) {
 }
 /** Whether a home decides the spoils. */
 export const spoilsServed = () => !!home;
+/** The home's session spoils are asked through, or null. */
+export const spoilSession = () => home?.session ?? null;
 
 /**
  * The roll a receipt's spoils show: the home's list, or the page's own `local` where no home holds the rules or the

@@ -981,6 +981,19 @@ export function createHomeSession({
       return f.ok === true && Array.isArray(f.ls) ? { ok: true, s: f.s, ls: f.ls } : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
     },
     /**
+     * A sworn one sent abroad or called back, for the home to book (server/src/homeErrand.js). Answers `{ ok: true, s,
+     * due, pl, v }`, the booking, or `{ ok: false, why }` as `spoil` does.
+     * @param {{ a: 'go' | 'call', r: string, pl?: string, v?: string }} word
+     */
+    async errand(word) {
+      if (lost || !link) return { ok: false, why: 'offline' };
+      const q = ++gainN;
+      link.send({ t: 'errand', q, ...word });
+      const f = await waitFor((/** @type {any} */ g) => g.t === 'errand' && g.q === q, HOME_ANSWER_MS, true);
+      if (!f) return { ok: false, why: lost || !link ? 'offline' : 'timeout' };
+      return f.ok === true ? { ok: true, s: f.s, due: f.due, pl: f.pl, v: f.v } : { ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
+    },
+    /**
      * A floor's leftovers handed to the home for the Lost and Found (server/src/homeLost.js), with the receipt whose
      * roll they are. Answers `{ ok: true, sent, kept }` or `{ ok: false, why }` as `spoil` does.
      * @param {{ p: string, r: string, day: unknown, pieces: any[] }} word

@@ -5,7 +5,7 @@
 /** The kind the game server rolls spoils by, beside its acts (game-server/src/spoilRolls.js). */
 export const SPOIL_ROLL_KIND = 'spoilroll';
 /** The pools whose receipts a home rolls. */
-export const SPOIL_POOLS = Object.freeze(['gate', 'raid', 'staff', 'dragon', 'serpent', 'ketch', 'sd', 'star', 'bounty', 'mark', 'eg', 'tithe', 'delve']);
+export const SPOIL_POOLS = Object.freeze(['gate', 'raid', 'staff', 'dragon', 'serpent', 'ketch', 'sd', 'star', 'bounty', 'mark', 'eg', 'tithe', 'delve', 'errand']);
 /** The pools whose word is the game server's own kills, not a relay's receipt: a board's bounty, a hunter's mark. */
 export const SPOIL_EARNED = Object.freeze(['bounty', 'mark']);
 /** The longest receipt a frame carries (the Elite Breach's, the longest, is 640). */
@@ -33,8 +33,25 @@ const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Ar
  * A receipt open: `[id, until (epoch s), level, slots]`; spent: `[id, until]`. Kills: `[kind, flags, game day, count]`.
  * @typedef {[string, number] | 0} SpoilSlot
  * @typedef {[number, number, number, number]} SpoilKill
- * @typedef {{ o?: [string, number, number, SpoilSlot[]][], d?: [string, number][], k?: SpoilKill[], tp?: number }} SpoilBook
+ * @typedef {{ o?: [string, number, number, SpoilSlot[]][], d?: [string, number][], k?: SpoilKill[], tp?: number, er?: ErrandRow[], rc?: [string, number][] }} SpoilBook
  */
+
+/** The most errand rows the book keeps (two abroad at once, and the hauls not yet taken), and recalled seeds. */
+export const ERRAND_ROWS_MAX = 8;
+/**
+ * An errand booked (errandBook.js): `[id, revenant, place, venture, seed, due, sky, roll]`; recalled: `[revenant, seed]`.
+ * @typedef {[string, string, string, string, number, number, number[], 0 | [number, number]]} ErrandRow
+ */
+const RID_RE = /^[^\n\r]{1,64}$/;
+const WORD_RE = /^[A-Za-z]{1,16}$/;
+const seedOk = (/** @type {unknown} */ v) => count(v) && /** @type {number} */ (v) <= 0xffffffff;
+const unit = (/** @type {unknown} */ v) => typeof v === 'number' && Number.isFinite(v) && v >= -1 && v <= 1;
+/** Whether `e` is an errand row. @param {any} e */
+const errandRowOk = (e) =>
+  Array.isArray(e) && e.length === 8 && typeof e[0] === 'string' && ID_RE.test(e[0]) && typeof e[1] === 'string' && RID_RE.test(e[1]) &&
+  typeof e[2] === 'string' && WORD_RE.test(e[2]) && typeof e[3] === 'string' && WORD_RE.test(e[3]) && seedOk(e[4]) && count(e[5]) &&
+  Array.isArray(e[6]) && e[6].length === 4 && e[6].every(unit) &&
+  (e[7] === 0 || (Array.isArray(e[7]) && e[7].length === 2 && Number.isInteger(e[7][0]) && e[7][0] >= 1 && e[7][0] <= 5 && unit(e[7][1]) && e[7][1] >= 0));
 
 /** Whether `v` is a slot. @param {unknown} v */
 const slotOk = (v) => v === 0 || (Array.isArray(v) && v.length === 2 && typeof v[0] === 'string' && SLOT_KEY_RE.test(v[0]) && count(v[1]) && v[1] > 0);
@@ -54,5 +71,9 @@ export function spoilBookOf(v) {
   const kills = Array.isArray(o.k) ? o.k.filter((e) => Array.isArray(e) && e.length === 4 && e.every(count) && e[1] <= 0xff && e[3] > 0).slice(-SPOIL_KILL_ROWS_MAX) : [];
   if (kills.length) out.k = kills.map((e) => [e[0], e[1], e[2], e[3]]);
   if (count(o.tp) && Number(o.tp) > 0) out.tp = Number(o.tp);
+  const er = Array.isArray(o.er) ? o.er.filter(errandRowOk).slice(-ERRAND_ROWS_MAX) : [];
+  if (er.length) out.er = er.map((e) => [e[0], e[1], e[2], e[3], e[4], e[5], [...e[6]], e[7] === 0 ? 0 : [e[7][0], e[7][1]]]);
+  const rc = Array.isArray(o.rc) ? o.rc.filter((e) => Array.isArray(e) && e.length === 2 && typeof e[0] === 'string' && RID_RE.test(e[0]) && seedOk(e[1])).slice(-ERRAND_ROWS_MAX) : [];
+  if (rc.length) out.rc = rc.map((e) => [e[0], e[1]]);
   return Object.keys(out).length ? out : null;
 }
