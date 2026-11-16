@@ -91,11 +91,31 @@ export const INDOOR_FAMILIES = {
     }
     const { add: a, fit: long } = lengthwise(add, fit);
     const rim = clampTo(Math.min(long.L, long.H) * 0.04, 0.02, 0.06);
-    a.box(
+    // Its picture (a screen's lattice, a door, a bookcase's books) laid once over each face, as the classic's is.
+    const [x0, x1, y0, y1] = [long.x0 + rim, long.x1 - rim, long.y0 + rim, long.y1 - rim];
+    const [back, front] = [long.z0 + long.D * 0.2, long.z1 - long.D * 0.2];
+    const middle = [long.cx, (y0 + y1) / 2, long.cz];
+    face(
+      a,
       look,
-      [long.x0 + rim, long.x1 - rim],
-      [long.y0 + rim, long.y1 - rim],
-      [long.z0 + long.D * 0.2, long.z1 - long.D * 0.2],
+      [
+        [x0, y0, front],
+        [x1, y0, front],
+        [x1, y1, front],
+        [x0, y1, front],
+      ],
+      middle,
+    );
+    face(
+      a,
+      look,
+      [
+        [x1, y0, back],
+        [x0, y0, back],
+        [x0, y1, back],
+        [x1, y1, back],
+      ],
+      middle,
     );
     const edge = woodLook(looks);
     for (const [x0, x1] of [
@@ -116,35 +136,60 @@ export const INDOOR_FAMILIES = {
     assemble(add, looks, measure.parts);
   },
   hanging(add, fit, looks) {
-    const { add: a, fit: long } = lengthwise(add, fit);
-    const z = long.cz,
-      rod = Math.min(0.04, long.H * 0.03);
-    a.quad(
+    // A painting or a banner: its picture laid once over each of its faces, as the classic's is, under a rod.
+    const rod = Math.min(0.04, fit.H * 0.03),
+      top = fit.y1 - rod,
+      wood = woodLook(looks);
+    if (fit.L >= fit.D) {
+      const z = fit.cz;
+      face(
+        add,
+        looks[0],
+        [
+          [fit.x0, fit.y0, z],
+          [fit.x1, fit.y0, z],
+          [fit.x1, top, z],
+          [fit.x0, top, z],
+        ],
+        [fit.cx, top, z - 1],
+      );
+      face(
+        add,
+        looks[0],
+        [
+          [fit.x1, fit.y0, z],
+          [fit.x0, fit.y0, z],
+          [fit.x0, top, z],
+          [fit.x1, top, z],
+        ],
+        [fit.cx, top, z + 1],
+      );
+      return add.box(wood, [fit.x0, fit.x1], [top, fit.y1], [z - 0.0005, z + 0.0005 + Math.min(0.01, fit.D)]);
+    }
+    const x = fit.cx;
+    face(
+      add,
       looks[0],
       [
-        [long.x0, long.y0, z],
-        [long.x1, long.y0, z],
-        [long.x1, long.y1 - rod, z],
-        [long.x0, long.y1 - rod, z],
+        [x, fit.y0, fit.z1],
+        [x, fit.y0, fit.z0],
+        [x, top, fit.z0],
+        [x, top, fit.z1],
       ],
-      [0, 0, 1],
+      [x - 1, top, fit.cz],
     );
-    a.quad(
+    face(
+      add,
       looks[0],
       [
-        [long.x1, long.y0, z],
-        [long.x0, long.y0, z],
-        [long.x0, long.y1 - rod, z],
-        [long.x1, long.y1 - rod, z],
+        [x, fit.y0, fit.z0],
+        [x, fit.y0, fit.z1],
+        [x, top, fit.z1],
+        [x, top, fit.z0],
       ],
-      [0, 0, -1],
+      [x + 1, top, fit.cz],
     );
-    a.box(
-      woodLook(looks),
-      [long.x0, long.x1],
-      [long.y1 - rod, long.y1],
-      [z - 0.0005, z + 0.0005 + Math.min(0.01, long.D)],
-    );
+    add.box(wood, [x - 0.0005, x + 0.0005 + Math.min(0.01, fit.L)], [top, fit.y1], [fit.z0, fit.z1]);
   },
   ladder(add, fit, looks, measure) {
     assemble(add, looks, measure.parts);

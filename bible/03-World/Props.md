@@ -33,7 +33,8 @@ the same parts. Its geometry is its own, built in code from measures. It stands 
   cabinets, mounds) build from the box with the solids of `propParts.js`.
 - A wardrobe, a cabinet, a dresser and a crate are built in their box, each face in the look the classic's face wears
   (the table's `wears`). Their front picture is laid across their doors as many times as the classic lays it. A
-  shelf's case holds the classic's picture of its goods, laid once a little behind its front.
+  shelf's case holds the classic's picture of its goods, laid once a little behind its front. A painting, a banner and
+  an upright board wear their picture once over each face.
 - Some families add what a measure cannot hold. A hearth opens a firebox under its mantel, its fire picture on the back
   wall over two logs. A fountain's parts are five-sided rings, its water standing below the basin's rim.
 - `registerPropModels` puts each piece on the custom-model door (`src/world/customModels.js`), which
