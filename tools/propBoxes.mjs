@@ -82,10 +82,10 @@ const BOARD_M = 0.02;
 /** How far within a run's skin a face may stand and still be what the run wears there (m). */
 const SKIN_M = 0.03;
 /** A section whose area is under this share of its span's is a thin wall that turns or bends. */
-const SPARSE = 0.5;
+const SPARSE = 0.6;
 /** The families whose thin walls turn or bend (a ruin's corner, a chair's arms round its seat), and how thick such a
  *  wall stands at most (m): two faces of one way this near are its two sides. */
-const WALLED = { ruin: 0.9, chair: 0.15 };
+const WALLED = { ruin: 0.9, chair: 0.15, greatTree: 0.6 };
 /** About how many triangles a part stands in: four faces a run where its corners are square, else eight, a hollow's
  *  inside as many again, and its caps. */
 function facesOf({ rings, inner }) {
@@ -94,9 +94,20 @@ function facesOf({ rings, inner }) {
 }
 /** The most triangles a piece of parts is laid out to stand in (the test's ceiling is 400). */
 const PART_FACES = 300;
+/** About how many a door's frame and the cut round it add. */
+const DOOR_FACES = 50;
+/** A part of a piece over its faces' budget under this share of its box's volume (times how coarse) is left out. */
+const SPECK = 0.0002;
 /** The families made of parts, whose parts' outlines are measured. */
 const PARTED = new Set([
   'chair',
+  'greatTree',
+  'boat',
+  'tent',
+  'temple',
+  'caveMouth',
+  'hut',
+  'ramp',
   'anvil',
   'spinningWheel',
   'organ',
@@ -439,7 +450,7 @@ function groupsOf(tris, at = null, wall = 0) {
 /** A piece made of parts: its slabs split where its section falls apart (a frame's two posts under its lintel), each
  *  run of one section from slab to slab - the one most alike above - a part with its own outline, as a monument's, a
  *  hollow part's inside its own skin; a face lying flat apart from them a slab a board thick under it. */
-function partsOf(tris, min, max, keys, wall = 0) {
+function partsOf(tris, min, max, keys, wall = 0, doors = 0) {
   const box = { min, max };
   const slabs = slabsOf(tris).map(([low, high, crossing]) => ({
     low,
@@ -452,6 +463,12 @@ function partsOf(tris, min, max, keys, wall = 0) {
     if (wide <= 0 || deep <= 0) return 0;
     const area = (s) => (s[1] - s[0] + 0.01) * (s[3] - s[2] + 0.01);
     return (wide * deep) / (area(a) + area(b) - wide * deep);
+  };
+  // How much of `a` lies within `b` (a fin's section held within the one below it as it falls).
+  const held = (a, b) => {
+    const wide = Math.min(a[1], b[1]) - Math.max(a[0], b[0]) + 0.01,
+      deep = Math.min(a[3], b[3]) - Math.max(a[2], b[2]) + 0.01;
+    return wide <= 0 || deep <= 0 ? 0 : (wide * deep) / ((a[1] - a[0] + 0.01) * (a[3] - a[2] + 0.01));
   };
   const chains = [];
   let open = [];
@@ -471,7 +488,7 @@ function partsOf(tris, min, max, keys, wall = 0) {
       const chainBelow = joined && open.length ? likest(group, open) : null;
       const alike =
         chainBelow &&
-        shared(chainBelow.last.span, group.span) > 0.3 &&
+        (shared(chainBelow.last.span, group.span) > 0.3 || held(group.span, chainBelow.last.span) > 0.8) &&
         likest(chainBelow.last, slab.groups) === group &&
         !chainBelow.last.inner.length === !group.inner.length;
       const chain = alike ? chainBelow : { slabs: [] };
@@ -491,10 +508,21 @@ function partsOf(tris, min, max, keys, wall = 0) {
   // Each chain's outline - all of them coarser where the piece would stand in more faces than a piece may.
   const known = keys.length;
   let parts = [];
+  // Coarser still, a part too small to see at the piece's size is left out.
+  const volumeOf = ({ rings }) =>
+    rings.slice(1).reduce((sum, ring, k) => {
+      const low = rings[k];
+      return (
+        sum +
+        (ring[0] - low[0]) * Math.max(ring[2] - ring[1], low[2] - low[1]) * Math.max(ring[4] - ring[3], low[4] - low[3])
+      );
+    }, 0);
+  const whole = (max[0] - min[0]) * (max[1] - min[1]) * (max[2] - min[2]);
   for (let coarse = 1; coarse < 20; coarse *= 1.5) {
     keys.length = known;
     parts = chains.map((chain) => partOf(chain, coarse));
-    if (parts.reduce((sum, part) => sum + facesOf(part), 0) <= PART_FACES) break;
+    if (coarse > 2) parts = parts.filter((part) => part.rings.length < 2 || volumeOf(part) >= whole * SPECK * coarse);
+    if (parts.reduce((sum, part) => sum + facesOf(part), 0) <= PART_FACES - DOOR_FACES * doors) break;
   }
   function partOf(chain, coarse) {
     const levels = levelsOf(chain.slabs);
@@ -637,7 +665,9 @@ export function measureProp(arch, sizeOf, id) {
     .slice(0, 3)
     .map(([key]) => key);
   const outline = OUTLINED.has(PROP_ROLES[id]) ? outlineOf(tris, min, max, worn) : null;
-  const parts = PARTED.has(PROP_ROLES[id]) ? partsOf(tris, min, max, worn, WALLED[PROP_ROLES[id]] ?? 0) : null;
+  const parts = PARTED.has(PROP_ROLES[id])
+    ? partsOf(tris, min, max, worn, WALLED[PROP_ROLES[id]] ?? 0, model.doors?.length ?? 0)
+    : null;
   const looks = worn.map(look);
   // A bed's bedding: the most-worn of the bedclothes the town's coloured beds recolour (TEXTURE.090's sheets).
   const bedding = [...area].filter(([key]) => /^90\.[567]$/.test(key)).sort((a, b) => b[1] - a[1])[0];

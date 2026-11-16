@@ -1,7 +1,7 @@
 // @ts-check
 // THE PROP FORGE'S HOME FAMILIES: a room's furniture - beds, wardrobes, cupboards, dressers, cabinets, crates, tables,
-// counters, chairs, benches, hearths and pedestals - each built in its piece's box (`fit`, front +z) out of the parts
-// (propParts.js), dressed in its pictures [archive, record, width, height].
+// counters, chairs, benches, hearths and pedestals - wardrobes, dressers, cabinets and crates built in their box (`fit`,
+// front +z), the rest of their measured parts (propTable.js), dressed in their pictures [archive, record, width, height].
 import { PROP_WOOD, clampTo, assemble, loft, face } from './propParts.js';
 import { CHAIR_SEAT_DEFAULT } from '../chairSeat.js';
 

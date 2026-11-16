@@ -15,7 +15,7 @@ the same parts. Its geometry is its own, built in code from measures. It stands 
 - A monument (a headstone, an obelisk, a tomb, a statue, a column, a sign on its pole) has an outline: the span of its
   section level by level up from its floor, each level where the section turns or steps, and each corner's cut. Each
   run between two levels names the pictures its front, its sides and its top wear.
-- A piece built of parts (a table and its legs, a chair, a sign frame, a gate, a cart, a ruin) has each part's
+- A piece built of parts (a table and its legs, a chair, a sign frame, a gate, a cart, a ruin, a temple) has each part's
   outline. A part runs up the slabs between the heights the classic's corners stand at, as long as its section stays
   one piece. A thin wall that turns a corner or bends is a part for each way its faces look. A hollow part (a trough,
   a fountain's basin, a cart's bed) keeps its inside's span too.
@@ -30,7 +30,7 @@ the same parts. Its geometry is its own, built in code from measures. It stands 
   (`src/world/interior/fabricInteriorKit.js` `PIECES`) say it where they can; the rest are named by hand.
 - The families live in four files by place: `propFamiliesHome.js`, `propFamiliesIndoor.js`, `propFamiliesOutdoor.js` and
   `propFamiliesGrave.js`. A measured family lofts its outline or its parts; the rest (shelves, crates, wardrobes,
-  huts, tents) build from the box with the solids of `propParts.js`.
+  cabinets, mounds) build from the box with the solids of `propParts.js`.
 - Some families add what a measure cannot hold. A hearth opens a firebox under its mantel, its fire picture on the back
   wall over two logs. A fountain's parts are five-sided rings, its water standing below the basin's rim.
 - `registerPropModels` puts each piece on the custom-model door (`src/world/customModels.js`), which
@@ -40,9 +40,9 @@ the same parts. Its geometry is its own, built in code from measures. It stands 
 ## Doors
 
 A piece with a way in (a hut, a temple, a tent, a cave mouth, a boat's deckhouse, the great tree) keeps its doors as
-measured, so the world's door lookups find them where they were. The family is turned to face its first door, and
-builds its front on the door's plane: a hut's wall, a temple's cella over a podium and stair, a tent's lean-to, a rock
-behind a sunken door with boulders flanking the way down. `src/world/props/propDoors.js` then cuts the piece's faces
+measured, so the world's door lookups find them where they were. It is built of its measured parts in the classic's
+frame, so its door stands in its wall as the classic's did. A family built from the box instead is turned to face its
+first door and builds its front on the door's plane. `src/world/props/propDoors.js` then cuts the piece's faces
 clear of each door's passage, lays the door's picture once over the door, upright, and frames it with jambs, a lintel
 and a sill that run back into the piece and forward through any cut. A part of the frame that would leave the box is
 left out.
