@@ -257,7 +257,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
   // instantiates synchronously and has no such window. Everything
   // that lands late compares its starting epoch against this.
   let epoch = 0;
-  let _career = null;      // CLASS18.CFG, fetched once
+  let _career = null;      // the Knight's career (CLASS18), off the career table once
   let countdown = 0;       // guardsArriveCountdown (seconds)
   // PlayerEntity.cs:741 - `guardsArriveCountdownLocation = dfLocation;`
   // "Also track location so guards don't appear if player leaves during
@@ -295,7 +295,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
 
   /** WATCH-FIX: THE CONVERSION - SpawnCityGuard(npc.position, npc.forward) then npc.SetActive(false) (PlayerEntity.cs
    *  :663-666 and :776-779, WeaponManager.cs's guard arm), one law for every arm that turns a walker into a watchman. DFU's
-   *  two statements are one synchronous step; here the stand awaits (CLASS18.CFG, a cold archive), and another arm walking
+   *  two statements are one synchronous step; here the stand awaits (the watchman's texture), and another arm walking
    *  the same street in that window - a second crime's, the minute's sweep, a swing, the town watch's summons - turned the
    *  same walker again: two watchmen from one. So a walker is CLAIMED across the await, and one its host says is off the
    *  street already (`live()` false: a pool read before another arm took it) is never turned. The guard stood MARKS whom

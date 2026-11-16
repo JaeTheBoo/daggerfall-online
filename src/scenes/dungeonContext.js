@@ -570,7 +570,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       currentMapId: dfLocation?.mapTableData?.mapId ?? 0,
     }),
   });
-  // A1: sound. DAGGER.SND loads through the data seam; the context
+  // A1: sound. The Synth makes every clip, no file is read; the context
   // starts on the first gesture (mobile discipline). Dungeon doors
   // ride the DFU dungeon clips (DaggerfallActionDoor's RDB shape).
   // AUDIT 19 F1(doctrine): this host called audio.ensure and music.ensure

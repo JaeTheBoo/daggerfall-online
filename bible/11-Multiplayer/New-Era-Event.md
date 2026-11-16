@@ -52,8 +52,8 @@ world and its HUD, under the chat, with no pointer. It draws the flash, the pict
 its flap folded back, the white held, the voice's words, and the dawn. It hides itself when no frame draws it, so a
 step indoors never leaves the picture white.
 
-**The sound.** The neigh is Daggerfall's own (DAGGER.SND `AnimalHorse`), pitched down. The boom is made at runtime
-(`newEraBoomSamples`) under Daggerfall's thunder (`LightningThunder`, `ThunderRoll`) pitched down. The rumble, the
+**The sound.** The neigh is the Synth's `AnimalHorse` (`08-Audio/Synth.md`), pitched down. The boom is made at runtime
+(`newEraBoomSamples`) under the Synth's thunder (`LightningThunder`, `ThunderRoll`) pitched down. The rumble, the
 four engines' loop, each bomb's whistle, the cracking, the shards' tearing and the voice's deep hum are made at
 runtime too. The voice is the browser's own speech in the player's language (a voice of that language, the deepest
 first), as deep and slow as it goes, at the game's Sound Volume; where a browser has none, the words are still on the

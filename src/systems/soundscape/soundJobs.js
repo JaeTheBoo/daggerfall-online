@@ -10,7 +10,7 @@
 // terrain workers are) and its samples come back; where no worker can be had (a test, a page refused one) it is made in
 // the page's idle time, and where there is none of that either, at once. One at a time, always. A maker that throws is
 // given up for the session (it threw every frame's retry), never asked again; a job with nothing to make it of yet (the
-// player's archive not read) is asked again next frame. Its samples are let go once the engine holds the buffer (the
+// engine's people not yet to hand) is asked again next frame. Its samples are let go once the engine holds the buffer (the
 // buffer is the engine's own copy: a town's two beds held 690 KiB each twice over).
 import { SOUND_BEDS, bedSamples } from './soundBeds.js';
 import { murmurSamples, tavernSamples } from './townBeds.js';

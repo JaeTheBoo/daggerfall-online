@@ -9,7 +9,8 @@ WebAudio code.
 
 ### The engine (`src/systems/audio.js`)
 
-- Every clip is the Synth's (`Synth.md`), made on its first play and kept by index; the engine reads no sound file.
+- Every clip is the Synth's (`Synth.md`), made in idle time from boot (or at a first play that comes sooner) and kept
+  by index; the engine reads no sound file.
   `src/systems/soundClips.js` carries the SoundClips DFU uses, indices verbatim, with DFU's swing-pitch and hit-sound
   families.
 - `AudioEngine` plays one-shots, positional sounds (HRTF `PannerNode`s with the camera as listener) and loops. The
@@ -77,14 +78,16 @@ Our own sounds on the enhanced skin, laid over DFU's ambience, never instead of 
 
 ## Daggerfall Unity
 
-DFU plays SoundClips through Unity `AudioSource`s and renders music with a vendored synth and SoundFont. Departures,
-each in the ledger: the WebAudio engine; synthesised music; music fades on a switch; the voice cap (DFU's 32 real voices
-from Unity's `AudioManager`, but a shot with no voice never starts where Unity virtualises it); the limiter; MIDI out;
-and the enhanced sounds above. DFU plays nothing on building and dungeon transitions, so there is nothing to port there.
+DFU plays SoundClips through Unity `AudioSource`s, reading each clip from DAGGER.SND, and renders music with a vendored
+synth and SoundFont. Where this game departs from it: the Synth, which makes every clip in code instead of reading
+DAGGER.SND; the WebAudio engine; synthesised music; music fades on a switch; the voice cap (DFU's 32 real voices from
+Unity's `AudioManager`, but a shot with no voice never starts where Unity virtualises it); the limiter; MIDI out; and
+the enhanced sounds above. DFU plays nothing on building and dungeon transitions, so there is nothing to port there.
 
 ## Code and tests
 
-- `src/formats/sndFile.js`, `src/formats/hmiFile.js` - the two archives
+- `src/formats/hmiFile.js` - the music archive (MIDI.BSA); `src/formats/sndFile.js` reads DAGGER.SND for the Synth's
+  measure tool and its tests only
 - `src/systems/audio.js` - `AudioEngine`, `REAL_VOICES`, `LIMITER`, `audioFrame`, `releaseNodes`
 - `src/systems/soundClips.js`, `src/systems/ambientEffects.js` - DFU's clips and presets
 - `src/systems/music.js`, `src/systems/song/songPlayer.js`, `src/systems/song/songManager.js`, `src/systems/gmSynth.js`

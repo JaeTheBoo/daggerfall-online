@@ -16,8 +16,8 @@
 //     insects and its frogs - a chorus at night and in the rain - in the swamps and the rainforest, a far howl over the
 //     desert at night (`wildVoicesFor`). Rain quiets the birds and wakes the frogs; a storm leaves only the frogs; the
 //     winter has none; inside a town's walls the wild is far and seldom.
-//   THE TOWN, inside a location's rect: by day its MURMUR, people about their business (a bed built from Daggerfall's
-//     own people - DAGGER.SND AmbientPeople1-10, systems/arena/arenaSound.js synthBed - never shipped), as loud as the
+//   THE TOWN, inside a location's rect: by day its MURMUR, people about their business (a bed built from the Synth's
+//     people - AmbientPeople1-10, systems/arena/arenaSound.js synthBed - made at run time), as loud as the
 //     town is big and the hour is busy, quiet in the rain; its SMITHIES at their anvils by day (a bout of blows at the
 //     door, then a rest); its TAVERNS' noise through the door in the evening.
 //
