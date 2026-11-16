@@ -16,7 +16,8 @@ ridge (highest top), its rectangles, the picture its walls wear most and the pic
 
 `tools/lib/forgeWalls.mjs` reads where the walls wear their pictures: each upright face onto the square behind it,
 for its wing's wall picture, and the faces wearing the glass, square to an axis, as panes: rectangles on their wall's
-plane.
+plane. A rectangle whose walls wear another picture than its wing's keeps its own, where that picture covers 4 m² or
+more and most of its walls: a gate's leaf standing open against its passage, a tower's corner stones.
 
 A square is a covered way where the first faces over it look down, a walker's height or more up, and the mass over it
 is thicker than an eave. It stays open under its ceiling even where the inside test calls it solid: a town gate's
@@ -58,9 +59,10 @@ never a face of it. Everything built on them is Daggerfall Online's own.
 - Each sheet is its rim drawn a little in and fanned to its belly, its two sides back to back
   (`src/world/buildings/buildingSheets.js`). Its picture is laid large across it, about one every three metres, as
   Daggerfall lays a sail's.
-- Each wing's walls wear the picture its classic walls wore most, and its level top the picture its top wore. Windows
-  are the classic's panes of glass, laid just off the wall on its plane at the wall's own scale (a window a tile), up
-  to the roof on a gable and 0.3 m clear of every door, so the window light (`src/render/windowLight.js`) finds them.
+- Each wing's walls wear the picture its classic walls wore most, a rectangle its own where it keeps one, and its
+  level top the picture its top wore. Windows are the classic's panes of glass, laid just off the wall on its plane at
+  the wall's own scale (a window a tile), up to the roof on a gable and 0.3 m clear of every door, so the window light
+  (`src/render/windowLight.js`) finds them.
 - Doors use the props' door code (`src/world/props/propDoors.js`): kept as measured with the classic's indices, the
   faces before them cut clear, pictured in the classic door's own picture and framed. A face 2 m or more out that
   looks back at a door (the far side of a passage) and a floor near the sill are kept.

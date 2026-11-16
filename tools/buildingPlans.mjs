@@ -19,12 +19,14 @@ import { isExteriorWindow } from '../src/world/climateSwaps.js';
 import { measureDoors } from './lib/forgeDoors.mjs';
 import { measureRoofs } from './lib/forgeRoofs.mjs';
 import { measureSheets } from './lib/forgeSheets.mjs';
-import { wingWalls, measurePanes } from './lib/forgeWalls.mjs';
+import { wingWalls, wallsWorn, measurePanes } from './lib/forgeWalls.mjs';
 import { subMeshDoorType, DOOR_TYPE } from '../src/world/meshReader.js';
 
 const MODULE = 'src/world/buildings/buildingTable.js';
 /** The plan's square (m). */
 export const PLAN_CELL_M = 0.4;
+/** A rectangle keeps its own wall picture where it wears it over this much (m²) and this share of its walls. */
+const RECT_WALL = [4, 0.6];
 const toMm = (value) => Math.round(value * 1000) / 1000 || 0;
 const toCm = (value) => Math.round(value * 100) / 100 || 0;
 /** A square's four neighbours, as steps of column and row. */
@@ -235,11 +237,8 @@ export function measureBuilding(arch, sizeOf, id) {
     const [column, row] = [Math.floor((x - min[0]) / stepX), Math.floor((z - min[2]) / stepZ)];
     return column < 0 || row < 0 || column >= columns || row >= rows ? -1 : wingOf[row * columns + column];
   };
-  const wallWorn = wingWalls(
-    faces,
-    wingAt,
-    (key) => isGlass(key) || subMeshDoorType(...key.split('.').map(Number)) !== DOOR_TYPE.NONE,
-  );
+  const notWall = (key) => isGlass(key) || subMeshDoorType(...key.split('.').map(Number)) !== DOOR_TYPE.NONE;
+  const wallWorn = wingWalls(faces, wingAt, notWall);
   const plan = wings.map((members, wing) => {
     const rects = [];
     const taken = new Set();
@@ -282,6 +281,32 @@ export function measureBuilding(arch, sizeOf, id) {
       ...(topWorn.size ? { top: roofAt(most(topWorn, 1)[0]) } : {}),
     };
   });
+  // A rectangle whose walls wear another picture than its wing's, most of them and a door's breadth or more (a gate's
+  // leaf standing open against its passage), keeps its own.
+  const rectOf = new Array(cells.length).fill(-1),
+    rectIds = [];
+  plan.forEach((wing, at) =>
+    wing.rects.forEach(([column0, row0, column1, row1], k) => {
+      for (let row = row0; row < row1; row++)
+        for (let column = column0; column < column1; column++) rectOf[row * columns + column] = rectIds.length;
+      rectIds.push([at, k]);
+    }),
+  );
+  const rectWorn = wallsWorn(
+    faces,
+    (x, z) => {
+      const [column, row] = [Math.floor((x - min[0]) / stepX), Math.floor((z - min[2]) / stepZ)];
+      return column < 0 || row < 0 || column >= columns || row >= rows ? -1 : rectOf[row * columns + column];
+    },
+    notWall,
+  );
+  for (const [id, worn] of [...rectWorn].sort((a, b) => a[0] - b[0])) {
+    const [at, k] = rectIds[id];
+    const [key, area] = worn[0];
+    const total = worn.reduce((sum, [, share]) => sum + share, 0);
+    if (key === wallWorn.get(at) || area < RECT_WALL[0] || area < total * RECT_WALL[1]) continue;
+    (plan[at].rectWalls ??= []).push([k, wallAt(look(key))]);
+  }
   const { doors, doorLook } = measureDoors(mesh, model, look);
   const glass = [...worn].filter(([key]) => isGlass(key)).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
   const panes = glass ? measurePanes(faces, (key) => key === glass[0]) : [];

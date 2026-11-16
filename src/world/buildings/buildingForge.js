@@ -60,12 +60,14 @@ function planOf(measure) {
   const masses = [];
   measure.plan.forEach((wing, index) => {
     const base = wing.low ?? measure.min[1];
-    for (const rect of wing.rects) {
+    const own = new Map(wing.rectWalls ?? []);
+    wing.rects.forEach((rect, k) => {
       const [column0, row0, column1, row1, stepTop] = rect;
       const top = stepTop ?? wing.eaves;
       const block = {
         wing,
         index,
+        wall: own.get(k),
         column0,
         row0,
         column1,
@@ -80,7 +82,7 @@ function planOf(measure) {
       masses.push(block);
       for (let row = row0; row < row1; row++)
         for (let column = column0; column < column1; column++) mass[row * columns + column] = block;
-    }
+    });
   });
   const at = (column, row) =>
     column < 0 || row < 0 || column >= columns || row >= rows ? null : mass[row * columns + column];
@@ -391,8 +393,15 @@ export function buildingModel(id, { doors = true } = {}) {
       span >= 1.2 &&
       fit.y1 - block.top > 0.3 &&
       !terrace(block, measure.doors ?? []);
-    // Its walls in the picture its wing's walls wore, its top in its own; a wing unmeasured as the building's.
-    const wingWall = wing.wall === undefined ? (block.top - block.base < 1.2 ? trim : wall) : measure.walls[wing.wall];
+    // Its walls in the picture its own or its wing's walls wore, its top in its own; a wing unmeasured as the building's.
+    const wingWall =
+      block.wall !== undefined
+        ? measure.walls[block.wall]
+        : wing.wall === undefined
+          ? block.top - block.base < 1.2
+            ? trim
+            : wall
+          : measure.walls[wing.wall];
     const runs = sides(parts, wingWall, block, at, xAt, zAt, lid);
     if (measure.glass && measure.panes)
       for (const run of runs) panesOn(parts, measure.glass, run, measure.panes, measure.doors ?? []);
