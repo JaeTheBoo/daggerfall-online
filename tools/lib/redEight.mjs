@@ -19,6 +19,7 @@ import { gainedOf } from './redDoors.mjs';
 import { cheatRow, honestRow } from './redGoods.mjs';
 import { onTheRoad, patiently, shipper, jobTakeOf, jobDoneOf, okOf, overPaid } from './redSix.mjs';
 import { EIGHT_BOSS_HONEST, EIGHT_BOSS_CHEATS } from './redEightBoss.mjs';
+import { EIGHT_GEAR_HONEST, EIGHT_GEAR_CHEATS } from './redEightGear.mjs';
 
 /** A ship of the record: a Small Ship, five long guns a side, her whole crew aboard. */
 const SHIP = { u: 5, h: 2, v: 1000 };
@@ -793,8 +794,8 @@ const TASK_CHEATS = [
 
 /** The eighth round's rows at the homes, each with its side. */
 export const EIGHT_SCENARIOS = [
-  ...[...SEA_HONEST, ...TASK_HONEST].map((s) => ({ ...s, side: 'honest' })),
-  ...[...SEA_CHEATS, ...TASK_CHEATS].map((s) => ({ ...s, side: 'cheat' })),
+  ...[...SEA_HONEST, ...TASK_HONEST, ...EIGHT_GEAR_HONEST].map((s) => ({ ...s, side: 'honest' })),
+  ...[...SEA_CHEATS, ...TASK_CHEATS, ...EIGHT_GEAR_CHEATS].map((s) => ({ ...s, side: 'cheat' })),
 ];
 /** The eighth round's rows where a game server must stand. */
 export const EIGHT_STAGE = [
