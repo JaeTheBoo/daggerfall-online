@@ -5,7 +5,8 @@
 // never shuts a quest away. The portcullis and the riddle stone are the Forge's own geometry; the stone takes each
 // dungeon's own wall picture, as the Forge's walls do.
 import { CELL, FORGE, FORGE_SIDES, forgeComponents } from './forgeGrid.js';
-import { meshBuilder, DOORWAY_HALF_M, LINTEL_M, FORGE_ROLE } from './forgeMesh.js';
+import { meshBuilder, DOORWAY_HALF_M, LINTEL_M } from './forgeMesh.js';
+import { FORGE_ROLE } from './forgePictures.js';
 
 /** The portcullis: as wide as a doorway and as high as its lintel, its bars and rails iron, lifted its own height in
  *  two seconds (the action system's units: 2.5 cm and twentieths of a second). */

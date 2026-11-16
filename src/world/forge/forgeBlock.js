@@ -22,6 +22,7 @@ import {
 import { forgeMeshes, meshBuilder, DOORWAY_HALF_M, JAMB_DEPTH_M, LINTEL_M } from './forgeMesh.js';
 import { vaultOf, gateModel, riddleStoneModel, GATE, RIDDLE_ASIDE_M } from './forgeRiddle.js';
 import { trapPlateModel } from './forgeScenery.js';
+import { FORGE_EXIT_TEXTURE } from './forgePictures.js';
 
 /** A marker's height over its floor (m), a torch's, and its reach. */
 export const MARK_M = 0.8;
@@ -38,8 +39,7 @@ export const FORGE_MARK = Object.freeze({
   questItem: 18,
 });
 export const TORCH_FLAT = Object.freeze([210, 16]);
-/** Daggerfall's exit-door picture (TEXTURE.095, world/meshReader.js DUNGEON_EXIT_DOORS) and the door's size (m). */
-export const FORGE_EXIT_TEXTURE = Object.freeze([95, 0]);
+/** The exit door's size (m); its picture is forgePictures.js FORGE_EXIT_TEXTURE. */
 export const FORGE_EXIT_W = 1.4;
 export const FORGE_EXIT_H = 2.4;
 /** How far a scenery flat stands from its cell's middle toward the wall it is against (m). */

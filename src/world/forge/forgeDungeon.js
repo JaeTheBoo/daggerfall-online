@@ -14,6 +14,7 @@ import { madeLevelOf } from '../../systems/madeLevel.js';
 import { isArenaFloor } from '../arena/arenaFloor.js';
 import { FORGE, DEFAULT_STYLE, OPPOSITE } from './forgeGrid.js';
 import { forgeBlockRecord, forgeDfBlock, doorModel } from './forgeBlock.js';
+import { FORGE_STYLE_SETS } from './forgePictures.js';
 import { gateModel, riddleStoneModel } from './forgeRiddle.js';
 import { forgeCastOf } from './forgePeople.js';
 import { pinnedForgeName } from './forgePin.js';
@@ -60,14 +61,14 @@ export function forgeTakes(loc) {
 /** Each type's look and rooms: its main archive and its second, how many rooms a storey, their size, height and
  *  shape, and the share of its doorways a door stands in. */
 const STYLES = Object.freeze({
-  crypt: { sets: [123, 124], rooms: [3, 5], roomCells: [2, 4], roomH: [3.2, 4.4], shape: 'rect', doors: 0.6 },
-  hall: { sets: [122, 124], rooms: [2, 4], roomCells: [3, 7], roomH: [4.0, 5.6], shape: 'mixed', doors: 0.5 },
-  cave: { sets: [120, 123], rooms: [2, 4], roomCells: [3, 6], roomH: [4.4, 5.6], shape: 'cave', doors: 0.1 },
-  cells: { sets: [122, 123], rooms: [4, 6], roomCells: [2, 3], roomH: [3.2, 3.6], shape: 'rect', doors: 0.8 },
-  temple: { sets: [124, 122], rooms: [2, 4], roomCells: [3, 6], roomH: [4.4, 5.6], shape: 'mixed', doors: 0.5 },
-  mine: { sets: [120, 122], rooms: [2, 3], roomCells: [2, 5], roomH: [3.2, 4.4], shape: 'cave', doors: 0.2 },
+  crypt: { sets: FORGE_STYLE_SETS.crypt, rooms: [3, 5], roomCells: [2, 4], roomH: [3.2, 4.4], shape: 'rect', doors: 0.6 },
+  hall: { sets: FORGE_STYLE_SETS.hall, rooms: [2, 4], roomCells: [3, 7], roomH: [4.0, 5.6], shape: 'mixed', doors: 0.5 },
+  cave: { sets: FORGE_STYLE_SETS.cave, rooms: [2, 4], roomCells: [3, 6], roomH: [4.4, 5.6], shape: 'cave', doors: 0.1 },
+  cells: { sets: FORGE_STYLE_SETS.cells, rooms: [4, 6], roomCells: [2, 3], roomH: [3.2, 3.6], shape: 'rect', doors: 0.8 },
+  temple: { sets: FORGE_STYLE_SETS.temple, rooms: [2, 4], roomCells: [3, 6], roomH: [4.4, 5.6], shape: 'mixed', doors: 0.5 },
+  mine: { sets: FORGE_STYLE_SETS.mine, rooms: [2, 3], roomCells: [2, 5], roomH: [3.2, 4.4], shape: 'cave', doors: 0.2 },
   // a castle's block: a court's great rooms, high and square, their pillars standing
-  court: { sets: [122, 124], rooms: [2, 3], roomCells: [5, 7], roomH: [4.8, 5.6], shape: 'rect', doors: 0.6 },
+  court: { sets: FORGE_STYLE_SETS.court, rooms: [2, 3], roomCells: [5, 7], roomH: [4.8, 5.6], shape: 'rect', doors: 0.6 },
 });
 const TYPES = DUNGEON_TYPES;
 const STYLE_OF = new Map([
@@ -187,7 +188,7 @@ function trim(lru, keep, letGo) {
 function makeBlock(name) {
   const entry = _entries.get(name);
   if (!entry) return null;
-  const [main, second] = entry.spec.style.sets ?? [122, 124];
+  const [main, second] = entry.spec.style.sets ?? FORGE_STYLE_SETS.hall;
   const rec = forgeBlockRecord(entry.spec, {
     models: (level) => entry.modelBase + level,
     exitModel: entry.modelBase + FORGE.maxStoreys,
