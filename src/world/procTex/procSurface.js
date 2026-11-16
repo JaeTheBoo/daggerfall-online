@@ -234,11 +234,29 @@ function probit(pic) {
 }
 
 /**
- * Each place's position among its material's shades (0 the darkest): its tone, or with `spread` its tone's rank,
- * spread normally about the material's mean over that share of its shades (the middle 90% of them). `spread` may
- * be one share for all, or per material index with a `default`; null leaves a material's tones as painted.
+ * Places ranked darkest first, laid over a material's shades in the proportions `weights` gives them: the darkest
+ * share of places on the darkest shade, and so on, each place set inside its shade by where it ranks there.
  */
-function shadePositions(surf, frac, shades, spread) {
+function matchCounts(list, weights, pos) {
+  let total = 0;
+  for (const weight of weights) total += weight;
+  let shade = 0,
+    below = 0;
+  list.forEach((i, rank) => {
+    const quantile = ((rank + 0.5) / list.length) * total;
+    while (shade < weights.length - 1 && below + weights[shade] < quantile) below += weights[shade++];
+    pos[i] = shade - 0.5 + (quantile - below) / (weights[shade] || 1);
+  });
+}
+
+/**
+ * Each place's position among its material's shades (0 the darkest): its tone, or with `spread` its tone's rank,
+ * spread normally about the material's mean over that share of its shades (the middle 90% of them), or laid over
+ * them in the proportions the palette's `weights` give a material. `spread` may be one share for all, or per
+ * material index with a `default`; null leaves a material's tones as painted.
+ */
+function shadePositions(surf, frac, palette, spread) {
+  const shades = palette.shades;
   const pos = new Float32Array(frac.length);
   const groups = new Map();
   for (let i = 0; i < frac.length; i++) {
@@ -248,10 +266,13 @@ function shadePositions(surf, frac, shades, spread) {
       pos[i] = frac[i] * Math.max(0, len - 1);
       continue;
     }
-    if (!groups.has(surf.mat[i])) groups.set(surf.mat[i], []);
-    groups.get(surf.mat[i]).push(i);
+    // materials sharing one set of counts (a stone and its mortar in one archive's greys) are ranked as one
+    const key = palette.weights?.[surf.mat[i]] ?? surf.mat[i];
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(i);
   }
-  for (const [mats, list] of groups) {
+  for (const [key, list] of groups) {
+    const mats = surf.mat[list[0]];
     const len = shades[mats]?.length ?? 0;
     if (!len) continue;
     const share = typeof spread === 'number' ? spread : spread[mats] === undefined ? (spread.default ?? 0.6) : spread[mats];
@@ -260,11 +281,16 @@ function shadePositions(surf, frac, shades, spread) {
       for (const i of list) pos[i] = frac[i] * (len - 1);
       continue;
     }
+    list.sort((a, b) => frac[a] - frac[b] || a - b);
+    const weights = palette.weights?.[mats];
+    if (weights) {
+      matchCounts(list, weights, pos);
+      continue;
+    }
     let mean = 0;
     for (const i of list) mean += frac[i];
     mean /= list.length;
     const sigma = (share * (len - 1)) / 3.29;
-    list.sort((a, b) => frac[a] - frac[b] || a - b);
     list.forEach((i, span2) => {
       pos[i] = mean * (len - 1) + probit((span2 + 0.5) / list.length) * sigma;
     });
@@ -284,7 +310,7 @@ export function render(surf, ramps, { contrast = 0.55, palette = null, seed = 1,
   const n = surf.gw * surf.gh;
   const frac = new Float32Array(n);
   for (let i = 0; i < n; i++) frac[i] = clamp01(surf.tone[i] + surf.shade[i] * contrast);
-  const pos = palette ? shadePositions(surf, frac, palette.shades, spread) : null;
+  const pos = palette ? shadePositions(surf, frac, palette, spread) : null;
   const sub = surf.ss;
   const data = new Uint8Array(surf.w * surf.h * 4);
   const lerpShade = (shades, place2) => {

@@ -4,7 +4,7 @@
 // the whole surface, so a wall or a floor tiles with no seam. Overlays at the end weather what is painted: moss, ivy,
 // snow and icicles, slime, grime and cracks. Light is laid later (procSurface.js light).
 import { fbm, ridged, worley, speckle, stream, hash01, smooth, clamp01, wrap, seedOf } from './procNoise.js';
-import { ellipse, stroke } from './procSurface.js';
+import { box, ellipse, stroke } from './procSurface.js';
 
 /** @typedef {import('./procSurface.js').Surface} Surface */
 /** @typedef {{ x0?: number, y0?: number, x1?: number, y1?: number }} Box */
@@ -20,7 +20,11 @@ export function mottle(surf, opts, b) {
       if (opts.mask && !opts.mask(x, y)) return;
       const n = fbm(seed, x, y, surf.w, surf.h, { cells: opts.cells ?? 3, octaves: opts.octaves ?? 5 });
       surf.mat[i] = opts.mat;
-      surf.tone[i] = (opts.base ?? 0.5) + (n - 0.5) * 2 * (opts.amp ?? 0.18) + speckle(seed, x, y) * (opts.fine ?? 0.04);
+      surf.tone[i] =
+        (opts.base ?? 0.5) +
+        (n - 0.5) * 2 * (opts.amp ?? 0.18) +
+        speckle(seed, x, y) * (opts.fine ?? 0.04) +
+        (hash01(seed + 9, x, y) - 0.5) * 2 * (opts.texel ?? 0);
       surf.height[i] = (opts.lift ?? 0) + (n - 0.5) * (opts.bump ?? 0.6);
     },
     x0,
@@ -323,8 +327,9 @@ export function planks(surf, opts, b) {
 }
 
 /**
- * Plaster or render: mottled tone and soft lumps (`rough` makes a pebbly stucco), bright trowel smears where a
- * stretched ridge runs high (`streaks`), and hairline cracks (`cracks`, the share of the wall they may cross).
+ * Plaster or render: mottled tone and soft lumps (`rough` makes a pebbly stucco), soft lighter `patches`, small
+ * slanted `pits` of a rough cast, bright trowel smears (`streaks`, `strokes`), and hairline cracks (`cracks`, the
+ * share of the wall they may cross).
  */
 export function plaster(surf, opts, b) {
   const seed = opts.seed ?? 41;
@@ -347,6 +352,12 @@ export function plaster(surf, opts, b) {
         surf.tone[i] += relV * patch * opts.streaks;
         surf.height[i] += relV * patch * 0.8;
       }
+      if (opts.patches) {
+        // soft lighter patches a few texels across, faintly raised, as a lime render dries unevenly
+        const lift = smooth(0.54, 0.66, fbm(seed + 17, x, y, surf.w, surf.h, { cells: opts.patchCells ?? 5, octaves: 3 }));
+        surf.tone[i] += lift * opts.patches;
+        surf.height[i] += lift * 0.7;
+      }
       if (opts.cracks) {
         const area = fbm(seed + 9, x, y, surf.w, surf.h, { cells: 2, octaves: 2 });
         if (area < 1 - opts.cracks) return;
@@ -362,6 +373,33 @@ export function plaster(surf, opts, b) {
     x1,
     y1,
   );
+  // pits: small slanted hollows of a rough cast, each dark on its upper side and lit on its lower, as the light
+  // falls into it from the top left
+  if (opts.pits) {
+    const rng = stream(seed + 23);
+    const n = Math.round(((x1 - x0) * (y1 - y0) * opts.pits) / 12);
+    for (let k = 0; k < n; k++) {
+      const midX = x0 + rng.next() * (x1 - x0),
+        midY = y0 + rng.next() * (y1 - y0);
+      const len = rng.range(1.4, 3) * (opts.pitSize ?? 1),
+        wid = rng.range(0.7, 1.3) * (opts.pitSize ?? 1);
+      const a = rng.range(0.5, 1.2) * (rng.next() < 0.7 ? 1 : -1);
+      const cosA = Math.cos(a),
+        sinA = Math.sin(a);
+      ellipse(midX, midY, len + 1, len + 1, (px, py) => {
+        const i = surf.idx(px, py);
+        if (i < 0 || surf.mat[i] !== opts.mat) return;
+        const offX = px + 0.5 - midX,
+          offY = py + 0.5 - midY;
+        const along = (offX * cosA + offY * sinA) / len,
+          across = (-offX * sinA + offY * cosA) / wid;
+        const dist = along * along + across * across;
+        if (dist > 1) return;
+        surf.height[i] -= (1 - dist) * 1.8;
+        surf.tone[i] -= (1 - dist) * 0.1;
+      });
+    }
+  }
   // trowel strokes: short smears, mostly lighter, a few darker, each at its own slant
   if (opts.strokes) {
     const rng = stream(seed + 21);
@@ -370,17 +408,146 @@ export function plaster(surf, opts, b) {
       const midX = x0 + rng.next() * (x1 - x0),
         midY = y0 + rng.next() * (y1 - y0);
       const a = rng.range(-0.9, 0.9) + (rng.next() < 0.5 ? 0.6 : -0.6),
-        len = rng.range(4, 12) * (opts.strokeSize ?? 1),
-        w = rng.range(1.6, 3.6) * (opts.strokeSize ?? 1);
-      const dist = rng.next() < 0.78 ? rng.range(0.12, 0.3) : -rng.range(0.08, 0.18);
-      stroke(midX, midY, midX + Math.cos(a) * len, midY + Math.sin(a) * len, w, w * 0.4, (px, py, relU, relV) => {
+        len = rng.range(4, 9) * (opts.strokeSize ?? 1),
+        w = rng.range(2, 3.4) * (opts.strokeSize ?? 1);
+      const dist = rng.next() < 0.8 ? rng.range(0.14, 0.26) : -rng.range(0.08, 0.16);
+      // a smear is flat across with a crisp rim, a little fuller at its start
+      stroke(midX, midY, midX + Math.cos(a) * len, midY + Math.sin(a) * len, w, w * 0.7, (px, py, relU, relV) => {
         const i = surf.idx(px, py);
         if (i < 0 || surf.mat[i] !== opts.mat) return;
-        surf.tone[i] += dist * (1 - Math.abs(relV)) * (1 - relU * 0.5);
-        surf.height[i] += dist * 1.5 * (1 - Math.abs(relV));
+        const body = Math.abs(relV) < 0.8 ? 1 : 0.5;
+        surf.tone[i] += dist * body * (1 - relU * 0.3);
+        surf.height[i] += dist * 1.2 * body;
       });
     }
   }
+}
+
+/**
+ * Trowelled plaster: a cloudy ground (`cloud` its swing, about `cells` patches across, `texel` its grain) under a
+ * trowel's light smears - `count` per 1,000 texels, `len` and `wid` texels, most slanting one way or the other -
+ * each a tapered stroke that stands a little proud (`ridge`), so the light leaves a shadow under it.
+ */
+export function trowel(surf, opts, b) {
+  const { x0, y0, x1, y1 } = boxOf(surf, b);
+  const seed = opts.seed ?? 191;
+  const own = (x, y, i) => i >= 0 && (!opts.mask || opts.mask(x, y));
+  surf.each(
+    (x, y, i) => {
+      if (!own(x, y, i)) return;
+      const cloud = fbm(seed, x, y, surf.w, surf.h, { cells: opts.cells ?? 9, octaves: 4 });
+      surf.mat[i] = opts.mat;
+      surf.tone[i] = (opts.base ?? 0.5) + (cloud - 0.5) * (opts.cloud ?? 1.05) + (hash01(seed + 1, x, y) - 0.5) * (opts.texel ?? 0.12);
+      surf.height[i] = (cloud - 0.5) * (opts.bump ?? 0.5);
+    },
+    x0,
+    y0,
+    x1,
+    y1,
+  );
+  const rng = stream(seed + 2);
+  const count = Math.round(((x1 - x0) * (y1 - y0) * (opts.count ?? 8)) / 1000);
+  for (let k = 0; k < count; k++) {
+    const startX = x0 + rng.next() * (x1 - x0),
+      startY = y0 + rng.next() * (y1 - y0);
+    const angle = (rng.next() < 0.5 ? -0.7 : 0.6) + rng.range(-0.5, 0.5);
+    const len = rng.range(4, 12) * (opts.len ?? 1),
+      wid = rng.range(1.2, 2.6) * (opts.wid ?? 2.2);
+    const bend = rng.range(-0.5, 0.5),
+      lift = rng.range(0.25, 0.45) * (opts.amp ?? 1);
+    const midX = startX + (Math.cos(angle) * len) / 2,
+      midY = startY + (Math.sin(angle) * len) / 2;
+    const endX = midX + (Math.cos(angle + bend) * len) / 2,
+      endY = midY + (Math.sin(angle + bend) * len) / 2;
+    const paint = (px, py, relU, relV) => {
+      const i = surf.idx(px, py);
+      if (!own(px, py, i) || surf.mat[i] !== opts.mat) return;
+      const core = 1 - Math.abs(relV);
+      surf.tone[i] = Math.max(surf.tone[i], (opts.base ?? 0.5) + lift * (0.5 + 0.5 * core));
+      surf.height[i] += core * (opts.ridge ?? 0.8);
+    };
+    stroke(startX, startY, midX, midY, wid * 0.4, wid, paint);
+    stroke(midX, midY, endX, endY, wid, wid * 0.3, paint);
+  }
+}
+
+/**
+ * Grains of material `to` through material `from` - about `share` of its texels, in clusters about `size` texels
+ * across with single grains between: granite's mixed stone, a stone's lichen. Keeps each texel's tone and height.
+ */
+export function fleck(surf, opts) {
+  const seed = opts.seed ?? 201;
+  const size = opts.size ?? 1.6;
+  const across = Math.max(2, Math.round(surf.w / size)),
+    down = Math.max(2, Math.round(surf.h / size));
+  surf.each((x, y, i) => {
+    if (surf.mat[i] !== opts.from) return;
+    const cell = worley(seed, x + 0.5, y + 0.5, surf.w, surf.h, across, down);
+    // a sum of two evens is no longer even: square-root its lower half so `share` holds
+    const sum = 0.5 * hash01(seed + 1, cell.id) + 0.5 * hash01(seed + 2, x, y);
+    const even = sum < 0.5 ? 2 * sum * sum : 1 - 2 * (1 - sum) * (1 - sum);
+    if (even < opts.share) surf.mat[i] = opts.to;
+  });
+}
+
+/**
+ * Crag: rock read as a mesh of thin creases - light veins on a dark face (a cave's crumpled rock), or with
+ * `crevices` dark cracks in a light one. The creases run about `cells` across and `rows` down, so more rows than
+ * cells lays them along the strata; `warp` bends them, `sharp` thins them, `amp` sets their light, `cloud` the
+ * face's slow swing.
+ */
+export function crag(surf, opts, b) {
+  const { x0, y0, x1, y1 } = boxOf(surf, b);
+  const seed = opts.seed ?? 211;
+  const cells = opts.cells ?? 4,
+    rows = opts.rows ?? 16;
+  const sign = opts.crevices ? -1 : 1;
+  surf.each(
+    (x, y, i) => {
+      if (opts.mask && !opts.mask(x, y)) return;
+      // the creases wander off their rows by `warp` texels, so they break and cross as a rock's do
+      const warp = opts.warp ?? 3;
+      const warpX = x + (fbm(seed + 11, x, y, surf.w, surf.h, { cells: 6, octaves: 2 }) - 0.5) * 2 * warp;
+      const warpY = y + (fbm(seed + 12, x, y, surf.w, surf.h, { cells: 6, octaves: 2 }) - 0.5) * 2 * warp;
+      const coarse = ridged(seed, warpX, warpY, surf.w, surf.h, { cells, aspect: rows, octaves: opts.octaves ?? 3, gain: 0.55 });
+      const fine = ridged(seed + 5, warpX, warpY, surf.w, surf.h, { cells: cells * 2, aspect: rows, octaves: 2 });
+      const line = Math.pow(Math.max(coarse, fine * 0.92), opts.sharp ?? 8);
+      const cloud = fbm(seed + 9, x, y, surf.w, surf.h, { cells: opts.cloudCells ?? 3, octaves: 3 });
+      surf.mat[i] = opts.mat;
+      surf.tone[i] = (opts.base ?? 0.4) + sign * line * (opts.amp ?? 0.5) + (cloud - 0.5) * (opts.cloud ?? 0.3) + (hash01(seed + 3, x, y) - 0.5) * (opts.texel ?? 0.08);
+      surf.height[i] = sign * line * (opts.relief ?? 1) + (cloud - 0.5) * (opts.bump ?? 0.6);
+    },
+    x0,
+    y0,
+    x1,
+    y1,
+  );
+}
+
+/**
+ * Straw: thatch's fine strands running down - about `strands` across and `rows` down, so each is long and thin -
+ * laid in courses `course` texels deep, each course's head in the shadow of the one above (`seam`).
+ */
+export function straw(surf, opts, b) {
+  const { x0, y0, x1, y1 } = boxOf(surf, b);
+  const seed = opts.seed ?? 221;
+  const course = opts.course ?? 0;
+  surf.each(
+    (x, y, i) => {
+      if (opts.mask && !opts.mask(x, y)) return;
+      const strand = fbm(seed, x, y, surf.w, surf.h, { cells: opts.strands ?? 24, aspect: opts.rows ?? 3, octaves: 3, gain: 0.6 });
+      const slow = fbm(seed + 1, x, y, surf.w, surf.h, { cells: 3, octaves: 2 });
+      const depth = course ? wrap(y, course) / course : 0.5;
+      const seam = course ? Math.pow(1 - depth, 5) * (opts.seam ?? 0.35) : 0;
+      surf.mat[i] = opts.mat;
+      surf.tone[i] = (opts.base ?? 0.5) + (strand - 0.5) * (opts.amp ?? 0.8) + (slow - 0.5) * (opts.cloud ?? 0.2) - seam + (hash01(seed + 2, x, y) - 0.5) * (opts.texel ?? 0.06);
+      surf.height[i] = (strand - 0.5) * (opts.bump ?? 0.8) - seam * 3;
+    },
+    x0,
+    y0,
+    x1,
+    y1,
+  );
 }
 
 /** Marble: a cloudy ground, veins along a warped ridge (`veins` their strength, `dark` dark veins or pale). */
@@ -515,7 +682,8 @@ export function shingles(surf, opts, b) {
   );
 }
 
-/** Clay barrel tiles: columns of half-round tiles, overlapping in rows. */
+/** Clay barrel tiles: columns of half-round tiles (`relief` their roundness), overlapping in rows, each tile's
+ *  round foot (`lobe`, a share of a row) hanging over the row below, whose shadowed head may take `gapMat`. */
 export function barrelTiles(surf, opts, b) {
   const { x0, y0, x1, y1 } = boxOf(surf, b);
   const seed = opts.seed ?? 73;
@@ -529,14 +697,23 @@ export function barrelTiles(surf, opts, b) {
         lightY = y - y0 + 0.5;
       const colK = Math.floor(lightX / cellW),
         relU = (lightX - colK * cellW) / cellW;
-      const k = Math.floor(lightY / rowHigh),
+      let k = Math.floor(lightY / rowHigh),
         relV = (lightY - k * rowHigh) / rowHigh;
-      const id = k * 64 + colK;
       const roll = Math.sqrt(Math.max(0, 1 - (2 * relU - 1) ** 2));
+      // with `lobe`, each tile's round foot hangs over the head of the row below; between the feet, that row's
+      // head lies in their shadow
+      const foot = (opts.lobe ?? 0) * roll;
+      const under = relV < foot;
+      if (under) {
+        k -= 1;
+        relV += 1;
+      }
+      const id = wrap(k, rows) * 64 + colK;
+      const shadow = !under && relV < (opts.lobe ? (opts.lobe ?? 0) + 0.1 : 0.12);
       const n = fbm(seed + id, x, y, surf.w, surf.h, { cells: 6, octaves: 3 });
-      surf.mat[i] = opts.mat;
-      surf.tone[i] = (opts.base ?? 0.5) + (hash01(seed, id) - 0.5) * 0.2 + (n - 0.5) * 0.2 - (relV < 0.12 ? 0.25 : 0) + speckle(seed, x, y) * 0.04;
-      surf.height[i] = roll * 2.2 + relV * 0.8 + (n - 0.5) * 0.4;
+      surf.mat[i] = shadow && opts.gapMat !== undefined ? opts.gapMat : opts.mat;
+      surf.tone[i] = (opts.base ?? 0.5) + (hash01(seed, id) - 0.5) * 0.2 + (n - 0.5) * 0.2 - (shadow ? 0.25 : 0) + speckle(seed, x, y) * 0.04;
+      surf.height[i] = roll * (opts.relief ?? 2.2) + relV * 0.8 + (n - 0.5) * 0.4;
     },
     x0,
     y0,
@@ -614,20 +791,33 @@ export function plates(surf, opts, b) {
 
 // ---- the ground -----------------------------------------------------------------------------------------------------
 
-/** Grass: a mottled sward with blades - short dark and light strokes - all over it. */
+/** Grass: a mottled sward with blades - short dark and light strokes - all over it (`noBase` lays only the blades). */
 export function grass(surf, opts, b) {
   const seed = opts.seed ?? 101;
-  mottle(surf, { seed, mat: opts.mat, base: opts.base ?? 0.45, amp: 0.2, bump: 0.6, cells: 3, fine: 0.06, mask: opts.mask }, b);
+  if (!opts.noBase) mottle(surf, { seed, mat: opts.mat, base: opts.base ?? 0.45, amp: 0.2, bump: 0.6, cells: 3, fine: 0.06, mask: opts.mask }, b);
   const { x0, y0, x1, y1 } = boxOf(surf, b);
   const rng = stream(seed + 5);
   const n = Math.round(((x1 - x0) * (y1 - y0) * (opts.density ?? 0.5)) / 4);
+  // with `clumps` (per 1,000 texels) the blades stand in tufts about that many places, `spread` texels across
+  const tufts = Array.from({ length: Math.round(((x1 - x0) * (y1 - y0) * (opts.clumps ?? 0)) / 1000) }, () => [
+    x0 + rng.next() * (x1 - x0),
+    y0 + rng.next() * (y1 - y0),
+  ]);
   for (let k = 0; k < n; k++) {
-    const x = x0 + rng.next() * (x1 - x0),
+    let x = x0 + rng.next() * (x1 - x0),
       y = y0 + rng.next() * (y1 - y0);
+    if (tufts.length) {
+      const [midX, midY] = tufts[k % tufts.length];
+      const angle = rng.next() * Math.PI * 2,
+        dist = Math.sqrt(rng.next()) * (opts.spread ?? 2.5);
+      x = wrap(midX + Math.cos(angle) * dist, surf.w);
+      y = wrap(midY + Math.sin(angle) * dist * 0.7, surf.h);
+    }
     if (opts.mask && !opts.mask(x, y)) continue;
-    const len = 1 + rng.next() * 2.5,
-      lean = rng.range(-0.6, 0.6),
-      dist = rng.next() < 0.5 ? -0.16 : 0.14;
+    const [leanLo, leanHi] = opts.lean ?? [-0.6, 0.6];
+    const len = 1 + rng.next() * (opts.length ?? 2.5),
+      lean = rng.range(leanLo, leanHi),
+      dist = rng.next() < 0.5 ? -(opts.dark ?? 0.16) : (opts.light ?? 0.14);
     stroke(x, y, x + lean * len, y - len, 1, 0.8, (px, py, relU) => {
       const i = surf.idx(px, py);
       if (i < 0 || surf.mat[i] !== opts.mat) return;
@@ -637,10 +827,10 @@ export function grass(surf, opts, b) {
   }
 }
 
-/** Dirt: a mottled earth with pebbles (`pebbles` a share of the texels) lit as little domes. */
+/** Dirt: a mottled earth with pebbles (`pebbles` a share of the texels) lit as little domes (`noBase`: pebbles only). */
 export function dirt(surf, opts, b) {
   const seed = opts.seed ?? 111;
-  mottle(surf, { seed, mat: opts.mat, base: opts.base ?? 0.5, amp: 0.22, bump: 1, cells: 4, fine: 0.07, mask: opts.mask }, b);
+  if (!opts.noBase) mottle(surf, { seed, mat: opts.mat, base: opts.base ?? 0.5, amp: 0.22, bump: 1, cells: 4, fine: 0.07, mask: opts.mask }, b);
   const { x0, y0, x1, y1 } = boxOf(surf, b);
   const rng = stream(seed + 7);
   const n = Math.round(((x1 - x0) * (y1 - y0) * (opts.pebbles ?? 0.02)) / 3);
@@ -654,6 +844,40 @@ export function dirt(surf, opts, b) {
       if (i < 0 || surf.mat[i] !== opts.mat || (opts.mask && !opts.mask(x, y))) return;
       surf.height[i] += (1 - relU * relU - relV * relV) * 1.8;
       surf.tone[i] += frac;
+    });
+  }
+  // stones: lit pebbles standing proud of the earth, each with a shadow at its foot (`stones` per 1,000 texels)
+  const stones = Math.round(((x1 - x0) * (y1 - y0) * (opts.stones ?? 0)) / 1000);
+  for (let k = 0; k < stones; k++) {
+    const midX = x0 + rng.next() * (x1 - x0),
+      midY = y0 + rng.next() * (y1 - y0);
+    const radX = 1.2 + rng.next() * 1.3,
+      radY = radX * rng.range(0.55, 0.8),
+      lift = rng.range(0.16, 0.3);
+    ellipse(midX + 0.7, midY + 0.9, radX, radY, (x, y) => {
+      const i = surf.idx(x, y);
+      if (i < 0 || surf.mat[i] !== opts.mat || (opts.mask && !opts.mask(x, y))) return;
+      if (((x - midX) / radX) ** 2 + ((y - midY) / radY) ** 2 > 1) surf.tone[i] -= 0.16;
+    });
+    ellipse(midX, midY, radX, radY, (x, y, relU, relV) => {
+      const i = surf.idx(x, y);
+      if (i < 0 || surf.mat[i] !== opts.mat || (opts.mask && !opts.mask(x, y))) return;
+      const dome = Math.max(0, 1 - relU * relU - relV * relV);
+      surf.height[i] += dome * 2;
+      surf.tone[i] += lift * (0.6 + 0.4 * dome) - (relU + relV) * 0.05;
+    });
+  }
+  // specks: single dark stones or holes (`specks` per 1,000 texels)
+  const specks = Math.round(((x1 - x0) * (y1 - y0) * (opts.specks ?? 0)) / 1000);
+  for (let k = 0; k < specks; k++) {
+    const x = x0 + Math.floor(rng.next() * (x1 - x0)),
+      y = y0 + Math.floor(rng.next() * (y1 - y0));
+    const size = rng.next() < 0.3 ? 2 : 1;
+    box(x, y, x + size, y + 1, (px, py) => {
+      const i = surf.idx(px, py);
+      if (i < 0 || surf.mat[i] !== opts.mat || (opts.mask && !opts.mask(px, py))) return;
+      surf.tone[i] -= 0.38;
+      surf.height[i] -= 0.4;
     });
   }
   if (opts.cracked) {

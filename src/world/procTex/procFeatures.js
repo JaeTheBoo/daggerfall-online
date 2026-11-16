@@ -114,10 +114,11 @@ export function band(surf, y0, y1, opts) {
   });
 }
 
-/** A run of blocks across a band (a cornice of dentils, a course of dressed stones). */
+/** A run of blocks across a band (a cornice of short bricks, a course of dressed stones), standing proud of the
+ *  wall so it throws a soft shadow below it. */
 export function blockBand(surf, y0, y1, opts) {
   blocks(surf, { ...opts, rows: 1, widths: opts.widths ?? [6, 10], relief: opts.relief ?? 1.4 }, { x0: 0, y0, x1: surf.w, y1 });
-  surf.each((x, y, i) => (surf.height[i] += 1.5), 0, y0, surf.w, y1);
+  surf.each((x, y, i) => (surf.height[i] += opts.lift ?? 2.5), 0, y0, surf.w, y1);
 }
 
 /**

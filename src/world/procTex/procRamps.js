@@ -252,20 +252,21 @@ export const desaturate = (ramp, k) =>
   });
 
 /**
- * A picture's ramp list from names (or `[name, ramp, runs?]`): `mats.ramps` for render(), `mats.runs` the palette
- * runs, and `mats.<name>` the index a painter lays. A name may carry a variant, `name:wet`, `name:dry`, `name:dim` or
- * `name:pale`, laid on the named ramp and its runs.
- * @param {(string | [string, Ramp, number[][]?])[]} names
+ * A picture's ramp list from names (or `[name, ramp, runs?, counts?]`): `mats.ramps` for render(), `mats.runs` the
+ * palette runs, `mats.counts` how many of each palette index to draw (or null), and `mats.<name>` the index a painter
+ * lays. A name may carry a variant, `name:wet`, `name:dry`, `name:dim` or `name:pale`, laid on its ramp and runs.
+ * @param {(string | [string, Ramp, number[][]?, Record<number, number>?])[]} names
  */
 export function materials(names) {
   /** @type {any} */
-  const out = { ramps: [], runs: [] };
+  const out = { ramps: [], runs: [], counts: [] };
   for (const entry of names) {
-    const [key, ramp, runs] = Array.isArray(entry) ? entry : [entry, variant(entry), runsOf(entry)];
+    const [key, ramp, runs, counts] = Array.isArray(entry) ? entry : [entry, variant(entry), runsOf(entry)];
     if (out[key] !== undefined) continue;
     out[key] = out.ramps.length;
     out.ramps.push(ramp);
     out.runs.push(runs ?? null);
+    out.counts.push(counts ?? null);
   }
   return out;
 }
@@ -288,8 +289,9 @@ function runsOf(name) {
  * Each material's shades in the player's palette, darkest first: the indices its runs cover (never index 0, a
  * record's clear texel), ordered by light. A run given a fourth number is an accent: kept apart, and a texel takes
  * its shade nearest in light at that share (a few teal glints in water, grey stones among lavender ones). `rgb` is
- * the palette's 256 colours, flat. A material with no runs takes the nearest shade to each stop of its ramp.
- * Answers `{ rgb, shades, accents }`, the render's palette.
+ * the palette's 256 colours, flat. A material with no runs takes the nearest shade to each stop of its ramp; one
+ * given counts by index (`materials`' fourth item) is drawn in those proportions. Answers `{ rgb, shades, accents,
+ * weights }`, the render's palette.
  */
 export function paletteShades(mats, rgb) {
   const lum = (i) => 0.2126 * rgb[i * 3] + 0.7152 * rgb[i * 3 + 1] + 0.0722 * rgb[i * 3 + 2];
@@ -298,7 +300,8 @@ export function paletteShades(mats, rgb) {
   const order = (list, byLight = false) =>
     Int16Array.from(list.sort((a, b) => (byLight ? lum(a.idx) - lum(b.idx) : a.key - b.key || lum(a.idx) - lum(b.idx))).map((e) => e.idx));
   const shades = [],
-    accents = [];
+    accents = [],
+    weights = [];
   mats.ramps.forEach((ramp, k) => {
     const runs = mats.runs[k];
     const own = [];
@@ -330,10 +333,15 @@ export function paletteShades(mats, rgb) {
       }
     // one run keeps its own order; runs merged as equals are ordered by light, so neighbours never jump
     const primaries = runs ? runs.filter((rad) => rad[3] === undefined).length : 0;
-    shades.push(order(own, primaries > 1 || !runs));
+    const list = order(own, primaries > 1 || !runs);
+    shades.push(list);
     accents.push(acc);
+    // one set of counts over the same shades is one set of weights, so the render ranks its materials together
+    const counts = mats.counts?.[k];
+    const twin = counts ? weights.findIndex((_, j) => mats.counts[j] === counts && shades[j].join() === list.join()) : -1;
+    weights.push(twin >= 0 ? weights[twin] : counts ? Float32Array.from(list, (idx) => counts[idx] ?? 0) : null);
   });
-  return { rgb, shades, accents, lum };
+  return { rgb, shades, accents, lum, weights };
 }
 
 function variant(name) {

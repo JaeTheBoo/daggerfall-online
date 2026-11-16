@@ -9,6 +9,8 @@ import { materials, paletteShades, PALETTE_RUNS, RAMPS } from '../../src/world/p
 import { mottle, blocks } from '../../src/world/procTex/procMaterials.js';
 import { paintTerrain, TERRAIN_ARCHIVES, CORNERS, ISLES, TOWN } from '../../src/world/procTex/recipes/procGround.js';
 import { CATALOG, catalogRecords } from '../../src/world/procTex/procCatalog.js';
+import { blendOf, MEET_BINS, ISLE_BINS } from '../../src/world/procTex/recipes/procGroundBlend.js';
+import { SHADES, shadesOf } from '../../src/world/procTex/procShades.js';
 import { setDfLookPalette } from '../../src/world/dfLook.js';
 
 /** A palette of 256 distinct colours, laid out in sixteen runs of sixteen shades, light to dark, as the game's is. */
@@ -81,6 +83,81 @@ test('procTex render: with a palette loaded every texel is one of the palette\'s
     for (let o = 0; o < pic.data.length; o += 4) assert.ok(paletteKeys.has(colourKey(pic.data, o)));
   } finally {
     paintScale(1);
+    setDfLookPalette(null);
+  }
+});
+
+test('procTex render: a material given counts by palette index is drawn in those proportions', () => {
+  setDfLookPalette(PALETTE);
+  paintScale(1);
+  try {
+    const rgb = new Uint8Array(PALETTE.rgb.flat());
+    const s = new Surface(32, 32);
+    const m = materials([['dirt', RAMPS.dirt, [[4, 2, 5]], { 66: 3, 67: 0, 68: 0, 69: 1 }]]);
+    mottle(s, { mat: m.dirt, amp: 0.3 });
+    const pic = render(s, m.ramps, { palette: paletteShades(m, rgb), spread: 0.7 });
+    const seen = new Map();
+    for (let o = 0; o < pic.data.length; o += 4) seen.set(colourKey(pic.data, o), (seen.get(colourKey(pic.data, o)) ?? 0) + 1);
+    const at = (idx) => seen.get((PALETTE.rgb[idx][0] << 16) | (PALETTE.rgb[idx][1] << 8) | PALETTE.rgb[idx][2]) ?? 0;
+    assert.equal(at(66) + at(69), 1024, 'only the counted shades are drawn');
+    assert.ok(Math.abs(at(66) / 1024 - 0.75) < 0.03, `three in four texels take the commoner shade (${at(66)})`);
+  } finally {
+    setDfLookPalette(null);
+  }
+});
+
+test('procTex ground blend: every set holds its classes\' shades and, per pair and island, shares by bin', () => {
+  for (const a of TERRAIN_ARCHIVES) {
+    const set = blendOf(a);
+    assert.ok(set, `${a} is measured`);
+    for (const letter of 'WDGSPF') assert.ok(set.plain[letter].runs.length > 0, `${a} ${letter} has runs`);
+    for (const [rows, bins] of [
+      [set.meet, MEET_BINS],
+      [set.isle, ISLE_BINS],
+    ])
+      for (const row of Object.values(rows))
+        for (const [key, values] of Object.entries(row)) {
+          if (key.length > 1) continue;
+          assert.equal(values.length, bins);
+          if (key !== 't') for (const share of values) assert.ok(share >= 0 && share <= 1);
+        }
+  }
+  assert.equal(blendOf(99999), null);
+});
+
+test('procTex shades: an archive\'s measured shades, kept to the runs a material asks for', () => {
+  assert.ok(Object.keys(SHADES).length > 200, 'every solid archive is measured');
+  const all = shadesOf(322);
+  assert.ok(all && Object.keys(all).length > 10);
+  const grey = shadesOf(322, [[7, 6, 15]]);
+  for (const idx of Object.keys(grey ?? {}).map(Number)) assert.ok(idx >> 4 === 7 && (idx & 15) >= 6);
+  assert.equal(shadesOf(322, [[0, 0, 0]]), null, 'a run the archive never draws gives no counts');
+  assert.equal(shadesOf(99999), null);
+});
+
+test('procTex render: two materials sharing one set of counts are ranked as one - the darker painted takes the dark', () => {
+  setDfLookPalette(PALETTE);
+  paintScale(1);
+  try {
+    const rgb = new Uint8Array(PALETTE.rgb.flat());
+    const counts = { 66: 1, 67: 1, 68: 1, 69: 1 };
+    const m = materials([
+      ['stone', RAMPS.dirt, [[4, 2, 5]], counts],
+      ['mortar', RAMPS.dirt, [[4, 2, 5]], counts],
+    ]);
+    const s = new Surface(16, 16);
+    s.each((x, y, i) => {
+      s.mat[i] = x < 4 ? m.mortar : m.stone;
+      s.tone[i] = x < 4 ? 0.1 : 0.6 + (x + y) * 0.001;
+    });
+    const pic = render(s, m.ramps, { palette: paletteShades(m, rgb), spread: 0.7 });
+    const darkest = PALETTE.rgb[69];
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 4; x++) {
+        const o = (y * 16 + x) * 4;
+        assert.deepEqual([pic.data[o], pic.data[o + 1], pic.data[o + 2]], darkest, 'the mortar takes the darkest quarter');
+      }
+  } finally {
     setDfLookPalette(null);
   }
 });
