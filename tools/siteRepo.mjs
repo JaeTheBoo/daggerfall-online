@@ -26,13 +26,15 @@ const PART_NAMES = Object.freeze({ gitignore: '.gitignore', 'verify.yml': '.gith
 
 /** The site's build scripts and its tests that stand without the game: copied as they are. */
 export const SITE_REPO_SCRIPTS = Object.freeze(['scripts/siteHtml.mjs', 'scripts/siteArtCanvas.mjs', 'scripts/siteArtParts.mjs', 'scripts/siteArtScenes.mjs', 'scripts/siteArtChart.mjs', 'scripts/siteArtLogo.mjs']);
-export const SITE_REPO_TESTS = Object.freeze(['test/site/site_art.test.js', 'test/site/site_pages.test.js', 'test/siteDom.mjs']);
+export const SITE_REPO_TESTS = Object.freeze(['test/site/site_art.test.js', 'test/site/site_pages.test.js', 'test/site/panel_page.test.js', 'test/siteDom.mjs']);
 
 /** The skin module there: the strings as they stand here, and none of the game's code that makes them. */
 export const SITE_SKIN_FILE = 'scripts/siteSkin.mjs';
 
 /** The line that heads each part of the game the tree carries. */
 export const GAME_PART_HEAD = "// From the game's source: only what the site uses. The game's tool writes this file; it is not edited here.\n";
+/** The same line over a sheet of the game's, in a sheet's own comment. */
+export const GAME_SHEET_HEAD = `/* ${GAME_PART_HEAD.slice(3, -1)} */\n`;
 
 /** Calls that change nothing, so a constant made by one and never read is cut. */
 const PURE_CALLS = Object.freeze(['Object.freeze', 'Object.keys', 'Object.values', 'Object.entries', 'Object.fromEntries', 'Object.assign', 'Array.from', 'Array.isArray', 'Number.isInteger', 'Number.isSafeInteger', 'Math.floor', 'Math.round', 'Date.UTC', 'Set', 'Map', 'String', 'Number']);
@@ -61,6 +63,25 @@ function filesUnder(root, dir) {
 
 /** Whether a path of the tree is one of the game's parts: under `src/`, and neither the site's own nor a picture. */
 export const isGamePart = (/** @type {string} */ file) => /^src\/(?!site\/|assets\/)[\w./-]+\.js$/.test(file);
+/** Whether a path of the tree is one of the game's sheets: under `src/`, outside the site's own folder. */
+export const isGameSheet = (/** @type {string} */ file) => /^src\/(?!site\/|assets\/)[\w./-]+\.css$/.test(file);
+
+/**
+ * The game's sheets a tree's pages link (the bot's panel's), each whole under the line that says where it came from.
+ * A page is a folder's `index.html` at the tree's root. @param {string} siteRoot @param {string} [root]
+ * @returns {Map<string, string>}
+ */
+export function siteRepoGameSheets(siteRoot, root = ROOT) {
+  const sheets = new Map();
+  for (const entry of readdirSync(siteRoot, { withFileTypes: true })) {
+    const page = join(siteRoot, entry.name, 'index.html');
+    if (!entry.isDirectory() || !existsSync(page)) continue;
+    for (const [, href] of readFileSync(page, 'utf8').matchAll(/<link rel="stylesheet" href="\.\.\/([^"]+\.css)"/g)) {
+      if (isGameSheet(href)) sheets.set(href, GAME_SHEET_HEAD + readFileSync(join(root, href), 'utf8'));
+    }
+  }
+  return new Map([...sheets].sort(([one], [two]) => (one < two ? -1 : 1)));
+}
 
 /** The files copied as they are: the pages, the site's modules, its build scripts, its logos, its tests, the licence. */
 export function siteRepoCopies(root = ROOT) {
@@ -179,16 +200,18 @@ const put = (/** @type {string} */ folder, /** @type {string} */ file, /** @type
 };
 
 /**
- * In a tree of the website's repository, write the game's parts again: each part the tree's own files read, the
- * skin, and the game's rows of each language. A part nothing reads any more is taken out. Nothing else is touched.
+ * In a tree of the website's repository, write the game's parts again: each part the tree's own files read, each sheet
+ * its pages link, the skin, and the game's rows of each language. A part nothing reads any more is taken out.
+ * Nothing else is touched.
  * @param {string} folder @param {string} [root] @returns {Promise<string[]>} the files written or taken out
  */
 export async function refreshSiteRepo(folder, root = ROOT) {
-  const parts = await siteRepoGameParts(folder, root);
+  const parts = new Map([...(await siteRepoGameParts(folder, root)), ...siteRepoGameSheets(folder, root)]);
   const touched = [];
-  for (const file of filesUnder(folder, 'src').filter(isGamePart)) {
+  for (const file of filesUnder(folder, 'src').filter((name) => isGamePart(name) || isGameSheet(name))) {
     if (parts.has(file)) continue;
-    if (!readFileSync(join(folder, file), 'utf8').startsWith(GAME_PART_HEAD)) throw new Error(`site repo: ${file} stands where a part of the game would, and is not one`);
+    const head = isGameSheet(file) ? GAME_SHEET_HEAD : GAME_PART_HEAD;
+    if (!readFileSync(join(folder, file), 'utf8').startsWith(head)) throw new Error(`site repo: ${file} stands where a part of the game would, and is not one`);
     unlinkSync(join(folder, file));
     touched.push(file);
   }

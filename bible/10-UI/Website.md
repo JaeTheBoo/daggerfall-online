@@ -9,10 +9,15 @@ has no website.
 ## How it works
 
 **The pages** (`src/site/siteMap.js` `SITE_PAGES`). Home, The Game, Guide, Download, World, News, Account, Support,
-Server status, Credits, Halls and Character. Each is `<dir>/index.html`, one folder deep, so the way between two
+Server status, Credits, Halls, Character and Discord bot. Each is `<dir>/index.html`, one folder deep, so the way between two
 pages is always up one and down one, and the build works under any address. The Account page has a page of its own
 here (`10-UI/Website-Account.md`), and so have the Halls and a character's page (`10-UI/Website-Public.md`). `SITE_NAV` is the top bar's menu, `SITE_FOOT` the foot's four
 columns, `SITE_LINKS` and `DOWNLOADS` every outside address. A page that is not in the list does not build.
+
+**The Discord bot's page** (`panel/index.html`, `11-Multiplayer/Discord-Bot.md`). The bot's panel in the site's
+frame. It alone shows pictures from any HTTPS address (`pictures` in its map entry, `sitePolicy`): Discord's, the
+bot's and any a server's message links. Its scripts are still its own, and it sends no referrer. On a dev serve a page
+may also reach a service on this machine. The panel's words are the game's, in English; the page's own are the site's.
 
 **A page names; the build fills** (`scripts/siteHtml.mjs`). A page file holds its layout and no sentence, address or
 colour of its own:
@@ -122,13 +127,13 @@ that throws stops no other. Off, it asks the database nothing.
 repository of its own, `Lattymoy/website.df.source`, which its host builds. `node tools/siteRepo.mjs <folder>`
 writes that tree: the site's files as they are here, each language's site rows, the repository's own files, and the
 game's parts. A part is a module of the game cut to what the site reads from it, with no comment
-(`siteRepoGameParts`). The skin goes as finished strings (`scripts/siteSkin.mjs`), with none of the code that makes
-them. The repository's own files are kept in `.github/website-copy/`: its README, its hosting file and notes, its
+(`siteRepoGameParts`). A game sheet a page links goes whole under the same line (`siteRepoGameSheets`: the panel's).
+The skin goes as finished strings (`scripts/siteSkin.mjs`), with none of the code that makes them. The repository's own files are kept in `.github/website-copy/`: its README, its hosting file and notes, its
 build config, its workflow and a test.
 
 **Refreshing the game's parts** (`refreshSiteRepo`). After the first writing, the site's files there are that
 repository's to change. `node tools/siteRepo.mjs --game <folder>` writes the game's parts again in a checkout of it:
-the parts its own files read, the skin, and the game's rows of each language. It takes out a part nothing reads any
+the parts its own files read, the sheets its pages link, the skin, and the game's rows of each language. It takes out a part nothing reads any
 more and touches nothing else.
 
 ## Rules

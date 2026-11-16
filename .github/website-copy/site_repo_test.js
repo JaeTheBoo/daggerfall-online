@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { SITE_PAGES } from '../src/site/siteMap.js';
 import { SITE_LOCALES, SITE_KEY_PREFIXES } from '../src/site/siteLocales.js';
 import { parseStringTableCsv } from '../src/systems/textManager.js';
-import { transformSitePage, allSiteWords, SITE_CONTENT_POLICY } from '../scripts/siteHtml.mjs';
+import { transformSitePage, allSiteWords, sitePolicy, SITE_CONTENT_POLICY } from '../scripts/siteHtml.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFileSync(join(ROOT, file), 'utf8');
@@ -76,7 +76,10 @@ test('REPO every page carries the content policy: its own scripts only, and one 
   for (const page of SITE_PAGES) {
     const source = read(`${page.dir}/index.html`);
     const policy = transformSitePage(source, page).tags.find((tag) => tag.attrs?.['http-equiv'] === 'Content-Security-Policy');
-    assert.equal(policy?.attrs.content, SITE_CONTENT_POLICY, page.dir);
+    assert.equal(policy?.attrs.content, sitePolicy(page), page.dir);
+    // a page differs from the site's policy only where its map says so: the pictures it may show
+    const wider = SITE_CONTENT_POLICY.replace("img-src 'self' data: blob:", "img-src 'self' data: blob: https:");
+    assert.equal(policy.attrs.content, page.pictures === 'https' ? wider : SITE_CONTENT_POLICY, page.dir);
     assert.equal(policy.injectTo, 'head-prepend');
     assert.doesNotMatch(source, /\son[a-z]+="|style="/, `${page.dir}: no inline handler or style of its own`);
     assert.deepEqual(source.match(/<script\b[^>]*>[^<]*<\/script>/g), [`<script type="module" src="../src/site/pages/${page.entry}"></script>`], `${page.dir}: one script, its entry, and none inline`);
@@ -114,9 +117,9 @@ test('REPO the hosting file builds this tree, sends the front door home, and pas
 
 test('REPO the parts that come from the game say so on their first line', () => {
   const head = "// From the game's source: only what the site uses. The game's tool writes this file; it is not edited here.";
-  const parts = tracked('src/net', 'src/systems', 'src/ui', 'src/world');
-  assert.ok(parts.length >= 20, `${parts.length} parts`);
-  for (const file of parts) assert.equal(read(file).split('\n')[0], head, file);
+  const parts = tracked('src/net', 'src/systems', 'src/ui', 'src/world', 'src/panel', 'src/bot');
+  assert.ok(parts.length >= 40, `${parts.length} parts`);
+  for (const file of parts) assert.equal(read(file).split('\n')[0], file.endsWith('.css') ? `/* ${head.slice(3)} */` : head, file);
   assert.match(read('scripts/siteSkin.mjs'), /^\/\/ The site's skin: [^\n]*\n\/\/ The game's tool writes this file; it is not edited here\.\n/);
   for (const file of tracked('src/site', 'scripts').filter((name) => name !== 'scripts/siteSkin.mjs')) assert.notEqual(read(file).split('\n')[0], head, `${file} is the site's own`);
 });

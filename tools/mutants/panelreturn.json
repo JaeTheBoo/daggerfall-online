@@ -4,7 +4,9 @@
     "file": "server-bot/src/botAuth.js",
     "old": "  const known = url.origin === panel.origin || origins.includes(url.origin);",
     "new": "  const known = true;",
-    "tests": ["test/server/botworker.test.js"],
+    "tests": [
+      "test/server/botworker.test.js"
+    ],
     "note": "A ticket in the hash would be handed to any site that asked: whoever starts the sign-in gets the session."
   },
   {
@@ -12,7 +14,9 @@
     "file": "server-bot/src/botAuth.js",
     "old": "  const bare = !url.username && !url.password && !url.search && !url.hash;",
     "new": "  const bare = true;",
-    "tests": ["test/server/botworker.test.js"],
+    "tests": [
+      "test/server/botworker.test.js"
+    ],
     "note": "A query or credentials ride along to the panel's page, where nothing reads them."
   },
   {
@@ -20,7 +24,9 @@
     "file": "server-bot/src/botAuth.js",
     "old": "  const known = url.origin === panel.origin || origins.includes(url.origin);",
     "new": "  const known = url.origin === panel.origin;",
-    "tests": ["test/server/botworker.test.js"],
+    "tests": [
+      "test/server/botworker.test.js"
+    ],
     "note": "The website's panel would send every sign-in to the game's site, where its token is no use to the website."
   },
   {
@@ -28,7 +34,9 @@
     "file": "server-bot/src/botAuth.js",
     "old": "    const back = new URL(returnTo, panel);",
     "new": "    const back = new URL(panel);",
-    "tests": ["test/server/botworker.test.js"],
+    "tests": [
+      "test/server/botworker.test.js"
+    ],
     "note": "A sign-in that cannot start would show its reason on the other site's panel."
   },
   {
@@ -36,31 +44,9 @@
     "file": "src/panel/panelMain.js",
     "old": "const pageAddress = () => `${location.origin}${location.pathname}`;",
     "new": "const pageAddress = () => location.pathname;",
-    "tests": ["test/panel/panel.test.js"],
+    "tests": [
+      "test/panel/panel.test.js"
+    ],
     "note": "The website's panel would be sent back to the game's site after Discord."
-  },
-  {
-    "name": "SP-6-a-cut-keeps-every-export",
-    "file": "tools/siteParts.mjs",
-    "old": "          return names.includes('*') ? \"export * from 'site-part';\" : `export { ${names.join(', ')} } from 'site-part';`;",
-    "new": "          return \"export * from 'site-part';\";",
-    "tests": ["test/tooling/siteparts.test.js"],
-    "note": "The website would carry the game's whole modules, not only what it uses."
-  },
-  {
-    "name": "SP-7-the-site-own-names-are-not-read",
-    "file": "tools/siteParts.mjs",
-    "old": "  for (const file of own) if (!parts.includes(relPath(site, file))) take(file, readFileSync(file, 'utf8'));",
-    "new": "  for (const file of own) if (false) take(file, readFileSync(file, 'utf8'));",
-    "tests": ["test/tooling/siteparts.test.js"],
-    "note": "Nothing would be cut: the site's own imports are where the names start."
-  },
-  {
-    "name": "SP-8-the-sheet-goes-without-its-kit",
-    "file": "tools/siteParts.mjs",
-    "old": "  return `${head}\\n${readFileSync(join(root, PANEL_SHEET), 'utf8')}\\n${siteKitCss(PANEL_KIT_ROLES)}`;",
-    "new": "  return `${head}\\n${readFileSync(join(root, PANEL_SHEET), 'utf8')}\\n`;",
-    "tests": ["test/tooling/siteparts.test.js"],
-    "note": "The website's panel would show flat boxes: its kit paints only the site's own."
   }
 ]

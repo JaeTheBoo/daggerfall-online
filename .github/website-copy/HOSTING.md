@@ -9,6 +9,7 @@ How the website is served, and what it leans on.
 | The website: these pages | Vercel, built from this repository | here |
 | The game at `/play/`, its Terms and Privacy pages, the Staff Panel | the game's own static host | the game's repository |
 | The account service and the relay | Cloudflare Workers | the game's repository |
+| The Discord bot: its Worker, its database and its pictures | Cloudflare Workers, D1 and R2 | the game's repository |
 | The two fonts | Google Fonts | |
 
 The site is plain files. It has no server of its own, no database and no secret.
@@ -51,6 +52,39 @@ The game's files pass through this host, so their traffic counts on its plan.
 Each page also carries its own content policy in its markup (`SITE_CONTENT_POLICY` in `scripts/siteHtml.mjs`): its
 own scripts only, and nothing from another site but the fonts.
 
+## The Discord bot's page
+
+`/panel/` is the bot's panel in the site's frame. Its code is the game's (`src/panel/`, `src/bot/`), written here by
+`node tools/siteRepo.mjs --game <this checkout>` in the game's repository. The page talks to the bot and to Discord, and
+the bot reaches the rest. Beside these the page loads only the fonts and the pictures a server's messages link.
+
+| What | Where | What for |
+| --- | --- | --- |
+| The bot | the Worker `daggerfall-bot`, at the address `DEFAULT_BOT_SERVICE` names (`src/panel/panelApi.js`) | Sign-in (`/v1/auth/`), the panel's calls (`/v1/panel/`), the public leaderboard (`/v1/public/levels/`), uploaded pictures (`/v1/media/`) and welcome cards (`/v1/card/welcome.png`) |
+| The bot's database | D1 `daggerfall-bot`, reached only by the bot | Each server's settings and its channels, roles and emoji; panel sessions and sign-ins; the audit log; what each module keeps (cases, levels, giveaways, tickets, birthdays and the rest); the uploaded pictures' records |
+| The bot's pictures | R2 `daggerfall-bot-media`, reached only by the bot | Pictures servers upload, served by the bot at `/v1/media/` |
+| The account service | `daggerfall-accounts`, reached only by the bot, through its `ACCOUNTS` binding | A linked member's character and rank, and linking an account |
+| Discord | `discord.com` for sign-in; `cdn.discordapp.com` for pictures | The person's sign-in, and avatars, server icons and emoji in the preview |
+
+The page never holds a key. Sign-in leaves Discord for the bot's own `/v1/auth/discord/callback`, the address
+Discord is told for the panel, and the bot sends the person back to this page with a one-use ticket in the hash. The
+page trades it for a session token it keeps in the browser (`dagger.bot.panel`) and sends with each call.
+
+**What the bot must be told.** Its settings are in the game's `server-bot/wrangler.toml`:
+
+- `PANEL_ORIGINS` names every address the panel runs on. Only these may call the bot, and a sign-in comes back only
+  to them. It names `https://daggerfallonline.com` and its `www` name. Add any other domain the site is served on.
+- `PANEL_URL` is where the bot's `/panel` command and the leaderboard's link send people. It names the game's site
+  until this site goes live.
+
+A preview address (`*.vercel.app`) is not named, so a preview shows the page but cannot sign in. Test on
+`http://localhost:5173` (`npm run dev`), which is named.
+
+**Its content policy.** The page shows pictures from any HTTPS address: Discord's, the bot's, and any picture a
+server's message links (`sitePolicy` in `scripts/siteHtml.mjs`). Its scripts are still its own alone. The page tells
+no picture's host where it was shown (`no-referrer`). On `npm run dev` the page may also reach a bot on this machine:
+set `dagger.bot.service` in the browser's storage to its address, such as `http://localhost:8788`.
+
 ## Moving the game's host
 
 The game's host is named once: the `destination` of the last `rewrites` entry in `vercel.json`. Change that line
@@ -77,10 +111,11 @@ The site is built dark: every page asks search engines not to list it.
    built on `SITE_ORIGIN` in the same file.
 2. Tell the account service the site's address. Its settings are in the game's repository: `SITE_URL` for the way
    back from Discord, and `PASSKEY_RP_ID` with `PASSKEY_ORIGINS` for passkeys.
-3. Turn on what the pages should offer. Each part of the Account area shows only where the service has it on
+3. Point the bot's `PANEL_URL` at `https://daggerfallonline.com/panel/` (the game's `server-bot/wrangler.toml`).
+4. Turn on what the pages should offer. Each part of the Account area shows only where the service has it on
    (`/v1/site/config`), and the news, status and halls answer only while the service's feeds are on.
 
 ## What is not here
 
-The account service and its database, the relay, the Staff Panel and the game. A change to any of them is made in
-the game's repository.
+The account service and its database, the relay, the Discord bot with its database and pictures, the Staff Panel
+and the game. A change to any of them is made in the game's repository.

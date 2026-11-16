@@ -7,14 +7,15 @@ import { PIXELIFY_FIVE_FACE } from '../src/ui/pixelifyFive.js';
 import { SUPPORT_MARKS_CSS } from '../src/ui/supportAsks.js';
 import { groundCss, readBuildSha } from './landingHtml.mjs';
 
-/** The kit's roles on the site's own selectors (the landing page keeps its own, in enhancedFrame.js). */
+/** The kit's roles on the site's own selectors, and on the bot's panel's (src/panel/panel.css), which the Discord
+ *  bot's page draws in the site's frame (the landing page keeps its own, in enhancedFrame.js). */
 export const SITE_KIT_ROLES = Object.freeze({
-  window: ['.win'],
-  header: ['.win > .win-head'],
-  panel: ['.panel'],
-  button: ['.btn'],
-  primary: ['.btn.primary'],
-  well: ['.well'],
+  window: ['.win', '.bot-panel > section'],
+  header: ['.win > .win-head', '.bot-panel > section > h2'],
+  panel: ['.panel', '.bot-panel .grid > div'],
+  button: ['.btn', '.bot-panel .plaque'],
+  primary: ['.btn.primary', '.bot-panel .doorplaques .plaque:first-child'],
+  well: ['.well', ".bot-panel input:not([type='checkbox']):not([type='color'])", '.bot-panel select', '.bot-panel textarea'],
 });
 
 /** The size the night behind every page is drawn for, px. */

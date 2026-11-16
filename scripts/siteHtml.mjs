@@ -44,6 +44,20 @@ export const SITE_CONTENT_POLICY = [
   "form-action 'self'",
 ].join('; ');
 
+/** Where a page may show pictures from, as the policy says it. */
+const PICTURES = "img-src 'self' data: blob:";
+
+/**
+ * The policy a page carries. The Discord bot's page alone shows pictures from any HTTPS address: Discord's avatars
+ * and emoji, the bot's cards and uploads, and any picture a server's message names. Its scripts are still its own.
+ * On a developer's machine a page may also reach a service served there, as the panel's own bot may be.
+ * @param {import('../src/site/siteMap.js').SitePage} page @param {{ dev?: boolean }} [opts]
+ */
+export function sitePolicy(page, { dev = false } = {}) {
+  const policy = page.pictures === 'https' ? SITE_CONTENT_POLICY.replace(PICTURES, `${PICTURES} https:`) : SITE_CONTENT_POLICY;
+  return dev ? policy.replace(/(img-src [^;]*|connect-src [^;]*)/g, '$1 http://localhost:* http://127.0.0.1:*') : policy;
+}
+
 /** The one fonts request a site page makes: the two faces its sheet sets, and no other. */
 export const SITE_FONTS_URL = SITE_SKIN.fonts;
 
@@ -170,6 +184,7 @@ const NAV_WORDS = Object.freeze({
   privacy: 'navPrivacy',
   source: 'navSource',
   discord: 'navDiscord',
+  panel: 'navPanel',
 });
 const FOOT_HEADS = Object.freeze({ play: 'footPlay', game: 'footGame', help: 'footHelp', about: 'footAbout' });
 
@@ -279,9 +294,9 @@ export function shareTags(page) {
  * A site page made whole: its top and foot laid in, its keys filled, its entry and its look attached.
  * Returns Vite's `{ html, tags }`.
  * @param {string} html @param {import('../src/site/siteMap.js').SitePage} page
- * @param {{ sha?: string, tokens?: string, fonts?: string, live?: boolean }} [opts]
+ * @param {{ sha?: string, tokens?: string, fonts?: string, live?: boolean, dev?: boolean }} [opts]
  */
-export function transformSitePage(html, page, { sha = '', tokens = SITE_SKIN.tokens, fonts = SITE_FONTS_URL, live = SITE_LIVE } = {}) {
+export function transformSitePage(html, page, { sha = '', tokens = SITE_SKIN.tokens, fonts = SITE_FONTS_URL, live = SITE_LIVE, dev = false } = {}) {
   for (const mark of ['<!--site:top-->', '<!--site:foot-->'])
     if (!html.includes(mark)) throw new Error(`site page ${page.dir}: no ${mark}`);
   // a page loads one module, the entry the map names for it: the page says so itself, so a reader of the file sees it
@@ -300,7 +315,7 @@ export function transformSitePage(html, page, { sha = '', tokens = SITE_SKIN.tok
     html: fillSiteKeys(laid),
     tags: [
       { tag: 'style', attrs: { id: 'enhanced-tokens' }, children: tokens, injectTo: 'head-prepend' },
-      { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: SITE_CONTENT_POLICY }, injectTo: 'head-prepend' },
+      { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: sitePolicy(page, { dev }) }, injectTo: 'head-prepend' },
       { tag: 'style', attrs: { id: 'pixel-five' }, children: SITE_SKIN.face, injectTo: 'head' },
       { tag: 'style', attrs: { id: 'pixel-ground' }, children: SITE_SKIN.ground, injectTo: 'head' },
       { tag: 'style', attrs: { id: 'support-marks' }, children: SITE_SKIN.marks, injectTo: 'head' },
@@ -367,7 +382,7 @@ export function siteHtml() {
         const page = sitePageOfPath(ctx.path);
         if (!page) return html;
         // the stamp is a build's alone: a dev serve holds whatever the last build left behind
-        return transformSitePage(html, page, { sha: ctx.server ? '' : siteBuildSha() });
+        return transformSitePage(html, page, { sha: ctx.server ? '' : siteBuildSha(), dev: Boolean(ctx.server) });
       },
     },
     // each language's site words as a small file of its own, so a page fetches a few kilobytes and not the game's table

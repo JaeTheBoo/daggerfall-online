@@ -11,12 +11,12 @@ export const SITE_LIVE = false;
 /** The site's own address once it is live: what a shared link's card and a page's canonical address are built on. */
 export const SITE_ORIGIN = 'https://daggerfallonline.com';
 
-/**
- * @typedef {object} SitePage
+/** @typedef {object} SitePage
  * @property {string} id      the page's name in code and in its words' keys (`site.<id>.title`)
  * @property {string} dir     its folder at the site's root; the page is `<dir>/index.html`
  * @property {string} entry   the module under `src/site/pages/` the page loads
  * @property {readonly string[]} [reads] the other pages whose words this page also says, which its entry loads
+ * @property {'https'} [pictures] it shows pictures from any HTTPS address, which no other page may (scripts/siteHtml.mjs)
  */
 
 /** Every page of the site. Each is one folder deep, so a link between two of them is always `../<dir>/`. */
@@ -34,6 +34,7 @@ export const SITE_PAGES = /** @type {readonly SitePage[]} */ (
     { id: 'credits', dir: 'credits', entry: 'plainPage.js' },
     { id: 'halls', dir: 'halls', entry: 'hallsPage.js' },
     { id: 'character', dir: 'character', entry: 'characterPage.js' },
+    { id: 'panel', dir: 'panel', entry: 'panelPage.js', pictures: 'https' },
   ].map((page) => Object.freeze(page)))
 );
 
@@ -74,7 +75,7 @@ export const DOWNLOADS = Object.freeze({
 export const SITE_FOOT = Object.freeze([
   { head: 'play', items: [{ to: 'play' }, { to: 'download' }, { to: 'guide' }] },
   { head: 'game', items: [{ to: 'game' }, { to: 'world' }, { to: 'news' }, { to: 'halls' }] },
-  { head: 'help', items: [{ to: 'support' }, { to: 'status' }, { to: 'account' }, { to: 'discord' }] },
+  { head: 'help', items: [{ to: 'support' }, { to: 'status' }, { to: 'account' }, { to: 'discord' }, { to: 'panel' }] },
   { head: 'about', items: [{ to: 'credits' }, { to: 'terms' }, { to: 'privacy' }, { to: 'source' }] },
 ]);
 

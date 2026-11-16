@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { standService } from '../accountDb.mjs';
 import { siteDocument, siteStorageFake } from '../siteDom.mjs';
 import { sitePage, SITE_PAGES } from '../../src/site/siteMap.js';
-import { transformSitePage, SITE_CONTENT_POLICY } from '../../scripts/siteHtml.mjs';
+import { transformSitePage, sitePolicy, SITE_CONTENT_POLICY } from '../../scripts/siteHtml.mjs';
 import { SITE_SESSION_KEY, readSession, keepSiteSession, adoptName, forgetSiteSession } from '../../src/site/account/siteSession.js';
 import { SESSION_KEY as GAME_SESSION_KEY, storedSession, keepSession as gameKeepSession, accountRefusalText, PASSWORD_MIN_LEN as GAME_PASSWORD_MIN, PASSWORD_MAX_LEN as GAME_PASSWORD_MAX, HANDLE_MAX_LEN as GAME_HANDLE_MAX } from '../../src/net/accountClient.js';
 import { handleProblem, passwordProblem, deviceLabel, SITE_PASSWORD_MIN, SITE_PASSWORD_MAX, SITE_HANDLE_MAX } from '../../src/site/account/accountLaw.js';
@@ -368,7 +368,9 @@ test('SITE-ACCOUNT every page carries the content policy: its own scripts only, 
     const source = readFileSync(new URL(`../../${page.dir}/index.html`, import.meta.url), 'utf8');
     const { tags } = transformSitePage(source, page);
     const policy = tags.find((tag) => tag.attrs['http-equiv'] === 'Content-Security-Policy');
-    assert.equal(policy?.attrs.content, SITE_CONTENT_POLICY, page.dir);
+    // a page widens the site's policy only where its map says so: the Discord bot's page shows pictures from anywhere
+    assert.equal(policy?.attrs.content, sitePolicy(page), page.dir);
+    assert.equal(policy.attrs.content === SITE_CONTENT_POLICY, page.pictures !== 'https', page.dir);
     assert.equal(policy.injectTo, 'head-prepend');
     assert.doesNotMatch(source, /\son[a-z]+="|style="/, `${page.dir}: no inline handler or style of its own`);
     assert.deepEqual(source.match(/<script\b[^>]*>[^<]*<\/script>/g), [`<script type="module" src="../src/site/pages/${page.entry}"></script>`], `${page.dir}: one script, its entry, and none inline`);

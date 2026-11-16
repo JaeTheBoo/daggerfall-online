@@ -30,9 +30,10 @@ Node 20.19 or newer.
 ### The parts that come from the game
 
 These files are cut from the game's source and hold only what the site uses: the world's clock, the shape of a
-sign-in, the map's heights and borders, the service's paths and refusals, and the look.
+sign-in, the map's heights and borders, the service's paths and refusals, the look, and the Discord bot's panel.
 
 - everything under `src/net/`, `src/systems/`, `src/ui/` and `src/world/`
+- everything under `src/panel/` and `src/bot/`: the Discord bot's panel, its sheet, and the law it shares with the bot
 - `scripts/siteSkin.mjs`
 - the `account.refusal.*` rows of each file in `locales/`
 
@@ -67,11 +68,13 @@ sentence needs only its English. A language that has no row for it yet shows the
 A language's rows are in `locales/<code>/Port_Strings.csv`. A row fills in the same names as its English
 (`{name}`), and a row for a sentence the site no longer says is taken out.
 
-## The account service
+## The account service and the bot
 
 The Account area, the news, the status and the halls ask the game's account service. Its address is
 `ACCOUNT_SERVICE` in `src/site/siteApi.js`. The service is not in this repository. A page served from `localhost`
 may be pointed at another address for testing (`SITE_SERVICE_KEY` in the same file).
+
+The Discord bot's page (`/panel/`) asks the bot instead. `HOSTING.md` names everything it reaches.
 
 ## Contributing
 

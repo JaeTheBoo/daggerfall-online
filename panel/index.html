@@ -3,33 +3,34 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="robots" content="noindex" />
   <meta name="referrer" content="no-referrer" />
-  <title>DFO Bot</title>
-  <meta name="description" content="Manage the DFO Online bot for your Discord server." />
-  <!-- The site's skin (tokens, faces, night sky and the stone-and-brass kit) is added by scripts/landingHtml.mjs. -->
-  <!-- The panel's own sheet: everything it draws. This page gives the ground around it. -->
-  <link rel="stylesheet" href="/src/panel/panel.css" />
-  <style>
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    html, body { margin: 0; min-height: 100dvh; }
-    body {
-      position: relative; color: var(--bone); background: var(--ink);
-      font-family: 'Pixelify Five', 'Pixelify Sans', monospace; font-size: 16px; line-height: 1.5;
-      -webkit-font-smoothing: none; font-variant-ligatures: none;
-    }
-    .night { position: fixed; inset: 0; z-index: -1; }
-    main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 64px; }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-  </style>
+  <title data-t="panel.title"></title>
+  <meta name="description" data-t-content="panel.desc" content="" />
+  <link rel="stylesheet" href="../src/panel/panel.css" />
 </head>
 <body>
-  <div class="night" aria-hidden="true"></div>
-  <main id="app" class="bot-panel" tabindex="-1" aria-live="polite">
-    <section><h2>DFO Bot</h2><p>Loading...</p></section>
+  <!--site:top-->
+  <main id="main">
+    <header class="mast low">
+      <img class="mast-art" data-art="mast-support" />
+      <div class="wrap mast-in">
+        <p class="eyebrow" data-glyph="talk"><span data-t="shell.brand"></span></p>
+        <h1 data-t="panel.head"></h1>
+        <p class="lede" data-t="panel.lede"></p>
+      </div>
+    </header>
+
+    <section class="sec tight">
+      <div class="wrap">
+        <p class="lede warn" id="panel-off" data-t="panel.noScript"></p>
+        <div class="bot-panel" id="app" tabindex="-1" aria-live="polite">
+          <p class="status" data-t="panel.loading"></p>
+        </div>
+        <p class="lede note" data-t="panel.english"></p>
+      </div>
+    </section>
   </main>
-  <noscript><p>The panel needs JavaScript.</p></noscript>
-  <script type="module" src="/src/panel/panelStart.js"></script>
+  <!--site:foot-->
+  <script type="module" src="../src/site/pages/panelPage.js"></script>
 </body>
 </html>

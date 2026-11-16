@@ -241,17 +241,17 @@ drawn from their inputs' shape and checked by the bot against it. An act needs b
 permission it names, so a panel grant never adds a permission. Every save, every act, and every Gateway restart or stop
 goes to the audit log, kept 180 days.
 
-**Where it runs.** `startPanel` (`src/panel/panelMain.js`) draws the panel into a page's root, `.bot-panel`, whose
-sheet is `src/panel/panel.css`. Each of its rules names that root, so a page's own rules do not reach in, and it leaves
-the colours of windows, cards and plaques to the kit. The game's page is `panel/index.html` with
-`src/panel/panelStart.js`; it takes the site's skin from `scripts/landingHtml.mjs` `transformPanel`. Every word from
-Discord is set as text, never as markup.
+**Where it runs.** The panel is one of the website's pages, Discord bot (`panel/index.html`, `10-UI/Website.md`).
+Its entry (`src/site/pages/panelPage.js`) starts the site's shell, then `startPanel` (`src/panel/panelMain.js`), which
+draws into the page's root, `.bot-panel`. The panel's sheet is `src/panel/panel.css`: each rule names that root, so the
+site's rules do not reach in, and it leaves the colours of windows, cards, plaques and fields to the kit, whose roles
+name the panel's boxes (`scripts/siteSkin.mjs`). The skip link takes the focus to the panel and leaves its hash alone.
+Every word from Discord is set as text, never as markup.
 
-The website (Lattymoy/website.df.source) runs the same panel in its own frame at `/panel/`. `node tools/siteParts.mjs
-<website checkout>` writes its parts: each module the panel reaches, cut to the exports the site uses, and the sheet
-with the kit laid on the panel's boxes. `--check` names a part that differs. Run it after a change to the panel, and
-merge the website's change with the bot's. The website's `HOSTING.md` names what its page reaches: the bot, its
-database and bucket, and Discord.
+The website's own repository carries the panel as the game's parts (`tools/siteRepo.mjs`): each module it reaches, cut
+to what the site reads, and its sheet whole. After a change to the panel, `node tools/siteRepo.mjs --game <checkout>`
+writes them there again. That repository's `HOSTING.md` names what the page reaches: the bot, its database and bucket,
+the account service and Discord.
 
 `PANEL_ORIGINS` names every site the panel runs on: only these may call the bot, and a sign-in comes back only to them.
 `PANEL_URL` is where `/panel` and the leaderboard's link send people. It moves to the website's address when the
@@ -328,8 +328,8 @@ Daggerfall Unity has no Discord bot and no online service; none of this is a DFU
   `server-bot/src/botInvites.js`, `server-bot/src/botStats.js`, `server-bot/src/botSocials.js`,
   `src/bot/engagementShape.js`, `server-bot/migrations/0005_engagement.sql` - the engagement modules;
   `test/server/botengagement.test.js`
-- `panel/index.html`, `src/panel/` - the panel, its sheet and its entry; `test/panel/panel.test.js`
-- `tools/siteParts.mjs` - the website's copy of the panel; `test/tooling/siteparts.test.js`
+- `panel/index.html`, `src/site/pages/panelPage.js`, `src/panel/` - the panel's page, its entry and its sheet;
+  `test/panel/panel.test.js`, `test/site/panel_page.test.js`
 - `.github/workflows/bot-deploy.yml`, `tools/botSetup.mjs` - the deploy; `test/server/botdeploy.test.js`
 - `test/botRig.mjs` - the rig: a D1, a fake Discord, signed interactions, the Gateway and the account service
 

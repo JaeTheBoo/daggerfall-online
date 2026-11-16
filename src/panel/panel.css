@@ -1,7 +1,7 @@
-/* The bot's panel: everything it draws, under its root (.bot-panel). The page around it gives the ground, the faces and
-   the stone-and-brass kit: the game's panel page, or the website's own page. Each rule names the root, so a page's own
-   rules for the same tags and names do not reach in. A box the kit paints (a window, a card, a plaque) is
-   given its edge's width here, never its colours or its ground, which the kit's rules would lose to these. */
+/* The bot's panel: everything it draws, under its root (.bot-panel). The site's page around it gives the ground, the
+   faces and the stone-and-brass kit, whose roles name the panel's boxes (scripts/siteSkin.mjs). Each rule names the
+   root, so the site's rules for the same tags and names do not reach in. A box the kit paints (a window, a card, a
+   plaque, a field) is given its edge's width here, never its colours or its ground, which would fight the kit's. */
 
 .bot-panel { display: grid; gap: 28px; font-size: 16px; line-height: 1.5; outline: none; }
 .bot-panel > section { position: relative; border-width: 3px; border-style: solid; padding: 0 20px 20px; margin: 0; }
@@ -37,7 +37,7 @@
 .bot-panel .field-error { color: #e8a598; margin: 0; min-height: 0; font-size: 14px; }
 .bot-panel .field-error:empty { display: none; }
 .bot-panel input, .bot-panel select, .bot-panel textarea {
-  font: inherit; color: var(--bone); background: var(--ink); border: 2px solid var(--iron); padding: 6px 8px; max-width: 100%;
+  font: inherit; color: var(--bone); border-width: 2px; border-style: solid; padding: 6px 8px; max-width: 100%;
 }
 .bot-panel input[type='checkbox'] { width: 22px; height: 22px; justify-self: start; }
 .bot-panel textarea { min-height: 96px; resize: vertical; }

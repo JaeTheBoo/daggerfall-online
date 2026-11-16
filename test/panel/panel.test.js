@@ -6,10 +6,9 @@ import { bindForm } from '../../src/panel/panelForm.js';
 import { defaults, validate } from '../../src/bot/botConfigLaw.js';
 import { blankEmbed } from '../../src/bot/messageLaw.js';
 import { moduleOf } from '../../src/bot/botModules.js';
-import { PANEL_PATH, transformPanel } from '../../scripts/landingHtml.mjs';
+import { SITE_KIT_ROLES, SITE_SKIN } from '../../scripts/siteSkin.mjs';
 import { startPanel } from '../../src/panel/panelMain.js';
 import { readFileSync } from 'node:fs';
-import { ENHANCED_TOKENS } from '../../src/ui/enhanced/enhancedStyle.js';
 
 import { FakeEl, withDocument } from '../panelDom.mjs';
 
@@ -224,21 +223,14 @@ test('panel api: a browser that refuses storage still signs in for the page', as
   assert.equal(api.signedIn(), true);
 });
 
-test('panel page: the site\'s skin is laid on it - the game\'s tokens, the night, the kit and the faces', () => {
-  assert.equal(PANEL_PATH, '/panel/index.html');
-  const { tags } = transformPanel('<html></html>');
-  const ids = tags.filter((t) => t.tag === 'style').map((t) => t.attrs.id);
-  assert.deepEqual(ids, ['enhanced-tokens', 'pixel-ground', 'plus-kit']);
-  assert.equal(tags[0].children, ENHANCED_TOKENS);
-  assert.ok(tags.some((t) => t.tag === 'link' && String(t.attrs.href).startsWith('https://fonts.googleapis.com/css2?')));
-});
-
-test('panel page: the page links the panel\'s sheet and starts it from its own entry, in a root the sheet names', () => {
+test('panel page: the site\'s kit paints the panel\'s boxes, and the site\'s page draws it with its own sheet', () => {
+  const roles = Object.values(SITE_KIT_ROLES).flat();
+  for (const box of ['.bot-panel > section', '.bot-panel > section > h2', '.bot-panel .grid > div', '.bot-panel .plaque', '.bot-panel select', '.bot-panel textarea'])
+    assert.ok(roles.includes(box), box);
+  for (const box of roles.filter((role) => role.startsWith('.bot-panel'))) assert.ok(SITE_SKIN.kit.includes(box), box);
   const page = readFileSync(new URL('../../panel/index.html', import.meta.url), 'utf8');
-  assert.match(page, /<link rel="stylesheet" href="\/src\/panel\/panel\.css" \/>/);
-  assert.match(page, /<main id="app" class="bot-panel" tabindex="-1" aria-live="polite">/);
-  assert.deepEqual(page.match(/<script\b[^>]*>/g), ['<script type="module" src="/src/panel/panelStart.js">']);
-  assert.match(readFileSync(new URL('../../src/panel/panelStart.js', import.meta.url), 'utf8'), /^if \(typeof document !== 'undefined'\) startPanel\(\);$/m);
+  assert.match(page, /<link rel="stylesheet" href="\.\.\/src\/panel\/panel\.css" \/>/);
+  assert.match(page, /<div class="bot-panel" id="app" tabindex="-1" aria-live="polite">/);
 });
 
 test('panel sheet: every rule is under the panel\'s root, and a box the kit paints keeps its colours and ground to the kit', () => {
@@ -249,7 +241,7 @@ test('panel sheet: every rule is under the panel\'s root, and a box the kit pain
     for (const one of selectors.split(',')) assert.match(one.trim(), /^\.bot-panel\b/, one.trim());
   }
   // the game's kit and the website's paint these: a shorthand border or a ground here would win over them
-  for (const box of ['.bot-panel > section', '.bot-panel .grid > div', '.bot-panel .plaque']) {
+  for (const box of ['.bot-panel > section', '.bot-panel .grid > div', '.bot-panel .plaque', '.bot-panel select', '.bot-panel textarea']) {
     for (const { selectors, body } of rules.filter((rule) => rule.selectors.split(',').map((one) => one.trim()).includes(box))) {
       assert.doesNotMatch(body, /(^|;)\s*(border|border-color|background|background-color)\s*:/, `${selectors} paints what the kit paints`);
     }

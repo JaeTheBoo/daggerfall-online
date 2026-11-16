@@ -11,7 +11,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import {
-  ROOT, SITE_REPO_PARTS, SITE_SKIN_FILE, GAME_PART_HEAD, isGamePart, plainCode, siteRepoCopies, siteRepoOwnParts, siteRepoSkin,
+  ROOT, SITE_REPO_PARTS, SITE_SKIN_FILE, GAME_PART_HEAD, GAME_SHEET_HEAD, isGamePart, isGameSheet, plainCode, siteRepoCopies, siteRepoOwnParts, siteRepoSkin,
   siteRepoLocale, siteRepoLocaleRefreshed, gameSaidKeys, writeSiteRepo, refreshSiteRepo,
 } from '../../tools/siteRepo.mjs';
 import { SITE_SKIN, SITE_KIT_ROLES } from '../../scripts/siteSkin.mjs';
@@ -23,9 +23,13 @@ import { worldChartSvg } from '../../src/site/worldChart.js';
 
 /** The parts of the game the website's repository carries. A part joins this list by a change that names it. */
 const GAME_PARTS = Object.freeze([
+  'src/bot/antiraidShape.js', 'src/bot/automodShape.js', 'src/bot/botAccessLaw.js', 'src/bot/botConfigLaw.js', 'src/bot/botModules.js', 'src/bot/communityShape.js',
+  'src/bot/engagementShape.js', 'src/bot/logsShape.js', 'src/bot/messageJson.js', 'src/bot/messageLaw.js', 'src/bot/moderationShape.js',
   'src/net/admitProof.js', 'src/net/armoryLaw.js', 'src/net/effectLaw.js', 'src/net/frontLaw.js', 'src/net/gate/gateLaw.js', 'src/net/handleShape.js',
   'src/net/ketch/ketchLaw.js', 'src/net/kingdomLaw.js', 'src/net/legalLaw.js', 'src/net/serpent/serpentLaw.js', 'src/net/shopLaw.js', 'src/net/sitePaths.js',
-  'src/net/siteRefusals.js', 'src/net/townSeatLaw.js', 'src/net/wire.js', 'src/systems/appStorage.js', 'src/systems/localeCatalog.js', 'src/systems/pageQuery.js',
+  'src/net/siteRefusals.js', 'src/net/townSeatLaw.js', 'src/net/wire.js', 'src/panel/panelApi.js', 'src/panel/panelComposerTools.js', 'src/panel/panelDom.js',
+  'src/panel/panelForm.js', 'src/panel/panelMain.js', 'src/panel/panelMessage.js', 'src/panel/panelParts.js', 'src/panel/panelPictures.js', 'src/panel/panelPreview.js',
+  'src/panel/panelTemplates.js', 'src/systems/appStorage.js', 'src/systems/localeCatalog.js', 'src/systems/pageQuery.js',
   'src/systems/textManager.js', 'src/ui/menu/menuGlyphs.js', 'src/world/ethericSea.js', 'src/world/tamriel/tamrielFrame.js', 'src/world/tamriel/tamrielGeography.js',
   'src/world/tamriel/tamrielRelief.js', 'src/world/tamriel/tamrielReliefData.js',
 ]);
@@ -56,13 +60,14 @@ test('SITE-REPO the tree holds the site\'s files, the repository\'s own, and of 
   const { folder, files } = await tree(t);
   assert.deepEqual(files, filesOf(folder));
   assert.deepEqual(files.filter(isGamePart), [...GAME_PARTS], 'a part of the game reaches the public repository only by being named in this list');
+  assert.deepEqual(files.filter(isGameSheet), ['src/panel/panel.css'], 'the Discord bot\'s page links the panel\'s sheet, and it alone');
   const copies = siteRepoCopies();
   const own = siteRepoOwnParts();
   for (const file of files) {
     const bytes = readFileSync(join(folder, file));
     if (copies.includes(file)) assert.ok(bytes.equals(readFileSync(join(ROOT, file))), `${file} is the file as it is here`);
     else if (own.has(file)) assert.ok(bytes.equals(own.get(file)), `${file} is the repository's own`);
-    else assert.ok(isGamePart(file) || file === SITE_SKIN_FILE || /^locales\/[\w-]+\/Port_Strings\.csv$/.test(file), `${file} has no place in the tree`);
+    else assert.ok(isGamePart(file) || isGameSheet(file) || file === SITE_SKIN_FILE || /^locales\/[\w-]+\/Port_Strings\.csv$/.test(file), `${file} has no place in the tree`);
   }
   for (const file of copies) assert.ok(files.includes(file), `${file} is copied`);
   // nothing of the service, the panel, the game's own pages or the internal notes
@@ -81,6 +86,11 @@ test('SITE-REPO a part of the game carries its head, no comment, and no word of 
     const code = readFileSync(join(folder, file), 'utf8');
     assert.ok(code.startsWith(GAME_PART_HEAD), `${file} says where it is from`);
     assert.equal(/^\s*\/\/|\/\*/m.test(code.slice(GAME_PART_HEAD.length)), false, `${file} carries no comment`);
+  }
+  for (const file of files.filter(isGameSheet)) {
+    const sheet = readFileSync(join(folder, file), 'utf8');
+    assert.ok(sheet.startsWith(GAME_SHEET_HEAD), `${file} says where it is from`);
+    assert.equal(sheet.slice(GAME_SHEET_HEAD.length), readFileSync(join(ROOT, file), 'utf8'), `${file} is the game's sheet whole`);
   }
   const whole = files.filter((file) => /\.(m?js|json|md|html|css|yml|csv)$/.test(file)).map((file) => readFileSync(join(folder, file), 'utf8')).join('\n');
   for (const word of ['lootLevelGate', 'staffTeleport', 'identityToken', 'D1Database', 'DISCORD_BOT_TOKEN']) assert.equal(whole.includes(word), false, `${word} is not in the tree`);

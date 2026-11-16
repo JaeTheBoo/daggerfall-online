@@ -25,6 +25,7 @@ export const shellWords = () => ({
   navPrivacy: t('site.shell.navPrivacy', 'Privacy Policy'),
   navSource: t('site.shell.navSource', 'Source code'),
   navDiscord: t('site.shell.navDiscord', 'Discord'),
+  navPanel: t('site.shell.navPanel', 'Discord bot'),
 
   footPlay: t('site.shell.footPlay', 'Play'),
   footGame: t('site.shell.footGame', 'The game'),

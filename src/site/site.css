@@ -427,6 +427,11 @@ textarea.input { resize: vertical; min-height: 120px; font: inherit; line-height
 .perks li { display: grid; grid-template-columns: 52px 1fr; gap: 16px; align-items: center; margin: 0; color: var(--muted); }
 .perks strong { display: block; font-weight: 400; font-size: 19px; color: var(--parch); }
 
+/* The Discord bot's page: the game's panel and its own sheet (src/panel/panel.css) in the site's frame. The bar
+   stays over the top of the window, so the panel's preview stops below it; the site's own field labels are not its. */
+.bot-panel { --panel-top: calc(var(--bar) + 12px); max-width: 1080px; margin: 0 auto; }
+.bot-panel .field > span { font-size: inherit; letter-spacing: normal; text-transform: none; color: inherit; }
+
 /* The closing call of a page */
 .call { position: relative; isolation: isolate; overflow: hidden; text-align: center; padding: clamp(54px, 9vw, 110px) 20px; }
 .call .mast-art { object-position: 50% 62%; }

@@ -13,6 +13,7 @@ import { statusWords } from './statusPageWords.js';
 import { accountPageWords } from './accountPageWords.js';
 import { hallsWords } from './hallsPageWords.js';
 import { characterWords } from './characterPageWords.js';
+import { panelPageWords } from './panelPageWords.js';
 
 /** A page's name to the function that reads its words in the language chosen now. */
 export const SITE_WORDS = Object.freeze({
@@ -29,6 +30,7 @@ export const SITE_WORDS = Object.freeze({
   account: accountPageWords,
   halls: hallsWords,
   character: characterWords,
+  panel: panelPageWords,
 });
 
 /**
