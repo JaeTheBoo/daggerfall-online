@@ -244,14 +244,15 @@ export function tavernGain(hour) {
   return inHours(h, TAVERN.late, TAVERN.opens) ? TAVERN.small : TAVERN.day;
 }
 
-/** The people's samples off the player's own archive (DAGGER.SND AmbientPeople1-10), or null without one. @param {any} engine */
+/** The people's samples (the Synth's AmbientPeople1-10, each a copy, since the job hands them to the worker), or null
+ *  from an engine with none. @param {any} engine */
 const peopleOf = (engine) => {
   const v = PEOPLE_RECORDS.map((i) => engine?.samplesOf?.(i)).filter(Boolean);
   return v.length ? v : null;
 };
 /**
  * The town's two beds (townBeds.js: the murmur, the tavern) made off the main thread and registered (soundJobs.js
- * ensureMade). True once both stand on the engine; false with no archive or no context yet (asked again next frame).
+ * ensureMade). True once both stand on the engine; false with no people or no context yet (asked again next frame).
  * @param {any} engine @param {any} [opts]
  */
 export function ensureTownBeds(engine, opts) {

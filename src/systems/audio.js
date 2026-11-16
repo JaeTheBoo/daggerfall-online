@@ -1,9 +1,10 @@
 // The sound engine. Callers name a clip by its SoundClips index (DFU's, DAGGER.SND's record order) or by a record id,
 // and the Synth (systems/synth/soundSynth.js) makes the clip in code: the engine reads no sound file. WebAudio stands
 // for DFU's AudioSources. An AudioContext starts suspended until a gesture: resume() rides the first pointer, key or
-// touch, and every play is silent until the context runs. Clips are made on first play and kept by index.
+// touch, and every play is silent until the context runs. Clips are made in the page's idle time ahead of need (or on
+// a first play that comes sooner) and kept by index.
 
-import { synthClip, synthIndexForId, SYNTH_RATE } from './synth/soundSynth.js';
+import { synthClip, synthIndexForId, SYNTH_RATE, SYNTH_INDEXES } from './synth/soundSynth.js';
 import { getFloat, onSettingChange } from './settings/settings.js';   // SETT: SoundVolume; SOUND-LIVE: re-levelled as it is written
 import { REVERB_PRESET, reverbImpulse } from './reverbPresets.js';   // BA1: AudioReverbZone's presets and the impulse built from them
 import { setEquipSoundSink } from './equip.js';   // ES2: the equip moment's one audio door
@@ -108,6 +109,8 @@ export function setOneShotObserver(fn) { _oneShotObserver = typeof fn === 'funct
 /** AUDIT SD III (A3): how long a named bed (AudioEngine.setBed) takes to rise as it begins and to fade as it is let go
  *  (s) - the arena's crowd bed's (systems/arena/arenaSound.js BED_FADE_S). */
 const BED_FADE_S = 0.4;
+/** The idle time (ms) the clips' warm-up leaves of a slice, more than most clips take to make. */
+export const WARM_SLACK_MS = 8;
 
 /** GATE-MIX (2026-10-20, the owner: "in oblivion gates ... the game hitches, audio becomes super loud and even
  *  distorts"): THE LIMITER - the last stage before the speakers, every bus through it. Nothing stood there: the boss's
@@ -439,8 +442,27 @@ export class AudioEngine {
       // await, and _boot is entered synchronously from ensure's ??=.
       this._ensureCtx();
       this.attachGestureResume();
+      this.warmClips();
     }
     await this.init(fetchBytes);
+  }
+
+  /** Make every clip's buffer in the page's idle time, so no first play makes one (a clip costs up to tens of
+   *  milliseconds). A slice stops while WARM_SLACK_MS of its idle time is left; with no idle callbacks (a test, a
+   *  browser without them) a clip is made at its first play. `idle` the scheduler (the tests' double). */
+  warmClips(idle = /** @type {any} */ (globalThis).requestIdleCallback) {
+    if (typeof idle !== 'function' || this._warming) return;
+    this._warming = true;
+    let next = 0;
+    const slice = (/** @type {{ timeRemaining: () => number }} */ deadline) => {
+      while (next < SYNTH_INDEXES.length && this.ctx && deadline.timeRemaining() > WARM_SLACK_MS) {
+        const index = SYNTH_INDEXES[next++];
+        if (!this.buffers.has(index)) this._made(index);
+      }
+      if (next < SYNTH_INDEXES.length && this.ctx) idle(slice);
+      else this._warming = false;
+    };
+    idle(slice);
   }
 
   /** Turn sound on. The Synth makes every clip, so no file is read: `_fetchBytes` is the data seam the hosts hand, kept
@@ -524,9 +546,15 @@ export class AudioEngine {
     // null - the callers' own missing-clip shape.
     if (typeof index === 'string') return null;
     if (!this.ctx) return null;
-    const samples = synthClip(index);
+    return this._made(index);
+  }
+
+  /** A clip's buffer made off the Synth's samples and kept by index (null for an empty record). The Synth lets its
+   *  copy go: the buffer holds the only one, and samplesOf reads it back. */
+  _made(index) {
+    const samples = synthClip(index, false);
     if (!samples) { this.buffers.set(index, null); return null; }
-    b = this.ctx.createBuffer(1, samples.length, SYNTH_RATE);
+    const b = this.ctx.createBuffer(1, samples.length, SYNTH_RATE);
     b.getChannelData(0).set(samples);
     this.buffers.set(index, b);
     return b;
@@ -565,10 +593,13 @@ export class AudioEngine {
   }
 
   /** A clip's samples (mono, SYNTH_RATE) - the raw voices a made sound is built from (systems/arena/arenaSound.js: the
-   *  crowd's cheer and boo out of AmbientPeople1-10). The Synth's, no context needed; null for an empty record. Never a
-   *  replacement's: the made sound is the game's own. */
+   *  crowd's cheer and boo out of AmbientPeople1-10). A copy the caller owns (the town's beds hand theirs to the sound
+   *  worker), off the clip's buffer once made, else the Synth's; null for an empty record. Never a replacement's: the
+   *  made sound is the game's own. */
   samplesOf(index) {
-    return synthClip(index);
+    const b = typeof index === 'number' ? this.buffers.get(index) : null;
+    const samples = b ? b.getChannelData(0) : synthClip(index);
+    return samples ? samples.slice() : null;
   }
 
   _ready() {

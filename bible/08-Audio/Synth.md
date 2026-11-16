@@ -24,11 +24,16 @@ brightness. `test/systems/synth/soundSynth_arena2.test.js` holds the table to a 
 
 ## In the engine
 
-`AudioEngine` (`src/systems/audio.js`) makes a clip on its first play and keeps it by index. `samplesOf` answers the
-Synth's samples to the sounds built from clips (the Arena's crowd, the spell impacts). `soundIndexForId` finds a
-record id's index off the table, the first record for an id two records carry, as DFU's `GetRecordIndex` does.
-`ensure` turns sound on with no file, and the front door boots it for the menu's clicks. A player's sound pack still
-plays over a clip (`src/systems/soundReplacer.js`).
+A clip costs up to tens of milliseconds to make, and all of them most of a second, so none is made twice and none
+waits for its first play. `synthClip` keeps each clip it makes. `AudioEngine` (`src/systems/audio.js`) makes every
+clip's buffer in the page's idle time from boot (`warmClips`), a slice at a time, and keeps it by index; a clip
+played before its turn is made then. The buffer then holds the only copy. `samplesOf` hands a copy of a clip to the
+sounds built from clips (the Arena's crowd, the town's murmur and tavern, the spell impacts), so a caller may hand it
+to the sound worker.
+
+`soundIndexForId` finds a record id's index off the table, the first record for an id two records carry, as DFU's
+`GetRecordIndex` does. `ensure` turns sound on with no file, and the front door boots it for the menu's clicks. A
+player's sound pack still plays over a clip (`src/systems/soundReplacer.js`).
 
 ## Rules
 

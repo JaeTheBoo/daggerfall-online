@@ -67,12 +67,28 @@ export function clipMeasure(index) {
   return { id, name, length, windows };
 }
 
+/** @type {Map<number, Float32Array | null>} the clips made and kept, by index */
+const made = new Map();
+
 /**
  * THE CLIP for a DAGGER.SND index: its samples in [-1, 1] at SYNTH_RATE, or null where none was measured (an empty
- * record). Deterministic: every client makes the same samples.
- * @param {number} index
+ * record). Made once and kept, since a clip costs up to tens of milliseconds: every caller shares the array, so none
+ * writes it, and one that hands its buffer away copies it first. `keep` false hands the clip over and lets the
+ * Synth's copy go, for a caller that keeps its own (the engine's buffer).
+ * @param {number} index @param {boolean} [keep]
  */
-export function synthClip(index) {
+export function synthClip(index, keep = true) {
+  const clip = made.has(index) ? /** @type {Float32Array | null} */ (made.get(index)) : makeClip(index);
+  if (keep) made.set(index, clip);
+  else made.delete(index);
+  return clip;
+}
+
+/** Every index the table measures, in order. */
+export const SYNTH_INDEXES = Object.freeze(Object.keys(SOUND_TABLE).map(Number));
+
+/** A clip made afresh. Deterministic: every client makes the same samples. @param {number} index */
+function makeClip(index) {
   const measure = clipMeasure(index);
   if (!measure || !measure.length) return null;
   const { length, windows, name } = measure;
