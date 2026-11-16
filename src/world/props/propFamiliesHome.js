@@ -50,10 +50,11 @@ export const HOME_FAMILIES = {
       [fit.z0 + fit.D * 0.18, fit.z1 - fit.D * 0.18],
     );
   },
-  canopy(add, fit, [cloth]) {
+  canopy(add, fit, [cloth], measure) {
     const post = clampTo(fit.D * 0.05, 0.06, 0.1),
       bedTop = fit.y0 + Math.min(0.62, fit.H * 0.3);
-    HOME_FAMILIES.bed(add, { ...fit, y1: bedTop, H: bedTop - fit.y0 }, [cloth, PROP_WOOD]);
+    // The bed under the canopy wears the bedding, so a town's coloured canopy bed recolours its sheets.
+    HOME_FAMILIES.bed(add, { ...fit, y1: bedTop, H: bedTop - fit.y0 }, [measure?.bedding ?? cloth, PROP_WOOD]);
     posts(add, PROP_WOOD, fit, 0, post, fit.y0, fit.H);
     for (const z of [fit.z0, fit.z1 - post])
       add.box(PROP_WOOD, [fit.x0, fit.x1], [fit.y1 - post, fit.y1], [z, z + post]);

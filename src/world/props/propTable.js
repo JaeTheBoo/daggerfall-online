@@ -5,7 +5,7 @@
 // TEXTURE files, which test/world/props/props_arena2.test.js holds equal. Numbers only: no shape of a classic model.
 
 /** @typedef {{ type: number, a: number[], b: number[], c: number[], n: number[] }} PropDoor */
-/** @type {Readonly<Record<number, { min: number[], max: number[], looks: number[][], doors?: PropDoor[], doorLook?: number[] | null, cover?: number }>>} */
+/** @type {Readonly<Record<number, { min: number[], max: number[], looks: number[][], doors?: PropDoor[], doorLook?: number[] | null, cover?: number, bedding?: number[] }>>} */
 export const PROP_TABLE = Object.freeze({
   5103: {
     min: [-1.75, -2.225, -1.575],
@@ -62,6 +62,7 @@ export const PROP_TABLE = Object.freeze({
       [0, 79, 32, 32],
       [67, 0, 32, 64],
     ],
+    bedding: [90, 5, 64, 128],
   },
   41003: {
     min: [-0.9, -1.483, -0.425],

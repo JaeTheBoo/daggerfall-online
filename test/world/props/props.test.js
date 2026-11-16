@@ -55,7 +55,7 @@ test('every piece fills its box: inside it, on its floor and touching each face 
       const cross = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
       assert.ok(cross[0] * n[0] + cross[1] * n[1] + cross[2] * n[2] > 0, `${id}: triangle ${t / 3} faces its normal`);
     }
-    const allowed = new Set([...box.looks, PROP_WOOD, ...(box.doorLook ? [box.doorLook] : [])].map(([a, r]) => `${a}.${r}`));
+    const allowed = new Set([...box.looks, PROP_WOOD, ...(box.doorLook ? [box.doorLook] : []), ...(box.bedding ? [box.bedding] : [])].map(([a, r]) => `${a}.${r}`));
     for (const sm of m.subMeshes) assert.ok(allowed.has(`${sm.textureArchive}.${sm.textureRecord}`), `${id}: wears ${sm.textureArchive}.${sm.textureRecord}, its own`);
     assert.ok(m.indices.length / 3 < 400, `${id}: ${m.indices.length / 3} triangles`);
     const xyz = ([x, y, z]) => ({ x, y, z });
@@ -186,7 +186,7 @@ test('a piece wears its own pictures, its first among them, each laid at PROP_TE
     const m = propModel(id), box = PROP_TABLE[id];
     const [first] = box.looks;
     assert.ok(m.subMeshes.some((sm) => sm.textureArchive === first[0] && sm.textureRecord === first[1]), `${id}: wears ${first[0]}.${first[1]}`);
-    const sizeOf = new Map([...box.looks, PROP_WOOD, ...(box.doorLook ? [box.doorLook] : [])].map(([a, r, w, h]) => [`${a}.${r}`, [w, h]]));
+    const sizeOf = new Map([...box.looks, PROP_WOOD, ...(box.doorLook ? [box.doorLook] : []), ...(box.bedding ? [box.bedding] : [])].map(([a, r, w, h]) => [`${a}.${r}`, [w, h]]));
     // A door's picture is laid once over the door, not by the metre.
     const onDoor = (i) => (box.doors ?? []).some((door) => {
       const { n, centre } = doorAxes(door);

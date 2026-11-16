@@ -18,8 +18,8 @@ const MODULE = 'src/world/props/propTable.js';
 const mm = (value) => Math.round(value * 1000) / 1000 || 0;
 
 /** One model's measure: its box, its three most-worn pictures [archive, record, width, height], its doors (dfMeshToModel's,
- *  to the millimetre) and the picture each door's face wears, and, for a board, its top's cover - which of its four
- *  quarters, x by z, an upward face stands over (a bar's L-shaped top). */
+ *  to the millimetre) and the picture each door's face wears; for a board, its top's cover - which of its four
+ *  quarters, x by z, an upward face stands over (a bar's L-shaped top); for a canopy bed, its bedding. */
 export function measureProp(arch, sizeOf, id) {
   const index = arch.getRecordIndex(id);
   if (index < 0) return null;
@@ -57,6 +57,8 @@ export function measureProp(arch, sizeOf, id) {
     .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
     .slice(0, 3)
     .map(([key]) => look(key));
+  // A bed's bedding: the most-worn of the bedclothes the town's coloured beds recolour (TEXTURE.090's sheets).
+  const bedding = [...area].filter(([key]) => /^90\.[567]$/.test(key)).sort((a, b) => b[1] - a[1])[0];
   const round = (p) => [p.x, p.y, p.z].map(mm);
   const doors = (model.doors ?? []).map((door) => ({
     type: door.type,
@@ -103,6 +105,7 @@ export function measureProp(arch, sizeOf, id) {
     looks,
     ...(doors.length ? { doors, doorLook } : {}),
     ...(PROP_ROLES[id] === 'board' && cover !== 15 ? { cover } : {}),
+    ...(PROP_ROLES[id] === 'canopy' && bedding ? { bedding: look(bedding[0]) } : {}),
   };
 }
 
