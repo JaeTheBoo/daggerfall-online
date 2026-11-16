@@ -11,7 +11,7 @@ import { sessionStorageOf } from '../accountDb.mjs';
 import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
 import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { createProfBook } from '../../src/net/profBook.js';
-import { setPackHome, packRead } from '../../src/systems/packWatch.js';
+import { setPackHome, packRead, PACK_POWER_EVERY } from '../../src/systems/packWatch.js';
 import { proofsCleared } from '../../src/systems/proofTold.js';
 import { madeReset, madeTempered, madeReforged } from '../../src/systems/madeWords.js';
 import { brewItems } from '../../src/systems/alchemyItems.js';
@@ -187,6 +187,18 @@ test('made goods, played under claims on: a temper and a reforge are the service
   const c = await crafter(t);
   const sword = c.pieceOf((it) => it.uid && it.rarity === undefined && it.quality === undefined && printOf(it) === printOf({ ...c.sword, uid: it.uid }));
   assert.ok(sword, 'the found sword is in the pack');
+  // a blow's wear told first, so the home holds a wear of its own for the sword before the temper
+  const powerRead = async () => {
+    let said = null;
+    for (let i = 0; i < PACK_POWER_EVERY; i++) said = (await c.read()) ?? said;
+    return said;
+  };
+  await powerRead();
+  sword.currentCondition -= 1;
+  const worn = await powerRead();
+  assert.deepEqual(c.frames.at(-1).ws, [[sword.uid, sword.currentCondition]], 'the fall is told');
+  assert.equal(worn.ok, true, JSON.stringify(worn));
+  const before = [sword.maxCondition, sword.currentCondition];
   const tempered = await c.book.temper('longsword:steel', 1, null, { pay: c.pay('forge') });
   assert.equal(tempered.ok, true, JSON.stringify(tempered));
   assert.equal(madeTempered(sword, tempered.data), true);
@@ -197,10 +209,16 @@ test('made goods, played under claims on: a temper and a reforge are the service
   assert.equal(one.us.find((u) => u.i === change.i).ok, true, JSON.stringify(one));
   assert.deepEqual(one.ws ?? [], [], 'the wear the temper left is no mend');
   assert.deepEqual([sword.quality, sword.currentCondition / sword.maxCondition], [2, share]);
+  // the wear the page tells next is the tempered sword's own: the home holds it too, and sends none back
+  const told = await powerRead();
+  assert.deepEqual(c.frames.at(-1).ws, [[sword.uid, sword.currentCondition]], 'the wear the temper rose to is told');
+  assert.deepEqual(told.ws ?? [], [], 'and the home holds that wear, so none comes back');
+  assert.equal(sword.currentCondition / sword.maxCondition, share);
   // the save the page checkpoints keeps the better sword at its share of wear
   const after = await c.H.checkpoint({ ...c.H.kept(), items: c.entity.items });
   const keptSword = after.items.find((it) => it.uid === sword.uid);
   assert.deepEqual([keptSword.quality, keptSword.maxCondition, keptSword.currentCondition], [2, sword.maxCondition, sword.currentCondition]);
+  assert.ok(sword.maxCondition > before[0] && sword.currentCondition > before[1], 'the temper raised the most and, at the same share, the wear');
   // the reforge: one line of the Magic sword, rolled on the service's seed
   const magic = c.pieceOf((it) => it.rarity === 'magic');
   const line = reforgeableLines(magic)[0];
