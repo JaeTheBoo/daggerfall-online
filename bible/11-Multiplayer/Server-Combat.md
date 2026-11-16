@@ -2431,6 +2431,25 @@ at a held foe does (`src/net/bossBlowLaw.js` readBossTerms). Each is held to the
 carry, rolls as a plain swing. A technique keeps its cooldown on the character's own clock. A weapon's or a bow's Cast
 When Strikes spell rides its blow, counted on the stand-in and added to the blow's number.
 
+A swing also names the piece it struck with (`hw` its template and material, `hu` its id, or `hb` the bare hand), as
+a hit on a held foe does (`game-server/src/seatHand.js` handWeapon). The server rolls the named piece where the
+record's pack holds it, so a weapon drawn since the last save swings as itself. A piece the pack does not hold rolls
+as the record's held weapon.
+
+A shaft names the technique its bow loosed it by and its press (`tc`, `tu`), as the shaft that met the body carries
+them (`src/combat/arrowFlight.js` struckShaft). Only a Volley or a Piercing Shot looses shafts, and the server reads
+the technique from the record's bow as a seat's is read (`game-server/src/shots.js` shotTechnique). The first shaft
+of a press opens it after its cooldown. A Volley's later shafts fly with it up to its shaft count and spend no
+round. A Piercing Shot's meet each body once. Such a shaft is weighed by its technique and is not stamped with the
+bow's draw, as the page looses it. A technique the bow does not carry, one before its cooldown, or a shaft past its
+press rolls as a plain shaft.
+
+Each fight's room tells the body's share of its health with each blow (`hs`, bossBlowLaw.js bodyShareOf) while the
+body is hurt. The stand-in wears that share for that roll alone, so a power that reads a wound, such as Headsman's
+Chop, sees it as the page's stand-in sees the room's. A blow that lands also carries the loot's follow-ups the record
+wears, such as Open Hand's second blow on a fist (`game-server/src/seatPowers.js` bodyFollowUps). A follow-up that
+needs a foe record, such as an arc or a quake, lands nothing on a relay's body, on the page as well.
+
 An item's cast names its piece (`it`: its id or its place, and the spell's index), and the game server casts the
 spell only when the record's piece casts it when used. A spell's lasting harm is kept on the game server for each
 character and body. The page tells each of its rounds as `rd`, and the server ticks the rounds due on the court's
@@ -2503,9 +2522,10 @@ named spell or round to all three. The crew's body counts go to the game server'
 A blow on a Delve's Wellsprings source or seal is the fifth on the setting (`server/src/delveBlows.js`), one door a
 dungeon room (`dv:<room>`). It is asked as body `p`, by its kind and its own number, and rolled on the crystal
 stand-in the page makes (`DELVE_STAND_IN` in `bossBlows.js`). The site's law (`delvePieceReaches`, `foldDelveHit`)
-judges it before the ask and folds the answer: the party, the ward, the reach, the hand and the purse. A shaft that
-misses on the page goes out as nothing. A swing that misses there is not sent: the dungeon's crystal seam sends a
-shaft's miss alone, so the game server rolls only the swings that landed on the page.
+judges it before the ask and folds the answer: the party, the ward, the reach, the hand and the purse. A swing or a
+shaft that reached a piece goes out even when it missed on the page, as nothing, so the game server rolls the
+to-hit once (`src/scenes/delve/delveHost.js` sets the word; the dungeon's crystal seam sends the miss). A swing
+names its way, its technique and its hand as a swing on the Warden does.
 
 ### A siege's own fighters
 
@@ -2513,8 +2533,12 @@ A blow on a siege's town guard, rebel or Rebel Captain is the sixth on the setti
 door a siege room (`sg:<room>`). It is asked as body `n`, by its kind's code and its own number. The game server rolls
 it as the page does, as a blow between players on the neutral stand-in (`game-server/src/siegeBlows.js`,
 `src/combat/duelCombat.js`), with the record's lead weapon or bow. The referee judges where it came from before the
-ask (`siegeBlowReaches`) and clips the answer as it clipped the page's number. The page sends no swing's way here, so
-a swing is rolled plain. A cast lands nothing.
+ask (`siegeBlowReaches`) and clips the answer as it clipped the page's number. A swing names its way (`sw`) and the
+off hand of a pair (`oh`), and the relay names its piece from the frame's template and material, so the server rolls
+it as the page's own blow between players. A cast on one names its spell's place and key in the book (`sp`), and only
+such a cast is asked. The relay judges its reach first (`siegeCastReaches`). The server pays its cost from the
+character's magicka, counts its harm on the neutral stand-in as the page does (`siegeCast`), and the referee judges
+the answer as a cast.
 
 ### The sea serpent
 

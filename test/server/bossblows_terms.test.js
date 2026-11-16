@@ -73,7 +73,8 @@ test('the law: a swing names its way, hand and technique, a spell its name, its 
   assert.deepEqual(validGateIn({ k: 'xhit', c: 1, q: 1, d: 0, r: 2, rd: 1 }), { k: 'xhit', c: 1, q: 1, d: 0, r: 2, rd: 1 });
   assert.deepEqual(validGateIn({ k: 'ahit', i: 2, q: 1, d: 4, r: 2, it: { p: 3, s: 7 } }), { k: 'ahit', i: 2, q: 1, d: 4, r: 2, it: { p: 3, s: 7 } });
   assert.deepEqual(validGateIn({ k: 'hit', q: 1, d: 4, r: 2 }), { k: 'hit', q: 1, d: 4, r: 2 }, 'the page\'s own numbers as before');
-  assert.equal(validGateIn({ k: 'hit', q: 1, d: 4, r: 1, tc: 'x' }), null);
+  assert.deepEqual(validGateIn({ k: 'hit', q: 1, d: 4, r: 1, tc: 'x', tu: 2 }), { k: 'hit', q: 1, d: 4, r: 1, tc: 'x', tu: 2 }, 'a shaft names its bow\'s technique');
+  assert.equal(validGateIn({ k: 'hit', q: 1, d: 4, r: 1, tc: 'x', sw: 1 }), null, 'but no way');
 });
 
 test('the page, where the game server rolls its blows: a swing carries its terms, a miss on any body goes out as nothing, an item\'s cast names its piece, a round goes out as a round; under its own numbers nothing changes (mutants: the swing\'s terms; a miss told; the piece; the round)', () => {
@@ -88,8 +89,11 @@ test('the page, where the game server rolls its blows: a swing carries its terms
   assert.equal(asRound(() => blowTerms(HIT_KINDS.Spell, 0)), null);
   setBossServed(() => true);
   const hit = bossSwing({ d: 0, r: HIT_KINDS.Melee }, weapon);
-  assert.deepEqual(hit.how, { sw: GS_SWING_WAYS.indexOf('StrikeDown'), oh: 1 });
-  assert.deepEqual(blowTerms(HIT_KINDS.Melee, 0, hit.how), { sw: 2, oh: 1 });
+  // this weapon strikes with no piece: the bare hand
+  assert.deepEqual(hit.how, { sw: GS_SWING_WAYS.indexOf('StrikeDown'), oh: 1, hb: 1 });
+  assert.deepEqual(blowTerms(HIT_KINDS.Melee, 0, hit.how), { sw: 2, oh: 1, hb: 1 });
+  const sword = { machine: { state: 'StrikeUp' }, strikingWeapon: { templateIndex: 120, material: 2 } };
+  assert.deepEqual(bossSwing({ d: 0, r: HIT_KINDS.Melee }, sword).how, { sw: 3, hw: [120, 2] }, 'the piece it strikes with');
   assert.equal(bossSwing({ d: 3, r: HIT_KINDS.Shaft }, weapon).how, undefined, 'a shaft names no swing');
   servedMiss(0, land, 'cr', HIT_KINDS.Shaft);
   servedMiss(9, land, 'cr', HIT_KINDS.Shaft);

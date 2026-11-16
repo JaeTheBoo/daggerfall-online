@@ -161,6 +161,7 @@ test('the Sky Ketch under BOSS_BLOWS=server: the welcome says `bb`; a page that 
       t.diagnostic(`20 shafts claiming 5,000: the page's ${capped}, the server's ${rolled}`);
       assert.ok(rolled > 0 && rolled < capped / 3, `the record's rolls (${rolled}), not the cap the page claimed (${capped})`);
       assert.ok(server.asked.length >= 20 && server.asked[0].f.startsWith('kt:'), 'asked each blow in the voyage\'s name');
+      assert.ok(server.asked.some((a) => a.blows.some((b) => b.hs > 0 && b.hs < 1)), 'the body\'s share of its health, once struck, rides a shaft');
       const lowPage = await ship(null, { kind: 'mage', level: 1, cl: 1 });
       const lowCapped = await lowPage.strike(20, HIT_KINDS.Spell, 5000, 2500);
       const low = await ship('server', { kind: 'mage', level: 1, cl: 1 });

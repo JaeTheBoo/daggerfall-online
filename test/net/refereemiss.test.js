@@ -83,8 +83,10 @@ test("refereed miss: the zone's miss goes as a blow of 0 and calls the watch; a 
   siege.S.duelMgr.fighting = false;
   assert.equal(siege.siegeStrikeOut('peer-0002', 'melee', SWORD, 'Hit'), true);
   const [, to, blow] = siege.S.sent[0];
-  assert.deepEqual(blow, { w: 123, m: 9, d: 0, r: SIEGE_HIT.Melee });
-  assert.deepEqual(validSiegeIn({ k: 'blow', to, ...blow }), { k: 'blow', to, ...blow }, 'the wire takes a blow of 0');
+  // the swing's way and its off hand go with it, for a game server's roll (net/siege/siegeSession.js turns them to the wire's)
+  assert.deepEqual(blow, { w: 123, m: 9, d: 0, r: SIEGE_HIT.Melee, way: 'StrikeDown', off: false });
+  const { way: _way, off: _off, ...wire } = blow;
+  assert.deepEqual(validSiegeIn({ k: 'blow', to, ...wire }), { k: 'blow', to, ...wire }, 'the wire takes a blow of 0');
   assert.equal(validSiegeIn({ k: 'cast', to, d: 0 }), null, 'never a cast of 0');
   assert.equal(validSiegeIn({ k: 'blow', to, ...blow, d: -1 }), null);
 });

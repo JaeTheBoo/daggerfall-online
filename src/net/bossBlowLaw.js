@@ -96,14 +96,41 @@ function readBossItem(it) {
 
 /**
  * What a blow of kind `r` says of itself beside its number, as the gate's wire and the game server read it alike. A
- * swing: its way `sw`, the off hand of a pair `oh` 1, a technique `tc` with its press `tu`. A spell: its name in the
+ * swing: its way `sw`, the off hand of a pair `oh` 1, a technique `tc` with its press `tu`, the piece it struck with
+ * (readBossHand). A spell: its name in the
  * book `sp`, an item's cast `it`, or `rd` 1, a round of the lasting harm its earlier casts laid on that body; one at
- * most, as a page under its own numbers names none. A shaft says nothing. Answers the terms read, `{}` for none, or
+ * most, as a page under its own numbers names none. A shaft names its bow's technique `tc` and press `tu` alone.
+ * Answers the terms read, `{}` for none, or
  * null for a malformed one.
  * @param {any} m @param {number} r
  */
 export function readBossTerms(m, r) {
   if (!m || typeof m !== 'object') return null;
+  const hand = readBossHand(m);
+  if (hand === null || (hand && r !== BOSS_KINDS.Melee)) return null;
+  const terms = readTerms(m, r);
+  return terms && hand ? { ...terms, ...hand } : terms;
+}
+
+/** The highest template and material a swing's hand names, as gsWire.js bounds a piece's. */
+export const HAND_TEMPLATE_MAX = 1000;
+const HAND_MATERIAL_MAX = 15;
+
+/**
+ * The piece a swing struck with, as the page holds it at the blow (gsWire.js hitHand): `hw` its `[template, material]`
+ * and `hu` its id, or `hb` 1 the bare hand. Undefined where it names none, null where malformed. @param {any} m
+ */
+function readBossHand(m) {
+  if (m.hw == null && m.hu == null && m.hb == null) return undefined;
+  if (m.hb != null) return m.hb === 1 && m.hw == null && m.hu == null ? { hb: 1 } : null;
+  const w = m.hw;
+  if (!Array.isArray(w) || w.length !== 2 || !intIn(w[0], 0, HAND_TEMPLATE_MAX) || !intIn(w[1], 0, HAND_MATERIAL_MAX)) return null;
+  if (m.hu != null && !(typeof m.hu === 'string' && ITEM_ID_RE.test(m.hu))) return null;
+  return m.hu != null ? { hw: [w[0], w[1]], hu: m.hu } : { hw: [w[0], w[1]] };
+}
+
+/** readBossTerms' terms beside the hand. @param {any} m @param {number} r */
+function readTerms(m, r) {
   const swing = m.sw != null || m.oh != null || m.tc != null || m.tu != null;
   const spell = [m.sp, m.it, m.rd].filter((x) => x != null).length;
   if (r === BOSS_KINDS.Spell) {
@@ -119,7 +146,8 @@ export function readBossTerms(m, r) {
   }
   if (spell) return null;
   if (!swing) return {};
-  if (r !== BOSS_KINDS.Melee) return null;
+  // a shaft names its bow's technique and press alone: no way, no hand
+  if (r !== BOSS_KINDS.Melee && !(r === BOSS_KINDS.Shaft && m.sw == null && m.oh == null)) return null;
   if (m.sw != null && !intIn(m.sw, 0, BOSS_SWING_WAYS - 1)) return null;
   if (m.oh != null && m.oh !== 1) return null;
   if (m.tc != null && !(typeof m.tc === 'string' && m.tc.length > 0 && m.tc.length <= TECHNIQUE_ID_MAX)) return null;
@@ -128,9 +156,20 @@ export function readBossTerms(m, r) {
 }
 
 /**
+ * A body's share of its health as its room holds it, for a blow's `hs`: `hp` of `max`, `{}` where it is whole or
+ * unknown, so a power that reads a wound reads the room's body and not a whole stand-in. @param {unknown} hp
+ * @param {unknown} max @returns {{ hs?: number }}
+ */
+export function bodyShareOf(hp, max) {
+  if (typeof hp !== 'number' || typeof max !== 'number' || !Number.isFinite(hp) || !(max > 0)) return {};
+  const s = Math.max(0, Math.min(1, hp / max));
+  return s < 1 ? { hs: Math.round(s * 10_000) / 10_000 } : {};
+}
+
+/**
  * One blow the room asks the roll of: `q` the room's own number for it, `s` the account, `ci` the realm character,
- * `r` its kind, `t` the body, `at` the room's clock, `bk` 1 a blow on the body's back, and its terms (readBossTerms).
- * A spell names itself; a swing or a shaft may name nothing.
+ * `r` its kind, `t` the body, `at` the room's clock, `bk` 1 a blow on the body's back, `hs` the body's share of its
+ * health (bodyShareOf), and its terms (readBossTerms). A spell names itself; a swing or a shaft may name nothing.
  * @param {any} b
  */
 function readBlow(b) {
@@ -138,9 +177,10 @@ function readBlow(b) {
   if (typeof b.ci !== 'string' || !REALM_CHARACTER_RE.test(b.ci) || !intIn(b.r, 0, 2) || !intIn(b.at, 0, Number.MAX_SAFE_INTEGER)) return null;
   const t = readBossBody(b.t);
   if (!t || (b.bk != null && b.bk !== 1)) return null;
+  if (b.hs != null && !(typeof b.hs === 'number' && Number.isFinite(b.hs) && b.hs >= 0 && b.hs < 1)) return null;
   const terms = readBossTerms(b, b.r);
   if (!terms || (b.r === BOSS_KINDS.Spell && !terms.sp && !terms.it && !terms.rd)) return null;
-  return { q: b.q, s: b.s, ci: b.ci, r: b.r, t, at: b.at, ...(b.bk === 1 ? { bk: 1 } : {}), ...terms };
+  return { q: b.q, s: b.s, ci: b.ci, r: b.r, t, at: b.at, ...(b.bk === 1 ? { bk: 1 } : {}), ...(b.hs != null ? { hs: b.hs } : {}), ...terms };
 }
 
 /**

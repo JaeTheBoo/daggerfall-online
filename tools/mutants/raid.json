@@ -9,7 +9,7 @@
   {
     "name": "RAID-shot-pace-gone",
     "file": "game-server/src/bossBlows.js",
-    "old": "    if (!take((clocks.shot ??= { n: SHOT_BANK, at }), at, 1 / SHOT_FLOOR_S, SHOT_BANK)) return { d: 0, why: 'a shaft quicker than its bow' };",
+    "old": "    if (loose.opened && !take((clocks.shot ??= { n: SHOT_BANK, at }), at, 1 / SHOT_FLOOR_S, SHOT_BANK)) return { d: 0, why: 'a shaft quicker than its bow' };",
     "new": "    void SHOT_BANK;",
     "tests": ["test/server/bossblows.test.js"]
   },
@@ -30,8 +30,8 @@
   {
     "name": "RAID-shaft-lands-nothing",
     "file": "game-server/src/bossBlows.js",
-    "old": "    return { d: bossStrike(e, Math.max(0, bowFastDamage(shaft, rolled)), { kind: 'arrow' }).damage + struck.n };",
-    "new": "    return { d: 0 * rolled };",
+    "old": "    const d = bossStrike(e, Math.max(0, bowFastDamage(shaft, weighed)), { kind: 'arrow' }).damage + struck.n + bodyFollowUps(sheet, e, rolled, bow, 'arrow');",
+    "new": "    const d = 0 * weighed;",
     "tests": ["test/server/bossblows.test.js"]
   },
   {
@@ -121,8 +121,8 @@
   {
     "name": "RAID-strike-spell-dropped",
     "file": "game-server/src/bossBlows.js",
-    "old": "    const landed = bossStrike(e, swing.weigh(d), { kind: 'melee', weapon }).damage + struck.n;",
-    "new": "    const landed = bossStrike(e, swing.weigh(d), { kind: 'melee', weapon }).damage;",
+    "old": "    const landed = bossStrike(e, swing.weigh(d), { kind: 'melee', weapon }).damage + struck.n + bodyFollowUps(sheet, e, d, weapon, 'melee');",
+    "new": "    const landed = bossStrike(e, swing.weigh(d), { kind: 'melee', weapon }).damage + bodyFollowUps(sheet, e, d, weapon, 'melee');",
     "tests": ["test/server/bossblows_terms.test.js"]
   },
   {
@@ -163,14 +163,14 @@
   {
     "name": "RAID-terms-not-carried",
     "file": "server/src/gateBlows.js",
-    "old": "  for (const k of ['sw', 'oh', 'tc', 'tu', 'sp', 'it', 'rd']) if (m[k] != null) out[k] = m[k];",
+    "old": "  for (const k of ['sw', 'oh', 'tc', 'tu', 'hw', 'hu', 'hb', 'sp', 'it', 'rd']) if (m[k] != null) out[k] = m[k];",
     "new": "  for (const k of ['sp', 'it', 'rd']) if (m[k] != null) out[k] = m[k];",
     "tests": ["test/server/bossblows_terms.test.js"]
   },
   {
     "name": "RAID-page-swing-unsaid",
     "file": "src/scenes/gate/bossBlowTerms.js",
-    "old": "? { ...hit, how: gsSwingTerms(weapon) } : hit);",
+    "old": "? { ...hit, how: bossHow(weapon) } : hit);",
     "new": "? hit : hit);",
     "tests": ["test/server/bossblows_terms.test.js"]
   },
@@ -905,7 +905,7 @@
   {
     "name": "RAID-sg-roll-a-boss-s",
     "file": "game-server/src/bossBlows.js",
-    "old": "    if (blow.t.k === 'n') return { d: siegeStrike(sheet, 'melee', weapon, 0, rolls) };",
+    "old": "    if (blow.t.k === 'n') return { d: siegeStrike(sheet, 'melee', weapon, 0, rolls, { sw: blow.sw ?? null, off: blow.oh === 1 }) };",
     "new": "    if (blow.t.k === 'n') return { d: 0 };",
     "tests": ["test/server/siegeblows.test.js"]
   },
@@ -919,8 +919,8 @@
   {
     "name": "RAID-sg-stand-in-the-striker",
     "file": "game-server/src/siegeBlows.js",
-    "old": "  return resolveDuelStrike({ by, a, ...(w ? { w } : {}), ...at }, duelStandIn(), { rolls }).dmg;",
-    "new": "  return resolveDuelStrike({ by, a, ...(w ? { w } : {}), ...at }, sheet, { rolls }).dmg;",
+    "old": "  return resolveDuelStrike({ by, a, ...(w ? { w } : {}), ...(way ? { sw: way } : {}), ...hand, ...at }, duelStandIn(), { rolls }).dmg;",
+    "new": "  return resolveDuelStrike({ by, a, ...(w ? { w } : {}), ...(way ? { sw: way } : {}), ...hand, ...at }, sheet, { rolls }).dmg;",
     "tests": ["test/server/siegeblows.test.js"]
   },
   {
@@ -933,18 +933,16 @@
   {
     "name": "RAID-sg-judged-after",
     "file": "server/src/siegeBlows.js",
-    "old": "  if (!door || !siegeBlowReaches(by, n, { from: by.pose, at, held, r: m.r, wa: a.wa ?? null }, now)) return NONE;",
+    "old": "  if (!door || !reaches) return NONE;",
     "new": "  if (!door) return NONE;",
     "tests": ["test/server/siegeblows.test.js"]
   },
   {
     "name": "RAID-sg-cast-asked",
     "file": "server/src/siegeBlows.js",
-    "old": "  const ok = m.k === 'blow' && typeof a.ci === 'string' && !!a.ci && typeof a.sub === 'string';",
+    "old": "  const ok = (cast ? !!m.sp : m.k === 'blow') && typeof a.ci === 'string' && !!a.ci && typeof a.sub === 'string';",
     "new": "  const ok = typeof a.ci === 'string' && !!a.ci && typeof a.sub === 'string';",
-    "tests": ["test/server/siegeblows.test.js"],
-    "equivalent": true,
-    "why": "A cast holds no weapon, so siegeBlowReaches refuses it before any ask. The kind is checked as well so that a cast is never asked whatever the reach says."
+    "tests": ["test/server/siegeblows.test.js"]
   },
   {
     "name": "RAID-sg-page-number-judged",
@@ -1241,5 +1239,168 @@
     "tests": ["test/server/egblows.test.js"],
     "equivalent": true,
     "why": "A pose outside the hall stands more than 40 m from its floor, so egOutOfReach refuses it from every body before any ask. The hall check is kept so the reach is judged in the hall's own frame."
+  },
+  {
+    "name": "RAID8-fu-dropped",
+    "file": "game-server/src/seatPowers.js",
+    "old": "  return owed > 0 ? bossStrike(e, owed, { kind, weapon: wraps ? null : weapon }).damage : 0;",
+    "new": "  return 0 * owed;",
+    "tests": ["test/server/bossblows_followups.test.js"]
+  },
+  {
+    "name": "RAID8-fu-melee-unridden",
+    "file": "game-server/src/bossBlows.js",
+    "old": "struck.n + bodyFollowUps(sheet, e, d, weapon, 'melee');",
+    "new": "struck.n;",
+    "tests": ["test/server/bossblows_followups.test.js"]
+  },
+  {
+    "name": "RAID8-shaft-tech-unread",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  if (blow.tc == null) return { tech: null, opened: true, plain: null };",
+    "new": "  if (blow.tc != null || blow.tc == null) return { tech: null, opened: true, plain: null };",
+    "tests": ["test/server/bossblows_bowhand.test.js"]
+  },
+  {
+    "name": "RAID8-shaft-tech-cooldown",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  if (at < (c.ready.get(tech.slot) ?? -Infinity)) return { tech: null, opened: true, plain: 'a technique before its cooldown' };",
+    "new": "  if (at < -Infinity) return { tech: null, opened: true, plain: 'a technique before its cooldown' };",
+    "tests": ["test/server/bossblows_bowhand.test.js"]
+  },
+  {
+    "name": "RAID8-shaft-pierce-twice",
+    "file": "game-server/src/bossBlows.js",
+    "old": "open.n >= (tech.rule.arrows ?? 1) : open.struck.has(key);",
+    "new": "open.n >= (tech.rule.arrows ?? 1) : false;",
+    "tests": ["test/server/bossblows_bowhand.test.js"]
+  },
+  {
+    "name": "RAID8-shaft-volley-spends",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    if (tech?.rule.mech !== 'rain' && loose.opened) {",
+    "new": "    if (loose.opened) {",
+    "tests": ["test/server/bossblows_bowhand.test.js"]
+  },
+  {
+    "name": "RAID8-shaft-tech-unweighed",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    const weighed = tech ? scaleBlowDamage(rolled, blowMult(tech, foe)) : rolled;",
+    "new": "    const weighed = rolled;",
+    "tests": ["test/server/bossblows_bowhand.test.js"]
+  },
+  {
+    "name": "RAID8-share-unworn",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  e.relayShare = Number.isFinite(blow.hs) ? () => blow.hs : null;",
+    "new": "  e.relayShare = null;",
+    "tests": ["test/server/bossblows_bowhand.test.js"]
+  },
+  {
+    "name": "RAID8-share-law",
+    "file": "src/net/bossBlowLaw.js",
+    "old": "  return s < 1 ? { hs: Math.round(s * 10_000) / 10_000 } : {};",
+    "new": "  return s < 2 ? {} : {};",
+    "tests": ["test/server/bossblows_bowhand.test.js"]
+  },
+  {
+    "name": "RAID8-share-gate-unsaid",
+    "file": "server/src/gateBlows.js",
+    "old": "at: now, ...(behind ? { bk: 1 } : {}), ...shareOf(f, m), ...terms };",
+    "new": "at: now, ...(behind ? { bk: 1 } : {}), ...terms };",
+    "tests": ["test/server/bossblows.test.js"]
+  },
+  {
+    "name": "RAID8-share-dragon-unsaid",
+    "file": "server/src/dragonBlows.js",
+    "old": "at: now, ...bodyShareOf(f.hp, f.max), ...terms };",
+    "new": "at: now, ...terms };",
+    "tests": ["test/server/bossblows_dragon.test.js"]
+  },
+  {
+    "name": "RAID8-hand-unrolled",
+    "file": "game-server/src/bossBlows.js",
+    "old": "    const weapon = handWeapon(RECORD_SEAT(sheet), handOfBlow(blow), weaponOf(sheet));",
+    "new": "    const weapon = weaponOf(sheet);",
+    "tests": ["test/server/bossblows_bowhand.test.js"]
+  },
+  {
+    "name": "RAID8-hand-law",
+    "file": "src/net/bossBlowLaw.js",
+    "old": "  return terms && hand ? { ...terms, ...hand } : terms;",
+    "new": "  return terms;",
+    "tests": ["test/server/bossblows_bowhand.test.js"]
+  },
+  {
+    "name": "RAID8-page-hand-unsaid",
+    "file": "src/scenes/gate/bossBlowTerms.js",
+    "old": "  return { ...gsSwingTerms(weapon), ...hand };",
+    "new": "  return { ...gsSwingTerms(weapon) };",
+    "tests": ["test/server/bossblows_terms.test.js"]
+  },
+  {
+    "name": "RAID8-page-shaft-tech-unsaid",
+    "file": "src/scenes/gate/bossBlowTerms.js",
+    "old": "  if (r === HIT_KINDS.Shaft) return gsShaftTerms(struckShaft()?.technique);",
+    "new": "  if (r === HIT_KINDS.Shaft) return {};",
+    "tests": ["test/server/bossblows_bowhand.test.js"]
+  },
+  {
+    "name": "RAID8-sg-way-unread",
+    "file": "game-server/src/siegeBlows.js",
+    "old": "  const way = by === 'melee' && Number.isInteger(sw) ? GS_SWING_WAYS[/** @type {number} */ (sw)] : undefined;",
+    "new": "  const way = undefined;",
+    "tests": ["test/server/bossblows_bowhand.test.js"]
+  },
+  {
+    "name": "RAID8-sg-hand-unnamed",
+    "file": "server/src/siegeBlows.js",
+    "old": "  const hand = m.w === -1 ? { hb: 1 } : m.w <= HAND_TEMPLATE_MAX ? { hw: [m.w, m.m] } : {};",
+    "new": "  const hand = {};",
+    "tests": ["test/server/bossblows_bowhand.test.js"]
+  },
+  {
+    "name": "RAID8-sg-swing-unsaid",
+    "file": "server/src/siegeBlows.js",
+    "old": "  const terms = cast ? { r: SIEGE_HIT.Spell, sp: m.sp } : { r: m.r, ...siegeSwingOf(m) };",
+    "new": "  const terms = cast ? { r: SIEGE_HIT.Spell, sp: m.sp } : { r: m.r };",
+    "tests": ["test/server/siegeblows.test.js"]
+  },
+  {
+    "name": "RAID8-sg-cast-unrolled",
+    "file": "game-server/src/bossBlows.js",
+    "old": "  if (blow.t.k === 'n') return { d: siegeCast(sheet, sp, rolls) };",
+    "new": "  if (blow.t.k === 'n') return { d: 0 };",
+    "tests": ["test/server/siegeblows.test.js"]
+  },
+  {
+    "name": "RAID8-sg-cast-on-the-caster",
+    "file": "game-server/src/siegeBlows.js",
+    "old": "siegeSpellNumbers(sp, level, duelStandIn(), sheet, { rolls })",
+    "new": "siegeSpellNumbers(sp, level, sheet, sheet, { rolls })",
+    "tests": ["test/server/siegeblows.test.js"]
+  },
+  {
+    "name": "RAID8-sg-cast-reach",
+    "file": "src/net/siege/siegeRef.js",
+    "old": "  return metres(from, at) <= SIEGE_REACH.spell + SIEGE_REACH.slack;",
+    "new": "  return true;",
+    "tests": ["test/server/siegeblows.test.js"],
+    "equivalent": true,
+    "why": "The room hears a cast on one only from within its leash and landing reach of its post (siegeNpcInReach, 33.5 m at most), and it walks 30 m from its post at most, so the spell's 63 m reach binds only where both stand at their far edges, which no pin can place."
+  },
+  {
+    "name": "RAID8-sg-cast-wire",
+    "file": "src/net/wire.js",
+    "old": "    const sp = m.sp == null ? undefined : npc && m.h !== 1 ? readBossSpell(m.sp) : null;",
+    "new": "    const sp = undefined;",
+    "tests": ["test/server/siegeblows.test.js"]
+  },
+  {
+    "name": "RAID8-sg-cast-unnamed",
+    "file": "src/net/siege/siegeSession.js",
+    "old": "      const sp = bookSpellName(spell, book);",
+    "new": "      const sp = null;",
+    "tests": ["test/net/siege/seat2b_guards_client.test.js"]
   }
 ]

@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { foldSiege, siegeNpcShown, siegeBarLines, siegeWorksLine, siegeSidesLine, siegeResultTitle, siegeHudModel, SIEGE_STATE_EMPTY, SIEGE_REVOLT_HONOUR } from '../../../src/net/siege/siegeLink.js';
 import { createSiegeSession, SIEGE_SESSION_TEXT } from '../../../src/net/siege/siegeSession.js';
 import { siegeRoomKey, SIEGE_UNITS_PER_M } from '../../../src/net/siege/siegeRef.js';
+import { spellKey, GS_SWING_WAYS } from '../../../src/net/gsWire.js';
 import { siegeNpcLook, siegeNpcAct, createSiegeNpcs, SIEGE_NPC_LOOKS, SIEGE_NPC_FALL_MS } from '../../../src/scenes/siegeNpcs.js';
 import { enemyDisplayName } from '../../../src/characters/enemy/enemyBasics.js';
 
@@ -76,6 +77,12 @@ test('SEAT2b part two (c) THE SESSION\'S FOES: a standing guard is an attacker\'
   assert.equal(att.cast('n0', 20), true);
   assert.equal(att.cast('n0', 20, true), false, 'no heal reaches one');
   assert.deepEqual(sent, [{ k: 'blow', to: 'n0', w: 123, m: 9, d: 30, r: 0 }, { k: 'cast', to: 'n0', d: 20, h: 0 }]);
+  // a cast names its spell's place and key in the book, and a swing its way and its off hand, for a game server's roll
+  const book = [{ rangeType: 2, element: 0, effects: [{ type: 4, magnitudeBase: 3 }] }];
+  att.cast('n0', 20, false, null, book[0], book);
+  att.blow('n0', { w: 123, m: 9, d: 30, r: 0, way: 'StrikeUp', off: true });
+  assert.deepEqual(sent.slice(-2), [{ k: 'cast', to: 'n0', d: 20, h: 0, sp: [0, spellKey(book[0])] }, { k: 'blow', to: 'n0', w: 123, m: 9, d: 30, r: 0, sw: GS_SWING_WAYS.indexOf('StrikeUp'), oh: 1 }]);
+  sent.length = 2;
   att.onSiege({ k: 'fell', id: 'me-00001', by: 'n0' }, room);
   assert.deepEqual(said.slice(-1), [SIEGE_SESSION_TEXT.struckBy('guard')]);
   const def = await make('defend');

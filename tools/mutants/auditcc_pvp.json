@@ -152,8 +152,8 @@
   {
     "name": "AUDIT-CC-H5-the-sieges-spell-on-my-own-sheet",
     "file": "src/scenes/world.js",
-    "old": "duelStandIn(), playerEntity));\n    return harm > 0 && siegeSession.cast(peerId, siegeCastClamp(harm, false), false, pvpSpellElement(sp));",
-    "new": "duelStub(duelAttackerOf(playerEntity)).stub, playerEntity));\n    return harm > 0 && siegeSession.cast(peerId, siegeCastClamp(harm, false), false, pvpSpellElement(sp));",
+    "old": "duelStandIn(), playerEntity));\n    return harm > 0 && siegeSession.cast(peerId, siegeCastClamp(harm, false), false, pvpSpellElement(sp), sp, playerEntity.spells);",
+    "new": "duelStub(duelAttackerOf(playerEntity)).stub, playerEntity));\n    return harm > 0 && siegeSession.cast(peerId, siegeCastClamp(harm, false), false, pvpSpellElement(sp), sp, playerEntity.spells);",
     "tests": [
       "test/systems/auditcc_pvp.test.js"
     ],

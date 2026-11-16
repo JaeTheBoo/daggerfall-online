@@ -8,6 +8,7 @@ import { HIT_KINDS, MELEE_REACH, POSE_SLACK } from '../../src/net/gate/gateBrain
 import { KW_ID, KW_FORK_ID0, KW_BODY, KW_FORK, poseIn } from '../../src/net/ketch/ketchWarden.js';
 import { KT_KINDS, KT_KIND_BY_K, constructAt } from '../../src/net/ketch/ketchConstructs.js';
 import { createBossDoor, bossModeOf } from './bossDoor.js';
+import { bodyShareOf } from '../../src/net/bossBlowLaw.js';
 import { blowTermsOf, bodiesTold, logged } from './gateBlows.js';
 
 /** The forks a song can raise: a hit's `o` past KW_FORK_ID0 by fewer than this is a fork's. */
@@ -70,7 +71,9 @@ export async function ktBlowAsked(room, V, a, w, pose, now) {
   const inFight = !!V.players[a.sub] && (t?.k === 'k' || !!V.wf?.players?.[a.sub]);
   if (!t || !pose || pose.dead || typeof a.ci !== 'string' || !a.ci || !named || !inFight) return server ? null : page;
   const door = ktDoorOf(room, V);
-  const blow = { s: a.sub, ci: a.ci, r: w.r, t, at: now, ...terms };
+  const B = t.k === 'k' ? V.bodies.find((/** @type {any} */ q) => q.id === w.o) : null;
+  const share = t.k === 'w' ? bodyShareOf(V.wf?.hp, V.wf?.max) : t.k === 'f' ? bodyShareOf(V.wf?.fk?.c?.[t.m]?.h, V.wf?.fk?.m) : bodyShareOf(B?.h, B?.m);
+  const blow = { s: a.sub, ci: a.ci, r: w.r, t, at: now, ...share, ...terms };
   if (!server) {
     void door.blow(blow).then((d) => logged(door, a.ci, w.d, d));
     return page;

@@ -60,7 +60,8 @@ test('INT10 EVERY PATH A REFEREE\'S: the caster sends a number counted on its ow
   const w = hostText('src/scenes/world.js');
   assert.ok(w.includes("const n = duelMgr.blow('spell', pvpCastFrame(campToWire(player.feetAt()), harm, sp));"), 'the duel\'s');
   assert.ok(w.includes("const n = wildFight.blow(peerId, 'spell', pvpCastFrame(campToWire(player.feetAt()), harm, sp));"), 'the zone\'s');
-  assert.ok(w.includes('return harm > 0 && siegeSession.cast(peerId, siegeCastClamp(harm, false), false, pvpSpellElement(sp));'), 'a siege\'s');
+  // a siege's names its spell's place in the book beside the number, for a game server's roll on the relay's own fighter
+  assert.ok(w.includes('return harm > 0 && siegeSession.cast(peerId, siegeCastClamp(harm, false), false, pvpSpellElement(sp), sp, playerEntity.spells);'), 'a siege\'s');
   assert.ok(rd('src/scenes/dungeonContext.js').includes("castAtDuel: (id, sp) => (arenaRivalBody()?.rival === id ? spellOnRival(sp) : !!opts.wildSpellOut?.(id, sp)),"), 'the zone\'s dungeons, the zone\'s own send');   // PIN MOVED (RPT1026-FIGHTS HALL-SPELLS): asked at the cast
   assert.equal(/duelSpellFromWire|spell: duelSpellOf|level: Math\.max\(1, Math\.min\(30/.test(w), false, 'no spell goes out whole for a target to apply');
   assert.ok(w.includes('const spell = allyCastSpell(d?.spell, { stranger: !mate });'), 'a peer\'s cast at me: its beneficial families alone');

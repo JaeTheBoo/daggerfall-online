@@ -10,6 +10,7 @@ import { bodyStruck } from '../../src/net/bossBody.js';
 import { backTurned } from '../../src/net/refereeUses.js';
 import { creditBossBlow } from './refereeCredit.js';
 import { createBossDoor, bossModeOf, BOSS_LOG_EVERY } from './bossDoor.js';
+import { bodyShareOf } from '../../src/net/bossBlowLaw.js';
 
 /** A change of a count smaller than this is no change: a share's rounding. */
 const SHARE_EPS = 1e-6;
@@ -29,6 +30,14 @@ function bodyOf(f, m) {
   if (m.k === 'xhit') return Number.isInteger(m.c) && m.c >= 0 && m.c < 64 && f.cx ? { k: 'x', b: f.boss, m: m.c, i: f.cx.i } : null;
   const a = f.lg?.ads?.find((/** @type {any} */ o) => o.i === m.i);
   return a ? { k: 'a', b: f.boss, m: a.k, ap: profileOf(f).aspect?.id ?? 'burning', i: a.i } : null;
+}
+
+/** The share of its health the body frame `m` strikes stands at, as the court holds it (bodyShareOf). @param {any} f @param {any} m */
+function shareOf(f, m) {
+  if (m.k === 'hit') return bodyShareOf(f.hp, f.max);
+  if (m.k === 'xhit') return bodyShareOf(f.cx?.c?.[m.c]?.h, f.cx?.m);
+  const a = f.lg?.ads?.find((/** @type {any} */ o) => o.i === m.i);
+  return bodyShareOf(a?.h, a?.m);
 }
 
 /**
@@ -59,7 +68,7 @@ export function gateReaches(f, m, at, now) {
 export function blowTermsOf(m) {
   /** @type {any} */
   const out = {};
-  for (const k of ['sw', 'oh', 'tc', 'tu', 'sp', 'it', 'rd']) if (m[k] != null) out[k] = m[k];
+  for (const k of ['sw', 'oh', 'tc', 'tu', 'hw', 'hu', 'hb', 'sp', 'it', 'rd']) if (m[k] != null) out[k] = m[k];
   return out;
 }
 
@@ -101,7 +110,7 @@ export async function gateBlowAsked(room, f, a, m, at, now) {
   if (!t || typeof a.ci !== 'string' || !a.ci || typeof a.sub !== 'string' || !named || !f.players[a.sub]) return server;
   const behind = m.k === 'hit' && !f.sd && m.r === HIT_KINDS.Melee && !!at && backTurned(f.yaw, f.pos[0], f.pos[1], at.x, at.z);
   const door = gateDoorOf(room, f);
-  const blow = { s: a.sub, ci: a.ci, r: m.r, t, at: now, ...(behind ? { bk: 1 } : {}), ...terms };
+  const blow = { s: a.sub, ci: a.ci, r: m.r, t, at: now, ...(behind ? { bk: 1 } : {}), ...shareOf(f, m), ...terms };
   if (!server) {
     void door.blow(blow).then((d) => logged(door, a.ci, m.d, d));
     return false;

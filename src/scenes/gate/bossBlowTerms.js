@@ -5,8 +5,9 @@
 // spell goes out named: its place and key in my book, the piece an item's cast came from, or a round of the lasting
 // harm my casts laid on that body; one it cannot name goes out not at all. Under the page's own numbers nothing
 // changes: a blow under one point is none.
-import { spellKey, usedPart } from '../../net/gsWire.js';
-import { gsSwingTerms } from '../../net/gsSwingTerms.js';
+import { bookSpellName, usedPart, hitHand } from '../../net/gsWire.js';
+import { gsSwingTerms, gsShaftTerms } from '../../net/gsSwingTerms.js';
+import { struckShaft } from '../../combat/arrowFlight.js';
 import { HIT_KINDS } from '../../net/gate/gateBrain.js';
 
 /** Each fight's word of who rolls my blows, by the fight (the court, the Hour). @type {Map<string, () => boolean>} */
@@ -59,27 +60,29 @@ function naming(name, fn) {
  */
 export function namingSpell(sp, book, fn, token = null) {
   const it = token && typeof token === 'object' ? itemCasts.get(token) : null;
-  const k = it ? null : bookName(sp, book);
+  const k = it ? null : bookSpellName(sp, book);
   return naming(it ? { it } : k ? { sp: k } : null, fn);
 }
 /** Runs `fn` with its claim named a round of the lasting harm my casts laid on the body. @template T @param {() => T} fn @returns {T} */
 export const asRound = (fn) => naming({ rd: 1 }, fn);
-
-/** A spell's name in `book`, or null when the book holds none with its key. @param {any} sp @param {any} book @returns {[number, number] | null} */
-function bookName(sp, book) {
-  if (!sp || !Array.isArray(book)) return null;
-  const key = spellKey(sp);
-  let at = book.indexOf(sp);
-  if (at < 0) at = book.findIndex((o) => o && spellKey(o) === key);
-  return at >= 0 ? [at, key] : null;
-}
 
 /**
  * A blow's claim `hit` (`{ d, r, ... }`) with the terms of the swing `weapon` (my PlayerWeapon) struck it with (`how`),
  * where the game server rolls it; as it is for a shaft or a spell, or under the page's own numbers.
  * @template {{ r: number }} T @param {T} hit @param {any} weapon @returns {T & { how?: any }}
  */
-export const bossSwing = (hit, weapon) => (hit.r === HIT_KINDS.Melee && bossServed() ? { ...hit, how: gsSwingTerms(weapon) } : hit);
+export const bossSwing = (hit, weapon) => (hit.r === HIT_KINDS.Melee && bossServed() ? { ...hit, how: bossHow(weapon) } : hit);
+
+/**
+ * The terms of the swing `weapon` (my PlayerWeapon) strikes with now, and the piece in its hand (gsWire.js hitHand),
+ * so the game server rolls the blow with the piece I hold where the record's pack holds it. @param {any} weapon
+ * @returns {{ sw?: number, oh?: 1, tc?: string, tu?: number, hw?: [number, number], hu?: string, hb?: 1 }}
+ */
+export function bossHow(weapon) {
+  const h = hitHand(weapon?.strikingWeapon ?? null);
+  const hand = h.bh === 1 ? { hb: /** @type {1} */ (1) } : h.w ? { hw: h.w, ...(h.u ? { hu: h.u } : {}) } : {};
+  return { ...gsSwingTerms(weapon), ...hand };
+}
 
 /**
  * Where the game server rolls my blows, one that reached `body` for nothing here (`dealt` under one) goes out as
@@ -93,10 +96,12 @@ export function servedMiss(dealt, land, body, r) {
 /**
  * What a claim of `dmg` of kind `r` adds to its frame, or null when it goes out not at all; `how` a swing's terms.
  * @param {number} r @param {number} dmg @param {any} [how]
- * @returns {{ sp?: [number, number], it?: any, rd?: 1, sw?: number, oh?: 1, tc?: string, tu?: number } | null}
+ * @returns {{ sp?: [number, number], it?: any, rd?: 1, sw?: number, oh?: 1, tc?: string, tu?: number, hw?: [number, number], hu?: string, hb?: 1 } | null}
  */
 export function blowTerms(r, dmg, how = null) {
   if (!bossServed()) return dmg >= 1 ? {} : null;
+  // a shaft's claim goes as its shaft meets the body: the technique it was loosed by is that shaft's
+  if (r === HIT_KINDS.Shaft) return gsShaftTerms(struckShaft()?.technique);
   if (r !== HIT_KINDS.Spell) return r === HIT_KINDS.Melee && how ? { ...how } : {};
   return named ? { ...named } : null;
 }
