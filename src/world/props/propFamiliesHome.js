@@ -232,6 +232,9 @@ export const HOME_FAMILIES = {
         [left, head, back + 0.003],
       ],
       [fit.cx, (fit.y0 + head) / 2, back - 1],
+      // the picture's own firebox, its fire, not the whole hearth round it again
+      [0.15, 0.85],
+      [0, 0.6],
     );
     const log = Math.min(0.05, (head - fit.y0) * 0.12);
     for (const [z, rise] of [

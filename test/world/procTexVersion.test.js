@@ -21,6 +21,7 @@ const LAW = {
   pack2: '97d2432e89c91db78362210b905ead05cc5abdf0f885adb288bb6d8bb09312ae',   // the forges' doors wear their own pictures
   pack3: '0b8fd4a48bd3fb8c522900308c0bb4e3d3f1287b467f321a56e90eb150176535',   // every thing's record shows its original's subject, in its shades
   pack4: '5b468e5f58842260fa1674433ef0b7ee0015d04c8efa998d9ebea3c97a5f2012',   // walls, winter, rooms and paintings to their originals; the forges' new picture uses
+  pack5: 'e4d2aeabcab5e637c8223be5c0d60a5f9587b1c6fbc8e95dcf7243d04d59a6ce',   // the hearth's fire, the shelf's goods, swirled marble, winter walls and leaves, lit and framed windows; sails, gate leaves and ruins' tops
 };
 
 function packLaw() {
