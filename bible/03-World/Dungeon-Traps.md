@@ -1,8 +1,10 @@
 # Dungeon Traps
 
 Daggerfall's dungeons wire traps to plates, levers and doors: objects that hurt, cast a spell, drain magicka or poison
-when they fire. They keep their bite. What changes is that a player can see one coming and disarm it. The Features row
-is `dungeon-traps`, on by default and forced on online, since a room plays one rule.
+when they fire. A forged dungeon lays the Forge's own: a pressure plate in a passage that hurts, drains magicka or
+poisons by the dungeon's type (`src/world/forge/forgeScenery.js`). Both keep their bite. What changes is that a player
+can see one coming and disarm it. The Features row is `dungeon-traps`, on by default and forced on online, since a room
+plays one rule.
 
 ## Which objects are traps
 
@@ -47,4 +49,5 @@ poison trap did nothing. Daggerfall Online gives it its bite: a named departure 
 - `src/systems/dungeon/trapLaw.js` - the law
 - `src/scenes/dungeon/trapsPart.js` - the engine's part: the notice, the glow, the disarm, the save
 - `src/world/actionSystem.js` - `effectGate` (a disarmed trap fires nothing) and `poisonPlayer`
-- `test/systems/dungeon/traps.test.js`, `tools/mutants/dungeon_traps_landmarks.json`
+- `src/world/forge/forgeScenery.js` - the Forge's own traps, by type
+- `test/systems/dungeon/traps.test.js`, `test/world/forge/forge.test.js`, `tools/mutants/dungeon_traps_landmarks.json`

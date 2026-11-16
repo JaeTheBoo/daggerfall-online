@@ -72,7 +72,7 @@ export function vaultOf(layout, { exitRoom = -1, avoid = new Set() } = {}) {
 }
 
 /** A box's four sides and its top, by its corners' extents: x0..x1, y0..y1, z0..z1, in `tex`. */
-function box(mesh, tex, [x0, x1], [y0, y1], [z0, z1], top = true) {
+export function box(mesh, tex, [x0, x1], [y0, y1], [z0, z1], top = true) {
   const uv = (wide, tall) => [
     [0, tall],
     [wide, tall],

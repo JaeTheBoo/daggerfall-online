@@ -2840,7 +2840,7 @@ features.combatVoices.note,"Du und deine Gegner ächzt beim Zuschlagen und schre
 features.combatVoices.title,"Kampfstimmen"
 features.dungeonDirector.note,"Monster hören einen Kampf durch die Gänge und kommen nachsehen, einige drehen ihre Runden, und ihre Artgenossen schließen sich einem Kampf an. Ein Monster taucht nie dort wieder auf, wo du es sehen kannst."
 features.dungeonDirector.title,"Lebendige Verliese"
-features.dungeonDressing.note,"Jeder Teil eines Verlieses erhält ein paar weitere seiner eigenen Schädel, Wurzeln, Steine und Statuen, damit Verliese mit gleichem Grundriss verschieden aussehen."
+features.dungeonDressing.note,"Jeder Teil eines Verlieses erhält ein paar weitere seiner eigenen Schädel, Knochen, Steine und Statuen."
 features.dungeonDressing.title,"Ausstattung im Verlies"
 features.dungeonEncounters.note,"Manche Räume eines Verlieses bergen eine Begegnung: einen Bann, den du gegen Feinde hältst, Quellen oder Siegel zum Zerbrechen oder ein Rätsel zum Lösen. Gewinne eine, um ihre Schatzkammer zu öffnen. Online gewinnt deine Gruppe sie gemeinsam."
 features.dungeonEncounters.title,"Begegnungen im Verlies"

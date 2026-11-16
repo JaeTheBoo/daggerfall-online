@@ -98,6 +98,7 @@ export function layoutDungeon(dfLocation, blocksFile, getModel) {
       originX,
       originZ,
       isStartingBlock: block.isStartingBlock,
+      ...(block.kind ? { kind: block.kind } : {}), // a forged block's source kind, for its landmark's name
       layout,
       dfBlock, // retained for per-block consumers (R6 dungeon lights)
     });

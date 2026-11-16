@@ -15,6 +15,7 @@ test('Forge dungeons on ARENA2: laid by the host\'s own layout, every marker on 
   const { layoutDungeon, isDungeonExitDoor } = await import('../../../src/world/dungeon/dungeonLayout.js');
   const { colliderFireProbe } = await import('../../../src/world/dungeon/dungeonFires.js');
   const { forgeLocation, isForgeName } = await import('../../../src/world/forge/forgeDungeon.js');
+  const { FORGE_SCENERY } = await import('../../../src/world/forge/forgeScenery.js');
   const data = loadData(ARENA2);
   installWorldDataReplacement();
   bindWorldDataBlocks(data.blocks);
@@ -54,6 +55,14 @@ test('Forge dungeons on ARENA2: laid by the host\'s own layout, every marker on 
     assert.ok(start && floor([start.x, start.y, start.z]), `${name}: the way in on a floor`);
     const exits = out.blocks.flatMap((b) => b.layout.exitDoors.filter(isDungeonExitDoor).map((d) => [d, b]));
     assert.equal(exits.length, 1, `${name}: one way out`);
+    // the type's scenery stands on its floor at its lift
+    const lifts = new Map(FORGE_SCENERY.map(([archive, record, lift]) => [`${archive}.${record}`, lift]));
+    const scenery = out.blocks.flatMap((b) => b.layout.flats.filter((f) => lifts.has(`${f.archive}.${f.record}`)).map((f) => [f, b]));
+    assert.ok(scenery.length >= out.blocks.length, `${name}: scenery stood (${scenery.length})`);
+    for (const [f, b] of scenery) {
+      const under = floor([f.x + b.originX, f.y, f.z + b.originZ]);
+      assert.ok(under && Math.abs(f.y - under.y - lifts.get(`${f.archive}.${f.record}`)) < 0.05, `${name}: ${f.archive}.${f.record} on its floor`);
+    }
     for (const tris of trisOf(out.blocks)) assert.ok(tris < budget, `${name}: a block of ${tris} triangles, under Daggerfall's largest N block (${budget})`);
   }
 });
@@ -139,4 +148,46 @@ test('fair on ARENA2: in every dungeon the Forge lays, no fixed foe stands in th
     }
   }
   assert.ok(blocks > 300 && fixed > 600, `way-in blocks with fixed foes read (${blocks}, ${fixed} foes)`);
+});
+
+test('the Forge\'s scenery on ARENA2: each record\'s lift half its classic height, no wider than a cell; a sample of the world\'s dungeons forged stands scenery in every one and traps the traps law knows', needsData, async () => {
+  const { loadData } = await import('../../../tools/climbDungeonProbe.mjs');
+  const { everyDungeon } = await import('../../../tools/delveSiteProbe.mjs');
+  const { hostModelReader, hostFlatSize } = await import('../../../tools/dungeonFireProbe.mjs');
+  const { installWorldDataReplacement, bindWorldDataBlocks } = await import('../../../src/formats/worldData/worldDataReplacement.js');
+  const { customModelFor } = await import('../../../src/world/customModels.js');
+  const { layoutDungeon } = await import('../../../src/world/dungeon/dungeonLayout.js');
+  const { ActionSystem, classifyPlacementAction } = await import('../../../src/world/actionSystem.js');
+  const { trapsOf } = await import('../../../src/systems/dungeon/trapLaw.js');
+  const { forgeLocation, forgeTakes } = await import('../../../src/world/forge/forgeDungeon.js');
+  const { FORGE_SCENERY } = await import('../../../src/world/forge/forgeScenery.js');
+  const { FORGE } = await import('../../../src/world/forge/forgeGrid.js');
+  const sizeOf = hostFlatSize(ARENA2);
+  for (const [archive, record, lift] of FORGE_SCENERY) {
+    const size = sizeOf(archive, record);
+    assert.ok(size, `${archive}.${record}: a record the game has`);
+    assert.equal(lift, Math.round(size.h * 50) / 100, `${archive}.${record}: its lift is half its height`);
+    assert.ok(size.w < FORGE.cellM, `${archive}.${record}: no wider than a cell`);
+  }
+  const data = loadData(ARENA2);
+  installWorldDataReplacement();
+  bindWorldDataBlocks(data.blocks);
+  const arch = hostModelReader(data.arch);
+  const getModel = (id) => customModelFor(id) ?? arch(id);
+  const lifts = new Set(FORGE_SCENERY.map(([archive, record]) => `${archive}.${record}`));
+  let dungeons = 0, traps = 0, k = 0;
+  for (const [r, l] of everyDungeon(data.maps)) {
+    if (k++ % 40) continue;
+    const loc = data.maps.getLocation(r, l);
+    if (!forgeTakes(loc)) continue;
+    const { blocks } = layoutDungeon(forgeLocation(loc), data.blocks, getModel);
+    dungeons++;
+    assert.ok(blocks.some((b) => b.layout.flats.some((f) => lifts.has(`${f.archive}.${f.record}`))), `${loc.name}: scenery`);
+    const actions = new ActionSystem({ addMesh: () => {}, removeBucket: () => {}, removeMesh: () => {}, raycast: () => Infinity });
+    blocks.forEach((b, bi) => {
+      for (const p of b.layout.placements) if (p.action && classifyPlacementAction(p.action.actionFlag, false) === 'effect') actions.addEffect(bi, p.position, p.action, null, p.modelIdNum);
+    });
+    traps += trapsOf(actions.objects.values()).length;
+  }
+  assert.ok(dungeons > 100 && traps > dungeons / 2, `${traps} traps in ${dungeons} dungeons`);
 });

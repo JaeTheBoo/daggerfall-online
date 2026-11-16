@@ -21,6 +21,7 @@ import {
 } from './forgeGrid.js';
 import { forgeMeshes, meshBuilder, DOORWAY_HALF_M, JAMB_DEPTH_M, LINTEL_M } from './forgeMesh.js';
 import { vaultOf, gateModel, riddleStoneModel, GATE, RIDDLE_ASIDE_M } from './forgeRiddle.js';
+import { trapPlateModel } from './forgeScenery.js';
 
 /** A marker's height over its floor (m), a torch's, and its reach. */
 export const MARK_M = 0.8;
@@ -41,6 +42,12 @@ export const TORCH_FLAT = Object.freeze([210, 16]);
 export const FORGE_EXIT_TEXTURE = Object.freeze([95, 0]);
 export const FORGE_EXIT_W = 1.4;
 export const FORGE_EXIT_H = 2.4;
+/** How far a scenery flat stands from its cell's middle toward the wall it is against (m). */
+export const SCENERY_TO_WALL_M = 0.7;
+/** A room's scenery: one flat for this many of its cells, and at least one. */
+export const SCENERY_CELLS = 10;
+/** A block's tries at a trap, each at its type's share. */
+export const TRAP_TRIES = 2;
 /** A block's tries at a sound layout before its simplest form stands. */
 export const FORGE_TRIES = 16;
 /** A doorway's door: under its lintel, its hinge (the model's origin, as Daggerfall's doors swing round theirs) half its
@@ -263,7 +270,16 @@ export function courtRoom(layout, exitRoom, avoid = -1) {
  */
 export function forgeBlockRecord(
   spec,
-  { models, exitModel, doorModelId = null, gateModelId = null, stoneModelId = null, sets, alt } = {},
+  {
+    models,
+    exitModel,
+    doorModelId = null,
+    gateModelId = null,
+    stoneModelId = null,
+    plateModelId = null,
+    sets,
+    alt,
+  } = {},
 ) {
   const layout = soundLayout(spec, { vault: gateModelId != null });
   const meshes = forgeMeshes(layout, { sets, alt });
@@ -584,6 +600,69 @@ export function forgeBlockRecord(
     for (let z = 0; z < CELLS; z++)
       for (let x = 0; x < CELLS; x++)
         if (layout.kind[level][at(x, z)] === CELL.CORRIDOR && k++ % 4 === 0) torchOn(x, z, level);
+  }
+
+  // the type's scenery (forgeScenery.js), on a lane of its own: in each room but the court, a flat for every
+  // SCENERY_CELLS of its cells, each on a free quiet cell against a wall and moved toward it
+  const scenery = spec.scenery ?? [];
+  const sceneRng = laneRandom((spec.seed ^ 0x5ce7e2a1) >>> 0);
+  for (const area of scenery.length ? layout.rooms : []) {
+    if (people.length && area === court) continue;
+    const level = area.storey;
+    const against = quietCells(layout, level, area.id).flatMap(([x, z]) => {
+      const side = [0, 1, 2, 3].find((wall) => isWall(x, z, level, wall));
+      return side === undefined || taken.has(`${level}:${x}:${z}`) ? [] : [[x, z, side]];
+    });
+    const want = Math.max(1, Math.round(roomCells(layout, level, area.id).length / SCENERY_CELLS));
+    for (let n = 0; n < want && against.length; n++) {
+      const [x, z, side] = against.splice(Math.floor(sceneRng.next() * against.length), 1)[0];
+      taken.add(`${level}:${x}:${z}`);
+      const [archive, record, lift] = scenery[Math.floor(sceneRng.next() * scenery.length)];
+      const [dx, dz] = FORGE_SIDES[side];
+      const spot = [x * CELL_M + CELL_M / 2, floorY(level) + lift, z * CELL_M + CELL_M / 2];
+      flat(archive, record, [spot[0] + dx * SCENERY_TO_WALL_M, spot[1], spot[2] + dz * SCENERY_TO_WALL_M]);
+    }
+  }
+
+  // the type's traps: TRAP_TRIES times, each by its share, a pressure plate in a passage - a corridor cell between two
+  // others in a line, no side meeting a room, a stair or the block's edge, and none beside another; never in the way-in
+  // block or a castle's
+  const trap = spec.trap;
+  if (trap && plateModelId != null && !spec.start && !spec.castle) {
+    const passage = (level, x, z) => {
+      if (x < 1 || z < 1 || x >= CELLS - 1 || z >= CELLS - 1 || layout.kind[level][at(x, z)] !== CELL.CORRIDOR)
+        return false;
+      const kinds = FORGE_SIDES.map(([dx, dz]) => layout.kind[level][at(x + dx, z + dz)]);
+      const run = (a, b) => kinds[a] === CELL.CORRIDOR && kinds[b] === CELL.CORRIDOR;
+      const rock = (a, b) => kinds[a] === CELL.ROCK && kinds[b] === CELL.ROCK;
+      return (run(0, 2) && rock(1, 3)) || (run(1, 3) && rock(0, 2));
+    };
+    const cells = [];
+    for (let level = 0; level < layout.storeys; level++)
+      for (let z = 1; z < CELLS - 1; z++)
+        for (let x = 1; x < CELLS - 1; x++) if (passage(level, x, z)) cells.push([x, z, level]);
+    let ref = -1;
+    for (let n = 0; n < TRAP_TRIES && cells.length; n++) {
+      if (sceneRng.next() >= trap.share) continue;
+      const [x, z, level] = cells[Math.floor(sceneRng.next() * cells.length)];
+      for (let i = cells.length - 1; i >= 0; i--)
+        if (cells[i][2] === level && Math.abs(cells[i][0] - x) + Math.abs(cells[i][1] - z) <= 1) cells.splice(i, 1);
+      if (ref < 0) {
+        out.push([plateModelId, trapPlateModel()]);
+        refs.push({ modelId: String(plateModelId), modelIdNum: plateModelId, description: 'TRP' });
+        ref = refs.length - 1;
+      }
+      object(RDB_RESOURCE_TYPES.Model, units([x * CELL_M + CELL_M / 2, floorY(level), z * CELL_M + CELL_M / 2]), {
+        modelResource: {
+          ...modelNone(),
+          modelIndex: ref,
+          triggerFlagStartingLock: TRIGGER_FLAGS.Collision01,
+          actionResource: { ...actionNone(), flags: trap.flag, axis: sceneRng.int(trap.bite[0], trap.bite[1]) },
+        },
+        flatResource: flatOf(0, 0),
+        lightResource: lightNone(),
+      });
+    }
   }
 
   return {

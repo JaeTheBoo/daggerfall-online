@@ -2840,7 +2840,7 @@ features.combatVoices.note,"Du og dine fjender gisper, når I slår, og råber, 
 features.combatVoices.title,"Kampstemmer"
 features.dungeonDirector.note,"Monstre hører en kamp nede ad gangene og kommer for at se efter, nogle går runder, og deres artsfæller slutter sig til kampen. Et monster dukker aldrig op igen, hvor du kan se det."
 features.dungeonDirector.title,"Levende fangehuller"
-features.dungeonDressing.note,"Hver del af et fangehul får lidt flere af sine egne kranier, rødder, sten og statuer, så fangehuller med samme grundplan ser forskellige ud."
+features.dungeonDressing.note,"Hver del af et fangehul får lidt flere af sine egne kranier, knogler, sten og statuer."
 features.dungeonDressing.title,"Udsmykning i fangehuller"
 features.dungeonEncounters.note,"Nogle rum i fangehuller har et møde: et værn, du skal holde mod fjender, kilder eller segl, du skal knuse, eller en gåde, du skal løse. Vind et for at åbne dets skatkammer. Online vinder din gruppe det sammen."
 features.dungeonEncounters.title,"Møder i fangehuller"

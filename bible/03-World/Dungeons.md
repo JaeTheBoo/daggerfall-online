@@ -66,11 +66,11 @@ as a player's campfire, keeps the host's colour. Palaces, made levels and the ar
 
 ### Dressing
 
-74 dungeons share a block with another. Dressing stands up to three more of the dungeon's own scenery flats in each
-interior block, so two dungeons that share a block look different. The set is the decorative records the dungeon's
-blocks already use (Art, Buildings, Death, Misc, Outdoor, Plants, cave formations): never a light, a person, a container,
-treasure or anything that reads as a thing to take. A record stands only where most of its flats stand on a floor, so
-a chain or a stalactite stays where Daggerfall hung it.
+Dressing stands up to three more of the dungeon's own scenery flats in each interior block. The set is the decorative
+records the dungeon's blocks already use (Art, Buildings, Death, Misc, Outdoor, Plants, cave formations): in a forged
+dungeon its type's scenery (see the Forge, below), in Daggerfall's blocks Daggerfall's own, so two dungeons that share a
+block look different. Never a light, a person, a container, treasure or anything that reads as a thing to take. A
+record stands only where most of its flats stand on a floor, so a chain or a stalactite stays where it hung.
 
 A spot is on a flat dry floor, against a wall with the way past it open, at least 0.6 m from every wall, and clear of
 every door, marker, mover, fire, flat and the way in. Candidates lie on a 1.6 m grid, a quarter of Daggerfall's 6.4 m
@@ -137,6 +137,19 @@ treasure, quest places, and in the way-in block the start, the entrance and an e
 first, so foes never crowd them out. Every room carries a torch and its light, as do corridors, never in a passage out
 or over the exit door. Every block is checked as one walk before it is served, through the world-data door (a block
 family) and the model registry.
+
+A block stands its type's scenery (`src/world/forge/forgeScenery.js`), drawn from Daggerfall's own dungeon flats: a
+crypt's skulls and gravestones, a prison's stocks and iron maidens, a temple's statues, a cave's rock. Each room takes a
+flat for every ten of its cells, on a quiet cell against a wall; a castle's court and the room its people stand in take
+none. Each lift is half the flat's height, so it stands on the floor as Daggerfall's do.
+
+Every block but the way-in block and a castle's tries twice for a trap, each try at its type's share: a pressure plate
+of the Forge's own, iron, in a passage between two corridor cells. Walked on, it bites as Daggerfall's trap actions do.
+It hurts a level's worth, drains magicka in a temple, coven, laboratory or vampire haunt, and poisons in a spider's or
+scorpion's nest. Fair traps notice and disarm it. A Bay dungeon lays about one a dungeon, as Daggerfall's did.
+
+A forged block carries its source block's kind, so its landmark is named as a wet block's, a quest block's or a tomb's
+would be.
 
 A block's name is a 64-bit hash of its dungeon and square, the same on every client. Its index and its dungeon's
 model ids are the session's own, handed out in turn, so no two dungeons share a cached mesh. The print names a Forge

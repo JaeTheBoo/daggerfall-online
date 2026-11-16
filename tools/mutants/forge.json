@@ -616,5 +616,85 @@
       "test/world/forge/forge.test.js"
     ],
     "why": "a window a dungeon for the session: the map grows without bound"
+  },
+  {
+    "name": "FORGE-SCENERY-in-the-court",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "    if (people.length && area === court) continue;\n    const level = area.storey;",
+    "new": "    const level = area.storey;",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "skulls and bones stood among a court's people"
+  },
+  {
+    "name": "FORGE-SCENERY-on-a-marker",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "      return side === undefined || taken.has(`${level}:${x}:${z}`) ? [] : [[x, z, side]];",
+    "new": "      return side === undefined ? [] : [[x, z, side]];",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a flat stood on a foe's or a quest place's cell"
+  },
+  {
+    "name": "FORGE-SCENERY-floating",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "      const spot = [x * CELL_M + CELL_M / 2, floorY(level) + lift, z * CELL_M + CELL_M / 2];",
+    "new": "      const spot = [x * CELL_M + CELL_M / 2, floorY(level) + lift + 0.5, z * CELL_M + CELL_M / 2];",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a flat over its floor, not on it"
+  },
+  {
+    "name": "FORGE-TRAP-at-the-way-in",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  if (trap && plateModelId != null && !spec.start && !spec.castle) {",
+    "new": "  if (trap && plateModelId != null && !spec.castle) {",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a trap laid in the way-in block"
+  },
+  {
+    "name": "FORGE-TRAP-beside-a-room",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "      return (run(0, 2) && rock(1, 3)) || (run(1, 3) && rock(0, 2));",
+    "new": "      return run(0, 2) || run(1, 3);",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a plate in a doorway or at a stair"
+  },
+  {
+    "name": "FORGE-TRAP-no-bite",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "          triggerFlagStartingLock: TRIGGER_FLAGS.Collision01,\n          actionResource: { ...actionNone(), flags: trap.flag,",
+    "new": "          triggerFlagStartingLock: TRIGGER_FLAGS.Collision01,\n          actionResource: { ...actionNone(), flags: 0,",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a plate that is no trap"
+  },
+  {
+    "name": "FORGE-SPEC-kind-lost",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "      kind: kindOf(b.blockName),",
+    "new": "      kind: 'N',",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "every forged block named as a normal one"
+  },
+  {
+    "name": "FORGE-LAYOUT-kind-dropped",
+    "file": "src/world/dungeon/dungeonLayout.js",
+    "old": "      ...(block.kind ? { kind: block.kind } : {}),",
+    "new": "",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a laid forged block loses its source's kind, and its landmark's name with it"
   }
 ]

@@ -17,6 +17,7 @@ import { forgeBlockRecord, forgeDfBlock, doorModel } from './forgeBlock.js';
 import { gateModel, riddleStoneModel } from './forgeRiddle.js';
 import { forgeCastOf } from './forgePeople.js';
 import { pinnedForgeName } from './forgePin.js';
+import { forgeSceneryOf, forgeTrapOf, trapPlateModel } from './forgeScenery.js';
 
 /** The Forge's version: a change to what it lays is a new version, so a save or a room of the old one is told apart. */
 export const FORGE_VERSION = 2;
@@ -31,11 +32,12 @@ export const FORGE_MODEL_WINDOW = 4096;
 export const FORGE_WINDOWS = Math.floor((2 ** 31 - FORGE_MODEL_BASE) / FORGE_MODEL_WINDOW);
 export const FORGE_POSITION = 2 ** 40;
 /** The one door model every Forge block's doors stand (one mesh, not one a block), under the model window's range; and
- *  the riddle vault's portcullis and riddle stone (forgeRiddle.js) beside it. */
+ *  the riddle vault's portcullis and riddle stone (forgeRiddle.js) and the trap's plate (forgeScenery.js) beside it. */
 export const FORGE_DOOR_MODEL = FORGE_MODEL_BASE - 1;
 export const FORGE_GATE_MODEL = FORGE_MODEL_BASE - 2;
 export const FORGE_STONE_MODEL = FORGE_MODEL_BASE - 3;
-const SHARED_MODELS = new Set([FORGE_DOOR_MODEL, FORGE_GATE_MODEL, FORGE_STONE_MODEL]);
+export const FORGE_PLATE_MODEL = FORGE_MODEL_BASE - 4;
+const SHARED_MODELS = new Set([FORGE_DOOR_MODEL, FORGE_GATE_MODEL, FORGE_STONE_MODEL, FORGE_PLATE_MODEL]);
 /** The dungeons whose made blocks and meshes are kept: the last two made, and always the one stood in (forgePin.js). An
  *  older one's meshes are unregistered and its made blocks forgotten, made again if it is laid again. */
 export const FORGE_KEEP_DUNGEONS = 2;
@@ -92,6 +94,9 @@ export const forgeStyleOf = (type) => STYLES[STYLE_OF.get(type) ?? 'hall'];
 
 const seedOf = (text) => fnv1a(utf8(text)) >>> 0;
 const isBorder = (name) => /^B/i.test(String(name ?? ''));
+/** The kind of block a source was - normal, wet, a quest's or a mausoleum's, by its name's first letter - which a
+ *  landmark's name reads (systems/dungeon/landmarkLaw.js). */
+const kindOf = (name) => (/^[NWSM]/i.test(String(name ?? '')) ? String(name)[0].toUpperCase() : 'N');
 
 /**
  * THE DUNGEON'S SPEC, from its source location: its key (the map id, the location id and the squares), and for each
@@ -102,7 +107,8 @@ export function forgeDungeonSpec(loc) {
   const mapId = loc?.mapTableData?.mapId ?? 0,
     locationId = loc?.dungeon?.recordElement?.header?.locationId ?? 0;
   const key = `${FORGE_VERSION}:${mapId}:${locationId}:${src.map((b) => `${b.x},${b.z}`).join(';')}`;
-  const style = forgeStyleOf(loc?.mapTableData?.dungeonType);
+  const type = loc?.mapTableData?.dungeonType;
+  const style = forgeStyleOf(type);
   const blocks = src.map((b, i) => {
     const rng = laneRandom(seedOf(`forge:storeys:${key}:${i}`));
     const { people, foes, riddles, castle } = forgeCastOf(b.blockName);
@@ -114,6 +120,9 @@ export function forgeDungeonSpec(loc) {
       foes,
       riddles,
       castle,
+      kind: kindOf(b.blockName),
+      scenery: castle ? [] : forgeSceneryOf(type),
+      trap: castle ? null : forgeTrapOf(type),
       seed: seedOf(`forge:block:${key}:${i}`),
       storeys: b.isStartingBlock ? rng.int(1, 2) : rng.int(1, FORGE.maxStoreys),
       openings: [],
@@ -183,6 +192,7 @@ function makeBlock(name) {
     doorModelId: FORGE_DOOR_MODEL,
     gateModelId: FORGE_GATE_MODEL,
     stoneModelId: FORGE_STONE_MODEL,
+    plateModelId: FORGE_PLATE_MODEL,
     sets: { room: (id) => (id % 3 === 2 ? second : main), corridor: main },
     alt: (id) => id % 2 === 1,
   });
@@ -230,10 +240,12 @@ export function installForge() {
   _installed = true;
   let door = null,
     gate = null,
-    stone = null;
+    stone = null,
+    plate = null;
   registerCustomModel(FORGE_DOOR_MODEL, () => (door ??= doorModel()));
   registerCustomModel(FORGE_GATE_MODEL, () => (gate ??= gateModel()));
   registerCustomModel(FORGE_STONE_MODEL, () => (stone ??= riddleStoneModel()));
+  registerCustomModel(FORGE_PLATE_MODEL, () => (plate ??= trapPlateModel()));
   registerPortBlockFamily({
     indexOf: (name) => _entries.get(name)?.index ?? -1,
     nameOf: (index) => _names.get(index) ?? null,
@@ -284,7 +296,15 @@ export function forgeLocation(loc) {
     _entries.set(name, entry);
     _names.set(index, name);
     names.add(name);
-    return { x: b.x, z: b.z, blockNumber: index, blockIndex: index, blockName: name, isStartingBlock: b.start };
+    return {
+      x: b.x,
+      z: b.z,
+      blockNumber: index,
+      blockIndex: index,
+      blockName: name,
+      isStartingBlock: b.start,
+      kind: b.kind,
+    };
   });
   // the plan's kit is the Forge's version (world/dungeon/plan/dungeonPlan.js): a save or a room of another is told apart
   return { ...loc, forge: FORGE_VERSION, kit: FORGE_VERSION, dungeon: { ...loc.dungeon, blocks } };

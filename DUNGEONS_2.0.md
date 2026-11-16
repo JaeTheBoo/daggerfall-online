@@ -1124,9 +1124,11 @@ through the same doors: a block family (`registerPortBlockFamily`) for the block
 
 ## 17.1 What it keeps, and what it departs from
 
-- **Kept:** the 51.2 m block square (`RDB_SIDE`), so the layout, landmarks, the director, fires, dressing, the navmesh
-  and quests all work unchanged. Daggerfall's marker vocabulary (archive 199: 10 start, 8 enter, 15 random foe,
-  16 fixed foe, 19 treasure, 11 quest spawn, 18 quest item), its action doors (`DOR`), its lights and light flats.
+- **Kept:** the 51.2 m block square (`RDB_SIDE`), so the layout, the director, fires, the navmesh and quests all work
+  unchanged. Daggerfall's marker vocabulary (archive 199: 10 start, 8 enter, 15 random foe, 16 fixed foe, 19 treasure,
+  11 quest spawn, 18 quest item), its action doors (`DOR`), its lights and light flats, its scenery flats (the type's
+  set, `forgeScenery.js`, which dressing then reads) and its trap actions (a pressure plate of the Forge's own that
+  hurts, drains or poisons). A forged block carries its source block's kind (N, W, S, M), which landmarks read.
   Each dungeon's own texture table (`dungeonTextures.js`): a Forge mesh names the swappable archives 120, 122, 123,
   124 and 168 by role (0 and 1 walls, 2 floor, 3 ceiling, 4 trim, measured on every dungeon model), so a crypt is
   drawn in a crypt's stone and a mine in a mine's.

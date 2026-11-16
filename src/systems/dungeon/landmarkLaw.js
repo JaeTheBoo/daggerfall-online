@@ -222,13 +222,16 @@ export const LANDMARK_PLACES = Object.freeze({
 /** The start block's name: wherever it stands, it is the way in. */
 export const entranceName = () => t('dungeon.landmark.entrance', 'the Entrance');
 
-const kindOf = (name) => (/^[NWSM]/i.test(name ?? '') ? name[0].toUpperCase() : 'N');
+/** A block's kind: the one it carries (a forged block's source's, world/forge/forgeDungeon.js), else its name's letter. */
+const kindOf = (b) =>
+  /^[NWSM]$/.test(b?.kind ?? '') ? b.kind : /^[NWSM]/i.test(b?.name ?? '') ? b.name[0].toUpperCase() : 'N';
 const isBorder = (name) => /^B/i.test(name ?? '');
 
 /**
  * Every laid block's name, in build order: null for a border block, the entrance for the start block, else a name of
  * the dungeon's type and the block's kind, drawn on the dungeon's own lane and never given twice in one dungeon.
- * `plan` is the dungeon's plan (its ids and type); `blocks` its laid blocks (`name`) with their start flags.
+ * `plan` is the dungeon's plan (its ids and type); `blocks` its laid blocks (`name`, a forged block's `kind`) with their
+ * start flags.
  */
 export function landmarkNames(plan, blocks) {
   const words = LANDMARK_WORDS[plan?.type] ?? LANDMARK_WORDS[0];
@@ -236,7 +239,7 @@ export function landmarkNames(plan, blocks) {
   return (blocks ?? []).map((b, blockIndex) => {
     if (isBorder(b.name)) return null;
     if (b.start ?? b.isStartingBlock) return entranceName();
-    const places = LANDMARK_PLACES[kindOf(b.name)];
+    const places = LANDMARK_PLACES[kindOf(b)];
     const lane = laneRandom(dungeonLaneSeed(plan, 'landmark', blockIndex));
     for (let tries = 0; tries < 24; tries++) {
       const word = Math.floor(lane.next() * words.length);

@@ -1,10 +1,10 @@
-// DRESSING: Daggerfall reuses its blocks, so 74 dungeons share a block with another and a player walks the same floor
-// twice. Dressing stands a few more of the dungeon's own decorative flats in each block - its skulls, roots, stones and
-// statues, never a light, a container, treasure or a person - at spots its layout left bare, so two dungeons that share
-// a block look different. The set is the dungeon's own: only the decorative records its blocks already use, and only
-// those its layout stands on a floor (a hanging chain or a stalactite stays where Daggerfall hung it). Dressing gives
-// its flats no body, so it never blocks a way; it still keeps clear of every door, marker, mover, fire and flat, and of
-// water, and it stands against a wall with the way past it open. Pure: the collider's answers are handed in.
+// DRESSING: a few more of the dungeon's own decorative flats in each block - its skulls, bones, stones and statues,
+// never a light, a container, treasure or a person - at spots its layout left bare. The set is the dungeon's own: the
+// decorative records its blocks already use, and only those its layout stands on a floor (a hanging chain or a
+// stalactite stays where it hung). In a forged dungeon that is its type's scenery (world/forge/forgeScenery.js); in
+// Daggerfall's blocks, Daggerfall's own, so two dungeons that share a block look different. Dressing gives its flats no
+// body, so it never blocks a way; it still keeps clear of every door, marker, mover, fire and flat, and of water, and it
+// stands against a wall with the way past it open. Pure: the collider's answers are handed in.
 import { RDB_SIDE } from '../rdbLayout.js';
 import { isPalaceLayout, isBorderBlock, blockWaterY, enemyMarks, itemMarks, dungeonStart } from './dungeonFires.js';
 import { laneRandom, dungeonLaneSeed } from './plan/seedLanes.js';

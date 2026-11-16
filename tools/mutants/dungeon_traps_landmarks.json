@@ -164,7 +164,7 @@
   {
     "name": "LANDMARK-kind-unread",
     "file": "src/systems/dungeon/landmarkLaw.js",
-    "old": "    const places = LANDMARK_PLACES[kindOf(b.name)];",
+    "old": "    const places = LANDMARK_PLACES[kindOf(b)];",
     "new": "    const places = LANDMARK_PLACES.N;",
     "tests": [
       "test/systems/dungeon/landmarks.test.js"
@@ -242,5 +242,15 @@
       "test/systems/dungeon/landmarks.test.js"
     ],
     "why": "a load with no record for this dungeon still remembers the names said before it"
+  },
+  {
+    "name": "LANDMARK-forged-kind-unread",
+    "file": "src/systems/dungeon/landmarkLaw.js",
+    "old": "  /^[NWSM]$/.test(b?.kind ?? '') ? b.kind : /^[NWSM]/i.test(b?.name ?? '') ? b.name[0].toUpperCase() : 'N';",
+    "new": "  /^[NWSM]/i.test(b?.name ?? '') ? b.name[0].toUpperCase() : 'N';",
+    "tests": [
+      "test/systems/dungeon/landmarks.test.js"
+    ],
+    "why": "a forged block named as a normal one whatever its source"
   }
 ]
