@@ -10,7 +10,7 @@ import { SAVE_VERSION } from '../../src/systems/save/save.js';
 import { sheetFor } from '../../src/systems/questlines/qlSheets.js';
 import { questTierOf } from '../../src/systems/questlines/qlLaw.js';
 import { rollRewardChoice, rewardTier, payProfileOf } from '../../src/systems/questlines/qlRewards.js';
-import { questEndingSteps } from '../../src/systems/quest/questSteps.js';
+import { questEndingSteps, questRewardWays } from '../../src/systems/quest/questSteps.js';
 import {
   QUEST_GEAR_KIND, QUEST_NAME_RE, QUEST_OUTCOME_RE, QUEST_SEED_RE, questGearSeed, questGearSym, questKeyOf,
 } from '../../src/net/realm/questBook.js';
@@ -46,10 +46,12 @@ export function questGearOf(entity, a) {
   const read = lines ? questRead({ s: a.s, sd: a.sd, n: a.n, lv: a.lv ?? 1, f: 0, rp: 0 }) : null;
   if (!lines || !read) return null;
   const stepsOf = (/** @type {any} */ x) => questEndingSteps(lines, read.facts, x, x.id === (sheet.success ?? 'done'));
-  // never on nothing: an ending no step of whose play the server sees mints none
-  const steps = stepsOf(claimed);
-  if (!steps?.length) return null;
-  const ending = leastOf(sheet, claimed, steps, stepsOf);
+  const own = stepsOf(claimed);
+  if (!own) return null;
+  // an ending that shows the server no way of its own stands on the quest's own reward; never on nothing
+  const steps = own.length ? own : questRewardWays(read.steps);
+  if (!steps.length) return null;
+  const ending = bestOf(sheet, claimed, steps, stepsOf);
   // the tier its page stamped as the quest began: its list's row, the level it was taken at, the sheet's own
   const meta = questMetaOf(a.s);
   const tier = questTierOf({
@@ -58,7 +60,7 @@ export function questGearOf(entity, a) {
     level: a.lv ?? entity.level ?? 1,
     sheetTier: sheet.tier ?? null,
   });
-  // the mint, its dice and its named piece are the least ending's: the same pieces as that ending's own
+  // the mint, its dice and its named piece are the best ending's: the same pieces as that ending's own
   const named = a.nd === 1 ? (ending.named ?? null) : null;
   const pieces = rollRewardChoice({ seed: questGearSeed(a.sd, a.n, a.s, ending.id), level: entity.level ?? 1, tier: rewardTier(tier, ending), entity, named });
   return {
@@ -73,19 +75,19 @@ const gearOf = (x) => !!x && !x.failure && payProfileOf(x).gear === true;
  *  building). @param {string[][]} a @param {string[][]} b */
 const holds = (a, b) => a.every((t) => b.some((u) => u.every((x) => t.includes(x) || (x === 'b' && t.includes('r')))));
 /**
- * The ending the gear of `claimed` is minted as: of the endings that pay gear and that a play the server sees cannot
- * tell from it (each way of a sibling's steps holds a way of `steps`), the one paying the least step, `claimed` on a
- * tie. So the page's pick between endings the server cannot tell apart never raises the mint.
+ * The ending the gear of `claimed` is minted as: of the endings that pay gear and whose seen steps every play of
+ * `steps` shows too (each way of `steps` holds a way of the sibling's), the one paying the best step, `claimed` on a
+ * tie. The server cannot tell such a play from the sibling's, so the better pay goes to whichever the page ends.
  * @param {any} sheet @param {any} claimed @param {string[][]} steps @param {(x: any) => string[][] | null} stepsOf
  */
-export function leastOf(sheet, claimed, steps, stepsOf) {
-  let least = claimed;
+export function bestOf(sheet, claimed, steps, stepsOf) {
+  let best = claimed;
   for (const x of sheet.outcomes ?? []) {
-    if (x === claimed || !gearOf(x) || payProfileOf(x).step >= payProfileOf(least).step) continue;
+    if (x === claimed || !gearOf(x) || payProfileOf(x).step <= payProfileOf(best).step) continue;
     const s = stepsOf(x);
-    if (s?.length && holds(s, steps)) least = x;
+    if (s?.length && holds(steps, s)) best = x;
   }
-  return least;
+  return best;
 }
 
 /** The answer to a gear ask's body `{ id, k, a, save }`, as the judge answers an act: never the save.

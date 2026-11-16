@@ -82,8 +82,8 @@ test('ending gear, an honest page under claims on: the end mints the three, the 
   assert.equal(r.ok, true);
   assert.equal(r.gear?.length, 3, JSON.stringify(r).slice(0, 300));
   r.gear.forEach((/** @type {any} */ p, /** @type {number} */ i) => assert.equal(p.item.questKey, questKeyOf(S, n, questGearSym(i))));
-  // a first-level character's quest is of the first tier; `rescued` is minted as `left`, which no play the server
-  // sees tells from it (claims_gearseen.test.js): Magic or Rare
+  // a first-level character's quest is of the first tier; `rescued` keeps its own pay, the better of the two endings
+  // no play the server sees tells apart (claims_gearseen.test.js): Magic or Rare
   assert.ok(r.gear.every((/** @type {any} */ p) => p.item.isIdentified === true && ['magic', 'rare'].includes(p.tier)), JSON.stringify(r.gear.map((/** @type {any} */ p) => p.tier)));
   const won = questBookHeld(H.home.held).t.find((/** @type {any} */ t) => t.s === S);
   assert.equal(won.w, 1);
@@ -139,7 +139,7 @@ test('ending gear, cheats under claims on: before the end, a better piece, twice
   assert.equal(printOf(r.gear[0].item), printOf(early.pieces[0].item), 'the same dice');
   // a better piece than the mint under its key: the same dice rolled at the top tier and a high level, a lawful piece
   const minted = new Set(r.gear.map((/** @type {any} */ p) => printOf(p.item)));
-  const seed = questGearSeed(questBookHeld(H.home.held).sd, n, S, 'left');
+  const seed = questGearSeed(questBookHeld(H.home.held).sd, n, S, 'rescued');
   const top = asOnlinePage(() => [0, 1, 2, 3].flatMap((d) => rollRewardChoice({ seed: seed + d, level: 30, tier: 4, entity: sheet }))).find((p) => !minted.has(printOf(p.item)));
   assert.ok(top, 'a piece the mint did not make');
   assert.equal((await pack({ ...top.item, questKey: r.gear[0].item.questKey })).no, 'source');
