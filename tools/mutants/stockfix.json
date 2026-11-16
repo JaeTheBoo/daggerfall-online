@@ -263,8 +263,8 @@
   {
     "name": "STOCKFIX-arrivals-page-power",
     "file": "server/src/homeArrivals.js",
-    "old": "recorded.get(uid) === printOf(x)",
-    "new": "recorded.has(uid)",
+    "old": "recorded.get(uid) !== printOf(it)",
+    "new": "!recorded.has(uid)",
     "tests": [
       "test/server/charhome_arrivals.test.js"
     ],
@@ -313,7 +313,7 @@
   {
     "name": "STOCKFIX-arrivals-room-kept",
     "file": "server/src/homeArrivals.js",
-    "old": "sk[k] -= n;",
+    "old": "sk[k] -= own;",
     "new": "sk[k] -= 0;",
     "tests": [
       "test/server/charhome_arrivals.test.js"

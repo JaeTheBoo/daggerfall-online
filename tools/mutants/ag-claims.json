@@ -536,7 +536,8 @@
     "old": "      given.set(k, (given.get(k) ?? 0) + m);",
     "new": "      given.set(k, given.get(k) ?? 0);",
     "tests": [
-      "test/server/claims_arrivalpower.test.js"
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/charhome_stackpower.test.js"
     ]
   },
   {
@@ -551,11 +552,12 @@
   {
     "name": "AGC-61-a-receipt-roll-not-kept",
     "file": "server/src/homeSpoils.js",
-    "old": "    spoilListKept(home.spoilLists, id, list);",
-    "new": "    void list;",
+    "old": "    await spoilRolled(home, h, id, list);",
+    "new": "    void spoilRolled;",
     "tests": [
       "test/server/claims_arrivalpower.test.js",
-      "test/server/claims_spoilroll.test.js"
+      "test/server/claims_spoilroll.test.js",
+      "test/server/claims_servedkept.test.js"
     ]
   },
   {
@@ -819,6 +821,241 @@
     "new": "      return offered(w.meta, answer?.ok === true && answer.gear ? homePieces(answer.gear) : w.own());",
     "tests": [
       "test/systems/questlines/ql_homegear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-91-a-grant-past-the-records-let-go",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "    if (t === 'g') out.push({ it, n });\n    else lost += n;\n  }\n  return",
+    "new": "    void t;\n    lost += n;\n  }\n  return",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-92-records-of-one-kind-not-counted-together",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "sr.push([tag, was ? was[1] : r.it, (was ? was[2] : 0) + r.n]);",
+    "new": "sr.push([tag, r.it, r.n]);",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-93-a-grant-evicted-not-laid",
+    "file": "server/src/characterHome.js",
+    "old": "const laid = out.length && !h.lent ? servedLaid(h.save, book, out) : null;",
+    "new": "const laid = null;",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-94-room-with-no-record-a-power",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "on ? 0 : Math.max(0,",
+    "new": "Math.max(0,",
+    "tests": [
+      "test/server/charhome_stackpower.test.js",
+      "test/net/piecebook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-95-a-stack-laid-as-the-page-row-again",
+    "file": "server/src/homeArrivals.js",
+    "old": "    rowsLaid(save.items, recs);",
+    "new": "    rowsLaid(save.items, [{ it, n }]);",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/charhome_arrivals.test.js"
+    ]
+  },
+  {
+    "name": "AGC-96-a-piece-without-a-record-laid-as-the-page",
+    "file": "server/src/homeArrivals.js",
+    "old": "?? leastPiece(it, uid));",
+    "new": "?? it);",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/charhome_arrivals.test.js"
+    ]
+  },
+  {
+    "name": "AGC-97-a-put-down-piece-taken-back-unmarked",
+    "file": "server/src/homeArrivals.js",
+    "old": "(markOf(b, 'g', uid) ?? markOf(b, 'h', uid))",
+    "new": "markOf(b, 'g', uid)",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/claims_handover.test.js",
+      "test/server/charhome_handover.test.js"
+    ]
+  },
+  {
+    "name": "AGC-98-a-taken-piece-least-not-the-page",
+    "file": "server/src/characterHome.js",
+    "old": ": (servedPiece(a.it, rec, v.uid) ?? least());",
+    "new": ": (servedPiece(a.it, rec, v.uid) ?? { ...a.it, uid: v.uid });",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-99-a-grant-piece-not-marked",
+    "file": "server/src/characterHome.js",
+    "old": "this._pieceBookSet(h, pieceMarked(b, 'g', it));",
+    "new": "this._pieceBookSet(h, b);",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-100-grant-marks-not-read-at-a-checkpoint",
+    "file": "server/src/characterHome.js",
+    "old": "const arrived = grantsMarked(paged, book, this.arrived);",
+    "new": "const arrived = this.arrived;",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-101-grant-records-outlive-their-room",
+    "file": "server/src/characterHome.js",
+    "old": "this._pieceBookSet(h, servedRoomed(s.book));",
+    "new": "this._pieceBookSet(h, s.book);",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-102-a-put-down-not-kept",
+    "file": "server/src/characterHome.js",
+    "old": "const kept = handedKept(this._pieceBook(h), f.taken);",
+    "new": "const kept = { book: this._pieceBook(h), out: [] };",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/charhome_stackpower.test.js",
+      "test/server/claims_handover.test.js"
+    ]
+  },
+  {
+    "name": "AGC-103-a-put-down-piece-marks-unsent",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "if (mk && mk[2] === ask.print) return",
+    "new": "if (false) return",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-104-a-put-down-stack-records-unsent",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "given: t.recs.length ? { its: t.recs.map((r) => [r.it, r.n]) } : null",
+    "new": "given: null",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/charhome_stackpower.test.js",
+      "test/server/claims_handover.test.js"
+    ]
+  },
+  {
+    "name": "AGC-105-a-receipt-piece-not-marked",
+    "file": "server/src/homeSpoils.js",
+    "old": "if (!stacks(p.item)) next = pieceMarked(next, slotTag(id, i), p.item);",
+    "new": "if (!stacks(p.item)) continue;",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/claims_spoilroll.test.js"
+    ]
+  },
+  {
+    "name": "AGC-106-a-bounty-roll-not-kept",
+    "file": "server/src/homeEarned.js",
+    "old": "    await spoilRolled(home, h, id, out.ls);",
+    "new": "    void spoilRolled;",
+    "tests": [
+      "test/server/claims_spoilroll.test.js",
+      "test/tooling/playtour_spoils.test.js",
+      "test/server/homelegal.test.js",
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-107-an-errand-roll-not-kept",
+    "file": "server/src/homeErrand.js",
+    "old": "      await spoilRolled(home, h, id, out.ls);\n      console.log",
+    "new": "      console.log",
+    "tests": [
+      "test/server/errand_played.test.js"
+    ]
+  },
+  {
+    "name": "AGC-108-a-proved-stack-not-kept-as-the-mint",
+    "file": "server/src/characterHome.js",
+    "old": ": provedKept(book, unproved, m.as ?? [], new Set([...proofs.spends.keys(), ...quested.proved]));",
+    "new": ": { book, out: [] };",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/claims_questpieces.test.js",
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "AGC-109-a-proved-row-keeps-the-counter-marks",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "for (const k of COUNTER_MARKS) delete out[k];",
+    "new": "void COUNTER_MARKS;",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-110-a-stock-round-with-no-record",
+    "file": "server/src/characterHome.js",
+    "old": "fromStock.has(a.i) && served.get(a.i)?.length)",
+    "new": "fromStock.has(a.i))",
+    "tests": [
+      "test/server/charhome_rounds.test.js",
+      "test/server/charhome_stock.test.js"
+    ],
+    "equivalent": true,
+    "why": "roundsLaid lays only a round stack (homeRounds.js roundStack): a round with no record goes in as nothing either way"
+  },
+  {
+    "name": "AGC-111-a-spent-record-skips-the-next",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "    if (take >= m) sr.splice(i--, 1);",
+    "new": "    if (take >= m) sr.splice(i, 1);",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-112-grant-marks-outlive-the-checkpoint",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "if (b.pm) b.pm = b.pm.filter((e) => e[0] !== 'g');",
+    "new": "",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/net/piecebook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-113-a-record-of-any-tag-read",
+    "file": "src/net/realm/pieceBookShape.js",
+    "old": "typeof e[0] === 'string' && SERVED_TAG_RE.test(e[0]) && record(e[1])",
+    "new": "typeof e[0] === 'string' && record(e[1])",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
     ]
   }
 ]

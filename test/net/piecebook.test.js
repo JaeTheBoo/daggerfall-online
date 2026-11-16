@@ -141,8 +141,11 @@ test('piece book: what is accepted reaches the save, and what leaves with no wor
   const held = saveOf([sword(U(1)), arrows(20)]);
   let book = arrivalVerdict(null, { i: U(90), k: 'gs', it: sword(U(5)) }, at(held, { granted: new Set([U(5)]) })).book;
   book = arrivalVerdict(book, { i: U(91), k: 'find', it: arrows(1), n: 50 }, at(held, { log: true })).book;
+  // where the rules are held, room no record stands for is no power: the rise is cut to what the save holds
+  const blind = packSettled(saveOf([sword(U(5)), arrows(50)]), held, book, { on: true, mint });
+  assert.deepEqual(blind.said, { 'stack-power': 1 }, 'room with no record');
   const next = saveOf([sword(U(5)), arrows(50)]);
-  const s = packSettled(next, held, book, { on: true, mint });
+  const s = packSettled(next, held, book, { on: true, mint, served: new Map([[stackKeyOf(arrows(1)), [{ it: arrows(1), n: 30 }]]]) });
   assert.deepEqual([s.said, s.dropped, next.items.length], [{}, [], 2], 'the accepted piece and the risen stack stand');
   // the arrows the watching let in stay marked as the page's word (handOverLaw.js)
   assert.deepEqual(s.book, { aw: [[U(1), printOf(sword())]], uc: { [stackKeyOf(arrows(1))]: 30 } }, 'the piece that left is gone, and the arrivals are in the save now');

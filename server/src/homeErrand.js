@@ -16,6 +16,7 @@ import { rvnErrandSky } from '../../src/systems/revenant/revenantStars.js';
 import { sharedClassicMinutes, ONLINE_MINUTES_PER_MS } from '../../src/net/wire.js';
 import { judgeOn } from './homeActs.js';
 import { spoilBookHeld, spoilBookSet, spoilJudged } from './homeSpoils.js';
+import { spoilRolled } from './homeSpoils.js';
 
 const saidHello = (/** @type {any} */ ws) => Boolean(ws?.deserializeAttachment?.()?.hello);
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -158,6 +159,8 @@ export function errandAsked(home, ws, m, mode) {
       if (!out?.ok || !Array.isArray(out.ls)) return out && JUDGED.includes(out.why) ? refused(out.why) : no('judge');
       book = spoilTaken(book, { id, until: nowS + ERRAND_OPEN_S, level, slots: spoilSlotsOf(out.ls) }, nowS);
       await kept(home, h, errandRolled(book, row[0], out.rk, out.od));
+      // what arrives off the roll is laid as it rolled, a restart between too (homeSpoils.js spoilRolled)
+      await spoilRolled(home, h, id, out.ls);
       console.log(`errands: ${h.id} ${mode} ${m.r} rolled at level ${level}: ${out.ls.length} things`);
       // a roll with nothing to pay is spent at once: its fate and materials are told all the same
       const entry = spoilOpen(spoilBookHeld(h), id);
@@ -167,6 +170,7 @@ export function errandAsked(home, ws, m, mode) {
     const out = await spoilJudged(home.env, { p: 'errand', c: row[4], lv: open[2], t: { ...terms, rk: row[7][0], od: row[7][1] } });
     if (home.held !== h) return;
     if (!out?.ok || !Array.isArray(out.ls)) return no('judge');
+    await spoilRolled(home, h, id, out.ls);
     home._tellOne(ws, { t: 'spoiled', q, ok: true, s: id, ls: spoilShown(out.ls, open) });
   });
 }
