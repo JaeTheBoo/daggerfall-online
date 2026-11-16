@@ -16,6 +16,8 @@ brightness. `test/systems/synth/soundSynth_arena2.test.js` holds the table to a 
   The tone takes more partials as it brightens; the noise runs through a low pass as dark as the window.
 - A role read off the clip's name adds its own turn: a voice's vibrato, a door's creak, a cricket's chirp, the crack of
   a blow or a step, water's bubble, a spell's shimmer. A clip with no role keeps its measure alone.
+- The role comes from whole words of the name, split at its capitals: `ActivateRatchet` is no rat. A voice is tested
+  before the ambience, so the ten `AmbientPeople` clips are voices, and the wind's own words come before both.
 - Each window is set to its measured loudness, and the clip eased in and out over up to 64 samples, so none starts or
   stops on a click.
 - The seed is the clip's index: every client hears the same samples.

@@ -11,25 +11,33 @@ import { SOUND_TABLE } from './soundTable.js';
 export const SYNTH_RATE = 11025;
 const WINDOWS = 32;
 
-/** A clip's role, by the words of its name. @param {string} name */
+/** The roles, first match wins, each by whole words of a clip's name (a plural matches its word). A voice is tested
+ *  before the wind and the ambience, so a crowd or a fire creature is never heard as air; the wind's moan is air. */
+const ROLES = /** @type {Array<[string, string]>} */ ([
+  ['step', 'footstep step walk run clop cart'],
+  ['door', 'door gate chest lock unlock slam'],
+  ['water', 'splash water swim swimming drip rain raining bubble potion'],
+  ['chirp', 'cricket bird owl insect'],
+  ['swing', 'swing swish whoosh shoot draw'],
+  ['blow', 'hit parry bash punch thud body fall'],
+  ['spell', 'spell magic cast teleport levitate shimmer'],
+  ['tick', 'click button coin gold piece bell book page paper parchment scratching gear ratchet dice equip item beep'],
+  ['air', 'wind storm thunder lightning'],
+  [
+    'voice',
+    'enemy scream growl roar laugh groan howl bark hiss gasp snoring imp rat bat wolf bear spider skeleton zombie ghost ' +
+      'wraith mummy vampire lich orc centaur giant harpy gargoyle daedra daemon atronach dragon horse animal monster ' +
+      'creature people male female ghoul hound minotaur golem goblin lizard troll homonculus spriggan tiger nymph eel ' +
+      'werewolf wereboar scorpion seducer dreugh lamia human pain halt thief race vengeance',
+  ],
+  ['air', 'fire burn burning lava ambient grind rumble ignite spooky wail'],
+]).map(([role, words]) => /** @type {[string, Set<string>]} */ ([role, new Set(words.split(' '))]));
+
+/** A clip's role, by the words of its name (camel case split, digits apart). @param {string} name */
 export function roleOf(name) {
-  /** @type {Array<[RegExp, string]>} */
-  const rules = [
-    [/Footstep|Step|Walk|Run/i, 'step'],
-    [/Door|Gate|Chest|Lock|Slam/i, 'door'],
-    [/Splash|Water|Swim|Drip|Rain|Bubble|Potion/i, 'water'],
-    [/Cricket|Bird|Owl|Insect/i, 'chirp'],
-    [/Swing|Swish|Whoosh|Arrow|DrawWeapon/i, 'swing'],
-    [/Hit|Parry|Bash|Punch|Thud|Body|Fall/i, 'blow'],
-    [/Spell|Magic|Cast|Teleport|Levitate|Shimmer/i, 'spell'],
-    [/Wind|Fire|Burn|Lava|Ambient|Grind|Rumble|Thunder|Lightning|Ignite|Spooky|Wail/i, 'air'],
-    [/Click|Button|Coin|Gold|Bell|Book|Page|Paper|Gears|Dice|Equip|MakeItem|Beep/i, 'tick'],
-    [
-      /Scream|Moan|Growl|Roar|Laugh|Groan|Howl|Bark|Hiss|Imp|Rat|Bat|Wolf|Bear|Spider|Skeleton|Zombie|Ghost|Wraith|Mummy|Vampire|Lich|Orc|Centaur|Giant|Harpy|Gargoyle|Daedra|Atronach|Dragon|Horse|Animal|Monster|Creature|People|Male|Female|Ghoul|Hound|Minotaur|Golem|Goblin|Lizard|Troll|Homonculus|Spriggan|Tiger|Nymph|Eel|Wereboar|Scorpion|Seducer|Dreugh|Lamia|Human|Pain|Halt|Thief|Race|Vengeance/i,
-      'voice',
-    ],
-  ];
-  for (const [rule, role] of rules) if (rule.test(name)) return role;
+  const words = (name.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+/g) ?? []).map((word) => word.toLowerCase());
+  for (const [role, set] of ROLES)
+    if (words.some((word) => set.has(word) || (word.endsWith('s') && set.has(word.slice(0, -1))))) return role;
   return 'any';
 }
 

@@ -66,6 +66,23 @@ test('a clip\'s role is read off its name; most named clips have one', () => {
   assert.equal(roleOf('WoodElfMalePain2'), 'voice');
   assert.equal(roleOf(''), 'any');
   const named = INDEXES.map((index) => clipMeasure(index).name).filter(Boolean);
+  // whole words, a voice before the ambience: no word is found inside another, and a crowd is never wind
+  const roleOfClip = Object.fromEntries(named.map((name) => [name, roleOf(name)]));
+  for (let k = 1; k <= 10; k++) assert.equal(roleOfClip[`AmbientPeople${k}`], 'voice', `AmbientPeople${k}: the crowd and the tavern`);
+  for (const name of ['AmbientDistantHowl', 'AmbientMonsterRoar', 'ArenaFireDaemon', 'SnoringByFire', 'HighPitchScream'])
+    assert.equal(roleOfClip[name], 'voice', name);
+  for (const kind of ['FireDaedra', 'FireAtronach'])
+    for (const act of ['Move', 'Bark', 'Attack']) assert.equal(roleOfClip[`Enemy${kind}${act}`], 'voice', `Enemy${kind}${act}`);
+  assert.equal(roleOfClip.ActivateRatchet, 'tick', 'a ratchet, not a rat');
+  assert.equal(roleOfClip.ParchmentScratching, 'tick', 'a quill, not a rat');
+  assert.equal(roleOfClip.AmbientGoldPieces, 'tick', 'coins, not wind');
+  assert.equal(roleOfClip.ArrowHit, 'blow', 'an arrow landing is a blow');
+  assert.equal(roleOfClip.ArrowShoot, 'swing');
+  assert.equal(roleOfClip.HorseClop, 'step', 'hooves');
+  for (const name of ['AmbientWindMoan', 'AmbientWindMoanDeep', 'StormThunderRoll', 'Burning', 'SpookyLow'])
+    assert.equal(roleOfClip[name], 'air', name);
+  assert.equal(roleOf('Owlbear'), 'any', 'a word inside another word is no match');
+  assert.equal(roleOf('Bells'), 'tick', 'a plural matches its word');
   const roles = new Map();
   for (const name of named) roles.set(roleOf(name), (roles.get(roleOf(name)) ?? 0) + 1);
   for (const role of ['step', 'door', 'water', 'chirp', 'swing', 'blow', 'spell', 'air', 'tick', 'voice'])
