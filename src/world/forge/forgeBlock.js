@@ -1,9 +1,9 @@
 // THE FORGE'S BLOCK: a block's layout (forgeGrid.js) and meshes (forgeMesh.js) made into the RDB block every reader
 // already knows (world/rdbLayout.js): its storeys' models, Daggerfall's markers (archive 199) on its floors, a torch and
-// its light along its walls, and in the way-in block an exit door of its own. Markers stand at a foe marker's height
-// over the floor and never on a cell that meets a corridor, so a doorway stays clear. The people the source block
-// stood (forgePeople.js) stand in its greatest room, which no foe shares. Pure: the same spec, the same block, the
-// same model ids, on every client.
+// its light along its walls, its type's scenery and traps (forgeScenery.js), and in the way-in block an exit door of
+// its own. Markers stand at a foe marker's height over the floor and never on a cell that meets a corridor, so a
+// doorway stays clear. The people the source block stood (forgePeople.js) stand in its greatest room, which no foe
+// shares. Pure: the same spec, the same block, the same model ids, on every client.
 import { RDB_RESOURCE_TYPES, BLOCK_TYPES, ROTATION_DIVISOR } from '../../formats/blocksFile.js';
 import { trs } from '../mat4.js';
 import { GLOBAL_SCALE, DOOR_TYPE } from '../meshReader.js';

@@ -28,7 +28,7 @@ This section is the state of the work; the rest of the document is the design it
 
 The host moves: the block build to `src/scenes/dungeonBlocksHost.js`, the look round, the way out and the echoes to
 `src/scenes/dungeonLegibilityHost.js`, and the navmesh bake to `src/scenes/dungeonNav.js`. `buildDungeonContext` falls
-from 8,469 logical lines to 8,216. Every new player string goes through the text core, drafted in the 13 whole
+from 8,469 logical lines to 8,213. Every new player string goes through the text core, drafted in the 13 whole
 languages.
 
 ## 0.2 What changed from the design
@@ -45,7 +45,7 @@ languages.
   switch alone, never the screen's skin. Landmarks, moods and dressing are looks, each player's own.
 - **Words a translation can carry.** A landmark is "the {place} of {word}": nouns, so no language needs agreement.
 
-## 0.3 The Kit is deferred; the Forge takes its place (section 17)
+## 0.3 The Kit is deferred; the Forge takes its place (section 20)
 
 Section 14's Kit is not built. Measured on the game's own blocks (`tools/kitProbe.mjs`):
 
@@ -59,7 +59,7 @@ Section 14's Kit is not built. Measured on the game's own blocks (`tools/kitProb
 Four generators were built and measured on that data: cell-by-cell collapse over learned adjacency, region refill,
 whole-rectangle transplant from other blocks, and a frame-keeping fill from joined chunks. None served valid blocks at
 a rate worth shipping; the last found none among the 93 normal blocks. A generator that never yields a valid block is
-not a feature. The Forge (section 17) builds blocks on a unit of its own instead, and the plan's `kit` field carries
+not a feature. The Forge (section 20) builds blocks on a unit of its own instead, and the plan's `kit` field carries
 its version.
 
 ## 0.4 The decisions as taken
@@ -67,7 +67,7 @@ its version.
 D1 as written. D2 is moot while the Kit is deferred. D3, D4, D5, D6 and D10 yes, each on by default and each its own
 Features row. D7 needs no answer: nothing names model ids. D8 is 0, the Kit deferred. D9 yes: the census commits
 aggregate digests only. D11: DFU's offline rebuild is kept; the respawn hold applies where respawn applies. D12 yes,
-and wider than recommended: every dungeon is forged, the main story's too, with no Features row (section 17.4).
+and wider than recommended: every dungeon is forged, the main story's too, with no Features row (section 20.4).
 
 ---
 
@@ -1114,15 +1114,16 @@ Phase 0 makes them `tools/dungeonCensus.mjs`. They run in seconds with `ARENA2_P
 | Automap | `Automap.cs:72-73, 168-173, 1125-1199, 1901-1945, 2557-2564` |
 | Settings | `defaults.ini.txt`; `SettingsManager.cs:567` |
 
-# 17. The Forge: Daggerfall Online's own blocks
+# 20. The Forge: Daggerfall Online's own blocks
 
 The Kit failed because Daggerfall's blocks do not compose below the block. The Forge does not cut them. It builds
 blocks of its own: its own layouts, on its own grid, out of its own geometry, drawn with each dungeon's own textures.
 Every system downstream reads a Forge block exactly as it reads one of Daggerfall's, because a Forge block is served
-through the same doors: a block family (`registerPortBlockFamily`) for the block, and a model family
-(`registerCustomModelFamily`) for its meshes.
+through the same doors: a block family (`registerPortBlockFamily`) for the block, and the model registry
+(`registerCustomModel`) for its meshes - each id of its dungeon's window as its block is made, and the door, portcullis,
+riddle stone and trap plate once, shared.
 
-## 17.1 What it keeps, and what it departs from
+## 20.1 What it keeps, and what it departs from
 
 - **Kept:** the 51.2 m block square (`RDB_SIDE`), so the layout, the director, fires, the navmesh and quests all work
   unchanged. Daggerfall's marker vocabulary (archive 199: 10 start, 8 enter, 15 random foe, 16 fixed foe, 19 treasure,
@@ -1137,30 +1138,41 @@ through the same doors: a block family (`registerPortBlockFamily`) for the block
   a block closes its own outer edges. DFU builds every dungeon from `BLOCKS.BSA` (`RDBLayout.cs`); the Forge is
   Daggerfall Online's own.
 
-## 17.2 The pipeline
+## 20.2 The pipeline
 
-1. **Spec.** From the dungeon's plan: its id and type, its block grid (the source's own squares, or its size's), the
-   start block, and the generator version. Each block's seed is `dungeonLaneSeed(plan, 'forge', i)`.
-2. **Edges.** Each shared edge between two blocks gets an opening contract on the shared lane: 1 to 3 doorways, each
-   a cell along the edge and a storey. Both blocks honour it. An outer edge is closed.
-3. **Rooms.** Per storey, rooms are placed on the 16 x 16 grid (BSP split with jitter, then shrink), by the type's
-   room count, size and height ranges: halls, chambers, cells, galleries, caverns.
-4. **Ways.** Rooms and edge openings are joined by a spanning tree plus a share of extra loops, by A* over the cell
-   grid. Corridors are 1 or 2 cells wide. Storeys are joined by stair runs (one storey over 3 to 4 cells), by ramps
-   in caves, and by shafts with a ledge.
-5. **Features.** By type: pillars and arches in halls, niches in crypts, timber frames in mines, uneven rock in
-   caves, flooded lower storeys in water blocks, a balcony over a hall, a pit with a bridge.
-6. **Mesh.** Floors, ceilings and walls from the cell grid, with doorway frames, trims, stair treads and railings.
-   UVs run in world metres (3.2 m to a tile, Daggerfall's floor density), so faces meet without seams. A block's
-   static geometry is merged into a few models (one per storey, sub-meshes by texture); doors and movers stand alone.
-7. **Population.** Markers on reachable floor at the type's densities, never within 2 m of a doorway: foes, treasure,
-   at least two quest spawn and two quest item markers per block. Lights at room centres and along corridors, each
-   with a light flat. Scenery flats by the type's palette.
+What is built, in order (`src/world/forge/`):
+
+1. **Spec** (`forgeDungeon.js` `forgeDungeonSpec`). From the location as sized: its key (the Forge's version, the map
+   id, the location id and the interior squares), its type, and for each interior square its source block's kind,
+   cast and riddles. Each seed is the FNV-1a hash of a string that names it: a block's is `forge:block:<key>:<i>`,
+   and its storeys (1 to 3, the way-in block 1 or 2) are drawn on `forge:storeys:<key>:<i>`.
+2. **Edges.** Each shared edge between two blocks gets an opening contract on `forge:edge:<key>:<i>:<j>`: 1 or 2
+   doorways, each a cell along the edge (2 to 13) and a storey both blocks have. Both blocks honour it. An outer edge
+   is closed.
+3. **Rooms** (`forgeGrid.js`). Per storey, rooms are carved by a seeded split of the 16 x 16 square, by the type's
+   room count, size, height and shape: rectangles, an L two times in five in halls and temples, a rough ellipse with
+   an uneven roof in caves and mines.
+4. **Ways.** Rooms, stair landings and edge openings are joined by a spanning tree plus a share of loops, by A* over
+   the cell grid, through rock and rooms. Corridors are one cell wide. A stair run joins two storeys, one storey down
+   over three cells.
+5. **Features** (`forgeMesh.js`, `forgeBlock.js`, `forgeRiddle.js`). Pillars at the inner corners of a room four cells
+   or more each way; two jambs and a lintel at every doorway; doors in the type's share of doorways, a fifth on a low
+   lock; the riddle vault where the source asked a riddle.
+6. **Mesh.** Floors, ceilings and walls from the cell grid, with trim bands, stair treads, risers and wells. UVs run
+   in world metres (3.2 m to a tile), so faces meet without seams. A block's static geometry is one model a storey,
+   sub-meshes by texture; doors, portcullises and plates stand alone.
+7. **Population.** Markers on a room's quiet cells (no side meeting a corridor or a stair): the way in's start, enter
+   and exit door, two quest spawn and two quest item markers first, the cast's people in the court, fixed foes through
+   the other rooms, random foes and treasure. A torch and its light on each room's wall and every fourth corridor
+   cell. The type's scenery flats against the walls, and its traps in passages (`forgeScenery.js`).
 8. **Block.** The block becomes an RDB block object (`rdbLayout.js` reads it as it reads Daggerfall's) under a name
    of the family's (`NF` and fourteen base-36 digits, a 64-bit hash, `.RDB`). Its index and its dungeon's model
    window are the session's own, handed out in turn past every other range, so no two dungeons share a mesh id.
 
-## 17.3 Validation
+Not built yet: corridors two cells wide, ramps in caves, shafts with a ledge, niches in crypts, timber frames in mines,
+flooded lower storeys, a balcony over a hall, a pit with a bridge.
+
+## 20.3 Validation
 
 A layout is used only when it passes; a failed seed takes the next sub-seed, at most 16 times, and after that the
 block falls back to its simplest form (one small room a storey, the edge contract's corridors).
@@ -1174,7 +1186,7 @@ block falls back to its simplest form (one small room a storey, the edge contrac
 | Fair | By construction: no foe marker in the way-in room. |
 | Budget | In the tests: a Forge block's triangles under the largest Daggerfall N block's. |
 
-## 17.4 Where it stands
+## 20.4 Where it stands
 
 - **Every dungeon** is forged, Daggerfall's own and the game's alike, the main story's and the Abyss's Hollows too
   (decision D12). The world asks one door, `dungeonLocationFor`, so the layout, the quests and the room read one list.
@@ -1189,7 +1201,7 @@ block falls back to its simplest form (one small room a storey, the edge contrac
   portcullises that the riddle lifts (`forgeRiddle.js`); the vault holds treasure and no quest place. A room a way runs
   through is never sealed, so the block stays one walk with its vault shut.
 
-## 17.5 Identity, saves and online
+## 20.5 Identity, saves and online
 
 - The plan's `kit` field carries the Forge version; the print covers the block names, so a save made on another
   layout moves the player to the entrance, as a size change does. A forged save's stamp is its classic stamp plus
@@ -1200,15 +1212,15 @@ block falls back to its simplest form (one small room a storey, the edge contrac
 - Everything is computed on the player's machine from code: the repository holds the generator and its hand-written
   style tables, nothing derived from ARENA2.
 
-## 17.6 As built
+## 20.6 As built
 
 Phases 1 to 5 stand, and phase 6 has begun: the grid law with rectangles, Ls and cave ellipses; stairs, pillars,
-doorway frames and doors; the block with its markers, torches, people and exit door; the dungeon laid on its source's
-squares, served through a block family and the model registry. The world lays every dungeon so, and the bench does
-too (`?classic` keeps Daggerfall's blocks). The riddle vault is the first set piece; water, levers and more set pieces
-are phase 6's next.
+doorway frames and doors; the block with its markers, torches, people, scenery, traps and exit door; the dungeon laid
+on its source's squares, served through a block family and the model registry. The world lays every dungeon so, and
+the bench does too (`?classic` keeps Daggerfall's blocks). The riddle vault is the first set piece; water, levers and
+more set pieces are phase 6's next.
 
-## 17.7 Phases
+## 20.7 Phases
 
 1. The grid law, the edge contracts, rooms, ways and storeys (pure, tested).
 2. The mesh: walls, floors, ceilings, doorways, stairs, pillars, trims; the model family.

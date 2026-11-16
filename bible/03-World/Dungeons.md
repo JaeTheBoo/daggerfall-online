@@ -1,8 +1,9 @@
 # Dungeons
 
-Daggerfall's dungeons keep their layouts: every block stands where Daggerfall lays it. Beside the layout, the dungeon
-engine runs Daggerfall Online's own systems, each a part that makes a dungeon read and play better without moving a block.
-The design and its decisions are in `DUNGEONS_2.0.md` at the repository's root.
+Every dungeon is laid in blocks of Daggerfall Online's own, on the squares its source dungeon's blocks stood on (the
+Forge, below); `forge: false` still lays Daggerfall's own. Beside the layout, the dungeon engine runs Daggerfall Online's
+own systems, each a part that makes a dungeon read and play better without moving a block. The design and its decisions
+are in `DUNGEONS_2.0.md` at the repository's root.
 
 ## The plan and its print
 
