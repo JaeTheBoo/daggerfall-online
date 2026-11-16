@@ -448,7 +448,7 @@ function paintRoomWindow(surf, mats, kind, width, seed, pane) {
     frame: mats.wood,
     frameTone: 0.5,
     glass: mats.glassBlue,
-    glassTone: pane ? 0.12 : 0.4,
+    glassTone: pane ? 0.12 : 0.2,
     lead: mats.iron,
     leadTone: 0.65,
     frameW: 3,
