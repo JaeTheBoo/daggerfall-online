@@ -2414,9 +2414,16 @@ answers.
 
 The game server rolls on the character's own record (`game-server/src/bossBlows.js`). The room asks the character's
 home for the record (`rec`, no seat named) and hands its save with the character's first blow. The game server folds
-it as it folds a seat's sheet and keeps the fold by its revision. The room asks the home again every 30 seconds by
-the revision, so a save changed mid-fight is folded. A fold the server let go is answered `need`, and the room hands
-the record with the next blow.
+it as it folds a seat's sheet and keeps the fold by its revision. A fold the server let go is answered `need`, and
+the room hands the record with the next blow.
+
+**The home tells the court its revision.** A room's read names the room and layer where the character's socket plays
+(`rm`). The home keeps the newest `BOSS_ROOMS_MOST` such rooms. Each time the record the game server reads moves (a
+page's save, a fold, a gain), the home tells each kept room the new revision, unawaited (`server/src/bossRev.js`,
+`BOSS_REV_PATH`). The room keeps the newest revision told per character, and its door reads the record again before
+its next ask only when that revision is not the one it last read against. So a piece sold stops landing with the next
+blow, and a save that moved nothing tells nothing. A tell that was lost is caught by a safety net: a record read
+more than `BOSS_REC_FRESH_MS` (30 seconds) ago is read again by its revision.
 
 A swing is rolled with the record's right-hand weapon against the body's stand-in, the one the page rolls on
 (`src/world/gate/gateBoss.js`), with the Warden's traits. A blow on his back is a backstab chance, as the relay's
@@ -2437,10 +2444,11 @@ record's pack holds it. A piece the pack does not hold rolls nothing and is mark
 
 A blow the fold may be too old for is answered as nothing and named in the answer's `st`: a piece the pack does not
 hold, a spell the book does not hold, an item's cast from a piece it lacks, a shaft with no bow or past its rounds, a
-cast the pool cannot pay. Nothing is spent for it: no bank, round, wear or magicka. The room's door asks the
-character's home once more by its revision (`bossDoor.js`). On a newer save it asks the blow once more, with that save,
-so a piece drawn or a spell learnt since the save lands as itself. With no newer save the blow lands nothing. One read
-a character is in flight at a time.
+cast the pool cannot pay. Nothing is spent for it: no bank, round, wear or magicka. Where the home told a revision
+since the door's last read, or the safety net's time passed, the door asks the home once more by its revision
+(`bossDoor.js`). On a newer save it asks the blow once more, with that save, so a piece drawn or a spell learnt since
+the save lands as itself. Otherwise the blow lands nothing and reads nothing. One read a character is in flight at a
+time.
 
 A shaft names the technique its bow loosed it by and its press (`tc`, `tu`), as the shaft that met the body carries
 them (`src/combat/arrowFlight.js` struckShaft). Only a Volley or a Piercing Shot looses shafts, and the server reads

@@ -25,7 +25,7 @@ export function serpentDoorOf(room, id) {
   let door = doors.get(name);
   if (!door) {
     if (doors.size >= SERPENT_DOORS_MOST) doors.delete(doors.keys().next().value);
-    doors.set(name, (door = createBossDoor({ env: room.env, f: name })));
+    doors.set(name, (door = createBossDoor({ env: room.env, room, f: name })));
   }
   return door;
 }

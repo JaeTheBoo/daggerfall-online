@@ -14,7 +14,7 @@ import { blowTermsOf, bodiesTold, logged } from './gateBlows.js';
 /** The fight's door, made afresh for each fight the realm numbers. @param {any} room @param {any} f */
 export function sdDoorOf(room, f) {
   const name = `sd:${f.s}.${f.fi}`;
-  if (room._bossDoor?.f !== name) room._bossDoor = createBossDoor({ env: room.env, f: name });
+  if (room._bossDoor?.f !== name) room._bossDoor = createBossDoor({ env: room.env, room, f: name });
   return room._bossDoor;
 }
 

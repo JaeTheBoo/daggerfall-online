@@ -17,7 +17,7 @@ const KT_FORK_IDS = 16;
 /** The ship's door, made once a voyage. @param {any} room @param {any} V */
 export function ktDoorOf(room, V) {
   const name = `kt:${V.key}`;
-  if (room._ktDoor?.f !== name) room._ktDoor = createBossDoor({ env: room.env, f: name });
+  if (room._ktDoor?.f !== name) room._ktDoor = createBossDoor({ env: room.env, room, f: name });
   return room._ktDoor;
 }
 

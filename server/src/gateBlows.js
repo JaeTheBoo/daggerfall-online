@@ -17,7 +17,7 @@ const SHARE_EPS = 1e-6;
 const rand01 = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
 
 /** The room's door, made once. @param {any} room @param {any} f */
-export const gateDoorOf = (room, f) => (room._bossDoor ??= createBossDoor({ env: room.env, f: `gate:${f.day}.${f.cn ?? 0}` }));
+export const gateDoorOf = (room, f) => (room._bossDoor ??= createBossDoor({ env: room.env, room, f: `gate:${f.day}.${f.cn ?? 0}` }));
 
 /** What a fighter's welcome says of the mode: `bb` 1 when the game server rolls (or is asked beside), so the page tells
  *  every blow that reached a body, missed or not, and names its spells. @param {any} room */

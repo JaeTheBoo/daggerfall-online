@@ -1315,6 +1315,12 @@ that wore the piece as the server did saves the same wear; a save that kept it w
 A piece the page told more worn keeps the page's wear, and a piece mended past the server's count since it read
 the record keeps the mend. The event names an absolute wear, so the same word told twice moves nothing.
 
+**The record's revision, told to a big boss's court.** A big boss room that reads the record names where the
+character plays (`rm`), and the home keeps the newest few such rooms in memory. Each time it stores a change that
+moves the record the game server reads, it tells each kept room the new revision and never waits on the answer
+(`server/src/bossRev.js`). A room is told a revision once. A home that restarts keeps no rooms until the next read
+names one (Server-Combat.md, The home tells the court its revision).
+
 **A rise of wear.** Wear falls freely. A rise the home was not told the cause of is the page's word: a told
 rise is refused and answered with the wear the home holds, which the watch sets on the piece; a save's rise is
 put back (`packSettled`, `wear`). Under `log` both are taken and counted as `log-item-wear`, logged once a

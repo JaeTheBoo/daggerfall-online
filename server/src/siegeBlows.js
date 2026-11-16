@@ -14,7 +14,7 @@ import { refereeBlow, refereeCast, siegeBlowReaches, siegeCastReaches, SIEGE_NPC
 /** The room's door, one a siege's room (`key`, its name). @param {any} room @param {string} key */
 export function siegeDoorOf(room, key) {
   const name = `sg:${key}`;
-  if (room._sgDoor?.f !== name) room._sgDoor = createBossDoor({ env: room.env, f: name });
+  if (room._sgDoor?.f !== name) room._sgDoor = createBossDoor({ env: room.env, room, f: name });
   return room._sgDoor;
 }
 
