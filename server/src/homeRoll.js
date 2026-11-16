@@ -71,7 +71,9 @@ export function rollTell(home, h, text) {
   const save = groupHeld('guilds') && h?.id && h.lease ? saveOf(text) : null;
   if (!save) return;
   void vaultAsk(home.env, VAULT_ROLL_PATH, { id: h.id, lease: h.lease, epoch: h.epoch, ...rollToldOf(save) }).then((r) => {
-    if (r?.error && r.error !== 'not-found') console.warn(`[home] ${h.id}: the Roll did not follow the commit: ${r.error}`);
+    // a last commit's word can reach the vault after the character's release: the next checkout's first commit tells it
+    const late = r?.error === 'stale' && home.held !== h;
+    if (r?.error && r.error !== 'not-found' && !late) console.warn(`[home] ${h.id}: the Roll did not follow the commit: ${r.error}`);
     if (!Array.isArray(r?.given) || !r.given.length) return;
     return home._serial(async () => {
       if (home.held !== h) return;

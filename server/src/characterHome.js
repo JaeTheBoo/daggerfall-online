@@ -1292,6 +1292,8 @@ export class Character {
       const costs = new Map();
       /** @type {Set<string>} */
       const short = new Set();
+      /** @type {Set<string>} the single pieces a shelf gave up: new pieces, whose ids the home mints */
+      const shelved = new Set();
       for (const w of wants) {
         if (w.got === null) continue;
         if (!w.got && w.cost > 0) short.add(w.i);
@@ -1304,6 +1306,7 @@ export class Character {
         const k = w.ask.s;
         if (k) book = pieceBookOf({ ...(book ?? {}), sk: { ...(book?.sk ?? {}), [k]: (book?.sk?.[k] ?? 0) + (w.ask.n ?? 0) } });
         else stocked.add(w.i);
+        if (!k) shelved.add(w.i);
       }
       /** @type {Map<string, number>} the stacks a place's stock gave up, by arrival: rounds of them go in the save at once */
       const fromStock = new Map(wants.filter((w) => w.got === true && typeof w.ask.s === 'string').map((w) => [w.i, w.ask.n ?? 0]));
@@ -1346,7 +1349,7 @@ export class Character {
           continue;
         }
         const late = this._late(a);
-        const v = arrivalVerdict(book, a, { held, granted, stocked, lawful: lawfulItem, mint: mintItemId, log, late });
+        const v = arrivalVerdict(book, a, { held, granted, stocked, fresh: shelved, lawful: lawfulItem, mint: mintItemId, log, late });
         book = v.book;
         // rounds go in as the list gave them up: none it holds no record of
         if (!v.no && fromStock.has(a.i) && served.get(a.i)?.length) rounds.push({ it: served.get(a.i)?.[0]?.it, n: /** @type {number} */ (fromStock.get(a.i)) });

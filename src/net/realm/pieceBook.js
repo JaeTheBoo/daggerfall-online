@@ -237,10 +237,10 @@ export const packFrameOk = (m) => {
  * answers `uid`, accepted under that id, or `has`. A stacking kind says how many the page holds (`n`) and answers
  * `most`, how many the home allows. `no` is a refusal's reason; `why` an unchecked kind let in under `log`.
  * @param {PieceBook | null} book @param {{ i: string, k: string, it: any, n?: number }} a
- * @param {{ held: ReturnType<typeof piecesOf>, granted?: ReadonlySet<string>, stocked?: ReadonlySet<string>, lawful: (it: any) => boolean, mint: () => string, log?: boolean, late?: boolean }} at `late`: a grant's word may yet come, so an arrival nothing proves answers `wait`
+ * @param {{ held: ReturnType<typeof piecesOf>, granted?: ReadonlySet<string>, stocked?: ReadonlySet<string>, fresh?: ReadonlySet<string>, lawful: (it: any) => boolean, mint: () => string, log?: boolean, late?: boolean }} at `late`: a grant's word may yet come, so an arrival nothing proves answers `wait`; `fresh`: the arrivals a shelf proved, new pieces whose ids the home mints
  * @returns {{ book: PieceBook | null, uid?: string, most?: number, has?: true, no?: string, why?: string }}
  */
-export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = new Set(), lawful, mint, log = false, late = false }) {
+export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = new Set(), fresh = new Set(), lawful, mint, log = false, late = false }) {
   const b = pieceBookOf(book) ?? {};
   const done = () => pieceBookOf(b);
   const kind = Object.hasOwn(PIECE_KINDS, a.k) ? PIECE_KINDS[a.k] : null;
@@ -304,7 +304,8 @@ export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = n
   // a piece the character gave away and now has back is its own again
   if (proved && given) b.gv = (b.gv ?? []).filter((u) => u !== uid);
   if (proved && uid) b.aw = (b.aw ?? []).filter(([u]) => u !== uid);
-  const id = uid ?? mint();
+  // a shelf's piece is new: an id the page names for it may be another character's piece's, so the home mints it
+  const id = (fresh.has(a.i) ? null : uid) ?? mint();
   b.ar = [...(b.ar ?? []), /** @type {[string, string]} */ ([id, print])].slice(-ACCEPTED_MAX);
   if (!proved) unproved(b, id);
   return { book: done(), uid: id, ...(proved ? {} : { why: kind ? a.k : 'kind' }) };

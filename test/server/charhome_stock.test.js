@@ -66,6 +66,12 @@ test('home stock: two characters are shown one list, and each buys a piece of it
   assert.notEqual(A.ws.last('packed').rs[0].uid, got.uid);
   await A.send({ t: 'pack', q: 5, as: [{ i: U(5), k: 'find', it: piece }] });
   assert.deepEqual(A.ws.last('packed').rs, [{ i: U(5), no: 'source' }]);
+  // a page that names her piece's id on a shelf's piece of its own is given an id of the home's making
+  const other = (await rolled(A, [SHELF], 6)).ls[0].find((/** @type {any} */ it) => !stacks(it));
+  await A.send({ t: 'pack', q: 7, as: [{ i: U(6), k: 'find', it: { ...other, uid: got.uid } }] });
+  const named = A.ws.last('packed').rs[0];
+  assert.match(named.uid, /^[0-9a-f]{16}$/);
+  assert.notEqual(named.uid, got.uid, 'never the id the piece of another character holds');
   // nor is a piece no list holds anybody's
   await B.send({ t: 'pack', q: 5, as: [{ i: U(3), k: 'find', it: { ...piece, material: 9, enchantments: [{ type: 1 }] } }] });
   assert.equal(B.ws.last('packed').rs[0].no !== undefined, true);
