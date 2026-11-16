@@ -24,7 +24,7 @@ This section is the state of the work; the rest of the document is the design it
 | 12.2 Quests | A quest marker in a block a dungeon lays twice is found by its block's address, not the first match (126 dungeons) | `src/systems/quest/sceneMount.js` |
 | 13.1-13.8 The feel | The dungeon engine and seven parts: traps, landmarks, moods, dressing, the heart, the director, last fire, each a Features row | `src/scenes/dungeon/`, `src/systems/dungeon/` |
 | 13.6 AI that follows | The navmesh is baked again when a door's lock changes (see 0.2) | `src/scenes/dungeonNav.js` |
-| 17.1 Parity census | 10,518 dungeons compiled, every stage digested, no quest marker that disagrees; a ratchet | `tools/dungeonParity.mjs`, `tools/dungeonParity.json` |
+| 17.1 Parity census | 10,518 dungeons compiled in Daggerfall's blocks and 10,518 forged as the world lays them, every stage digested, no quest marker that disagrees; a ratchet | `tools/dungeonParity.mjs`, `tools/dungeonParity.json` |
 
 The host moves: the block build to `src/scenes/dungeonBlocksHost.js`, the look round, the way out and the echoes to
 `src/scenes/dungeonLegibilityHost.js`, and the navmesh bake to `src/scenes/dungeonNav.js`. `buildDungeonContext` falls
@@ -981,6 +981,10 @@ Each phase ships on its own and leaves the game working. Each lowers the host ce
 - The zone halls of 7 relay days.
 - Every curated variant.
 - The made levels.
+
+As built, the census lays the Bay's 4,232 dungeons at full size and at each smaller size that lays anew, 400 spawned
+dungeons and 160 lairs past the Bay: 10,518 in Daggerfall's blocks, and each again forged as the world lays it
+(`forged-<corpus>`), 10,518 more. The halls, the curated variants and the made levels are not in it yet.
 
 **The fingerprints:**
 

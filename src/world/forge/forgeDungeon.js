@@ -38,6 +38,8 @@ export const FORGE_GATE_MODEL = FORGE_MODEL_BASE - 2;
 export const FORGE_STONE_MODEL = FORGE_MODEL_BASE - 3;
 export const FORGE_PLATE_MODEL = FORGE_MODEL_BASE - 4;
 const SHARED_MODELS = new Set([FORGE_DOOR_MODEL, FORGE_GATE_MODEL, FORGE_STONE_MODEL, FORGE_PLATE_MODEL]);
+/** Is a model id the Forge's: a shared one, or one of a dungeon's window? */
+export const isForgeModel = (id) => SHARED_MODELS.has(id) || id >= FORGE_MODEL_BASE;
 /** The dungeons whose made blocks and meshes are kept: the last two made, and always the one stood in (forgePin.js). An
  *  older one's meshes are unregistered and its made blocks forgotten, made again if it is laid again. */
 export const FORGE_KEEP_DUNGEONS = 2;

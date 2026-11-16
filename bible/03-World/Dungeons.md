@@ -19,9 +19,10 @@ that says why (`dungeonEngine.movedText`), as a change of the size setting alrea
 Every new draw uses its own lane (`src/world/dungeon/plan/seedLanes.js` `dungeonLaneSeed`, `laneRandom`), seeded by the
 dungeon's ids and the lane's name. A lane never touches DFRandom, so nothing new moves a classic roll.
 
-`tools/dungeonParity.mjs` compiles every dungeon of the game's own locations and proves the parsers agree: the plan,
-the layout, the print, the markers, the quest markers both ways, the foes at three levels, the lights, the water, the
-fires, the flora and the encounters. Its census (`tools/dungeonParity.json`) is a ratchet: 10,518 dungeons, no quest
+`tools/dungeonParity.mjs` compiles every dungeon of the game's own locations twice, forged as the world lays it and in
+Daggerfall's blocks as `forge: false` does, and proves the parsers agree: the plan, the layout, the print, the markers,
+the quest markers both ways, the foes at three levels, the lights, the water, the fires, the flora and the encounters.
+Its census (`tools/dungeonParity.json`) is a ratchet: 21,036 dungeons, 10,518 of them forged, no quest
 marker that disagrees.
 
 ## The engine
