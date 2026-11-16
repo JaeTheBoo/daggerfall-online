@@ -22,7 +22,8 @@ piece's own.
 - A wall whose foot meets a floor takes a skirting off it, and one whose head meets a ceiling a cornice: each a strip's
   face and its lip, kept in the box.
 - Each door is framed by the props' door code (`src/world/props/propDoors.js`), with no cut and no second picture: the
-  door's face is in the plan already.
+  door's face is in the plan already. A frame stands only where the box has room behind the door: a flat door panel
+  (most of the kit's doors) keeps none, since a frame would stand out of its box.
 
 ## Classic reads
 
