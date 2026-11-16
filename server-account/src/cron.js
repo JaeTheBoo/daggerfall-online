@@ -104,6 +104,7 @@ import { censusDay, censusBackfill } from './staffCensus.js'; // STAFF-PANEL4-CE
 import { STAFF_MESSAGE_KEEP_S } from './staffMessage.js'; // STAFF-PANEL5-MESSAGE: a staff message's month
 import { STAFF_EVENT_KEEP_S } from './staffEvents.js'; // STAFF-EVENT: a staff event's month
 import { STAFF_FEED_KEEP_S } from './staffNet.js'; // STAFF-PANEL5-FEEDS: the relay's net feed's day
+import { sweepMetrics } from './staffMetrics.js'; // the staff's measure: its hours rolled up and its rows past their keep
 import { REACT_KEEP_S } from './staffReactions.js'; // STAFF-PANEL5-FEEDS: the bot check's 14 days
 
 /** The two schedules - wrangler.toml's [triggers] crons name exactly these (test/server/scale4b.test.js holds the two to
@@ -519,6 +520,8 @@ export const HOUR_JOBS = Object.freeze([
   // STAFF-PANEL5-FREEZE (staffFreeze.js): a freeze's thread whose freeze ran out closed, and the staff chat's lines past
   // STAFF_LINES_KEEP_S (90 days)
   ['staff-chat', (ctx) => rounds(() => sweepStaffChat(ctx.db, ctx.nowS, SWEEP_ROWS), SWEEP_ROWS, ctx.budget)],
+  // the staff's measure (staffMetrics.js): nothing while STAFF_METRICS is off
+  ['staff-metrics', (ctx, env) => sweepMetrics(ctx, env)],
 ]);
 
 /** The jobs a schedule runs - none for a schedule this service does not keep (said, so a trigger renamed in

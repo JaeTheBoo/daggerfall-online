@@ -30,6 +30,7 @@ import { VAULT_LOST_PATH } from '../../src/net/realm/vaultWire.js'; // and a flo
 import { VAULT_ENCHANT_PATH } from '../../src/net/realm/vaultWire.js'; // and the guild share an enchant is priced with
 import { VAULT_EG_PATH } from '../../src/net/realm/vaultWire.js'; // and an Elite Breach claim's rows its spoils roll by
 import { VAULT_ESTATE_PATH } from '../../src/net/realm/vaultWire.js'; // and an heir's estate
+import { GS_METRICS_PATH, VAULT_METRICS_PATH } from '../../src/net/gsMetricsLaw.js'; // the staff's measure: the doors its two tellers post at
 import { VAULT_FALL_PATH } from './fallSnap.js'; // and the door a home files a fall's snapshot at
 
 /** Bumped with every change to this Worker's law, and answered by
@@ -1128,6 +1129,17 @@ export function poiPathOf(path) {
   if (m) return { route: 'shelf', id: m[1] };
   return null;
 }
+
+/** The staff's measure (staffMetrics.js): the admins' reads, and with them the two doors the servers tell it at.
+ *  Kept apart from ROUTES because each is a path only while STAFF_METRICS is on: off, the service has none of them. */
+export const METRIC_READ_ROUTES = new Set([
+  '/v1/metrics/now',
+  '/v1/metrics/keys',
+  '/v1/metrics/series',
+  '/v1/metrics/events',
+  '/v1/metrics/rooms',
+]);
+export const METRIC_ROUTES = new Set([GS_METRICS_PATH, VAULT_METRICS_PATH, ...METRIC_READ_ROUTES]);
 
 /** The routes a caller reaches WITHOUT a credential. Everything else
  *  resolves a session first. Named rather than special-cased inside the

@@ -36,6 +36,8 @@ import { VAULT_EG_PATH } from '../../src/net/realm/vaultWire.js';
 import { vaultEg } from './egServed.js';
 import { VAULT_ESTATE_PATH } from '../../src/net/realm/vaultWire.js';
 import { vaultEstate } from './estateServed.js';
+import { VAULT_METRICS_PATH } from '../../src/net/gsMetricsLaw.js';
+import { takeHomeMetrics } from './staffMetrics.js';
 import {
   joinRealm,
   realmSaveTextOf,
@@ -76,6 +78,7 @@ export const VAULT_STATUS = Object.freeze({
   dead: 409,
   stale: 409,
   others: 409,
+  'metrics-shape': 400,
 });
 
 const enc = new TextEncoder();
@@ -116,6 +119,11 @@ export async function vaultDoor(ctx, env, path, request, read) {
   }
   bytes = null; // the parsed body holds the saves now: the raw bytes go before any plan holds its own copies
   if (!body || typeof body !== 'object' || Array.isArray(body)) return refuse('body');
+  // the homes' part of the staff's measure (staffMetrics.js) keeps nothing in storage, so it is answered above that check
+  if (path === VAULT_METRICS_PATH) {
+    const k = await takeHomeMetrics(ctx, body);
+    return 'error' in k ? refuse(/** @type {any} */ (k.error)) : { status: 200, body: k };
+  }
   if (!ctx.bucket) return refuse('no-storage');
   // a floor's leftovers a home proved: the post's own answer, refusals and all (lostSpoils.js)
   if (path === VAULT_LOST_PATH) return { status: 200, body: await vaultLost(ctx, body) };

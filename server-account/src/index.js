@@ -241,7 +241,7 @@ import {
 } from './accounts.js';
 import { mintToken, mintRenownOrder, mintGuildOrder, mintGuildOutOrder, mintHomeOrder, mintYardOrder, MAX_TTL_S, TOKEN_V, ID_RE, SEAT_TITLES, CHAPTER_TITLES, TOKEN_MAX_CHARS, TOKEN_BODY_MAX, tokenBodyOf, glyphsInOrder } from '../../src/net/identityToken.js';
 import { mightSigned } from '../../src/net/mightLaw.js';   // EG-MIGHT: the kit's might, its sky in it
-import { ACCOUNT_VERSION, MAX_BODY_BYTES, ROUTES, OPEN_ROUTES, PATREON_OPEN_ROUTES, SAFE_OPEN_ROUTES, STAFF_ROUTES, savePathOf, realmPathOf, poiPathOf, SAVE_MAX_BYTES, SHOT_MAX_BYTES, maintaining, routeDb, d1BookmarkOf, D1_BOOKMARK_RE, d1Overloaded, noteOverload, shedding, REPLICA_ROUTES, replicaDb, REPLICA_ANY, SHED_NO_REPLICA } from './service.js';   // SCALE4d: the routes a read replica may serve, and the session they are served on
+import { ACCOUNT_VERSION, MAX_BODY_BYTES, ROUTES, METRIC_ROUTES, METRIC_READ_ROUTES, OPEN_ROUTES, PATREON_OPEN_ROUTES, SAFE_OPEN_ROUTES, STAFF_ROUTES, savePathOf, realmPathOf, poiPathOf, SAVE_MAX_BYTES, SHOT_MAX_BYTES, maintaining, routeDb, d1BookmarkOf, D1_BOOKMARK_RE, d1Overloaded, noteOverload, shedding, REPLICA_ROUTES, replicaDb, REPLICA_ANY, SHED_NO_REPLICA } from './service.js';   // SCALE4d: the routes a read replica may serve, and the session they are served on
 import { poiRolesOf, putPoiAsset, getPoiAsset, savePoiDraft, submitPoi, withdrawPoi, requestRetire, reviewPoi, rollbackPoi, listPoi, poiHistory, poiQueue, poiLiveFeed, poiHeldVersion, poiFeedTag, listShelf, shelfEntry, shelve, unshelve, POI_ASSET_MAX, POI_DRAFT_BODY_MAX, POI_LIVE_ASSET_MAX_AGE_S } from './poi.js';   // POI-1: the POI store - builders draft, an approver decides, the feed is what is live; POI-4b: the library's shelf
 import { listSaves, putCard, putBlob, getBlob, deleteSave, saveCardOf } from './saves.js';
 import { signingKey, gatePublicKey } from './signing.js';
@@ -400,6 +400,9 @@ import { takeGsGrants, gsGrantsOn, GS_GRANT_STATUS } from './gsGrants.js';
 import { GS_GRANT_PATH, GS_GRANT_SIG_HEADER, GS_GRANT_MAX_BYTES } from '../../src/net/gsGrantLaw.js';
 import { gsChapterSheet, GS_CHAPTERS_STATUS } from './gsChapters.js';
 import { GS_CHAPTERS_PATH, GS_CHAPTERS_SIG_HEADER, GS_CHAPTERS_MAX_BYTES } from '../../src/net/gsChaptersLaw.js';
+import { metricsOn, takeGsMetrics, metricsRead } from './staffMetrics.js';   // the staff's measure: the servers' two doors in, the admins' reads out
+import { GS_METRICS_PATH, GS_METRICS_SIG_HEADER, VAULT_METRICS_PATH, METRICS_MAX_BYTES } from '../../src/net/gsMetricsLaw.js';
+import { isDeveloper } from './titles.js';
 import { vaultDoor, homeDoorOf } from './vault.js';   // the vault: the relay's character homes check characters out and commit them
 import { VAULT_PATHS, VAULT_BODY_MAX, VAULT_LOST_PATH } from '../../src/net/realm/vaultWire.js';
 import { VAULT_FALL_PATH } from './fallSnap.js';   // and file a fall's snapshot
@@ -916,7 +919,10 @@ const service = {
     const realmSlot = realmPathOf(path);   // REALM P1: a realm character's save, matched as a save slot is
     const poiPath = poiPathOf(path);   // POI-1: the POI store's paths, matched the same way
     const logoPath = guildLogoPathOf(path);   // GUILD-LOGO: a guild's logo, by its id
-    if (!ROUTES.has(path) && !slot && !realmSlot && !poiPath && !logoPath) return no('not-found', 404, origin);
+    // the staff's measure is a set of paths only while it is on: off, each is as unknown as any other
+    const metricPath = METRIC_ROUTES.has(path) && metricsOn(env);
+    if (!ROUTES.has(path) && !slot && !realmSlot && !poiPath && !logoPath && !metricPath) return no('not-found', 404, origin);
+    if (metricPath && METRIC_READ_ROUTES.has(path) && request.method !== 'GET') return no('method', 405, origin);
 
     if (!env.DB) return no('no-database', 503, origin);
     // ADMIT-LINE (admit.js): A SIGN-IN TAKES ITS PLACE IN THE LINE before it costs the database a statement - the open
@@ -1100,6 +1106,20 @@ const service = {
         if (!bytes) return no('too-large', 413, origin);
         const r = await gsChapterSheet(ctx, env, new Uint8Array(bytes), request.headers.get(GS_CHAPTERS_SIG_HEADER));
         return 'error' in r ? no(r.error, GS_CHAPTERS_STATUS[/** @type {keyof typeof GS_CHAPTERS_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
+      }
+
+      // The game server's part of the staff's measure (staffMetrics.js): proven as its grants are, answered as they are.
+      if (path === GS_METRICS_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const bytes = await readCapped(request, METRICS_MAX_BYTES);
+        if (!bytes) return no('too-large', 413, origin);
+        const taken = await takeGsMetrics(ctx, env, new Uint8Array(bytes), request.headers.get(GS_METRICS_SIG_HEADER));
+        return json(taken, 'error' in taken ? (GS_GRANT_STATUS[/** @type {keyof typeof GS_GRANT_STATUS} */ (taken.error)] ?? 400) : 202, origin);
+      }
+      // and the homes' part, through the vault's door and by its key, read to a batch's own bound
+      if (path === VAULT_METRICS_PATH) {
+        const r = await vaultDoor({ ...ctx, bucket: env.SAVES }, env, path, request, () => readCapped(request, METRICS_MAX_BYTES));
+        return json(r.body, r.status, origin);
       }
 
       // The vault (vault.js): a relay's character homes check characters out, commit them and give them back. Its key
@@ -1303,6 +1323,14 @@ const service = {
       // ACCT-RATE-MEM: counted in the isolate's memory - a D1 upsert here made every read a write (accounts.js).
       if (overAccountRate(who.player.id, nowS, ACCOUNT_MAX, ACCOUNT_WINDOW_S)) {
         return no('rate', 429, origin);
+      }
+
+      // The staff's measure, read (staffMetrics.js): an admin's alone, asked of the account's own session on every
+      // request. The Staff Panel's session would shut out an account Discord alone signs in.
+      if (METRIC_READ_ROUTES.has(path)) {
+        if (!isDeveloper(who.player, env)) return no('staff-admin', 403, origin);
+        const r = await metricsRead(ctx, path, url.searchParams);
+        return 'error' in r ? no(r.error, 400, origin) : json(r, 200, origin);
       }
 
       // INT16 (bible/06-Systems/Integrity-Arc.md section 7): A PROGRESSION CLAIM IS ITS SEAT'S - Renown, a raid's cleanse, a
