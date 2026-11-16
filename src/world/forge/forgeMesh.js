@@ -6,9 +6,7 @@
 // seam. The answer is world/meshReader.js dfMeshToModel's shape, in the block's own frame (metres, y up), one model a
 // storey. A face is front where (b - a) x (c - a) faces the viewer, as Daggerfall's own models are wound.
 import { FORGE, CELL, FORGE_SIDES, openingCell } from './forgeGrid.js';
-
-/** The texture roles, by record, in every swappable dungeon archive. */
-export const FORGE_ROLE = Object.freeze({ wall: 0, wallAlt: 1, floor: 2, ceiling: 3, trim: 4 });
+import { FORGE_ROLE } from './forgePictures.js';
 /** Metres a texture covers, and the trim bands' heights (m). */
 export const FORGE_TILE_M = 3.2;
 export const BASE_M = 0.4;

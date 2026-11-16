@@ -3,9 +3,9 @@
 // woven patterns, and the small pictures a thing carries - a sign's wares, a banner's beast, an organ's pipes. Each
 // lays material, tone and height on a Surface as the other painters do, in texel units; the light comes later.
 import { fbm, speckle, stream, hash01, smooth, wrap } from '../procNoise.js';
-import { box, ellipse, stroke } from '../procSurface.js';
-import { planks, plates } from '../procMaterials.js';
-import { beam, strap, ringHandle } from '../procFeatures.js';
+import { box, ellipse, stroke, polygon } from '../procSurface.js';
+import { planks, plates, rubble } from '../procMaterials.js';
+import { beam, strap, ringHandle, arch } from '../procFeatures.js';
 
 /** @typedef {import('../procSurface.js').Surface} Surface */
 
@@ -814,4 +814,67 @@ export function tracery(surf, mats, opts) {
     surf.tone[i] = (rib ? 0.65 : 0.4) + (fbm(seed, x, y, surf.w, surf.h, { cells: 4, octaves: 3 }) - 0.5) * 0.3 + (rib && up < 1 ? 0.1 : 0);
     surf.height[i] = rib ? 1.5 : 0;
   });
+}
+
+/**
+ * A dungeon's way out: a wall of rough round stones of `mats.stone` and a ring of it round an arched opening, the dark way through
+ * (`mats.dark`) with a floor of `mats.floor` running into it at its foot, slime of `mats.moss` hanging from its crown,
+ * and a skull of `mats.bone` on that floor at its left, its crown stained `mats.stain`.
+ */
+export function exitWay(surf, mats, opts) {
+  const seed = opts.seed ?? 741;
+  const rng = stream(seed);
+  const w = surf.w,
+    tall = surf.h;
+  const x0 = w * 0.27,
+    x1 = w * 0.75,
+    midX = (x0 + x1) / 2,
+    rad = (x1 - x0) / 2;
+  const spring = tall * 0.3,
+    floorAt = tall * 0.87;
+  rubble(surf, { mat: mats.stone, mortar: mats.stone, seed, base: 0.42, cx: 6, cy: 9, gap: 1.4, dome: 0.6, toneVar: 0.15, mortarTone: 0.1, relief: 0.8, bevel: 1.5 });
+  // the way through is dark but where its floor catches the light, nearer and lighter toward the foot
+  arch(surf, x0, x1, spring, tall, {
+    ring: mats.stone,
+    ringW: 9,
+    stones: 7,
+    seed,
+    fill: (x, y, i) => {
+      const floor = y + 0.5 > floorAt + (hash01(seed, Math.floor(x / 3)) - 0.5) * 2;
+      surf.mat[i] = floor ? mats.floor : mats.dark;
+      surf.tone[i] = floor ? 0.3 + ((y + 0.5 - floorAt) / (tall - floorAt)) * 0.5 + speckle(seed, x, y) * 0.08 : 0.15 + speckle(seed, x, y) * 0.03;
+      surf.height[i] = floor ? -1 : -3;
+    },
+  });
+  // slime run down from the crown in thin strands, each ending in a drop
+  for (let k = 0; k < 4; k++) {
+    const strandX = midX - 5 + k * 3.5 + rng.range(-1, 1),
+      top = spring - Math.sqrt(Math.max(0, rad * rad - (strandX - midX) ** 2)) + 1,
+      len = rng.range(7, 15);
+    stroke(strandX, top, strandX + rng.range(-0.8, 0.8), top + len, 1.4, 0.8, (x, y, relU) => surf.put(x, y, { mat: mats.moss, tone: 0.6 - relU * 0.3, height: -2 }));
+    ellipse(strandX, top + len, 0.8, 1, (x, y) => surf.put(x, y, { mat: mats.moss, tone: 0.5, height: -2 }));
+  }
+  const crown = rad * 0.58;
+  skull(surf, mats, x0 + crown + 1.5, floorAt - crown * 1.3, crown, seed);
+}
+
+/** A skull facing out, its crown at (midX, midY) `crown` texels round, lit from the top left; its jaw rests below the crown. */
+function skull(surf, mats, midX, midY, crown, seed) {
+  const bone = (x, y, tone, height) => surf.put(x, y, { mat: mats.bone, tone: tone + speckle(seed, x, y) * 0.06, height });
+  ellipse(midX, midY + crown * 0.95, crown * 0.66, crown * 0.5, (x, y, relU, relV) => bone(x, y, 0.5 - relU * 0.25 - relV * 0.1, 1.5 + (1 - relU * relU) * 1.5));
+  ellipse(midX, midY, crown, crown * 0.92, (x, y, relU, relV) => bone(x, y, 0.62 - relU * 0.25 - relV * 0.18, 2 + (1 - relU * relU - relV * relV) * 4));
+  if (mats.stain !== undefined)
+    ellipse(midX + crown * 0.3, midY - crown * 0.55, crown * 0.55, crown * 0.3, (x, y) => hash01(seed + 4, x, y) < 0.6 && surf.put(x, y, { mat: mats.stain, tone: 0.5 + speckle(seed, x, y) * 0.2 }));
+  const hollow = (x, y) => surf.put(x, y, { mat: mats.dark, tone: 0.1, height: 0 });
+  for (const side of [-1, 1]) ellipse(midX + side * crown * 0.4, midY + crown * 0.36, crown * 0.28, crown * 0.27, hollow);
+  polygon(
+    [
+      [midX - crown * 0.13, midY + crown * 0.8],
+      [midX + crown * 0.13, midY + crown * 0.8],
+      [midX, midY + crown * 0.55],
+    ],
+    hollow,
+  );
+  // the teeth: a row along the jaw, a dark gap between each two
+  for (let toothX = midX - crown * 0.5; toothX < midX + crown * 0.5; toothX += 2) box(toothX + 1.2, midY + crown * 0.98, toothX + 2, midY + crown * 1.3, hollow);
 }

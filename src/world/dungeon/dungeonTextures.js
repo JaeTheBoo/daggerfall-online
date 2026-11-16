@@ -16,6 +16,7 @@
 
 import { srand, randomRangeInclusive } from '../../formats/dfRandom.js';
 import { getInt } from '../../systems/settings/settings.js'; // AUDIT 28 W3c: RandomDungeonTextures
+import { ALTERNATE_VALID_ARCHIVES } from './dungeonTexturePool.js';
 
 export const TABLE_LENGTH = 6;
 
@@ -121,10 +122,6 @@ export const MAIN_STORY_DUNGEON_IDS = Object.freeze(
 );
 export const isMainStoryDungeon = (mapId) => MAIN_STORY_DUNGEON_IDS.has(mapId);
 
-/** RandomTextureTableAlternate's pool: every climate's six archives. */
-export const ALTERNATE_VALID_ARCHIVES = Object.freeze([
-  19, 20, 22, 23, 24, 68, 119, 120, 122, 123, 124, 168, 319, 320, 322, 323, 324, 368, 419, 420, 422, 423, 424, 468,
-]);
 const VALID_SEWER_ARCHIVES = Object.freeze([68, 168, 368, 468]);
 
 /** AUDIT 28 W3c: the deterministic stand-in for Unity's seeded stream

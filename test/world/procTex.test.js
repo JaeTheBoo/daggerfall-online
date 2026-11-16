@@ -1,8 +1,10 @@
 // The procedural textures' engine and their terrain: deterministic, seamless where they tile, drawn only in their
-// palette's colours, and every record of the catalog accounted for. Nothing here reads the game: a synthetic palette
-// checks the render's rules, and the terrain is checked against the textures' own palette.
+// palette's colours, and every record of the catalog accounted for. Nothing here reads the game's pictures: a synthetic
+// palette checks the render's rules, and the terrain is checked against the textures' own palette. Only the forged
+// dungeons' census reads the game, to lay its dungeons, and it waits for ARENA2.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { fbm, hash01, valueNoise } from '../../src/world/procTex/procNoise.js';
 import { Surface, paintScale, render } from '../../src/world/procTex/procSurface.js';
 import { materials, paletteShades, shadeSpec, PALETTE_RUNS, RAMPS } from '../../src/world/procTex/procRamps.js';
@@ -204,6 +206,67 @@ test('procTex pack: every archive the forged world wears paints its first record
       assert.ok(ownKeys.has(colourKey(pic.data, o)), `${a}.0 keeps to the palette`);
     }
   }
+});
+
+const ARENA2 = process.env.ARENA2_PATH;
+const needsData = !ARENA2 || !existsSync(ARENA2) ? { skip: 'ARENA2_PATH not set or the path does not exist' } : {};
+
+test('procTex pack: every picture a forged dungeon wears, through its texture table in every mode and in every climate and season, is one the pack paints', needsData, async () => {
+  const { loadData } = await import('../../tools/climbDungeonProbe.mjs');
+  const { everyDungeon } = await import('../../tools/delveSiteProbe.mjs');
+  const { layoutDungeon } = await import('../../src/world/dungeon/dungeonLayout.js');
+  const { dungeonTextureTable, applyTextureTable } = await import('../../src/world/dungeon/dungeonTextures.js');
+  const { customModelFor } = await import('../../src/world/customModels.js');
+  const { forgeLocation, forgeTakes, isForgeModel } = await import('../../src/world/forge/forgeDungeon.js');
+  const { FORGE_STYLE_SETS, FORGE_EXIT_TEXTURE } = await import('../../src/world/forge/forgePictures.js');
+  const { applyClimate, SEASON } = await import('../../src/world/climateSwaps.js');
+  const data = loadData(ARENA2);
+  const archives = new Set(packArchives());
+  const registered = (archive, record) => archives.has(archive) && !!catalogRecords(archive)?.[record];
+  // three dungeons of each type, every model a Forge block stands - its storeys, doors, gates and way out
+  const worn = new Set(),
+    drawn = new Map(),
+    taken = new Map();
+  for (const [r, l] of everyDungeon(data.maps)) {
+    const loc = data.maps.getLocation(r, l);
+    const type = loc.mapTableData?.dungeonType;
+    if ((taken.get(type) ?? 0) >= 3 || !forgeTakes(loc)) continue;
+    taken.set(type, (taken.get(type) ?? 0) + 1);
+    const own = new Set();
+    for (const { layout } of layoutDungeon(forgeLocation(loc), data.blocks, data.getModel).blocks)
+      for (const { modelIdNum } of [...layout.placements, ...layout.actionDoors])
+        if (isForgeModel(modelIdNum)) for (const sub of customModelFor(modelIdNum)?.subMeshes ?? []) own.add(`${sub.textureArchive}.${sub.textureRecord}`);
+    own.forEach((key) => worn.add(key));
+    // the game draws a dungeon's models through its texture table (scenes/dungeonContext.js), in the settings' mode; a
+    // table archive short of the record leaves the model's own picture (world/texRemap.js)
+    for (let mode = 0; mode <= 4; mode++) {
+      const table = dungeonTextureTable({ locationId: loc.dungeon.recordElement.header.locationId, mapId: loc.mapTableData?.mapId ?? 0, worldClimate: loc.climate.worldClimate, mode });
+      for (const key of own) {
+        const [archive, record] = key.split('.').map(Number);
+        for (const base of [0, 100, 300, 400]) {
+          const swapped = applyTextureTable(archive, table, base);
+          const at = catalogRecords(swapped)?.[record] ? swapped : archive;
+          drawn.set(`${at}.${record}`, `${key} in ${loc.name}, mode ${mode}`);
+        }
+      }
+    }
+  }
+  assert.ok(taken.size >= 15, `a sample of every type (${taken.size})`);
+  for (const set of new Set(Object.values(FORGE_STYLE_SETS).flat())) assert.ok(worn.has(`${set}.0`), `the sample wears ${set}`);
+  assert.ok(worn.has(FORGE_EXIT_TEXTURE.join('.')), 'the sample wears the way out');
+  for (const set of [19, 119, 319, 419, 68]) assert.ok(drawn.has(`${set}.0`), `the sample's tables draw ${set}`);
+  for (const [key, from] of drawn) assert.ok(registered(...key.split('.').map(Number)), `${from}: ${key} is a picture the pack registers`);
+  // and the Forge's own pictures in every climate and season, as a host that turns them by climate would draw them
+  for (const key of worn) {
+    const [archive, record] = key.split('.').map(Number);
+    for (const base of [0, 100, 300, 400])
+      for (const season of Object.values(SEASON)) {
+        const turned = applyClimate(archive, record, base, season);
+        assert.ok(registered(turned, record), `${key} in climate ${base}, season ${season}: ${turned}.${record} is a picture the pack registers`);
+        drawn.set(`${turned}.${record}`, key);
+      }
+  }
+  for (const key of drawn.keys()) assert.ok(paintPackPicture(...key.split('.').map(Number)), `${key} is painted`);
 });
 
 /** The texels two pictures differ at, and how much lighter the second is there on average. */

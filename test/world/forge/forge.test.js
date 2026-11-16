@@ -18,8 +18,9 @@ import {
   forgeLayoutError,
   forgeComponents,
 } from '../../../src/world/forge/forgeGrid.js';
-import { forgeMeshes, pillarCorners, FORGE_ROLE, FORGE_TILE_M, FORGE_STAIR_STEPS, PILLAR_HALF_M, DOORWAY_HALF_M, JAMB_DEPTH_M, LINTEL_M } from '../../../src/world/forge/forgeMesh.js';
-import { forgeBlockRecord, forgeDfBlock, soundLayout, exitSpot, courtRoom, MARK_M, FORGE_MARK, TORCH_FLAT, FORGE_EXIT_TEXTURE, DOOR } from '../../../src/world/forge/forgeBlock.js';
+import { forgeMeshes, pillarCorners, FORGE_TILE_M, FORGE_STAIR_STEPS, PILLAR_HALF_M, DOORWAY_HALF_M, JAMB_DEPTH_M, LINTEL_M } from '../../../src/world/forge/forgeMesh.js';
+import { forgeBlockRecord, forgeDfBlock, soundLayout, exitSpot, courtRoom, MARK_M, FORGE_MARK, TORCH_FLAT, DOOR } from '../../../src/world/forge/forgeBlock.js';
+import { FORGE_ROLE, FORGE_EXIT_TEXTURE } from '../../../src/world/forge/forgePictures.js';
 import { FORGE_PEOPLE, forgePeopleOf, forgeCastOf } from '../../../src/world/forge/forgePeople.js';
 import { isNpcFlat } from '../../../src/world/npcFlatArchives.js';
 import { layoutRdbBlock } from '../../../src/world/rdbLayout.js';
