@@ -228,7 +228,7 @@ Two things are done lazily: the static mesh on the first draw, and the navmesh b
 - One simulation per room: the host client's (`src/net/seatLive.js`). It streams `foes` every 200 ms under `FOES_FRAME_MAX` (64 KiB). Any player sends an `act`.
 - The relay keeps the room's memory as an opaque blob for 30 days (`WORLD_TTL_MS`), or 7 days for an instance (`INSTANCE_TTL_MS`). It never parses that blob.
 - Respawn: each dead foe and emptied container has its own clock. 20 minutes in a regular dungeon, 40 in Elite, 30 in the zone and the Abyss (`src/systems/dungeon/dungeonRespawn.js`).
-- The relay is at `RELAY_VERSION` `world311`. A version bump redeploys the relay, which drops every player.
+- The relay is at `RELAY_VERSION` `world312`. A version bump redeploys the relay, which drops every player.
 
 **Saves:**
 - `collectWorld` stores foes by index, piles by index and doors by `act:<bi>:<pos>`.
