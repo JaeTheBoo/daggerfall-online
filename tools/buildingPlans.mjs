@@ -190,7 +190,9 @@ export function measureBuilding(arch, sizeOf, id) {
       const below =
         lastUnder < 0 ? null : order.slice(lastUnder + 1).find(([reach]) => reach > order[lastUnder][0] + 0.3);
       const thin = lastUnder >= 0 && order[lastUnder][0] - order[0][0] <= 0.6;
-      const beneath = thin && below && max[1] + 1 - below[0] - min[1] > 0.1;
+      // A deeper roof with a walker's height of air under it covers a ledge too: its roof is the roof plan's.
+      const aired = below && below[0] - order[lastUnder][0] >= 1.8;
+      const beneath = (thin || aired) && below && max[1] + 1 - below[0] - min[1] > 0.1;
       const stand = beneath ? max[1] + 1 - below[0] : top;
       const low = up.length ? min[1] + 0.05 + Math.min(...up) : null;
       // The faces met first going up all face down: an underside over open ground, not a mass's top seen from within.
