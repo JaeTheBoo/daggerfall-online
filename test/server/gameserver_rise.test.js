@@ -353,6 +353,8 @@ test('GS_RISE is log unless it says refuse, any other word stops the start, and 
   assert.equal(said('log'), ", running dungeon foes, health enforced, landing foes' spells, held foes' swings logged, rises with no reason logged");
   assert.equal(said('refuse'), ", running dungeon foes, health enforced, landing foes' spells, held foes' swings logged, rises with no reason refused");
   assert.equal(foesWord({ vitals: 'measure', foeSpells: 'page', heldSwings: 'page', rise: 'log' }), ', running dungeon foes, health measured, rises with no reason logged');
+  // under `all` the count enforces health as under enforce and the pools beside it, and the line says so
+  assert.equal(foesWord({ vitals: 'all', foeSpells: 'page', heldSwings: 'page', rise: 'refuse' }), ', running dungeon foes, health and pools enforced, rises with no reason refused');
   // the main thread reads it from the environment and hands it to the server it starts, and to each room worker
   const main = readFileSync(new URL('../../game-server/src/gameServer.js', import.meta.url), 'utf8');
   assert.ok(main.includes('const rise = riseFromEnv(process.env.GS_RISE);') && /createGameServer\(\{ port: [^\n]*heldSwings, rise, onGrant/.test(main));

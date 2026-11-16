@@ -328,7 +328,7 @@ export function bankFromEnv(raw) {
 
 /** What the start line says of the foes: how health is counted, who lands a foe's spell, a held foe's swings, and a rise with no reason. */
 export const foesWord = ({ vitals, foeSpells, heldSwings, rise }) =>
-  `, running dungeon foes, health ${vitals === 'enforce' ? 'enforced' : 'measured'}${foeSpells === 'server' ? ", landing foes' spells" : ''}${heldSwings === 'page' ? '' : `, held foes' swings ${heldSwings === 'server' ? 'clocked' : 'logged'}`}, rises with no reason ${rise === 'refuse' ? 'refused' : 'logged'}`;
+  `, running dungeon foes, health ${vitals === 'all' ? 'and pools enforced' : vitals === 'enforce' ? 'enforced' : 'measured'}${foeSpells === 'server' ? ", landing foes' spells" : ''}${heldSwings === 'page' ? '' : `, held foes' swings ${heldSwings === 'server' ? 'clocked' : 'logged'}`}, rises with no reason ${rise === 'refuse' ? 'refused' : 'logged'}`;
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const raw = process.env.IDENTITY_PUBLIC_KEY || relayPublicKeyB64();
