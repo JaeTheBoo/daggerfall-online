@@ -105,6 +105,26 @@ function magickaBottles(/** @type {any} */ sheet) {
   for (const it of sheet?.items ?? []) if (it && Number.isInteger(it.potionRecipeKey) && potionKindsOf(it, true).includes('magicka')) n += Number.isInteger(it.stackCount) && it.stackCount > 0 ? it.stackCount : 1;
   return n;
 }
+/**
+ * A count's magicka pool `m` after its record's magicka bottles fell by `n` (a rise is under 0), `each` a bottle's
+ * magicka. No drink reaches the server, so a bottle gone is taken as drunk, as a seat's declared one is (seatVitals.js);
+ * a bottle back takes a credited one's magicka back, out of the pool and then as a debt the next bottle gone pays first.
+ * So a bottle put down and picked up again is credited once. @param {any} m @param {number} n @param {number} each
+ */
+export function bottlesMoved(m, n, each) {
+  if (n > 0) {
+    const paid = Math.min(m.owe ?? 0, n * each);
+    m.owe = (m.owe ?? 0) - paid;
+    m.v = Math.min(m.max, m.v + n * each - paid);
+    m.out = (m.out ?? 0) + n;
+    return;
+  }
+  const back = Math.min(-n, m.out ?? 0) * each;
+  m.out = Math.max(0, (m.out ?? 0) + n);
+  const pooled = Math.min(m.v, back);
+  m.v -= pooled;
+  m.owe = (m.owe ?? 0) + back - pooled;
+}
 /** Whether the record's pack holds the piece a swing named, by its id or its kind; the bare hand is always held. */
 const packHolds = (/** @type {any} */ sheet, /** @type {any} */ hand) =>
   !hand.w || (sheet?.items ?? []).some((/** @type {any} */ it) => it && ((hand.u && it.uid === hand.u) || (it.templateIndex === hand.w[0] && (it.material ?? 0) === hand.w[1])));
@@ -514,11 +534,9 @@ export function createBossBlows({ arena2 = null, log = () => {}, rolls = Math.ra
     if (!read?.sheet) return log(`boss: ${v.ci}'s save did not fold`);
     const was = sheets.get(v.ci);
     touch(sheets, v.ci, { rev: v.rev, sheet: read.sheet, clocks: was?.clocks ?? {}, told: was?.told ?? new Set() });
-    // a magicka bottle the newer record no longer holds was drunk since: the count's magicka takes it, as a seat's
-    // declared one is credited (seatVitals.js)
     const m = counts.get(v.ci)?.m;
-    const drunk = was ? magickaBottles(was.sheet) - magickaBottles(read.sheet) : 0;
-    if (m && drunk > 0) m.v = Math.min(m.max, m.v + (drunk * m.max * PVP_VITALS.mpPotion) / VITAL_WHOLE);
+    const moved = was ? magickaBottles(was.sheet) - magickaBottles(read.sheet) : 0;
+    if (m && moved) bottlesMoved(m, moved, (m.max * PVP_VITALS.mpPotion) / VITAL_WHOLE);
   }
 
   /**

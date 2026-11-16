@@ -2601,9 +2601,11 @@ the home through the page's save and the shaft the page tells as loosed.
 
 A magicka potion drunk where the game server rolls the blows asks the page's save soon
 (`src/scenes/gate/bossBlowTerms.js` bossSaves). A newer record that holds fewer magicka bottles than the last fold
-credits the pool a seat's declared potion for each (`PVP_VITALS.mpPotion`), up to its most. A cast the pool cannot pay
-asks the home again, as above, and is cast when a newer save's bottles pay it. A cast that comes before the save
-reaches the home lands nothing.
+credits the pool a seat's declared potion for each (`PVP_VITALS.mpPotion`), up to its most (`bottlesMoved`). A
+record that holds more bottles than the last fold takes one credited bottle's magicka back for each, from the pool
+and then as a debt the next bottle gone pays first. So a bottle sold and bought back is credited once. A cast the
+pool cannot pay asks the home again, as above, and is cast when a newer save's bottles pay it. A cast that comes
+before the save reaches the home lands nothing.
 
 ### Judged first, and one body of several
 
