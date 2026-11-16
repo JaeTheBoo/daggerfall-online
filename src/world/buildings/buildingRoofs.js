@@ -243,3 +243,25 @@ export function buildRoofPiece(add, /** @type {RoofPiece} */ piece, under, /** @
     });
   }
 }
+
+/** A piece's own walls under its outline, from `low` up to its soffit at each corner, each looking out of it. */
+export function pieceFoot(add, /** @type {RoofPiece} */ piece, look, low) {
+  const points = piece.outline;
+  points.forEach(([x, z], k) => {
+    const [nextX, nextZ] = points[(k + 1) % points.length];
+    const [high, nextHigh] = [topOf(piece, x, z) - piece.thick, topOf(piece, nextX, nextZ) - piece.thick];
+    if (high <= low + 0.01 && nextHigh <= low + 0.01) return;
+    const out = [nextZ - z, 0, x - nextX];
+    const reach = Math.hypot(out[0], out[2]) || 1;
+    add.quad(
+      look,
+      [
+        [x, low, z],
+        [x, Math.max(low, high), z],
+        [nextX, Math.max(low, nextHigh), nextZ],
+        [nextX, low, nextZ],
+      ],
+      out.map((value) => value / reach),
+    );
+  });
+}

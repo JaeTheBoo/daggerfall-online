@@ -9,7 +9,7 @@ import { BUILDING_TABLE } from './buildingTable.js';
 import { propParts, boxFrame } from '../props/propParts.js';
 import { withDoors } from '../props/propDoors.js';
 import { laneRandom } from '../dungeon/plan/seedLanes.js';
-import { roofPiecesOf, roofOver, bendsAlong, buildRoofPiece } from './buildingRoofs.js';
+import { roofPiecesOf, roofOver, bendsAlong, buildRoofPiece, pieceFoot } from './buildingRoofs.js';
 import { buildSheets } from './buildingSheets.js';
 
 /** How far a roof's eave runs past its wall (m), where the box leaves room. */
@@ -53,6 +53,8 @@ function walledIn(block, at) {
   );
 }
 
+/** The most a roof piece no wall rises to stands over the mass under it and is stood on its own walls (m). */
+const CAP_M = 1.5;
 /** A mass is walled in where masses this much higher (m) stand round this share of its edge. */
 const WALLED_IN = [1, 0.75];
 /** A flat roof's parapet: its height and its thickness (m). */
@@ -496,7 +498,25 @@ export function buildingModel(id, { doors = true } = {}) {
           normal,
         );
   }
-  for (const piece of pieces) buildRoofPiece(parts, piece, under, pieces);
+  for (const piece of pieces) {
+    buildRoofPiece(parts, piece, under, pieces);
+    // A piece no wall rises to (a merlon's cap over a parapet's walk) stands on its own walls down to the mass under it.
+    const middle = piece.outline
+      .reduce((sum, [x, z]) => [sum[0] + x, sum[1] + z], [0, 0])
+      .map((sum) => sum / piece.outline.length);
+    const column = Math.floor((middle[0] - measure.min[0]) / ((measure.max[0] - measure.min[0]) / measure.grid[0])),
+      row = Math.floor((middle[1] - measure.min[2]) / ((measure.max[2] - measure.min[2]) / measure.grid[1]));
+    // the mass under its middle, or beside it where the plan's squares fall just short of its edge
+    const block = [0, -1, 1].flatMap((dz) => [0, -1, 1].map((dx) => at(column + dx, row + dz))).find(Boolean);
+    const rise = block ? piece.eaves - piece.thick - block.top : 0;
+    if (
+      block &&
+      rise > 0.05 &&
+      rise <= CAP_M &&
+      roofOver(pieces, middle[0], middle[1], block.top, ceilingOf(block)) === null
+    )
+      pieceFoot(parts, piece, block.wall !== undefined ? measure.walls[block.wall] : wall, block.top);
+  }
   buildSheets(parts, measure);
   if (!doors) return { ...parts.model(), doors: [] };
   const model = withDoors(parts.model(), measure, fit, trim);

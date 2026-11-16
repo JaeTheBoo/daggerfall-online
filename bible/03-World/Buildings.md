@@ -59,7 +59,8 @@ never a face of it. Everything built on them is Daggerfall Online's own.
   edge. A piece whose lowest edge is under 2 m is a ramp, built with no soffit.
 - A mass the roof pieces cover whole, whose wing the roof sits on, takes the roof as its top: its walls rise to the
   roof's soffit, a gable end to its peak. A roof high over a terrace is not the terrace's roof, and a roof higher than
-  a wing's ridge is another wing's. A mass a roof covers in part rises to it where it stands and is topped level.
+  a wing's ridge is another wing's. A mass a roof covers in part rises to it where it stands and is topped level. A
+  piece no wall rises to, up to 1.5 m over the mass under it (a merlon's cap), stands on its own walls.
 - A pitched wing no roof piece covers gets a roof per rectangle, hipped or gabled by the building's own seed, with up
   to two chimneys, except a level rectangle and one walled in (masses a metre or more higher round three quarters of
   its edge past its own wing: a tower's floor), each built flat. A flat wing gets a parapet. A wing a door opens onto
