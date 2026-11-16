@@ -11,8 +11,8 @@ Models by other artists that the beast forge draws, each made into the forge's o
 What changed from each source:
 
 - **werewolf**: its outer skin only, in its bind pose with the arms let down, scaled, and its weights laid on the
-  forge's were skeleton; its tail weighted to the hips and drawn thinner. The forge colours it, adds a mane, eyes and
-  bared teeth, and gives the wereboar a boar's head in place of its own.
+  forge's were skeleton; its tail weighted to the hips and drawn thinner. The forge colours it, adds a mane and eyes,
+  and cuts its wolf's head away for the forge's own: Daggerfall's werewolf's snarling head, or a boar's.
 - **Werewolf Stylized Animated**: its Idle, and the roar after its Attack's first blow, sampled and turned onto the
   werewolf's skeleton. The model itself is not used.
 - **Animated Wolf**: its run, six frames, its forelegs turned onto the werewolf's arms and its hind legs onto its legs,

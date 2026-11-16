@@ -286,6 +286,80 @@ def _fit_record(r):
     return r, adjs, place, lines
 
 
+VIEW_STEPS = {'turn': 6.0, 'lift': 0.015}   # each view's own turn and lift, in a moment fitted over its views
+
+
+def fit_moment(cloud, beast, recs, f, refs, iters, rng, prev=None):
+    """Frame `f` of one animation fitted over every view Daggerfall drew it from (`recs`, `refs` alike): one set of
+    joint turns, as Daggerfall posed one model and turned the camera round it, and each view's own turn and lift. It
+    starts from the views' own fits, their joints averaged. (each view's adjustment, first score, best score)."""
+    import cma
+    shared = [p for p in params_of(beast, recs[0]) if p[0] not in SCALARS]
+    n = len(shared)
+    steps = np.array([p[3] for p in shared] + [VIEW_STEPS[k] for _ in recs for k in SCALARS])
+    inits = [beastforge.FIT.get(beastforge.key_of(rec, f)) or {} for rec in recs]
+    x0 = np.zeros(len(steps))
+    x0[:n] = np.mean([vector_of(shared, a) for a in inits], axis=0)
+    for v, a in enumerate(inits):
+        x0[n + 2 * v:n + 2 * v + 2] = a.get('turn', 0.0), a.get('lift', 0.0)
+    near = None if prev is None else vector_of(shared, prev)
+
+    def adjs_of(x):
+        rot = adj_of(shared, x[:n]).get('rot', {})
+        return [{'rot': rot, 'turn': float(x[n + 2 * v]), 'lift': float(x[n + 2 * v + 1])} for v in range(len(recs))]
+
+    def value(x):
+        adjs = adjs_of(x)
+        total = 0.0
+        for rec, ref, adj in zip(recs, refs, adjs):
+            stage.PX_PER_M = beastforge.density(rec)
+            total += evaluate_at(cloud, rec, f, ref, rec['place'][0], adj, beast)
+        reg = REG * float(((x / steps) ** 2).sum()) + 2.0 * sum(past_bounds(a) for a in adjs)
+        if near is not None:
+            reg += SMOOTH * float((((x[:n] - near) / steps[:n]) ** 2).sum())
+        return total / len(recs) - reg
+
+    best = first = value(x0)
+    xbest = x0.copy()
+    for _ in range(max(RESTARTS, 1)):
+        start = xbest.copy()
+        es = cma.CMAEvolutionStrategy(np.zeros(len(steps)), 0.5, {
+            'popsize': 16, 'maxfevals': iters * 16, 'verbose': -9, 'seed': int(rng.integers(1, 2 ** 31)),
+            'tolfun': 1e-5})
+        while not es.stop():
+            zs = es.ask()
+            vals = []
+            for z in zs:
+                x = start + np.asarray(z) * steps
+                v = value(x)
+                vals.append(-v)
+                if v > best:
+                    best, xbest = v, x
+            es.tell(zs, vals)
+    return adjs_of(xbest), first, best
+
+
+def _fit_anim(anim):
+    """One animation's frames, each fitted over all its views (fit_moment), in order, each pulled toward the last."""
+    cloud, beast, spec, refs, iters = (_JOB[k] for k in ('cloud', 'beast', 'spec', 'refs', 'iters'))
+    rs = sorted((r for r, rec in enumerate(spec['records']) if rec['anim'] == anim),
+                key=lambda r: spec['records'][r]['view'])
+    recs = [spec['records'][r] for r in rs]
+    rng = np.random.default_rng(23 + len(anim))
+    adjs, lines, prev = {}, [], None
+    for f in range(recs[0]['frames']):
+        got, first, best = fit_moment(cloud, beast, recs, f, [refs[r][f] for r in rs], iters, rng, prev)
+        for rec, adj in zip(recs, got):
+            adjs[beastforge.key_of(rec, f)] = adj
+        prev = got[0]
+        lines.append(f'{anim} frame {f} over {len(recs)} views: {first:.3f} -> {best:.3f}')
+    places = {}
+    for r, rec in zip(rs, recs):
+        stage.PX_PER_M = beastforge.density(rec)
+        places[r] = [rec['place'][0], rec['place'][1] if flies(beast) else settled(cloud, beast, rec, adjs)]
+    return anim, adjs, places, lines
+
+
 def settled(cloud, beast, rec, adjs=None):
     """The place's row that stands the record's lowest frame on the canvas's last row, as every classic record's
     feet are: its frames share one place, so the others stand as high as their poses lift them."""
@@ -410,6 +484,7 @@ def main():
     ap.add_argument('--restarts', type=int, default=1)
     ap.add_argument('--reg', type=float, default=REG)
     ap.add_argument('--settle', action='store_true', help="only stand each record's lowest frame on its last row")
+    ap.add_argument('--joint', action='store_true', help='fit each frame over all its views: one pose, five views')
     args = ap.parse_args()
     REG, RESTARTS = args.reg, args.restarts
     spec = beastforge.read_spec(args.spec, fitting=True)[0]
@@ -439,6 +514,18 @@ def main():
     import forge
     out_path = args.spec.replace('.json', '-fit.json')
     fitted = dict(beastforge.FIT)
+    if args.joint:   # every animation's frames over all their views; a mirrored table's views are their own
+        assert not getattr(beast.kind, 'MIRRORED', None), 'a joint fit shares one pose over views a mirror splits'
+        anims = list(dict.fromkeys(rec['anim'] for r, rec in enumerate(spec['records']) if not only or r in only))
+        with multiprocessing.get_context('fork').Pool(args.jobs) as pool:
+            for anim, adjs, places, lines in pool.imap_unordered(_fit_anim, anims):
+                for r, place in places.items():
+                    spec['records'][r]['place'] = place
+                fitted.update(adjs)
+                print('\n'.join(lines), flush=True)
+                fit.write_fit(out_path, fitted)
+                forge.write_spec(args.spec, spec)
+        return
     todo = [r for r in range(len(spec['records'])) if not only or r in only]
     with multiprocessing.get_context('fork').Pool(args.jobs) as pool:
         for r, adjs, place, lines in pool.imap_unordered(_fit_record, todo):

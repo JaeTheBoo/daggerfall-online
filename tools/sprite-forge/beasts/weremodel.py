@@ -2,7 +2,7 @@
 sculpted one: its skin skinned on the forge's were skeleton, its joints where the model's bones stand. Its lope and
 swipe are the shared body's keys (were.py), which stand in for Daggerfall's own frames and are fitted to them; the
 moves Daggerfall has none of (its breath, its war cry, its gallop on all fours) are baked from made clips (wereclips.py,
-weresprint.py). Its own parts are the mane of long locks Daggerfall's were-creatures wear from the crown down the back,
+weresprint.py). Its own parts are the mane Daggerfall's were-creatures wear (a crest of locks on a bed of the skin),
 red eyes and the wound's blood; its claws are faces of its skin, picked by place.
 
 Rotations are degrees about a joint's rest axes (+X left, +Y back, +Z up; it faces -Y)."""
@@ -24,17 +24,21 @@ CLIPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs', 'were-
 SPINE = ('pelvis', 'spine', 'chest', 'neck', 'head')
 LIMB = {'leg': ('hip', 'knee', 'ankle', 'toe'), 'arm': ('shoulder', 'elbow', 'wrist', 'finger')}
 CLAW = 0.82   # a hand's or a foot's faces past this share of the way from its wrist or ankle to its tip are claw
-MANE = 44          # the mane's locks, their roots from the crown to the shoulders
-MANE_LEN = 0.42    # a lock's length, metres, at the crown (shorter toward the shoulders)
-MANE_LIFT = 0.035  # how far a lock lies off the back at its root
+MANE_HEAD = 44     # the mane's locks on the back of the skull
+MANE_BACK = 220    # its locks from the nape down the back
+MANE_FOOT = 1.3    # the height its lowest locks root at: the middle of the back
+MANE_LEN = 0.32    # a lock's length, metres, at the crown (shorter down the back)
 MANE_SEED = 264
+NECK_CUT = 0.04    # a creature's own head stands in for the model's from this far above its neck's joint
+JAW_CUT = 0.08     # and its jaw from this far below it
 # the shared body's lope and swipe (were.py), keyed to Daggerfall's own frames, hunch the model as they hunch the forge's
 # sculpted body, gentler: the model already carries its head low and forward
+ARM_OUT = 25.0   # degrees the lope holds each arm out from the body (a turn about Y: the left's way is -Y)
 HUNCH = {'pelvis': (12, 0, 0), 'spine': (5, 0, 0), 'chest': (5, 0, 0), 'neck': (-10, 0, 0), 'head': (-6, 0, 0),
          'jaw': (12, 0, 0)}
 # the hurt: an arm hangs at rest, so a turn about Y swings it out to the side (the left's way is -Y) and the elbow's
-# the same way bends its forearm up
-HURT = {'pelvis': (5, 0, 0), 'chest': (-10, 0, 0), 'neck': (-15, 0, 0), 'head': (-30, 0, 0), 'jaw': (30, 0, 0),
+# the same way bends its forearm up; the head stays up, facing ahead, as Daggerfall's does, the jaws wide
+HURT = {'pelvis': (5, 0, 0), 'chest': (-10, 0, 0), 'neck': (-3, 0, 0), 'head': (-2, 0, 0), 'jaw': (30, 0, 0),
         'shoulder_L': (-10, -75, 0), 'elbow_L': (0, -100, 0), 'shoulder_R': (-10, 75, 0), 'elbow_R': (0, 100, 0),
         'hip_L': (0, -6, 0), 'hip_R': (0, 6, 0)}
 
@@ -52,22 +56,23 @@ def members(piece):
     return [f'{j}_{s}' for j in LIMB[kind][:3]]
 
 
-def back_line(co):
-    """The back's line down the spine: each height's backmost point within 3 cm of the middle, heights 2 cm apart."""
-    mid = co[np.abs(co[:, 0]) < 0.03]
-    zs = np.arange(1.0, 2.1, 0.02)
-    ys = np.array([mid[np.abs(mid[:, 2] - z) < 0.015, 1].max() if (np.abs(mid[:, 2] - z) < 0.015).any() else np.nan
-                   for z in zs])
-    ok = ~np.isnan(ys)
-    return zs, np.interp(zs, zs[ok], ys[ok])
+def head_cut(co, J, w, names):
+    """The model's own head, for a creature whose own stands in for it: what stands above the neck's joint, ahead of
+    the nape; and its lower jaw and throat, which hang below that well ahead of the neck (the skin there that the
+    head and neck carry, not the chest's)."""
+    neck = np.array(J['neck'])
+    mid = np.abs(co[:, 0]) < 0.22
+    above = (co[:, 2] > neck[2] + NECK_CUT) & (co[:, 1] < neck[1] + 0.12)
+    carried = w[:, [names.index('head'), names.index('neck')]].sum(axis=1) > 0.5
+    jaw = (co[:, 2] > neck[2] - JAW_CUT) & (co[:, 1] < neck[1] - 0.12) & carried
+    return mid & (above | jaw)
 
 
 class ModelWere(were.Were):
     """The shared were body on the made model `name`: `eyes` the left eye's place on its face, `jaw` the mouth's
     hinge (y, z), `crown` the height its mane starts at. `head` may stand a creature's own head in for the model's
-    (the wereboar's): (cut, parts), where `cut(rest points)` marks the model's head vertices dropped and
-    `parts(put, M)` hangs the creature's own. `parts(put, M)` hangs any part of the creature's own beside them (the
-    werewolf's fangs)."""
+    (both creatures'): (cut, parts), where `cut(rest points, joints)` marks the model's head vertices dropped and
+    `parts(put, M)` hangs the creature's own. `parts(put, M)` hangs any part of the creature's own beside them."""
 
     def __init__(self, name, eyes, jaw, crown, head=None, parts=None):
         self.table, self.mesh = load(name)
@@ -94,6 +99,14 @@ class ModelWere(were.Were):
     def _hunch(self, rot):
         rot.update(HUNCH)
         return rot
+
+    def walk(self, frame, n=4):
+        """The shared lope (were.py), its arms held out from the body (`ARM_OUT`), as Daggerfall's hang in an A."""
+        rot, plant, lift, extra = super().walk(frame, n)
+        for s, out in (('L', -ARM_OUT), ('R', ARM_OUT)):
+            x, y, z = rot[f'shoulder_{s}']
+            rot[f'shoulder_{s}'] = (x, y + out, z)
+        return rot, plant, lift, extra
 
     def sprint(self, frame, n=6):
         """The sprint on all fours, baked from the wolf's run (weresprint.py): stood on whichever of its four paws
@@ -128,7 +141,7 @@ class ModelWere(were.Were):
 
     def hurt(self, frame, n=1):
         """Struck: stood on both feet, the upper arms flung out to the sides and the forearms up by the head, the
-        claws high, the head thrown back with the jaws open."""
+        claws high, the head up with the jaws open."""
         rot = dict(HURT)
         return rot, [f'ankle_{s}' for s in 'LR'], 0.0, {'wound': 1.0}
 
@@ -150,19 +163,19 @@ class ModelWere(were.Were):
         np.add.at(w, (np.repeat(np.arange(len(co)), 4), self.mesh['idx'].astype(np.int64).ravel()),
                   self.mesh['w'].astype(np.float64).ravel())
         if self.head is not None:
-            keep = ~self.head[0](co)
+            keep = ~self.head[0](co, self.table['joints'], w, names)
             faces = faces[keep[faces].all(axis=1)]
         used = np.unique(faces)
         remap = np.full(len(co), -1)
         remap[used] = np.arange(len(used))
         co, w, faces = co[used], w[used], remap[faces]
-        self.back = back_line(co)
+        self.skin_co = co
         me = bpy.data.meshes.new('body')
         me.from_pydata(co.tolist(), [], faces.tolist())
-        me.polygons.foreach_set('material_index', self._pick(co, faces).tolist())
+        me.polygons.foreach_set('material_index', self._pick(co, faces, w, names).tolist())
         me.update()
         me.shade_smooth()
-        sk = Skin(self.skel, 'body', me, [M['fur'], M['claw']], names, w)
+        sk = Skin(self.skel, 'body', me, [M['fur'], M['claw'], M['mane']], names, w)
         axes = self._axes()
         head = self.table['joints']['head']
         sk.pieces = [Piece(p, None, None, axis, size=('head_s', head) if p == 'head' else None)
@@ -170,11 +183,22 @@ class ModelWere(were.Were):
         sk.alpha = np.stack([w[:, [names.index(n) for n in members(p)]].sum(axis=1) for p in axes], axis=1)
         return sk
 
-    def _pick(self, co, faces):
-        """Each face's slot: 0 its fur, 1 a claw at a hand's or a foot's tip."""
+    def _pick(self, co, faces, w, names):
+        """Each face's slot: 0 its fur, 1 a claw at a hand's or a foot's tip, 2 the mane's bed: the skin under the
+        mane, so the back shows hair, not bare hide, between its locks."""
         J, tips = self.table['joints'], self.table['tips']
         c = co[faces].mean(axis=1)
         out = np.zeros(len(faces), dtype=np.int64)
+        n = np.cross(co[faces[:, 1]] - co[faces[:, 0]], co[faces[:, 2]] - co[faces[:, 0]])
+        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+        if (n[:, :2] * (c[:, :2] - np.array((0.0, J['spine'][1])))).sum(axis=1).mean() < 0:
+            n = -n   # each face's normal turned outward
+        arm = w[:, [names.index(f'{j}_{s}') for j in ('shoulder', 'elbow', 'wrist') for s in 'LR']].sum(axis=1)
+        z = c[:, 2]
+        top = J['chest'][2] + 0.1
+        bed = ((z > MANE_FOOT - 0.03) & (z < J['neck'][2] + NECK_CUT) & (arm[faces].mean(axis=1) < 0.5)
+               & (np.abs(c[:, 0]) < self._mane_wide(z) + 0.03) & ((n[:, 1] > 0.25) | ((z > top) & (n[:, 2] > 0.4))))
+        out[bed] = 2
         for root, tip in (('wrist', 'finger'), ('ankle', 'toe')):
             for s in 'LR':
                 a, b = np.array(J[f'{root}_{s}']), np.array(tips[f'{tip}_{s}'])
@@ -184,36 +208,56 @@ class ModelWere(were.Were):
                 out[(along > CLAW) & near] = 1
         return out
 
+    def _mane_wide(self, z):
+        """How far either side of the spine the mane reaches at height `z`: broadest over the shoulders."""
+        hz = self.table['joints']['head'][2]
+        t = np.clip((hz - 0.04 - np.asarray(z)) / (hz - 0.04 - MANE_FOOT), 0.0, 1.0)
+        return 0.05 + 0.13 * np.sin(np.pi * np.minimum(1.0, 0.25 + t * 1.3)) * (1.0 - 0.6 * t)
+
     def _mane(self, put, M):
-        """The mane Daggerfall's were-creatures wear: long locks from the crown, the nape and the shoulders, each laid
-        back over the back and down it, a little apart from it, waving as it goes and thinning to its end; broadest
-        over the shoulders. A lock rides the joint its root is on. A ruff of short locks frames the cheeks."""
+        """The mane Daggerfall's were-creatures wear: a bushy crest of wavy locks from the crown down the nape, over
+        the shoulders and along the back to its small, each rooted on the skin, rising off it and laid back and down,
+        fanning out as it goes and thinning to its end. Seen side on it stands well above the back; from behind it
+        covers the back to the waist. A lock rides the joint its root is on."""
         J = self.table['joints']
-        zs, ys = self.back
+        co = self.skin_co
         rng = np.random.default_rng(MANE_SEED)
-        locks = {'head': [], 'neck': [], 'chest': []}
-        for k in range(MANE):
-            t = (k + rng.uniform(0.0, 1.0)) / MANE   # down from the crown: the roots' share of the way to the shoulders
-            z0 = self.crown - (self.crown - J['chest'][2] - 0.08) * t
-            wide = 0.03 + 0.15 * math.sin(math.pi * min(1.0, t * 1.4))
-            x0 = rng.uniform(-1.0, 1.0) * wide
-            length = MANE_LEN * (0.75 + 0.5 * rng.uniform()) * (1.0 - 0.3 * t)
-            path = []
-            for j in range(7):
-                u = j / 6
-                z = z0 - length * (0.25 + 0.75 * u) * u
-                lift = MANE_LIFT * (1.0 - 0.6 * u)
-                y = float(np.interp(z, zs, ys)) + lift + 0.04 * u * (1.0 - t)
-                x = x0 * (1.0 + 0.6 * u) + 0.012 * math.sin(7.0 * u + k)
-                path.append((x, y, z))
-            joint = 'head' if z0 > J['neck'][2] + 0.1 else 'neck' if z0 > J['chest'][2] + 0.08 else 'chest'
-            locks[joint].append((path, 0.02 + 0.012 * rng.uniform()))
         hy, hz = J['head'][1], J['head'][2]
-        for x in (1, -1):   # the ruff: short locks swept back from the cheeks
-            for k in range(4):
-                a = (0.13 * x, hy - 0.02 + 0.03 * k, hz - 0.06 + 0.04 * k)
-                locks['head'].append(([a, (a[0] + 0.04 * x, a[1] + 0.06, a[2] - 0.03),
-                                       (a[0] + 0.05 * x, a[1] + 0.12, a[2] - 0.08)], 0.02))
+        locks = {'head': [], 'neck': [], 'chest': [], 'spine': []}
+
+        def surface(x, z):
+            near = co[(np.abs(co[:, 0] - x) < 0.025) & (np.abs(co[:, 2] - z) < 0.025)]
+            return float(near[:, 1].max()) if len(near) else None
+
+        def lock(joint, root, out, down, length, r0):
+            out, down = np.array(out) / np.linalg.norm(out), np.array(down) / np.linalg.norm(down)
+            ph = rng.uniform(0.0, 2 * math.pi, 2)
+            path = []
+            for j in range(8):
+                u = j / 7
+                p = (np.array(root) + length * (out * (0.6 * u - 0.25 * u * u) + down * (0.9 * u))
+                     + np.array((root[0] * 0.25 * u + 0.015 * math.sin(9.0 * u + ph[0]), 0.0, 0.0))
+                     + out * 0.012 * math.sin(7.0 * u + ph[1]))
+                path.append(tuple(p))
+            locks[joint].append((path, r0))
+
+        for k in range(MANE_HEAD):   # over the back of the skull, from the crown to the nape
+            t = (k + rng.uniform()) / MANE_HEAD
+            x = rng.uniform(-1.0, 1.0) * (0.04 + 0.05 * t)
+            root = (x, hy - 0.02 + 0.11 * t, self.crown - (self.crown - hz) * t)
+            lock('head', root, (x * 1.5, 1.0, 0.35), (x, 0.35, -1.0), MANE_LEN * rng.uniform(0.8, 1.1), 0.015)
+        top = J['chest'][2] + 0.1   # above this a root on the shoulders faces up as much as back
+        for k in range(MANE_BACK):   # the nape, the shoulders and the back, broadest over the shoulders
+            t = (k + rng.uniform()) / MANE_BACK
+            z = hz - 0.04 - (hz - 0.04 - MANE_FOOT) * t
+            x = rng.uniform(-1.0, 1.0) * float(self._mane_wide(z))
+            y = surface(x, z)
+            if y is None:
+                continue
+            up = 0.6 if z > top and abs(x) > 0.08 else 0.0
+            joint = 'neck' if z > top else 'chest' if z > J['spine'][2] + 0.1 else 'spine'
+            length = MANE_LEN * (0.8 - 0.35 * t) * rng.uniform(0.8, 1.15)
+            lock(joint, (x, y - 0.01, z), (x * 0.8, 1.0, up), (x * 0.3, 0.25, -1.0), length, 0.011 + 0.006 * rng.uniform())
         for joint, ls in locks.items():
             for i, (path, r0) in enumerate(ls):
                 me = tube(f'lock_{joint}{i}', path, [(0.0, r0, r0 * 0.7, r0 * 0.7), (1.0, 0.004, 0.003, 0.003)],

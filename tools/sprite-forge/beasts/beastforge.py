@@ -195,8 +195,8 @@ def render_frame(beast, rec, f, tmp, ids=None):
     beast.place(pose)
     stage.set_lights(lights_for(pose.yaw))
     work = stage.render_rgba(tmp)
-    if GRADE and ids is not None:
-        work = forge.grade_frame(work, ids.image(pose), ids.names)
+    if GRADE and ids is not None:   # a view's own grade over the creature's (beastcolour.py `ramp`), where it has one
+        work = forge.grade_frame(work, ids.image(pose), ids.names, f"v{rec.get('view', 0)}")
     return work
 
 

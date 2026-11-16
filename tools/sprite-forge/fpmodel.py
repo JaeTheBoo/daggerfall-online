@@ -441,7 +441,7 @@ def _beast_arm(side):
 
 
 WEAPONS['claws'] = {'parts': {'claw': _beast_arm('R'), 'clawl': _beast_arm('L')},   # the right arm; the left's strikes
-                    'mats': fparm.mats(fparm.BEAST) + ('claw', 'pad'), 'shape': CLAWS,
+                    'mats': fparm.mats(fparm.BEAST) + ('claw', 'pad', 'paw'), 'shape': CLAWS,
                     'arms': {'claw': ('R', 'hand'), 'clawl': ('L', 'hand')},
                     'length': lambda S, part: WRIST + fphand.KNUCKLES * S['hand'],
                     'girth': lambda S, part: 0.11 * S['arm_r'],
@@ -618,7 +618,7 @@ def build(weapon, M, S=None):
 
 def _claws(k, r, cuff_z):
     import fpclaws
-    return fpclaws.claws(k, r, cuff_z, claw=2, bed=3)
+    return fpclaws.claws(k, r, cuff_z, claw=2, bed=3, paw=4)
 
 
 def palette():
@@ -667,6 +667,7 @@ def palette():
                          period=0.012, width=0.06, bump=0.4, ridge_lift=0.05, patches=0.2, rings=0.0),
         'claw': _diffuse(materials.plain('claw', (0.3, 0.3, 0.3), rough=0.35)),
         'pad': _diffuse(materials.plain('pad', (0.45, 0.22, 0.24), rough=0.6)),
+        'paw': _diffuse(materials.plain('paw', (0.035, 0.026, 0.022), rough=0.5)),
         # the dagger's grip, wrapped in the glove's leather: its own material, so it is drawn with the dagger
         'dagger_grip': _leather('dagger_grip', (0.22, 0.14, 0.055), (0.4, 0.27, 0.12), scale=70.0, rough=0.62,
                                 crease=0.86, period=0.022, width=0.08, bump=0.15, ridge_lift=0.03, patches=0.05, rings=0.0),

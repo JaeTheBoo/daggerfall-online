@@ -30,11 +30,12 @@ ARM = [(0.0, 0.11, 0.11, 0.11), (0.3, 0.085, 0.085, 0.085), (0.5, 0.065, 0.065, 
 
 
 def coat(dark, mane_dark, mane_light, extra=None):
-    """A were-creature's materials: its fur (smooth, barely mottled: its muscles shade it), its lighter streaked
-    mane, claws, red eyes in dark sockets, grey teeth, and any `extra` of the creature's own."""
+    """A were-creature's materials: its fur (smooth, barely mottled: its muscles shade it, and Daggerfall's grade
+    is steep, so any blotch in it would grow), its lighter streaked mane, claws, red eyes in dark sockets, grey teeth,
+    and any `extra` of the creature's own."""
     mats = {
-        'fur': hides.hide('fur', dark, tuple(c * 1.8 for c in dark), mottle=10.0, grain=45.0, grain_share=0.35,
-                          soft=0.2, relief=0.5, relief_scale=45.0, rough=0.85, spec=0.2, stretch=(1.0, 0.7, 0.6)),
+        'fur': hides.hide('fur', dark, tuple(c * 1.3 for c in dark), mottle=10.0, grain=45.0, grain_share=0.3,
+                          soft=0.25, relief=0.2, relief_scale=45.0, rough=0.85, spec=0.2, stretch=(1.0, 0.7, 0.6)),
         'mane': hides.hide('mane', mane_dark, mane_light, mottle=10.0, grain=55.0, grain_share=0.5, relief=0.5,
                            relief_scale=45.0, rough=0.85, spec=0.2, stretch=(1.0, 0.4, 0.6)),   # streaked locks
         'claw': materials.plain('claw', (0.03, 0.025, 0.02), rough=0.3, spec=0.6),
@@ -56,6 +57,9 @@ def coat(dark, mane_dark, mane_light, extra=None):
 # colour classes in the reference (`ref_class`): 1 shadow, 2 the fur's brown, 3 the mane's lit tan, 4 the teeth
 CLASS = {'fur': 2, 'mane': 3, 'tooth': 4}
 GRADE_RGB = ('fur', 'mane')
+GRADE_RAMP = ('fur', 'mane')   # each a ramp: brightness onto Daggerfall's colour there (beastcolour.ramp)
+RAMP_CLASSES = {'mane': (2, 3)}   # the mane's ramp reads Daggerfall's hair, its brown and lit tan, not the body's shadow
+LIGHT_MODEL = False   # lit from the camera: each view's chest or back as lit as it faces the eye (beastcolour)
 
 
 def ref_class(rgb):

@@ -103,16 +103,25 @@ wereboar) are forged.
   forearm and its knees.
 - **The were-creatures.** Both stand in silvercrow101's werewolf model (CC BY 4.0, `models/README.md`), skinned on the
   forge's two-legged were skeleton (`weremodel.py`). `wereprep.py` makes the asset once: the model's outer skin in its
-  bind pose, the arms let down, its weights laid on the forge's joints. The forge adds the shaggy mane Daggerfall's
-  were-creatures wear from crown to back, red eyes and the wound's blood, and picks the claws from the skin by place.
-  `werewolf.py` keeps the model's wolf head in dark brown. `wereboar.py` cuts that head away for a boar's flat snout,
-  ivory tusks and drooping ears, in tan.
+  bind pose, the arms let down, its weights laid on the forge's joints, its tail drawn a quarter as thick. Both cut the
+  model's long wolf head away for Daggerfall's (`weremodel.py` `head_cut`). `werewolf.py` builds a broad skull under a
+  jutting brow, a short blunt muzzle, open jaws ringed with teeth and tall pointed ears, in dark brown. `wereboar.py`
+  builds a boar's flat snout, ivory tusks and drooping ears at the werewolf's head's size, in tan. The forge adds red
+  eyes and the wound's blood, and picks the claws from the skin by place.
+- **Their mane.** Daggerfall's were-creatures wear a bushy crest of wavy locks from the crown down the nape, over the
+  shoulders and along the back to its middle. The forge roots each lock on the skin, raises it off and lays it back
+  and down, fanning out (`weremodel.py` `_mane`). The skin under the mane is drawn in the mane's colour, so the back
+  shows hair between the locks, not bare hide.
 - **Their moves.** The lope, the swipe and the hurt stand in for Daggerfall's own frames, so they are the shared
   body's keys (`were.py`), with the model's gentler hunch, fitted to those frames. The moves Daggerfall draws none of
   are made clips. Its breath and its war cry are imitate's werewolf (CC BY 4.0), baked by `wereclips.py`: the Idle at
   even quarters, and the roar after its Attack's first blow. Its sprint on all fours is CoinCoin's wolf (CC BY 4.0),
   baked by `weresprint.py`: the forelegs onto the arms, the hind legs onto the legs, the trunk laid level. All three go
   to `specs/were-clips.json`.
+- **One pose, five views.** Each frame is one pose over all five views, as Daggerfall posed one model and turned it
+  before the camera (`beastfit.py --joint`): each view keeps only its own turn and lift. Fitted view by view, a back
+  view could bend its spine where the front's stood straight, and the creature changed pose as it turned. The lope
+  holds the arms out from the body (`weremodel.py` `ARM_OUT`), as Daggerfall's hang.
 - **Their own moves.** A spec's `own` records are drawn to the creature's own archive, `TEXTURE.39264` beside 264
   (`beastforge.py` `OWN_ARCHIVE`), at scale 0 as its records are: the breath (`breathe`, 20-24), the war cry (15-19)
   and the sprint (`run`, 40-44, six frames). Nothing places or fits them on Daggerfall's. In play they are the
@@ -187,11 +196,17 @@ wereboar) are forged.
   beside the hide does not tint it. The rest map their brightness alone
   (`<archive>-colour.json`, `<archive>-grade.json`). The renderer applies the grade through the fitter's exact
   material map (`forge.py` `grade_frame`).
+- **The ramp.** A hide its creature lists in `GRADE_RAMP` (the were-creatures' fur and mane) maps its brightness, share
+  for share, onto Daggerfall's own colour at that share of its brightness (`beastcolour.py` `ramp`). Mapping each
+  channel alone can turn a dark pixel a hue Daggerfall's shadow never has. `RAMP_CLASSES` names the reference classes
+  a ramp reads: the mane reads Daggerfall's hair, its brown and lit tan, not the body's shadow its locks fall on.
 - **The light.** The stage's lights stay with the camera. A creature may have its own instead
   (`<archive>-light.json`): a key, a fill and a top light fixed to the creature, turning with it, so each view takes
   the light that side of it takes (`beastforge.py` `lights_for`). `beastcolour.py --light N` fits them before the
   tints: a grid of the key's directions round and above the creature, then N tries of a (1+1) search. It matches how
-  brightness falls across each frame's shape and how bright each view is against the others (`light_gap`).
+  brightness falls across each frame's shape and how bright each view is against the others (`light_gap`). A
+  creature whose module sets `LIGHT_MODEL = False` keeps the fitted lights with the camera instead. The
+  were-creatures do: Daggerfall lit a hunched chest dark and a struck one bright, as a light from the eye's side does.
 - **Wearing.** The frames go to `public/art/studio/forge/<archive>/`, named as the sprite forge names its own. The
   studio registers them over their archive and snaps each to the player's ART_PAL.COL as it decodes
   (`07-Rendering/Studio-Art.md`).

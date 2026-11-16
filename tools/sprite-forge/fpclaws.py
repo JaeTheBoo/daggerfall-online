@@ -1,7 +1,7 @@
 """The first-person forge's beast arm (WEAPON11.CIF, a werecreature's claws): the arm a lycanthrope strikes with, the
-forge's own jointed hand (fphand.py) under a pelt instead of a glove, its forearm a shaggy fur sleeve, and a long claw
-past every finger's and the thumb's tip, its nail bed pink. Daggerfall draws the claws in the metal band, so they are
-grey, as a blade is.
+forge's own jointed hand (fphand.py) under a pelt instead of a glove, its forearm a shaggy fur sleeve, a long claw
+past every finger's and the thumb's tip, its nail bed pink, and dark paw pads on the palm and the fingers, as
+Daggerfall's palm shows them. Daggerfall draws the claws in the metal band, so they are grey, as a blade is.
 
 The arm's space is fpmodel's: the elbow at the origin, the forearm up +Z to the wrist at WRIST, the back of the hand
 +Y, a left hand's thumb toward -X."""
@@ -11,8 +11,8 @@ import numpy as np
 
 import fphand
 
-CLAW_LEN = 0.034    # a claw past its finger's tip, at hand 1
-CLAW_R = 0.0052     # its girth at the root
+CLAW_LEN = 0.04     # a claw past its finger's tip, at hand 1
+CLAW_R = 0.0068     # its girth at the root: thick enough to read a pixel wide
 CLAW_HOOK = 0.45    # how far it hooks toward the palm over its length, a share of its length
 BED = 0.006         # the pink nail bed's reach back over the finger's tip
 THUMB_CLAW = 0.85   # the thumb's claw against a finger's
@@ -53,9 +53,56 @@ def _tip(i):
     return a + d * sum(fphand.FINGER_LEN[i]), d
 
 
-def claws(k, r, cuff_z, claw=2, bed=3):
-    """The claws and their nail beds as fparm.arm's `armour` lays them on the hand grown `k`: (vertices, triangles,
-    material index, the hand's piece each rides). `claw`, `bed`: their materials' indices among the weapon's."""
+def _blob(c, radii, axes, n=12, rows=7):
+    """An ellipsoid at `c`, `radii` along `axes` (three unit vectors): (vertices, triangles)."""
+    verts = []
+    for j in range(rows + 1):
+        ph = math.pi * j / rows
+        for i in range(n):
+            th = 2 * math.pi * i / n
+            u = np.array((math.sin(ph) * math.cos(th), math.sin(ph) * math.sin(th), math.cos(ph)))
+            verts.append(c + sum(u[a] * radii[a] * axes[a] for a in range(3)))
+    tris = []
+    for j in range(rows):
+        for i in range(n):
+            a0, a1 = j * n + i, j * n + (i + 1) % n
+            tris += [(a0, a1 + n, a1), (a0, a0 + n, a1 + n)]
+    return np.array(verts), np.array(tris)
+
+
+PALM_PAD = (0.026, 0.0045, 0.019)   # the palm's pad's half width, depth and height, at hand 1
+TOE_PAD = 0.0045                     # a finger's pads' depth
+
+
+def pads(paw):
+    """The dark paw pads: one broad pad on the palm below the knuckles, flanked by two lobes, and a pad on the
+    first and last joint of every finger and the thumb's tip, each on the palm's side. (vertices, triangles, material,
+    piece) as `claws`."""
+    ex, ey, ez = np.eye(3)
+    palm_at = np.array((0.0, -0.0225, fphand.WRIST + 0.045))   # under the palm's skin, which lies at y -0.025
+    out = [(*_blob(palm_at, PALM_PAD, (ex, ey, ez)), paw, 0)]
+    for x in (1.0, -1.0):
+        out.append((*_blob(palm_at + np.array((0.02 * x, 0.0015, 0.016)), (0.011, 0.004, 0.012), (ex, ey, ez)), paw, 0))
+    for i in range(4):
+        d = fphand._fan(fphand.FINGER_FAN[i])
+        side = np.cross(d, ey)
+        r = fphand.FINGER_R[i]
+        for s, length in ((0.5 * fphand.FINGER_LEN[i][0], 0.4 * fphand.FINGER_LEN[i][0]),
+                          (sum(fphand.FINGER_LEN[i][:2]) + 0.45 * fphand.FINGER_LEN[i][2], 0.4 * fphand.FINGER_LEN[i][2])):
+            at = fphand._knuckle(i) + d * s - ey * (r * 0.8)
+            out.append((*_blob(at, (r * 0.75, TOE_PAD, length), (side, ey, d)), paw, i + 1))
+    way = fphand._unit(fphand.THUMB_WAY)
+    Lm, Lp, Ld = fphand.THUMB_LEN
+    tip = np.array(fphand.THUMB_ROOT) + np.array([0.0, 0.0, fphand.WRIST]) + way * (Lm + Lp + 0.5 * Ld)
+    out.append((*_blob(tip - ey * fphand.THUMB_R[2] * 0.8, (fphand.THUMB_R[2] * 0.7, TOE_PAD, 0.4 * Ld),
+                       (np.cross(way, ey) / np.linalg.norm(np.cross(way, ey)), ey, way)), paw, 0))
+    return out
+
+
+def claws(k, r, cuff_z, claw=2, bed=3, paw=None):
+    """The claws and their nail beds as fparm.arm's `armour` lays them on the hand grown `k`, and the paw pads with
+    `paw`: (vertices, triangles, material index, the hand's piece each rides). `claw`, `bed`, `paw`: their materials'
+    indices among the weapon's."""
     wrist = np.array([0.0, 0.0, fphand.WRIST])
     palm = np.array([0.0, -1.0, 0.0])   # the palm's side: a claw hooks toward it
     out = []
@@ -71,6 +118,8 @@ def claws(k, r, cuff_z, claw=2, bed=3):
     ttip = np.array(fphand.THUMB_ROOT) + np.array([0.0, 0.0, fphand.WRIST]) + way * (Lm + Lp + Ld)
     v, t = _cone(ttip - way * 0.004, way, palm, CLAW_LEN * THUMB_CLAW, CLAW_R)
     out.append((wrist + (v - wrist) * k, t, claw, 0))
+    for v, t, m, piece in (pads(paw) if paw is not None else ()):
+        out.append((wrist + (v - wrist) * k, t, m, piece))
     return out
 
 

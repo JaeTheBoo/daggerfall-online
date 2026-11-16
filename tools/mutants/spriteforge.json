@@ -65,8 +65,8 @@
   {
     "name": "FORGE-own-archive-no-stand-in",
     "file": "src/systems/studioArt/studioArt.js",
-    "old": "    standIn: isForgeMovesArchive(e.archive), scale: forgeMovesScale(e.archive),",
-    "new": "    standIn: false, scale: forgeMovesScale(e.archive),",
+    "old": "    standIn: isForgeMovesArchive(e.archive), scale: forgeMovesScale(e.archive, isMonsterArchive),",
+    "new": "    standIn: false, scale: forgeMovesScale(e.archive, isMonsterArchive),",
     "tests": [
       "test/systems/studioArt/forge_moves.test.js"
     ]

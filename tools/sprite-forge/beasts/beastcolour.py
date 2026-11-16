@@ -39,9 +39,9 @@ MIN_PIXELS = 40   # a material shown on fewer pixels than this over the archive 
 
 
 def frames_of(beast, ids, spec, ref, refs, tmp, grade=False):
-    """Every frame's pixels: (material index, ours sRGB, the reference's sRGB, the reference's class) where both draw
-    and the pixel lies inside its material's region; and each material's own pixels wherever it shows."""
-    ids_all, ours_all, theirs_all, cls_all, own = [], [], [], [], {}
+    """Every frame's pixels: (material index, ours sRGB, the reference's sRGB, the reference's class, the view) where
+    both draw and the pixel lies inside its material's region; and each material's own pixels wherever it shows."""
+    ids_all, ours_all, theirs_all, cls_all, views_all, own = [], [], [], [], [], {}
     for r, rec in enumerate(spec['records']):
         beastforge.aim(beastforge.density(rec) * beastshape.SHAPE['scale'])
         ids.scale = 1.0
@@ -60,9 +60,10 @@ def frames_of(beast, ids, spec, ref, refs, tmp, grade=False):
             ours_all.append(pic[keep][:, :3].astype(np.float64))
             theirs_all.append(df[keep].astype(np.float64))
             cls_all.append(dfc[keep])
+            views_all.append(np.full(int(keep.sum()), rec.get('view', 0)))
     own = {k: np.concatenate(v) for k, v in own.items()}
     return (np.concatenate(ids_all), np.concatenate(ours_all), np.concatenate(theirs_all), np.concatenate(cls_all),
-            own)
+            np.concatenate(views_all), own)
 
 
 def falloff(mask, rgb):
@@ -109,6 +110,7 @@ def light_gap(beast, spec, ref, tmp, frames):
     return num / max(den, 1.0) + VIEW_LEVEL * float(spread)
 
 
+CAMERA = None   # --camera: the lights fixed to the camera (yes) or the creature (no), over the creature's own
 LIGHT_KEYS = [('key', 0), ('key', 1), ('key', 2), ('key', 3), ('fill', 3), ('top', 3), ('world', None)]
 LIGHT_STEPS = np.array([0.3, 0.3, 0.3, 1.0, 0.3, 0.4, 0.3])
 
@@ -116,7 +118,8 @@ LIGHT_STEPS = np.array([0.3, 0.3, 0.3, 1.0, 0.3, 0.4, 0.3])
 def fit_light(beast, spec, ref, tmp, iters):
     """The stage's lights, fitted by a (1+1) search from the stage's own until `light_gap` is least."""
     frames = [(r, 0) for r in range(len(spec['records']))]
-    stage.LIGHT['model'] = True   # fixed to the creature, as Daggerfall's were
+    # fixed to the creature, as Daggerfall lit most; a creature whose LIGHT_MODEL is False was lit from the camera
+    stage.LIGHT['model'] = getattr(beast.kind, 'LIGHT_MODEL', True) if CAMERA is None else not CAMERA
 
     def light_of(x):
         L = json.loads(json.dumps(stage.LIGHT))
@@ -159,6 +162,22 @@ def fit_light(beast, spec, ref, tmp, iters):
     return light_of(x)
 
 
+RAMP_AT = (1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 99)   # the shares of a hide's brightness its ramp maps
+RAMP_BAND = 4.0   # each ramp point's colour: the mean of the reference pixels this many shares either side of it
+
+
+def ramp(ours, theirs):
+    """A hide's ramp (forge.grade_frame `ramp`): its brightness, share for share, onto the reference's own colour at
+    that share of its brightness, so a shadow takes Daggerfall's shadow's hue and a lit face its lit one."""
+    lo, lt = ours.mean(axis=1), theirs.mean(axis=1)
+    src = np.maximum.accumulate(np.percentile(lo, RAMP_AT)) + np.arange(len(RAMP_AT)) * 1e-3
+    dst = []
+    for p in RAMP_AT:
+        a, b = np.percentile(lt, [max(p - RAMP_BAND, 0.0), min(p + RAMP_BAND, 100.0)])
+        dst.append(theirs[(lt >= a) & (lt <= b)].mean(axis=0).round(1).tolist())
+    return [src.round(2).tolist(), dst]
+
+
 def class_pixels(ref, refs, cls):
     """Every reference texel of class `cls`, sRGB."""
     out = []
@@ -177,7 +196,10 @@ def main():
     ap.add_argument('--rounds', type=int, default=3)
     ap.add_argument('--samples', type=int, default=32)
     ap.add_argument('--light', type=int, default=0, help='first fit the lights for this many tries')
+    ap.add_argument('--camera', choices=('yes', 'no'), help='with --light, the lights fixed to the camera or not')
     args = ap.parse_args()
+    global CAMERA
+    CAMERA = None if args.camera is None else args.camera == 'yes'
     spec = beastforge.read_spec(args.spec, fitting=True)[0]
     ref = json.load(open(args.ref))
     beastforge.load_tables(args.spec)
@@ -197,7 +219,7 @@ def main():
             fh.write(json.dumps(light, indent=1) + '\n')
     tint_path = args.spec.replace('.json', '-colour.json')
     for rnd in range(args.rounds):
-        m, ours, theirs, dfc, _ = frames_of(beast, ids, spec, ref, refs, tmp)
+        m, ours, theirs, dfc, _, _ = frames_of(beast, ids, spec, ref, refs, tmp)
         agree = dfc == cls_of[np.maximum(m, 1) - 1]
         report = []
         for k, n in enumerate(names):
@@ -212,7 +234,7 @@ def main():
         print(f'round {rnd}: ' + ', '.join(report), flush=True)
         with open(tint_path, 'w') as fh:
             fh.write(json.dumps(dict(sorted(tints.items())), indent=1) + '\n')
-    m, ours, theirs, dfc, own = frames_of(beast, ids, spec, ref, refs, tmp)
+    m, ours, theirs, dfc, views, own = frames_of(beast, ids, spec, ref, refs, tmp)
     grade = {}
     for k, n in enumerate(names):
         c = int(cls_of[k])
@@ -223,6 +245,15 @@ def main():
             # that are its own class or shadow: a gum's red or a tooth's white beside it is not the hide's colour
             others = [v for v in set(beast.kind.CLASS.values()) if v not in (1, c)]
             sel = (m == k + 1) & (dfc > 0) & ~np.isin(dfc, others)
+            if n in getattr(beast.kind, 'GRADE_RAMP', ()):   # a ramp reads the classes its creature names
+                on = getattr(beast.kind, 'RAMP_CLASSES', {}).get(n)
+                sel = sel if on is None else (m == k + 1) & np.isin(dfc, on)
+                if sel.sum() >= MIN_PIXELS:
+                    grade[n] = {'ramp': ramp(ours[sel], theirs[sel])}
+                for v in np.unique(views):   # and each view its own, so each is as dark as Daggerfall drew it
+                    if (sel & (views == v)).sum() >= MIN_PIXELS * 5:
+                        grade[f'{n}@v{int(v)}'] = {'ramp': ramp(ours[sel & (views == v)], theirs[sel & (views == v)])}
+                continue
             if sel.sum() >= MIN_PIXELS:
                 grade[n] = {'rgb': [[np.percentile(ours[sel][:, ch], GRADE_AT).round(1).tolist(),
                                      np.percentile(theirs[sel][:, ch], GRADE_AT).round(1).tolist()] for ch in range(3)]}

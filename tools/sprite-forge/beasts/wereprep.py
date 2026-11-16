@@ -22,7 +22,7 @@ SKIN = 2   # the outer skin's material slot: the whole body, head and tail
 HEAD_AT = 1.75   # where the were body's head joint stands (were.py SPINE), metres
 ARM_DROP = 72.0   # degrees each arm is let down from the bind pose's T, about the body's front-to-back axis
 # the tail: behind the legs (+Y past this) and below the buttocks; drawn this share as thick, Daggerfall's being thin
-TAIL_BACK, TAIL_TOP, TAIL_THIN = 0.2, 0.88, 0.5
+TAIL_BACK, TAIL_TOP, TAIL_THIN = 0.2, 0.88, 0.25
 SOURCE = {'title': 'werewolf', 'author': 'silvercrow101', 'licence': 'CC BY 4.0',
           'url': 'https://sketchfab.com/3d-models/werewolf-2dd83cb880f047d3bb2085f13e1efc08'}
 
