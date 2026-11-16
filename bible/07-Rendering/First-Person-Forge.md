@@ -747,6 +747,10 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   it over or hook its fingers. So each fit also searches the hand's turn, the bend of its knuckles and middle joints,
   and its wrist, from where the hand lies (`fpmodel.py` `grid`, `fpfit.py` `grid_seeds`). The keys name only where the
   elbow and the knuckles lie (`WEAPON11-keys.json`).
+- **The claws' score.** Daggerfall's red-brown darks are its fur's shadows as well as the pads, and the claws draw
+  nothing tan. Scored there, the fit would turn the palm to the eye wherever the fur is shaded. So the claws are scored
+  on their outline, their claws and their light alone (`weights`). The claws are thin, so their overlap is blurred
+  1.5 pixels (`soft`, `fpfit.py` `soft_iou`): a claw a pixel off counts as a near miss, not a miss.
 - **The running arms.** Daggerfall has no running arm, so `specs/RUN.json` forges one of its own: the punching arm
   (`fists`, with the fists' shape, light and grade) through one stride, eight frames, the fist's back to the eye as the
   jab's is. The stroke is a few numbers (`tools/sprite-forge/fprun.py` writes `RUN-fit.json`): the knuckles at its

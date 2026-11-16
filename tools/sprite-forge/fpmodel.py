@@ -451,7 +451,11 @@ WEAPONS['claws'] = {'parts': {'claw': _beast_arm('R'), 'clawl': _beast_arm('L')}
                     # an open hand's outline is much the same from its back and its palm, and small steps never turn
                     # it over or hook its fingers: each fit also searches its side, its fingers' bend and its wrist
                     'grid': {'roll': tuple(range(0, 360, 30)), 'knuckle': (0.0, 40.0, 80.0), 'fold': (0.0, 50.0, 100.0),
-                             'wrist': (-35.0, 0.0, 35.0)}}
+                             'wrist': (-35.0, 0.0, 35.0)},
+                    # Daggerfall's red-brown darks are its fur's shadows as well as the pads, and nothing here is tan:
+                    # a class weighed there would turn the palm to the eye wherever the fur is shaded. So the outline,
+                    # the claws and the light; the claws blurred, as a claw a pixel off is a near miss, not a miss
+                    'weights': {'sil': 0.6, 5: 0.3, 'light': 0.3}, 'soft': {5: 1.5}}
 
 
 # the held map (HELDMAP): the sheet and both arms one part, made again at each pose's joints (fpheld.py)
