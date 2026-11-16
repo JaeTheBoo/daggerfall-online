@@ -25,6 +25,7 @@ import { registerPropModels } from '../world/props/propForge.js';   // the Prop 
 import { registerBuildingModels } from '../world/buildings/buildingForge.js';   // the Building Forge's town buildings, on the same door
 import { registerKitModels } from '../world/kit/roomKit.js';   // the Room Kit's floors, walls and room cells, on the same door
 import { forgedModel } from '../world/forgedModels.js';   // a piece a forge stands is answered as the world shows it
+import { installPainter, paintedGlassMask } from '../world/paint/painter.js';   // the forged world's own pictures, painted in code
 import { dyeToken, changeDyeBitmap } from '../characters/dyes.js';   // DW3: the per-dye UI variant; DYE-ICON: and the classic arm's ChangeDye
 import { ROTOR, MACHINERY, MACHINERY_MODEL_ID, MACHINERY_CHILDREN, PLANK_GEAR, ROLLER } from '../world/windmillMesh.js';   // WM2b/WM2d/WM4b: the vendored mill and its machinery, uploaded like any other model
 import { skinnedBody } from '../world/windmills.js';   // WM2e: its walls and roof follow the climate
@@ -44,6 +45,7 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
   registerPropModels();   // before any piece is asked for
   registerBuildingModels();   // and any building
   registerKitModels();   // and any piece of a room's kit
+  installPainter();   // and their pictures, before any archive is asked for
   const textureFiles = new Map();
   const texturePromises = new Map();
   // WL1 (render/windowLight.js): which pictures may hold glass, asked before they are up - a mesh measures its windows at
@@ -263,7 +265,7 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
     // window emission in DFU (GetStaticBillboardMaterial), so it gets none.
     // BLD: a stand-in WALL that carries its own glass (world/imperialWindows.js - the Imperial City's facades, read off
     // their own painting) takes the same window mask, lit by the window style after dark as a classic window is.
-    const ownGlass = t.vendor ? standInWindowMask(archive, record) : null;
+    const ownGlass = t.vendor ? (standInWindowMask(archive, record) ?? (isExteriorWindow(archive, record) ? paintedGlassMask(archive, record) : null)) : null;   // a painted window's glass, read off its own painting
     if (isExteriorWindow(archive, record) && !t.vendor) {
       renderer.uploadEmissionTexture(archive, record, exteriorWindowMask(archive, record, bitmap, t), { replacement, window: true });   // RW1: DFU's window mask - the rooms' glass from the street, the street's from inside (render/realWindows.js); WL1: the twelve DFU names whose glass is not 0xff, read off their own colour (world/exteriorGlass.js)
     } else if (ownGlass) {
@@ -285,6 +287,10 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
       // set's window wall, its panes read off the classic bitmap against its twin wall. GLASS-ALL: a pack's picture of it
       // too, cut by the classic mask as the exterior arm cuts a pack's window - a repaint keeps the window where it was.
       const glass = interiorGlassMask(archive, record, bitmap, (r) => (r < t.recordCount ? t.getDFBitmap(r, 0) : null));
+      if (glass) renderer.uploadGlassMask(archive, record, glass, { replacement });
+    } else if (t.vendor && isInteriorGlassArchive(archive) && interiorWindowOf(archive)?.record === record && renderer.uploadGlassMask) {
+      // a painted interior window's panes, read off its own painting (world/paint/painter.js)
+      const glass = paintedGlassMask(archive, record);
       if (glass) renderer.uploadGlassMask(archive, record, glass, { replacement });
     }
     return variant;   // DW3: the icon drawers read the GL texture by `${archive}_${record}${variant}`

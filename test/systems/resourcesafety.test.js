@@ -35,20 +35,23 @@ test('NT1 (F215): every ensure caller rides the SAME boot promise', async () => 
 
 test('NT1 (F215): a second caller does not resolve before init has finished', async () => {
   const eng = new AudioEngine();
-  let releaseFetch;
-  const gate = new Promise((res) => { releaseFetch = res; });
-  // the boolean version resolved caller 2 IMMEDIATELY, while this fetch
-  // (and therefore `enabled`) was still pending - its one-shots dropped
-  const fetchBytes = async () => { await gate; throw new Error('resolved late'); };
-  eng.ensure(fetchBytes);
+  // the boolean version resolved caller 2 IMMEDIATELY, while `enabled` was
+  // still false - its one-shots dropped. Both callers share init's promise.
+  let read = 0;
+  const fetchBytes = async () => { read++; throw new Error('no file'); };
+  let hold = null;
+  const init = eng.init.bind(eng);
+  eng.init = (f) => { hold = init(f); return hold; };
+  const first = eng.ensure(fetchBytes);
   let settled = false;
-  eng.ensure(fetchBytes).then(() => { settled = true; });
+  eng.ensure(fetchBytes).then(() => { settled = true; assert.equal(eng.enabled, true, 'on by the time caller 2 resolves'); });
+  assert.equal(settled, false, 'caller 2 waits on init');
+  await first;
   await flush();
-  assert.equal(settled, false, 'caller 2 waits on the archive load');
-  releaseFetch();
-  await flush();
+  assert.ok(hold, 'init ran');
   assert.equal(settled, true, 'and resolves once init has actually run');
-  assert.equal(eng.enabled, false, 'the failed load left the engine disabled - but VISIBLY, after the await');
+  assert.equal(eng.enabled, true, 'every clip is the Synth\'s: sound is on with no file');
+  assert.equal(read, 0, 'and no file is read');
 });
 
 // ---------------------------------------------------------------

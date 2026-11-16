@@ -1,0 +1,42 @@
+[
+  {
+    "name": "PAINT-seeded-randomly",
+    "file": "src/world/paint/painter.js",
+    "old": "  const seed = (archive * 7919 + record * 104729 + frame * 15485863) >>> 0;",
+    "new": "  const seed = (archive * 7919 + record * 104729 + frame * 15485863 + Math.floor(Math.random() * 1e6)) >>> 0;",
+    "tests": [
+      "test/world/paint/painter.test.js"
+    ],
+    "why": "every client paints its own wall"
+  },
+  {
+    "name": "PAINT-glass-upside-down",
+    "file": "src/world/paint/painter.js",
+    "old": "  for (let y = 0; y < height; y++)\n    colors.set(data.subarray(y * width * 4, (y + 1) * width * 4), (height - 1 - y) * width * 4);",
+    "new": "  for (let y = 0; y < height; y++) colors.set(data.subarray(y * width * 4, (y + 1) * width * 4), y * width * 4);",
+    "tests": [
+      "test/world/paint/painter.test.js"
+    ],
+    "why": "a window lit where its frame is"
+  },
+  {
+    "name": "PAINT-installed-never",
+    "file": "src/world/paint/painter.js",
+    "old": "  if (_installed) return 0;",
+    "new": "  if (!_installed) return 0;",
+    "tests": [
+      "test/world/paint/painter.test.js"
+    ],
+    "why": "the classic pictures read on"
+  },
+  {
+    "name": "PAINT-frames-dropped",
+    "file": "src/world/paint/painter.js",
+    "old": "    for (let frame = 0; frame < Math.max(1, row[2]); frame++)",
+    "new": "    for (let frame = 1; frame < Math.max(1, row[2]); frame++)",
+    "tests": [
+      "test/world/paint/painter.test.js"
+    ],
+    "why": "no picture registered for a record's first frame"
+  }
+]

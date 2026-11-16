@@ -470,7 +470,7 @@ export function impactVoices(audio, kind) {
 
 /**
  * THE DRIVER - one per cast engine. `play(kind, pos, { volume, heard })` plays the look's sound from `pos` (scene
- * frame), heard out to `heard` metres; the sounds are built on the first play that finds an archive and a running
+ * frame), heard out to `heard` metres; the sounds are built on the first play that finds a running
  * context, and a play before that is simply silent, as any clip is before the context runs.
  */
 export function createSpellImpactSounds(
@@ -516,7 +516,6 @@ export function createSpellImpactSounds(
       return null;
     }
     if (!registered.has('heal-synth')) {
-      if (audio.snd == null && audio.samplesOf) return null;
       if (
         !audio.registerSamples(HEAL_SYNTH_KEY, buildImpactSound('heal', impactVoices(audio, 'heal')), IMPACT_SOUND_RATE)
       )
@@ -530,9 +529,6 @@ export function createSpellImpactSounds(
     if (!audio?.registerSamples) return false;
     let x = built.get(kind);
     if (!x) {
-      if (audio.snd == null && audio.samplesOf) {
-        /* no archive yet: build later, with its voices */ return false;
-      }
       x = buildImpactSound(kind, impactVoices(audio, kind));
       built.set(kind, x);
     }

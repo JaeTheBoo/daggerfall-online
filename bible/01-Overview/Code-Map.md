@@ -332,6 +332,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/studioArt/` | The studio (`07-Rendering/Studio-Art.md`): the game's artists' own pictures (`public/art/studio/`) on the texture door, and the slots they paint. |
 | `src/systems/superDungeon/` | The Abyss Dungeon's law (`11-Multiplayer/Super-Dungeons-Look.md`): the site, the omen, the score, the spoils, the rift's sound and the slots kept on the device. |
 | `src/systems/survival/` | Survival: needs, camping, food, rest, exposure. |
+| `src/systems/synth/` | The Synth (`08-Audio/Synth.md`): every sound effect made in code from its clip's measure, and the record ids. |
 | `src/systems/talk/` | Talking to people: topics, sessions, macros - the law. |
 | `src/systems/toybox/` | The developer's toybox (`11-Multiplayer/Toybox.md`): its law, the forge's pieces, the ghost, the invasion and dragon attack's cities, run, marks, news, rewards and offline runner. |
 | `src/systems/town/` | A town's population, seats and watch. |
@@ -411,6 +412,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/world/dungeon/` | A dungeon's build: its layout, lights, textures, fires, encounter sites, curated blocks (DELVE II's, `curated*.js` - their records in `src/assets/delve/`), label and end. |
 | `src/world/dungeon/plan/` | A dungeon's plan and print, its canonical JSON and SHA-256, and the seed lanes its new draws use (`03-World/Dungeons.md`). |
 | `src/world/eliteGates/` | The Elite Breach in the world (`11-Multiplayer/Elite-Gates.md`, `Elite-Gates-Look.md`, `Elite-Gates-Ascent.md`): the halls, the ground, the ruin, the vista and the underside, the platforms, the rooms, the kit and its art, the air and the lamps - its models and assembly. |
+| `src/world/paint/` | The Painter (`07-Rendering/Painter.md`): the forged world's own pictures, painted in code from each classic picture's measure and stood in on the texture door, each archive whole. |
 | `src/world/props/` | The Prop Forge (`03-World/Props.md`): DFO Online's own props by family - furniture, yards, graves, signs, rocks, tents and cave mouths - fitted to each classic piece's box, standing under its id, its doors kept. |
 | `src/world/forge/` | The Forge (`03-World/Dungeons.md`): DFO Online's own dungeon blocks - the cell grid's rooms, ways and stairs, their mesh in each dungeon's textures, the block's markers and torches, its cast (people, fixed foes, castles), the riddle vault, and the dungeon laid in them. |
 | `src/world/gate/` | The Oblivion Gate in the world: the arena, the art, the boss, the model, the clearance and the spew. |

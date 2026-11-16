@@ -834,13 +834,12 @@ test('U22/AUDIT 19: AudioEngine.ensure leaves a context to resolve', async () =>
       addEventListener: () => {},
     };
     const eng = new AudioEngine();
-    await eng.ensure(async () => { throw new Error('no DAGGER.SND in this test'); });
-    // Sound EFFECTS are disabled without DAGGER.SND, and that is fine -
-    // but the context is not theirs alone. Music and the video player need
-    // only a clock, so ensure() must leave one even when the sound archive
-    // is missing. Nothing is called by hand here: if ensure() did not
-    // build it, this fails.
-    assert.equal(eng.enabled, false, 'no DAGGER.SND means no sound effects');
+    await eng.ensure(async () => { throw new Error('no file in this test'); });
+    // Music and the video player need only a clock, so ensure() must
+    // leave one. Nothing is called by hand here: if ensure() did not
+    // build it, this fails. The sound effects are the Synth's, on with
+    // no file.
+    assert.equal(eng.enabled, true, 'the Synth\'s sound effects need no file');
     assert.equal(madeContexts.length, 1, 'and yet a context exists after ensure()');
     assert.ok(eng.ctx, 'exposed as audio.ctx for the video player to resolve');
     assert.equal(eng.ctx.state, 'suspended',

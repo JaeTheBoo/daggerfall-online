@@ -1831,6 +1831,9 @@
 !/src/systems/survival/switch.js
 !/src/systems/survival/tavernMenu.js
 !/src/systems/survival/temperature.js
+!/src/systems/synth/
+/src/systems/synth/*
+!/src/systems/synth/soundSynth.js
 !/src/systems/talk/
 /src/systems/talk/*
 !/src/systems/talk/*.js
@@ -2549,6 +2552,9 @@
 !/src/world/oceanHoles.js
 !/src/world/oceanHolesMiasma.js
 !/src/world/outdoors.js
+!/src/world/paint/
+/src/world/paint/*
+!/src/world/paint/painter.js
 !/src/world/passiveFish.js
 !/src/world/pastBayPlaces.js
 !/src/world/pastBayRows.js
@@ -3127,6 +3133,7 @@
 !/tools/owHitchProbe.mjs
 !/tools/packVirtProbe.mjs
 !/tools/padDispatchProbe.mjs
+!/tools/paintMeasure.mjs
 !/tools/paperdoll-ref.mjs
 !/tools/partyArrivalProbe.mjs
 !/tools/partyHudProbe.mjs
@@ -3231,6 +3238,7 @@
 !/tools/solitudeView.mjs
 !/tools/soulTrapProbe.mjs
 !/tools/soulboundProbe.mjs
+!/tools/soundMeasure.mjs
 !/tools/soundscapeSfx.mjs
 !/tools/soundscapeSfxInstall.mjs
 !/tools/specialAdvProbe.mjs
