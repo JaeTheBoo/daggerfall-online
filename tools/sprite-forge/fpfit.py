@@ -51,6 +51,9 @@ EDGE = 3   # texels of outline on a canvas's edge that say Daggerfall's canvas c
 SHAPE_KEYS = {'sword': ('focal',),   # the sword is the world's (gear.py): only the eye's lens is the archive's to fit
               'fists': ('focal', 'arm_r', 'fist', 'cuff', 'boot_r', 'foot', 'ankle'),
               'climbarm': ('arm_r', 'hand', 'cuff'), 'castarm': ('arm_r', 'hand'),
+              # the werecreature's claws: the eye's lens, the pelt's girth, the hand's size and its fingers' length and
+              # girth (fpmodel.py CLAWS); its thumb's girth too
+              'claws': ('focal', 'arm_r', 'hand', 'thumb', 'fingers', 'slim'),
               # the battleaxe: its socket and spike, each bit's polygon corners (axes.py ANGLES) and centre, its facets
               'battleaxe': ('focal', 'haft_r', 'sock_len', 'sock_r', 'spike_len', 'spike_r',
                             *(f'b_r{k}' for k in range(11)), *(f'k_r{k}' for k in range(11)), 'b_c', 'k_c', 'b_att',
