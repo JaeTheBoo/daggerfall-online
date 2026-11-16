@@ -2658,7 +2658,8 @@ export function createEgFight({
       if (r === HIT_KINDS.Spell) {
         if (q !== echo.q) {
           const v = egVOf(vs, 'echo');
-          echo = { q, on: v > 0 && rand() < v };
+          // where the game server rolls the blows, the relay's die says whether a cast echoes: each is offered
+          echo = { q, on: v > 0 && (bossServed() || rand() < v) };
         }
         if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: dmg, r, ...terms });
       }

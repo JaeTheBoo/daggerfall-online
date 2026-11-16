@@ -22,7 +22,7 @@ import { EG_FAST_RUN_MPS, EG_CRUMBLE_DELAY_S } from '../../../src/net/eliteGates
 import { foldEg, EG_STATE_EMPTY, egRunOfMember } from '../../../src/net/eliteGates/egLink.js';
 import { realmToDungeon } from '../../../src/net/superDungeon/sdBrain.js';
 import { createEgFight, EG_ECHO_Q } from '../../../src/scenes/eliteGates/egFight.js';
-import { setBossServed } from '../../../src/scenes/gate/bossBlowTerms.js';
+import { setBossServed, namingSpell } from '../../../src/scenes/gate/bossBlowTerms.js';
 import { createEgClient, egMenderOf } from '../../../src/scenes/eliteGates/egClient.js';
 import { createEgSpan, egStepKey } from '../../../src/scenes/eliteGates/egSpan.js';
 import { spireHolderStep, spireHeld, spireCrumbleWait, egHolderBlow, _resetSpireVestigesForTests } from '../../../src/systems/eliteGates/spireVestiges.js';
@@ -480,6 +480,19 @@ test('EG-ZR A BLOW OF MINE ON A SPIRE BODY (systems/eliteGates/spireVestiges.js 
   sent.length = 0;
   fight.hostHit({ i: add.i, d: 100, r: HIT_KINDS.Spell });
   assert.deepEqual(sent.map((h) => h.d), [108], '22% is not under 22%: no echo');
+  // where the game server rolls my blows, the relay's die says: every damage cast offers its Echo
+  const served = () => true;
+  setBossServed(served, 'echo-test');
+  try {
+    roll = 0.99;
+    fight.frame();
+    sent.length = 0;
+    const fire = { name: 'Fire', element: 0, rangeType: 0, effects: [] };
+    namingSpell(fire, [fire], () => fight.hostHit({ i: add.i, d: 100, r: HIT_KINDS.Spell }));
+    assert.equal(sent.filter((h) => h.q >= EG_ECHO_Q).length, 1, 'served: the Echo offered, whatever my roll');
+  } finally {
+    setBossServed(null, 'echo-test', served);
+  }
   roll = 0.01; rolls.length = 0;
   fight.frame();
   assert.deepEqual(hit(add.i, 100, HIT_KINDS.Melee).length, 1, 'a melee blow never echoes');
