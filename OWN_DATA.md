@@ -4,7 +4,7 @@
 
 **Project:** DFO Online
 **Status:** Phases 1 (the dungeons) and 2 (every static model a town or a room places) stand in the world; phase 4's
-Painter paints their pictures, and phase 5's Synth makes every sound effect. Towns and the map are World 2.0's.
+procedural textures paint their pictures and the ground, and phase 5's Synth makes every sound effect. Towns and the map are World 2.0's.
 **Measured on:** the freeware ARENA2 (`tools/fetch-data.sh`), with the game's own readers.
 **Label:** OWN1.
 
@@ -88,9 +88,10 @@ census of its part (section 5) is zero.
    own interior definition, the legacy blocks' rooms kept working as its section 6.8 asks (their keys, homes, decor and
    quests). The Room Kit already makes those rooms' pieces DFO Online's own; the Imperial City's fabric interiors
    (`src/world/interior/fabricInterior.js`) are the generator a building's own interior can grow from.
-4. **Pictures.** Under way: the Painter (`bible/07-Rendering/Painter.md`) paints every picture the forged world wears,
-   1,169 in 194 archives, from each classic picture's measure; no TEXTURE file is read for them. Next: the flats, the
-   sky and the interface, and the licensed packs the owner approves; the ground is World 2.0's. People and creatures move to the 3D characters the Port Doctrine already plans. The interface keeps its
+4. **Pictures.** Under way: the procedural textures (`bible/07-Rendering/Procedural-Textures.md`) paint every picture
+   the forged world wears, 1,171 in 194 archives, and the ground's twelve sets, from recipes in code; no TEXTURE file and
+   no measured table is read for them. Next: the flats, the sky and the interface, and the licensed packs the owner
+   approves. People and creatures move to the 3D characters the Port Doctrine already plans. The interface keeps its
    enhanced skin and drops the classic one's art.
 5. **Sound and music.** Sound stands: the Synth (`bible/08-Audio/Synth.md`) makes all 458 of DAGGER.SND's clips in
    code from each clip's measure, and the engine reads no sound file. Next: the music, from the owner or a licensed

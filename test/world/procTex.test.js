@@ -10,6 +10,9 @@ import { mottle, blocks } from '../../src/world/procTex/procMaterials.js';
 import { paintTerrain, TERRAIN_ARCHIVES, CLIMATES, CORNERS, ISLES, TOWN } from '../../src/world/procTex/recipes/procGround.js';
 import { CATALOG, catalogRecords } from '../../src/world/procTex/procCatalog.js';
 import { PALETTE_RGB } from '../../src/world/procTex/procPalette.js';
+import { packArchives, packUses, paintPackPicture, packGlassMask, keepGlass, summerOf } from '../../src/world/procTex/procPack.js';
+import { installPack } from '../../src/world/procTex/procPackInstall.js';
+import { vendorTextureCount, isVendorArchive, studioRecordsOf, clearVendorTextures } from '../../src/systems/textureReplacement.js';
 
 /** A palette of 256 distinct colours, laid out in sixteen runs of sixteen shades, light to dark, as the game's is. */
 const PALETTE = (() => {
@@ -179,6 +182,49 @@ test('procTex terrain: a plain set tiles - its left and right edges, and its top
       inner += Math.abs(lum(31, y) - lum(32, y));
     }
     assert.ok(seam < inner * 1.6 + 64, `302-${r}: the wrap seam (${seam}) is no rougher than the middle (${inner})`);
+  }
+});
+
+test('procTex pack: every archive the forged world wears paints its first record at its size, opaque', () => {
+  const archives = packArchives();
+  assert.ok(archives.length >= 190, `the pack covers the forged world's archives (${archives.length})`);
+  assert.ok(packUses().get('312.3')?.has('window'), 'a record keeps the use the forges name it for');
+  for (const a of archives) {
+    const size = catalogRecords(a)[0];
+    const pic = paintPackPicture(a, 0);
+    assert.ok(pic, `${a}.0 is painted`);
+    assert.equal(pic.width, size.width);
+    assert.equal(pic.height, size.height);
+    for (let o = 3; o < pic.data.length; o += 4 * 97) assert.equal(pic.data[o], 255, `${a}.0 is opaque`);
+  }
+});
+
+test('procTex pack: a solid colour is its palette index, a window keeps its panes, a winter wall is its summer one snowed', () => {
+  const solid = paintPackPicture(1, 5);
+  assert.deepEqual([...solid.data.slice(0, 3)], [...PALETTE_RGB.slice(133 * 3, 133 * 3 + 3)], 'archive 1 record 5 is index 133');
+  const win = paintPackPicture(312, 3);
+  assert.ok(win.glass && win.glass.some(Boolean), 'the window wall has glass');
+  keepGlass(312, 3, win);
+  const mask = packGlassMask(312, 3);
+  assert.equal(mask.width, win.width);
+  assert.equal(summerOf(313), 312);
+  assert.equal(summerOf(312), null);
+  assert.notDeepEqual(paintPackPicture(313, 1).data, paintPackPicture(312, 1).data, 'winter adds its snow');
+  assert.deepEqual(paintPackPicture(342, 0).data, paintPackPicture(342, 0).data, 'the same picture every time');
+});
+
+test('procTex pack: the install stands the forged archives in whole and lays the ground over its set', () => {
+  clearVendorTextures();
+  try {
+    const n = installPack();
+    assert.ok(n > 1800, `every picture and every ground record registered (${n})`);
+    assert.equal(vendorTextureCount(), n);
+    assert.ok(isVendorArchive(312), 'a wall set stands in whole');
+    assert.ok(!isVendorArchive(302), 'the ground keeps its classic set beneath');
+    assert.equal(studioRecordsOf(302).length, 56);
+    assert.equal(installPack(), 0, 'once');
+  } finally {
+    clearVendorTextures();
   }
 });
 

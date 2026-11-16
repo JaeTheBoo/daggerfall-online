@@ -100,7 +100,7 @@ function world() {
   const palette = new DFPalette(); palette.makeGrayscale();
   const tex = textureArchive(64);
   const pipe = createDataPipeline({ renderer, arch, palette, fetch: async (name) => (name === 'FLATS.CFG' ? new Uint8Array(0) : tex) });
-  clearVendorTextures();   // the Painter's pictures stand for Daggerfall's archives (world/paint/painter.js); this walk's are its own
+  clearVendorTextures();   // the pack's pictures stand for Daggerfall's archives (world/procTex/procPackInstall.js); this walk's are its own
   // the world host's own shape (scenes/world.js holdPixel) - and, on a tree with no holds, the plain doors
   const place = (kind, key) => (pipe.holdPlace ? { ...pipe, ...pipe.holdPlace(kind, key) } : { ...pipe, release() {}, settle() {}, tileArray() {} });
   /** One place built as a streamed pixel builds: the models through its doors, the climate swap through remapSubMeshes

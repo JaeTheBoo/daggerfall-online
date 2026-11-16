@@ -137,7 +137,7 @@
   {
     "name": "BLD-pipeline-glass-arm-gone",
     "file": "src/scenes/dataPipeline.js",
-    "old": "const ownGlass = t.vendor ? (standInWindowMask(archive, record) ?? (isExteriorWindow(archive, record) ? paintedGlassMask(archive, record) : null)) : null;",
+    "old": "const ownGlass = t.vendor ? (standInWindowMask(archive, record) ?? (isExteriorWindow(archive, record) ? packGlassMask(archive, record) : null)) : null;",
     "new": "const ownGlass = null;",
     "tests": [
       "test/world/icbld_lights.test.js"
