@@ -21,49 +21,32 @@ import { meanerMonstersRow as pcaaoMeanerMonstersRow } from '../../combat/pcaaoM
 import { applyMeanerMonsters } from '../meanerMonsters.js'; // MM1: Ralzar's Meaner Monsters, when its switch is on
 import { enemyEntityType, enemyCareerIndex } from './enemyBasics.js'; // DEX1: SetupDemoEnemy's entity type and SetEnemyCareer's careerIndex, one home
 import { customCareerTemplate } from './customEnemies.js'; // DEX1: DaggerfallEntity.CustomCareerTemplates
+import { CAREER_TABLE } from './careerTable.js'; // every creature's and class's career, rules only
 
 export { KNIGHT_CITY_WATCH as KNIGHT_CITYWATCH_ID } from '../mobile/mobileTypes.js'; // AUDIT 24 (wave 41): one home
 
-/** Monster careers (E4a): ENEMY{nnn}.CFG records inside MONSTER.BSA,
- *  the SAME 74-byte ClassFile format (verbatim
- *  DaggerfallEntity.GetMonsterCareerTemplate -> MonsterFile.LoadMonster:
- *  name = ENEMY{monster:000}.CFG, record parsed by ClassFile). One BSA
- *  parse per session, careers cached by index. */
-let _monsterBsa = null;
-const _monsterCareers = new Map();
-export async function loadMonsterCareer(careerIndex, fetchBytes) {
-  const hit = _monsterCareers.get(careerIndex);
-  if (hit) return hit;
-  if (!_monsterBsa) {
-    const { BsaFile } = await import('../../formats/bsaFile.js');
-    _monsterBsa = new BsaFile(await fetchBytes('MONSTER.BSA'));
-  }
-  const name = `ENEMY${String(careerIndex).padStart(3, '0')}.CFG`;
-  const idx = _monsterBsa.getRecordIndex(name);
-  if (idx === -1) return null;
-  const { ClassFile } = await import('../../formats/classFile.js');
-  const cf = new ClassFile();
-  cf.load(_monsterBsa.getRecordBytes(idx));
-  _monsterCareers.set(careerIndex, cf.career);
-  return cf.career;
+/** A career off the career table (careerTable.js: ENEMY{nnn}.CFG's and CLASS{nn}.CFG's rules), a fresh copy each call,
+ *  or null for an index the table has none for. `kind` is `monsters` or `classes`. */
+export function tableCareer(kind, index) {
+  const career = CAREER_TABLE[kind]?.[index];
+  return career ? structuredClone(career) : null;
 }
 
-/** DEX1: DaggerfallEntity.GetClassCareerTemplate (:907-915) - CLASS{nn}.CFG, null when the file is not there. Cached by
- *  index as monster careers are (DFU reads the file each time; nothing writes a career it hands out). */
+/** Monster careers (E4a): DaggerfallEntity.GetMonsterCareerTemplate's, ENEMY{nnn}.CFG's rules off the career table -
+ *  no file is read. Cached by index: every caller of one index shares its career, as before. `_fetchBytes` is the data
+ *  seam the hosts hand. */
+const _monsterCareers = new Map();
+export async function loadMonsterCareer(careerIndex, _fetchBytes) {
+  if (!_monsterCareers.has(careerIndex)) _monsterCareers.set(careerIndex, tableCareer('monsters', careerIndex));
+  return _monsterCareers.get(careerIndex);
+}
+
+/** DEX1: DaggerfallEntity.GetClassCareerTemplate (:907-915) - CLASS{nn}.CFG's rules off the career table, null for no
+ *  such class. Cached by index as monster careers are (nothing writes a career it hands out). */
 const _classCareers = new Map();
-export async function loadClassCareer(careerIndex, fetchBytes) {
-  if (_classCareers.has(careerIndex)) return _classCareers.get(careerIndex);
-  const { ClassFile } = await import('../../formats/classFile.js');
-  const cf = new ClassFile();
-  let bytes;
-  try {
-    bytes = await fetchBytes(`CLASS${String(careerIndex).padStart(2, '0')}.CFG`);
-  } catch {
-    bytes = null;
-  }
-  const career = bytes && cf.load(bytes) !== false ? cf.career : null;
-  _classCareers.set(careerIndex, career);
-  return career;
+export async function loadClassCareer(careerIndex, _fetchBytes) {
+  if (!_classCareers.has(careerIndex)) _classCareers.set(careerIndex, tableCareer('classes', careerIndex));
+  return _classCareers.get(careerIndex);
 }
 
 /** DEX1: EnemyEntity.SetEnemyCareer's career, in its order (:251-296) - a mod's registered template first, then a

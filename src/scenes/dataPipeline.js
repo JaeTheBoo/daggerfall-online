@@ -22,6 +22,10 @@ import { setDfLookPalette } from '../world/dfLook.js';   // DF-LOOK: the port's 
 import { customModelBuilt, customAliasFor, aliasSubMeshes, customModelNeeds } from '../world/customModels.js';   // DS1: models no ARCH3D carries; WD3: a classic model with its pictures swapped
 import { registerChestModels } from '../world/chestModel.js';   // CHEST3D: the owner's chest over ARCH3D's three, on the model door
 import { registerPropModels } from '../world/props/propForge.js';   // the Prop Forge's furniture over ARCH3D's, on the same door
+import { registerBuildingModels } from '../world/buildings/buildingForge.js';   // the Building Forge's town buildings, on the same door
+import { registerKitModels } from '../world/kit/roomKit.js';   // the Room Kit's floors, walls and room cells, on the same door
+import { forgedModel } from '../world/forgedModels.js';   // a piece a forge stands is answered as the world shows it
+import { installPainter, paintedGlassMask } from '../world/paint/painter.js';   // the forged world's own pictures, painted in code
 import { dyeToken, changeDyeBitmap } from '../characters/dyes.js';   // DW3: the per-dye UI variant; DYE-ICON: and the classic arm's ChangeDye
 import { ROTOR, MACHINERY, MACHINERY_MODEL_ID, MACHINERY_CHILDREN, PLANK_GEAR, ROLLER } from '../world/windmillMesh.js';   // WM2b/WM2d/WM4b: the vendored mill and its machinery, uploaded like any other model
 import { skinnedBody } from '../world/windmills.js';   // WM2e: its walls and roof follow the climate
@@ -39,6 +43,9 @@ export { LAST_CLASSIC_TEXTURE_ARCHIVE };   // DS1's, kept here for its importers
 export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes }) {
   registerChestModels();   // CHEST3D: before any chest is asked for
   registerPropModels();   // before any piece is asked for
+  registerBuildingModels();   // and any building
+  registerKitModels();   // and any piece of a room's kit
+  installPainter();   // and their pictures, before any archive is asked for
   const textureFiles = new Map();
   const texturePromises = new Map();
   // WL1 (render/windowLight.js): which pictures may hold glass, asked before they are up - a mesh measures its windows at
@@ -258,7 +265,7 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
     // window emission in DFU (GetStaticBillboardMaterial), so it gets none.
     // BLD: a stand-in WALL that carries its own glass (world/imperialWindows.js - the Imperial City's facades, read off
     // their own painting) takes the same window mask, lit by the window style after dark as a classic window is.
-    const ownGlass = t.vendor ? standInWindowMask(archive, record) : null;
+    const ownGlass = t.vendor ? (standInWindowMask(archive, record) ?? (isExteriorWindow(archive, record) ? paintedGlassMask(archive, record) : null)) : null;   // a painted window's glass, read off its own painting
     if (isExteriorWindow(archive, record) && !t.vendor) {
       renderer.uploadEmissionTexture(archive, record, exteriorWindowMask(archive, record, bitmap, t), { replacement, window: true });   // RW1: DFU's window mask - the rooms' glass from the street, the street's from inside (render/realWindows.js); WL1: the twelve DFU names whose glass is not 0xff, read off their own colour (world/exteriorGlass.js)
     } else if (ownGlass) {
@@ -280,6 +287,10 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
       // set's window wall, its panes read off the classic bitmap against its twin wall. GLASS-ALL: a pack's picture of it
       // too, cut by the classic mask as the exterior arm cuts a pack's window - a repaint keeps the window where it was.
       const glass = interiorGlassMask(archive, record, bitmap, (r) => (r < t.recordCount ? t.getDFBitmap(r, 0) : null));
+      if (glass) renderer.uploadGlassMask(archive, record, glass, { replacement });
+    } else if (t.vendor && isInteriorGlassArchive(archive) && interiorWindowOf(archive)?.record === record && renderer.uploadGlassMask) {
+      // a painted interior window's panes, read off its own painting (world/paint/painter.js)
+      const glass = paintedGlassMask(archive, record);
       if (glass) renderer.uploadGlassMask(archive, record, glass, { replacement });
     }
     return variant;   // DW3: the icon drawers read the GL texture by `${archive}_${record}${variant}`
@@ -433,8 +444,10 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
     // ARENA1: a model built over classic pieces (the colosseum's undercroft) reads them out of the player's ARCH3D -
     // their pictures loaded first, so dfMeshToModel sizes their uvs as the pieces' own build would
     for (const id of customModelNeeds(modelIdNum)) {
-      const i = arch.getRecordIndex(id);
-      if (i !== -1) for (const sm of arch.getMesh(i).subMeshes) await getTexture(sm.textureArchive);
+      const forged = forgedModel(id);   // a forge's piece names its own pictures, read off no ARCH3D
+      if (forged) for (const subMesh of forged.subMeshes) await getTexture(subMesh.textureArchive);
+      const record = forged ? -1 : arch.getRecordIndex(id);
+      if (record !== -1) for (const sm of arch.getMesh(record).subMeshes) await getTexture(sm.textureArchive);
     }
     const custom = await customModelBuilt(modelIdNum, { classicModel: classicModelOf }, breathe);   // AUDIT PRE-MERGE 1003 W6: a breath at a time where it can
     if (custom) {
@@ -468,8 +481,11 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
     return gpu;
   }
   /** ARENA1: a classic model as dfMeshToModel mints it (no seam patched - a copy of it in a custom model is the
-   *  ARCH3D record's own), or null; its pictures must be loaded (customModelNeeds). */
+   *  ARCH3D record's own), or null; its pictures must be loaded (customModelNeeds). A piece a forge stands is the
+   *  forge's model, as the world shows it (world/forgedModels.js), never read out of ARCH3D. */
   function classicModelOf(id) {
+    const forged = forgedModel(id);
+    if (forged) return forged;
     const i = arch.getRecordIndex(id);
     return i === -1 ? null : dfMeshToModel(arch.getMesh(i), getTextureSize);
   }

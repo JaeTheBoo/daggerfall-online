@@ -84,7 +84,7 @@ import { SOUND } from '../systems/soundClips.js';
 import { surfacePlayer, hurtPlayer, duelSpare, staffFly, levitateWarded, freeFlight } from '../characters/playerEntity.js';   // DUEL1: the duel's floor, for its damage over time   // AUDIT-SEATS G5: a siege's ward on Levitate   // AUDIT-SEATS G4: a spectator's flight
 import { dragonAloft } from '../player/dragonRide.js';   // DRAGON5: the tamed dragon's flight, one home
 import { standardSpellsByIndex } from '../systems/spell/standardSpells.js';   // G4: the two magic registries, one home; DEX4a: a mod's SpellRecords.json merged, as RebuildClassicSpellsDict merges it
-import { readMagicDef } from '../formats/magicDef.js';
+import { classicMagicItems } from '../systems/rules/rules.js';   // the rules a boot reads, off the rules table
 import { setMagicItemTemplates, setSpellRecordsByIndex } from '../systems/loot/loot.js';
 import { PaintFile } from '../formats/paintFile.js';   // F156: PAINT.DAT, the painting descriptions' file
 import { setPaintFile } from '../systems/item/itemInfo.js';
@@ -160,12 +160,12 @@ export async function loadMagicRegistries(fetch = fetchBytes) {
   let spellsByIndex = null;
   let magicItemTemplates = null;
   try {
-    const byIndex = standardSpellsByIndex(await fetch('SPELLS.STD'));   // AUDIT 68 S12-spellsstd-dup: the one first-wins fold (DEX4a: after the mods' merge)
+    const byIndex = standardSpellsByIndex();   // AUDIT 68 S12-spellsstd-dup: the one first-wins fold (DEX4a: after the mods' merge), off the rules table
     spellsByIndex = byIndex;
     setSpellRecordsByIndex(byIndex);
   } catch { /* data absent: casts no-op, and a CastWhen* slot prices at 0 - DFU's own answer */ }
   try {
-    magicItemTemplates = readMagicDef(await fetch('MAGIC.DEF'));
+    magicItemTemplates = classicMagicItems();   // MAGIC.DEF's templates, off the rules table
     setMagicItemTemplates(magicItemTemplates);
   } catch { /* data absent: the loot MI category and the guild shelf stay empty */ }
   let paintFile = null;

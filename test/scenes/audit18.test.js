@@ -175,7 +175,7 @@ test('AUDIT 18 F2: every ARENA2 name live code fetches survives the ingest diet'
 });
 
 test('AUDIT 18 F2: the template-built CLASS**.CFG fetches all survive the diet', () => {
-  // dungeonBlocksHost.js:"const aabb = worldAabb" and chargenSession.js:"classesData = await"/chargenSession.js:"AUDIT 17f: the HEADLESS" build these by index.
+  // dungeonBlocksHost.js:"const aabb = worldAabb" builds these by index; a player's own folder keeps them for its readers.
   for (let i = 0; i < 19; i++) {
     assert.ok(KEEP(`CLASS${String(i).padStart(2, '0')}.CFG`, true));
   }
@@ -328,12 +328,15 @@ test('AUDIT 18 F6: audio.ensure boots once and is safe to call from every host',
   const { AudioEngine } = await import('../../src/systems/audio.js');
   const eng = new AudioEngine();
   let calls = 0;
-  const fetchBytes = async () => { calls++; throw new Error('no data in this test'); };
+  const init = eng.init.bind(eng);
+  eng.init = (f) => { calls++; return init(f); };
+  const fetchBytes = async () => { throw new Error('no data in this test'); };
   eng.attachGestureResume = () => {};                     // no window in Node
   await eng.ensure(fetchBytes);
   await eng.ensure(fetchBytes);
   await eng.ensure(fetchBytes);
-  assert.equal(calls, 1, 'ensure must load DAGGER.SND exactly once across all hosts');
+  assert.equal(calls, 1, 'ensure must boot exactly once across all hosts');
+  assert.equal(eng.enabled, true, 'on with no file: every clip is the Synth\'s');
 });
 
 // ---------------------------------------------------------------------------

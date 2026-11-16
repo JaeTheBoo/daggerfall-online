@@ -54,7 +54,7 @@ test('DA9: a folder is ARENA2 only when WHOLE - itself or its arena2/ child, any
     const dos = arena2At(path.join(root, 'dos', 'ARENA2'), ['ART_PAL.COL', 'TEXT.RSC']);
     assert.equal(resolveArena2(dos), null, 'the old one-file test accepted this, and the boot died on ARCH3D.BSA');
     assert.equal(resolveArena2(path.dirname(dos)), null);
-    assert.deepEqual(diagnoseArena2(path.dirname(dos)), ['ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'MONSTER.BSA', 'WOODS.WLD'],
+    assert.deepEqual(diagnoseArena2(path.dirname(dos)), ['ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'WOODS.WLD'],
       'the picker can say WHICH files are missing');
     assert.equal(diagnoseArena2(root), null, 'a folder with no Daggerfall file at all is a wrong folder, not a partial one');
     assert.equal(missingArena2(path.join(root, 'nope')), null, 'unreadable is not "missing everything"');
@@ -332,13 +332,13 @@ test('L4-4/L4-5/R2-D3: a picked game folder is searched, Daggerfall first - not 
     assert.deepEqual(walkForArena2(path.join(root, 'steamapps', 'common', 'Game 00')), { dir: null, cut: false }, 'a folder looked through to its end is not cut');
     assert.deepEqual(pickArena2(path.join(root, 'nope')), { missing: null, unreadable: true });
     const dos = arena2At(path.join(root, 'dos', 'ARENA2'), ['ART_PAL.COL', 'TEXT.RSC']);
-    assert.deepEqual(pickArena2(path.dirname(dos)), { missing: ['ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'MONSTER.BSA', 'WOODS.WLD'], unreadable: false, cut: false });
+    assert.deepEqual(pickArena2(path.dirname(dos)), { missing: ['ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'WOODS.WLD'], unreadable: false, cut: false });
     // judged in ONE pass: whole, the install folder above it, a wrong folder, one that cannot be read
     assert.deepEqual(judgeArena2(df), { dir: df });
     assert.deepEqual(judgeArena2(path.dirname(df)), { dir: df }, 'the install folder is the honest mistake');
     assert.deepEqual(judgeArena2(common), { missing: null, unreadable: false });
     assert.deepEqual(judgeArena2(path.join(root, 'nope')), { missing: null, unreadable: true });
-    assert.deepEqual(judgeArena2(path.dirname(dos)), { missing: ['ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'MONSTER.BSA', 'WOODS.WLD'], unreadable: false });
+    assert.deepEqual(judgeArena2(path.dirname(dos)), { missing: ['ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'WOODS.WLD'], unreadable: false });
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
   // the shell: a pick, the saved folder and Try again are each asked of a probe, under their deadlines
   const main = fs.readFileSync(new URL('../../app/main.cjs', import.meta.url), 'utf8');

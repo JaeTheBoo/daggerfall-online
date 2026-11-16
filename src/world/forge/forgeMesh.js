@@ -48,6 +48,24 @@ export function meshBuilder() {
       b.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
     else b.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
   }
+  /** A triangle p0..p2 facing `n`, with its three UVs (a prop's gables, roofs and rocks). */
+  function tri(tex, corners, n, uv) {
+    const b = bucket(tex[0], tex[1]);
+    const base = b.pos.length / 3;
+    for (let k = 0; k < 3; k++) {
+      b.pos.push(corners[k][0], corners[k][1], corners[k][2]);
+      b.nrm.push(n[0], n[1], n[2]);
+      b.uv.push(uv[k][0], uv[k][1]);
+    }
+    const edgeA = [corners[1][0] - corners[0][0], corners[1][1] - corners[0][1], corners[1][2] - corners[0][2]],
+      edgeB = [corners[2][0] - corners[0][0], corners[2][1] - corners[0][1], corners[2][2] - corners[0][2]];
+    const facing =
+      (edgeA[1] * edgeB[2] - edgeA[2] * edgeB[1]) * n[0] +
+      (edgeA[2] * edgeB[0] - edgeA[0] * edgeB[2]) * n[1] +
+      (edgeA[0] * edgeB[1] - edgeA[1] * edgeB[0]) * n[2];
+    if (facing >= 0) b.idx.push(base, base + 1, base + 2);
+    else b.idx.push(base, base + 2, base + 1);
+  }
   /** Packs the buckets into dfMeshToModel's shape, by texture in a fixed order. */
   function model() {
     const list = [...buckets.values()].sort((a, b) => a.archive - b.archive || a.record - b.record);
@@ -75,7 +93,7 @@ export function meshBuilder() {
     }
     return { positions, normals, uvs, indices, subMeshes, doors: [] };
   }
-  return { quad, model };
+  return { quad, tri, model };
 }
 
 /** A floor (`up`) or ceiling quad over a cell's square at `y`. */

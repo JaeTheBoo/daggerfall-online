@@ -1,8 +1,11 @@
-// The Prop Forge: each piece Daggerfall's rooms stand is DFO Online's own model under the classic id, in the box the
-// classic filled, on its floor, its faces outward, in the pictures it wore; a seat where the seat law looks for one.
+// The Prop Forge: each piece Daggerfall's rooms and yards stand is DFO Online's own model under the classic id, in the
+// box the classic filled, on its floor, its faces outward, in the pictures it wore; a seat where the seat law looks for
+// one; a door where the classic had one, its way in clear.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PROP_ROLES, PROP_WOOD, PROP_SEAT_M, propModel, registerPropModels } from '../../../src/world/props/propForge.js';
+import { PROP_ROLES, PROP_WOOD, PROP_SEAT_M, PROP_FAMILIES, propModel, registerPropModels } from '../../../src/world/props/propForge.js';
+import { propParts, boxFrame, towardDoor, doorAxes } from '../../../src/world/props/propParts.js';
+import { passageOf, carve, DOOR_FRAME_M } from '../../../src/world/props/propDoors.js';
 import { PROP_TABLE } from '../../../src/world/props/propTable.js';
 import { PIECES } from '../../../src/world/interior/fabricInteriorKit.js';
 import { customModelFor } from '../../../src/world/customModels.js';
@@ -21,22 +24,30 @@ test('the roles are the kit\'s: every piece of a room\'s part is the family of t
     }
   }
   assert.ok(ids.every((id) => PROP_TABLE[id]), 'each measured');
+  assert.ok(ids.every((id) => typeof PROP_FAMILIES[PROP_ROLES[id]] === 'function'), 'each a family that builds');
+  assert.deepEqual(Object.keys(PROP_TABLE).map(Number).sort((a, b) => a - b), [...ids].sort((a, b) => a - b), 'the table measures the roles, no more');
 });
 
-test('every piece stands in its box: on its floor, up to its top, its faces outward, in its own pictures, under a modest count', () => {
+test('every piece fills its box: inside it, on its floor and touching each face (a piece with a door may stand short of all but its floor), its faces outward, in its own pictures, under a modest count', () => {
   for (const id of ids) {
     const m = propModel(id), box = PROP_TABLE[id];
     assert.ok(m, `${id}: a model`);
     const count = m.positions.length / 3;
-    let lowest = Infinity, highest = -Infinity;
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
     for (let k = 0; k < count; k++) {
       const p = vertex(m, k);
-      for (let axis = 0; axis < 3; axis++) assert.ok(p[axis] >= box.min[axis] - 0.011 && p[axis] <= box.max[axis] + 0.011, `${id}: vertex ${k} inside the box (${p})`);
-      lowest = Math.min(lowest, p[1]);
-      highest = Math.max(highest, p[1]);
+      for (let axis = 0; axis < 3; axis++) {
+        assert.ok(p[axis] >= box.min[axis] - 0.011 && p[axis] <= box.max[axis] + 0.011, `${id}: vertex ${k} inside the box (${p})`);
+        lo[axis] = Math.min(lo[axis], p[axis]);
+        hi[axis] = Math.max(hi[axis], p[axis]);
+      }
     }
-    assert.ok(Math.abs(lowest - box.min[1]) < 1e-5, `${id}: on its floor`);
-    assert.ok(box.max[1] - highest < 0.05, `${id}: up to its top (${(box.max[1] - highest).toFixed(3)} short)`);
+    assert.ok(Math.abs(lo[1] - box.min[1]) < 0.011, `${id}: on its floor`);
+    if (!box.doors)
+      for (let axis = 0; axis < 3; axis++) {
+        assert.ok(lo[axis] - box.min[axis] < 0.011, `${id}: touches its low face on axis ${axis} (${(lo[axis] - box.min[axis]).toFixed(3)} short)`);
+        assert.ok(box.max[axis] - hi[axis] < 0.011, `${id}: touches its high face on axis ${axis} (${(box.max[axis] - hi[axis]).toFixed(3)} short)`);
+      }
     for (let t = 0; t < m.indices.length; t += 3) {
       const [a, b, c] = [0, 1, 2].map((k) => vertex(m, m.indices[t + k]));
       const n = [m.normals[m.indices[t] * 3], m.normals[m.indices[t] * 3 + 1], m.normals[m.indices[t] * 3 + 2]];
@@ -44,10 +55,128 @@ test('every piece stands in its box: on its floor, up to its top, its faces outw
       const cross = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
       assert.ok(cross[0] * n[0] + cross[1] * n[1] + cross[2] * n[2] > 0, `${id}: triangle ${t / 3} faces its normal`);
     }
-    const allowed = new Set([...box.looks, PROP_WOOD].map(([a, r]) => `${a}.${r}`));
+    const allowed = new Set([...box.looks, PROP_WOOD, ...(box.doorLook ? [box.doorLook] : []), ...(box.bedding ? [box.bedding] : [])].map(([a, r]) => `${a}.${r}`));
     for (const sm of m.subMeshes) assert.ok(allowed.has(`${sm.textureArchive}.${sm.textureRecord}`), `${id}: wears ${sm.textureArchive}.${sm.textureRecord}, its own`);
     assert.ok(m.indices.length / 3 < 400, `${id}: ${m.indices.length / 3} triangles`);
-    assert.deepEqual(m.doors, []);
+    const xyz = ([x, y, z]) => ({ x, y, z });
+    const doors = (box.doors ?? []).map((d, index) => ({ index, type: d.type, vert0: xyz(d.a), vert1: xyz(d.b), vert2: xyz(d.c), normal: xyz(d.n) }));
+    assert.deepEqual(m.doors ?? [], doors, `${id}: the doors as measured`);
+  }
+});
+
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const doorIds = ids.filter((id) => PROP_TABLE[id].doors);
+
+/** Where a ray from `from` along `dir` first meets one of the model's triangles, if within `far`. */
+function hit(m, from, dir, far) {
+  for (let t = 0; t < m.indices.length; t += 3) {
+    const [a, b, c] = [0, 1, 2].map((k) => vertex(m, m.indices[t + k]));
+    const e1 = b.map((v, i) => v - a[i]), e2 = c.map((v, i) => v - a[i]);
+    const p = [dir[1] * e2[2] - dir[2] * e2[1], dir[2] * e2[0] - dir[0] * e2[2], dir[0] * e2[1] - dir[1] * e2[0]];
+    const det = dot(e1, p);
+    if (Math.abs(det) < 1e-12) continue;
+    const s = from.map((v, i) => v - a[i]);
+    const u = dot(s, p) / det;
+    if (u < 0 || u > 1) continue;
+    const q = [s[1] * e1[2] - s[2] * e1[1], s[2] * e1[0] - s[0] * e1[2], s[0] * e1[1] - s[1] * e1[0]];
+    const v = dot(dir, q) / det;
+    if (v < 0 || u + v > 1) continue;
+    const along = dot(e2, q) / det;
+    if (along > 0 && along < far) return along;
+  }
+  return null;
+}
+
+test('a piece with a door keeps its way in clear: nothing of it stands before the door, seen from nine points across it', () => {
+  assert.ok(doorIds.length >= 10, 'the huts, temples, tents, caves, boats and the great tree');
+  for (const id of doorIds) {
+    const m = propModel(id);
+    for (const door of PROP_TABLE[id].doors) {
+      const [corner, right, , down] = doorAxes(door).corners;
+      for (const s of [0.25, 0.5, 0.75])
+        for (const t of [0.25, 0.5, 0.75]) {
+          const at = corner.map((v, i) => v + (right[i] - v) * s + (down[i] - v) * t + door.n[i] * 0.01);
+          const blocked = hit(m, at, door.n, 2);
+          assert.equal(blocked, null, `${id}: before its door at ${s},${t}, a face ${blocked?.toFixed(2)} m out`);
+        }
+    }
+  }
+});
+
+test('a door wears its picture on its face, over its middle, and a frame round it', () => {
+  for (const id of doorIds) {
+    const m = propModel(id), box = PROP_TABLE[id];
+    const look = box.doorLook ?? box.looks[0];
+    for (const door of box.doors) {
+      const { centre, n } = doorAxes(door);
+      const sm = m.subMeshes.find((x) => x.textureArchive === look[0] && x.textureRecord === look[1]);
+      let over = false;
+      for (let t = 0; sm && t < sm.primitiveCount; t++) {
+        const tri = [0, 1, 2].map((k) => vertex(m, m.indices[sm.startIndex + t * 3 + k]));
+        if (tri.some((p) => Math.abs(dot(p, n) - dot(centre, n) - 0.004) > 1e-4)) continue;
+        if (hit({ positions: Float32Array.from(tri.flat()), indices: [0, 1, 2] }, centre.map((v, i) => v + n[i]), n.map((v) => -v), 2)) over = true;
+      }
+      assert.ok(over, `${id}: the door's picture over its middle`);
+      const near = hit(m, centre.map((v, i) => v + n[i] * 0.01), [0, 1, 0], 3);
+      assert.ok(near === null || near > 0, `${id}: a way up from the door's middle`);
+    }
+  }
+  const frameAt = (id) => {
+    const { centre, n, across, width } = doorAxes(PROP_TABLE[id].doors[0]);
+    return hit(propModel(id), centre.map((v, i) => v - across[i] * (width / 2 + DOOR_FRAME_M / 2) + n[i] * 0.5), n.map((v) => -v), 1);
+  };
+  assert.ok(frameAt(41619) !== null && frameAt(41619) < 0.5, 'a hut\'s door framed: its jamb stands proud of the wall');
+});
+
+test('a door\'s passage cuts a face clean: what is kept and what is cut make the face, and nothing kept lies within', () => {
+  const door = { a: [-0.5, 2, 0], b: [0.5, 2, 0], c: [0.5, 0, 0], n: [0, 0, 1] };
+  const passage = passageOf(door);
+  const v = (p) => ({ p, n: [0, 0, 1], uv: [p[0], p[1]] });
+  const wall = [v([-3, 0, 1]), v([3, 0, 1]), v([3, 3, 1]), v([-3, 3, 1])];
+  const area = (poly) => {
+    let sum = 0;
+    for (let k = 1; k < poly.length - 1; k++) {
+      const [a, b, c] = [poly[0].p, poly[k].p, poly[k + 1].p];
+      sum += Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2;
+    }
+    return sum;
+  };
+  const { kept, cut } = carve(wall, passage);
+  assert.ok(cut, 'a wall a metre before the door is cut');
+  assert.ok(Math.abs(kept.reduce((sum, poly) => sum + area(poly), 0) + area(cut) - 18) < 1e-9, 'kept and cut make the wall');
+  assert.ok(Math.abs(area(cut) - (1 + 0.12) * (2 + 0.06 - 0.005)) < 1e-9, 'the cut is the door a hand wider, from just over its sill');
+  for (const poly of kept) for (const x of poly) assert.ok(x.uv[0] === x.p[0] || Math.abs(x.uv[0] - x.p[0]) < 1e-12, 'a new corner\'s picture place follows it');
+  const behind = [v([-3, 0, -1]), v([3, 0, -1]), v([3, 3, -1])];
+  assert.deepEqual(carve(behind, passage), { kept: [behind], cut: null }, 'a face behind the door is whole');
+});
+
+test('a piece with a door is built turned to face it, whichever way it faces', () => {
+  const fit = boxFrame({ min: [-2, 0, -3], max: [2, 2, 3] });
+  for (const n of [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0]]) {
+    const door = { a: [0, 1, 0], b: [0, 1, 0], c: [0, 0, 0], n };
+    const parts = propParts();
+    const view = towardDoor(parts, fit, [door]);
+    assert.ok(view.doors[0].n[2] > 0.99, `${n}: the door faces +z in the family's frame`);
+    view.add.box([0, 0, 1, 1], [view.fit.x0, view.fit.x1], [0, 1], [view.fit.z1 - 0.1, view.fit.z1]);
+    const m = parts.model();
+    const along = (k) => dot([m.positions[k * 3], m.positions[k * 3 + 1], m.positions[k * 3 + 2]], n);
+    const reach = Math.max(...Array.from({ length: m.positions.length / 3 }, (_, k) => along(k)));
+    assert.ok(Math.abs(reach - Math.max(...[0, 2].map((axis) => Math.abs(n[axis]) * (n[axis] > 0 ? [2, 0, 3][axis] : [2, 0, 3][axis])))) < 1e-9, `${n}: the family's front stands on the door's side`);
+  }
+});
+
+test('a round piece fills its box: a filled ring touches all four sides whatever its count', () => {
+  for (const sides of [5, 6, 8, 9, 12]) {
+    const parts = propParts();
+    parts.prism([0, 0, 1, 1], 1, -2, 3, 1.5, 0, 1, sides, { fill: true });
+    const m = parts.model();
+    const xs = [], zs = [];
+    for (let k = 0; k < m.positions.length / 3; k++) {
+      xs.push(m.positions[k * 3]);
+      zs.push(m.positions[k * 3 + 2]);
+    }
+    assert.ok(Math.abs(Math.min(...xs) + 2) < 1e-5 && Math.abs(Math.max(...xs) - 4) < 1e-5, `${sides} sides: across x`);
+    assert.ok(Math.abs(Math.min(...zs) + 3.5) < 1e-5 && Math.abs(Math.max(...zs) + 0.5) < 1e-5, `${sides} sides: across z`);
   }
 });
 
@@ -57,11 +186,17 @@ test('a piece wears its own pictures, its first among them, each laid at PROP_TE
     const m = propModel(id), box = PROP_TABLE[id];
     const [first] = box.looks;
     assert.ok(m.subMeshes.some((sm) => sm.textureArchive === first[0] && sm.textureRecord === first[1]), `${id}: wears ${first[0]}.${first[1]}`);
-    const sizeOf = new Map([...box.looks, PROP_WOOD].map(([a, r, w, h]) => [`${a}.${r}`, [w, h]]));
+    const sizeOf = new Map([...box.looks, PROP_WOOD, ...(box.doorLook ? [box.doorLook] : []), ...(box.bedding ? [box.bedding] : [])].map(([a, r, w, h]) => [`${a}.${r}`, [w, h]]));
+    // A door's picture is laid once over the door, not by the metre.
+    const onDoor = (i) => (box.doors ?? []).some((door) => {
+      const { n, centre } = doorAxes(door);
+      return Math.abs(dot(vertex(m, i), n) - dot(centre, n) - 0.004) < 1e-4 && dot([m.normals[i * 3], m.normals[i * 3 + 1], m.normals[i * 3 + 2]], n) > 0.999;
+    });
     for (const sm of m.subMeshes) {
       const [w, h] = sizeOf.get(`${sm.textureArchive}.${sm.textureRecord}`);
       for (let t = 0; t < sm.primitiveCount; t++) {
         const [i, j] = [m.indices[sm.startIndex + t * 3], m.indices[sm.startIndex + t * 3 + 1]];
+        if (onDoor(i) && onDoor(j)) continue;
         const n = [0, 1, 2].map((k) => Math.abs(m.normals[i * 3 + k]));
         const [ua, va] = n[0] >= n[1] && n[0] >= n[2] ? [2, 1] : n[1] >= n[2] ? [0, 2] : [0, 1];
         const du = m.positions[j * 3 + ua] - m.positions[i * 3 + ua], dv = m.positions[j * 3 + va] - m.positions[i * 3 + va];

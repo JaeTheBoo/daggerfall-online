@@ -1,0 +1,40 @@
+# Room Kit
+
+The Room Kit (`src/world/kit/roomKit.js`) stands DFO Online's own pieces of the rooms' kit where Daggerfall's stood: the
+floors, walls, ceilings, posts, stairs and room cells a town's interiors are put together from, and the big interior
+pieces (20020 to 20029). Each keeps its classic model id, so a room's block, its doors, its people and its quests read
+it as they read the classic one. It stands 751 pieces: 134,108 interior placements, every one the props and the chest
+leave.
+
+## The plan
+
+A room's kit is flat faces, and their places are the room: a wall moved a hand makes a crack between two cells. So
+`tools/kitPlans.mjs` measures each piece's plan into `src/world/kit/kitTable.js`: each face square to an axis as a
+rectangle on its plane, each sloped face (or one no union of rectangles) as its triangles, with the piece's box, its
+pictures and its doors. The plan keeps where the faces stand, never a picture's mapping.
+`test/world/kit/kit_arena2.test.js` holds the table to a fresh measure, and each picture's planned area to the classic
+piece's own.
+
+## How a piece is built
+
+- Each face is laid on its plan in its picture, the picture anchored at the face's own top left as one faces it (a
+  floor's along x and z), at 40 texels a metre; a door's face takes its picture once.
+- A wall whose foot meets a floor takes a skirting off it, and one whose head meets a ceiling a cornice: each a strip's
+  face and its lip, kept in the box.
+- Each door is framed by the props' door code (`src/world/props/propDoors.js`), with no cut and no second picture: the
+  door's face is in the plan already.
+
+## Classic reads
+
+`src/world/forgedModels.js` answers the forge's model for any id the Prop Forge, the Building Forge or the Room Kit
+stands. The data pipeline's classic-model reader (`classicModelOf` in `src/scenes/dataPipeline.js`) asks it first, and
+so does the loading of a custom model's named pieces' pictures. A host that builds from a classic piece (a town's wall
+from its towers and gate, a city wall's corner from the 445, a street's fence and crates) builds from DFO Online's
+own, and reads no ARCH3D record for it.
+
+## Code and tests
+
+- `src/world/kit/roomKit.js` - the builder and the door; `test/world/kit/kit.test.js`
+- `src/world/kit/kitTable.js`, `tools/kitPlans.mjs` - the measures; `test/world/kit/kit_arena2.test.js`
+- `src/world/forgedModels.js` - the forges' models for the classic reader
+- `tools/mutants/kit.json` - the mutants

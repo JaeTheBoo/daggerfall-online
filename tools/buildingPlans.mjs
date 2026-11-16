@@ -1,0 +1,304 @@
+// THE BUILDING FORGE'S PLANS, MEASURED: for each town building (ARCH3D's models under 1000 that a block places), its box,
+// its doors and their picture, the pictures its walls (glass aside) and roofs wear most and its glass, and its plan -
+// where it stands, read on a 0.4 m grid and gathered into wings. A wing is a run of squares whose top rises smoothly (a roof's slope, a flat top):
+// solid from the ground, covered over an open way (an arch), or a platform under the ground's probe (a stoop). Each has
+// its eaves (lowest top), its ridge (highest top) and its rectangles in squares ([column0, row0, column1, row1]); a
+// flight of steps keeps one tread a rectangle, its top after them. Read once off the freeware's ARCH3D and TEXTURE
+// files. Numbers only: where a building stands and how high, never a face of it.
+//
+//   ARENA2_PATH=... node tools/buildingPlans.mjs            prints the module
+//   ARENA2_PATH=... node tools/buildingPlans.mjs --write    writes src/world/buildings/buildingTable.js (kept compact)
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { isMain } from './lib/isMain.mjs';
+import { Arch3dFile } from '../src/formats/arch3dFile.js';
+import { TextureFile, texName } from '../src/formats/textureFile.js';
+import { BlocksFile } from '../src/formats/blocksFile.js';
+import { dfMeshToModel } from '../src/world/meshReader.js';
+import { isExteriorWindow } from '../src/world/climateSwaps.js';
+
+const MODULE = 'src/world/buildings/buildingTable.js';
+/** The plan's square (m). */
+export const PLAN_CELL_M = 0.4;
+const toMm = (value) => Math.round(value * 1000) / 1000 || 0;
+const toCm = (value) => Math.round(value * 100) / 100 || 0;
+
+/** A ray from `from` along one axis (`axis`, `sign`) against triangles: the distances to every face it meets. */
+function crossings(tris, from, axis, sign) {
+  const out = [];
+  const [first, second] = [0, 1, 2].filter((other) => other !== axis);
+  for (const tri of tris) {
+    // The triangle's shadow on the plane across the ray, and whether the ray's foot lies in it.
+    const side = (from0, to0) =>
+      (to0[first] - from0[first]) * (from[second] - from0[second]) -
+      (to0[second] - from0[second]) * (from[first] - from0[first]);
+    const sideA = side(tri[0], tri[1]),
+      sideB = side(tri[1], tri[2]),
+      sideC = side(tri[2], tri[0]);
+    if ((sideA < 0 || sideB < 0 || sideC < 0) && (sideA > 0 || sideB > 0 || sideC > 0)) continue;
+    const area = sideA + sideB + sideC;
+    if (Math.abs(area) < 1e-12) continue;
+    const met = (tri[0][axis] * sideB + tri[1][axis] * sideC + tri[2][axis] * sideA) / area;
+    const reach = (met - from[axis]) * sign;
+    if (reach > 1e-6) out.push(reach);
+  }
+  return out;
+}
+
+/** One building's measure, or null for an id ARCH3D lacks. */
+export function measureBuilding(arch, sizeOf, id) {
+  const index = arch.getRecordIndex(id);
+  if (index < 0) return null;
+  const model = dfMeshToModel(arch.getMesh(index), () => ({ width: 1, height: 1 }));
+  const corner = (k) => [model.positions[k * 3], model.positions[k * 3 + 1], model.positions[k * 3 + 2]];
+  const min = [Infinity, Infinity, Infinity],
+    max = [-Infinity, -Infinity, -Infinity];
+  for (let k = 0; k < model.positions.length / 3; k++)
+    corner(k).forEach(
+      (value, axis) => ([min[axis], max[axis]] = [Math.min(min[axis], value), Math.max(max[axis], value)]),
+    );
+  const tris = [];
+  const wall = new Map(),
+    roof = new Map(),
+    worn = new Map();
+  for (const sub of model.subMeshes)
+    for (let tri = 0; tri < sub.primitiveCount; tri++) {
+      const points = [0, 1, 2].map((k) => corner(model.indices[sub.startIndex + tri * 3 + k]));
+      tris.push(points);
+      const edgeB = points[1].map((value, axis) => value - points[0][axis]),
+        edgeC = points[2].map((value, axis) => value - points[0][axis]);
+      const normal = [
+        edgeB[1] * edgeC[2] - edgeB[2] * edgeC[1],
+        edgeB[2] * edgeC[0] - edgeB[0] * edgeC[2],
+        edgeB[0] * edgeC[1] - edgeB[1] * edgeC[0],
+      ];
+      const area = Math.hypot(...normal) / 2;
+      const key = `${sub.textureArchive}.${sub.textureRecord}`;
+      const kind = Math.abs(normal[1]) / (area * 2 || 1) > 0.3 ? roof : wall;
+      kind.set(key, (kind.get(key) ?? 0) + area);
+      worn.set(key, (worn.get(key) ?? 0) + area);
+    }
+  const look = (key) => {
+    const [archive, record] = key.split('.').map(Number);
+    return [archive, record, ...sizeOf(archive, record)];
+  };
+  const most = (areas, count) =>
+    [...areas]
+      .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+      .slice(0, count)
+      .map(([key]) => look(key));
+  // The plan: each square's kind (0 open, 1 solid from the ground, 2 covered over an open way), its low and its top.
+  const columns = Math.max(1, Math.round((max[0] - min[0]) / PLAN_CELL_M)),
+    rows = Math.max(1, Math.round((max[2] - min[2]) / PLAN_CELL_M));
+  const stepX = (max[0] - min[0]) / columns,
+    stepZ = (max[2] - min[2]) / rows;
+  const probe = min[1] + Math.min(0.6, (max[1] - min[1]) * 0.3);
+  const level = tris.filter(
+    (tri) => Math.min(...tri.map((point) => point[1])) <= probe && Math.max(...tri.map((point) => point[1])) >= probe,
+  );
+  const cells = [];
+  for (let row = 0; row < rows; row++) {
+    const z = min[2] + (row + 0.5) * stepZ;
+    const band = level.filter(
+      (tri) =>
+        Math.min(...tri.map((point) => point[2])) <= z + stepZ &&
+        Math.max(...tri.map((point) => point[2])) >= z - stepZ,
+    );
+    for (let column = 0; column < columns; column++) {
+      const x = min[0] + (column + 0.5) * stepX;
+      const at = [x + 1e-4, probe + 1e-4, z + 2e-4];
+      // Inside where a ray crosses an odd count of faces, read four ways: two will do, for a wall left open at its ends.
+      const votes = [
+        crossings(band, at, 0, 1),
+        crossings(band, at, 0, -1),
+        crossings(level, at, 2, 1),
+        crossings(level, at, 2, -1),
+      ].filter((hits) => hits.length % 2).length;
+      const up = crossings(tris, [x + 1e-4, min[1] + 0.05, z + 2e-4], 1, 1);
+      const down = crossings(tris, [x + 1e-4, max[1] + 1, z + 2e-4], 1, -1);
+      const top = down.length ? max[1] + 1 - Math.min(...down) : null;
+      const low = up.length ? min[1] + 0.05 + Math.min(...up) : null;
+      // Covered: a mass over an open way at a walker's height, thicker than a roof's eave (an eave is the roof's own).
+      const covered = top !== null && low !== null && low - min[1] > 1.8 && low - min[1] < 5 && top - low > 0.6;
+      // Low: a step or a platform under the ground probe, a hand or more high.
+      const lowStand = top !== null && top - min[1] > 0.1 && top < probe;
+      const kind = votes >= 2 && top !== null && top - min[1] > 0.1 ? 1 : covered ? 2 : lowStand ? 3 : 0;
+      cells.push({ kind, low, top, column, row });
+    }
+  }
+  const at = (column, row) =>
+    column < 0 || row < 0 || column >= columns || row >= rows ? null : cells[row * columns + column];
+  // Wings: squares of one kind, joined where their tops (and a covered way's lows) run on smoothly.
+  const wingOf = new Array(cells.length).fill(-1);
+  const wings = [];
+  for (const start of cells) {
+    if (!start.kind || wingOf[start.row * columns + start.column] !== -1) continue;
+    const members = [start],
+      id2 = wings.length;
+    wingOf[start.row * columns + start.column] = id2;
+    for (let k = 0; k < members.length; k++) {
+      const here = members[k];
+      for (const [stepColumn, stepRow] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const next = at(here.column + stepColumn, here.row + stepRow);
+        if (!next || next.kind !== here.kind || wingOf[next.row * columns + next.column] !== -1) continue;
+        if (Math.abs(next.top - here.top) > 0.6 || (here.kind === 2 && Math.abs(next.low - here.low) > 0.3)) continue;
+        wingOf[next.row * columns + next.column] = id2;
+        members.push(next);
+      }
+    }
+    // A covered way a single square thin is a roof's lip (a dormer's, a gable's), not a way: left to the roof.
+    const spanOf = (pick) => Math.max(...members.map(pick)) - Math.min(...members.map(pick)) + 1;
+    if (
+      start.kind === 2 &&
+      Math.min(
+        spanOf((cell) => cell.column),
+        spanOf((cell) => cell.row),
+      ) < 2
+    ) {
+      for (const cell of members) wingOf[cell.row * columns + cell.column] = -2;
+      continue;
+    }
+    wings.push(members);
+  }
+  const plan = wings.map((members, wing) => {
+    const rects = [];
+    const taken = new Set();
+    const tops = members.map((cell) => cell.top);
+    // A wing that climbs from near the ground is a flight of steps: its rectangles keep to one tread's height each.
+    const steps =
+      members[0].kind !== 2 && Math.min(...tops) - min[1] < 1.2 && Math.max(...tops) - Math.min(...tops) > 1;
+    const tread = (cell) => (steps ? Math.round((cell.top - min[1]) / 0.2) : 0);
+    const mine = (column, row, like) =>
+      wingOf[row * columns + column] === wing &&
+      !taken.has(row * columns + column) &&
+      tread(cells[row * columns + column]) === like;
+    for (const cell of members.slice().sort((a, b) => a.row - b.row || a.column - b.column)) {
+      const like = tread(cell);
+      if (!mine(cell.column, cell.row, like)) continue;
+      let right = cell.column;
+      while (right + 1 < columns && mine(right + 1, cell.row, like)) right++;
+      let bottom = cell.row;
+      const rowFree = (row) => {
+        for (let column = cell.column; column <= right; column++) if (!mine(column, row, like)) return false;
+        return true;
+      };
+      while (bottom + 1 < rows && rowFree(bottom + 1)) bottom++;
+      for (let row = cell.row; row <= bottom; row++)
+        for (let column = cell.column; column <= right; column++) taken.add(row * columns + column);
+      const rect = [cell.column, cell.row, right + 1, bottom + 1];
+      rects.push(steps ? [...rect, toCm(min[1] + like * 0.2)] : rect);
+    }
+    return {
+      ...(members[0].kind === 2 ? { low: toCm(Math.min(...members.map((cell) => cell.low))) } : {}),
+      ...(members[0].kind === 3 ? { platform: true } : {}),
+      ...(steps ? { steps } : {}),
+      eaves: toCm(Math.min(...tops)),
+      ridge: toCm(Math.max(...tops)),
+      rects,
+    };
+  });
+  const round = (point) => [point.x, point.y, point.z].map(toMm);
+  const doors = (model.doors ?? []).map((door) => ({
+    type: door.type,
+    a: round(door.vert0),
+    b: round(door.vert1),
+    c: round(door.vert2),
+    n: [door.normal.x, door.normal.y, door.normal.z].map((x) => Math.round(x * 1e4) / 1e4 || 0),
+  }));
+  let doorLook = null;
+  for (const door of doors) {
+    const middle = [0, 1, 2].map((axis) => (door.a[axis] + door.c[axis]) / 2);
+    let best = null;
+    for (const sub of model.subMeshes)
+      for (let tri = 0; tri < sub.primitiveCount; tri++) {
+        const points = [0, 1, 2].map((k) => corner(model.indices[sub.startIndex + tri * 3 + k]));
+        const off = points.map(
+          (point) =>
+            (point[0] - middle[0]) * door.n[0] +
+            (point[1] - middle[1]) * door.n[1] +
+            (point[2] - middle[2]) * door.n[2],
+        );
+        if (off.some((value) => Math.abs(value) > 0.02)) continue;
+        const near = Math.min(
+          ...points.map((point) => Math.hypot(point[0] - middle[0], point[1] - middle[1], point[2] - middle[2])),
+        );
+        if (!best || near < best.near) best = { near, key: `${sub.textureArchive}.${sub.textureRecord}` };
+      }
+    if (best) doorLook = look(best.key);
+  }
+  const glass = [...worn]
+    .filter(([key]) => isExteriorWindow(...key.split('.').map(Number)))
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
+  return {
+    min: min.map(toMm),
+    max: max.map(toMm),
+    grid: [columns, rows],
+    walls: most(new Map([...wall].filter(([key]) => !isExteriorWindow(...key.split('.').map(Number)))), 2),
+    ...(glass ? { glass: look(glass[0]) } : {}),
+    roofs: most(roof, 2),
+    looks: most(worn, 3),
+    ...(doors.length ? { doors, doorLook } : {}),
+    plan,
+  };
+}
+
+/** The ids of every model under 1000 a town block (RMB) places, outside or in. */
+export function buildingIds(arena2) {
+  const blocks = new BlocksFile();
+  blocks.load(new Uint8Array(readFileSync(join(arena2, 'BLOCKS.BSA'))));
+  const ids = new Set();
+  for (let index = 0; index < blocks.count; index++) {
+    const rmb = blocks.getBlock(index)?.rmbBlock;
+    if (!rmb) continue;
+    for (const placed of rmb.misc3dObjectRecords ?? []) if (placed.modelIdNum < 1000) ids.add(placed.modelIdNum);
+    for (const record of rmb.subRecords ?? [])
+      for (const placed of [
+        ...(record.exterior?.block3dObjectRecords ?? []),
+        ...(record.interior?.block3dObjectRecords ?? []),
+      ])
+        if (placed.modelIdNum < 1000) ids.add(placed.modelIdNum);
+  }
+  return [...ids].sort((a, b) => a - b);
+}
+
+/** Every building's measure, by id. */
+export function measureBuildingTable(arena2, ids = buildingIds(arena2)) {
+  const arch = new Arch3dFile();
+  arch.load(new Uint8Array(readFileSync(join(arena2, 'ARCH3D.BSA'))));
+  const textures = new Map();
+  const sizeOf = (archive, record) => {
+    if (!textures.has(archive)) {
+      const file = new TextureFile();
+      file.load(new Uint8Array(readFileSync(join(arena2, texName(archive)))), texName(archive));
+      textures.set(archive, file);
+    }
+    const size = textures.get(archive).getSize(record);
+    return [size.width, size.height];
+  };
+  const table = {};
+  for (const id of ids) {
+    const measured = measureBuilding(arch, sizeOf, id);
+    if (measured) table[id] = measured;
+  }
+  return table;
+}
+
+/** The module's text, its table replaced by `table`'s. */
+export function buildingTableModule(source, table) {
+  const at = /(export const BUILDING_TABLE\b[^=]*= Object\.freeze\()[\s\S]*?(\);\n)/;
+  if (!at.test(source)) throw new Error(`${MODULE}: no BUILDING_TABLE`);
+  return source.replace(at, (_, head, tail) => `${head}${JSON.stringify(table).replace(/"(\w+)":/g, '$1: ')}${tail}`);
+}
+
+if (isMain(import.meta.url)) {
+  const arena2 = process.env.ARENA2_PATH;
+  if (!arena2) throw new Error('set ARENA2_PATH');
+  const text = buildingTableModule(readFileSync(MODULE, 'utf8'), measureBuildingTable(arena2));
+  if (process.argv.includes('--write')) writeFileSync(MODULE, text);
+  else process.stdout.write(text);
+}

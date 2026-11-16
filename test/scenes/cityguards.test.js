@@ -103,14 +103,15 @@ test('AUDIT 39: the guards-arrive countdown is gated on the LOCATION it started 
   // wherever they had got to) in open wilderness.
   //
   // No ARENA2 needed: the observable is whether the arrival reaches
-  // spawnGuardAt at all, and CLASS18.CFG is the first thing it asks
-  // for. The stub never answers, so nothing spawns either way.
+  // spawnGuardAt at all, where a watchman's level is the first thing it
+  // asks for. Its art never answers, so nothing spawns either way.
   const witness = () => [{ pos: [0, 0, 10], fwdYaw: Math.PI, guard: false, disable: () => {} }];   // faces the player, civilian
   const rig = (where) => {
     const asked = { n: 0 };
     const g = createCityGuards({
       ...makeDeps(() => 0.9),
-      fetchBytes: () => { asked.n++; return new Promise(() => {}); },   // parked: the career never lands
+      levelBonus: () => { asked.n++; return 0; },   // asked once a watchman is being made
+      getTexture: () => new Promise(() => {}),   // parked: the art never lands
       currentPixelKey: () => where.at,
     });
     return { g, asked };
@@ -123,6 +124,7 @@ test('AUDIT 39: the guards-arrive countdown is gated on the LOCATION it started 
   assert.equal(a.asked.n, 0, 'a civilian witness spawns nobody on the spot');
   away.at = 'wilderness';
   a.g.update(11, [0, 0, 0], [0, 1.7, 0]);
+  await new Promise((resolve) => setImmediate(resolve));
   assert.equal(a.asked.n, 0, 'the countdown expired somewhere else - no watch ring in the wilderness');
 
   // STAYED: the arrival fires exactly as before.
@@ -130,11 +132,13 @@ test('AUDIT 39: the guards-arrive countdown is gated on the LOCATION it started 
   const b = rig(here);
   await b.g.spawnCityGuards(false, { playerFeet: [0, 0, 0], playerFwd: [0, 0, 1], pool: witness() });
   b.g.update(11, [0, 0, 0], [0, 1.7, 0]);
+  await new Promise((resolve) => setImmediate(resolve));   // the arrival's turn starts a step later
   assert.ok(b.asked.n > 0, 'still in the location the crime was seen in - the watch arrives');
   // and the countdown is spent either way (DFU decrements before the
   // location test), so a re-entry does not re-fire it
   here.at = 'town';
   b.g.update(11, [0, 0, 0], [0, 1.7, 0]);
+  await new Promise((resolve) => setImmediate(resolve));
   assert.equal(b.asked.n, 1, 'one arrival per countdown');
 });
 
@@ -349,11 +353,11 @@ test('CLOSEOUT: SpawnCityGuards does nothing at all inside a dungeon (PlayerEnti
         heightAt: () => { tried.n++; return 0; }, raycast: () => Infinity,
         raycastHit: () => ({ dist: Infinity, normal: null }), sphereOverlaps: () => false,
       },
-      fetchBytes: async () => { tried.n++; throw new Error('no career here'); },
+      getTexture: async () => { tried.n++; throw new Error('no art here'); },
       enterExitFlags: () => flags,
     });
     const call = (immediate, pool) => g.spawnCityGuards(immediate, { playerFeet: [0, 0, 0], playerFwd: [0, 0, 1], pool })
-      .catch(() => {});   // the refused career, not the gate
+      .catch(() => {});   // the refused art, not the gate
     return { g, tried, call };
   };
   const street = rig({ isPlayerInsideDungeon: false, isPlayerInside: false, insideOpenShop: false, insideTavern: false, insideResidence: false });
@@ -438,8 +442,8 @@ test('D9: the guard ring goes through PlaceFoeFreely - blocked ground stands nob
         raycastHit: () => ({ dist: Infinity, normal: null }), sphereOverlaps: () => false,
         ...colliderOverrides,
       },
-      // the spawn's first act; refused so nothing hangs on a career
-      fetchBytes: async () => { asked.n++; throw new Error('no career here'); },
+      // the spawn's first ask; refused so nothing hangs on its art
+      getTexture: async () => { asked.n++; throw new Error('no art here'); },
     });
     const call = () => g.spawnCityGuards(true, { playerFeet: [0, 0, 0], playerFwd: [0, 0, 1], pool: [] })
       .catch(() => {});

@@ -3,7 +3,8 @@
 ## Leaving ARENA2: the plan
 
 **Project:** DFO Online
-**Status:** Phase 1 (the dungeons) stands in the world; phase 2 (props by role) is under way.
+**Status:** Phases 1 (the dungeons) and 2 (every static model a town or a room places) stand in the world; phase 4's
+Painter paints their pictures, and phase 5's Synth makes every sound effect. Towns and the map are World 2.0's.
 **Measured on:** the freeware ARENA2 (`tools/fetch-data.sh`), with the game's own readers.
 **Label:** OWN1.
 
@@ -22,9 +23,10 @@ in another file. The Port Doctrine's non-negotiables keep it out of the repo ("a
 and it would ship Bethesda's art. The chest is the precedent (`bible/03-World/Chests.md`): the owner's own model
 stands where ARCH3D's chest stood, fitted to the box the classic chest filled, and keeps its record.
 
-What a replacement may know of Daggerfall: ids, counts, boxes, factions, positions and rules - the numbers a layout,
-a quest or a save addresses things by. Those are facts the game's logic runs on, as DFU's own tables are. What it may
-not carry: geometry, pictures, sound or prose taken from ARENA2.
+What a replacement may know of Daggerfall: ids, counts, boxes, plans, factions, positions and rules - the numbers a
+layout, a quest or a save addresses things by. A building's plan is where it stands on a 0.4 m grid and how high each
+wing rises. Those are facts the game's logic runs on, as DFU's own tables are. What it may not carry: geometry,
+pictures, sound or prose taken from ARENA2.
 
 # 2. What ARENA2 supplies
 
@@ -74,19 +76,30 @@ census of its part (section 5) is zero.
 1. **Dungeons.** Done in the world: the Forge lays every dungeon Daggerfall's blocks laid, its cast carried (the
    palaces' courts and guards, the capitals' castles, the undercroft) and its riddles asked again at a vault. Left:
    the RDB blocks the classic path (`forge: false`), the curated blocks and the readers' corpus gates still read.
-2. **Props by role.** Begun: the Prop Forge (`bible/03-World/Props.md`) stands thirteen families over the interior
-   kit's 37 pieces, 28.5% of interior placements. Next, by placements: the shelves, barrels, candles and the rest of
-   the 41xxx pieces, each id naming its family in a hand-written table and its box. Where a family stands, the classic
-   model is no longer read.
-3. **Rooms and towns.** Building interiors and town blocks from the Forge: rooms on the block's footprint, the doors
-   where the quests and the map put them, the buildings' shells and their walls. Then no RMB block is read.
-4. **Pictures.** Materials by role, made in code (stone, wood, plaster, earth, metal), and the licensed packs the owner
-   approves. People and creatures move to the 3D characters the Port Doctrine already plans. The interface keeps its
+2. **Props, buildings and the rooms' kit by role.** The Prop Forge (`bible/03-World/Props.md`) stands 65 families
+   over 434 pieces, the doors kept: 40.6% of interior placements and 53.0% of town placements. The Building Forge
+   (`bible/03-World/Buildings.md`) stands all 387 town buildings on their measured plans, the doors kept: the other
+   47.0% of town placements. The Room Kit (`bible/03-World/Room-Kit.md`) stands the rooms' 751 kit pieces on their
+   measured plans: 59.3% of interior placements, all the props and the chest leave. Where any stands, the classic model
+   is no longer read, and a host that builds from a classic piece builds from the forge's
+   (`src/world/forgedModels.js`). Every static model a town or a room places is now DFO Online's own; the layouts that
+   place them are phase 3's.
+3. **Towns and rooms.** World 2.0's (`WORLD_2.0.md`): towns, their blocks and their buildings, each building with its
+   own interior definition, the legacy blocks' rooms kept working as its section 6.8 asks (their keys, homes, decor and
+   quests). The Room Kit already makes those rooms' pieces DFO Online's own; the Imperial City's fabric interiors
+   (`src/world/interior/fabricInterior.js`) are the generator a building's own interior can grow from.
+4. **Pictures.** Under way: the Painter (`bible/07-Rendering/Painter.md`) paints every picture the forged world wears,
+   1,169 in 194 archives, from each classic picture's measure; no TEXTURE file is read for them. Next: the flats, the
+   sky and the interface, and the licensed packs the owner approves; the ground is World 2.0's. People and creatures move to the 3D characters the Port Doctrine already plans. The interface keeps its
    enhanced skin and drops the classic one's art.
-5. **Sound and music.** Sounds by role from a licensed library; music from the owner or a licensed set.
-6. **The map.** The Bay's places, regions, climates and heights as DFO Online's own world data, the way the provinces
-   past the Bay are already made.
-7. **Text.** Our own books, rumours and letters; the rules tables in code; quest prose in the text core.
+5. **Sound and music.** Sound stands: the Synth (`bible/08-Audio/Synth.md`) makes all 458 of DAGGER.SND's clips in
+   code from each clip's measure, and the engine reads no sound file. Next: the music, from the owner or a licensed
+   set, and a listen to the clips with the owner's word on them.
+6. **The map.** World 2.0's (`WORLD_2.0.md`): the Bay's places, regions, climates and heights as DFO Online's own
+   world data, the way the provinces past the Bay are already made.
+7. **Text.** Our own books, rumours and letters; the rules tables in code; quest prose in the text core. Under way:
+   every creature's and class's career is a code table (`bible/04-Characters/Career-Table.md`), and MONSTER.BSA has
+   left the required files; the spells, magic items and class questions are another (`bible/06-Systems/Rules-Table.md`).
 8. **No folder.** `REQUIRED_ARENA2` empty, the picker removed, `fetch-data.sh` kept for the readers' corpus gates.
 
 # 5. How progress is measured

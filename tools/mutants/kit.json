@@ -1,0 +1,62 @@
+[
+  {
+    "name": "KIT-unregistered",
+    "file": "src/world/kit/roomKit.js",
+    "old": "    if (!hasCustomModel(id)) registerCustomModel(id, () => roomKitModel(id));",
+    "new": "    if (!hasCustomModel(id)) registerCustomModel(id, () => null);",
+    "tests": [
+      "test/world/kit/kit.test.js"
+    ],
+    "why": "the classic kit stands, the forged one never asked for"
+  },
+  {
+    "name": "KIT-plane-shifted",
+    "file": "src/world/kit/roomKit.js",
+    "old": "    point[axis] = plane;",
+    "new": "    point[axis] = plane + 0.1;",
+    "tests": [
+      "test/world/kit/kit.test.js"
+    ],
+    "why": "every face a hand off its plan: the rooms crack"
+  },
+  {
+    "name": "KIT-skirting-gone",
+    "file": "src/world/kit/roomKit.js",
+    "old": "    if (floorLook && meets(floors, foot))",
+    "new": "    if (floorLook && meets(floors, foot + 1))",
+    "tests": [
+      "test/world/kit/kit.test.js"
+    ],
+    "why": "a wall meets its floor bare"
+  },
+  {
+    "name": "KIT-sloped-dropped",
+    "file": "src/world/kit/roomKit.js",
+    "old": "    parts.tri(measure.pictures[pic], [flat.slice(0, 3), flat.slice(3, 6), flat.slice(6, 9)]);",
+    "new": "    void pic;",
+    "tests": [
+      "test/world/kit/kit.test.js"
+    ],
+    "why": "a stair's slope or a gable's triangle missing"
+  },
+  {
+    "name": "KIT-forged-ignored",
+    "file": "src/world/forgedModels.js",
+    "old": "export const isForgedId = (id) => !!(PROP_TABLE[id] || BUILDING_TABLE[id] || KIT_TABLE[id]);",
+    "new": "export const isForgedId = (id) => !!(PROP_TABLE[id] || BUILDING_TABLE[id]);",
+    "tests": [
+      "test/world/kit/kit.test.js"
+    ],
+    "why": "a host building from a kit piece reads it out of ARCH3D"
+  },
+  {
+    "name": "KIT-doors-dropped",
+    "file": "src/world/kit/roomKit.js",
+    "old": "  return withDoors(parts.model(), { ...measure, looks: [wall] }, fit, wall, { cut: false, picture: false });",
+    "new": "  return parts.model();",
+    "tests": [
+      "test/world/kit/kit.test.js"
+    ],
+    "why": "a room's way out found by no door lookup"
+  }
+]

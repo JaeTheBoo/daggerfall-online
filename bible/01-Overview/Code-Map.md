@@ -169,7 +169,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | Folder | What lives there |
 |---|---|
 | `src/characters/bodyMotion/` | The Morrowind body's own motion in third person (`04-Characters/Body-Motion.md`): the body measured, the gait, the carry, the blows, the solve, one per rig. |
-| `src/characters/enemy/` | Enemies: entity, motor, attacks, casting, sounds. |
+| `src/characters/enemy/` | Enemies: entity, motor, attacks, casting, sounds, and the career table (`04-Characters/Career-Table.md`). |
 | `src/characters/mobile/` | DFU's mobile units: types, persons, factions. |
 | `src/characters/ownModels/` | The port's own 3D models: heads, armour, clothing, weapons. |
 | `src/characters/paperdoll/` | The paperdoll. |
@@ -315,6 +315,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/region/` | A region's conditions, hubs and power - the law. |
 | `src/systems/replacements/` | The player's own pictures (`10-UI/Replacements.md`): what can be replaced and its originals, the rules a picture or CIF must keep, the store, the doors the game's readers ask, Import and Export, and the checks a file meets before it is read. |
 | `src/systems/rest/` | Resting: the rest window, its supplies and its warning - the law. |
+| `src/systems/rules/` | The classic rules a boot reads, as a code table (`06-Systems/Rules-Table.md`): the spells, the magic items and the class questions. |
 | `src/systems/revenant/` | The Revenant: the feud, its companions (their kit, their errands abroad, their stars), its art, personality, voice, trophy and fate. |
 | `src/systems/roleplayRealism/` | The Roleplay Realism mod - the law. |
 | `src/systems/roleplayRealismItems/` | The Roleplay Realism: Items mod - the law. |
@@ -332,6 +333,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/studioArt/` | The studio (`07-Rendering/Studio-Art.md`): the game's artists' own pictures (`public/art/studio/`) on the texture door, and the slots they paint. |
 | `src/systems/superDungeon/` | The Abyss Dungeon's law (`11-Multiplayer/Super-Dungeons-Look.md`): the site, the omen, the score, the spoils, the rift's sound and the slots kept on the device. |
 | `src/systems/survival/` | Survival: needs, camping, food, rest, exposure. |
+| `src/systems/synth/` | The Synth (`08-Audio/Synth.md`): every sound effect made in code from its clip's measure, and the record ids. |
 | `src/systems/talk/` | Talking to people: topics, sessions, macros - the law. |
 | `src/systems/toybox/` | The developer's toybox (`11-Multiplayer/Toybox.md`): its law, the forge's pieces, the ghost, the invasion and dragon attack's cities, run, marks, news, rewards and offline runner. |
 | `src/systems/town/` | A town's population, seats and watch. |
@@ -402,14 +404,17 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 |---|---|
 | `src/world/arena/` | The Arena's place: the city, the floor, the undercroft, the plaques and the model. |
 | `src/world/atlas/` | The world's places entity-major (`03-World/Foundation-Arc.md`, FOUNDATION): a place's bundle - its identity, grid, dungeon plan, buildings and doors - over a vocabulary of blocks, every name resolved as the layout serves it (`atlas.js`, `atlasServed.js`). |
+| `src/world/kit/` | The Room Kit (`03-World/Room-Kit.md`): the rooms' floors, walls, ceilings, posts and cells on each classic piece's measured plan, with their own skirting, cornices and door frames; `../forgedModels.js` answers a forge's model wherever a host asks for the classic one. |
 | `src/world/land/` | The land as data (`03-World/Foundation-Arc.md` F4): a shoreline or a hill fixed by a row of `landEdits.json`, written into the Bay's served files and asked by the ground past it (`landLayer.js`). |
+| `src/world/buildings/` | The Building Forge (`03-World/Buildings.md`): DFO Online's own town buildings, built on each classic building's measured plan, standing under its id, its doors kept. |
 | `src/world/card/` | The card table in the world: the tables, the scene, the regulars, a hand and its motion. |
 | `src/world/city/` | A city's gates, lights and navigation - its models and assembly. |
 | `src/world/deepWater/` | Deep Waters in the world: the sea floor and its bathymetry, the surface, swimming, the look and the bake. |
 | `src/world/dungeon/` | A dungeon's build: its layout, lights, textures, fires, encounter sites, curated blocks (DELVE II's, `curated*.js` - their records in `src/assets/delve/`), label and end. |
 | `src/world/dungeon/plan/` | A dungeon's plan and print, its canonical JSON and SHA-256, and the seed lanes its new draws use (`03-World/Dungeons.md`). |
 | `src/world/eliteGates/` | The Elite Breach in the world (`11-Multiplayer/Elite-Gates.md`, `Elite-Gates-Look.md`, `Elite-Gates-Ascent.md`): the halls, the ground, the ruin, the vista and the underside, the platforms, the rooms, the kit and its art, the air and the lamps - its models and assembly. |
-| `src/world/props/` | The Prop Forge (`03-World/Props.md`): DFO Online's own furniture, by family, fitted to each classic piece's box and standing under its id. |
+| `src/world/paint/` | The Painter (`07-Rendering/Painter.md`): the forged world's own pictures, painted in code from each classic picture's measure and stood in on the texture door, each archive whole. |
+| `src/world/props/` | The Prop Forge (`03-World/Props.md`): DFO Online's own props by family - furniture, yards, graves, signs, rocks, tents and cave mouths - fitted to each classic piece's box, standing under its id, its doors kept. |
 | `src/world/forge/` | The Forge (`03-World/Dungeons.md`): DFO Online's own dungeon blocks - the cell grid's rooms, ways and stairs, their mesh in each dungeon's textures, the block's markers and torches, its cast (people, fixed foes, castles), the riddle vault, and the dungeon laid in them. |
 | `src/world/gate/` | The Oblivion Gate in the world: the arena, the art, the boss, the model, the clearance and the spew. |
 | `src/world/interior/` | Interiors: layout, lights, glass - its models and assembly. |

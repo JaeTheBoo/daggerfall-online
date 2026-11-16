@@ -235,12 +235,8 @@ let artifactsRead = null;
 /** The artifacts, as MAGIC.DEF lists them (its ArtifactClass rows, loot.js createArtifact): `{ index, magic, item }`. */
 function artifactRows() {
   artifactsRead ??= (async () => {
-    const [{ getBytes }, { readMagicDef }, { createArtifact }] = await Promise.all([
-      import('../../scenes/dataSource.js'),
-      import('../../formats/magicDef.js'),
-      import('../loot/loot.js'),
-    ]);
-    const templates = readMagicDef(new Uint8Array(await getBytes('MAGIC.DEF')));
+    const [{ classicMagicItems }, { createArtifact }] = await Promise.all([import('../rules/rules.js'), import('../loot/loot.js')]);
+    const templates = classicMagicItems();
     return templates.filter((row) => row.type === 1 || row.type === 2).map((magic, index) => ({ index, magic, item: createArtifact(templates, index) }));
   })().catch((e) => {
     artifactsRead = null;

@@ -1456,11 +1456,11 @@ const PROBE = 'ART_PAL.COL'; // small, universally present, first thing most sce
  *  the game could not help: the bad copy lived in the browser.
  *
  *  These are the files every boot reads before a player sees a frame -
- *  the models, the blocks, the map, the monsters, the terrain, the text
+ *  the models, the blocks, the map, the terrain, the text
  *  and the palette. A set without all of them is not stored, and the
  *  picker says which are missing. */
 export const REQUIRED_ARENA2 = Object.freeze([
-  'ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'MONSTER.BSA', 'WOODS.WLD', 'TEXT.RSC', 'ART_PAL.COL',
+  'ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'WOODS.WLD', 'TEXT.RSC', 'ART_PAL.COL',
 ]);
 /** The required files a set of (normalized) names does not have. */
 export const missingArena2 = (names) => {

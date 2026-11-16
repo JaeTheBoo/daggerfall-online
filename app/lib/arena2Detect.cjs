@@ -62,7 +62,7 @@ const { execFileSync } = require('node:child_process');
 
 /** A2-WHOLE: the files every boot reads before a player sees a frame. */
 const REQUIRED_ARENA2 = Object.freeze([
-  'ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'MONSTER.BSA', 'WOODS.WLD', 'TEXT.RSC', 'ART_PAL.COL',
+  'ARCH3D.BSA', 'BLOCKS.BSA', 'MAPS.BSA', 'WOODS.WLD', 'TEXT.RSC', 'ART_PAL.COL',
 ]);
 
 /** The Elder Scrolls II: Daggerfall on Steam (the landing page's own link). */

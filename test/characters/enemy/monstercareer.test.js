@@ -1,55 +1,26 @@
-// E4a: monster careers - ENEMY{nnn}.CFG inside MONSTER.BSA through the
-// shared BsaFile + ClassFile readers, on a crafted container.
+// E4a: monster careers - ENEMY{nnn}.CFG's rules, off the career table (characters/enemy/careerTable.js), no file read.
 import '../../modsOff.js';   // MO1: this suite pins Daggerfall Unity's own numbers - the game without its mods
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadMonsterCareer, makeEnemyEntity } from '../../../src/characters/enemy/enemyEntity.js';
+import { loadMonsterCareer, loadClassCareer, tableCareer, makeEnemyEntity } from '../../../src/characters/enemy/enemyEntity.js';
+import { CAREER_TABLE } from '../../../src/characters/enemy/careerTable.js';
 import { ENEMY_BASICS } from '../../../src/characters/enemy/enemyBasics.js';
 
-function craftCfg({ hpPerLevel = 4, speed = 90, str = 40, agi = 85, luck = 55, atkFlags = 0x08 } = {}) {
-  const b = new Uint8Array(74);
-  const v = new DataView(b.buffer);
-  b[10] = atkFlags;                                     // AttackModifierFlags (offset per the classFile map)
-  v.setUint16(52, hpPerLevel, true);
-  const attrs = [str, 50, 50, agi, 50, 50, speed, luck];
-  for (let i = 0; i < 8; i++) v.setUint16(58 + i * 2, attrs[i], true);
-  return b;
-}
-
-function craftMonsterBsa(records) {   // [[name, bytes]] -> NameRecord BSA
-  const NAME_FIELD = 14, ENTRY = 18;
-  const dataLen = records.reduce((a, [, b]) => a + b.length, 0);
-  const out = new Uint8Array(4 + dataLen + ENTRY * records.length);
-  const v = new DataView(out.buffer);
-  v.setInt16(0, records.length, true);
-  v.setUint16(2, 0x0100, true);                         // NameRecord
-  let pos = 4;
-  for (const [, bytes] of records) { out.set(bytes, pos); pos += bytes.length; }
-  for (const [name, bytes] of records) {
-    for (let i = 0; i < name.length; i++) out[pos + i] = name.charCodeAt(i);
-    v.setInt32(pos + NAME_FIELD, bytes.length, true);
-    pos += ENTRY;
-  }
-  return out;
-}
-
-test('monster career: ENEMY{nnn}.CFG through the shared readers, entity fields real', async () => {
-  const bsa = craftMonsterBsa([
-    ['ENEMY000.CFG', craftCfg({ speed: 0 })],     // placeholder slot
-    ['ENEMY015.CFG', craftCfg({ hpPerLevel: 4, speed: 90, agi: 85, atkFlags: 0x08 })],
-  ]);
-  const fetchBytes = async (n) => { assert.equal(n, 'MONSTER.BSA'); return bsa; };
-  const career = await loadMonsterCareer(15, fetchBytes);
-  assert.equal(career.speed, 90);
-  assert.equal(career.agility, 85);
-  assert.equal(career.attackModifierFlags, 0x08);
-  // cached: a throwing fetch proves no re-read
-  const again = await loadMonsterCareer(15, async () => { throw new Error('re-read'); });
-  assert.equal(again, career);
-  // missing index -> null (verbatim GetRecordIndex -1 path)
-  assert.equal(await loadMonsterCareer(200, fetchBytes), null);
-  // the entity consumes it: rat basics + this career
-  const e = makeEnemyEntity(0, ENEMY_BASICS['0'], career, 1, () => 0);
+test('monster career: ENEMY{nnn}.CFG\'s rules off the career table, no file read, entity fields real', async () => {
+  const noFile = async () => { throw new Error('no file is read'); };
+  const career = await loadMonsterCareer(15, noFile);
+  assert.deepEqual(career, CAREER_TABLE.monsters[15]);
+  assert.notEqual(career, CAREER_TABLE.monsters[15], 'a copy: the table is never handed out');
+  assert.equal(await loadMonsterCareer(15, noFile), career, 'cached: one career an index');
+  assert.equal(await loadMonsterCareer(200, noFile), null, 'no such index -> null (GetRecordIndex\'s -1)');
+  assert.equal(Object.keys(CAREER_TABLE.monsters).length, 43);
+  assert.equal(CAREER_TABLE.monsters[0].name, 'Rat');
+  // a class career, the same door
+  assert.deepEqual(await loadClassCareer(18, noFile), CAREER_TABLE.classes[18]);
+  assert.equal(tableCareer('classes', 99), null);
+  assert.notEqual(tableCareer('classes', 18), tableCareer('classes', 18), 'each call a fresh copy');
+  // the entity consumes it: rat basics + a career
+  const e = makeEnemyEntity(0, ENEMY_BASICS['0'], { ...career, speed: 90, agility: 85, attackModifierFlags: 0x08 }, 1, () => 0);
   assert.equal(e.liveSpeed, 90);
   assert.equal(e.stats.agility, 85);
   assert.equal(e.attackModifierFlags, 0x08);

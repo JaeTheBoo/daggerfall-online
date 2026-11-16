@@ -1,12 +1,13 @@
 # Stock Classes
 
 The eighteen premade classes offered at character creation are DFU's (CLASS00..17.CFG), with their primary, major and
-minor skills re-chosen so every class is useful from the first level. Everything else each file gives the class stays.
+minor skills re-chosen so every class is useful from the first level. Everything else each career gives the class
+stays; the careers are the career table's (`Career-Table.md`).
 The player meets it in both chargen skins' class list and in each class's description.
 
 ## How it works
 
-- `reviseStockCareer` (`src/systems/stockClasses.js`) copies the file's career and puts in the revision's skill lists
+- `reviseStockCareer` (`src/systems/stockClasses.js`) copies the class's career and puts in the revision's skill lists
   (`STOCK_CLASS_REVISIONS`) and, for the Burglar, its armour. The reader (`src/formats/classFile.js`) still reads every
   byte as DFU does.
 - It is applied where careers are loaded for chargen (`loadCareers` in `src/systems/chargenSession.js`), so both skins'
@@ -31,7 +32,7 @@ The owner asked for the premade classes to be more useful. Four rules choose the
 The Burglar is forbidden chain and plate, where its file forbids leather and chain.
 
 Unchanged: attributes, hit points a level, the advancement multiplier, magery, advantages and disadvantages, every
-other equipment restriction, class foes (which read their own file), saved characters (which keep their career), and
+other equipment restriction, class foes (which read their own career), saved characters (which keep their career), and
 starting kit and spells (chosen by class index).
 
 ## The lists

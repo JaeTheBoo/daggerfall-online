@@ -101,8 +101,8 @@
   {
     "name": "CLASS-USE-loadCareers-unwired",
     "file": "src/systems/chargenSession.js",
-    "old": "career: reviseStockCareer(i, cf.career) });",
-    "new": "career: cf.career });",
+    "old": "career: reviseStockCareer(i, career) });",
+    "new": "career });",
     "tests": [
       "test/systems/stockclasses.test.js"
     ]
@@ -110,8 +110,8 @@
   {
     "name": "CLASS-USE-headless-unwired",
     "file": "src/systems/chargenSession.js",
-    "old": "const career = reviseStockCareer(classIndex, cf.career);",
-    "new": "const career = cf.career;",
+    "old": "const career = reviseStockCareer(classIndex, tableCareer('classes', classIndex));",
+    "new": "const career = tableCareer('classes', classIndex);",
     "tests": [
       "test/systems/stockclasses.test.js"
     ]

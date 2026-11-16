@@ -1,0 +1,52 @@
+[
+  {
+    "name": "SYNTH-seeded-randomly",
+    "file": "src/systems/synth/soundSynth.js",
+    "old": "  const random = seeded(index * 2654435761 + 97);",
+    "new": "  const random = seeded(index * 2654435761 + 97 + Math.floor(Math.random() * 1e6));",
+    "tests": [
+      "test/systems/synth/soundSynth.test.js"
+    ],
+    "why": "every client hears its own clip"
+  },
+  {
+    "name": "SYNTH-loudness-unset",
+    "file": "src/systems/synth/soundSynth.js",
+    "old": "    const gain = rms > 1e-6 ? windows[w].loud / rms : 0;",
+    "new": "    const gain = rms > 1e-6 ? 0.5 / rms : 0;",
+    "tests": [
+      "test/systems/synth/soundSynth.test.js"
+    ],
+    "why": "a whisper as loud as a roar"
+  },
+  {
+    "name": "SYNTH-clicks-in",
+    "file": "src/systems/synth/soundSynth.js",
+    "old": "    out[i] *= i / ease;\n",
+    "new": "",
+    "tests": [
+      "test/systems/synth/soundSynth.test.js"
+    ],
+    "why": "a clip starts on a click"
+  },
+  {
+    "name": "SYNTH-id-last-record",
+    "file": "src/systems/synth/soundSynth.js",
+    "old": "if (!byId.has(row[0])) byId.set(row[0], Number(index));",
+    "new": "byId.set(row[0], Number(index));",
+    "tests": [
+      "test/systems/synth/soundSynth.test.js"
+    ],
+    "why": "the dice's id plays the second roll, not the archive's first"
+  },
+  {
+    "name": "SYNTH-engine-no-clips",
+    "file": "src/systems/audio.js",
+    "old": "  samplesOf(index) {\n    return synthClip(index);",
+    "new": "  samplesOf(index) {\n    return index < 0 ? synthClip(index) : null;",
+    "tests": [
+      "test/systems/synth/soundSynth.test.js"
+    ],
+    "why": "a made sound built of nothing"
+  }
+]

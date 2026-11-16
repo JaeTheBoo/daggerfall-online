@@ -1,17 +1,9 @@
-// A1: runtime sound playback over the shipped DAGGER.SND reader.
-// DFU plays SoundClips (enum values = DAGGER.SND record indices)
-// through Unity AudioSources; the WebAudio engine here is the
-// approved engine-side departure (Port-Ledger A) - the DATA path
-// (indices, per-weapon/per-enemy clip selection, volumes) stays 1:1
-// with the DFU call sites it serves.
-//
-// Mobile discipline: an AudioContext starts suspended until a user
-// gesture - resume() rides the first pointer/key/touch event, and
-// every play call is a silent no-op until the context runs. Records
-// decode lazily (8-bit unsigned mono 11025 Hz -> Float32 AudioBuffer,
-// (byte - 128) / 128) and cache by index.
+// The sound engine. Callers name a clip by its SoundClips index (DFU's, DAGGER.SND's record order) or by a record id,
+// and the Synth (systems/synth/soundSynth.js) makes the clip in code: the engine reads no sound file. WebAudio stands
+// for DFU's AudioSources. An AudioContext starts suspended until a gesture: resume() rides the first pointer, key or
+// touch, and every play is silent until the context runs. Clips are made on first play and kept by index.
 
-import { SndFile, SAMPLE_RATE } from '../formats/sndFile.js';
+import { synthClip, synthIndexForId, SYNTH_RATE } from './synth/soundSynth.js';
 import { getFloat, onSettingChange } from './settings/settings.js';   // SETT: SoundVolume; SOUND-LIVE: re-levelled as it is written
 import { REVERB_PRESET, reverbImpulse } from './reverbPresets.js';   // BA1: AudioReverbZone's presets and the impulse built from them
 import { setEquipSoundSink } from './equip.js';   // ES2: the equip moment's one audio door
@@ -156,7 +148,6 @@ export const limiterTrim = ({ threshold, ratio } = LIMITER) => 10 ** ((0.6 * thr
 export class AudioEngine {
   constructor() {
     this.ctx = null;
-    this.snd = null;
     this.buffers = new Map();   // index -> AudioBuffer
     this.enabled = false;
     // NT1 (F215): null, not false - the ??= boot latch below rejects a
@@ -443,31 +434,19 @@ export class AudioEngine {
       // needs it to exist by then or it plays silently forever. The
       // gesture still gates audibility; this only gates existence.
       //
-      // BEFORE the await, deliberately: the context needs no archive, and
-      // sitting behind the DAGGER.SND fetch meant a caller had to await
-      // the whole load to get a clock - which parked the boot splash on a
-      // black screen while the sound and music archives read in. The sync
-      // prefix hands the context to an un-awaited caller immediately -
-      // an async body runs synchronously to its first await, and _boot
-      // is entered synchronously from ensure's ??=.
+      // BEFORE the await, deliberately: an un-awaited caller gets the
+      // context at once - an async body runs synchronously to its first
+      // await, and _boot is entered synchronously from ensure's ??=.
       this._ensureCtx();
       this.attachGestureResume();
     }
     await this.init(fetchBytes);
   }
 
-  /** Load DAGGER.SND through the data seam. Safe to call before any
-   *  gesture; the context itself is created lazily on resume. */
-  async init(fetchBytes) {
-    try {
-      const f = new SndFile();
-      f.load(await fetchBytes('DAGGER.SND'));
-      this.snd = f;
-      this.enabled = true;
-    } catch (e) {
-      console.warn('DAGGER.SND unavailable - sound disabled:', e?.message ?? e);
-      this.enabled = false;
-    }
+  /** Turn sound on. The Synth makes every clip, so no file is read: `_fetchBytes` is the data seam the hosts hand, kept
+   *  for a sound a later pack may read through it. Safe before any gesture; the context is made lazily on resume. */
+  async init(_fetchBytes) {
+    this.enabled = true;
   }
 
   /** Hook the first-gesture resume. Call once after init; idempotent. */
@@ -481,11 +460,9 @@ export class AudioEngine {
     }
   }
 
-  /** AUDIT 19: the context is NOT gated on `enabled`. `enabled` means
-   *  DAGGER.SND loaded, which is what SOUND EFFECTS need - music and the
-   *  video player need only a clock, and gating the context on a sound
-   *  archive neither of them reads meant a missing DAGGER.SND silenced
-   *  them too. Only the absence of the AudioContext API disables sound. */
+  /** The context is NOT gated on `enabled`: `enabled` is the sound
+   *  effects' switch, and music and the video player need only a clock.
+   *  Only the absence of the AudioContext API disables sound. */
   _ensureCtx() {
     if (this.ctx) return;
     if (typeof window === 'undefined') { this.enabled = false; return; }   // headless: the UI windows call playOneShot in node tests
@@ -542,14 +519,14 @@ export class AudioEngine {
     let b = this.buffers.get(index);
     if (b !== undefined) return b;
     // MW-D40: a REGISTERED buffer (a mod's own WAV, decoded through
-    // registerSound below) answers by string key; only the classic
-    // integer indexes fall through to DAGGERFALL.SND. An unregistered
-    // string is null - the callers' own missing-clip shape.
-    if (typeof index === 'string' || !this.snd) return null;
-    const rec = this.snd.getSound(index);
-    if (!rec || !rec.waveData?.length) { this.buffers.set(index, null); return null; }
-    const samples = pcm8ToFloat32(rec.waveData);
-    b = this.ctx.createBuffer(1, samples.length, SAMPLE_RATE);
+    // registerSound below) answers by string key; only the integer
+    // indexes fall through to the Synth. An unregistered string is
+    // null - the callers' own missing-clip shape.
+    if (typeof index === 'string') return null;
+    if (!this.ctx) return null;
+    const samples = synthClip(index);
+    if (!samples) { this.buffers.set(index, null); return null; }
+    b = this.ctx.createBuffer(1, samples.length, SYNTH_RATE);
     b.getChannelData(0).set(samples);
     this.buffers.set(index, b);
     return b;
@@ -587,12 +564,11 @@ export class AudioEngine {
     return true;
   }
 
-  /** ARENA2: a DAGGER.SND record's samples (mono, SAMPLE_RATE) - the raw voices a made sound is built from
-   *  (systems/arena/arenaSound.js: the crowd's cheer and boo out of AmbientPeople1-10). Read off the player's own archive,
-   *  no context needed; null with no archive or no such record. Never a replacement's: the made sound is Daggerfall's. */
+  /** A clip's samples (mono, SYNTH_RATE) - the raw voices a made sound is built from (systems/arena/arenaSound.js: the
+   *  crowd's cheer and boo out of AmbientPeople1-10). The Synth's, no context needed; null for an empty record. Never a
+   *  replacement's: the made sound is the game's own. */
   samplesOf(index) {
-    const rec = this.snd?.getSound?.(index);
-    return rec?.waveData?.length ? pcm8ToFloat32(rec.waveData) : null;
+    return synthClip(index);
   }
 
   _ready() {
@@ -685,11 +661,11 @@ export class AudioEngine {
    *  ID and resolving it first - and why a caller's `(uint)` cast is a
    *  LOAD-BEARING choice, not a widening. Everything named `...SoundID`
    *  in DFU comes through this door; everything typed SoundClips does
-   *  not. -1 (no archive, or no such id) plays nothing, exactly as
-   *  GetAudioClip(-1) answers null and the index overload drops the
-   *  shot. */
+   *  not. -1 (no such id) plays nothing, exactly as GetAudioClip(-1)
+   *  answers null and the index overload drops the shot. The ids are
+   *  the Synth's measured table's (systems/synth/soundTable.js). */
   soundIndexForId(id) {
-    return this.snd?.getRecordIndex(id) ?? -1;
+    return synthIndexForId(id);
   }
 
   /** PlayOneShot(uint soundID, ...) - DaggerfallAudioSource.cs:232-238. */

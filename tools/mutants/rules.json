@@ -1,0 +1,22 @@
+[
+  {
+    "name": "RULES-items-handed-out",
+    "file": "src/systems/rules/rules.js",
+    "old": "export const classicMagicItems = () => structuredClone(RULES_TABLE.magicItems);",
+    "new": "export const classicMagicItems = () => RULES_TABLE.magicItems;",
+    "tests": [
+      "test/systems/rules/rules.test.js"
+    ],
+    "why": "one minted item's edits written into the templates"
+  },
+  {
+    "name": "RULES-spells-file-asked",
+    "file": "src/scenes/shared.js",
+    "old": "    const byIndex = standardSpellsByIndex();",
+    "new": "    const byIndex = standardSpellsByIndex(await fetch('SPELLS.STD'));",
+    "tests": [
+      "test/systems/rules/rules.test.js"
+    ],
+    "why": "no spells where the player has no folder"
+  }
+]

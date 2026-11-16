@@ -52,8 +52,8 @@
   {
     "name": "DEX4a-the-rebuild-skips-the-merge",
     "file": "src/systems/spell/standardSpells.js",
-    "old": "export const standardSpellsByIndex = (bytes) => spellsByIndexMap(mergeSpellRecords(readSpellsStd(bytes)));",
-    "new": "export const standardSpellsByIndex = (bytes) => spellsByIndexMap(readSpellsStd(bytes));",
+    "old": "  spellsByIndexMap(mergeSpellRecords(bytes ? readSpellsStd(bytes) : classicSpellRecords()));",
+    "new": "  spellsByIndexMap(bytes ? readSpellsStd(bytes) : classicSpellRecords());",
     "why": "the standard list without the mods' records",
     "tests": [
       "test/systems/enemyExpansion/dex4a_spells.test.js"

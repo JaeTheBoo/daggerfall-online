@@ -200,55 +200,33 @@ test('E6: the world host reads that busy state as PlaySound.cs:110-116 does', ()
 // `...SoundID` comes through the ID door; everything typed SoundClips
 // does not.
 
-/** A DAGGER.SND-shaped NumberRecord archive: ids in DFU's own order,
- *  where the id is deliberately NOT the index (real DAGGER.SND is the
- *  same shape - test/ui/snd.test.js pins index 0 -> id 3, id 6 -> index 3). */
-function sndWithIds(ids) {
-  const bytes = new Uint8Array([128, 129, 127, 128]);
-  const out = new Uint8Array(4 + ids.length * (bytes.length + 8));
-  const view = new DataView(out.buffer);
-  view.setInt16(0, ids.length, true);
-  view.setUint16(2, 0x0200, true);   // DIRECTORY_TYPES.NumberRecord
-  let pos = 4;
-  for (let i = 0; i < ids.length; i++) { out.set(bytes, pos); pos += bytes.length; }
-  for (const id of ids) { view.setUint32(pos, id, true); view.setInt32(pos + 4, bytes.length, true); pos += 8; }
-  return out;
-}
-
-test('AUDIT 58: the engine resolves a sound ID to its record INDEX before playing', async () => {
-  const { SndFile } = await import('../../src/formats/sndFile.js');
-  const snd = new SndFile();
-  // ids 3, 349, 6 - so id 349 lives at INDEX 1 and id 6 at INDEX 2
-  assert.equal(snd.load(sndWithIds([3, 349, 6])), true);
-  assert.equal(snd.getRecordIndex(349), 1, 'the archive numbers records independently of its order');
-
+test('AUDIT 58: the engine resolves a sound ID to its record INDEX before playing', () => {
+  // DAGGER.SND's ids are not its indexes (test/ui/snd.test.js pins index 0 -> id 3, id 6 -> index 3); the engine
+  // resolves them off the Synth's measured table, with no file.
   const e = new AudioEngine();
-  e.snd = snd;
   const flat = []; const spatial = [];
   e.playOneShot = (i, v, p) => { flat.push([i, v, p]); return 0.25; };
   e.play3d = (i, pos, v, o) => { spatial.push([i, pos, v, o]); return 0.25; };
 
-  assert.equal(e.soundIndexForId(349), 1, 'GetSoundIndex');
+  assert.equal(e.soundIndexForId(3), 0, 'GetSoundIndex');
+  assert.equal(e.soundIndexForId(6), 3);
+  const cast = e.soundIndexForId(349);
+  assert.ok(cast >= 0 && cast !== 349, 'the destruction cast, by id');
   e.playOneShotId(349, 1);
   e.play3dId(6, [1, 2, 3], 1, { maxDistance: 16 });
-  assert.deepEqual(flat, [[1, 1, undefined]], 'the ID overload plays the INDEX it resolved');
-  assert.deepEqual(spatial, [[2, [1, 2, 3], 1, { maxDistance: 16 }]]);
+  assert.deepEqual(flat, [[cast, 1, undefined]], 'the ID overload plays the INDEX it resolved');
+  assert.deepEqual(spatial, [[3, [1, 2, 3], 1, { maxDistance: 16 }]]);
 
-  // an id with no record in the archive plays NOTHING - GetSoundIndex
-  // answers -1 and GetAudioClip(-1) is null, which the index overload
-  // swallows in silence (the Quests-Sounds table carries ids like
-  // `11146, halt` that no archive has).
-  e.playOneShotId(11146);
-  e.play3dId(11146, [0, 0, 0]);
+  // an id with no record plays NOTHING - GetSoundIndex answers -1 and
+  // GetAudioClip(-1) is null, which the index overload swallows in
+  // silence.
+  e.playOneShotId(99999);
+  e.play3dId(99999, [0, 0, 0]);
   assert.equal(flat.length, 1, 'no record, no shot');
   assert.equal(spatial.length, 1);
-  assert.equal(e.soundIndexForId(11146), -1);
-
-  // no archive at all is the same silence, not a throw
-  const bare = new AudioEngine();
-  assert.equal(bare.soundIndexForId(349), -1);
-  assert.equal(bare.playOneShotId(349), undefined);
-  assert.equal(bare.play3dId(349, [0, 0, 0]), undefined);
+  assert.equal(e.soundIndexForId(99999), -1);
+  assert.equal(e.soundIndexForId(11146), 456, 'the quests\' `halt` is a record');
+  assert.equal(e.soundIndexForId(433), -1, 'an index is not an id');
 });
 
 test('AUDIT 58: the quest source stamps busy off the ID door, not the index one', () => {
@@ -298,6 +276,6 @@ test('AUDIT 58: every DFU ...SoundID site takes the ID door, and no other site d
     'src/scenes/exterior.js', 'src/scenes/worldModes.js']) {
     assert.equal(/snd\??\.\s*getRecordIndex/.test(read(f)), false, `${f} must not resolve sound ids privately`);
   }
-  assert.match(read('src/systems/audio.js'), /soundIndexForId\(id\) \{\n\s+return this\.snd\?\.getRecordIndex\(id\) \?\? -1;/,
+  assert.match(read('src/systems/audio.js'), /soundIndexForId\(id\) \{\n\s+return synthIndexForId\(id\);/,
     'the one home is the engine');
 });

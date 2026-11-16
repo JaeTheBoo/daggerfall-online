@@ -1714,6 +1714,9 @@
 !/src/systems/roleplayRealismItems/rriKits.js
 !/src/systems/roleplayRealismItems/rriRealism.js
 !/src/systems/roomLoot.js
+!/src/systems/rules/
+/src/systems/rules/*
+!/src/systems/rules/rules.js
 !/src/systems/rumorMill.js
 !/src/systems/sailingCabin.js
 !/src/systems/save/
@@ -1831,6 +1834,9 @@
 !/src/systems/survival/switch.js
 !/src/systems/survival/tavernMenu.js
 !/src/systems/survival/temperature.js
+!/src/systems/synth/
+/src/systems/synth/*
+!/src/systems/synth/soundSynth.js
 !/src/systems/talk/
 /src/systems/talk/*
 !/src/systems/talk/*.js
@@ -2405,6 +2411,9 @@
 !/src/world/blockHash.js
 !/src/world/buildingNames.js
 !/src/world/buildingSummaries.js
+!/src/world/buildings/
+/src/world/buildings/*
+!/src/world/buildings/buildingForge.js
 !/src/world/cageModel.js
 !/src/world/campShared.js
 !/src/world/capitalAlinor.js
@@ -2469,6 +2478,7 @@
 !/src/world/forge/forgeMesh.js
 !/src/world/forge/forgePeople.js
 !/src/world/forge/forgeRiddle.js
+!/src/world/forgedModels.js
 !/src/world/gambitCloth.js
 !/src/world/gambitMotion.js
 !/src/world/gate/
@@ -2517,6 +2527,9 @@
 /src/world/ketch/*
 !/src/world/ketch/*.js
 !/src/world/ketch/*.mjs
+!/src/world/kit/
+/src/world/kit/*
+!/src/world/kit/roomKit.js
 !/src/world/landView.js
 !/src/world/lands/
 /src/world/lands/*
@@ -2542,6 +2555,9 @@
 !/src/world/oceanHoles.js
 !/src/world/oceanHolesMiasma.js
 !/src/world/outdoors.js
+!/src/world/paint/
+/src/world/paint/*
+!/src/world/paint/painter.js
 !/src/world/passiveFish.js
 !/src/world/pastBayPlaces.js
 !/src/world/pastBayRows.js
@@ -2562,7 +2578,14 @@
 !/src/world/propBodies.js
 !/src/world/props/
 /src/world/props/*
+!/src/world/props/propDoors.js
+!/src/world/props/propFamiliesGrave.js
+!/src/world/props/propFamiliesHome.js
+!/src/world/props/propFamiliesIndoor.js
+!/src/world/props/propFamiliesOutdoor.js
 !/src/world/props/propForge.js
+!/src/world/props/propParts.js
+!/src/world/props/propRoles.js
 !/src/world/props/propTable.js
 !/src/world/puddleDry.js
 !/src/world/puddleMask.js
@@ -2783,11 +2806,13 @@
 !/tools/bootFreezeProbe.mjs
 !/tools/bootProbe.mjs
 !/tools/brokerProbe.mjs
+!/tools/buildingPlans.mjs
 !/tools/capitalTreePreview.mjs
 !/tools/cardFitProbe.mjs
 !/tools/cardPanelsProbe.mjs
 !/tools/cardsPhoneProbe.mjs
 !/tools/cardsProbe.mjs
+!/tools/careerTable.mjs
 !/tools/carryPins.mjs
 !/tools/carryTextPins.mjs
 !/tools/castProbe.mjs
@@ -3007,6 +3032,7 @@
 !/tools/jungleExtent.mjs
 !/tools/ketchLabProbe.mjs
 !/tools/kgMeasure.mjs
+!/tools/kitPlans.mjs
 !/tools/knightlyGiftProbe.mjs
 !/tools/l10nCoverage.mjs
 !/tools/l10nExtract.mjs
@@ -3111,6 +3137,7 @@
 !/tools/owHitchProbe.mjs
 !/tools/packVirtProbe.mjs
 !/tools/padDispatchProbe.mjs
+!/tools/paintMeasure.mjs
 !/tools/paperdoll-ref.mjs
 !/tools/partyArrivalProbe.mjs
 !/tools/partyHudProbe.mjs
@@ -3180,6 +3207,7 @@
 !/tools/roadsCalibrate.mjs
 !/tools/rriExtract.mjs
 !/tools/rscTableDiff.mjs
+!/tools/rulesTable.mjs
 !/tools/sailDrive.mjs
 !/tools/sameProgram.mjs
 !/tools/saveTileProbe.mjs
@@ -3215,6 +3243,7 @@
 !/tools/solitudeView.mjs
 !/tools/soulTrapProbe.mjs
 !/tools/soulboundProbe.mjs
+!/tools/soundMeasure.mjs
 !/tools/soundscapeSfx.mjs
 !/tools/soundscapeSfxInstall.mjs
 !/tools/specialAdvProbe.mjs

@@ -74,8 +74,7 @@ import { applyDamageToNonPlayer, spawnEnemyLoot, windupDoor, tellCues, landBlowE
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
 import { stampWonWeapons } from '../systems/loot/lootRarity.js';   // SIGIL1: a body's weapons won online
 import { EnemyAttack } from '../characters/enemy/enemyAttack.js';
-import { makeEnemyEntity } from '../characters/enemy/enemyEntity.js';
-import { ClassFile } from '../formats/classFile.js';
+import { makeEnemyEntity, tableCareer } from '../characters/enemy/enemyEntity.js';
 import { inflictPoison } from '../systems/poisons.js';
 import {
   calculateAttackDamage, meleeHitConnects, MELEE_HIT_YAW_DEG, chooseEnemyWeapon,
@@ -276,9 +275,7 @@ export function createCityGuards({ renderer, collider, fetchBytes, getTexture, u
 
   async function ensureCareer() {
     if (_career) return _career;
-    const cf = new ClassFile();
-    cf.load(await fetchBytes('CLASS18.CFG'));
-    _career = cf.career;
+    _career = tableCareer('classes', 18);   // the Knight's career, off the career table
     return _career;
   }
 

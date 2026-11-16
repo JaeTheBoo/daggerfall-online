@@ -1,7 +1,7 @@
 # Audio
 
-Audio is everything the player hears: Daggerfall's own sound effects from DAGGER.SND, its music from MIDI.BSA played by
-our own synthesiser, the ambience of towns, dungeons, wind, sea and wild, footsteps, horses, and the volume sliders that
+Audio is everything the player hears: the sound effects, DFO Online's own, made in code by the Synth (`Synth.md`) in
+DAGGER.SND's clip order; the music from MIDI.BSA played by our own synthesiser; the ambience of towns, dungeons, wind, sea and wild, footsteps, horses, and the volume sliders that
 control them. The data path follows DFU's call sites, clip indices and volumes; the engine that plays them is our own
 WebAudio code.
 
@@ -9,9 +9,9 @@ WebAudio code.
 
 ### The engine (`src/systems/audio.js`)
 
-- `src/formats/sndFile.js` reads DAGGER.SND (459 sounds). Records decode lazily from 8-bit unsigned PCM
-  (`pcm8ToFloat32`) and cache by index. `src/systems/soundClips.js` carries the SoundClips DFU uses, indices verbatim,
-  with DFU's swing-pitch and hit-sound families.
+- Every clip is the Synth's (`Synth.md`), made on its first play and kept by index; the engine reads no sound file.
+  `src/systems/soundClips.js` carries the SoundClips DFU uses, indices verbatim, with DFU's swing-pitch and hit-sound
+  families.
 - `AudioEngine` plays one-shots, positional sounds (HRTF `PannerNode`s with the camera as listener) and loops. The
   context starts suspended and resumes on the first pointer, key or touch; until then every play is a silent no-op.
 - **Handedness.** The scene is DFU's left-handed frame and WebAudio is right-handed, so every listener and source

@@ -243,19 +243,19 @@ test('AUDIT 39 #158: the city watch sweeps on the same law', async () => {
 // coordinates. The pools now carry an epoch the sweep bumps.
 // ---------------------------------------------------------------------
 
-// the parked-fetchBytes harness of audit26_dungeonfoes.test.js:"1, 'and stops being an".."assert.equal(here.corpse, false, 'the record is destroyed, not merely hidden');" -
-// one 74-byte CLASS*.CFG record, held until the pin lets it land
+// a spawn's art, held until the pin lets it land: the career is off the career table, so the art is the await a spawn
+// crosses
 const parkedCareer = () => {
   let land;
-  const fetchBytes = () => new Promise((res) => { land = () => res(new Uint8Array(74)); });
-  return { fetchBytes, land: () => land() };
+  const getTexture = () => new Promise((res) => { land = () => res({ ...stubTex, getFrameCount: () => 1 }); });
+  return { getTexture, land: () => land() };
 };
 const warmTex = async () => ({ ...stubTex, getFrameCount: () => 1 });
 
 test('AUDIT-39r: an encounter spawn in flight when the sweep runs never joins the new world', async () => {
   const freed = { n: 0 };
   const career = parkedCareer();
-  const pool = createExteriorFoes({ ...poolDeps(freed), fetchBytes: career.fetchBytes, getTexture: warmTex });
+  const pool = createExteriorFoes({ ...poolDeps(freed), getTexture: career.getTexture });
   const inFlight = pool.spawnFoe(GUARD_MOBILE_TYPE, [10, 0, 10]);   // >= 128, so the career is a real CFG read
   await settle();
   assert.equal(pool.foes.length, 0, 'the record has not landed yet - this is the window');
@@ -271,11 +271,11 @@ test('AUDIT-39r: an encounter spawn in flight when the sweep runs never joins th
 test('AUDIT-39r: the same for the watch, whose spawn crosses the same two awaits', async () => {
   const freed = { n: 0 };
   const career = parkedCareer();
-  const pool = createCityGuards({ ...poolDeps(freed), fetchBytes: career.fetchBytes, getTexture: warmTex });
+  const pool = createCityGuards({ ...poolDeps(freed), getTexture: career.getTexture });
   // restoreWorld is the pool's own fire-and-forget door onto spawnGuardAt
   pool.restoreWorld([{ nativeX: 0, nativeZ: 0, y: 0, yaw: 0, health: 10, maxHealth: 10 }], (x, z) => [x, z]);
   await settle();
-  assert.equal(pool.guards.length, 0, 'still crossing CLASS18.CFG');
+  assert.equal(pool.guards.length, 0, 'still crossing its art');
 
   pool.clearLive();
   career.land();

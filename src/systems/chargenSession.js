@@ -18,7 +18,7 @@
 // codes, which it translates through the SHARED overlayAction table
 // rather than a second mapping of its own.
 
-import { ClassFile } from '../formats/classFile.js';
+import { tableCareer } from '../characters/enemy/enemyEntity.js';   // the classes' careers, off the career table
 import { TextRsc } from '../formats/textRsc.js';   // U18: the class questions ride TEXT.RSC 9000
 import { parseQuestionLibrary } from './classQuestions.js';   // U18
 import { ChargenFlow, handHeroGenderToGrammar } from '../ui/chargen.js';   // L10N3g: the live hero's gender, handed to the grammar at the start
@@ -29,7 +29,8 @@ import { isEnhanced } from './uiSkin.js';   // THE SKIN: which wizard
 import { assignStartingEquipment } from './startingGear.js';   // S3d; RRI2: AssignStartingEquipment, the delegate
 import { giveBinderAtChargen } from './iliac/iliacItems.js';   // CARDS8: the Card Binder and the starter deck, the kit's own tail
 import { NUMBER_BODY_PARTS } from './armorMaterials.js';   // wave 28: CharacterDocument's 7-part table
-import { standardSpellsByIndex } from './spell/standardSpells.js';   // DEX4a: the one RebuildClassicSpellsDict
+import { standardSpellsByIndex } from './spell/standardSpells.js';
+import { classicClassWeights } from './rules/rules.js';   // CLASSES.DAT's weights, off the rules table   // DEX4a: the one RebuildClassicSpellsDict
 import { parseBiog, biogFileName } from '../formats/biogFile.js';   // S3e
 import { applyBiographyEffects } from './biography.js';   // S3e
 import { customSpellSetIndex } from './customClass.js';   // U20a
@@ -59,7 +60,7 @@ import { isLegacyChoice } from './legacy/family.js';   // LEGACY-CHOICE: the ans
  *  unavailable, which is the pre-existing no-magic fallback. */
 export async function loadSpellIndex(fetchBytes) {
   try {
-    return standardSpellsByIndex(await fetchBytes('SPELLS.STD'));   // AUDIT 23 (FTD-2): FIRST record wins a duplicate index (RebuildClassicSpellsDict); DEX4a: the mods' records merged first
+    return standardSpellsByIndex();   // AUDIT 23 (FTD-2): FIRST record wins a duplicate index (RebuildClassicSpellsDict); DEX4a: the mods' records merged first; off the rules table
   } catch (e) {
     console.warn('[chargen] SPELLS.STD unavailable; the starting spellbook stays empty', e);
     return null;
@@ -100,18 +101,17 @@ export async function loadClassQuestionData(fetchBytes) {
     if (!questionLibrary) console.warn('[chargen] TEXT.RSC has no record 9000; the class questions are skipped');
   } catch (e) { console.warn('[chargen] TEXT.RSC unavailable; the class questions are skipped', e); }
   try {
-    classesData = await fetchBytes('CLASSES.DAT');
+    classesData = classicClassWeights();   // CLASSES.DAT's weights, off the rules table
   } catch (e) { console.warn('[chargen] CLASSES.DAT unavailable; the class questions are skipped', e); }
   return { questionLibrary, classesData };
 }
 
 /** The 18 classic careers (CLASS00..17.CFG), each through CLASS-USE's revision (stockClasses.js). */
-export async function loadCareers(fetchBytes) {
+export async function loadCareers(_fetchBytes) {
   const careers = [];
   for (let i = 0; i < CLASS_CAREERS.length; i++) {
-    const cf = new ClassFile();
-    cf.load(await fetchBytes(`CLASS${String(i).padStart(2, '0')}.CFG`));
-    careers.push({ name: cf.career.name || CLASS_CAREERS[i], career: reviseStockCareer(i, cf.career) });
+    const career = tableCareer('classes', i);   // CLASS{nn}.CFG's rules, off the career table
+    careers.push({ name: career.name || CLASS_CAREERS[i], career: reviseStockCareer(i, career) });
   }
   return careers;
 }
@@ -124,9 +124,7 @@ export async function loadCareers(fetchBytes) {
  *  U8d/U8e/U8g probes without a gate noticing. One implementation,
  *  three hosts. */
 export async function applyHeadlessChargen(playerEntity, classIndex, { fetchBytes, spellsByIndex = null } = {}) {
-  const cf = new ClassFile();
-  cf.load(await fetchBytes(`CLASS${String(classIndex).padStart(2, '0')}.CFG`));
-  const career = reviseStockCareer(classIndex, cf.career);   // CLASS-USE: the career loadCareers hands the wizard
+  const career = reviseStockCareer(classIndex, tableCareer('classes', classIndex));   // CLASS-USE: the career loadCareers hands the wizard
   createCharacter(playerEntity, career, classIndex);
   playerEntity.spells = assignStartingSpells(classIndex, spellsByIndex, career);
   // S3d: the same kit every other creation path gets

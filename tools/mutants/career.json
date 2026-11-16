@@ -1,0 +1,22 @@
+[
+  {
+    "name": "CAREER-table-handed-out",
+    "file": "src/characters/enemy/enemyEntity.js",
+    "old": "  return career ? structuredClone(career) : null;",
+    "new": "  return career ?? null;",
+    "tests": [
+      "test/characters/enemy/monstercareer.test.js"
+    ],
+    "why": "one foe's edits written into every foe of its kind"
+  },
+  {
+    "name": "CAREER-class-off-by-one",
+    "file": "src/characters/enemy/enemyEntity.js",
+    "old": "_classCareers.set(careerIndex, tableCareer('classes', careerIndex));",
+    "new": "_classCareers.set(careerIndex, tableCareer('classes', careerIndex + 1));",
+    "tests": [
+      "test/characters/enemy/monstercareer.test.js"
+    ],
+    "why": "every class foe fights on the next class's career"
+  }
+]

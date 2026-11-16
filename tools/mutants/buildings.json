@@ -1,0 +1,82 @@
+[
+  {
+    "name": "BUILD-unregistered",
+    "file": "src/world/buildings/buildingForge.js",
+    "old": "    if (!hasCustomModel(id)) registerCustomModel(id, () => buildingModel(id));",
+    "new": "    if (!hasCustomModel(id)) registerCustomModel(id, () => null);",
+    "tests": [
+      "test/world/buildings/buildings.test.js"
+    ],
+    "why": "the classic buildings stand, the forged ones never asked for"
+  },
+  {
+    "name": "BUILD-sides-unculled",
+    "file": "src/world/buildings/buildingForge.js",
+    "old": "  if (!other || other.top <= low || other.base >= high) return [[low, high]];",
+    "new": "  if (other) return [];",
+    "tests": [
+      "test/world/buildings/buildings.test.js"
+    ],
+    "why": "a mass walled only where nothing stands beside it: a wing's outer wall gone"
+  },
+  {
+    "name": "BUILD-covered-way-shut",
+    "file": "src/world/buildings/buildingForge.js",
+    "old": "    const base = wing.low ?? measure.min[1];",
+    "new": "    const base = measure.min[1];",
+    "tests": [
+      "test/world/buildings/buildings.test.js"
+    ],
+    "why": "an arch or a passage built solid to the ground"
+  },
+  {
+    "name": "BUILD-eaves-out-of-box",
+    "file": "src/world/buildings/buildingForge.js",
+    "old": "      const open = side.every((cell) => !cell || cell.top < block.top - 0.05);\n      return open ? EAVE_M : 0;",
+    "new": "      return EAVE_M * 4;",
+    "tests": [
+      "test/world/buildings/buildings.test.js"
+    ],
+    "why": "eaves run past the box and over a neighbour"
+  },
+  {
+    "name": "BUILD-windows-over-doors",
+    "file": "src/world/buildings/buildingForge.js",
+    "old": "      if (doors.some((door) => near(door, corners))) continue;",
+    "new": "",
+    "tests": [
+      "test/world/buildings/buildings.test.js"
+    ],
+    "why": "a window laid over a door"
+  },
+  {
+    "name": "BUILD-terrace-pitched",
+    "file": "src/world/buildings/buildingForge.js",
+    "old": "    if (Math.abs(sill - block.top) > 0.5) return false;",
+    "new": "    if (sill === sill) return false;",
+    "tests": [
+      "test/world/buildings/buildings.test.js"
+    ],
+    "why": "a roof rising across the way of a door that opens onto it"
+  },
+  {
+    "name": "BUILD-doors-face-everything",
+    "file": "src/world/props/propDoors.js",
+    "old": "  if (dot(poly[0].n, passage.n) < -0.5 && ahead >= DOOR_ACROSS_M) return { kept: [poly], cut: null };",
+    "new": "  if (dot(poly[0].n, passage.n) < -0.5) return { kept: [poly], cut: null };",
+    "tests": [
+      "test/world/buildings/buildings.test.js"
+    ],
+    "why": "a wall close before a door kept, the way in shut"
+  },
+  {
+    "name": "BUILD-floor-cut",
+    "file": "src/world/props/propDoors.js",
+    "old": "  if (poly[0].n[1] > 0.9 && Math.max(...poly.map((vertex) => vertex.p[1])) <= passage.sill + DOOR_FLOOR_M)\n    return { kept: [poly], cut: null };",
+    "new": "",
+    "tests": [
+      "test/world/buildings/buildings.test.js"
+    ],
+    "why": "the floor a door opens onto cut away"
+  }
+]
