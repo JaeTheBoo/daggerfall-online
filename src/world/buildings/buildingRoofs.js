@@ -27,7 +27,7 @@ function clip(points, value) {
     const at = value(here),
       then = value(next);
     if (at <= 1e-7) out.push(here);
-    if ((at <= 1e-7) !== (then <= 1e-7)) {
+    if (at <= 1e-7 !== then <= 1e-7) {
       const share = at / (at - then);
       out.push([here[0] + (next[0] - here[0]) * share, here[1] + (next[1] - here[1]) * share]);
     }
@@ -41,12 +41,11 @@ function tidy(points) {
     const next = points[(k + 1) % points.length];
     return Math.hypot(point[0] - next[0], point[1] - next[1]) > 1e-4;
   });
-  for (let changed = true; changed && list.length > 2; ) {
+  for (let changed = true; changed && list.length > 2;) {
     changed = false;
     for (let k = 0; k < list.length; k++) {
       const [before, point, after] = [list[(k + list.length - 1) % list.length], list[k], list[(k + 1) % list.length]];
-      const turn =
-        (point[0] - before[0]) * (after[1] - before[1]) - (point[1] - before[1]) * (after[0] - before[0]);
+      const turn = (point[0] - before[0]) * (after[1] - before[1]) - (point[1] - before[1]) * (after[0] - before[0]);
       if (Math.abs(turn) < 1e-6) {
         list = list.filter((_, at) => at !== k);
         changed = true;
@@ -154,15 +153,15 @@ export function bendsAlong(/** @type {RoofPiece[]} */ pieces, at, from, to) {
       if (meet >= Math.max(held[i].span[0], held[j].span[0]) && meet <= Math.min(held[i].span[1], held[j].span[1]))
         out.push(meet);
     }
-  return [...new Set(out.filter((along) => along >= from && along <= to).map((along) => Math.round(along * 1e4) / 1e4))].sort(
-    (a, b) => a - b,
-  );
+  return [
+    ...new Set(out.filter((along) => along >= from && along <= to).map((along) => Math.round(along * 1e4) / 1e4)),
+  ].sort((a, b) => a - b);
 }
 
 /** A convex polygon (points in 3D, round its edge) laid as quads fanned from its first corner, a last triangle laid
  *  as a quad with a corner at its edge's middle. */
 function polygon(add, look, points, normal, uvOf) {
-  for (let k = 1; k + 1 < points.length; ) {
+  for (let k = 1; k + 1 < points.length;) {
     const corners =
       k + 2 < points.length
         ? [points[0], points[k], points[k + 1], points[k + 2]]
@@ -222,7 +221,8 @@ export function buildRoofPiece(add, /** @type {RoofPiece} */ piece, under, /** @
       const onEdge = piece.outline.some(([fromX, fromZ], at) => {
         const [toX, toZ] = piece.outline[(at + 1) % piece.outline.length];
         const length = Math.hypot(toX - fromX, toZ - fromZ) || 1;
-        const off = (pointX, pointZ) => Math.abs((toX - fromX) * (pointZ - fromZ) - (toZ - fromZ) * (pointX - fromX)) / length;
+        const off = (pointX, pointZ) =>
+          Math.abs((toX - fromX) * (pointZ - fromZ) - (toZ - fromZ) * (pointX - fromX)) / length;
         return off(x, z) < 1e-4 && off(nextX, nextZ) < 1e-4;
       });
       if (!onEdge) return;

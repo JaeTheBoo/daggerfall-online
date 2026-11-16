@@ -2414,6 +2414,7 @@
 !/src/world/buildings/
 /src/world/buildings/*
 !/src/world/buildings/buildingForge.js
+!/src/world/buildings/buildingRoofs.js
 !/src/world/cageModel.js
 !/src/world/campShared.js
 !/src/world/capitalAlinor.js
@@ -2555,9 +2556,6 @@
 !/src/world/oceanHoles.js
 !/src/world/oceanHolesMiasma.js
 !/src/world/outdoors.js
-!/src/world/paint/
-/src/world/paint/*
-!/src/world/paint/painter.js
 !/src/world/passiveFish.js
 !/src/world/pastBayPlaces.js
 !/src/world/pastBayRows.js
@@ -3055,6 +3053,8 @@
 /tools/lib/*
 !/tools/lib/*.js
 !/tools/lib/*.mjs
+!/tools/lib/forgeRoofs.mjs
+!/tools/lib/forgeWalls.mjs
 !/tools/lightClusterProbe.mjs
 !/tools/lightFlickerProbe.mjs
 !/tools/lightFlickerVerdict.mjs
@@ -3137,7 +3137,6 @@
 !/tools/owHitchProbe.mjs
 !/tools/packVirtProbe.mjs
 !/tools/padDispatchProbe.mjs
-!/tools/paintMeasure.mjs
 !/tools/paperdoll-ref.mjs
 !/tools/partyArrivalProbe.mjs
 !/tools/partyHudProbe.mjs
