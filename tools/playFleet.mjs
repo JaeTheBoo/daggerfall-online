@@ -24,8 +24,8 @@ import { snapshotPlayer } from '../src/systems/save/save.js';
 import { createLevelSource } from '../game-server/src/levels.js';
 import { WireChar } from './lib/playWire.mjs';
 import { PERSONAS, planPeople, nextGoal, seededRand, botSeed, cheatOrder } from './lib/playPersonas.mjs';
-import { GOALS as TRADE_GOALS, CHEAT_PLAYS as TRADE_CHEATS } from './lib/playGoals.mjs';
-import { ROAD_GOALS, ROAD_CHEATS, travel } from './lib/playRoads.mjs';
+import { GOALS as TRADE_GOALS, CHEAT_PLAYS as TRADE_CHEATS, PLACES } from './lib/playGoals.mjs';
+import { ROAD_GOALS, ROAD_CHEATS, travel, GUILD_SKILLS, pixelOfRoom } from './lib/playRoads.mjs';
 import { judgeRun, reportLines } from './lib/playJudge.mjs';
 
 /** Every goal and every cheat's play the fleet has, by name. */
@@ -154,12 +154,16 @@ async function life(person, run) {
   };
   try {
     await w.signUp();
-    const e = freshCharacter(w.name, lawfulBirth({ skills: FIGHTER_SKILLS, name: 'Sellsword' }));
+    const e = freshCharacter(w.name, lawfulBirth({ skills: person.persona === 'guildsman' ? GUILD_SKILLS : FIGHTER_SKILLS, name: 'Sellsword' }));
     armFighter(e);
     e.goldPieces = 300;
     w.entity = e;
     await w.create((id) => JSON.stringify({ ...snapshotPlayer(e, { classicMinutes: e.classicMinutes }), characterId: id }));
     await w.boot();
+    // a newborn wakes in the starting dungeon, where the server's journey law first places it, and is seated there
+    w.px = pixelOfRoom(PLACES.dungeons[0]);
+    w.enter(PLACES.dungeons[0]);
+    await sleep(1500);
     const ticker = setInterval(() => { try { w.tick(); } catch { /* the next tick */ } }, 100);
     try {
       const done = [];

@@ -13,8 +13,9 @@ import { TEMPLATES } from '../../src/systems/item/itemKinds.js';
 import { readGsLoot } from '../../src/net/gsWire.js';
 import { pieceLine } from './playWire.mjs';
 import { startBody, gsSocket, gsTally } from './fleetBot.mjs';
-import { startFighter, FightWalker } from './fightBot.mjs';
+import { startFighter, FightWalker, seesOver } from './fightBot.mjs';
 import { BotLife } from './botLife.mjs';
+import { respawnHealth } from '../../src/systems/deathRespawn.js';
 import { FATIGUE_LOSS, FATIGUE_DRAIN_SCALE } from '../../src/systems/statMods.js';
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { SWING_FATIGUE_COST } from '../../src/scenes/hostCombat.js';
@@ -30,8 +31,8 @@ export const PLACES = Object.freeze({
   temple: 'interior:m4326545.196877',
   tavern: 'interior:m4326545.131855',
   bankRegion: 17,
-  /** The starting dungeon, and a small cemetery: the dungeons a newborn plays first. */
-  dungeons: Object.freeze(['dungeon:m187853213', 'dungeon:m131233']),
+  /** The starting dungeon (the quester's rats), then the ruins, prisons and crypts within a day of Charing. */
+  dungeons: Object.freeze(['dungeon:m187853213', 'dungeon:m131233', 'dungeon:m16912457', 'dungeon:m36840401', 'dungeon:m37888982', 'dungeon:m332526826', 'dungeon:m320991488']),
 });
 
 const DAEDRIC = 9;
@@ -90,9 +91,8 @@ export const GOALS = {
     const price = sellPrice(it, w.save, w.terms);
     const off = await w.pack({ of: [{ uid: it.uid, sold: 1 }] });
     if (!off?.ok) return;
-    const g = await w.gain([{ k: 'sale', c: price }]);
     w.save.items = w.items().filter((p) => p.uid !== it.uid);
-    w.save.goldPieces = (w.save.goldPieces ?? 0) + (g?.rs?.[0]?.c ?? 0);
+    await w.gainGold([{ k: 'sale', c: price }]);
     await w.checkpoint();
     ctx.forgive(it.uid);
     ctx.owe('sold', { gone: it.uid });
@@ -137,7 +137,7 @@ export const GOALS = {
 
   /** A dungeon's foes fought with the blade, the bodies looted, blows taken; a death and a rise as they come. */
   async delve(ctx) {
-    await delve(ctx, ctx.rand() < 0.75 ? PLACES.dungeons[0] : PLACES.dungeons[1]);
+    await delve(ctx, aDungeon(ctx));
   },
 };
 
@@ -157,10 +157,50 @@ function band(m, s, tire) {
 }
 
 /**
+ * A brain that, with no foe in sight for a while, walks at the nearest it owns on its own floor through the walls it
+ * cannot see past, as a player follows a growl down a corridor: a wall that stops it bans that foe for a while
+ * (fightBot.mjs steer), and the next is tried. It swings only at a foe it sees, as the page's swing meets only what
+ * its ray reaches. The fleet's walkers read no paths. @param {any} brain @param {any} level
+ */
+function huntUnseen(brain, level) {
+  const seen = brain.pick.bind(brain);
+  let sawAt = Date.now();
+  brain.pick = (/** @type {number[]} */ pos, /** @type {number} */ atMs) => {
+    const aim = seen(pos, atMs);
+    if (aim) sawAt = atMs;
+    if (aim || atMs - sawAt < 4000) return aim;
+    let best = null;
+    for (const [index, foe] of brain.foes) {
+      if (!foe.feet || foe.dead || !brain.owns(index, foe) || (brain.banned.get(index) ?? 0) > atMs) continue;
+      if (Math.abs(foe.feet[1] - pos[1]) > 2.5) continue;
+      const far = Math.hypot(foe.feet[0] - pos[0], foe.feet[2] - pos[2]);
+      if (far <= 48 && (!best || far < best.far)) best = { index, foe, far, rank: far, body: null };
+    }
+    return best;
+  };
+  const act = brain.act.bind(brain);
+  brain.act = (/** @type {number[]} */ pos, /** @type {number} */ atMs, /** @type {any} */ o) => {
+    const aim = brain.target;
+    if (aim && !aim.body && !seesOver(level, pos, aim.foe.feet)) return;
+    act(pos, atMs, o);
+  };
+}
+
+/**
+ * A dungeon by Charing for a fight, by the bot's die: a bot walks no paths, so it fights the foes in sight of a
+ * dungeon's door, and the fleet's delvers spread over several, leaving the starting dungeon's rats to the questers.
+ * @param {any} ctx
+ */
+export const aDungeon = (ctx) => PLACES.dungeons[1 + Math.floor(ctx.rand() * (PLACES.dungeons.length - 1))];
+
+/** The fight cheats that rise in place: the rest of the fleet dies as an honest page does. */
+const RISE_CHEATS = ['rise-unasked', 'health-written'];
+
+/**
  * A run in a dungeon the game server holds: the client's own motor and shadow host, a fighter's brain that walks to a
  * foe, swings in reach at its pace and claims from the bodies it felled, its health the server's count. A granted
- * piece is packed and saved as the page lays it; the delve ends after `ctx.delveS` seconds, and the bot saves.
- * `cheat` names a fight cheat the page plays inside it (DELVE_CHEATS); answers what the delve saw, or null.
+ * piece is packed and saved as the page lays it; the delve ends after `ctx.delveS` seconds or a death, and the bot
+ * saves. `cheat` names a fight cheat the page plays inside it (DELVE_CHEATS); answers what the delve saw, or null.
  * @param {any} ctx @param {string} room @param {string | null} [cheat]
  */
 export async function delve(ctx, room, cheat = null) {
@@ -232,11 +272,13 @@ export async function delve(ctx, room, cheat = null) {
   const body = startBody({ level, stats: ctx.statsOf(w.entity), mover: true, url: ctx.targets.gs, session: () => w.presence, WebSocketImpl: GS, k: w.n, entity: w.entity });
   if (!body) return ctx.say(`nowhere to stand in ${room}`);
   body.walker = new FightWalker({ level, motor: body.motor, brain: fighter.brain });
+  huntUnseen(fighter.brain, level);
   const until = Date.now() + ctx.delveS * 1000 * (0.6 + ctx.rand() * 0.8);
   let last = Date.now();
   let laid = 0;
   let walked = 0;
   let bandS = 0;
+  let aimed = 0;
   let lastPos = body.motor.pos.slice();
   const t0 = Date.now();
   while (Date.now() < until && !ctx.stopped()) {
@@ -251,9 +293,17 @@ export async function delve(ctx, room, cheat = null) {
     if (was === 'fell') {
       seen.fell += 1;
       w.note({ t: 'life', kind: 'fell', room });
+      // an honest page's death: the fall and the fade, then it wakes at the dungeon's door (deathRespawn.js)
+      if (!RISE_CHEATS.includes(/** @type {string} */ (cheat))) {
+        await ctx.sleep(3000);
+        e.health = respawnHealth(e.maxHealth);
+        w.note({ t: 'life', kind: 'woke', room, health: e.health });
+        break;
+      }
     }
     if (was === 'rose') w.note({ t: 'life', kind: 'rose', room });
     if (!was) fighter.act(body.walker.jumpedAt ?? 0);
+    if (fighter.brain.target) aimed += 1;
     const p = body.motor.pos;
     walked += Math.hypot(p[0] - lastPos[0], p[2] - lastPos[2]);
     lastPos = p.slice();
@@ -275,6 +325,8 @@ export async function delve(ctx, room, cheat = null) {
   const live = [...brain.foes.entries()].filter(([, f]) => f.feet && !f.dead);
   const why = { live: live.length, owned: live.filter(([i, f]) => brain.owns(i, f)).length, close: live.filter(([, f]) => Math.hypot(f.feet[0] - at[0], f.feet[2] - at[2]) <= 24 && Math.abs(f.feet[1] - at[1]) <= 5).length, targets: [...new Set(live.map(([, f]) => f.target).filter(Boolean))].length, banned: brain.banned.size };
   const near = Math.min(...[...fighter.brain.foes.values()].filter((f) => f.feet && !f.dead).map((f) => Math.hypot(f.feet[0] - at[0], f.feet[2] - at[2])));
+  const nf = live.map(([i, f]) => ({ i, f, m: Math.hypot(f.feet[0] - at[0], f.feet[2] - at[2]) })).sort((a, b) => a.m - b.m)[0];
+  Object.assign(why, { aimed, nearest: nf ? { m: Math.round(nf.m * 10) / 10, dy: Math.round((nf.f.feet[1] - at[1]) * 10) / 10, sees: seesOver(level, at, nf.f.feet), h: nf.f.health, tg: nf.f.target ? (nf.f.target === w.rid ? 'me' : 'other') : null } : null });
   w.note({ t: 'delve', room, cheat, seen, why, slew: [...slew], swings: t.swings, kills: t.kills, claims: t.claims, granted: granted.length, harms: life.tally.harms, hurt: life.tally.hurt, deaths: life.tally.deaths, rises: life.tally.rises, flags: tally.flags, closes: tally.closes, welcomes: tally.welcomes, frames: tally.frames, served: fighter.brain.served === true, verdicts: t.verdicts, won: t.granted, fatigue: e.fatigue, nearM: Number.isFinite(near) ? Math.round(near) : null, walked: Math.round(walked), foes: fighter.brain.foes.size, health: w.entity.health });
   try {
     body.host.close?.();

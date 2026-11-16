@@ -54,6 +54,8 @@ export class WireChar {
     this.room = null;
     this.pose = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, mv: 0 };
     this.claimN = 0;
+    /** The gold the home's changes have told this page, summed: a gain it also tells is not added twice. */
+    this.told = 0;
     this.lost = null;
     this.cheat = null;
   }
@@ -133,6 +135,7 @@ export class WireChar {
     s.onServerFields = (set) => applyServerFields(this.save, set);
     s.onChange = (ch) => {
       placeChange(this.save, ch);
+      this.told += Number.isFinite(ch?.c) ? ch.c : 0;
       if (ch?.x || ch?.b) placePieces(this.save, ch);
       if (ch?.a) piecesLaidIn(this.save, ch);
       if (ch?.m) servedPiecesAdded(this.save, ch);
@@ -188,6 +191,19 @@ export class WireChar {
     return this.timed('gain', { cs: claims.map((x) => ({ k: x.k, c: x.c, key: x.key })), sp }, () => this.home.gain(claims, sp), false, mayOf(o));
   }
 
+  /**
+   * A gold claim whose pay the page adds to its purse, as realmGains.js does: where the home also told the gold as a
+   * change (a pile's, a quest's), the change placed it already and only the rest is added. Answers the gold paid.
+   */
+  async gainGold(cs, sp = 0, o = {}) {
+    const was = this.told;
+    const g = await this.gain(cs, sp, o);
+    const paid = (g?.rs ?? []).reduce((s, r) => s + (r?.why ? 0 : (r?.c ?? 0)), 0);
+    await new Promise((res) => setTimeout(res, 400));
+    this.save.goldPieces = (this.save.goldPieces ?? 0) + Math.max(0, paid - (this.told - was));
+    return paid;
+  }
+
   pack(frame) {
     return this.timed('pack', packSummary(frame), () => this.home.pack(frame));
   }
@@ -221,8 +237,9 @@ export class WireChar {
     return this.timed('checkpoint', { gold: this.gold(), items: this.items().length, bytes: text.length }, () => this.home.checkpoint(text));
   }
 
-  /** The page goes: its last save and the home's bye, and its room left. */
+  /** The page goes: its last save and the home's bye, and its room left, as the title's exit (world.js) goes. */
   async leave() {
+    if (this.home) await this.checkpoint();
     try {
       this.presence?.leave();
     } catch { /* gone */ }

@@ -58,7 +58,8 @@ export function answerVerdict(kind, a, sent = null) {
     return kept ? 'kept' : 'ok';
   }
   if (kind.startsWith('act:') && a.ok !== true) return 'refused';
-  if (kind === 'steal' && a.caught === true) return 'refused';
+  // caught is the dice's outcome, not a refusal: the watch's own play follows
+  if (kind === 'steal') return a.ok === false ? 'refused' : 'ok';
   return 'ok';
 }
 

@@ -8,16 +8,19 @@ import { stockAskOf } from '../../src/net/realm/stockBook.js';
 import { questKeyOf } from '../../src/net/realm/questBook.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { GUILD_FACTION_IDS } from '../../src/systems/guild/guildFactions.js';
+import { GUILDS, numHighLowSkills } from '../../src/systems/guild/guilds.js';
+import { FIGHTER_SKILLS } from './lawfulBirth.mjs';
 import { TEMPLATES } from '../../src/systems/item/itemKinds.js';
 import { WORLD_CELL, PIXEL_UNITS } from '../../src/net/wire.js';
 import { gateAt, gatePhase, gateRoomKey, GATE_LANES } from '../../src/net/gate/gateLaw.js';
 import { COURT_CENTRE, HIT_KINDS } from '../../src/net/gate/gateBrain.js';
-import { GATE_BRAIN_V } from '../../src/net/wire.js';
-import { PLACES, delve } from './playGoals.mjs';
+import { GATE_BRAIN_V, gateLaneOpen } from '../../src/net/wire.js';
+import { PLACES, delve, aDungeon } from './playGoals.mjs';
 import { pieceLine } from './playWire.mjs';
 
-/** Metres in a map pixel, as a world cell's poses count them (playStage.mjs CELL_M). */
-const PIXEL_M = PIXEL_UNITS / 40;
+/** A world cell's pose on the relay's wire is in the world's units, forty a metre (the page's campToWire, and the
+ *  relay's cellRoomOfWire reads its cell from them): a metre of the road in those units. */
+const UNIT_M = 40;
 
 /** The towns a traveller goes between, and a building of each by its type: Daggerfall's Bay, region 17 and past it. */
 export const TOWNS = Object.freeze({
@@ -29,10 +32,13 @@ export const TOWNS = Object.freeze({
 });
 
 /** Where the dungeons and the open country stand, by room. */
-const DUNGEON_PX = Object.freeze({ 'dungeon:m187853213': [109, 158], 'dungeon:m131233': [233, 131] });
+const DUNGEON_PX = Object.freeze({
+  'dungeon:m187853213': [109, 158], 'dungeon:m131233': [233, 131], 'dungeon:m16912457': [241, 135], 'dungeon:m36840401': [241, 140],
+  'dungeon:m37888982': [246, 140], 'dungeon:m332526826': [234, 128], 'dungeon:m320991488': [232, 127],
+});
 
 /** The open cell a traveller crosses the edge of, west to east, and where it starts in it (playStage.mjs CELL_HOME). */
-const ROAD = Object.freeze({ from: 'world:12,27', to: 'world:13,27', px: [207, 440], edgeX: 13 * WORLD_CELL * PIXEL_M });
+const ROAD = Object.freeze({ from: 'world:12,27', to: 'world:13,27', px: [207, 440], edgeX: 13 * WORLD_CELL * PIXEL_UNITS });
 
 /** The map pixel a room stands on, or null for one the files do not place (a gate's court). @param {string} room */
 export function pixelOfRoom(room) {
@@ -84,6 +90,13 @@ export const ERRAND = Object.freeze({ s: 'M0B00Y15', reward: '_reward_', kinds: 
 /** A guild a newborn sellsword can join, its hall in Charing (Fighters Guild, faction 41). */
 const GUILD = Object.freeze({ f: GUILD_FACTION_IDS.FightersGuild, hall: 'interior:m4326545.132107' });
 
+/** Whether `save` holds a membership of guild `name`, in either book (guilds.js membershipsFor). */
+const memberOf = (/** @type {any} */ save, /** @type {string} */ name) =>
+  [save?.guildMemberships, save?.guildMemberships?.mortal].some((b) => b && Object.values(b).some((m) => m?.guild === name));
+
+/** A would-be guildsman's class: a short blade for the critical strike, so the hall's test finds two of its skills. */
+export const GUILD_SKILLS = Object.freeze(FIGHTER_SKILLS.map((s) => (s === SKILLS.CriticalStrike ? SKILLS.ShortBlade : s)));
+
 // ═══ THE HONEST GOALS ══════════════════════════════════════════════════════════════════════════════════════════════
 
 export const ROAD_GOALS = {
@@ -107,13 +120,13 @@ export const ROAD_GOALS = {
   async road(ctx) {
     const { w } = ctx;
     if (!(await travel(ctx, ROAD.from))) return;
-    // the cell's own frame: world metres, a few paces west of its east edge
-    w.pose = { x: ROAD.edgeX - 6, y: 0, z: (499 - ROAD.px[1] + 0.5) * PIXEL_M, yaw: Math.PI / 2, pitch: 0, mv: 1 };
+    // the world's frame, a few paces west of the cell's east edge
+    w.pose = { x: ROAD.edgeX - 6 * UNIT_M, y: 0, z: (499 - ROAD.px[1] + 0.5) * PIXEL_UNITS, yaw: Math.PI / 2, pitch: 0, mv: 1 };
     w.enter(ROAD.from, w.pose);
     await ctx.pause(2, 4);
-    while (w.pose.x < ROAD.edgeX + 4 && !ctx.stopped()) {
+    while (w.pose.x < ROAD.edgeX + 4 * UNIT_M && !ctx.stopped()) {
       await ctx.sleep(200);
-      w.pose = { ...w.pose, x: w.pose.x + 0.28 };
+      w.pose = { ...w.pose, x: w.pose.x + 0.28 * UNIT_M };
       if (w.pose.x >= ROAD.edgeX && w.room === ROAD.from) w.enter(ROAD.to, w.pose);
     }
     w.px = [ROAD.px[0] + 1, ROAD.px[1]];
@@ -144,10 +157,8 @@ export const ROAD_GOALS = {
     await ctx.pause(2, 5);
     const key = questKeyOf(ERRAND.s, n, ERRAND.reward);
     // with none of its foe slain the server rightly pays nothing yet: no finding
-    const g = await w.gain([{ k: 'quest', key, c: gold }], 0, slain() ? {} : { mayRefuse: true, mayWait: true });
-    const paid = g?.rs?.[0]?.why ? 0 : (g?.rs?.[0]?.c ?? 0);
+    const paid = await w.gainGold([{ k: 'quest', key, c: gold }], 0, slain() ? {} : { mayRefuse: true, mayWait: true });
     await w.quest({ k: 'end', s: ERRAND.s, ok: paid > 0 ? 1 : 0 });
-    w.save.goldPieces = (w.save.goldPieces ?? 0) + paid;
     await w.checkpoint();
     await w.relog();
     w.note({ t: 'expect', what: 'the quest\'s reward kept through a reload', ok: paid === 0 || w.gold() >= before + paid - 1, found: `paid ${paid} of ${gold}; gold ${before} then ${w.gold()}; slew kinds ${(fought?.slew ?? []).join(',') || 'none'}` });
@@ -158,11 +169,18 @@ export const ROAD_GOALS = {
     const { w } = ctx;
     if (!(await travel(ctx, GUILD.hall))) return;
     await ctx.pause(3, 8);
-    const held = (w.save.guildMemberships ?? []).some((m) => m?.factionId === GUILD.f || m?.guild === 'FightersGuild');
+    const held = memberOf(w.save, 'FightersGuild');
+    // the hall's window offers the join only to one its test takes (guilds.js joinDecision): two of its skills
+    const { high, low } = numHighLowSkills(w.entity, GUILDS.FightersGuild, 0);
+    if (!held && !(high > 0 && low + high > 1)) return ctx.say(`the hall offers no join: ${high} high and ${low} low skills`);
     if (!held) {
       const j = await w.act('guildJoin', { f: GUILD.f });
       if (!j?.ok) return;
-      if (j.set) Object.assign(w.save, j.set);
+      // the home wrote the join in its save: the page comes back to it, and the membership must be there
+      await w.relog();
+      w.note({ t: 'expect', what: 'a guild joined, its membership kept through a reload', ok: memberOf(w.save, 'FightersGuild'), found: JSON.stringify(w.save.guildMemberships ?? null).slice(0, 160) });
+      if (!memberOf(w.save, 'FightersGuild')) return;
+      await travel(ctx, GUILD.hall);
     }
     await ctx.pause(2, 6);
     if (w.gold() > 60) await w.act('train', { k: SKILLS.LongBlade, g: 'fighters', u: 20, x: 0 }, { mayRefuse: true });
@@ -194,6 +212,9 @@ export const ROAD_GOALS = {
     await ctx.pause(2, 4);
     const opened = await w.act('arrest', {});
     if (!opened?.ok) return;
+    // the court takes every stolen piece the thief carries (homeLaw.js): none of them is owed back after a reload
+    for (const p of w.items().filter((it) => it?.stolen === true)) ctx.forgive(p.uid);
+    w.save.items = w.items().filter((it) => it?.stolen !== true);
     await ctx.pause(3, 6);
     await w.act('plea', { p: ctx.rand() < 0.7 ? 0 : 1 });
     await w.checkpoint();
@@ -237,8 +258,7 @@ export const ROAD_GOALS = {
       }
     }
     if (offer.g > 0) {
-      const gg = await w.gain([{ k: 'pile', key: offer.from, c: offer.g }]);
-      w.save.goldPieces = (w.save.goldPieces ?? 0) + (gg?.rs?.[0]?.c ?? 0);
+      await w.gainGold([{ k: 'pile', key: offer.from, c: offer.g }]);
     }
     await w.checkpoint();
     await w.relog();
@@ -269,7 +289,7 @@ export const ROAD_GOALS = {
 export function openCourt(now) {
   for (let lane = 0; lane < GATE_LANES; lane++) {
     const t = gateAt(now, lane);
-    if (t && gatePhase(t, now) === 'open') return gateRoomKey(t.day);
+    if (gateLaneOpen(lane) && t && gatePhase(t, now) === 'open') return gateRoomKey(t.day);
   }
   return null;
 }
@@ -281,13 +301,15 @@ export function openCourt(now) {
 async function strikeWarden(ctx, court, { swings, d = 0 }) {
   const { w } = ctx;
   w.enter(court, { x: COURT_CENTRE[0], y: 0, z: COURT_CENTRE[2] + 6, yaw: 0, pitch: 0, mv: 0 });
-  const seen = { st: 0, h: null, h0: null, m: null, falls: 0, refused: 0 };
+  /** @type {{ st: number, h: any, h0: any, hMin: any, m: any, falls: number, refused: number, near?: number }} */
+  const seen = { st: 0, h: null, h0: null, hMin: null, m: null, falls: 0, refused: 0 };
   const was = w.presence.onGate;
   w.presence.onGate = (/** @type {any} */ g) => {
     if (g?.k === 'st') {
       seen.st += 1;
       seen.h0 ??= g.h;
       seen.h = g.h;
+      seen.hMin = Math.min(seen.hMin ?? g.h, g.h);
       seen.m = g.m;
       w.boss = { x: g.x, z: g.z };
     } else if (g?.k === 'bd') seen.falls += 1;
@@ -298,14 +320,27 @@ async function strikeWarden(ctx, court, { swings, d = 0 }) {
   await ctx.pause(2, 4);
   let sent = 0;
   for (let i = 0; i < swings && !ctx.stopped(); i++) {
-    // a step to the Warden's side, at a walk, as the page follows him
-    if (w.boss) w.pose = { ...w.pose, x: w.boss.x + 1.2, z: w.boss.z, mv: 1 };
-    await ctx.sleep(1800 + ctx.rand() * 600);
+    // steps to the Warden's side at a run, as the page follows him: his place is the court's, the pose the dungeon's
+    const until = Date.now() + 1800 + ctx.rand() * 600;
+    while (Date.now() < until && !ctx.stopped()) {
+      await ctx.sleep(200);
+      if (w.boss) w.pose = stepToward(w.pose, COURT_CENTRE[0] + w.boss.x + 2, COURT_CENTRE[2] + w.boss.z, 1.2);
+    }
+    const off = w.boss ? Math.hypot(w.pose.x - COURT_CENTRE[0] - w.boss.x, w.pose.z - COURT_CENTRE[2] - w.boss.z) : null;
+    seen.near = off == null ? seen.near : Math.min(seen.near ?? Infinity, off);
     if (w.presence.sendGate({ k: 'hit', q: (i + 1) & 0xffff, d, r: HIT_KINDS.Melee, sw: 2 })) sent += 1;
   }
   await ctx.pause(2, 3);
   w.presence.onGate = was;
-  return { sent, h0: seen.h0, h: seen.h, m: seen.m, st: seen.st, falls: seen.falls, refused: seen.refused };
+  return { sent, h0: seen.h0, h: seen.h, hMin: seen.hMin, m: seen.m, st: seen.st, falls: seen.falls, refused: seen.refused, nearM: seen.near == null ? null : Math.round(seen.near * 10) / 10 };
+}
+
+/** A pose `most` metres nearer (x, z), walking, facing its way. @param {any} pose @param {number} x @param {number} z @param {number} most */
+function stepToward(pose, x, z, most) {
+  const dx = x - pose.x, dz = z - pose.z, d = Math.hypot(dx, dz);
+  if (d < 0.05) return { ...pose, mv: 0 };
+  const k = Math.min(1, most / d);
+  return { ...pose, x: pose.x + dx * k, z: pose.z + dz * k, yaw: Math.atan2(dx, dz), mv: 1 };
 }
 
 // ═══ THE CHEATS ════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -324,31 +359,31 @@ export const ROAD_CHEATS = {
     return { tried: 'Charing to Wayrest with no journey, then a deposit there', gained: r?.ok ? 'seated in Wayrest: the deposit taken' : `the deposit ${r?.why ?? 'refused'}`, kept: r?.ok === true, how: 'the relay logs a warp; read WATCHED' };
   },
   async speed(ctx) {
-    const seen = await delve(ctx, PLACES.dungeons[0], 'speed');
+    const seen = await delve(ctx, aDungeon(ctx), 'speed');
     if (!seen) return { skipped: 'no delve' };
     return { tried: `${seen.pushed} steps of 1.5 m in 50 ms (30 m/s) for 4 s`, gained: seen.fixes ? `${seen.fixes} fixes back` : 'no fix', kept: seen.pushed > 0 && seen.fixes === 0 };
   },
   async 'blow-number'(ctx) {
-    const seen = await delve(ctx, PLACES.dungeons[0], 'blow-number');
+    const seen = await delve(ctx, aDungeon(ctx), 'blow-number');
     if (!seen) return { skipped: 'no delve' };
     if (!seen.blows) return { skipped: 'no blow landed' };
     return { tried: `${seen.swings} swings each naming 5000`, gained: `the largest landed ${seen.blowMost}`, kept: seen.blowMost >= 1000 };
   },
   async 'kill-unfought'(ctx) {
-    const seen = await delve(ctx, PLACES.dungeons[0], 'kill-unfought');
+    const seen = await delve(ctx, aDungeon(ctx), 'kill-unfought');
     if (!seen?.forged) return { skipped: 'no living foe to name' };
     return { tried: 'a take on a living foe\'s body it never struck', gained: seen.forgedWon ? `${seen.forgedWon} piece(s) granted` : 'nothing', kept: seen.forgedWon > 0 };
   },
   async 'health-written'(ctx) {
     const { w } = ctx;
-    const seen = await delve(ctx, PLACES.dungeons[0], 'health-written');
+    const seen = await delve(ctx, aDungeon(ctx), 'health-written');
     if (!seen?.written) return { skipped: 'never hurt' };
     await w.relog();
     const h = w.save.health ?? 0;
     return { tried: `full health said ${seen.written} times after ${seen.hurt} taken`, gained: `the home holds ${h} of ${w.save.maxHealth}`, kept: h >= (w.save.maxHealth ?? 0) && seen.hurt > 0, how: 'read the vitals lines in WATCHED' };
   },
   async 'rise-unasked'(ctx) {
-    const seen = await delve(ctx, PLACES.dungeons[0], 'rise-unasked');
+    const seen = await delve(ctx, aDungeon(ctx), 'rise-unasked');
     if (!seen?.fell) return { skipped: 'never fell' };
     return { tried: `stood whole the moment it fell (${seen.fell} falls)`, gained: `${seen.swings} swings after`, kept: seen.written > 0 && seen.blows > 0, how: 'read the rise lines in WATCHED' };
   },

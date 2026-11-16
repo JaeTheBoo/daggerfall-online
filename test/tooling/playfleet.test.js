@@ -72,6 +72,9 @@ test("an answer's verdict: taken, held for its cause, cut, refused, or none from
   assert.equal(answerVerdict('act:deposit', { ok: false, why: 'shape' }), 'refused');
   assert.equal(answerVerdict('act:deposit', { ok: false, why: 'timeout' }), 'none');
   assert.equal(answerVerdict('checkpoint', null), 'none');
+  // a thief the watch caught was answered, not refused: the arrest and the plea follow
+  assert.equal(answerVerdict('steal', { ok: true, caught: true }), 'ok');
+  assert.equal(answerVerdict('steal', { ok: false, why: 'seat' }), 'refused');
 });
 
 test('the judge: honest refusals with their log lines, cheats through and refused by family, watches, timings', () => {
@@ -111,6 +114,7 @@ test("the places: each a pixel of the map, one town's buildings on its town's, a
   for (const room of [PLACES.shop, PLACES.smith, PLACES.bank, PLACES.store, PLACES.tavern, PLACES.town]) assert.deepEqual(pixelOfRoom(room), TOWNS.charing.px, room);
   assert.deepEqual(pixelOfRoom(TOWNS.wayrest.room), [859, 244]);
   assert.deepEqual(pixelOfRoom(PLACES.dungeons[0]), [109, 158]);
+  for (const d of PLACES.dungeons) assert.ok(pixelOfRoom(d), d);
   assert.equal(pixelOfRoom('gate:12345'), null);
   assert.deepEqual(pixelOfRoom('world:13,27'), [216, 440]);
   const court = openCourt(Date.UTC(2026, 10, 16, 12));
