@@ -676,6 +676,32 @@ test('a name keeps every bit of its two 32-bit hashes; the third dungeon made le
   assert.ok(read(again), 'made again');
 });
 
+test('the dungeon the world lays is pinned: quests that read many other dungeons never take its meshes or names; a dungeon let go whole gives its window up', async () => {
+  const { getDFBlockReplacementData } = await import('../../../src/formats/worldData/worldDataReplacement.js');
+  const { layoutDungeon } = await import('../../../src/world/dungeon/dungeonLayout.js');
+  const { pinnedForgeName, pinForgeLocation } = await import('../../../src/world/forge/forgePin.js');
+  const { forgeHeld } = await import('../../../src/world/forge/forgeDungeon.js');
+  const at = (mapId) => ({ ...location(), mapTableData: { mapId, dungeonType: 0 }, climate: { worldClimate: 0 } });
+  const read = (b) => getDFBlockReplacementData(b.blockIndex, b.blockName);
+  const stood = forgeLocation(at(6001));
+  const byIndex = new Map(stood.dungeon.blocks.map((b) => [b.blockIndex, b]));
+  const blocksFile = { getBlockIndex: (n) => stood.dungeon.blocks.find((b) => b.blockName === n)?.blockIndex ?? -1, getBlock: (i) => read(byIndex.get(i)) };
+  const laid = layoutDungeon(stood, blocksFile, (id) => customModelFor(id));
+  assert.equal(pinnedForgeName(), stood.dungeon.blocks[0].blockName, 'the layout pins the dungeon it lays');
+  const models = laid.blocks.flatMap((b) => b.layout.placements.map((p) => p.modelIdNum)).filter((id) => id >= FORGE_MODEL_BASE);
+  assert.ok(models.length > 0 && models.every((id) => customModelFor(id)));
+  for (let k = 1; k <= FORGE_KEEP_LOCATED + 4; k++) read(forgeLocation(at(6100 + k)).dungeon.blocks[0]);
+  assert.ok(models.every((id) => customModelFor(id)), 'its meshes kept, however many others are made');
+  assert.ok(stood.dungeon.blocks.every((b) => read(b)), 'and its names');
+  const held = forgeHeld();
+  assert.ok(held.made <= 3 && held.located <= FORGE_KEEP_LOCATED && held.windows <= FORGE_KEEP_LOCATED, `held: ${JSON.stringify(held)}`);
+  pinForgeLocation({ hasDungeon: true, dungeon: { blocks: [{ blockName: 'N0000001.RDB' }] } });
+  assert.equal(pinnedForgeName(), null, 'a dungeon in Daggerfall\'s blocks pins none');
+  read(forgeLocation(at(6301)).dungeon.blocks[0]);
+  read(forgeLocation(at(6302)).dungeon.blocks[0]);
+  assert.ok(models.every((id) => customModelFor(id) == null), 'unpinned, its meshes go as any other\'s');
+});
+
 test('no two dungeons of a session share a block index or a model id, and the print names a Forge model by its place, whatever window it took', async () => {
   const { getDFBlockReplacementData } = await import('../../../src/formats/worldData/worldDataReplacement.js');
   const { layoutDigest } = await import('../../../src/world/dungeon/plan/dungeonPlan.js');

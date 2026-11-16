@@ -22,6 +22,7 @@ import { layoutRdbBlock, RDB_SIDE } from '../rdbLayout.js';
 import { dungeonTextureTable } from './dungeonTextures.js'; // AUDIT 28 W3c: the whole modes-0-4 fork
 import { DOOR_TYPE } from '../meshReader.js';
 import { transformPoint } from '../mat4.js';
+import { pinForgeLocation } from '../forge/forgePin.js';
 
 export { RDB_SIDE };
 
@@ -53,6 +54,8 @@ export function layoutDungeon(dfLocation, blocksFile, getModel) {
   if (!dfLocation.hasDungeon) {
     throw new Error(`location has no dungeon: ${dfLocation.name}`);
   }
+  // the dungeon the world lays is the one stood in: the Forge keeps its blocks and meshes while others are made
+  pinForgeLocation(dfLocation);
 
   // AUDIT 28 W3c: the whole RandomDungeonTextures fork (modes 0-4 with
   // the main-story gate on the raw MapId), not the bare classic call -

@@ -94,7 +94,7 @@
   {
     "name": "FORGE-dungeons-never-let-go",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "  while (_made.size > FORGE_KEEP_DUNGEONS) letGoMade(_made.keys().next().value);\n  return forgeDfBlock(name, entry.index, entry.position, rec.rdbBlock);",
+    "old": "  trim(_made, FORGE_KEEP_DUNGEONS, letGoMade);\n  return forgeDfBlock(name, entry.index, entry.position, rec.rdbBlock);",
     "new": "  return forgeDfBlock(name, entry.index, entry.position, rec.rdbBlock);",
     "tests": [
       "test/world/forge/forge.test.js"
@@ -300,8 +300,8 @@
   {
     "name": "FORGE-DEFAULT-names-never-let-go",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "  while (_located.size > FORGE_KEEP_LOCATED) letGoLocated(_located.keys().next().value);\n  if (!_windows.has(spec.key)) _windows.set(spec.key, (_windows.size % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
-    "new": "  if (!_windows.has(spec.key)) _windows.set(spec.key, (_windows.size % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
+    "old": "  trim(_located, FORGE_KEEP_LOCATED, letGoLocated);\n  if (!_windows.has(spec.key)) _windows.set(spec.key, (_nextWindow++ % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
+    "new": "  if (!_windows.has(spec.key)) _windows.set(spec.key, (_nextWindow++ % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -390,7 +390,7 @@
   {
     "name": "FORGE-ALLOC-one-window",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "  if (!_windows.has(spec.key)) _windows.set(spec.key, (_windows.size % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
+    "old": "  if (!_windows.has(spec.key)) _windows.set(spec.key, (_nextWindow++ % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
     "new": "  if (!_windows.has(spec.key)) _windows.set(spec.key, 0);",
     "tests": [
       "test/world/forge/forge.test.js"
@@ -586,5 +586,35 @@
       "test/world/forge/forge.test.js"
     ],
     "why": "a riddle block takes a layout with no room to seal while a later seed has one"
+  },
+  {
+    "name": "FORGE-PIN-layout-pins-none",
+    "file": "src/world/dungeon/dungeonLayout.js",
+    "old": "  pinForgeLocation(dfLocation);\n",
+    "new": "",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a quest reading two other dungeons takes the stood-in dungeon's meshes away"
+  },
+  {
+    "name": "FORGE-PIN-trim-lets-the-pinned-go",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "    if (key !== pinned) letGo(key);",
+    "new": "    letGo(key);",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "the dungeon stood in is let go as any other"
+  },
+  {
+    "name": "FORGE-windows-kept-for-the-session",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "  _located.delete(key);\n  _windows.delete(key);",
+    "new": "  _located.delete(key);",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a window a dungeon for the session: the map grows without bound"
   }
 ]

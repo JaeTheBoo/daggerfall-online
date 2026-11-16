@@ -16,12 +16,14 @@ import { FORGE, DEFAULT_STYLE, OPPOSITE } from './forgeGrid.js';
 import { forgeBlockRecord, forgeDfBlock, doorModel } from './forgeBlock.js';
 import { gateModel, riddleStoneModel } from './forgeRiddle.js';
 import { forgeCastOf } from './forgePeople.js';
+import { pinnedForgeName } from './forgePin.js';
 
 /** The Forge's version: a change to what it lays is a new version, so a save or a room of the old one is told apart. */
 export const FORGE_VERSION = 2;
 /** Ranges no other block or model of the game's or the port's takes. A block's index and a dungeon's model window are
  *  the session's own, handed out in turn, so no two dungeons ever share one: the meshes the pipeline keeps are keyed by
- *  model id. Neither travels - the print names a Forge block's models by their place (dungeonPlan.js layoutDigest). */
+ *  model id. Neither travels - the print names a Forge block's models by their place (dungeonPlan.js layoutDigest).
+ *  A dungeon let go whole gives its window up, and takes the next one when it is laid again. */
 export const FORGE_BLOCK_INDEX = 100_000_000;
 export const FORGE_MODEL_BASE = 1_000_000_000;
 export const FORGE_MODEL_WINDOW = 4096;
@@ -34,11 +36,11 @@ export const FORGE_DOOR_MODEL = FORGE_MODEL_BASE - 1;
 export const FORGE_GATE_MODEL = FORGE_MODEL_BASE - 2;
 export const FORGE_STONE_MODEL = FORGE_MODEL_BASE - 3;
 const SHARED_MODELS = new Set([FORGE_DOOR_MODEL, FORGE_GATE_MODEL, FORGE_STONE_MODEL]);
-/** The dungeons whose made blocks and meshes are kept: the one stood in and the one before it. An older one's meshes are
- *  unregistered and its made blocks forgotten, made again if it is laid again. */
+/** The dungeons whose made blocks and meshes are kept: the last two made, and always the one stood in (forgePin.js). An
+ *  older one's meshes are unregistered and its made blocks forgotten, made again if it is laid again. */
 export const FORGE_KEEP_DUNGEONS = 2;
-/** The dungeons whose block names are kept, for the quests that ask after many: an older one's are forgotten too, and
- *  named again when it is laid again. */
+/** The dungeons whose block names and model windows are kept, for the quests that ask after many: an older one's are
+ *  forgotten too, but the one stood in, and named again when it is laid again. */
 export const FORGE_KEEP_LOCATED = 64;
 
 /**
@@ -146,8 +148,9 @@ export function forgeDungeonSpec(loc) {
 const _entries = new Map(); // name -> { key, spec, index, position, modelBase }
 const _names = new Map(); // index -> name
 const _indices = new Map(); // name -> its index, while it is named
-const _windows = new Map(); // key -> its model window, for the session
-let _nextIndex = 0;
+const _windows = new Map(); // key -> its model window, while it is named
+let _nextIndex = 0,
+  _nextWindow = 0;
 const _located = new Map(); // key -> its block names, the latest laid last
 const _made = new Map(); // key -> the model ids its made blocks registered, the latest made last
 let _installed = false;
@@ -158,6 +161,15 @@ function touch(lru, key, fresh) {
   lru.delete(key);
   lru.set(key, value);
   return value;
+}
+
+/** Lets an LRU's oldest dungeons go past `keep`, by `letGo` - never the one stood in. */
+function trim(lru, keep, letGo) {
+  const pinned = _entries.get(pinnedForgeName())?.key;
+  for (const key of [...lru.keys()]) {
+    if (lru.size <= keep) return;
+    if (key !== pinned) letGo(key);
+  }
 }
 
 /** The block a name stands for, made when first read: its meshes registered under its ids, then its record. */
@@ -180,7 +192,7 @@ function makeBlock(name) {
     registerCustomModel(id, () => model);
     models.add(id);
   }
-  while (_made.size > FORGE_KEEP_DUNGEONS) letGoMade(_made.keys().next().value);
+  trim(_made, FORGE_KEEP_DUNGEONS, letGoMade);
   return forgeDfBlock(name, entry.index, entry.position, rec.rdbBlock);
 }
 
@@ -198,6 +210,7 @@ function letGoLocated(key) {
   letGoMade(key);
   const names = _located.get(key);
   _located.delete(key);
+  _windows.delete(key);
   for (const name of names ?? []) {
     const entry = _entries.get(name);
     if (entry?.key !== key) continue;
@@ -207,6 +220,9 @@ function letGoLocated(key) {
     forgetPortBlock(name);
   }
 }
+
+/** How many dungeons the Forge holds: named, made, and with a model window (for a test and the lab). */
+export const forgeHeld = () => ({ located: _located.size, made: _made.size, windows: _windows.size });
 
 /** Once: the block family the world-data door asks for a Forge block's name and index, and the shared door. */
 export function installForge() {
@@ -248,8 +264,8 @@ export function forgeLocation(loc) {
   installForge();
   const spec = forgeDungeonSpec(loc);
   const names = touch(_located, spec.key, () => new Set());
-  while (_located.size > FORGE_KEEP_LOCATED) letGoLocated(_located.keys().next().value);
-  if (!_windows.has(spec.key)) _windows.set(spec.key, (_windows.size % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);
+  trim(_located, FORGE_KEEP_LOCATED, letGoLocated);
+  if (!_windows.has(spec.key)) _windows.set(spec.key, (_nextWindow++ % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);
   const window = _windows.get(spec.key);
   const blocks = spec.blocks.map((b, i) => {
     const nameHash = seedOf(`forge:name:${spec.key}:${i}`);

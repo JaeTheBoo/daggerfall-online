@@ -140,7 +140,9 @@ family) and the model registry.
 
 A block's name is a 64-bit hash of its dungeon and square, the same on every client. Its index and its dungeon's
 model ids are the session's own, handed out in turn, so no two dungeons share a cached mesh. The print names a Forge
-model by its place in its block, so two clients' prints of one dungeon agree.
+model by its place in its block, so two clients' prints of one dungeon agree. The Forge keeps the meshes of the last two
+dungeons it made, and always those of the dungeon the world laid last (`src/world/forge/forgePin.js`), so a quest that
+reads other dungeons' blocks never takes the meshes of the one the player stands in.
 
 The world lays every dungeon Daggerfall's blocks laid in the Forge's blocks (`src/world/smallerDungeons.js`
 `dungeonLocationFor`, `forgeTakes`): the main story's, the three palaces, the capitals' castles and the arena's
