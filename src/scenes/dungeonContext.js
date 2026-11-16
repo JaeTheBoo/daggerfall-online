@@ -4355,7 +4355,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     return out;
   }
   /** A blow's number on a crystal, out to the relay through the court's door; answers whether it went. */
-  const landOnCrystal = (cr, damage, r) => { damage += takeOwed(cr.entity); return isDelveCrystal(cr.crystal) ? delve.hit(cr.crystal, damage, r) : sdRemnant ? sdRemnant.heartHit({ c: cr.crystal, d: damage, r }) : !!opts.onCrystalHit?.(bossSwing({ c: cr.crystal, d: damage, r }, playerWeapon)); };   // SD8c: a Heart's, to the realm; OPEN-HAND: and the follow-up the blow owes
+  const landOnCrystal = (cr, damage, r) => { damage += takeOwed(cr.entity); return isDelveCrystal(cr.crystal) ? delve.hit(cr.crystal, damage, r) : sdRemnant ? sdRemnant.heartHit(bossSwing({ c: cr.crystal, d: damage, r }, playerWeapon)) : !!opts.onCrystalHit?.(bossSwing({ c: cr.crystal, d: damage, r }, playerWeapon)); };   // SD8c: a Heart's, to the realm; OPEN-HAND: and the follow-up the blow owes
   /** A swing of mine that met a crystal: the glass rings (the court voices it - scenes/gate/gateCourt.js), the number out. */
   function swingOnCrystal(cr, damage) {
     if (damage > 0 || bossServed()) landOnCrystal(cr, damage, HIT_KINDS.Melee);   // a miss too, where the game server rolls the swing whole
@@ -4382,7 +4382,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     return out;
   }
   /** A blow's number on one of his host, out to the relay through the court's door; answers whether it went. */
-  const landOnHost = (hb, damage, r, tick = false) => { damage = (r === HIT_KINDS.Melee || r === HIT_KINDS.Shaft ? bossStrikeAt(hb.entity, damage, r === HIT_KINDS.Shaft ? 'arrow' : 'melee', r === HIT_KINDS.Melee ? playerWeapon.strikingWeapon : null, null, false, (n) => hurtPlayer(n)) : damage) + bossStrikeAt(hb.entity, takeOwed(hb.entity), 'melee', playerWeapon.strikingWeapon, null, false, null); return markHostStruck(hb, sdRemnant ? sdRemnant.echoHit({ i: hb.host, d: damage, r }) : !!opts.onHostHit?.(bossSwing({ i: hb.host, d: damage, r, tick }, playerWeapon))); };   // SD8c: an Echo's, to the realm; STAND-IN-BAR (AUDIT KETCH II): a blow that went marks it for the target bar; OPEN-HAND: and the follow-up the blow owes; AUDIT WORLD-EVENTS L5-4: a lord's traits on my swing and my shaft (a spell's claim is resisted in standInSpell.js onBody); L2-2: and the owed blow
+  const landOnHost = (hb, damage, r, tick = false) => { damage = (r === HIT_KINDS.Melee || r === HIT_KINDS.Shaft ? bossStrikeAt(hb.entity, damage, r === HIT_KINDS.Shaft ? 'arrow' : 'melee', r === HIT_KINDS.Melee ? playerWeapon.strikingWeapon : null, null, false, (n) => hurtPlayer(n)) : damage) + bossStrikeAt(hb.entity, takeOwed(hb.entity), 'melee', playerWeapon.strikingWeapon, null, false, null); return markHostStruck(hb, sdRemnant ? sdRemnant.echoHit(bossSwing({ i: hb.host, d: damage, r }, playerWeapon)) : !!opts.onHostHit?.(bossSwing({ i: hb.host, d: damage, r, tick }, playerWeapon))); };   // SD8c: an Echo's, to the realm; STAND-IN-BAR (AUDIT KETCH II): a blow that went marks it for the target bar; OPEN-HAND: and the follow-up the blow owes; AUDIT WORLD-EVENTS L5-4: a lord's traits on my swing and my shaft (a spell's claim is resisted in standInSpell.js onBody); L2-2: and the owed blow
   /** Its middle, where a blow on it sounds and splashes. */
   const hostChest = (hb) => [hb.ai.feet[0], hb.ai.feet[1] + hb.ai.centreOffset, hb.ai.feet[2]];
   /** A swing of mine that met one of his host (resolveHit's own verdict and number): a zero blow's parry as its mobile
@@ -4453,7 +4453,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   function landOnBoss(boss, damage, r) {
     damage += bossStrikeAt(boss.entity, takeOwed(boss.entity), 'melee', playerWeapon.strikingWeapon, null, false, null);   // AUDIT WORLD-EVENTS L2-2: resisted as the swing it follows was; FIELD BUGS 2026-10-12g OPEN-HAND: Open Hand's second blow (Many Endings' echo) in the blow's one claim
     if (boss.warded) { wardTurns(boss); return false; }
-    return sdRemnant ? sdRemnant.hit({ d: damage, r }) : !!opts.onBossHit?.(bossSwing({ d: damage, r }, playerWeapon));   // SD8c: the Remnant's, to the realm
+    return sdRemnant ? sdRemnant.hit(bossSwing({ d: damage, r }, playerWeapon)) : !!opts.onBossHit?.(bossSwing({ d: damage, r }, playerWeapon));   // SD8c: the Remnant's, to the realm
   }
   /** A swing of mine that met him (resolveHit's own verdict and number): the ward's ring, a zero blow's parry - he parries
    *  as his mobile does - or the hit's sound and splash at him and the number out; OnWeaponHitEntity either way. */

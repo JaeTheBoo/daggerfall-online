@@ -50,7 +50,7 @@ async function land(/** @type {any} */ room, /** @type {any} */ f, /** @type {an
 }
 
 /** Under `log`, a character's page and server sums, said every BOSS_LOG_EVERY blows. */
-function logged(/** @type {any} */ door, /** @type {string} */ ci, /** @type {number} */ page, /** @type {number} */ server) {
+export function logged(/** @type {any} */ door, /** @type {string} */ ci, /** @type {number} */ page, /** @type {number} */ server) {
   const sums = (door.sums ??= new Map());
   const s = sums.get(ci) ?? { n: 0, page: 0, server: 0 };
   sums.set(ci, s);
@@ -94,9 +94,15 @@ export async function gateBlowAsked(room, f, a, m, at, now) {
  * count says is dead falls in the fight by it, and its game is told. A change with no answer is told with the next.
  * @param {any} room @param {any} f @param {number} now
  */
-export async function gateBodiesTold(room, f, now) {
-  if (bossModeOf(room) !== 'server') return;
-  const door = gateDoorOf(room, f);
+export const gateBodiesTold = (/** @type {any} */ room, /** @type {any} */ f, /** @type {number} */ now) => (bossModeOf(room) === 'server' ? bodiesTold(room, f, now, gateDoorOf(room, f), 'gate') : undefined);
+
+/**
+ * The fight's body counts told through `door` (gateBodiesTold's law), its fall's word `t`; `fell(sub)` what a fall by
+ * the game server's count makes of the fighter besides, as the room's own count's fall does (an Abyss Dungeon's one life).
+ * @param {any} room @param {any} f @param {number} now @param {any} door @param {string} t
+ * @param {((sub: string) => any) | null} [fell]
+ */
+export async function bodiesTold(room, f, now, door, t, fell = null) {
   /** @type {Map<string, { ci: string, v: number, dd: number | null }>} */
   const kept = (door.bodies ??= new Map());
   const cis = new Map();
@@ -123,8 +129,9 @@ export async function gateBodiesTold(room, f, now) {
     if (!p?.bd || !k) continue;
     if (counts.get(h.ci)?.dead && !p.bd.dn && p.bd.dd == null) {
       bodyStruck(p, 1, now, line.body);
+      if (fell) await fell(h.s);
       p.bd.ta = now;
-      room._bodyWord('gate', h.s);
+      room._bodyWord(t, h.s);
     }
     k.v = p.bd.v;
     k.dd = p.bd.dd ?? null;

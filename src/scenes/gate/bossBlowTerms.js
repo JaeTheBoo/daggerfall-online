@@ -9,18 +9,28 @@ import { spellKey, usedPart } from '../../net/gsWire.js';
 import { gsSwingTerms } from '../../net/gsSwingTerms.js';
 import { HIT_KINDS } from '../../net/gate/gateBrain.js';
 
-let servedBy = () => false;
+/** Each fight's word of who rolls my blows, by the fight (the court, the Hour). @type {Map<string, () => boolean>} */
+const servedBy = new Map();
+/** The words as a list, so the ask in a frame makes nothing. @type {Array<() => boolean>} */
+let servedFns = [];
 /** @type {{ sp: [number, number] } | { it: any } | { rd: 1 } | null} */
 let named = null;
 /** The piece each item's release came from, by its token, as the server names it (gsWire.js usedPart). @type {WeakMap<object, any>} */
 const itemCasts = new WeakMap();
 
-/** The court's word of who rolls my blows, asked as each blow goes. @param {() => boolean} fn */
-export function setBossServed(fn) {
-  servedBy = typeof fn === 'function' ? fn : () => false;
+/** Fight `key`'s word of who rolls my blows, asked as each blow goes; none (`fn` null) takes it away, only `was` when
+ *  given, so a set taken down after its successor stood leaves the successor's word. @param {(() => boolean) | null} fn
+ *  @param {string} [key] @param {(() => boolean) | null} [was] */
+export function setBossServed(fn, key = 'gate', was = null) {
+  if (typeof fn === 'function') servedBy.set(key, fn);
+  else if (!was || servedBy.get(key) === was) servedBy.delete(key);
+  servedFns = [...servedBy.values()];
 }
-/** Whether the game server rolls my blows in the court now. */
-export const bossServed = () => !!servedBy();
+/** Whether the game server rolls my blows in the fight I stand in now (one fight at a time says so). */
+export const bossServed = () => {
+  for (let i = 0; i < servedFns.length; i++) if (servedFns[i]()) return true;
+  return false;
+};
 
 /**
  * An item's release `token` came from `item` in `items` (my pack), casting `spell`: its claims on a body name the

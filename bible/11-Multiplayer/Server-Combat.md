@@ -2459,6 +2459,22 @@ When the game server's count reaches nothing, the character is dead there once, 
 the fighter by it and tells its game (`bd`), whether or not its page ever said its body. The dead strike nothing by
 the game server's count. A change with no answer goes with the next beat's.
 
+### The Shattered Hour
+
+The Abyss Dungeon's last fight is the second on the setting (`server/src/sdBlows.js`). A blow on the Brass Remnant
+(`r`), an Echo of the Dragon Break (`e`, by its number) or a Heart of the Reset (`h`, by its number) is asked as a
+blow on the Warden is. The game server rolls it on the stand-in the page makes (`SD_STAND_INS` in `bossBlows.js`,
+pinned to `src/scenes/superDungeon/sdRemnant.js`): an Iron Atronach's look, the Remnant with the two traits its page
+gives it. The Remnant's own law then judges the number (`src/net/superDungeon/sdRemnant.js`): the fight, the hand,
+the purse, the pose, the reach and the stun's weight. A body not standing, or a striker with no fresh pose, is never
+asked. Each fight the realm numbers has its own door (`sd:<slot>.<fight>`).
+
+The realm's welcome says `bb` as the court's does, and the page sends a miss, the terms and a named spell the same
+way. Each fight registers its own word of who rolls (`setBossServed` with its key), so the court's word and the
+Hour's never mix. The body count goes to the game server's after each beat (`server/src/bossFights.js`
+bossCountsTold), and a death there is the Hour's one life: the realm marks the fighter fallen as its own count's
+fall does.
+
 ## Measuring the feel
 
 `?perf=combat` measures what this player feels of a fight and shows it in a small panel at the top left. Reading

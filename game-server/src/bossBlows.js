@@ -88,23 +88,29 @@ function touch(/** @type {Map<string, any>} */ map, /** @type {string} */ key, /
 }
 
 /** A body's key: its stand-in's, its pace's and its lasting harm's. */
-export const bodyKeyOf = (/** @type {any} */ t) => (t.k === 'a' ? `a:${t.b}:${t.m}:${t.ap}` : `${t.k}:${t.b}`);
+export const bodyKeyOf = (/** @type {any} */ t) => (t.k === 'a' ? `a:${t.b}:${t.m}:${t.ap}` : t.k === 'e' || t.k === 'h' ? `${t.k}:${t.b}:${t.m}` : `${t.k}:${t.b}`);
+
+/** The Shattered Hour's stand-ins as its page makes them (scenes/superDungeon/sdRemnant.js): an Iron Atronach's look,
+ *  and the names its blows say. */
+export const SD_STAND_INS = Object.freeze({ mobile: 36, remnant: 'The Brass Remnant', echoes: Object.freeze(['The Gold Echo', 'The Silver Echo']), heart: 'Heart of the Hour' });
 
 /**
- * The stand-in a blow on body `t` is rolled against (world/gate/gateBoss.js), made once a body and kept: the Warden with
- * his two traits as the page gives them (dungeonContext.js gateBossBody), a crystal, one of his host by its kind and
- * the night's aspect.
+ * The stand-in a blow on body `t` is rolled against (world/gate/gateBoss.js), made once a body and kept: the Warden or
+ * the Brass Remnant with the two traits the page gives them (dungeonContext.js gateBossBody), a crystal or a Heart, one
+ * of his host by its kind and the night's aspect, or an Echo.
  */
 export function bossBodyOf(/** @type {Map<string, any>} */ bodies, /** @type {any} */ t) {
   const key = bodyKeyOf(t);
   const kept = bodies.get(key);
   if (kept) return kept;
-  const look = bossLookOf(t.b);
+  const look = t.k === 'r' || t.k === 'e' || t.k === 'h' ? { mobile: SD_STAND_INS.mobile } : bossLookOf(t.b);
   let e;
   if (t.k === 'x') e = crystalStandIn(look);
+  else if (t.k === 'h') e = Object.assign(crystalStandIn(look, t.m), { name: SD_STAND_INS.heart });
   else if (t.k === 'a') e = hostStandIn(hostLookOf(t.m, t.ap));
+  else if (t.k === 'e') e = hostStandIn({ ...look, name: SD_STAND_INS.echoes[t.m] ?? SD_STAND_INS.echoes[0] }, t.m);
   else {
-    e = bossStandIn(look, GATE_BOSSES.find((b) => b.id === t.b)?.name ?? GATE_BOSSES[0].name);
+    e = bossStandIn(look, t.k === 'r' ? SD_STAND_INS.remnant : GATE_BOSSES.find((b) => b.id === t.b)?.name ?? GATE_BOSSES[0].name);
     giveBossTraits(e, relayBossTraits(e.name, look.mobile), { own: false });
   }
   return touch(bodies, key, e, 64);

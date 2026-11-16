@@ -331,7 +331,8 @@ export function createSdFightLink({ now, say = () => {}, onRefused = () => {} })
   let state = SD_FIGHT_EMPTY;
   /** my `in`: when it was last said, the fight the realm counted me in, and the refusal standing against it */
   let inAt = -Infinity,
-    mine = 0;
+    mine = 0,
+    served = false;
   /** @type {{fi: number, lost: number, m: string}|null} */
   let refused = null;
   /** AUDIT SD IV (5): THE WHOLE ARENA'S BLOWS OWED. The state keeps a blow until a later word replaces it - a Pulse's `clk`
@@ -375,6 +376,7 @@ export function createSdFightLink({ now, say = () => {}, onRefused = () => {} })
       if (w.k === 'st' && w.me === 1) {
         mine = state.fi;
         refused = null;
+        served = w.bb === 1; // and whether the game server rolls my blows (net/bossBlowLaw.js)
       } // the realm's answer to my `in`: I am in this fight
       owe(was, w);
       if (w.k === 'ph' && was.fi)
@@ -391,6 +393,8 @@ export function createSdFightLink({ now, say = () => {}, onRefused = () => {} })
     state: () => state,
     /** The relay's clock. */
     now: () => now(),
+    /** Whether the game server rolls my blows in the fight that counted me: each that reached a body goes out, a miss too. */
+    served: () => served && state.fi > 0 && mine === state.fi,
     /** Whether the realm has counted me in the fight it is fighting - a blow of mine may go out. */
     joined: () => state.fi > 0 && mine === state.fi && !state.lost && !state.fell && !sdHourOver(state, now()), // AUDIT SD II (L4 F3): its End by the clock
     /** SD9e: whether the realm counted me in the fight it holds - fallen or not (its spoils' word, scenes/superDungeon/sdSpoils.js). */

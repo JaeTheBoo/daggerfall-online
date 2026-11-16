@@ -434,7 +434,7 @@ import { egHubGate, EG_HUB_KINDS } from './relay.js';   // AUDIT EG IV (lane3 #5
 import { creditBlow, targetLevelOf } from './refereeCredit.js';   // the skill uses a blow the referees believed earns its striker
 import { creditCast, creditDodge, creditBossBlow, BLOW_KINDS } from './refereeCredit.js';   // and a cast's, a dodge's and a backstab's, in the rooms no game server seats
 import { backTurned } from '../../src/net/refereeUses.js';
-import { gateBlowAsked, gateBodiesTold, gateBlowsSaid } from './gateBlows.js';   // BOSS_BLOWS: Dagon's Breach's blows rolled by the game server
+import { gateBlowAsked, bossCountsTold, gateBlowsSaid, sdBlowAsked } from './bossFights.js';   // BOSS_BLOWS: the big fights' blows rolled by the game server
 import { gsKinDoor, pupilNearInternal } from './gsKin.js';   // the game server's ask about its seats' partners, and a home's about its pupil's
 import { PUPIL_NEAR_PATH } from './pupilNear.js';
 import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journeyRide.js';
@@ -7576,6 +7576,7 @@ export class Room {
       p.bd.ta = now;   // AUDIT INT11: told - bodyTellOwed's clock
       this._bodyWord(t, sub, extra);
     }
+    await bossCountsTold(this, t, f, now);   // under BOSS_BLOWS `server`, the count's changes to the game server's, whose death is the fight's
   }
   /** The count's fall (`{t, k: 'bd'}` and `extra`) to each of the fighter's sockets here. */
   _bodyWord(t, sub, extra = {}) {
@@ -7725,7 +7726,6 @@ export class Room {
       // AUDIT INT11: the bodies read once a beat - the census run over them again for the brain, after the count moved
       const line = this._bodyLine(), bodies = this._gateBodies(f), census = () => bodyCensus(f, bodies, now, line.body, line.enforce);
       await this._bodyCount('gate', f, GATE_SEAM.judge(f, census(), now), now, line.body);
-      await gateBodiesTold(this, f, now);   // under BOSS_BLOWS `server`, the count's changes to the game server's, whose death is the fight's
       this._bodyTell('gate', f, now);   // AUDIT INT11: a fall its game has not taken, told again
       await this._gateFanKept(f, GATE_SEAM.step(f, now, this._bodiesBare(census()), rand01), now);   // AUDIT WB14 (WIRE-2): a tithe owed, kept before it is said
       this._riteAskAhead(f, now);   // AUDIT WB12d (R2, L3): the rite's helpers asked of the hub ahead of the kill, never awaited by the beat
@@ -10458,7 +10458,7 @@ export class Room {
       // and a claim of 1 from a level-60 one earned the feat's whole roll for 63 points dealt
       const lv = Number.isSafeInteger(a.cl) && a.cl >= 1 ? a.cl : m.lv;
       if (!SD_SEAM.join(f, a.sub, a.name ?? '', lv, now, present)) { no(f.ended ? SD_NO_WORDS[1] : SD_NO_WORDS[2]); return; }
-      this._send(ws, JSON.stringify({ t: 'sd', ...SD_SEAM.stateOf(f), me: 1 }));   // SD8c: `me` - the page blows into a fight that answered it alone
+      this._send(ws, JSON.stringify({ t: 'sd', ...SD_SEAM.stateOf(f), me: 1, ...gateBlowsSaid(this) }));   // SD8c: `me` - the page blows into a fight that answered it alone; and who rolls its blows (sdBlows.js)
       this._trailSeed(ws, a, now);   // AUDIT INT11
       await this._sdFightSave(f, now, fresh || !known);   // AUDIT SD: a known fighter's `in` again is no write (the gate's AUDIT WB A3)
       await this._sdFightArm(now);
@@ -10482,7 +10482,7 @@ export class Room {
     // from a pose older than SD_POSE_FRESH_MS - the census's own law (_sdFightBodies): a page that stopped posing is absent
     // there, its share retired ABSENT_RETIRE_MS on, and a blow judged from its last pose landed whole on the others' share
     const pose = a.pose && !a.pose.dd && now - (a.pAt ?? a.since ?? 0) <= SD_POSE_FRESH_MS && !bodyOut(f.players[a.sub], this._bodyLine().enforce) ? this._arenaPoseOf(a.pose) : null;
-    if (m.k === 'ehit') this._sdFightFan(applyEchoHit(f, a.sub, m.e, m.d, m.r, pose, now, m.q));
+    if (await sdBlowAsked(this, f, a, m, pose, now)) { /* under BOSS_BLOWS `server`: landed on its answer, through the same law (sdBlows.js) */ } else if (m.k === 'ehit') this._sdFightFan(applyEchoHit(f, a.sub, m.e, m.d, m.r, pose, now, m.q));
     else if (m.k === 'xhit') this._sdFightFan(applyHeartHit(f, a.sub, m.c, m.d, m.r, pose, now, m.q));
     else {
       SD_SEAM.hit(f, a.sub, m.d, m.r, pose, now, m.q);

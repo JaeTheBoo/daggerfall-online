@@ -7005,10 +7005,13 @@ export function validSdIn(m) {
   if (m.k === 'rz') return typeof m.to === 'string' && ID_RE.test(m.to) ? { k: 'rz', to: m.to } : null;   // AUDIT WORLD-EVENTS L1-1: the account I raise
   // SD8b: the fight - an `in` (my level; my game's brain), else a blow (its number, its damage, its kind - the gate's bounds)
   if (m.k === 'in') return intIn(m.lv, 1, GATE_LV_WIRE_MAX) ? { k: 'in', lv: m.lv, ...(intIn(m.bv, 0, 999) ? { bv: m.bv } : {}) } : null;
-  if (!intIn(m.q, 0, GATE_SEQ_MAX) || !finite(m.d) || m.d <= 0 || m.d > GATE_DMG_WIRE_MAX || (m.r !== 0 && m.r !== 1 && m.r !== 2)) return null;
-  if (m.k === 'ehit') return intIn(m.e, 0, SD_ECHOES - 1) ? { k: 'ehit', e: m.e, q: m.q, d: m.d, r: m.r } : null;
-  if (m.k === 'xhit') return intIn(m.c, 0, SD_HEARTS_MAX - 1) ? { k: 'xhit', c: m.c, q: m.q, d: m.d, r: m.r } : null;
-  return { k: 'hit', d: m.d, q: m.q, r: m.r };   // on the Remnant
+  // a blow that reached its body for nothing is told where the game server rolls, with its terms (bossBlowLaw.js)
+  if (!intIn(m.q, 0, GATE_SEQ_MAX) || !finite(m.d) || m.d < 0 || m.d > GATE_DMG_WIRE_MAX || (m.r !== 0 && m.r !== 1 && m.r !== 2)) return null;
+  const named = readBossTerms(m, m.r);
+  if (!named) return null;
+  if (m.k === 'ehit') return intIn(m.e, 0, SD_ECHOES - 1) ? { k: 'ehit', e: m.e, q: m.q, d: m.d, r: m.r, ...named } : null;
+  if (m.k === 'xhit') return intIn(m.c, 0, SD_HEARTS_MAX - 1) ? { k: 'xhit', c: m.c, q: m.q, d: m.d, r: m.r, ...named } : null;
+  return { k: 'hit', d: m.d, q: m.q, r: m.r, ...named };   // on the Remnant
 }
 /** SD8b: the fight's words' parts, bounded (the gate's helpers where its shapes are the gate's). */
 const sdXZ = (v) => finite(v) && Math.abs(v) <= SD_ARENA_BOUND;
@@ -7071,7 +7074,7 @@ function validSdFightOut(m) {
       }
       const clk = m.clk == null ? null : sdAtk(m.clk), cx = m.cx == null ? null : sdCx(m.cx, true), fell = m.fell == null ? null : gateFell(m.fell);
       if ((m.clk != null && (!clk || clk.b !== SD_BODIES - 1)) || (m.cx != null && !cx) || (m.fell != null && !fell)) return null;
-      return { k: 'st', s: m.s, fi: m.fi, ph: m.ph, h: m.h, m: m.m, op: m.op, ou: m.ou, rem, ec, clk, pu: m.pu, pa: m.pa, ends: m.ends, ended: m.ended, cx, su: m.su, rk: m.rk, n: m.n, fell, lost: m.lost, ...(m.me === 1 ? { me: 1 } : {}), ...(validSdMarks(m.mk) ? { mk: [...m.mk] } : {}) };   // SD8c: `me` - the answer to my own `in`; SD18a: `mk` its Hollow's marks
+      return { k: 'st', s: m.s, fi: m.fi, ph: m.ph, h: m.h, m: m.m, op: m.op, ou: m.ou, rem, ec, clk, pu: m.pu, pa: m.pa, ends: m.ends, ended: m.ended, cx, su: m.su, rk: m.rk, n: m.n, fell, lost: m.lost, ...(m.me === 1 ? { me: 1 } : {}), ...(m.bb === 1 ? { bb: 1 } : {}), ...(validSdMarks(m.mk) ? { mk: [...m.mk] } : {}) };   // SD8c: `me` - the answer to my own `in`; SD18a: `mk` its Hollow's marks
     }
     case 'mv': { const mv = intIn(m.b, 0, SD_BODIES - 2) ? sdMove(m) : null; return mv ? { k: 'mv', b: m.b, ...mv } : null; }
     case 'atk': { const a = sdAtk(m); return a ? { k: 'atk', ...a } : null; }
