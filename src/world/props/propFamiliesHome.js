@@ -3,9 +3,10 @@
 // counters, chairs, benches, hearths and pedestals - each built in its piece's box (`fit`, front +z) out of the parts
 // (propParts.js), dressed in its pictures [archive, record, width, height].
 import { PROP_WOOD, clampTo, posts } from './propParts.js';
+import { CHAIR_SEAT_DEFAULT } from '../chairSeat.js';
 
-/** A seat's top over the floor (world/chairSeat.js CHAIR_SEAT_DEFAULT's). */
-export const PROP_SEAT_M = 0.45;
+/** A seat's top over the floor: the seat law's own height, so sitting reads a forged chair as before. */
+export const PROP_SEAT_M = CHAIR_SEAT_DEFAULT;
 
 /** Each family: (its builder, its box's frame, its pictures) -> its parts, added to the builder. */
 export const HOME_FAMILIES = {
