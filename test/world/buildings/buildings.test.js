@@ -1,4 +1,4 @@
-// The Building Forge: each town building is DFO Online's own model under the classic id, in the box the classic filled,
+// The Building Forge: each town building is Daggerfall Online's own model under the classic id, in the box the classic filled,
 // standing on its plan - solid where the classic stood solid, open beneath its covered ways and on its open ground -
 // its faces outward, in the pictures it wore, its doors kept, clear and framed, its windows clear of them.
 import { test } from 'node:test';

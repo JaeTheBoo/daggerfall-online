@@ -1,4 +1,4 @@
-// STAFF-PANEL6-STATUS (2026-10-22; design doc "DFO Staff Panel: design", build step 6) - THE PANEL'S SERVER STATUS, ITS
+// STAFF-PANEL6-STATUS (2026-10-22; design doc "Daggerfall Online Staff Panel: design", build step 6) - THE PANEL'S SERVER STATUS, ITS
 // ADMIN-SET LIMITS AND HOME (server-account/src/staffStatus.js), driven through the real Worker on the node:sqlite
 // database every account pin stands on (test/accountDb.mjs): the tiles from what the game already records, kept for their
 // windows; a tile amber or red only past a limit an Admin set; health red on a failed cron job, a relay or service that

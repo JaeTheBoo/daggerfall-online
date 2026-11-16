@@ -241,7 +241,7 @@ DISCORD_PUBLIC_KEY = "36e74945022f94ec7955a84ccccb270e63780100e558d30777742337b6
 # `<discord user id>:<in-game handle>` - the handle must also stand in MODERATOR_HANDLES or DEVELOPER_HANDLES, which
 # every press and /mod re-checks (discord.js actorOf); anyone not here is answered that only the game's moderators may act
 DISCORD_MODERATORS = "128705730965536768:Lattymoy"
-# STAFF-PANEL5-FREEZE (2026-10-22; design doc "DFO Staff Panel: design", Freeze player): DISCORD_INVITE_URL - the
+# STAFF-PANEL5-FREEZE (2026-10-22; design doc "Daggerfall Online Staff Panel: design", Freeze player): DISCORD_INVITE_URL - the
 # server's Discord invite the frozen player's Staff tab shows beside its Copy button (server-account/src/staffFreeze.js
 # discordInvite), so it changes without a game update. An https address; empty, the tab shows none.
 DISCORD_INVITE_URL = "https://discord.gg/QADbZYQ73j"

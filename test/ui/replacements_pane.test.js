@@ -310,7 +310,7 @@ test('replacements: Export asks where first, then writes every kept replacement 
     const askTarget = async (name) => { steps.push(`ask ${name}`); return target; };
     const buildZip = async () => { steps.push('build'); return { blob: new Blob(['zip']), count: 2 }; };
     assert.equal((await exportFiles({ askTarget, buildZip })).count, 2);
-    assert.match(steps[0], /^ask dfo-replacements-\d{4}-\d{2}-\d{2}\.zip$/, 'the dialog first, while the press still counts');
+    assert.match(steps[0], /^ask daggerfall-online-replacements-\d{4}-\d{2}-\d{2}\.zip$/, 'the dialog first, while the press still counts');
     assert.deepEqual(steps.slice(1), ['build', 'write']);
     assert.equal(written.length, 1);
     assert.equal(text(root.querySelector('.repl-note')), 'Exported 2 replacements to my pack.zip.');

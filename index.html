@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>DFO Online</title>
+  <title>Daggerfall Online</title>
   <!-- TI2 (2026-09-11): the phone's chrome colour. The manifest and the
        home-screen icons are the GAME page's (play/index.html): this page
        references no file, by its own test's law. -->
   <meta name="theme-color" content="#0a0c11" />
   <meta name="description" content="An open-source reimplementation of a classic 1996 RPG. Bring your own copy of The Elder Scrolls II: Daggerfall; nothing is uploaded." />
-  <meta property="og:title" content="DFO Online" />
+  <meta property="og:title" content="Daggerfall Online" />
   <meta property="og:description" content="An open-source reimplementation of a classic 1996 RPG, running from your own copy of The Elder Scrolls II: Daggerfall. Works on desktop or phone with no install, or as a downloadable app." />
   <meta property="og:type" content="website" />
   <!--
@@ -106,17 +106,14 @@
        the wordmark on a short window, so the door starts below it at
        every width rather than on a phone alone. */
     .door { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 84px 24px 118px; text-align: center; }
-    /* AUDIT BR5 (Mac, 2026-10-11: "Use the new logo"): the wordmark is
-       the product's LOGO - the game's own file (src/assets/branding,
-       BR5), at the width the game's front door draws it, over the page's
-       own rule. It is the one picture this page carries. BR3 had made it
-       type (Mac, 2026-09-14); the face stays on the heading for its alt.
-       BR6 (Mac, 2026-10-26): the dragon mark, at the door's 234px and at
-       the height 64vw gave BR5's 1.63:1 (46.7vw). LOGO-CENTRE (Mac,
-       2026-10-26): drawn 10% of its width left, so its letters stand on
-       the centre line and the dragon hangs left of them (brandMark.js). */
+    /* The wordmark is the product's logo - the game's own file
+       (src/assets/branding), at the width the game's front door draws
+       it, over the page's own rule. It is the one picture this page
+       carries; the face stays on the heading for its alt. It is drawn
+       0.9% of its width left, so its letters stand on the centre line
+       (brandMark.js). */
     .wordmark { font-family: 'Jacquard 12', var(--brand); font-size: clamp(64px, 12vw, 112px); line-height: 1; }
-    .wordmark img { display: block; width: min(234px, 46.7vw); height: auto; margin: 0 auto; transform: translateX(-10%); }
+    .wordmark img { display: block; width: min(369px, 73.6vw); height: auto; margin: 0 auto; transform: translateX(-0.9%); }
     .dek { max-width: 46ch; margin: 0 auto 24px; }
     .gate { max-width: 54ch; margin: 0 auto 26px; color: #a89f88; font-size: 15px; }
     .gate b { color: #d8cfae; font-weight: 400; }
@@ -243,7 +240,7 @@
       <a class="ask" href="https://www.patreon.com/c/dfenhanced" rel="noopener"><i class="supmark supmark-patreon" aria-hidden="true"></i><span><span class="askverb">Support on </span>Patreon</span></a>
       <a class="ask" href="https://ko-fi.com/daggerfallonline" rel="noopener"><i class="supmark supmark-kofi" aria-hidden="true"></i><span><span class="askverb">Support on </span>Ko-fi</span></a>
     </nav>
-    <h1 class="wordmark"><img src="./src/assets/branding/dfo-online.png" alt="DFO Online" width="1232" height="1034" /></h1>
+    <h1 class="wordmark"><img src="./src/assets/branding/daggerfall-online.png" alt="Daggerfall Online" width="2033" height="687" /></h1>
     <div class="rule"><i class="gem"></i></div>
     <p class="dek">An open-source rebuild of a classic 1996 RPG that runs in a browser. Same rules, new renderer, nothing to install.</p>
     <p class="gate">You need <b>your own copy</b> of The Elder Scrolls II: Daggerfall, free since 2009. Your game files stay on your device. An account is optional - you only need one to play online or back up your saves.</p>
@@ -323,8 +320,8 @@
 
         <div><dt id="desktop">The desktop app</dt>
           <dd>Optional. Saves become real files you can back up, it finds your Daggerfall install and reads ARENA2 straight from disk, and it works offline. The game updates itself before you play on every one, downloading only the files that changed; when the app itself changes, the Windows installer and the Linux AppImage update themselves, and the portable exe and the Mac tell you a new version is out.
-          <span class="dl"><a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest/download/DFO-Online-win-x64-setup.exe">Windows</a><a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest/download/DFO-Online-mac-arm64.dmg">macOS</a><a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest/download/DFO-Online-linux-x86_64.AppImage">Linux</a></span>
-          <span class="meta">On Windows the <code>-setup</code> file installs where you choose; the <code>-portable</code> one runs from wherever you put it (<a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest/download/DFO-Online-win-x64-portable.exe">get it here</a>). The app is not code-signed yet, so the first launch warns: on Windows choose More info, then Run anyway; on a Mac open it once, then choose Open Anyway under System Settings, Privacy &amp; Security. The Mac build is for Apple silicon. On Linux, make the AppImage executable. <a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest">Every file</a>.</span></dd></div>
+          <span class="dl"><a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest/download/Daggerfall-Online-win-x64-setup.exe">Windows</a><a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest/download/Daggerfall-Online-mac-arm64.dmg">macOS</a><a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest/download/Daggerfall-Online-linux-x86_64.AppImage">Linux</a></span>
+          <span class="meta">On Windows the <code>-setup</code> file installs where you choose; the <code>-portable</code> one runs from wherever you put it (<a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest/download/Daggerfall-Online-win-x64-portable.exe">get it here</a>). The app is not code-signed yet, so the first launch warns: on Windows choose More info, then Run anyway; on a Mac open it once, then choose Open Anyway under System Settings, Privacy &amp; Security. The Mac build is for Apple silicon. On Linux, make the AppImage executable. <a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest">Every file</a>.</span></dd></div>
 
         <div><dt>If it breaks</dt>
           <dd>Reload first. If it is still broken, file it on the <a href="https://github.com/Lattymoy/daggerfall-js-source/issues">issue tracker</a> and say what you did.</dd></div>
@@ -353,7 +350,7 @@
       <div class="rule"><i class="gem"></i></div>
       <dl class="qa">
         <div><dt><a href="https://github.com/Interkarma/daggerfall-unity">Daggerfall Unity</a></dt>
-          <dd>Interkarma and contributors, MIT licence. DFO Online is a separate project translated from its C#. Without it there would be nothing to build on.</dd></div>
+          <dd>Interkarma and contributors, MIT licence. Daggerfall Online is a separate project translated from its C#. Without it there would be nothing to build on.</dd></div>
 
         <div><dt>The Elder Scrolls II: Daggerfall</dt>
           <dd>Bethesda Softworks, 1996. A fan project, not affiliated with or endorsed by Bethesda or ZeniMax. The Elder Scrolls and Daggerfall are trademarks of ZeniMax Media Inc.</dd></div>
@@ -362,12 +359,12 @@
           <dd>The format documentation the readers were checked against.</dd></div>
 
         <div><dt><a href="https://github.com/Lattymoy">Lattymoy</a></dt>
-          <dd>Built DFO Online. Its open-source edition is on <a href="https://github.com/Lattymoy/daggerfall-js-source">GitHub</a>.<span class="meta">Set in Jacquard 12 and Pixelify Sans from Google Fonts.</span></dd></div>
+          <dd>Built Daggerfall Online. Its open-source edition is on <a href="https://github.com/Lattymoy/daggerfall-js-source">GitHub</a>.<span class="meta">Set in Jacquard 12 and Pixelify Sans from Google Fonts.</span></dd></div>
       </dl>
     </section>
 
     <footer class="end">
-      <span>DFO Online</span>
+      <span>Daggerfall Online</span>
       <span class="build" data-build=""></span>
       <a href="https://github.com/Lattymoy/daggerfall-js-source">Source</a>
       <a href="./terms/">Terms</a>

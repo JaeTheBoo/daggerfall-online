@@ -1,7 +1,7 @@
 // @ts-check
-// THE FORGES' MODELS: the model DFO Online stands for a classic id - the Prop Forge's, the Building Forge's or the Room
+// THE FORGES' MODELS: the model Daggerfall Online stands for a classic id - the Prop Forge's, the Building Forge's or the Room
 // Kit's - so a model a host builds from a classic piece (a town's wall from its towers and gate, a street's fence) is
-// built from DFO Online's own, as the world shows it, and never reads the piece out of ARCH3D.
+// built from Daggerfall Online's own, as the world shows it, and never reads the piece out of ARCH3D.
 import { customModelFor } from './customModels.js';
 import { PROP_TABLE } from './props/propTable.js';
 import { BUILDING_TABLE } from './buildings/buildingTable.js';

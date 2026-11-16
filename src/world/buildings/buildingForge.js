@@ -1,5 +1,5 @@
 // @ts-check
-// THE BUILDING FORGE: DFO Online's own town buildings, made in code, standing where each of Daggerfall's stood - under
+// THE BUILDING FORGE: Daggerfall Online's own town buildings, made in code, standing where each of Daggerfall's stood - under
 // its model id, so a block, a door, a sign and a quest read it as they read the classic one. A building keeps its plan
 // (buildingTable.js: where it stands on a 0.4 m grid, how high each wing rises) and its doors; its masses, roofs,
 // parapets and steps are built here from the plan alone, dressed in the pictures the classic building's walls and roofs

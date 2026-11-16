@@ -86,7 +86,7 @@ texture map is passed over; of two files with one name, the first stands. The zi
 picture is replaced, first asks where to save, on the system's own save dialog while the press still counts as the
 player's (`src/ui/saveFileAs.js` `askSaveTarget`, the File System Access API's `showSaveFilePicker`). A browser
 without the dialog downloads the file to where its settings say. Export then writes every kept replacement into one
-stored zip, `dfo-replacements-{date}.zip`, each file under the name Import reads, in DFU's folders (`exportEntryName`:
+stored zip, `daggerfall-online-replacements-{date}.zip`, each file under the name Import reads, in DFU's folders (`exportEntryName`:
 `Textures/`, `Textures/CifRci/` and `Textures/Img/`, then `Port/` and `Files/` for the port's own). Import keeps such a
 zip back whole. A write that fails is aborted and leaves the file on disk as it was; the line says so in red.
 

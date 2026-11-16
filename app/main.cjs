@@ -120,7 +120,7 @@ app.on('second-instance', () => {
   if (w) { if (w.isMinimized()) w.restore(); w.focus(); }
 });
 
-// DA11 (2026-09-30, Mac: "Everytime DFO updates, even with the launcher, it deletes itself"): packaged, the built
+// DA11 (2026-09-30, Mac: "Everytime Daggerfall Online updates, even with the launcher, it deletes itself"): packaged, the built
 // site rides INSIDE app.asar (app/package.json `files`) - one file, where it was 18,354 loose ones under
 // resources/dist. A Windows update is electron-builder's silent NSIS: the old uninstaller moves every installed
 // file out, then the new installer unpacks every new one and copies it in, a file at a time with no window up.
@@ -382,13 +382,13 @@ const LAUNCHER_URL = 'dagger://launcher/index.html';
 // launcher's page (package.json build.files) and read from the source tree when the shell runs unpacked.
 const MENU_PAD = app.isPackaged ? path.join(LAUNCHER_DIR, 'menuPad.js') : path.join(__dirname, '..', 'src', 'ui', 'menu', 'menuPad.js');
 // AUDIT BR5: the launcher's wordmark is the product's logo, and the logo is the GAME's own file
-// (src/assets/branding/dfo-online.png, BR5) - packed beside the launcher's page as the pad module is and read from
+// (src/assets/branding/daggerfall-online.png, BR5) - packed beside the launcher's page as the pad module is and read from
 // the source tree unpacked, so the launcher can never draw a logo the game does not.
-const LAUNCHER_LOGO = app.isPackaged ? path.join(LAUNCHER_DIR, 'dfo-online.png') : path.join(__dirname, '..', 'src', 'assets', 'branding', 'dfo-online.png');
+const LAUNCHER_LOGO = app.isPackaged ? path.join(LAUNCHER_DIR, 'daggerfall-online.png') : path.join(__dirname, '..', 'src', 'assets', 'branding', 'daggerfall-online.png');
 async function serveLauncherFile(parts) {
   const p = parts.length === 1 && parts[0] === 'menuPad.js'
     ? MENU_PAD
-    : parts.length === 1 && parts[0] === 'dfo-online.png'
+    : parts.length === 1 && parts[0] === 'daggerfall-online.png'
       ? LAUNCHER_LOGO
       : path.normalize(path.join(LAUNCHER_DIR, parts.length ? parts.join('/') : 'index.html'));
   if (p !== MENU_PAD && p !== LAUNCHER_LOGO && !p.startsWith(LAUNCHER_DIR + path.sep)) return new Response('forbidden', { status: 403 });
@@ -913,7 +913,7 @@ app.on('will-quit', () => {
     const os = require('node:os');
     const { spawn } = require('node:child_process');
     const win = plan.kind === 'portable';
-    const script = path.join(os.tmpdir(), `dfo-swap-${process.pid}.${win ? 'cmd' : 'sh'}`);
+    const script = path.join(os.tmpdir(), `daggerfall-online-swap-${process.pid}.${win ? 'cmd' : 'sh'}`);
     fs.writeFileSync(script, swapScript(plan, { pid: process.pid, relaunch: swapRelaunch, args: swapRelaunch ? [PLAY_SWITCH] : [] }), { mode: 0o700 });
     let child;
     if (win) {   // wscript starts cmd in one hidden console (lib/selfSwap.cjs swapStarterVbs)
@@ -970,7 +970,7 @@ async function checkForUpdatesViaUpdater() {
   tellBox({
     type: 'info',
     message: `You're up to date`,
-    detail: `DFO Online v${app.getVersion()} is the latest release.`,
+    detail: `Daggerfall Online v${app.getVersion()} is the latest release.`,
   });
 }
 
@@ -1044,7 +1044,7 @@ async function checkForUpdates() {
     tellBox({
       type: 'info',
       message: `You're up to date`,
-      detail: `DFO Online v${app.getVersion()} is the latest release.`,
+      detail: `Daggerfall Online v${app.getVersion()} is the latest release.`,
     });
     return;
   }
@@ -1226,7 +1226,7 @@ async function checkForUpdatesLoudly() {
   if (g === 'installer') return currentUpdateTransport() === 'updater' ? checkForUpdatesViaUpdater() : checkForUpdates();
   const stays = 'your saves, settings and ARENA2 path all stay where they are.';
   if (g === 'offline') tellBox({ type: 'warning', message: 'Could not check for updates', detail: `GitHub was unreachable. The releases page is ${RELEASES_PAGE}.` });
-  else if (g === 'current') tellBox({ type: 'info', message: `You're up to date`, detail: `DFO Online v${gameVersion()} is the latest release.` });
+  else if (g === 'current') tellBox({ type: 'info', message: `You're up to date`, detail: `Daggerfall Online v${gameVersion()} is the latest release.` });
   else if (gameJob) tellBox({ type: 'info', message: `Version ${gameJob.version} is downloading`, detail: `You have v${gameVersion()}. Only the files that changed come down, and it plays the next time the game starts - ${stays}` });
   else if (updateReady?.game) tellBox({ type: 'info', message: `Version ${updateReady.version} is ready`, detail: `It plays the next time the game starts, or now from File > Restart to Update - ${stays}` });
   else tellBox({ type: 'info', message: `Updated to v${gameVersion()}`, detail: `Only the files that changed came down; Play runs it - ${stays}` });
@@ -1464,7 +1464,7 @@ async function createWindow({ onShown = null } = {}) {
     width: 1280,
     height: 800,
     backgroundColor: '#111111',
-    title: 'DFO Online',
+    title: 'Daggerfall Online',
     show: !onShown,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -1626,7 +1626,7 @@ function openLauncherWindow() {
     fullscreenable: false,
     show: false,
     backgroundColor: '#0a0c11',
-    title: 'DFO Online',
+    title: 'Daggerfall Online',
     webPreferences: {
       preload: path.join(__dirname, 'launcherPreload.cjs'),
       contextIsolation: true,

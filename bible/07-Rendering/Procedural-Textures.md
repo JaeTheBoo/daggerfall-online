@@ -1,6 +1,6 @@
 # Procedural Textures
 
-The procedural textures (`src/world/procTex/`) paint DFO Online's own pictures in code: every picture the forged world
+The procedural textures (`src/world/procTex/`) paint Daggerfall Online's own pictures in code: every picture the forged world
 wears (the Prop Forge, the Building Forge and the Room Kit name it, or a climate or season swaps one of theirs for it),
 1,171 in 194 archives, and the ground's twelve terrain sets. No TEXTURE file, measured table or game file is read to
 paint them. Their palette is the textures' own (`procPalette.js`).

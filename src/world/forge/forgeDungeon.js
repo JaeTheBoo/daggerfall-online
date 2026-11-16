@@ -1,4 +1,4 @@
-// THE FORGE'S DUNGEON: every dungeon is laid in blocks of DFO Online's own (forgeBlock.js) on the squares its source
+// THE FORGE'S DUNGEON: every dungeon is laid in blocks of Daggerfall Online's own (forgeBlock.js) on the squares its source
 // dungeon's interior blocks stood on - but a palace, a made level and the arena's own, whose blocks hold their people.
 // Its border caps go - a Forge block closes its own outer edges - and every two blocks side by side share an edge
 // contract: one or two doorways, each a cell along the edge and a storey both blocks have. Each block is served by name

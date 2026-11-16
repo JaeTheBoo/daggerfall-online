@@ -1,6 +1,6 @@
 # The game's voice
 
-How DFO's own player text is written: tutorials, item cards, skill and specialization texts, profession pages,
+How Daggerfall Online's own player text is written: tutorials, item cards, skill and specialization texts, profession pages,
 refusals and messages on the screen. It should sound like the classic game's quest texts (`vendor/dfu-quests/Quests/`)
 and system messages. Numbers, stat lines and comparisons are left as they are.
 
@@ -29,7 +29,7 @@ translated is never touched. A line whose meaning changes is drafted again with 
 - An effect line states the effect, the amount and how long: "Heals you for {pct}% of the damage dealt."
 - A tutorial page never names the old game or its capital (`src/systems/tutorialCatalogue.js` header). Tutorial
   pages are short and plain, at most three points (Mac).
-- American spelling in DFO's own text: armor, color, honor, harbor, center, gray, specialization, traveled. Quoted
+- American spelling in Daggerfall Online's own text: armor, color, honor, harbor, center, gray, specialization, traveled. Quoted
   classic or Daggerfall Unity text keeps its spelling, and so do code names, save keys and ICU placeholders.
 - Say it once (PLAIN-TEXT, the owner): at most 40 words a string and 25 a sentence, no padding words
   (`tools/plainText.mjs` `PADDING`). Longer help goes on a page or in a fold the player opens.

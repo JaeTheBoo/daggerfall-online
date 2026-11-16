@@ -33,7 +33,7 @@ import { seededFirst } from '../systems/wind/wind.js'; // SD-ONLINE: the port's 
 import { dungeonTier } from '../systems/dungeon/dungeonTier.js'; // AUDIT SD: a Hollow, by the one tier law
 import { curatedLocation, curatedSlot } from './dungeon/curatedSplice.js'; // DELVE II (AUDIT DLV5-6 H1): the curated block, in the location as built
 import { CURATED_RECORDS } from './dungeon/curatedRecords.js';
-import { forgeTakes, forgeLocation } from './forge/forgeDungeon.js'; // THE FORGE: every dungeon in blocks of DFO Online's own
+import { forgeTakes, forgeLocation } from './forge/forgeDungeon.js'; // THE FORGE: every dungeon in blocks of Daggerfall Online's own
 
 /** QuestSmallerDungeonsState (DaggerfallUnityEnums.cs:758-763) -
  *  NotSet, DISABLED, ENABLED, in that order. F-B3 (self-audit 2): the

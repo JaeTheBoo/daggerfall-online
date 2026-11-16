@@ -1,5 +1,5 @@
 // @ts-check
-// THE ROOM KIT: DFO Online's own pieces of the rooms' kit - the floors, walls, ceilings, posts, stairs and room cells a
+// THE ROOM KIT: Daggerfall Online's own pieces of the rooms' kit - the floors, walls, ceilings, posts, stairs and room cells a
 // town's interiors are put together from - standing where each of Daggerfall's stood, under its model id, so a room's
 // block, its doors, its people and its quests read it as they read the classic one. A room's kit is flat faces whose
 // places are the room (kitTable.js, each piece's plan); the faces are laid here, each picture anchored at its own

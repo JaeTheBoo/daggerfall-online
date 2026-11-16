@@ -1,4 +1,4 @@
-// The Room Kit: each piece of the rooms' kit is DFO Online's own model under the classic id, its faces on its plan in
+// The Room Kit: each piece of the rooms' kit is Daggerfall Online's own model under the classic id, its faces on its plan in
 // their pictures, inside its box, faced into its room; a skirting where a wall meets a floor and a cornice where it meets
 // a ceiling; its doors kept and framed. A piece a forge stands is the forge's wherever a host asks for the classic one.
 import { test } from 'node:test';

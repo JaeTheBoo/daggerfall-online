@@ -1,5 +1,5 @@
 // @ts-check
-// THE SYNTH: DFO Online's own sound for every clip Daggerfall's DAGGER.SND held, made in code from a few numbers measured
+// THE SYNTH: Daggerfall Online's own sound for every clip Daggerfall's DAGGER.SND held, made in code from a few numbers measured
 // off each (soundTable.js: its length, and over 32 windows its loudness, noisiness, pitch and brightness) and the role its
 // name in DFU's SoundClips gives it (a footstep, a door, a blow, a spell, water, a creature, a chirp). Each window is a
 // tone at its pitch and a noise of its brightness, mixed by its noisiness and set to its loudness; a role adds its own

@@ -1,6 +1,6 @@
 # Props
 
-The Prop Forge (`src/world/props/propForge.js`) stands DFO Online's own props where Daggerfall's stood: the furniture
+The Prop Forge (`src/world/props/propForge.js`) stands Daggerfall Online's own props where Daggerfall's stood: the furniture
 of rooms and shops, and the yards' graves, signs, fences, ruins, rocks, tents and cave mouths. Each piece keeps its
 classic model id, so a room, a container, a seat, a door and a tooltip read it as they read the classic one. Its shape
 is its family's, made in code from the piece's box, the side it faces, its pictures and its doors. No shape of a

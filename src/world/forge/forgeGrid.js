@@ -1,4 +1,4 @@
-// THE FORGE'S GRID: a block of DFO Online's own, laid on a grid of its own - 16 x 16 cells of 3.2 m (half Daggerfall's
+// THE FORGE'S GRID: a block of Daggerfall Online's own, laid on a grid of its own - 16 x 16 cells of 3.2 m (half Daggerfall's
 // 6.4 m cell) in the same 51.2 m square, in storeys 6.4 m apart going down. Rock is the default; rooms are carved on
 // each storey by a seeded split of the square, joined to each other, to the block's edge openings and to the stairs
 // that join the storeys, by the cheapest way through the rock. The outer ring of cells stays rock but where an edge

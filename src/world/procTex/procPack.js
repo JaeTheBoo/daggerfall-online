@@ -1,5 +1,5 @@
 // @ts-check
-// THE PACK: every picture DFO Online paints for itself - each record of each archive the forged world wears (the
+// THE PACK: every picture Daggerfall Online paints for itself - each record of each archive the forged world wears (the
 // Prop Forge, the Building Forge and the Room Kit name it, or a climate or season swaps one of theirs for it) and the
 // ground's twelve sets - painted by the recipes, never read from the game. `paintPackPicture` paints one; `installPack`
 // puts them all on the texture door, painted when an archive is first asked for (packWorker.js, off the main thread).

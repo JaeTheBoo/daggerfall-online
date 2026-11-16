@@ -2,7 +2,7 @@
 
 ## Technical Design and Development Specification
 
-**Project:** DFO Online
+**Project:** Daggerfall Online
 **Status:** Built in part. Section 0 says what stands, what changed from this design, and what is deferred. The owner decisions are in section 18, each taken as recommended.
 **References read:** DFO `main` at `f5abdeca`; Daggerfall Unity `master` at `3d85a283`; the freeware ARENA2 (`tools/fetch-data.sh`).
 **Label:** DUN2 (the label code, tests and pages use for this work).
@@ -1114,7 +1114,7 @@ Phase 0 makes them `tools/dungeonCensus.mjs`. They run in seconds with `ARENA2_P
 | Automap | `Automap.cs:72-73, 168-173, 1125-1199, 1901-1945, 2557-2564` |
 | Settings | `defaults.ini.txt`; `SettingsManager.cs:567` |
 
-# 17. The Forge: DFO Online's own blocks
+# 17. The Forge: Daggerfall Online's own blocks
 
 The Kit failed because Daggerfall's blocks do not compose below the block. The Forge does not cut them. It builds
 blocks of its own: its own layouts, on its own grid, out of its own geometry, drawn with each dungeon's own textures.
@@ -1133,7 +1133,7 @@ through the same doors: a block family (`registerPortBlockFamily`) for the block
 - **Departs (named):** no geometry, block or model of Daggerfall's stands in a Forge block. Its unit is a 3.2 m cell,
   16 x 16 to a block, half Daggerfall's 6.4 m cell, in storeys of its own height. A Forge dungeon has no border caps:
   a block closes its own outer edges. DFU builds every dungeon from `BLOCKS.BSA` (`RDBLayout.cs`); the Forge is
-  DFO Online's own.
+  Daggerfall Online's own.
 
 ## 17.2 The pipeline
 

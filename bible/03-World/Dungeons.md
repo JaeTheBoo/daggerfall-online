@@ -1,7 +1,7 @@
 # Dungeons
 
 Daggerfall's dungeons keep their layouts: every block stands where Daggerfall lays it. Beside the layout, the dungeon
-engine runs DFO Online's own systems, each a part that makes a dungeon read and play better without moving a block.
+engine runs Daggerfall Online's own systems, each a part that makes a dungeon read and play better without moving a block.
 The design and its decisions are in `DUNGEONS_2.0.md` at the repository's root.
 
 ## The plan and its print
@@ -119,7 +119,7 @@ Offline a death still loads the save.
 
 ## The Forge
 
-The Forge lays a dungeon in blocks of DFO Online's own (`src/world/forge/`): no block, model or geometry of
+The Forge lays a dungeon in blocks of Daggerfall Online's own (`src/world/forge/`): no block, model or geometry of
 Daggerfall's. Each block is a 16 x 16 grid of 3.2 m cells in the same 51.2 m square, in one to three storeys 6.4 m
 apart. Rooms are carved by a seeded split of the square, joined by corridors through the rock and by stairs between
 storeys. Every two blocks side by side share one or two doorways at the same cell and storey; a block closes its own
@@ -183,7 +183,7 @@ DFU is the reference. Each departure is named here and in its law:
 
 - Poison traps poison: DFU's `DaggerfallAction` poison arm is empty.
 - Lights take a hue: DFU's dungeon lights are all white at 0.8 (`RDBLayout.AddLight`).
-- The director's walks, kin and respawn hold, the heart, the landmarks, the dressing and the last fire are DFO Online's
+- The director's walks, kin and respawn hold, the heart, the landmarks, the dressing and the last fire are Daggerfall Online's
   own. DFU's spawn band still sleeps far foes.
 - Every dungeon Daggerfall's blocks laid is laid in the Forge's blocks: DFU lays Daggerfall's (`RDBLayout.cs`).
 

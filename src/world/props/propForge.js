@@ -1,5 +1,5 @@
 // @ts-check
-// THE PROP FORGE: DFO Online's own props, made in code, standing where each of Daggerfall's pieces stood - under its
+// THE PROP FORGE: Daggerfall Online's own props, made in code, standing where each of Daggerfall's pieces stood - under its
 // model id, so a room, a container, a seat, a door and a tooltip read it as they read the classic one - fitted to the
 // box the classic piece filled (propTable.js) and dressed in the pictures it wore. Its shape is its family's, never the
 // classic model's: a family builds from the box, the side it stands against, its pictures and its doors alone.

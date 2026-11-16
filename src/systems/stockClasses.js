@@ -155,7 +155,7 @@ export const STOCK_CLASS_REVISIONS = Object.freeze([
 const ARMOR_MASK = 0x7 << ARMOR_BITS_SHIFT;
 
 /**
- * A stock career as DFO hands it to the player: the CFG's career (ClassFile's, untouched) copied, with the revision's
+ * A stock career as Daggerfall Online hands it to the player: the CFG's career (ClassFile's, untouched) copied, with the revision's
  * skill lists and armour in place of the file's. An index with no revision, or no career, comes back as it went in.
  * @param {number} index  the career index (CLASS00..17.CFG)
  * @param {import('../formats/classFile.js').ClassCareer|null} career

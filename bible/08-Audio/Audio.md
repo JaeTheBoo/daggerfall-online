@@ -1,6 +1,6 @@
 # Audio
 
-Audio is everything the player hears: the sound effects, DFO Online's own, made in code by the Synth (`Synth.md`) in
+Audio is everything the player hears: the sound effects, Daggerfall Online's own, made in code by the Synth (`Synth.md`) in
 DAGGER.SND's clip order; the music from MIDI.BSA played by our own synthesiser; the ambience of towns, dungeons, wind, sea and wild, footsteps, horses, and the volume sliders that
 control them. The data path follows DFU's call sites, clip indices and volumes; the engine that plays them is our own
 WebAudio code.

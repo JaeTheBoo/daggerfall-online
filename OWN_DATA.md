@@ -2,7 +2,7 @@
 
 ## Leaving ARENA2: the plan
 
-**Project:** DFO Online
+**Project:** Daggerfall Online
 **Status:** Phases 1 (the dungeons) and 2 (every static model a town or a room places) stand in the world; phase 4's
 procedural textures paint their pictures and the ground, and phase 5's Synth makes every sound effect. Towns and the map are World 2.0's.
 **Measured on:** the freeware ARENA2 (`tools/fetch-data.sh`), with the game's own readers.
@@ -12,13 +12,13 @@ procedural textures paint their pictures and the ground, and phase 5's Synth mak
 
 # 1. The goal and the rule
 
-The owner: "No need for daggerfall data anymore." DFO Online boots and plays with no ARENA2 folder at all. Each part
+The owner: "No need for daggerfall data anymore." Daggerfall Online boots and plays with no ARENA2 folder at all. Each part
 of the game that reads ARENA2 today is replaced, one part at a time, until `REQUIRED_ARENA2`
 (`src/scenes/dataSource.js`) is empty and the folder picker is gone.
 
 **The rule: a replacement is original, by role, never a copy.** A replacement stands where Daggerfall's piece stood and
 does its job: the same record, the same footprint, the same place in a quest or a layout. Its shape, its picture and
-its sound are DFO Online's own. A 1:1 recreation of a Daggerfall model, texture, sprite, sound or text is that piece
+its sound are Daggerfall Online's own. A 1:1 recreation of a Daggerfall model, texture, sprite, sound or text is that piece
 in another file. The Port Doctrine's non-negotiables keep it out of the repo ("a render of game data is game data"),
 and it would ship Bethesda's art. The chest is the precedent (`bible/03-World/Chests.md`): the owner's own model
 stands where ARCH3D's chest stood, fitted to the box the classic chest filled, and keeps its record.
@@ -82,11 +82,11 @@ census of its part (section 5) is zero.
    47.0% of town placements. The Room Kit (`bible/03-World/Room-Kit.md`) stands the rooms' 751 kit pieces on their
    measured plans: 59.3% of interior placements, all the props and the chest leave. Where any stands, the classic model
    is no longer read, and a host that builds from a classic piece builds from the forge's
-   (`src/world/forgedModels.js`). Every static model a town or a room places is now DFO Online's own; the layouts that
+   (`src/world/forgedModels.js`). Every static model a town or a room places is now Daggerfall Online's own; the layouts that
    place them are phase 3's.
 3. **Towns and rooms.** World 2.0's (`WORLD_2.0.md`): towns, their blocks and their buildings, each building with its
    own interior definition, the legacy blocks' rooms kept working as its section 6.8 asks (their keys, homes, decor and
-   quests). The Room Kit already makes those rooms' pieces DFO Online's own; the Imperial City's fabric interiors
+   quests). The Room Kit already makes those rooms' pieces Daggerfall Online's own; the Imperial City's fabric interiors
    (`src/world/interior/fabricInterior.js`) are the generator a building's own interior can grow from.
 4. **Pictures.** Under way: the procedural textures (`bible/07-Rendering/Procedural-Textures.md`) paint every picture
    the forged world wears, 1,171 in 194 archives, and the ground's twelve sets, from recipes in code; no TEXTURE file and
@@ -96,7 +96,7 @@ census of its part (section 5) is zero.
 5. **Sound and music.** Sound stands: the Synth (`bible/08-Audio/Synth.md`) makes all 458 of DAGGER.SND's clips in
    code from each clip's measure, and the engine reads no sound file. Next: the music, from the owner or a licensed
    set, and a listen to the clips with the owner's word on them.
-6. **The map.** World 2.0's (`WORLD_2.0.md`): the Bay's places, regions, climates and heights as DFO Online's own
+6. **The map.** World 2.0's (`WORLD_2.0.md`): the Bay's places, regions, climates and heights as Daggerfall Online's own
    world data, the way the provinces past the Bay are already made.
 7. **Text.** Our own books, rumours and letters; the rules tables in code; quest prose in the text core. Under way:
    every creature's and class's career is a code table (`bible/04-Characters/Career-Table.md`), and MONSTER.BSA has

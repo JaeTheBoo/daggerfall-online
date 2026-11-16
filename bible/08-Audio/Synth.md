@@ -1,6 +1,6 @@
 # Synth
 
-The Synth (`src/systems/synth/soundSynth.js`) makes DFO Online's own sound for every clip DAGGER.SND held: 458 clips,
+The Synth (`src/systems/synth/soundSynth.js`) makes Daggerfall Online's own sound for every clip DAGGER.SND held: 458 clips,
 made in code from each classic clip's measure. The sound engine reads no sound file.
 
 ## The measure

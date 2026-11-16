@@ -1,4 +1,4 @@
-// The Prop Forge: each piece Daggerfall's rooms and yards stand is DFO Online's own model under the classic id, in the
+// The Prop Forge: each piece Daggerfall's rooms and yards stand is Daggerfall Online's own model under the classic id, in the
 // box the classic filled, on its floor, its faces outward, in the pictures it wore; a seat where the seat law looks for
 // one; a door where the classic had one, its way in clear.
 import { test } from 'node:test';

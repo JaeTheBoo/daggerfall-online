@@ -50,14 +50,14 @@
 // they were built for (`shell`, a digest of the shell's sources at the commit): a release that changes the shell goes
 // out by the installer. And the publish job measures the update a player of the release before takes (`delta`).
 //
-//   node scripts/desktopRelease.mjs alias <dir>           each download copied under its name from before BR5
+//   node scripts/desktopRelease.mjs alias <dir>           each download copied under its older names
 //   node scripts/desktopRelease.mjs check <dir>           exit 1 naming any file missing
 //   node scripts/desktopRelease.mjs notes <tag>           the release body, markdown, to stdout (gh api: GH_TOKEN)
 //   node scripts/desktopRelease.mjs renotes <tag> <body>  a published release's body, its notes read again (REL7)
 //   node scripts/desktopRelease.mjs latest <tag> [<cur>]  "true" when <tag> should be marked latest
 //   node scripts/desktopRelease.mjs shell                 DA13: the shell's id at HEAD, to stdout
-//   node scripts/desktopRelease.mjs seed <dist> <file>    DA13: the bundled copy's index (VERSION, DFO_SHELL)
-//   node scripts/desktopRelease.mjs pack <dist> <dir>     DA13: the game's pack and manifest (VERSION, DFO_UPDATE, DFO_SHELL)
+//   node scripts/desktopRelease.mjs seed <dist> <file>    DA13: the bundled copy's index (VERSION, DAGGERFALL_ONLINE_SHELL)
+//   node scripts/desktopRelease.mjs pack <dist> <dir>     DA13: the game's pack and manifest (VERSION, DAGGERFALL_ONLINE_UPDATE, DAGGERFALL_ONLINE_SHELL)
 //   node scripts/desktopRelease.mjs delta <prev> <next> [<prev-tag>]  DA13: exit 1 on an update that is no longer per file
 //   node scripts/desktopRelease.mjs stage                 the shell's files from the repo's tree, copied inside app/
 //   node scripts/desktopRelease.mjs unstage               and taken out again after a local build
@@ -65,6 +65,7 @@ import {
   closeSync,
   copyFileSync,
   cpSync,
+  linkSync,
   mkdirSync,
   openSync,
   readdirSync,
@@ -89,7 +90,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
  *  `../` fails the build. Each lands where the shell reads it, so the archive's layout is unchanged. */
 export const DESKTOP_STAGED = Object.freeze([
   Object.freeze({ from: 'src/ui/menu/menuPad.js', to: 'app/launcher/menuPad.js' }),
-  Object.freeze({ from: 'src/assets/branding/dfo-online.png', to: 'app/launcher/dfo-online.png' }),
+  Object.freeze({ from: 'src/assets/branding/daggerfall-online.png', to: 'app/launcher/daggerfall-online.png' }),
   Object.freeze({ from: 'dist', to: 'app/dist' }),
 ]);
 
@@ -103,7 +104,7 @@ export function stageShell(root = ROOT) {
 export function unstageShell(root = ROOT) {
   for (const { to } of DESKTOP_STAGED) rmSync(join(root, to), { recursive: true, force: true });
 }
-const { DOWNLOAD_FILES, LEGACY_DOWNLOAD_FILES, RELEASES_URL } = require('../app/lib/downloads.cjs');
+const { DOWNLOAD_FILES, OLD_DOWNLOAD_FILES, RELEASES_URL } = require('../app/lib/downloads.cjs');
 const { parseReleaseTag } = require('../app/lib/updateCheck.cjs');
 const {
   GAME_CHANNEL,
@@ -116,11 +117,12 @@ const {
   deltaOf,
 } = require('../app/lib/gameChannel.cjs');
 
-/** BR5: each download and the name a copy from before the rename asks for
- *  it by (app/lib/downloads.cjs LEGACY_DOWNLOAD_FILES) - [from, to] pairs,
- *  copied in the release's folder before the set is checked. */
+/** Each download and every older name it is still asked for by (app/lib/downloads.cjs OLD_DOWNLOAD_FILES) - [from, to]
+ *  pairs, copied in the release's folder before the set is checked. */
 export const ALIAS_COPIES = Object.freeze(
-  Object.keys(DOWNLOAD_FILES).map((k) => Object.freeze([DOWNLOAD_FILES[k], LEGACY_DOWNLOAD_FILES[k]])),
+  OLD_DOWNLOAD_FILES.flatMap((names) =>
+    Object.keys(DOWNLOAD_FILES).map((k) => Object.freeze([DOWNLOAD_FILES[k], names[k]])),
+  ),
 );
 
 /** Every file a published release must carry: the four downloads, the
@@ -457,10 +459,11 @@ export function gameFilesOf(dir) {
 /** The env a release step hands the game's two writers: its version, update number and shell id, held to their shapes. */
 function releaseEnv({ update = false } = {}) {
   const version = process.env.VERSION ?? '';
-  const shell = process.env.DFO_SHELL ?? '';
+  const shell = process.env.DAGGERFALL_ONLINE_SHELL ?? '';
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(`VERSION must be <major>.<minor>.<patch> (${version})`);
-  if (!/^[0-9a-f]{64}$/.test(shell)) throw new Error('DFO_SHELL must be the shell id (desktopRelease.mjs shell)');
-  const u = process.env.DFO_UPDATE ?? '';
+  if (!/^[0-9a-f]{64}$/.test(shell))
+    throw new Error('DAGGERFALL_ONLINE_SHELL must be the shell id (desktopRelease.mjs shell)');
+  const u = process.env.DAGGERFALL_ONLINE_UPDATE ?? '';
   return { version, shell, update: update && /^\d+\.\d+\.\d+$/.test(u) ? u : null };
 }
 
@@ -572,13 +575,22 @@ function main(argv) {
   }
   if (cmd === 'alias') {
     const have = new Set(readdirSync(a));
-    const absent = ALIAS_COPIES.filter(([from]) => !have.has(from)).map(([from]) => from);
+    const absent = [...new Set(ALIAS_COPIES.filter(([from]) => !have.has(from)).map(([from]) => from))];
     if (absent.length) {
       console.error(`nothing to copy under its old name: ${absent.join(', ')} - nothing is published`);
       return 1;
     }
-    for (const [from, to] of ALIAS_COPIES) copyFileSync(join(a, from), join(a, to));
-    console.log(`${ALIAS_COPIES.length} downloads copied under their names from before BR5`);
+    // A hard link, not a copy: twelve installers' worth of copies ran the publish runner out of disk. The upload reads
+    // the same bytes under each name.
+    for (const [from, to] of ALIAS_COPIES) {
+      rmSync(join(a, to), { force: true });
+      try {
+        linkSync(join(a, from), join(a, to));
+      } catch {
+        copyFileSync(join(a, from), join(a, to));
+      }
+    }
+    console.log(`${ALIAS_COPIES.length} downloads linked under their older names`);
     return 0;
   }
   if (cmd === 'check') {

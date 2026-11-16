@@ -1,5 +1,5 @@
 // @ts-check
-// STAFF-PANEL5-FOLLOW (2026-10-22, design doc "DFO Staff Panel: design", Invisible follow, In game: the staff view, and
+// STAFF-PANEL5-FOLLOW (2026-10-22, design doc "Daggerfall Online Staff Panel: design", Invisible follow, In game: the staff view, and
 // the weak spots "The panel must not lean on game internals that change between builds" and "No camera looks through the
 // player's eyes yet") - THE GAME'S STAFF HOOK. Small, versioned, and the only door the Staff Panel uses into the game.
 //

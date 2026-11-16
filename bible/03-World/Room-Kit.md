@@ -1,6 +1,6 @@
 # Room Kit
 
-The Room Kit (`src/world/kit/roomKit.js`) stands DFO Online's own pieces of the rooms' kit where Daggerfall's stood: the
+The Room Kit (`src/world/kit/roomKit.js`) stands Daggerfall Online's own pieces of the rooms' kit where Daggerfall's stood: the
 floors, walls, ceilings, posts, stairs and room cells a town's interiors are put together from, and the big interior
 pieces (20020 to 20029). Each keeps its classic model id, so a room's block, its doors, its people and its quests read
 it as they read the classic one. It stands 751 pieces: 134,108 interior placements, every one the props and the chest
@@ -29,7 +29,7 @@ piece's own.
 `src/world/forgedModels.js` answers the forge's model for any id the Prop Forge, the Building Forge or the Room Kit
 stands. The data pipeline's classic-model reader (`classicModelOf` in `src/scenes/dataPipeline.js`) asks it first, and
 so does the loading of a custom model's named pieces' pictures. A host that builds from a classic piece (a town's wall
-from its towers and gate, a city wall's corner from the 445, a street's fence and crates) builds from DFO Online's
+from its towers and gate, a city wall's corner from the 445, a street's fence and crates) builds from Daggerfall Online's
 own, and reads no ARCH3D record for it.
 
 ## Code and tests

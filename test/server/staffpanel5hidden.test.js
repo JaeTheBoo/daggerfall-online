@@ -1,4 +1,4 @@
-// STAFF-PANEL5-HIDDEN (2026-10-22; design doc "DFO Staff Panel: design", Invisible follow and Flat
+// STAFF-PANEL5-HIDDEN (2026-10-22; design doc "Daggerfall Online Staff Panel: design", Invisible follow and Flat
 // map's Hide me) - THE ACCOUNT SERVICE'S HALF (server-account/src/staffHidden.js), driven through the real Worker on the
 // node:sqlite database every account pin stands on (test/accountDb.mjs): Hide me and Show myself (off by default since
 // STAFF-HIDE-TOGGLE, migration 0165, the tests at the end; the rest press Hide me first, in stand()); the game's

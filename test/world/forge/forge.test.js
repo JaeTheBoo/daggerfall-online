@@ -1,4 +1,4 @@
-// The Forge: DFO Online's own blocks - the grid's rooms, ways and stairs, every part one walk apart; the mesh's faces
+// The Forge: Daggerfall Online's own blocks - the grid's rooms, ways and stairs, every part one walk apart; the mesh's faces
 // wound as Daggerfall's are, in the swappable archives by role; the block's markers, torches and way out; the dungeon's
 // edge contracts, names and ids, the same on every client.
 import { test } from 'node:test';

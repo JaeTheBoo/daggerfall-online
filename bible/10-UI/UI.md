@@ -2,7 +2,7 @@
 
 The interface section: the HUD, the menus and windows, maps, input, text and the brand. The game has two skins: the
 classic skin reproduces Daggerfall's own windows from the player's ARENA2 art, and Enhanced Plus (the default) is
-DFO's own interface. Everything here lives under `src/ui/`, with the laws it reads in `src/systems/`.
+Daggerfall Online's own interface. Everything here lives under `src/ui/`, with the laws it reads in `src/systems/`.
 
 ## How it works
 
@@ -16,7 +16,7 @@ The pages, by subject:
   - `10-UI/UI-Calm.md` - the front door's Online/Offline doors, character creation, readable defaults, the calm HUD
   - `10-UI/Settings-Screen-Spec.md` - the one Settings screen and its tabs
   - `10-UI/Features-Arc.md` - the Features registry every switchable feature is declared in
-  - `10-UI/Overhauls.md` - the Texture, Sound and UI looks, GrimoireUI and DFO Grimoire
+  - `10-UI/Overhauls.md` - the Texture, Sound and UI looks, GrimoireUI and Daggerfall Online Grimoire
   - `10-UI/Growth.md` - the Growth tab: level-up, specializations, Firmament, captain's stars, paid resets
   - `10-UI/Collections.md` - every title, aura, icon, glyph and gathered thing, and how each is had
   - `10-UI/Menu-Order.md` - pictures before words in the decorator, the shop counter and the stations
@@ -32,7 +32,7 @@ The pages, by subject:
 - **Input and words**
   - `10-UI/Controls.md` - the keybinding standard and the default keys
   - `10-UI/Tutorials.md` - first-use tutorial pages and the Tutorials menu
-  - `10-UI/Voice.md` - how DFO's own text is written
+  - `10-UI/Voice.md` - how Daggerfall Online's own text is written
   - `10-UI/Plain-Words.md` - every system explains itself, plainly
 
 ## Rules

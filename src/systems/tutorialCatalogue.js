@@ -1,10 +1,10 @@
 // @ts-check
-// TUT1 (2026-10-11): THE TUTORIALS' WORDS - every page DFO's tutorial can show, grouped as the menu's Tutorials tab
+// TUT1 (2026-10-11): THE TUTORIALS' WORDS - every page Daggerfall Online's tutorial can show, grouped as the menu's Tutorials tab
 // lists them. The law that reads them is systems/tutorials.js; the box is ui/tutorialPopup.js; the menu's pane is
 // ui/tutorialsPane.js.
 //
 // THE RULES A PAGE KEEPS (test/ui/tut1_tutorials.test.js holds every page to them):
-// - The game is DFO. A page never names the old game it grew from - not the game, not its capital.
+// - The game is Daggerfall Online. A page never names the old game it grew from - not the game, not its capital.
 // - A key is written `{Action}` (an action of systems/inputActions.js) and filled with the key the player has bound
 //   now, never a key's name: a rebound key would make the page lie.
 // - A page is short and plain (TUT1 audit, Mac: "Ensure explanations dont sound AI and arent overloaded"): what the
@@ -59,7 +59,7 @@ const page = (p) => {
 export const TUTORIALS = Object.freeze([
   // ── GETTING STARTED ──────────────────────────────────────────
   page({
-    id: 'welcome', group: 'basics', title: 'Welcome to DFO', trigger: TOUR,
+    id: 'welcome', group: 'basics', title: 'Welcome to Daggerfall Online', trigger: TOUR,
     body: [
       // START1 (bible/06-Systems/Alternate-Starts-Arc.md): the main story waits on the commission (systems/starts/starts.js) -
       // START2: in whichever start the character chose, so the page names none of them. AUDIT STARTS U9: neither "find
@@ -103,7 +103,7 @@ export const TUTORIALS = Object.freeze([
       '{QuickSave} saves your game at once and {QuickLoad} loads that save. Save often.',
     ],
     points: [
-      'Every feature DFO adds can be turned off under Settings > Features.',
+      'Every feature Daggerfall Online adds can be turned off under Settings > Features.',
       'Online, the world goes on while the menu is open.',
     ],
   }),

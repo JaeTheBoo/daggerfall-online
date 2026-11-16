@@ -1,6 +1,6 @@
 # Buildings
 
-The Building Forge (`src/world/buildings/buildingForge.js`) stands DFO Online's own town buildings where Daggerfall's
+The Building Forge (`src/world/buildings/buildingForge.js`) stands Daggerfall Online's own town buildings where Daggerfall's
 stood: houses, shops, guild halls, temples, palaces, castles and the garden walls. Each keeps its classic model id, so
 a block, a door, a sign and a quest read it as they read the classic one. It stands all 387 models under 1000 that a
 town block places: 9,003 placements.
@@ -15,7 +15,7 @@ ridge (highest top) and its rectangles. `test/world/buildings/buildings_arena2.t
 measure.
 
 The plan and the heights are the measure: where a building stands and how high, never a face of it. Everything built
-on the plan is DFO Online's own.
+on the plan is Daggerfall Online's own.
 
 ## How a building is built
 

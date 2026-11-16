@@ -39,7 +39,7 @@ same law a poisoned blade uses (`inflictPoison`).
 ## Daggerfall Unity
 
 DFU's `DaggerfallAction` runs the same effect flags and has no notice, glow or disarm. Its poison arm is empty, so a
-poison trap did nothing. DFO Online gives it its bite: a named departure (SCOPE1), written beside the poison branch in
+poison trap did nothing. Daggerfall Online gives it its bite: a named departure (SCOPE1), written beside the poison branch in
 `src/world/actionSystem.js`.
 
 ## Code and tests
