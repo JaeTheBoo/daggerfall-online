@@ -293,7 +293,6 @@ export function transformDocument(html, { tokens = ENHANCED_TOKENS, fonts = LAND
 /** The bot's panel and the account page: app pages with a script of their own, dressed as every page of the site is -
  *  the tokens, the faces, the pixel five, the night and the stone-and-brass kit. */
 export const PANEL_PATH = '/panel/index.html';
-export const ACCOUNT_PATH = '/account/index.html';
 export function transformPanel(html, { tokens = ENHANCED_TOKENS, fonts = LANDING_FONTS_URL } = {}) {
   return {
     html,
@@ -314,7 +313,7 @@ export function landingHtml() {
       handler(html, ctx) {
         if (ctx.path === GAME_PATH) return { html, tags: [iconTag()].filter(Boolean) }; // the tab's mark, nothing else
         if (DOCUMENT_PATHS.includes(ctx.path)) return transformDocument(html); // TERMS1: the Terms and the Privacy Policy
-        if (ctx.path === PANEL_PATH || ctx.path === ACCOUNT_PATH) return transformPanel(html);
+        if (ctx.path === PANEL_PATH) return transformPanel(html);
         if (ctx.path !== LANDING_PATH) return html;
         // BUILD ONLY for the stamp, as build-tag-meta is: on a dev serve
         // src/buildTag.js holds whatever the last build left behind, and

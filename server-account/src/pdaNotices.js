@@ -181,14 +181,13 @@ export async function sendNotices(ctx, env, fetchFn, max = NOTICES_A_MINUTE) {
   return sent;
 }
 
-/** The hour's sweep: sent notices past their keeping, and link codes past their life. @param {{ db: any, nowS: number }} ctx */
+/** The hour's sweep: sent notices past their keeping. @param {{ db: any, nowS: number }} ctx */
 export async function sweepNotices(ctx) {
   const a = await ctx.db
     .prepare('DELETE FROM discord_notices WHERE sent_at IS NOT NULL AND sent_at < ?1')
     .bind(ctx.nowS - NOTICE_KEEP_S)
     .run();
-  const b = await ctx.db.prepare('DELETE FROM discord_link_codes WHERE expires_at <= ?1').bind(ctx.nowS).run();
-  return Number(a?.meta?.changes ?? 0) + Number(b?.meta?.changes ?? 0);
+  return Number(a?.meta?.changes ?? 0);
 }
 
 /** Rows written in the last seconds may still have a neighbour coming in the same second, so a scan stops short. */

@@ -32,7 +32,7 @@ export function signedOutCard(home = signInHome(), pageOf = accountPageUrl) {
   const create = {
     key: 'register',
     label: t('account.card.act.createAccount', 'Create account'),
-    href: pageOf('#register'),
+    href: pageOf('#create'),
   };
   if (home === 'launcher') {
     return {

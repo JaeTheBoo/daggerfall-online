@@ -13,7 +13,8 @@ import { conductRules } from '../../src/net/safety/conduct.js';
 import { SAFE_LAW_PATH } from '../../src/net/wire.js';
 import { reviewLines, reviewPayload, flagsOf, reviewerPrompt, modAiOn, modAiModeOf, flagActs, VERDICT_SCHEMA, MESSAGES_URL, MOD_AI_MODEL_DEFAULT } from '../../server-account/src/modAi.js';
 import { safetyMinute, safetySweep, FEED_KEEP_S, CASE_OPEN_MAX_S } from '../../server-account/src/safetyClock.js';
-import { caseCard, discordModerators, discordOn, interactionsOn, CARD_ACTS, DISCORD_API } from '../../server-account/src/discord.js';
+import { caseCard, discordOn, interactionsOn, DISCORD_API } from '../../server-account/src/discord.js';
+import { CARD_ACTS, discordModerators } from '../../server-account/src/discordLaw.js';
 import { SPROUT_S } from '../../server-account/src/titles.js';
 
 const subtle = globalThis.crypto.subtle;

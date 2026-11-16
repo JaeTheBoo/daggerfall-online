@@ -34,7 +34,7 @@ async function standLink() {
   };
   /** The game asks for a link, the person signs in with Discord, and the bot shows its confirm page. */
   const toConfirm = async (who) => {
-    const started = await s.call('/v1/discord/link/start', {}, who.secret);
+    const started = await s.call('/v1/discord/link/bot', { password: 'a good long one' }, who.secret);
     assert.equal(started.status, 200, JSON.stringify(started.body));
     const go = await bot(new Request(started.body.url));
     const state = new URL(go.headers.get('location')).searchParams.get('state');
@@ -47,7 +47,7 @@ async function standLink() {
   return { s, discord, env, bot, toConfirm, press, restore: () => (globalThis.fetch = real) };
 }
 
-test('discord link: the game starts it, Discord signs the person in, the page names both accounts, and Link makes it', async () => {
+test('discord link: the launcher starts it with the password, Discord signs the person in, the page names both accounts, and Link makes it', async () => {
   const link = await standLink();
   try {
     const ann = await link.s.registered('Ann');
@@ -70,13 +70,35 @@ test('discord link: the game starts it, Discord signs the person in, the page na
   }
 });
 
+test('discord link: the bot\'s link keeps the website\'s rules - no password opens nothing, and a Discord account another player holds is not taken', async () => {
+  const link = await standLink();
+  try {
+    const ann = await link.s.registered('Ann');
+    assert.equal((await link.s.call('/v1/discord/link/bot', {}, ann.secret)).status, 403, 'no password');
+    assert.equal((await link.s.call('/v1/discord/link/bot', { password: 'not it' }, ann.secret)).status, 403, 'a wrong one');
+    // the same Discord user already holds another account
+    const bo = await link.s.registered('Bors');
+    link.s.env.DB._raw
+      .prepare('INSERT INTO discord_links (discord_id, player_id, discord_name, linked_at) VALUES (?, ?, ?, 1)')
+      .run(DISCORD_USER, bo.id, 'ann_d');
+    const { ticket } = await link.toConfirm(ann);
+    const done = await link.press(ticket);
+    assert.equal(done.status, 400);
+    assert.match(await done.text(), /linked to another DFO account/);
+    const held = link.s.env.DB._raw.prepare('SELECT player_id FROM discord_links WHERE discord_id = ?').all(DISCORD_USER);
+    assert.deepEqual(held.map((r) => r.player_id), [bo.id], 'the link stays where it was');
+  } finally {
+    link.restore();
+  }
+});
+
 test('discord link: a guest cannot start one; a stale or forged state links nothing', async () => {
   const link = await standLink();
   try {
     const guest = await link.s.guest();
-    assert.equal((await link.s.call('/v1/discord/link/start', {}, guest.secret)).status, 403);
+    assert.equal((await link.s.call('/v1/discord/link/bot', { password: 'a good long one' }, guest.secret)).status, 403);
     const ann = await link.s.registered('Ann');
-    const started = await link.s.call('/v1/discord/link/start', {}, ann.secret);
+    const started = await link.s.call('/v1/discord/link/bot', { password: 'a good long one' }, ann.secret);
     assert.ok(started.body.expiresAt - Math.floor(Date.now() / 1000) <= LINK_STATE_TTL_S);
     const forged = await link.s.call('/v1/discord/link/finish', { state: 'x'.repeat(60), accessToken: 'acc-token-0000000000' });
     assert.equal(forged.body.error, 'state');
@@ -92,7 +114,7 @@ test('discord link: a refused sign-in says why on a page, and a link nobody conf
   const link = await standLink();
   try {
     const ann = await link.s.registered('Ann');
-    const started = await link.s.call('/v1/discord/link/start', {}, ann.secret);
+    const started = await link.s.call('/v1/discord/link/bot', { password: 'a good long one' }, ann.secret);
     const go = await link.bot(new Request(started.body.url));
     const state = new URL(go.headers.get('location')).searchParams.get('state');
     const denied = await link.bot(new Request(`https://bot.test/v1/auth/discord/callback?error=access_denied&state=${state}`));
@@ -118,7 +140,7 @@ test('discord link: a state links once, a new start ends the last, and only the 
   const link = await standLink();
   try {
     const ann = await link.s.registered('Ann');
-    const stateOf = async () => new URL((await link.s.call('/v1/discord/link/start', {}, ann.secret)).body.url).searchParams.get('state');
+    const stateOf = async () => new URL((await link.s.call('/v1/discord/link/bot', { password: 'a good long one' }, ann.secret)).body.url).searchParams.get('state');
     const first = await stateOf();
     const second = await stateOf();
     assert.equal((await link.s.call('/v1/discord/link/peek', { state: first })).body.error, 'state', 'a new start ends the last');

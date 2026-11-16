@@ -15,7 +15,7 @@ const DEFAULT_ACCOUNT_SERVICE = 'https://daggerfall-accounts.mackcothran.workers
 /** The website's account page: making an account, a lost password, and the rest the launcher does not draw. */
 const ACCOUNT_PAGE = 'https://daggerfalljs.dev/account/';
 const ACCOUNT_LINKS = Object.freeze({
-  'account-register': `${ACCOUNT_PAGE}#register`,
+  'account-register': `${ACCOUNT_PAGE}#create`,
   'account-recover': `${ACCOUNT_PAGE}#recover`,
   'account-manage': ACCOUNT_PAGE,
 });
@@ -40,7 +40,8 @@ const WORDS = Object.freeze({
   'handle-empty': 'Type your username.',
   'password-empty': 'Type your password.',
   'discord-needs-account': 'Linking Discord needs a username and a password.',
-  'discord-sign-in-off': 'Discord sign-in is not ready yet. Link it from the account card in the game.',
+  'discord-sign-in-off': 'Discord sign-in is not ready yet. Link it on the website.',
+  'link-password': 'Type your password to link Discord.',
   guest: 'Signing in here leaves this PC\'s guest account behind. Press Sign in again to go on.',
 });
 /** Said beside the form while a guest account is on this PC. */
@@ -233,15 +234,21 @@ function createLauncherAccount({ storage, fetchFn, openExternal, onChange = () =
     }
   }
 
-  /** Start Discord's sign-in for this account and open it in the player's browser. */
-  async function linkDiscord() {
+  /** Start Discord's sign-in for this account, once its password is proved, and open it in the player's browser.
+   *  @param {string} password */
+  async function linkDiscord(password = '') {
     const session = storedSession(storage);
     if (state.busy || !session) return;
+    if (!password) {
+      state.error = wordsOf('link-password');
+      changed();
+      return;
+    }
     state.busy = true;
     state.error = '';
     changed();
     try {
-      const answer = await call('/v1/discord/link/start', {}, session.secret);
+      const answer = await call('/v1/discord/link/bot', { password }, session.secret);
       if (!answer.ok) {
         if (answer.error === 'auth') {
           forget();

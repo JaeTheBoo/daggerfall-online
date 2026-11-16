@@ -9,7 +9,7 @@ import { frame, refusalText } from './pdaFrame.js';
 import { displayName, isMuted } from './accounts.js';
 import { CASE_CLAIM_S, modAct, CLICK_RE, modCases } from './safety.js';
 import { findAccount, strikesLook, strikesOf, pushLaw, isBanned, bannedUntil } from './sanctions.js';
-import { CARD_ACTS, minutesWord } from './discord.js';
+import { CARD_ACTS, minutesWord } from './discordLaw.js';
 import { staffDesk } from './staffDesk.js';
 import { auditStatement, staffRole } from './staff.js';
 import { ID_RE } from '../../src/net/identityToken.js';

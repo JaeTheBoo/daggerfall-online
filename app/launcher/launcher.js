@@ -301,7 +301,7 @@
     $('account-note').hidden = !note;
     setText($('account-error'), signedIn ? '' : account.error);
     setText($('account-link-error'), signedIn ? account.error : '');
-    for (const id of ['account-handle', 'account-password', 'account-sign-in', 'account-link', 'account-check', 'account-sign-out']) $(id).disabled = held;
+    for (const id of ['account-handle', 'account-password', 'account-sign-in', 'account-link', 'account-link-password', 'account-check', 'account-sign-out']) $(id).disabled = held;
     setText($('account-sign-in'), account.busy && !signedIn ? 'Signing in...' : 'Sign in');
     if (signedIn && $('account-password').value) $('account-password').value = '';
     setText($('account-who'), signedIn ? `Signed in as ${account.name}.` : '');
@@ -317,6 +317,9 @@
           : 'Link Discord to keep your journal there: letters, guild, market and more.';
     setText($('account-discord'), line);
     $('account-link').hidden = discord.linked || !discord.canLink;
+    // a link is a way in, so the account proves its password to make one; the box is emptied once it is sent
+    $('account-link-password-box').hidden = $('account-link').hidden || account.linkOpened;
+    if (discord.linked || account.linkOpened) $('account-link-password').value = '';
     setText($('account-link'), account.linkOpened ? 'Open it again' : 'Link Discord');
     $('account-check').hidden = discord.linked || !account.linkOpened;
   }
@@ -386,7 +389,7 @@
     e.preventDefault();
     bridge.act('account-sign-in', { handle: $('account-handle').value, password: $('account-password').value });
   });
-  $('account-link').addEventListener('click', () => bridge.act('account-link-discord'));
+  $('account-link').addEventListener('click', () => bridge.act('account-link-discord', $('account-link-password').value));
   $('account-check').addEventListener('click', () => bridge.act('account-check'));
   $('account-sign-out').addEventListener('click', () => bridge.act('account-sign-out'));
   $('private-chip').addEventListener('click', () => show('private'));

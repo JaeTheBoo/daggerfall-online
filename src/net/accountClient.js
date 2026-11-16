@@ -309,11 +309,10 @@ const REFUSAL_WORDS = {
   // MAIL1, letters. The words are the service's (server-account/src/letters.js) and the letter's law's
   // (net/letterLaw.js, which the service returns verbatim); every one says what to do next.
   'mail-needs-account': () => t('account.refusal.mailNeedsAccount', 'Letters need a username and a password. Give this account one and you can send and receive them.'),
-  // the Discord PDA's link (server-account/src/pdaLink.js)
+  // the Discord PDA's link (server-account/src/pdaLink.js); the account page links it
   'discord-needs-account': () => t('account.refusal.discordNeedsAccount', 'Linking Discord needs a username and a password. Give this account one first.'),
-  'discord-rate': () => t('account.refusal.discordRate', 'You asked for many codes. Wait a while, then try again.'),
   'not-linked': () => t('account.refusal.notLinked', 'This account is not linked to Discord.'),
-  'discord-sign-in-off': () => t('account.refusal.discordSignInOff', 'Discord sign-in is not ready yet. Use a code instead.'),
+  'discord-sign-in-off': () => t('account.refusal.discordSignInOff', 'Discord sign-in is not ready yet. Try again later.'),
   // SERVER-POST, the server's post (server-account/src/post.js): the developers' messages, and the items in them
   'post-needs-account': () => t('account.refusal.postNeedsAccount', 'The mailbox needs a username and a password. Give this account one and the developers can send you post.'),
   'no-post': () => t('account.refusal.noPost', 'That message is not in your mailbox any more.'),
@@ -1425,8 +1424,6 @@ export const settleBrokerSale = (io, body) => (io ? call(io, '/v1/broker/settle'
 export const unlinkPatreon = (io) => call(io, '/v1/patreon/unlink', {});
 /** The Discord PDA's link: a one-time code to type in Discord (`{ ok, code, expiresAt }`), an address for Discord's
  *  own sign-in (`{ ok, url, expiresAt }`), and the link taken off. The account read carries the link's state. */
-export const discordCode = (io) => call(io, '/v1/discord/code', {});
-export const discordSignIn = (link) => call(link, '/v1/discord/link/start', {});
 export const unlinkDiscord = (io) => call(io, '/v1/discord/unlink', {});
 
 /** ACC4: ONE BEAT OF TIME PLAYED. It carries no number - the service

@@ -20,6 +20,7 @@ import {
   picture,
 } from './pdaUi.js';
 import { artUrl } from './journalArt.js';
+import { siteUrl } from './siteSwitches.js';
 
 /**
  * Every screen, in the menu's order. `staff` screens show to staff alone; `open` screens need no link.
@@ -49,8 +50,6 @@ export const screenOf = (/** @type {string} */ key) => SCREENS.find((s) => s.key
 export const REFUSALS = Object.freeze({
   'not-linked': 'Link your DFO account to open your journal.',
   'discord-needs-account': 'Register your account in the game first. A guest account cannot be linked.',
-  'discord-rate': 'Too many tries. Wait a few minutes, then try again.',
-  'bad-code': 'That code is wrong or has expired. Ask the game for a new one.',
   banned: 'Your account is banned.',
   frozen: 'Your account is on hold. Contact the staff.',
   muted: 'You are muted and cannot send that now.',
@@ -130,6 +129,7 @@ export function frame(who, key, bodyParts, { actions = [], title, accent, nav = 
 /** The page an unlinked user meets: what linking is, and the button that takes the code. @param {string} [why] @param {any} [who] */
 export function linkScreen(why = '', who = null) {
   const heading = headingPicture(who?.env, who?.origin, 'Your Journal', 'Link your DFO Online account');
+  const site = siteUrl(who?.env);
   return [
     container(
       [
@@ -138,13 +138,16 @@ export function linkScreen(why = '', who = null) {
         text(
           [
             'Link your DFO Online account to open your journal.',
-            '1. In the game, open **Account** and press **Link Discord**.',
-            '2. Press **Enter code** below and type the code the game shows.',
-            '-# The code works once and lasts ten minutes. You can unlink at any time.',
+            '1. Open your **Account** page, from the game or the website, and sign in.',
+            '2. Press **Link Discord** and sign in to Discord there.',
+            '-# Only Discord\'s own sign-in links an account. You can unlink at any time.',
           ].join('\n'),
         ),
         divider(),
-        ...rows([button('Enter code', 'pda:link:code', { style: STYLE.PRIMARY }), button('World events', 'pda:events')]),
+        ...rows([
+          ...(site ? [button('Open your Account page', `${site}/account/`, { style: STYLE.LINK })] : []),
+          button('World events', 'pda:events'),
+        ]),
       ],
       ACCENT.JOURNAL,
     ),

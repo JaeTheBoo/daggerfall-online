@@ -4,7 +4,7 @@
 // shown who sends it by a signed token (RFC 8292, VAPID). The service keeps a browser's subscription, and only
 // sends to the push services browsers use.
 import { toBase64Url, fromBase64Url } from './siteKeys.js';
-import { siteUrl } from './discordSite.js';
+import { siteUrl } from './siteSwitches.js';
 import { switchOn, switchWarning } from './siteSwitches.js';
 
 /** The push services a subscription may name. A subscription is a web address a browser hands over; the service posts to no other. */

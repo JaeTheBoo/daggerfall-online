@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { standService } from './accountDb.mjs';
 import { discordInteraction } from '../server-account/src/discord.js';
 import { countComponents, textLength, LIMITS, C } from '../server-account/src/pdaUi.js';
-import { redeemLinkCode, mintLinkCode } from '../server-account/src/pdaLink.js';
+import { writeLink } from '../server-account/src/pdaLink.js';
 
 const { subtle } = globalThis.crypto;
 let snow = 100_000_000_000_000_000n;
@@ -42,14 +42,12 @@ export async function pdaRig(extra = {}) {
   const ctx = () => ({ db: s.env.DB, primary: s.env.DB, subtle, rand: (b) => crypto.getRandomValues(b), nowS: nowS(), bucket: s.env.SAVES, self: 'https://accounts.invalid' });
   const later = [];
 
-  /** A registered player linked to a fresh Discord user. */
+  /** A registered player linked to a fresh Discord user, as Discord's own sign-in links one (pdaLink.js writeLink). */
   const linked = async (handle, opts = {}) => {
     const who = await (opts.seated ? s.seated(handle, opts) : s.registered(handle, opts));
     const player = s.env.DB._raw.prepare('SELECT * FROM players WHERE id = ?').get(who.id);
-    const minted = await mintLinkCode(ctx(), player);
-    assert.ok(minted.ok, `${handle} mints a code`);
     const user = { id: snowflake(), username: handle.toLowerCase() };
-    const r = await redeemLinkCode(ctx(), user, minted.code);
+    const r = await writeLink(ctx(), player, user);
     assert.ok(r.ok, `${handle} links`);
     return { ...who, user, discordId: user.id };
   };

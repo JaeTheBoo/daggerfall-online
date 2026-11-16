@@ -15,8 +15,10 @@ only where the ticket is shown with what the browser that began it alone holds.
 
 **The link** (`discordLinkStart`, `discordLinkFinish`). A signed-in account begins it and proves its password
 first. A guest has no password and links nothing. It ends when the same account's session shows the ticket. The
-service keeps the Discord account's id and name and nothing else. A Discord account another player holds is not
-taken, and the asker keeps its own link. The only links kept are the ones this sign-in made.
+bot's door (`Discord-PDA.md`, from the launcher) is held to the same: the password first, Discord's own sign-in after.
+Both end in one writer (`pdaLink.js` `writeLink`, with the role by `keepLink`). The service keeps the Discord
+account's id and name, and what the journal's notices need. A Discord account another player holds is not taken,
+and the asker keeps its own link. The only links kept are the ones Discord's own sign-in made.
 
 **Signing in with Discord** (`discordLoginStart`, `discordLoginFinish`). The page asks for a device code first and
 keeps the code's secret in its tab. It ends when the page shows the ticket and that secret together: the code is

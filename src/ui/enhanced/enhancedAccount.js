@@ -32,7 +32,7 @@ import { websiteSignInBox } from './websiteSignInBox.js';
 import { profileIconNode, ICON_TEXT } from '../profileIcons.js';   // WITCH1: the profile icons, worn in the portrait well
 import { TITLE_TEXT, glyphBadges, glyphArtNode, badgeClass } from '../playerBadge.js';
 import { characterSlots } from '../characterSlots.js';   // PROFILE-SLOTS: the character on its stage between its slots - the wardrobe's picker now
-import { discordRow, DISCORD_WATCH_MS } from './discordRow.js';   // the Discord PDA's link row
+import { discordRow } from './discordRow.js';   // the Discord PDA's link row
 import { openAccountPage, signedOutCard } from './signInElsewhere.js';   // signed out: the launcher or the website signs in
 import { accountTag, STAGE_ACTS, STAGE_COPY } from '../accountStages.js';   // each stage's words, shared with the website's account page
 import { setTitleFlame } from '../titleFlame.js';   // SHOP: a flame title's plate - a class, as every colour here is   // ACC3c: the SAME table the name over a head reads, so the picker shows what a player will actually wear - the COLOUR is the skin's (this card may not style itself, and a pin holds that)
@@ -425,7 +425,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
   if (win && typeof win.addEventListener === 'function') {
     const onFocus = () => {
       if (!root.isConnected) { win.removeEventListener('focus', onFocus); return; }
-      if (flow.stage === 'in' && (flow.patreon?.on || flow.discordCode || flow.discordSignIn) && typeof flow.refresh === 'function') Promise.resolve(flow.refresh()).catch(() => {});
+      if (flow.stage === 'in' && (flow.patreon?.on || flow.discordAway) && typeof flow.refresh === 'function') Promise.resolve(flow.refresh()).catch(() => {});
       if (flow.stage === 'out' && typeof flow.pickUp === 'function') Promise.resolve(flow.pickUp()).catch(() => {});   // signed in on the account page
     };
     win.addEventListener('focus', onFocus);
@@ -438,11 +438,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       else onFocus();
     };
     win.addEventListener('storage', onStorage);
-    // A Discord code is typed on another screen, often another device: while one lives, the card asks now and then.
-    const watch = typeof win.setInterval === 'function'
-      ? win.setInterval(() => { if (root.isConnected && flow.stage === 'in' && flow.discordCode?.expiresAt * 1000 > Date.now() && !flow.busy) Promise.resolve(flow.refresh()).catch(() => {}); }, DISCORD_WATCH_MS)
-      : null;
-    off = () => { win.removeEventListener('focus', onFocus); win.removeEventListener('storage', onStorage); if (watch != null) win.clearInterval(watch); charSlots.dispose(); };
+    off = () => { win.removeEventListener('focus', onFocus); win.removeEventListener('storage', onStorage); charSlots.dispose(); };
   }
 
   function build(stage) {
@@ -607,7 +603,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       host = account;
       nameAsRow();   // NAME-AS: the name the room reads - the account's own section, beside the name it goes by
       patreonRow();   // PATREON-LINK
-      { const d = discordRow({ flow, el, act, keyedAs }); if (d) host.append(d); }   // the Discord PDA's link
+      { const d = discordRow({ flow, el, act }); if (d) host.append(d); }   // the Discord PDA's link, made on the account page
       recoveryRow();   // RECOVERY-SET
       if (!flow.account.handle) {
         account.append(el('p', 'meta', t('account.card.guestNote', 'Adding a username keeps everything this account already has.')));
@@ -656,6 +652,10 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     if (elsewhere) {
       // L10N4: the key is the act's name, not its word - the focus's memory holds in every language
       for (const a of elsewhere.acts) acts.append(act(a.label, () => openAccountPage(a.href), { primary: a.primary, disabled: busy, key: a.key }));
+      // or a code the website approves, from any device: offered only where the service has it on (net/websiteSignIn.js),
+      // asked once, here, where the answer adds a button
+      if (!websiteSignInAsked() && flow.io) learnWebsiteSignIn(flow.io).then((on) => { if (on && flow.stage === 'out') flow.redraw(); }).catch(() => {});
+      if (websiteSignInOffered() && !flow.websiteBox) acts.append(act(t('account.card.act.website', 'Sign in with the website'), () => openWebsite(), { disabled: busy, key: 'website' }));
     } else if (stage === 'in') {
       if (flow.account?.handle) {
         acts.append(act(t('account.card.act.changePassword', 'Change password'), () => flow.go('password'), { disabled: busy, key: 'password' }));
@@ -682,9 +682,6 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       acts.append(act(t('account.card.act.back', 'Back'), () => flow.go(spec.back), { disabled: busy, key: 'back' }));
       if (stage === 'login') {
         acts.append(act(t('account.card.act.lostPassword', 'Lost your password?'), () => flow.go('recover'), { disabled: busy, key: 'recover' }));
-        // offered only where the service has it on (net/websiteSignIn.js); asked once, here, where the answer adds a button
-        if (!websiteSignInAsked() && flow.io) learnWebsiteSignIn(flow.io).then((on) => { if (on && flow.stage === 'login') flow.redraw(); }).catch(() => {});
-        if (websiteSignInOffered() && !flow.websiteBox) acts.append(act(t('account.card.act.website', 'Sign in with the website'), () => openWebsite(), { disabled: busy, key: 'website' }));
       }
     }
     // ACC1f: CLOSE IS AN ACT, NOT A THIRD ROW. The window used to own
@@ -697,8 +694,8 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     // press is out: its answer may be codes.
     if (onClose && stage !== 'code') acts.append(act(t('account.card.act.close', 'Close'), onClose, { key: 'close', disabled: busy }));
     if (acts.children.length) root.append(acts);
-    // the box belongs to the sign-in stage: off it, the box is cancelled, so no code goes on being asked after
-    if (flow.websiteBox && stage !== 'login') {
+    // the box belongs to the signed-out card: off it, the box is cancelled, so no code goes on being asked after
+    if (flow.websiteBox && stage !== 'out') {
       const left = flow.websiteBox;
       flow.websiteBox = null;
       left.cancel();

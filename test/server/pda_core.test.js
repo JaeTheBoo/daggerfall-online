@@ -4,16 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pdaRig, fakeDiscord, snowflake, screenText, customIds, assertScreenOk } from '../pdaRig.mjs';
 import { button, modal, formValues, countComponents, select, LIMITS, customId } from '../../server-account/src/pdaUi.js';
-import {
-  mintLinkCode,
-  redeemLinkCode,
-  linkDeclared,
-  normalCode,
-  LINK_TRY_MAX,
-  LINK_CODE_TTL_S,
-  LINK_DM_DEFAULT,
-  NOTICE_KINDS,
-} from '../../server-account/src/pdaLink.js';
+import { writeLink, LINK_DM_DEFAULT, NOTICE_KINDS } from '../../server-account/src/pdaLink.js';
 import { SCREENS, terminalCard, TERMINAL_VERSION } from '../../server-account/src/pdaFrame.js';
 import { pdaModules, pdaHeads } from '../../server-account/src/pdaRouter.js';
 import { mailNotices } from '../../server-account/src/pdaMail.js';
@@ -41,60 +32,47 @@ test('PDA UI: a custom id past 100 characters is refused, never cut; a modal hol
   assert.equal(countComponents([select('s', [{ label: 'a', value: 'a' }])]), 2, 'a row and its menu');
 });
 
-test('PDA link: a code is minted for a registered account alone, typed in Discord within its life, works once, and moves a link that stood before', async () => {
+test('PDA link: a link keeps its rules by either door - a Discord user another account holds is refused, an account\'s own old link gives way, and the account is told', async () => {
   const r = await pdaRig();
-  const g = await r.guest();
-  const guest = r.raw.prepare('SELECT * FROM players WHERE id = ?').get(g.id);
-  assert.deepEqual(await mintLinkCode(r.ctx(), guest), { error: 'discord-needs-account' });
+  const row = (id) => r.raw.prepare('SELECT * FROM players WHERE id = ?').get(id);
+  const letters = (id) => r.raw.prepare("SELECT COUNT(*) AS n FROM server_post WHERE to_id = ? AND subject = 'Linked to Discord'").get(id).n;
   const a = await r.registered('Avel');
-  const row = r.raw.prepare('SELECT * FROM players WHERE id = ?').get(a.id);
-  const m = await mintLinkCode(r.ctx(), row);
-  assert.match(m.code, /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
-  assert.equal(normalCode(m.code.toLowerCase().replace('-', ' ')), m.code.replace('-', ''));
   const user = { id: snowflake(), username: 'avel' };
-  assert.deepEqual(await redeemLinkCode(r.ctx(), user, 'ZZZZ-ZZZZ'), { error: 'bad-code' });
-  const ok = await redeemLinkCode(r.ctx(), user, m.code);
-  assert.equal(ok.ok, true);
-  assert.deepEqual(await redeemLinkCode(r.ctx(), { id: snowflake(), username: 'x' }, m.code), { error: 'bad-code' }, 'a code works once');
+  assert.deepEqual(await writeLink(r.ctx(), row(a.id), { id: 'nobody', username: 'x' }), { error: 'discord' });
+  const ok = await writeLink(r.ctx(), row(a.id), user);
+  assert.deepEqual([ok.ok, ok.was], [true, null]);
   const link = r.raw.prepare('SELECT * FROM discord_links WHERE player_id = ?').get(a.id);
-  assert.equal(link.discord_id, user.id);
-  assert.equal(link.dm, LINK_DM_DEFAULT);
-  assert.equal(r.raw.prepare("SELECT COUNT(*) AS n FROM server_post WHERE to_id = ? AND subject = 'Linked to Discord'").get(a.id).n, 1, 'the account is told');
-  // The same Discord user links another account: the first is unlinked, and told.
+  assert.deepEqual([link.discord_id, link.dm, link.discord_name], [user.id, LINK_DM_DEFAULT, 'avel']);
+  assert.equal(letters(a.id), 1, 'the account is told');
+  // the same pairing again: the name is kept fresh, and nobody is told twice
+  assert.equal((await writeLink(r.ctx(), row(a.id), { ...user, username: 'avel2' })).ok, true);
+  assert.equal(r.raw.prepare('SELECT discord_name FROM discord_links WHERE player_id = ?').get(a.id).discord_name, 'avel2');
+  assert.equal(letters(a.id), 1);
+  // a Discord user another account holds is not taken: a link opens its account
   const b = await r.registered('Brisa');
-  const mb = await mintLinkCode(r.ctx(), r.raw.prepare('SELECT * FROM players WHERE id = ?').get(b.id));
-  assert.equal((await redeemLinkCode(r.ctx(), user, mb.code)).ok, true);
-  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM discord_links WHERE player_id = ?').get(a.id).n, 0);
-  assert.equal(r.raw.prepare("SELECT COUNT(*) AS n FROM server_post WHERE to_id = ? AND subject = 'Unlinked from Discord'").get(a.id).n, 1);
-  // An expired code is refused.
-  const mc = await mintLinkCode(r.ctx(), r.raw.prepare('SELECT * FROM players WHERE id = ?').get(a.id));
-  r.raw.prepare('UPDATE discord_link_codes SET expires_at = ?').run(r.nowS() - 1);
-  assert.deepEqual(await redeemLinkCode(r.ctx(), { id: snowflake(), username: 'late' }, mc.code), { error: 'bad-code' });
-  assert.ok(LINK_CODE_TTL_S <= 600);
+  assert.deepEqual(await writeLink(r.ctx(), row(b.id), user), { error: 'discord-taken' });
+  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM discord_links WHERE player_id = ?').get(b.id).n, 0);
+  assert.equal(r.raw.prepare('SELECT player_id FROM discord_links WHERE discord_id = ?').get(user.id).player_id, a.id);
+  // the account's own new Discord user: the old link gives way
+  const other = { id: snowflake(), username: 'avel-new' };
+  const moved = await writeLink(r.ctx(), row(a.id), other);
+  assert.deepEqual([moved.ok, moved.was], [true, user.id]);
+  assert.deepEqual(r.raw.prepare('SELECT discord_id FROM discord_links WHERE player_id = ?').all(a.id).map((l) => l.discord_id), [other.id]);
+  assert.equal(letters(a.id), 2);
 });
 
-test('PDA link: a Discord user has LINK_TRY_MAX tries in ten minutes, so a code cannot be guessed', async () => {
-  const r = await pdaRig();
-  const user = { id: snowflake(), username: 'guesser' };
-  for (let i = 0; i < LINK_TRY_MAX; i++) assert.deepEqual(await redeemLinkCode(r.ctx(), user, 'AAAA-AAAA'), { error: 'bad-code' });
-  assert.deepEqual(await redeemLinkCode(r.ctx(), user, 'AAAA-AAAA'), { error: 'discord-rate' });
-});
-
-test('PDA router: an unlinked user meets the link screen; the code form links them from Discord; a press that is not the PDA\'s stays the moderators\' queue', async () => {
-  const r = await pdaRig();
+test('PDA router: an unlinked user meets the link screen, which sends them to the account page; a press that is not the PDA\'s stays the moderators\' queue', async () => {
+  const r = await pdaRig({ SITE_URL: 'https://site.example' });
   const stranger = { id: snowflake(), username: 'stranger' };
   const home = assertScreenOk(await r.press(stranger, 'open:home', { message: { flags: 1 << 15 } }), 'link screen');
   assert.equal(home.type, 4, 'a public card opens a new private screen');
   assert.ok(home.data.flags & 64, 'seen by the presser alone');
   assert.match(screenText(home), /Link your DFO Online account/);
-  const form = assertScreenOk(await r.press(stranger, 'pda:link:code'), 'code form');
-  assert.equal(form.type, 9);
-  const a = await r.registered('Corvin');
-  const m = await mintLinkCode(r.ctx(), r.raw.prepare('SELECT * FROM players WHERE id = ?').get(a.id));
-  const linked = assertScreenOk(await r.submit(stranger, 'pdam:link:code', { code: m.code }), 'linked home');
-  assert.equal(linked.type, 7, 'drawn in place of the private screen');
-  assert.match(screenText(linked), /Corvin/);
-  assert.match(screenText(linked), /no online character yet/);
+  assert.match(screenText(home), /Discord's own sign-in/);
+  assert.ok(JSON.stringify(home).includes('"url":"https://site.example/account/"'), 'a link to the account page');
+  assert.ok(!customIds(home).includes('pda:link:code'), 'no code is asked for');
+  // an old card's code press finds only the link screen
+  assert.match(screenText(await r.press(stranger, 'pda:link:code')), /Link your DFO Online account/);
   // a moderators' card press from a stranger is still the queue's refusal
   const mod = await r.press(stranger, 'safe:m30:0123456789abcdef');
   assert.match(mod.data.content, /Only the game's moderators/);
@@ -291,25 +269,22 @@ test('PDA clock: the minute job is the service\'s, after the others; the hour\'s
   assert.equal(await pdaMinute({ ...r.ctx(), fetchFn: fakeDiscord().fetchFn }, r.env), 0, 'no token, nothing sent');
 });
 
-test('PDA routes: the game mints a code behind a session, reads the link, and unlinks; a guest is told to register; every route is in the one table', async () => {
-  const r = await pdaRig();
+test('PDA routes: the bot\'s link asks the account\'s password; the link\'s state and unlinking are the website\'s; every route is in the one table', async () => {
+  const r = await pdaRig({ BOT_URL: 'https://bot.test' });
   const g = await r.guest();
-  assert.equal((await r.call('/v1/discord/code', {}, g.secret)).status, 403);
+  assert.equal((await r.call('/v1/discord/link/bot', { password: 'a good long one' }, g.secret)).status, 403, 'a guest has no password');
   const a = await r.registered('Mira');
-  const code = await r.call('/v1/discord/code', {}, a.secret);
-  assert.equal(code.status, 200);
-  assert.match(code.body.code, /^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
-  const get = await r.fetch('https://accounts.invalid/v1/discord/link', { headers: { authorization: `Bearer ${a.secret}` } });
-  assert.deepEqual(await get.json(), { linked: false, name: null, linkedAt: null, canLink: true, signIn: false });
-  const user = { id: snowflake(), username: 'mira' };
-  await r.submit(user, 'pdam:link:code', { code: code.body.code });
-  const after = await (await r.fetch('https://accounts.invalid/v1/discord/link', { headers: { authorization: `Bearer ${a.secret}` } })).json();
-  assert.equal(after.linked, true);
-  assert.equal(after.name, 'mira');
-  assert.equal((await r.call('/v1/discord/unlink', {}, a.secret)).status, 200);
-  assert.equal((await r.call('/v1/discord/unlink', {}, a.secret)).status, 404);
-  assert.equal((await r.call('/v1/discord/code', {})).status, 401, 'no session, no code');
-  assert.ok(pdaRoutes().has('/v1/discord/code'));
+  assert.equal((await r.call('/v1/discord/link/bot', {}, a.secret)).status, 403, 'no password, no link');
+  assert.equal((await r.call('/v1/discord/link/bot', { password: 'not it' }, a.secret)).status, 403);
+  const go = await r.call('/v1/discord/link/bot', { password: 'a good long one' }, a.secret);
+  assert.equal(go.status, 200);
+  assert.match(go.body.url, /^https:\/\/bot\.test\/v1\/link\/discord\?state=[\w-]+$/);
+  assert.equal((await r.call('/v1/discord/link/bot', { password: 'a good long one' })).status, 401, 'no session, no link');
+  await writeLink(r.ctx(), r.raw.prepare('SELECT * FROM players WHERE id = ?').get(a.id), { id: snowflake(), username: 'mira' });
+  assert.deepEqual((await r.call('/v1/discord/unlink', {}, a.secret)).body, { unlinked: 1, name: 'Mira' });
+  assert.deepEqual((await r.call('/v1/discord/unlink', {}, a.secret)).body, { unlinked: 0 });
+  assert.ok(pdaRoutes().has('/v1/discord/link/bot'));
+  for (const gone of ['/v1/discord/code', '/v1/discord/link/start', '/v1/discord/link', '/v1/discord/unlink']) assert.ok(!pdaRoutes().has(gone), gone);
 });
 
 test('PDA router: an answer past Discord\'s three seconds is deferred - the pressed screen kept, or a private one promised - and drawn after through the interaction\'s own token', async () => {
@@ -371,47 +346,12 @@ test('PDA link: a linked moderator acts on the case cards and /mod without a DIS
   assert.match((await look()).data.content, /Only the game's moderators/);
 });
 
-test('PDA link: a moderator DISCORD_MODERATORS pairs with an account is linked on the first press, with no code - never a player, a barred account or one already linked', async () => {
-  const [quill, rook, sedge, tarn] = ['quill', 'rook', 'sedge', 'tarn'].map((username) => ({ id: snowflake(), username }));
-  const pairs = `${quill.id}:Quill,${rook.id}:Rook,${sedge.id}:Sedge,${tarn.id}:Tarn`;
-  const r = await pdaRig({ MODERATOR_HANDLES: 'Quill,Sedge,Tarn', DISCORD_MODERATORS: pairs });
+test('PDA link: a moderator DISCORD_MODERATORS pairs with an account is not linked by the pairing - only Discord\'s own sign-in links', async () => {
+  const quill = { id: snowflake(), username: 'quill' };
+  const r = await pdaRig({ MODERATOR_HANDLES: 'Quill', DISCORD_MODERATORS: `${quill.id}:Quill` });
   const q = await r.registered('Quill');
-  const letters = (id) => r.raw.prepare("SELECT COUNT(*) AS n FROM server_post WHERE to_id = ? AND subject = 'Linked to Discord'").get(id).n;
-  const home = assertScreenOk(await r.press(quill, 'open:home', { message: { flags: 1 << 15 } }), 'linked home');
-  assert.match(screenText(home), /Quill/);
-  assert.doesNotMatch(screenText(home), /Link your DFO Online account/);
-  assert.equal(r.raw.prepare('SELECT discord_id FROM discord_links WHERE player_id = ?').get(q.id).discord_id, quill.id);
-  assert.equal(r.raw.prepare('SELECT dm FROM discord_links WHERE player_id = ?').get(q.id).dm, LINK_DM_DEFAULT);
-  assert.equal(letters(q.id), 1, 'the account is told');
-  await r.press(quill, 'pda:home');
-  assert.equal(letters(q.id), 1, 'told once');
-  // the pairing stands, so an unlink is made again on the next press: taking the pair out of the list is what ends it
-  await r.press(quill, 'pda:settings:unlinkyes');
-  assert.doesNotMatch(screenText(await r.press(quill, 'pda:home')), /Link your DFO Online account/);
-  // a paired account that is no moderator's, or is banned, or frozen, is not linked
-  await r.registered('Rook');
-  assert.match(screenText(await r.press(rook, 'pda:home')), /Link your DFO Online account/, 'not a moderator');
-  const s = await r.registered('Sedge');
-  r.raw.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(r.nowS() + 3600, s.id);
-  assert.match(screenText(await r.press(sedge, 'pda:home')), /Link your DFO Online account/, 'banned');
-  r.raw.prepare('UPDATE players SET banned_until = NULL, frozen_until = ? WHERE id = ?').run(r.nowS() + 3600, s.id);
-  assert.match(screenText(await r.press(sedge, 'pda:home')), /Link your DFO Online account/, 'frozen');
-  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM discord_links WHERE player_id = ?').get(s.id).n, 0);
-  // an account a code linked to another Discord user keeps that link
-  const t = await r.linked('Tarn');
-  assert.match(screenText(await r.press(tarn, 'pda:home')), /Link your DFO Online account/, 'a code-made link is never moved');
-  assert.equal(r.raw.prepare('SELECT discord_id FROM discord_links WHERE player_id = ?').get(t.id).discord_id, t.discordId);
-});
-
-test('PDA link: two first presses at once from a paired moderator make one link and one letter', async () => {
-  const user = { id: snowflake(), username: 'umber' };
-  const r = await pdaRig({ MODERATOR_HANDLES: 'Umber', DISCORD_MODERATORS: `${user.id}:Umber` });
-  const u = await r.registered('Umber');
-  const t = r.nowS();
-  const both = await Promise.all([linkDeclared({ ...r.ctx(), nowS: t }, r.env, user), linkDeclared({ ...r.ctx(), nowS: t + 1 }, r.env, user)]);
-  assert.ok(both.every((f) => f?.player?.id === u.id), 'each press finds the account');
-  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM discord_links WHERE player_id = ?').get(u.id).n, 1);
-  assert.equal(r.raw.prepare("SELECT COUNT(*) AS n FROM server_post WHERE to_id = ? AND subject = 'Linked to Discord'").get(u.id).n, 1);
+  assert.match(screenText(await r.press(quill, 'open:home', { message: { flags: 1 << 15 } })), /Link your DFO Online account/);
+  assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM discord_links WHERE player_id = ?').get(q.id).n, 0);
 });
 
 test('PDA notices: a scan whose page is full stops before its last second, so nothing past the page is passed over; a full page of one second is taken whole', async () => {
@@ -450,15 +390,14 @@ test('PDA notices: two clock firings at once never send the same notice - each t
   assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM discord_notices WHERE sent_at IS NULL').get().n, 0);
 });
 
-test('PDA link: a link that moves leaves no notice waiting for the old pairing - the user who lost the account hears none of its news', async () => {
+test('PDA link: an account\'s new link leaves no notice waiting for the old pairing - the user who lost the account hears none of its news', async () => {
   const r = await pdaRig();
   const a = await r.linked('Wren');
   await queueNotice(r.env.DB, a.discordId, 'mail', 'old', { title: 'A letter', lines: ['for the old pairing'] }, r.nowS());
   r.raw.prepare("INSERT INTO discord_reminders (discord_id, family, at) VALUES (?, 'gate:0', 1)").run(a.discordId);
   const row = r.raw.prepare('SELECT * FROM players WHERE id = ?').get(a.id);
-  const m = await mintLinkCode(r.ctx(), row);
   const other = { id: snowflake(), username: 'newowner' };
-  assert.equal((await redeemLinkCode(r.ctx(), other, m.code)).ok, true);
+  assert.equal((await writeLink(r.ctx(), row, other)).ok, true);
   assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM discord_notices WHERE discord_id = ? AND sent_at IS NULL').get(a.discordId).n, 0);
   assert.equal(r.raw.prepare('SELECT COUNT(*) AS n FROM discord_reminders WHERE discord_id = ?').get(a.discordId).n, 0, 'a user left with no link keeps no reminders');
 });

@@ -4,11 +4,11 @@
 // answers null for the rest, which stays the moderators' queue.
 // Custom ids: `pda:<screen>[:<act>[:<args>]]` redraws in place; `open:<screen>` on a public card or a direct message
 // opens a private PDA; `pdam:<screen>:<form>[:<args>]` is a submitted form; a module's public cards use its own head.
-import { reply, update, modal, formValues, ANSWER, EPHEMERAL, V2, container, text, ACCENT } from './pdaUi.js';
+import { reply, update, formValues, ANSWER, EPHEMERAL, V2, container, text, ACCENT } from './pdaUi.js';
 import { editOriginal } from './pdaDiscordApi.js';
 import { keepState } from './pdaTerminal.js';
-import { frame, linkScreen, refusalText, refusalNote, refusalScreen, screenOf, SCREEN_KEYS } from './pdaFrame.js';
-import { linkOf, linkDeclared, redeemLinkCode } from './pdaLink.js';
+import { linkScreen, refusalText, refusalNote, refusalScreen, screenOf, SCREEN_KEYS } from './pdaFrame.js';
+import { linkOf } from './pdaLink.js';
 import { overAccountRate, displayName } from './accounts.js';
 import { isBanned, bannedUntil } from './sanctions.js';
 import { isFrozen } from './staffFreeze.js';
@@ -94,12 +94,12 @@ async function characterOf(ctx, link, player) {
 
 /**
  * Who is pressing: the Discord user, and, when linked, their account and character. Banned and frozen accounts are
- * linked but `barred`. A moderator DISCORD_MODERATORS pairs with an account is linked here, with no code (linkDeclared).
+ * linked but `barred`. Only Discord's own sign-in links an account (pdaLink.js), so nobody is linked here.
  * @param {any} ctx @param {any} env @param {any} body @param {any} io
  */
 export async function whoOf(ctx, env, body, io) {
   const user = body?.member?.user ?? body?.user ?? null;
-  const found = user ? ((await linkOf(ctx.db, user.id)) ?? (await linkDeclared(ctx, env, user))) : null;
+  const found = user ? await linkOf(ctx.db, user.id) : null;
   /** @type {any} */
   const who = {
     ctx,
@@ -133,10 +133,6 @@ export async function whoOf(ctx, env, body, io) {
 const answerOf = (result, launcher) => (Array.isArray(result) ? (launcher ? reply(result) : update(result)) : result);
 
 /** The form the link code is typed into. */
-const CODE_FORM = modal('pdam:link:code', 'Link your DFO account', [
-  { id: 'code', label: 'Code from the game', hint: 'Account › Link Discord shows it', min: 8, max: 9, placeholder: 'ABCD-EFGH' },
-]);
-
 /** A screen drawn for `who`, refused when it needs what they lack. */
 async function screenFor(who, key, args) {
   const s = screenOf(key);
@@ -251,7 +247,6 @@ async function answerInteraction(ctx, env, body, io, { type, cid, head, command 
 async function onPress(who, parts, values) {
   const [, key, act, ...args] = parts;
   if (key === 'nav') return update(await screenFor(who, SCREEN_KEYS.includes(values[0]) ? values[0] : 'home', []));
-  if (key === 'link' && act === 'code') return CODE_FORM;
   if (!act) return update(await screenFor(who, key, []));
   const m = tablesOf().byKey.get(key);
   const s = screenOf(key);
@@ -267,18 +262,6 @@ async function onPress(who, parts, values) {
 async function onForm(who, parts, values) {
   const [, key, form, ...args] = parts;
   const launched = !who.body?.message || !(Number(who.body.message.flags) & 64);
-  if (key === 'link' && form === 'code') {
-    const r = await redeemLinkCode(who.ctx, who.user, values.code);
-    if ('error' in r) return answerOf(linkScreen(refusalText(r.error), who), launched);
-    const now = await whoOf(who.ctx, who.env, who.body, who.io);
-    return answerOf(
-      frame(now, 'home', [...(await homePda.screenParts(now)), ...[]], {
-        title: 'Linked',
-        actions: homePda.actionsOf(now),
-      }),
-      launched,
-    );
-  }
   const m = tablesOf().byKey.get(key);
   const s = screenOf(key);
   const fn = m?.forms?.[form];

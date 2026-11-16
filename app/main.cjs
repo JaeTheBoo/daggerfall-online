@@ -2058,7 +2058,7 @@ ipcMain.on('launcher:act', async (e, msg) => {
     case 'open': if (Object.hasOwn(LAUNCHER_LINKS, arg)) shell.openExternal(LAUNCHER_LINKS[arg]); break;
     case 'account-sign-in': if (arg && typeof arg === 'object') await accountOf().signIn(arg.handle, arg.password); break;
     case 'account-sign-out': await accountOf().signOut(); break;
-    case 'account-link-discord': await accountOf().linkDiscord(); break;
+    case 'account-link-discord': await accountOf().linkDiscord(typeof arg === 'string' ? arg : ''); break;
     case 'account-check': await accountOf().check(); break;
     case 'private-host': case 'private-join': case 'private-stop': await privateAct(action, arg); break;
     default: break;

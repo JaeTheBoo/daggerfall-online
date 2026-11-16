@@ -380,7 +380,7 @@ test('SITE-ACCOUNT the account read the page asks is the service\'s, for the ses
   const who = await stood.registered('Karolis');
   const answer = await askAccount({ ...ioOf(stood), secret: who.secret });
   assert.equal(answer.ok, true);
-  assert.deepEqual(Object.keys(answer.data).sort(), ['account', 'aurum', 'devices', 'pass', 'patreon', 'shop', 'wardrobe']);
+  assert.deepEqual(Object.keys(answer.data).sort(), ['account', 'aurum', 'devices', 'discord', 'pass', 'patreon', 'shop', 'wardrobe']);
 });
 
 test('SITE-ACCOUNT a browser that keeps nothing is told, and no guest is made for it', async () => {

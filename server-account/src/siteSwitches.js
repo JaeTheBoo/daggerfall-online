@@ -34,3 +34,9 @@ export const settingSet = (env, name) => typeof env?.[name] === 'string' && env[
 export function _resetSwitchWarningsForTests() {
   said.clear();
 }
+
+/** The site's own address, or null where the service is told none it can send a browser back to. @param {any} env */
+export function siteUrl(env) {
+  const told = String(env?.SITE_URL ?? '').replace(/\/+$/, '');
+  return /^https:\/\/[a-z0-9.-]+(\/[\w./-]*)?$/i.test(told) ? told : null;
+}

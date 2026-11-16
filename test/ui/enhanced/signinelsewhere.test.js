@@ -39,14 +39,14 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 test('sign-in elsewhere: the app signs in at the launcher, the web at the account page beside the game, on its own origin', () => {
   assert.equal(signInHome(undefined), 'website');
   assert.equal(signInHome({ platform: 'win32' }), 'launcher');
-  assert.equal(accountPageUrl('#register', { href: 'https://daggerfalljs.dev/play/', protocol: 'https:' }, undefined), 'https://daggerfalljs.dev/account/#register');
+  assert.equal(accountPageUrl('#create', { href: 'https://daggerfalljs.dev/play/', protocol: 'https:' }, undefined), 'https://daggerfalljs.dev/account/#create');
   assert.equal(accountPageUrl('', { href: 'http://localhost:5173/play/index.html', protocol: 'http:' }, undefined), 'http://localhost:5173/account/', 'a dev server\'s own page');
-  assert.equal(accountPageUrl('#register', { href: 'dagger://game/play/index.html', protocol: 'dagger:' }, { platform: 'win32' }), `${ACCOUNT_PAGE}#register`, 'the app opens the website itself');
+  assert.equal(accountPageUrl('#create', { href: 'dagger://game/play/index.html', protocol: 'dagger:' }, { platform: 'win32' }), `${ACCOUNT_PAGE}#create`, 'the app opens the website itself');
   const app = signedOutCard('launcher', (hash) => `page${hash}`);
   assert.match(app.blurb, /launcher/);
-  assert.deepEqual(app.acts.map((a) => [a.key, a.href, a.primary]), [['register', 'page#register', true]]);
+  assert.deepEqual(app.acts.map((a) => [a.key, a.href, a.primary]), [['register', 'page#create', true]]);
   const web = signedOutCard('website', (hash) => `page${hash}`);
-  assert.deepEqual(web.acts.map((a) => [a.key, a.href, a.primary]), [['login', 'page', true], ['register', 'page#register', false]]);
+  assert.deepEqual(web.acts.map((a) => [a.key, a.href, a.primary]), [['login', 'page', true], ['register', 'page#create', false]]);
 });
 
 test('sign-in elsewhere: signed out, the card asks for nothing and its Sign in opens the account page in a new window', async () => {

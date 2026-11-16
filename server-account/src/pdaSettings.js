@@ -3,7 +3,8 @@
 // acts as, and unlinking. Each is the player's own row in discord_links, written by the player alone.
 import { text, select, button, STYLE, md, when, section, divider, ACCENT } from './pdaUi.js';
 import { frame } from './pdaFrame.js';
-import { NOTICE_KINDS, unlinkDiscord } from './pdaLink.js';
+import { NOTICE_KINDS } from './pdaLink.js';
+import { discordUnlink } from './discordSite.js';
 import { sendDirect } from './pdaNotices.js';
 
 /** The direct messages menu: every kind, the wanted ones chosen. @param {any} who */
@@ -171,7 +172,7 @@ export const settingsPda = {
     },
     /** Unlinked. @param {any} who */
     async unlinkyes(who) {
-      await unlinkDiscord(who.ctx, who.player.id);
+      await discordUnlink(who.ctx, who.env, who.player);   // and the linked role is taken back, as on the website
       return [
         {
           type: 17,

@@ -15,3 +15,32 @@ export const MOD_CHANNEL_NEEDS = Object.freeze([
 
 /** The journal's channel's name when the service makes it. */
 export const TERMINAL_CHANNEL_NAME = 'dfo-courier';
+
+const SNOWFLAKE_RE = /^\d{5,25}$/;
+
+/** A card's buttons: what each does, by its custom id's middle word. */
+export const CARD_ACTS = Object.freeze({
+  m30: Object.freeze({ label: 'Mute 30 min', minutes: 30 }),
+  m1d: Object.freeze({ label: 'Mute 1 day', minutes: 24 * 60 }),
+  m7d: Object.freeze({ label: 'Mute 7 days', minutes: 7 * 24 * 60 }),
+  b30: Object.freeze({ label: 'Ban 30 days', days: 30 }),
+  dis: Object.freeze({ label: 'Dismiss' }),
+});
+
+/** DISCORD_MODERATORS read: each Discord id's game handle, lowercased. @param {any} env @returns {Map<string, string>} */
+export function discordModerators(env) {
+  const out = new Map();
+  for (const pair of String(env?.DISCORD_MODERATORS ?? '').split(',')) {
+    const [id, handle] = pair.split(':').map((s) => s?.trim() ?? '');
+    if (SNOWFLAKE_RE.test(id) && handle) out.set(id, handle.toLowerCase());
+  }
+  return out;
+}
+
+/** A length of mute in words. @param {number} m */
+export const minutesWord = (m) =>
+  m % 1440 === 0
+    ? `${m / 1440} day${m === 1440 ? '' : 's'}`
+    : m % 60 === 0
+      ? `${m / 60} hour${m === 60 ? '' : 's'}`
+      : `${m} min`;

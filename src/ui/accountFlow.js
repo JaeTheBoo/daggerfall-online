@@ -59,8 +59,6 @@ import {
   equipGlyph,
   adoptIdentity,
   unlinkPatreon,
-  discordCode, // the Discord PDA: a one-time code to type in Discord
-  discordSignIn, // or Discord's own sign-in, in the browser
   unlinkDiscord,
   buyAurumWare, // AURUM: a ware bought for Aurum (AURUM-ONLY: any but a pack)
   passUnlock,
@@ -293,11 +291,10 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
     patreon: /** @type {any} */ (null),
     /** PATREON-LINK: the link was followed and the player has not come back to a linked account yet */
     patreonWaiting: false,
-    /** The Discord PDA's row as the service answers it - `{ linked, name, linkedAt, canLink, signIn }` - or null, the
-     *  code last asked for (`{ code, expiresAt }`) while it lives, and the sign-in address last asked for. */
+    /** The Discord PDA's row as the service answers it - `{ linked, name, linkedAt, canLink, signIn }` - or null. */
     discord: /** @type {any} */ (null),
-    discordCode: /** @type {{ code: string, expiresAt: number } | null} */ (null),
-    discordSignIn: /** @type {{ url: string, expiresAt: number } | null} */ (null),
+    /** The account page was opened to link Discord, and the player has not come back to a linked account yet. */
+    discordAway: false,
     /** SHOP: the shop's card as the service answers it (net/shopLaw.js shopCardOf) - its wares, what is held, a Buy link
      *  each - or null (nobody signed in, a service from before acct205) */
     shop: /** @type {any} */ (null),
@@ -375,8 +372,7 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
     self.patreon = null;
     self.patreonWaiting = false; // PATREON-LINK: and a link for nobody
     self.discord = null;
-    self.discordCode = null;
-    self.discordSignIn = null;
+    self.discordAway = false;
     self.shop = null;
     self.shopWaiting = null;
     self.pass = null;
@@ -547,9 +543,8 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
     self.wardrobe = d.wardrobe ?? null;
     self.patreon = d.patreon ?? null;
     self.discord = d.discord ?? null;
-    if (self.discord?.linked && (self.discordCode || self.discordSignIn)) {
-      self.discordCode = null;
-      self.discordSignIn = null;
+    if (self.discord?.linked && self.discordAway) {
+      self.discordAway = false;
       self.note = t('account.flow.discordLinked', 'Discord linked. Open the Terminal in Discord to use your PDA.');
     }
     self.shop = shopCardOf(d.shop);
@@ -625,47 +620,12 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
     }
   };
 
-  /** The Discord PDA: a one-time code for the player to type in Discord. The account is read again when the window has
-   *  the focus back, so a link made meanwhile shows. */
-  self.askDiscordCode = async () => {
-    if (self.busy || self.stage !== 'in') return false;
-    self.busy = true;
-    self.error = '';
-    self.note = '';
-    changed();
-    try {
-      const r = await ask(() => discordCode(door()));
-      if (!r) return false;
-      if (!r.ok) return refuse(accountRefusalText(r.error));
-      self.discordCode = { code: String(r.data.code), expiresAt: Number(r.data.expiresAt) };
-      self.busy = false;
-      changed();
-      return true;
-    } catch {
-      return refuse(accountRefusalText('offline'));
-    }
-  };
-
-  /** Discord's own sign-in: an address the card opens in the browser, where the person signs in and presses Link. The
-   *  account is read again when the window has the focus back, as for a code. */
-  self.askDiscordSignIn = async () => {
-    if (self.busy || self.stage !== 'in') return false;
-    self.busy = true;
-    self.error = '';
-    self.note = '';
-    changed();
-    try {
-      const answer = await ask(() => discordSignIn(door()));
-      if (!answer) return false;
-      if (!answer.ok) return refuse(accountRefusalText(answer.error));
-      if (!/^https:\/\//.test(String(answer.data.url))) return refuse(accountRefusalText('server'));
-      self.discordSignIn = { url: String(answer.data.url), expiresAt: Number(answer.data.expiresAt) };
-      self.busy = false;
-      changed();
-      return true;
-    } catch {
-      return refuse(accountRefusalText('offline'));
-    }
+  /** Discord is linked on the account page, where the player proves their password and signs in to Discord. The
+   *  account is read again when the window has the focus back, so a link made meanwhile shows. */
+  self.awayToLinkDiscord = () => {
+    if (self.stage !== 'in') return false;
+    self.discordAway = true;
+    return true;
   };
 
   /** The Discord PDA unlinked from the game's side. */
@@ -680,8 +640,7 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
       if (!r) return false;
       if (!r.ok) return refuse(accountRefusalText(r.error));
       self.discord = { ...(self.discord ?? {}), linked: false, name: null, linkedAt: null };
-      self.discordCode = null;
-      self.discordSignIn = null;
+      self.discordAway = false;
       self.busy = false;
       self.note = t('account.flow.discordUnlinked', 'Discord unlinked.');
       changed();
@@ -1379,9 +1338,9 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
     changed();
   };
 
-  /** A sentence from the box that signs this device in from the website, said only while the sign-in form is up. */
+  /** A sentence from the box that signs this device in from the website, said only while the signed-out card is up. */
   self.sayAtDoor = (sentence, bad = false) => {
-    if (self.stage !== 'login') return;
+    if (self.stage !== 'out') return;
     self.error = bad ? sentence : '';
     self.note = bad ? '' : sentence;
     changed();
@@ -1409,8 +1368,7 @@ export function AccountFlow({ io, storage, onChange = () => {}, now = () => Date
       self.patreon = null;
       self.patreonWaiting = false; // PATREON-LINK
       self.discord = null;
-      self.discordCode = null;
-      self.discordSignIn = null;
+      self.discordAway = false;
       self.shop = null;
       self.shopWaiting = null;
       self.pass = null;

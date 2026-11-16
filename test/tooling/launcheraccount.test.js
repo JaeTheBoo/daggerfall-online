@@ -72,13 +72,13 @@ test('launcher account: a sign-in writes the session the game reads, says who, a
   }
 });
 
-test('launcher account: Link Discord opens the bot\'s address in the browser, only where the service offers it', async () => {
+test('launcher account: Link Discord opens the bot\'s address in the browser, only where the service offers it and the password is proved', async () => {
   const off = await standLauncher();
   try {
     await off.service.registered('Avel');
     await off.account.signIn('Avel', 'a good long one');
     assert.equal(off.account.view().discord.canLink, false, 'no BOT_URL: the launcher offers no link');
-    await off.account.linkDiscord();
+    await off.account.linkDiscord('a good long one');
     assert.deepEqual(off.opened, []);
     assert.match(off.account.view().error, /not ready yet/);
   } finally {
@@ -89,7 +89,13 @@ test('launcher account: Link Discord opens the bot\'s address in the browser, on
     await on.service.registered('Avel');
     await on.account.signIn('Avel', 'a good long one');
     assert.equal(on.account.view().discord.canLink, true);
-    await on.account.linkDiscord();
+    // a link is a way in: the account proves its password first, and a wrong one opens nothing
+    await on.account.linkDiscord('');
+    assert.match(on.account.view().error, /Type your password/);
+    await on.account.linkDiscord('not the password');
+    assert.match(on.account.view().error, /do not match/);
+    assert.deepEqual(on.opened, []);
+    await on.account.linkDiscord('a good long one');
     assert.equal(on.opened.length, 1);
     assert.match(on.opened[0], /^https:\/\/bot\.test\/v1\/link\/discord\?state=/);
     assert.equal(on.account.view().linkOpened, true);

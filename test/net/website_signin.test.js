@@ -121,14 +121,14 @@ test('WEBSITE-SIGNIN the account window gains its button only where the service 
   let card = null;
   const flow = AccountFlow({ io: ioOf(stood), storage, onChange: () => { card = accountCard(fakeDoc(), flow); } });
   await flow.start();
-  flow.go('login');
+  flow.go('out');
   const first = card;
   assert.equal(buttonOf(card.root, 'Sign in with the website'), undefined, 'not offered before the service is asked');
   for (let i = 0; i < 10 && !websiteSignInOffered(); i++) await tick();
   await tick();
   assert.notEqual(card, first, 'the answer asks the window to be drawn again, whichever card is on screen by then');
   const press = buttonOf(card.root, 'Sign in with the website');
-  assert.ok(press, 'the login form gains the button');
+  assert.ok(press, 'the signed-out card gains the button');
   press.onclick();
   for (let i = 0; i < 20 && !/[A-Z2-9]{4}-[A-Z2-9]{4}/.test(card.root.text); i++) await tick();
   const code = /[A-Z2-9]{4}-[A-Z2-9]{4}/.exec(card.root.text)[0];
@@ -154,14 +154,14 @@ test('WEBSITE-SIGNIN a box that fails says why on the window that is on screen, 
   let card = null;
   const flow = AccountFlow({ io, storage: memory(), onChange: () => { card = accountCard(fakeDoc(), flow); } });
   await flow.start();
-  flow.go('login');
+  flow.go('out');
   for (let i = 0; i < 10 && !websiteSignInOffered(); i++) await tick();
   await tick();
   down = true;
   buttonOf(card.root, 'Sign in with the website').onclick();
   for (let i = 0; i < 20 && flow.websiteBox; i++) await tick();
   assert.equal(flow.websiteBox, null, 'the box is gone');
-  assert.equal(flow.error, accountRefusalText('offline'), 'and the flow holds why, where the sign-in form says it');
+  assert.equal(flow.error, accountRefusalText('offline'), 'and the flow holds why, where the signed-out card says it');
   assert.ok(card.root.text.includes(accountRefusalText('offline')), 'the card on screen shows it');
   assert.ok(buttonOf(card.root, 'Sign in with the website'), 'and offers the button again');
 });
@@ -178,12 +178,12 @@ test('WEBSITE-SIGNIN a first ask that never reached the service is asked again; 
   assert.equal((menu.match(/acctFlow\?\.websiteBox\?\.cancel\(\)/g) ?? []).length, 3, 'closed, mounted afresh, and unmounted');
 });
 
-test('WEBSITE-SIGNIN the box says why it failed on the sign-in form, and leaving the form or the window ends it', async () => {
+test('WEBSITE-SIGNIN the box says why it failed on the signed-out card, and leaving the card or the window ends it', async () => {
   const stood = await standService({ DEVICE_SIGN_IN: 'on' });
   _resetWebsiteSignInForTests();
   const flow = AccountFlow({ io: ioOf(stood), storage: memory() });
   await flow.start();
-  flow.go('login');
+  flow.go('out');
   flow.sayAtDoor('The code ran out. Try again.', true);
   assert.equal(flow.error, 'The code ran out. Try again.', 'a failure is said where the box lives');
   flow.say('Copied.', false);
@@ -192,7 +192,7 @@ test('WEBSITE-SIGNIN the box says why it failed on the sign-in form, and leaving
   flow.websiteBox = { root: fakeDoc().createElement('div'), cancel: () => { cancelled += 1; } };
   flow.go('register');
   accountCard(fakeDoc(), flow);
-  assert.equal(cancelled, 1, 'off the sign-in form the box is cancelled');
+  assert.equal(cancelled, 1, 'off the signed-out card the box is cancelled');
   assert.equal(flow.websiteBox, null);
   assert.equal(websiteSignInAsked(), false);
   await learnWebsiteSignIn(ioOf(stood));
@@ -206,7 +206,7 @@ test('WEBSITE-SIGNIN the window asks the service once, however often it is drawn
   const io = { base: 'https://accounts.invalid', fetch: (url, init) => { if (String(url).endsWith(SITE_CONFIG_PATH)) asks += 1; return stood.fetch(url, init); } };
   const flow = AccountFlow({ io, storage: memory() });
   await flow.start();
-  flow.go('login');
+  flow.go('out');
   accountCard(fakeDoc(), flow);
   for (let i = 0; i < 10; i++) await tick();
   for (let i = 0; i < 5; i++) accountCard(fakeDoc(), flow);
@@ -220,7 +220,7 @@ test('WEBSITE-SIGNIN the window asks the service once, however often it is drawn
   let redraws = 0;
   const shown = AccountFlow({ io: ioOf(on), storage: memory() });
   await shown.start();
-  shown.go('login');
+  shown.go('out');
   const real = shown.redraw;
   shown.redraw = () => { redraws += 1; return real(); };
   const asking = accountCard(fakeDoc(), shown);

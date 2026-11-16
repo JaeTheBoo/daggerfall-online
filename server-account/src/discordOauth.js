@@ -1,14 +1,16 @@
 // @ts-check
-// Linking Discord with Discord's own sign-in, from the game, the launcher or the website. The service seals the
-// account into a short-lived state; the bot signs the person in with Discord and, once they confirm, hands back the
-// state and Discord's token. The service asks Discord itself whose token it is, so neither the bot nor the browser
-// names the Discord user, and only the account that asked can be linked. A state links once (its row is spent), and
-// only the bot, through its binding, can peek at it or finish it.
+// Linking Discord with Discord's own sign-in through the bot, from the launcher. The account proves its password first,
+// as on the website (discordSite.js): a link is a way in. The service seals the account into a short-lived state; the
+// bot signs the person in with Discord and, once they confirm, hands back the state and Discord's token. The service
+// asks Discord itself whose token it is, so neither the bot nor the browser names the Discord user. A state links once
+// (its row is spent), and only the bot, through its binding, can peek at it or finish it.
 
 import { openWith, sealWith } from './sealed.js';
-import { oauthLinkOn, writeLink } from './pdaLink.js';
+import { oauthLinkOn } from './pdaLink.js';
+import { keepLink } from './discordSite.js';
 import { accountKind, displayName } from './accounts.js';
 import { isBanned } from './sanctions.js';
+import { passwordRefused } from './passwordProof.js';
 import { DISCORD_API, DISCORD_POST_MS, DISCORD_USER_AGENT } from './pdaDiscordApi.js';
 
 /** How long a link started in the game stays good. */
@@ -22,14 +24,17 @@ const STATE_RE = /^[A-Za-z0-9_-]{40,600}$/;
 const secretOf = (env) => String(env?.IDENTITY_PRIVATE_KEY ?? '');
 
 /**
- * POST /v1/discord/link/start: the address that links this account to whoever signs in to Discord there.
+ * POST /v1/discord/link/bot: the address that links this account to whoever signs in to Discord there, once the
+ * account has proved its password. Refused: `discord-needs-account`, `banned`, `discord-sign-in-off`, `rate`, `bad-login`.
  * @param {{ db: any, subtle: SubtleCrypto, rand: (b: Uint8Array) => Uint8Array, nowS: number }} ctx @param {any} env
- * @param {any} player
+ * @param {any} player @param {{ password?: unknown }} [body]
  */
-export async function startOauthLink(ctx, env, player) {
-  if (accountKind(player) !== 'linked') return { error: 'discord-needs-account' };
+export async function startOauthLink(ctx, env, player, body = {}) {
+  if (accountKind(player) !== 'linked' || !player?.password) return { error: 'discord-needs-account' };
   if (isBanned(player, ctx.nowS)) return { error: 'banned' };
   if (!oauthLinkOn(env)) return { error: 'discord-sign-in-off' };
+  const refused = await passwordRefused(ctx, player, body?.password);
+  if (refused) return { error: refused };
   const expiresAt = ctx.nowS + LINK_STATE_TTL_S;
   const bytes = new Uint8Array(NONCE_BYTES);
   ctx.rand(bytes);
@@ -95,6 +100,7 @@ export async function finishOauthLink(ctx, env, state, accessToken, fetchFn) {
   // spent here, once Discord has said whose token it is: of two finishes with one state, one links
   const spent = await ctx.db.prepare('DELETE FROM discord_oauth_links WHERE nonce = ?1 RETURNING nonce').bind(claims.n).first();
   if (!spent) return { error: 'state' };
-  const done = await writeLink(ctx, player, user);
+  const done = await keepLink(ctx, env, player, user, fetchFn);
+  if ('error' in done) return done;
   return { ok: true, name: done.name, account: displayName(player) };
 }

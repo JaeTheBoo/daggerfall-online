@@ -479,8 +479,10 @@ test('LAUNCHER-FACE: signed in, the account says who, offers Discord as the serv
   assert.deepEqual([p.$('account-form').hidden, p.$('account-in').hidden], [true, false]);
   assert.equal(p.$('account-who').textContent, 'Signed in as Avel.');
   assert.equal(p.$('account-link').hidden, false);
+  assert.equal(p.$('account-link-password-box').hidden, false, 'a link asks for the password');
+  p.$('account-link-password').value = 'a good long one';
   p.$('account-link').click();
-  assert.deepEqual(p.sent.at(-1), ['account-link-discord']);
+  assert.deepEqual(p.sent.at(-1), ['account-link-discord', 'a good long one']);
   p.show({ ...view(ready()), account: { ...signedIn, linkOpened: true } });
   assert.match(p.$('account-discord').textContent, /in your browser/);
   assert.equal(p.$('account-check').hidden, false);

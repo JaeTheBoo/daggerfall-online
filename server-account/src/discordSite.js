@@ -7,8 +7,9 @@ import { isBanned } from './sanctions.js';
 import { siteKey, toBase64Url, fromBase64Url } from './siteKeys.js';
 import { deviceOn, deviceCodeOf, deviceHashOf, devicePoll, DISCORD_APPROVER } from './deviceSignIn.js';
 import { passwordRefused } from './passwordProof.js';
-import { switchOn, switchWarning, settingSet } from './siteSwitches.js';
+import { switchOn, switchWarning, settingSet, siteUrl } from './siteSwitches.js';
 import { DISCORD_API, DISCORD_USER_AGENT, DISCORD_POST_MS } from './discord.js';
+import { writeLink, unlinkDiscord } from './pdaLink.js';
 import { DISCORD_CALLBACK_PATH } from '../../src/net/sitePaths.js';
 
 /** Where a person is sent to sign in to Discord. */
@@ -27,12 +28,6 @@ export const DISCORD_RESULTS = Object.freeze(['linked', 'signed', 'banned', 'fai
 
 const SNOWFLAKE_RE = /^\d{5,25}$/;
 const utf8 = (/** @type {string} */ text) => new TextEncoder().encode(text);
-
-/** The site's own address, or null where the service is told none it can send a browser back to. @param {any} env */
-export function siteUrl(env) {
-  const told = String(env?.SITE_URL ?? '').replace(/\/+$/, '');
-  return /^https:\/\/[a-z0-9.-]+(\/[\w./-]*)?$/i.test(told) ? told : null;
-}
 
 /** Whether accounts may be linked: the switch, the application's id and secret, and the site's address. @param {any} env */
 export function discordLinkOn(env) {
@@ -237,9 +232,6 @@ export async function discordCallback(ctx, env, query, origin, fetchFn = (url, i
   return ticket ? back('linked', view, ticket) : back('failed', view);
 }
 
-const linkStands = (/** @type {any} */ db, /** @type {string} */ discordId, /** @type {string} */ playerId) =>
-  db.prepare('SELECT 1 AS one FROM discord_links WHERE discord_id = ? AND player_id = ?').bind(discordId, playerId).first();
-
 /**
  * The end of a sign-in with Discord: the page shows the ticket its trip came back with and the secret of the device
  * code it began with. The code is approved for the linked account, in the link's own name, and handed over as any
@@ -277,26 +269,28 @@ export async function discordLinkFinish(ctx, env, player, body, fetchFn = (url, 
   if (!player?.password) return { error: 'not-registered' };
   const what = await readTicket(ctx, env, body?.ticket);
   if (!what || what.kind !== 'link' || what.player !== player.id || !SNOWFLAKE_RE.test(String(what.discord))) return { error: 'discord-failed' };
-  const user = { id: String(what.discord), name: String(what.name ?? '').slice(0, 64) };
-  const { db, nowS } = ctx;
-  const was = await db.prepare('SELECT discord_id FROM discord_links WHERE player_id = ?').bind(player.id).first();
-  // The account's old link goes only where the new one can stand: a Discord account another player holds moves nothing.
-  await db.batch([
-    db.prepare('DELETE FROM discord_links WHERE player_id = ?1 AND discord_id != ?2 AND NOT EXISTS (SELECT 1 FROM discord_links WHERE discord_id = ?2 AND player_id != ?1)').bind(player.id, user.id),
-    db.prepare('INSERT INTO discord_links (discord_id, player_id, discord_name, linked_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT DO NOTHING').bind(user.id, player.id, user.name, nowS),
-    db.prepare('UPDATE discord_links SET discord_name = ?3 WHERE discord_id = ?1 AND player_id = ?2').bind(user.id, player.id, user.name),
-  ]);
-  if (!(await linkStands(db, user.id, player.id))) return { error: 'discord-taken' };
-  if (was?.discord_id && was.discord_id !== user.id) await setLinkedRole(env, fetchFn, was.discord_id, false);
-  await setLinkedRole(env, fetchFn, user.id, true);
-  return discordLinkOf(ctx, env, player);
+  const kept = await keepLink(ctx, env, player, { id: String(what.discord), username: String(what.name ?? '') }, fetchFn);
+  return 'error' in kept ? kept : discordLinkOf(ctx, env, player);
+}
+
+/**
+ * Keep a link Discord's own sign-in proved, through the website's trip or the bot's: pdaLink.js writeLink keeps the
+ * rules, and the linked role follows the link. Answers what writeLink answers.
+ * @param {any} ctx @param {any} env @param {any} player @param {{ id: string, username?: string }} user
+ * @param {(url: string, init?: any) => Promise<any>} fetchFn
+ */
+export async function keepLink(ctx, env, player, user, fetchFn) {
+  const done = await writeLink(ctx, player, user);
+  if ('error' in done) return done;
+  if (done.was) await setLinkedRole(env, fetchFn, done.was, false);
+  await setLinkedRole(env, fetchFn, String(user.id), true);
+  return done;
 }
 
 /** Unlink the signed-in account, and take the role back. @param {any} ctx @param {any} env @param {any} player @param {any} [fetchFn] */
 export async function discordUnlink(ctx, env, player, fetchFn = (/** @type {string} */ url, /** @type {any} */ init) => globalThis.fetch(url, init)) {
-  const row = await ctx.db.prepare('SELECT discord_id FROM discord_links WHERE player_id = ?').bind(player.id).first();
-  if (!row) return { unlinked: 0 };
-  await ctx.db.prepare('DELETE FROM discord_links WHERE player_id = ?').bind(player.id).run();
-  await setLinkedRole(env, fetchFn, row.discord_id, false);
+  const gone = await unlinkDiscord(ctx, player.id);
+  if ('error' in gone) return { unlinked: 0 };
+  await setLinkedRole(env, fetchFn, gone.discordId, false);
   return { unlinked: 1, name: displayName(player) };
 }

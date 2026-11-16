@@ -1,6 +1,6 @@
 # Discord Journal
 
-The game's side of the DFO bot (`Discord-Bot.md`): one application for players and staff. A player links their account once and then
+The game's side of the DFO bot (`Discord-Bot.md`): one application for players and staff. A player links their account once, by Discord's own sign-in, and then
 keeps a private journal inside Discord: Journal, Letters, Friends, Guild, Market, World events, Map of Tamriel,
 Expeditions, the Courier's Cabinet, Polls, Feedback and Settings. The same journal opens as a book inside Discord,
 with the Eltheric Ocean beside it (`Journal-Activity.md`). Staff get a Staff desk in the same journal. Nothing is typed as a command.
@@ -46,32 +46,30 @@ Player-written words are escaped outside a code block and fenced inside one, and
 
 ## The link
 
-A Discord user acts as one registered account (`server-account/src/pdaLink.js`). The game's account card has a
-Discord row (`src/ui/enhanced/discordRow.js`) with two ways to link. **Use a code** asks `POST /v1/discord/code` for a
-one-time code, shown as `ABCD-EFGH`. In Discord, **Enter code** on the link screen takes it. A code lives
-`LINK_CODE_TTL_S` (ten minutes), works once, and is kept only as its hash. A Discord user has `LINK_TRY_MAX` tries in
-ten minutes. The game proves the account and Discord proves the user.
+A Discord user acts as one registered account (`server-account/src/pdaLink.js`). A link is also a way in: the website
+signs an account in with it (`Discord-Site.md`). So only Discord's own sign-in makes one, begun by an account that
+proves its password, through one of two doors:
 
-**Sign in with Discord** (`server-account/src/discordOauth.js`) asks `POST /v1/discord/link/start` for an address on
-the bot. It carries a state the service seals with the account's id, good for `LINK_STATE_TTL_S` (ten minutes). Each
-state links once, and a new start ends the last (`discord_oauth_links`).
+- The website's account page runs Discord's sign-in itself (`server-account/src/discordSite.js`). The game's account
+  card has a Discord row (`src/ui/enhanced/discordRow.js`) whose **Link Discord** opens that page: the game asks for
+  no password. The journal's link screen sends a player there too.
+- The launcher asks for the password beside **Link Discord**, then `POST /v1/discord/link/bot`
+  (`server-account/src/discordOauth.js`) answers an address on the bot. It carries a state the service seals with the
+  account's id, good for `LINK_STATE_TTL_S` (ten minutes). Each state links once, and a new start ends the last
+  (`discord_oauth_links`).
 
-The press opens the address in the browser. The bot signs the person in with Discord (`server-bot/src/botLink.js`) and shows both
-names: "Link the Discord account A to the DFO Online account B?". Only **Link** makes the link. The bot then hands the
-state and Discord's token to `/v1/discord/link/finish`, and the service asks Discord itself whose token it is. Peek and
-finish answer the bot alone: a request from the internet carries the address Cloudflare sets, and is refused. The
-token is revoked once used, or after five minutes unconfirmed. The row shows **Sign in with Discord** only where the
-account read says `signIn`: the service holds `BOT_URL` and its sealing key.
+The bot's door opens in the browser. The bot signs the person in with Discord (`server-bot/src/botLink.js`) and shows
+both names: "Link the Discord account A to the DFO Online account B?". Only **Link** makes the link. The bot then hands
+the state and Discord's token to `/v1/discord/link/finish`, and the service asks Discord itself whose token it is.
+Peek and finish answer the bot alone: a request from the internet carries the address Cloudflare sets, and is refused.
+The token is revoked once used, or after five minutes unconfirmed.
 
-A moderator whom `DISCORD_MODERATORS` pairs with an account needs no code (`pdaLink.js` `linkDeclared`). Their first
-press links them, if the account is registered, holds `canModerate`, is not banned or frozen, and neither side holds a
-link. A link made by a code is never moved. The account is told in its mailbox, as for a code. The pairing is the
-owners' word, so an unlink is made again on the next press; taking the pair out of the list ends it.
-
-One Discord user holds one account and an account one Discord user: a new link moves an old one. Every link and every
-move is told to the account in its mailbox, so a stolen code cannot link unseen. Either side unlinks:
-`POST /v1/discord/unlink`, or Settings. A guest cannot link. A banned or frozen account sees only that it is barred,
-and may still unlink. The account read carries the link's state (`discord`), and `GET /v1/discord/link` answers it alone.
+Both doors end in `writeLink`, and `keepLink` gives the linked role. A Discord user holds one account and an account
+one Discord user. A Discord user another account holds is refused (`discord-taken`); an account's own old link gives
+way, and what waited on it goes with it. Every link is told to the account in its mailbox. Either side unlinks:
+`POST /v1/discord/unlink` (the website's route), or Settings, and the linked role is taken back. A guest cannot link.
+A banned or frozen account sees only that it is barred, and may still unlink. The account read carries the link's
+state (`discord`).
 
 ## Who acts, and what never moves
 
@@ -84,7 +82,8 @@ What moves a save is shown read-only with "Finish that in the game": claiming th
 founding, treasury and vault pieces, rename, handover and disband, market pieces, pack items, gold and auctions.
 
 Staff are the account's own staff rights (`server-account/src/titles.js` `canModerate`, `isDeveloper`). A Discord user
-listed in `DISCORD_MODERATORS` acts on the case cards even unlinked, and is linked on their first press in the PDA.
+listed in `DISCORD_MODERATORS` acts on the case cards even unlinked; the pairing links nothing, so the journal asks
+them to link as anyone does.
 
 ## The screens
 

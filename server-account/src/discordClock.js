@@ -3,7 +3,8 @@
 // scheduled event of the server. Each step is bounded, runs only while its switch is on, and never tries again a
 // post Discord refused. A refusal of the bot itself (401, 403, or a channel or server that is not there, 404) is no
 // post's fault: the step stops, says so once, marks nothing, and tries again. Nothing here reads a player.
-import { discordAsBot, siteUrl, botRefused, botRefusedSaid } from './discordSite.js';
+import { discordAsBot, botRefused, botRefusedSaid } from './discordSite.js';
+import { siteUrl } from './siteSwitches.js';
 import { switchOn, switchWarning, settingSet } from './siteSwitches.js';
 import { seatWeekOf, seatWeekStartMs, SEAT_RECKONING_MS } from '../../src/net/townSeatLaw.js';
 

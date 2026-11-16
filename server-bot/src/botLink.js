@@ -40,7 +40,7 @@ button{font:inherit;padding:8px 18px;border:2px solid #c08a3e;background:#2b323b
 /** @param {string} words */
 const para = (words) => `<p>${html(words)}</p>`;
 
-const START_AGAIN = 'Start again from the game, the launcher or the website.';
+const START_AGAIN = 'Start again from the launcher or the website.';
 
 /** Why a link stopped, in the person's words. */
 const REFUSED = Object.freeze({
@@ -48,6 +48,7 @@ const REFUSED = Object.freeze({
   rate: 'Too many tries. Wait a minute.',
   denied: 'You did not allow the sign-in on Discord.',
   discord: 'Discord did not answer.',
+  'discord-taken': 'This Discord account is linked to another DFO account. Unlink it there first.',
 });
 
 /** A link that cannot go on: a page that says why. @param {string} error */
@@ -130,7 +131,7 @@ export async function confirmLink(ctx, request) {
   if (!done?.ok)
     return done?.error === 'banned'
       ? page('The link was not made', para('This account is barred.'), 400)
-      : linkRefused('finish');
+      : linkRefused(done?.error === 'discord-taken' ? 'discord-taken' : 'finish');
   return page('Linked', para(`Your Discord ${done.name} is linked to ${done.account}. You can close this page.`));
 }
 

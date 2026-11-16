@@ -4,9 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
 import {
-  discordLinkOn, discordSignInOn, linkedRoleOn, siteUrl, mintState, readState, mintTicket, readTicket, discordCallback, discordLinkFinish, discordLoginFinish, setLinkedRole,
-  DISCORD_AUTHORIZE, DISCORD_STATE_S, DISCORD_TICKET_S, DISCORD_RESULTS,
+  discordLinkOn, discordSignInOn, linkedRoleOn, mintState, readState, mintTicket, readTicket, discordCallback, discordLinkFinish, discordLoginFinish, setLinkedRole, DISCORD_AUTHORIZE, DISCORD_STATE_S, DISCORD_TICKET_S, DISCORD_RESULTS,
 } from '../../server-account/src/discordSite.js';
+import { siteUrl } from '../../server-account/src/siteSwitches.js';
 import { discordNewsStep, discordEventsStep, reckoningEvent, newsPost, sweepDiscordEvents, discordNewsOn, discordEventsOn, NEWS_A_STEP, NEWS_TEXT_MAX, NEWS_FRESH_S, EVENT_AHEAD_S } from '../../server-account/src/discordClock.js';
 import { DISCORD_APPROVER } from '../../server-account/src/deviceSignIn.js';
 import { SITE_ASKS_MAX } from '../../server-account/src/site.js';

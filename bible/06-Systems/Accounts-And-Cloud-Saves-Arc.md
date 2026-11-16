@@ -46,9 +46,9 @@ live in R2 (`SAVE_MAX_BYTES` 4 MiB, `SHOT_MAX_BYTES` 256 KiB), the card (name, c
 characters are the realm's, where the service holds the truth (`06-Systems/Realm-Arc.md`).
 
 **Where a player signs in.** Not in the game. The launcher signs in (`app/lib/launcherAccount.cjs`) and keeps the
-session in the game's own Prefs. On the web, the account page (`account/index.html`, `src/site/accountPage.js`) runs
-the game's own account flow on the game's origin, so the session it keeps is the one `/play/` reads; its words are the
-card's (`src/ui/accountStages.js`). Signed out, the game's card says where to sign in and opens that page
+session in the game's own Prefs. On the web, the website's account page (`account/index.html`,
+`10-UI/Website-Account.md`) keeps its session where the game keeps it, on the game's origin, so the session is the one
+`/play/` reads. Signed out, the game's card says where to sign in and opens that page, or offers the website's code
 (`src/ui/enhanced/signInElsewhere.js`). It takes up a session made there when the window has the focus back, or at once
 from another tab; signed in, it reads the account again when another tab signs out or in as someone else. A guest gives
 its account a username from its profile.
@@ -103,9 +103,8 @@ Player letters are `06-Systems/Community-Arc.md`; private reports `06-Systems/Pr
 - `server-account/src/titles.js`, `server-account/src/patreon.js` - titles and the Patreon link
 - `server-account/src/post.js`, `server-account/src/lostSpoils.js` - the server's post and the Lost and Found
 - `src/net/accountClient.js`, `src/net/identityToken.js`, `src/net/handleShape.js` - the client and the shared laws
-- `src/site/accountPage.js`, `src/ui/accountStages.js`, `src/ui/enhanced/signInElsewhere.js`, `app/lib/launcherAccount.cjs`
-  - where a player signs in; `test/site/accountpage.test.js`, `test/ui/enhanced/signinelsewhere.test.js`,
-  `test/tooling/launcheraccount.test.js`
+- `src/ui/accountStages.js`, `src/ui/enhanced/signInElsewhere.js`, `app/lib/launcherAccount.cjs` - where a player signs
+  in; `test/ui/enhanced/signinelsewhere.test.js`, `test/net/website_signin.test.js`, `test/tooling/launcheraccount.test.js`
 - `test/server/accountflow.test.js`, `test/server/accountworker.test.js`, `test/net/identitytoken.test.js` - accounts,
   the Worker and the token
 - `test/server/cloudsaves.test.js` - cloud saves

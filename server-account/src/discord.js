@@ -34,6 +34,7 @@
 // spawn case (an Admin's) and an Admin's sanction (an Admin's to lift) are refused here as at every other door.
 // ═══════════════════════════════════════════════════════════════════
 
+import { CARD_ACTS, discordModerators, minutesWord } from './discordLaw.js';   // pure: the journal reads them without this module
 import { displayName, isMuted } from './accounts.js';
 import { isLogoPress, onLogoPress, setGuildLogo, guildByWord } from './guildLogos.js'; // a logo card's two buttons, and /mod logo
 import { GUILD_LOGO_MAX_BYTES, GUILD_LOGO_SIDE_MIN, GUILD_LOGO_SIDE_MAX } from '../../src/net/guild/guildLogoLaw.js';
@@ -71,14 +72,6 @@ export const SAY_MAX = 1900;
 export const CARD_LINES_MAX = 24;
 /** The most characters a card's lines may fill (an embed's description holds 4,096). */
 export const CARD_TEXT_MAX = 3400;
-/** A card's buttons: what each does, by its custom id's middle word. */
-export const CARD_ACTS = Object.freeze({
-  m30: Object.freeze({ label: 'Mute 30 min', minutes: 30 }),
-  m1d: Object.freeze({ label: 'Mute 1 day', minutes: 24 * 60 }),
-  m7d: Object.freeze({ label: 'Mute 7 days', minutes: 7 * 24 * 60 }),
-  b30: Object.freeze({ label: 'Ban 30 days', days: 30 }),
-  dis: Object.freeze({ label: 'Dismiss' }),
-});
 const SNOWFLAKE_RE = /^\d{5,25}$/;
 const HEX_KEY_RE = /^[0-9a-f]{64}$/i;
 
@@ -89,16 +82,6 @@ export const discordOn = (env) =>
   env.DISCORD_BOT_TOKEN.length > 0;
 /** Whether Discord's presses and commands are taken: the application's public key. @param {any} env */
 export const interactionsOn = (env) => HEX_KEY_RE.test(String(env?.DISCORD_PUBLIC_KEY ?? ''));
-
-/** DISCORD_MODERATORS read: each Discord id's game handle, lowercased. @param {any} env @returns {Map<string, string>} */
-export function discordModerators(env) {
-  const out = new Map();
-  for (const pair of String(env?.DISCORD_MODERATORS ?? '').split(',')) {
-    const [id, handle] = pair.split(':').map((s) => s?.trim() ?? '');
-    if (SNOWFLAKE_RE.test(id) && handle) out.set(id, handle.toLowerCase());
-  }
-  return out;
-}
 
 const hexBytes = (h) =>
   new Uint8Array(
@@ -148,13 +131,6 @@ const plain = (s) =>
 export const md = (s) => plain(s).replace(/([\\`*_~|>#\[\]()<@:-])/g, '\\$1');
 /** A time on the card: Discord's own, in each reader's zone. @param {number} s */
 const when = (s) => `<t:${Math.floor(s)}:f>`;
-/** A length of mute in words. @param {number} m */
-export const minutesWord = (m) =>
-  m % 1440 === 0
-    ? `${m / 1440} day${m === 1440 ? '' : 's'}`
-    : m % 60 === 0
-      ? `${m / 60} hour${m === 60 ? '' : 's'}`
-      : `${m} min`;
 /** A ban's end in words. @param {number} until */
 const banWord = (until) => (until >= BAN_FOREVER ? 'for good' : `until ${when(until)}`);
 

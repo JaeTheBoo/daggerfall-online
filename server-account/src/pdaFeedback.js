@@ -27,7 +27,7 @@ import { discordApi, botOn } from './pdaDiscordApi.js';
 import { feedbackChannelOf } from './pdaTerminal.js';
 import { queueNotice } from './pdaNotices.js';
 import { wantsDm, discordOfPlayer } from './pdaLink.js';
-import { discordModerators } from './discord.js';
+import { discordModerators } from './discordLaw.js';
 import { canModerate } from './titles.js';
 import { isBanned } from './sanctions.js';
 import { cleanSubject, cleanBody } from '../../src/net/letterLaw.js';

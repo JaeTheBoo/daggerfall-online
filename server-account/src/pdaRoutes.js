@@ -1,8 +1,7 @@
 // @ts-check
-// The PDA's routes the game itself calls: the link code and the link's state on the account page, and each module's
-// own (a poll's vote from the game, the expeditions a character should take up, the map's picture). A module lists its
-// routes on its object; this file gathers them so the service's door asks one table.
-import { mintLinkCode, discordLinkView, unlinkDiscord } from './pdaLink.js';
+// The PDA's routes the game itself calls: a link through the bot, and each module's own (a poll's vote from the game,
+// the expeditions a character should take up, the map's picture). A module lists its routes on its object; this file
+// gathers them so the service's door asks one table. The link's state and unlinking are the website's routes (site.js).
 import { finishOauthLink, peekOauthLink, startOauthLink } from './discordOauth.js';
 import { memberCard } from './discordMember.js';
 import { pdaModules } from './pdaRouter.js';
@@ -24,23 +23,18 @@ const BOT_ONLY = { status: 403, json: { error: 'bot-only' } };
 
 /** @type {Record<string, PdaRoute>} */
 const LINK_ROUTES = {
-  '/v1/discord/link': {
-    method: 'GET',
-    handle: async (ctx, env, who) => ({ status: 200, json: await discordLinkView(ctx, who, env) }),
-  },
-  '/v1/discord/code': {
+  // Discord's own sign-in through the bot: the launcher starts it with the account's password; the bot asks the
+  // account's name for its confirm page, then finishes it.
+  '/v1/discord/link/bot': {
     method: 'POST',
-    handle: async (ctx, _env, who) =>
-      fromResult(await mintLinkCode(ctx, who), { 'discord-needs-account': 403, banned: 403, 'discord-rate': 429 }),
-  },
-  '/v1/discord/unlink': {
-    method: 'POST',
-    handle: async (ctx, _env, who) => fromResult(await unlinkDiscord(ctx, who.id), { 'not-linked': 404 }),
-  },
-  // Discord's own sign-in: the game starts it; the bot asks the account's name for its confirm page, then finishes it.
-  '/v1/discord/link/start': {
-    method: 'POST',
-    handle: async (ctx, env, who) => fromResult(await startOauthLink(ctx, env, who), { 'discord-needs-account': 403, banned: 403, 'discord-sign-in-off': 503 }),
+    handle: async (ctx, env, who, body) =>
+      fromResult(await startOauthLink(ctx, env, who, body), {
+        'discord-needs-account': 403,
+        banned: 403,
+        'discord-sign-in-off': 503,
+        'bad-login': 403,
+        rate: 429,
+      }),
   },
   '/v1/discord/link/peek': {
     method: 'POST',
@@ -66,6 +60,7 @@ const LINK_ROUTES = {
         banned: 403,
         token: 400,
         discord: 400,
+        'discord-taken': 409,
       }),
   },
 };
