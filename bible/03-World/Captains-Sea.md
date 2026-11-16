@@ -62,6 +62,11 @@ The judge keeps a delivery's term: the board's days for the way, from the last d
 first handed over past it is refused; one kept within it is paid at the port. A wreck, a term run out or a contract
 given up drops it.
 
+A captain holds three contracts of any kind at once, the old game's limit (`src/systems/naval/seaContracts.js`).
+Deliveries and the board's other contracts are counted together, each while its term can run, and the fourth is
+refused whichever kind it is. Which pixel is a port is the page's word: the judge holds the Bay's ports, but not the
+world's ports past it.
+
 **The board's other contracts where the server holds the fleet** (`src/systems/naval/seaTasks.js`,
 `src/scenes/naval/heldTasks.js`). A bounty, a hunt, a salvage or a survey is taken by its act at the port that posted
 it, into the record's `seaFights` `c`. The judge checks the board's kind in that place on a day about today, the need
@@ -70,8 +75,9 @@ posts at the level.
 
 The fights the server counts move a bounty and a hunt: a pirate met after the take and sunk or
 taken by that count is one contract's deed, the bounty she is the quarry of (her class, near its site), else the hunt
-due soonest whose crown's waters she was met in. A survey's ship is studied by its act where the seat sails in that
-crown's waters, each ship once. A salvage's cask is hauled by its act at the wreck. Within its term the home pays the
+due soonest whose crown's waters she was met in. A survey counts a ship the record met by her act in that crown's
+waters, studied where the seat sails near her, each ship once; the glass's sighting meets her first. Her seed is the
+page's word, held to a class those waters send. A salvage's cask is hauled by its act at the wreck. Within its term the home pays the
 board's purse once, and the page ends the contract when the record says so. The page's own word of a deed moves none.
 
 A paid row stays in `yardJobs` while its board can still be taken from, so no offer is paid twice. Once its board's
@@ -84,6 +90,13 @@ the record's `seaFights`. Each volley's balls are one act. The judge takes them 
 from a battery she carries, no more balls than her guns there, and the battery's first ball no sooner than its reload
 at the men the record holds aboard, at the quickest a drilled crew makes it. It rolls each ball's harm and fire on the
 home's seed, with her refit and the page's stars held to the most a sky and the Captain's Due allow.
+
+The waters are the map's, never the act's (`src/systems/naval/seaWaters.js`, `game-server/src/seaWatersSetup.js`). In
+the Bay a pixel is sea where it or a pixel beside it is water on the game's map, and the deep where every port of the
+Bay lies `DEEP_PX` or more away. Past the Bay the judge reads the land's picture: the deep lies `DEEP_PX` or more off
+any coast. A pirate's class is held to the level, `DEEP_LEVEL` more only in the deep; a lawful ship to the level a
+lane or a quay sends; a bounty's quarry to the captain who holds it. Her hold is her waters' tier. On land no ship is
+met.
 
 The page lays the judge's count on her through the host's own strike, so her state, the crew's cries and the law go
 as before. A fire's harm is laid when it is set; her flames burn on for the eye. Another ship's blow lays nothing on a
