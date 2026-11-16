@@ -7,7 +7,7 @@
 // others may come back. Pure: the home, the page and the tests run it.
 import { possessedItemLists, standingHolders } from '../../systems/item/possessedItems.js';
 import { isStackable, isGoldPieces, stackOpen } from '../../systems/inventory.js';
-import { leafRowStacks } from '../../systems/item/itemLaw.js';
+import { leafRowStacks } from '../../systems/item/lawLeafRows.js';
 import { REALM_LETTER_TEMPLATE } from './realmGoldLaw.js';
 import { keyOf } from './claimBook.js';
 import { proofValid } from './proofBook.js';

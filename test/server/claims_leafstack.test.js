@@ -6,7 +6,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { stacks, stackKeyOf, piecesOf, arrivalVerdict } from '../../src/net/realm/pieceBook.js';
-import { leafRowStacks, lawTemplate } from '../../src/systems/item/itemLaw.js';
+import { leafRowStacks, LAW_ONLY } from '../../src/systems/item/lawLeafRows.js';
+import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
 import { isStackable, stackOpen } from '../../src/systems/inventory.js';
 import { LOCKPICK_TEMPLATE } from '../../src/systems/lockpick/lockpickRow.js';
 import { standHome } from '../homeHarness.mjs';
@@ -16,7 +17,9 @@ const pick = (n = 1, more = {}) => ({ group: 'UselessItems2', templateIndex: LOC
 const sword = { group: 'Weapons', templateIndex: 120, material: 0, currentCondition: 100, maxCondition: 100, stackCount: 1 };
 
 test('leaf stack: a single Lockpick is a stack of one to a reader that loaded none of its home, and a lone piece that is no such kind is not', () => {
-  assert.equal(lawTemplate(LOCKPICK_TEMPLATE)?.stackable, true, 'the law knows the row');
+  assert.equal(LAW_ONLY.get(LOCKPICK_TEMPLATE)?.stackable, true, 'the law\'s leaves hold the row');
+  // the piece book learns it from the leaves alone: asking registers no template, here or in any reader
+  assert.equal(templateByIndex(LOCKPICK_TEMPLATE) ?? null, null, 'and no registry was taught it');
   assert.equal(leafRowStacks(LOCKPICK_TEMPLATE), true);
   assert.equal(leafRowStacks(sword.templateIndex), false);
   assert.equal(leafRowStacks('584'), false);
