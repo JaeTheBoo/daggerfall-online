@@ -2,7 +2,7 @@
 
 Three classic rules files are a code table (`src/systems/rules/rulesTable.js`): SPELLS.STD's spells, MAGIC.DEF's
 magic items and CLASSES.DAT's class-question weights. No rules file is read: the spells', the magic items' and the
-class questions' numbers come from code.
+class questions' numbers come from code, and the browser stores none of the three files.
 
 Their words and pictures still come from the player's folder. The class questions' text is TEXT.RSC record 9000
 (`src/systems/chargenSession.js`). The spell icons are `ICON00I0.IMG`, and the classic skin's spellbook draws its

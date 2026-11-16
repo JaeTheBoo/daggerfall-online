@@ -2,7 +2,8 @@
 
 Every creature's and class's career is a code table (`src/characters/enemy/careerTable.js`): the 43 creatures'
 careers MONSTER.BSA held (`ENEMY000.CFG` to `ENEMY042.CFG`) and the 19 classes' (`CLASS00.CFG` to `CLASS18.CFG`). No
-career read needs a file, so MONSTER.BSA is no longer one of the files the folder picker asks for.
+career read needs a file, so MONSTER.BSA is no longer one of the files the folder picker asks for, and the browser
+stores neither it nor the CLASS files (`KEEP` in `src/scenes/dataSource.js`).
 
 ## What it holds
 

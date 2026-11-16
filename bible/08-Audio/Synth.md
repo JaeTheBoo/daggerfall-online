@@ -1,7 +1,7 @@
 # Synth
 
 The Synth (`src/systems/synth/soundSynth.js`) makes Daggerfall Online's own sound for every clip DAGGER.SND held: 458 clips,
-made in code from each classic clip's measure. The sound engine reads no sound file.
+made in code from each classic clip's measure. The sound engine reads no sound file, and the browser stores none.
 
 ## The measure
 
