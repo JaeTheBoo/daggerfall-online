@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PROP_ROLES, PROP_WOOD, PROP_SEAT_M, PROP_FAMILIES, propModel, registerPropModels } from '../../../src/world/props/propForge.js';
-import { propParts, frame, towardDoor, doorAxes } from '../../../src/world/props/propParts.js';
+import { propParts, boxFrame, towardDoor, doorAxes } from '../../../src/world/props/propParts.js';
 import { passageOf, carve, DOOR_FRAME_M } from '../../../src/world/props/propDoors.js';
 import { PROP_TABLE } from '../../../src/world/props/propTable.js';
 import { PIECES } from '../../../src/world/interior/fabricInteriorKit.js';
@@ -151,7 +151,7 @@ test('a door\'s passage cuts a face clean: what is kept and what is cut make the
 });
 
 test('a piece with a door is built turned to face it, whichever way it faces', () => {
-  const fit = frame({ min: [-2, 0, -3], max: [2, 2, 3] });
+  const fit = boxFrame({ min: [-2, 0, -3], max: [2, 2, 3] });
   for (const n of [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0]]) {
     const door = { a: [0, 1, 0], b: [0, 1, 0], c: [0, 0, 0], n };
     const parts = propParts();

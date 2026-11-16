@@ -114,17 +114,18 @@ function dressDoor(parts, door, fit, face, side, cut) {
   const at = (sideways, upward, forward) =>
     [0, 1, 2].map((axis) => across[axis] * sideways + up[axis] * upward + n[axis] * (plane + forward));
   // The picture over the door's square in its own axes, so a door measured a little askew is covered to its frame.
-  parts.quadUv(
-    face,
-    [at(left, low, DOOR_OFF_M), at(right, low, DOOR_OFF_M), at(right, high, DOOR_OFF_M), at(left, high, DOOR_OFF_M)],
-    n,
-    [
-      [0, 1],
-      [1, 1],
-      [1, 0],
-      [0, 0],
-    ],
-  );
+  if (face)
+    parts.quadUv(
+      face,
+      [at(left, low, DOOR_OFF_M), at(right, low, DOOR_OFF_M), at(right, high, DOOR_OFF_M), at(left, high, DOOR_OFF_M)],
+      n,
+      [
+        [0, 1],
+        [1, 1],
+        [1, 0],
+        [0, 0],
+      ],
+    );
   const lo = [fit.x0, fit.y0, fit.z0],
     hi = [fit.x1, fit.y1, fit.z1];
   const inBox = (point) => point.every((value, axis) => value >= lo[axis] - 0.011 && value <= hi[axis] + 0.011);
@@ -179,13 +180,15 @@ function dressDoor(parts, door, fit, face, side, cut) {
 
 /**
  * The model with its doors: its faces cut clear of each door's passage, each door's picture and frame laid, and the
- * doors as measured, the frames in `frameLook`. A model with no doors is itself.
+ * doors as measured, the frames in `frameLook`. A room's kit, whose doors stand in its own faces already, asks for
+ * neither cut nor picture (`cut`, `picture` false): its doors are framed only. A model with no doors is itself.
  * @param {any} model @param {any} measure @param {any} fit @param {number[]} [frameLook]
+ * @param {{ cut?: boolean, picture?: boolean }} [options]
  */
-export function withDoors(model, measure, fit, frameLook = measure.looks[0]) {
+export function withDoors(model, measure, fit, frameLook = measure.looks[0], { cut = true, picture = true } = {}) {
   const doors = measure.doors ?? [];
   if (!doors.length) return model;
-  const passages = doors.map(passageOf),
+  const passages = cut ? doors.map(passageOf) : [],
     cuts = doors.map(() => []);
   const vertex = (i) => ({
     p: [model.positions[i * 3], model.positions[i * 3 + 1], model.positions[i * 3 + 2]],
@@ -233,7 +236,7 @@ export function withDoors(model, measure, fit, frameLook = measure.looks[0]) {
     const key = [...centre, width, height].map((value) => Math.round(value * 100)).join();
     if (seen.has(key)) return;
     seen.add(key);
-    dressDoor(dressing, door, fit, measure.doorLook ?? measure.looks[0], frameLook, cuts[index]);
+    dressDoor(dressing, door, fit, picture ? (measure.doorLook ?? measure.looks[0]) : null, frameLook, cuts[index]);
   });
   const extra = dressing.model(),
     base = positions.length / 3;

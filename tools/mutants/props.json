@@ -2,8 +2,8 @@
   {
     "name": "PROPS-unregistered",
     "file": "src/world/props/propForge.js",
-    "old": "  for (const id of Object.keys(PROP_TABLE).map(Number))\n    if (PROP_ROLES[/** @type {keyof typeof PROP_ROLES} */ (id)]) registerCustomModel(id, () => propModel(id));",
-    "new": "  for (const id of Object.keys(PROP_TABLE).map(Number)) if (id < 0) registerCustomModel(id, () => propModel(id));",
+    "old": "      registerCustomModel(id, () => propModel(id));",
+    "new": "      registerCustomModel(id, () => null);",
     "tests": [
       "test/world/props/props.test.js"
     ],
@@ -12,7 +12,7 @@
   {
     "name": "PROPS-seat-anywhere",
     "file": "src/world/props/propFamiliesHome.js",
-    "old": "      seatTop = fit.y0 + clamp(PROP_SEAT_M, fit.H * 0.3, fit.H * 0.6),",
+    "old": "      seatTop = fit.y0 + clampTo(PROP_SEAT_M, fit.H * 0.3, fit.H * 0.6),",
     "new": "      seatTop = fit.y0 + fit.H * 0.6,",
     "tests": [
       "test/world/props/props.test.js"
@@ -82,8 +82,8 @@
   {
     "name": "PROPS-door-unpictured",
     "file": "src/world/props/propDoors.js",
-    "old": "  parts.quadUv(\n    face,\n    [at(left, low, DOOR_OFF_M), at(right, low, DOOR_OFF_M), at(right, high, DOOR_OFF_M), at(left, high, DOOR_OFF_M)],\n    n,\n    [\n      [0, 1],\n      [1, 1],\n      [1, 0],\n      [0, 0],\n    ],\n  );",
-    "new": "  if (!face)\n    parts.quadUv(\n      face,\n      [at(left, low, DOOR_OFF_M), at(right, low, DOOR_OFF_M), at(right, high, DOOR_OFF_M), at(left, high, DOOR_OFF_M)],\n      n,\n      [\n        [0, 1],\n        [1, 1],\n        [1, 0],\n        [0, 0],\n      ],\n    );",
+    "old": "    parts.quadUv(\n      face,\n      [at(left, low, DOOR_OFF_M), at(right, low, DOOR_OFF_M), at(right, high, DOOR_OFF_M), at(left, high, DOOR_OFF_M)],\n      n,\n      [\n        [0, 1],\n        [1, 1],\n        [1, 0],\n        [0, 0],\n      ],\n    );",
+    "new": "    if (!face)\n      parts.quadUv(\n        face,\n        [\n          at(left, low, DOOR_OFF_M),\n          at(right, low, DOOR_OFF_M),\n          at(right, high, DOOR_OFF_M),\n          at(left, high, DOOR_OFF_M),\n        ],\n        n,\n        [\n          [0, 1],\n          [1, 1],\n          [1, 0],\n          [0, 0],\n        ],\n      );",
     "tests": [
       "test/world/props/props.test.js"
     ],

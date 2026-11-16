@@ -4,9 +4,9 @@
 // (buildingTable.js: where it stands on a 0.4 m grid, how high each wing rises) and its doors; its masses, roofs,
 // parapets and steps are built here from the plan alone, dressed in the pictures the classic building's walls and roofs
 // wore.
-import { registerCustomModel } from '../customModels.js';
+import { registerCustomModel, hasCustomModel } from '../customModels.js';
 import { BUILDING_TABLE } from './buildingTable.js';
-import { propParts, frame } from '../props/propParts.js';
+import { propParts, boxFrame } from '../props/propParts.js';
 import { withDoors } from '../props/propDoors.js';
 import { laneRandom } from '../dungeon/plan/seedLanes.js';
 
@@ -263,7 +263,7 @@ function hip(add, look, [x0, x1], [z0, z1], eaves, rise) {
 export function buildingModel(id) {
   const measure = BUILDING_TABLE[id];
   if (!measure) return null;
-  const fit = frame(measure);
+  const fit = boxFrame(measure);
   const parts = propParts();
   const wall = measure.walls[0] ?? measure.looks[0],
     trim = measure.walls[1] ?? wall,
@@ -392,11 +392,10 @@ function parapet(add, look, block, at, fit) {
     add.box(look, [block.x1 - thick, block.x1], [block.top, top], [block.z0, block.z1]);
 }
 
-let _registered = false;
-/** Once: every building the Building Forge stands, on the custom-model door the pipeline asks before ARCH3D; its
- *  pictures swapped by the climate as the classic building's were. */
+/** Every building the Building Forge stands, on the custom-model door the pipeline asks before ARCH3D, each registered
+ *  where the door holds none (once, and again after the door is cleared); its pictures swapped by the climate as the
+ *  classic building's were. */
 export function registerBuildingModels() {
-  if (_registered) return;
-  _registered = true;
-  for (const id of Object.keys(BUILDING_TABLE).map(Number)) registerCustomModel(id, () => buildingModel(id));
+  for (const id of Object.keys(BUILDING_TABLE).map(Number))
+    if (!hasCustomModel(id)) registerCustomModel(id, () => buildingModel(id));
 }

@@ -2,7 +2,7 @@
 // THE PROP FORGE'S HOME FAMILIES: a room's furniture - beds, wardrobes, cupboards, dressers, cabinets, crates, tables,
 // counters, chairs, benches, hearths and pedestals - each built in its piece's box (`fit`, front +z) out of the parts
 // (propParts.js), dressed in its pictures [archive, record, width, height].
-import { PROP_WOOD, clamp, posts } from './propParts.js';
+import { PROP_WOOD, clampTo, posts } from './propParts.js';
 
 /** A seat's top over the floor (world/chairSeat.js CHAIR_SEAT_DEFAULT's). */
 export const PROP_SEAT_M = 0.45;
@@ -10,7 +10,7 @@ export const PROP_SEAT_M = 0.45;
 /** Each family: (its builder, its box's frame, its pictures) -> its parts, added to the builder. */
 export const HOME_FAMILIES = {
   bed(add, fit, [cloth, sheet = cloth]) {
-    const post = clamp(fit.D * 0.06, 0.05, 0.09),
+    const post = clampTo(fit.D * 0.06, 0.05, 0.09),
       rail = fit.y0 + fit.H * 0.42,
       top = fit.y0 + fit.H * 0.66;
     posts(add, PROP_WOOD, { ...fit, x1: fit.x0 + post }, 0, post, fit.y0, fit.H);
@@ -51,7 +51,7 @@ export const HOME_FAMILIES = {
     );
   },
   canopy(add, fit, [cloth]) {
-    const post = clamp(fit.D * 0.05, 0.06, 0.1),
+    const post = clampTo(fit.D * 0.05, 0.06, 0.1),
       bedTop = fit.y0 + Math.min(0.62, fit.H * 0.3);
     HOME_FAMILIES.bed(add, { ...fit, y1: bedTop, H: bedTop - fit.y0 }, [cloth, PROP_WOOD]);
     posts(add, PROP_WOOD, fit, 0, post, fit.y0, fit.H);
@@ -187,7 +187,7 @@ export const HOME_FAMILIES = {
     }
   },
   crate(add, fit, [board, batten = board]) {
-    const b = clamp(Math.min(fit.L, fit.D, fit.H) * 0.07, 0.025, 0.06);
+    const b = clampTo(Math.min(fit.L, fit.D, fit.H) * 0.07, 0.025, 0.06);
     add.box(
       board,
       [fit.x0 + b * 0.4, fit.x1 - b * 0.4],
@@ -213,8 +213,8 @@ export const HOME_FAMILIES = {
       for (const z of [fit.z0, fit.z1 - b]) add.box(batten, [x, x + b], [fit.y0 + b, fit.y1 - b], [z, z + b]);
   },
   table(add, fit, [top]) {
-    const slab = clamp(fit.H * 0.08, 0.04, 0.07),
-      leg = clamp(Math.min(fit.L, fit.D) * 0.06, 0.05, 0.09),
+    const slab = clampTo(fit.H * 0.08, 0.04, 0.07),
+      leg = clampTo(Math.min(fit.L, fit.D) * 0.06, 0.05, 0.09),
       inset = Math.min(0.1, fit.D * 0.1),
       apron = 0.08;
     add.box(top, [fit.x0, fit.x1], [fit.y1 - slab, fit.y1], [fit.z0, fit.z1]);
@@ -250,8 +250,8 @@ export const HOME_FAMILIES = {
     }
   },
   chair(add, fit, [wood, seat = wood]) {
-    const leg = clamp(fit.L * 0.08, 0.04, 0.06),
-      seatTop = fit.y0 + clamp(PROP_SEAT_M, fit.H * 0.3, fit.H * 0.6),
+    const leg = clampTo(fit.L * 0.08, 0.04, 0.06),
+      seatTop = fit.y0 + clampTo(PROP_SEAT_M, fit.H * 0.3, fit.H * 0.6),
       pad = 0.05;
     for (const x of [fit.x0 + 0.03, fit.x1 - 0.03 - leg])
       for (const z of [fit.z0 + 0.03, fit.z1 - 0.03 - leg])
@@ -285,7 +285,7 @@ export const HOME_FAMILIES = {
     );
   },
   hearth(add, fit, [stone, hearthStone = stone]) {
-    const jamb = clamp(fit.L * 0.2, 0.22, 0.45),
+    const jamb = clampTo(fit.L * 0.2, 0.22, 0.45),
       mantel = 0.1,
       opening = fit.y0 + fit.H * 0.62,
       back = fit.z0 + fit.D * 0.3;

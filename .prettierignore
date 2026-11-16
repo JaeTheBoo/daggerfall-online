@@ -2472,6 +2472,7 @@
 !/src/world/forge/forgeMesh.js
 !/src/world/forge/forgePeople.js
 !/src/world/forge/forgeRiddle.js
+!/src/world/forgedModels.js
 !/src/world/gambitCloth.js
 !/src/world/gambitMotion.js
 !/src/world/gate/
@@ -2520,6 +2521,9 @@
 /src/world/ketch/*
 !/src/world/ketch/*.js
 !/src/world/ketch/*.mjs
+!/src/world/kit/
+/src/world/kit/*
+!/src/world/kit/roomKit.js
 !/src/world/landView.js
 !/src/world/lands/
 /src/world/lands/*
@@ -3018,6 +3022,7 @@
 !/tools/jungleExtent.mjs
 !/tools/ketchLabProbe.mjs
 !/tools/kgMeasure.mjs
+!/tools/kitPlans.mjs
 !/tools/knightlyGiftProbe.mjs
 !/tools/l10nCoverage.mjs
 !/tools/l10nExtract.mjs

@@ -2,7 +2,7 @@
 // THE PROP FORGE'S WORKING FAMILIES: a shop's shelves and counters, lecterns, armchairs and thrones, racks, boards,
 // panels, beams and hangings, ladders, troughs, carts, siege engines, boats, huts and tents - each built in its piece's
 // box (`fit`, front +z) out of the parts (propParts.js), dressed in its pictures [archive, record, width, height].
-import { PROP_WOOD, clamp, lengthwise, doorAxes } from './propParts.js';
+import { PROP_WOOD, clampTo, lengthwise, doorAxes } from './propParts.js';
 import { PROP_SEAT_M } from './propFamiliesHome.js';
 import { DOOR_FRAME_M } from './propDoors.js';
 
@@ -36,7 +36,7 @@ export const INDOOR_FAMILIES = {
       [fit.z0, fit.z0 + back],
       ['bottom', '-z'],
     );
-    const boards = clamp(Math.round(fit.H / 0.45), 2, 5);
+    const boards = clampTo(Math.round(fit.H / 0.45), 2, 5);
     for (let k = 1; k < boards; k++) {
       const y = fit.y0 + 0.08 + ((fit.y1 - side - fit.y0 - 0.08) * k) / boards;
       add.box(wood, [fit.x0 + side, fit.x1 - side], [y - 0.025, y], [fit.z0 + back, fit.z1 - 0.01], ['-z']);
@@ -72,7 +72,7 @@ export const INDOOR_FAMILIES = {
   armchair(add, fit, looks) {
     const wood = woodLook(looks),
       cloth = faceLook(looks);
-    const seat = fit.y0 + clamp(PROP_SEAT_M, fit.H * 0.25, fit.H * 0.6),
+    const seat = fit.y0 + clampTo(PROP_SEAT_M, fit.H * 0.25, fit.H * 0.6),
       arm = Math.min(0.1, fit.L * 0.12),
       back = Math.min(0.12, fit.D * 0.15);
     add.box(wood, [fit.x0 + arm, fit.x1 - arm], [fit.y0, seat - 0.08], [fit.z0 + back, fit.z1 - 0.02]);
@@ -97,7 +97,7 @@ export const INDOOR_FAMILIES = {
   rack(add, fit, looks) {
     const { add: a, fit: long } = lengthwise(add, fit);
     const wood = woodLook(looks),
-      leg = clamp(long.D * 0.08, 0.04, 0.08);
+      leg = clampTo(long.D * 0.08, 0.04, 0.08);
     for (const x of [long.x0, long.x1 - leg]) {
       a.box(wood, [x, x + leg], [long.y0, long.y1], [long.cz - leg / 2, long.cz + leg / 2]);
       a.box(wood, [x, x + leg], [long.y0, long.y0 + leg], [long.z0, long.z1]);
@@ -139,7 +139,7 @@ export const INDOOR_FAMILIES = {
       return;
     }
     const { add: a, fit: long } = lengthwise(add, fit);
-    const rim = clamp(Math.min(long.L, long.H) * 0.04, 0.02, 0.06);
+    const rim = clampTo(Math.min(long.L, long.H) * 0.04, 0.02, 0.06);
     a.box(
       look,
       [long.x0 + rim, long.x1 - rim],
@@ -200,7 +200,7 @@ export const INDOOR_FAMILIES = {
   ladder(add, fit, looks) {
     const { add: a, fit: long } = lengthwise(add, fit);
     const wood = woodLook(looks),
-      rail = clamp(long.L * 0.1, 0.04, 0.07);
+      rail = clampTo(long.L * 0.1, 0.04, 0.07);
     for (const x of [long.x0, long.x1 - rail]) a.box(looks[0], [x, x + rail], [long.y0, long.y1], [long.z0, long.z1]);
     for (let y = long.y0 + 0.3; y < long.y1 - 0.1; y += 0.3)
       a.box(
@@ -212,7 +212,7 @@ export const INDOOR_FAMILIES = {
   },
   trough(add, fit, looks) {
     const { add: a, fit: long } = lengthwise(add, fit);
-    const wall = clamp(long.D * 0.08, 0.03, 0.08),
+    const wall = clampTo(long.D * 0.08, 0.03, 0.08),
       look = looks[0];
     for (const [z0, z1] of [
       [long.z0, long.z0 + wall],
@@ -323,7 +323,7 @@ export const INDOOR_FAMILIES = {
         [deck, Math.min(long.y1, head + 0.4)],
         [Math.max(long.z0 + inset, Math.min(...across) - 1), Math.min(long.z1 - inset, Math.max(...across) + 1)],
       );
-      mast = clamp(face + away * (run + 2), long.x0 + 1, bow - 1);
+      mast = clampTo(face + away * (run + 2), long.x0 + 1, bow - 1);
     } else {
       const cabin = long.x0 + long.L * 0.22;
       a.box(
@@ -349,7 +349,7 @@ export const INDOOR_FAMILIES = {
       roof = looks[1] ?? looks[0];
     // A hut with a door: its front wall is the door's plane, its eaves over the door's head.
     const head = door ? Math.max(door.a[1], door.b[1], door.c[1]) : long.y0;
-    const eaves = clamp(Math.max(long.y0 + long.H * 0.62, head + 0.1), long.y0, long.y1 - 0.15),
+    const eaves = clampTo(Math.max(long.y0 + long.H * 0.62, head + 0.1), long.y0, long.y1 - 0.15),
       over = Math.min(0.25, long.D * 0.06);
     a.box(
       wall,

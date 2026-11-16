@@ -3,11 +3,11 @@
 // model id, so a room, a container, a seat, a door and a tooltip read it as they read the classic one - fitted to the
 // box the classic piece filled (propTable.js) and dressed in the pictures it wore. Its shape is its family's, never the
 // classic model's: a family builds from the box, the side it stands against, its pictures and its doors alone.
-import { registerCustomModel } from '../customModels.js';
+import { registerCustomModel, hasCustomModel } from '../customModels.js';
 import { FURNITURE } from '../interior/fabricInteriorKit.js';
 import { PROP_TABLE } from './propTable.js';
 import { PROP_ROLES } from './propRoles.js';
-import { propParts, frame, towardDoor, PROP_WOOD, PROP_TEXELS_M } from './propParts.js';
+import { propParts, boxFrame, towardDoor, PROP_WOOD, PROP_TEXELS_M } from './propParts.js';
 import { withDoors, DOOR_FRAME_M } from './propDoors.js';
 import { HOME_FAMILIES, PROP_SEAT_M } from './propFamiliesHome.js';
 import { INDOOR_FAMILIES } from './propFamiliesIndoor.js';
@@ -35,7 +35,7 @@ export function propModel(id) {
     measure = PROP_TABLE[id];
   if (!role || !measure) return null;
   const parts = propParts();
-  const fit = frame(measure);
+  const fit = boxFrame(measure);
   const view = measure.doors?.length
     ? towardDoor(parts, fit, measure.doors)
     : { add: FURNITURE[id]?.[5] === '+z' ? parts.mirror(fit.z0 + fit.z1) : parts, fit, doors: [] };
@@ -44,12 +44,11 @@ export function propModel(id) {
   return withDoors(parts.model(), measure, fit);
 }
 
-let _registered = false;
-/** Once: every piece the Prop Forge stands, on the custom-model door the pipeline asks before ARCH3D; its pictures swapped
- *  by the climate as the classic piece's were. */
+/** Every piece the Prop Forge stands, on the custom-model door the pipeline asks before ARCH3D, each registered where
+ *  the door holds none (once, and again after the door is cleared); its pictures swapped by the climate as the
+ *  classic piece's were. */
 export function registerPropModels() {
-  if (_registered) return;
-  _registered = true;
   for (const id of Object.keys(PROP_TABLE).map(Number))
-    if (PROP_ROLES[/** @type {keyof typeof PROP_ROLES} */ (id)]) registerCustomModel(id, () => propModel(id));
+    if (PROP_ROLES[/** @type {keyof typeof PROP_ROLES} */ (id)] && !hasCustomModel(id))
+      registerCustomModel(id, () => propModel(id));
 }

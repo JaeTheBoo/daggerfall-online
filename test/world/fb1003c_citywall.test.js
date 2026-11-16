@@ -4,8 +4,8 @@
 // the corner tower, and closes the 128 units between with the RMB Resource Pack's wall piece 53210 - which the port
 // stood nothing in for, so every corner of every city's wall stood open. Pinned here: the law the stand-in is built on,
 // read straight off the vendored pack (every placement on its line, the gap 448-576 units from the crossing, the 445s
-// beginning where it ends); the stand-in itself (the middle of the player's own 445, cut and moved, its faces and their
-// pictures kept); its install behind the towns' switch; and the real pipeline building it from ARCH3D's 445 for the
+// beginning where it ends); the stand-in itself (the middle of a 445, cut and moved, its faces and their pictures kept);
+// its install behind the towns' switch; and the real pipeline building it from the Building Forge's 445 for the
 // renderer and the collider.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,6 +21,7 @@ import { _resetFlatFields } from '../../src/world/flatFields.js';
 import { addVendorTextures, clearVendorTextures } from '../../src/systems/textureReplacement.js';
 import { _resetModSettings } from '../../src/systems/modSettings.js';
 import { createDataPipeline } from '../../src/scenes/dataPipeline.js';
+import { registerBuildingModels } from '../../src/world/buildings/buildingForge.js';
 import { color32Bytes } from '../../src/render/renderer.js';
 import { GLOBAL_SCALE } from '../../src/world/meshReader.js';
 import { trs, multiply } from '../../src/world/mat4.js';
@@ -190,21 +191,19 @@ test('CITY-WALL the install: 53210 behind the towns\' switch, its build reading 
 });
 
 // ---- the pipeline -----------------------------------------------------------------------------------------------------
-test('CITY-WALL the pipeline: getGpuMesh(53210) reads the 445 out of ARCH3D (its pictures loaded first), uploads the cut wall as the piece\'s mesh and keeps it for the collider - so the corner is shut to the eye and to the feet', async () => {
+test('CITY-WALL the pipeline: getGpuMesh(53210) builds from the Building Forge\'s 445 (world/forgedModels.js) - never ARCH3D, for the wall or the piece - uploads the cut wall as the piece\'s mesh and keeps it for the collider, so the corner is shut to the eye and to the feet', async () => {
   resetAll();
-  addVendorTextures([{ archive: 1210, record: 3, standIn: true, fileName: '1210_3-0', build: async () => ({ width: 64, height: 64, data: new Uint8Array(64 * 64 * 4).fill(255) }) }]);
+  registerBuildingModels();
+  const forged = customModelFor(CITY_WALL_MODEL);
+  assert.ok(forged?.positions?.length, 'the forged 445');
+  const pictures = [...new Set(forged.subMeshes.map((sm) => `${sm.textureArchive}_${sm.textureRecord}`))];
+  addVendorTextures(pictures.map((key) => {
+    const [archive, record] = key.split('_').map(Number);
+    return { archive, record, standIn: true, fileName: `${key}-0`, build: async () => ({ width: 64, height: 64, data: new Uint8Array(64 * 64 * 4).fill(255) }) };
+  }));
   installTownStandIns(() => true);
-  // the 445 as ARCH3D hands it: DFMesh planes, a triangle each, so dfMeshToModel's fan [p0, p2, p1] gives back the wall's own
-  const wall = fakeWall({ tex: [1210, 3] });
-  const planes = [];
-  for (let t = 0; t < wall.indices.length; t += 3) {
-    const pt = (i) => ({ x: wall.positions[i * 3] / U, y: -wall.positions[i * 3 + 1] / U, z: wall.positions[i * 3 + 2] / U, nx: wall.normals[i * 3], ny: -wall.normals[i * 3 + 1], nz: wall.normals[i * 3 + 2], u: wall.uvs[i * 2] * 64, v: -wall.uvs[i * 2 + 1] * 64 });
-    const [a, b, c] = [wall.indices[t], wall.indices[t + 1], wall.indices[t + 2]];
-    planes.push({ points: [pt(a), pt(c), pt(b)] });
-  }
-  const dfMesh = { totalVertices: planes.length * 3, totalTriangles: planes.length, subMeshes: [{ textureArchive: 1210, textureRecord: 3, totalTriangles: planes.length, planes }] };
   const asked = [];
-  const arch = { getRecordIndex: (id) => { asked.push(id); return id === 445 ? 7 : -1; }, getMesh: (i) => { assert.equal(i, 7); return dfMesh; } };
+  const arch = { getRecordIndex: (id) => { asked.push(id); return -1; }, getMesh: () => { throw new Error('no ARCH3D read'); } };
   const renderer = {
     uploads: [], meshes: [],
     uploadTexture(a, r, c) { color32Bytes(c, `uploadTexture(${a}, ${r})`); this.uploads.push(`${a}_${r}`); },
@@ -213,13 +212,12 @@ test('CITY-WALL the pipeline: getGpuMesh(53210) reads the 445 out of ARCH3D (its
   const pipe = createDataPipeline({ renderer, arch, palette: null, fetch: async (n) => { throw new Error(`no ${n} here`); } });
   const gpu = await pipe.getGpuMesh(CITY_WALL_PIECE);
   assert.ok(gpu?.mesh, 'a mesh for the piece');
-  assert.deepEqual(asked, [445, 445], 'the need, then the build - never 53210 of ARCH3D');
-  assert.deepEqual(renderer.uploads, ['1210_3'], 'the 445\'s picture uploaded as a model\'s');
+  assert.ok(!asked.includes(CITY_WALL_MODEL) && !asked.includes(CITY_WALL_PIECE), `never ARCH3D for the wall or the piece (${asked})`);
+  assert.ok(renderer.uploads.length > 0 && renderer.uploads.every((key) => pictures.includes(key)), 'the forged 445\'s pictures uploaded as a model\'s');
   const cpu = pipe.cpuModels.get(CITY_WALL_PIECE);
   assert.equal(cpu.positions, gpu.mesh.positions, 'the collider holds what is drawn');
-  const b = boundsOf(cpu);
-  assert.deepEqual([units(b.lo)[0], units(b.hi)[0]], [64, 192]);
-  assert.ok(Math.abs(b.hi[1] / U - 353) < 1e-3 && Math.abs(b.lo[2] / U - 80) < 1e-3, 'the wall\'s height and thickness, moved onto the piece\'s line');
-  assert.deepEqual(faces(cpu).against, 0, 'the 445\'s winding, through ARCH3D and back');
+  const want = boundsOf(cityWallFillModel(forged)), got = boundsOf(cpu);
+  assert.deepEqual([units(got.lo), units(got.hi)], [units(want.lo), units(want.hi)], 'the middle of the forged wall, moved onto the piece\'s line');
+  assert.deepEqual(faces(cpu).against, 0, 'every face wound to its normal');
   resetAll();
 });

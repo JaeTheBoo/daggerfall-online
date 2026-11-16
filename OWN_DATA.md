@@ -3,7 +3,7 @@
 ## Leaving ARENA2: the plan
 
 **Project:** DFO Online
-**Status:** Phase 1 (the dungeons) stands in the world; phase 2's props and town buildings stand, the rooms' kit next.
+**Status:** Phase 1 (the dungeons) and phase 2 (every static model a town or a room places) stand in the world.
 **Measured on:** the freeware ARENA2 (`tools/fetch-data.sh`), with the game's own readers.
 **Label:** OWN1.
 
@@ -75,11 +75,14 @@ census of its part (section 5) is zero.
 1. **Dungeons.** Done in the world: the Forge lays every dungeon Daggerfall's blocks laid, its cast carried (the
    palaces' courts and guards, the capitals' castles, the undercroft) and its riddles asked again at a vault. Left:
    the RDB blocks the classic path (`forge: false`), the curated blocks and the readers' corpus gates still read.
-2. **Props and buildings by role.** The Prop Forge (`bible/03-World/Props.md`) stands 65 families over 434 pieces,
-   the doors kept: 40.6% of interior placements and 53.0% of town placements. The Building Forge
+2. **Props, buildings and the rooms' kit by role.** The Prop Forge (`bible/03-World/Props.md`) stands 65 families
+   over 434 pieces, the doors kept: 40.6% of interior placements and 53.0% of town placements. The Building Forge
    (`bible/03-World/Buildings.md`) stands all 387 town buildings on their measured plans, the doors kept: the other
-   47.0% of town placements. Where either stands, the classic model is no longer read. Left: the rooms' kit of floors,
-   walls, ceilings and posts, and the big interior pieces with rooms of their own (20020 to 20029).
+   47.0% of town placements. The Room Kit (`bible/03-World/Room-Kit.md`) stands the rooms' 751 kit pieces on their
+   measured plans: 59.3% of interior placements, all the props and the chest leave. Where any stands, the classic model
+   is no longer read, and a host that builds from a classic piece builds from the forge's
+   (`src/world/forgedModels.js`). Every static model a town or a room places is now DFO Online's own; the layouts that
+   place them are phase 3's.
 3. **Rooms and towns.** Building interiors and town blocks from the Forge: rooms on the block's footprint, the doors
    where the quests and the map put them, the buildings' shells and their walls. Then no RMB block is read.
 4. **Pictures.** Materials by role, made in code (stone, wood, plaster, earth, metal), and the licensed packs the owner

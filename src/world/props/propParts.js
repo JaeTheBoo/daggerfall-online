@@ -558,12 +558,12 @@ function solids(quad, tri) {
 }
 
 /** A box's extents and sizes: x along it, z across (its front +z), y up from its floor. */
-export const frame = (/** @type {{ min: number[], max: number[] }} */ b) => {
+export const boxFrame = (/** @type {{ min: number[], max: number[] }} */ b) => {
   const [x0, y0, z0] = b.min,
     [x1, y1, z1] = b.max;
   return { x0, x1, y0, y1, z0, z1, L: x1 - x0, H: y1 - y0, D: z1 - z0, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 };
 };
-export const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
+export const clampTo = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
 
 /** Four posts at a frame's corners, `inset` in, `side` square, from y0 up `high`. */
 export function posts(add, pic, fit, inset, side, y0, high) {

@@ -402,6 +402,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 |---|---|
 | `src/world/arena/` | The Arena's place: the city, the floor, the undercroft, the plaques and the model. |
 | `src/world/atlas/` | The world's places entity-major (`03-World/Foundation-Arc.md`, FOUNDATION): a place's bundle - its identity, grid, dungeon plan, buildings and doors - over a vocabulary of blocks, every name resolved as the layout serves it (`atlas.js`, `atlasServed.js`). |
+| `src/world/kit/` | The Room Kit (`03-World/Room-Kit.md`): the rooms' floors, walls, ceilings, posts and cells on each classic piece's measured plan, with their own skirting, cornices and door frames; `../forgedModels.js` answers a forge's model wherever a host asks for the classic one. |
 | `src/world/land/` | The land as data (`03-World/Foundation-Arc.md` F4): a shoreline or a hill fixed by a row of `landEdits.json`, written into the Bay's served files and asked by the ground past it (`landLayer.js`). |
 | `src/world/buildings/` | The Building Forge (`03-World/Buildings.md`): DFO Online's own town buildings, built on each classic building's measured plan, standing under its id, its doors kept. |
 | `src/world/card/` | The card table in the world: the tables, the scene, the regulars, a hand and its motion. |

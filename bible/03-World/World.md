@@ -43,6 +43,7 @@ seas and the systems that run across it. Each page says how its system works now
 - `Chests.md` - the chest model.
 - `Props.md` - the Prop Forge: DFO Online's own props over Daggerfall's, doors kept.
 - `Buildings.md` - the Building Forge: DFO Online's own town buildings on Daggerfall's plans, doors kept.
+- `Room-Kit.md` - the Room Kit: the rooms' floors, walls and cells on their plans, with their own trim.
 
 ## Dungeons
 

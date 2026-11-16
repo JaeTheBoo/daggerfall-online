@@ -4,7 +4,7 @@
 // and statues - each built in its piece's box (`fit`) out of the parts (propParts.js), dressed in its pictures. A rock's,
 // a ruin's and a column's break are its id's own seed's, so every client stands the same stone.
 import { laneRandom } from '../dungeon/plan/seedLanes.js';
-import { clamp, lengthwise, doorAxes, behindDoor, room } from './propParts.js';
+import { clampTo, lengthwise, doorAxes, behindDoor, room } from './propParts.js';
 import { faceLook, woodLook } from './propFamiliesIndoor.js';
 
 /** Each family: (its builder, its box's frame, its pictures, its measure, its id) -> its parts, added to the builder. */
@@ -20,10 +20,10 @@ export const OUTDOOR_FAMILIES = {
   railFence(add, fit, looks) {
     const { add: a, fit: long } = lengthwise(add, fit);
     const wood = woodLook(looks),
-      post = clamp(long.D * 0.8, 0.08, 0.16);
+      post = clampTo(long.D * 0.8, 0.08, 0.16);
     const spans = Math.max(1, Math.round(long.L / 2.4));
     for (let k = 0; k <= spans; k++) {
-      const x = clamp(long.x0 + (long.L * k) / spans - post / 2, long.x0, long.x1 - post);
+      const x = clampTo(long.x0 + (long.L * k) / spans - post / 2, long.x0, long.x1 - post);
       a.box(wood, [x, x + post], [long.y0, long.y1], [long.z0, long.z1]);
     }
     for (const y of [long.y0 + long.H * 0.4, long.y0 + long.H * 0.78])
@@ -49,7 +49,7 @@ export const OUTDOOR_FAMILIES = {
   signboard(add, fit, looks) {
     const { add: a, fit: long } = lengthwise(add, fit);
     const wood = woodLook(looks),
-      post = clamp(long.L * 0.06, 0.06, 0.12);
+      post = clampTo(long.L * 0.06, 0.06, 0.12);
     for (const x of [long.x0, long.x1 - post]) a.box(wood, [x, x + post], [long.y0, long.y1], [long.z0, long.z1]);
     a.box(
       faceLook(looks),
@@ -62,7 +62,7 @@ export const OUTDOOR_FAMILIES = {
   gateFrame(add, fit, looks) {
     const { add: a, fit: long } = lengthwise(add, fit);
     const look = looks[0],
-      post = clamp(Math.min(long.L * 0.1, long.D), 0.12, 0.6),
+      post = clampTo(Math.min(long.L * 0.1, long.D), 0.12, 0.6),
       lintel = Math.min(0.4, long.H * 0.1);
     for (const x of [long.x0, long.x1 - post])
       a.box(look, [x, x + post], [long.y0, long.y1 - lintel], [long.cz - post / 2, long.cz + post / 2]);
@@ -190,7 +190,7 @@ export const OUTDOOR_FAMILIES = {
   signpost(add, fit, looks) {
     const { add: a, fit: long } = lengthwise(add, fit);
     const wood = woodLook(looks),
-      post = clamp(long.L * 0.08, 0.06, 0.14),
+      post = clampTo(long.L * 0.08, 0.06, 0.14),
       arm = long.y1 - 0.08;
     a.box(wood, [long.x0, long.x0 + post], [long.y0, long.y1], [long.z0, long.z1]);
     a.box(wood, [long.x0 + post, long.x1], [arm, long.y1], [long.cz - 0.03, long.cz + 0.03]);
@@ -211,7 +211,7 @@ export const OUTDOOR_FAMILIES = {
   signFrame(add, fit, looks) {
     const { add: a, fit: long } = lengthwise(add, fit);
     const wood = woodLook(looks),
-      post = clamp(long.L * 0.08, 0.06, 0.14),
+      post = clampTo(long.L * 0.08, 0.06, 0.14),
       bar = 0.1;
     for (const x of [long.x0, long.x1 - post]) a.box(wood, [x, x + post], [long.y0, long.y1 - bar], [long.z0, long.z1]);
     a.box(wood, [long.x0, long.x1], [long.y1 - bar, long.y1], [long.cz - post / 2, long.cz + post / 2]);
@@ -341,7 +341,7 @@ export const OUTDOOR_FAMILIES = {
   parkBench(add, fit, looks) {
     const { add: a, fit: long } = lengthwise(add, fit);
     const wood = woodLook(looks),
-      seat = long.y0 + clamp(0.45, long.H * 0.35, long.H * 0.6);
+      seat = long.y0 + clampTo(0.45, long.H * 0.35, long.H * 0.6);
     for (const x of [long.x0 + 0.1, long.x1 - 0.16])
       a.box(looks[0], [x, x + 0.06], [long.y0, long.y1], [long.z0, long.z0 + 0.06]);
     for (const x of [long.x0 + 0.1, long.x1 - 0.16])

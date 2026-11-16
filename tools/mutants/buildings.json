@@ -2,8 +2,8 @@
   {
     "name": "BUILD-unregistered",
     "file": "src/world/buildings/buildingForge.js",
-    "old": "  for (const id of Object.keys(BUILDING_TABLE).map(Number)) registerCustomModel(id, () => buildingModel(id));",
-    "new": "  for (const id of Object.keys(BUILDING_TABLE).map(Number)) registerCustomModel(id, () => null);",
+    "old": "    if (!hasCustomModel(id)) registerCustomModel(id, () => buildingModel(id));",
+    "new": "    if (!hasCustomModel(id)) registerCustomModel(id, () => null);",
     "tests": [
       "test/world/buildings/buildings.test.js"
     ],

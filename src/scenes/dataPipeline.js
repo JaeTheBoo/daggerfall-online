@@ -23,6 +23,8 @@ import { customModelBuilt, customAliasFor, aliasSubMeshes, customModelNeeds } fr
 import { registerChestModels } from '../world/chestModel.js';   // CHEST3D: the owner's chest over ARCH3D's three, on the model door
 import { registerPropModels } from '../world/props/propForge.js';   // the Prop Forge's furniture over ARCH3D's, on the same door
 import { registerBuildingModels } from '../world/buildings/buildingForge.js';   // the Building Forge's town buildings, on the same door
+import { registerKitModels } from '../world/kit/roomKit.js';   // the Room Kit's floors, walls and room cells, on the same door
+import { forgedModel } from '../world/forgedModels.js';   // a piece a forge stands is answered as the world shows it
 import { dyeToken, changeDyeBitmap } from '../characters/dyes.js';   // DW3: the per-dye UI variant; DYE-ICON: and the classic arm's ChangeDye
 import { ROTOR, MACHINERY, MACHINERY_MODEL_ID, MACHINERY_CHILDREN, PLANK_GEAR, ROLLER } from '../world/windmillMesh.js';   // WM2b/WM2d/WM4b: the vendored mill and its machinery, uploaded like any other model
 import { skinnedBody } from '../world/windmills.js';   // WM2e: its walls and roof follow the climate
@@ -41,6 +43,7 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
   registerChestModels();   // CHEST3D: before any chest is asked for
   registerPropModels();   // before any piece is asked for
   registerBuildingModels();   // and any building
+  registerKitModels();   // and any piece of a room's kit
   const textureFiles = new Map();
   const texturePromises = new Map();
   // WL1 (render/windowLight.js): which pictures may hold glass, asked before they are up - a mesh measures its windows at
@@ -435,8 +438,10 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
     // ARENA1: a model built over classic pieces (the colosseum's undercroft) reads them out of the player's ARCH3D -
     // their pictures loaded first, so dfMeshToModel sizes their uvs as the pieces' own build would
     for (const id of customModelNeeds(modelIdNum)) {
-      const i = arch.getRecordIndex(id);
-      if (i !== -1) for (const sm of arch.getMesh(i).subMeshes) await getTexture(sm.textureArchive);
+      const forged = forgedModel(id);   // a forge's piece names its own pictures, read off no ARCH3D
+      if (forged) for (const subMesh of forged.subMeshes) await getTexture(subMesh.textureArchive);
+      const record = forged ? -1 : arch.getRecordIndex(id);
+      if (record !== -1) for (const sm of arch.getMesh(record).subMeshes) await getTexture(sm.textureArchive);
     }
     const custom = await customModelBuilt(modelIdNum, { classicModel: classicModelOf }, breathe);   // AUDIT PRE-MERGE 1003 W6: a breath at a time where it can
     if (custom) {
@@ -470,8 +475,11 @@ export function createDataPipeline({ renderer, arch, palette, fetch = fetchBytes
     return gpu;
   }
   /** ARENA1: a classic model as dfMeshToModel mints it (no seam patched - a copy of it in a custom model is the
-   *  ARCH3D record's own), or null; its pictures must be loaded (customModelNeeds). */
+   *  ARCH3D record's own), or null; its pictures must be loaded (customModelNeeds). A piece a forge stands is the
+   *  forge's model, as the world shows it (world/forgedModels.js), never read out of ARCH3D. */
   function classicModelOf(id) {
+    const forged = forgedModel(id);
+    if (forged) return forged;
     const i = arch.getRecordIndex(id);
     return i === -1 ? null : dfMeshToModel(arch.getMesh(i), getTextureSize);
   }

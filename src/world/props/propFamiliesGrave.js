@@ -4,7 +4,7 @@
 // dressed in its pictures. A headstone's crown is its id's own seed's, so a yard's stones differ and every client stands
 // the same yard.
 import { laneRandom } from '../dungeon/plan/seedLanes.js';
-import { clamp, lengthwise } from './propParts.js';
+import { clampTo, lengthwise } from './propParts.js';
 
 /** Steps under a piece: `count` slabs, each `rise` high, each stepping in `inset`. Answers the top of the last. */
 function steps(add, look, fit, count, rise, inset) {
@@ -202,7 +202,7 @@ export const GRAVE_FAMILIES = {
         );
       floor = sill;
     }
-    const eaves = clamp(Math.max(long.y0 + long.H * 0.66, head + 0.2), floor + 0.5, long.y1 - 0.4);
+    const eaves = clampTo(Math.max(long.y0 + long.H * 0.66, head + 0.2), floor + 0.5, long.y1 - 0.4);
     a.box(stone, [long.x0 + long.L * 0.1, long.x1 - long.L * 0.1], [floor, eaves], [long.z0 + long.D * 0.08, porch]);
     for (let k = 0; k < 4; k++) {
       const x = long.x0 + long.L * 0.12 + (long.L * 0.76 * k) / 3;
