@@ -80,6 +80,12 @@ export function measureSoundTable(arena2, names = {}) {
   return table;
 }
 
+/** The names the table already gives each clip, by index. */
+export async function tableNames() {
+  const { SOUND_TABLE } = await import('../src/systems/synth/soundTable.js');
+  return Object.fromEntries(Object.entries(SOUND_TABLE).map(([index, row]) => [index, row[1]]));
+}
+
 /** The module's text, its table replaced by `table`'s. */
 export function soundTableModule(source, table) {
   const at = /(export const SOUND_TABLE\b[^=]*= Object\.freeze\()[\s\S]*?(\);\n)/;
@@ -92,7 +98,10 @@ if (isMain(import.meta.url)) {
   if (!arena2) throw new Error('set ARENA2_PATH');
   const at = process.argv.indexOf('--names');
   const namesFile = at > 0 ? process.argv[at + 1] : null;
-  const names = namesFile && existsSync(namesFile) ? clipNames(readFileSync(namesFile, 'utf8')) : {};
+  if (at > 0 && (!namesFile || !existsSync(namesFile)))
+    throw new Error(`--names: no file at ${namesFile ?? '(none given)'}`);
+  // Without --names a clip keeps the name the table already gives it, so a re-measure never empties the roles.
+  const names = namesFile ? clipNames(readFileSync(namesFile, 'utf8')) : await tableNames();
   const text = soundTableModule(readFileSync(MODULE, 'utf8'), measureSoundTable(arena2, names));
   if (process.argv.includes('--write')) writeFileSync(MODULE, text);
   else process.stdout.write(text);

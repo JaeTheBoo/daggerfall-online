@@ -8,7 +8,8 @@ made in code from each classic clip's measure. The sound engine reads no sound f
 `tools/soundMeasure.mjs` reads a few numbers off each clip into `src/systems/synth/soundTable.js`: its record id, its
 name in DFU's SoundClips, its length at 11,025 samples a second, and over 32 even windows its loudness, its noisiness
 (the share of samples that cross zero), its pitch (the period a window best matches itself at, 0 for none) and its
-brightness. `test/systems/synth/soundSynth_arena2.test.js` holds the table to a fresh measure.
+brightness. The names come from `--names SoundClips.cs`, or else from the table as it stands; a `--names` file that
+is not there stops the tool. `test/systems/synth/soundSynth_arena2.test.js` holds the table to a fresh measure.
 
 ## How a clip is made
 
