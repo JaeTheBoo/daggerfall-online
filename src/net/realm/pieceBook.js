@@ -91,6 +91,8 @@ const FREE_FIELDS = new Set([
   'questClone',
 ]);
 /** The fields that fall to nothing in use, and are free to fall: a trapped soul spent, a poison used up. */
+/** The free fields, read where a piece is held to a mint's own (roadLaw.js). */
+export const PIECE_FREE_FIELDS = /** @type {ReadonlySet<string>} */ (FREE_FIELDS);
 const SPENT_FIELDS = Object.freeze(['trappedSoulType', 'poisonType']);
 const spent = (/** @type {unknown} */ v) => v == null || v === -1;
 

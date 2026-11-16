@@ -1866,6 +1866,14 @@ terms (`src/net/realm/siteTerms.js`), and that word is watched (`watch-hideout-s
 draws the seed, the game server rolls the contents at the home's level, and the slots pay and prove them, once a
 character. Delete a name from the list and that word is refused.
 
+**The road's own tables.** A watched word is held to what the road can honestly give (`src/net/realm/roadLaw.js`,
+the page's own numbers). An escort pays at most a merchant's whole cycle walked at the character's level, and a
+fight's most foes. A claim past it is paid that most and counted as `watch-escort-over`. A counter's purse is held
+to a quality-20 purse. A counter's piece must be one a General Store's or a Pawn Shop's shelf stocks: its group,
+its stack, a metal the character's level can roll, the mint's own damage, condition and worth, and a regular magic
+item's own power. Any other piece is refused as `source` and counted as `watch-counter-kind`. A site's terms name at
+most as many robbed parties as fill a take, a caravan's qualities, and a resident's class.
+
 **Refusals.** A forged, expired or unsigned receipt is `sign`. Another account's is `acct`, and one spent is
 `spent`. Under `on` the page then shows nothing, never its own roll. Under `log` the home counts the refusal as
 `log-spoil-` and its name, and answers `off`. A home with no receipt key or no judge answers `off`, and the page
