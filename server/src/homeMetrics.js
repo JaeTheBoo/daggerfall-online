@@ -181,6 +181,9 @@ function ended(home, turn) {
   }
 }
 
+/** The flags an honest page raises by asking before the server holds what it asks on: watched, not cheats. */
+const HONEST_FLAGS = new Set(['quest-steps', 'item-arrival']);
+
 /**
  * A flag's kind, its counter, and whether it is told on the map: a step's is movement, a `watch-` or `log-` one is
  * watched, the rest a cheat. @param {string} name
@@ -190,6 +193,8 @@ export function flagKindOf(name) {
   if (step) return { k: 'move', key: `move.${step[1]}`, told: STEPS_TOLD.has(step[1]) };
   if (name.startsWith('watch-')) return { k: 'watch', key: `watch.${name.slice(6)}`, told: true };
   if (name.startsWith('log-')) return { k: 'watch', key: `watch.${name}`, told: true };
+  // a flag an honest page raises by asking a moment early is watched, never read as a cheat
+  if (HONEST_FLAGS.has(name)) return { k: 'watch', key: `watch.${name}`, told: true };
   return { k: 'cheat', key: `cheat.${name}`, told: true };
 }
 

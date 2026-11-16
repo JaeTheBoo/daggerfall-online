@@ -33,6 +33,8 @@ test('metrics law: an event is a kind, a short why and what is known of where an
 test('metrics law: a room is its key, its pixel or none, and five counts', () => {
   assert.equal(metricRoomOk(['dungeon:m131233', 233, 131, 12, 40, 310.5, 22.1, 1200]), true);
   assert.equal(metricRoomOk(['world:15,9', null, null, 1, 0, 3, 1, 1200]), true);
+  // a private or an owned room's key holds a second colon, a plus or a tilde, and is a room's key all the same
+  for (const key of ['dungeon:m1.i0123456789abcdef.89abcdef', 'interior:m4326545.197384:own~r5e1cd54bd6574260b6c5', 'gate:300001126+2']) assert.equal(metricRoomOk([key, 1, 1, 1, 0, 3, 1, 1]), true, key);
   for (const bad of [['dungeon:m1', 1, null, 1, 0, 3, 1, 1], ['dungeon:m1', 1, 1, -1, 0, 3, 1, 1], ['x', 1, 1, 1, 0, 3, 1, 1], ['dungeon:m1', 1, 1, 1, 0, 3, 1]]) assert.equal(metricRoomOk(bad), false);
 });
 

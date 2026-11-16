@@ -4,14 +4,14 @@
 // dots on the staff's map) and rooms (the busiest and slowest rooms of the minute, the hotspots). The game server and
 // the characters' homes each tell their own part; the account service keeps them and serves them to its admins. A
 // server counts in memory and sends one batch a minute, so the measure costs a tally where a thing happens and
-// nothing per frame. Off unless METRICS is `on`.
+// nothing per frame. Off unless STAFF_METRICS is `on`.
 
-/** METRICS: `off` measures nothing and sends nothing; `on` counts and sends. */
+/** STAFF_METRICS: `off` measures nothing and sends nothing; `on` counts and sends. */
 export const METRICS_MODES = Object.freeze(['off', 'on']);
-/** METRICS as its mode, `off` when it is unset; another value stops the start. @param {unknown} raw */
+/** STAFF_METRICS as its mode, `off` when it is unset; another value stops the start. @param {unknown} raw */
 export function metricsFromEnv(raw) {
   const mode = raw == null || raw === '' ? 'off' : String(raw);
-  if (!METRICS_MODES.includes(mode)) throw new Error(`METRICS must be one of ${METRICS_MODES.join(', ')}: ${mode}`);
+  if (!METRICS_MODES.includes(mode)) throw new Error(`STAFF_METRICS must be one of ${METRICS_MODES.join(', ')}: ${mode}`);
   return mode;
 }
 
@@ -87,7 +87,7 @@ export const METRIC_FAMILIES = Object.freeze({
 const KEY_RE = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9-]*){0,3}$/;
 const WORD_RE = /^[a-z0-9][a-z0-9:._-]{0,47}$/i;
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
-const ROOM_RE = /^[a-z]+:[A-Za-z0-9.,_-]{1,80}$/;
+const ROOM_RE = /^[a-z]+:[A-Za-z0-9.,:+~_-]{1,160}$/;
 const finite = (/** @type {unknown} */ v) => typeof v === 'number' && Number.isFinite(v);
 const pixel = (/** @type {unknown} */ v) => v == null || (Number.isSafeInteger(v) && Math.abs(/** @type {number} */ (v)) <= 1 << 20);
 
@@ -154,7 +154,7 @@ export const metricMinuteOf = (ms) => Math.floor(ms / METRIC_MINUTE_MS) * METRIC
 /**
  * A tally a server keeps in memory between sends: `add(key, n)` sums, `set(key, v)` keeps a gauge's newest reading,
  * `most(key, v)` its largest, `event(e)` keeps an event up to the minute's cap and merges one alike (same kind, why,
- * character and room) into its count. `take(minute)` answers the batch's `{ rows, ev }` and starts again.
+ * character and room) into its count. `take()` answers the batch's `{ rows, ev }` and starts again.
  * @param {{ eventsMost?: number }} [o]
  */
 export function createMetricTally({ eventsMost = METRIC_EVENTS_A_MINUTE } = {}) {
