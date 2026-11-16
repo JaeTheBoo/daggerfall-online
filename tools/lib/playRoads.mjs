@@ -9,6 +9,8 @@ import { questKeyOf } from '../../src/net/realm/questBook.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { GUILD_FACTION_IDS } from '../../src/systems/guild/guildFactions.js';
 import { GUILDS, numHighLowSkills } from '../../src/systems/guild/guilds.js';
+import { hallKeyOf } from '../../src/systems/skillActs.js';
+import { TRAINING_COOLDOWN_MINUTES } from '../../src/systems/guild/guildServiceActions.js';
 import { FIGHTER_SKILLS } from './lawfulBirth.mjs';
 import { TEMPLATES } from '../../src/systems/item/itemKinds.js';
 import { WORLD_CELL, PIXEL_UNITS } from '../../src/net/wire.js';
@@ -184,7 +186,10 @@ export const ROAD_GOALS = {
       await travel(ctx, GUILD.hall);
     }
     await ctx.pause(2, 6);
-    if (w.gold() > 60) await w.act('train', { k: SKILLS.LongBlade, g: 'fighters', u: 20, x: 0 }, { mayRefuse: true });
+    // the page asks as trainAct.js trainThroughHome does: the hall's key, the band, and never inside the cooldown
+    const since = (w.save?.classicMinutes ?? 0) - (w.save?.timeOfLastSkillTraining ?? 0);
+    if (since < TRAINING_COOLDOWN_MINUTES) once(ctx, 'too soon to train again');
+    else if (w.gold() > 60) await w.act('train', { k: SKILLS.LongBlade, g: hallKeyOf(GUILDS.FightersGuild), f: 1 }, { mayRefuse: true });
     await w.checkpoint();
   },
 
