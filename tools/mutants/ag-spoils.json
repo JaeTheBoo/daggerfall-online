@@ -761,8 +761,8 @@
   {
     "name": "TITHE-3-the-tithe-is-no-pool",
     "file": "src/net/realm/spoilBookShape.js",
-    "old": "'mark', 'eg', 'tithe', 'delve']);",
-    "new": "'mark', 'eg', 'delve']);",
+    "old": "'mark', 'eg', 'tithe', 'delve', 'errand']);",
+    "new": "'mark', 'eg', 'delve', 'errand']);",
     "tests": [
       "test/tooling/playtour_spoils_tithe.test.js"
     ],
@@ -807,5 +807,115 @@
       "test/tooling/playtour_spoils_tithe.test.js"
     ],
     "note": "The home reads a tithe with a kill receipt's verifier: the relay's tithe receipt is refused."
+  },
+  {
+    "name": "ERRAND-1-the-page-draws-its-own",
+    "file": "src/systems/revenant/errandServed.js",
+    "old": "  if (!spoilsServed() || unheld.has(r?.id)) return own();",
+    "new": "  if (true) return own();",
+    "tests": [
+      "test/server/errand_played.test.js"
+    ],
+    "note": "Under a home the page draws its own haul and claims it bare: paid nothing."
+  },
+  {
+    "name": "ERRAND-2-the-seed-is-the-pages",
+    "file": "server/src/homeErrand.js",
+    "old": "const seed = errandRecalled(book, m.r) ?? crypto.getRandomValues(new Uint32Array(1))[0];",
+    "new": "const seed = 7;",
+    "tests": [
+      "test/server/errand_played.test.js"
+    ],
+    "note": "The haul is drawn on a seed the page can know."
+  },
+  {
+    "name": "ERRAND-3-the-due-unread",
+    "file": "server/src/homeErrand.js",
+    "old": "      if (errandWorldNow() < row[5]) {",
+    "new": "      if (false) {",
+    "tests": [
+      "test/server/errand_played.test.js"
+    ],
+    "note": "A haul asked before it is due is paid at once."
+  },
+  {
+    "name": "ERRAND-4-the-save-unread",
+    "file": "server/src/homeErrand.js",
+    "old": "    if (!rec) return no('none');",
+    "new": "    if (false) return no('none');",
+    "tests": [
+      "test/server/errand_played.test.js"
+    ],
+    "note": "A sworn one the save does not hold is booked."
+  },
+  {
+    "name": "ERRAND-5-the-most-uncounted",
+    "file": "server/src/homeErrand.js",
+    "old": "    if (errandsAbroadOf(book) >= ERRAND_MAX) return no('most');\n",
+    "new": "",
+    "tests": [
+      "test/server/errand_played.test.js"
+    ],
+    "note": "A third sworn one is booked abroad."
+  },
+  {
+    "name": "ERRAND-6-a-recall-draws-anew",
+    "file": "src/net/realm/errandBook.js",
+    "old": "  const rc = [...(b.rc ?? []).filter((e) => e[0] !== rid), /** @type {[string, number]} */ ([rid, row[4]])].slice(-ERRAND_ROWS_MAX);",
+    "new": "  const rc = b.rc ?? [];",
+    "tests": [
+      "test/server/errand_played.test.js"
+    ],
+    "note": "Calling a sworn one back and sending it again draws a new haul."
+  },
+  {
+    "name": "ERRAND-7-the-fate-untold",
+    "file": "src/net/realm/spoilBook.js",
+    "old": "slots[i] === 0 && !SPOIL_TOLD.includes(p?.kind) ? []",
+    "new": "slots[i] === 0 ? []",
+    "tests": [
+      "test/server/errand_played.test.js"
+    ],
+    "note": "The roll shows no fate: the page cannot say how the road went."
+  },
+  {
+    "name": "ERRAND-8-log-refuses-nothing",
+    "file": "server/src/homeErrand.js",
+    "old": "        if (mode === 'log') return refused('early');\n",
+    "new": "",
+    "tests": [
+      "test/server/errand_played.test.js"
+    ],
+    "note": "Under log an early ask is kept as under on, and never counted."
+  },
+  {
+    "name": "ERRAND-9-the-gold-claimed-bare",
+    "file": "src/systems/revenant/revenantErrands.js",
+    "old": "key: typeof haul.key === 'string' ? haul.key : 'errand'",
+    "new": "key: 'errand'",
+    "tests": [
+      "test/server/errand_played.test.js"
+    ],
+    "note": "The served gold is claimed by no slot: paid nothing."
+  },
+  {
+    "name": "ERRAND-10-the-pages-due-kept",
+    "file": "src/systems/revenant/errandServed.js",
+    "old": "return adopt(r.s, r.due, r.pl, r.v);",
+    "new": "return adopt(r.s, e.due, r.pl, r.v);",
+    "tests": [
+      "test/server/errand_played.test.js"
+    ],
+    "note": "The page keeps its own due minute, not the home's."
+  },
+  {
+    "name": "ERRAND-11-a-place-days-moved",
+    "file": "src/systems/revenant/errandRoad.js",
+    "old": "  Skyrim: 2,",
+    "new": "  Skyrim: 1,",
+    "tests": [
+      "test/server/errand_played.test.js"
+    ],
+    "note": "The home books a road shorter than the page walks."
   }
 ]

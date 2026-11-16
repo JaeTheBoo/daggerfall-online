@@ -1706,7 +1706,7 @@ and a stacking kind by its count. Spoils gold is the gain kind `spoil` with its 
 more than the slot holds (`left`). Spoils gold with no key is paid nothing under `on`.
 
 **Rewards.** A bounty's or a hunter's mark's purse (`bounty`), a contract's pay (`contract`) and a deed's gold
-(`deed`: a Tribute power's, a revenant errand's haul, keyed `errand`) are paid the same way, only out of a slot the
+(`deed`: a Tribute power's, a revenant errand's haul by its slot's key) are paid the same way, only out of a slot the
 home rolled, by its key (`ROLLED_KINDS`). Under `log` such a claim is paid whole and counted as `log-` and the kind,
 `-left`. Under `on` a claim of these kinds that no roll holds is paid nothing.
 
@@ -1754,6 +1754,12 @@ receipt, `src/net/gate/titheReceipt.js`, minted by `server/src/gateTithe.js`): t
 relay's seed and the level the fight admitted. The court hands it to the home, and the game server rolls the gold
 and the gem (`titheList`) at the level the home holds. A kill's receipt is never read as a tithe's, nor a tithe's as
 a kill's.
+
+**A sworn one's errand.** No relay signs an errand, so the home books it as the page sends it (an `errand` frame,
+`go` or `call`; `server/src/homeErrand.js`, kept in the spoils book as `er` and `rc`): a sworn one its save holds,
+two abroad at most, the seed its own, due on the world's clock. The haul is asked as pool `errand` by the booking's
+id and rolled by the game server once it is due; asked before, under `on` it is kept and answered then, under `log`
+refused and counted `log-errand-early`. Each material comes as the piece the Materials Bag mints of it, a stack the home proves as it arrives. Refusals: `none` (no booking, or its sworn one gone from the save), `spent`.
 
 **Refusals.** A forged, expired or unsigned receipt is `sign`. Another account's is `acct`, and one spent is
 `spent`. Under `on` the page then shows nothing, never its own roll. Under `log` the home counts the refusal as

@@ -85,7 +85,7 @@ export function spoilsTidied(book, nowS) {
   const empty = open.filter((e) => e[3].every((s) => s === 0));
   const done = [...(b.d ?? []).filter((e) => e[1] > nowS), ...empty.map((e) => /** @type {[string, number]} */ ([e[0], e[1]]))];
   const kills = killRowsLive(b.k ?? [], killDayAt(nowS * 1000));
-  return spoilBookOf({ o: open.filter((e) => !empty.includes(e)), d: done, k: kills, tp: b.tp });
+  return spoilBookOf({ o: open.filter((e) => !empty.includes(e)), d: done, k: kills, tp: b.tp, er: b.er, rc: b.rc });
 }
 
 /**
@@ -126,19 +126,22 @@ export function spoilTaken(book, { id, until, level, slots }, nowS) {
   const open = [...(b.o ?? []), /** @type {[string, number, number, SpoilSlot[]]} */ ([id, until, level, slots])];
   const over = open.slice(0, Math.max(0, open.length - SPOIL_OPEN_MAX));
   const done = [...(b.d ?? []), ...over.map((e) => /** @type {[string, number]} */ ([e[0], e[1]]))];
-  return spoilsTidied({ o: open.slice(-SPOIL_OPEN_MAX), d: done, k: b.k, tp: b.tp }, nowS);
+  return spoilsTidied({ o: open.slice(-SPOIL_OPEN_MAX), d: done, k: b.k, tp: b.tp, er: b.er, rc: b.rc }, nowS);
 }
 
 /** The key a page claims a roll's gold by: the receipt's id and the slot's place. @param {string} id @param {number} i */
 export const spoilGoldKey = (id, i) => `${id}.${i}`;
 
+/** The kinds of a roll's things that are told, never paid: an errand's fate and the materials for its bag. */
+export const SPOIL_TOLD = Object.freeze(['fate', 'unit']);
+
 /**
  * What a page is shown of open receipt `entry`'s roll `list`: each thing whose slot is not spent, the gold keyed to
- * its slot. @param {any[]} list @param {[string, number, number, SpoilSlot[]]} entry
+ * its slot, and what is only told. @param {any[]} list @param {[string, number, number, SpoilSlot[]]} entry
  */
 export function spoilShown(list, entry) {
   const [id, , , slots] = entry;
-  return list.slice(0, SPOIL_SLOTS_MAX).flatMap((p, i) => (slots[i] === 0 ? [] : [p?.kind === 'gold' ? { ...p, key: spoilGoldKey(id, i) } : p]));
+  return list.slice(0, SPOIL_SLOTS_MAX).flatMap((p, i) => (slots[i] === 0 && !SPOIL_TOLD.includes(p?.kind) ? [] : [p?.kind === 'gold' ? { ...p, key: spoilGoldKey(id, i) } : p]));
 }
 
 /**

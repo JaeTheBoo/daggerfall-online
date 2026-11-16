@@ -74,6 +74,7 @@ import { questPiecesKeptIn } from './homeQuestPieces.js';
 import { giftsStamped } from './homeGifts.js';
 import { estateStamped } from './homeEstate.js';
 import { spoilAsked, spoilsArrived, spoilsClaimed, spoilsTribute } from './homeSpoils.js';
+import { errandSent } from './homeErrand.js';
 import { spoilKillsTold } from './homeEarned.js';
 import { servedPiecesLaid, servedPiecesCaught } from './homeServedPieces.js';
 import { identifiedHeld } from './homeIdentified.js';
@@ -1617,6 +1618,7 @@ export class Character {
     if (m.t === 'portal') return this._portal(ws, m);
     if (m.t === 'quest') return this._quest(ws, m);
     if (m.t === 'spoil') return spoilAsked(this, ws, m, claimModeNow(this.env));
+    if (m.t === 'errand') return errandSent(this, ws, m, claimModeNow(this.env));
     if (m.t === 'lost') return lostAsked(this, ws, m, claimModeNow(this.env));
     if (m.t === 'roll') return this._roll(ws, m);
     if (m.t === 'steal') return this._steal(ws, m);

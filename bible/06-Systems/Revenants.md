@@ -63,6 +63,14 @@ It never dies there. The server says when it has no health left, and the page th
 tearing away or the kneel as it always does. The record, the choice, the pile and the trophy stay the page's. A
 sworn one is the page's own throughout.
 
+**An errand's haul online.** Where the character's home decides the spoils, an errand is booked as it sets out
+(`server/src/homeErrand.js`): the home reads the sworn one off its save, draws the haul's seed, and stamps the world's
+minute it is due back by the road its stars set. The page takes up that minute. At the return the game server rolls
+the haul on that seed at the home's level (`game-server/src/errandRolls.js`), and the page lays it
+(`errandServed.js`): its gold claimed by its slot, its pieces and materials proved as they arrive, its fate told. An
+ask before the due minute is kept and answered then. A recall keeps the seed for that sworn one's next errand.
+Offline, or with no home that holds the rules, the page draws its own haul as before.
+
 ## Rules
 
 - **Kill or spare, in the loot window** (Mac); a kill shows its own execution and drops a named trophy weapon (Mac);
@@ -91,6 +99,8 @@ champion foes it stands on, and the encounter roll it takes a share of. Every ru
 - `src/systems/revenant/unquietMark.js`, `revenantUnquiet.js` - the mark, ambitions, wounds, the hunt
 - `src/systems/revenant/revenantFate.js`, `revenantTrophy.js`, `revenantCompanions.js` - yield, kill, spare
 - `src/systems/revenant/revenantGear.js`, `revenantArts.js`, `revenantErrands.js`, `revenantStars.js` - the sworn
+- `src/systems/revenant/errandRoad.js`, `errandList.js`, `errandServed.js`, `src/net/realm/errandBook.js` - an errand
+  booked and paid by the home; `test/server/errand_played.test.js`
 - `src/systems/revenant/revenantFeud.js`, `revenantVoice.js`, `revenantPersonality.js` - memory and voice
 - `test/systems/revenant.test.js` - the record and its deeds
 - `test/systems/revenant/rvngear.test.js`, `test/net/smithrri.test.js` - the sworn's gear, the mod's two weapons in it

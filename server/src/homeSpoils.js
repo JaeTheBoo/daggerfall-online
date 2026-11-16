@@ -26,6 +26,7 @@ import { verifyDelveReceipt } from '../../src/net/delve/delveReceipt.js';
 import { judgeOn } from './homeActs.js';
 import { earnedAsked } from './homeEarned.js';
 import { egTermsOf } from './homeEgSpoils.js';
+import { errandAsked } from './homeErrand.js';
 
 /** Each pool's verifier: the relay's own, as the account service reads it. */
 const VERIFIERS = Object.freeze({
@@ -119,6 +120,7 @@ export async function spoilJudged(env, ask) {
  */
 export function spoilAsked(home, ws, m, mode) {
   if (SPOIL_EARNED.includes(m?.p)) return earnedAsked(home, ws, m, mode);
+  if (m?.p === 'errand') return errandAsked(home, ws, m, mode);
   return home._serial(async () => {
     await home._ready();
     const h = home.held;
