@@ -738,6 +738,14 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   leggings laced up the front with bright eyelets. Its ankle and foot are one rounded mass, bent `ankle` degrees from
   the shin. The root is the knee. The ankle flexes through the swing: a pose's `bend` turns the foot about it
   (`fpmodel.py` `joint`, `posed`), in the fitter and the render alike.
+- **The claws.** A werecreature's arm, right or left (`specs/WEAPON11.json`, `tools/sprite-forge/fpclaws.py`): the
+  forge's jointed hand under a pelt, a long claw past every finger and the thumb hooked toward the palm, dark pads on
+  the palm, and a shaggy fur sleeve. Daggerfall draws the claws in its metal band, so they are grey. Every joint of
+  the hand and each finger's own curl are fitted.
+- **The claws' fit.** An open hand's outline is much the same from its back and its palm, and small steps never turn
+  it over or hook its fingers. So each fit also searches the hand's turn, the bend of its knuckles and middle joints,
+  and its wrist, from where the hand lies (`fpmodel.py` `grid`, `fpfit.py` `grid_seeds`). The keys name only where the
+  elbow and the knuckles lie (`WEAPON11-keys.json`).
 - **The running arms.** Daggerfall has no running arm, so `specs/RUN.json` forges one of its own: the punching arm
   (`fists`, with the fists' shape, light and grade) through one stride, eight frames, the fist's back to the eye as the
   jab's is. The stroke is a few numbers (`tools/sprite-forge/fprun.py` writes `RUN-fit.json`): the knuckles at its
@@ -1037,9 +1045,11 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   short way round (`fpfit.py` `prior_distance`). Where even that leaves a frame's outline reading two ways (the fists'
   idle: a fist near the eye, or a gauntlet with the fist far off; a kick's last frame: the foot's top, or its sole), a
   key typed by hand pulls it to the reading Daggerfall's frame shows (`<spec>-keys.json`). A key is found by settling
-  the frame from many starts and choosing the one whose render looks like Daggerfall's frame. A key may hold some of its
-  joints where it puts them (`hold`), and its turn (`roll`): the outline cannot tell a tight fist from a loose one, nor
-  a fist from itself turned half round, so the idle's key holds Daggerfall's loose grip.
+  the frame from many starts and choosing the one whose render looks like Daggerfall's frame.
+- **What a key holds.** A key pulls only on what it names: one that leaves out its turn or a joint leaves it to the
+  fit. A key may hold some of its joints where it puts them (`hold`), and its turn (`roll`): the outline cannot tell a
+  tight fist from a loose one, nor a fist from itself turned half round, so the idle's key holds Daggerfall's loose
+  grip.
 - **Canvases.** Past a canvas edge the outline runs into, Daggerfall's canvas cut the weapon off, so the weapon may go
   on there. Anywhere else, what the weapon draws on the screen past the canvas counts against the fit.
 - **Pictures.** A spec record may name a `picture` in place of a classic record: the climbing arms are fitted to the
@@ -1720,7 +1730,8 @@ the screen with the look's turn from the wagon's heading, where DFU's riding pic
   only the coat's painted shading gives it form. Its view also shows the head from behind, where Daggerfall's shows the
   face's near cheek.
 - WEAPON01.CIF, WEAPON02.CIF, WEAPON04.CIF, WEAPON05.CIF, WEAPON06.CIF, WEAPON07.CIF, WEAPON08.CIF, WEAPON09.CIF and
-  WEAPON10.CIF are forged. The claws (WEAPON11) need a weapon and a spec of their own.
+  WEAPON10.CIF are forged. The claws (WEAPON11) have a weapon and a spec of their own, but their frames are not yet in
+  the game.
 - The Pick-Axe's stand-in fits the warhammer's idle at 0.83 and its strike down's far frames at 0.74 to 0.83; its two
   nearest, the haft close before the eye, fit least (0.43 to 0.50). It is fitted apart from the forged warhammer.
 - Peers still see a tool as the weapon it stood in for (`peerGather.js` `GATHER_POSE_TOOLS`), and no rod, Basket or

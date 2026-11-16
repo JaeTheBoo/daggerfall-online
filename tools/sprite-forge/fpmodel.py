@@ -437,7 +437,8 @@ WEAPONS['castarm'] = dict(WEAPONS['climbarm'], joints={'arm': fphand.JOINTS + fp
 # to open and curl each its own way, as the casting hand's
 def _beast_arm(side):
     return lambda S: fparm.arm(S['hand'], S['arm_r'], side, outfit=fparm.BEAST, cuff=S.get('cuff'), thumb=S.get('thumb'),
-                               fingers=S.get('fingers'), slim=S.get('slim'), armour=_claws)
+                               fingers=S.get('fingers'), slim=S.get('slim'),
+                               armour=lambda k, r, cuff_z: _claws(k, r, cuff_z, S))
 
 
 WEAPONS['claws'] = {'parts': {'claw': _beast_arm('R'), 'clawl': _beast_arm('L')},   # the right arm; the left's strikes
@@ -446,7 +447,11 @@ WEAPONS['claws'] = {'parts': {'claw': _beast_arm('R'), 'clawl': _beast_arm('L')}
                     'length': lambda S, part: WRIST + fphand.KNUCKLES * S['hand'],
                     'girth': lambda S, part: 0.11 * S['arm_r'],
                     'root_r': lambda S, part: 0.056 * S['arm_r'],
-                    'joints': {'claw': fphand.JOINTS + fphand.CURLS, 'clawl': fphand.JOINTS + fphand.CURLS}}
+                    'joints': {'claw': fphand.JOINTS + fphand.CURLS, 'clawl': fphand.JOINTS + fphand.CURLS},
+                    # an open hand's outline is much the same from its back and its palm, and small steps never turn
+                    # it over or hook its fingers: each fit also searches its side, its fingers' bend and its wrist
+                    'grid': {'roll': tuple(range(0, 360, 30)), 'knuckle': (0.0, 40.0, 80.0), 'fold': (0.0, 50.0, 100.0),
+                             'wrist': (-35.0, 0.0, 35.0)}}
 
 
 # the held map (HELDMAP): the sheet and both arms one part, made again at each pose's joints (fpheld.py)
@@ -616,9 +621,10 @@ def build(weapon, M, S=None):
     return out
 
 
-def _claws(k, r, cuff_z):
+def _claws(k, r, cuff_z, S):
     import fpclaws
-    return fpclaws.claws(k, r, cuff_z, claw=2, bed=3, paw=4)
+    return fpclaws.claws(k, r, cuff_z, claw=2, bed=3, paw=4, long=S.get('fingers') or 1.0, slim=S.get('slim') or 1.0,
+                         thumb=S.get('thumb') or 1.0)
 
 
 def palette():

@@ -10,6 +10,7 @@ The reference (reference.mjs) stays outside the repo; only the poses and the sha
 frame with no pose yet is seeded from its outline: the far end where the outline narrows, the root where it widens, its
 width giving the depth. A mirrored record is never fitted: it is its source flipped."""
 import argparse
+import itertools
 import json
 import math
 import os
@@ -329,12 +330,13 @@ def evaluate(wpn, fr, x):
 
 
 def prior_distance(x, p, joints=()):
-    """How far vector `x` is from pose `p`, in squared units (PRIOR_UNIT, each joint's own; the roll the short way
-    round), capped."""
+    """How far vector `x` is from pose `p` in what `p` names, in squared units (PRIOR_UNIT, each joint's own; the roll
+    the short way round), capped: a key that leaves out its roll or a joint leaves it to the fit."""
     d = x - vector_of(p, joints)
     d[5] = (d[5] + 180.0) % 360.0 - 180.0
     unit = np.append(PRIOR_UNIT, [j[3] for j in joints])
-    return min(float(((d / unit) ** 2).sum()), PRIOR_CAP)
+    named = np.array([True] * 5 + ['roll' in p] + [j[0] in p for j in joints])
+    return min(float(((d / unit)[named] ** 2).sum()), PRIOR_CAP)
 
 
 def outline(fr):
@@ -420,20 +422,23 @@ GRID = {'roll': np.arange(0.0, 360.0, 30.0), 'swing': (0.0, 25.0, 50.0, 80.0, 11
 GRID_KEEP = 4
 
 
-def grid_seeds(wpn, fr):
-    """The weapon's own first places for a frame (fpmodel.WEAPONS `seeds`), each tried at every roll and joint of the
-    grid; the best GRID_KEEP."""
+def grid_seeds(wpn, fr, place=None):
+    """First poses from a search: the weapon's own first places for a frame (fpmodel.WEAPONS `seeds`) at every value
+    of GRID, or, for a weapon with a `grid` of its own, `place` at every value of that; the best GRID_KEEP."""
+    own = fpmodel.WEAPONS[wpn.weapon].get('grid')
     hook = fpmodel.WEAPONS[wpn.weapon].get('seeds')
-    if not hook:
+    if own and place:
+        places, grid = [place], own
+    elif hook and not own:
+        places, grid = hook(fr, wpn.S), GRID
+    else:
         return []
     js = joints_of(wpn, fr.part)
     tried = []
-    for p in hook(fr, wpn.S):
-        for roll in GRID['roll']:
-            for sw in GRID['swing']:
-                for cu in GRID['curl']:
-                    x = vector_of(dict(p, roll=roll, swing=sw, curl=cu), js)
-                    tried.append((evaluate(wpn, fr, x), x))
+    for p in places:
+        for values in itertools.product(*grid.values()):
+            x = vector_of(dict(p, **dict(zip(grid, values))), js)
+            tried.append((evaluate(wpn, fr, x), x))
     tried.sort(key=lambda a: -a[0])
     return [pose_of(x, js) for _, x in tried[:GRID_KEEP]]
 
@@ -459,7 +464,9 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(),
     starts += [] if own and init else [(vector_of(p, js), 0.8) for p in edge_seeds(fr, wpn.S, wpn.weapon)]
     if seed_pose:
         starts += [(vector_of(dict(seed_pose, roll=a), js), 1.0) for a in (0.0, 70.0, -70.0)]
-    if not init:
+    if fpmodel.WEAPONS[wpn.weapon].get('grid') and not own:   # its grid from the place it holds now
+        starts += [(vector_of(p, js), 0.6) for p in grid_seeds(wpn, fr, init or seed_pose)]
+    elif not init:
         starts += [(vector_of(p, js), 0.6) for p in grid_seeds(wpn, fr)]
     if held and init:   # every start holds them too
         fixed = vector_of(init, js)
