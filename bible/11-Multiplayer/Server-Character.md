@@ -1247,6 +1247,14 @@ the save leaves unused, or are cut (`item-stack-power`). Under `log` the page's 
 (`log-item-stack-power`). A count put down with its record is noted by its power (`ot`), so the save gives up that
 power first.
 
+**A stack row is the home's record.** A stack whose record is one the home holds is laid as that record too: the
+grant's, the stock's, the roll's, or what a split of it mints. The page keeps only its count, where it lies (worn, in
+the wagon, a quiver's slot), its locked and junk marks, its look and its times. Its wear stands only where it fell, a
+stolen mark only where the page set it, and its name only where a record of its shape bears it. Wear, most wear,
+enchantments, another name and a counter's marks set by the page's save are the record's again. Under `on` a wear
+risen or a name given is flagged (`item-stack-row`), and the rest is laid quietly. Under `log` the page's copy is
+kept and counted (`log-item-stack-row`).
+
 **What leaves with no word is gone.** A piece or a count that a save no longer holds, and that the page did not say
 it put down or sold, may not come back. The piece is dropped (`gone`), and the fall gives its stack no room to rise.
 Only room the home gave stands: a grant, a shelf's piece, what another home gave up, and the character's own offer

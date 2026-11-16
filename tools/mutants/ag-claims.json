@@ -1213,5 +1213,86 @@
     "tests": [
       "test/server/claims_gearseen.test.js"
     ]
+  },
+  {
+    "name": "AGC-135-a-stack-of-the-homes-make-kept-as-the-page-saved-it",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "if (on) heldLaid(r.it, s.rec, n, s.names);",
+    "new": "if (on && false) heldLaid(r.it, s.rec, n, s.names);",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-136-a-stack-row-keeps-a-wear-risen",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "if (had !== null && now !== null && now < had) it.currentCondition = now;",
+    "new": "if (had !== null && now !== null && now > -1) it.currentCondition = now;",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-137-a-stolen-mark-dropped",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "if (was.stolen === true) it.stolen = true;",
+    "new": "if (was.stolen === 7) it.stolen = true;",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-138-a-stack-row-keeps-any-name",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "if (names.has(was.name)) it.name = was.name;",
+    "new": "if (true) it.name = was.name;",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-139-the-quiet-lay-leaves-the-pages-text",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "if (rowText(r.it) !== was) relaid++;",
+    "new": "if (false) relaid++;",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-140-a-stacks-slot-not-the-pages",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "['uid', 'stackCount', 'equipSlot', 'acquired',",
+    "new": "['uid', 'stackCount', 'acquired',",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-141-the-most-worn-record-of-a-shape",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "if ((wearIn(r) ?? -Infinity) > (wearIn(s.rec) ?? -Infinity)) s.rec = r;",
+    "new": "if ((wearIn(r) ?? -Infinity) < (wearIn(s.rec) ?? -Infinity)) s.rec = r;",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-142-a-wear-risen-unsaid",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "if ((wearIn(r.it) ?? -Infinity) > (wearIn(s.rec) ?? Infinity) || !s.names.has(r.it.name)) say('stack-row');",
+    "new": "if (!s.names.has(r.it.name)) say('stack-row');",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-143-a-split-no-shape-of-the-homes",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "for (const r of [it, splitOf(it)]) {",
+    "new": "for (const r of [it]) {",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
   }
 ]

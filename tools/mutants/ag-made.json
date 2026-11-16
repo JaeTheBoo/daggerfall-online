@@ -452,8 +452,8 @@
   {
     "name": "STACKPOWER-1-no-power-rule",
     "file": "src/net/realm/pieceBook.js",
-    "old": "  stackPowersKept(paged, held, b, { on, room, say, out, served });\n",
-    "new": "",
+    "old": "  const relaid = stackPowersKept(paged, held, b, { on, room, say, out, served });\n",
+    "new": "  const relaid = 0;\n",
     "tests": [
       "test/server/charhome_stackpower.test.js"
     ]
@@ -470,7 +470,7 @@
   {
     "name": "STACKPOWER-3-a-make-unheld",
     "file": "src/net/realm/pieceBook.js",
-    "old": "    if (e && !e.shapes.has(shapeOf(r.it))) {",
+    "old": "    if (e && !s) {",
     "new": "    if (false) {",
     "tests": [
       "test/server/charhome_stackpower.test.js"
@@ -479,8 +479,8 @@
   {
     "name": "STACKPOWER-4-a-split-not-the-homes",
     "file": "src/net/realm/pieceBook.js",
-    "old": ".add(shapeOf(splitOf(it)));",
-    "new": ";",
+    "old": "    for (const r of [it, splitOf(it)]) {",
+    "new": "    for (const r of [it]) {",
     "tests": [
       "test/server/charhome_stackpower.test.js"
     ]
@@ -492,7 +492,8 @@
     "new": "Math.max(0, n - (heldKey",
     "tests": [
       "test/net/piecebook.test.js",
-      "test/server/charhome_stackpower.test.js"
+      "test/server/charhome_stackpower.test.js",
+      "test/server/claims_stackrow.test.js"
     ]
   },
   {
