@@ -792,6 +792,8 @@
  "body_attack_staff": {"key":"1ed1f18f144ca10d59b202fa","cell":[[101,115],[50,111]]},
  "body_attack_sword": {"key":"a095d3f70d50f117f7bfd0b7","cell":[[85,113],[42,110]]},
  "body_beg": {"key":"eb1c131eacb56820778cfce8","cell":[[93,82],[46,79]]},
+ "body_benchdrive": {"key":"0fce16c98b9b4bda14bc7eed","cell":[[79,90],[39,85]]},
+ "body_benchidle": {"key":"b92fca6832ab10a20333976c","cell":[[79,90],[39,85]]},
  "body_block": {"key":"3803c6830216818e761754ef","cell":[[75,112],[37,108]]},
  "body_bow": {"key":"c8f619c081522b1d56452d75","cell":[[117,114],[58,110]]},
  "body_braceready": {"key":"316c47ad9584350b8eea247a","cell":[[66,113],[35,111]]},
