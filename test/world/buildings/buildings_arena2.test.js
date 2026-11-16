@@ -1,6 +1,6 @@
 // The Building Forge on ARENA2: its table is the freeware's measure, and no building is a copy of its classic model -
-// past the corners of its box, of its doors and of its plan (each wing's rectangles at its heights), which are the
-// measure, they share under a fifth of a building's points.
+// past the corners of its box, of its doors and of its plan (each wing's rectangles at its heights, each roof's slopes),
+// which are the measure, they share under a fifth of a building's points.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -14,6 +14,7 @@ test('the Building Forge on ARENA2: the table measured again is the table; past 
   const { BUILDING_TABLE } = await import('../../../src/world/buildings/buildingTable.js');
   const { buildingModel } = await import('../../../src/world/buildings/buildingForge.js');
   const { doorAxes } = await import('../../../src/world/props/propParts.js');
+  const { roofPiecesOf, slopesOf } = await import('../../../src/world/buildings/buildingRoofs.js');
   const { Arch3dFile } = await import('../../../src/formats/arch3dFile.js');
   const { dfMeshToModel } = await import('../../../src/world/meshReader.js');
   assert.deepEqual(measureBuildingTable(ARENA2), JSON.parse(JSON.stringify(BUILDING_TABLE)), 'tools/buildingPlans.mjs: the table, measured again');
@@ -36,6 +37,7 @@ test('the Building Forge on ARENA2: the table measured again is the table; past 
           [c0, c1].flatMap((column) => [r0, r1].flatMap((row) => [b.min[1], wing.low, wing.eaves, stepTop].filter((y) => y !== undefined).map((y) => key([b.min[0] + column * stepX, y, b.min[2] + row * stepZ])))),
         ),
       ),
+      ...roofPiecesOf(b).flatMap((piece) => slopesOf(piece).flatMap((slope) => slope.top.map(key))),
     ]);
     const classic = points(dfMeshToModel(arch.getMesh(arch.getRecordIndex(id)), () => ({ width: 1, height: 1 })));
     const own = [...points(buildingModel(id))].filter((p) => !known.has(p));
