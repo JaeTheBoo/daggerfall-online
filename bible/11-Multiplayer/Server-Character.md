@@ -1464,8 +1464,10 @@ claimed of nobody. A checkpoint weighs the purse and the storage together agains
 marks a stranger's pile as its storage is cut to that count and flagged (`purse`).
 
 **A counter's price.** A shelf's roll names its counter's terms: the shop's quality that day and the region's
-index on the world's price walk (`stockRolls.js` `counterTerms`). The page lays them on the building, so its trade
-window prices at them. Under `buys` the home names the character's Mercantile and Personality as its save holds
+index on the world's price walk (`stockRolls.js` `counterTerms`). The home's `rolled` frame carries them as `qy`
+and `pa`, the page's session hands them on with the lists (`realmHome.js` `rollAnswer`), and the page lays them on
+the building (`stockLists.js` `termsLaid`), so its trade window prices at them. Terms the home did not name are not
+laid. Under `buys` the home names the character's Mercantile and Personality as its save holds
 them, and the stock charges a shelf's piece what the window asks at them (`src/systems/counterPrice.js`), or what
 the page paid past it. The roll also names the region and a guild's hall (`rg`, `gf`), so the stock reads the
 holiday that region keeps on the sky's day and halves a piece where the window halves it (`stock.js` `holidayAt`).

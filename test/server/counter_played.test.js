@@ -153,3 +153,60 @@ test('the stock prices a sale at the newest shelf\'s terms and the haggle the ho
   assert.equal(salePrices({ sell: Array(25).fill(it), hg: [90, 60] }, lists), null, 'past an ask\'s most');
   assert.equal(salePrices({ sell: [7], hg: [90, 60] }, lists), null, 'not a piece');
 });
+
+test('the page\'s session hands its trade window the server\'s terms: an honest buy and sale at them are charged and paid what the window showed', { skip, timeout: 120_000 }, async () => {
+  const L = await load();
+  const { rollAnswer } = await import('../../src/systems/realmHome.js');
+  const { counterPriceOf } = await import('../../src/systems/counterPrice.js');
+  const { SKILLS } = await import('../../src/systems/skills.js');
+  const realm = await L.red.openRealm({ arena2: /** @type {string} */ (ARENA2), settings: { ...L.red.PTR, stockLaw: 'buys,sales' } });
+  /** The page walks into `seat`: the stock asks its shelves through a session that reads the home's real frames as
+   *  the page's does, and lays the terms on a building whose own guess is far from any the server names. */
+  const walkIn = async (/** @type {any} */ x, /** @type {string} */ seat, /** @type {number} */ bt) => {
+    await x.seat(seat);
+    const building = /** @type {any} */ ({ buildingType: bt, quality: 1, regionIndex: 17 });
+    /** @type {any} */ let r = null;
+    const session = { roll: async (/** @type {any[]} */ s) => (r = rollAnswer(await x.roll(s))) };
+    L.setStockHome(session, { gender: 'male' }, { later: (/** @type {() => void} */ fn) => fn() });
+    try {
+      L.stockEnter(seat, building);
+      L.stockMount({ shelves: [{}, {}] }, { shop: true });
+      for (let i = 0; i < 200 && !r; i++) await new Promise((ok) => setTimeout(ok, 10));
+      await new Promise((ok) => setImmediate(ok));
+    } finally {
+      L.stockLeft(session);
+    }
+    assert.ok(r?.ok && Number.isSafeInteger(r.qy) && Number.isSafeInteger(r.pa), 'the session hands the terms on');
+    assert.deepEqual([building.quality, building.priceIndex], [r.qy, r.pa], 'laid on the building the window prices at');
+    return { building, r };
+  };
+  /** The trade window's price, read off the building as the window reads it, with the character's own haggle. */
+  const shown = (/** @type {any} */ x, /** @type {any} */ b, /** @type {any} */ it, /** @type {'Buy' | 'Sell'} */ mode) =>
+    counterPriceOf(mode, it, { quality: b.quality, priceAdjustment: b.priceIndex, mercantile: x.save().skills?.[SKILLS.Mercantile] ?? 0, personality: x.save().stats?.personality ?? 50 });
+  try {
+    const x = await realm.character({ gold: 100_000 });
+    const { building, r } = await walkIn(x, ARMORER, L.BUILDING_TYPES.Armorer);
+    const piece = (r.ls[1] ?? []).find((/** @type {any} */ it) => !L.stacks(it));
+    assert.ok(piece, 'the armorer holds a single piece (guard)');
+    const price = shown(x, building, piece, 'Buy');
+    assert.notEqual(price, shown(x, { quality: 1, priceIndex: building.priceIndex }, piece, 'Buy'), 'the page\'s own guess would show another price (guard)');
+    const before = x.held();
+    const a = await x.pack({ as: [{ i: x.nextId(), k: 'find', it: { ...piece, counterBought: true, counterPaid: price }, at: 'shelf:1', pay: price }] });
+    assert.equal(a.rs[0].cost, price, 'charged what the window showed');
+    await x.checkpoint({ items: withPiece(x, piece, a.rs[0].uid), goldPieces: before.gold - price });
+    assert.equal(x.held().gold, before.gold - price);
+    const y = await realm.character({ gold: 1000 });
+    const smith = await walkIn(y, SMITH, L.BUILDING_TYPES.WeaponSmith);
+    const it = y.items().find((/** @type {any} */ p) => p.group === 'Weapons' && !L.stacks(p));
+    const paid = shown(y, smith.building, it, 'Sell');
+    assert.ok(paid > 0, 'a counter pays for the piece (guard)');
+    const had = y.held();
+    await y.pack({ of: [{ uid: it.uid, sold: 1 }] });
+    const g = await y.gain([{ k: 'sale', c: paid }]);
+    assert.equal(g.rs[0].c, paid, 'paid what the window showed');
+    await y.checkpoint({ items: y.items().filter((/** @type {any} */ p) => p.uid !== it.uid), goldPieces: had.gold + paid });
+    assert.equal(y.held().gold, had.gold + paid);
+  } finally {
+    realm.release();
+  }
+});
