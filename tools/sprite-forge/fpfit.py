@@ -435,10 +435,11 @@ GRID = {'roll': np.arange(0.0, 360.0, 30.0), 'swing': (0.0, 25.0, 50.0, 80.0, 11
 GRID_KEEP = 4
 
 
-def grid_seeds(wpn, fr, place=None):
+def grid_seeds(wpn, fr, place=None, held=()):
     """First poses from a search: the weapon's own first places for a frame (fpmodel.WEAPONS `seeds`) at every value
-    of GRID, or, for a weapon with a `grid` of its own, `place` at every value of that; the best GRID_KEEP."""
-    own = fpmodel.WEAPONS[wpn.weapon].get('grid')
+    of GRID, or, for a weapon with a `grid` of its own, `place` at every value of that but what the frame's key holds;
+    the best GRID_KEEP."""
+    own = {k: v for k, v in fpmodel.WEAPONS[wpn.weapon].get('grid', {}).items() if k not in held}
     hook = fpmodel.WEAPONS[wpn.weapon].get('seeds')
     if own and place:
         places, grid = [place], own
@@ -478,7 +479,7 @@ def fit_frame(wpn, fr, iters, restarts, rng, init=None, seed_pose=None, near=(),
     if seed_pose:
         starts += [(vector_of(dict(seed_pose, roll=a), js), 1.0) for a in (0.0, 70.0, -70.0)]
     if fpmodel.WEAPONS[wpn.weapon].get('grid') and not own:   # its grid from the place it holds now
-        starts += [(vector_of(p, js), 0.6) for p in grid_seeds(wpn, fr, init or seed_pose)]
+        starts += [(vector_of(p, js), 0.6) for p in grid_seeds(wpn, fr, init or seed_pose, held)]
     elif not init:
         starts += [(vector_of(p, js), 0.6) for p in grid_seeds(wpn, fr)]
     if held and init:   # every start holds them too

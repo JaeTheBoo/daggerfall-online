@@ -743,10 +743,12 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   the palm, and a shaggy fur sleeve. Daggerfall draws the claws in its metal band, so they are grey. It draws the fur
   in its other ramps, and the pads and the pink round the nails in the red-brown ramp's darks: the fitter reads each
   so (`fpforge.py` `CLASSES`). Every joint of the hand and each finger's own curl are fitted.
-- **The claws' fit.** An open hand's outline is much the same from its back and its palm, and small steps never turn
-  it over or hook its fingers. So each fit also searches the hand's turn, the bend of its knuckles and middle joints,
-  and its wrist, from where the hand lies (`fpmodel.py` `grid`, `fpfit.py` `grid_seeds`). The keys name only where the
-  elbow and the knuckles lie (`WEAPON11-keys.json`).
+- **The claws' fit.** An open hand's outline is much the same from its back and its palm, so no score tells them
+  apart. Each frame's key holds the hand's turn and the bend of its knuckles and middle joints, chosen by eye: the
+  frame drawn at eight turns, open and hooked, beside Daggerfall's, and the one that reads as Daggerfall's kept
+  (`WEAPON11-keys.json`). The fit places the hand and sets its wrist, thumb, spread and each finger's own curl round
+  them. It also searches what a key leaves free from where the hand lies (`fpmodel.py` `grid`, `fpfit.py`
+  `grid_seeds`).
 - **The claws' score.** Daggerfall's red-brown darks are its fur's shadows as well as the pads, and the claws draw
   nothing tan. Scored there, the fit would turn the palm to the eye wherever the fur is shaded. So the claws are scored
   on their outline, their claws and their light alone (`weights`). The claws are thin, so their overlap is blurred
