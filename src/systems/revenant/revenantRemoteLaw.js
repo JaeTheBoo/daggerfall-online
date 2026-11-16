@@ -99,8 +99,8 @@ export function remoteRoadMinutes(/** @type {any} */ r, /** @type {unknown} */ k
 
 /** The shortest road to `key` any companion has: its stars' greatest share taken off. */
 export function remoteRoadLeast(/** @type {unknown} */ key) {
-  const p = remotePlace(key);
-  return p ? Math.round(p.days * (1 - RVN_STAR_MOST.road) * MINUTES_PER_DAY) : 0;
+  const place = remotePlace(key);
+  return place ? Math.round(place.days * (1 - RVN_STAR_MOST.road) * MINUTES_PER_DAY) : 0;
 }
 
 /** Its chance to come back with the whole haul (revenantErrands.js errandOdds, before it sets out). */

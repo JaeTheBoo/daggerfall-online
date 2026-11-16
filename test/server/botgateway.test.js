@@ -263,7 +263,10 @@ test('gateway core: the stored sequence is the last event handled, so a lost obj
   const w = world();
   let release = () => {};
   const base = w.deps();
-  const deps = { ...base, onDispatch: (t) => (t === 'GUILD_MEMBER_ADD' ? new Promise((r) => (release = r)) : undefined) };
+  const deps = {
+    ...base,
+    onDispatch: (t) => (t === 'TYPING_START' ? new Promise((r) => (release = r)) : t === 'GUILD_MEMBER_ADD' ? new Promise(() => {}) : undefined),
+  };
   const core = new GatewayCore(deps);
   await core.ensure();
   const ws = w.sockets.at(-1);
@@ -271,19 +274,22 @@ test('gateway core: the stored sequence is the last event handled, so a lost obj
   await ws.frame(OPCODE.DISPATCH, { session_id: 'sess1', resume_gateway_url: 'wss://resume.discord.gg', user: { id: '1', username: 'DFO' }, guilds: [] }, 'READY', 1);
   await ws.frame(OPCODE.DISPATCH, { id: '2' }, 'MESSAGE_CREATE', 2);
   assert.equal((await w.storage.get('session')).seq, 2);
-  // the next event's handler is still running when a third arrives
-  void ws.frame(OPCODE.DISPATCH, { user: { id: '3' } }, 'GUILD_MEMBER_ADD', 3);
+  // the third's handler is still running when the fourth arrives, and finishes after it: it keeps its own, never the
+  // fourth's, which was received but not handled
+  void ws.frame(OPCODE.DISPATCH, { channel_id: '9' }, 'TYPING_START', 3);
   await new Promise((r) => setImmediate(r));
-  void ws.frame(OPCODE.DISPATCH, { id: '4' }, 'MESSAGE_CREATE', 4);
+  void ws.frame(OPCODE.DISPATCH, { user: { id: '4' } }, 'GUILD_MEMBER_ADD', 4);
   await new Promise((r) => setImmediate(r));
   assert.equal((await w.storage.get('session')).seq, 2, 'received but not handled: not kept');
+  release();
+  for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+  assert.equal((await w.storage.get('session')).seq, 3, 'the third handled, the fourth still running');
   // the object is lost: a fresh one resumes from the last event handled, and Discord sends the rest again
   const fresh = new GatewayCore(base);
   await fresh.ensure();
   const next = w.sockets.at(-1);
   await next.frame(OPCODE.HELLO, { heartbeat_interval: 40_000 });
-  assert.deepEqual(next.sent.at(-1), { op: OPCODE.RESUME, d: { token: 'tok', session_id: 'sess1', seq: 2 } });
-  release();
+  assert.deepEqual(next.sent.at(-1), { op: OPCODE.RESUME, d: { token: 'tok', session_id: 'sess1', seq: 3 } });
 });
 
 test('gateway core: a session-ending close identifies afresh', async () => {

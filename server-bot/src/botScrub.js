@@ -68,7 +68,9 @@ const ascii = (bytes, n) => String.fromCharCode(...bytes.subarray(0, n));
  * @param {number} marker @param {Uint8Array} body
  */
 const jpegDraws = (marker, body) =>
-  (marker === 0xe0 && ascii(body, 5) === 'JFIF\0') || (marker === 0xe2 && ascii(body, 12) === 'ICC_PROFILE\0') || (marker === 0xee && ascii(body, 5) === 'Adobe');
+  (marker === 0xe0 && ascii(body, 5) === 'JFIF\0') ||
+  (marker === 0xe2 && ascii(body, 12) === 'ICC_PROFILE\0') ||
+  (marker === 0xee && ascii(body, 5) === 'Adobe');
 
 /** JFIF's own segment with no thumbnail, which can be a picture of its own. @param {Uint8Array} body */
 function jfifBare(body) {
@@ -125,7 +127,10 @@ function scrubJpeg(bytes) {
     if (marker === 0xda) {
       // a scan's coded data runs to the next marker that is not a stuffed byte or a restart
       let next = at;
-      while (next + 1 < bytes.length && !(bytes[next] === 0xff && bytes[next + 1] !== 0x00 && !(bytes[next + 1] >= 0xd0 && bytes[next + 1] <= 0xd7)))
+      while (
+        next + 1 < bytes.length &&
+        !(bytes[next] === 0xff && bytes[next + 1] !== 0x00 && !(bytes[next + 1] >= 0xd0 && bytes[next + 1] <= 0xd7))
+      )
         next++;
       if (next + 1 >= bytes.length) {
         // no end marker: the scan is kept as it came, and the file ends with it
@@ -140,7 +145,28 @@ function scrubJpeg(bytes) {
 }
 
 /** The PNG chunks that draw a picture or an animation. Every other ancillary chunk is notes about it, and goes. */
-const PNG_DRAWS = new Set(['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'gAMA', 'cHRM', 'sRGB', 'iCCP', 'cICP', 'mDCv', 'cLLi', 'sBIT', 'bKGD', 'hIST', 'pHYs', 'sPLT', 'acTL', 'fcTL', 'fdAT']);
+const PNG_DRAWS = new Set([
+  'IHDR',
+  'PLTE',
+  'IDAT',
+  'IEND',
+  'tRNS',
+  'gAMA',
+  'cHRM',
+  'sRGB',
+  'iCCP',
+  'cICP',
+  'mDCv',
+  'cLLi',
+  'sBIT',
+  'bKGD',
+  'hIST',
+  'pHYs',
+  'sPLT',
+  'acTL',
+  'fcTL',
+  'fdAT',
+]);
 
 /** A PNG with only the chunks that draw it, ending at its end, or null. @param {Uint8Array} bytes */
 function scrubPng(bytes) {

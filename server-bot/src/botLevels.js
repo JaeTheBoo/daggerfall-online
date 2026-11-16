@@ -265,12 +265,22 @@ export const levelsModule = {
       // a level reached here gives its reward roles, so the giver must be able to give them in Discord
       const amount = Number(input.amount);
       if (amount > 0) {
-        const had = await ctx.db.prepare('SELECT xp FROM levels WHERE guild_id = ? AND user_id = ?').bind(guildId, String(input.user)).first();
+        const had = await ctx.db
+          .prepare('SELECT xp FROM levels WHERE guild_id = ? AND user_id = ?')
+          .bind(guildId, String(input.user))
+          .first();
         const from = levelOf(Number(had?.xp ?? 0)).level;
         const to = levelOf(Number(had?.xp ?? 0) + amount).level;
-        const roles = (config.rewards ?? []).filter((r) => r.role && r.level > from && r.level <= to).map((r) => String(r.role));
+        const roles = (config.rewards ?? [])
+          .filter((reward) => reward.role && reward.level > from && reward.level <= to)
+          .map((reward) => String(reward.role));
         const refused = !roles.length ? null : actor?.mayGive ? actor.mayGive(roles) : { why: 'permission' };
-        if (refused) return { ok: false, message: `That reaches a reward role you cannot give. ${ROLE_REFUSALS[/** @type {keyof typeof ROLE_REFUSALS} */ (refused.why)] ?? ''}`.trim() };
+        if (refused)
+          return {
+            ok: false,
+            message:
+              `That reaches a reward role you cannot give. ${ROLE_REFUSALS[/** @type {keyof typeof ROLE_REFUSALS} */ (refused.why)] ?? ''}`.trim(),
+          };
       }
       const user = await ctx.rest.get(`/users/${input.user}`);
       const row = await award(ctx, guildId, user.ok ? user.json : { id: input.user }, Number(input.amount), config, {

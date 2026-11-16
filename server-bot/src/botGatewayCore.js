@@ -106,7 +106,10 @@ export class GatewayCore {
     this.handled = this.session?.seq ?? null;
     this.status = { ...blankStatus(), ...((await this.deps.storage.get('status')) ?? {}) };
     // a digest of the token and intents, never the token: what a fatal stop is met with (`fatal`)
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${this.deps.token}|${this.deps.intents ?? ''}`));
+    const digest = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(`${this.deps.token}|${this.deps.intents ?? ''}`),
+    );
     this.settingsKey = [...new Uint8Array(digest).subarray(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
     this.loaded = true;
   }

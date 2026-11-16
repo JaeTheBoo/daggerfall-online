@@ -8,6 +8,12 @@ import { freshSave, recordOf } from '../realmSeat.mjs';
 import { expMinute, expHour, pointsOf, rosterOf, EXP_WAIT_S, EXP_KEEP_S } from '../../server-account/src/pdaExpeditions.js';
 import { dayContracts, utcDayOf, POINTS_A_DAY, CONTRACT_REWARD, encounterOutcome, encounterScene, errandReport, THEMES } from '../../server-account/src/pdaExpLaw.js';
 
+test('EXPEDITIONS: the outcome is drawn with the salt: the seed the game holds does not tell it', () => {
+  const differs = Array.from({ length: 64 }, (_, seed) => seed).filter((seed) => encounterOutcome('ambush', 2, seed, 0x9e3779b9).good !== encounterOutcome('ambush', 2, seed, 0).good);
+  assert.ok(differs.length > 0, 'for some seeds a salted draw and the seed\'s own disagree');
+  assert.deepEqual(encounterOutcome('ambush', 2, 7, 0), encounterOutcome('ambush', 2, 7), 'an unsalted row draws as it did');
+});
+
 test('EXPEDITIONS: a companion\'s name is the save\'s, shown as typed in every scene and report', () => {
   const name = '**Kael** $& <@1>';
   assert.equal(encounterScene('toll', name, 'Daggerfall'), '\\*\\*Kael\\*\\* $& \\<\\@1\\> meets a toll-keeper on the road to Daggerfall.');

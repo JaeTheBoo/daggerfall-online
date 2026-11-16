@@ -66,7 +66,10 @@ const hrefOf = (entry) => {
   const start = entry.toLowerCase().indexOf('<link');
   if (start < 0) return '';
   const end = entry.indexOf('>', start);
-  return /href="([^"]+)"/i.exec(entry.slice(start, end < 0 ? start + VALUE_MAX : Math.min(end, start + VALUE_MAX)))?.[1] ?? '';
+  return (
+    /href="([^"]+)"/i.exec(entry.slice(start, end < 0 ? start + VALUE_MAX : Math.min(end, start + VALUE_MAX)))?.[1] ??
+    ''
+  );
 };
 
 /**

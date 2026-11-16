@@ -160,6 +160,26 @@ test('discord link: a start lives only as long as the session that began it, so 
   }
 });
 
+test('discord link: a session that ends while Discord answers links nothing: the spend asks for the session again', async () => {
+  const link = await standLink();
+  try {
+    const ann = await link.s.registered('Ann');
+    const state = new URL((await link.s.call('/v1/discord/link/bot', { password: 'a good long one' }, ann.secret)).body.url).searchParams.get('state');
+    const answer = globalThis.fetch;
+    globalThis.fetch = async (url, init) => {
+      // the owner signs out everywhere while the service asks Discord whose the token is
+      if (String(url).endsWith('/users/@me')) link.s.env.DB._raw.prepare('DELETE FROM sessions WHERE player_id = ?').run(ann.id);
+      return answer(url, init);
+    };
+    const done = await link.s.call('/v1/discord/link/finish', { state, accessToken: 'acc-token-0000000000' });
+    globalThis.fetch = answer;
+    assert.equal(done.body.error, 'state');
+    assert.equal(link.s.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_links').get().n, 0);
+  } finally {
+    link.restore();
+  }
+});
+
 test('discord link: a state links once, a new start ends the last, and only the bot may peek or finish', async () => {
   const link = await standLink();
   try {

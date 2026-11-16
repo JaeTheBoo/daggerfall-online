@@ -1875,10 +1875,10 @@ async function reinstallFromLauncher() {
  *  without a window (window-all-closed would quit it). The version is
  *  kept as the one last played: the next launch marks what came since. */
 function launchGame() {
-  // the session is the game's from here: a sign-in or sign-out still on its way writes nothing under it
-  launcherAccount?.release();
   launcherDispatch({ type: 'launching' });
   saveConfig({ ...loadConfig(), lastPlayed: gameVersion() });   // DA13: the game's version, the channel's or the install's
+  // the session is the game's from here: a sign-in or sign-out still on its way writes nothing under it
+  launcherAccount?.release();
   const l = launcher;
   const lw = l?.win;
   createWindow({

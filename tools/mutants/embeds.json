@@ -506,7 +506,7 @@
   {
     "name": "EMB-54-a-photo-loses-its-orientation",
     "file": "server-bot/src/botScrub.js",
-    "old": "      if (orientation > 1) parts.splice(place, 0, orientationSegment(orientation));",
+    "old": "    if (orientation > 1) parts.splice(place, 0, orientationSegment(orientation));",
     "new": "",
     "tests": [
       "test/server/botscrub.test.js"

@@ -309,7 +309,12 @@ async function moduleAction(ctx, request, snap, mod, actionId, level, user) {
     owner,
     /** Whether this member could give these roles in Discord: the first refused, or null. @param {string[]} ids */
     mayGive: (ids) =>
-      roleRefusal({ id: snap.guildId, owner_id: snap.ownerId, roles: snap.roles }, { user_id: user.id, roles: Array.isArray(roles) ? roles : [] }, ids, { owner }),
+      roleRefusal(
+        { id: snap.guildId, owner_id: snap.ownerId, roles: snap.roles },
+        { user_id: user.id, roles: Array.isArray(roles) ? roles : [] },
+        ids,
+        { owner },
+      ),
   };
   const result = await run(ctx.bot, snap.guildId, checked.value, actor, found.config);
   await audit(ctx.db, {

@@ -114,7 +114,8 @@ export function createPanelApi(deps = {}) {
       const began = Number(read(tab, SIGNING_KEY));
       write(tab, SIGNING_KEY, '');
       // a browser that keeps no tab storage cannot tell, and signs in as before
-      if (tab && !(began > 0 && now() - began < SIGNING_TTL_MS)) return { ok: false, status: 0, body: { error: 'ticket' } };
+      if (tab && !(began > 0 && now() - began < SIGNING_TTL_MS))
+        return { ok: false, status: 0, body: { error: 'ticket' } };
       const answer = await call('POST', '/v1/auth/exchange', { ticket }, { bearer: '' });
       if (answer.ok && typeof answer.body?.token === 'string') setToken(answer.body.token);
       return answer;

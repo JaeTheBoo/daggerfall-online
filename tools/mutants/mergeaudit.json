@@ -137,7 +137,9 @@
     "tests": [
       "test/server/pda_exp.test.js"
     ],
-    "note": "A choice could be made on the road's first day, from a crafted press."
+    "note": "A choice could be made on the road's first day, from a crafted press.",
+    "equivalent": true,
+    "why": "Kept as the early answer: without it the write still refuses, since its UPDATE takes no row whose encounter is still ahead (enc_at <= the press's clock)."
   },
   {
     "name": "MA-15-any-return-minute-believed",
@@ -222,8 +224,8 @@
   {
     "name": "MA-23-reward-given-unasked",
     "file": "server-bot/src/botLevels.js",
-    "old": "        if (refused) return { ok: false,",
-    "new": "        if (false) return { ok: false,",
+    "old": "        if (refused)\n",
+    "new": "        if (false)\n",
     "tests": [
       "test/server/botcommunity.test.js"
     ],
@@ -332,7 +334,7 @@
   {
     "name": "MA-34-any-ticket-traded",
     "file": "src/panel/panelApi.js",
-    "old": "      if (tab && !(began > 0 && now() - began < SIGNING_TTL_MS)) return { ok: false, status: 0, body: { error: 'ticket' } };",
+    "old": "      if (tab && !(began > 0 && now() - began < SIGNING_TTL_MS))\n        return { ok: false, status: 0, body: { error: 'ticket' } };",
     "new": "",
     "tests": [
       "test/panel/panel.test.js"

@@ -229,7 +229,12 @@ function spotsOf(schema, value, pick) {
     else if (field.type === 'list' && Array.isArray(held))
       held.forEach((item) => {
         const group = field.of.type === 'group';
-        const named = group && typeof item?.name === 'string' && item.name ? `name:${item.name}` : group && Number.isFinite(item?.level) ? `level:${item.level}` : '';
+        const named =
+          group && typeof item?.name === 'string' && item.name
+            ? `name:${item.name}`
+            : group && Number.isFinite(item?.level)
+              ? `level:${item.level}`
+              : '';
         walk(field.of, item, `${at}[${named}]`);
       });
     else if (field.type === 'group' && held)
@@ -240,10 +245,12 @@ function spotsOf(schema, value, pick) {
 }
 
 /** Every role a config names, with where it is named (`spotsOf`). @param {Schema} schema @param {Record<string, any>} value @returns {string[]} `path=roleId` */
-export const roleSpots = (schema, value) => spotsOf(schema, value, (field, held) => (field.type === 'role' && held ? String(held) : null));
+export const roleSpots = (schema, value) =>
+  spotsOf(schema, value, (field, held) => (field.type === 'role' && held ? String(held) : null));
 
 /** Every setting that mentions everyone, with where it stands (`spotsOf`). @param {Schema} schema @param {Record<string, any>} value @returns {string[]} */
-export const everyoneSpots = (schema, value) => spotsOf(schema, value, (field, held) => (field.type === 'enum' && held === 'everyone' ? 'everyone' : null));
+export const everyoneSpots = (schema, value) =>
+  spotsOf(schema, value, (field, held) => (field.type === 'enum' && held === 'everyone' ? 'everyone' : null));
 
 /**
  * A config with each button's server emoji kept only while the server has it: Discord refuses a whole message for a
