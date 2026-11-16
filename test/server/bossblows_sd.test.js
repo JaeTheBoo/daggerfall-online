@@ -174,6 +174,7 @@ test('the Shattered Hour under BOSS_BLOWS=server: the welcome says `bb`; a page 
       t.diagnostic(`20 blows claiming 50,000: the page's ${capped}, the server's ${rolled}`);
       assert.ok(rolled > 0 && rolled < capped / 3, `the record's rolls (${rolled}), not the cap the page claimed (${capped})`);
       assert.ok(server.asked.length >= 20 && server.asked[0].saves.length === 1 && server.asked[0].f.startsWith('sd:'), 'asked each blow in the fight\'s name, the record handed with the first');
+      assert.ok(server.asked.some((a) => a.blows.some((b) => b.hs > 0 && b.hs < 1)), 'the body\'s share of its health, once struck, rides a blow');
       // a Heart of the Reset names its place and its Reset, so a harm laid in one Reset never ticks in the next
       server.f.rem.atk = { a: SD_BLOWS.reset.id, at: server.now() + 600_000 };
       server.f.cx = { i: 9, m: 100, c: [{ x: server.f.rem.x, z: server.f.rem.z - 2.5, h: 100 }] };

@@ -4,6 +4,7 @@
 // striker's own record, against the crystal stand-in its page rolls on, then folded through the site's law as the
 // page's number was (the hand, the purse). Under `log` the page's number lands, the server's rolled beside it.
 import { createBossDoor, bossModeOf } from './bossDoor.js';
+import { bodyShareOf } from '../../src/net/bossBlowLaw.js';
 import { blowTermsOf, logged } from './gateBlows.js';
 import { delvePieceReaches, foldDelveHit } from '../../src/net/delve/delveLaw.js';
 import { DELVE_PIECES_MAX } from '../../src/net/wire.js';
@@ -39,7 +40,7 @@ export async function delveBlowAsked(room, site, rec, a, acct, m, ctx) {
   const reaches = !!led && delvePieceReaches(led, site, acct, m, ctx);
   const ok = named && typeof a.ci === 'string' && !!a.ci;
   const door = ok ? delveDoorOf(room, a.key) : null;
-  const blow = { s: acct, ci: a.ci, r: m.r, t: delvePieceBody(site, m.j), at: ctx.nowMs, ...terms };
+  const blow = { s: acct, ci: a.ci, r: m.r, t: delvePieceBody(site, m.j), at: ctx.nowMs, ...bodyShareOf(led?.hp?.[m.j], led?.hx), ...terms };
   if (mode === 'log') {
     if (door && reaches) void door.blow(blow).then((d) => logged(door, a.ci, m.d, d));
     return null;

@@ -472,12 +472,19 @@ export class ArrowFlight {
  *  never heard it - AUDIT SCHOOLS L2 F4's spell, for the shaft), and the follow-ups the blow owes the body (a rider's, the
  *  loot's echo) ride its one claim (systems/playerDoor.js - OPEN-HAND's law, the gate's own). Answers what to claim. */
 export function shaftOnRelayBody(m, entity, rolled) {
+  struck = m;
   const body = { name: entity?.name ?? '', entity };
   const dmg = bowFastDamage(m, m?.technique ? scaleBlowDamage(rolled, blowMult(m.technique, body)) : rolled);   // BOW-FAST
   if (m?.technique) tellTechniqueLanded(m.technique, body, dmg);
   const owed = takeOwed(entity);
   return dmg > 0 ? dmg + owed : dmg;
 }
+
+/** The player's shaft that last met a body (playerArrowHitFoe, shaftOnRelayBody): a claim it sends at once names its
+ *  technique where a game server rolls it (scenes/gate/bossBlowTerms.js). */
+let struck = null;
+/** The player's shaft that last met a body, or null. */
+export const struckShaft = () => struck;
 
 /** @type {((m: any, foe: any, o: any) => number|null)|null} */
 let shaftMetDoor = null;
@@ -504,6 +511,7 @@ export function playerArrowHitFoe(m, foe, {
   rolls = Math.random,
 } = {}) {
   if (!foe || foe.dead || !playerEntity) return 0;
+  struck = m;
   // REVENANT-FATE (the 2026-10-02 audit): one held by its fate (kneeling, burning, gathering into a portal) - the shaft
   // lands nothing: no blow, no poison, no rage, no Archery (the kill door refused the damage; the rest still landed)
   if (foe.yielded || foe.executing || foe.sparing || foe.leaving || foe.roaring) return 0;   // RVN4: nor one roaring its last stand

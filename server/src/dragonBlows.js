@@ -11,6 +11,7 @@ import { DRAGON_BODY_R } from '../../src/net/dragon/dragonBody.js';
 import { dragonFightId } from '../../src/net/dragon/dragonLaw.js';
 import { creditDragonBlow } from './refereeCredit.js';
 import { createBossDoor, bossModeOf } from './bossDoor.js';
+import { bodyShareOf } from '../../src/net/bossBlowLaw.js';
 import { blowTermsOf, bodiesTold, logged } from './gateBlows.js';
 
 /** The most dragon fights' doors a cell keeps: the dragons it can hold, and room for the ones just forgotten. */
@@ -56,7 +57,7 @@ export async function dragonBlowAsked(room, fights, id, f, a, m, pose, now, leve
   const named = m.r !== HIT_KINDS.Spell || !!(terms.sp || terms.it || terms.rd);
   if (f.fell || f.gone || !pose || typeof a.ci !== 'string' || !a.ci || typeof a.sub !== 'string' || !named || !f.players[a.sub]) return server;
   const door = dragonDoorOf(room, f);
-  const blow = { s: a.sub, ci: a.ci, r: m.r, t: { k: 'd', b: 'dragon' }, at: now, ...terms };
+  const blow = { s: a.sub, ci: a.ci, r: m.r, t: { k: 'd', b: 'dragon' }, at: now, ...bodyShareOf(f.hp, f.max), ...terms };
   if (!server) {
     void door.blow(blow).then((d) => logged(door, a.ci, m.d, d));
     return false;

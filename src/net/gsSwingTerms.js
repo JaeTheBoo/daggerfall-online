@@ -9,6 +9,13 @@ import { GS_SWING_WAYS, GS_PRESS_MAX } from './gsWire.js';
 const presses = new WeakMap();
 let pressed = 0;
 
+/** The number of the press token `use` belongs to, numbered the first time it is seen. @param {object} use */
+function pressOf(use) {
+  let n = presses.get(use);
+  if (n == null) presses.set(use, (n = pressed = (pressed % GS_PRESS_MAX) + 1));
+  return n;
+}
+
 /**
  * The terms of the swing `weapon` (a PlayerWeapon) is striking with now, its way `way` (the machine's state at the
  * hit). A technique's blow is its lead hand's, so it names no off hand.
@@ -23,10 +30,17 @@ export function gsSwingTerms(weapon, way = weapon?.machine?.state) {
   const blow = weapon?.techniqueBlow ?? null;
   if (blow && typeof blow.id === 'string') {
     out.tc = blow.id;
-    const use = blow.use && typeof blow.use === 'object' ? blow.use : blow;
-    let n = presses.get(use);
-    if (n == null) presses.set(use, (n = pressed = (pressed % GS_PRESS_MAX) + 1));
-    out.tu = n;
+    out.tu = pressOf(blow.use && typeof blow.use === 'object' ? blow.use : blow);
   } else if (weapon?.offStrike) out.oh = 1;
   return out;
+}
+
+/**
+ * The terms of a shaft loosed by technique `technique` (a missile's, combat/techniques.js: its `id` and its press's
+ * `use`): the technique and its press's number, as a swing's are; none for a plain shaft.
+ * @param {any} technique @returns {{ tc?: string, tu?: number }}
+ */
+export function gsShaftTerms(technique) {
+  if (!technique || typeof technique.id !== 'string') return {};
+  return { tc: technique.id, tu: pressOf(technique.use && typeof technique.use === 'object' ? technique.use : technique) };
 }

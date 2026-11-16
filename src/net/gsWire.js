@@ -711,6 +711,19 @@ export function spellKey(spell) {
 }
 
 /**
+ * A spell's name in `book` as a cast on a body the server rolls says it: its place (the first with its key, where the
+ * very spell is not there) and its key. Null when the book holds none with its key.
+ * @param {any} sp @param {any} book @returns {[number, number] | null}
+ */
+export function bookSpellName(sp, book) {
+  if (!sp || !Array.isArray(book)) return null;
+  const key = spellKey(sp);
+  let at = book.indexOf(sp);
+  if (at < 0) at = book.findIndex((o) => o && spellKey(o) === key);
+  return at >= 0 ? [at, key] : null;
+}
+
+/**
  * @typedef {{ rangeType: number, element: number, effects: object[] }} GsCarried
  * A made spell a cast carries: its range, its element and its real effects.
  */

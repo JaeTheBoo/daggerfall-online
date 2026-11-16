@@ -136,6 +136,7 @@ test('the Dwarven Dragon under BOSS_BLOWS=server: the answer to an `in` says `bb
       t.diagnostic(`20 shafts claiming 5,000: the page's ${capped}, the server's ${rolled}`);
       assert.ok(rolled > 0 && rolled < capped / 3, `the record's rolls (${rolled}), not the cap the page claimed (${capped})`);
       assert.ok(server.asked.length >= 20 && server.asked[0].f.startsWith('dragon:'), 'asked each blow in the fight\'s name');
+      assert.ok(server.asked.some((a) => a.blows.some((b) => b.hs > 0 && b.hs < 1)), 'the dragon\'s share of its health, once struck, rides a shaft');
       // a level-1 mage whose page claims the cap on every named cast: its record's casts
       const lowPage = await sky(null, { kind: 'mage', level: 1, cl: 1 });
       const lowCapped = await strike(lowPage, 20, HIT_KINDS.Spell, 5000, 2500);

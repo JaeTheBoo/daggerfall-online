@@ -4,7 +4,8 @@
 // Spite it wears on a foe's blow that took its health. The page lands none on a blow the server rolled. The room is
 // the powers' door while they run: its live foes, its walls, and a hurt that lands as the seat's blow, its number
 // told to the seat. A set wakes at the seat's own Renown.
-import { playerDoor, setPlayerDoor } from '../../src/systems/playerDoor.js';
+import { playerDoor, setPlayerDoor, takeOwed } from '../../src/systems/playerDoor.js';
+import { bossStrike } from '../../src/systems/bossTraits.js';
 import { lootFollowUps, lootThorns } from '../../src/systems/loot/lootPowers.js';
 import { asSetSeat, setCleave, setSpite } from '../../src/systems/sigil/sigilSetPowers.js';
 import { foeDamageScaled } from '../../src/combat/formulas.js';
@@ -56,6 +57,32 @@ export function seatFollowUps(room, seat, target, dmg, weapon, nowMs) {
     lootFollowUps(seat.sheet, target, dmg, wraps ? null : weapon, { wraps, blow: true });
     asSetSeat(seat.renown, () => setCleave(seat.sheet, target, dmg, wraps ? null : weapon));
   });
+}
+
+/** The door a relay body's blow runs its powers through: no foe record stands near a body the relay runs. */
+const RELAY_DOOR = Object.freeze({ foes: () => [], feet: () => null, clear: () => false, hurtFoe() {} });
+
+/**
+ * A record's blow rolled at `dmg` on a relay body's stand-in `e` (bossBlows.js) with `weapon`: what its follow-ups add.
+ * The page owes a body no foe record holds the struck one's own follow-up (Many Endings, Open Hand, Dragonfire's burn,
+ * a path's second blow) and sends it in the blow's one claim (playerDoor.js oweFoe), resisted as the blow `kind` is;
+ * the reach on others finds none. So here, from the record.
+ */
+export function bodyFollowUps(sheet, e, dmg, weapon, kind) {
+  if (!(dmg > 0) || !sheet || !e) {
+    takeOwed(e);   // a path's owing on a miss rides nothing
+    return 0;
+  }
+  const wraps = isHandWraps(weapon) ? weapon : null;
+  const was = playerDoor();
+  setPlayerDoor({ ...RELAY_DOOR, player: () => sheet });
+  try {
+    lootFollowUps(sheet, e, dmg, wraps ? null : weapon, { wraps, blow: true });
+  } finally {
+    setPlayerDoor(was);
+  }
+  const owed = takeOwed(e);
+  return owed > 0 ? bossStrike(e, owed, { kind, weapon: wraps ? null : weapon }).damage : 0;
 }
 
 /**

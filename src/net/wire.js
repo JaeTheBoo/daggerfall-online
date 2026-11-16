@@ -228,7 +228,7 @@ import { GATE_COURTS_MAX } from './gate/gateCourts.js';   // GATE-COURTS: a cour
 import { validGateMods, GATE_FEEDS_MAX, validGatePortents } from './gate/gateMods.js';   // WB8b: the Warden's marks on a gate's state - gateMods.js imports nothing, so the worker's graph stays flat
 import { egStampOk } from './eliteGates/egShape.js';   // EG-FULL: a Spire blow's FULL shape stamp, checked as the wire carries it - egShape.js imports nothing, so the worker's graph stays flat
 import { KT_WATCH_WAVES } from './ketch/ketchLaw.js';   // AUDIT KETCH II L2-2: the Watch's waves, one number for the `wave` and the `st` words (the `st`'s stood at three) - ketchLaw.js imports instanceRoom.js alone, which the relay walks already
-import { readBossTerms } from './bossBlowLaw.js';   // a gate blow's terms, named as the game server reads them - bossBlowLaw.js imports nothing
+import { readBossTerms, readBossSpell, BOSS_SWING_WAYS } from './bossBlowLaw.js';   // a gate blow's terms, named as the game server reads them - bossBlowLaw.js imports nothing
 import { validWireAppearance } from './appearanceLaw.js';   // APPEARANCES: a worn piece's look on a look's item - appearanceLaw.js imports systems/armorMaterials.js alone, a leaf, so the worker's graph stays flat
 export { validRollSpec, validRoll, rollDice, ROLL_DICE_MAX, ROLL_SIDES_MAX, ROLL_MOD_MAX };
 export { validHoldemIn, validHoldemOut };
@@ -5570,10 +5570,17 @@ export function validSiegeIn(m) {
   if (m.k === 'ask' || m.k === 'yes') return { k: m.k, to: m.to };
   // A blow of 0 is a swing that connected and missed, which the referee counts; a cast of 0 is nothing.
   if (!finite(m.d) || m.d < 0 || (m.d === 0 && m.k !== 'blow') || m.d > SIEGE_DMG_WIRE_MAX) return null;
-  if (m.k === 'cast') return { k: 'cast', to: m.to, d: m.d, h: m.h === 1 ? 1 : 0, ...(intIn(m.el, 0, PVP_ELEMENTS - 1) ? { el: m.el } : {}) };   // PVP-WARD
+  if (m.k === 'cast') {
+    // a cast on one of the relay's own fighters names its spell in the book, for the game server's roll
+    const sp = m.sp == null ? undefined : npc && m.h !== 1 ? readBossSpell(m.sp) : null;
+    if (sp === null) return null;
+    return { k: 'cast', to: m.to, d: m.d, h: m.h === 1 ? 1 : 0, ...(intIn(m.el, 0, PVP_ELEMENTS - 1) ? { el: m.el } : {}), ...(sp ? { sp } : {}) };   // PVP-WARD
+  }
   if (!(m.w === -1 || intIn(m.w, 0, 65535)) || !intIn(m.m, 0, 9)) return null;
   if (m.r !== SIEGE_HIT.Melee && m.r !== SIEGE_HIT.Shaft) return null;
-  return { k: 'blow', to: m.to, w: m.w, m: m.m, d: m.d, r: m.r };
+  // a swing's way and the off hand of a pair, for the game server's roll on one of the relay's own fighters
+  if ((m.sw != null && (m.r !== SIEGE_HIT.Melee || !intIn(m.sw, 0, BOSS_SWING_WAYS - 1))) || (m.oh != null && m.oh !== 1)) return null;
+  return { k: 'blow', to: m.to, w: m.w, m: m.m, d: m.d, r: m.r, ...(m.sw != null ? { sw: m.sw } : {}), ...(m.oh === 1 ? { oh: 1 } : {}) };
 }
 
 // ─── SEAT2a part four: WHAT THE CLIENT READS OF A SIEGE'S ROOM (net/siege/siegeRef.js, server/src/index.js `_siege*`) ───

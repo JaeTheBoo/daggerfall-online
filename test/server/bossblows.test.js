@@ -358,6 +358,9 @@ test('Dagon\'s Breach under BOSS_BLOWS=server: the welcome says `bb`; a page tha
       const rolled = await strike(server, 20, HIT_KINDS.Melee, 50_000, 2500);
       assert.ok(rolled > 0 && rolled < capped / 3, `the record's rolls (${rolled}), not the cap the page claimed (${capped})`);
       assert.ok(server.asked.length >= 20 && server.asked[0].saves.length === 1, 'asked each blow, the record handed with the first');
+      // the Warden's share of his health, once struck, rides each blow, so a power reading a wound sees it
+      const shares = server.asked.flatMap((a) => a.blows.map((b) => b.hs ?? 1));
+      assert.ok(shares[0] === 1 && shares.at(-1) < 1 && shares.every((s, i) => i === 0 || s <= shares[i - 1]), `his share falls: ${shares.slice(0, 4).join(',')}...`);
       // a level-1 character whose page says 60 and claims a level-60 blow each time: its record's rolls, where under
       // `page` the cap of its token's level
       const lowPage = await court(null, { level: 1, cl: 1 });
