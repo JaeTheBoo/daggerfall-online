@@ -149,6 +149,9 @@ export const KEEP = (name, lean = LEAN) => /^TEXTURE\.\d+$/.test(name) ||
   (!lean && /^SKY\d+\.DAT$/.test(name));   // skies: 247MB - full sets on desktop, gradient fallback on the lean diet
 const MANIFEST_KEY = '__MANIFEST__';
 const MANIFEST_V = 11;   // the diet's version: a stored set of any other is wiped to the picker, so a diet change reaches every store
+/** The diet before the sound, the careers and the rules were made in code. It kept every file this one keeps, so a set
+ *  of it is narrowed in place (narrowStoredSet), never wiped: a diet that only shrank asks no one to pick again. */
+const NARROWS_FROM = 10;
 
 /** Uppercase basename: the canonical ARENA2 key. Exported for tests. */
 export function normalizeName(name) {
@@ -282,6 +285,27 @@ async function idbGetManifest(db) {
     const m = await idbGet(db, MANIFEST_KEY);
     return m ? JSON.parse(new TextDecoder().decode(m)) : null;
   } catch { return null; }
+}
+
+/** A stored set of the NARROWS_FROM diet brought to this one: the files this diet does not keep deleted, then the
+ *  manifest moved on (last, as an ingest writes it). Answers the new manifest. */
+export async function narrowStoredSet(db, manifest) {
+  const lean = manifest.diet === 'lean';
+  const names = await new Promise((res, rej) => {
+    const req = db.transaction(STORE).objectStore(STORE).getAllKeys();
+    req.onsuccess = () => res(req.result ?? []);
+    req.onerror = () => rej(req.error);
+  });
+  const gone = names.filter((name) => name !== MANIFEST_KEY && !KEEP(String(name), lean));
+  await new Promise((res, rej) => {
+    const deletes = db.transaction(STORE, 'readwrite');
+    for (const name of gone) deletes.objectStore(STORE).delete(name);
+    deletes.oncomplete = () => res();
+    deletes.onerror = () => rej(deletes.error);
+  });
+  const next = { ...manifest, v: MANIFEST_V, count: Math.max(0, (manifest.count ?? names.length - 1) - gone.length) };
+  await idbPut(db, MANIFEST_KEY, new TextEncoder().encode(JSON.stringify(next)));
+  return next;
 }
 
 /** Finish an ingest: batched store, MANIFEST LAST (its presence IS
@@ -1612,7 +1636,8 @@ export async function walkDroppedEntries(roots, onFile) {
 export async function ensureArena2() {
   try {
     const d = await getDb();
-    const m = await idbGetManifest(d);
+    let m = await idbGetManifest(d);
+    if (m?.v === NARROWS_FROM) m = await narrowStoredSet(d, m);   // the last diet's set, kept and narrowed
     // A2-WHOLE: a manifest is only as good as the set under it. A set
     // stored before the completeness check could be missing the files
     // every boot needs - it is wiped here, so the picker comes back

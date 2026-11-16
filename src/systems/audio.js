@@ -5,6 +5,7 @@
 // a first play that comes sooner) and kept by index.
 
 import { synthClip, synthIndexForId, SYNTH_RATE, SYNTH_INDEXES } from './synth/soundSynth.js';
+import { isTouchDevice } from '../ui/touch/touchDevice.js';   // a phone or tablet keeps its memory: no clip made ahead of need
 import { getFloat, onSettingChange } from './settings/settings.js';   // SETT: SoundVolume; SOUND-LIVE: re-levelled as it is written
 import { REVERB_PRESET, reverbImpulse } from './reverbPresets.js';   // BA1: AudioReverbZone's presets and the impulse built from them
 import { setEquipSoundSink } from './equip.js';   // ES2: the equip moment's one audio door
@@ -102,6 +103,9 @@ export function setOneShotObserver(fn) { _oneShotObserver = typeof fn === 'funct
 /** AUDIT SD III (A3): how long a named bed (AudioEngine.setBed) takes to rise as it begins and to fade as it is let go
  *  (s) - the arena's crowd bed's (systems/arena/arenaSound.js BED_FADE_S). */
 const BED_FADE_S = 0.4;
+/** A phone or tablet in a browser, not the desktop shell (dataSource.js's lean diet): every clip made ahead would
+ *  hold some 30 MB there, so its clips are made at their first play instead. */
+const leanDevice = () => typeof window !== 'undefined' && !(/** @type {any} */ (window).daggerShell) && isTouchDevice();
 /** The idle time (ms) the clips' warm-up leaves of a slice, more than most clips take to make. */
 export const WARM_SLACK_MS = 8;
 
@@ -442,9 +446,10 @@ export class AudioEngine {
 
   /** Make every clip's buffer in the page's idle time, so no first play makes one (a clip costs up to tens of
    *  milliseconds). A slice stops while WARM_SLACK_MS of its idle time is left; with no idle callbacks (a test, a
-   *  browser without them) a clip is made at its first play. `idle` the scheduler (the tests' double). */
-  warmClips(idle = /** @type {any} */ (globalThis).requestIdleCallback) {
-    if (typeof idle !== 'function' || this._warming) return;
+   *  browser without them), or on a lean device, a clip is made at its first play. `idle` the scheduler and `lean`
+   *  the device's diet (the tests' doubles). */
+  warmClips(idle = /** @type {any} */ (globalThis).requestIdleCallback, lean = leanDevice()) {
+    if (lean || typeof idle !== 'function' || this._warming) return;
     this._warming = true;
     let next = 0;
     const slice = (/** @type {{ timeRemaining: () => number }} */ deadline) => {

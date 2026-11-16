@@ -153,6 +153,8 @@ test('the engine makes every clip in the page\'s idle time, a slice at a time, s
   const engine = new AudioEngine();
   const slices = [];
   const idle = (fn) => slices.push(fn);
+  engine.warmClips(idle, true);
+  assert.equal(slices.length, 0, 'a lean device makes no clip ahead of need');
   engine.warmClips(idle);
   assert.equal(slices.length, 1, 'asked for idle time');
   slices.shift()({ timeRemaining: () => 50 });
