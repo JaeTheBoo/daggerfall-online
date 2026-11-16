@@ -12,7 +12,7 @@ import { SOCIAL_ROOM, validKetchIn, validKetchOut } from '../../src/net/wire.js'
 import { instanceOwnerOf } from '../../src/net/instanceRoom.js';
 import { ketchRoomKey, ketchVoyageOf, KT_STAGE } from '../../src/net/ketch/ketchLaw.js';
 import { deckToDungeon } from '../../src/net/ketch/ketchDeck.js';
-import { KETCH_SEAM, KW_ID, KW_FORK_ID0 } from '../../src/net/ketch/ketchWarden.js';
+import { KETCH_SEAM, KW_ID, KW_FORK_ID0, KW_TRAITS_KEY } from '../../src/net/ketch/ketchWarden.js';
 import { createKetchLink } from '../../src/net/ketch/ketchLink.js';
 import { KT_KIND_BY_K } from '../../src/net/ketch/ketchConstructs.js';
 import { newVoyage, voyageStateOf } from '../../src/net/ketch/ketchBrain.js';
@@ -53,13 +53,18 @@ test('the Sky Ketch as the game server rolls on it: the page\'s own stand-ins (t
   installRoomMods();   // the constructs' rows, as the game server installs them at its boot
   const w = bossBodyOf(new Map(), { k: 'w', b: 'kt' });
   assert.deepEqual([w.mobileType, w.name], [KT_WARDEN_LOOK.mobile, KT_WARDEN_LOOK.name]);
-  assert.deepEqual(bossTraitsOf(w).map((x) => x.id ?? x), relayBossTraits(KT_WARDEN_LOOK.name, KT_WARDEN_LOOK.mobile).map((x) => x.id ?? x), 'her traits as her page rolls them');
+  assert.deepEqual(bossTraitsOf(w).map((x) => x.id ?? x), relayBossTraits(KW_TRAITS_KEY, KT_WARDEN_LOOK.mobile).map((x) => x.id ?? x), 'her traits as her page rolls them, on her key');
   assert.equal(bossBodyOf(new Map(), { k: 'f', b: 'kt', m: 2 }).mobileType, KT_WARDEN_LOOK.mobile);
   for (const K of KT_KIND_BY_K) {
     assert.deepEqual(KT_STAND_INS.kinds[K.k], { mobile: KT_LOOKS[K.key].mobile, name: ketchKindName(K.key) }, K.key);
     const e = bossBodyOf(new Map(), { k: 'k', b: 'kt', m: K.k });
     assert.deepEqual([e.mobileType, e.name], [KT_LOOKS[K.key].mobile, ketchKindName(K.key)]);
   }
+  // two constructs of one kind: each its own stand-in, by its own id, as the page makes them (ketchFight.js)
+  const kept = new Map();
+  const [c5, c6] = [5, 6].map((i) => bossBodyOf(kept, { k: 'k', b: 'kt', m: 1, i }));
+  assert.notEqual(c5, c6, 'one stand-in a body');
+  assert.deepEqual([c5.hostI, c6.hostI], [5, 6], 'each by its own id, never its kind');
   assert.deepEqual(readBossBody({ k: 'k', b: 'kt', m: 3 }), { k: 'k', b: 'kt', m: 3 });
   assert.deepEqual(readBossBody({ k: 'f', b: 'kt', m: 1 }), { k: 'f', b: 'kt', m: 1 });
   assert.equal(readBossBody({ k: 'k', b: 'kt' }), null, 'a construct by its kind');
@@ -87,6 +92,8 @@ test('the Sky Ketch as the game server rolls on it: the page\'s own stand-ins (t
   f.op = 0;
   const mine = validKetchOut(JSON.parse(JSON.stringify({ ...KETCH_SEAM.stateOf(f), me: 1 })));
   L.word(mine);
+  // her page's stand-in rolls her traits on her key in every language, as the game server does
+  assert.equal(F.bossTarget()?.entity.traitsKey, KW_TRAITS_KEY);
   assert.equal(F.bossHit({ d: 0, r: HIT_KINDS.Melee, how: { sw: 2 } }), true);
   assert.deepEqual(sent.map((h) => [h.o, h.d, h.r, h.sw]), [[KW_ID, 0, HIT_KINDS.Melee, 2]]);
   L.leave();

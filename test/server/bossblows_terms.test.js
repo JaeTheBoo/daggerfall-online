@@ -179,9 +179,11 @@ test('the game server rolls an item\'s cast from the piece the record holds, and
     const k = m.sheet.spells.findIndex((s) => s.index === WILDFIRE);
     await rolled(m, 1, BOSS_KINDS.Spell, { sp: [k, key] }, 0, at0);
     assert.ok(m.boss.sheets.get(m.ci).clocks.rounds?.size === 1, 'its rounds are kept');
+    // counted from the cast, as its page's rounds come on its own clock's minutes: the first may come at once, the rest
+    // one a minute
     const early = await rolled(m, 5, BOSS_KINDS.Spell, { rd: 1 }, 100, at0 + 100);
-    assert.deepEqual(early, [0, 0, 0, 0, 0], 'a round before it is due');
-    const rounds = await rolled(m, 8, BOSS_KINDS.Spell, { rd: 1 }, BOSS_ROUND_MS, at0 + BOSS_ROUND_MS);
+    assert.deepEqual(early.slice(1), [0, 0, 0, 0], `one round before the next is due: ${early}`);
+    const rounds = await rolled(m, 8, BOSS_KINDS.Spell, { rd: 1 }, BOSS_ROUND_MS, at0 + BOSS_ROUND_MS + 200);
     assert.ok(rounds.filter((d) => d > 0).length >= 4, `its rounds land: ${rounds}`);
     const burst = await rolled(m, 6, BOSS_KINDS.Spell, { rd: 1 }, 50, at0 + 20 * BOSS_ROUND_MS);
     assert.ok(burst.slice(1).every((d) => d === 0), `a burst inside one round lands one round at most: ${burst}`);
@@ -205,6 +207,43 @@ test('the game server rolls an item\'s cast from the piece the record holds, and
     assert.ok(srv > 0.7 * pg && srv < 1.4 * pg, `about the page's own rounds: ${srv} against ${pg}`);
     const other = await m.boss.answer({ f: 't', saves: [], blows: [{ q: 99, s: 'a', ci: m.ci, r: BOSS_KINDS.Spell, t: { k: 'x', b: 'ruhn' }, at: at0 + 30 * BOSS_ROUND_MS, rd: 1 }], hurts: [] });
     assert.equal(other.d[0][1], 0, 'a round on a crystal it never cast at');
+  });
+});
+
+test('a lasting harm\'s rounds count from the cast on the game server\'s own clock: a page whose clock runs off the server\'s, its rounds late or early on the wire, lands every round it ticks; a burst lands none ahead (mutants: the rounds by the world\'s minute; the wire\'s half round)', { skip: NO_DATA }, async () => {
+  await quiet(async () => {
+    const at0 = 1000 * BOSS_ROUND_MS + 10;
+    /** A Wildfire cast at `at0`, then its page's rounds on a clock `off` ms off the server's, each asked `jit` ms late or
+     *  late (early when below 0) against the cast: how many of its rounds are left on the server once the page has ticked
+     *  them all. */
+    const left = async (off, jit) => {
+      const w = await folded({ kind: 'mage', spells: [WILDFIRE] }, 300, seeded(7));
+      const k = w.sheet.spells.findIndex((s) => s.index === WILDFIRE);
+      await rolled(w, 1, BOSS_KINDS.Spell, { sp: [k, spellKey(w.sheet.spells[k])] }, 0, at0);
+      const kept = () => [...(w.boss.sheets.get(w.ci).clocks.rounds?.values() ?? [])][0];
+      const n = Math.max(...kept().entries.map((a) => a.roundsRemaining));
+      // the page ticks on its own clock's minutes: the first after the cast, then one a minute
+      const first = (Math.floor((at0 + off) / BOSS_ROUND_MS) + 1) * BOSS_ROUND_MS - off;
+      for (let i = 0; i < n; i++) await rolled(w, 1, BOSS_KINDS.Spell, { rd: 1 }, 0, first + i * BOSS_ROUND_MS + (i ? jit : 0));
+      return kept()?.entries.filter(carriedOnBody).length ?? 0;
+    };
+    for (const off of [0, -4000, -1000, 1500, 2500, BOSS_ROUND_MS - 90]) {
+      for (const jit of [400, -400]) assert.equal(await left(off, jit), 0, `a clock ${off} ms off, its rounds ${jit} ms on the wire: every round landed`);
+    }
+    // a cheat asks every round at once: one lands, the rest wait their minute
+    const w = await folded({ kind: 'mage', spells: [WILDFIRE] }, 301, seeded(7));
+    const k = w.sheet.spells.findIndex((s) => s.index === WILDFIRE);
+    await rolled(w, 1, BOSS_KINDS.Spell, { sp: [k, spellKey(w.sheet.spells[k])] }, 0, at0);
+    const before = Math.max(...[...w.boss.sheets.get(w.ci).clocks.rounds.values()][0].entries.map((a) => a.roundsRemaining));
+    await rolled(w, 30, BOSS_KINDS.Spell, { rd: 1 }, 10, at0 + 10);
+    const after = Math.max(...[...w.boss.sheets.get(w.ci).clocks.rounds.values()][0].entries.map((a) => a.roundsRemaining));
+    assert.equal(before - after, 1, 'one round ahead of its minute at most');
+    // a recast renews the harm on the clock it runs on: no round of its own before the next is due
+    await rolled(w, 1, BOSS_KINDS.Spell, { sp: [k, spellKey(w.sheet.spells[k])] }, 0, at0 + 400);
+    const renewed = Math.max(...[...w.boss.sheets.get(w.ci).clocks.rounds.values()][0].entries.map((a) => a.roundsRemaining));
+    await rolled(w, 3, BOSS_KINDS.Spell, { rd: 1 }, 10, at0 + 500);
+    const then = Math.max(...[...w.boss.sheets.get(w.ci).clocks.rounds.values()][0].entries.map((a) => a.roundsRemaining));
+    assert.equal(then, renewed, 'a recast is no round');
   });
 });
 

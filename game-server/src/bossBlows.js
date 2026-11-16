@@ -24,6 +24,7 @@ import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
 import { MAX_BOW_HELD_DRAWN_SECONDS } from '../../src/characters/weaponStates.js';
 import { siegeIsBow } from '../../src/net/siege/siegeRef.js';
 import { GATE_BOSSES } from '../../src/net/gate/gateLaw.js';
+import { KW_TRAITS_KEY } from '../../src/net/ketch/ketchWarden.js';
 import { bossStandIn, crystalStandIn, hostStandIn, bossLookOf, hostLookOf } from '../../src/world/gate/gateBoss.js';
 import { BOSS_KINDS, BOSS_DMG_MAX } from '../../src/net/bossBlowLaw.js';
 import { GS_SWING_WAYS } from '../../src/net/gsWire.js';
@@ -133,7 +134,8 @@ export const SERPENT_STAND_IN = Object.freeze({ mobile: 41, name: 'the sea serpe
 export const DRAGON_STAND_IN_NAME = 'The Dwarven Dragon';
 /** The Sky Ketch's stand-ins as its page makes them (scenes/ketch/ketchFight.js): the Tonal Warden's look and name, her
  *  forks an unarmoured crystal of that look, and each construct's look and name by its kind (net/ketch/ketchConstructs.js
- *  KT_KINDS `k`). The names are the page's English: the Warden's traits are rolled on hers. */
+ *  KT_KINDS `k`). The names are the page's English; the Warden's traits are rolled on her key (KW_TRAITS_KEY), as the
+ *  page's are in every language. */
 export const KT_STAND_INS = Object.freeze({
   warden: Object.freeze({ mobile: 36, name: 'The Tonal Warden' }),
   kinds: Object.freeze([
@@ -182,7 +184,7 @@ export function bossBodyOf(/** @type {Map<string, any>} */ bodies, /** @type {an
   let e;
   if (t.k === 'd') e = bossStandIn(look, dragonRowed(DRAGON_STAND_IN_NAME));
   else if (t.k === 's') e = Object.assign(bossStandIn(look, SERPENT_STAND_IN.name), { armor: SERPENT_STAND_IN.armor, armorValues: new Array(7).fill(SERPENT_STAND_IN.armor), skills: 0 });
-  else if (t.k === 'k') e = hostStandIn(KT_STAND_INS.kinds[t.m] ?? KT_STAND_INS.kinds[0], t.m);
+  else if (t.k === 'k') e = hostStandIn(KT_STAND_INS.kinds[t.m] ?? KT_STAND_INS.kinds[0], t.i ?? null);
   else if (t.k === 'f') e = crystalStandIn(look);
   else if (t.k === 'x' || t.k === 'p') e = crystalStandIn(look);
   else if (t.k === 'h') e = Object.assign(crystalStandIn(look, t.m), { name: SD_STAND_INS.heart });
@@ -190,7 +192,7 @@ export function bossBodyOf(/** @type {Map<string, any>} */ bodies, /** @type {an
   else if (t.k === 'e') e = hostStandIn({ ...look, name: SD_STAND_INS.echoes[t.m] ?? SD_STAND_INS.echoes[0] }, t.m);
   else {
     e = bossStandIn(look, t.k === 'r' ? SD_STAND_INS.remnant : t.k === 'w' ? KT_STAND_INS.warden.name : GATE_BOSSES.find((b) => b.id === t.b)?.name ?? GATE_BOSSES[0].name);
-    giveBossTraits(e, relayBossTraits(e.name, look.mobile), { own: false });
+    giveBossTraits(e, relayBossTraits(t.k === 'w' ? KW_TRAITS_KEY : e.name, look.mobile), { own: false });
   }
   return touch(bodies, key, e, 64);
 }
@@ -216,7 +218,7 @@ function spellOnStandIn(/** @type {any} */ harm, /** @type {any} */ e, /** @type
 
 /**
  * Spell `sp` landed on body `key` (stand-in `e`): its hurt now, resisted as the boss resists its element, and its
- * lasting harm kept on the character's clocks for its rounds. A body that carried none ticks from the next round.
+ * lasting harm kept on the character's clocks for its rounds. A body that carried none counts its rounds from this cast.
  */
 function castOn(/** @type {any} */ sp, /** @type {any} */ e, /** @type {string} */ key, /** @type {any} */ sheet, /** @type {any} */ clocks, /** @type {number} */ at, /** @type {() => number} */ rolls) {
   const harm = duelSpellOf(sp);
@@ -224,23 +226,25 @@ function castOn(/** @type {any} */ sp, /** @type {any} */ e, /** @type {string} 
   const rounds = (clocks.rounds ??= new Map());
   const was = rounds.get(key);
   const { n, kept } = spellOnStandIn(harm, e, sheet, rolls, was?.entries ?? []);
-  if (kept.length) rounds.set(key, { entries: kept, round: was?.round ?? Math.floor(at / BOSS_ROUND_MS) });
+  if (kept.length) rounds.set(key, { entries: kept, laid: was?.laid ?? at, granted: was?.granted ?? 0 });
   else rounds.delete(key);
   return n >= 1 ? bossStrike(e, n, { kind: 'spell', element: sp.element ?? null }).damage : 0;
 }
 
 /**
- * A round of the lasting harm the character's casts laid on body `key`: every round due by the shared world's clock
- * since the last, ticked by the one law every entity's rounds run by (effects.js tickActiveEffects), each hurt resisted
+ * A round of the lasting harm the character's casts laid on body `key`: every round due since the cast and not yet
+ * ticked, ticked by the one law every entity's rounds run by (effects.js tickActiveEffects), each hurt resisted
  * as the page's own round is. A round asked before it is due, or on a body the character laid nothing on, rolls nothing.
  */
 function roundOn(/** @type {any} */ e, /** @type {string} */ key, /** @type {any} */ clocks, /** @type {number} */ at, /** @type {() => number} */ rolls) {
   const kept = clocks.rounds?.get(key);
   if (!kept) return { d: 0, why: 'a round of a harm it laid on no body' };
-  const r = Math.floor(at / BOSS_ROUND_MS);
-  const due = r - kept.round;
+  // counted from the cast on this clock alone: the page ticks on its own clock's minutes, so its first round comes
+  // within a round of the cast and each next a round on; half a round either way is the wire's
+  const owed = Math.floor((at - kept.laid) / BOSS_ROUND_MS + 1.5);
+  const due = owed - kept.granted;
   if (due <= 0) return { d: 0, why: 'a round before its time' };
-  kept.round = r;
+  kept.granted = owed;
   const got = { n: 0 };
   const hurt = (/** @type {number} */ n, /** @type {any} */ o) => (got.n += Math.max(0, n > 0 ? bossStrike(e, n, { kind: 'spell', element: o?.element ?? null }).damage : n));
   const sinks = { hurt, heal() {}, drainFatigue() {}, restoreFatigue() {}, drainMagicka() {}, restoreMagicka() {} };

@@ -2458,9 +2458,11 @@ needs a foe record, such as an arc or a quake, lands nothing on a relay's body, 
 
 An item's cast names its piece (`it`: its id or its place, and the spell's index), and the game server casts the
 spell only when the record's piece casts it when used. A spell's lasting harm is kept on the game server for each
-character and body. The page tells each of its rounds as `rd`, and the server ticks the rounds due on the court's
-round, one game minute of the shared world. A round asked early, or on a body the character laid nothing on, rolls
-nothing.
+character and body. The page tells each of its rounds as `rd`. It ticks them on its own clock's minutes, one game
+minute of the shared world, so its first round comes within a round of the cast. The server counts the rounds owed
+from the cast on its own clock alone (`roundOn`): one at once, then one a round, with half a round's give for the
+wire. It ticks every round owed and not yet ticked, so a page clock that runs off the server's loses none. A recast
+renews the harm on the same count. A round asked early, or on a body the character laid nothing on, rolls nothing.
 
 The answer's number then goes through the brain's referee as the page's number went: the fight, the ward, the blow
 rate, the pose the striker stood at when the blow came, the reach, the cap and the bucket. A blow with no answer
@@ -2517,7 +2519,9 @@ the Tonal Warden (`w`), one of her forks (`f`, by its number) or a construct (`k
 voyage's law hears it, a construct by its own number too. Only a crewmate of the voyage is asked, and a blow on the
 Warden or a fork only from one in her fight. The game server rolls it on the stand-in the page makes (`KT_STAND_INS` in `bossBlows.js`,
 pinned to `src/scenes/ketch/ketchFight.js`): the Warden with the traits her page gives her, an unarmoured fork, each
-construct's look.
+construct's look. Each construct has its own stand-in, by its own number. The Warden's traits are rolled on her key
+(`KW_TRAITS_KEY` in `src/net/ketch/ketchWarden.js`), on the page and the server alike, never on her name in the
+player's language.
 
 The answer then goes through the voyage's own law as the page's number did: the pace, the purse,
 the ward, the reach and the bridge. The ship's welcome says `bb`, and the page sends a miss, a swing's terms and a

@@ -4331,7 +4331,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const b = sdRemnant ? sdRemnant.target() : opts.gateBoss?.() ?? null;   // SD8c: in the Hour, the Brass Remnant
     if (!b || !b.entity || !Array.isArray(b.feet) || !(b.height > 0) || !(b.radius > 0)) return null;
     b.entity.warded = !!b.warded;   // AUDIT SETS L4: his ward on his stand-in too - a blow it turns spends no set power (sigilSetPowers.js setBlow)
-    if (!b.entity.bossTraits && giveBossTraits(b.entity, relayBossTraits(b.entity.name, b.mobile), { own: false })) hudText.add(bossTraitsMetLine(b.entity.name ?? '', bossTraitWords(b.entity)));   // BOSS-TRAITS: the striker's traits on him, the same on every machine - said once
+    if (!b.entity.bossTraits && giveBossTraits(b.entity, relayBossTraits(b.entity.traitsKey ?? b.entity.name, b.mobile), { own: false })) hudText.add(bossTraitsMetLine(b.entity.name ?? '', bossTraitWords(b.entity)));   // BOSS-TRAITS: the striker's traits on him, the same on every machine - said once
     return {
       boss: true, dead: false, entity: b.entity, mobileType: b.mobile ?? null, warded: !!b.warded,
       ai: { feet: b.feet, yaw: b.yaw ?? 0, height: b.height, radius: b.radius, centreOffset: b.height / 2, isHostile: true },

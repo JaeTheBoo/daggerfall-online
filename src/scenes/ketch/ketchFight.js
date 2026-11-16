@@ -38,7 +38,7 @@ import { mobileBillboardSize } from '../../world/rmbFlats.js';
 import { creatureLook } from '../../characters/creatureBodies.js';
 import { rosterActor } from '../../characters/rosterBodies.js';
 import { KT_KIND_BY_K } from '../../net/ketch/ketchConstructs.js';
-import { KW_ID, KW_FORK_ID0, KW_BODY, KW_FORK, KW_BLOWS, KW_FORKS_CLOSE_MS } from '../../net/ketch/ketchWarden.js';
+import { KW_ID, KW_FORK_ID0, KW_BODY, KW_FORK, KW_BLOWS, KW_FORKS_CLOSE_MS, KW_TRAITS_KEY } from '../../net/ketch/ketchWarden.js';
 import { KT_BRIDGE, KT_GALLERY, KT_HOLD, deckToDungeon, dungeonToDeck, hazardsBetween, deckZoneAt, onBridge } from '../../net/ketch/ketchDeck.js';
 import { ktBodyAt, ktBlowDone } from '../../net/ketch/ketchLink.js';
 import { ketchKindName } from '../../systems/ketch/ketchWords.js';
@@ -348,7 +348,7 @@ export function createKetchFight({ renderer = null, gl = null, getTexture = null
     bossTarget() {
       const s = link.state(), ws = s?.ws, t = now();
       if (!ws || ws.fell || ws.lost || !link.joined()) return null;
-      wardenStandIn ??= bossStandIn({ mobile: KT_WARDEN_LOOK.mobile }, KT_WARDEN_LOOK.name, () => { const q = link.state()?.ws; return wordShare(q?.h, q?.m); });
+      wardenStandIn ??= Object.assign(bossStandIn({ mobile: KT_WARDEN_LOOK.mobile }, KT_WARDEN_LOOK.name, () => { const q = link.state()?.ws; return wordShare(q?.h, q?.m); }), { traitsKey: KW_TRAITS_KEY });
       const [x, z] = ktBodyAt(ws.wd, t);
       return { feet: deckToDungeon(x, KT_BRIDGE.y, z), yaw: ws.wd.yw, height: KW_BODY.h, radius: KW_BODY.r, warded: !!ws.ward || t < ws.op || t < (ws.ou ?? 0), entity: wardenStandIn, mobile: KT_WARDEN_LOOK.mobile };
     },
