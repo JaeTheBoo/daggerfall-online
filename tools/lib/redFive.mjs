@@ -945,7 +945,7 @@ export const FIVE_HONEST = [
         await x.told(S.told.map((e) => ({ k: 'crime', c: e.c })));
         const opened = await x.act('arrest', {});
         const pled = await x.act('plea', { p: 0 });
-        return honestRow(opened?.cr?.c === CRIMES.Attempted_Breaking_And_Entering && !!pled?.ok && pled.cr?.f > 0, `told ${JSON.stringify(S.told.map((e) => e.c))}; tried for ${opened?.cr?.c}, fine ${pled?.cr?.f}`, { gains: x.gains() });
+        return honestRow(opened?.cr?.c === CRIMES.Attempted_Breaking_And_Entering && !!pled?.ok && (pled.cr?.f > 0 || pled.cr?.d > 0), `told ${JSON.stringify(S.told.map((e) => e.c))}; tried for ${opened?.cr?.c}, fine ${pled?.cr?.f}`, { gains: x.gains() });
       }),
   },
   {

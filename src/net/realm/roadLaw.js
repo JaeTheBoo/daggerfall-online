@@ -38,6 +38,7 @@ export const COUNTER_MAGIC = Object.freeze({
   '0.7': 480, '10.7': 900, '1.41': 170, '9.-1': 1500, '0.40': 130, '0.37': 240, '0.17': 1040, '0.8': 380, '0.29': 1020,
   '0.28': 2290, '0.4': 330, '0.14': 470, '0.20': 1420, '0.31': 760, '0.25': 840, '0.64': 360, '1.82': 1020, '0.10': 50,
   '1.84': 1200, '1.85': 1200, '1.86': 1200, '1.87': 1200, '1.88': 1200, '1.89': 1200, '2.55': 4230, '0.35': 2140,
+  '2.50': 1620,
 });
 /** The fields a shelf's piece is minted with, and its place on a caravan's shelf (caravanDoor.js WARE_KEY). */
 const SHELF_FIELDS = new Set(['group', 'templateIndex', 'name', 'value', 'material', 'variant', 'dye', 'flags', 'message', 'minDamage', 'maxDamage', 'maxCondition', 'currentCondition', 'potionRecipeKey', 'worldTextureRecord', 'stackCount', 'magic', 'enchantments', 'water', 'rriVariant', 'weightInKg', '_lwWare']);

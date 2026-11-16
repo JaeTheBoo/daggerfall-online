@@ -731,6 +731,10 @@ function heldLaid(it, like, n, names = new Set()) {
   if (was.stolen === true) it.stolen = true;
   if (names.has(was.name)) it.name = was.name;
   it.stackCount = n;
+  // the row keeps the order its fields stood in, so a row laid as it was reads the same text
+  const laid = { ...it };
+  for (const k of Object.keys(it)) delete it[k];
+  for (const k of [...Object.keys(was), ...Object.keys(laid)]) if (k in laid) it[k] = laid[k];
 }
 
 /**

@@ -56,7 +56,7 @@ test('a page\'s court is refused: an arrest with no crime the server saw, its ow
   await X.crime(CRIMES.Pickpocketing);
   const opened = await X.ask('arrest', { c: CRIMES.Pickpocketing, t: { n: 0, c: CRIMES.Pickpocketing, s: TOWN, y: 2, f: 0, d: 0, fr: 0 } });
   assert.equal(opened?.ok, true, JSON.stringify(opened));
-  assert.ok(opened.cr.f > 0, 'the court\'s fine, not the page\'s nothing');
+  assert.ok(opened.cr.f > 0 || opened.cr.d > 0, 'the court\'s sentence, a fine or days as its dice fall, not the page\'s nothing');
   const again = await X.ask('arrest', { t: { n: 0, c: CRIMES.Pickpocketing, s: TOWN, y: 2, f: 1, d: 0, fr: 0 } });
   assert.deepEqual([again.cr.f, again.cr.d], [opened.cr.f, opened.cr.d], 'an arrest asked again answers the trial as it stands');
   const charged = X.rep();
