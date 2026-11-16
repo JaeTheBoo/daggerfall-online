@@ -11,6 +11,7 @@ import { personDressLook, personMove, DRIVE_MOVES, RIDE_MOVES, TORCH_LAYER } fro
 import { dressedKey, dressedWhole } from '../../../src/systems/studioArt/forgeDressed.js';
 import { lookAs, forgeLookAnims, forgeLayerPaths, HORSE_LAYER } from '../../../src/systems/studioArt/forgeLayers.js';
 import { benchLanded } from '../../benchLanded.mjs';
+import { MIRRORED_VIEWS } from '../../../src/systems/studioArt/forgeMirror.js';
 import { personKey } from '../../../src/systems/studioArt/forgePeople.js';
 import { EQUIP_SLOTS } from '../../../src/systems/equip.js';
 import { FORGE_REINS } from '../../../src/world/wagonModels.js';
@@ -35,7 +36,10 @@ test('SEAT1: seated, a look of its own - the bench\'s two moves alone, five view
   assert.equal(look.mounted, undefined, 'no saddle');
   assert.deepEqual(look.records, [], 'no class record plays on the bench');
   assert.deepEqual(forgeLookAnims(look).sort(), Object.values(DRIVE_MOVES).sort());
-  assert.equal(look.own.length, 10);
+  // five views of each move, and a twin beside a mirrored view whose hip pieces swap sides (forgeMirror.js)
+  assert.equal(look.own.filter((/** @type {any} */ rec) => !rec.mirror).length, 10);
+  assert.ok(look.own.filter((/** @type {any} */ rec) => rec.mirror).every((/** @type {any} */ rec) => MIRRORED_VIEWS.includes(rec.view)),
+    'a twin only for a mirrored view');
   for (const [anim, frames] of [['benchidle', 1], ['benchdrive', 4]]) {
     for (let view = 0; view < 5; view++) {
       const at = personMove(look, anim, view, true);
@@ -68,7 +72,17 @@ test('SEAT3: the seated look is whole once the bench\'s strips are listed, never
   const landed = benchLanded();
   const seated = personDressLook(WARRIOR, armed, { seated: true, looks: landed });
   assert.equal(dressedWhole(seated, new Set(forgeLayerPaths(landed)), landed), true, 'landed: whole');
-  assert.equal(dressedWhole(personDressLook(WARRIOR, armed, { seated: true }), new Set(forgeLayerPaths(LOOKS))), false, 'today\'s index draws no bench');
+  assert.equal(dressedWhole(personDressLook(WARRIOR, armed, { seated: true }), new Set(forgeLayerPaths(LOOKS)), LOOKS), true, 'the index as drawn');
+  // an index the bench is not drawn in yet: no seated look is whole, and the sprite stands
+  const unlanded = structuredClone(LOOKS);
+  for (const body of /** @type {any[]} */ (Object.values(unlanded.bodies))) {
+    for (const anim of Object.values(DRIVE_MOVES)) delete body.anims?.[anim];
+    for (const [name, anims] of Object.entries(body.layers ?? {})) {
+      body.layers[name] = /** @type {string[]} */ (anims).filter((anim) => !Object.values(DRIVE_MOVES).includes(anim));
+    }
+  }
+  assert.equal(dressedWhole(personDressLook(WARRIOR, armed, { seated: true, looks: unlanded }), new Set(forgeLayerPaths(unlanded)), unlanded),
+    false, 'not before the bench is drawn');
   assert.ok(!landed.bodies.male.layers[HORSE_LAYER].includes('benchidle'), 'no horse on the bench');
   assert.ok(Object.values(RIDE_MOVES).every((anim) => !Object.values(DRIVE_MOVES).includes(anim)), 'the bench\'s moves are not the saddle\'s');
 });
