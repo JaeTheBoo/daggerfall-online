@@ -218,11 +218,22 @@ def light_match(light, fr, inside, mat=None, names=()):
     return total / n if n else None
 
 
-def score(img, fr, light=None, mat=None, names=(), weights=None):
+def soft_iou(a, b, sigma):
+    """Two thin masks' overlap with each blurred `sigma` pixels: a claw a pixel off Daggerfall's still counts, and a
+    nearer one more, where their plain overlap is nothing either way."""
+    from scipy import ndimage as ndi
+    fa = ndi.gaussian_filter(a.astype(np.float64), sigma)
+    fb = ndi.gaussian_filter(b.astype(np.float64), sigma)
+    u = np.maximum(fa, fb).sum()
+    return float(np.minimum(fa, fb).sum() / u) if u else None
+
+
+def score(img, fr, light=None, mat=None, names=(), weights=None, soft=None):
     """How well a screen (`img`, classes; `light`, its brightness; `mat`, its materials) covers a frame: inside the
     canvas against its outline, classes and light, each by its weight (WEIGHTS, or a weapon's own). What the weapon draws
     on the screen past the canvas counts against the outline, as Daggerfall's canvas holds all it draws, but past an edge
-    the outline runs into (Frame.free)."""
+    the outline runs into (Frame.free). A class in `soft` (a weapon's `soft`: class -> pixels) is weighed blurred
+    (soft_iou)."""
     inside = img * fr.canvas
     outside = int(((img > 0) & ~fr.canvas & ~fr.free).sum())
     total, wsum = 0.0, 0.0
@@ -234,7 +245,8 @@ def score(img, fr, light=None, mat=None, names=(), weights=None):
         else:
             if (fr.ref == key).sum() < 40 and not (inside == key).any():
                 continue
-            v = iou(inside == key, fr.ref == key)
+            v = soft_iou(inside == key, fr.ref == key, soft[key]) if soft and key in soft else iou(inside == key,
+                                                                                                   fr.ref == key)
         if v is not None:
             total += w * v
             wsum += w
@@ -321,7 +333,8 @@ def evaluate(wpn, fr, x):
     margin = wpn.S['focal'] * fpmodel.root_radius(wpn.weapon, wpn.S, fr.part) / pose['depth']
     past = sum(max(0.0, lo - pose[j[0]], pose[j[0]] - hi) for j in js for lo, hi in (j[2],))
     own = fpmodel.WEAPONS[wpn.weapon].get('penalty')   # a weapon's own law of its pose (the held map: no hand in paper)
-    return (score(img, fr, light, mat, wpn.names, fpmodel.WEAPONS[wpn.weapon].get('weights')) - SHORT_PULL * short
+    W = fpmodel.WEAPONS[wpn.weapon]
+    return (score(img, fr, light, mat, wpn.names, W.get('weights'), W.get('soft')) - SHORT_PULL * short
             - (own(wpn.S, pose) if own else 0.0)
             - (0.0 if fpmodel.WEAPONS[wpn.weapon].get('root_seen') else ROOT_PULL * off_screen(*pose['base'], margin))
             - ROOT_PULL * elbow_off(wpn, pose, fr.part)

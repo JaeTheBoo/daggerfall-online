@@ -33,10 +33,11 @@ import fpmodel  # noqa: E402
 import fpstage  # noqa: E402
 
 # a material's class in the reference (reference.mjs): 5 the band the metal dye recolours (a climbing painting's grey
-# cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1
+# cloth), 6 the tan ramp (its leather), 7 the red-brown ramp, else 1. The claws' fur is drawn in the other ramps, and
+# their paw pads and the pink round their nails in the red-brown's darks.
 CLASSES = {'blade': 5, 'axehead': 5, 'macehead': 5, 'macecore': 5, 'ferrule': 5, 'staff': 1, 'haft': 1, 'macehaft': 1,
            'blade_groove': 5, 'haft_wrap': 1, 'linen': 5, 'gauntlet': 6, 'legging': 6, 'boot': 7, 'flailiron': 5, 'flailwood': 1,
-           'fur': 7, 'pelt': 7, 'claw': 5, 'pad': 1, 'paw': 1,
+           'fur': 1, 'pelt': 1, 'claw': 5, 'pad': 7, 'paw': 7,
            **fpbow.CLASSES, **fpheld.CLASSES, **fpdagger.CLASSES, **fpsword.CLASSES, **fpwarhammer.CLASSES, **lifetools.CLASSES}
 
 

@@ -740,8 +740,9 @@ It is the sprite forge's workflow (`07-Rendering/Sprite-Forge.md`) turned on the
   (`fpmodel.py` `joint`, `posed`), in the fitter and the render alike.
 - **The claws.** A werecreature's arm, right or left (`specs/WEAPON11.json`, `tools/sprite-forge/fpclaws.py`): the
   forge's jointed hand under a pelt, a long claw past every finger and the thumb hooked toward the palm, dark pads on
-  the palm, and a shaggy fur sleeve. Daggerfall draws the claws in its metal band, so they are grey. Every joint of
-  the hand and each finger's own curl are fitted.
+  the palm, and a shaggy fur sleeve. Daggerfall draws the claws in its metal band, so they are grey. It draws the fur
+  in its other ramps, and the pads and the pink round the nails in the red-brown ramp's darks: the fitter reads each
+  so (`fpforge.py` `CLASSES`). Every joint of the hand and each finger's own curl are fitted.
 - **The claws' fit.** An open hand's outline is much the same from its back and its palm, and small steps never turn
   it over or hook its fingers. So each fit also searches the hand's turn, the bend of its knuckles and middle joints,
   and its wrist, from where the hand lies (`fpmodel.py` `grid`, `fpfit.py` `grid_seeds`). The keys name only where the
