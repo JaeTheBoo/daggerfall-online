@@ -2840,7 +2840,7 @@ features.combatVoices.note,"Tu e i tuoi nemici emettete grugniti quando colpite 
 features.combatVoices.title,"Voci in combattimento"
 features.dungeonDirector.note,"I mostri sentono uno scontro lungo i corridoi e vengono a vedere, alcuni fanno la ronda e i loro simili si uniscono alla lotta. Un mostro non ricompare mai dove puoi vederlo."
 features.dungeonDirector.title,"Dungeon vivi"
-features.dungeonDressing.note,"Ogni parte di un dungeon riceve qualche teschio, radice, pietra e statua in più, tra i suoi, così i dungeon con la stessa pianta appaiono diversi."
+features.dungeonDressing.note,"Ogni parte di un dungeon riceve qualche teschio, osso, pietra e statua in più, tra i suoi."
 features.dungeonDressing.title,"Arredi dei dungeon"
 features.dungeonEncounters.note,"Alcune sale dei dungeon custodiscono un incontro: un sigillo da difendere dai nemici, sorgenti o rune da spezzare, o un enigma da risolvere. Vincine uno per aprire la sua camera del tesoro. Online, il tuo gruppo lo vince insieme."
 features.dungeonEncounters.title,"Incontri nei dungeon"

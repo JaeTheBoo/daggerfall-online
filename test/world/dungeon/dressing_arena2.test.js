@@ -35,3 +35,35 @@ test('dressing on ARENA2: Castle Necromoghan stands its own scenery, every spot 
   }
   assert.deepEqual(probeDressing(loc, blocks, getModel).plan, out.plan, 'the same dressing on every build');
 });
+
+test('dressing on ARENA2 in the Forge\'s blocks: a forged Castle Necromoghan stands more of its type\'s scenery, every spot keeping every rule', needsData, async () => {
+  const { loadData } = await import('../../../tools/climbDungeonProbe.mjs');
+  const { hostModelReader, hostFireCollider } = await import('../../../tools/dungeonFireProbe.mjs');
+  const { probeDressing } = await import('../../../tools/dungeonDressingProbe.mjs');
+  const { installWorldDataReplacement, bindWorldDataBlocks } = await import('../../../src/formats/worldData/worldDataReplacement.js');
+  const { customModelFor } = await import('../../../src/world/customModels.js');
+  const { layoutDungeon } = await import('../../../src/world/dungeon/dungeonLayout.js');
+  const { colliderDressProbe, dressSpot, DRESS } = await import('../../../src/world/dungeon/dungeonDressing.js');
+  const { forgeLocation } = await import('../../../src/world/forge/forgeDungeon.js');
+  const { forgeSceneryOf } = await import('../../../src/world/forge/forgeScenery.js');
+  const data = loadData(ARENA2);
+  installWorldDataReplacement();
+  bindWorldDataBlocks(data.blocks);
+  const arch = hostModelReader(data.arch);
+  const getModel = (id) => customModelFor(id) ?? arch(id);
+  const loc = forgeLocation(data.maps.getLocationByName('Daggerfall', 'Castle Necromoghan'));
+  const { blocks } = layoutDungeon(loc, data.blocks, getModel);
+  const out = probeDressing(loc, blocks, getModel);
+  const set = new Set(forgeSceneryOf(loc.mapTableData.dungeonType).map(([archive, record]) => `${archive}_${record}`));
+  assert.ok(out.palette.length >= 3 && out.palette.every((entry) => set.has(`${entry.archive}_${entry.record}`)), `its set the type's scenery (${out.palette.length})`);
+  assert.ok(out.plan.length >= 3, `dressing stood (${out.plan.length})`);
+  const perBlock = new Map();
+  for (const spot of out.plan) perBlock.set(spot.block, (perBlock.get(spot.block) ?? 0) + 1);
+  assert.ok([...perBlock.values()].every((n) => n <= DRESS.perBlock), 'a few to a block');
+  const probe = colliderDressProbe(hostFireCollider(blocks, getModel));
+  for (const spot of out.plan) {
+    const again = dressSpot([spot.at[0], spot.at[1] + 0.5, spot.at[2]], { probe });
+    assert.ok(again && Math.abs(again[1] - spot.at[1]) < 0.01, `the spot at ${spot.at.map((v) => v.toFixed(2))} keeps its floor and its wall`);
+  }
+  assert.deepEqual(probeDressing(loc, blocks, getModel).plan, out.plan, 'the same dressing on every build');
+});

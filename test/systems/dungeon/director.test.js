@@ -276,6 +276,34 @@ test('a fight\'s noise solves at most eight paths a frame, for the nearest foes 
   assert.deepEqual(walking, [5, 6, 7, 8, 9, 10, 11, 12], 'the eight nearest come; the rest hear the fight\'s next noise');
 });
 
+test('the host\'s respawn sweep, its own statement run: a due foe a player watches is held through the engine, the rest come back a burst at a time', async () => {
+  const { createDungeonEngine } = await import('../../../src/scenes/dungeon/dungeonEngine.js');
+  // the sweep's foe loop as the host writes it, run over the engine and foes a test hands it
+  const statement = rd('src/scenes/dungeonContext.js').match(/if \(_authority\) \{ let n = 0; for \(let i = 0; i < Math\.min\(_layoutFoes, foes\.length\) && n < RESPAWN_BURST; i\+\+\) \{[^\n]*?respawnFoe\(i\)\) n\+\+; \} \}/)?.[0];
+  assert.ok(statement, 'the host\'s sweep reads as it did');
+  const sweep = new Function('_authority', '_layoutFoes', 'foes', 'RESPAWN_BURST', 'respawnDue', 'now', 'dungeonEngine', 'respawnFoe', statement);
+  const run = (part, foes, { authority = true, burst = 4, layout = foes.length } = {}) => {
+    const engine = createDungeonEngine({ location: { hasDungeon: true }, blocks: [] }, [() => part]);
+    const back = [];
+    for (const f of foes) Object.assign(f, { dead: true, _diedAt: 1 });
+    sweep(authority, layout, foes, burst, (diedAt, now) => diedAt != null && now - diedAt >= 3600, 3601, engine, (i) => (back.push(i), true));
+    return back;
+  };
+  setPref(DIRECTOR_PREF, true);
+  const w = room([[0, 0, 0], [8, 0, 0], [112, 0, 0]]);
+  w.part.frame(0.1, [10, 0, 0]);
+  assert.deepEqual(run(w.part, w.foes), [2], 'the two in the player\'s block are held; the one past sight comes back');
+  w.part.frame(0.1, [300, 0, 0]);
+  assert.deepEqual(run(w.part, w.foes), [0, 1, 2], 'no one watching: all come back');
+  assert.deepEqual(run(w.part, w.foes, { burst: 2 }), [0, 1], 'a burst at a time');
+  assert.deepEqual(run(w.part, w.foes, { layout: 1 }), [0], 'the layout\'s foes alone');
+  assert.deepEqual(run(w.part, w.foes, { authority: false }), [], 'a joiner\'s foes are the host\'s');
+  w.part.frame(0.1, [10, 0, 0]);
+  setPref(DIRECTOR_PREF, false);
+  assert.deepEqual(run(w.part, w.foes), [0, 1, 2], 'switched off: the respawn law alone');
+  setPref(DIRECTOR_PREF, true);
+});
+
 test('the director: the Features row, forced on online, and the engine and the host wire it', () => {
   const f = FEATURES.find((x) => x.id === 'dungeon-director');
   assert.deepEqual({ ...f.control }, { store: 'prefs', key: DIRECTOR_PREF, initial: true, online: true });

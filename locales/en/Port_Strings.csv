@@ -2840,7 +2840,7 @@ features.combatVoices.note,"You and your enemies grunt when swinging and cry out
 features.combatVoices.title,"Combat Voices"
 features.dungeonDirector.note,"Monsters hear a fight down the corridors and come to look, a few walk their rounds, and their kin join a fight. A monster never reappears where you can see it."
 features.dungeonDirector.title,"Living dungeons"
-features.dungeonDressing.note,"Each part of a dungeon gets a few more of its own skulls, roots, stones and statues, so dungeons that share a layout look different."
+features.dungeonDressing.note,"Each part of a dungeon gets a few more of its own skulls, bones, stones and statues."
 features.dungeonDressing.title,"Dungeon dressing"
 features.dungeonEncounters.note,"Some dungeon rooms hold an encounter: a ward to hold against foes, sources or seals to break, or a puzzle to work out. Win one to open its vault. Online, your party wins it together."
 features.dungeonEncounters.title,"Dungeon encounters"

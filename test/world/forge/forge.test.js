@@ -361,6 +361,22 @@ test('a block\'s fixed foes stand as Daggerfall named them, never in the court w
   assert.deepEqual(forgeBlockRecord({ seed: 5, storeys: 1, start: false, foes: [] }, opts).rdbBlock, forgeBlockRecord({ seed: 5, storeys: 1, start: false }, opts).rdbBlock, 'no foes: as it was');
 });
 
+test('fair: no foe marker, random or fixed, in the way-in room while another room stands, however many foes the block names', () => {
+  const opts = { models: (s) => 100 + s, exitModel: 199, doorModelId: 900, gateModelId: 901 };
+  const many = Array.from({ length: 12 }, (_, k) => [145 + k, 0, 0, 0]);
+  let fixed = 0;
+  for (let seed = 1; seed <= 300; seed++) {
+    const spec = { ...randomSpec(seed), start: true, foes: many, people: seed % 3 ? [] : forgePeopleOf('S0000180.RDB'), riddles: seed % 2 ? [] : [{ index: 4, figure: null, flags: 2, faction: 0, magnitude: 0, lift: 0 }] };
+    const rec = forgeBlockRecord(spec, opts), L = rec.layout, exit = exitSpot(L);
+    const objects = rec.rdbBlock.objectRootList[0].rdbObjects.filter((o) => o.type === RDB_RESOURCE_TYPES.Flat && o.resources.flatResource.textureArchive === 199);
+    const foes = objects.filter((o) => [FORGE_MARK.foe, FORGE_MARK.fixed].includes(o.resources.flatResource.textureRecord));
+    const inExit = (o) => Math.round((o.yPos * GLOBAL_SCALE) / FORGE.storeyM) === 0 && L.room[0][at(Math.floor((o.xPos * GLOBAL_SCALE) / FORGE.cellM), Math.floor((o.zPos * GLOBAL_SCALE) / FORGE.cellM))] === exit.room;
+    fixed += foes.filter((o) => o.resources.flatResource.textureRecord === FORGE_MARK.fixed).length;
+    if (L.rooms.length > 1) assert.deepEqual(foes.filter(inExit).map((o) => o.resources.flatResource.textureRecord), [], `seed ${seed}: none in the way-in room`);
+  }
+  assert.equal(fixed, 300 * many.length, 'every fixed foe stands');
+});
+
 test('the cast by its block\'s name: a palace\'s court and castle; a capital\'s copy of it seated by the capitals\' law; a block the tables do not name, none', async () => {
   const { CASTLE_SEATS, castleBlockName } = await import('../../../src/world/capitalCastles.js');
   const bay = forgeCastOf('S0000160.RDB');
@@ -440,9 +456,11 @@ test('a riddle vault: a small sealed room, a portcullis in every doorway chained
   assert.ok(vaults >= 6, `vaults stood in most specs (${vaults})`);
 });
 
-test('a vault is sealed: over many blocks, every way out of the room chosen is a corridor doorway - none a stair or another room - and each is listed', async () => {
+test('a vault is sealed: over many blocks, every way out of the room chosen is a corridor doorway - none a stair or another room - and each is listed; shut, it cuts nothing else off', async () => {
   const { vaultOf } = await import('../../../src/world/forge/forgeRiddle.js');
-  let chosen = 0, refused = 0;
+  // the block with a room's cells turned to rock: how many walks it falls into
+  const walksWithout = (layout, area) => forgeComponents({ ...layout, kind: layout.kind.map((k, level) => (level === area.storey ? k.map((v, i) => (layout.room[level][i] === area.id ? CELL.ROCK : v)) : k)) }).count;
+  let chosen = 0, refused = 0, cutters = 0;
   for (let seed = 1; seed <= 400; seed++) {
     const layout = soundLayout(randomSpec(seed));
     const vault = vaultOf(layout);
@@ -462,11 +480,33 @@ test('a vault is sealed: over many blocks, every way out of the room chosen is a
       if (vault?.area === area) {
         assert.equal(open, 0, `seed ${seed}: the vault has no way out but its doorways`);
         assert.equal(vault.ways.length, ways, `seed ${seed}: each doorway listed`);
+        assert.equal(walksWithout(layout, area), 1, `seed ${seed}: the block stays one walk with its vault shut`);
         chosen++;
       } else if (open > 0) refused++;
+      else if (ways > 0 && walksWithout(layout, area) > 1) cutters++;
     }
   }
-  assert.ok(chosen > 100 && refused > 50, `vaults chosen (${chosen}) and open rooms passed over (${refused})`);
+  assert.ok(chosen > 100 && refused > 50 && cutters > 20, `vaults chosen (${chosen}), open rooms (${refused}) and rooms a way runs through (${cutters}) passed over`);
+});
+
+test('a block that asks a riddle takes its first sound layout with a room to seal; one that asks none, or has no portcullis, its first sound layout', async () => {
+  const { vaultOf } = await import('../../../src/world/forge/forgeRiddle.js');
+  const vaulted = (L, start) => {
+    const exit = start ? exitSpot(L) : null;
+    return L.rooms.length - (exit ? 1 : 0) >= 2 && !!vaultOf(L, { exitRoom: exit?.room });
+  };
+  let first = 0, preferred = 0;
+  for (let seed = 1; seed <= 400; seed++) {
+    const spec = { ...randomSpec(seed), start: seed % 2 === 0, style: { ...DEFAULT_STYLE, rooms: [2, 2] } };
+    const asks = { ...spec, riddles: [{ index: 1, figure: null }] };
+    assert.deepEqual(soundLayout(spec, { vault: true }).rooms, soundLayout(spec).rooms, `seed ${seed}: no riddle, the first sound layout`);
+    assert.deepEqual(soundLayout(asks).rooms, soundLayout(spec).rooms, `seed ${seed}: no portcullis, the first sound layout`);
+    const L = soundLayout(asks, { vault: true });
+    assert.equal(forgeLayoutError(L), null, `seed ${seed}: sound`);
+    if (vaulted(soundLayout(spec), spec.start)) first++;
+    if (vaulted(L, spec.start)) preferred++;
+  }
+  assert.ok(preferred > first + 40, `vaults: ${first} in the first sound layouts, ${preferred} preferred`);
 });
 
 test('the riddle answered lifts every portcullis of its vault, through the game\'s own action system; a wrong answer lifts none', async () => {
@@ -566,6 +606,101 @@ test('a cramped block still keeps its four quest places: when quiet floor runs o
   }
 });
 
+test('a block stands its type\'s scenery on its rooms\' floors against a wall, at its lift, never on a marker\'s cell or in the court; as it was without a set', async () => {
+  const { forgeSceneryOf, forgeTrapOf } = await import('../../../src/world/forge/forgeScenery.js');
+  const opts = { models: (s) => 100 + s, exitModel: 199, doorModelId: 900, gateModelId: 901, stoneModelId: 902 };
+  const types = Object.values(DUNGEON_TYPES).filter((v) => v < 255);
+  let stood = 0;
+  const sets = new Set();
+  for (let seed = 1; seed <= 120; seed++) {
+    const type = types[seed % types.length], set = forgeSceneryOf(type);
+    const people = seed % 4 ? [] : forgePeopleOf('S0000180.RDB');
+    const spec = { ...randomSpec(seed), start: seed % 3 === 0, people };
+    assert.deepEqual(forgeBlockRecord({ ...spec, scenery: [] }, opts).rdbBlock, forgeBlockRecord(spec, opts).rdbBlock, 'no set: as it was');
+    const rec = forgeBlockRecord({ ...spec, scenery: set, trap: forgeTrapOf(type) }, opts), L = rec.layout;
+    const flats = rec.rdbBlock.objectRootList[0].rdbObjects.filter((o) => o.type === RDB_RESOURCE_TYPES.Flat);
+    // a flat's storey by its height over its floor (an RDB flat's y is its centre), its cell by where it stands
+    const cellOf = (o, lift) => [Math.round((o.yPos * GLOBAL_SCALE + lift) / FORGE.storeyM), Math.floor((o.xPos * GLOBAL_SCALE) / FORGE.cellM), Math.floor((o.zPos * GLOBAL_SCALE) / FORGE.cellM)];
+    const markers = new Set(flats.filter((o) => o.resources.flatResource.textureArchive === 199).map((o) => cellOf(o, MARK_M).join()));
+    const court = people.length ? courtRoom(L, spec.start ? exitSpot(L).room : undefined) : null;
+    for (const o of flats) {
+      const f = o.resources.flatResource;
+      const entry = set.find(([a, r]) => a === f.textureArchive && r === f.textureRecord);
+      if (!entry) continue;
+      stood++;
+      sets.add(`${f.textureArchive}.${f.textureRecord}`);
+      const [level, x, z] = cellOf(o, entry[2]);
+      const room = L.room[level]?.[at(x, z)] ?? -1;
+      assert.ok(room >= 0, `seed ${seed}: ${f.textureArchive}.${f.textureRecord} on a room's floor`);
+      assert.ok(Math.abs(-o.yPos * GLOBAL_SCALE + level * FORGE.storeyM - entry[2]) < 0.03, `seed ${seed}: at its lift`);
+      assert.ok(FORGE_SIDES.some(([dx, dz]) => L.kind[level][at(x + dx, z + dz)] === CELL.ROCK), `seed ${seed}: against a wall`);
+      assert.ok(!markers.has([level, x, z].join()), `seed ${seed}: never on a marker's cell`);
+      assert.ok(!court || room !== court.id || level !== court.storey, `seed ${seed}: never in the court`);
+    }
+  }
+  assert.ok(stood > 300 && sets.size > 30, `scenery stood (${stood}, ${sets.size} records)`);
+});
+
+test('a block lays its type\'s traps: pressure plates in passages, never in the way-in block or a castle\'s, run by the action system as Daggerfall\'s traps are', async () => {
+  const { forgeTrapOf, trapPlateModel, PLATE } = await import('../../../src/world/forge/forgeScenery.js');
+  const { ActionSystem, classifyPlacementAction } = await import('../../../src/world/actionSystem.js');
+  const { trapsOf, trapKindOf } = await import('../../../src/systems/dungeon/trapLaw.js');
+  const { trapsPart } = await import('../../../src/scenes/dungeon/trapsPart.js');
+  const { ACTION_FLAGS, TRIGGER_FLAGS } = await import('../../../src/world/rdbLayout.js');
+  const opts = { models: (s) => 100 + s, exitModel: 199, doorModelId: 900, gateModelId: 901, stoneModelId: 902, plateModelId: 903 };
+  const kinds = new Map();
+  let plates = 0, blocks = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const type = [DUNGEON_TYPES.Crypt, DUNGEON_TYPES.SpiderNest, DUNGEON_TYPES.Coven, DUNGEON_TYPES.Prison][seed % 4];
+    const trap = forgeTrapOf(type);
+    const spec = { ...randomSpec(seed), trap, start: seed % 10 === 0, castle: seed % 10 === 5 };
+    assert.deepEqual(forgeBlockRecord(spec, { ...opts, plateModelId: null }).rdbBlock, forgeBlockRecord({ ...spec, trap: null }, opts).rdbBlock, `seed ${seed}: no plate model, no trap`);
+    const rec = forgeBlockRecord(spec, opts), L = rec.layout;
+    const refs = rec.rdbBlock.modelReferenceList;
+    const laid = rec.rdbBlock.objectRootList[0].rdbObjects.filter((o) => o.type === RDB_RESOURCE_TYPES.Model && refs[o.resources.modelResource.modelIndex].modelIdNum === 903);
+    blocks++;
+    if (spec.start || spec.castle) assert.equal(laid.length, 0, `seed ${seed}: none in the way in's or a castle's block`);
+    for (const o of laid) {
+      plates++;
+      const mr = o.resources.modelResource, a = mr.actionResource;
+      assert.deepEqual([a.flags, mr.triggerFlagStartingLock], [trap.flag, TRIGGER_FLAGS.Collision01], `seed ${seed}: walked on, it bites`);
+      assert.ok(a.axis >= trap.bite[0] && a.axis <= trap.bite[1]);
+      const level = Math.round((o.yPos * GLOBAL_SCALE) / FORGE.storeyM), x = Math.floor((o.xPos * GLOBAL_SCALE) / FORGE.cellM), z = Math.floor((o.zPos * GLOBAL_SCALE) / FORGE.cellM);
+      const side = FORGE_SIDES.map(([dx, dz]) => L.kind[level][at(x + dx, z + dz)]);
+      assert.equal(L.kind[level][at(x, z)], CELL.CORRIDOR, `seed ${seed}: in a passage`);
+      assert.ok(side.every((k) => k === CELL.ROCK || k === CELL.CORRIDOR) && side.filter((k) => k === CELL.CORRIDOR).length === 2, `seed ${seed}: between two others, no room or stair beside it`);
+    }
+    if (!laid.length) continue;
+    // as the host registers a placement that acts: an effect, its box its collider's
+    const getModel = (id) => rec.models.find(([m]) => m === id)?.[1] ?? null;
+    const layout = layoutRdbBlock(forgeDfBlock('NF0000000000005.RDB', 5, 0, rec.rdbBlock), 5, false, getModel);
+    const hurt = [];
+    const actions = new ActionSystem({ addMesh: () => {}, removeBucket: () => {}, removeMesh: () => {}, raycast: () => Infinity }, { damagePlayer: (d) => hurt.push(d), playerLevel: () => 4 });
+    const placed = layout.placements.filter((p) => p.modelIdNum === 903);
+    assert.equal(placed.length, laid.length);
+    for (const p of placed) {
+      assert.equal(classifyPlacementAction(p.action.actionFlag, false), 'effect');
+      actions.addEffect(0, p.position, p.action, [p.matrix[12], p.matrix[13], p.matrix[14]], p.modelIdNum);
+    }
+    const traps = trapsOf(actions.objects.values());
+    assert.equal(traps.length, placed.length, `seed ${seed}: the traps law finds each`);
+    const part = trapsPart({ plan: {}, ctx: { api: { actions }, visitSeed: 1 } });
+    assert.deepEqual(part?.state().traps, traps.map((t) => t.key), `seed ${seed}: the engine's traps part stands for them`);
+    part.destroy();
+    for (const t of traps) kinds.set(trapKindOf(t), (kinds.get(trapKindOf(t)) ?? 0) + 1);
+    if (trap.flag === ACTION_FLAGS.Hurt22) {
+      actions.receive(traps[0], 'WalkOn');
+      assert.deepEqual(hurt, [traps[0].axisRaw * 4], 'its bite a level');
+    }
+  }
+  assert.deepEqual([...kinds.keys()].sort(), ['drain', 'hurt', 'poison']);
+  assert.ok(plates > blocks / 3, `plates laid (${plates} in ${blocks} blocks)`);
+  const plate = trapPlateModel();
+  const ys = [];
+  for (let i = 1; i < plate.positions.length; i += 3) ys.push(plate.positions[i]);
+  assert.ok(Math.min(...ys) === 0 && Math.abs(Math.max(...ys) - PLATE.h) < 1e-6, 'the plate stands on its floor');
+});
+
 test('the door turns clear of its jamb: hinged half its thickness off the jamb\'s face, a whole number of the layout\'s units', () => {
   assert.ok(Math.abs(DOOR.w - (2 * DOORWAY_HALF_M - DOOR.t)) < 1e-9, 'as wide as the gap the inset leaves');
   const inset = DOORWAY_HALF_M - DOOR.t / 2;
@@ -606,6 +741,28 @@ test('the dungeon: its caps gone, every two blocks side by side opening onto eac
   assert.deepEqual(forgeStyleOf(DUNGEON_TYPES.NaturalCave).sets[0], 120);
 });
 
+test('the spec hands each block its source\'s kind and its type\'s scenery and trap, a castle\'s block none; the location carries the kind for the landmarks', async () => {
+  const { forgeSceneryOf, forgeTrapOf, FORGE_SCENERY } = await import('../../../src/world/forge/forgeScenery.js');
+  const { DRESS_ARCHIVES } = await import('../../../src/world/dungeon/dungeonDressing.js');
+  const nest = location(DUNGEON_TYPES.SpiderNest);
+  nest.dungeon.blocks[1] = { ...nest.dungeon.blocks[1], blockName: 'W0000002.RDB' };
+  const spec = forgeDungeonSpec(nest);
+  assert.deepEqual(spec.blocks.map((b) => b.kind), ['N', 'W', 'S']);
+  for (const b of spec.blocks) {
+    assert.deepEqual(b.scenery, forgeSceneryOf(DUNGEON_TYPES.SpiderNest));
+    assert.deepEqual(b.trap, forgeTrapOf(DUNGEON_TYPES.SpiderNest));
+  }
+  assert.deepEqual(forgeLocation(nest).dungeon.blocks.map((b) => b.kind), ['N', 'W', 'S']);
+  const palace = location();
+  palace.dungeon.blocks[0] = { ...palace.dungeon.blocks[0], blockName: 'S0000160.RDB' };
+  const [hall, other] = forgeDungeonSpec(palace).blocks;
+  assert.deepEqual([hall.scenery, hall.trap], [[], null], 'a castle\'s court: no scenery, no trap');
+  assert.ok(other.scenery.length > 0 && other.trap);
+  assert.notDeepEqual(forgeSceneryOf(DUNGEON_TYPES.Crypt), forgeSceneryOf(DUNGEON_TYPES.NaturalCave), 'a crypt dressed as a crypt, a cave as a cave');
+  assert.deepEqual(forgeSceneryOf(255), forgeSceneryOf(DUNGEON_TYPES.HumanStronghold), 'a type the table does not know: a keep\'s');
+  assert.ok(FORGE_SCENERY.every(([archive, , lift]) => DRESS_ARCHIVES.includes(archive) && lift > 0 && lift <= 2), 'scenery, standing within the dressing law\'s reach');
+});
+
 test('a name keeps every bit of its two 32-bit hashes; the third dungeon made lets the oldest\'s meshes and blocks go, its names kept; the names go after FORGE_KEEP_LOCATED more', async () => {
   for (const [high, low] of [[0, 0], [1, 2 ** 31], [2 ** 32 - 1, 2 ** 32 - 1], [123456789, 987654321]]) {
     const name = forgeBlockName(high, low);
@@ -634,6 +791,33 @@ test('a name keeps every bit of its two 32-bit hashes; the third dungeon made le
   assert.deepEqual([again.blockName, again.x, again.z], [firstBlock.blockName, firstBlock.x, firstBlock.z], 'laid again: the same name');
   assert.notEqual(again.blockIndex, firstBlock.blockIndex, 'a new index: one is never handed out twice');
   assert.ok(read(again), 'made again');
+});
+
+test('the dungeon the world lays is pinned: quests that read many other dungeons never take its meshes or names; a dungeon let go whole gives its window up', async () => {
+  const { getDFBlockReplacementData } = await import('../../../src/formats/worldData/worldDataReplacement.js');
+  const { layoutDungeon } = await import('../../../src/world/dungeon/dungeonLayout.js');
+  const { pinnedForgeName, pinForgeLocation } = await import('../../../src/world/forge/forgePin.js');
+  const { forgeHeld } = await import('../../../src/world/forge/forgeDungeon.js');
+  const at = (mapId) => ({ ...location(), mapTableData: { mapId, dungeonType: 0 }, climate: { worldClimate: 0 } });
+  const read = (b) => getDFBlockReplacementData(b.blockIndex, b.blockName);
+  const stood = forgeLocation(at(6001));
+  const byIndex = new Map(stood.dungeon.blocks.map((b) => [b.blockIndex, b]));
+  const blocksFile = { getBlockIndex: (n) => stood.dungeon.blocks.find((b) => b.blockName === n)?.blockIndex ?? -1, getBlock: (i) => read(byIndex.get(i)) };
+  const laid = layoutDungeon(stood, blocksFile, (id) => customModelFor(id));
+  assert.equal(pinnedForgeName(), stood.dungeon.blocks[0].blockName, 'the layout pins the dungeon it lays');
+  assert.deepEqual(laid.blocks.map((b) => b.kind), ['N', 'N', 'S'], 'each laid block its source\'s kind, for its landmark');
+  const models = laid.blocks.flatMap((b) => b.layout.placements.map((p) => p.modelIdNum)).filter((id) => id >= FORGE_MODEL_BASE);
+  assert.ok(models.length > 0 && models.every((id) => customModelFor(id)));
+  for (let k = 1; k <= FORGE_KEEP_LOCATED + 4; k++) read(forgeLocation(at(6100 + k)).dungeon.blocks[0]);
+  assert.ok(models.every((id) => customModelFor(id)), 'its meshes kept, however many others are made');
+  assert.ok(stood.dungeon.blocks.every((b) => read(b)), 'and its names');
+  const held = forgeHeld();
+  assert.ok(held.made <= 3 && held.located <= FORGE_KEEP_LOCATED && held.windows <= FORGE_KEEP_LOCATED, `held: ${JSON.stringify(held)}`);
+  pinForgeLocation({ hasDungeon: true, dungeon: { blocks: [{ blockName: 'N0000001.RDB' }] } });
+  assert.equal(pinnedForgeName(), null, 'a dungeon in Daggerfall\'s blocks pins none');
+  read(forgeLocation(at(6301)).dungeon.blocks[0]);
+  read(forgeLocation(at(6302)).dungeon.blocks[0]);
+  assert.ok(models.every((id) => customModelFor(id) == null), 'unpinned, its meshes go as any other\'s');
 });
 
 test('no two dungeons of a session share a block index or a model id, and the print names a Forge model by its place, whatever window it took', async () => {

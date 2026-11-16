@@ -164,7 +164,7 @@
   {
     "name": "LANDMARK-kind-unread",
     "file": "src/systems/dungeon/landmarkLaw.js",
-    "old": "    const places = LANDMARK_PLACES[kindOf(b.name)];",
+    "old": "    const places = LANDMARK_PLACES[kindOf(b)];",
     "new": "    const places = LANDMARK_PLACES.N;",
     "tests": [
       "test/systems/dungeon/landmarks.test.js"
@@ -191,8 +191,8 @@
   {
     "name": "LANDMARKS-entrance-said",
     "file": "src/scenes/dungeon/landmarksPart.js",
-    "old": "  const told = new Set(blocks.flatMap((b, i) => (b.isStartingBlock ? [i] : [])));",
-    "new": "  const told = new Set();",
+    "old": "  const untold = () => new Set(blocks.flatMap((b, i) => (b.isStartingBlock ? [i] : [])));",
+    "new": "  const untold = () => new Set();",
     "tests": [
       "test/systems/dungeon/landmarks.test.js"
     ]
@@ -232,5 +232,25 @@
     "tests": [
       "test/systems/dungeon/traps.test.js"
     ]
+  },
+  {
+    "name": "LANDMARK-load-keeps-the-visit",
+    "file": "src/scenes/dungeon/landmarksPart.js",
+    "old": "      told = untold();\n      at = -1;",
+    "new": "      at = -1;",
+    "tests": [
+      "test/systems/dungeon/landmarks.test.js"
+    ],
+    "why": "a load with no record for this dungeon still remembers the names said before it"
+  },
+  {
+    "name": "LANDMARK-forged-kind-unread",
+    "file": "src/systems/dungeon/landmarkLaw.js",
+    "old": "  /^[NWSM]$/.test(b?.kind ?? '') ? b.kind : /^[NWSM]/i.test(b?.name ?? '') ? b.name[0].toUpperCase() : 'N';",
+    "new": "  /^[NWSM]/i.test(b?.name ?? '') ? b.name[0].toUpperCase() : 'N';",
+    "tests": [
+      "test/systems/dungeon/landmarks.test.js"
+    ],
+    "why": "a forged block named as a normal one whatever its source"
   }
 ]

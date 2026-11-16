@@ -1,8 +1,9 @@
 # Dungeons
 
-Daggerfall's dungeons keep their layouts: every block stands where Daggerfall lays it. Beside the layout, the dungeon
-engine runs Daggerfall Online's own systems, each a part that makes a dungeon read and play better without moving a block.
-The design and its decisions are in `DUNGEONS_2.0.md` at the repository's root.
+Every dungeon is laid in blocks of Daggerfall Online's own, on the squares its source dungeon's blocks stood on (the
+Forge, below); `forge: false` still lays Daggerfall's own. Beside the layout, the dungeon engine runs Daggerfall Online's
+own systems, each a part that makes a dungeon read and play better without moving a block. The design and its decisions
+are in `DUNGEONS_2.0.md` at the repository's root.
 
 ## The plan and its print
 
@@ -18,9 +19,10 @@ that says why (`dungeonEngine.movedText`), as a change of the size setting alrea
 Every new draw uses its own lane (`src/world/dungeon/plan/seedLanes.js` `dungeonLaneSeed`, `laneRandom`), seeded by the
 dungeon's ids and the lane's name. A lane never touches DFRandom, so nothing new moves a classic roll.
 
-`tools/dungeonParity.mjs` compiles every dungeon of the game's own locations and proves the parsers agree: the plan,
-the layout, the print, the markers, the quest markers both ways, the foes at three levels, the lights, the water, the
-fires, the flora and the encounters. Its census (`tools/dungeonParity.json`) is a ratchet: 10,518 dungeons, no quest
+`tools/dungeonParity.mjs` compiles every dungeon of the game's own locations twice, forged as the world lays it and in
+Daggerfall's blocks as `forge: false` does, and proves the parsers agree: the plan, the layout, the print, the markers,
+the quest markers both ways, the foes at three levels, the lights, the water, the fires, the flora and the encounters.
+Its census (`tools/dungeonParity.json`) is a ratchet: 21,036 dungeons, 10,518 of them forged, no quest
 marker that disagrees.
 
 ## The engine
@@ -52,7 +54,8 @@ Traps have a page of their own: `Dungeon-Traps.md`.
 Each interior block gets a name from the dungeon's type and the block's kind: "the Hall of Ash", "the Cistern of
 Bones". The start block is always the Entrance; a border block gets none. The words are nouns, so a translation never
 needs agreement. A name is drawn on the dungeon's landmark lane and is never given twice in one dungeon. The player hears
-it once a visit, on first walking in. A name says which part of the maze this is, never which way to go.
+it once a visit, on first walking in; a load with no record of this dungeon starts the visit over. A name says which
+part of the maze this is, never which way to go.
 
 ### Moods
 
@@ -65,11 +68,11 @@ as a player's campfire, keeps the host's colour. Palaces, made levels and the ar
 
 ### Dressing
 
-74 dungeons share a block with another. Dressing stands up to three more of the dungeon's own scenery flats in each
-interior block, so two dungeons that share a block look different. The set is the decorative records the dungeon's
-blocks already use (Art, Buildings, Death, Misc, Outdoor, Plants, cave formations): never a light, a person, a container,
-treasure or anything that reads as a thing to take. A record stands only where most of its flats stand on a floor, so
-a chain or a stalactite stays where Daggerfall hung it.
+Dressing stands up to three more of the dungeon's own scenery flats in each interior block. The set is the decorative
+records the dungeon's blocks already use (Art, Buildings, Death, Misc, Outdoor, Plants, cave formations): in a forged
+dungeon its type's scenery (see the Forge, below), in Daggerfall's blocks Daggerfall's own, so two dungeons that share a
+block look different. Never a light, a person, a container, treasure or anything that reads as a thing to take. A
+record stands only where most of its flats stand on a floor, so a chain or a stalactite stays where it hung.
 
 A spot is on a flat dry floor, against a wall with the way past it open, at least 0.6 m from every wall, and clear of
 every door, marker, mover, fire, flat and the way in. Candidates lie on a 1.6 m grid, a quarter of Daggerfall's 6.4 m
@@ -137,9 +140,24 @@ first, so foes never crowd them out. Every room carries a torch and its light, a
 or over the exit door. Every block is checked as one walk before it is served, through the world-data door (a block
 family) and the model registry.
 
+A block stands its type's scenery (`src/world/forge/forgeScenery.js`), drawn from Daggerfall's own dungeon flats: a
+crypt's skulls and gravestones, a prison's stocks and iron maidens, a temple's statues, a cave's rock. Each room takes a
+flat for every ten of its cells, on a quiet cell against a wall; a castle's court and the room its people stand in take
+none. Each lift is half the flat's height, so it stands on the floor as Daggerfall's do.
+
+Every block but the way-in block and a castle's tries twice for a trap, each try at its type's share: a pressure plate
+of the Forge's own, iron, in a passage between two corridor cells. Walked on, it bites as Daggerfall's trap actions do.
+It hurts a level's worth, drains magicka in a temple, coven, laboratory or vampire haunt, and poisons in a spider's or
+scorpion's nest. Fair traps notice and disarm it. A Bay dungeon lays about one a dungeon, as Daggerfall's did.
+
+A forged block carries its source block's kind, so its landmark is named as a wet block's, a quest block's or a tomb's
+would be.
+
 A block's name is a 64-bit hash of its dungeon and square, the same on every client. Its index and its dungeon's
 model ids are the session's own, handed out in turn, so no two dungeons share a cached mesh. The print names a Forge
-model by its place in its block, so two clients' prints of one dungeon agree.
+model by its place in its block, so two clients' prints of one dungeon agree. The Forge keeps the meshes of the last two
+dungeons it made, and always those of the dungeon the world laid last (`src/world/forge/forgePin.js`), so a quest that
+reads other dungeons' blocks never takes the meshes of the one the player stands in.
 
 The world lays every dungeon Daggerfall's blocks laid in the Forge's blocks (`src/world/smallerDungeons.js`
 `dungeonLocationFor`, `forgeTakes`): the main story's, the three palaces, the capitals' castles and the arena's
@@ -158,8 +176,9 @@ A castle's block takes the court's style, great square rooms with their pillars,
 palace's music, crime and rest read it as Daggerfall's did.
 
 A block whose source asked a riddle (the Mantellan Crux's three, Shedungent's, Castle Daggerfall's foyer guard) lays a
-riddle vault (`src/world/forge/forgeRiddle.js`). It is the block's smallest room with no way out but corridor doorways,
-and each doorway holds a portcullis. The riddle stands in the corridor beside the first: its own figure, or the Forge's
+riddle vault (`src/world/forge/forgeRiddle.js`). It is the block's smallest room with no way out but corridor doorways
+whose sealing cuts no other room, stair or opening off, and each doorway holds a portcullis. A block that asks a riddle
+takes its first sound layout with such a room. The riddle stands in the corridor beside the first: its own figure, or the Forge's
 riddle stone where a statue asked. The right answer lifts every portcullis through the action system, as Daggerfall's
 riddles open their ways. The vault holds treasure and no quest place, person or foe, so a riddle left unanswered never
 shuts a quest away.

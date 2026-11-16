@@ -4,7 +4,7 @@
 // portcullis in every doorway of a small room. The vault holds treasure and no quest place, so a riddle left unanswered
 // never shuts a quest away. The portcullis and the riddle stone are the Forge's own geometry; the stone takes each
 // dungeon's own wall picture, as the Forge's walls do.
-import { CELL, FORGE, FORGE_SIDES } from './forgeGrid.js';
+import { CELL, FORGE, FORGE_SIDES, forgeComponents } from './forgeGrid.js';
 import { meshBuilder, DOORWAY_HALF_M, LINTEL_M, FORGE_ROLE } from './forgeMesh.js';
 
 /** The portcullis: as wide as a doorway and as high as its lintel, its bars and rails iron, lifted its own height in
@@ -27,10 +27,23 @@ export const RIDDLE_STONE = Object.freeze({ plinth: [0.8, 0.25], pillar: [0.5, 1
 const CELLS = FORGE.grid;
 const at = (x, z) => z * CELLS + x;
 
+/** Would the block stay one walk with this room shut: its cells rock, nothing else on any storey cut off? Ways are
+ *  routed through rooms, so a room can be the only way between two others.
+ *  @param {any} layout @param {any} area */
+export function sealsNothing(layout, area) {
+  const kind = layout.kind.map((/** @type {Uint8Array} */ cells, /** @type {number} */ level) => {
+    if (level !== area.storey) return cells;
+    const shut = cells.slice();
+    for (let i = 0; i < shut.length; i++) if (layout.room[level][i] === area.id) shut[i] = CELL.ROCK;
+    return shut;
+  });
+  return forgeComponents({ ...layout, kind }).count === 1;
+}
+
 /**
  * The vault for a riddle: the smallest room (the first of equals) that is not the way in's nor in `avoid`, whose every
- * way out is a doorway onto a corridor, so a portcullis in each seals it - and those doorways, as the door law reads
- * them ({ x, z, side, area }). Null when no room will do.
+ * way out is a doorway onto a corridor, so a portcullis in each seals it, and whose sealing cuts no other part of the
+ * block off - and those doorways, as the door law reads them ({ x, z, side, area }). Null when no room will do.
  * @param {any} layout @param {{ exitRoom?: number, avoid?: Set<number> }} [o]
  */
 export function vaultOf(layout, { exitRoom = -1, avoid = new Set() } = {}) {
@@ -52,13 +65,14 @@ export function vaultOf(layout, { exitRoom = -1, avoid = new Set() } = {}) {
         }
       }
     if (!sealed || !ways.length) continue;
-    if (!best || area.w * area.d < best.area.w * best.area.d) best = { area, ways };
+    if (best && area.w * area.d >= best.area.w * best.area.d) continue;
+    if (sealsNothing(layout, area)) best = { area, ways };
   }
   return best;
 }
 
 /** A box's four sides and its top, by its corners' extents: x0..x1, y0..y1, z0..z1, in `tex`. */
-function box(mesh, tex, [x0, x1], [y0, y1], [z0, z1], top = true) {
+export function box(mesh, tex, [x0, x1], [y0, y1], [z0, z1], top = true) {
   const uv = (wide, tall) => [
     [0, tall],
     [wide, tall],

@@ -47,6 +47,21 @@ test('the names: none for a border block, the entrance for the start, a type\'s 
   for (const n of volcanic.slice(1, 5)) assert.ok(said(LANDMARK_WORDS[16]).includes(n.split(' ')[3]), n);
 });
 
+test('a forged block\'s name reads the kind it carries, its source\'s, as its own name says nothing', () => {
+  const forged = laid([['NF00000000000A1.RDB', 0, 0, true], ['NF00000000000A2.RDB', 1, 0], ['NF00000000000A3.RDB', 2, 0], ['NF00000000000A4.RDB', 3, 0], ['NF00000000000A5.RDB', 4, 0]]);
+  ['N', 'W', 'M', 'S', null].forEach((kind, i) => {
+    if (kind) forged[i].kind = kind;
+  });
+  const names = landmarkNames(plan(0), forged);
+  const place = (n) => n.split(' ')[1];
+  assert.equal(names[0], entranceName());
+  assert.ok(said(LANDMARK_PLACES.W).includes(place(names[1])), names[1]);
+  assert.ok(said(LANDMARK_PLACES.M).includes(place(names[2])), names[2]);
+  assert.ok(said(LANDMARK_PLACES.S).includes(place(names[3])), names[3]);
+  assert.ok(said(LANDMARK_PLACES.N).includes(place(names[4])), `no kind: a normal block's (${names[4]})`);
+  assert.equal(landmarkNames(plan(0), [{ ...BLOCKS[1], kind: 'Q' }])[0].split(' ')[1], landmarkNames(plan(0), [BLOCKS[1]])[0].split(' ')[1], 'a kind it does not know: its name\'s');
+});
+
 test('a point is over the block whose footprint holds it', () => {
   assert.equal(blockIndexAt(BLOCKS, 1, 1), 0);
   assert.equal(blockIndexAt(BLOCKS, RDB_SIDE + 0.5, 3), 1);
@@ -74,10 +89,18 @@ test('the landmarks part says a block\'s name once a visit as the player first w
   again.restore(snap);
   again.frame(0.1, [1 * RDB_SIDE + 3, 0, 3]);
   assert.equal(said.length, 2, 'a loaded visit does not say it again');
+  part.restore(null);
+  walk(1);
+  assert.equal(said.length, 3, 'a load with no record for this dungeon forgets the visit: the block is said again');
+  part.restore({ told: [2, 'x', 99] });
+  walk(2);
+  walk(1);
+  assert.deepEqual(said.slice(3), [landmarkLine(names[1])], 'a record lays back only what it holds');
+  assert.deepEqual(part.snapshot().told.sort(), [0, 1, 2], 'the way in, told from the start');
   setPref(LANDMARK_PREF, false);
   const off = landmarksPart({ plan: plan(0), ctx: { blocks: BLOCKS, hud: { add: (t) => said.push(t) } } });
   off.frame(0.1, [3 * RDB_SIDE + 3, 0, 3]);
-  assert.equal(said.length, 2, 'switched off: silent');
+  assert.equal(said.length, 4, 'switched off: silent');
   setPref(LANDMARK_PREF, true);
   assert.equal(landmarksPart({ plan: plan(0), ctx: { blocks: laid([['B0000001.RDB', 0, 0]]) } }), null, 'nothing to name, no part');
 });

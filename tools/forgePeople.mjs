@@ -1,11 +1,9 @@
 // THE FORGE'S CAST, MEASURED: who and what a forged dungeon's own blocks stood, read once off the freeware's BLOCKS.BSA,
-// so the game carries it in src/world/forge/forgePeople.js and never reads the block file for it.
-// - A person: a flat of a person's archive that talks, shows a text or does nothing, and is no link of an action chain.
-//   A figure that asks a riddle or opens a way is a puzzle's piece, which the Forge lays as a set piece of its own.
-// - A fixed foe: a foe marker that names its creature (199.16), but a water creature's - a Forge block has no water.
-// - A castle block: its start marker's magnitude is not 0, the court DFU's PlayerEnterExit reads.
-// - A riddle: a flat or a model that asks (ShowTextWithInput), once a text - the Forge's riddle vault asks it again.
-//
+// so the game carries it in src/world/forge/forgePeople.js and never reads the block file for it. A person: a flat of a
+// person's archive that talks, shows a text or does nothing, and is no link of a chain (a figure that asks a riddle or
+// opens a way is a puzzle's piece). A fixed foe: a foe marker naming its creature (199.16), but a water creature's - a
+// Forge block has no water. A castle block: its start marker's magnitude is not 0. A riddle: a flat or a model that
+// asks (ShowTextWithInput), once a text - the Forge's riddle vault asks it again.
 //   ARENA2_PATH=... node tools/forgePeople.mjs            prints the module
 //   ARENA2_PATH=... node tools/forgePeople.mjs --write    writes src/world/forge/forgePeople.js (format it after)
 import { readFileSync, writeFileSync } from 'node:fs';

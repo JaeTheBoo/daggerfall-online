@@ -2840,7 +2840,7 @@ features.combatVoices.note,"Du og fiendene dine stønner når dere slår og rope
 features.combatVoices.title,"Kamplyder"
 features.dungeonDirector.note,"Monstre hører en kamp nedover gangene og kommer for å se, noen går runder, og artsfellene deres blander seg i kampen. Et monster dukker aldri opp igjen der du kan se det."
 features.dungeonDirector.title,"Levende fangehull"
-features.dungeonDressing.note,"Hver del av et fangehull får noen flere av sine egne hodeskaller, røtter, steiner og statuer, så fangehull med samme grunnplan ser forskjellige ut."
+features.dungeonDressing.note,"Hver del av et fangehull får noen flere av sine egne hodeskaller, knokler, steiner og statuer."
 features.dungeonDressing.title,"Utsmykning i fangehull"
 features.dungeonEncounters.note,"Noen rom i fangehull har et møte: et vern du må holde mot fiender, kilder eller segl du må knuse, eller en gåte du må løse. Vinn et for å åpne skattkammeret. På nett vinner gruppen din det sammen."
 features.dungeonEncounters.title,"Møter i fangehull"

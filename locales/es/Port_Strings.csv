@@ -2840,7 +2840,7 @@ features.combatVoices.note,"Tú y tus enemigos gruñís al golpear y gritáis al
 features.combatVoices.title,"Voces de combate"
 features.dungeonDirector.note,"Los monstruos oyen una pelea por los pasillos y vienen a mirar, algunos hacen sus rondas y sus congéneres se unen a la lucha. Un monstruo nunca reaparece donde puedas verlo."
 features.dungeonDirector.title,"Mazmorras vivas"
-features.dungeonDressing.note,"Cada parte de una mazmorra recibe algunos cráneos, raíces, piedras y estatuas más, de los suyos propios, para que las mazmorras con el mismo trazado se vean distintas."
+features.dungeonDressing.note,"Cada parte de una mazmorra recibe algunos cráneos, huesos, piedras y estatuas más, de los suyos propios."
 features.dungeonDressing.title,"Decorado de mazmorra"
 features.dungeonEncounters.note,"Algunas salas de mazmorra guardan un encuentro: una guarda que defender de enemigos, fuentes o sellos que romper, o un enigma que resolver. Gana uno para abrir su cámara del tesoro. En línea, tu grupo lo gana junto."
 features.dungeonEncounters.title,"Encuentros en mazmorras"

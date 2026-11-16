@@ -213,7 +213,7 @@ test('real dungeons: the plan and print of every size, and a print that moves wi
   assert.equal(dungeonPlanOf(hold).id.kind, 'classic');
 });
 
-test('the parity census: the sample of every corpus the world lays still lays what it laid, and the quest machine reads the markers the layout laid (ARENA2)', needsData, async () => {
+test('the parity census: the sample of every corpus, in Daggerfall\'s blocks and forged as the world lays it, still lays what it laid, and the quest machine reads the markers the layout laid (ARENA2)', needsData, async () => {
   const { loadData } = await import('../../../tools/climbDungeonProbe.mjs');
   const { hostFlatSize } = await import('../../../tools/dungeonFireProbe.mjs');
   const { parityCensus, parityDiff, readParity, SAMPLE_EVERY } = await import('../../../tools/dungeonParity.mjs');
@@ -222,6 +222,8 @@ test('the parity census: the sample of every corpus the world lays still lays wh
   const data = { ...loadData(ARENA2), sizeOf: hostFlatSize(ARENA2) };
   const now = parityCensus(data, { every: SAMPLE_EVERY });
   assert.deepEqual(parityDiff(kept, now), []);
-  assert.deepEqual(Object.keys(now), ['full', 'small', 'medium', 'spawned', 'lair']);
+  const corpora = ['full', 'small', 'medium', 'spawned', 'lair'];
+  assert.deepEqual(Object.keys(now), [...corpora, ...corpora.map((corpus) => `forged-${corpus}`)]);
+  for (const corpus of corpora) assert.equal(now[`forged-${corpus}`].count, now[corpus].count, `${corpus}: every one forged too`);
   for (const [corpus, c] of Object.entries(now)) assert.equal(c.questDisagree, 0, `${corpus}: the quest machine's markers are the layout's`);
 });

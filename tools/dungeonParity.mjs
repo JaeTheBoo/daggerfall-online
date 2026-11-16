@@ -1,16 +1,11 @@
 #!/usr/bin/env node
-// THE DUNGEON PARITY CENSUS: every dungeon the world lays, built in Node by the game's own laws, and one digest per stage
-// of what it laid. A change that says it changes no dungeon proves it here: the digests before and after are equal. A
-// change that means to move a stage names it, and the digest that moved is the one it named.
-//
-//   ARENA2_PATH=… node tools/dungeonParity.mjs                    the census, digests printed
-//   ARENA2_PATH=… node tools/dungeonParity.mjs --check            against tools/dungeonParity.json, exit 1 on a difference
-//   ARENA2_PATH=… node tools/dungeonParity.mjs --write            writes tools/dungeonParity.json
-//   ARENA2_PATH=… node tools/dungeonParity.mjs --every 20         a sample: every 20th dungeon of each corpus
-//   ARENA2_PATH=… node tools/dungeonParity.mjs --one "Daggerfall" "Privateer's Hold"   one dungeon's stage digests
-//
-// The digests are SHA-256 over the stage's records. They say whether two runs laid the same thing; nothing of the game
-// can be read back out of them.
+// THE DUNGEON PARITY CENSUS: the dungeons the world lays - the Bay's at three sizes, spawned dungeons and lairs past the
+// Bay - each forged as the world lays it and in Daggerfall's blocks as `forge: false` does, built in Node by the game's
+// own laws, one SHA-256 digest a stage of what it laid. A change that says it moves no dungeon proves it here; one that
+// means to move a stage names the digest that moved. The digests say whether two runs laid the same thing, no more.
+//   ARENA2_PATH=… node tools/dungeonParity.mjs [--every N]       the census (every Nth dungeon of each corpus), printed
+//   ARENA2_PATH=… node tools/dungeonParity.mjs --check | --write against, or into, tools/dungeonParity.json
+//   ARENA2_PATH=… node tools/dungeonParity.mjs --one "Daggerfall" "Privateer's Hold"   one dungeon's digests, both ways
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isMain } from './lib/isMain.mjs';
 import { loadData } from './climbDungeonProbe.mjs';
@@ -32,6 +27,9 @@ import { sha256Hex } from '../src/world/dungeon/plan/sha256.js';
 import { withDfSeed } from '../src/world/dungeon/plan/seedLanes.js';
 import { Place } from '../src/systems/quest/place.js';
 import { RDB_SIDE } from '../src/world/rdbLayout.js';
+import { forgeLocation, forgeTakes, isForgeModel } from '../src/world/forge/forgeDungeon.js';
+import { customModelFor } from '../src/world/customModels.js';
+import { installWorldDataReplacement, bindWorldDataBlocks } from '../src/formats/worldData/worldDataReplacement.js';
 
 /** The committed digests. */
 export const PARITY_FILE = 'tools/dungeonParity.json';
@@ -100,8 +98,9 @@ export function compileForParity(loc, data, { getModel, sizeOf, fast = false } =
 /** The stage digests of one dungeon's records. */
 export const stageDigests = (records) => Object.fromEntries(Object.entries(records).map(([k, v]) => [k, typeof v === 'string' ? v : sha256Hex(planJson(k === 'quest' ? v.machine : v))]));
 
-/** Every corpus the world lays, as `[corpus, label, location]` triples, in a fixed order. `every` keeps every nth. */
-export function* parityCorpus(data, { every = 1 } = {}) {
+/** The corpora in Daggerfall's blocks, as `[corpus, label, location]` triples, in a fixed order. `every` keeps every
+ *  nth. */
+function* classicCorpus(data, { every = 1 } = {}) {
   const rows = everyDungeon(data.maps).map(([r, l]) => data.maps.getLocation(r, l));
   const keep = (i) => i % every === 0;
   for (const [i, loc] of rows.entries()) if (keep(i)) yield ['full', loc.name, loc];
@@ -133,13 +132,34 @@ export function* parityCorpus(data, { every = 1 } = {}) {
   }
 }
 
+/** Every corpus: each in Daggerfall's blocks, then each again forged where the Forge takes it (`forged-<corpus>`), as
+ *  the world lays it - the size first, then the Forge (world/smallerDungeons.js dungeonLocationFor). */
+export function* parityCorpus(data, { every = 1 } = {}) {
+  yield* classicCorpus(data, { every });
+  for (const [corpus, label, loc] of classicCorpus(data, { every })) if (forgeTakes(loc)) yield [`forged-${corpus}`, label, forgeLocation(loc)];
+}
+
+/** The models a forged dungeon reads: the Forge's from the model registry, the rest from ARCH3D. */
+export const forgedModels = (getModel) => (id) => (isForgeModel(id) ? customModelFor(id) : getModel(id));
+/** Once, before the first forged dungeon: the world-data door, by which a Forge block's name is read. */
+let _doorOpen = false;
+export function openForgeDoor(blocksFile) {
+  if (_doorOpen) return;
+  _doorOpen = true;
+  installWorldDataReplacement();
+  bindWorldDataBlocks(blocksFile);
+}
+
 /** The census: each corpus's count and one digest per stage over all its dungeons, in corpus order. */
 export function parityCensus(data, { every = 1, fast = false, onDungeon = null } = {}) {
-  const getModel = hostModelReader(data.arch);
+  const getModel = hostModelReader(data.arch),
+    forgedModel = forgedModels(getModel);
   const sizeOf = data.sizeOf ?? (() => null);
   const acc = new Map();
   for (const [corpus, label, loc] of parityCorpus(data, { every })) {
-    const records = compileForParity(loc, data, { getModel, sizeOf, fast });
+    const forged = corpus.startsWith('forged-');
+    if (forged) openForgeDoor(data.blocks);
+    const records = compileForParity(loc, data, { getModel: forged ? forgedModel : getModel, sizeOf, fast });
     const d = stageDigests(records);
     onDungeon?.(corpus, label, d);
     if (!acc.has(corpus)) acc.set(corpus, { count: 0, disagree: 0, rows: Object.fromEntries(Object.keys(d).map((k) => [k, []])) });
@@ -189,7 +209,11 @@ if (isMain(import.meta.url)) {
       console.error(`no dungeon at ${region} / ${name}`);
       process.exit(2);
     }
-    console.log(JSON.stringify(stageDigests(compileForParity(loc, data, { getModel: hostModelReader(data.arch), sizeOf: data.sizeOf })), null, 2));
+    const getModel = hostModelReader(data.arch);
+    const classic = stageDigests(compileForParity(loc, data, { getModel, sizeOf: data.sizeOf }));
+    openForgeDoor(data.blocks);
+    const forged = forgeTakes(loc) ? stageDigests(compileForParity(forgeLocation(loc), data, { getModel: forgedModels(getModel), sizeOf: data.sizeOf })) : null;
+    console.log(JSON.stringify({ classic, forged }, null, 2));
     process.exit(0);
   }
   const every = argv.includes('--every') ? Number(argv[argv.indexOf('--every') + 1]) : 1;

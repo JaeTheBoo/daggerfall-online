@@ -56,8 +56,8 @@
   {
     "name": "FORGE-way-in-without-a-way-out",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "    if (!forgeLayoutError(block) && (!spec.start || exitSpot(block))) return block;",
-    "new": "    if (!forgeLayoutError(block)) return block;",
+    "old": "    if (forgeLayoutError(block) || (spec.start && !exitSpot(block))) continue;",
+    "new": "    if (forgeLayoutError(block)) continue;",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -94,7 +94,7 @@
   {
     "name": "FORGE-dungeons-never-let-go",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "  while (_made.size > FORGE_KEEP_DUNGEONS) letGoMade(_made.keys().next().value);\n  return forgeDfBlock(name, entry.index, entry.position, rec.rdbBlock);",
+    "old": "  trim(_made, FORGE_KEEP_DUNGEONS, letGoMade);\n  return forgeDfBlock(name, entry.index, entry.position, rec.rdbBlock);",
     "new": "  return forgeDfBlock(name, entry.index, entry.position, rec.rdbBlock);",
     "tests": [
       "test/world/forge/forge.test.js"
@@ -300,8 +300,8 @@
   {
     "name": "FORGE-DEFAULT-names-never-let-go",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "  while (_located.size > FORGE_KEEP_LOCATED) letGoLocated(_located.keys().next().value);\n  if (!_windows.has(spec.key)) _windows.set(spec.key, (_windows.size % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
-    "new": "  if (!_windows.has(spec.key)) _windows.set(spec.key, (_windows.size % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
+    "old": "  trim(_located, FORGE_KEEP_LOCATED, letGoLocated);\n  if (!_windows.has(spec.key)) _windows.set(spec.key, (_nextWindow++ % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
+    "new": "  if (!_windows.has(spec.key)) _windows.set(spec.key, (_nextWindow++ % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -390,7 +390,7 @@
   {
     "name": "FORGE-ALLOC-one-window",
     "file": "src/world/forge/forgeDungeon.js",
-    "old": "  if (!_windows.has(spec.key)) _windows.set(spec.key, (_windows.size % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
+    "old": "  if (!_windows.has(spec.key)) _windows.set(spec.key, (_nextWindow++ % FORGE_WINDOWS) * FORGE_MODEL_WINDOW);",
     "new": "  if (!_windows.has(spec.key)) _windows.set(spec.key, 0);",
     "tests": [
       "test/world/forge/forge.test.js"
@@ -510,8 +510,8 @@
   {
     "name": "FORGE-RIDDLE-vault-crowded",
     "file": "src/world/forge/forgeBlock.js",
-    "old": "        if (area.id === shut) continue;\n",
-    "new": "",
+    "old": "        if (area.id === shut || area.id === avoid) continue;\n",
+    "new": "        if (area.id === avoid) continue;\n",
     "tests": [
       "test/world/forge/forge.test.js"
     ],
@@ -556,5 +556,145 @@
       "test/world/forge/forge.test.js"
     ],
     "why": "the riddle answered, nothing lifts"
+  },
+  {
+    "name": "FORGE-fixed-foe-at-the-way-in",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  const fixedAt = (from) => pickAny(from, true, exit?.room ?? -1) ?? pickAny(from, true);",
+    "new": "  const fixedAt = (from) => pickAny(from, true);",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a fixed foe stands at the way in"
+  },
+  {
+    "name": "FORGE-RIDDLE-vault-cuts-the-block",
+    "file": "src/world/forge/forgeRiddle.js",
+    "old": "    if (sealsNothing(layout, area)) best = { area, ways };",
+    "new": "    best = { area, ways };",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a vault that a way runs through, shut, cuts rooms off"
+  },
+  {
+    "name": "FORGE-RIDDLE-no-room-sought",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "    if (!asks || riddleVault(block, spec.start ? exitSpot(block) : null)) return block;",
+    "new": "    return block;",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a riddle block takes a layout with no room to seal while a later seed has one"
+  },
+  {
+    "name": "FORGE-PIN-layout-pins-none",
+    "file": "src/world/dungeon/dungeonLayout.js",
+    "old": "  pinForgeLocation(dfLocation);\n",
+    "new": "",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a quest reading two other dungeons takes the stood-in dungeon's meshes away"
+  },
+  {
+    "name": "FORGE-PIN-trim-lets-the-pinned-go",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "    if (key !== pinned) letGo(key);",
+    "new": "    letGo(key);",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "the dungeon stood in is let go as any other"
+  },
+  {
+    "name": "FORGE-windows-kept-for-the-session",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "  _located.delete(key);\n  _windows.delete(key);",
+    "new": "  _located.delete(key);",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a window a dungeon for the session: the map grows without bound"
+  },
+  {
+    "name": "FORGE-SCENERY-in-the-court",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "    if (people.length && area === court) continue;\n    const level = area.storey;",
+    "new": "    const level = area.storey;",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "skulls and bones stood among a court's people"
+  },
+  {
+    "name": "FORGE-SCENERY-on-a-marker",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "      return side === undefined || taken.has(`${level}:${x}:${z}`) ? [] : [[x, z, side]];",
+    "new": "      return side === undefined ? [] : [[x, z, side]];",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a flat stood on a foe's or a quest place's cell"
+  },
+  {
+    "name": "FORGE-SCENERY-floating",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "      const spot = [x * CELL_M + CELL_M / 2, floorY(level) + lift, z * CELL_M + CELL_M / 2];",
+    "new": "      const spot = [x * CELL_M + CELL_M / 2, floorY(level) + lift + 0.5, z * CELL_M + CELL_M / 2];",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a flat over its floor, not on it"
+  },
+  {
+    "name": "FORGE-TRAP-at-the-way-in",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "  if (trap && plateModelId != null && !spec.start && !spec.castle) {",
+    "new": "  if (trap && plateModelId != null && !spec.castle) {",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a trap laid in the way-in block"
+  },
+  {
+    "name": "FORGE-TRAP-beside-a-room",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "      return (run(0, 2) && rock(1, 3)) || (run(1, 3) && rock(0, 2));",
+    "new": "      return run(0, 2) || run(1, 3);",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a plate in a doorway or at a stair"
+  },
+  {
+    "name": "FORGE-TRAP-no-bite",
+    "file": "src/world/forge/forgeBlock.js",
+    "old": "          triggerFlagStartingLock: TRIGGER_FLAGS.Collision01,\n          actionResource: { ...actionNone(), flags: trap.flag,",
+    "new": "          triggerFlagStartingLock: TRIGGER_FLAGS.Collision01,\n          actionResource: { ...actionNone(), flags: 0,",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a plate that is no trap"
+  },
+  {
+    "name": "FORGE-SPEC-kind-lost",
+    "file": "src/world/forge/forgeDungeon.js",
+    "old": "      kind: kindOf(b.blockName),",
+    "new": "      kind: 'N',",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "every forged block named as a normal one"
+  },
+  {
+    "name": "FORGE-LAYOUT-kind-dropped",
+    "file": "src/world/dungeon/dungeonLayout.js",
+    "old": "      ...(block.kind ? { kind: block.kind } : {}),",
+    "new": "",
+    "tests": [
+      "test/world/forge/forge.test.js"
+    ],
+    "why": "a laid forged block loses its source's kind, and its landmark's name with it"
   }
 ]

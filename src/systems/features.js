@@ -1840,13 +1840,13 @@ export const FEATURES = Object.freeze([
     control: Object.freeze({ store: 'prefs', key: 'dungeonMoods', initial: true, online: 'player' }),   // systems/dungeon/moodLaw.js MOOD_PREF
   }),
   // A few more of the dungeon's own decorative flats in each block, at spots its layout left bare (world/dungeon/
-  // dungeonDressing.js, the engine's dressing part). Nothing to take and nothing in the way. A look: each player's own.
+  // dungeonDressing.js, the engine's dressing part): in a forged dungeon, its type's scenery (world/forge/
+  // forgeScenery.js). Nothing to take and nothing in the way. A look: each player's own.
   Object.freeze({
     id: 'dungeon-dressing',
     group: 'sight',
     get title() { return t('features.dungeonDressing.title', 'Dungeon dressing'); },
-    get note() { return t('features.dungeonDressing.note', 'Each part of a dungeon gets a few more of its own skulls, roots, stones and statues, so '
-      + 'dungeons that share a layout look different.'); },
+    get note() { return t('features.dungeonDressing.note', 'Each part of a dungeon gets a few more of its own skulls, bones, stones and statues.'); },
     get effect() { return t('features.effect.atOnce', 'Takes effect at once.'); },
     kinds: Object.freeze(['enhanced']),
     control: Object.freeze({ store: 'prefs', key: 'dungeonDressing', initial: true, online: 'player' }),   // scenes/dungeon/dressingPart.js DRESS_PREF

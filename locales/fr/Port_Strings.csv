@@ -2840,7 +2840,7 @@ features.combatVoices.note,"Vous et vos ennemis grognez en frappant et criez qua
 features.combatVoices.title,"Voix de combat"
 features.dungeonDirector.note,"Les monstres entendent un combat au bout des couloirs et viennent voir, certains font leur ronde, et leurs semblables rejoignent le combat. Un monstre ne réapparaît jamais là où vous pouvez le voir."
 features.dungeonDirector.title,"Donjons vivants"
-features.dungeonDressing.note,"Chaque partie d’un donjon reçoit quelques crânes, racines, pierres et statues de plus, pris parmi les siens. Deux donjons au même plan ne se ressemblent plus."
+features.dungeonDressing.note,"Chaque partie d’un donjon reçoit quelques crânes, ossements, pierres et statues de plus, pris parmi les siens."
 features.dungeonDressing.title,"Décor de donjon"
 features.dungeonEncounters.note,"Certaines salles de donjon abritent une rencontre : une protection à tenir contre des ennemis, des sources ou des sceaux à briser, ou une énigme à résoudre. Remportez-en une pour ouvrir sa chambre forte. En ligne, votre groupe la remporte ensemble."
 features.dungeonEncounters.title,"Rencontres de donjon"
