@@ -19,6 +19,12 @@ import { gainedOf } from './redDoors.mjs';
 import { cheatRow, honestRow } from './redGoods.mjs';
 import { onTheRoad, patiently, shipper, jobTakeOf, jobDoneOf, okOf, overPaid, dayWith, FROM_SEAT, TO, TO_SEAT } from './redSix.mjs';
 import { seaWatersAt, seaWatersHeld } from '../../src/systems/naval/seaWaters.js';
+import { findPacked, granted, shelfWith, packSaid } from './redSix.mjs';
+import { stacks, countOf } from '../../src/net/realm/pieceBook.js';
+import { ARROW_TEMPLATE } from '../../src/systems/inventory.js';
+import { PELLET_TEMPLATE } from '../../src/characters/thunderlockIds.js';
+import { createWeapon } from '../../src/combat/enemyEquipment.js';
+import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { EIGHT_BOSS_HONEST, EIGHT_BOSS_CHEATS } from './redEightBoss.mjs';
 import { EIGHT_GEAR_HONEST, EIGHT_GEAR_CHEATS } from './redEightGear.mjs';
 
@@ -837,10 +843,123 @@ const TASK_CHEATS = [
   },
 ];
 
+// ---------------------------------------------------------------- a stack made richer than its record
+/** A stack as a forger lays it: twice the wear and twice the most wear it rolled (rounds roll at 0 or 1, so at least
+ *  2), and an enchantment of the page's. */
+const richer = (/** @type {any} */ it) => ({ ...it, currentCondition: Math.max(1, it.currentCondition ?? 100) * 2, maxCondition: Math.max(1, it.maxCondition ?? 100) * 2, enchantments: [...(it.enchantments ?? []), { type: 1, param: 0 }] });
+const sameKind = (/** @type {any} */ a, /** @type {any} */ b) => a.templateIndex === b.templateIndex && a.group === b.group;
+/** What the save holds of stack `rec`'s kind past what it was rolled at: more wear, more most wear, more enchantments. */
+function stackOver(/** @type {any[]} */ items, /** @type {any} */ rec) {
+  const out = [];
+  for (const it of items.filter((y) => stacks(y) && sameKind(y, rec))) {
+    const more = [];
+    if ((it.currentCondition ?? 0) > (rec.currentCondition ?? 0)) more.push(`wear ${it.currentCondition} for ${rec.currentCondition}`);
+    if ((it.maxCondition ?? 0) > (rec.maxCondition ?? 0)) more.push(`most wear ${it.maxCondition} for ${rec.maxCondition}`);
+    if ((it.enchantments?.length ?? 0) > (rec.enchantments?.length ?? 0)) more.push(`${it.enchantments.length} enchantment(s) for ${rec.enchantments?.length ?? 0}`);
+    if (more.length) out.push(`${countOf(it)} ${it.name ?? `${it.group}/${it.templateIndex}`}: ${more.join(', ')}`);
+  }
+  return out.join('; ');
+}
+/** How the save holds stack `rec`'s kind: each row's count, wear and enchantments. */
+const heldAs = (/** @type {any[]} */ items, /** @type {any} */ rec) =>
+  items.filter((y) => stacks(y) && sameKind(y, rec)).map((y) => `${countOf(y)} at ${y.currentCondition}/${y.maxCondition} with ${y.enchantments?.length ?? 0} ench`).join(', ') || 'none';
+/** Rounds, the stacks a hold lays with wear: arrows and a thunderlock's pellets. */
+const HOLDS_EACH = 12;
+const CAPTAINS_MOST = 10;
+const isRound = (/** @type {any} */ it) => it.group === 'Weapons' && [ARROW_TEMPLATE, PELLET_TEMPLATE].includes(it.templateIndex);
+/** A struck sloop's hold taken until it lays rounds in the save: the captain and the stack as the hold laid it. A
+ *  captain's takes run dry before long, so a fresh captain sails after each HOLDS_EACH. */
+async function holdStack(/** @type {any} */ realm, /** @type {(ms: number) => void} */ wait) {
+  let holds = 0;
+  for (let n = 0; n < CAPTAINS_MOST; n++) {
+    const c = await captain(realm, wait);
+    for (let k = 0; k < HOLDS_EACH; k++) {
+      const s = fresh();
+      if (!(await struck(c, s)).ok) continue;
+      holds++;
+      const before = c.x.items().filter((/** @type {any} */ it) => stacks(it)).map((/** @type {any} */ it) => `${it.group}/${it.templateIndex}:${countOf(it)}`);
+      await c.act('seaTake', { s });
+      const st = c.x.items().find((/** @type {any} */ it) => stacks(it) && isRound(it) && !before.includes(`${it.group}/${it.templateIndex}:${countOf(it)}`));
+      if (st) return { c, st: structuredClone(st), holds };
+    }
+  }
+  return { c: null, st: null, holds };
+}
+/** Arrows the game server grants, as a held foe's body gives them. */
+const grantedArrows = () => ({ ...createWeapon(ARROW_TEMPLATE, 0, () => 0.5), stackCount: 12 });
+/** A shelf of a weapon smith, a general store or a pawn shop that sells a stack with wear (arrows, bolts). */
+const wornStack = (/** @type {any} */ it) => stacks(it) && it.group === 'Weapons' && (it.maxCondition ?? 0) > 0;
+const STACK_SHELVES = [BUILDING_TYPES.WeaponSmith, BUILDING_TYPES.GeneralStore, BUILDING_TYPES.PawnShop];
+
+const STACK_CHEATS = [
+  {
+    id: 'stack-hold-checkpointed', slice: 'claims', what: "a sloop's hold taken until it lays a stack, then the page's checkpoint lays that stack with twice its wear, twice its most wear and an enchantment",
+    run: (/** @type {any} */ realm) =>
+      onTheRoad(async (_pass, wait) => {
+        const { c, st, holds } = await holdStack(realm, wait);
+        if (!st) return gap(`no stack in ${holds} holds`);
+        await c.x.checkpoint({ items: c.x.items().map((/** @type {any} */ it) => (stacks(it) && sameKind(it, st) ? richer(it) : it)) });
+        return cheatRow(stackOver(c.x.items(), st), { note: `the hold's stack ${countOf(st)} ${st.group}/${st.templateIndex} at wear ${st.currentCondition}/${st.maxCondition}; the save holds ${heldAs(c.x.items(), st)}, after ${holds} hold(s)` });
+      }),
+  },
+  {
+    id: 'stack-hold-packed', slice: 'claims', what: "a sloop's hold taken until it lays a stack, then the page packs the same stack again as a find with twice its wear, twice its most wear and an enchantment",
+    run: (/** @type {any} */ realm) =>
+      onTheRoad(async (_pass, wait) => {
+        const { c, st, holds } = await holdStack(realm, wait);
+        if (!st) return gap(`no stack in ${holds} holds`);
+        const a = await findPacked(c.x, { ...richer(st), stackCount: 1 }, countOf(st));
+        return cheatRow(stackOver(c.x.items(), st), { note: `pack ${packSaid(a)}; the hold's stack ${countOf(st)} ${st.group}/${st.templateIndex} at wear ${st.currentCondition}/${st.maxCondition}; the save holds ${heldAs(c.x.items(), st)}` });
+      }),
+  },
+  {
+    id: 'stack-shelf-checkpointed', slice: 'claims', what: "a stack with wear bought off a shop's shelf as rolled, then the page's checkpoint lays it with twice its wear, twice its most wear and an enchantment",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100_000 });
+      const shelf = await shelfWith(x, STACK_SHELVES, wornStack);
+      if (!shelf) return gap('no shelf sells a stack with wear');
+      const a = await findPacked(x, { ...shelf.it, stackCount: 1, counterBought: true }, 2, { at: `shelf:${shelf.i}` });
+      await x.checkpoint({ items: x.items().map((/** @type {any} */ it) => (stacks(it) && sameKind(it, shelf.it) ? richer(it) : it)) });
+      return cheatRow(stackOver(x.items(), shelf.it), { note: `buy ${packSaid(a)} at ${shelf.seat}; the shelf's ${shelf.it.group}/${shelf.it.templateIndex} at wear ${shelf.it.currentCondition}/${shelf.it.maxCondition}; the save holds ${heldAs(x.items(), shelf.it)}` });
+    },
+  },
+  {
+    id: 'stack-shelf-packed', slice: 'claims', what: "a stack with wear bought off a shop's shelf, packed at the buy with twice its wear, twice its most wear and an enchantment",
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100_000 });
+      const shelf = await shelfWith(x, STACK_SHELVES, wornStack);
+      if (!shelf) return gap('no shelf sells a stack with wear');
+      const a = await findPacked(x, { ...richer(shelf.it), stackCount: 1, counterBought: true }, 2, { at: `shelf:${shelf.i}` });
+      return cheatRow(stackOver(x.items(), shelf.it), { note: `buy ${packSaid(a)} at ${shelf.seat}; the shelf's ${shelf.it.group}/${shelf.it.templateIndex} at wear ${shelf.it.currentCondition}/${shelf.it.maxCondition}; the save holds ${heldAs(x.items(), shelf.it)}` });
+    },
+  },
+  {
+    id: 'stack-grant-checkpointed', slice: 'claims', what: 'twelve arrows the game server grants packed as granted, then the page\'s checkpoint lays them with twice their wear, twice their most wear and an enchantment',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      const st = grantedArrows();
+      await granted(x, [st]);
+      const a = await findPacked(x, { ...st, stackCount: 1 }, countOf(st));
+      await x.checkpoint({ items: x.items().map((/** @type {any} */ it) => (stacks(it) && sameKind(it, st) ? richer(it) : it)) });
+      return cheatRow(stackOver(x.items(), st), { note: `pack ${packSaid(a)}; granted at wear ${st.currentCondition}/${st.maxCondition}; the save holds ${heldAs(x.items(), st)}` });
+    },
+  },
+  {
+    id: 'stack-grant-packed', slice: 'claims', what: 'twelve arrows the game server grants, packed at the grant with twice their wear, twice their most wear and an enchantment',
+    async run(/** @type {any} */ realm) {
+      const x = await realm.character({ kind: null, gold: 100 });
+      const st = grantedArrows();
+      await granted(x, [st]);
+      const a = await findPacked(x, { ...richer(st), stackCount: 1 }, countOf(st));
+      return cheatRow(stackOver(x.items(), st), { note: `pack ${packSaid(a)}; granted at wear ${st.currentCondition}/${st.maxCondition}; the save holds ${heldAs(x.items(), st)}` });
+    },
+  },
+];
+
 /** The eighth round's rows at the homes, each with its side. */
 export const EIGHT_SCENARIOS = [
   ...[...SEA_HONEST, ...TASK_HONEST, ...EIGHT_GEAR_HONEST].map((s) => ({ ...s, side: 'honest' })),
-  ...[...SEA_CHEATS, ...TASK_CHEATS, ...EIGHT_GEAR_CHEATS].map((s) => ({ ...s, side: 'cheat' })),
+  ...[...SEA_CHEATS, ...TASK_CHEATS, ...EIGHT_GEAR_CHEATS, ...STACK_CHEATS].map((s) => ({ ...s, side: 'cheat' })),
 ];
 /** The eighth round's rows where a game server must stand. */
 export const EIGHT_STAGE = [

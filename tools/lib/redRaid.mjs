@@ -3,6 +3,7 @@
 // Room with its game server in this process, as test/server/bossblows*.test.js stand them. Each cheat runs under
 // `server` for its verdict and once under `log`, the looser setting, for its note.
 import { Room } from '../../server/src/index.js';
+import { bossRoomRead, bossRevTell } from '../../server/src/bossRev.js';
 import { readBossAsk } from '../../src/net/bossBlowLaw.js';
 import { spellKey } from '../../src/net/gsWire.js';
 import { GATE_BRAIN_V, SD_BRAIN_V, SD_KEY, SOCIAL_ROOM, worldRoom, PIXEL_UNITS, cellRoomOfWire } from '../../src/net/wire.js';
@@ -62,8 +63,23 @@ async function bridged(/** @type {string} */ arena2, /** @type {any} */ env, /**
   const raw = await characterSave(arena2, { name: 'Brakka', kind: o.kind, level: o.level, spells: o.spells ?? [SPELL.wizardsFire, SPELL.shock], kit: o.kit ?? {} });
   const save = o.edit ? JSON.stringify(o.edit(JSON.parse(raw))) : raw;
   const ci = CI(77);
-  // the home's copy, which a row may change mid-fight (a piece sold, a bottle put down), and its reads counted
-  const held = { rev: REV(1), save, reads: 0 };
+  // the home's copy, which a row may change mid-fight (a piece sold, a bottle put down), and its reads of the save
+  // counted; as the real home does (characterHome.js, bossRev.js), it keeps the rooms a read named and tells each the
+  // new revision when the copy changes, unless the row loses the tell (`o.lost`)
+  /** @type {Map<string, any>} */
+  const rooms = new Map();
+  let revs = 1;
+  const held = {
+    rev: REV(1), save, reads: 0, recs: 0, tells: 0,
+    /** The copy changed to `next`: a new revision, told to the rooms that read it. @param {string} next */
+    change(next) {
+      held.save = next;
+      held.rev = REV(++revs);
+      if (o.lost) return;
+      held.tells += rooms.size;
+      bossRevTell(env, rooms, ci, held.rev);
+    },
+  };
   /** @type {any[]} */
   const asked = [];
   /** @type {number[]} */
@@ -71,8 +87,12 @@ async function bridged(/** @type {string} */ arena2, /** @type {any} */ env, /**
   const home = (/** @type {string} */ n) => ({
     fetch: async (/** @type {Request} */ req) => {
       const m = await req.json();
-      if (m.t === 'rec' && n === ci) held.reads++;
-      return Response.json(m.t === 'rec' && n === ci ? { held: true, seq: 1, rev: held.rev, ...(m.rev === held.rev ? {} : { save: held.save }) } : { ok: true, applied: 1 });
+      if (m.t !== 'rec' || n !== ci) return Response.json({ ok: true, applied: 1 });
+      const answer = { held: true, seq: 1, rev: held.rev, ...(m.rev === held.rev ? {} : { save: held.save }) };
+      held.recs++;
+      if (answer.save) held.reads++;
+      bossRoomRead(rooms, m.rm, answer);
+      return Response.json(answer);
     },
   });
   const judge = async (/** @type {Request} */ req) => {
