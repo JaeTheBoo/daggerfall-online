@@ -34,6 +34,11 @@ hip; a valley parts them. A piece the lowest of its planes cannot stand is parte
 a hip, a swept verge or a hooded end stands as the classic's does. Faces steeper than a parapet's bevel, and pieces
 wholly level, are left to the plan.
 
+The sheet plan (`tools/lib/forgeSheets.mjs`) reads a thin upright sheet, a ship's sail, as its rim and the point it
+bellies out to. A sheet is faces of one picture joined at their corners, each looking its way or its back, both sides
+worn, thin beside its span and standing more than lying. From the ground the plan would read a sail as a wall to its
+top, so its faces are left out of the plan.
+
 The plan, the roof plan and the heights are the measure: where a building stands, how high and how its roofs fall,
 never a face of it. Everything built on them is Daggerfall Online's own.
 
@@ -50,6 +55,9 @@ never a face of it. Everything built on them is Daggerfall Online's own.
   a wing's ridge is another wing's. A mass a roof covers in part rises to it where it stands and is topped level.
 - A pitched wing no roof piece covers gets a roof per rectangle, hipped or gabled by the building's own seed, with up
   to two chimneys. A flat wing gets a parapet. A wing a door opens onto at its eaves is a terrace, built flat.
+- Each sheet is its rim drawn a little in and fanned to its belly, its two sides back to back
+  (`src/world/buildings/buildingSheets.js`). Its picture is laid large across it, about one every three metres, as
+  Daggerfall lays a sail's.
 - Each wing's walls wear the picture its classic walls wore most, and its level top the picture its top wore. Windows
   are the classic's panes of glass, laid just off the wall on its plane at the wall's own scale (a window a tile), up
   to the roof on a gable and 0.3 m clear of every door, so the window light (`src/render/windowLight.js`) finds them.
@@ -74,8 +82,8 @@ never a face of it. Everything built on them is Daggerfall Online's own.
 ## Code and tests
 
 - `src/world/buildings/buildingForge.js` - the builder and the door; `test/world/buildings/buildings.test.js`
-- `src/world/buildings/buildingRoofs.js` - the roofs built from the roof plan
+- `src/world/buildings/buildingRoofs.js` - the roofs built from the roof plan; `buildingSheets.js` - the sheets
 - `src/world/buildings/buildingTable.js`, `tools/buildingPlans.mjs`, `tools/lib/forgeRoofs.mjs`,
-  `tools/lib/forgeWalls.mjs` - the measures;
+  `tools/lib/forgeWalls.mjs`, `tools/lib/forgeSheets.mjs` - the measures;
   `test/world/buildings/buildings_arena2.test.js`
 - `tools/mutants/buildings.json` - the mutants

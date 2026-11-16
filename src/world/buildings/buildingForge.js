@@ -10,6 +10,7 @@ import { propParts, boxFrame } from '../props/propParts.js';
 import { withDoors } from '../props/propDoors.js';
 import { laneRandom } from '../dungeon/plan/seedLanes.js';
 import { roofPiecesOf, roofOver, bendsAlong, buildRoofPiece } from './buildingRoofs.js';
+import { buildSheets } from './buildingSheets.js';
 
 /** How far a roof's eave runs past its wall (m), where the box leaves room. */
 export const EAVE_M = 0.3;
@@ -467,6 +468,7 @@ export function buildingModel(id, { doors = true } = {}) {
         );
   }
   for (const piece of pieces) buildRoofPiece(parts, piece, under, pieces);
+  buildSheets(parts, measure);
   if (!doors) return { ...parts.model(), doors: [] };
   const model = withDoors(parts.model(), measure, fit, trim);
   BUILT.set(model, id);

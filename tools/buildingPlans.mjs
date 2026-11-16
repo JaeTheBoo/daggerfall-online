@@ -18,6 +18,7 @@ import { dfMeshToModel } from '../src/world/meshReader.js';
 import { isExteriorWindow } from '../src/world/climateSwaps.js';
 import { measureDoors } from './lib/forgeDoors.mjs';
 import { measureRoofs } from './lib/forgeRoofs.mjs';
+import { measureSheets } from './lib/forgeSheets.mjs';
 import { wingWalls, measurePanes } from './lib/forgeWalls.mjs';
 import { subMeshDoorType, DOOR_TYPE } from '../src/world/meshReader.js';
 
@@ -80,26 +81,35 @@ export function measureBuilding(arch, sizeOf, id) {
     under = new Map(),
     worn = new Map(),
     faces = [];
-  for (const sub of model.subMeshes)
-    for (let tri = 0; tri < sub.primitiveCount; tri++) {
-      const points = [0, 1, 2].map((k) => corner(model.indices[sub.startIndex + tri * 3 + k]));
-      tris.push(points);
-      if (model.normals[model.indices[sub.startIndex + tri * 3] * 3 + 1] < 0) downward.add(points);
-      const edgeB = points[1].map((value, axis) => value - points[0][axis]),
-        edgeC = points[2].map((value, axis) => value - points[0][axis]);
-      const normal = [
-        edgeB[1] * edgeC[2] - edgeB[2] * edgeC[1],
-        edgeB[2] * edgeC[0] - edgeB[0] * edgeC[2],
-        edgeB[0] * edgeC[1] - edgeB[1] * edgeC[0],
-      ];
-      const area = Math.hypot(...normal) / 2;
-      const key = `${sub.textureArchive}.${sub.textureRecord}`;
-      const kind = Math.abs(normal[1]) / (area * 2 || 1) > 0.3 ? roof : wall;
-      kind.set(key, (kind.get(key) ?? 0) + area);
-      worn.set(key, (worn.get(key) ?? 0) + area);
-      faces.push({ points, key });
-      if (normal[1] / (area * 2 || 1) < -0.15) under.set(key, (under.get(key) ?? 0) + area);
-    }
+  const all = model.subMeshes.flatMap((sub) =>
+    Array.from({ length: sub.primitiveCount }, (_, tri) => ({
+      points: [0, 1, 2].map((k) => corner(model.indices[sub.startIndex + tri * 3 + k])),
+      key: `${sub.textureArchive}.${sub.textureRecord}`,
+      down: model.normals[model.indices[sub.startIndex + tri * 3] * 3 + 1] < 0,
+    })),
+  );
+  // A sail's faces stand as a sheet: from the ground the plan would read it a wall to its top.
+  const sheets = measureSheets(all);
+  const inSheet = new Set(sheets.flatMap((sheet) => sheet.faces));
+  for (const face of all) {
+    if (inSheet.has(face)) continue;
+    const { points, key, down } = face;
+    tris.push(points);
+    if (down) downward.add(points);
+    const edgeB = points[1].map((value, axis) => value - points[0][axis]),
+      edgeC = points[2].map((value, axis) => value - points[0][axis]);
+    const normal = [
+      edgeB[1] * edgeC[2] - edgeB[2] * edgeC[1],
+      edgeB[2] * edgeC[0] - edgeB[0] * edgeC[2],
+      edgeB[0] * edgeC[1] - edgeB[1] * edgeC[0],
+    ];
+    const area = Math.hypot(...normal) / 2;
+    const kind = Math.abs(normal[1]) / (area * 2 || 1) > 0.3 ? roof : wall;
+    kind.set(key, (kind.get(key) ?? 0) + area);
+    worn.set(key, (worn.get(key) ?? 0) + area);
+    faces.push({ points, key });
+    if (normal[1] / (area * 2 || 1) < -0.15) under.set(key, (under.get(key) ?? 0) + area);
+  }
   const look = (key) => {
     const [archive, record] = key.split('.').map(Number);
     return [archive, record, ...sizeOf(archive, record)];
@@ -279,6 +289,11 @@ export function measureBuilding(arch, sizeOf, id) {
   const pieces = measureRoofs(faces);
   const soffit = pieces.length ? most(under, 1)[0] : undefined;
   const roofPlan = pieces.map(({ outline, planes, key }) => ({ outline, planes, look: roofAt(look(key)) }));
+  const sheetPlan = sheets.map(({ rim, belly, key }) => ({
+    rim: rim.flat(),
+    ...(belly ? { belly } : {}),
+    look: wallAt(look(key)),
+  }));
   return {
     min: min.map(toMm),
     max: max.map(toMm),
@@ -292,6 +307,7 @@ export function measureBuilding(arch, sizeOf, id) {
     ...(doors.length ? { doors, doorLook } : {}),
     plan,
     ...(roofPlan.length ? { roofPlan } : {}),
+    ...(sheetPlan.length ? { sheets: sheetPlan } : {}),
   };
 }
 
