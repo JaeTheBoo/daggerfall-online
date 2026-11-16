@@ -1371,7 +1371,7 @@
  "src/systems/decor/decorPack.js": 1,
  "src/systems/decor/decorPlacer.js": 18,
  "src/systems/decor/decorRooms.js": 29,
- "src/systems/decor/decorScan.js": 9,
+ "src/systems/decor/decorScan.js": 8,
  "src/systems/decor/homeStranded.js": 3,
  "src/systems/deepWater/deepWatersFishItems.js": 3,
  "src/systems/deepWater/deepWatersFishRows.js": 1,

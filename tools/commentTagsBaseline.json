@@ -1467,7 +1467,7 @@
  "src/systems/decor/decorPack.js": 9,
  "src/systems/decor/decorPlacer.js": 28,
  "src/systems/decor/decorRooms.js": 5,
- "src/systems/decor/decorScan.js": 21,
+ "src/systems/decor/decorScan.js": 20,
  "src/systems/decor/decorUse.js": 9,
  "src/systems/decor/homeDecorCap.js": 2,
  "src/systems/decor/homeStranded.js": 2,

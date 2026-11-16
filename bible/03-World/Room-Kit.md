@@ -33,6 +33,13 @@ so does the loading of a custom model's named pieces' pictures. A host that buil
 from its towers and gate, a city wall's corner from the 445, a street's fence and crates) builds from Daggerfall Online's
 own, and reads no ARCH3D record for it.
 
+`modelMeasure` answers a model's DFMesh.Size and DFMesh.Radius as the world stands it: the forge's model's extent and
+reach, else the ARCH3D record's. A forged building may stand short of its classic's box, so the HasHit boxes
+(`world.js`, `exterior.js`), a house's price and footprint (`worldModes.js`) and a decor's reach (`decorScan.js`) read
+it. A model's icon (`src/ui/modelIcon.js`) draws the forge's model too. A few readers still open the ARCH3D record of
+a forged id: the dungeon-entrance law (`lairHost.js`, `travelViewDungeonModels.js`) reads its door submeshes, which
+the forge keeps as measured, and the delve bench reads a model's foot.
+
 ## Code and tests
 
 - `src/world/kit/roomKit.js` - the builder and the door; `test/world/kit/kit.test.js`

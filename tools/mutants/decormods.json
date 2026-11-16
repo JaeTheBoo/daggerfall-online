@@ -105,8 +105,8 @@
   {
     "name": "DECORMODS-alias-unmeasured",
     "file": "src/systems/decor/decorScan.js",
-    "old": "      const rec = arch?.getRecordIndex?.(classicModelIdOf(id)); // DECOR-MODS: an alias (a coloured bed) is its classic model's size",
-    "new": "      const rec = arch?.getRecordIndex?.(id); // DECOR-MODS: an alias (a coloured bed) is its classic model's size",
+    "old": "const measure = modelMeasure(arch, classicModelIdOf(id));",
+    "new": "const measure = modelMeasure(arch, id);",
     "tests": [
       "test/systems/decor/decormods.test.js"
     ]

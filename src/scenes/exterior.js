@@ -333,6 +333,7 @@ import { STREAMING_TERRAIN_SCALE } from '../world/terrain/terrainSampler.js';   
 import { locationWorldRect } from '../world/streamingWorld.js';   // TP2: the native frame this host's origin stands at
 import { GLOBAL_SCALE, DOOR_TYPE } from '../world/meshReader.js';   // TP2: scene units <-> native world units; ARENA1: the undercroft's stair
 import { isHouseSign } from '../world/houseSigns.js';   // HOUSE-SIGN: a shop's sign at a house's door does not stand
+import { modelMeasure } from '../world/forgedModels.js';
 import { isClimateFreeModel, NO_CLIMATE_REMAP } from '../world/customModels.js';   // ARENA1: the colosseum wears its own pictures
 import { isUndercroftDoor, isArenaCity, undercroftLocation, ARENA_BLOCK, ARENA_GATE_PEOPLE, arenaTownLandmark } from '../world/arena/arenaCity.js';   // ARENA1: the undercroft below the city; ARENA-FIX 12: the colosseum's block and its Herald; ARENA-MAP: its name on the town map
 import { createArenaBouts } from './arena/arenaBouts.js';   // ARENA-FIX 12: THE FOUR HOSTS - the bout driver on this host too
@@ -649,8 +650,7 @@ export async function bootExterior(canvas, renderer, params, status) {
   const dfMeshSize = (id) => {
     let sz = dfMeshSizes.get(id);
     if (sz === undefined) {
-      const index = arch.getRecordIndex(id);
-      sz = index === -1 ? null : (arch.getMesh(index)?.size ?? null);
+      sz = modelMeasure(arch, id)?.size ?? null;   // a forged model's own extent where a forge stands the id
       dfMeshSizes.set(id, sz);
     }
     return sz;

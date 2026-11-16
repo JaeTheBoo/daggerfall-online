@@ -9,7 +9,8 @@ import { doorAxes } from '../../../src/world/props/propParts.js';
 import { customModelFor } from '../../../src/world/customModels.js';
 import { isExteriorWindow } from '../../../src/world/climateSwaps.js';
 import { GATE_OPENING, WALL_MODELS } from '../../../src/world/townWalls.js';
-import { subMeshDoorType, DOOR_TYPE } from '../../../src/world/meshReader.js';
+import { subMeshDoorType, DOOR_TYPE, GLOBAL_SCALE } from '../../../src/world/meshReader.js';
+import { modelMeasure } from '../../../src/world/forgedModels.js';
 
 const ids = Object.keys(BUILDING_TABLE).map(Number);
 const models = new Map(ids.map((id) => [id, buildingModel(id)]));
@@ -187,4 +188,22 @@ test('registered on the custom-model door: each building answered by its own mod
   registerBuildingModels();
   for (const id of ids.slice(0, 60)) assert.deepEqual(Array.from(customModelFor(id).positions), Array.from(models.get(id).positions), `${id}`);
   assert.equal(buildingModel(99999), null, 'an id the Building Forge does not stand');
+});
+
+test('a forged building is measured as it stands: modelMeasure reads its own extent and reach, never the classic box; an id no forge stands reads ARCH3D', () => {
+  registerBuildingModels();
+  const arch = { getRecordIndex: (id) => (id === 99999 ? 0 : 109), getMesh: () => ({ size: { x: 1, y: 2, z: 3 }, radius: 4 }) };
+  for (const id of [109, 444, 909]) {
+    const m = models.get(id), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    let far = 0;
+    for (let k = 0; k < m.positions.length / 3; k++) {
+      const p = vertex(m, k);
+      p.forEach((v, axis) => { lo[axis] = Math.min(lo[axis], v); hi[axis] = Math.max(hi[axis], v); });
+      far = Math.max(far, Math.hypot(...p));
+    }
+    const { size, radius } = modelMeasure(arch, id);
+    assert.deepEqual([size.x, size.y, size.z].map((v) => Math.round(v * GLOBAL_SCALE * 1000)), hi.map((v, axis) => Math.round((v - lo[axis]) * 1000)), `${id}: its own extent`);
+    assert.ok(Math.abs(radius * GLOBAL_SCALE - far) < 1e-3, `${id}: its own reach`);
+  }
+  assert.deepEqual(modelMeasure(arch, 99999), { size: { x: 1, y: 2, z: 3 }, radius: 4 }, 'ARCH3D\'s record');
 });
