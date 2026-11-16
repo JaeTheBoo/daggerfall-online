@@ -21,7 +21,7 @@ const faceNormal = (corners) => unit(crossOf(minus(corners[1], corners[0]), minu
 
 /** A relief's height (m over its box's floor) at x, z: its nodes, spread evenly over [x0, x1] by [z0, z1], read
  *  between the four round the point. */
-export function reliefAt(relief, [x0, x1], [z0, z1], x, z) {
+function reliefAt(relief, [x0, x1], [z0, z1], x, z) {
   const [columns, rows] = relief.grid;
   const place = (value, from, to, count) =>
     Math.min(count - 1, Math.max(0, ((value - from) / (to - from)) * (count - 1)));

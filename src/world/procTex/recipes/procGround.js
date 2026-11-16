@@ -11,7 +11,7 @@ import { fbm, hash01, smooth, stream, speckle, worley, wrap } from '../procNoise
 import { mottle, water, dirt, grass, rubble, snow } from '../procMaterials.js';
 import { finish } from '../procFinish.js';
 
-export const WATER = 0,
+const WATER = 0,
   DIRT = 1,
   GRASS = 2,
   STONE = 3;
@@ -356,7 +356,7 @@ export function classWeights(record, x, y, fullW = 64) {
  * (`fine`) and texel by texel (`texel`), its relief (`bump`), and the pebbles or blades laid over it. A climate's
  * class may override any of them (`tune`).
  */
-export const KINDS = Object.freeze({
+const KINDS = Object.freeze({
   water: { base: 0.45, amp: 0.45, cells: 3, fine: 0.1, texel: 0.22, bump: 0 },
   earth: { base: 0.5, amp: 0.12, cells: 4, fine: 0.05, texel: 0.12, bump: 0.3, stones: 5, specks: 3 },
   mud: { base: 0.5, amp: 0.16, cells: 4, fine: 0.08, texel: 0.3, bump: 0.6, pebbles: 0.08 },

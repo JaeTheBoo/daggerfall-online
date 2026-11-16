@@ -475,7 +475,7 @@ export function render(surf, ramps, { contrast = 0.55, palette = null, seed = 1,
 }
 
 /** A ramp's colour at t in [0, 1]: its stops spread evenly, darkest first, blended between the two around t. */
-export function rampAt(ramp, frac) {
+function rampAt(ramp, frac) {
   const n = ramp.length - 1;
   const place2 = clamp01(frac) * n;
   const k = Math.min(n - 1, Math.floor(place2));

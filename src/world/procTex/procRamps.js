@@ -124,7 +124,7 @@ export const RAMPS = {
  * palette's sixteen 16-shade rows (0 its lightest shade, 15 its darkest) and the window the shades a material keeps
  * to; the colours are procPalette.js's. A material with no entry is snapped stop by stop.
  */
-export const RUN = { yel: 0, tgr: 1, pch: 2, mau: 3, snd: 4, lav: 5, blu: 6, gry: 7, tea: 8, ylw: 9, sag: 10, rbr: 11, grs: 12, org: 13, fir: 14, red: 15 };
+const RUN = { yel: 0, tgr: 1, pch: 2, mau: 3, snd: 4, lav: 5, blu: 6, gry: 7, tea: 8, ylw: 9, sag: 10, rbr: 11, grs: 12, org: 13, fir: 14, red: 15 };
 const { yel, tgr, pch, mau, snd, lav, blu, gry, tea, ylw, sag, rbr, grs, org, fir, red } = RUN;
 /**
  * A material's shades written as a rule: comma-separated runs, each `name peak light/dark *weight` - the run, the

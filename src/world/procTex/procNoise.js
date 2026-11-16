@@ -182,5 +182,5 @@ export const smooth = (a, b, relV) => {
   const frac = clamp01((relV - a) / (b - a));
   return frac * frac * (3 - 2 * frac);
 };
-export const lerp = (a, b, frac) => a + (b - a) * frac;
+const lerp = (a, b, frac) => a + (b - a) * frac;
 export const wrap = mod;

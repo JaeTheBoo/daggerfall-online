@@ -30,7 +30,7 @@ export function curvedBeam(surf, pts, w, opts) {
 }
 
 /** Points along a quarter arc from (x0, y0) to (x1, y1) bowing outward by `bow` (0 straight, 1 a full quarter circle). */
-export function arcPoints(x0, y0, x1, y1, bow = 0.6, steps = 10) {
+function arcPoints(x0, y0, x1, y1, bow = 0.6, steps = 10) {
   const pts = [];
   const midPX = (x0 + x1) / 2,
     midPY = (y0 + y1) / 2;
